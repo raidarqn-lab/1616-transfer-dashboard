@@ -6,10 +6,11 @@ export function createPortalTransport({getIdToken,fetcher=fetch}){
   const idToken=await getIdToken();
   if(!idToken)throw Error('Please sign in to access the portal.');
   let response;
-  try{response=await fetcher(publicPortalEndpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json',apikey:publicPortalKey},body:JSON.stringify({...extra,action,idToken}),signal:AbortSignal.timeout(30000)});}
+  try{response=await fetcher(publicPortalEndpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json',apikey:publicPortalKey},body:JSON.stringify({...extra,action,idToken,transferWindow:5}),signal:AbortSignal.timeout(30000)});}
   catch{throw Error('The portal connection was interrupted. Your save is not confirmed; retry the same operation.');}
   let result;try{result=await response.json();}catch{throw Error('The portal returned an unexpected response. Your save is not confirmed.');}
   if(!response.ok||!result.ok)throw Error(result.error||'The change could not be saved.');
   return result.data;
  };
 }
+

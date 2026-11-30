@@ -713,8 +713,11 @@ function createPortalHandler({rpc,verifyIdentity,stagingToken,allowedOrigins=[],
    const all=new Uint8Array(size);let offset=0;for(const c of chunks){all.set(c,offset);offset+=c.length;}input=JSON.parse(new TextDecoder().decode(all));
    if(!input||typeof input!=='object'||Array.isArray(input))throw Error();
   }catch{return respond({ok:false,error:'Invalid request.'},400);}
+  if(input.transferWindow!==5)return respond({ok:false,error:'The transfer season has changed. Reload the portal before continuing.'},409);
   let identity;try{identity=await verifyIdentity(input.idToken);}catch{return respond({ok:false,error:'Please sign in again.'},401);}
-  try{return respond({ok:true,data:await portalRequest(input,identity,rpc)});}
+  try{
+   if((await rpc('transfer_window_state',{})).transferWindow!==5)return respond({ok:false,error:'Season 5 is not open yet.'},409);
+   return respond({ok:true,data:await portalRequest(input,identity,rpc)});}
   catch(error){return respond({ok:false,error:error instanceof PortalError?error.message:'Unable to complete this request. Check access or try again.'});}
  };
 }
@@ -737,3 +740,4 @@ Deno.serve(createPortalHandler({
 
 return {};
 })();
+
