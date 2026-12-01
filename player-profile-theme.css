@@ -1,45 +1,45 @@
-/* Garnet & champagne: preserve the original player workspace and seat colours. */
+/* Frontier Desk player workspace. Preserve layout, controls and semantic seat colours. */
 #transfer-mock .profile-popup.binder-profile {
-  --profile-paper: #fffaf5;
-  --profile-side: #f3e8dc;
-  --profile-ink: #392e32;
-  --profile-muted: #76616a;
-  --profile-line: #e3cfc4;
-  --profile-garnet: #922547;
-  --profile-rose: #f5dfe6;
-  --profile-gold: #ba9457;
+  --profile-paper: #fffdf6;
+  --profile-side: #f7f3e9;
+  --profile-ink: #133f42;
+  --profile-muted: #647270;
+  --profile-line: #ded8ca;
+  --profile-accent: #133f42;
+  --profile-soft: #e8ede3;
+  --profile-gold: #cf9b3d;
   background: var(--profile-paper);
   color: var(--profile-ink);
   border-color: var(--profile-line);
 }
 #transfer-mock .profile-popup.binder-profile .workspace-header {
-  background: #f6eadd;
+  background: #f7f3e9;
   border-top: 4px solid var(--profile-gold);
   border-bottom-color: var(--profile-line);
   gap: 12px;
 }
 #transfer-mock .profile-popup.binder-profile .workspace-avatar {
-  background: var(--profile-garnet);
+  background: var(--profile-accent);
   color: #fff;
-  box-shadow: 0 3px 10px #92254726;
+  box-shadow: 0 3px 10px #133f4226;
 }
 #transfer-mock .profile-popup.binder-profile [data-meta],
 #transfer-mock .profile-popup.binder-profile .profile-record-meta {
   color: var(--profile-muted);
 }
 #transfer-mock .profile-popup.binder-profile .lead-brief {
-  background: var(--profile-rose);
+  background: var(--profile-soft);
   border-color: var(--profile-line);
   border-left: 4px solid var(--profile-gold);
 }
 #transfer-mock .profile-popup.binder-profile .lead-brief h3,
 #transfer-mock .profile-popup.binder-profile .binder-pages h3 {
-  color: var(--profile-garnet);
+  color: var(--profile-accent);
 }
 #transfer-mock .profile-popup.binder-profile .lead-brief [data-open-team-notes],
 #transfer-mock .profile-popup.binder-profile [data-header-save] {
-  background: var(--profile-garnet);
-  border-color: var(--profile-garnet);
+  background: var(--profile-accent);
+  border-color: var(--profile-accent);
   color: #fff;
 }
 #transfer-mock .profile-popup.binder-profile .player-workspace-nav {
@@ -50,10 +50,10 @@
   color: var(--profile-ink);
 }
 #transfer-mock .profile-popup.binder-profile .player-workspace-nav button[aria-current=location] {
-  background: var(--profile-garnet) !important;
-  color: #fff !important;
-  border-color: var(--profile-garnet);
-  box-shadow: none;
+  background: var(--profile-soft) !important;
+  color: var(--profile-ink) !important;
+  border-color: var(--profile-accent);
+  box-shadow: inset 3px 0 var(--profile-gold);
 }
 #transfer-mock .profile-popup.binder-profile .binder-pages,
 #transfer-mock .profile-popup.binder-profile .player-workspace-body > .profile-fold {
@@ -65,7 +65,7 @@
 #transfer-mock .profile-popup.binder-profile input:not([type=checkbox]):not([type=radio]):not([type=file]),
 #transfer-mock .profile-popup.binder-profile select,
 #transfer-mock .profile-popup.binder-profile textarea {
-  background: #fffdfb !important;
+  background: #fffdf6 !important;
   border: 1px solid var(--profile-line) !important;
   border-radius: 6px !important;
   padding: 7px 9px !important;
@@ -74,7 +74,7 @@
 #transfer-mock .profile-popup.binder-profile input:focus,
 #transfer-mock .profile-popup.binder-profile select:focus,
 #transfer-mock .profile-popup.binder-profile textarea:focus {
-  outline: 2px solid var(--profile-garnet);
+  outline: 2px solid var(--profile-accent);
   outline-offset: 2px;
   box-shadow: none !important;
 }
@@ -94,7 +94,7 @@
 #transfer-mock .profile-popup.binder-profile [data-header-cancel][hidden],
 #transfer-mock .profile-popup.binder-profile .profile-edit-mode,
 #transfer-mock .profile-popup.binder-profile .binder-save [data-binder-cancel] {display: none !important;}
-#transfer-mock .profile-popup.binder-profile .binder-save {min-height: 24px; color: var(--profile-garnet);}
+#transfer-mock .profile-popup.binder-profile .binder-save {min-height: 24px; color: var(--profile-accent);}
 #transfer-mock .profile-popup.binder-profile .profile-categories {background: var(--profile-paper); border-color: var(--profile-line);}
 #transfer-mock .profile-popup.binder-profile .profile-record-meta {background: var(--profile-paper); border-color: var(--profile-line);}
 @media (max-width: 650px) {
@@ -103,3 +103,31 @@
   #transfer-mock .profile-popup.binder-profile [data-header-cancel],
   #transfer-mock .profile-popup.binder-profile [data-header-save] {min-height: 40px;}
 }
+
+/* Scope above legacy inline rules so every tab uses the same palette. */
+#transfer-mock .profile-popup.binder-profile {font-family:'Source Sans 3',Arial,sans-serif;}
+#transfer-mock .profile-popup.binder-profile :is(h2,h3,h4){color:var(--profile-ink);font-family:'Source Sans 3',Arial,sans-serif;font-weight:600;}
+#transfer-mock .profile-popup.binder-profile :is(.binder-field>[data-binder-display],.profile-fold-body){color:var(--profile-ink);}
+#transfer-mock .profile-popup.binder-profile .workspace-avatar{box-shadow:none;}
+#transfer-mock .profile-popup.binder-profile .lead-brief{background:var(--profile-soft);border-color:var(--profile-line);border-left-color:var(--profile-gold);}
+#transfer-mock .profile-popup.binder-profile :is([data-clear-alts],[data-profile-group],.followup-profile,.profile-group,.mailbox-summary){background:var(--profile-paper)!important;border-color:var(--profile-line)!important;}
+#transfer-mock .profile-popup.binder-profile .alt-account-editor{background:#edf2e9;border-color:#c7d3c7;}
+#transfer-mock .profile-popup.binder-profile :is(.photo-upload,[data-binder-add-alias],[data-add-link],.transfer-group-save,[data-save-alt],.profile-edit-button){background:var(--profile-accent)!important;border-color:var(--profile-accent)!important;color:#fffdf6!important;}
+#transfer-mock .profile-popup.binder-profile :is([data-start-alt],[data-remove-photo],[data-cancel-alt-link],.profile-ping,.profile-group button,.binder-save button,.section-edit-toggle){background:var(--profile-side);border-color:var(--profile-line);color:var(--profile-ink);}
+#transfer-mock .profile-popup.binder-profile :is(.workspace-alias-link,.workspace-note-composer>summary,.profile-letter button,.profile-group summary,.profile-question-row button){color:var(--profile-accent);}
+#transfer-mock .profile-popup.binder-profile :is(.binder-alias-pill,.workspace-aliases>span){background:var(--profile-soft);color:var(--profile-ink);}
+#transfer-mock .profile-popup.binder-profile .binder-alias-pill button{color:var(--profile-ink);}
+#transfer-mock .profile-popup.binder-profile .event{border-color:#b6c6b8;color:var(--profile-ink);}
+#transfer-mock .profile-popup.binder-profile .event b{color:var(--profile-accent);}
+#transfer-mock .profile-popup.binder-profile .workspace-section-selected{outline-color:var(--profile-gold);background:var(--profile-side)!important;}
+#transfer-mock .profile-popup.binder-profile :is(.binder-photo-controls,.profile-notes-bottom,.facts){border-color:var(--profile-line);}
+#transfer-mock .profile-popup.binder-profile select:not([multiple]):not([size]){background-color:var(--profile-paper)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23133f42' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(to left,#e8ede3 0,#e8ede3 36px,transparent 36px)!important;border-color:var(--profile-line)!important;padding-right:44px!important;}
+#transfer-mock .profile-popup.binder-profile select :is(option,optgroup){background:var(--profile-paper);color:var(--profile-ink);}
+#transfer-mock .profile-popup.binder-profile .binder-field:has(select) [data-binder-display]::after{border-color:var(--profile-ink);}
+#transfer-mock .profile-popup.binder-profile .binder-field:has(select) [data-binder-display]:hover{border-color:var(--profile-accent);background:var(--profile-soft);}
+#transfer-mock .profile-popup.binder-profile :is(input,select,textarea):focus{border-color:var(--profile-accent)!important;outline-color:var(--profile-gold)!important;}
+#transfer-mock .profile-popup.binder-profile button:focus-visible{outline-color:var(--profile-gold)!important;}
+#transfer-mock .profile-popup.binder-profile :is([data-note],[data-add-previous-name]){background:var(--profile-accent)!important;border-color:var(--profile-accent)!important;color:var(--profile-paper)!important;}
+#transfer-mock .profile-popup.binder-profile .mailbox-tabs{border-color:var(--profile-line);}
+#transfer-mock .profile-popup.binder-profile .mailbox-tabs button{color:var(--profile-muted);}
+#transfer-mock .profile-popup.binder-profile .mailbox-tabs button[aria-pressed=true]{color:var(--profile-accent);box-shadow:inset 0 -2px var(--profile-gold);}
