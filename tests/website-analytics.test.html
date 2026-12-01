@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Website analytics regression checks</title><h1>Analytics regression checks</h1><pre id="results">Running…</pre><script type="module">
+import {completionRate,trafficChart} from '../website-analytics.mjs';
+const source=await fetch('./website-tracker-source.js').then(r=>r.text());
+const tests=[];const check=(name,fn)=>{try{fn();tests.push('PASS '+name);}catch(e){tests.push('FAIL '+name+': '+e.message);}};
+const assert=(test,message='Assertion failed')=>{if(!test)throw Error(message);};
+function harness({host='join1616.com',dnt=false,gpc=false,blocked=false,referrer='https://discord.com/channels/private',path='/application.html',search='?lang=fr&code=PRIVATE'}={}){
+ const requests=[],stores=[new Map(),new Map()],events={};let time=Date.now();
+ const storage=m=>({getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v)});
+ const win={};for(const [i,key] of ['localStorage','sessionStorage'].entries())Object.defineProperty(win,key,{get(){if(blocked)throw Error('Storage blocked');return storage(stores[i]);}});
+ const run=()=>new Function('window','document','location','navigator','crypto','fetch','Date',source)(win,{referrer,addEventListener:(name,fn)=>events[name]=fn},{hostname:host,pathname:path,search},{doNotTrack:dnt?'1':'0',globalPrivacyControl:gpc},crypto,async(url,init)=>{requests.push(JSON.parse(init.body).event_data);return {ok:true};},class extends Date{static now(){return time;}});
+ run();return {win,requests,stores,run,events,advance:ms=>time+=ms};
+}
+check('No zero-denominator completion rate',()=>assert(completionRate({starts:0,completedVisits:0})===null));
+check('Completion rate uses starts and successful visits',()=>assert(completionRate({starts:8,completedVisits:2})===25));
+check('Empty chart is readable and populated chart escapes labels',()=>{assert(trafficChart([]).includes('No daily data'));assert(!trafficChart([{date:'<script>',visits:2,applications:1}]).includes('<script>'));});
+check('Page view sends only approved anonymous fields',()=>{const h=harness();assert(h.requests.length===1);const e=h.requests[0];assert(e.language==='fr'&&e.source==='discord');assert(Object.keys(e).sort().join(',')==='event,id,language,page,session,source,visitor');assert(!JSON.stringify(e).includes('PRIVATE'));});
+check('DNT, GPC, and local preview do not send events',()=>{assert(harness({dnt:true}).requests.length===0);assert(harness({gpc:true}).requests.length===0);assert(harness({host:'localhost'}).requests.length===0);});
+check('Blocked browser storage does not break tracking or forms',()=>assert(harness({blocked:true}).requests.length===1));
+check('Refresh keeps browser and session IDs',()=>{const h=harness();h.run();assert(h.requests.length===2);assert(h.requests[0].visitor===h.requests[1].visitor&&h.requests[0].session===h.requests[1].session);});
+check('Repeat start and completion clicks are counted once per visit',()=>{const h=harness();for(let i=0;i<3;i++){h.win.frontierAnalytics.track('application_start');h.win.frontierAnalytics.track('application_submitted');}assert(h.requests.filter(r=>r.event==='application_start').length===1);assert(h.requests.filter(r=>r.event==='application_submitted').length===1);});
+check('New visit starts after 30 minutes',()=>{const h=harness();const first=h.requests[0];h.advance(31*60000);h.win.frontierAnalytics.track('application_start');assert(h.requests[1].session!==first.session&&h.requests[1].visitor===first.visitor);});
+check('Browser ID expires after 30 days',()=>{const h=harness();h.advance(31*86400000);h.run();assert(h.requests[1].visitor!==h.requests[0].visitor);});
+check('Unknown events and private extras are ignored',()=>{const h=harness();h.win.frontierAnalytics.track('secret',{name:'PRIVATE'});h.win.frontierAnalytics.track('language_selected',{language:'ar',code:'PRIVATE'});assert(h.requests.length===2&&!JSON.stringify(h.requests).includes('PRIVATE'));});
+check('Status mode records a lookup without copying its query',()=>{const h=harness({search:'?mode=lookup&code=PRIVATE'});assert(h.requests.some(e=>e.event==='application_lookup'));assert(!JSON.stringify(h.requests).includes('PRIVATE'));});
+document.querySelector('#results').textContent=tests.join('\n')+'\n\n'+tests.filter(t=>t.startsWith('PASS')).length+'/'+tests.length+' passed';
+</script>

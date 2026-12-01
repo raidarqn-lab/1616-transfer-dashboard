@@ -1,0 +1,43 @@
+#transfer-mock .frontier-analytics{padding:clamp(18px,3vw,38px);color:#353b35;background:#f8f2e6;min-width:0}
+#transfer-mock .frontier-analytics[hidden]{display:none!important}
+#transfer-mock .analytics-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;border-bottom:1px solid #c9b594;padding-bottom:22px}
+#transfer-mock .analytics-eyebrow{font-size:12px!important;font-weight:700;letter-spacing:2px;color:#8d632c}
+#transfer-mock .analytics-heading h1{font-family:'Bungee',Georgia,serif;font-size:clamp(26px,3vw,38px);line-height:1.2;margin:8px 0;color:#174f52}
+#transfer-mock .frontier-analytics p{font-size:14px;line-height:1.55;margin:8px 0;color:#675f50}
+#transfer-mock .frontier-analytics a{color:#17585c}
+#transfer-mock .analytics-controls{display:flex;align-items:end;gap:12px}
+#transfer-mock .analytics-controls label{font-size:14px;font-weight:600}
+#transfer-mock .analytics-controls select{display:block;margin-top:7px;min-width:150px}
+#transfer-mock .analytics-controls select,#transfer-mock .analytics-controls button{background:#fffaf0;color:#174f52;border:1px solid #a99470;border-radius:6px;padding:10px 13px;min-height:44px;font:inherit}
+#transfer-mock .analytics-controls button{background:#17585c;color:#fff7e6}
+#transfer-mock .analytics-status{min-height:24px;padding-top:12px}
+#transfer-mock .analytics-status[data-error=true]{color:#a03028}
+#transfer-mock .analytics-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0}
+#transfer-mock .analytics-metrics article,#transfer-mock .analytics-chart,#transfer-mock .analytics-columns article{padding:22px;background:#fffaf0;border:1px solid #d5c7af;border-radius:10px;box-shadow:0 3px 10px #594b2a06;min-width:0}
+#transfer-mock .analytics-metrics span{font-size:14px;font-weight:700}
+#transfer-mock .analytics-metrics strong{display:block;font-size:38px;line-height:1.3;color:#17585c;margin-top:8px;font-variant-numeric:tabular-nums}
+#transfer-mock .analytics-metrics p{font-size:13px}
+#transfer-mock .frontier-analytics h2{font-size:20px;margin:0 0 7px;color:#174f52}
+#transfer-mock .analytics-chart header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+#transfer-mock .analytics-chart svg{width:100%;height:auto;display:block;margin:16px 0}
+#transfer-mock .analytics-chart svg text{font:12px Arial,sans-serif;fill:#675f50}
+#transfer-mock .analytics-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+#transfer-mock .analytics-legend span:before{content:'';display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;background:#c89845}
+#transfer-mock .analytics-legend .analytics-teal:before{background:#17585c;height:3px;vertical-align:middle}
+#transfer-mock .analytics-chart summary{cursor:pointer;font-size:14px;color:#17585c;padding:10px 0}
+#transfer-mock .analytics-table-scroll{overflow:auto}
+#transfer-mock .analytics-table-scroll table{width:100%;border-collapse:collapse;font-size:14px}
+#transfer-mock .analytics-table-scroll th,#transfer-mock .analytics-table-scroll td{padding:10px;text-align:left;border-bottom:1px solid #e4d9c6;white-space:nowrap}
+#transfer-mock .analytics-columns{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:16px;margin-top:20px}
+#transfer-mock .analytics-breakdown{list-style:none;padding:0;margin:20px 0 0}
+#transfer-mock .analytics-breakdown li{margin:0 0 16px}
+#transfer-mock .analytics-breakdown li>div{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px}
+#transfer-mock .analytics-meter{display:block;height:6px;background:#eee4d2;border-radius:4px;overflow:hidden}
+#transfer-mock .analytics-meter i{display:block;background:#b88b3e;height:100%}
+#transfer-mock .analytics-journey{margin:14px 0}
+#transfer-mock .analytics-journey div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e7ddcc;font-size:14px}
+#transfer-mock .analytics-journey dd{font-weight:700;color:#17585c;margin:0}
+#transfer-mock .analytics-empty{padding:20px;background:#efe5d1;border-left:3px solid #b88b3e;border-radius:4px;margin:18px 0}
+#transfer-mock .analytics-footnote{margin-top:20px!important;font-size:13px!important}
+@media(max-width:1050px){#transfer-mock .analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#transfer-mock .analytics-columns{grid-template-columns:1fr 1fr}#transfer-mock .analytics-columns article:last-child{grid-column:1/-1}}
+@media(max-width:600px){#transfer-mock .analytics-columns{grid-template-columns:1fr}#transfer-mock .analytics-metrics{gap:10px}#transfer-mock .analytics-metrics article{padding:15px}#transfer-mock .analytics-metrics strong{font-size:30px}#transfer-mock .analytics-chart{padding:15px}}

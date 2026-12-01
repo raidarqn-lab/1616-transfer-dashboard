@@ -1868,11 +1868,20 @@ const welcomeDesk=installAllianceWelcome({host:content,user:LIVE.user,visible:()
 const welcomeOriginalRender=render;
 render=function(){welcomeOriginalRender();welcomeNav.hidden=BOOT.role!=='admin'||previewRole!=='admin';if(view==='welcome')q('.split').hidden=true;welcomeDesk.render();};
 
+const analyticsStyle=document.createElement('link');analyticsStyle.rel='stylesheet';analyticsStyle.href='./website-analytics.css?v=20261201';document.head.append(analyticsStyle);
+const {installWebsiteAnalytics}=await import('./website-analytics.mjs?v=20261201');
+const analyticsNav=document.createElement('button');analyticsNav.dataset.view='analytics';analyticsNav.innerHTML='<i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>Analytics</span>';analyticsNav.setAttribute('aria-label','Website analytics · Admin only');analyticsNav.setAttribute('data-tooltip','Website analytics · Admin only');
+rail.querySelector('[data-view="overview"]').after(analyticsNav);
+analyticsNav.onclick=()=>{if(BOOT.role!=='admin'||previewRole!=='admin')return;view='analytics';closeProfile();render();remember();};
+const analyticsDesk=installWebsiteAnalytics({host:content,user:LIVE.user,visible:()=>view==='analytics',authorized:()=>BOOT.role==='admin'&&previewRole==='admin'});
+const analyticsOriginalRender=render;
+render=function(){if(view==='analytics'&&(BOOT.role!=='admin'||previewRole!=='admin'))view='overview';analyticsOriginalRender();analyticsNav.hidden=BOOT.role!=='admin'||previewRole!=='admin';if(view==='analytics')q('.split').hidden=true;analyticsDesk.render();};
+
 const toolkitAutomationNote=document.createElement('p');toolkitAutomationNote.className='toolkit-automation-note';toolkitAutomationNote.setAttribute('role','status');q('[data-shared-seat-overview]').append(toolkitAutomationNote);
 const toolkitIdle=()=>!document.hidden&&liveReady&&!liveSaving&&!liveFailed&&!liveRefreshing&&['admin','lead'].includes(previewRole)&&profile.hidden&&q('.confirm-shade').hidden&&pingLayer.hidden&&memberSettingsShade.hidden&&ownerShade.hidden&&!prospectLookup.open&&!prospectGroups.isOpen()&&!seatSandbox.isOpen()&&!liveResetDialog.open&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!liveItems().some(([kind,key,value])=>liveBaseline.get(kind+':'+key)?.text!==liveComparable(value));
 const automaticToolkitChecks=createAutomaticToolkitChecks({canRun:toolkitIdle,request:()=>LIVE.api('applicants.toolkit.check',{transactionId:crypto.randomUUID()}),onSaved:()=>liveRefresh(),onStatus:message=>{toolkitAutomationNote.textContent=message;}});
 setInterval(automaticToolkitChecks,60000);
-applyLiveSnapshot(BOOT);if(location.hash==='#organization'||location.hash==='#welcome'&&BOOT.role==='admin'){view=location.hash.slice(1);render();}liveReady=true;document.getElementById('live-loading').remove();document.body.classList.add('live-ready');void automaticToolkitChecks();
+applyLiveSnapshot(BOOT);if(location.hash==='#organization'||['#welcome','#analytics'].includes(location.hash)&&BOOT.role==='admin'){view=location.hash.slice(1);render();}liveReady=true;document.getElementById('live-loading').remove();document.body.classList.add('live-ready');void automaticToolkitChecks();
 setInterval(()=>{if(!document.hidden&&memberSettingsShade.hidden&&ownerShade.hidden&&!prospectLookup.open&&!prospectGroups.isOpen()&&!seatSandbox.isOpen()&&!seatSandbox.isBusy()&&!liveResetDialog.open&&!liveSaving&&!liveFailed&&profile.hidden&&q('.confirm-shade').hidden&&pingLayer.hidden&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))liveRefresh();},180000);
 
 })().catch(error=>{document.getElementById('live-loading').textContent='Unable to load the live portal: '+error.message;});
