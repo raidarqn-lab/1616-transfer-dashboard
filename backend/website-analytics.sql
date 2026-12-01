@@ -62,8 +62,8 @@ begin
  end if;
  if coalesce(args->>'days','') not in ('1','7','30','90') then return '{"error":"Choose a valid date range"}';end if;
  days_:=(args->>'days')::integer;
- start_day:=(until_ at time zone 'America/Vancouver')::date-(days_-1);
- since_:=start_day::timestamp at time zone 'America/Vancouver';
+ start_day:=((until_ at time zone 'America/Los_Angeles')+interval '5 hours')::date-(days_-1);
+ since_:=(start_day::timestamp-interval '5 hours') at time zone 'America/Los_Angeles';
  select started_at into started_ from transfer_private.website_analytics_config where singleton;
  with e as (select * from transfer_private.website_events where occurred_at>=since_ and occurred_at<=until_),
  starts as (select distinct session_id from e where event='application_start')
@@ -76,11 +76,11 @@ begin
  -- Received applications are authoritative saved rows, not browser reports.
  result:=result||jsonb_build_object('applicationsReceived',(select count(*) from transfer_private.applications
  where created_at>=since_ and created_at<=until_ and coalesce(payload->>'transferWindow',payload->>'applicationSeason',payload->>'season','5')='5'));
- with dates as(select generate_series(start_day::timestamp,(until_ at time zone 'America/Vancouver')::date::timestamp,interval '1 day')::date as date_key),
- e as(select (occurred_at at time zone 'America/Vancouver')::date as date_key,count(distinct session_id) visits,count(distinct visitor_id) visitors,
+ with dates as(select generate_series(start_day::timestamp,((until_ at time zone 'America/Los_Angeles')+interval '5 hours')::date::timestamp,interval '1 day')::date as date_key),
+ e as(select ((occurred_at at time zone 'America/Los_Angeles')+interval '5 hours')::date as date_key,count(distinct session_id) visits,count(distinct visitor_id) visitors,
  count(distinct session_id) filter(where event='application_start') starts from transfer_private.website_events
  where occurred_at>=since_ and occurred_at<=until_ group by 1),
- a as(select (created_at at time zone 'America/Vancouver')::date as date_key,count(*) applications from transfer_private.applications
+ a as(select ((created_at at time zone 'America/Los_Angeles')+interval '5 hours')::date as date_key,count(*) applications from transfer_private.applications
  where created_at>=since_ and created_at<=until_ and coalesce(payload->>'transferWindow',payload->>'applicationSeason',payload->>'season','5')='5' group by 1)
  select jsonb_agg(jsonb_build_object('date',d.date_key,'visits',coalesce(e.visits,0),'visitors',coalesce(e.visitors,0),'starts',coalesce(e.starts,0),'applications',coalesce(a.applications,0)) order by d.date_key)
  into daily from dates d left join e using(date_key) left join a using(date_key);
@@ -93,7 +93,7 @@ begin
  where occurred_at>=since_ and occurred_at<=until_ order by session_id,occurred_at),
  counts as(select source,count(*) visits from selected group by source)
  select coalesce(jsonb_agg(to_jsonb(counts) order by visits desc,source),'[]') into sources_ from counts;
- return jsonb_build_object('ok',true,'days',days_,'timezone','America/Vancouver','from',since_,'to',until_,
+ return jsonb_build_object('ok',true,'days',days_,'timezone','server','serverDayBoundary','19:00 America/Los_Angeles','from',since_,'to',until_,
  'trackingSince',started_,'totals',result,'daily',daily,'languages',languages_,'sources',sources_);
 end $$;
 revoke all on function transfer_private.website_analytics_report(jsonb) from public,anon,authenticated;
