@@ -1,6 +1,6 @@
 # Website analytics rollout
 
-Status: prepared, not activated. The Supabase dashboard requires sign-in before the migration and database assertions can run.
+Database migration installed and rollback-only assertions passed in production on 2026-12-01. Client publication follows this migration; use the checks below for future rollouts.
 
 ## Deployment order
 
@@ -24,7 +24,7 @@ Status: prepared, not activated. The Supabase dashboard requires sign-in before 
 
 - Browser harness: 12 passing checks covering privacy signals, blocked storage, expiry, session renewal, deduplication, allowlisted payloads, lookup-code exclusion, chart escaping, and zero-denominator completion rates.
 - Desktop and 390px mobile preview inspected; date changes, empty states, and connection errors exercised with clearly labelled synthetic fixtures.
-- Both SQL files parsed as SQL and PL/pgSQL with pglast 7.25. Database assertions and live end-to-end checks remain pending sign-in.
+- Both SQL files parsed as SQL and PL/pgSQL with pglast 7.25. Database assertions also passed in production on 2026-12-01; all synthetic fixtures rolled back. Live client checks follow publication.
 
 Serve the repository locally and open `tests/website-analytics.test.html` for the browser harness or `tests/website-analytics-preview.html` for a synthetic design preview. The preview never calls the live analytics endpoint.
 
