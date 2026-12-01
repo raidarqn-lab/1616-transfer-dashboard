@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Website analytics regression checks</title><h1>Analytics regression checks</h1><pre id="results">Running…</pre><script type="module">
-import {completionRate,trafficChart} from '../website-analytics.mjs';
+import {completionRate,trafficChart,analyticsServerDate} from '../website-analytics.mjs';
 const source=await fetch('./website-tracker-source.js').then(r=>r.text());
 const tests=[];const check=(name,fn)=>{try{fn();tests.push('PASS '+name);}catch(e){tests.push('FAIL '+name+': '+e.message);}};
 const assert=(test,message='Assertion failed')=>{if(!test)throw Error(message);};
@@ -10,6 +10,8 @@ function harness({host='join1616.com',dnt=false,gpc=false,blocked=false,referrer
  const run=()=>new Function('window','document','location','navigator','crypto','fetch','Date',source)(win,{referrer,addEventListener:(name,fn)=>events[name]=fn},{hostname:host,pathname:path,search},{doNotTrack:dnt?'1':'0',globalPrivacyControl:gpc},crypto,async(url,init)=>{requests.push(JSON.parse(init.body).event_data);return {ok:true};},class extends Date{static now(){return time;}});
  run();return {win,requests,stores,run,events,advance:ms=>time+=ms};
 }
+check('Winter server midnight is 19:00 Pacific',()=>{assert(analyticsServerDate('2026-12-02T02:59:59Z').toISOString()==='2026-12-01T23:59:59.000Z');assert(analyticsServerDate('2026-12-02T03:00:00Z').toISOString()==='2026-12-02T00:00:00.000Z');});
+check('Summer server midnight stays 19:00 Pacific',()=>{assert(analyticsServerDate('2026-07-02T01:59:59Z').toISOString()==='2026-07-01T23:59:59.000Z');assert(analyticsServerDate('2026-07-02T02:00:00Z').toISOString()==='2026-07-02T00:00:00.000Z');});
 check('No zero-denominator completion rate',()=>assert(completionRate({starts:0,completedVisits:0})===null));
 check('Completion rate uses starts and successful visits',()=>assert(completionRate({starts:8,completedVisits:2})===25));
 check('Empty chart is readable and populated chart escapes labels',()=>{assert(trafficChart([]).includes('No daily data'));assert(!trafficChart([{date:'<script>',visits:2,applications:1}]).includes('<script>'));});

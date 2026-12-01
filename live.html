@@ -1869,7 +1869,7 @@ const welcomeOriginalRender=render;
 render=function(){welcomeOriginalRender();welcomeNav.hidden=BOOT.role!=='admin'||previewRole!=='admin';if(view==='welcome')q('.split').hidden=true;welcomeDesk.render();};
 
 const analyticsStyle=document.createElement('link');analyticsStyle.rel='stylesheet';analyticsStyle.href='./website-analytics.css?v=20261201';document.head.append(analyticsStyle);
-const {installWebsiteAnalytics}=await import('./website-analytics.mjs?v=20261201');
+const {installWebsiteAnalytics}=await import('./website-analytics.mjs?v=20261201-server-time');
 const analyticsNav=document.createElement('button');analyticsNav.dataset.view='analytics';analyticsNav.innerHTML='<i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>Analytics</span>';analyticsNav.setAttribute('aria-label','Website analytics · Admin only');analyticsNav.setAttribute('data-tooltip','Website analytics · Admin only');
 rail.querySelector('[data-view="overview"]').after(analyticsNav);
 analyticsNav.onclick=()=>{if(BOOT.role!=='admin'||previewRole!=='admin')return;view='analytics';closeProfile();render();remember();};

@@ -11,6 +11,10 @@ Database migration installed and rollback-only assertions passed in production o
 5. Check the live owner account: Analytics opens, date ranges and refresh work, and switching tabs preserves the existing applicant filters. A non-owner account must not access the report.
 6. Check a normal public page visit and language choice. Do not create test applications in production. Confirm the daily report receives the visit; exact unique human counts are not claimed.
 
+## Server time
+
+Analytics matches Frontier Desk’s server clock: Pacific wall time plus five hours. Server midnight is 19:00 America/Los_Angeles throughout the year. Date ranges, daily grouping, the tracking-start date, and the updated timestamp use this convention. Existing UTC event timestamps remain unchanged. Apply `backend/website-analytics-server-time.sql` to an already installed analytics database.
+
 ## Counting and privacy
 
 - Visits use session storage and reset after 30 minutes without a recorded event. Separate browser tabs can count separately.
