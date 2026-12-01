@@ -131,3 +131,6 @@
 #transfer-mock .profile-popup.binder-profile .mailbox-tabs{border-color:var(--profile-line);}
 #transfer-mock .profile-popup.binder-profile .mailbox-tabs button{color:var(--profile-muted);}
 #transfer-mock .profile-popup.binder-profile .mailbox-tabs button[aria-pressed=true]{color:var(--profile-accent);box-shadow:inset 0 -2px var(--profile-gold);}
+/* Keep uploaded portraits and initials inside the same circular frame. */
+#transfer-mock .profile-popup.binder-profile .workspace-avatar{width:84px;height:84px;min-width:84px;flex:0 0 84px;border-radius:50%;overflow:hidden;aspect-ratio:1;}
+#transfer-mock .profile-popup.binder-profile .workspace-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;}
