@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" fill="none">
+<style>
+.engine{animation:roll .6s ease-in-out infinite alternate;transform-origin:240px 150px}.wheel{transform-box:fill-box;transform-origin:center;animation:spin 1s linear infinite}.smoke{animation:puff 2.6s ease-out infinite;transform-origin:330px 45px}.smoke.b{animation-delay:-.85s}.smoke.c{animation-delay:-1.7s}.sleepers{animation:track .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes roll{to{transform:translateY(-1.7px) rotate(.2deg)}}@keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.35)}15%{opacity:.5}100%{opacity:0;transform:translate(-85px,-28px) scale(1.45)}}@keyframes track{to{transform:translateX(-32px)}}@media(prefers-reduced-motion:reduce){.engine,.wheel,.smoke,.sleepers{animation:none}.smoke{opacity:.25}.smoke.b,.smoke.c{display:none}}
+</style>
+<defs><clipPath id="track"><rect x="20" y="167" width="440" height="20" rx="8"/></clipPath></defs>
+<path d="M35 153h410" stroke="#ded8ca"/>
+<path d="m55 147 35-30 32 30m245 0 34-35 37 35" stroke="#ded8ca" stroke-width="2"/>
+<g fill="#647270"><circle class="smoke" cx="331" cy="49" r="15"/><circle class="smoke b" cx="331" cy="49" r="15"/><circle class="smoke c" cx="331" cy="49" r="15"/></g>
+<g clip-path="url(#track)" stroke="#cf9b3d" stroke-width="5"><path class="sleepers" d="M20 176h16m16 0h16m16 0h16m16 0h16m16 0h16m16 0h16m16 0h16m16 0h16m16 0h16m16 0h16m16 0h16m16 0h16m16 0h16m16 0h16m16 0h16"/></g>
+<path d="M24 169h432" stroke="#133f42" stroke-width="3" stroke-linecap="round"/>
+<g class="engine" stroke="#133f42" stroke-width="3" stroke-linejoin="round">
+<path d="M89 135h97"/><rect x="55" y="94" width="115" height="53" rx="5" fill="#cf9b3d"/><path d="M51 94h123v-8H51z" fill="#133f42"/>
+<path d="M69 102h17v18H69zm29 0h17v18H98zm29 0h17v18h-17z" fill="#f7f3e9" stroke-width="2"/>
+<path d="M55 130h115" stroke="#a87926" stroke-width="2"/>
+<path d="M197 79h69v68h-69z" fill="#cf9b3d"/><path d="M190 79h83v-9h-83z" fill="#133f42"/>
+<rect x="210" y="90" width="38" height="26" rx="3" fill="#fffdf6"/>
+<path d="M264 103h88a16 16 0 0 1 16 16v22H264z" fill="#133f42"/>
+<path d="M320 102V71h23v31" fill="#cf9b3d"/><path d="M315 70h33v-9h-33z" fill="#133f42"/>
+<path d="M283 103V91h18v12" fill="#cf9b3d"/><path d="M185 144h190v9H185z" fill="#cf9b3d"/>
+<path d="m374 139 25 22h-25z" fill="#cf9b3d"/><circle cx="371" cy="117" r="7" fill="#f2cf7e"/>
+<path d="M270 109v25m78-25v25" stroke="#cf9b3d" stroke-width="2"/>
+<text x="309" y="128" text-anchor="middle" fill="#f2cf7e" stroke="none" font-family="Georgia,serif" font-size="14" font-weight="bold">1616</text>
+<g class="wheel"><circle cx="79" cy="153" r="14" fill="#133f42"/><circle cx="79" cy="153" r="9" stroke="#cf9b3d" stroke-width="2"/><path d="M70 153h18m-9-9v18" stroke="#cf9b3d" stroke-width="2"/></g>
+<g class="wheel"><circle cx="146" cy="153" r="14" fill="#133f42"/><circle cx="146" cy="153" r="9" stroke="#cf9b3d" stroke-width="2"/><path d="M137 153h18m-9-9v18" stroke="#cf9b3d" stroke-width="2"/></g>
+<g class="wheel"><circle cx="223" cy="149" r="19" fill="#133f42"/><circle cx="223" cy="149" r="13" stroke="#cf9b3d" stroke-width="2"/><path d="M210 149h26m-13-13v26m-9-22 18 18m0-18-18 18" stroke="#cf9b3d" stroke-width="2"/></g>
+<g class="wheel"><circle cx="278" cy="149" r="19" fill="#133f42"/><circle cx="278" cy="149" r="13" stroke="#cf9b3d" stroke-width="2"/><path d="M265 149h26m-13-13v26m-9-22 18 18m0-18-18 18" stroke="#cf9b3d" stroke-width="2"/></g>
+<g class="wheel"><circle cx="347" cy="155" r="12" fill="#133f42"/><path d="M339 155h16m-8-8v16" stroke="#cf9b3d" stroke-width="2"/></g>
+<path d="M223 149h55" stroke="#fffdf6" stroke-width="4" stroke-linecap="round"/>
+</g></svg>
