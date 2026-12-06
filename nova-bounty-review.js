@@ -1,4 +1,4 @@
-import {drawMembers} from './alliance-members.mjs?v=directory-20261206-photos';
+import {drawMembers,saveMemberRank} from './alliance-members.mjs?v=directory-20261206-ranks';
 import {membershipLabels} from './player-membership.js?v=20261004';
 import {renderPlayerContributions} from './season-contributions.js?v=20261028b';
 import {renderScreenshotLaneEvidence} from './screenshot-lanes.js?v=lanes-20261004';
@@ -439,7 +439,7 @@ function drawRoster(players,results){
  document.querySelector('.directory-panel')?.classList.toggle('roster-members-panel',rosterMetric==='members');
  const controls=el('div');controls.className='roster-controls';
  for(const [metric,label] of (duelOnly?[['vs','Alliance Duel / VS']]:[['members','Members'],['vs','Alliance Duel / VS'],['donations','Alliance Donations']])){const b=el('button',label);b.className=metric===rosterMetric?'active':'';b.onclick=()=>{rosterMetric=metric;results.replaceChildren();drawRoster(allPlayers,results);};controls.append(b);}
- if(rosterMetric==='members'){$('directory-status').textContent='';drawMembers(allPlayers,results,{element:el,openProfile:showDirectoryProfile,tabs:controls});return;}
+ if(rosterMetric==='members'){$('directory-status').textContent='';drawMembers(allPlayers,results,{element:el,openProfile:showDirectoryProfile,tabs:controls,saveRank:async(member,rank)=>{const saved=await saveMemberRank(member,rank,call);directoryCache.clear();profileCache.clear();candidateCache.clear();matchingRequest++;return saved;}});return;}
  const label=el('label','Week of '),date=el('input');date.type='date';date.value=rosterWeek;date.onchange=()=>{if(date.value){rosterWeek=mondayOf(date.value+'T00:00:00Z');searchDirectory();}};label.append(date);controls.append(label);const reports=el('button','Player reports');reports.type='button';reports.onclick=()=>{let picker=results.querySelector('.roster-report-picker');if(picker){picker.remove();return;}picker=el('div');picker.className='roster-report-picker';const select=el('select');select.setAttribute('aria-label','Player for report');for(const p of allPlayers){const option=el('option',p.name);option.value=p.key;select.append(option);}const open=el('button','Open report');open.onclick=()=>showDirectoryProfile(allPlayers.find(p=>String(p.key)===select.value),'reports');picker.append(el('span','Choose a player to chart their actual scores'),select,open);controls.after(picker);};controls.append(reports);results.append(controls);players=allPlayers.filter(p=>rosterMatches(p,prefs.filter));
  if(rosterMetric==='donations'){
   results.append(el('p','Weekly donation minimum: 35,000 points (5,000 × 7). Submit the weekly ranking screenshot before reset. Green: at or above target · Red: below target · —: not confirmed.'));

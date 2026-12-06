@@ -14,3 +14,33 @@ test('rank filtering and sorting keep unknown values separate and preserve names
   assert.equal(selectMembers(rows, {query: 'mittens'})[0].name, 'ᓚᘏᗢMittens');
   assert.equal(selectMembers(rows, {rank: 'R1'}).length, 0);
 });
+
+test('rank save changes only rank with the latest revision and preserves the member on failure', async () => {
+  const {saveMemberRank} = await import('../alliance-members.mjs');
+  const player = member('Officer', {allianceRank: 'R3', power: 123});
+  const calls = [];
+  const saved = await saveMemberRank(player, 'R4', async request => {
+    calls.push(request);
+    return request.profileOperation === 'save'
+      ? {details: {...player, allianceRank: 'R4'}} : {details: {...player}, revision: 42};
+  });
+  assert.equal(saved.allianceRank, 'R4');
+  assert.equal(player.allianceRank, 'R3');
+  assert.deepEqual(calls[1], {action: 'profile', profileOperation: 'save', playerKey: 'Officer', expectedRevision: 42, confirmed: true, changes: {allianceRank: 'R4'}});
+  await assert.rejects(saveMemberRank(player, 'R4', async request => {
+    if (request.profileOperation === 'save') throw Error('Revision conflict');
+    return {details: player, revision: 42};
+  }), /Revision conflict/);
+  assert.equal(player.allianceRank, 'R3');
+});
+
+test('stale ranks and departed members cannot be overwritten by an inline change', async () => {
+  const {saveMemberRank} = await import('../alliance-members.mjs');
+  const player = member('Officer', {allianceRank: 'R3'});
+  for (const patch of [{allianceRank: 'R5'}, {alliance: 'Other'}, {deleted: true}]) {
+    let count = 0;
+    await assert.rejects(saveMemberRank(player, 'R4', async () => {count++; return {details: {...player, ...patch}, revision: 43};}), /changed elsewhere/);
+    assert.equal(count, 1);
+  }
+  await assert.rejects(saveMemberRank(player, 'R6', () => {throw Error('Must not call');}), /R1 to R5/);
+});

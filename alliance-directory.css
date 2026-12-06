@@ -77,3 +77,12 @@ body.hub-page main:has(>.responsibilities:not([hidden]))>#hub-access-status:empt
 body.hub-page #directory-results .member-list-table td .member-identity{display:inline-flex;align-items:center;gap:9px}
 body.hub-page #directory-results .member-list-table td .member-monogram{display:inline-flex;align-items:center;justify-content:center}
 body.hub-page .responsibilities .responsibility-directory-controls [data-edit]{background:#07565B;color:#FFF8E8}
+
+body.hub-page #directory-results .member-list-table .member-rank-select{width:58px;min-height:28px;height:28px;margin:0;padding:3px 5px;border:1px solid #CDBF9F;border-radius:4px;background:#FCF5E6;color:#74634C;font:600 11px/1.2 system-ui,sans-serif;cursor:pointer}
+body.hub-page #directory-results .member-list-table .member-rank-select:is([data-rank="R4"],[data-rank="R5"]){color:#07565B;border-color:#C3D5CA;background:#E7EEE4}
+body.hub-page #directory-results .member-list-table .member-rank-select:focus-visible{outline:2px solid #07565B;outline-offset:2px}
+body.hub-page #directory-results .member-list-table .member-rank-select:disabled{opacity:.6;cursor:wait}
+body.hub-page #directory-results .member-list-table .member-rank-status{display:block;max-width:190px;margin-top:2px;font-size:10px;line-height:1.3;color:#07565B;white-space:normal}
+body.hub-page #directory-results .member-list-table .member-rank-status:empty{display:none}
+body.hub-page #directory-results .member-list-table .member-rank-status[data-error="true"]{color:#9A352B}
+@media(pointer:coarse){body.hub-page #directory-results .member-list-table .member-rank-select{min-height:36px}}

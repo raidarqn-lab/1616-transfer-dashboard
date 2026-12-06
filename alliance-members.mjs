@@ -29,13 +29,31 @@ export function memberIdentity(name, {avatarUrl, subtitle} = {}) {
   identity.append(avatar, text); return identity;
 }
 
-export function drawMembers(players, host, {element: el, openProfile, tabs}) {
+export async function saveMemberRank(member, nextRank, call) {
+  if (!/^R[1-5]$/.test(nextRank)) throw Error('Choose a rank from R1 to R5.');
+  const current = await call({action: 'profile', playerKey: member.key});
+  if (!current.details || current.revision == null) throw Error('Unable to load this player. Refresh the roster and try again.');
+  if (!currentMembers([{...current.details, key: member.key}]).length ||
+      (current.details.allianceRank || '') !== (member.allianceRank || '')) {
+    throw Error('This member changed elsewhere. Refresh the roster before changing their rank.');
+  }
+  const saved = await call({action: 'profile', profileOperation: 'save', playerKey: member.key,
+    expectedRevision: current.revision, confirmed: true, changes: {allianceRank: nextRank}});
+  if (saved.details?.allianceRank !== nextRank) throw Error('The rank could not be verified. Refresh the roster before retrying.');
+  return saved.details;
+}
+
+export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank}) {
   const members = currentMembers(players);
   const summary = el('div'); summary.className = 'member-summary';
+  function updateSummary() {
+  summary.replaceChildren();
   for (const [label, value] of [['Recorded members', members.length], ['R5', members.filter(p => p.allianceRank === 'R5').length], ['R4', members.filter(p => p.allianceRank === 'R4').length], ['Rank not recorded', members.filter(p => !/^R[1-5]$/.test(p.allianceRank || '')).length]]) {
     const card = el('div'); card.append(el('strong', String(value)), el('span', label)); summary.append(card);
   }
+  }
   summary.setAttribute('aria-label', 'NvSP roster summary'); host.append(summary);
+  const rankStates = new Map();
   const card = el('div'); card.className = 'member-directory-card'; host.append(card);
   const controls = el('div'); controls.className = 'member-list-controls';
   const search = el('input'); search.type = 'search'; search.placeholder = 'Search members'; search.setAttribute('aria-label', 'Search NvSP members'); search.className = 'member-search';
@@ -45,7 +63,9 @@ export function drawMembers(players, host, {element: el, openProfile, tabs}) {
   for (const [value, label] of [['rank', 'Rank, then name'], ['name', 'Player name'], ['power', 'Hero power']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
   const count = el('span'); count.className = 'member-view-count'; count.setAttribute('role', 'status');
   const wrap = el('div'); wrap.className = 'records-table-wrap';
+  const rankInputs = new Map();
   function render() {
+    rankInputs.clear(); updateSummary();
     const visible = selectMembers(members, {query: search.value, rank: rank.value, sort: sort.value});
     count.textContent = `${visible.length} of ${members.length} members`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
@@ -55,7 +75,38 @@ export function drawMembers(players, host, {element: el, openProfile, tabs}) {
     for (const member of visible) {
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
       open.append(memberIdentity(member.name, {avatarUrl: member.avatarUrl, subtitle: (member.translatedName || member.nickname) !== member.name ? (member.translatedName || member.nickname || '') : ''})); name.append(open);
-      const rankCell = el('td'), badge = el('span', member.allianceRank || '—'); badge.className = 'member-rank-badge'; badge.dataset.rank = member.allianceRank || ''; if (!member.allianceRank) badge.title = 'Rank not recorded'; rankCell.append(badge); row.append(name, rankCell);
+      const rankCell = el('td');
+      if (saveRank) {
+        const state = rankStates.get(member.key), input = el('select');
+        input.className = 'member-rank-select'; input.dataset.rank = member.allianceRank || '';
+        input.setAttribute('aria-label', `Rank for ${member.name}`);
+        input.title = 'Change portal rank · saves automatically';
+        if (!/^R[1-5]$/.test(member.allianceRank || '')) {const unknown = el('option', '—'); unknown.value = ''; unknown.disabled = true; input.append(unknown);}
+        for (const value of ['R5', 'R4', 'R3', 'R2', 'R1']) {const option = el('option', value); option.value = value; input.append(option);}
+        input.value = state?.pending ? state.rank : member.allianceRank || '';
+        input.disabled = !!state?.pending;
+        const message = el('small', state?.message || ''); message.className = 'member-rank-status';
+        message.setAttribute('role', 'status'); message.dataset.error = String(!!state?.error);
+        input.onchange = async () => {
+          const nextRank = input.value;
+          if (nextRank === member.allianceRank || rankStates.get(member.key)?.pending) return;
+          rankStates.set(member.key, {pending: true, rank: nextRank, message: 'Saving…'});
+          input.disabled = true; message.textContent = 'Saving…'; message.dataset.error = 'false';
+          try {
+            const details = await saveRank(member, nextRank);
+            Object.assign(member, details);
+            rankStates.set(member.key, {message: 'Saved'});
+          } catch (error) {
+            rankStates.set(member.key, {error: true, message: 'Not saved. ' + error.message});
+          }
+          const restoreFocus = document.activeElement === input;
+          if (host.isConnected) {render(); if (restoreFocus) rankInputs.get(member.key)?.focus();}
+        };
+        rankInputs.set(member.key, input); rankCell.append(input, message);
+      } else {
+        const badge = el('span', member.allianceRank || '—'); badge.className = 'member-rank-badge'; badge.dataset.rank = member.allianceRank || ''; rankCell.append(badge);
+      }
+      row.append(name, rankCell);
       for (const field of ['power', 'hqLevel', 'kills', 'profession']) row.append(el('td', member[field] == null ? '—' : Number.isFinite(Number(member[field])) ? Number(member[field]).toLocaleString(undefined, {maximumFractionDigits: field === 'power' ? 1 : 0}) : String(member[field])));
       body.append(row);
     }
@@ -64,6 +115,6 @@ export function drawMembers(players, host, {element: el, openProfile, tabs}) {
   }
   search.oninput = render; rank.onchange = sort.onchange = render;
   controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel, sortLabel);
-  const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', 'Saved membership · Server 1616'));
+  const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
   card.append(controls, wrap, footer); render();
 }
