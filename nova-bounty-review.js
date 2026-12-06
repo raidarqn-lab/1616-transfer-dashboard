@@ -1,4 +1,4 @@
-import {drawMembers} from './alliance-members.mjs?v=directory-20261206';
+import {drawMembers} from './alliance-members.mjs?v=directory-20261206-photos';
 import {membershipLabels} from './player-membership.js?v=20261004';
 import {renderPlayerContributions} from './season-contributions.js?v=20261028b';
 import {renderScreenshotLaneEvidence} from './screenshot-lanes.js?v=lanes-20261004';

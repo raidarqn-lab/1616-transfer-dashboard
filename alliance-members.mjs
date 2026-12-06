@@ -22,7 +22,7 @@ export function memberIdentity(name, {avatarUrl, subtitle} = {}) {
   let source = '';
   if (typeof avatarUrl === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(avatarUrl)) source = avatarUrl;
   else {try {const url = new URL(avatarUrl); if (url.protocol === 'https:' && url.hostname === 'lastwar-cdn.akamaized.net') source = url.href;} catch {}}
-  if (source) {const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.onload = () => avatar.replaceChildren(img); img.src = source;}
+  if (source) {const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.onerror = () => { avatar.textContent = letters.slice(0, 2).join('').toLocaleUpperCase(); }; img.src = source; avatar.replaceChildren(img);}
   const text = document.createElement('span'); text.className = 'member-identity-text';
   const primary = document.createElement('strong'); primary.textContent = name || 'Unnamed member'; text.append(primary);
   if (subtitle) {const secondary = document.createElement('small'); secondary.textContent = subtitle; text.append(secondary);}

@@ -1,5 +1,5 @@
 import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=excel-20261206';
-import {memberIdentity} from './alliance-members.mjs?v=directory-20261206';
+import {memberIdentity} from './alliance-members.mjs?v=directory-20261206-photos';
 
 export function groupResponsibilities(items) {
   const people = new Map(), unassigned = [];
