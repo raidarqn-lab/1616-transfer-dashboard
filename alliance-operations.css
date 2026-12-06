@@ -82,3 +82,15 @@ body.hub-page .responsibilities .responsibility-sheet button:hover{background:co
 .responsibility-notes-dialog p{font-size:11px;color:var(--hub-muted);margin:10px 0}
 .responsibility-notes-dialog button{float:right;padding:7px 18px;font-size:12px}
 @media(pointer:coarse){body.hub-page .responsibilities .responsibility-sheet :is(input:not([type=hidden]),button){min-height:44px;height:44px}.responsibility-notes-dialog textarea{font-size:16px}}
+.responsibility-file-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.responsibility-file-tools button{font-size:12px;padding:6px 10px;min-height:0}
+.responsibility-file-tools span{font-size:11px;color:var(--hub-muted);margin-left:6px}
+.responsibilities .responsibility-import-dialog{width:min(780px,calc(100vw - 32px));max-height:85vh;overflow:auto;box-sizing:border-box;padding:20px;border-radius:6px}
+.responsibility-import-dialog h3{margin:0 0 10px;font-size:16px}
+.responsibility-import-dialog p,.responsibility-import-dialog li,.responsibility-import-dialog strong{font-size:12px;line-height:1.4}
+.responsibility-import-dialog [data-import-warning]:empty,.responsibility-import-dialog [data-import-removed]:empty{display:none}
+.responsibility-import-dialog [data-import-warning]{font-weight:700}
+.responsibility-import-preview{margin:12px 0;max-height:40vh;overflow:auto}
+.responsibility-import-dialog .hub-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.responsibility-import-dialog button{font-size:12px;padding:7px 12px}
+@media(pointer:coarse){.responsibility-file-tools button,.responsibility-import-dialog button{min-height:44px}}

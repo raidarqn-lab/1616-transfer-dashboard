@@ -1,3 +1,5 @@
+import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=excel-20261206';
+
 export function groupResponsibilities(items) {
   const people = new Map(), unassigned = [];
   const key = value => (value || '').trim().toLocaleLowerCase();
@@ -39,9 +41,66 @@ export function setupResponsibilities({call}) {
   const directory = document.createElement('div'); directory.className = 'responsibility-directory'; directory.hidden = true; form.before(directory);
   const footnote = section.querySelector('.responsibility-footnote'); form.after(footnote);
   const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel editing'; form.querySelector('.hub-actions').prepend(cancel);
+  const fileTools = document.createElement('div'); fileTools.className = 'responsibility-file-tools';
+  fileTools.innerHTML = '<button type="button" data-export>Export Excel</button><button type="button" data-import>Import Excel</button><span>Edit the workbook, then import it here to review before saving.</span>';
+  sheet.before(fileTools);
+  const fileInput = document.createElement('input'); fileInput.type = 'file'; fileInput.accept = '.xlsx'; fileInput.hidden = true; fileInput.setAttribute('aria-label', 'Import assignment workbook'); section.append(fileInput);
+  const importDialog = document.createElement('dialog'); importDialog.className = 'responsibility-import-dialog';
+  importDialog.innerHTML = '<h3>Review Excel import</h3><p data-import-summary></p><p data-import-warning></p><div data-import-removed></div><div class="responsibility-import-preview"></div><p>This replaces the rows in your editor, including unsaved edits. The shared board changes only when you select Save shared board.</p><div class="hub-actions"><button type="button" data-import-cancel>Cancel import</button><button type="button" data-import-apply class="primary">Apply to editor</button></div>';
+  section.append(importDialog);
+  let pendingImport = null;
   let current = null, dirty = false, busy = false, editing = false, view = 'responsibility';
   const message = text => {feedback.textContent = text;};
   const element = (tag, text, className) => {const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node;};
+  const collectItems = () => [...rows.children].map(row => Object.fromEntries([...row.querySelectorAll('input')].map(input => [input.name, input.value.trim()])));
+  function excelTask(payload) {
+    return new Promise((resolve, reject) => {
+      const worker = new Worker(new URL('./r4-excel-worker.js?v=excel-20261206', import.meta.url));
+      const stop = () => {clearTimeout(timer); worker.terminate();};
+      const timer = setTimeout(() => {stop(); reject(Error('Excel processing timed out. Try a fresh exported workbook. Your draft has not changed.'));}, 20000);
+      worker.onmessage = ({data}) => {stop(); data.error ? reject(Error(data.error)) : resolve(data);};
+      worker.onerror = () => {stop(); reject(Error('Excel tools could not load. Refresh the page after saving your work, then try again.'));};
+      worker.postMessage(payload, payload.buffer ? [payload.buffer] : []);
+    });
+  }
+  fileTools.querySelector('[data-export]').onclick = async () => {
+    if (busy || !current) return;
+    setBusy(true); message('Preparing Excel workbook…');
+    try {
+      const {buffer} = await excelTask({operation: 'export', items: collectItems(), revision: current.revision});
+      const url = URL.createObjectURL(new Blob([buffer], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      const link = element('a'); link.href = url; link.download = `NvSP-responsibilities-${new Date().toISOString().slice(0, 10)}.xlsx`; section.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      message('Excel exported with the current editor rows. The shared board has not changed.');
+    } catch (error) {message(`Export failed. ${error.message}`);} finally {setBusy(false);}
+  };
+  fileTools.querySelector('[data-import]').onclick = () => fileInput.click();
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0]; fileInput.value = ''; if (!file || busy || !current) return;
+    setBusy(true); message('Checking Excel workbook…');
+    try {
+      if (!/\.xlsx$/i.test(file.name)) throw Error('Choose an Excel Workbook (.xlsx).');
+      if (file.size > MAX_EXCEL_BYTES) throw Error('Choose a workbook smaller than 2 MB.');
+      const result = await excelTask({operation: 'import', buffer: await file.arrayBuffer()});
+      const comparison = compareAssignmentImport(collectItems(), result.items);
+      pendingImport = result.items;
+      importDialog.querySelector('[data-import-summary]').textContent = `${result.items.length} responsibilities · ${comparison.added.length} added · ${comparison.changed} changed · ${comparison.removed.length} removed`;
+      importDialog.querySelector('[data-import-warning]').textContent = result.revision === null ? 'This workbook has no export revision. Check it against the current assignments before applying.' : result.revision !== current.revision ? 'This workbook came from an older or different board revision. Review it carefully against the current assignments.' : '';
+      const removed = importDialog.querySelector('[data-import-removed]'); removed.replaceChildren();
+      if (comparison.removed.length) {removed.append(element('strong', 'Responsibilities being removed:')); const ul = element('ul'); comparison.removed.forEach(title => ul.append(element('li', title))); removed.append(ul);}
+      const table = element('table', undefined, 'responsibility-directory-table'), head = element('thead'), headings = element('tr');
+      for (const title of ['Responsibility', 'Lead', 'Backup']) {const th = element('th', title); th.scope = 'col'; headings.append(th);} head.append(headings); table.append(head);
+      const body = element('tbody'); result.items.forEach(item => {const row = element('tr'); row.append(element('td', item.title), element('td', item.lead || 'Unassigned'), element('td', item.backup || 'Unassigned')); body.append(row);}); table.append(body);
+      importDialog.querySelector('.responsibility-import-preview').replaceChildren(table);
+      message('Workbook checked. Review the import before applying it to your editor.'); importDialog.showModal();
+    } catch (error) {pendingImport = null; message(`Import not applied. ${error.message} Your current editor rows are unchanged.`);} finally {setBusy(false);}
+  };
+  importDialog.querySelector('[data-import-cancel]').onclick = () => importDialog.close();
+  importDialog.querySelector('[data-import-apply]').onclick = () => {
+    if (!pendingImport) return;
+    rows.replaceChildren(); pendingImport.forEach(addRow); pendingImport = null; dirty = true;
+    message('Excel imported into your draft. Review the rows, then Save shared board to publish the assignments.'); importDialog.close();
+  };
+  importDialog.addEventListener('close', () => {if (pendingImport) message('Import cancelled. Your current editor rows are unchanged.'); pendingImport = null; fileTools.querySelector('[data-import]').focus();});
   function roleDetails(item) {
     const details = element('details', undefined, 'responsibility-read-notes');
     details.append(element('summary', item.title));
@@ -161,7 +220,7 @@ export function setupResponsibilities({call}) {
   form.querySelector('[data-add]').onclick = () => {if (rows.children.length >= 30) {message('Use at most 30 responsibilities.'); return;} addRow(); changed(); rows.lastElementChild.querySelector('input').focus();};
   form.onsubmit = async event => {
     event.preventDefault(); if (busy || !current || !form.reportValidity()) return;
-    const items = [...rows.children].map(row => Object.fromEntries([...row.querySelectorAll('input')].map(input => [input.name, input.value.trim()])));
+    const items = collectItems();
     setBusy(true); message('Saving shared responsibilities…');
     try {
       const result = await call({action: 'hub-content-save', kind: 'r4-responsibilities', alliance: 'NvSP', revision: current.revision, state: form.elements.state.value, items});

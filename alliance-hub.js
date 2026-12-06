@@ -1,4 +1,4 @@
-import {setupResponsibilities} from './r4-responsibilities.mjs?v=sheet-editor-20261206';
+import {setupResponsibilities} from './r4-responsibilities.mjs?v=excel-editor-20261206';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {setupAllianceGuidelines} from './alliance-guidelines.js?v=bada-1';
 import {setupSeasonContributions} from './season-contributions.js?v=20261028b';
