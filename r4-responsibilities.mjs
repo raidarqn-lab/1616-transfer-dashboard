@@ -1,0 +1,175 @@
+export function groupResponsibilities(items) {
+  const people = new Map(), unassigned = [];
+  const key = value => (value || '').trim().toLocaleLowerCase();
+  for (const item of items) {
+    if (!key(item.lead)) unassigned.push(item);
+    for (const role of ['lead', 'backup']) {
+      const name = (item[role] || '').trim(), id = key(name);
+      if (!id || (role === 'backup' && id === key(item.lead))) continue;
+      if (!people.has(id)) people.set(id, {name, lead: [], backup: []});
+      people.get(id)[role].push(item);
+    }
+  }
+  return {people: [...people.values()].sort((a, b) => a.name.localeCompare(b.name)), unassigned};
+}
+
+export function setupResponsibilities({call}) {
+  const nav = document.createElement('button'); nav.type = 'button'; nav.dataset.hubView = 'responsibilities'; nav.title = 'R4 responsibilities'; nav.setAttribute('aria-label', 'R4 responsibilities');
+  nav.innerHTML = '<svg aria-hidden="true"><use href="#shield"></use></svg><span>R4 responsibilities</span>';
+  document.querySelector('[data-hub-view="roster"]').after(nav);
+  const section = document.createElement('section'); section.className = 'hub-section responsibilities'; section.dataset.section = 'responsibilities'; section.hidden = true;
+  section.innerHTML = '<section class="panel responsibilities-panel"><div class="responsibilities-heading"><div class="eyebrow">NvSP LEADERSHIP</div><h2>R4 responsibilities</h2><p>Roles, coverage and handoff notes.</p></div><div class="responsibility-toolbar"><button type="button" data-reload>Reload saved board</button></div><p class="responsibility-status" role="status" aria-live="polite"></p><form hidden><div class="responsibility-board-bar"><label class="board-state">Board status <select name="state"><option value="draft">Draft for leadership review</option><option value="agreed">Agreed responsibilities</option></select></label><div class="hub-actions"><button type="button" data-add>Add responsibility</button><button type="submit" class="primary">Save shared board</button></div></div><div data-duties></div><p class="responsibility-footnote">Assignments do not change portal permissions.</p></form></section>';
+  document.querySelector('.hub-section').after(section);
+  const form = section.querySelector('form'), feedback = section.querySelector('[role=status]'), list = section.querySelector('[data-duties]');
+  const sheet = document.createElement('div'); sheet.className = 'responsibility-sheet-scroll';
+  sheet.innerHTML = '<table class="responsibility-sheet"><caption class="responsibility-legend">Edit NvSP responsibilities</caption><colgroup><col class="sheet-number"><col class="sheet-title"><col class="sheet-person"><col class="sheet-person"><col class="sheet-cadence"><col class="sheet-notes"><col class="sheet-remove"></colgroup><thead><tr><th scope="col">#</th><th scope="col">Responsibility</th><th scope="col">Lead</th><th scope="col">Backup</th><th scope="col">When / cadence</th><th scope="col">Duties</th><th scope="col"><span class="responsibility-legend">Remove row</span></th></tr></thead></table>';
+  list.replaceWith(sheet);
+  const rows = document.createElement('tbody'); rows.dataset.duties = ''; sheet.querySelector('table').append(rows);
+  const sheetHint = document.createElement('p'); sheetHint.className = 'responsibility-sheet-hint'; sheetHint.textContent = 'Tab across cells · Enter or ↑ ↓ moves between rows · Open Notes for the full description'; sheet.after(sheetHint);
+  const notesDialog = document.createElement('dialog'); notesDialog.className = 'responsibility-notes-dialog';
+  notesDialog.innerHTML = '<h3></h3><label>Duties & handoff notes<textarea maxlength="3000" rows="10"></textarea></label><p>Notes are included when you save assignments.</p><button type="button" class="primary">Done</button>';
+  section.append(notesDialog);
+  let notesRow = null;
+  notesDialog.querySelector('button').onclick = () => notesDialog.close();
+  notesDialog.querySelector('textarea').oninput = event => {if (notesRow) {notesRow.querySelector('[name="duties"]').value = event.target.value; changed();}};
+  notesDialog.addEventListener('close', () => {notesRow?.querySelector('[data-notes]')?.focus(); notesRow = null;});
+  const controls = document.createElement('div'); controls.className = 'responsibility-directory-controls'; controls.hidden = true;
+  controls.innerHTML = '<div class="responsibility-view-switch" role="group" aria-label="View responsibilities"><button type="button" data-view="responsibility" aria-pressed="true">By responsibility</button><button type="button" data-view="person" aria-pressed="false">By person</button></div><button type="button" data-edit>Edit assignments</button>';
+  form.before(controls);
+  const directory = document.createElement('div'); directory.className = 'responsibility-directory'; directory.hidden = true; form.before(directory);
+  const footnote = section.querySelector('.responsibility-footnote'); form.after(footnote);
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel editing'; form.querySelector('.hub-actions').prepend(cancel);
+  let current = null, dirty = false, busy = false, editing = false, view = 'responsibility';
+  const message = text => {feedback.textContent = text;};
+  const element = (tag, text, className) => {const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node;};
+  function roleDetails(item) {
+    const details = element('details', undefined, 'responsibility-read-notes');
+    details.append(element('summary', item.title));
+    if (item.cadence) details.append(element('p', `When: ${item.cadence}`, 'responsibility-cadence'));
+    details.append(element('p', item.duties || 'No duties added yet.', 'responsibility-description'));
+    return details;
+  }
+  function drawDirectory() {
+    directory.replaceChildren();
+    if (!current.items.length) {directory.append(element('p', 'No responsibilities added yet. Use Edit assignments to create the directory.')); return;}
+    if (view === 'responsibility') {
+      const table = element('table', undefined, 'responsibility-directory-table');
+      const caption = element('caption', 'Responsibilities and leadership contacts'); caption.className = 'responsibility-legend'; table.append(caption);
+      const head = element('thead'), headings = element('tr');
+      for (const title of ['Responsibility', 'Talk to', 'Backup']) {const th = element('th', title); th.scope = 'col'; headings.append(th);}
+      head.append(headings); table.append(head);
+      const body = element('tbody');
+      for (const item of current.items) {
+        const row = element('tr'), role = element('td'); role.append(roleDetails(item));
+        row.append(role, element('td', item.lead || 'Unassigned', item.lead ? 'responsibility-contact' : 'responsibility-unassigned'), element('td', item.backup || 'Unassigned', 'responsibility-backup')); body.append(row);
+      }
+      table.append(body); directory.append(table);
+    } else {
+      const {people, unassigned} = groupResponsibilities(current.items);
+      for (const person of people) {
+        const row = element('section', undefined, 'responsibility-person'); row.setAttribute('aria-label', `${person.name} responsibilities`);
+        row.append(element('h3', person.name));
+        const duties = element('div');
+        if (person.lead.length) {
+          duties.append(element('p', 'Primary contact', 'responsibility-person-label'));
+          person.lead.forEach(item => duties.append(roleDetails(item)));
+        } else duties.append(element('p', 'No primary responsibilities assigned.', 'responsibility-backup'));
+        if (person.backup.length) {
+          duties.append(element('p', 'Backup for', 'responsibility-person-label'));
+          const backups = element('ul', undefined, 'responsibility-backup-list');
+          for (const item of person.backup) backups.append(element('li', `${item.title} · Primary: ${item.lead || 'Unassigned'}`));
+          duties.append(backups);
+        }
+        row.append(duties); directory.append(row);
+      }
+      if (unassigned.length) {
+        const group = element('section', undefined, 'responsibility-unassigned-group');
+        group.append(element('h3', `Needs a primary contact (${unassigned.length})`));
+        const note = people.length ? 'These responsibilities still need an owner.' : 'No primary contacts assigned yet. Assign leads in Edit assignments to build the people directory.';
+        group.append(element('p', note, 'responsibility-backup'));
+        for (const item of unassigned) {
+          const row = element('div', undefined, 'responsibility-unassigned-row'); row.append(roleDetails(item));
+          if (item.backup) row.append(element('span', `Backup: ${item.backup}`, 'responsibility-backup'));
+          group.append(row);
+        }
+        directory.append(group);
+      }
+    }
+  }
+  function setEditing(value) {
+    editing = value; form.hidden = !value; directory.hidden = value || !current;
+    controls.hidden = !current; controls.querySelector('[data-edit]').hidden = value;
+    controls.querySelector('.responsibility-view-switch').hidden = value;
+  }
+  controls.querySelectorAll('[data-view]').forEach(button => button.onclick = () => {
+    view = button.dataset.view;
+    controls.querySelectorAll('[data-view]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    drawDirectory();
+  });
+  controls.querySelector('[data-edit]').onclick = () => {setEditing(true); message('Editing assignments. Changes appear in both views after saving.'); rows.querySelector('input')?.focus();};
+  cancel.onclick = () => {if (dirty && !confirm('Discard unsaved assignment changes?')) return; render(current); controls.querySelector('[data-edit]').focus();};
+  function addRow(item = {}) {
+    const row = element('tr'); row.append(element('th'));
+    for (const [key, label, max] of [['title', 'Responsibility', 120], ['lead', 'Lead', 120], ['backup', 'Backup', 120], ['cadence', 'When / cadence', 200]]) {
+      const cell = element('td'), input = element('input'); input.name = key; input.maxLength = max; input.value = item[key] || ''; input.required = key === 'title'; input.dataset.label = label;
+      if (key === 'lead' || key === 'backup') input.placeholder = 'Unassigned';
+      input.addEventListener('keydown', event => {
+        if (!['Enter', 'ArrowUp', 'ArrowDown'].includes(event.key) || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        const previous = event.key === 'ArrowUp' || (event.key === 'Enter' && event.shiftKey);
+        const next = previous ? row.previousElementSibling : row.nextElementSibling;
+        next?.querySelector(`[name="${key}"]`)?.focus();
+      });
+      cell.append(input); row.append(cell);
+    }
+    const notesCell = element('td'), notes = element('button', 'Notes'), duties = element('input');
+    duties.type = 'hidden'; duties.name = 'duties'; duties.value = item.duties || ''; notes.type = 'button'; notes.dataset.notes = '';
+    notes.onclick = () => {notesRow = row; notesDialog.querySelector('h3').textContent = row.querySelector('[name="title"]').value || 'New responsibility'; notesDialog.querySelector('textarea').value = duties.value; notesDialog.showModal();};
+    notesCell.append(notes, duties); row.append(notesCell);
+    const removeCell = element('td'), remove = element('button', '×'); remove.type = 'button'; remove.dataset.remove = '';
+    remove.onclick = () => {if (confirm('Remove this responsibility from your draft? Save the board to keep this change.')) {const next = row.nextElementSibling || row.previousElementSibling; row.remove(); numberRows(); changed(); (next?.querySelector('input') || form.querySelector('[data-add]')).focus();}};
+    removeCell.append(remove); row.append(removeCell); rows.append(row); numberRows();
+  }
+  function numberRows() {
+    [...rows.children].forEach((row, index) => {
+      row.querySelector('th').textContent = index + 1; row.querySelector('th').scope = 'row';
+      row.querySelectorAll('input[data-label]').forEach(input => input.setAttribute('aria-label', `Row ${index + 1}: ${input.dataset.label}`));
+      row.querySelector('[data-notes]').setAttribute('aria-label', `Edit notes for row ${index + 1}`);
+      row.querySelector('[data-remove]').setAttribute('aria-label', `Remove row ${index + 1}`);
+    });
+  }
+  function changed() {dirty = true; message('Unsaved changes. Save the shared board when ready.');}
+  function render(board) {
+    current = board; form.elements.state.value = board.state; rows.replaceChildren(); board.items.forEach(addRow); dirty = false; drawDirectory(); setEditing(false);
+    message(board.revision ? `Saved shared board · ${board.state === 'agreed' ? 'Agreed' : 'Draft'} · ${new Date(board.updatedAt).toLocaleString()}` : board.items.length ? 'Draft responsibilities · Review duties and assign leads before saving.' : 'No shared responsibilities saved yet. Add the roles and people agreed by your leadership team.');
+  }
+  function setBusy(value) {busy = value; section.querySelectorAll('button,input,textarea,select').forEach(control => {control.disabled = value;});}
+  async function load() {
+    if (busy) return; if (dirty && !confirm('Discard unsaved changes and reload the shared board?')) return;
+    setBusy(true); message('Loading shared responsibilities…');
+    try {
+      const result = await call({action: 'hub-content-list', kind: 'r4-responsibilities'});
+      if (!result || result.kind !== 'r4-responsibilities' || !Array.isArray(result.boards)) throw Error('Shared responsibilities are not available yet. The portal update must be installed first.');
+      const board = result.boards.find(board => board.alliance === 'NvSP');
+      if (board) render(board);
+      else {current = null; setEditing(false); message('NvSP responsibilities are not available for your leadership account.');}
+    } catch (error) {message(`Could not load responsibilities. ${error.message}`);} finally {setBusy(false);}
+  }
+  section.querySelector('[data-reload]').onclick = load;
+  form.oninput = changed;
+  form.querySelector('[data-add]').textContent = '+ Add row';
+  form.querySelector('[data-add]').onclick = () => {if (rows.children.length >= 30) {message('Use at most 30 responsibilities.'); return;} addRow(); changed(); rows.lastElementChild.querySelector('input').focus();};
+  form.onsubmit = async event => {
+    event.preventDefault(); if (busy || !current || !form.reportValidity()) return;
+    const items = [...rows.children].map(row => Object.fromEntries([...row.querySelectorAll('input')].map(input => [input.name, input.value.trim()])));
+    setBusy(true); message('Saving shared responsibilities…');
+    try {
+      const result = await call({action: 'hub-content-save', kind: 'r4-responsibilities', alliance: 'NvSP', revision: current.revision, state: form.elements.state.value, items});
+      if (result.error) throw Error(result.error);
+      if (!result.board) throw Error('No saved board was returned. Reload to check before trying again.');
+      Object.assign(current, result.board); render(current);
+    } catch (error) {message(`Not saved. ${error.message} Your draft is still here.`);} finally {setBusy(false);}
+  };
+  window.addEventListener('nova-responsibilities-open', () => {if (!dirty && !editing) load();});
+  window.addEventListener('beforeunload', event => {if (dirty || busy) {event.preventDefault(); event.returnValue = '';}});
+}

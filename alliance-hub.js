@@ -1,3 +1,4 @@
+import {setupResponsibilities} from './r4-responsibilities.mjs?v=sheet-editor-20261206';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {setupAllianceGuidelines} from './alliance-guidelines.js?v=bada-1';
 import {setupSeasonContributions} from './season-contributions.js?v=20261028b';
@@ -23,6 +24,7 @@ setupSeasonEvents({call:hubCall});
 setupAllianceGuidelines({call:hubCall});
 setupSeasonContributions({call:hubCall});
 setupSeasonReview({call:hubCall});
+setupResponsibilities({call:hubCall});
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
 let access=null,staff=[],selectedEmail='',content=[];
@@ -42,6 +44,7 @@ function show(view){
  nav.forEach(button=>button.classList.toggle('active',button.dataset.hubView===view));
  history.replaceState(null,'','#'+view);document.title=`Alliance Hub · ${view[0].toUpperCase()+view.slice(1)}`;
  if(['records','roster','vs'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs'}}));
+ if(view==='responsibilities')window.dispatchEvent(new Event('nova-responsibilities-open'));
  if(view==='guidelines')window.dispatchEvent(new Event('nova-guidelines-open'));
  if(view==='season')window.dispatchEvent(new Event('nova-season-open'));
  if(view==='contributions')window.dispatchEvent(new Event('nova-contributions-open'));

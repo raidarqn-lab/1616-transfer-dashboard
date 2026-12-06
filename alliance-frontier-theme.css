@@ -1,0 +1,78 @@
+/* Join 1616 Season 5 palette: https://join1616.com/S5bg/#guide.
+   Colour only: retain the existing Hub typography, spacing and component sizes.
+   Loaded only by Alliance Hub. Gold is decorative, never small reading text. */
+:root {
+ color-scheme:light;
+ --bg:#FFF5DF;--panel:#FFF8E8;--line:#D6AE65;--muted:#6B5843;--text:#392C23;
+ --cyan:#07565B;--lime:#07565B;--gold:#E9A62B;
+ --hub-rail:#07565B;--hub-panel:#FFF8E8;--hub-border:#D6AE65;--hub-text:#392C23;
+ --hub-muted:#6B5843;--hub-cyan:#07565B;--hub-lime:#07565B;--hub-yellow:#E9A62B;--hub-red:#A02F28;
+ background:#FFF5DF;color:#392C23;
+}
+body.hub-page{background:#FFF5DF;color:#392C23}
+body.hub-page .rail{background:#07565B;border-color:#D6AE65;color:#FFF8E8}
+body.hub-page .rail :is(.brand,.brand strong,.brand strong span,.rail-label,.rail-bottom,.rail-bottom p,.rail-bottom a,.rail-bottom button){color:#FFF8E8}
+body.hub-page .rail nav :is(button,a){color:#FFF8E8;background:transparent;box-shadow:none}
+body.hub-page .rail nav button :is(span,svg){color:inherit}
+body.hub-page .rail nav :is(button.active,button:hover,a:hover){background:#06464A;color:#FFF8E8;border-left-color:#E9A62B;box-shadow:inset 3px 0 #E9A62B}
+body.hub-page .hub-collapse{background:#06464A;color:#FFF8E8;border-color:#D6AE65}
+body.hub-page :is(.workspace,main){background:#FFF5DF}
+body.hub-page .workspace>header{background:#FFF8E8;border-color:#D6AE65;color:#392C23}
+body.hub-page :is(.breadcrumb,.breadcrumb strong,.breadcrumb span,.member-badge small,.page-heading p,.eyebrow,.game-date>span,.game-date small,.hub-admin-note,.hub-admin-status,.admin-search-hint,.admin-owner-note){color:#6B5843}
+body.hub-page :is(h1,h2,h3,h4,.game-date strong,.game-date b){color:#07565B}
+body.hub-page :is(.member-badge>span,.demo-badge,.hub-role){background:#F3E4C3;color:#07565B;border-color:#D6AE65}
+body.hub-page .status-dot{background:#E9A62B;box-shadow:none}
+body.hub-page :is(.panel,.hub-card,.hub-stat,.directory-panel,.bounty-management,.r4-work-panel,.score-panel,.queue-panel,.event-card,.announcement-card,.admin-category-panel,.member-recovery-panel,.guidelines-editor,.member-summary>div,.responsibility-card){background:#FFF8E8;color:#392C23;border-color:#D6AE65;box-shadow:none}
+body.hub-page :is(.hub-empty,.hub-card p,.hub-card small,.hub-stat span,.member-summary span,.responsibility-card label,.member-admin-toolbar>strong,.guidelines-editor small){color:#6B5843}
+body.hub-page :is(.hub-stat strong,.member-summary strong,.responsibility-card legend){color:#07565B}
+body.hub-page :is(button,.hub-sign-in-button){background:#FFF8E8;color:#07565B;border-color:#B68C4B}
+body.hub-page button:hover{background:#F3E4C3;color:#07565B;border-color:#07565B}
+body.hub-page :is(button.primary,.primary,.hub-sign-in-button){background:#07565B;color:#FFF8E8;border-color:#07565B}
+body.hub-page :is(button.primary:hover,.primary:hover,.hub-sign-in-button:hover){background:#06464A;color:#FFF8E8}
+body.hub-page :is(.roster-controls,.admin-category-tabs,.admin-workflow-tabs,.profile-tabs,.hub-actions) button.active,
+body.hub-page button[aria-pressed=true]{background:#07565B;color:#FFF8E8;border-color:#07565B}
+body.hub-page button:disabled{opacity:.6;cursor:not-allowed}
+body.hub-page :is(input,select,textarea){background:#FFFDF6!important;color:#392C23!important;border-color:#A78655!important;accent-color:#07565B}
+body.hub-page :is(input,textarea)::placeholder{color:#75634F;opacity:1}
+body.hub-page select option{background:#FFF8E8;color:#392C23}
+body.hub-page :is(a,summary){color:#07565B}
+body.hub-page :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid #07565B;outline-offset:3px}
+body.hub-page .rail :is(button,a):focus-visible{outline-color:#E9A62B}
+body.hub-page :is(table,.contacts-table,.r4-table,.hub-table){background:#FFF8E8;color:#392C23;border-color:#D6AE65}
+body.hub-page :is(.contacts-table,.r4-table,.hub-table) :is(th,td){border-color:#E0C89B}
+body.hub-page :is(.contacts-table,.r4-table,.hub-table) th{background:#F3E4C3;color:#07565B}
+body.hub-page :is(.contacts-table,.r4-table,.hub-table) td{background:#FFF8E8;color:#392C23}
+body.hub-page :is(.contacts-table,.r4-table,.hub-table) tr:hover td{background:#F9EDD3}
+body.hub-page :is(.contacts-table,.r4-table,.hub-table) td button{color:#07565B;background:transparent}
+body.hub-page :is(.personal-view-tools,.records-pagination,.roster-controls,.record-toolbar,.roster-report-picker){background:#FFF8E8;color:#392C23;border-color:#D6AE65}
+body.hub-page :is(.personal-view-tools,.records-pagination,.roster-controls) :is(label,small,summary){color:#6B5843}
+body.hub-page :is(.score-good,td.score-good){background:#E4EFDD!important;color:#285C31!important}
+body.hub-page :is(.score-low,td.score-low){background:#F8E1D7!important;color:#922C24!important}
+body.hub-page :is(.score-missing,td.score-missing){background:#F3EBD9!important;color:#6B5843!important}
+body.hub-page :is(.danger,.error,.r4-warning,.hub-role.revoked){color:#A02F28}
+body.hub-page dialog{background:#FFF8E8;color:#392C23;border-color:#D6AE65;box-shadow:0 16px 60px #392C2333}
+body.hub-page dialog::backdrop{background:#392C2370}
+body.hub-page dialog :is(header,footer,.admin-dialog-bar,.profile-header,.profile-tabs,.player-info-grid,.profile-section){background:#FFF8E8;color:#392C23;border-color:#D6AE65}
+body.hub-page #directory-profile{background:#FFF8E8;color:#392C23;border-color:#D6AE65}
+body.hub-page #directory-profile :is(h2,h3,h4,dt){color:#07565B}
+body.hub-page #directory-profile :is(p,small,dd){color:#392C23}
+body.hub-page #directory-profile :is(.player-info-grid,.profile-tabs,.profile-access-badges){background:#FFF8E8;border-color:#D6AE65}
+body.hub-page .hub-sign-in{background:#FFF8E8;border-color:#D6AE65;box-shadow:0 12px 40px #392C2312}
+body.hub-page .hub-sign-in h1{color:#07565B}
+body.hub-page .hub-sign-in :is(p,small){color:#6B5843}
+body.hub-page :is(.r4-queue-item,.r4-match-workspace,.r4-coverage,.r4-page-action-bar,.r4-reading-tools,.r4-reading-tools-body){background:#FFF8E8;color:#392C23;border-color:#D6AE65}
+body.hub-page :is(.r4-queue-item small,.r4-queue-item span){color:#6B5843}
+body.hub-page footer{color:#6B5843;border-color:#D6AE65}
+
+body.hub-page :is(.member-list-controls label,.responsibility-toolbar label,.board-state){color:#6B5843}
+/* Match existing ID-scoped roster rules without changing their measurements. */
+body.hub-page #directory-results .contacts-table{background:#FFF8E8;color:#392C23;border-color:#D6AE65}
+body.hub-page #directory-results :is(th,td){border-color:#E0C89B}
+body.hub-page #directory-results th{background:#F3E4C3;color:#07565B}
+body.hub-page #directory-results td{background:#FFF8E8;color:#392C23}
+body.hub-page #directory-results td button{background:transparent;color:#07565B}
+body.hub-page #directory-results :is(small,.member-source-note,.member-view-count){color:#6B5843}
+body.hub-page .header-clocks :is(time,span),body.hub-page .live-badge{color:#6B5843;border-color:#D6AE65}
+body.hub-page .rail .hub-collapse{background:#06464A;color:#FFF8E8;border-color:#D6AE65}
+body.hub-page .rail .hub-collapse :is(span,svg){color:inherit}
+body.hub-page :is(.hub-status,.directory-search label){color:#6B5843}
