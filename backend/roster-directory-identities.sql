@@ -2,13 +2,13 @@
 -- Preserve the existing dispatch, access checks, grants, and all other actions.
 begin;
 do $migration$
-declare definition text; old_return text := 'return nova_evidence_private.bounty_before_management(action,args);';
+declare definition text; old_return text := 'return nova_evidence_private.matching_before_alliance_lookup(action,args);';
 begin
-  select pg_get_functiondef('public.nova_bounty_store(text,jsonb)'::regprocedure) into definition;
+  select pg_get_functiondef('public.nova_matching_store(text,jsonb)'::regprocedure) into definition;
   if position('nvsp_directory_identity_v1' in definition)>0 then return; end if;
-  if position(old_return in definition)=0 then raise exception 'Unexpected bounty dispatcher; review before updating'; end if;
+  if position(old_return in definition)=0 then raise exception 'Unexpected matching dispatcher; review before updating'; end if;
   definition := replace(definition, old_return, $replacement$
-  result := nova_evidence_private.bounty_before_management(action,args);
+  result := nova_evidence_private.matching_before_alliance_lookup(action,args);
   -- nvsp_directory_identity_v1: only the already-authorized roster array.
   if action='player-search' and jsonb_typeof(result)='array' then
     select coalesce(jsonb_agg(item || jsonb_strip_nulls(jsonb_build_object(
@@ -17,7 +17,7 @@ begin
       'translatedName',p.payload->>'translatedName',
       'aliases',p.payload->'aliases'
     )) order by ordinal),'[]'::jsonb) into result
-    from jsonb_array_elements(result) with ordinality as rows(item,ordinal)
+    from jsonb_array_elements(result) with ordinality as entry(item,ordinal)
     left join transfer_private.portal_records p on p.kind='players' and p.key=item->>'key';
   end if;
   return result;
