@@ -1,4 +1,5 @@
 import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=excel-20261206';
+import {memberIdentity} from './alliance-members.mjs?v=directory-20261206';
 
 export function groupResponsibilities(items) {
   const people = new Map(), unassigned = [];
@@ -39,6 +40,9 @@ export function setupResponsibilities({call}) {
   controls.innerHTML = '<div class="responsibility-view-switch" role="group" aria-label="View responsibilities"><button type="button" data-view="responsibility" aria-pressed="true">By responsibility</button><button type="button" data-view="person" aria-pressed="false">By person</button></div><button type="button" data-edit>Edit assignments</button>';
   form.before(controls);
   const directory = document.createElement('div'); directory.className = 'responsibility-directory'; directory.hidden = true; form.before(directory);
+  const directoryShell = document.createElement('div'); directoryShell.className = 'responsibility-directory-shell'; form.before(directoryShell); directoryShell.append(controls, directory);
+  const search = document.createElement('input'); search.type = 'search'; search.placeholder = 'Search roles or people'; search.setAttribute('aria-label', 'Search responsibilities'); controls.prepend(search);
+  section.querySelector('.responsibilities-heading').append(section.querySelector('.responsibility-toolbar'));
   const footnote = section.querySelector('.responsibility-footnote'); form.after(footnote);
   const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel editing'; form.querySelector('.hub-actions').prepend(cancel);
   const fileTools = document.createElement('div'); fileTools.className = 'responsibility-file-tools';
@@ -110,7 +114,11 @@ export function setupResponsibilities({call}) {
   }
   function drawDirectory() {
     directory.replaceChildren();
+    const query = search.value.trim().toLocaleLowerCase();
+    const items = current.items.filter(item => [item.title, item.lead, item.backup, item.cadence, item.duties].some(value => String(value || '').toLocaleLowerCase().includes(query)));
+    section.querySelector('.responsibilities-heading p').textContent = `${current.items.length} responsibilities · ${current.items.filter(item => item.lead?.trim()).length} with a primary contact`;
     if (!current.items.length) {directory.append(element('p', 'No responsibilities added yet. Use Edit assignments to create the directory.')); return;}
+    if (!items.length) {directory.append(element('p', 'No responsibilities match. Try a player name or another role.', 'responsibility-empty')); return;}
     if (view === 'responsibility') {
       const table = element('table', undefined, 'responsibility-directory-table');
       const caption = element('caption', 'Responsibilities and leadership contacts'); caption.className = 'responsibility-legend'; table.append(caption);
@@ -118,16 +126,19 @@ export function setupResponsibilities({call}) {
       for (const title of ['Responsibility', 'Talk to', 'Backup']) {const th = element('th', title); th.scope = 'col'; headings.append(th);}
       head.append(headings); table.append(head);
       const body = element('tbody');
-      for (const item of current.items) {
+      for (const item of items) {
         const row = element('tr'), role = element('td'); role.append(roleDetails(item));
-        row.append(role, element('td', item.lead || 'Unassigned', item.lead ? 'responsibility-contact' : 'responsibility-unassigned'), element('td', item.backup || 'Unassigned', 'responsibility-backup')); body.append(row);
+        const lead = element('td', undefined, item.lead ? 'responsibility-contact' : 'responsibility-unassigned'), backup = element('td', undefined, 'responsibility-backup');
+        lead.append(item.lead ? memberIdentity(item.lead) : element('span', 'Unassigned', 'unassigned-label'));
+        backup.append(item.backup ? memberIdentity(item.backup) : element('span', '—', 'unassigned-label')); if (!item.backup) backup.setAttribute('aria-label', 'No backup assigned');
+        row.append(role, lead, backup); body.append(row);
       }
       table.append(body); directory.append(table);
     } else {
-      const {people, unassigned} = groupResponsibilities(current.items);
+      const {people, unassigned} = groupResponsibilities(items);
       for (const person of people) {
         const row = element('section', undefined, 'responsibility-person'); row.setAttribute('aria-label', `${person.name} responsibilities`);
-        row.append(element('h3', person.name));
+        const identity = element('h3'); identity.append(memberIdentity(person.name)); row.append(identity);
         const duties = element('div');
         if (person.lead.length) {
           duties.append(element('p', 'Primary contact', 'responsibility-person-label'));
@@ -157,9 +168,11 @@ export function setupResponsibilities({call}) {
   }
   function setEditing(value) {
     editing = value; form.hidden = !value; directory.hidden = value || !current;
+    directoryShell.hidden = value || !current;
     controls.hidden = !current; controls.querySelector('[data-edit]').hidden = value;
     controls.querySelector('.responsibility-view-switch').hidden = value;
   }
+  search.oninput = drawDirectory;
   controls.querySelectorAll('[data-view]').forEach(button => button.onclick = () => {
     view = button.dataset.view;
     controls.querySelectorAll('[data-view]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
