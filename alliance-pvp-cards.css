@@ -1,0 +1,53 @@
+/* PvP planner typography and train-card surfaces. */
+body.hub-page {--hub-font:Barlow,system-ui,'Segoe UI','Noto Sans','Malgun Gothic','Microsoft YaHei',sans-serif;--hub-board-font:'Barlow Condensed',Barlow,system-ui,'Malgun Gothic','Microsoft YaHei',sans-serif;font-family:var(--hub-font)}
+body.hub-page :is(button,input,select,textarea,.season-register,.se-dialog) {font-family:var(--hub-font)}
+body.hub-page :is(h1,h2,h3,.rail .brand strong,.train-heading h1) {font-family:var(--hub-board-font);font-weight:700;letter-spacing:.015em;text-transform:uppercase}
+body.hub-page [data-section=trains] {font-family:var(--hub-font);color:#eaf2ff}
+body.hub-page [data-section=trains] .train-heading h1 {font-size:28px;line-height:1.05}
+body.hub-page [data-section=trains] button {font-weight:700}
+body.hub-page .train-flip-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;align-items:start}
+body.hub-page .train-flip-shell {perspective:1000px;min-width:0}
+body.hub-page .train-flip-inner {position:relative;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.7,.2,1)}
+body.hub-page .train-flip-inner.is-flipped {transform:rotateY(180deg)}
+body.hub-page .train-flip-face {box-sizing:border-box;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(130,175,255,.16);border-radius:12px;padding:10px;color:#eaf2ff;box-shadow:inset 0 1px 0 #ffffff0f,0 6px 16px -8px #0009;min-height:272px}
+body.hub-page .train-flip-front {background:linear-gradient(160deg,#15306f 0%,#0f2153 60%,#0c1b45 100%);cursor:pointer;display:flex;flex-direction:column;gap:8px}
+body.hub-page .train-flip-front:hover {border-color:#3ed6f280;box-shadow:inset 0 1px 0 #ffffff0f,0 0 16px #3ed6f218}
+body.hub-page .train-flip-front:focus-visible {outline:2px solid #3ed6f2;outline-offset:3px}
+body.hub-page .train-flip-back {background:linear-gradient(160deg,#1a3a85,#112a66);position:absolute;inset:0;transform:rotateY(180deg)}
+body.hub-page .train-flip-inner.is-flipped .train-flip-back {position:relative;inset:auto}
+body.hub-page .train-flip-inner.is-flipped .train-flip-front {position:absolute;inset:0;overflow:hidden}
+body.hub-page .train-card-top {display:flex;align-items:center;gap:10px;min-width:0}
+body.hub-page .train-card-avatar {display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#13296a;color:#82e3f3;flex:0 0 44px}
+body.hub-page .train-card-avatar svg {width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.hub-page .train-card-identity {flex:1;min-width:0;display:grid;gap:3px}
+body.hub-page .train-card-identity>span {font-size:11px;line-height:1.3;color:#a9bde3}
+body.hub-page .train-card-identity>strong {font-family:var(--hub-board-font);font-size:20px;line-height:1.05;font-weight:700;letter-spacing:.015em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.hub-page .train-card-badges {display:flex;gap:5px;flex-wrap:wrap}
+body.hub-page .train-card-badges>span {display:inline-flex;align-items:center;min-height:19px;padding:0 7px;border-radius:5px;background:#13296a;font:700 12px/1 var(--hub-board-font);color:#eaf2ff}
+body.hub-page .train-card-badges>[data-status] {font-family:var(--hub-font);font-size:10px;background:#82afff1a;color:#bdd0f1}
+body.hub-page .train-card-badges>[data-status=completed] {background:#a3e86a29;color:#c9f5a4}
+body.hub-page .train-card-badges>[data-status=no-show] {background:#ff627229;color:#ffb5be}
+body.hub-page .train-card-badges>[data-status=excused] {background:#ffbb4d29;color:#f0d58b}
+body.hub-page .train-card-stats,body.hub-page .train-card-details {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+body.hub-page .train-card-details {grid-template-columns:repeat(2,minmax(0,1fr))}
+body.hub-page :is(.train-card-stats,.train-card-details)>div {background:rgba(5,10,24,.35);border-radius:7px;min-width:0;padding:5px 8px}
+body.hub-page :is(.train-card-stats,.train-card-details) dt {font-size:10px;font-weight:700;color:#a9bde3;white-space:nowrap}
+body.hub-page .train-card-stats dd {font:700 16px/1.45 var(--hub-board-font);margin:1px 0 0;white-space:nowrap;letter-spacing:0}
+body.hub-page .train-card-details dd {font:600 12px/1.4 var(--hub-font);margin:1px 0 0;overflow-wrap:anywhere}
+body.hub-page .train-card-award {display:flex;justify-content:space-between;align-items:center;gap:8px;background:#a3e86a29;box-shadow:inset 0 0 0 1.5px #a3e86aa6;border-radius:7px;padding:5px 8px;color:#c9f5a4}
+body.hub-page .train-card-award span {font-size:10px;font-weight:700}
+body.hub-page .train-card-award strong {font:700 16px/1.25 var(--hub-board-font);text-align:right}
+body.hub-page .train-card-reason {font-size:11px;line-height:1.4;color:#a9bde3;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body.hub-page .train-flip-front>span:last-child {font-size:10px;color:#82e3f3;margin-top:auto;text-align:right}
+body.hub-page .has-conflict .train-flip-front {border-color:#ffbb4d;box-shadow:0 0 0 1px #ffbb4d73}
+body.hub-page .train-flip-back-header {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+body.hub-page .train-flip-back-header strong {font:700 18px/1.1 var(--hub-board-font);text-transform:uppercase;letter-spacing:.015em}
+body.hub-page .train-flip-back-header button {font-size:11px;padding:5px 8px;background:#050a1859;color:#a9eafa;border-color:#82afff40}
+body.hub-page .train-flip-fields {display:grid;gap:8px}
+body.hub-page .train-flip-fields>span {font:700 15px/1.2 var(--hub-board-font);color:#c9f5a4}
+body.hub-page .train-flip-fields label {display:grid;gap:4px;font-size:11px;color:#bdceed}
+body.hub-page .train-flip-fields :is(select,textarea) {box-sizing:border-box;width:100%;min-width:0;padding:6px 8px;font-size:12px;line-height:1.4;background:#080f23!important;color:#eaf2ff!important;border:1px solid #82afff40!important}
+body.hub-page .train-flip-fields textarea {min-height:54px;resize:vertical}
+body.hub-page .train-flip-back>small {display:block;margin-top:9px;color:#a9bde3;font-size:10px;line-height:1.4}
+@media(min-width:1400px){body.hub-page .train-flip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){body.hub-page .train-flip-inner{transition:none}}
