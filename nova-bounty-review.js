@@ -13,7 +13,7 @@ const renderSeasonHistory=async(...args)=>(await import('./season-events.js?v=aw
 import {loadTiers,tierOf,powerOf} from './season-events-core.js?v=20260930';
 import {allianceGroup,allianceGroups,correctAlliance} from './nova-review-alliances.js?v=set-20260929';
 const loadStormHistory=async(...args)=>(await import('./storm-profile.js?v=away-dropdowns-20261206')).loadStormHistory(...args);
-const loadTrainHistory=async(...args)=>(await import('./train-history.js?v=no-backups-20261207')).loadTrainHistory(...args);
+const loadTrainHistory=async(...args)=>(await import('./train-history.js?v=readable-history-20261207')).loadTrainHistory(...args);
 const renderReports=async(...args)=>(await import('./player-reports.js?v=away-dropdowns-20261206')).renderReports(...args);
 import {user} from './live-session.js';
 import {bountyConnection as config} from './nova-bounty-config.js';

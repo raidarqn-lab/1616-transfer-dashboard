@@ -1,33 +1,241 @@
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {trainLabel} from './train-schedule.mjs?v=train-types-20261206';
-const el=(t,s)=>{const n=document.createElement(t);n.textContent=s||'';return n;};
-const stylesheet=new URL('./train-history.css?v=20260927',import.meta.url).href;
-if(!document.querySelector('link[data-train-history]')){const link=document.createElement('link');link.rel='stylesheet';link.href=stylesheet;link.dataset.trainHistory='';document.head.append(link);}
-const dateOf=value=>{const d=new Date(`${value}T00:00:00Z`);return Number.isNaN(d.getTime())?null:d;};
-const format=(d,options)=>d.toLocaleDateString('en-US',{timeZone:'UTC',...options});
-function weekOf(value){const d=dateOf(value);if(!d)return '';d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);}
-export function renderTrainHistory(root,rows,onPlayer){
- const view=el('div');view.className='train-history';root.append(view);
- if(!rows.length){view.append(el('p','No published train assignments recorded yet.'));return;}
- const groups=new Map();for(const r of rows){const key=weekOf(r.date);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
- const intro=el('p',`${rows.length} train ${rows.length===1?'entry':'entries'} · ${groups.size} ${groups.size===1?'week':'weeks'}`);intro.className='th-intro';view.append(intro);
- for(const [key,entries] of [...groups].sort((a,b)=>b[0].localeCompare(a[0]))){
-  const section=el('section');section.className='th-week';const heading=el('header');
-  const start=dateOf(key);const end=start&&new Date(start);if(end)end.setUTCDate(end.getUTCDate()+6);
-  heading.append(el('h3',start?`${format(start,{month:'short',day:'numeric'})} – ${format(end,{month:'short',day:'numeric',year:'numeric'})}`:'Undated entries'));
-  heading.append(el('span',`${entries.filter(r=>r.playerKey||r.name).length} assigned`));section.append(heading);
-  const table=el('table');table.className='th-table';const caption=el('caption','Published train assignments');caption.className='th-sr';table.append(caption);
-  const thead=el('thead'),head=el('tr');for(const label of ['Day','Conductor','Award','Recognition / notes','Status']){const th=el('th',label);th.scope='col';head.append(th);}thead.append(head);table.append(thead);
-  const tbody=el('tbody');
-  for(const r of entries.sort((a,b)=>(a.date||'').localeCompare(b.date||''))){
-   const tr=el('tr');const cell=(label)=>{const td=el('td');td.dataset.label=label;tr.append(td);return td;};
-   const date=dateOf(r.date),day=cell('Day');day.append(el('strong',date?format(date,{weekday:'short'}):'—'),el('small',date?format(date,{month:'short',day:'numeric'}):'Date not recorded'),el('small',trainLabel(r)));
-   const conductor=cell('Conductor');if(r.playerKey&&onPlayer){const link=el('button',r.name||'Player profile');link.type='button';link.className='th-player-link';link.setAttribute('aria-label','Open '+(r.name||'player')+' profile');link.onclick=()=>onPlayer({key:r.playerKey,name:r.name});conductor.append(link);}else conductor.append(el('strong',r.name||'Unassigned'));appendAbsenceFlag(conductor,r.playerKey,r.date);
-   cell('Award').append(el('span',r.award||'—'));
-   const notes=cell('Recognition / notes');notes.append(el('p',r.reason||'—'));if(r.author)notes.append(el('small',`Recorded by ${r.author}`));
-   const status=cell('Status'),pill=el('span',({'scheduled':'Scheduled','completed':'Completed','excused':'Excused','no-show':'No-show'})[r.status]||'Not recorded');pill.className='th-status';pill.dataset.status=r.status||'';status.append(pill);if(r.attendanceSource==='week-end assumption')status.append(el('small','Confirmed at week end'));tbody.append(tr);
-  }
-  table.append(tbody);section.append(table);view.append(section);
- }
+
+const stylesheet = new URL('./train-history.css?v=readable-history-20261207', import.meta.url).href;
+if (!document.querySelector('link[data-train-history]')) {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = stylesheet;
+  link.dataset.trainHistory = '';
+  document.head.append(link);
 }
-export async function loadTrainHistory(root,call,playerKey){const marker=el('p','Loading train history…');root.append(marker);try{const rows=await call({action:'train-history',playerKey});if(!root.isConnected||marker.parentNode!==root)return;root.replaceChildren(el('h2','Trains'));renderTrainHistory(root,rows.filter(row=>String(row.playerKey)===String(playerKey)));}catch(err){if(marker.parentNode!==root)return;root.replaceChildren(el('p',err.message));}}
+
+let nextView = 0;
+const el = (tag, text, className) => {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = String(text);
+  if (className) node.className = className;
+  return node;
+};
+const text = value => String(value ?? '').trim();
+const dateOf = value => {
+  const input = text(value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input)) return null;
+  const date = new Date(`${input}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === input ? date : null;
+};
+const format = (date, options) => date.toLocaleDateString('en-US', {timeZone: 'UTC', ...options});
+const currentName = row => text(row.currentName) || text(row.name) || text(row.originalName) || text(row.source_name) || text(row.sourceName) || 'Unassigned';
+const hasConductor = row => !!text(row.playerKey) || !/^(unassigned|not assigned|choose conductor|select conductor|none|n\/a|[-—–])$/i.test(currentName(row));
+const originalName = row => {
+  const original = text(row.originalName) || text(row.source_name) || text(row.sourceName) || (text(row.currentName) ? text(row.name) : '');
+  return original && original !== currentName(row) ? original : '';
+};
+const trainType = row => text(row.trainType).toLowerCase() === 'purchased' || Number(row.slot) === 3
+  ? 'purchased' : Number(row.slot ?? 1) === 2 ? 'rotation' : 'awards';
+const typeLabel = row => trainType(row) === 'purchased' ? 'Purchased' : trainLabel({...row, slot: Number(row.slot ?? 1)});
+const statusLabel = row => ({recorded: 'Recorded', completed: 'Completed', scheduled: 'Scheduled', excused: 'Excused', 'no-show': 'No-show'})[row.status] || 'Not recorded';
+const assumed = row => text(row.attendanceSource).toLowerCase() === 'week-end assumption';
+
+function weekOf(value) {
+  const date = dateOf(value);
+  if (!date) return '';
+  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
+  return date.toISOString().slice(0, 10);
+}
+
+function chevron() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  path.setAttribute('d', 'm5.5 3.5 4.5 4.5-4.5 4.5');
+  svg.append(path);
+  return svg;
+}
+
+function recordDetails(row) {
+  const metadata = [];
+  if (text(row.author)) metadata.push(['Recorded by', text(row.author)]);
+  if (text(row.source)) metadata.push(['Source', row.source === 'spreadsheet' ? 'Spreadsheet' : text(row.source)]);
+  if (assumed(row)) metadata.push(['Attendance', 'Assumed at week end; not a confirmed attendance report.']);
+  else if (row.status === 'recorded') metadata.push(['Attendance', 'Historical assignment recorded; no attendance result supplied.']);
+  else if (text(row.attendanceSource)) metadata.push(['Attendance source', text(row.attendanceSource)]);
+  return metadata;
+}
+
+function entry(row, onPlayer, id) {
+  const article = el('article', null, 'th-entry');
+  article.dataset.trainType = trainType(row);
+  const line = el('div', null, 'th-row');
+  const date = dateOf(row.date);
+  const dateCell = el(date ? 'time' : 'div', null, 'th-date');
+  if (date) {
+    dateCell.dateTime = row.date;
+    dateCell.setAttribute('aria-label', format(date, {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}));
+    dateCell.append(el('strong', format(date, {day: 'numeric'})), el('span', format(date, {weekday: 'short'})));
+  } else dateCell.append(el('strong', '—'), el('span', 'Undated'));
+  line.append(dateCell);
+
+  const person = el('div', null, 'th-person');
+  const name = currentName(row);
+  if (row.playerKey && typeof onPlayer === 'function') {
+    const button = el('button', name, 'th-player-link');
+    button.type = 'button';
+    button.setAttribute('aria-label', `Open ${name} profile`);
+    button.addEventListener('click', () => onPlayer({key: row.playerKey, name}));
+    person.append(button);
+  } else person.append(el('strong', name, 'th-name'));
+  const original = originalName(row);
+  if (original) person.append(el('span', `Previously ${original}`, 'th-original-name'));
+  if (date) appendAbsenceFlag(person, row.playerKey, row.date);
+  line.append(person);
+
+  const award = el('div', null, 'th-award');
+  award.append(el('span', text(row.award) || 'No award recorded', 'th-award-title'), el('span', typeLabel(row), 'th-kind'));
+  line.append(award);
+  const state = el('div', null, 'th-state');
+  const status = el('span', statusLabel(row), 'th-status');
+  status.dataset.status = text(row.status);
+  state.append(status);
+  if (assumed(row)) state.append(el('span', 'Assumed at week end', 'th-assumption'));
+  line.append(state);
+
+  const metadata = recordDetails(row);
+  const reason = text(row.reason);
+  const hasDetails = !!reason || metadata.length > 0;
+  if (hasDetails) {
+    const button = el('button', null, 'th-expand');
+    button.type = 'button';
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', id);
+    button.setAttribute('aria-label', `Show details for ${name}${date ? ` on ${format(date, {month: 'short', day: 'numeric'})}` : ''}`);
+    button.append(chevron());
+    line.append(button);
+    const detail = el('div', null, 'th-detail');
+    detail.id = id;
+    detail.hidden = true;
+    if (reason) {
+      const note = el('div', null, 'th-note');
+      note.append(el('h4', 'Recognition & Notes'), el('p', reason));
+      detail.append(note);
+    }
+    if (metadata.length) {
+      const list = el('dl', null, 'th-metadata');
+      for (const [label, value] of metadata) {
+        const item = el('div');
+        item.append(el('dt', label), el('dd', value));
+        list.append(item);
+      }
+      detail.append(list);
+    }
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', `${open ? 'Hide' : 'Show'} details for ${name}${date ? ` on ${format(date, {month: 'short', day: 'numeric'})}` : ''}`);
+      detail.hidden = !open;
+      article.classList.toggle('is-open', open);
+    });
+    article.append(line, detail);
+  } else article.append(line);
+  return article;
+}
+
+export function renderTrainHistory(root, rows, onPlayer) {
+  const source = Array.isArray(rows) ? rows.filter(row => row && hasConductor(row)) : [];
+  const ordered = source.map((row, index) => ({row, index})).sort((a, b) => {
+    const aDate = dateOf(a.row.date) ? a.row.date : '';
+    const bDate = dateOf(b.row.date) ? b.row.date : '';
+    return bDate.localeCompare(aDate) || Number(a.row.slot ?? 1) - Number(b.row.slot ?? 1) || a.index - b.index;
+  });
+  const viewId = `train-history-${++nextView}`;
+  const view = el('div', null, 'train-history');
+  root.append(view);
+  const toolbar = el('div', null, 'th-toolbar');
+  const searchLabel = el('label', null, 'th-search-wrap');
+  searchLabel.append(el('span', 'Search train history', 'th-sr'));
+  const search = el('input', null, 'th-search');
+  search.type = 'search';
+  search.placeholder = 'Search conductor, award or notes…';
+  search.autocomplete = 'off';
+  searchLabel.append(search);
+  const filterLabel = el('label', null, 'th-filter-wrap');
+  filterLabel.append(el('span', 'Train type', 'th-sr'));
+  const filter = el('select', null, 'th-filter');
+  for (const [value, label] of [['all', 'All Trains'], ['awards', 'Awards Train'], ['rotation', 'Rotation Train'], ...(source.some(row => trainType(row) === 'purchased') ? [['purchased', 'Purchased']] : [])]) {
+    const option = el('option', label);
+    option.value = value;
+    filter.append(option);
+  }
+  filterLabel.append(filter);
+  toolbar.append(searchLabel, filterLabel);
+  const summary = el('div', null, 'th-summary');
+  const count = el('p', '', 'th-count');
+  count.setAttribute('role', 'status');
+  count.setAttribute('aria-live', 'polite');
+  summary.append(count, el('span', 'Latest first', 'th-order'));
+  const results = el('div', null, 'th-results');
+  view.append(toolbar, summary, results);
+
+  const indexed = ordered.map(item => ({...item, search: [currentName(item.row), originalName(item.row), item.row.name, item.row.award, item.row.reason, item.row.author, item.row.sourceName, item.row.date, typeLabel(item.row)].map(text).join(' ').toLocaleLowerCase()}));
+  function render() {
+    const query = search.value.trim().toLocaleLowerCase();
+    const selected = indexed.filter(item => (filter.value === 'all' || trainType(item.row) === filter.value) && (!query || item.search.includes(query)));
+    count.textContent = query || filter.value !== 'all' ? `${selected.length} of ${source.length} entries` : `${source.length} ${source.length === 1 ? 'entry' : 'entries'}`;
+    results.replaceChildren();
+    if (!selected.length) {
+      const empty = el('div', null, 'th-empty');
+      empty.append(el('h3', source.length ? 'No matching train records' : 'No train history yet'), el('p', source.length ? 'Try another name, award or train type.' : 'Published assignments and historical train records will appear here.'));
+      if (source.length) {
+        const reset = el('button', 'Clear Filters', 'th-reset');
+        reset.type = 'button';
+        reset.addEventListener('click', () => {search.value = ''; filter.value = 'all'; render(); search.focus();});
+        empty.append(reset);
+      }
+      results.append(empty);
+      return;
+    }
+    const months = new Map();
+    for (const item of selected) {
+      const key = dateOf(item.row.date) ? item.row.date.slice(0, 7) : '';
+      if (!months.has(key)) months.set(key, []);
+      months.get(key).push(item);
+    }
+    for (const [month, entries] of months) {
+      const section = el('section', null, 'th-month');
+      const heading = el('div', null, 'th-month-heading');
+      const title = el('h3', month ? format(dateOf(`${month}-01`), {month: 'long', year: 'numeric'}) : 'Date Not Recorded');
+      title.id = `${viewId}-month-${month || 'undated'}`;
+      section.setAttribute('aria-labelledby', title.id);
+      heading.append(title, el('span', `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`));
+      section.append(heading);
+      let previousWeek;
+      for (const {row, index} of entries) {
+        const week = weekOf(row.date);
+        if (week && week !== previousWeek) {
+          section.append(el('div', `Week of ${format(dateOf(week), {month: 'short', day: 'numeric'})}`, 'th-week-label'));
+        }
+        previousWeek = week;
+        section.append(entry(row, onPlayer, `${viewId}-detail-${index}`));
+      }
+      results.append(section);
+    }
+  }
+  search.addEventListener('input', render);
+  filter.addEventListener('change', render);
+  render();
+}
+
+export async function loadTrainHistory(root, call, playerKey) {
+  const marker = el('p', 'Loading train history…');
+  root.append(marker);
+  try {
+    const rows = await call({action: 'train-history', playerKey});
+    if (!root.isConnected || marker.parentNode !== root) return;
+    root.replaceChildren(el('h2', 'Trains'));
+    renderTrainHistory(root, rows.filter(row => String(row.playerKey) === String(playerKey)));
+  } catch (error) {
+    if (marker.parentNode !== root) return;
+    root.replaceChildren(el('p', error.message));
+  }
+}
