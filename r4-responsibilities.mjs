@@ -1,7 +1,7 @@
-import {loadR3Plus, isR3Plus, r3PlusBadge, populateAssignmentSelect} from './r3-plus.mjs?v=roster-names-20261206-2';
+import {loadR3Plus, isR3Plus, r3PlusBadge, populateAssignmentSelect} from './r3-plus.mjs?v=r3-pill-20261206';
 import {renderResponsibilityDesk} from './r4-side-desk.mjs?v=side-desk-20261206';
 import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=categories-20261206';
-import {memberIdentity} from './alliance-members.mjs?v=roster-names-20261206-2';
+import {memberIdentity} from './alliance-members.mjs?v=r3-pill-20261206';
 
 export function groupResponsibilities(items) {
   const people = new Map(), unassigned = [];
@@ -79,7 +79,7 @@ export function setupResponsibilities({call}) {
   let pendingImport = null, assignmentPlayers = [], categoryNames = [];
   const pickerStatus=document.createElement('p');pickerStatus.className='responsibility-picker-status';pickerStatus.setAttribute('role','status');fileTools.before(pickerStatus);
   async function refreshCandidates(){
-    try {assignmentPlayers=await loadR3Plus(call);rows.querySelectorAll('select[name=lead],select[name=backup]').forEach(select=>populateAssignmentSelect(select,assignmentPlayers,select.value));pickerStatus.textContent='Choose an R4, R5 or ★ R3+ member. Manage R3+ stars in NvSP Roster → Members.';}
+    try {assignmentPlayers=await loadR3Plus(call);rows.querySelectorAll('select[name=lead],select[name=backup]').forEach(select=>populateAssignmentSelect(select,assignmentPlayers,select.value));pickerStatus.textContent='Choose an R4, R5 or R3+ member. Manage R3+ in NvSP Roster → Members.';}
     catch(error){pickerStatus.textContent='Assignment choices unavailable. Existing assignments are preserved. '+error.message;}
   }
   function assignmentIdentity(name){const identity=memberIdentity(name);if(assignmentPlayers.some(p=>p.name===name&&isR3Plus(p)))identity.append(r3PlusBadge());return identity;}

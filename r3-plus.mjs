@@ -4,7 +4,7 @@ export function responsibilityCandidates(players) {
     .sort((a,b) => a.name.localeCompare(b.name));
 }
 export function r3PlusBadge() {
-  const badge=document.createElement('span');badge.className='r3-plus-badge';badge.textContent='★';
+  const badge=document.createElement('span');badge.className='r3-plus-badge';badge.textContent='R3+';
   badge.title='R3+ · Leadership support · In-game rank remains R3';badge.setAttribute('aria-label','R3+ leadership support');return badge;
 }
 export async function loadR3Plus(call) {
@@ -24,7 +24,7 @@ export function populateAssignmentSelect(select,players,value) {
   select.replaceChildren();const option=(name,label)=>{const o=document.createElement('option');o.value=name;o.textContent=label;return o;};
   select.append(option('','Unassigned'));
   const candidates=responsibilityCandidates(players),seen=new Set();
-  for(const player of candidates){if(seen.has(player.name))continue;seen.add(player.name);select.append(option(player.name,`${player.name} · ${isR3Plus(player)?'★ R3+':player.allianceRank}`));}
+  for(const player of candidates){if(seen.has(player.name))continue;seen.add(player.name);select.append(option(player.name,`${player.name} · ${isR3Plus(player)?'R3+':player.allianceRank}`));}
   if(value&&!seen.has(value))select.append(option(value,`${value} · Current assignment`));
   select.value=value||'';
 }

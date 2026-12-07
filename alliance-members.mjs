@@ -1,4 +1,4 @@
-import {isR3Plus, r3PlusBadge, loadR3Plus, saveR3Plus} from './r3-plus.mjs?v=roster-names-20261206';
+import {isR3Plus, r3PlusBadge, loadR3Plus, saveR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 // Membership comes from the portal's recorded alliance, never a VS participation row.
 export function currentMembers(players) {
   return players.filter(player => !player.deleted && !player.mergedInto &&
@@ -77,7 +77,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const summary = el('div'); summary.className = 'member-summary';
   function updateSummary() {
   summary.replaceChildren();
-  for (const [label, value] of [['Recorded members', members.length], ['R5', members.filter(p => p.allianceRank === 'R5').length], ['R4', members.filter(p => p.allianceRank === 'R4').length], ['★ R3+', supportReady ? members.filter(isR3Plus).length : '—'], ['Rank not recorded', members.filter(p => !/^R[1-5]$/.test(p.allianceRank || '')).length]]) {
+  for (const [label, value] of [['Recorded members', members.length], ['R5', members.filter(p => p.allianceRank === 'R5').length], ['R4', members.filter(p => p.allianceRank === 'R4').length], ['R3+', supportReady ? members.filter(isR3Plus).length : '—'], ['Rank not recorded', members.filter(p => !/^R[1-5]$/.test(p.allianceRank || '')).length]]) {
     const card = el('div'); card.append(el('strong', String(value)), el('span', label)); summary.append(card);
   }
   }
@@ -91,14 +91,14 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const sortLabel = el('label', 'Sort '), sort = el('select'); sort.setAttribute('aria-label', 'Sort members');
   for (const [value, label] of [['rank', 'Rank, then name'], ['name', 'Player name'], ['power', 'Hero power']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
   const supportLabel = el('label', 'Hub role '), support = el('select');support.setAttribute('aria-label', 'Filter Hub designation');
-  for (const [value,label] of [['','All members'],['r3-plus','★ R3+']]) {const option=el('option',label);option.value=value;support.append(option);}supportLabel.append(support);
+  for (const [value,label] of [['','All members'],['r3-plus','R3+']]) {const option=el('option',label);option.value=value;support.append(option);}supportLabel.append(support);
   const supportHelp=el('p');supportHelp.className='r3-plus-help';supportHelp.setAttribute('role','status');
   const count = el('span'); count.className = 'member-view-count'; count.setAttribute('role', 'status');
   const wrap = el('div'); wrap.className = 'records-table-wrap';
   const rankInputs = new Map();
   function render() {
     rankInputs.clear(); supportInputs.clear(); updateSummary();
-    supportHelp.textContent = supportError || (!supportReady ? 'Loading R3+ designations…' : '★ R3+ = leadership support. Click a star to add or remove it; their rank stays R3.');
+    supportHelp.textContent = supportError || (!supportReady ? 'Loading R3+ designations…' : 'R3+ = leadership support. Click the R3+ pill to add or remove it; their rank stays R3.');
     const visible = selectMembers(members, {query: search.value, rank: rank.value, sort: sort.value, support: support.value});
     count.textContent = `${visible.length} of ${members.length} members`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
@@ -152,7 +152,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       }
       const supportCell=el('td');supportCell.className='member-support-cell';
       if(member.allianceRank==='R3' && designationCall) {
-        const state=supportStates.get(member.key),toggle=el('button',isR3Plus(member)?'★':'☆');toggle.type='button';toggle.className='member-support-toggle';
+        const state=supportStates.get(member.key),toggle=el('button','R3+');toggle.type='button';toggle.className='member-support-toggle';
         toggle.setAttribute('aria-label',`${isR3Plus(member)?'Remove':'Add'} R3+ designation ${isR3Plus(member)?'from':'for'} ${member.name}`);
         toggle.setAttribute('aria-pressed',String(isR3Plus(member)));toggle.title=isR3Plus(member)?'Remove R3+ · rank stays R3':'Add R3+ · rank stays R3';
         toggle.disabled=!supportReady||!!state?.pending||!!rankStates.get(member.key)?.pending;
@@ -165,7 +165,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
           const focus=document.activeElement===toggle;if(host.isConnected){render();if(focus)supportInputs.get(member.key)?.focus();}
         };
         supportInputs.set(member.key,toggle);supportCell.append(toggle,status);
-      } else {const mark=el('span',isR3Plus(member)?'★':'—');mark.setAttribute('aria-label',isR3Plus(member)?'R3+ leadership support':'R3+ applies to R3 members');supportCell.append(mark);}
+      } else {const mark=el('span',isR3Plus(member)?'R3+':'—');mark.setAttribute('aria-label',isR3Plus(member)?'R3+ leadership support':'R3+ applies to R3 members');supportCell.append(mark);}
       row.append(name, rankCell, supportCell);
       for (const field of ['power', 'hqLevel', 'kills', 'profession']) row.append(el('td', member[field] == null ? '—' : Number.isFinite(Number(member[field])) ? Number(member[field]).toLocaleString(undefined, {maximumFractionDigits: field === 'power' ? 1 : 0}) : String(member[field])));
       body.append(row);

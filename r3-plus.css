@@ -1,8 +1,8 @@
 /* R3+ is separate from the R1–R5 rank selector. */
-body.hub-page .r3-plus-badge {display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:5px;width:20px;height:20px;border-radius:50%;background:#F8E2A2;color:#795000;font-size:15px;line-height:1;vertical-align:middle}
+body.hub-page .r3-plus-badge {display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:5px;width:auto;height:18px;padding:0 6px;border-radius:999px;background:#DCECE5;color:#07565B;font-size:10px;font-weight:700;letter-spacing:.02em;line-height:1;vertical-align:middle;white-space:nowrap}
 body.hub-page .member-support-cell {width:64px;min-width:64px;text-align:center}
-body.hub-page #directory-results .member-list-table button.member-support-toggle {width:32px;height:32px;min-height:32px;padding:0;border:1px solid #BDA57B;border-radius:9px;background:#FFF8E8;color:#6B5843;font-size:22px!important;line-height:1;box-shadow:none}
-body.hub-page #directory-results .member-list-table button.member-support-toggle[aria-pressed=true] {background:#F8E2A2;border-color:#C38A24;color:#795000}
+body.hub-page #directory-results .member-list-table button.member-support-toggle {display:inline-flex;align-items:center;justify-content:center;width:44px;height:26px;min-height:26px;padding:0 7px;border:1px solid #BDAF96;border-radius:999px;background:#FFF8E8;color:#6B5843;font-family:inherit;font-size:11px!important;font-weight:700;letter-spacing:.02em;line-height:1;box-shadow:none;transition:background-color .15s,border-color .15s,color .15s}
+body.hub-page #directory-results .member-list-table button.member-support-toggle[aria-pressed=true] {background:#07565B!important;border-color:#07565B!important;color:#FFF8E8!important}
 body.hub-page #directory-results .member-list-table button.member-support-toggle:disabled {opacity:.5}
 body.hub-page .member-support-status {display:block;max-width:110px;font-size:11px;color:#6B5843;white-space:normal}
 body.hub-page .member-support-status[data-error=true] {color:#9E352B}
@@ -10,7 +10,7 @@ body.hub-page .r3-plus-help {font-size:12px!important;line-height:1.45;color:#6B
 body.hub-page .responsibility-sheet select {display:block;width:100%;min-width:0;height:33px!important;min-height:33px!important;box-sizing:border-box;padding:5px 22px 5px 8px!important;margin:0;border:0!important;border-radius:0;background-color:transparent!important;font-size:12px!important;font-family:inherit}
 body.hub-page .responsibility-sheet select:focus {background-color:#FFFDF5!important;outline:2px solid #07565B;outline-offset:-2px}
 body.hub-page .responsibility-picker-status {font-size:12px!important;color:#6B5843;margin:6px 0}
-body.hub-page .responsibility-desk-owner .r3-plus-badge {width:17px;height:17px;font-size:12px;margin-left:2px}
+body.hub-page .responsibility-desk-owner .r3-plus-badge {width:auto;height:16px;padding:0 5px;font-size:9px;margin-left:3px}
 @media(pointer:coarse) {body.hub-page #directory-results .member-list-table button.member-support-toggle{width:44px;height:44px;min-height:44px}}
 
 /* Compact, readable alternate names; never replace the in-game name. */
@@ -46,3 +46,8 @@ body.hub-page .member-nickname-dialog input{box-sizing:border-box;width:100%;mar
 
 body.hub-page .responsibility-sheet-scroll{max-height:calc(100dvh - 340px);min-height:240px;scrollbar-gutter:stable;overscroll-behavior:contain}
 body.hub-page .responsibility-sheet thead th{position:sticky;top:0;z-index:2;background:#f8edcf!important;box-shadow:0 1px 0 #c7ad79}
+
+body.hub-page #directory-results .member-list-table button.member-support-toggle:hover{border-color:#07565B}
+body.hub-page #directory-results .member-list-table button.member-support-toggle:focus-visible{outline:2px solid #07565B;outline-offset:3px}
+body.hub-page .member-support-status:empty{display:none}
+@media(prefers-reduced-motion:reduce){body.hub-page #directory-results .member-list-table button.member-support-toggle{transition:none}}
