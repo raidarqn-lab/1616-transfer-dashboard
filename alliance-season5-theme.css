@@ -441,3 +441,49 @@ body.hub-page .train-week-table .train-cooldown-hint {font-size:11px}
 body.hub-page :is(.responsibility-directory-table,.contacts-table,.hub-table,.train-week-table) thead th,body.hub-page #directory-results th {background:#07565B!important;color:#FFF8E8!important}
 body.hub-page #directory-results .member-identity-text strong {font-size:14px!important;line-height:1.4;color:#392C23}
 body.hub-page #directory-results .member-identity-text small {font-size:12px!important;color:#5D4B3C}
+
+/* Complete the light palette in dynamically loaded operational views. */
+body.hub-page :is(.r4-notice,.review-feedback,.ds-callout,.ds-home-empty,.ds-map-help) {background:#E3EDE3;color:#392C23;border-color:#B5C7BA;border-radius:8px}
+body.hub-page :is(.season-review,.review-dialog,.ds,.ds-team-board,.ds-playbook) {color-scheme:light;font-family:var(--hub-font);font-size:14px}
+body.hub-page .review-metrics strong {color:#07565B;font-size:22px}
+body.hub-page .review-metrics>div {background:#FFF8E8;border:1px solid #D6AE65;padding:10px 14px;flex:1;min-width:150px}
+body.hub-page .review-roster tr {background:#FFF8E8}
+body.hub-page .review-roster tr:nth-child(even) {background:#F5ECD9}
+body.hub-page .review-roster :is(small,label,dt),body.hub-page .review-roster td::before {color:#5D4B3C;font-size:12px}
+body.hub-page .review-roster td:nth-child(2) {background:#E1EDDC;color:#35573A;border-color:#B5C7BA}
+body.hub-page .review-roster td:nth-child(3) {background:#F8E2DA;color:#9B332D;border-color:#D6ADA3}
+body.hub-page .review-roster td:nth-child(4) {background:#E3EDE3;color:#07565B;border-color:#B5C7BA}
+body.hub-page .review-roster td:nth-child(2)::before {color:#35573A}
+body.hub-page .review-roster td:nth-child(3)::before {color:#9B332D}
+body.hub-page .review-roster td:nth-child(4)::before {color:#07565B}
+body.hub-page .review-stat-panel {border-color:#B5C7BA;border-top-color:#07565B}
+body.hub-page .review-stat-season {border-color:#D6AE65;border-top-color:#B58435;background:#FFF0CB}
+body.hub-page .review-stat-panel h3 {font-size:14px;line-height:1.35;min-height:38px}
+body.hub-page .review-stat-panel dl>div {min-height:31px;border-color:#D6AE6560}
+body.hub-page .review-roster .review-stat-panel dd {color:#392C23}
+body.hub-page .review-roster .review-stat-panel dt {color:#5D4B3C}
+@container(max-width:900px) {body.hub-page .review-stat-groups {grid-template-columns:1fr}body.hub-page .review-stat-panel h3 {min-height:0}}
+
+body.hub-page :is(.ds-eyebrow,.ds-board-status,.ds-tag,.ds-dashboard-stats strong,.ds-history-link) {color:#07565B}
+body.hub-page .ds-status {color:#5D4B3C!important}
+body.hub-page :is(.ds,.ds-team-board,.ds-playbook,.ds-core-dialog,.ds-history-dialog,.ds-rotation-dialog) :is(small,dt,label,.ds-map-caption,.ds-rotation-summary,.ds-history-foot,.ds-pool-note) {color:#5D4B3C;font-size:12px}
+body.hub-page :is(.ds-core-dialog,.ds-history-dialog,.ds-rotation-dialog,.ds-exit-dialog,.ds-inspector,.ds-team-pool,.ds-starter-lane,.ds-member-tray,.ds-map-substitutes,.ds-team-column,.ds-registration-frame,.ds-history-content article,.ds-dashboard-stats button) {background:#FFF8E8;color:#392C23;border-color:#D6AE65}
+body.hub-page :is(.ds-playbook .ds-canvas-grid,.ds-team-board .ds-matrix-scroll,.ds-roster-matrix tbody th) {background:#FFF8E8}
+body.hub-page :is(.ds-member-tray .ds-map-substitutes,.ds-matrix-settings,.ds-team-guide,.ds-pill,.ds-home-steps b) {background:#E3EDE3;color:#07565B}
+body.hub-page :is(.ds-team-pool,.ds-inspector,.ds-member-tray) button {background:#FFF5DF;color:#07565B;border-color:#B5C7BA}
+body.hub-page :is(.ds-member-tray,.ds-team-pool,.ds-inspector) :is(p,strong,span,small) {color:#392C23}
+body.hub-page :is(.ds-week-time span,.ds-week-metrics span,.ds-week-roster span,.ds-home-steps,.ds-home-tools>summary small,.ds-substitute-chips small,.ds-week-checks ul,.ds-week-checks small) {color:#5D4B3C}
+body.hub-page :is(.ds-plan-library>summary,.ds-week-roster summary,.ds-home-tools>summary,.ds-rotation-summary b) {color:#07565B}
+body.hub-page .ds .ds-home-status button[aria-pressed=true] {background:#E3EDE3;color:#07565B;border-color:#07565B}
+body.hub-page .ds :is(.ds-name,.ds-core-name,.ds-core-label) {color:#07565B!important}
+body.hub-page .ds :is(.ds-priority-name,.ds-priority-note) {color:#805411!important}
+body.hub-page :is(.ds-pill.due,.ds-pool-note.due) {background:#FFF0CB;color:#805411}
+body.hub-page :is(.ds-pill.bench,.ds-pool-note.bench,.ds .ds-plan-delete) {background:#F8E2DA;color:#9B332D}
+body.hub-page :is(.ds-registration .ds-head,.ds .ds-lane-heading) {background:#07565B;color:#FFF8E8}
+body.hub-page .ds-registration .ds-head :is(h2,p) {color:#FFF8E8!important}
+body.hub-page .ds .ds-lane-heading :is(span,strong) {color:#FFF8E8}
+body.hub-page :is(.ds-roster,.ds-registration-table,.ds-rotation-table,.contribution-table) thead th {background:#07565B;color:#FFF8E8}
+body.hub-page .ds-week-progress {background:#DFE4CF}
+body.hub-page .ds-week-progress span {background:#07565B}
+body.hub-page :is(button,a,input,select,textarea,summary):focus-visible {outline:2px solid #07565B;outline-offset:3px}
+body.hub-page .hub-section :is(.eyebrow,.ds-eyebrow) {font-size:11px;letter-spacing:.08em}
