@@ -12,8 +12,12 @@ export function knownMemberNames(player) {
   const values=[player.nickname, player.translatedName, ...(Array.isArray(player.aliases)?player.aliases:[])];
   return [...new Set(values.filter(v=>typeof v==='string').map(v=>v.trim()).filter(v=>v && v.toLocaleLowerCase()!==String(player.name||'').toLocaleLowerCase()))];
 }
+export function isPreviousMemberName(value) {
+  const name=typeof value==='string'?value:value?.name;
+  return typeof name==='string'&&!!name.trim()&&!/^new\s+contact$/i.test(name.trim());
+}
 export function previousMemberNames(player) {
-  return [...new Set([player.previousName,...(Array.isArray(player.previousGameNames)?player.previousGameNames:[])].map(v=>typeof v==='string'?v:v?.name).filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()))];
+  return [...new Set([player.previousName,...(Array.isArray(player.previousGameNames)?player.previousGameNames:[])].map(v=>typeof v==='string'?v:v?.name).filter(isPreviousMemberName).map(v=>v.trim()))];
 }
 export function recentPreviousMemberNames(player) {
   const history=Array.isArray(player.previousGameNames)?player.previousGameNames:[];
@@ -21,7 +25,7 @@ export function recentPreviousMemberNames(player) {
     name:typeof value==='string'?value.trim():typeof value?.name==='string'?value.name.trim():'',
     date:typeof value==='object'&&value ? Date.parse(value.date||value.recordedAt||'') : NaN,
     index
-  })).filter(item=>item.name&&item.name.toLocaleLowerCase()!==String(player.name||'').trim().toLocaleLowerCase());
+  })).filter(item=>isPreviousMemberName(item.name)&&item.name.toLocaleLowerCase()!==String(player.name||'').trim().toLocaleLowerCase());
   entries.sort((a,b)=>(Number.isFinite(b.date)?b.date:0)-(Number.isFinite(a.date)?a.date:0)||b.index-a.index);
   const seen=new Set();
   return entries.filter(item=>{const key=item.name.toLocaleLowerCase();if(seen.has(key))return false;seen.add(key);return true;}).slice(0,3).map(item=>item.name);

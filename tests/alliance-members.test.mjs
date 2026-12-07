@@ -52,9 +52,10 @@ test('nicknames and historical names find the same current member, including str
   assert.equal(memberNameSubtitle(player),'Aliases: Harry · Previous Names: LizardMercer, Original Lizard, Old Lizard');
   assert.equal(memberNameSubtitle(player,'lizardmercer'),memberNameSubtitle(player));
   assert.equal(selectMembers([player],{query:'[object Object]'}).length,0);
-  const history=member('Current',{aliases:['Nick'],previousGameNames:[{name:'Second',date:'2026-11-02'},{name:'Oldest',date:'2026-10-01'},{name:'Newest',recordedAt:'2026-12-01'},{name:'Third',date:'2026-11-01'},{name:'newest',date:'2026-11-30'}]});
+  const history=member('Current',{aliases:['Nick'],previousName:' New Contact ',previousGameNames:[{name:'new CONTACT',date:'2026-12-06'},{name:'Second',date:'2026-11-02'},{name:'Oldest',date:'2026-10-01'},{name:'Newest',recordedAt:'2026-12-01'},{name:'Third',date:'2026-11-01'},{name:'newest',date:'2026-11-30'}]});
   assert.equal(memberNameSubtitle(history),'Aliases: Nick · Previous Names: Newest, Second, Third');
   assert.equal(selectMembers([history],{query:'Oldest'})[0].key,history.key);
+  assert.equal(selectMembers([history],{query:'new contact'}).length,0);
 });
 test('nickname saves change aliases only and reject stale names', async()=>{
   const {saveMemberNicknames}=await import('../alliance-members.mjs');

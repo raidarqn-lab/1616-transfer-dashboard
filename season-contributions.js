@@ -3,23 +3,42 @@ const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textCo
 const number=v=>v==null?'—':Number(v).toLocaleString();
 function table(headers,rows){const t=el('table');t.className='contribution-table';const h=el('tr');headers.forEach(x=>h.append(el('th',x)));const head=el('thead');head.append(h);t.append(head);const body=el('tbody');for(const row of rows){const tr=el('tr');row.forEach(x=>tr.append(el('td',x)));body.append(tr);}t.append(body);return t;}
 export function setupSeasonContributions({call}){
- const nav=el('button','Season contributions');nav.type='button';nav.dataset.hubView='contributions';document.querySelector('[data-hub-view="season"]').after(nav);
+ const nav=el('button','Season Contributions');nav.type='button';nav.dataset.hubView='contributions';document.querySelector('[data-hub-view="season"]').after(nav);
  const section=el('section');section.className='hub-section contribution-section';section.dataset.section='contributions';section.hidden=true;document.querySelector('.hub-section').before(section);
- const heading=el('h1','Season contributions'),intro=el('p','Season totals for Nova Sapphire, linked to each player’s shared profile.');
- const toolbar=el('div');toolbar.className='contribution-toolbar';const label=el('label','Season '),season=el('input');season.type='number';season.min='1';season.max='99';season.value='4';season.setAttribute('aria-label','Contribution season');label.append(season);
+ const heading=el('h1','Season Contributions'),intro=el('p','Season totals for Nova Sapphire, linked to each player’s shared profile.');
+ const seasons=[4,5],tabs=el('div'),tabButtons=new Map();tabs.className='contribution-season-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Contribution Seasons');
+ const panel=el('div');panel.id='contribution-season-panel';panel.setAttribute('role','tabpanel');panel.tabIndex=0;
+ const toolbar=el('div');toolbar.className='contribution-toolbar';
  const search=el('input');search.type='search';search.placeholder='Search player or UID';search.setAttribute('aria-label','Search season contributions');
- const refresh=el('button','Refresh'),importButton=el('button','Import roster & scores');importButton.type=refresh.type='button';importButton.hidden=true;toolbar.append(label,search,refresh,importButton);
- const status=el('p'),results=el('div');status.setAttribute('role','status');results.className='contribution-scroll';section.append(heading,intro,toolbar,status,results);
- let rows=[],loaded=false,busy=false;
- const draw=()=>{const query=search.value.toLocaleLowerCase();const visible=rows.filter(p=>(p.name+' '+p.uid).toLocaleLowerCase().includes(query));results.replaceChildren(table(['Player','UID',...contributionFields.map(f=>f[1]),'Recorded'],visible.map(p=>[p.name,p.uid,...contributionFields.map(([key])=>number(p.scores[key])),p.rosterDate])));};
- async function load(){if(busy)return;busy=true;refresh.disabled=true;status.textContent='Loading season totals…';try{const result=await call({action:'hub-content-list',kind:'season-contributions',season:Number(season.value),alliance:'NvSP'});rows=result.players||[];importButton.hidden=!result.canImport;loaded=true;draw();status.textContent=rows.length?`${rows.length} players · Season ${season.value} totals`:'No contribution totals imported for this season.';}catch(e){status.textContent='Unable to load season contributions. '+e.message;}finally{busy=false;refresh.disabled=false;}}
- search.oninput=draw;refresh.onclick=season.onchange=load;
- importButton.onclick=()=>openImport({call,season:Number(season.value),onSaved:async()=>{loaded=false;await load();window.dispatchEvent(new Event('nova-roster-imported'));}});
- window.addEventListener('nova-contributions-open',()=>{if(!loaded)load();});
+ const refresh=el('button','Refresh'),importButton=el('button','Import Roster & Scores');importButton.type=refresh.type='button';importButton.hidden=true;toolbar.append(search,refresh,importButton);
+ const status=el('p'),results=el('div');status.setAttribute('role','status');results.className='contribution-scroll';panel.append(toolbar,status,results);section.append(heading,intro,tabs,panel);
+ let rows=[],selectedSeason=4,loadedSeason=null,request=0;
+ const draw=()=>{
+  if(loadedSeason!==selectedSeason)return;
+  if(!rows.length){const empty=el('div');empty.className='contribution-empty';empty.append(el('span','Season '+selectedSeason),el('h2',selectedSeason===5?'Not Started Yet':'No Contributions Yet'),el('p',`Season ${selectedSeason} contributions will appear here once recorded.`));results.replaceChildren(empty);return;}
+  const query=search.value.toLocaleLowerCase(),visible=rows.filter(p=>(p.name+' '+p.uid).toLocaleLowerCase().includes(query));
+  results.replaceChildren(visible.length?table(['Player','UID',...contributionFields.map(f=>f[1]),'Recorded'],visible.map(p=>[p.name,p.uid,...contributionFields.map(([key])=>number(p.scores[key])),p.rosterDate])):el('p','No players match this search.'));
+ };
+ function syncTabs(){for(const [value,button] of tabButtons){const active=value===selectedSeason;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;}panel.setAttribute('aria-labelledby','contribution-season-'+selectedSeason);}
+ async function load(){
+  const id=++request,season=selectedSeason;loadedSeason=null;rows=[];results.replaceChildren();refresh.disabled=search.disabled=true;importButton.hidden=true;panel.setAttribute('aria-busy','true');status.textContent='Loading Season '+season+' totals…';
+  try{const result=await call({action:'hub-content-list',kind:'season-contributions',season,alliance:'NvSP'});if(id!==request)return;rows=result.players||[];importButton.hidden=!result.canImport;loadedSeason=season;draw();status.textContent=rows.length?`${rows.length} players · Season ${season} totals`:'No contribution totals recorded for Season '+season+'.';}
+  catch(e){if(id===request)status.textContent='Unable to load Season '+season+' contributions. '+e.message;}
+  finally{if(id===request){refresh.disabled=search.disabled=false;panel.setAttribute('aria-busy','false');}}
+ }
+ for(const value of seasons){
+  const tab=el('button','Season '+value);tab.type='button';tab.id='contribution-season-'+value;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
+  tab.onclick=()=>{if(selectedSeason===value)return;selectedSeason=value;search.value='';syncTabs();load();};
+  tab.onkeydown=event=>{const index=seasons.indexOf(value),next=event.key==='ArrowRight'?(index+1)%seasons.length:event.key==='ArrowLeft'?(index+seasons.length-1)%seasons.length:event.key==='Home'?0:event.key==='End'?seasons.length-1:null;if(next==null)return;event.preventDefault();const target=tabButtons.get(seasons[next]);target.focus();target.click();};
+  tabButtons.set(value,tab);tabs.append(tab);
+ }
+ syncTabs();search.oninput=draw;refresh.onclick=load;
+ importButton.onclick=()=>openImport({call,season:selectedSeason,onSaved:async()=>{await load();window.dispatchEvent(new Event('nova-roster-imported'));}});
+ window.addEventListener('nova-contributions-open',()=>{if(loadedSeason!==selectedSeason)load();});
 }
 function openImport({call,season,onSaved}){
  const dialog=el('dialog');dialog.className='contribution-import';dialog.setAttribute('aria-label','Import roster and season totals');
- const heading=el('h2','Import roster & season totals'),help=el('p','Choose a prepared roster import. Players are matched by exact UID. Empty cells will not erase saved information. Existing season totals will be replaced by the recorded totals, never added together.');
+ const heading=el('h2','Import Season '+season+' Contributions'),help=el('p','Choose a prepared roster import. Players are matched by exact UID. Empty cells will not erase saved information. Existing season totals will be replaced by the recorded totals, never added together.');
  const label=el('label','Prepared roster file'),file=el('input');file.type='file';file.accept='.json,application/json';label.append(file);
  const review=el('div'),status=el('p');status.setAttribute('role','status');
  const footer=el('footer'),cancel=el('button','Cancel'),save=el('button','Import reviewed changes');cancel.type=save.type='button';save.disabled=true;footer.append(cancel,save);dialog.append(heading,help,label,review,status,footer);document.body.append(dialog);
