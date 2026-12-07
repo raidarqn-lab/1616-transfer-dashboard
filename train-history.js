@@ -1,3 +1,4 @@
+import {trainLabel} from './train-schedule.mjs?v=train-types-20261206';
 const el=(t,s)=>{const n=document.createElement(t);n.textContent=s||'';return n;};
 const stylesheet=new URL('./train-history.css?v=20260927',import.meta.url).href;
 if(!document.querySelector('link[data-train-history]')){const link=document.createElement('link');link.rel='stylesheet';link.href=stylesheet;link.dataset.trainHistory='';document.head.append(link);}
@@ -19,7 +20,7 @@ export function renderTrainHistory(root,rows,onPlayer){
   const tbody=el('tbody');
   for(const r of entries.sort((a,b)=>(a.date||'').localeCompare(b.date||''))){
    const tr=el('tr');const cell=(label)=>{const td=el('td');td.dataset.label=label;tr.append(td);return td;};
-   const date=dateOf(r.date),day=cell('Day');day.append(el('strong',date?format(date,{weekday:'short'}):'—'),el('small',date?format(date,{month:'short',day:'numeric'}):'Date not recorded'));
+   const date=dateOf(r.date),day=cell('Day');day.append(el('strong',date?format(date,{weekday:'short'}):'—'),el('small',date?format(date,{month:'short',day:'numeric'}):'Date not recorded'),el('small',trainLabel(r)));
    const conductor=cell('Conductor');if(r.playerKey&&onPlayer){const link=el('button',r.name||'Player profile');link.type='button';link.className='th-player-link';link.setAttribute('aria-label','Open '+(r.name||'player')+' profile');link.onclick=()=>onPlayer({key:r.playerKey,name:r.name});conductor.append(link);}else conductor.append(el('strong',r.name||'Unassigned'));if(r.backupName)conductor.append(el('small',`Backup · ${r.backupName}`));
    cell('Award').append(el('span',r.award||'—'));
    const notes=cell('Recognition / notes');notes.append(el('p',r.reason||'—'));if(r.author)notes.append(el('small',`Recorded by ${r.author}`));

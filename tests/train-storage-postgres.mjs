@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {normalizeTrainRows} from '../train-schedule.mjs';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite();
+try {
+ await db.exec(`create role anon;create role authenticated;create role service_role;
+ create schema nova_evidence_private;create schema transfer_private;
+ create table nova_evidence_private.train_weeks(week date primary key,revision int,draft jsonb,published jsonb,author text,updated_at timestamptz default now());
+ create table nova_evidence_private.train_settings(id boolean primary key,cooldown_days int,revision int);
+ insert into nova_evidence_private.train_settings values(true,14,1);
+ create table nova_evidence_private.train_audit(id serial,week date,author text,operation text,details jsonb);
+ create table nova_evidence_private.hub_staff(email text,role text,alliances jsonb,status text);
+ insert into nova_evidence_private.hub_staff values ('owner@test.invalid','master','[]','active'),('r4@test.invalid','r4','["NvSP"]','active'),('other@test.invalid','r4','["Other"]','active'),('revoked@test.invalid','r4','["NvSP"]','revoked');
+ create table nova_evidence_private.member_links(account_id uuid,active boolean);
+ create table nova_evidence_private.admin_identities(email text,display_name text);
+ create table transfer_private.portal_records(kind text,key text,payload jsonb);
+ insert into transfer_private.portal_records values ('players','a','{"name":"Awards player","alliance":"NvSP","allianceRank":"R4"}'),('players','b','{"name":"Rotation player","alliance":"NvSP","allianceRank":"R3"}');
+ create table nova_evidence_private.published_scores(id serial,player_key text,metric text,period_type text,period_start date,score numeric,published_at timestamptz,batch_id int);
+ create table nova_evidence_private.batches(id int,state text);
+ create function transfer_private.nova_portal_reviewer(text) returns boolean language sql as $$select false$$;`);
+ const before=await fs.readFile(process.env.TRAIN_STORE_BASELINE||'/tmp/nova_train_store-before.sql','utf8');
+ const effective=await fs.readFile(process.env.TRAIN_EFFECTIVE_BASELINE||'/tmp/train_effective-before.sql','utf8');
+ await db.exec(effective+';'+before+';revoke all on function public.nova_train_store(text,jsonb) from public;grant execute on function public.nova_train_store(text,jsonb) to service_role;');
+ const migration=await fs.readFile(new URL('../backend/train-two-slots.sql',import.meta.url),'utf8');
+ await db.exec(migration);await db.exec(migration);
+ const call=async(action,args={})=>(await db.query('select public.nova_train_store($1,$2) result',[action,JSON.stringify({staffEmail:'r4@test.invalid',week:'2026-06-01',...args})])).rows[0].result;
+ for(const staffEmail of ['unknown@test.invalid','other@test.invalid','revoked@test.invalid'])await assert.rejects(call('train-load',{staffEmail}),/Access denied/);
+ assert.equal((await call('train-load')).trainSlots,2);
+ assert.equal((await call('train-load')).canConfigure,false);
+ assert.equal((await call('train-load',{staffEmail:'owner@test.invalid'})).canConfigure,true);
+ await assert.rejects(call('train-save',{settings:{revision:1,cooldownDays:7}}),/Only the portal owner/);
+ const settings=await call('train-save',{staffEmail:'owner@test.invalid',settings:{revision:1,cooldownDays:14}});assert.equal(settings.settingsRevision,2);
+ await assert.rejects(call('train-save',{staffEmail:'owner@test.invalid',settings:{revision:1,cooldownDays:0}}),/Reload settings/);
+ let draft={schemaVersion:2,mode:'manual',rows:normalizeTrainRows([{day:0,slot:1,playerKey:'a',reason:'Awards fixture'},{day:0,slot:2,playerKey:'b',reason:'Rotation fixture'}])};
+ let saved=await call('train-save',{revision:0,draft});assert.equal(saved.draft.rows.length,14);
+ assert.deepEqual(saved.draft.rows.slice(0,2).map(r=>r.playerKey),['a','b']);
+ assert.equal((await call('member-trains')).length,0);
+ await assert.rejects(call('train-save',{revision:0,draft}),/Another leader/);
+ for(const change of [d=>d.rows.pop(),d=>d.rows[1].slot=1,d=>d.rows[1].day=1,d=>delete d.rows[1].slot,d=>d.rows[2].playerKey='a']){
+  const bad=structuredClone(draft);change(bad);await assert.rejects(call('train-save',{revision:1,draft:bad}));
+ }
+ saved=await call('train-publish',{revision:1,draft});assert.equal(saved.revision,2);
+ const member=await call('member-trains');assert.equal(member[0].rows.length,14);
+ assert.deepEqual(member[0].rows.slice(0,2).map(r=>[r.slot,r.playerKey,r.status]),[[1,'a','completed'],[2,'b','completed']]);
+ const history=await call('train-history',{playerKey:'b'});assert.equal(history[0].slot,2);
+ // The second train must not inherit Monday's awards threshold or the R4-only weekend award.
+ const rotation={schemaVersion:2,mode:'hold',rows:normalizeTrainRows([{day:0,slot:2,playerKey:'b',reason:'Rotation'}])};
+ await call('train-publish',{week:'2026-07-06',revision:0,draft:rotation});
+ const weekend={schemaVersion:2,mode:'manual',rows:normalizeTrainRows([{day:6,slot:2,playerKey:'b',reason:'Rotation'}])};
+ await call('train-publish',{week:'2026-08-03',revision:0,draft:weekend});
+ const badWeekend=structuredClone(weekend);badWeekend.rows[12].playerKey='b';badWeekend.rows[12].reason='Award';badWeekend.rows[13].playerKey='';
+ await assert.rejects(call('train-publish',{week:'2026-09-07',revision:0,draft:badWeekend}),/Weekend Awards/);
+ await call('train-publish',{week:'2026-06-08',revision:0,draft:rotation});
+ const awardOnly={schemaVersion:2,mode:'manual',rows:normalizeTrainRows([{day:0,slot:1,playerKey:'a',reason:'Awards'}])};
+ await assert.rejects(call('train-publish',{week:'2026-06-08',revision:1,draft:awardOnly}),/cooldown/);
+ const repeated={schemaVersion:2,mode:'manual',rows:normalizeTrainRows([{day:0,slot:1,playerKey:'a',reason:'Award'},{day:0,slot:2,playerKey:'a',reason:'Rotation'},{day:1,slot:2,playerKey:'a',reason:'Rotation again'}])};
+ await call('train-publish',{week:'2026-11-02',revision:0,draft:repeated});
+ const afterRotation={schemaVersion:2,mode:'manual',rows:normalizeTrainRows([{day:0,slot:1,playerKey:'b',reason:'Award after rotation'}])};
+ await call('train-publish',{week:'2026-07-13',revision:0,draft:afterRotation});
+ const hold=structuredClone(draft);hold.mode='hold';await assert.rejects(call('train-publish',{week:'2026-10-05',revision:0,draft:hold}),/43,200,000/);
+ // Match attendance by day AND slot, including legacy rows without a slot key.
+ const baseline={rows:[{day:0,slot:1,playerKey:'a',status:'scheduled'},{day:0,slot:2,playerKey:'b',status:'scheduled'}]};
+ const edited=structuredClone(baseline);edited.rows[0].reason='Unsaved replacement';
+ const result=(await db.query("select nova_evidence_private.train_effective($1,'2026-06-01','2026-06-08',$2) r",[JSON.stringify(edited),JSON.stringify(baseline)])).rows[0].r;
+ assert.equal(result.rows[0].status,'scheduled');assert.equal(result.rows[1].status,'completed');
+ const legacy={rows:[{day:0,playerKey:'a',status:'scheduled'}]};
+ const migrated={rows:[{...legacy.rows[0],slot:1}]};
+ const legacyResult=(await db.query("select nova_evidence_private.train_effective($1,'2026-06-01','2026-06-08',$2) r",[JSON.stringify(migrated),JSON.stringify(legacy)])).rows[0].r;
+ assert.equal(legacyResult.rows[0].status,'completed');
+ const acl=(await db.query("select has_function_privilege('anon','public.nova_train_store(text,jsonb)','execute') as public_access,has_function_privilege('service_role','public.nova_train_store(text,jsonb)','execute') as service_access")).rows[0];
+ assert.equal(acl.public_access,false);assert.equal(acl.service_access,true);
+ console.log('PASS: migration rerun, 14 independent assignments, draft privacy, publishing, history, stale writes, duplicate/invalid slots, cooldowns, award rules, slot-aware attendance, legacy attendance and unchanged function access.');
+}finally{await db.close();}

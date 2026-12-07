@@ -51,3 +51,34 @@ body.hub-page .train-flip-fields textarea {min-height:54px;resize:vertical}
 body.hub-page .train-flip-back>small {display:block;margin-top:9px;color:#a9bde3;font-size:10px;line-height:1.4}
 @media(min-width:1400px){body.hub-page .train-flip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){body.hub-page .train-flip-inner{transition:none}}
+
+body.hub-page .train-three-day-board {display:grid;gap:18px}
+body.hub-page .train-day-group {min-width:0}
+body.hub-page .train-day-group>h2 {margin:0 0 8px;font:700 19px/1.2 var(--hub-board-font);color:#eaf2ff}
+body.hub-page .train-daily-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+body.hub-page .train-purchase-card {box-sizing:border-box;min-height:272px;display:flex;flex-direction:column;gap:12px;padding:16px;border:1px dashed #a9bde366;border-radius:12px;background:linear-gradient(160deg,#112544,#0c1730);color:#a9bde3}
+body.hub-page .train-purchase-card>span {font-size:10px;font-weight:700;letter-spacing:.06em;color:#82e3f3}
+body.hub-page .train-purchase-card h3 {font:700 22px/1.1 var(--hub-board-font);color:#eaf2ff;margin:0}
+body.hub-page .train-purchase-card p {font-size:12px;line-height:1.5;margin:0}
+body.hub-page .train-purchase-card small {font-size:10px;margin-top:auto}
+@media(max-width:800px){body.hub-page .train-daily-cards{grid-template-columns:repeat(2,minmax(0,1fr))}body.hub-page .train-purchase-card{grid-column:1/-1;min-height:0;gap:7px}}
+@media(max-width:500px){body.hub-page .train-daily-cards{grid-template-columns:1fr}}
+
+/* A consistent colour identity for each of the three daily trains. */
+body.hub-page .train-flip-shell[data-slot="1"] {--train-accent:#80e7f6;--train-edge:#3eb8d1;--train-tint:#54d6ef24;--train-front:linear-gradient(155deg,#124662 0%,#102b46 65%,#0c2036 100%);--train-back:linear-gradient(155deg,#19516b,#10314b)}
+body.hub-page .train-flip-shell[data-slot="2"] {--train-accent:#ddc5ff;--train-edge:#a487e8;--train-tint:#bf98ff26;--train-front:linear-gradient(155deg,#412967 0%,#2b214d 65%,#1e1939 100%);--train-back:linear-gradient(155deg,#50317c,#302252)}
+body.hub-page .train-flip-shell[data-slot] .train-flip-face {border-color:var(--train-edge);border-top:4px solid var(--train-edge)}
+body.hub-page .train-flip-shell[data-slot] .train-flip-front {background:var(--train-front)}
+body.hub-page .train-flip-shell[data-slot] .train-flip-back {background:var(--train-back)}
+body.hub-page .train-flip-shell[data-slot] .train-card-avatar {background:var(--train-tint);color:var(--train-accent)}
+body.hub-page .train-flip-shell[data-slot] .train-card-identity>span {color:var(--train-accent);font-weight:600}
+body.hub-page .train-flip-shell[data-slot] .train-card-award {background:var(--train-tint);box-shadow:inset 0 0 0 1px var(--train-edge);color:var(--train-accent)}
+body.hub-page .train-flip-shell[data-slot] .train-flip-front>span:last-child,
+body.hub-page .train-flip-shell[data-slot] .train-flip-fields>span {color:var(--train-accent)}
+body.hub-page .train-flip-shell[data-slot] .train-flip-back-header button {color:var(--train-accent);border-color:var(--train-edge)}
+body.hub-page .train-flip-shell[data-slot] .train-flip-front:hover {border-color:var(--train-accent);box-shadow:0 0 0 1px var(--train-edge),0 6px 16px -8px #0009}
+body.hub-page .train-purchase-card {border:1px solid #c99b4d;border-top:4px solid #e3b65e;background:linear-gradient(155deg,#503c21 0%,#332a20 65%,#24212a 100%);color:#ecddc4;box-shadow:inset 0 1px 0 #ffffff0f,0 6px 16px -8px #0009}
+body.hub-page .train-purchase-card>span {color:#ffda91}
+body.hub-page .train-purchase-card h3 {color:#fff0ce}
+body.hub-page .train-purchase-card small {color:#dec9a7}
+body.hub-page .train-flip-shell.has-conflict .train-flip-front {outline:2px solid #ffbb4d;outline-offset:2px}

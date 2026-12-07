@@ -9,7 +9,7 @@ test('weekly messages cover all seven days across a year boundary without mutati
   const result=buildTrainMessage({week:'2026-12-28',rows,players});
   assert.match(result,/2026-12-28 – 2027-01-03/);
   assert.match(result,/Sunday · 2027-01-03/);
-  assert.equal((result.match(/Conductor:/g)||[]).length,7);
+  assert.equal((result.match(/Conductor:/g)||[]).length,14);
   assert.deepEqual(rows,before);
 });
 test('member messages use current roster names and exclude private attendance information',()=>{

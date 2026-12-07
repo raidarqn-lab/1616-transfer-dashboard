@@ -494,7 +494,19 @@ body.hub-page :is(.contacts-table,.responsibility-directory-table,.contribution-
 body.hub-page .hub-section .hub-status {color:#5D4B3C!important}
 body.hub-page .ds-start-guide li::marker {color:#07565B}
 
-
+/* Three daily trains: named categories with distinct, readable brand colours. */
+body.hub-page [data-section=trains] .train-flip-shell[data-slot="1"] {--train-accent:#07565B;--train-edge:#07565B;--train-tint:#C5DFD7;--train-front:#DFEEE8;--train-back:#DFEEE8}
+body.hub-page [data-section=trains] .train-flip-shell[data-slot="2"] {--train-accent:#6B4815;--train-edge:#B58435;--train-tint:#F2D38C;--train-front:#FBE8B7;--train-back:#FBE8B7}
+body.hub-page [data-section=trains] .train-card-category {margin:-10px -10px 3px;padding:11px 12px;background:#07565B;color:#FFF8E8!important;font:700 14px/1.35 var(--hub-font)!important;border-radius:8px 8px 0 0;letter-spacing:0;min-height:38px;display:flex;align-items:center}
+body.hub-page [data-section=trains] [data-slot="2"] .train-card-category {background:#E9A62B;color:#392C23!important}
+body.hub-page [data-section=trains] .train-card-identity>span {color:#5D4B3C!important}
+body.hub-page [data-section=trains] .train-purchase-card {background:#EDE0D1;border-color:#8D755C;border-top:4px solid #6B5843;padding:10px;gap:12px}
+body.hub-page [data-section=trains] .train-purchase-card h3 {margin:-10px -10px 0;padding:11px 12px;min-height:38px;display:flex;align-items:center;background:#6B5843;color:#FFF8E8!important;border-radius:8px 8px 0 0;font:700 14px/1.35 var(--hub-font)!important}
+body.hub-page [data-section=trains] .train-purchase-card>span {color:#5D4B3C;font-size:12px;letter-spacing:0;text-transform:none}
+body.hub-page [data-section=trains] .train-daily-cards {align-items:stretch}
+body.hub-page [data-section=trains] .train-daily-cards .train-flip-shell {display:flex}
+body.hub-page [data-section=trains] .train-daily-cards .train-flip-inner {display:grid;width:100%}
+body.hub-page [data-section=trains] .train-card-stats dd {overflow-wrap:anywhere;white-space:normal}
 /* Rank is metadata; attendance status remains a distinct, high-contrast badge. */
 body.hub-page [data-section=trains] .train-card-badges {align-items:center;gap:8px;margin-top:3px}
 body.hub-page [data-section=trains] .train-card-badges>span:not([data-status]) {background:transparent;color:#392C23;border:0;border-radius:0;padding:0;min-height:0;font:600 12px/1.4 var(--hub-font)}
@@ -503,3 +515,13 @@ body.hub-page [data-section=trains] .train-card-badges>[data-status] {background
 body.hub-page [data-section=trains] .train-card-badges>[data-status=completed] {background:#35573A;border-color:#29452D;color:#FFF8E8}
 body.hub-page [data-section=trains] .train-card-badges>[data-status=excused] {background:#805411;border-color:#68440D;color:#FFF8E8}
 body.hub-page [data-section=trains] .train-card-badges>[data-status=no-show] {background:#9B332D;border-color:#7C2824;color:#FFF8E8}
+body.hub-page .train-configuration-grid {display:grid;grid-template-columns:minmax(260px,1.4fr) repeat(2,minmax(180px,1fr));gap:12px;align-items:start}
+body.hub-page .train-setting-card {padding:16px;border:1px solid #B5C7BA;border-top:4px solid #07565B;border-radius:10px;background:#DFEEE8}
+body.hub-page .train-setting-card h3 {margin:0 0 14px;font-size:16px}
+body.hub-page .train-setting-card label {display:grid;gap:6px;font-weight:600}
+body.hub-page .train-setting-card input {max-width:130px}
+body.hub-page .train-setting-card p {margin:10px 0}
+body.hub-page .train-setting-card [role=status]:empty {display:none}
+body.hub-page .train-setting-card[data-train-type=rotation] {background:#FBE8B7;border-color:#B58435;border-top-color:#E9A62B}
+body.hub-page .train-setting-card[data-train-type=purchased] {background:#EDE0D1;border-color:#8D755C;border-top-color:#6B5843}
+@media(max-width:1000px){body.hub-page .train-configuration-grid {grid-template-columns:1fr}}
