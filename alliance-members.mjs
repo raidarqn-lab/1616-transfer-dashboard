@@ -139,6 +139,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
         };name.append(edit);
       }
       if(absenceStore)name.append(createAbsenceControl({member,store:absenceStore}));
+      const identityRow=el('div');identityRow.className='member-row-identity';identityRow.append(...name.childNodes);name.append(identityRow);
       const rankCell = el('td');
       if (saveRank) {
         const state = rankStates.get(member.key), input = el('select');

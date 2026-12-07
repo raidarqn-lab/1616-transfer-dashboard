@@ -1,5 +1,5 @@
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
-import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=away-dropdowns-20261206';
+import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=away-layout-20261206-2';
 import {membershipLabels} from './player-membership.js?v=20261004';
 import {renderPlayerContributions} from './season-contributions.js?v=20261028b';
 import {renderScreenshotLaneEvidence} from './screenshot-lanes.js?v=lanes-20261004';

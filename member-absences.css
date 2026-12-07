@@ -54,3 +54,7 @@ body.hub-page .member-absence-dialog .ma-empty button{background:#07565b;color:#
 @media(prefers-reduced-motion:reduce){body.hub-page dialog.member-absence-dialog[open]{animation:none}}
 @media(max-width:450px){body.hub-page dialog.member-absence-dialog{border-radius:0;border:0;width:100vw}body.hub-page .member-absence-dialog>header{padding:17px}body.hub-page .member-absence-dialog .ma-body{padding:16px 17px 12px}body.hub-page .member-absence-dialog .ma-foot{padding:12px 17px}body.hub-page .member-absence-dialog .ma-feedback{padding-left:17px;padding-right:17px}}
 @media(pointer:coarse){body.hub-page #directory-results .member-list-table .member-absence-control{min-width:40px;min-height:40px}body.hub-page .member-absence-dialog .ma-form :is(input,select,textarea){font-size:16px}body.hub-page .member-absence-dialog .ma-form :is(input,select){height:44px;min-height:44px}body.hub-page .member-absence-dialog button.ma-primary,body.hub-page .member-absence-dialog button.ma-add,body.hub-page .member-absence-dialog button.ma-text-action{min-height:40px}}
+/* Keep every member action inside the Player cell, even with long aliases. */
+body.hub-page #directory-results .member-row-identity{display:flex;align-items:center;gap:4px;min-width:0;width:100%}
+body.hub-page #directory-results .member-row-identity>.member-profile-link{flex:1 1 0%;min-width:0;max-width:100%;white-space:normal}
+body.hub-page #directory-results .member-row-identity>:not(.member-profile-link){flex:0 0 auto;margin-left:0}
