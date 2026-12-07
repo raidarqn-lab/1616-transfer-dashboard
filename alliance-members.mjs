@@ -1,4 +1,4 @@
-import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=1';
+import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=2';
 import {isR3Plus, r3PlusBadge, loadR3Plus, saveR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 // Membership comes from the portal's recorded alliance, never a VS participation row.
 export function currentMembers(players) {

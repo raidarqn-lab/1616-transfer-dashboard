@@ -29,7 +29,7 @@ function openRefresh({call,onSaved}){
  const options=el('label'),names=el('input');names.type='checkbox';options.className='nvsp-refresh-option';options.append(names,document.createTextNode('Update Game Names and Keep Past Names Searchable'));
  const note=el('p','Existing ranks, R3+, nicknames, assignments and history are preserved. New members are optional; missing members are never removed by this refresh.');note.className='nvsp-refresh-note';
  const inputNodes=[intro,setup,source,inputLabel,paste,options,note];
- function inputView(){content.replaceChildren(...inputNodes);back.textContent='Cancel';back.onclick=guardClose;review.textContent='Review Changes';review.onclick=previewImport;prepared=preview=null;}
+ function inputView(){content.replaceChildren(...inputNodes);back.textContent='Cancel';back.onclick=guardClose;review.textContent='Review Changes';review.onclick=previewImport;prepared=preview=null;setBusy(false);}
  async function previewImport(){
   try{prepared=parseRoster(input.value);prepared.updateNames=names.checked;}catch(error){status.textContent=error.message;return;}
   setBusy(true);status.textContent='Checking player IDs and available stats…';let snapshotWarning='';
