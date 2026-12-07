@@ -1,3 +1,4 @@
+import {renderResponsibilityDesk} from './r4-side-desk.mjs?v=side-desk-20261206';
 import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=excel-50-20261206';
 import {memberIdentity} from './alliance-members.mjs?v=directory-20261206-ranks';
 
@@ -70,7 +71,7 @@ export function setupResponsibilities({call}) {
   importDialog.innerHTML = '<h3>Review Excel import</h3><p data-import-summary></p><p data-import-warning></p><div data-import-removed></div><div class="responsibility-import-preview"></div><p>This replaces the rows in your editor, including unsaved edits. The shared board changes only when you select Save shared board.</p><div class="hub-actions"><button type="button" data-import-cancel>Cancel import</button><button type="button" data-import-apply class="primary">Apply to editor</button></div>';
   section.append(importDialog);
   let pendingImport = null;
-  let current = null, dirty = false, busy = false, editing = false, view = 'responsibility', selectedItem = null;
+  let current = null, dirty = false, busy = false, editing = false, view = 'responsibility', selectedItem = null, selectedCategory = null;
   const message = text => {feedback.textContent = text;};
   const element = (tag, text, className) => {const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node;};
   const collectItems = () => [...rows.children].map(row => Object.fromEntries([...row.querySelectorAll('input')].map(input => [input.name, input.value.trim()])));
@@ -137,56 +138,11 @@ export function setupResponsibilities({call}) {
     if (!current.items.length) {directory.append(element('p', 'No responsibilities added yet. Use Edit assignments to create the directory.')); return;}
     if (!items.length) {directory.append(element('p', 'No responsibilities match. Try a player name or another role.', 'responsibility-empty')); return;}
     if (view === 'responsibility') {
-      const layout = element('div', undefined, 'responsibility-category-layout');
-      const cards = element('div', undefined, 'responsibility-category-cards');
-      const detail = element('aside', undefined, 'responsibility-detail');
-      detail.id = 'responsibility-task-detail'; detail.setAttribute('aria-label', 'Responsibility details');
-      detail.setAttribute('aria-live', 'polite'); detail.setAttribute('aria-atomic', 'true');
-      const buttons = new Map();
-      const showDetail = item => {
-        selectedItem = item;
-        buttons.forEach((button, record) => button.setAttribute('aria-expanded', String(record === item)));
-        detail.replaceChildren(); detail.classList.toggle('is-open', !!item);
-        layout.classList.toggle('has-selection', !!item);
-        if (!item) {
-          detail.append(element('p', 'TASK DETAILS', 'responsibility-detail-kicker'), element('h3', 'Who can help?'), element('p', 'Select a responsibility to see its lead, backup and duties.'));
-          return;
-        }
-        const content = element('div', undefined, 'responsibility-detail-content');
-        const close = element('button', 'Close details', 'responsibility-detail-close'); close.type = 'button';
-        close.onclick = () => {showDetail(null); buttons.get(item)?.focus();};
-        const heading = element('h3', item.title); heading.id = 'responsibility-detail-title';
-        content.append(element('p', categorizeResponsibilities([item])[0].name, 'responsibility-detail-kicker'), close, heading);
-        const contacts = element('div', undefined, 'responsibility-detail-contacts');
-        for (const [field, label] of [['lead', 'Talk to'], ['backup', 'Backup']]) {
-          const contact = element('div'); contact.append(element('span', label, 'responsibility-contact-label'));
-          contact.append(item[field]?.trim() ? memberIdentity(item[field]) : element('strong', 'Unassigned', 'responsibility-unassigned'));
-          contacts.append(contact);
-        }
-        content.append(contacts);
-        if (item.cadence) content.append(element('h4', 'When'), element('p', item.cadence));
-        content.append(element('h4', 'Responsibilities'), element('p', item.duties || 'No details added yet.', 'responsibility-detail-duties'));
-        detail.append(content);
-      };
-      for (const group of categorizeResponsibilities(items)) {
-        const card = element('section', undefined, 'responsibility-category-card');
-        const heading = element('h3', group.name); card.append(heading);
-        const labels = element('div', undefined, 'responsibility-category-labels'); labels.setAttribute('aria-hidden', 'true');
-        labels.append(element('span', 'Responsibility'), element('span', 'Talk to')); card.append(labels);
-        for (const item of group.items) {
-          const button = element('button', undefined, 'responsibility-task'); button.type = 'button';
-          button.setAttribute('aria-controls', detail.id); button.setAttribute('aria-expanded', 'false');
-          button.append(element('span', item.title, 'responsibility-task-title'), element('span', item.lead?.trim() || 'Unassigned', 'responsibility-task-owner'));
-          button.onclick = () => {
-            showDetail(selectedItem === item ? null : item);
-            if (selectedItem && matchMedia('(max-width: 760px)').matches) detail.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest'});
-          };
-          buttons.set(item, button); card.append(button);
-        }
-        cards.append(card);
-      }
-      layout.append(cards, detail); directory.append(layout);
-      showDetail(items.includes(selectedItem) ? selectedItem : null);
+      renderResponsibilityDesk({
+        directory, groups: categorizeResponsibilities(items), selectedCategory,
+        selectedTitle: selectedItem?.title, memberIdentity,
+        onSelect: (category, item) => {selectedCategory = category; selectedItem = item;}
+      });
     } else {
       const {people, unassigned} = groupResponsibilities(items);
       for (const person of people) {

@@ -1,0 +1,79 @@
+/* Side desk: compact category navigation, task/owner rows and a separate detail folio. */
+body.hub-page .responsibilities {font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+body.hub-page .responsibilities .responsibility-directory-shell {overflow:visible;background:transparent;border:0;border-radius:0;container-type:inline-size}
+body.hub-page .responsibilities .responsibility-directory-controls {padding:0 0 16px;background:transparent;border:0;gap:8px}
+body.hub-page .responsibilities .responsibility-directory-controls input {height:34px;min-height:34px;font-size:12px;border-radius:9px}
+body.hub-page .responsibilities .responsibility-directory-controls button {min-height:34px;padding:7px 11px;font-weight:600;line-height:1.3;border-radius:9px}
+body.hub-page .responsibilities .responsibility-view-switch {padding:3px;background:#EEE8D6;border-radius:11px;border:0;display:flex;gap:2px}
+body.hub-page .responsibilities .responsibility-view-switch button {background:transparent;color:#07565B;border:0;min-height:28px}
+body.hub-page .responsibilities .responsibility-view-switch button[aria-pressed=true] {background:#FFFDF7;color:#07565B;box-shadow:0 2px 6px #392C230A}
+body.hub-page .responsibilities .responsibility-status {font-size:12px;line-height:1.5}
+body.hub-page .responsibilities .responsibility-side-desk {display:grid;grid-template-columns:180px minmax(0,1fr) minmax(270px,31%);gap:16px;align-items:start;color:#392C23}
+body.hub-page .responsibilities .responsibility-desk-nav {display:flex;flex-direction:column;gap:5px;padding:7px;background:#EEE8D6;border-radius:16px;min-width:0}
+body.hub-page .responsibilities button.responsibility-desk-category {display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:7px;align-items:center;width:100%;min-height:48px;height:auto;padding:10px 8px;margin:0;border:0;border-radius:11px;background:transparent;color:#07565B;font:600 12px/1.35 Inter,ui-sans-serif,system-ui,sans-serif;text-align:left;letter-spacing:0;white-space:normal;box-shadow:none;transition:background .18s,box-shadow .18s}
+body.hub-page .responsibilities button.responsibility-desk-category:hover {background:#F8F3E7}
+body.hub-page .responsibilities button.responsibility-desk-category[aria-pressed=true] {background:#FFFDF7;color:#07565B;box-shadow:0 3px 8px #392C230A}
+body.hub-page .responsibilities .responsibility-desk-icon {width:26px;height:26px;display:grid;place-items:center;background:#E0EEE6;border-radius:9px;color:#07565B;flex:none}
+body.hub-page .responsibilities .responsibility-desk-icon svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.hub-page .responsibilities .responsibility-desk-category[aria-pressed=true] .responsibility-desk-icon {background:#07565B;color:#FFF8E8}
+body.hub-page .responsibilities .responsibility-desk-count {font-size:11px;font-weight:400;color:#6D5947;flex:none}
+body.hub-page .responsibilities .responsibility-desk-list {padding:7px;background:#FFFDF7;border:0;border-radius:22px 22px 8px 22px;min-width:0;box-shadow:0 6px 15px #392C2305}
+body.hub-page .responsibilities .responsibility-desk-list-heading {display:flex;align-items:center;gap:9px;padding:13px 10px 16px}
+body.hub-page .responsibilities .responsibility-desk-list-heading h3 {flex:1;min-width:0;margin:0;font:750 18px/1.25 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.35px;color:#07565B}
+body.hub-page .responsibilities .responsibility-desk-columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,32%);gap:10px;padding:0 12px 7px;font-size:11px;color:#6D5947}
+body.hub-page .responsibilities .responsibility-desk-columns>span:last-child {text-align:right}
+body.hub-page .responsibilities button.responsibility-desk-task {display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,32%);gap:10px;align-items:center;width:100%;height:auto;min-height:46px;margin:0;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:#392C23;box-shadow:none;text-align:left;white-space:normal;font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:0;position:relative;transition:background .18s,transform .18s}
+body.hub-page .responsibilities .responsibility-desk-task+.responsibility-desk-task {border-top:1px solid #EEE6D6}
+body.hub-page .responsibilities button.responsibility-desk-task:hover {background:#F2EFE4;transform:translateX(2px)}
+body.hub-page .responsibilities button.responsibility-desk-task[aria-pressed=true] {background:#E0EEE6;color:#07565B}
+body.hub-page .responsibilities .responsibility-desk-task[aria-pressed=true]::before {content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:#07565B;border-radius:3px}
+body.hub-page .responsibilities .responsibility-desk-task-title {overflow-wrap:anywhere}
+body.hub-page .responsibilities .responsibility-desk-owner {min-width:0;justify-self:end;text-align:right;font-size:11px;font-weight:650;color:#07565B;overflow-wrap:anywhere}
+body.hub-page .responsibilities .responsibility-desk-owner.is-unassigned {font-weight:500;color:#6D5947}
+body.hub-page .responsibilities .responsibility-desk-owner .member-identity {gap:6px}
+body.hub-page .responsibilities .responsibility-desk-owner .member-monogram {width:22px;height:22px;flex:0 0 22px;border:0;border-radius:50%;font-size:10px;background:#F4E5BD;color:#674813}
+body.hub-page .responsibilities .responsibility-desk-owner .member-identity-text strong {font-size:11px;line-height:1.35;color:#07565B}
+body.hub-page .responsibilities .responsibility-desk-detail {position:sticky;top:16px;min-width:0;background:#FFFDF7;border:1px solid #E2D5BD;border-top:6px solid #E9A62B;border-radius:18px 18px 18px 6px;box-shadow:0 14px 25px #392C2309;overflow:hidden;scroll-margin:16px}
+body.hub-page .responsibilities .responsibility-desk-content {padding:20px}
+body.hub-page .responsibilities .responsibility-desk-detail-top {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+body.hub-page .responsibilities .responsibility-desk-kicker {font-size:11px;text-transform:uppercase;letter-spacing:1.1px;line-height:1.4;color:#6D5947}
+body.hub-page .responsibilities button.responsibility-desk-close {width:28px;height:28px;min-height:28px;padding:0;margin:0;display:grid;place-items:center;flex:0 0 28px;border:0;border-radius:50%;background:#F3ECDF;color:#392C23;font-size:20px;line-height:1;font-weight:400}
+body.hub-page .responsibilities .responsibility-desk-detail h3 {font:750 23px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.5px;margin:0 0 18px;color:#07565B;overflow-wrap:anywhere}
+body.hub-page .responsibilities .responsibility-desk-contact {padding:12px 0;border-block:1px solid #E2D5BD;margin-bottom:18px;display:flex;flex-direction:column;gap:7px}
+body.hub-page .responsibilities .responsibility-desk-label {font-size:11px;color:#6D5947}
+body.hub-page .responsibilities .responsibility-desk-contact .member-monogram {width:36px;height:36px;flex:0 0 36px;font-size:14px;border:0;border-radius:50%;background:#F4E5BD;color:#674813}
+body.hub-page .responsibilities .responsibility-desk-contact .member-identity-text strong {font-size:15px;color:#07565B}
+body.hub-page .responsibilities .responsibility-desk-unassigned {color:#6D5947;font-size:14px;font-weight:500}
+body.hub-page .responsibilities .responsibility-desk-detail h4 {font:700 11px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#6D5947;margin:17px 0 6px}
+body.hub-page .responsibilities .responsibility-desk-detail p {font-size:12px;line-height:1.65;color:#392C23;margin:0;overflow-wrap:anywhere}
+body.hub-page .responsibilities .responsibility-desk-duties {white-space:pre-line}
+body.hub-page .responsibilities .responsibility-desk-backup {display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding-top:14px;border-top:1px dashed #E2D5BD;font-size:11px;color:#6D5947}
+body.hub-page .responsibilities .responsibility-desk-backup strong {color:#07565B;text-align:right;overflow-wrap:anywhere}
+body.hub-page .responsibilities .responsibility-desk-empty {padding:24px 20px}
+body.hub-page .responsibilities .responsibility-desk-content.is-entering {animation:responsibility-desk-reveal .26s ease-out both}
+@keyframes responsibility-desk-reveal {from{opacity:.6;transform:translateX(10px) scale(.99)}to{opacity:1;transform:none}}
+@container (max-width:850px) {
+ body.hub-page .responsibilities .responsibility-side-desk {grid-template-columns:minmax(0,1fr) minmax(250px,40%);gap:14px}
+ body.hub-page .responsibilities .responsibility-desk-nav {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.hub-page .responsibilities button.responsibility-desk-category {grid-template-columns:24px minmax(0,1fr);font-size:11px;padding:8px 7px;gap:5px}
+ body.hub-page .responsibilities .responsibility-desk-category>.responsibility-desk-count {display:none}
+}
+@container (max-width:600px) {
+ body.hub-page .responsibilities .responsibility-side-desk {display:flex;flex-direction:column;gap:14px}
+ body.hub-page .responsibilities .responsibility-desk-nav {grid-template-columns:repeat(2,minmax(0,1fr));width:100%;order:-2}
+ body.hub-page .responsibilities .responsibility-desk-detail {position:static;order:-1;width:100%}
+ body.hub-page .responsibilities .responsibility-desk-list {width:100%}
+ body.hub-page .responsibilities .responsibility-desk-content {padding:16px}
+ body.hub-page .responsibilities .responsibility-desk-detail h3 {font-size:21px}
+ body.hub-page .responsibilities .responsibility-directory-controls input {min-width:0;width:100%;max-width:none;flex-basis:100%}
+}
+@media(pointer:coarse) {body.hub-page .responsibilities :is(button.responsibility-desk-category,button.responsibility-desk-task){min-height:44px}body.hub-page .responsibilities button.responsibility-desk-close{width:44px;height:44px;flex-basis:44px}}
+@media(prefers-reduced-motion:reduce) {body.hub-page .responsibilities .responsibility-desk-content.is-entering{animation:none}body.hub-page .responsibilities :is(button.responsibility-desk-task,button.responsibility-desk-category){transition:none}}
+/* Override the older hub-wide 14px rule only inside the compact directory. */
+body.hub-page .responsibilities .responsibility-side-desk :is(button,p),
+body.hub-page .responsibilities .responsibility-directory-controls :is(button,input),
+body.hub-page .responsibilities .responsibility-status {font-size:12px!important}
+body.hub-page .responsibilities .responsibility-side-desk :is(h3,h4) {font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif!important;letter-spacing:inherit!important}
+body.hub-page .responsibilities .responsibility-side-desk h3 {font-weight:750!important}
+body.hub-page .responsibilities button.responsibility-desk-close {font-size:20px!important}
+@container (max-width:850px) {body.hub-page .responsibilities button.responsibility-desk-category{font-size:11px!important}}
