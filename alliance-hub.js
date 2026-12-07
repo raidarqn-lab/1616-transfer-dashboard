@@ -16,7 +16,7 @@ import {setupShopCalendar} from './shop-calendar.js?v=shop-inline-20260928';
 import {setupTrains} from './train-dashboard.js?v=readable-history-20261207';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupLeaderInvitations} from './leader-invitations.js?v=individual-20260927';
-import {setupManualAccounts} from './manual-accounts-ui.js?v=member-intake-20261207';
+import {setupManualAccounts} from './manual-accounts-ui.js?v=admin-clean-1';
 import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=repeat-editor-20260927';
 import {user} from './live-session.js?v=leadership-20261025';
 import {bountyConnection as config} from './nova-bounty-config.js';

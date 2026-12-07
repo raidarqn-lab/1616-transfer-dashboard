@@ -72,7 +72,7 @@ begin
  if p is null or (action<>'hub-squad-history' and not nova_evidence_private.is_current_nvsp(p)) then return '{"error":"not_member"}';end if;
  if action in ('member-intake-get','hub-squad-history') then
   select coalesce(jsonb_agg(jsonb_build_object('revision',h.revision,'savedAt',h.saved_at,'data',h.data) order by h.revision),'[]') into result from nova_evidence_private.member_intake_history h where h.player_key=player;
-  return jsonb_build_object('playerName',p->>'name','current',p->'memberIntake','history',result,'temporaryPassword',coalesce(a.temporary_password,false),'canChangePassword',a.account_id is not null,'username',a.username);
+  return jsonb_build_object('playerName',p->>'name','preferredLanguage',p->>'preferredLanguage','current',p->'memberIntake','history',result,'temporaryPassword',coalesce(a.temporary_password,false),'canChangePassword',a.account_id is not null,'username',a.username);
  elsif action='member-password-begin' then
   if a.account_id is null then return '{"error":"password_unavailable"}';end if;
   -- Reuse the normal login rate limiter; the username comes from this session.
@@ -87,6 +87,7 @@ begin
   return '{"ok":true}';
  elsif action<>'member-intake-save' then return '{"error":"invalid_action"}';end if;
  d:=args->'data';squads:=d->'squads';
+ if d ? 'preferredLanguage' and coalesce(d->>'preferredLanguage','') not in ('en','ar','fr','de','es','pt','ko','vi') then return '{"error":"invalid_details"}';end if;
  if jsonb_typeof(d) is distinct from 'object' or jsonb_typeof(squads) is distinct from 'array' or jsonb_array_length(squads)<>4
   or jsonb_typeof(d->'totalHeroPower') is distinct from 'number' or (d->>'totalHeroPower') !~ '^[0-9]{1,12}$' or (d->>'totalHeroPower')::numeric<=0 or jsonb_typeof(d->'winWinUnlocked') is distinct from 'boolean' or coalesce(d->>'profession','') not in ('Engineer','War Leader') or jsonb_typeof(d->'coupons') is distinct from 'number' or (d->>'coupons') !~ '^[0-9]{1,9}$' then return '{"error":"invalid_details"}';end if;
  for i in 0..3 loop
@@ -95,7 +96,7 @@ begin
   if jsonb_typeof(s) is distinct from 'object' or coalesce(s->>'type','') not in ('Tank','Aircraft','Missile','Mixed')
    or jsonb_typeof(s->'power') is distinct from 'number' or (s->>'power') !~ '^[0-9]{1,12}$' or (s->>'power')::numeric<=0 then return '{"error":"invalid_details"}';end if;
  end loop;
- d:=jsonb_build_object('squads',(select jsonb_agg(case when value='null' then 'null'::jsonb else jsonb_build_object('type',value->'type','power',value->'power') end order by n) from jsonb_array_elements(squads) with ordinality e(value,n)),'coupons',d->'coupons','profession',d->'profession','totalHeroPower',d->'totalHeroPower','winWinUnlocked',case when d->>'profession'='Engineer' then d->'winWinUnlocked' else 'false'::jsonb end);
+ d:=jsonb_build_object('squads',(select jsonb_agg(case when value='null' then 'null'::jsonb else jsonb_build_object('type',value->'type','power',value->'power') end order by n) from jsonb_array_elements(squads) with ordinality e(value,n)),'coupons',d->'coupons','preferredLanguage',coalesce(d->>'preferredLanguage',p#>>'{memberIntake,preferredLanguage}',p->>'preferredLanguage'),'profession',d->'profession','totalHeroPower',d->'totalHeroPower','winWinUnlocked',case when d->>'profession'='Engineer' then d->'winWinUnlocked' else 'false'::jsonb end);
  select * into strict c from transfer_private.portal_control where singleton for update;
  select payload into p from transfer_private.portal_records where kind='players' and key=player for update;
  if not nova_evidence_private.is_current_nvsp(p) then return '{"error":"not_member"}';end if;
@@ -105,6 +106,7 @@ begin
  d:=d||jsonb_build_object('revision',rev+1,'updatedAt',stamp);
  insert into nova_evidence_private.member_intake_history(player_key,revision,actor,data) values(player,rev+1,coalesce('member:'||a.account_id::text,'leader:'||(identity->>'leaderEmail')),d);
  p:=p||jsonb_build_object('memberIntake',d);
+ if d->>'preferredLanguage' is not null then p:=p||jsonb_build_object('preferredLanguage',d->'preferredLanguage');end if;
  update transfer_private.portal_records set payload=p,revision=c.revision+1 where kind='players' and key=player;
  events:=jsonb_build_array(jsonb_build_object('kind','players','key',player,'value',p||jsonb_build_object('_rev',c.revision+1)));
  update transfer_private.portal_control set revision=c.revision+1 where singleton;

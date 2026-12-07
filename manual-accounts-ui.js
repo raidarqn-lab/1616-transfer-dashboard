@@ -1,4 +1,4 @@
-import {mountMemberIntakeAdmin} from './member-intake-admin.js?v=1';
+import {mountMemberIntakeAdmin} from './member-intake-admin.js?v=admin-clean-1';
 import {mountHelperAccessMessage} from './messenger-access-message.js?v=5';
 const el=(tag,text,className)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(className)node.className=className;return node;};
 export function setupManualAccounts({call,panel=document.getElementById('admin-category-members'),messengerOnly=false}){
@@ -7,7 +7,7 @@ export function setupManualAccounts({call,panel=document.getElementById('admin-c
  const card=el('section',null,'hub-card');card.innerHTML='<h2>Find an account</h2><form class="hub-search"><label>Name or username<input name="query" required minlength="2" maxlength="100" autocomplete="off" placeholder="e.g. LizardMercer"></label><button type="submit" class="primary">Search</button></form><p role="status" aria-live="polite"></p><div class="search-results"></div>';
  const createMessenger=el('button','Add applicant messenger','primary');createMessenger.type='button';
  const helper=el('p','Private notes and team activity are not included.');
- panel.append(intro);if(messengerOnly)panel.append(createMessenger,helper);panel.append(card);if(!messengerOnly)mountMemberIntakeAdmin(panel,call);if(!messengerOnly){document.getElementById('admin-member-dialog')?.remove();document.getElementById('admin-create-member-dialog')?.remove();}
+ if(messengerOnly){panel.append(intro,createMessenger,helper,card);}else{const advanced=el('details',null,'admin-secondary-task');advanced.append(el('summary','Other Account Tools · Usernames, Leadership & Access'),intro,card);panel.append(advanced);mountMemberIntakeAdmin(panel,call);}if(!messengerOnly){document.getElementById('admin-member-dialog')?.remove();document.getElementById('admin-create-member-dialog')?.remove();}
  const form=card.querySelector('form'),status=card.querySelector('[role=status]'),results=card.querySelector('.search-results');let generation=0;
  if(messengerOnly){card.querySelector('h2').textContent='Applicant messengers';form.elements.query.required=false;form.elements.query.minLength=0;form.elements.query.placeholder='Filter by name or username';const all=el('button','Show all / refresh');all.type='button';all.onclick=()=>{form.elements.query.value='';form.requestSubmit();};form.append(all);}
  const dialog=el('dialog',null,'admin-edit-dialog manual-account-dialog'+(messengerOnly?' transfer-messenger-dialog':''));dialog.setAttribute('aria-label','Manage login and password');

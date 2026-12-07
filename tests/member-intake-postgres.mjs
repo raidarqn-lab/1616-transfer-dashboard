@@ -18,7 +18,7 @@ for(let i=0;i<3;i++){await db.query("insert into transfer_private.portal_records
 for(const file of ['member-intake','win-win'])await db.exec(await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8'));
 for(const file of ['member-intake','win-win'])await db.exec(await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8'));
 const call=async(action,args={})=>(await db.query('select public.nova_manual_accounts($1,$2) r',[action,args])).rows[0].r;
-const data=(profession='Engineer')=>({profession,winWinUnlocked:profession==='Engineer',totalHeroPower:162375000,coupons:250,squads:[{type:'Tank',power:52000000},{type:'Aircraft',power:42000000},{type:'Missile',power:32000000},null]});
+const data=(profession='Engineer')=>({profession,preferredLanguage:'en',winWinUnlocked:profession==='Engineer',totalHeroPower:162375000,coupons:250,squads:[{type:'Tank',power:52000000},{type:'Aircraft',power:42000000},{type:'Missile',power:32000000},null]});
 const save=(i,d=data(),revision=0)=>call('member-intake-save',{token:String(i+1).repeat(64),data:d,revision,playerKey:'p2'});
 assert.equal((await call('member-intake-get',{token:'x'})).error,'invalid_session');
 assert.equal((await call('hub-login-roster',{staffEmail:'leader@test'})).error,'access_denied');
@@ -28,8 +28,11 @@ assert.equal((await call('member-win-win-get',{token:'1'.repeat(64)})).pair.budd
 assert.equal((await call('member-intake-get',{token:'3'.repeat(64)})).current,null);
 let current=(await call('member-intake-get',{token:'1'.repeat(64)}));assert.equal(current.history.length,1);
 assert.equal((await save(0,data(),1)).unchanged,true);assert.equal((await save(0,data(),0)).error,'record_changed');
-const updated=data();updated.squads[0].power=53000000;assert.equal((await save(0,updated,1)).ok,true);
+const updated=data();updated.preferredLanguage='vi';updated.squads[0].power=53000000;assert.equal((await save(0,updated,1)).ok,true);
 assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).history.length,2);
+assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).preferredLanguage,'vi');
+assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).history[0].data.preferredLanguage,'en');
+assert.equal((await save(0,{...data(),preferredLanguage:'xx'},2)).error,'invalid_details');
 let pairs=await call('hub-win-win-list',{staffEmail:'leader@test'});const pairId=pairs.pairs[0].id;
 assert.equal((await save(2,data('War Leader'))).ok,true);assert.equal((await call('hub-win-win-list',{staffEmail:'leader@test'})).pairs[0].id,pairId);
 assert.equal((await call('hub-win-win-save',{staffEmail:'leader@test',engineerKey:'p0',warLeaderKey:'p2',revision:'bad'})).error,'record_changed');
