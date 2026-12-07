@@ -15,11 +15,23 @@ export function knownMemberNames(player) {
 export function previousMemberNames(player) {
   return [...new Set([player.previousName,...(Array.isArray(player.previousGameNames)?player.previousGameNames:[])].map(v=>typeof v==='string'?v:v?.name).filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()))];
 }
-export function memberNameSubtitle(player, query='') {
-  const known=knownMemberNames(player), search=query.trim().toLocaleLowerCase();
-  const old=previousMemberNames(player).filter(name=>!search||name.toLocaleLowerCase().includes(search));
-  const names=known.filter(name=>!search||!old.some(previous=>previous.toLocaleLowerCase()===name.toLocaleLowerCase())).join(' · ');
-  return [names,old.length && (search || !names)?'Previously: '+old.join(' · '):''].filter(Boolean).join(' · ');
+export function recentPreviousMemberNames(player) {
+  const history=Array.isArray(player.previousGameNames)?player.previousGameNames:[];
+  const entries=[...history,player.previousName].map((value,index)=>({
+    name:typeof value==='string'?value.trim():typeof value?.name==='string'?value.name.trim():'',
+    date:typeof value==='object'&&value ? Date.parse(value.date||value.recordedAt||'') : NaN,
+    index
+  })).filter(item=>item.name&&item.name.toLocaleLowerCase()!==String(player.name||'').trim().toLocaleLowerCase());
+  entries.sort((a,b)=>(Number.isFinite(b.date)?b.date:0)-(Number.isFinite(a.date)?a.date:0)||b.index-a.index);
+  const seen=new Set();
+  return entries.filter(item=>{const key=item.name.toLocaleLowerCase();if(seen.has(key))return false;seen.add(key);return true;}).slice(0,3).map(item=>item.name);
+}
+export function memberNameSubtitle(player) {
+  const aliases=knownMemberNames(player), previous=recentPreviousMemberNames(player);
+  return [
+    aliases.length ? 'Aliases: '+aliases.join(', ') : '',
+    previous.length ? 'Previous Names: '+previous.join(', ') : ''
+  ].filter(Boolean).join(' · ');
 }
 export async function saveMemberNicknames(member, aliases, call) {
   const names=[...new Set(aliases.map(v=>v.trim()).filter(Boolean))];
@@ -108,7 +120,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     const body = el('tbody');
     for (const member of visible) {
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
-      open.append(memberIdentity(member.name, {avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member,search.value)})); name.append(open); if (isR3Plus(member)) name.append(r3PlusBadge());
+      open.append(memberIdentity(member.name, {avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member)})); name.append(open); if (isR3Plus(member)) name.append(r3PlusBadge());
       if(saveNicknames) {
         const edit=el('button','✎');edit.type='button';edit.className='member-nickname-edit';edit.title='Edit nicknames';edit.setAttribute('aria-label',`Edit nicknames for ${member.name}`);
         edit.onclick=()=>{

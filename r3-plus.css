@@ -19,7 +19,7 @@ body.hub-page .responsibility-desk-owner .r3-plus-badge {width:auto;height:16px;
 @media(pointer:coarse) {body.hub-page #directory-results .member-list-table button.member-support-toggle{height:44px;min-height:44px}}
 
 /* Compact, readable alternate names; never replace the in-game name. */
-body.hub-page #directory-results .member-list-table .member-identity-text small{display:block;max-width:330px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b5947;font-size:11px;line-height:1.45;font-weight:500}
+body.hub-page #directory-results .member-list-table .member-identity-text small{display:block;max-width:330px;white-space:normal;overflow-wrap:anywhere;color:#6b5947;font-size:11px;line-height:1.45;font-weight:500}
 body.hub-page #directory-results .member-list-table button.member-nickname-edit{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-height:28px;padding:0;margin-left:5px;border:1px solid transparent;border-radius:7px;background:transparent;color:#70542c;font-size:17px;vertical-align:middle}
 body.hub-page #directory-results .member-list-table button.member-nickname-edit:hover,body.hub-page #directory-results .member-list-table button.member-nickname-edit:focus-visible{background:#f9e8bc;border-color:#b58c42}
 body.hub-page .member-nickname-dialog{width:min(420px,calc(100vw - 32px));padding:22px;border:1px solid #d3b070;border-radius:16px;background:#fff8e8;color:#392b21;box-shadow:0 16px 60px #3c2b2640}
