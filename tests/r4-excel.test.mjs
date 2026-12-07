@@ -23,6 +23,11 @@ test('user text beginning with equals stays text, never a workbook formula', asy
   assert.equal(typeof book.getWorksheet('Assignments').getCell('B2').value, 'string');
   assert.deepEqual((await importAssignments(ExcelJS, bytes)).items, [literal]);
 });
+test('expanded board survives Excel export and import with all assignments', async () => {
+  const rows = Array.from({length:50}, (_,index)=>({...item,title:`Responsibility ${index+1}`,lead:index===0?'Existing lead':''}));
+  const bytes = await exportAssignments(ExcelJS, rows, 12);
+  assert.deepEqual(await importAssignments(ExcelJS, bytes), {items:rows,revision:12});
+});
 test('import supports reordered columns and edited names', async () => {
   const book = new ExcelJS.Workbook(), sheet = book.addWorksheet('Assignments');
   const columns = [...EXCEL_COLUMNS].reverse();
@@ -44,7 +49,7 @@ test('duplicates, missing names, overlong fields and too many rows are rejected'
   assert.throws(() => validateExcelItems([item, {...item, title: item.title.toUpperCase()}]), /Duplicate/);
   assert.throws(() => validateExcelItems([{...item, title: ''}]), /responsibility name/);
   assert.throws(() => validateExcelItems([{...item, lead: 'x'.repeat(121)}]), /exceeds 120/);
-  assert.throws(() => validateExcelItems(Array(31).fill(item)), /at most 30/);
+  assert.throws(() => validateExcelItems(Array(51).fill(item)), /at most 50/);
   assert.throws(() => checkWorkbookArchive(new Uint8Array([1, 2, 3])), /not a readable/);
 });
 test('review identifies removals and edits before replacing the draft', () => {

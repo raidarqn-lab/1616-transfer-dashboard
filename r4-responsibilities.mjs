@@ -1,4 +1,4 @@
-import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=excel-20261206';
+import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=excel-50-20261206';
 import {memberIdentity} from './alliance-members.mjs?v=directory-20261206-ranks';
 
 export function groupResponsibilities(items) {
@@ -19,11 +19,14 @@ export function groupResponsibilities(items) {
 // Categories are a display layer; saved duties and assignments remain unchanged.
 export function categorizeResponsibilities(items) {
   const groups = [
-    {name: 'Recruitment & transfers', match: /recruit|transfer/i},
-    {name: 'PvP & war planning', match: /canyon|desert|\bpvp\b|\bsvs\b|warzone|\bwar\b|\bvs\b/i},
-    {name: 'Season preparation', match: /season|map planning|meteorite/i},
-    {name: 'Alliance performance', match: /performance|rank changes|cut communications/i},
-    {name: 'Alliance life & daily events', match: /morale|activities|trains?|reminder|\bmg\b|marshal|exercise|zombie/i},
+    {name: 'Leadership & diplomacy', match: /officer team|diplomacy|conduct|conflict|reward policy|alliance direction/i},
+    {name: 'Recruitment & transfers', match: /recruit|transfer|onboarding|roster capacity/i},
+    {name: 'Member experience & development', match: /morale|community|activities|mentoring|player development|member support|research.*donations/i},
+    {name: 'Communications & administration', match: /reminder|announcements|guides.*graphics|translation|administration|calendar.*scheduling/i},
+    {name: 'Season planning & operations', match: /season|map planning|hive positioning|alliance movement/i},
+    {name: 'PvP & competitive events', match: /canyon|desert|meteorite|scouting|battle command|\bpvp\b|\bsvs\b|warzone|\bwar\b|\bvs\b/i},
+    {name: 'Trains & cooperative events', match: /trains?|\bmg\b|marshal|exercise|zombie|cooperative.*pve/i},
+    {name: 'Performance & accountability', match: /performance|rank|cut communications|departures|attendance|absences/i},
     {name: 'Other responsibilities', match: /./}
   ].map(group => ({...group, items: []}));
   for (const item of items) (groups.find(group => group.match.test(item.title || '')) || groups.at(-1)).items.push(item);
@@ -73,7 +76,7 @@ export function setupResponsibilities({call}) {
   const collectItems = () => [...rows.children].map(row => Object.fromEntries([...row.querySelectorAll('input')].map(input => [input.name, input.value.trim()])));
   function excelTask(payload) {
     return new Promise((resolve, reject) => {
-      const worker = new Worker(new URL('./r4-excel-worker.js?v=excel-20261206', import.meta.url));
+      const worker = new Worker(new URL('./r4-excel-worker.js?v=excel-50-20261206', import.meta.url));
       const stop = () => {clearTimeout(timer); worker.terminate();};
       const timer = setTimeout(() => {stop(); reject(Error('Excel processing timed out. Try a fresh exported workbook. Your draft has not changed.'));}, 20000);
       worker.onmessage = ({data}) => {stop(); data.error ? reject(Error(data.error)) : resolve(data);};
@@ -280,7 +283,7 @@ export function setupResponsibilities({call}) {
   section.querySelector('[data-reload]').onclick = load;
   form.oninput = changed;
   form.querySelector('[data-add]').textContent = '+ Add row';
-  form.querySelector('[data-add]').onclick = () => {if (rows.children.length >= 30) {message('Use at most 30 responsibilities.'); return;} addRow(); changed(); rows.lastElementChild.querySelector('input').focus();};
+  form.querySelector('[data-add]').onclick = () => {if (rows.children.length >= 50) {message('Use at most 50 responsibilities.'); return;} addRow(); changed(); rows.lastElementChild.querySelector('input').focus();};
   form.onsubmit = async event => {
     event.preventDefault(); if (busy || !current || !form.reportValidity()) return;
     const items = collectItems();

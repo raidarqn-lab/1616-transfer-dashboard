@@ -34,7 +34,8 @@ test('category view retains every original record and groups recruitment, war an
   ];
   const groups = categorizeResponsibilities(items);
   assert.deepEqual(groups.find(g => g.name === 'Recruitment & transfers').items, items.slice(0,3));
-  assert.deepEqual(groups.find(g => g.name === 'PvP & war planning').items, items.slice(3,5));
+  assert.deepEqual(groups.find(g => g.name === 'PvP & competitive events').items, [items[4]]);
+  assert.deepEqual(groups.find(g => g.name === 'Season planning & operations').items, [items[3], items[5]]);
   const flattened = groups.flatMap(g => g.items);
   assert.equal(flattened.length, items.length);
   items.forEach(item => assert.equal(flattened.filter(record => record === item).length, 1));

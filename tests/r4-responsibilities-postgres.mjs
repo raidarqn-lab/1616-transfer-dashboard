@@ -24,7 +24,7 @@ try {
   let saved = await call('hub-content-save', args); assert.equal(saved.board.revision, 1);
   assert.deepEqual((await load(args.staffEmail)).boards[0].items, [item]);
   assert.match((await call('hub-content-save', args)).error, /Another leader/);
-  for (const patch of [{items: null}, {items: Array(31).fill(item)}, {items: [{...item, title: ''}]}, {items: [{...item, duties: 'x'.repeat(3001)}]}, {state: 'published'}, {revision: null}]) {
+  for (const patch of [{items: null}, {items: Array(51).fill(item)}, {items: [{...item, title: ''}]}, {items: [{...item, duties: 'x'.repeat(3001)}]}, {state: 'published'}, {revision: null}]) {
     assert.ok((await call('hub-content-save', {...args, revision: 1, ...patch})).error);
   }
   saved = await call('hub-content-save', {...args, revision: 1, state: 'agreed', items: [{...item, lead: 'Replacement', ignored: 'private-extra'}]});
@@ -46,6 +46,29 @@ try {
   const seeded = (await load(args.staffEmail)).boards[0];
   assert.equal(seeded.items.length, 19); assert.equal(seeded.revision, 1);
   assert.ok(seeded.items.every(item => item.lead === '' && item.backup === '' && item.duties.length > 100));
+  const assignedItems = seeded.items.map((row, index) => index ? row : {...row, lead: 'Existing lead', backup: 'Existing backup'});
+  await call('hub-content-save', {staffEmail:'owner@test.invalid',alliance:'NvSP',revision:1,state:'agreed',items:assignedItems});
+  // Exercise the upgrade from the production 30-row function, not just the new schema.
+  await db.exec(sql.replace("jsonb_array_length(args->'items')>50", "jsonb_array_length(args->'items')>30").replace('Use at most 50 responsibilities.', 'Use at most 30 responsibilities.'));
+  const selected = await fs.readFile(new URL('../backend/r4-responsibilities-selected-nvsp.sql', import.meta.url), 'utf8');
+  await db.exec(selected);
+  const merged = (await load(args.staffEmail)).boards[0];
+  assert.equal(merged.items.length, 31);
+  assert.equal(merged.state, 'agreed');
+  assert.equal(merged.revision, 3);
+  for (const original of assignedItems) {
+    const matches = merged.items.filter(row => row.title === original.title);
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].lead, original.lead);
+    assert.equal(matches[0].backup, original.backup);
+    assert.equal(matches[0].cadence, original.cadence);
+    assert.ok(matches[0].duties.endsWith(original.duties));
+  }
+  assert.ok(merged.items.slice(19).every(row => !row.lead && !row.backup));
+  assert.match(merged.items.find(row=>row.title==='Alliance Trains').duties, /cooldown only to the Awards train/);
+  await db.exec(selected);
+  assert.deepEqual((await load(args.staffEmail)).boards[0], merged);
+  console.log('PASS: 31-role selection, 30-to-50 limit migration, preserved assignments and full notes, blank new owners, audit and idempotence.');
   console.log('PASS: 19-role seed, blank assignments, rerunnable seed and preservation of existing boards.');
   console.log('PASS: empty initial boards, alliance scope, revoked access, persistence, conflict protection, validation, audit, migration rerun, existing routes and private table access.');
 } finally {await db.close();}

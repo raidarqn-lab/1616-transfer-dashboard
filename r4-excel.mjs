@@ -8,7 +8,7 @@ const normal = value => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
 
 export function validateExcelItems(items) {
   if (!items.length) throw Error('The workbook has no responsibilities. Your current draft has not changed.');
-  if (items.length > 30) throw Error('Use at most 30 responsibilities.');
+  if (items.length > 50) throw Error('Use at most 50 responsibilities.');
   const seen = new Set();
   return items.map((item, index) => {
     const clean = {};
@@ -83,7 +83,7 @@ export async function exportAssignments(ExcelJS, items, revision) {
     ['Exported', new Date().toISOString()],
     ['Columns', 'Keep the five column headings. You may reorder rows and columns.'],
     ['People', 'Use exact player names. Leave Lead or Backup blank when unassigned.'],
-    ['Format', 'Use text values, not formulas. Maximum 30 responsibilities.'],
+    ['Format', 'Use text values, not formulas. Maximum 50 responsibilities.'],
     ['Notes', 'Full descriptions are in column E. Increase row height or use the formula bar to read longer notes.'],
     ['Import', 'Import replaces the editor draft after your review. It does not immediately change the shared board.'],
     ['Save', 'Review the imported rows, then select Save shared board.'],
@@ -100,7 +100,7 @@ export async function importAssignments(ExcelJS, buffer) {
   catch {throw Error('Excel could not be read. Save a fresh copy as Excel Workbook (.xlsx) and try again.');}
   const sheet = book.getWorksheet('Assignments');
   if (!sheet) throw Error('The workbook needs an Assignments sheet. Start with Export Excel.');
-  if (sheet.rowCount > 1000 || sheet.columnCount > 50) throw Error('Use the exported five-column template with at most 30 responsibilities.');
+  if (sheet.rowCount > 1000 || sheet.columnCount > 50) throw Error('Use the exported five-column template with at most 50 responsibilities.');
   if (sheet.model.merges?.length) throw Error('Unmerge cells on the Assignments sheet before importing.');
   const positions = new Map();
   sheet.getRow(1).eachCell((cell, col) => {

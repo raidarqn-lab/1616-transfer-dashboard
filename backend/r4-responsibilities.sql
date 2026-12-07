@@ -37,7 +37,7 @@ begin
  if home is null or not(home=any(allowed_alliances)) or not(me.role='master' or me.alliances ? home) then raise exception 'Access denied';end if;
  if board_state is null or board_state not in ('draft','agreed') then return jsonb_build_object('error','Choose Draft or Agreed.');end if;
  if jsonb_typeof(args->'items') is distinct from 'array' then return jsonb_build_object('error','Enter a responsibility list.');end if;
- if jsonb_array_length(args->'items')>30 or octet_length((args->'items')::text)>150000 then return jsonb_build_object('error','Use at most 30 responsibilities.');end if;
+ if jsonb_array_length(args->'items')>50 or octet_length((args->'items')::text)>150000 then return jsonb_build_object('error','Use at most 50 responsibilities.');end if;
  for item in select value from jsonb_array_elements(args->'items') loop
   if jsonb_typeof(item) is distinct from 'object' then return jsonb_build_object('error','Invalid responsibility.');end if;
   clean_item:='{}';
