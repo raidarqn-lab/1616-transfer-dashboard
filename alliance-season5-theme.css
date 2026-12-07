@@ -578,3 +578,215 @@ body.hub-page [data-section=trains] .train-controls :is(input,select) {max-width
 body.hub-page [data-section=trains] .train-controls .train-view-controls {margin-block:0;align-self:flex-end}
 body.hub-page [data-section=trains] .train-controls input[type=date]::-webkit-datetime-edit {padding:0}
 @media(pointer:coarse) {body.hub-page [data-section=trains] {--train-control-height:44px}}
+
+/* Shared leadership control sizing: one scale for every Hub workspace. */
+body.hub-page {--hub-control-height:36px;--hub-control-radius:6px;--hub-control-gap:8px}
+body.hub-page :is(main,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]):not([type=image]),select:not([multiple]):not([size])) {
+  box-sizing:border-box;
+  height:var(--hub-control-height)!important;
+  min-height:var(--hub-control-height)!important;
+  padding:7px 10px!important;
+  border-width:1px;
+  border-radius:var(--hub-control-radius);
+  margin-block:0!important;
+  line-height:20px!important;
+  vertical-align:middle;
+}
+body.hub-page :is(
+  .train-controls,
+  .member-list-controls,
+  .responsibility-directory-controls,
+  .responsibility-toolbar,
+  .responsibility-board-bar,
+  .responsibility-file-tools,
+  .responsibility-view-switch,
+  .leadership-toolbar,
+  .leadership-heading,
+  .hub-actions,
+  .r4-actions,
+  .r4-toolbar,
+  .r4-inline-actions,
+  .r4-match-card-actions,
+  .r4-roster-publish-actions,
+  .r4-row-actions,
+  .directory-search,
+  .records-toolbar,
+  .roster-controls,
+  .hub-search,
+  .member-admin-toolbar,
+  .bounty-manager-toolbar,
+  .event-filters,
+  .initiative-filters,
+  .personal-view-tools,
+  .admin-category-tabs,
+  .admin-workflow-tabs,
+  .profile-tabs,
+  .player-tabs,
+  .view-tabs,
+  .r4-game-tabs,
+  .contribution-toolbar,
+  .review-controls,
+  .review-tools,
+  .se-actions,
+  .se-toolbar,
+  .ds-actions,
+  .ds-home-filters,
+  .ds-home-tools,
+  .ds-plan-actions,
+  .ds-rotation-controls,
+  .ds-tabs,
+  .ds-team-tools,
+  .ds-toolbar,
+  .ds-registration-tools,
+  .ds-matrix-toolbar,
+  .event-row-actions,
+  .overview-inline-actions,
+  .hr-tools
+) {gap:var(--hub-control-gap);align-items:flex-end}
+body.hub-page :is(
+  .train-controls,
+  .member-list-controls,
+  .responsibility-directory-controls,
+  .responsibility-toolbar,
+  .responsibility-board-bar,
+  .responsibility-file-tools,
+  .responsibility-view-switch,
+  .leadership-toolbar,
+  .leadership-heading,
+  .hub-actions,
+  .r4-actions,
+  .r4-toolbar,
+  .r4-inline-actions,
+  .r4-match-card-actions,
+  .r4-roster-publish-actions,
+  .r4-row-actions,
+  .directory-search,
+  .records-toolbar,
+  .roster-controls,
+  .hub-search,
+  .member-admin-toolbar,
+  .bounty-manager-toolbar,
+  .event-filters,
+  .initiative-filters,
+  .personal-view-tools,
+  .admin-category-tabs,
+  .admin-workflow-tabs,
+  .profile-tabs,
+  .player-tabs,
+  .view-tabs,
+  .r4-game-tabs,
+  .contribution-toolbar,
+  .review-controls,
+  .review-tools,
+  .se-actions,
+  .se-toolbar,
+  .ds-actions,
+  .ds-home-filters,
+  .ds-home-tools,
+  .ds-plan-actions,
+  .ds-rotation-controls,
+  .ds-tabs,
+  .ds-team-tools,
+  .ds-toolbar,
+  .ds-registration-tools,
+  .ds-matrix-toolbar,
+  .event-row-actions,
+  .overview-inline-actions,
+  .hr-tools,
+  .page-heading,.responsibilities-heading,.train-configuration,
+  .leadership-editor footer,.responsibility-notes-dialog,
+  .responsibility-import-dialog,.announcement-confirm
+) button,
+body.hub-page :is(.hub-form-grid,.hub-search)>button,
+body.hub-page dialog>button {
+  box-sizing:border-box;
+  height:var(--hub-control-height)!important;
+  min-height:var(--hub-control-height)!important;
+  padding:7px 10px!important;
+  margin-block:0;
+  border-radius:var(--hub-control-radius);
+  line-height:20px!important;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+}
+body.hub-page :is(
+  .train-controls,
+  .member-list-controls,
+  .responsibility-directory-controls,
+  .responsibility-toolbar,
+  .responsibility-board-bar,
+  .responsibility-file-tools,
+  .responsibility-view-switch,
+  .leadership-toolbar,
+  .leadership-heading,
+  .hub-actions,
+  .r4-actions,
+  .r4-toolbar,
+  .r4-inline-actions,
+  .r4-match-card-actions,
+  .r4-roster-publish-actions,
+  .r4-row-actions,
+  .directory-search,
+  .records-toolbar,
+  .roster-controls,
+  .hub-search,
+  .member-admin-toolbar,
+  .bounty-manager-toolbar,
+  .event-filters,
+  .initiative-filters,
+  .personal-view-tools,
+  .admin-category-tabs,
+  .admin-workflow-tabs,
+  .profile-tabs,
+  .player-tabs,
+  .view-tabs,
+  .r4-game-tabs,
+  .contribution-toolbar,
+  .review-controls,
+  .review-tools,
+  .se-actions,
+  .se-toolbar,
+  .ds-actions,
+  .ds-home-filters,
+  .ds-home-tools,
+  .ds-plan-actions,
+  .ds-rotation-controls,
+  .ds-tabs,
+  .ds-team-tools,
+  .ds-toolbar,
+  .ds-registration-tools,
+  .ds-matrix-toolbar,
+  .event-row-actions,
+  .overview-inline-actions,
+  .hr-tools
+) label {margin-block:0;min-width:0}
+body.hub-page :is(.member-list-controls,.responsibility-directory-controls,.leadership-toolbar) {align-items:center}
+body.hub-page :is(.member-list-controls .roster-controls,.responsibility-view-switch,.leadership-toolbar [role=group]) {
+  box-sizing:border-box;
+  height:var(--hub-control-height);
+  min-height:var(--hub-control-height);
+  padding:3px;
+  margin-block:0;
+  gap:2px;
+  align-items:center;
+}
+body.hub-page :is(.member-list-controls .roster-controls,.responsibility-view-switch,.leadership-toolbar [role=group]) button {
+  height:calc(var(--hub-control-height) - 8px)!important;
+  min-height:calc(var(--hub-control-height) - 8px)!important;
+  padding:3px 9px!important;
+}
+body.hub-page :is(main,dialog) input:is([type=date],[type=datetime-local],[type=time])::-webkit-datetime-edit {padding:0}
+body.hub-page :is(.responsibility-sheet input,.responsibility-sheet button) {height:var(--hub-control-height)!important;min-height:var(--hub-control-height)!important}
+body.hub-page .responsibility-sheet input {border-radius:0!important}
+@media(pointer:coarse) {body.hub-page {--hub-control-height:44px}}
+
+body.hub-page :is(.records-toolbar,.personal-view-tools) summary {
+  box-sizing:border-box;
+  height:var(--hub-control-height);
+  min-height:var(--hub-control-height);
+  padding:7px 10px;
+  line-height:20px;
+  border-radius:var(--hub-control-radius);
+}
