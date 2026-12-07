@@ -3,7 +3,7 @@ export function setupMemberHandoff({call}) {
  let pending=false;
  link.addEventListener('click',event=>{
   event.preventDefault();if(pending)return;
-  const destination=new URL('https://raidarqn-lab.github.io/nova-sapphire/member-access.html');
+  const destination=new URL('https://nova.join1616.com/member-access.html');
   const nonce=crypto.randomUUID();destination.hash=nonce;
   let child,handled=false;
   const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',receive);pending=false;link.removeAttribute('aria-busy');};
