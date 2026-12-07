@@ -62,6 +62,7 @@ try {
  const initial=await call('hub-content-list');
  assert.equal(first(initial,legacy).playerKey,null);assert.equal(first(initial,legacy).contactStatus,'unlinked');
  assert.equal(first(initial,legacy).name,'Legacy manual');assert.equal(first(initial,legacy).revision,7);
+ assert.equal(first(initial,legacy).entryMode,'manual');assert.equal(first(initial,legacy).contactReason,'');
  assert.deepEqual(initial.priorityOrder,[legacy]);assert.equal(initial.orderRevision,9);
  // A retry of a pre-contact save keeps its original receipt signature after upgrade.
  const legacyReceipt=randomUUID(),legacyPayload={operation:'save',id:legacy,revision:0,name:'Legacy manual',
@@ -97,8 +98,12 @@ try {
  assert.equal(first(legacyResult,legacy).notes.length,1);
  legacyResult=await write({operation:'archive',id:legacy,revision:8,status:'withdrawn'});
  assert.equal(first(legacyResult,legacy).name,'Legacy manual');assert.deepEqual(legacyResult.priorityOrder,[]);
- legacyResult=await write({operation:'save',id:legacy,revision:9,playerKey:'legacy-link',requestDate:'2026-10-01'});
+ legacyResult=await write({operation:'save',id:legacy,revision:9,entryMode:'manual',name:'Private legacy label',requestDate:'2026-10-01'});
+ assert.equal(first(legacyResult,legacy).playerKey,null);assert.equal(first(legacyResult,legacy).name,'Private legacy label');
+ assert.equal(first(legacyResult,legacy).notes.length,1);assert.equal(first(legacyResult,legacy).entryMode,'manual');
+ legacyResult=await write({operation:'save',id:legacy,revision:10,playerKey:'legacy-link',requestDate:'2026-10-01'});
  assert.equal(first(legacyResult,legacy).playerKey,'legacy-link');assert.equal(first(legacyResult,legacy).notes.length,1);
+ assert.equal(first(legacyResult,legacy).entryMode,'contact');
  const a=randomUUID(),b=randomUUID(),c=randomUUID();
  const createPayload={operation:'save',id:a,revision:0,mutationId:randomUUID(),playerKey:'cedar',name:'Forged name',
   currentAlliance:'Forged alliance',server:9999,hq:100,power:1,requestDate:'2026-11-25',staffEmail:'LEADER@test.invalid'};
@@ -229,7 +234,61 @@ try {
  assert.equal(page1.contacts.length,50);assert.equal(page1.hasMore,true);
  assert.equal(page2.contacts.length,5);assert.equal(page2.hasMore,false);
  assert.equal(new Set([...page1.contacts,...page2.contacts].map(c=>c.playerKey)).size,55);
+
+ // Manual entries can use confidential labels, including a name already in Contacts.
+ // The backend never matches such names or writes a directory record automatically.
+ const beforeManualDirectory=(await db.query('select * from transfer_private.portal_records order by kind,key')).rows;
+ const manualId=randomUUID(),manualPayload={operation:'save',entryMode:'manual',id:manualId,revision:0,
+  name:'  CedarFox  ',currentAlliance:' WaE ',hq:35,power:250000000,requestDate:'2026-11-20',server:9999,
+  avatarUrl:'https://example.invalid/forged.png',aliases:['Secret alias'],previousNames:['Secret past name'],mutationId:randomUUID()};
+ result=await write(manualPayload);let manual=first(result,manualId);
+ assert.equal(result.ok,true);assert.equal(manual.entryMode,'manual');assert.equal(manual.playerKey,null);
+ assert.equal(manual.name,'CedarFox');assert.equal(manual.currentAlliance,'WaE');assert.equal(manual.server,1616);
+ assert.equal(manual.hq,35);assert.equal(manual.power,250000000);assert.equal(manual.avatarUrl,null);
+ assert.deepEqual(manual.aliases,[]);assert.deepEqual(manual.previousNames,[]);assert.equal(manual.contactReason,'');
+ const manualPriority=[...result.priorityOrder];assert.equal(manualPriority.at(-1),manualId);
+ assert.equal((await contacts('CedarFox')).contacts[0].playerKey,'sky');
+ assert.equal((await write(manualPayload)).replayed,true);
+ await error(write({...manualPayload,entryMode:'contact'}),/identifier was already used/);
+ for(const entryMode of [null,'',{},'confidential']) await error(create({entryMode}),/Choose Contact or Manual/);
+ const createManual=(patch={})=>write({operation:'save',entryMode:'manual',id:randomUUID(),revision:0,
+  name:'Private prospect',requestDate:'2026-12-01',...patch});
+ const beforeManualInvalid=await call('hub-content-list');
+ for(const name of ['', '   ',null,{},'x'.repeat(121)]) await error(createManual({name}),/name or private label/);
+ for(const currentAlliance of [{},[],'x'.repeat(81)]) await error(createManual({currentAlliance}),/alliance/);
+ for(const hq of [0,-1,101,{},1.5,'1e2','Infinity']) await error(createManual({hq}),/HQ/);
+ for(const power of [0,-1,1000000000001,{},'NaN','Infinity','1e10',1.2345]) await error(createManual({power}),/power/);
+ for(const playerKey of ['sky',{},[]]) await error(createManual({playerKey}),/cannot include a contact link/);
+ for(const requestDate of ['2026-02-30','0000-01-01','2026-13-01','infinity','2026-2-01'])
+  await error(createManual({requestDate}),/date/);
+ await error(createManual({staffEmail:'other@test.invalid'}),/leadership/);
+ await error(write({operation:'save',entryMode:'manual',id:b,revision:1,playerKey:null,name:'Hidden',requestDate:'2026-12-01'}),/cannot become a manual entry/);
+ assert.deepEqual(await call('hub-content-list'),beforeManualInvalid);
+ // Editing a manual request preserves priority and can clear optional fields.
+ result=await write({operation:'save',entryMode:'manual',id:manualId,revision:1,playerKey:null,
+  name:'Confidential applicant',currentAlliance:null,hq:'',power:null,requestDate:'2026-11-19'});
+ manual=first(result,manualId);assert.equal(manual.name,'Confidential applicant');assert.equal(manual.hq,null);
+ assert.equal(manual.power,null);assert.equal(manual.currentAlliance,'');assert.deepEqual(result.priorityOrder,manualPriority);
+ assert.equal((await contacts('Confidential applicant')).contacts.length,0);
+ result=await write({operation:'note',id:manualId,revision:2,body:'Keep this identity within leadership.',staffEmail:'leader@test.invalid'});
+ assert.equal(first(result,manualId).notes[0].author,'Nikki');
+ result=await write({operation:'archive',id:manualId,revision:3,status:'withdrawn'});
+ assert.equal(first(result,manualId).entryMode,'manual');assert.equal(first(result,manualId).notes.length,1);
+ result=await write({operation:'restore',id:manualId,revision:4});
+ assert.equal(first(result,manualId).requestDate,'2026-11-19');assert.deepEqual(result.priorityOrder,manualPriority);
+ // A later explicit contact selection is allowed, while active contact duplicates remain prohibited.
+ await error(write({operation:'save',entryMode:'contact',id:manualId,revision:5,playerKey:'sky',requestDate:'2026-11-19'}),/already has an active/);
+ result=await write({operation:'save',entryMode:'contact',id:manualId,revision:5,playerKey:'page-0',
+  name:'Forged name',power:1,requestDate:'2026-11-19'});
+ manual=first(result,manualId);assert.equal(manual.entryMode,'contact');assert.equal(manual.playerKey,'page-0');
+ assert.equal(manual.name,'Pagination 00');assert.equal(manual.power,null);assert.equal(manual.notes.length,1);
+ assert.equal(manual.requestDate,'2026-11-19');assert.deepEqual(result.priorityOrder,manualPriority);
+ await error(write({operation:'save',entryMode:'manual',id:manualId,revision:6,name:'Hidden again',requestDate:'2026-11-19'}),/cannot become a manual entry/);
+ const retainedManual=randomUUID();result=await createManual({id:retainedManual,playerKey:' ',hq:100,power:1000000000000});
+ assert.equal(first(result,retainedManual).playerKey,null);assert.equal(first(result,retainedManual).hq,100);
+ assert.equal(first(result,retainedManual).power,1000000000000);
+ assert.deepEqual((await db.query('select * from transfer_private.portal_records order by kind,key')).rows,beforeManualDirectory);
  // Reapplying the migration must preserve saved requests, custom order and notes.
  const final=await call('hub-content-list');await db.exec(sql);assert.deepEqual(await call('hub-content-list'),final);
- console.log('PASS: contact search and aliases/history, current-1616 access, canonical total power, immutable account links, duplicate prevention, legacy migration/preservation, unavailable contact fallbacks, request/priority independence, revisions/retries, notes, archive/restore, audit, private privileges and unchanged roster/train data.');
+ console.log('PASS: manual/confidential creation, edits and validation; no automatic contact links or profile leakage; explicit later linking; contact search and current-1616 access; immutable links and duplicates; legacy migration and receipts; revisions/retries, priority, notes, archive/restore, audit, private privileges and unchanged roster/train data.');
 } finally {await db.close();}

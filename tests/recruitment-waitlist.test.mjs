@@ -29,8 +29,8 @@ test('request ordering has stable timestamp and ID tie breaks',()=>{
 });
 test('saves only the stable contact key and request date, not editable profile fields',()=>{
   const draft=entryDraft(entries[0]);
-  assert.deepEqual(draft,{id:'a',revision:1,playerKey:'player-a',requestDate:'2026-11-20'});
-  assert.deepEqual(entryValues({...draft,name:'Wrong Player',server:999,power:1,hq:1,currentAlliance:'Other'}),draft);
+  assert.equal(draft.entryMode,'contact');
+  assert.deepEqual(entryValues({...draft,name:'Wrong Player',server:999,power:1,hq:1,currentAlliance:'Other'}),{id:'a',revision:1,entryMode:'contact',playerKey:'player-a',requestDate:'2026-11-20'});
   assert.equal(playerSummary(entries[0]),'[WaE] · HQ 35 · 240M Total Power');
   assert.equal(playerSummary({...entries[0],server:999}),playerSummary(entries[0]));
 });
@@ -78,4 +78,36 @@ test('uncertain writes retry once, but later archive/restore cycles use new inte
   const note={operation:'note',id:'a',revision:1,body:'Follow up tomorrow'};
   assert.equal(mutationSignature(note),mutationSignature({...note,revision:2}));
   assert.notEqual(mutationSignature(note),mutationSignature({...note,body:'Different note'}));
+});
+
+test('manual names save without a contact key or any retained contact identity',()=>{
+  const draft={...entryDraft(),id:'manual',entryMode:'manual',name:' Secret Prospect ',playerKey:'leftover-contact',contact:{name:'Real Contact',avatarUrl:'secret-photo'},currentAlliance:'',hq:'',power:'',aliases:['Real Alias'],requestDate:'2026-12-07'};
+  assert.deepEqual(entryValues(draft),{id:'manual',revision:0,entryMode:'manual',requestDate:'2026-12-07',name:'Secret Prospect',currentAlliance:'',hq:null,power:null});
+  assert.equal(playerSummary({name:'Secret Prospect',entryMode:'manual'}),'No additional details');
+});
+test('manual entry validates optional details and stores total power in absolute units',()=>{
+  const draft={...entryDraft(),entryMode:'manual',name:'Prospect A',currentAlliance:'WaE',hq:'35',power:'240.5'};
+  assert.equal(entryValues(draft).power,240500000);
+  assert.equal(entryValues(draft).hq,35);
+  assert.throws(()=>entryValues({...draft,name:' '}),/name or confidential label/);
+  assert.throws(()=>entryValues({...draft,name:'x'.repeat(121)}),/120/);
+  assert.throws(()=>entryValues({...draft,currentAlliance:'x'.repeat(81)}),/80/);
+  assert.throws(()=>entryValues({...draft,hq:'35.5'}),/HQ/);
+  assert.throws(()=>entryValues({...draft,power:'-1'}),/total power/);
+  assert.throws(()=>entryValues({...draft,power:'0.000000001'}),/total power/);
+});
+test('new requests default to contacts while existing unlinked requests remain editable manually',()=>{
+  assert.equal(entryDraft().entryMode,'contact');
+  const manual=entryDraft({...entries[0],playerKey:null,name:'Private Label'});
+  assert.equal(manual.entryMode,'manual');assert.equal(manual.name,'Private Label');assert.equal(manual.power,'240');
+  assert.equal(entryValues(manual).playerKey,undefined);
+  const contactPayload=entryValues({...manual,entryMode:'contact',playerKey:'player-a'});
+  assert.equal(contactPayload.name,undefined);assert.equal(contactPayload.playerKey,'player-a');
+  assert.equal(manual.name,'Private Label'); // Switching the payload mode does not discard the manual draft.
+});
+test('manual requests never surface unrelated contact aliases in waitlist searches',()=>{
+  const manual={...entries[0],playerKey:null,name:'Private Label'};
+  assert.deepEqual(selectWaitlist([manual],['a'],{query:'First Alias'}),[]);
+  assert.deepEqual(selectWaitlist([manual],['a'],{query:'Former First'}),[]);
+  assert.equal(selectWaitlist([manual],['a'],{query:'private label'}).length,1);
 });

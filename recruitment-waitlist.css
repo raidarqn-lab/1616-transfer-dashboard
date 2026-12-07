@@ -135,3 +135,14 @@ body.hub-page #recruitment-waitlist .rw-contact-result:disabled {opacity:.68;bac
 #recruitment-waitlist .rw-edit-form>.rw-request-fields>.rw-field {max-width:190px}
 @media(max-width:720px){#recruitment-waitlist .rw-new .rw-request-fields {grid-template-columns:minmax(0,1fr)}#recruitment-waitlist .rw-new .rw-request-fields>.rw-field {max-width:190px}}
 @media(max-width:400px){#recruitment-waitlist .rw-contact-search {flex-wrap:wrap}#recruitment-waitlist .rw-contact-search>.rw-button {width:100%}#recruitment-waitlist .rw-contact-result {gap:7px;padding:9px}#recruitment-waitlist .rw-contact-action {max-width:48px;text-align:right}}
+/* Manual requests can use a name or label without connecting a player profile. */
+#recruitment-waitlist .rw-entry-choice {width:max-content;max-width:100%;margin-bottom:12px}
+#recruitment-waitlist .rw-manual-fields {min-width:0}
+body.hub-page #recruitment-waitlist .rw-manual-fields>.rw-hint {margin:7px 0 0}
+#recruitment-waitlist .rw-optional-details {margin-top:13px}
+#recruitment-waitlist .rw-optional-details>summary {width:max-content;max-width:100%;color:var(--rw-teal);font-size:12px;font-weight:600;cursor:pointer}
+#recruitment-waitlist .rw-optional-details>summary:focus-visible {outline:2px solid var(--rw-teal);outline-offset:3px}
+#recruitment-waitlist .rw-manual-grid {display:grid;grid-template-columns:1fr .65fr 1fr;gap:10px;margin-top:10px}
+#recruitment-waitlist .rw-name-line {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#recruitment-waitlist .rw-manual-label {display:inline-flex;flex:none;padding:1px 5px;border:1px solid #dbcbaa;border-radius:4px;background:#f4ecd9;color:#6a5a41;font-size:10px;line-height:1.5;font-weight:600;white-space:nowrap}
+@media(max-width:600px){#recruitment-waitlist .rw-manual-grid {grid-template-columns:repeat(2,minmax(0,1fr))}#recruitment-waitlist .rw-manual-grid>.rw-field:first-child {grid-column:1/-1}}

@@ -14,7 +14,7 @@ export function requestOrder(entries) {
 
 export function selectWaitlist(entries, priorityOrder, {mode = 'request', archived = false, query = ''} = {}) {
   const term = query.trim().toLocaleLowerCase();
-  const visible = entries.filter(entry => (entry.status !== 'waiting') === archived && (!term || [entry.name,entry.currentAlliance,...contactNames(entry.aliases),...contactNames(entry.previousNames)].some(value => String(value ?? '').toLocaleLowerCase().includes(term))));
+  const visible = entries.filter(entry => (entry.status !== 'waiting') === archived && (!term || [entry.name,entry.currentAlliance,...(entry.playerKey?contactNames(entry.aliases):[]),...(entry.playerKey?contactNames(entry.previousNames):[])].some(value => String(value ?? '').toLocaleLowerCase().includes(term))));
   if (archived || mode !== 'priority') return requestOrder(visible);
   const positions = new Map(priorityOrder.map((id,index) => [id,index]));
   return visible.sort((a,b) => (positions.get(a.id) ?? Infinity) - (positions.get(b.id) ?? Infinity) || a.requestDate.localeCompare(b.requestDate) || a.id.localeCompare(b.id));
@@ -35,14 +35,30 @@ export function mutationSignature(payload) {
 }
 
 export function entryDraft(entry = {}) {
-  return {id:entry.id,revision:entry.revision || 0,playerKey:entry.playerKey || '',requestDate:entry.requestDate || localRequestDate()};
+  const entryMode=entry.playerKey?'contact':entry.id||entry.entryMode==='manual'?'manual':'contact';
+  return {id:entry.id,revision:entry.revision || 0,entryMode,playerKey:entry.playerKey || '',requestDate:entry.requestDate || localRequestDate(),name:entryMode==='manual'?entry.name || '':'',currentAlliance:entryMode==='manual'?entry.currentAlliance || '':'',hq:entryMode==='manual'&&entry.hq!=null?String(entry.hq):'',power:entryMode==='manual'&&entry.power!=null?String(entry.power/1000000):''};
 }
 
 export function entryValues(draft) {
-  const playerKey=String(draft.playerKey || '').trim();
-  if (!playerKey) throw Error('Choose a player from Contacts before saving.');
   if (!validRequestDate(draft.requestDate)) throw Error('Choose a valid request date.');
-  return {id:draft.id,revision:draft.revision,playerKey,requestDate:draft.requestDate};
+  const base={id:draft.id,revision:draft.revision,entryMode:draft.entryMode==='manual'?'manual':'contact',requestDate:draft.requestDate};
+  if(base.entryMode==='manual'){
+    const name=String(draft.name || '').trim(),currentAlliance=String(draft.currentAlliance || '').trim();
+    if(!name||name.length>120)throw Error('Enter a name or confidential label of up to 120 characters.');
+    if(currentAlliance.length>80)throw Error('Use a current alliance of up to 80 characters.');
+    const optionalNumber=(value,label,max,integer=false)=>{
+      if(value==null||String(value).trim()==='')return null;
+      const number=Number(value);
+      if(!Number.isFinite(number)||number<=0||number>max||(integer&&!Number.isInteger(number)))throw Error(`Enter a valid ${label}, or leave it blank.`);
+      return number;
+    };
+    const hq=optionalNumber(draft.hq,'HQ level',100,true),power=optionalNumber(draft.power,'total power in millions',1000000);
+    if(power!=null&&Math.round(power*1000000)<1)throw Error('Enter total power of at least 0.000001 million, or leave it blank.');
+    return {...base,name,currentAlliance,hq,power:power==null?null:Math.round(power*1000000)};
+  }
+  const playerKey=String(draft.playerKey || '').trim();
+  if(!playerKey)throw Error('Choose a player from Contacts before saving.');
+  return {...base,playerKey};
 }
 
 export function contactNames(values) {
@@ -87,5 +103,5 @@ export function playerSummary(entry) {
   if (entry.currentAlliance) parts.push(`[${entry.currentAlliance}]`);
   if (entry.hq) parts.push(`HQ ${entry.hq}`);
   if (entry.power != null) parts.push(`${new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(entry.power / 1000000)}M Total Power`);
-  return parts.join(' · ') || 'Contact details unavailable';
+  return parts.join(' · ') || (entry.playerKey?'Contact details unavailable':'No additional details');
 }

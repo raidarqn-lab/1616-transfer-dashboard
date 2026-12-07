@@ -136,13 +136,15 @@ returns jsonb language sql stable security definer set search_path='' as $$
   'entries',coalesce((select jsonb_agg((case when contact.profile->>'contactStatus'='linked' then contact.profile else
     contact.profile||jsonb_build_object('name',r.name,'currentAlliance',r.current_alliance,'hq',r.hq,'power',r.power,
      'avatarUrl',r.avatar_url,'aliases',r.aliases,'previousNames',r.previous_names) end)||jsonb_build_object(
-   'id',r.id,'server',case when contact.profile->>'contactStatus'='linked' then 1616 else r.server end,
+   'id',r.id,'entryMode',case when r.player_key is null then 'manual' else 'contact' end,
+   'server',case when contact.profile->>'contactStatus'='linked' then 1616 else r.server end,
    'requestDate',to_char(r.request_date,'YYYY-MM-DD'),
    'status',r.status,'revision',r.revision,'createdAt',r.created_at,'updatedAt',r.updated_at,
    'notes',coalesce((select jsonb_agg(jsonb_build_object('id',n.id,'body',n.body,
     'author',n.author,'createdAt',n.created_at) order by n.created_at,n.id)
     from nova_evidence_private.recruitment_waitlist_notes n where n.entry_id=r.id),'[]'::jsonb)
-   ) order by r.request_date,r.created_at,r.id)
+   )||case when r.player_key is null then jsonb_build_object('avatarUrl',null,'aliases','[]'::jsonb,
+    'previousNames','[]'::jsonb,'contactReason','') else '{}'::jsonb end order by r.request_date,r.created_at,r.id)
    from nova_evidence_private.recruitment_waitlist r
    left join transfer_private.portal_records p on p.kind='players' and p.key=r.player_key
    cross join lateral (select nova_evidence_private.recruitment_waitlist_contact(r.player_key,p.payload) profile) contact),'[]'::jsonb),
@@ -165,7 +167,12 @@ declare
  saved nova_evidence_private.recruitment_waitlist;
  board nova_evidence_private.recruitment_waitlist_order;
  expected bigint;
+ entry_mode text;
  player_key_value text;
+ manual_name text;
+ manual_alliance text;
+ manual_hq integer;
+ manual_power numeric;
  contact_payload jsonb;
  contact_value jsonb;
  query_value text;
@@ -216,7 +223,8 @@ begin
   'revision',args->'revision','name',args->'name','currentAlliance',args->'currentAlliance',
   'server',args->'server','hq',args->'hq','power',args->'power','requestDate',args->'requestDate',
   'body',args->'body','status',args->'status','orderRevision',args->'orderRevision',
-  'priorityOrder',args->'priorityOrder')||case when args ? 'playerKey' then jsonb_build_object('playerKey',args->'playerKey') else '{}'::jsonb end;
+  'priorityOrder',args->'priorityOrder')||case when args ? 'playerKey' then jsonb_build_object('playerKey',args->'playerKey') else '{}'::jsonb end
+  ||case when args ? 'entryMode' then jsonb_build_object('entryMode',args->'entryMode') else '{}'::jsonb end;
  -- One board lock keeps create/archive/restore and custom reorder atomic.
  select * into board from nova_evidence_private.recruitment_waitlist_order where singleton for update;
  select * into previous_receipt from nova_evidence_private.recruitment_waitlist_receipts
@@ -268,6 +276,40 @@ begin
   end if;
   previous_value:=case when current_row.id is not null then to_jsonb(current_row) end;
   if operation_name='save' then
+   entry_mode:=case when args ? 'entryMode' then args->>'entryMode' else 'contact' end;
+   if entry_mode is null or entry_mode not in ('manual','contact') then
+    return jsonb_build_object('error','Choose Contact or Manual Entry before saving.');end if;
+   if entry_mode='manual' then
+    if current_row.player_key is not null then
+     return jsonb_build_object('error','This request is already linked to its player account and cannot become a manual entry.');end if;
+    if (args ? 'playerKey' and jsonb_typeof(args->'playerKey') not in ('string','null'))
+     or nullif(btrim(args->>'playerKey'),'') is not null then
+     return jsonb_build_object('error','A manual entry cannot include a contact link. Choose Contact to link a player.');end if;
+    if jsonb_typeof(args->'name') is distinct from 'string' then
+     return jsonb_build_object('error','Enter a name or private label of up to 120 characters.');end if;
+    manual_name:=btrim(args->>'name');
+    if char_length(manual_name) not between 1 and 120 then
+     return jsonb_build_object('error','Enter a name or private label of up to 120 characters.');end if;
+    if args ? 'currentAlliance' and jsonb_typeof(args->'currentAlliance') not in ('string','null') then
+     return jsonb_build_object('error','Enter a current alliance of up to 80 characters.');end if;
+    manual_alliance:=btrim(coalesce(args->>'currentAlliance',''));
+    if char_length(manual_alliance)>80 then return jsonb_build_object('error','Enter a current alliance of up to 80 characters.');end if;
+    if nullif(btrim(args->>'hq'),'') is not null then
+     if btrim(args->>'hq') !~ '^[0-9]{1,3}$' then return jsonb_build_object('error','Enter an HQ level from 1 to 100.');end if;
+     manual_hq:=btrim(args->>'hq')::integer;
+     if manual_hq not between 1 and 100 then return jsonb_build_object('error','Enter an HQ level from 1 to 100.');end if;
+    end if;
+    if nullif(btrim(args->>'power'),'') is not null then
+     if btrim(args->>'power') !~ '^[0-9]{1,13}(\.[0-9]{1,3})?$' then return jsonb_build_object('error','Enter a valid total power value.');end if;
+     manual_power:=btrim(args->>'power')::numeric;
+     if manual_power<=0 or manual_power>1000000000000 then return jsonb_build_object('error','Enter a valid total power value.');end if;
+    end if;
+    -- Confidential labels are never matched to the directory, even if they happen
+    -- to equal a contact name. Linking is a separate, explicit contact save.
+    player_key_value:=null;
+    contact_value:=jsonb_build_object('name',manual_name,'currentAlliance',manual_alliance,
+     'hq',manual_hq,'power',manual_power,'avatarUrl',null,'aliases','[]'::jsonb,'previousNames','[]'::jsonb);
+   else
    if jsonb_typeof(args->'playerKey') is distinct from 'string'
     or char_length(btrim(args->>'playerKey')) not between 1 and 240 then
     return jsonb_build_object('error','Select an existing 1616 contact before saving this request.');end if;
@@ -283,6 +325,7 @@ begin
     select 1 from nova_evidence_private.recruitment_waitlist r
      where r.player_key=player_key_value and r.status='waiting' and r.id<>entry_id_value) then
     return jsonb_build_object('error','This player already has an active waitlist request. Open their existing request.');end if;
+   end if;
    if coalesce(args->>'requestDate','') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
     return jsonb_build_object('error','Choose a valid request date.');
    end if;
