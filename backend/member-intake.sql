@@ -1,0 +1,131 @@
+begin;
+alter table nova_evidence_private.manual_accounts add column if not exists temporary_password boolean not null default false;
+create table if not exists nova_evidence_private.member_intake_history(
+ id bigint generated always as identity primary key, player_key text not null,
+ revision bigint not null, saved_at timestamptz not null default clock_timestamp(),
+ actor text not null, data jsonb not null, unique(player_key,revision)
+);
+alter table nova_evidence_private.member_intake_history enable row level security;
+revoke all on nova_evidence_private.member_intake_history from public,anon,authenticated;
+create index if not exists member_intake_history_player on nova_evidence_private.member_intake_history(player_key,saved_at);
+create or replace function nova_evidence_private.is_current_nvsp(p jsonb) returns boolean language sql immutable set search_path='' as $$
+ select coalesce(p->>'server'='1616' and regexp_replace(lower(coalesce(p->>'alliance','')),'[^a-z0-9]','','g') in ('nvsp','novasapphire','nvspnovasapphire') and coalesce(p->>'deleted','false')<>'true' and coalesce(p->>'status','')<>'deleted' and nullif(p->>'mergedInto','') is null,false)
+$$;
+revoke all on function nova_evidence_private.is_current_nvsp(jsonb) from public,anon,authenticated;
+create or replace function nova_evidence_private.member_intake_action(action text,args jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare actor text:=lower(args->>'staffEmail'); identity jsonb; player text; p jsonb; a nova_evidence_private.manual_accounts;
+ d jsonb; old jsonb; squads jsonb; s jsonb; i integer; rev bigint; expected bigint; result jsonb; account uuid; uname text; base text; suffix integer:=0;
+ c transfer_private.portal_control; events jsonb; stamp timestamptz:=clock_timestamp(); token text:=args->>'token';
+begin
+ if action like 'hub-login-%' then
+  if not exists(select 1 from nova_evidence_private.hub_staff where email=actor and status='active' and role='master' and accounts_manage) then return '{"error":"access_denied"}';end if;
+  if action='hub-login-roster' then
+   select coalesce(jsonb_agg(jsonb_build_object('playerKey',r.key,'playerName',r.payload->>'name','username',a1.username,'id',a1.account_id,'version',a1.version,'state',case when a1.account_id is null then 'needs_setup' when a1.active then 'active' else 'disabled' end,'leadership',a1.leader_email is not null,'temporary',a1.temporary_password,'submittedAt',r.payload#>'{memberIntake,updatedAt}') order by lower(r.payload->>'name')),'[]') into result
+   from transfer_private.portal_records r left join nova_evidence_private.manual_accounts a1 on a1.player_key=r.key where r.kind='players' and nova_evidence_private.is_current_nvsp(r.payload);
+   return jsonb_build_object('accounts',result);
+  end if;
+  if action<>'hub-login-invite' then return '{"error":"invalid_action"}';end if;
+  player:=args->>'playerKey';
+  perform pg_advisory_xact_lock(hashtext('member-invite:'||player));
+  select payload into p from transfer_private.portal_records where kind='players' and key=player for share;
+  if not nova_evidence_private.is_current_nvsp(p) then return '{"error":"not_member"}';end if;
+  select * into a from nova_evidence_private.manual_accounts where player_key=player for update;
+  if a.account_id is not null and (coalesce(args->>'reset','false')<>'true' or (args->>'version')::bigint is distinct from a.version) then return '{"error":"account_changed"}';end if;
+  if a.account_id is null and args->>'version' is not null then return '{"error":"account_changed"}';end if;
+  if coalesce(args->>'hash','') !~ '^[a-f0-9]{64}$' or coalesce(args->>'salt','') !~ '^[a-f0-9]{64}$' then raise exception 'Invalid hash';end if;
+  uname:=a.username;
+  if uname is null then
+   base:=left(regexp_replace(lower(p->>'name'),'[^a-z0-9_]','','g'),22);
+   if length(base)<3 then base:='nvsp_'||left(md5(player),10);end if;
+   uname:=base;
+   while exists(select 1 from nova_evidence_private.manual_accounts where username=uname) loop suffix:=suffix+1;uname:=base||'_'||suffix;end loop;
+   select account_id into account from nova_evidence_private.member_links where player_key=player and active limit 1;
+   account:=coalesce(account,gen_random_uuid());
+   insert into nova_evidence_private.manual_accounts(account_id,player_key,username,password_hash,password_salt,updated_by,temporary_password)
+    values(account,player,uname,args->>'hash',args->>'salt',actor,true);
+  else
+   account:=a.account_id;
+   update nova_evidence_private.manual_accounts set password_hash=args->>'hash',password_salt=args->>'salt',version=version+1,active=true,temporary_password=true,updated_by=actor,updated_at=stamp where account_id=account;
+  end if;
+  insert into nova_evidence_private.member_links(account_id,player_key,active,historical_until) values(account,player,true,stamp)
+   on conflict(account_id) do update set active=true where nova_evidence_private.member_links.player_key=excluded.player_key;
+  delete from nova_evidence_private.manual_sessions where account_id=account;
+  insert into nova_evidence_private.hub_audit(actor_email,action,subject,detail) values(actor,action,account::text,jsonb_build_object('playerKey',player,'username',uname));
+  return jsonb_build_object('ok',true,'id',account,'username',uname,'playerName',p->>'name');
+ end if;
+ if action='hub-squad-history' then
+  if not exists(select 1 from nova_evidence_private.hub_staff where email=actor and status='active' and (role='master' or alliances ? 'NvSP')) then return '{"error":"access_denied"}';end if;
+  player:=args->>'playerKey';
+ else
+  if token ~ '^lm_[a-f0-9]{64}$' then
+   identity:=public.nova_member_handoff('session',jsonb_build_object('token',token));
+   select player_key into player from nova_evidence_private.admin_identities where email=identity->>'leaderEmail';
+  elsif token ~ '^[a-f0-9]{64}$' then
+   identity:=public.nova_manual_accounts('session',jsonb_build_object('token',token))->'user';
+   player:=identity->>'playerRef';
+   select * into a from nova_evidence_private.manual_accounts where account_id=(identity->>'id')::uuid;
+  end if;
+  if player is null then return '{"error":"invalid_session"}';end if;
+ end if;
+ -- The server determines the player; a member cannot submit another player's ID.
+ select payload into p from transfer_private.portal_records where kind='players' and key=player;
+ if p is null or (action<>'hub-squad-history' and not nova_evidence_private.is_current_nvsp(p)) then return '{"error":"not_member"}';end if;
+ if action in ('member-intake-get','hub-squad-history') then
+  select coalesce(jsonb_agg(jsonb_build_object('revision',h.revision,'savedAt',h.saved_at,'data',h.data) order by h.revision),'[]') into result from nova_evidence_private.member_intake_history h where h.player_key=player;
+  return jsonb_build_object('playerName',p->>'name','current',p->'memberIntake','history',result,'temporaryPassword',coalesce(a.temporary_password,false),'canChangePassword',a.account_id is not null,'username',a.username);
+ elsif action='member-password-begin' then
+  if a.account_id is null then return '{"error":"password_unavailable"}';end if;
+  -- Reuse the normal login rate limiter; the username comes from this session.
+  return public.nova_manual_accounts('login-begin',jsonb_build_object('username',a.username,'ip',args->>'ip'));
+ elsif action='member-password-change' then
+  if a.account_id is null or a.version is distinct from (args->>'version')::bigint or a.account_id::text is distinct from args->>'accountId' then return '{"error":"account_changed"}';end if;
+  if coalesce(args->>'hash','') !~ '^[a-f0-9]{64}$' or coalesce(args->>'salt','') !~ '^[a-f0-9]{64}$' then raise exception 'Invalid hash';end if;
+  update nova_evidence_private.manual_accounts set password_hash=args->>'hash',password_salt=args->>'salt',version=version+1,temporary_password=false,updated_by='member:'||a.account_id,updated_at=stamp where account_id=a.account_id and version=a.version;
+  if not found then return '{"error":"account_changed"}';end if;
+  delete from nova_evidence_private.manual_sessions where account_id=a.account_id;
+  insert into nova_evidence_private.hub_audit(actor_email,action,subject) values('member:'||a.account_id,action,a.account_id::text);
+  return '{"ok":true}';
+ elsif action<>'member-intake-save' then return '{"error":"invalid_action"}';end if;
+ d:=args->'data';squads:=d->'squads';
+ if jsonb_typeof(d) is distinct from 'object' or jsonb_typeof(squads) is distinct from 'array' or jsonb_array_length(squads)<>4
+  or jsonb_typeof(d->'totalHeroPower') is distinct from 'number' or (d->>'totalHeroPower') !~ '^[0-9]{1,12}$' or (d->>'totalHeroPower')::numeric<=0 or jsonb_typeof(d->'winWinUnlocked') is distinct from 'boolean' or coalesce(d->>'profession','') not in ('Engineer','War Leader') or jsonb_typeof(d->'coupons') is distinct from 'number' or (d->>'coupons') !~ '^[0-9]{1,9}$' then return '{"error":"invalid_details"}';end if;
+ for i in 0..3 loop
+  s:=squads->i;
+  if i=3 and s='null'::jsonb then continue;end if;
+  if jsonb_typeof(s) is distinct from 'object' or coalesce(s->>'type','') not in ('Tank','Aircraft','Missile','Mixed')
+   or jsonb_typeof(s->'power') is distinct from 'number' or (s->>'power') !~ '^[0-9]{1,12}$' or (s->>'power')::numeric<=0 then return '{"error":"invalid_details"}';end if;
+ end loop;
+ d:=jsonb_build_object('squads',(select jsonb_agg(case when value='null' then 'null'::jsonb else jsonb_build_object('type',value->'type','power',value->'power') end order by n) from jsonb_array_elements(squads) with ordinality e(value,n)),'coupons',d->'coupons','profession',d->'profession','totalHeroPower',d->'totalHeroPower','winWinUnlocked',case when d->>'profession'='Engineer' then d->'winWinUnlocked' else 'false'::jsonb end);
+ select * into strict c from transfer_private.portal_control where singleton for update;
+ select payload into p from transfer_private.portal_records where kind='players' and key=player for update;
+ if not nova_evidence_private.is_current_nvsp(p) then return '{"error":"not_member"}';end if;
+ old:=p->'memberIntake';rev:=coalesce((old->>'revision')::bigint,0);expected:=(args->>'revision')::bigint;
+ if expected is distinct from rev then return '{"error":"record_changed"}';end if;
+ if old-'revision'-'updatedAt'=d then return jsonb_build_object('ok',true,'unchanged',true,'current',old);end if;
+ d:=d||jsonb_build_object('revision',rev+1,'updatedAt',stamp);
+ insert into nova_evidence_private.member_intake_history(player_key,revision,actor,data) values(player,rev+1,coalesce('member:'||a.account_id::text,'leader:'||(identity->>'leaderEmail')),d);
+ p:=p||jsonb_build_object('memberIntake',d);
+ update transfer_private.portal_records set payload=p,revision=c.revision+1 where kind='players' and key=player;
+ events:=jsonb_build_array(jsonb_build_object('kind','players','key',player,'value',p||jsonb_build_object('_rev',c.revision+1)));
+ update transfer_private.portal_control set revision=c.revision+1 where singleton;
+ insert into transfer_private.portal_transactions(id,actor,events,revision) values('member-intake-'||gen_random_uuid(),coalesce('member:'||a.account_id::text,'leader:'||(identity->>'leaderEmail')),events,c.revision+1);
+ return jsonb_build_object('ok',true,'current',d);
+end $$;
+revoke all on function nova_evidence_private.member_intake_action(text,jsonb) from public,anon,authenticated;
+do $$declare definition text; injection text:=E'begin\n if action in (''hub-login-roster'',''hub-login-invite'',''hub-squad-history'',''member-intake-get'',''member-intake-save'',''member-password-begin'',''member-password-change'') then return nova_evidence_private.member_intake_action(action,args);end if;';begin
+ definition:=pg_get_functiondef('public.nova_manual_accounts(text,jsonb)'::regprocedure);
+ if position('member_intake_action' in definition)=0 then execute regexp_replace(definition,'\mbegin\M',injection,'i');end if;
+end $$;
+create or replace function nova_evidence_private.member_exit_revoke() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ if old.kind='players' and nova_evidence_private.is_current_nvsp(old.payload) and (TG_OP='DELETE' or not nova_evidence_private.is_current_nvsp(new.payload)) then
+  update nova_evidence_private.member_links set active=false where player_key=old.key and active;
+  update nova_evidence_private.manual_accounts set active=case when leader_email is null then false else active end,version=version+1,updated_at=now() where player_key=old.key;
+  delete from nova_evidence_private.manual_sessions where account_id in(select account_id from nova_evidence_private.manual_accounts where player_key=old.key);
+ end if;
+ return null;
+end $$;
+revoke all on function nova_evidence_private.member_exit_revoke() from public,anon,authenticated;
+drop trigger if exists member_exit_revoke on transfer_private.portal_records;
+create trigger member_exit_revoke after update or delete on transfer_private.portal_records for each row execute function nova_evidence_private.member_exit_revoke();
+commit;

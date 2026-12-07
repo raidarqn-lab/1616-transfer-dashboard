@@ -35,6 +35,34 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     if(action==='seat-image-save')Object.assign(args,{playerId:input.playerId,image:input.image,imageVersion:input.imageVersion,uploadId:input.uploadId});
     return seatReply(await rpc(action,args));
    }
+   const intakeErrors={access_denied:'Leadership access is required.',invalid_session:'Please sign in again.',not_member:'Member access is available only to current NvSP players on 1616.',invalid_details:'Complete squads 1–3, an optional squad 4, and a whole-number coupon balance.',record_changed:'Your details changed in another window. Reload before saving.',account_changed:'This account changed. Refresh the roster before trying again.',password_unavailable:'Use your leadership account settings or ask the owner to reset your password.',invalid_pair:'Choose a current Engineer with Win Win unlocked and a current War Leader.',invalid_action:'This action is unavailable.'};
+   const intakeReply=result=>result.error?reply(['invalid_session'].includes(result.error)?401:['access_denied','not_member'].includes(result.error)?403:['record_changed','account_changed'].includes(result.error)?409:400,{error:intakeErrors[result.error]||'Unable to complete this request.',code:result.error}):reply(200,result);
+   if(['member-intake-get','member-intake-save','member-password-change','member-win-win-get'].includes(action)){
+    const token=(req.headers.get('x-nova-session')||'').replace(/^Bearer /,'');
+    if(!/^(lm_)?[a-f0-9]{64}$/.test(token))return reply(401,{error:'Please sign in again.'});
+    if(action==='member-password-change'){
+     if(typeof input.currentPassword!=='string'||input.currentPassword.length>128||typeof input.newPassword!=='string'||input.newPassword.length<12||input.newPassword.length>128)return reply(400,{error:'Use a new password of 12–128 characters and enter your current password.'});
+     if(input.currentPassword===input.newPassword)return reply(400,{error:'Choose a different new password.'});
+     const challenge=await rpc('member-password-begin',{token,ip:(req.headers.get('x-forwarded-for')||'unknown').split(',')[0].trim().slice(0,128)});
+     if(challenge.error==='try_later')return reply(429,{error:'Too many attempts. Try again in ten minutes.'});
+     if(challenge.error)return intakeReply(challenge);
+     if(!equalKey(await derive(input.currentPassword,challenge.salt||'0'.repeat(64)),challenge.hash))return reply(401,{error:'The current password is incorrect.'});
+     const salt=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
+     return intakeReply(await rpc(action,{token,accountId:challenge.accountId,version:challenge.version,salt,hash:await derive(input.newPassword,salt)}));
+    }
+    return intakeReply(await rpc(action,{token,...(action==='member-intake-save'?{data:input.data,revision:input.revision}:{})}));
+   }
+   if(['hub-login-roster','hub-login-invite','hub-squad-history','hub-win-win-list','hub-win-win-save'].includes(action)){
+    const token=req.headers.get('x-portal-token');if(!token)return reply(401,{error:'Sign in to the Alliance Hub.'});
+    const staffEmail=/^np_[a-f0-9]{64}$/.test(token)?(await rpc('session',{token:token.slice(3)})).user?.leaderEmail:(await verifyGoogle(token)).email;
+    if(!staffEmail)return reply(403,{error:'Leadership access is required.'});
+    if(action!=='hub-login-invite')return intakeReply(await rpc(action,{staffEmail,playerKey:input.playerKey,engineerKey:input.engineerKey,warLeaderKey:input.warLeaderKey,revision:input.revision}));
+    const check=await rpc('hub-login-roster',{staffEmail});if(check.error)return intakeReply(check);
+    const temporaryPassword='Nv!'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const salt=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const result=await rpc(action,{staffEmail,playerKey:input.playerKey,version:input.version??null,reset:input.reset===true,salt,hash:await derive(temporaryPassword,salt)});
+    return result.error?intakeReply(result):reply(200,{...result,temporaryPassword});
+   }
    if(action==='login'){
     const username=String(input.username||'').trim().toLowerCase(),password=input.password;
     if(!/^[a-z0-9_]{3,32}$/.test(username)||typeof password!=='string'||password.length<12||password.length>128)return reply(401,{error:'Check your username and password, or ask the owner to reset it.'});

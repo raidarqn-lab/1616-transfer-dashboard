@@ -1,3 +1,4 @@
+import {setupWinWin} from './win-win.js?v=1';
 import {configureAbsences} from './member-absences.mjs?v=20261206';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=20261206';
 import {setupR4Announcements} from './r4-announcements.mjs?v=leadership-20261206';
@@ -15,7 +16,7 @@ import {setupShopCalendar} from './shop-calendar.js?v=shop-inline-20260928';
 import {setupTrains} from './train-dashboard.js?v=readable-history-20261207';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupLeaderInvitations} from './leader-invitations.js?v=individual-20260927';
-import {setupManualAccounts} from './manual-accounts-ui.js?v=messenger-claim-instructions-20261024';
+import {setupManualAccounts} from './manual-accounts-ui.js?v=member-intake-20261207';
 import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=repeat-editor-20260927';
 import {user} from './live-session.js?v=leadership-20261025';
 import {bountyConnection as config} from './nova-bounty-config.js';
@@ -31,10 +32,12 @@ setupSeasonReview({call:hubCall});
 setupResponsibilities({call:hubCall});
 setupR4Announcements({call:hubCall});
 setupRecruitmentWaitlist({call:hubCall});
+setupWinWin({call:hubCall});
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
 // Shared sidebar labels and icons keep every section consistent.
 const hubNavigation={
+ winwin:['Win Win Pairings','<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M1 21v-3a6 6 0 0 1 12 0v3m-2-9a6 6 0 0 1 12 6v3M8 17l3 3 5-6"/>'],
  home:['R4 Announcements','<path d="m3 10 13-5v14L3 14Z"/><path d="m6 15 1 6h3l-1-5M20 9l2-1m-2 5h2m-2 4 2 1"/>'],
  records:['All Players','<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/>'],
  roster:['NvSP Roster','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/>'],
@@ -65,7 +68,7 @@ let access=null,staff=[],selectedEmail='',content=[];
 
 async function hubCall(body){
  if(!user)throw Error('Sign in to the Portal first.');
- const response=await fetch(body.action?.startsWith('hub-login-')?config.endpoint.replace('/nova-bounty','/nova-auth'):config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+ const response=await fetch((body.action?.startsWith('hub-login-')||body.action==='hub-squad-history'||body.action?.startsWith('hub-win-win-'))?config.endpoint.replace('/nova-bounty','/nova-auth'):config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
  const data=await response.json();if(!response.ok){const error=Error(data.error||'Unable to complete the Alliance Hub request.');error.confirmed=response.status>=400&&response.status<500&&typeof data.error==='string';throw error;}return data;
 }
 function setStatus(message,error=false){const node=$('hub-admin-status');node.textContent=message;node.classList.toggle('error',error);document.querySelectorAll('.admin-dialog-status').forEach(n=>{n.textContent=message;n.classList.toggle('error',error);});}
@@ -86,6 +89,7 @@ function show(view){
  if(view==='contributions')window.dispatchEvent(new Event('nova-contributions-open'));
  if(view==='review')window.dispatchEvent(new Event('nova-review-open'));
  if(view==='storm')window.dispatchEvent(new Event('nova-storm-open'));
+ if(view==='winwin')window.dispatchEvent(new Event('nova-winwin-open'));
  if(view==='trains')window.dispatchEvent(new Event('nova-trains-open'));
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));
  if(view==='admin'){loadStaff();window.dispatchEvent(new Event('nova-initiatives-open'));}

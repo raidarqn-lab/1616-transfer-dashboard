@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');const db=new PGlite();
+try{await db.exec(`create role anon;create role authenticated;create schema nova_evidence_private;create schema transfer_private;
+create table transfer_private.portal_records(kind text,key text,revision bigint,payload jsonb,primary key(kind,key));
+create table transfer_private.portal_control(singleton boolean primary key,revision bigint,admin_email text);insert into transfer_private.portal_control values(true,1,'owner@test');
+create table transfer_private.portal_transactions(id text primary key,actor text,events jsonb,revision bigint);
+create table nova_evidence_private.hub_staff(email text primary key,status text,role text,accounts_manage boolean,alliances jsonb);insert into nova_evidence_private.hub_staff values('owner@test','active','master',true,'[]'),('leader@test','active','r4',false,'["NvSP"]');
+create table nova_evidence_private.hub_audit(actor_email text,action text,subject text,detail jsonb);
+create table nova_evidence_private.admin_identities(email text,player_key text);
+create table nova_evidence_private.manual_accounts(account_id uuid primary key,player_key text unique,leader_email text,username text unique,password_hash text,password_salt text,version bigint default 1,active boolean default true,updated_at timestamptz default now(),updated_by text);
+create table nova_evidence_private.member_links(account_id uuid primary key,player_key text,active boolean,historical_until timestamptz);
+create table nova_evidence_private.manual_sessions(hash text primary key,account_id uuid,version bigint,expires_at timestamptz);
+create function public.nova_manual_accounts(action text,args jsonb) returns jsonb language plpgsql as $$declare u jsonb;begin
+ if action='session' then select jsonb_build_object('id',a.account_id,'playerRef',a.player_key,'username',a.username) into u from nova_evidence_private.manual_accounts a join nova_evidence_private.manual_sessions s on s.account_id=a.account_id and s.version=a.version where s.hash=args->>'token' and s.expires_at>now() and a.active;return jsonb_build_object('user',u);end if;return '{}';end$$;
+create function public.nova_member_handoff(action text,args jsonb) returns jsonb language sql as $$select '{}'::jsonb$$;`);
+const ids=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'];
+for(let i=0;i<3;i++){await db.query("insert into transfer_private.portal_records values('players',$1,1,$2)",['p'+i,{name:'Player '+i,server:'1616',alliance:'NvSP',allianceRank:'R3',aliases:['keep'],history:[{text:'keep'}]}]);await db.query("insert into nova_evidence_private.manual_accounts(account_id,player_key,username,password_hash,password_salt,updated_by) values($1,$2,$2,$3,$4,'owner@test')",[ids[i],'p'+i,'a'.repeat(64),'b'.repeat(64)]);await db.query('insert into nova_evidence_private.member_links values($1,$2,true,now())',[ids[i],'p'+i]);await db.query("insert into nova_evidence_private.manual_sessions values($1,$2,1,now()+interval '1 hour')",[String(i+1).repeat(64),ids[i]]);}
+for(const file of ['member-intake','win-win'])await db.exec(await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8'));
+for(const file of ['member-intake','win-win'])await db.exec(await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8'));
+const call=async(action,args={})=>(await db.query('select public.nova_manual_accounts($1,$2) r',[action,args])).rows[0].r;
+const data=(profession='Engineer')=>({profession,winWinUnlocked:profession==='Engineer',totalHeroPower:162375000,coupons:250,squads:[{type:'Tank',power:52000000},{type:'Aircraft',power:42000000},{type:'Missile',power:32000000},null]});
+const save=(i,d=data(),revision=0)=>call('member-intake-save',{token:String(i+1).repeat(64),data:d,revision,playerKey:'p2'});
+assert.equal((await call('member-intake-get',{token:'x'})).error,'invalid_session');
+assert.equal((await call('hub-login-roster',{staffEmail:'leader@test'})).error,'access_denied');
+assert.equal((await call('hub-login-roster',{staffEmail:'owner@test'})).accounts.length,3);
+assert.equal((await save(0)).ok,true);assert.equal((await save(1,data('War Leader'))).ok,true);
+assert.equal((await call('member-win-win-get',{token:'1'.repeat(64)})).pair.buddyName,'Player 1');
+assert.equal((await call('member-intake-get',{token:'3'.repeat(64)})).current,null);
+let current=(await call('member-intake-get',{token:'1'.repeat(64)}));assert.equal(current.history.length,1);
+assert.equal((await save(0,data(),1)).unchanged,true);assert.equal((await save(0,data(),0)).error,'record_changed');
+const updated=data();updated.squads[0].power=53000000;assert.equal((await save(0,updated,1)).ok,true);
+assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).history.length,2);
+let pairs=await call('hub-win-win-list',{staffEmail:'leader@test'});const pairId=pairs.pairs[0].id;
+assert.equal((await save(2,data('War Leader'))).ok,true);assert.equal((await call('hub-win-win-list',{staffEmail:'leader@test'})).pairs[0].id,pairId);
+assert.equal((await call('hub-win-win-save',{staffEmail:'leader@test',engineerKey:'p0',warLeaderKey:'p2',revision:'bad'})).error,'record_changed');
+assert.equal((await call('hub-win-win-save',{staffEmail:'leader@test',engineerKey:'p0',warLeaderKey:'p2',revision:pairs.revision})).pairs[0].warLeaderKey,'p2');
+assert.equal((await save(0,{...data(),profession:'Invalid'},2)).error,'invalid_details');
+assert.equal((await save(0,{...data(),totalHeroPower:-1},2)).error,'invalid_details');
+assert.equal((await save(0,{...data(),coupons:1.5},2)).error,'invalid_details');
+assert.equal((await save(0,data('War Leader'),2)).ok,true);assert.equal((await call('hub-win-win-list',{staffEmail:'owner@test'})).pairs.length,0);
+const p=(await db.query("select payload from transfer_private.portal_records where key='p0'")).rows[0].payload;assert.deepEqual(p.aliases,['keep']);assert.deepEqual(p.history,[{text:'keep'}]);assert.equal(p.allianceRank,'R3');
+await db.exec("update transfer_private.portal_records set payload=jsonb_set(payload,'{alliance}','\"WaE\"') where key='p1'");assert.equal((await call('member-intake-get',{token:'2'.repeat(64)})).error,'invalid_session');assert.equal((await call('hub-squad-history',{staffEmail:'leader@test',playerKey:'p1'})).history.length,1);
+assert.equal((await call('hub-login-invite',{staffEmail:'owner@test',playerKey:'p1',hash:'a'.repeat(64),salt:'b'.repeat(64)})).error,'not_member');
+assert.equal((await call('hub-login-invite',{staffEmail:'owner@test',playerKey:'p2',hash:'a'.repeat(64),salt:'b'.repeat(64)})).error,'account_changed');
+console.log('PASS: own-record scope, validation, revisions, immutable history, pairing stability/reassignment, profession changes, membership revocation, preserved profile fields, invitation guards, migration idempotence.');
+}finally{await db.close();}
