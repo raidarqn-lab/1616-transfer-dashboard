@@ -1,3 +1,4 @@
+import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=1';
 import {isR3Plus, r3PlusBadge, loadR3Plus, saveR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 // Membership comes from the portal's recorded alliance, never a VS participation row.
 export function currentMembers(players) {
@@ -69,7 +70,7 @@ export async function saveMemberRank(member, nextRank, call) {
   return saved.details;
 }
 
-export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, saveNicknames, designationCall}) {
+export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, saveNicknames, designationCall, onRosterSaved}) {
   const members = currentMembers(players);
   const supportStates = new Map(), supportInputs = new Map();
   let supportReady = !designationCall, supportError = '';
@@ -177,6 +178,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   }
   search.oninput = render; rank.onchange = sort.onchange = support.onchange = render;
   controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel, supportLabel, sortLabel);
+  if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:onRosterSaved});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
   card.append(controls, wrap, footer); if(designationCall)card.after(supportHelp); render();
   if(designationCall) loadR3Plus(designationCall).then(records=>{
