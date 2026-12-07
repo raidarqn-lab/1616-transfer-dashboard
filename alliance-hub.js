@@ -1,3 +1,4 @@
+import {setupR4Announcements} from './r4-announcements.mjs?v=leadership-20261206';
 import {setupResponsibilities} from './r4-responsibilities.mjs?v=directory-20261206-ranks';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {setupAllianceGuidelines} from './alliance-guidelines.js?v=bada-1';
@@ -25,6 +26,7 @@ setupAllianceGuidelines({call:hubCall});
 setupSeasonContributions({call:hubCall});
 setupSeasonReview({call:hubCall});
 setupResponsibilities({call:hubCall});
+setupR4Announcements({call:hubCall});
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
 let access=null,staff=[],selectedEmail='',content=[];
@@ -42,8 +44,9 @@ function show(view){
  if(view==='admin'&&!access?.accountsManage){if(!user)location.href='./sign-in.html';return;}
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs'].includes(view)?'records':view));
  nav.forEach(button=>button.classList.toggle('active',button.dataset.hubView===view));
- history.replaceState(null,'','#'+view);document.title=`Alliance Hub · ${view[0].toUpperCase()+view.slice(1)}`;
+ history.replaceState(null,'','#'+view);document.title=`Alliance Hub · ${view==='home'?'R4 announcements':view[0].toUpperCase()+view.slice(1)}`;
  if(['records','roster','vs'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs'}}));
+ if(view==='home')window.dispatchEvent(new Event('nova-home-open'));
  if(view==='responsibilities')window.dispatchEvent(new Event('nova-responsibilities-open'));
  if(view==='guidelines')window.dispatchEvent(new Event('nova-guidelines-open'));
  if(view==='season')window.dispatchEvent(new Event('nova-season-open'));
@@ -100,7 +103,7 @@ $('announcement-view').onchange=event=>{announcementView=event.target.value;pain
 $('event-editor').onsubmit=saveContent;$('announcement-editor').onsubmit=saveContent;
 
 setupTrains({call:hubCall});
-(async()=>{try{access=await hubCall({action:'hub-access'});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';document.querySelector('[data-hub-view="admin"]').hidden=!access.accountsManage;show(location.hash.slice(1)||'bounties');}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
+(async()=>{try{access=await hubCall({action:'hub-access'});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';document.querySelector('[data-hub-view="admin"]').hidden=!access.accountsManage;show(location.hash.slice(1)||'home');}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
 
 const eventTypeSelect=document.querySelector('#event-editor [name="category"]');
 const locationEventTypes=new Set(["Marshall's Guard (MG)",'City Capture','Trading Post','Trading Post Capture','Stronghold Capture','Trading Post Opens']);
