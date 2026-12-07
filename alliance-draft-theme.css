@@ -202,3 +202,11 @@ body.hub-page .season-register .se-cell.available {color:#A8E8C1}
 body.hub-page .season-register .se-cell.absent {color:var(--hub-red)}
 body.hub-page .season-register .se-cell.pending {color:var(--hub-muted)}
 body.hub-page .se-alert {color:var(--hub-yellow)!important}
+/* Final contrast and spacing checks across the legacy modules. */
+body.hub-page #hub-access-status:empty {display:none}
+body.hub-page :is(.roster-controls,.admin-category-tabs,.admin-workflow-tabs,.profile-tabs,.hub-actions) button.active {background:var(--hub-selected);color:#A4F1FF;border-color:#3E849F}
+body.hub-page .hard-save-empty {color:var(--hub-muted)}
+body.hub-page .ds-week-blank>span {color:var(--hub-muted);font-size:26px}
+body.hub-page .ds-home-steps>i {color:var(--hub-muted)}
+body.hub-page .se-alert:empty {display:none}
+body.hub-page .season-register .se-head {min-height:0;height:auto;padding:0;background:transparent;border:0}
