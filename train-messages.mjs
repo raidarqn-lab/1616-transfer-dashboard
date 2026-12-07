@@ -1,4 +1,4 @@
-import {normalizeTrainRows, trainLabel} from './train-schedule.mjs?v=train-types-20261206';
+import {normalizeTrainRows, trainLabel} from './train-schedule.mjs?v=awards-plan-20261207';
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const clean = value => String(value ?? '').trim();
 const dateFor = (week, day) => {
