@@ -1,4 +1,4 @@
-import {setupWinWin} from './win-win.js?v=1';
+import {setupWinWin} from './win-win.js?v=2';
 import {configureAbsences} from './member-absences.mjs?v=20261206';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=20261206';
 import {setupR4Announcements} from './r4-announcements.mjs?v=leadership-20261206';
