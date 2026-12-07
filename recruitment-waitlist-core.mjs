@@ -14,7 +14,7 @@ export function requestOrder(entries) {
 
 export function selectWaitlist(entries, priorityOrder, {mode = 'request', archived = false, query = ''} = {}) {
   const term = query.trim().toLocaleLowerCase();
-  const visible = entries.filter(entry => (entry.status !== 'waiting') === archived && (!term || [entry.name,entry.currentAlliance,entry.server].some(value => String(value ?? '').toLocaleLowerCase().includes(term))));
+  const visible = entries.filter(entry => (entry.status !== 'waiting') === archived && (!term || [entry.name,entry.currentAlliance,...contactNames(entry.aliases),...contactNames(entry.previousNames)].some(value => String(value ?? '').toLocaleLowerCase().includes(term))));
   if (archived || mode !== 'priority') return requestOrder(visible);
   const positions = new Map(priorityOrder.map((id,index) => [id,index]));
   return visible.sort((a,b) => (positions.get(a.id) ?? Infinity) - (positions.get(b.id) ?? Infinity) || a.requestDate.localeCompare(b.requestDate) || a.id.localeCompare(b.id));
@@ -35,23 +35,43 @@ export function mutationSignature(payload) {
 }
 
 export function entryDraft(entry = {}) {
-  return {id:entry.id,revision:entry.revision || 0,name:entry.name || '',currentAlliance:entry.currentAlliance || '',server:entry.server == null ? '' : String(entry.server),hq:entry.hq == null ? '' : String(entry.hq),power:entry.power == null ? '' : String(entry.power / 1000000),requestDate:entry.requestDate || localRequestDate()};
+  return {id:entry.id,revision:entry.revision || 0,playerKey:entry.playerKey || '',requestDate:entry.requestDate || localRequestDate()};
 }
 
 export function entryValues(draft) {
-  const name = String(draft.name || '').trim(), currentAlliance = String(draft.currentAlliance || '').trim();
-  if (!name || name.length > 120) throw Error('Enter a player name of up to 120 characters.');
-  if (currentAlliance.length > 80) throw Error('Use an alliance name of up to 80 characters.');
+  const playerKey=String(draft.playerKey || '').trim();
+  if (!playerKey) throw Error('Choose a player from Contacts before saving.');
   if (!validRequestDate(draft.requestDate)) throw Error('Choose a valid request date.');
-  const number = (value,label,max,integer = true) => {
-    if (value === '' || value == null) return null;
-    const parsed = Number(value);
-    if (!Number.isFinite(parsed) || parsed <= 0 || parsed > max || (integer && !Number.isInteger(parsed))) throw Error(`Enter a valid ${label}, or leave it blank.`);
-    return parsed;
-  };
-  const server = number(draft.server,'server number',99999), hq = number(draft.hq,'HQ level',100);
-  const powerM = number(draft.power,'power in millions',1000000,false);
-  return {id:draft.id,revision:draft.revision,name,currentAlliance,server,hq,power:powerM == null ? null : Math.round(powerM * 1000000),requestDate:draft.requestDate};
+  return {id:draft.id,revision:draft.revision,playerKey,requestDate:draft.requestDate};
+}
+
+export function contactNames(values) {
+  if (!Array.isArray(values)) return [];
+  return [...new Set(values.map(value=>String(typeof value==='string'?value:value?.name || '').trim()).filter(value=>value&&!/^new\s+contact$/i.test(value)))];
+}
+
+export function contactMatchDetails(contact,query='') {
+  const term=query.trim().toLocaleLowerCase();
+  if (!term) return '';
+  const matching=values=>contactNames(values).filter(name=>name.toLocaleLowerCase().includes(term));
+  const aliases=matching(contact.aliases),previous=matching(contact.previousNames),parts=[];
+  if(aliases.length)parts.push(`Alias: ${aliases.slice(0,2).join(', ')}`);
+  if(previous.length)parts.push(`Previous Name: ${previous.slice(0,2).join(', ')}`);
+  return parts.join(' · ');
+}
+
+export function duplicateWaitingEntry(entries,playerKey,exceptId=null) {
+  return playerKey ? entries.find(entry=>entry.status==='waiting'&&entry.playerKey===playerKey&&entry.id!==exceptId) || null : null;
+}
+
+export function contactsResultIsValid(result) {
+  return !!result && Array.isArray(result.contacts) && typeof result.hasMore==='boolean' && Number.isSafeInteger(result.page) && result.page>=0 && result.contacts.every(contact=>typeof contact?.playerKey==='string'&&contact.playerKey&&typeof contact.name==='string'&&contact.name.trim());
+}
+
+export function safeAvatarUrl(value) {
+  if(typeof value!=='string')return '';
+  if(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value))return value;
+  try {const url=new URL(value);return url.protocol==='https:'&&url.hostname==='lastwar-cdn.akamaized.net'?url.href:'';} catch {return '';}
 }
 
 export function snapshotIsValid(result) {
@@ -65,8 +85,7 @@ export function formatRequestDate(value) {
 export function playerSummary(entry) {
   const parts = [];
   if (entry.currentAlliance) parts.push(`[${entry.currentAlliance}]`);
-  if (entry.server) parts.push(`Server ${entry.server}`);
   if (entry.hq) parts.push(`HQ ${entry.hq}`);
-  if (entry.power != null) parts.push(`${new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(entry.power / 1000000)}M Power`);
-  return parts.join(' · ') || 'Basic details can be added below';
+  if (entry.power != null) parts.push(`${new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(entry.power / 1000000)}M Total Power`);
+  return parts.join(' · ') || 'Contact details unavailable';
 }

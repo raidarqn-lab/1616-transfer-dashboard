@@ -1,4 +1,4 @@
-import {requestOrder,selectWaitlist,movePriority,mutationSignature,entryDraft,entryValues,snapshotIsValid,formatRequestDate,playerSummary} from './recruitment-waitlist-core.mjs?v=folio-20261207';
+import {requestOrder,selectWaitlist,movePriority,mutationSignature,entryDraft,entryValues,snapshotIsValid,formatRequestDate,playerSummary,contactMatchDetails,duplicateWaitingEntry,contactsResultIsValid,safeAvatarUrl} from './recruitment-waitlist-core.mjs?v=contacts-20261207';
 
 const node = (tag,text,className) => {const element=document.createElement(tag);if(text!=null)element.textContent=text;if(className)element.className=className;return element;};
 const button = (text,handler,className='rw-button') => {const element=node('button',text,className);element.type='button';element.onclick=handler;return element;};
@@ -16,7 +16,7 @@ export function setupRecruitmentWaitlist({call}) {
   const requestButton=button('Request Order',()=>setMode('request')),priorityButton=button('Priority Order',()=>setMode('priority'));
   switches.append(requestButton,priorityButton);
   const utilities=node('div',null,'rw-utilities'),search=node('input');search.type='search';search.placeholder='Find a player';search.setAttribute('aria-label','Search recruitment waitlist');search.className='rw-search';
-  const archiveButton=button('Archived',()=>{archived=!archived;selected=null;draw();}),refresh=button('Refresh',load),add=button('Add Request',()=>{if(adding){newSlot.querySelector('input')?.focus();return;}adding={...entryDraft(),id:crypto.randomUUID()};drawNew();},'rw-button rw-primary');
+  const archiveButton=button('Archived',()=>{archived=!archived;selected=null;draw();}),refresh=button('Refresh',load),add=button('Add Request',()=>{if(adding){newSlot.querySelector('input')?.focus();return;}adding={...entryDraft(),id:crypto.randomUUID()};drawNew();newSlot.querySelector('input')?.focus();},'rw-button rw-primary');
   utilities.append(search,archiveButton,refresh,add);toolbar.append(switches,utilities);
   const summary=node('p',null,'rw-summary'),feedback=node('p',null,'rw-feedback'),newSlot=node('div',null,'rw-new-slot'),list=node('div',null,'rw-list');
   feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
@@ -64,25 +64,87 @@ export function setupRecruitmentWaitlist({call}) {
     mutate('reorder',{operation:'reorder',orderRevision,priorityOrder:next},null,'Priority order saved. Request dates are unchanged.');
   }
   function resetDraft(id){drafts.delete(id);tickets.delete(`save:${id}`);draw();}
-  function formFields(draft,{entry=null}={}){
-    const grid=node('div',null,'rw-fields');
-    const specs=[['name','Player Name','text',120],['currentAlliance','Current Alliance','text',80],['server','Server','number'],['hq','HQ','number'],['power','Power (Millions)','number'],['requestDate','Request Made','date']];
-    for(const [key,label,type,maxLength] of specs){
-      const input=node('input');input.name=key;input.type=type;input.value=draft[key]??'';input.dataset.edit='true';input.required=['name','requestDate'].includes(key);if(maxLength)input.maxLength=maxLength;
-      if(type==='number'){input.min=key==='power'?'0.000001':'1';input.step=key==='power'?'any':'1';input.max=key==='server'?'99999':key==='hq'?'100':'1000000';input.placeholder='Optional';}
-      if(key==='currentAlliance')input.placeholder='Optional';
-      input.addEventListener('input',()=>{draft[key]=input.value;draft.dirty=true;});
-      if(entry)input.setAttribute('aria-label',`${label} for ${entry.name}`);
-      grid.append(field(label,input));
+  function avatarFor(contact){
+    const initials=Array.from(String(contact.name||'?').trim()).slice(0,2).join('').toLocaleUpperCase(),avatar=node('span',initials,'rw-avatar');avatar.setAttribute('aria-hidden','true');
+    const source=safeAvatarUrl(contact.avatarUrl);
+    if(source){const image=node('img');image.src=source;image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';image.onerror=()=>avatar.replaceChildren(document.createTextNode(initials));avatar.replaceChildren(image);}
+    return avatar;
+  }
+  function contactIdentity(contact,{match='',selected=false}={}){
+    const wrap=node('span',null,selected?'rw-contact-identity rw-selected-contact':'rw-contact-identity'),who=node('span',null,'rw-who');
+    who.append(node('strong',contact.name,'rw-name'),node('span',playerSummary(contact),'rw-player-meta'));
+    if(match)who.append(node('span',match,'rw-contact-match'));
+    wrap.append(avatarFor(contact),who);return wrap;
+  }
+  function contactPicker(draft,{entry=null,onChange=()=>{}}={}){
+    const wrapper=node('div',null,'rw-contact-picker');let version=0,results=[],page=0,hasMore=false,searching=false,term='';
+    const linked=!!entry?.playerKey;
+    function currentContact(){return linked?entry:draft.contact;}
+    function render(){
+      version++;wrapper.replaceChildren();
+      const contact=currentContact();
+      if(draft.playerKey&&contact){
+        wrapper.append(contactIdentity(contact,{selected:true}));
+        const unavailable=linked&&entry.contactAvailable===false;
+        const hint=unavailable?'This linked contact is currently unavailable. Saved details are shown; notes and request status remain available.':linked?'Linked to Contacts · Player details update automatically.':'Selected from Contacts · Player details are filled in automatically.';
+        wrapper.append(node('p',hint,'rw-hint'));
+        if(!linked){const change=button('Choose A Different Contact',()=>{if(!editable())return;draft.playerKey='';delete draft.contact;draft.dirty=true;onChange();render();wrapper.querySelector('input')?.focus();},'rw-text-button');change.dataset.edit='true';wrapper.append(change);}
+        return;
+      }
+      if(entry)wrapper.append(contactIdentity(entry,{selected:true}),node('p','This existing request is kept as recorded. Choose its contact to link the player and update their details.','rw-hint'));
+      const line=node('div',null,'rw-contact-search'),input=node('input'),find=button('Find Contact',()=>runSearch(0));input.type='search';input.name='contactSearch';input.autocomplete='off';input.placeholder='Search name, alias, or previous name';input.value=term;input.dataset.edit='true';input.setAttribute('aria-label',entry?`Find contact for ${entry.name}`:'Find a player in Contacts');find.dataset.edit='true';
+      const resultList=node('div',null,'rw-contact-results'),message=node('p','Search Contacts and select the correct player.','rw-hint rw-contact-status');message.setAttribute('role','status');message.setAttribute('aria-live','polite');
+      resultList.setAttribute('aria-label','Matching contacts');line.append(input,find);wrapper.append(node('span','Player From Contacts','rw-field-label rw-contact-label'),line,message,resultList);
+      input.oninput=()=>{term=input.value;version++;searching=false;results=[];hasMore=false;resultList.replaceChildren();resultList.removeAttribute('aria-busy');message.textContent='Select Find Contact to search.';find.dataset.unavailable='false';updateControls();};
+      input.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();runSearch(0);}};
+      function drawResults(){
+        resultList.replaceChildren();
+        for(const contact of results){
+          const alreadyWaiting=(!entry||entry.status==='waiting')&&(duplicateWaitingEntry(entries,contact.playerKey,entry?.id)||contact.waitingEntryId&&contact.waitingEntryId!==entry?.id);
+          const choose=button(null,()=>{
+            if(!editable())return;
+            if((!entry||entry.status==='waiting')&&(duplicateWaitingEntry(entries,contact.playerKey,entry?.id)||contact.waitingEntryId&&contact.waitingEntryId!==entry?.id)){report('This player already has a waiting request. Open their existing request instead.',true);return;}
+            version++;draft.playerKey=contact.playerKey;draft.contact=contact;draft.dirty=true;onChange();render();wrapper.closest('form')?.querySelector('input[name="requestDate"]')?.focus();
+          },'rw-contact-result');choose.dataset.edit='true';choose.dataset.unavailable=String(!!alreadyWaiting);choose.setAttribute('aria-label',`${alreadyWaiting?'Already waiting:':'Select'} ${contact.name}`);
+          choose.append(contactIdentity(contact,{match:contactMatchDetails(contact,term)}),node('span',alreadyWaiting?'Already Waiting':'Select','rw-contact-action'));resultList.append(choose);
+        }
+        if(hasMore){const more=button('More Contacts',()=>runSearch(page+1),'rw-text-button');more.dataset.edit='true';more.dataset.unavailable=String(searching);resultList.append(more);}
+        updateControls();
+      }
+      async function runSearch(nextPage){
+        if(!editable()||searching)return;
+        term=input.value.trim();if(term.length>120){message.textContent='Use a shorter name to search.';return;}
+        const requestedTerm=term,request=++version;searching=true;find.dataset.unavailable='true';message.textContent='Searching Contacts…';resultList.setAttribute('aria-busy','true');updateControls();
+        try{
+          const response=await invoke({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP',operation:'contacts',query:requestedTerm,page:nextPage});
+          if(request!==version||!wrapper.isConnected||draft.playerKey)return;
+          if(!contactsResultIsValid(response)||response.page!==nextPage)throw Error('The contact results could not be verified. Please search again.');
+          const combined=nextPage?[...results,...response.contacts]:response.contacts;results=[...new Map(combined.map(contact=>[contact.playerKey,contact])).values()];page=nextPage;hasMore=response.hasMore;
+          message.textContent=results.length?`${results.length} ${results.length===1?'contact':'contacts'} found${hasMore?' · More available':''}.`:'No matching contacts. Try a current name, alias, or previous name.';drawResults();
+        }catch(error){if(request!==version||!wrapper.isConnected)return;message.textContent=`${error.message} Select Find Contact to retry.`;}
+        finally{if(request===version&&wrapper.isConnected){searching=false;find.dataset.unavailable='false';resultList.removeAttribute('aria-busy');drawResults();}}
+      }
     }
-    return grid;
+    render();return wrapper;
+  }
+  function requestDateField(draft,{entry=null}={}){
+    const input=node('input');input.name='requestDate';input.type='date';input.value=draft.requestDate;input.required=true;input.dataset.edit='true';input.dataset.unavailable=String(!!entry?.playerKey&&entry.contactAvailable===false);input.setAttribute('aria-label',entry?`Request Made for ${entry.name}`:'Request Made');
+    input.oninput=()=>{draft.requestDate=input.value;draft.dirty=true;};return field('Request Made',input);
+  }
+  function validateDraft(draft,entry=null){
+    const values=entryValues(draft);
+    if(entry?.playerKey&&values.playerKey!==entry.playerKey)throw Error('This request is linked to a different contact. Refresh and use the latest details.');
+    if(duplicateWaitingEntry(entries,values.playerKey,entry?.id)&&(!entry||entry.status==='waiting'))throw Error('This player already has a waiting request. Open their existing request instead.');
+    return values;
   }
   function drawNew(){
     newSlot.replaceChildren();if(!adding)return;
-    const form=node('form',null,'rw-new'),head=node('div',null,'rw-new-heading'),title=node('h2','Add To Recruitment Waitlist'),cancel=button('Cancel',()=>{tickets.delete(`save:${adding.id}`);adding=null;drawNew();});
-    head.append(title,cancel);const fields=formFields(adding),hint=node('p','Only a player name and request date are required.','rw-hint'),actions=node('div',null,'rw-actions'),save=button('Add Request',null,'rw-button rw-primary');save.type='submit';save.dataset.edit='true';actions.append(save);form.append(head,fields,hint,actions);
-    form.onsubmit=event=>{event.preventDefault();let values;try{values=entryValues(adding);}catch(error){report(error.message,true);return;}mutate(`save:${adding.id}`,{operation:'save',...values},()=>{selected=values.id;adding=null;drawNew();},`${values.name} added to the waitlist.`);};
-    newSlot.append(form);updateControls();
+    const form=node('form',null,'rw-new'),head=node('div',null,'rw-new-heading'),title=node('h2','Add To Recruitment Waitlist'),cancel=button('Cancel',()=>{tickets.delete(`save:${adding.id}`);adding=null;drawNew();add.focus();});
+    const actions=node('div',null,'rw-actions'),save=button('Add Request',null,'rw-button rw-primary');save.type='submit';save.dataset.edit='true';
+    const syncSave=()=>{save.dataset.unavailable=String(!adding?.playerKey);updateControls();};
+    head.append(title,cancel);const fields=node('div',null,'rw-request-fields');fields.append(contactPicker(adding,{onChange:syncSave}),requestDateField(adding));actions.append(save);form.append(head,fields,actions);
+    form.onsubmit=event=>{event.preventDefault();let values;try{values=validateDraft(adding);}catch(error){report(error.message,true);return;}const name=adding.contact?.name||'Player';mutate(`save:${adding.id}`,{operation:'save',...values},()=>{selected=values.id;focusAfterDraw={id:values.id,name:'requestDate'};archived=false;query='';search.value='';adding=null;drawNew();},`${name} added to the waitlist.`);};
+    newSlot.append(form);syncSave();updateControls();
   }
   function moveControls(entry){
     const wrap=node('div',null,'rw-movers'),index=priorityOrder.indexOf(entry.id);
@@ -105,13 +167,13 @@ export function setupRecruitmentWaitlist({call}) {
     if(draft.stale){
       const conflict=node('div',null,'rw-conflict');conflict.append(node('p','This request changed while you were editing. Compare the latest saved details before choosing what to keep.'));
       const comparison=node('details'),summary=node('summary','Compare Saved Details'),saved=entryDraft(entry),rows=node('dl');comparison.append(summary,rows);
-      for(const [key,label] of [['name','Player Name'],['currentAlliance','Alliance'],['server','Server'],['hq','HQ'],['power','Power (Millions)'],['requestDate','Request Made']]){if(String(saved[key])===String(draft[key]))continue;rows.append(node('dt',label),node('dd',`Saved: ${saved[key]||'—'} · Your edit: ${draft[key]||'—'}`));}
-      if(!rows.children.length)rows.append(node('dd','The player details match. Another part of the request, such as its notes or status, was updated.'));
-      const keep=button('Keep My Edits',()=>{draft.revision=entry.revision;draft.stale=false;tickets.delete(`save:${entry.id}`);draw();report('Your edits are ready to save against the latest request.');});keep.dataset.edit='true';conflict.append(comparison,keep);form.append(conflict);
+      for(const [key,label] of [['requestDate','Request Made']]){if(String(saved[key])===String(draft[key]))continue;rows.append(node('dt',label),node('dd',`Saved: ${saved[key]||'—'} · Your edit: ${draft[key]||'—'}`));}
+      if(saved.playerKey!==draft.playerKey)rows.append(node('dt','Linked Contact'),node('dd',`Saved: ${entry.playerKey?entry.name:'Not linked'} · Your selection: ${draft.contact?.name||'Not linked'}. The latest saved contact will be kept.`));
+      if(!rows.children.length)rows.append(node('dd','The request date and linked contact match. Another part of the request, such as its notes or status, was updated.'));
+      const keep=button('Keep My Edits',()=>{draft.revision=entry.revision;if(entry.playerKey){draft.playerKey=entry.playerKey;delete draft.contact;}draft.stale=false;tickets.delete(`save:${entry.id}`);draw();report('Your edits are ready to save against the latest request.');});keep.dataset.edit='true';conflict.append(comparison,keep);form.append(conflict);
     }
-    form.append(formFields(draft,{entry}));
-    const actions=node('div',null,'rw-actions'),cancel=button(draft.stale?'Use Latest Details':'Reset Changes',()=>resetDraft(entry.id)),save=button('Save Details',null,'rw-button rw-primary');save.type='submit';save.dataset.edit='true';save.dataset.unavailable=String(!!draft.stale);cancel.dataset.edit='true';actions.append(cancel,save);form.append(actions);
-    form.onsubmit=event=>{event.preventDefault();if(draft.stale){report('Review the latest details before saving your edits.',true);return;}let values;try{values=entryValues(draft);}catch(error){report(error.message,true);return;}mutate(`save:${entry.id}`,{operation:'save',...values},()=>drafts.delete(entry.id),'Request details saved.');};
+    const actions=node('div',null,'rw-actions'),cancel=button(draft.stale?'Use Latest Details':'Reset Changes',()=>resetDraft(entry.id)),save=button('Save Details',null,'rw-button rw-primary');save.type='submit';save.dataset.edit='true';const syncSave=()=>{save.dataset.unavailable=String(!!draft.stale||!draft.playerKey||!!entry.playerKey&&entry.contactAvailable===false);updateControls();};cancel.dataset.edit='true';actions.append(cancel,save);const fields=node('div',null,'rw-request-fields');fields.append(contactPicker(draft,{entry,onChange:syncSave}),requestDateField(draft,{entry}));form.append(fields,actions);syncSave();
+    form.onsubmit=event=>{event.preventDefault();if(draft.stale){report('Review the latest details before saving your edits.',true);return;}let values;try{values=validateDraft(draft,entry);}catch(error){report(error.message,true);return;}mutate(`save:${entry.id}`,{operation:'save',...values},()=>drafts.delete(entry.id),'Request details saved.');};
     identity.append(form);
     const management=node('div',null,'rw-management');
     if(entry.status==='waiting'){
@@ -139,7 +201,7 @@ export function setupRecruitmentWaitlist({call}) {
     const article=node('article',null,'rw-card');article.dataset.id=entry.id;article.classList.toggle('is-open',selected===entry.id);
     const row=node('div',null,'rw-row'),toggleButton=button(null,null,'rw-player-toggle'),position=node('span',String(mode==='priority'&&!archived?priorityOrder.indexOf(entry.id)+1:asked.get(entry.id)||'—'),'rw-position');
     position.setAttribute('aria-label',`${mode==='priority'&&!archived?'Priority':'Request'} position ${position.textContent}`);
-    const initials=Array.from(entry.name.trim()).slice(0,2).join('').toLocaleUpperCase(),avatar=node('span',initials,'rw-avatar');avatar.setAttribute('aria-hidden','true');
+    const avatar=avatarFor(entry);
     const who=node('span',null,'rw-who');who.append(node('strong',entry.name,'rw-name'),node('span',playerSummary(entry),'rw-player-meta'));
     const end=node('span',null,'rw-date-rail');end.append(node('time',formatRequestDate(entry.requestDate)),node('span',`${entry.notes.length} ${entry.notes.length===1?'Note':'Notes'}${archived ? ` · ${statusLabel[entry.status]}`:''}`));end.querySelector('time').dateTime=entry.requestDate;
     const chevron=node('span',null,'rw-chevron');chevron.setAttribute('aria-hidden','true');toggleButton.append(position,avatar,who,end,chevron);toggleButton.setAttribute('aria-expanded',String(selected===entry.id));toggleButton.setAttribute('aria-controls',`rw-details-${entry.id}`);row.append(toggleButton);
@@ -153,7 +215,7 @@ export function setupRecruitmentWaitlist({call}) {
     const waiting=entries.filter(entry=>entry.status==='waiting'),visible=selectWaitlist(entries,priorityOrder,{mode,archived,query});
     summary.textContent=archived?`${entries.length-waiting.length} archived · Requests and notes kept for reference`:`${waiting.length} waiting · ${mode==='request'?'Oldest request first':'Custom priority · Drag cards or use the move controls'}`;
     list.replaceChildren();if(!loaded){summary.textContent='';return;}
-    if(!visible.length){const empty=node('div',null,'rw-empty');empty.append(node('h2',query?'No Matching Players':archived?'No Archived Requests':'The Waitlist Is Ready'),node('p',query?'Try another player, alliance, or server.':archived?'Joined and withdrawn requests will stay here for reference.':'Add the first request to join NvSP. Cards will expand for details and leadership notes.'));list.append(empty);}
+    if(!visible.length){const empty=node('div',null,'rw-empty');empty.append(node('h2',query?'No Matching Players':archived?'No Archived Requests':'The Waitlist Is Ready'),node('p',query?'Try a player name, alias, previous name, or alliance.':archived?'Joined and withdrawn requests will stay here for reference.':'Add the first request to join NvSP. Cards will expand for details and leadership notes.'));list.append(empty);}
     else{const asked=new Map(requestOrder(waiting).map((entry,index)=>[entry.id,index+1]));for(const entry of visible)list.append(card(entry,asked));}
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){list.querySelectorAll('.rw-card').forEach(item=>{const old=oldPositions.get(item.dataset.id),delta=old==null?0:old-item.getBoundingClientRect().top;if(Math.abs(delta)>1&&Math.abs(delta)<800)item.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});});}
     updateControls();

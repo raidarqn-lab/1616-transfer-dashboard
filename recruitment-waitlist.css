@@ -110,3 +110,28 @@ body.hub-page #recruitment-waitlist .rw-empty p {font-size:13px!important;color:
 @media(max-width:400px){#recruitment-waitlist .rw-fields>.rw-field:has(input[type=date]) {grid-column:1/-1}}
 @media(pointer:coarse){body.hub-page #recruitment-waitlist :is(.rw-button,input,select) {height:44px!important;min-height:44px!important;--hub-select-height:44px}body.hub-page #recruitment-waitlist :is(input,select,textarea) {font-size:16px!important}body.hub-page #recruitment-waitlist .rw-movers .rw-button {width:44px}body.hub-page #recruitment-waitlist .rw-switch .rw-button {min-height:40px!important;height:40px!important}body.hub-page #recruitment-waitlist .rw-text-button {min-height:44px}}
 @media(prefers-reduced-motion:reduce){#recruitment-waitlist * {transition:none!important;animation:none!important}}
+/* Contact-linked requests keep identity compact, current, and read only. */
+#recruitment-waitlist .rw-avatar {overflow:hidden}
+#recruitment-waitlist .rw-avatar img {display:block;width:100%;height:100%;object-fit:cover}
+#recruitment-waitlist .rw-request-fields {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
+#recruitment-waitlist .rw-new .rw-request-fields {grid-template-columns:minmax(0,1fr) 170px;gap:18px}
+#recruitment-waitlist .rw-contact-picker {min-width:0}
+#recruitment-waitlist .rw-contact-label {display:block;margin-bottom:5px}
+#recruitment-waitlist .rw-contact-identity {display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-align:left}
+#recruitment-waitlist .rw-selected-contact {padding:10px 12px;border:1px solid #c1d1c2;border-radius:10px;background:#f0f4e9}
+body.hub-page #recruitment-waitlist .rw-contact-picker>.rw-hint {margin:7px 0}
+#recruitment-waitlist .rw-contact-search {display:flex;align-items:center;gap:8px}
+#recruitment-waitlist .rw-contact-search>input {flex:1}
+#recruitment-waitlist .rw-contact-search>.rw-button {flex:none}
+#recruitment-waitlist .rw-contact-results {display:grid;gap:5px;max-height:280px;overflow-y:auto;overscroll-behavior:contain;padding:3px;margin:-3px}
+#recruitment-waitlist .rw-contact-results:empty {display:none}
+body.hub-page #recruitment-waitlist .rw-contact-result {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:auto;min-height:62px;margin:0;padding:9px 11px;background:#fffdf6;border:1px solid var(--rw-rule);border-radius:9px;color:var(--rw-ink);font:400 13px/1.35 var(--hub-font,'Source Sans 3',sans-serif)!important;letter-spacing:0;text-transform:none;box-shadow:none;text-align:left;cursor:pointer;white-space:normal;transition:background 140ms,border-color 140ms}
+body.hub-page #recruitment-waitlist .rw-contact-result:hover:not(:disabled) {background:#e9f1e7;border-color:#85a99c}
+body.hub-page #recruitment-waitlist .rw-contact-result:disabled {opacity:.68;background:#f4efdf}
+#recruitment-waitlist .rw-contact-result .rw-avatar {width:32px;height:32px;border-radius:10px 10px 10px 3px}
+#recruitment-waitlist .rw-contact-result .rw-name {font-size:13px}
+#recruitment-waitlist .rw-contact-action {flex:none;font-size:11px;font-weight:600;color:var(--rw-teal)}
+#recruitment-waitlist .rw-contact-match {display:block;color:var(--rw-teal);font-size:11px;line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+#recruitment-waitlist .rw-edit-form>.rw-request-fields>.rw-field {max-width:190px}
+@media(max-width:720px){#recruitment-waitlist .rw-new .rw-request-fields {grid-template-columns:minmax(0,1fr)}#recruitment-waitlist .rw-new .rw-request-fields>.rw-field {max-width:190px}}
+@media(max-width:400px){#recruitment-waitlist .rw-contact-search {flex-wrap:wrap}#recruitment-waitlist .rw-contact-search>.rw-button {width:100%}#recruitment-waitlist .rw-contact-result {gap:7px;padding:9px}#recruitment-waitlist .rw-contact-action {max-width:48px;text-align:right}}
