@@ -487,3 +487,7 @@ body.hub-page .ds-week-progress {background:#DFE4CF}
 body.hub-page .ds-week-progress span {background:#07565B}
 body.hub-page :is(button,a,input,select,textarea,summary):focus-visible {outline:2px solid #07565B;outline-offset:3px}
 body.hub-page .hub-section :is(.eyebrow,.ds-eyebrow) {font-size:11px;letter-spacing:.08em}
+body.hub-page .responsibility-directory-table :is(summary,.contact-chip,.unassigned-label) {font-size:14px;line-height:1.45}
+body.hub-page .responsibility-directory-table summary {font-weight:600}
+body.hub-page .responsibility-directory-table .unassigned-label {color:#5D4B3C}
+body.hub-page :is(.contacts-table,.responsibility-directory-table,.contribution-table,.train-week-table) {font-variant-numeric:tabular-nums}
