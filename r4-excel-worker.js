@@ -2,7 +2,7 @@
 importScripts('./vendor/exceljs/exceljs-4.4.0.min.js');
 self.onmessage = async ({data}) => {
   try {
-    const excel = await import('./r4-excel.mjs?v=excel-50-20261206');
+    const excel = await import('./r4-excel.mjs?v=categories-20261206');
     if (data.operation === 'export') {
       const bytes = new Uint8Array(await excel.exportAssignments(self.ExcelJS, data.items, data.revision));
       const buffer = bytes.slice().buffer;

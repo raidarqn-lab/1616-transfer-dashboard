@@ -44,3 +44,19 @@ test('stale ranks and departed members cannot be overwritten by an inline change
   }
   await assert.rejects(saveMemberRank(player, 'R6', () => {throw Error('Must not call');}), /R1 to R5/);
 });
+
+test('nicknames and historical names find the same current member, including structured history', async () => {
+  const {memberNameSubtitle}=await import('../alliance-members.mjs');
+  const player=member('Scalyharry',{aliases:['Harry'],translatedName:'Harry',previousGameNames:[{name:'LizardMercer',recordedAt:'2026-12-06'},'Old Lizard'],previousName:'Original Lizard'});
+  for(const query of ['harry','lizardmercer','OLD LIZARD','original lizard']) assert.equal(selectMembers([player],{query})[0].key,player.key);
+  assert.equal(memberNameSubtitle(player),'Harry');
+  assert.equal(memberNameSubtitle(player,'lizardmercer'),'Harry · Previously: LizardMercer');
+  assert.equal(selectMembers([player],{query:'[object Object]'}).length,0);
+});
+test('nickname saves change aliases only and reject stale names', async()=>{
+  const {saveMemberNicknames}=await import('../alliance-members.mjs');
+  const player=member('Current',{aliases:['Old nickname'],previousGameNames:[{name:'Old game name'}],allianceRank:'R3'}), calls=[];
+  const saved=await saveMemberNicknames(player,[' New nickname ','New nickname'],async req=>{calls.push(req);return req.profileOperation?{details:{...player,aliases:req.changes.aliases}}:{details:player,revision:6};});
+  assert.deepEqual(calls[1].changes,{aliases:['New nickname']});assert.equal(saved.allianceRank,'R3');assert.deepEqual(saved.previousGameNames,player.previousGameNames);assert.equal(player.aliases[0],'Old nickname');
+  await assert.rejects(saveMemberNicknames(player,['New'],async()=>({details:{...player,aliases:['Someone changed this']},revision:7})),/changed elsewhere/);
+});

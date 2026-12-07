@@ -41,3 +41,12 @@ test('category view retains every original record and groups recruitment, war an
   items.forEach(item => assert.equal(flattened.filter(record => record === item).length, 1));
   assert.equal(groups.at(-1).items[0], items.at(-1));
 });
+
+test('saved categories override title inference and custom groups retain every row',async()=>{
+ const {categorizeResponsibilities}=await import('../r4-responsibilities.mjs');
+ const items=[{title:'Alliance Trains',category:'Member rewards'},{title:'Zombie Siege',category:'Member rewards'},{title:'Desert Storm'}];
+ const groups=categorizeResponsibilities(items);
+ assert.deepEqual(groups.find(g=>g.name==='Member rewards').items,items.slice(0,2));
+ assert.equal(groups.find(g=>g.name==='PvP & competitive events').items[0],items[2]);
+ assert.equal(groups.flatMap(g=>g.items).length,3);
+});

@@ -1,7 +1,7 @@
 export const EXCEL_COLUMNS = [
   ['title', 'Responsibility', 120, 52], ['lead', 'Lead', 120, 23],
   ['backup', 'Backup', 120, 23], ['cadence', 'When / cadence', 200, 40],
-  ['duties', 'Duties & handoff notes', 3000, 100]
+  ['duties', 'Duties & handoff notes', 3000, 100], ['category','Category',120,32]
 ];
 export const MAX_EXCEL_BYTES = 2 * 1024 * 1024;
 const normal = value => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
@@ -13,6 +13,7 @@ export function validateExcelItems(items) {
   return items.map((item, index) => {
     const clean = {};
     for (const [key, label, limit] of EXCEL_COLUMNS) {
+      if(key==='category' && !item[key])continue;
       if (typeof item[key] !== 'string') throw Error(`Row ${index + 2}: ${label} must be text.`);
       clean[key] = item[key].trim();
       if (clean[key].length > limit) throw Error(`Row ${index + 2}: ${label} exceeds ${limit} characters.`);
@@ -66,7 +67,7 @@ export async function exportAssignments(ExcelJS, items, revision) {
   const sheet = book.addWorksheet('Assignments', {views: [{state: 'frozen', xSplit: 1, ySplit: 1, activeCell: 'B2'}]});
   sheet.columns = EXCEL_COLUMNS.map(([key, header, , width]) => ({key, header, width}));
   clean.forEach(item => sheet.addRow(item));
-  sheet.autoFilter = `A1:E${clean.length + 1}`;
+  sheet.autoFilter = `A1:F${clean.length + 1}`;
   sheet.eachRow((row, number) => {
     row.height = number === 1 ? 26 : 72;
     row.eachCell({includeEmpty: true}, cell => {
@@ -81,7 +82,8 @@ export async function exportAssignments(ExcelJS, items, revision) {
     ['NvSP assignments', 'Edit the Assignments sheet, then import it in the Alliance Hub.'],
     ['Alliance', 'NvSP'], ['Board revision', String(revision)],
     ['Exported', new Date().toISOString()],
-    ['Columns', 'Keep the five column headings. You may reorder rows and columns.'],
+    ['Columns', 'Keep the six column headings. You may reorder rows and columns.'],
+    ['Categories', 'Category is optional when importing an older workbook. Existing categories are retained for matching responsibility names.'],
     ['People', 'Use exact player names. Leave Lead or Backup blank when unassigned.'],
     ['Format', 'Use text values, not formulas. Maximum 50 responsibilities.'],
     ['Notes', 'Full descriptions are in column E. Increase row height or use the formula bar to read longer notes.'],
@@ -100,22 +102,23 @@ export async function importAssignments(ExcelJS, buffer) {
   catch {throw Error('Excel could not be read. Save a fresh copy as Excel Workbook (.xlsx) and try again.');}
   const sheet = book.getWorksheet('Assignments');
   if (!sheet) throw Error('The workbook needs an Assignments sheet. Start with Export Excel.');
-  if (sheet.rowCount > 1000 || sheet.columnCount > 50) throw Error('Use the exported five-column template with at most 50 responsibilities.');
+  if (sheet.rowCount > 1000 || sheet.columnCount > 50) throw Error('Use the exported six-column template with at most 50 responsibilities.');
   if (sheet.model.merges?.length) throw Error('Unmerge cells on the Assignments sheet before importing.');
   const positions = new Map();
   sheet.getRow(1).eachCell((cell, col) => {
     const header = normal(cellText(cell, 1, 'Column heading'));
     if (!header) return;
-    if (!EXCEL_COLUMNS.some(([, label]) => normal(label) === header)) throw Error(`Unrecognised column: ${cell.text}. Keep the five exported column headings.`);
+    if (!EXCEL_COLUMNS.some(([, label]) => normal(label) === header)) throw Error(`Unrecognised column: ${cell.text}. Keep the six exported column headings.`);
     if (positions.has(header)) throw Error(`Duplicate column: ${cell.text}.`);
     positions.set(header, col);
   });
-  for (const [, label] of EXCEL_COLUMNS) if (!positions.has(normal(label))) throw Error(`Missing column: ${label}. Keep all five columns, including blank Lead and Backup fields.`);
+  for (const [key, label] of EXCEL_COLUMNS) if (key!=='category' && !positions.has(normal(label))) throw Error(`Missing column: ${label}. Keep all required columns, including blank Lead and Backup fields.`);
   const items = [];
   for (let row = 2; row <= sheet.rowCount; row++) {
     const values = sheet.getRow(row), item = {};
-    values.eachCell((cell, col) => {if (![...positions.values()].includes(col) && cell.value !== null && cell.value !== '') throw Error(`Row ${row} has data outside the five named columns.`);});
+    values.eachCell((cell, col) => {if (![...positions.values()].includes(col) && cell.value !== null && cell.value !== '') throw Error(`Row ${row} has data outside the named columns.`);});
     for (const [key, label, limit] of EXCEL_COLUMNS) {
+      if(key==='category'&&!positions.has(normal(label)))continue;
       item[key] = cellText(values.getCell(positions.get(normal(label))), row, label).trim();
       if (item[key].length > limit) throw Error(`Row ${row}: ${label} exceeds ${limit} characters.`);
     }
@@ -135,6 +138,6 @@ export function compareAssignmentImport(before, after) {
   return {
     added: after.filter(item => !old.has(normal(item.title))).map(item => item.title),
     removed: before.filter(item => !names.has(normal(item.title))).map(item => item.title),
-    changed: after.filter(item => {const prior = old.get(normal(item.title)); return prior && EXCEL_COLUMNS.some(([key]) => prior[key] !== item[key]);}).length
+    changed: after.filter(item => {const prior = old.get(normal(item.title)); return prior && EXCEL_COLUMNS.some(([key]) => (key!=='category'||item[key]!==undefined) && prior[key] !== item[key]);}).length
   };
 }

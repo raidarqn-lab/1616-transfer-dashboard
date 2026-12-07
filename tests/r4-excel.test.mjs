@@ -68,3 +68,10 @@ test('full proposed workbook and browser test files', async () => {
   const blank = new ExcelJS.Workbook(); blank.addWorksheet('Assignments').addRow(EXCEL_COLUMNS.map(([, label]) => label));
   await fs.writeFile(`${directory}/nvsp-invalid-test.xlsx`, await blank.xlsx.writeBuffer());
 });
+
+test('categories round trip and legacy five-column workbooks still import',async()=>{
+ const categorized={...item,category:'Member support'};
+ assert.deepEqual((await importAssignments(ExcelJS,await exportAssignments(ExcelJS,[categorized],8))).items,[categorized]);
+ const book=await workbook();book.getWorksheet('Assignments').spliceColumns(6,1);
+ assert.deepEqual((await importAssignments(ExcelJS,await book.xlsx.writeBuffer())).items,[item]);
+});

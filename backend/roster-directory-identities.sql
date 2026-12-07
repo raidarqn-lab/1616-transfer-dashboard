@@ -24,4 +24,18 @@ begin
   $replacement$);
   execute definition;
 end $migration$;
+do $migration$
+declare definition text; needle text := '''aliases'',p.payload->''aliases''';
+begin
+ definition:=pg_get_functiondef('public.nova_matching_store(text,jsonb)'::regprocedure);
+ if position('nvsp_directory_past_names_v2' in definition)>0 then return;end if;
+ if position(needle in definition)=0 then raise exception 'Roster identity layout changed; review migration';end if;
+ definition:=replace(definition,needle,needle || $fields$,
+      -- nvsp_directory_past_names_v2
+      'nickname',p.payload->>'nickname',
+      'previousName',p.payload->>'previousName',
+      'previousGameNames',p.payload->'previousGameNames'
+ $fields$);
+ execute definition;
+end $migration$;
 commit;
