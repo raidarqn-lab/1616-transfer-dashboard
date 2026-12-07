@@ -1,5 +1,5 @@
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
-import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=real-previous-names-20261206';
+import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=away-dropdowns-20261206';
 import {membershipLabels} from './player-membership.js?v=20261004';
 import {renderPlayerContributions} from './season-contributions.js?v=20261028b';
 import {renderScreenshotLaneEvidence} from './screenshot-lanes.js?v=lanes-20261004';
@@ -9,12 +9,12 @@ import {openRosterMatchPicker} from './roster-match-picker.js?v=lanes-20261004';
 import {nameReadings,mergeReread,unresolvedEvidence,approvalReward} from './review-safety.js?v=workflow-20261003';
 import {planPageConfirmation} from './page-confirmation.js?v=workflow-20261003';
 import {assessCandidates} from './match-confidence.js?v=workflow-20261003';
-const renderSeasonHistory=async(...args)=>(await import('./season-events.js?v=20260930')).renderSeasonHistory(...args);
+const renderSeasonHistory=async(...args)=>(await import('./season-events.js?v=away-dropdowns-20261206')).renderSeasonHistory(...args);
 import {loadTiers,tierOf,powerOf} from './season-events-core.js?v=20260930';
 import {allianceGroup,allianceGroups,correctAlliance} from './nova-review-alliances.js?v=set-20260929';
-const loadStormHistory=async(...args)=>(await import('./storm-profile.js?v=rotation-20260928')).loadStormHistory(...args);
-const loadTrainHistory=async(...args)=>(await import('./train-history.js?v=history-20260927')).loadTrainHistory(...args);
-const renderReports=async(...args)=>(await import('./player-reports.js?v=report-polish-20260926')).renderReports(...args);
+const loadStormHistory=async(...args)=>(await import('./storm-profile.js?v=away-dropdowns-20261206')).loadStormHistory(...args);
+const loadTrainHistory=async(...args)=>(await import('./train-history.js?v=away-dropdowns-20261206')).loadTrainHistory(...args);
+const renderReports=async(...args)=>(await import('./player-reports.js?v=away-dropdowns-20261206')).renderReports(...args);
 import {user} from './live-session.js';
 import {bountyConnection as config} from './nova-bounty-config.js';
 import {createLeaderboardOcr} from './nova-bounty-ocr.js?v=toolkit-only-20261003';
@@ -356,7 +356,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null){
  if(key==='season'){renderSeasonHistory(body,call,profile.key,profile.power);return;}
  if(key==='contributions'){renderPlayerContributions(body,call,profile.key);return;}
  if(key==='trains'){loadTrainHistory(body,call,profile.key);return;}
- if(key==='reports'){renderReports(body,full);return;}
+ if(key==='reports'){renderReports(body,{...full,key:profile.key});return;}
  if(key==='server_plans'){drawServerPlans(body,profile,full);return;}
  if(key==='hr'){drawPlayerHR(body,profile,full);return;}
  if(key==='bounties'){drawPlayerBounties(body,full);return;}

@@ -1,3 +1,4 @@
+import {configureAbsences,createAbsenceControl} from './member-absences.mjs?v=20261206';
 import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=2';
 import {isR3Plus, r3PlusBadge, loadR3Plus, saveR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 // Membership comes from the portal's recorded alliance, never a VS participation row.
@@ -88,6 +89,7 @@ export async function saveMemberRank(member, nextRank, call) {
 
 export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, saveNicknames, designationCall, onRosterSaved}) {
   const members = currentMembers(players);
+  const absenceStore=designationCall?configureAbsences(designationCall):null;
   const supportStates = new Map(), supportInputs = new Map();
   let supportReady = !designationCall, supportError = '';
 
@@ -136,6 +138,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
           dialog.addEventListener('cancel',event=>{if(save.disabled)event.preventDefault();});dialog.onclose=()=>{dialog.remove();if(edit.isConnected)edit.focus();};document.body.append(dialog);dialog.showModal();input.focus();
         };name.append(edit);
       }
+      if(absenceStore)name.append(createAbsenceControl({member,store:absenceStore}));
       const rankCell = el('td');
       if (saveRank) {
         const state = rankStates.get(member.key), input = el('select');

@@ -1,0 +1,177 @@
+/* Finish the existing Season 5 UI, without changing card layouts or semantics.
+   Load after the legacy theme; hub-selects.css and feature sheets follow this. */
+
+body.hub-page {
+  --hub-field-surface: #fffaf0;
+  --hub-field-edge: #b8a17b;
+  --hub-field-ink: #392c23;
+}
+
+/* Inputs should share the same typography, border, and surface as dropdowns.
+   Keep assignment-sheet cells and the purpose-built absence form independent. */
+body.hub-page :is(main, dialog, #directory-profile) :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]):not([type=image]),
+  textarea
+):not(.responsibility-sheet input):not(.member-absence-dialog input):not(.member-absence-dialog textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  color-scheme: light;
+  border: 1px solid var(--hub-field-edge) !important;
+  border-radius: var(--hub-control-radius, 6px) !important;
+  background: var(--hub-field-surface) !important;
+  color: var(--hub-field-ink) !important;
+  font-family: var(--hub-field-font, var(--hub-font, 'Source Sans 3', sans-serif)) !important;
+  font-size: 12px !important;
+  box-shadow: inset 0 1px 0 #ffffffa6;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+body.hub-page :is(main, dialog, #directory-profile) :is(input, textarea):focus-visible {
+  border-color: #07565b !important;
+  outline: 2px solid #07565b;
+  outline-offset: 2px;
+}
+
+body.hub-page :is(main, dialog, #directory-profile) :is(input, textarea)::placeholder {
+  color: #7a6b56;
+  opacity: 1;
+}
+
+body.hub-page :is(main, dialog, #directory-profile) textarea:not(.member-absence-dialog textarea) {
+  padding: 8px 10px !important;
+  line-height: 1.5 !important;
+  resize: vertical;
+  vertical-align: top;
+}
+
+/* Source/JSON import remains monospaced for legibility. */
+body.hub-page .nvsp-refresh-content textarea {
+  --hub-field-font: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* Remove the 14px-vs-12px mismatch within compact control bars. Exclude member
+   names, map markers, card content, row actions, and the R3+ quiet switch. */
+body.hub-page :is(
+  .train-controls, .member-list-controls, .responsibility-directory-controls,
+  .responsibility-toolbar, .responsibility-board-bar, .responsibility-file-tools,
+  .responsibility-view-switch, .leadership-toolbar, .hub-actions, .hub-search,
+  .r4-actions, .r4-toolbar, .directory-search, .records-toolbar, .roster-controls,
+  .member-admin-toolbar, .bounty-manager-toolbar, .event-filters,
+  .initiative-filters, .personal-view-tools, .admin-category-tabs,
+  .admin-workflow-tabs, .profile-tabs, .player-tabs, .view-tabs, .r4-game-tabs,
+  .contribution-toolbar, .review-controls, .review-tools, .se-actions, .se-toolbar,
+  .ds-actions, .ds-home-filters, .ds-plan-actions, .ds-rotation-controls,
+  .ds-tabs, .ds-team-tools, .ds-toolbar, .ds-registration-tools,
+  .ds-matrix-toolbar, .overview-inline-actions, .hr-tools
+) button {
+  font-family: var(--hub-font, 'Source Sans 3', sans-serif) !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+body.hub-page :is(
+  .hub-form-grid, .hub-search, .plan-form, .hr-form, .event-filters,
+  .train-controls, .train-flip-fields, .review-controls, .ds-fields,
+  .leadership-editor, .se-dialog
+) label {
+  min-width: 0;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+/* Standard form dialogs have one visual rhythm. Full player workspaces,
+   planning boards, and the absence side sheet keep their dedicated geometry. */
+body.hub-page dialog:is(
+  .leadership-editor, .strategy-dialog, .responsibility-notes-dialog,
+  .responsibility-import-dialog, .review-dialog, .se-dialog, .ds-core-dialog,
+  .ds-history-dialog, .ds-rotation-dialog, .ds-exit-dialog, .member-nickname-dialog
+) {
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  border: 1px solid #c6ac7c;
+  border-radius: 12px;
+  background: #fff8e8;
+  color: #392c23;
+  box-shadow: 0 20px 60px #392c2330, 0 3px 12px #392c2312;
+}
+
+body.hub-page dialog:is(
+  .leadership-editor, .strategy-dialog, .responsibility-notes-dialog,
+  .responsibility-import-dialog, .review-dialog, .se-dialog, .ds-core-dialog,
+  .ds-history-dialog, .ds-rotation-dialog, .ds-exit-dialog, .member-nickname-dialog,
+  .admin-edit-dialog, .nvsp-roster-refresh
+) :is(h2, h3) {
+  margin-block-start: 0;
+  font-family: var(--hub-font, 'Source Sans 3', sans-serif) !important;
+  line-height: 1.25;
+  letter-spacing: normal;
+}
+
+body.hub-page dialog:is(
+  .leadership-editor, .strategy-dialog, .responsibility-notes-dialog,
+  .responsibility-import-dialog, .review-dialog, .se-dialog, .ds-core-dialog,
+  .ds-history-dialog, .ds-rotation-dialog, .ds-exit-dialog, .member-nickname-dialog,
+  .admin-edit-dialog, .nvsp-roster-refresh
+) :is(p, li) {
+  font-size: 12px !important;
+  line-height: 1.55;
+}
+
+body.hub-page dialog:not(.member-absence-dialog) footer {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+body.hub-page dialog:not(.member-absence-dialog) footer button {
+  box-sizing: border-box;
+  min-height: var(--hub-control-height, 36px) !important;
+  padding: 7px 12px !important;
+  border-radius: var(--hub-control-radius, 6px);
+  font-family: var(--hub-font, 'Source Sans 3', sans-serif) !important;
+  font-size: 12px !important;
+  line-height: 20px !important;
+}
+
+/* Prevent long form copy from forcing a modal beyond its viewport. */
+body.hub-page :is(.hub-form-grid, .hr-form, .plan-form, .se-pair) > * {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  body.hub-page dialog:is(
+    .leadership-editor, .strategy-dialog, .responsibility-notes-dialog,
+    .responsibility-import-dialog, .review-dialog, .se-dialog, .ds-core-dialog,
+    .ds-history-dialog, .ds-rotation-dialog, .ds-exit-dialog, .member-nickname-dialog
+  ) {
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 16px;
+  }
+
+  body.hub-page :is(.hub-form-grid, .hub-search, .plan-form, .hr-form) :is(input, textarea) {
+    max-width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  /* 16px text prevents focus zoom on iOS; desktop controls remain compact. */
+  body.hub-page :is(main, dialog, #directory-profile) :is(
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]):not([type=image]),
+    textarea
+  ):not(.responsibility-sheet input):not(.member-absence-dialog input):not(.member-absence-dialog textarea) {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.hub-page :is(main, dialog, #directory-profile) :is(input, textarea) {
+    transition: none;
+  }
+}

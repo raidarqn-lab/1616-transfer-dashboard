@@ -1,0 +1,3 @@
+body.hub-page .member-away-flag{display:inline-flex;align-items:center;vertical-align:middle;margin:3px 5px;padding:2px 7px;border:1px solid #d7bc7f;border-radius:999px;background:#fff0c6;color:#684b1b;font:600 11px/1.4 'Source Sans 3',sans-serif;white-space:normal;max-width:100%;}
+body.hub-page .member-away-flag[hidden]{display:none!important}
+body.hub-page .member-away-flag.is-unavailable{background:#f2eee5;color:#675e50;border-color:#cfc5b3}

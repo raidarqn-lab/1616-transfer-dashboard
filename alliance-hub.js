@@ -1,15 +1,17 @@
+import {configureAbsences} from './member-absences.mjs?v=20261206';
+import {installAbsenceFlags} from './member-absence-flags.mjs?v=20261206';
 import {setupR4Announcements} from './r4-announcements.mjs?v=leadership-20261206';
 import {setupResponsibilities} from './r4-responsibilities.mjs?v=r3-pill-20261206';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {setupAllianceGuidelines} from './alliance-guidelines.js?v=bada-1';
 import {setupSeasonContributions} from './season-contributions.js?v=season-tabs-20261206';
 import {setupSeasonReview} from './season-review.js?v=season4-colors7';
-import {setupSeasonEvents} from './season-events.js?v=season-availability-20260930';
+import {setupSeasonEvents} from './season-events.js?v=away-dropdowns-20261206';
 import {createWebsiteProfile} from './website-profile.js?v=avatars-20260928';
 import './site-tutorial.js?v=20260928';
-import {setupStorm} from './storm-planner.js?v=square-table-20261023';
+import {setupStorm} from './storm-planner.js?v=away-dropdowns-20261206';
 import {setupShopCalendar} from './shop-calendar.js?v=shop-inline-20260928';
-import {setupTrains} from './train-dashboard.js?v=train-types-config-20261206';
+import {setupTrains} from './train-dashboard.js?v=away-dropdowns-20261206';
 import {setupMemberHandoff} from './member-handoff.js?v=20260927';
 import {setupLeaderInvitations} from './leader-invitations.js?v=individual-20260927';
 import {setupManualAccounts} from './manual-accounts-ui.js?v=messenger-claim-instructions-20261024';
@@ -130,7 +132,7 @@ $('announcement-view').onchange=event=>{announcementView=event.target.value;pain
 $('event-editor').onsubmit=saveContent;$('announcement-editor').onsubmit=saveContent;
 
 setupTrains({call:hubCall});
-(async()=>{try{access=await hubCall({action:'hub-access'});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';document.querySelector('[data-hub-view="admin"]').hidden=!access.accountsManage;show(location.hash.slice(1)||'home');}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
+(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';document.querySelector('[data-hub-view="admin"]').hidden=!access.accountsManage;show(location.hash.slice(1)||'home');}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
 
 const eventTypeSelect=document.querySelector('#event-editor [name="category"]');
 const locationEventTypes=new Set(["Marshall's Guard (MG)",'City Capture','Trading Post','Trading Post Capture','Stronghold Capture','Trading Post Opens']);
