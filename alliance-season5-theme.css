@@ -557,3 +557,24 @@ body.hub-page .responsibility-detail-content {animation:responsibility-reveal .2
 @media(max-width:1250px){body.hub-page .responsibility-category-cards {grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){body.hub-page .responsibility-category-layout {grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}body.hub-page .responsibility-detail {position:static}body.hub-page .responsibility-category-layout.has-selection .responsibility-detail {order:-1}body.hub-page .responsibility-detail h3 {font-size:18px}}
 @media(prefers-reduced-motion:reduce){body.hub-page .responsibility-detail-content {animation:none}body.hub-page :is(button.responsibility-task,.responsibility-detail) {transition:none}}
+
+/* Keep train toolbar fields and actions on the same compact baseline. */
+body.hub-page [data-section=trains] {--train-control-height:36px}
+body.hub-page [data-section=trains] .train-controls {align-items:flex-end;gap:8px}
+body.hub-page [data-section=trains] .train-controls :is(button,input,select) {
+  box-sizing:border-box;
+  height:var(--train-control-height);
+  min-height:var(--train-control-height);
+  margin:0;
+  padding:7px 10px;
+  border-width:1px;
+  border-radius:6px;
+  line-height:20px;
+  vertical-align:middle;
+}
+body.hub-page [data-section=trains] .train-controls button {display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+body.hub-page [data-section=trains] .train-controls label {min-width:0;max-width:100%;margin:0;gap:6px}
+body.hub-page [data-section=trains] .train-controls :is(input,select) {max-width:100%;min-width:0}
+body.hub-page [data-section=trains] .train-controls .train-view-controls {margin-block:0;align-self:flex-end}
+body.hub-page [data-section=trains] .train-controls input[type=date]::-webkit-datetime-edit {padding:0}
+@media(pointer:coarse) {body.hub-page [data-section=trains] {--train-control-height:44px}}
