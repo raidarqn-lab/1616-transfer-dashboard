@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="./member-absences.css?v=away-layout-20261206-2">
 <link rel="stylesheet" href="./member-absence-flags.css?v=away-dropdowns-20261206">
 <link rel="stylesheet" href="./hub-selects.css?v=away-layout-20261206-2">
+<link rel="stylesheet" href="./recruitment-waitlist.css?v=folio-20261207">
 </head>
 <body class="hub-page">
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -40,6 +41,7 @@
     <nav aria-label="Alliance Hub navigation">
       <button data-hub-view="records" type="button" aria-label="All Players" title="All Players"><svg aria-hidden="true"><use href="#shield"></use></svg><span>All Players</span></button>
       <button data-hub-view="roster" type="button" aria-label="NvSP Roster" title="NvSP Roster"><svg aria-hidden="true"><use href="#shield"></use></svg><span>NvSP Roster</span></button>
+      <button data-hub-view="recruitment" type="button" aria-label="Recruitment Waitlist" title="Recruitment Waitlist"><span>Recruitment Waitlist</span></button>
       <button class="active" data-hub-view="bounties" type="button" aria-label="Bounty Blitz" title="Bounty Blitz"><svg aria-hidden="true"><use href="#target"></use></svg><span>Bounty Blitz</span></button>
       <button data-hub-view="trains" type="button" aria-label="Trains" title="Trains"><svg aria-hidden="true"><use href="#train"></use></svg><span>Trains</span></button>
       <button data-hub-view="events" type="button" aria-label="Events" title="Events"><svg aria-hidden="true"><use href="#calendar"></use></svg><span>Events</span></button>
@@ -59,6 +61,10 @@
 
     <main>
       <p id="hub-access-status" class="hub-status" role="status"></p>
+      <section class="hub-section recruitment-section" data-section="recruitment" hidden>
+        <div class="page-heading"><div><div class="eyebrow">NOVA SAPPHIRE · LEADERSHIP</div><h1>Recruitment Waitlist</h1><p>NvSP · Leadership recruitment queue</p></div></div>
+        <div id="recruitment-waitlist"></div>
+      </section>
       <section class="hub-section" data-section="records" hidden>      <section class="panel directory-panel" aria-labelledby="directory-title">
         <div><div class="eyebrow">PLAYER RECORDS · SUPABASE</div><h2 id="directory-title">All Players</h2><p>Shared player identities and confirmed alliance activity. Transfer information requires separate permission.</p></div>
         <form id="directory-search" class="directory-search">
@@ -165,7 +171,7 @@
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
   <script type="module" src="./nova-bounty-review.js?v=readable-history-20261207"></script>
-  <script type="module" src="./alliance-hub.js?v=readable-history-20261207"></script>
+  <script type="module" src="./alliance-hub.js?v=folio-20261207"></script>
 <script type="module" src="./bounty-manager.js?v=workflow-tools-20261003"></script>
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

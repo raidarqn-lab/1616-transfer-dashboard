@@ -1,6 +1,7 @@
 import {configureAbsences} from './member-absences.mjs?v=20261206';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=20261206';
 import {setupR4Announcements} from './r4-announcements.mjs?v=leadership-20261206';
+import {setupRecruitmentWaitlist} from './recruitment-waitlist.mjs?v=folio-20261207';
 import {setupResponsibilities} from './r4-responsibilities.mjs?v=r3-pill-20261206';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {setupAllianceGuidelines} from './alliance-guidelines.js?v=bada-1';
@@ -29,6 +30,7 @@ setupSeasonContributions({call:hubCall});
 setupSeasonReview({call:hubCall});
 setupResponsibilities({call:hubCall});
 setupR4Announcements({call:hubCall});
+setupRecruitmentWaitlist({call:hubCall});
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
 // Shared sidebar labels and icons keep every section consistent.
@@ -37,6 +39,7 @@ const hubNavigation={
  records:['All Players','<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/>'],
  roster:['NvSP Roster','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/>'],
  responsibilities:['R4 Responsibilities','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/>'],
+ recruitment:['Recruitment Waitlist','<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m3-15v6m-3-3h6"/>'],
  vs:['Alliance Duel / VS','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5m-5 0 5-1-1 5M3 16l5 5m8-18 5 5"/>'],
  storm:['Desert Storm','<path d="M3 3h18M5 7h14M7 11h10M9 15h6m-4 4h3l-2 3"/>'],
  bounties:['Bounty Blitz','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>'],
@@ -63,7 +66,7 @@ let access=null,staff=[],selectedEmail='',content=[];
 async function hubCall(body){
  if(!user)throw Error('Sign in to the Portal first.');
  const response=await fetch(body.action?.startsWith('hub-login-')?config.endpoint.replace('/nova-bounty','/nova-auth'):config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
- const data=await response.json();if(!response.ok)throw Error(data.error||'Unable to complete the Alliance Hub request.');return data;
+ const data=await response.json();if(!response.ok){const error=Error(data.error||'Unable to complete the Alliance Hub request.');error.confirmed=response.status>=400&&response.status<500&&typeof data.error==='string';throw error;}return data;
 }
 function setStatus(message,error=false){const node=$('hub-admin-status');node.textContent=message;node.classList.toggle('error',error);document.querySelectorAll('.admin-dialog-status').forEach(n=>{n.textContent=message;n.classList.toggle('error',error);});}
 function signInUrl(){return './sign-in.html?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);}
@@ -73,10 +76,11 @@ function show(view){
  if(view==='admin'&&!access?.accountsManage){if(!user)location.href='./sign-in.html';return;}
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs'].includes(view)?'records':view));
  nav.forEach(button=>button.classList.toggle('active',button.dataset.hubView===view));
- history.replaceState(null,'','#'+view);document.title=`Alliance Hub · ${view==='home'?'R4 announcements':view[0].toUpperCase()+view.slice(1)}`;
+ history.replaceState(null,'','#'+view);document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
  if(['records','roster','vs'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs'}}));
  if(view==='home')window.dispatchEvent(new Event('nova-home-open'));
  if(view==='responsibilities')window.dispatchEvent(new Event('nova-responsibilities-open'));
+ if(view==='recruitment')window.dispatchEvent(new Event('nova-recruitment-open'));
  if(view==='guidelines')window.dispatchEvent(new Event('nova-guidelines-open'));
  if(view==='season')window.dispatchEvent(new Event('nova-season-open'));
  if(view==='contributions')window.dispatchEvent(new Event('nova-contributions-open'));
