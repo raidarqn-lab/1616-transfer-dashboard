@@ -399,3 +399,45 @@ body.hub-page [data-section=trains] .train-purchase-card :is(p,small) {color:#6B
 body.hub-page [data-section=trains] .has-conflict .train-flip-front {outline:2px solid #9B332D;outline-offset:2px}
 body.hub-page .th-player-link {color:#07565B}
 body.hub-page .th-player-link:hover {color:#392C23}
+
+/* Readability pass: compact rows with readable text, not miniature labels. */
+body.hub-page {font-size:14px;line-height:1.5;font-weight:400;--hub-muted:#5D4B3C}
+body.hub-page :is(.hub-section,dialog) :is(h2,h3,h4),body.hub-page #directory-profile .player-header h2 {font-family:var(--hub-font)!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;color:#07565B}
+body.hub-page :is(.hub-section,dialog) h2 {font-size:21px}
+body.hub-page :is(.hub-section,dialog) h3 {font-size:16px}
+body.hub-page :is(.hub-section,dialog) h4 {font-size:14px}
+body.hub-page :is(.hub-section,dialog) :is(p,td,li,dd,input,select,textarea,button) {font-size:14px!important;line-height:1.45}
+body.hub-page :is(.hub-section,dialog) :is(label,small,dt,legend,summary) {font-size:12px;line-height:1.45}
+body.hub-page :is(.hub-section,dialog) :is(p,td,li,dd,label,legend) {color:#392C23}
+body.hub-page :is(.hub-section,dialog) :is(th) {font-size:12px!important;font-weight:600}
+body.hub-page .rail nav :is(button,button span) {font-size:13px;line-height:1.35;color:#392C23}
+body.hub-page .rail nav button {padding:9px 10px}
+body.hub-page .rail nav button.active {font-weight:700}
+body.hub-page .rail-bottom :is(a,p) {font-size:12px}
+body.hub-page :is(.member-list-summary,.member-source-note,.member-view-count,.board-state,.header-clocks time,.header-clocks span,.breadcrumb) {font-size:12px;color:#5D4B3C}
+body.hub-page #directory-results td :is(button,.member-profile-link) {color:#392C23!important;font-size:14px!important;font-weight:600}
+body.hub-page :is(.responsibility-directory-table,.contacts-table,.hub-table,.train-week-table) :is(th,td),body.hub-page #directory-results :is(th,td) {padding:10px 12px}
+body.hub-page :is(.responsibility-directory-table,.contacts-table,.hub-table,.train-week-table) thead th,body.hub-page #directory-results th {background:#07565B;color:#FFF8E8!important}
+body.hub-page #directory-results tbody tr:nth-child(even) td,body.hub-page .responsibility-directory-table tbody tr:nth-child(even) td {background:#F5ECD9}
+body.hub-page #directory-results tbody tr:hover td,body.hub-page .responsibility-directory-table tbody tr:hover td {background:#E2EBDD}
+body.hub-page #directory-profile.player-profile-dialog {--player-muted:#5D4B3C;font-size:14px}
+body.hub-page #directory-profile :is(.player-body p,dd,.player-tabs button,.player-info-card h3) {font-family:var(--hub-font);font-size:14px;line-height:1.45}
+body.hub-page #directory-profile .player-header h2 {font-size:24px}
+body.hub-page #directory-profile :is(dt,.player-header small,.profile-access-badges>span) {font-size:12px}
+body.hub-page #directory-profile .player-tabs[role=tablist] {padding:12px 8px}
+body.hub-page #directory-profile .player-tabs button {padding:9px 10px}
+body.hub-page [data-section=trains] .train-card-identity>span {font-size:12px}
+body.hub-page [data-section=trains] .train-card-identity>strong {font-size:18px}
+body.hub-page [data-section=trains] :is(.train-card-stats,.train-card-details) dt {font-size:12px}
+body.hub-page [data-section=trains] .train-card-award :is(span,strong) {font-family:var(--hub-font);font-size:13px}
+body.hub-page [data-section=trains] .train-card-reason {font-size:13px!important}
+body.hub-page [data-section=trains] :is(.train-flip-front>span:last-child,.train-flip-back>small,.train-purchase-card small) {font-size:12px}
+body.hub-page [data-section=trains] .train-flip-face {min-height:302px}
+body.hub-page [data-section=trains] .train-purchase-card {min-height:302px}
+body.hub-page [data-section=trains] .train-purchase-card h3 {font:700 20px/1.3 var(--hub-font)}
+body.hub-page [data-section=trains] .train-card-badges>span {font-size:12px;min-height:22px}
+body.hub-page .train-week-table label {font-size:0!important}
+body.hub-page .train-week-table .train-cooldown-hint {font-size:11px}
+body.hub-page :is(.responsibility-directory-table,.contacts-table,.hub-table,.train-week-table) thead th,body.hub-page #directory-results th {background:#07565B!important;color:#FFF8E8!important}
+body.hub-page #directory-results .member-identity-text strong {font-size:14px!important;line-height:1.4;color:#392C23}
+body.hub-page #directory-results .member-identity-text small {font-size:12px!important;color:#5D4B3C}
