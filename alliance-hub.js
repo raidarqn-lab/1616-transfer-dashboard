@@ -29,6 +29,33 @@ setupResponsibilities({call:hubCall});
 setupR4Announcements({call:hubCall});
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
+// Shared sidebar labels and icons keep every section consistent.
+const hubNavigation={
+ home:['R4 Announcements','<path d="m3 10 13-5v14L3 14Z"/><path d="m6 15 1 6h3l-1-5M20 9l2-1m-2 5h2m-2 4 2 1"/>'],
+ records:['All Players','<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/>'],
+ roster:['NvSP Roster','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/>'],
+ responsibilities:['R4 Responsibilities','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/>'],
+ vs:['Alliance Duel / VS','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5m-5 0 5-1-1 5M3 16l5 5m8-18 5 5"/>'],
+ storm:['Desert Storm','<path d="M3 3h18M5 7h14M7 11h10M9 15h6m-4 4h3l-2 3"/>'],
+ bounties:['Bounty Blitz','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>'],
+ trains:['Trains','<rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 10h14M12 2v8M8 18l-3 4m11-4 3 4M7 21h10"/><circle cx="8.5" cy="14" r=".75"/><circle cx="15.5" cy="14" r=".75"/>'],
+ season:['Season Events','<path d="M5 22V3m0 1h14l-3 5 3 5H5"/>'],
+ contributions:['Season Contributions','<path d="M12 22v-9M12 17C5 17 3 13 3 8c6 0 9 3 9 9Zm0-4c0-6 3-9 9-9 0 6-3 9-9 9Z"/>'],
+ review:['End of Season Review','<path d="M4 3v18h17M8 17v-4m5 4V9m5 8V5"/><path d="m7 8 4-3 3 1 5-4"/>'],
+ events:['Events','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h2m4 0h2m-8 3h2"/>'],
+ shop:['Shop Calendar','<path d="m3 9 2-6h14l2 6M4 13v8h16v-8M9 21v-7h6v7"/><path d="M3 9v1a3 3 0 0 0 6 0V9m0 0v1a3 3 0 0 0 6 0V9m0 0v1a3 3 0 0 0 6 0V9M3 9h18"/>'],
+ announcements:['Member Announcements','<path d="M20 4H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3v4l5-4h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M7 9h10M7 13h6"/>'],
+ guidelines:['Alliance Guidelines','<path d="M12 5v16M12 5C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 1Z"/><path d="M5 8h4m6 0h4M5 12h4m6 0h4"/>'],
+ admin:['Admin','<path d="M4 3v6m0 4v8M12 3v12m0 4v2M20 3v2m0 4v12"/><circle cx="4" cy="11" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="20" cy="7" r="2"/>']
+};
+for(const button of nav){
+ const item=hubNavigation[button.dataset.hubView];if(!item)continue;
+ const [label,icon]=item;
+ button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+icon+'</svg><span></span>';
+ button.querySelector('span').textContent=label;
+ button.title=label;button.setAttribute('aria-label',label);
+}
+
 let access=null,staff=[],selectedEmail='',content=[];
 
 async function hubCall(body){
@@ -59,7 +86,7 @@ function show(view){
  if(view==='events'||view==='announcements')loadContent();
 }
 nav.forEach(button=>button.onclick=()=>show(button.dataset.hubView));
-$('hub-collapse').onclick=()=>{const collapsed=document.body.classList.toggle('hub-collapsed');$('hub-collapse').setAttribute('aria-expanded',String(!collapsed));$('hub-collapse').setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');$('hub-collapse').title=collapsed?'Expand sidebar':'Collapse sidebar';};
+$('hub-collapse').onclick=()=>{const collapsed=document.body.classList.toggle('hub-collapsed');$('hub-collapse').setAttribute('aria-expanded',String(!collapsed));$('hub-collapse').setAttribute('aria-label',collapsed?'Expand Sidebar':'Collapse Sidebar');$('hub-collapse').title=collapsed?'Expand Sidebar':'Collapse Sidebar';};
 
 function staffRow(item){
  const tr=document.createElement('tr');
