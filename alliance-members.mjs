@@ -98,7 +98,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const rankInputs = new Map();
   function render() {
     rankInputs.clear(); supportInputs.clear(); updateSummary();
-    supportHelp.textContent = supportError || (!supportReady ? 'Loading R3+ designations…' : 'R3+ = leadership support. Click the R3+ pill to add or remove it; their rank stays R3.');
+    supportHelp.textContent = supportError || (!supportReady ? 'Loading R3+ designations…' : 'R3+ = leadership support. Use the switch to add or remove R3+: Off is unassigned, teal is active. Their rank stays R3.');
     const visible = selectMembers(members, {query: search.value, rank: rank.value, sort: sort.value, support: support.value});
     count.textContent = `${visible.length} of ${members.length} members`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
@@ -152,9 +152,11 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       }
       const supportCell=el('td');supportCell.className='member-support-cell';
       if(member.allianceRank==='R3' && designationCall) {
-        const state=supportStates.get(member.key),toggle=el('button','R3+');toggle.type='button';toggle.className='member-support-toggle';
-        toggle.setAttribute('aria-label',`${isR3Plus(member)?'Remove':'Add'} R3+ designation ${isR3Plus(member)?'from':'for'} ${member.name}`);
-        toggle.setAttribute('aria-pressed',String(isR3Plus(member)));toggle.title=isR3Plus(member)?'Remove R3+ · rank stays R3':'Add R3+ · rank stays R3';
+        const state=supportStates.get(member.key),toggle=el('button');toggle.type='button';toggle.className='member-support-toggle';
+        toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',`R3+ designation for ${member.name}`);
+        toggle.setAttribute('aria-checked',String(isR3Plus(member)));toggle.title=isR3Plus(member)?'Remove R3+ · rank stays R3':'Add R3+ · rank stays R3';
+        const track=el('span');track.className='member-support-track';track.setAttribute('aria-hidden','true');
+        const label=el('span',isR3Plus(member)?'R3+':'Off');label.className='member-support-label';label.setAttribute('aria-hidden','true');toggle.append(track,label);
         toggle.disabled=!supportReady||!!state?.pending||!!rankStates.get(member.key)?.pending;
         const status=el('small',state?.message||'');status.className='member-support-status';status.setAttribute('role','status');status.dataset.error=String(!!state?.error);
         toggle.onclick=async()=>{
