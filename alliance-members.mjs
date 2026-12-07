@@ -17,7 +17,7 @@ export function previousMemberNames(player) {
 export function memberNameSubtitle(player, query='') {
   const known=knownMemberNames(player), search=query.trim().toLocaleLowerCase();
   const old=previousMemberNames(player).filter(name=>!search||name.toLocaleLowerCase().includes(search));
-  const names=known.join(' · ');
+  const names=known.filter(name=>!search||!old.some(previous=>previous.toLocaleLowerCase()===name.toLocaleLowerCase())).join(' · ');
   return [names,old.length && (search || !names)?'Previously: '+old.join(' · '):''].filter(Boolean).join(' · ');
 }
 export async function saveMemberNicknames(member, aliases, call) {

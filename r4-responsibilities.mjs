@@ -1,7 +1,7 @@
-import {loadR3Plus, isR3Plus, r3PlusBadge, populateAssignmentSelect} from './r3-plus.mjs?v=roster-names-20261206';
+import {loadR3Plus, isR3Plus, r3PlusBadge, populateAssignmentSelect} from './r3-plus.mjs?v=roster-names-20261206-2';
 import {renderResponsibilityDesk} from './r4-side-desk.mjs?v=side-desk-20261206';
 import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=categories-20261206';
-import {memberIdentity} from './alliance-members.mjs?v=roster-names-20261206';
+import {memberIdentity} from './alliance-members.mjs?v=roster-names-20261206-2';
 
 export function groupResponsibilities(items) {
   const people = new Map(), unassigned = [];
