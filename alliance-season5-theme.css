@@ -491,3 +491,5 @@ body.hub-page .responsibility-directory-table :is(summary,.contact-chip,.unassig
 body.hub-page .responsibility-directory-table summary {font-weight:600}
 body.hub-page .responsibility-directory-table .unassigned-label {color:#5D4B3C}
 body.hub-page :is(.contacts-table,.responsibility-directory-table,.contribution-table,.train-week-table) {font-variant-numeric:tabular-nums}
+body.hub-page .hub-section .hub-status {color:#5D4B3C!important}
+body.hub-page .ds-start-guide li::marker {color:#07565B}
