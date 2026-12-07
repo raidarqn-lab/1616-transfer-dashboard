@@ -1,0 +1,133 @@
+/* NvSP Draft-inspired player workspace. Scope every override to the dialog so
+   the portal's cream theme cannot put dark text on these navy surfaces. */
+body.hub-page #directory-profile.player-profile-dialog {
+  --player-bg: #080f23;
+  --player-panel: #0d1730;
+  --player-raised: #122141;
+  --player-line: #2c3e60;
+  --player-text: #eaf2ff;
+  --player-muted: #a9bde3;
+  --player-cyan: #3ed6f2;
+  color-scheme: dark;
+  background: var(--player-bg);
+  color: var(--player-text);
+  border: 1px solid var(--player-line);
+  border-radius: 14px;
+  width: min(1080px, 94vw);
+  max-height: 92dvh;
+  padding: 0;
+  font: 12px/1.5 system-ui, 'Segoe UI', sans-serif;
+  box-shadow: 0 24px 80px #02061780;
+}
+body.hub-page #directory-profile::backdrop {background: #030817a6;}
+body.hub-page #directory-profile :is(h2,h3,h4,dd,strong,summary) {color: var(--player-text);}
+body.hub-page #directory-profile :is(p,small,dt,label,legend) {color: var(--player-muted);}
+body.hub-page #directory-profile :is(a,.player-transfer-link) {color: var(--player-cyan);}
+body.hub-page #directory-profile .player-header {
+  background: var(--player-panel);
+  border-bottom: 1px solid var(--player-line);
+  padding: 18px 20px;
+  gap: 16px;
+}
+body.hub-page #directory-profile .player-identity {gap: 14px; min-width: 0;}
+body.hub-page #directory-profile .player-avatar {
+  width: 64px; height: 64px; border-radius: 12px;
+  background: var(--player-raised); color: var(--player-cyan); border-color: var(--player-line);
+}
+body.hub-page #directory-profile .player-header h2 {
+  color: var(--player-text); font: 750 24px/1.2 system-ui, sans-serif;
+  letter-spacing: -.6px; margin: 4px 0 5px; overflow-wrap: anywhere;
+}
+body.hub-page #directory-profile .player-header small {color: var(--player-muted); font-size: 9px; letter-spacing: 1px;}
+body.hub-page #directory-profile .player-header p {color: var(--player-muted); font-size: 12px;}
+body.hub-page #directory-profile .profile-access-badges {background: transparent; gap: 5px; margin-top: 9px;}
+body.hub-page #directory-profile .profile-access-badges > span {
+  color: #c7dcff; background: #19294b; border: 1px solid #30496e;
+  border-radius: 4px; padding: 2px 7px; font-size: 10px; line-height: 1.5;
+}
+body.hub-page #directory-profile .profile-access-badges .alliance-rank-badge {
+  height: auto; min-width: 0; box-shadow: none; color: #c7dcff;
+}
+body.hub-page #directory-profile .profile-access-badges .leader-badge {background: #303020; color: #f0d58b; border-color: #61583b;}
+body.hub-page #directory-profile .player-layout {grid-template-columns: 178px minmax(0,1fr); min-height: 440px;}
+body.hub-page #directory-profile .player-tabs[role=tablist] {
+  background: var(--player-bg); border-right: 1px solid var(--player-line); padding: 14px 10px; gap: 3px;
+}
+body.hub-page #directory-profile button {
+  background: #0e1f4a; color: var(--player-text); border: 1px solid #36517a;
+  border-radius: 6px; padding: 7px 10px; font: 600 12px/1.4 system-ui, sans-serif;
+  box-shadow: none;
+}
+body.hub-page #directory-profile button:hover {background: #1a315c; border-color: #6b95c5;}
+body.hub-page #directory-profile button:focus-visible {outline: 2px solid var(--player-cyan); outline-offset: 3px;}
+body.hub-page #directory-profile button:disabled {opacity: .55; cursor: default;}
+body.hub-page #directory-profile .player-close {flex: none; background: transparent;}
+body.hub-page #directory-profile .player-tabs button {
+  background: transparent; color: var(--player-muted); border: 0; padding: 8px 10px;
+  font-size: 11px; font-weight: 500; text-align: left;
+}
+body.hub-page #directory-profile .player-tabs button:hover {background: var(--player-raised); color: var(--player-text);}
+body.hub-page #directory-profile .player-tabs button[aria-selected=true] {
+  background: #123448; color: #a4f1ff; box-shadow: inset 3px 0 var(--player-cyan); font-weight: 650;
+}
+body.hub-page #directory-profile .player-body {background: var(--player-bg); color: var(--player-text); padding: 18px;}
+body.hub-page #directory-profile .player-body > h2 {font-size: 18px; font-weight: 650; margin: 0 0 14px;}
+body.hub-page #directory-profile .player-body p {font-size: 12px; line-height: 1.55;}
+body.hub-page #directory-profile .player-info-grid {background: transparent; gap: 12px;}
+body.hub-page #directory-profile :is(.player-info-card,.plan-card,.hr-composer,.report-sections,.report-chart-section,.player-empty) {
+  background: var(--player-panel); border-color: var(--player-line); border-radius: 9px; color: var(--player-text);
+}
+body.hub-page #directory-profile :is(.player-info-card,.plan-card) {padding: 14px;}
+body.hub-page #directory-profile .player-info-card h3 {font-size: 12px; font-weight: 650; margin: 0 0 9px;}
+body.hub-page #directory-profile dl > div {gap: 12px; padding: 7px 0; border-color: var(--player-line); align-items: baseline;}
+body.hub-page #directory-profile dt {font-size: 11px; flex-shrink: 0; max-width: 48%;}
+body.hub-page #directory-profile dd {font-size: 12px; font-variant-numeric: tabular-nums; min-width: 0;}
+body.hub-page #directory-profile .player-empty {padding: 22px 16px; margin-top: 14px;}
+body.hub-page #directory-profile :is(table,.player-activity-table) {font-size: 12px; color: var(--player-text);}
+body.hub-page #directory-profile :is(th,td) {padding: 8px 10px; border-color: var(--player-line); color: var(--player-text); background: transparent;}
+body.hub-page #directory-profile :is(th,.player-activity-table th) {background: var(--player-panel); color: var(--player-muted); font-size: 10px; font-weight: 600;}
+body.hub-page #directory-profile tbody tr:hover {background: var(--player-raised);}
+body.hub-page #directory-profile :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  color-scheme: dark; background: var(--player-bg) !important; color: var(--player-text) !important;
+  border: 1px solid #425a82 !important; border-radius: 5px !important; padding: 7px 9px !important;
+  font: 12px/1.4 system-ui, sans-serif; min-height: 32px; box-shadow: none !important;
+}
+body.hub-page #directory-profile select {background-image: none !important; appearance: auto;}
+body.hub-page #directory-profile :is(option,optgroup) {background: var(--player-panel); color: var(--player-text);}
+body.hub-page #directory-profile :is(input,textarea)::placeholder {color: #99acd0; opacity: 1;}
+body.hub-page #directory-profile :is(input,select,textarea):focus-visible {outline: 2px solid var(--player-cyan); outline-offset: 2px;}
+body.hub-page #directory-profile :is(input[type=checkbox],input[type=radio]) {accent-color: var(--player-cyan);}
+body.hub-page #directory-profile .overview-edit {margin-bottom: 12px;}
+body.hub-page #directory-profile .overview-confirm {border-color: var(--player-cyan);}
+body.hub-page #directory-profile .hr-summary {gap: 10px; margin: 14px 0;}
+body.hub-page #directory-profile .hr-summary > div {padding: 12px; background: var(--player-panel); border-color: var(--player-line);}
+body.hub-page #directory-profile .hr-summary strong {font-size: 23px; color: var(--player-text);}
+body.hub-page #directory-profile .hr-summary span {color: var(--player-muted); font-size: 11px;}
+body.hub-page #directory-profile .hr-composer > summary {padding: 12px 14px; color: var(--player-cyan);}
+body.hub-page #directory-profile .hr-form {background: var(--player-panel); border-color: var(--player-line);}
+body.hub-page #directory-profile .hr-badge {color: #b9edff; background: #14384d;}
+body.hub-page #directory-profile .hr-overdue {color: #ffd0c8; background: #4c2631;}
+body.hub-page #directory-profile .bounty-history-row {border-color: var(--player-line);}
+body.hub-page #directory-profile .bounty-history-row summary {color: var(--player-text); font-size: 12px;}
+body.hub-page #directory-profile .report-player-heading {
+  background: var(--player-panel) !important; border-color: var(--player-line) !important;
+  border-left-color: var(--player-cyan) !important; padding: 16px !important; margin: 16px 0 !important;
+}
+body.hub-page #directory-profile .report-player-heading::before {color: var(--player-cyan);}
+body.hub-page #directory-profile .report-player-heading h3 {color: var(--player-text) !important; font-size: 21px !important;}
+body.hub-page #directory-profile .report-player-heading p {color: var(--player-muted) !important;}
+body.hub-page #directory-profile .report-chart-section {padding: 16px !important;}
+body.hub-page #directory-profile .report-chart-section h3 {color: var(--player-text) !important; font-size: 15px !important;}
+body.hub-page #directory-profile .report-chart-section > p:first-of-type {background: var(--player-raised); color: var(--player-text);}
+body.hub-page #directory-profile .report-chart-section > p:nth-of-type(2) {color: var(--player-muted);}
+body.hub-page #directory-profile .report-exports button:first-child {background: var(--player-cyan) !important; color: #03222b !important; border-color: var(--player-cyan) !important;}
+@media(max-width:760px) {
+  body.hub-page #directory-profile .player-layout {grid-template-columns: 1fr; min-height: 0;}
+  body.hub-page #directory-profile .player-tabs[role=tablist] {border-right: 0; border-bottom: 1px solid var(--player-line); padding: 8px;}
+  body.hub-page #directory-profile .player-tabs button[aria-selected=true] {box-shadow: inset 0 -2px var(--player-cyan);}
+  body.hub-page #directory-profile .player-header {padding: 14px; gap: 10px;}
+  body.hub-page #directory-profile .player-header h2 {font-size: 20px;}
+  body.hub-page #directory-profile .player-avatar {width: 50px; height: 50px;}
+  body.hub-page #directory-profile .player-body {padding: 12px; overflow-x: auto;}
+  body.hub-page #directory-profile .player-info-grid {grid-template-columns: 1fr;}
+}
