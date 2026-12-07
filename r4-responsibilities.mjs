@@ -16,6 +16,20 @@ export function groupResponsibilities(items) {
   return {people: [...people.values()].sort((a, b) => a.name.localeCompare(b.name)), unassigned};
 }
 
+// Categories are a display layer; saved duties and assignments remain unchanged.
+export function categorizeResponsibilities(items) {
+  const groups = [
+    {name: 'Recruitment & transfers', match: /recruit|transfer/i},
+    {name: 'PvP & war planning', match: /canyon|desert|\bpvp\b|\bsvs\b|warzone|\bwar\b|\bvs\b/i},
+    {name: 'Season preparation', match: /season|map planning|meteorite/i},
+    {name: 'Alliance performance', match: /performance|rank changes|cut communications/i},
+    {name: 'Alliance life & daily events', match: /morale|activities|trains?|reminder|\bmg\b|marshal|exercise|zombie/i},
+    {name: 'Other responsibilities', match: /./}
+  ].map(group => ({...group, items: []}));
+  for (const item of items) (groups.find(group => group.match.test(item.title || '')) || groups.at(-1)).items.push(item);
+  return groups.filter(group => group.items.length).map(({name, items}) => ({name, items}));
+}
+
 export function setupResponsibilities({call}) {
   const nav = document.createElement('button'); nav.type = 'button'; nav.dataset.hubView = 'responsibilities'; nav.title = 'R4 responsibilities'; nav.setAttribute('aria-label', 'R4 responsibilities');
   nav.innerHTML = '<svg aria-hidden="true"><use href="#shield"></use></svg><span>R4 responsibilities</span>';
@@ -53,7 +67,7 @@ export function setupResponsibilities({call}) {
   importDialog.innerHTML = '<h3>Review Excel import</h3><p data-import-summary></p><p data-import-warning></p><div data-import-removed></div><div class="responsibility-import-preview"></div><p>This replaces the rows in your editor, including unsaved edits. The shared board changes only when you select Save shared board.</p><div class="hub-actions"><button type="button" data-import-cancel>Cancel import</button><button type="button" data-import-apply class="primary">Apply to editor</button></div>';
   section.append(importDialog);
   let pendingImport = null;
-  let current = null, dirty = false, busy = false, editing = false, view = 'responsibility';
+  let current = null, dirty = false, busy = false, editing = false, view = 'responsibility', selectedItem = null;
   const message = text => {feedback.textContent = text;};
   const element = (tag, text, className) => {const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node;};
   const collectItems = () => [...rows.children].map(row => Object.fromEntries([...row.querySelectorAll('input')].map(input => [input.name, input.value.trim()])));
@@ -115,25 +129,61 @@ export function setupResponsibilities({call}) {
   function drawDirectory() {
     directory.replaceChildren();
     const query = search.value.trim().toLocaleLowerCase();
-    const items = current.items.filter(item => [item.title, item.lead, item.backup, item.cadence, item.duties].some(value => String(value || '').toLocaleLowerCase().includes(query)));
+    const items = current.items.filter(item => [item.title, item.lead, item.backup, item.cadence, item.duties, categorizeResponsibilities([item])[0]?.name].some(value => String(value || '').toLocaleLowerCase().includes(query)));
     section.querySelector('.responsibilities-heading p').textContent = `${current.items.length} responsibilities · ${current.items.filter(item => item.lead?.trim()).length} with a primary contact`;
     if (!current.items.length) {directory.append(element('p', 'No responsibilities added yet. Use Edit assignments to create the directory.')); return;}
     if (!items.length) {directory.append(element('p', 'No responsibilities match. Try a player name or another role.', 'responsibility-empty')); return;}
     if (view === 'responsibility') {
-      const table = element('table', undefined, 'responsibility-directory-table');
-      const caption = element('caption', 'Responsibilities and leadership contacts'); caption.className = 'responsibility-legend'; table.append(caption);
-      const head = element('thead'), headings = element('tr');
-      for (const title of ['Responsibility', 'Talk to', 'Backup']) {const th = element('th', title); th.scope = 'col'; headings.append(th);}
-      head.append(headings); table.append(head);
-      const body = element('tbody');
-      for (const item of items) {
-        const row = element('tr'), role = element('td'); role.append(roleDetails(item));
-        const lead = element('td', undefined, item.lead ? 'responsibility-contact' : 'responsibility-unassigned'), backup = element('td', undefined, 'responsibility-backup');
-        lead.append(item.lead ? memberIdentity(item.lead) : element('span', 'Unassigned', 'unassigned-label'));
-        backup.append(item.backup ? memberIdentity(item.backup) : element('span', '—', 'unassigned-label')); if (!item.backup) backup.setAttribute('aria-label', 'No backup assigned');
-        row.append(role, lead, backup); body.append(row);
+      const layout = element('div', undefined, 'responsibility-category-layout');
+      const cards = element('div', undefined, 'responsibility-category-cards');
+      const detail = element('aside', undefined, 'responsibility-detail');
+      detail.id = 'responsibility-task-detail'; detail.setAttribute('aria-label', 'Responsibility details');
+      detail.setAttribute('aria-live', 'polite'); detail.setAttribute('aria-atomic', 'true');
+      const buttons = new Map();
+      const showDetail = item => {
+        selectedItem = item;
+        buttons.forEach((button, record) => button.setAttribute('aria-expanded', String(record === item)));
+        detail.replaceChildren(); detail.classList.toggle('is-open', !!item);
+        layout.classList.toggle('has-selection', !!item);
+        if (!item) {
+          detail.append(element('p', 'TASK DETAILS', 'responsibility-detail-kicker'), element('h3', 'Who can help?'), element('p', 'Select a responsibility to see its lead, backup and duties.'));
+          return;
+        }
+        const content = element('div', undefined, 'responsibility-detail-content');
+        const close = element('button', 'Close details', 'responsibility-detail-close'); close.type = 'button';
+        close.onclick = () => {showDetail(null); buttons.get(item)?.focus();};
+        const heading = element('h3', item.title); heading.id = 'responsibility-detail-title';
+        content.append(element('p', categorizeResponsibilities([item])[0].name, 'responsibility-detail-kicker'), close, heading);
+        const contacts = element('div', undefined, 'responsibility-detail-contacts');
+        for (const [field, label] of [['lead', 'Talk to'], ['backup', 'Backup']]) {
+          const contact = element('div'); contact.append(element('span', label, 'responsibility-contact-label'));
+          contact.append(item[field]?.trim() ? memberIdentity(item[field]) : element('strong', 'Unassigned', 'responsibility-unassigned'));
+          contacts.append(contact);
+        }
+        content.append(contacts);
+        if (item.cadence) content.append(element('h4', 'When'), element('p', item.cadence));
+        content.append(element('h4', 'Responsibilities'), element('p', item.duties || 'No details added yet.', 'responsibility-detail-duties'));
+        detail.append(content);
+      };
+      for (const group of categorizeResponsibilities(items)) {
+        const card = element('section', undefined, 'responsibility-category-card');
+        const heading = element('h3', group.name); card.append(heading);
+        const labels = element('div', undefined, 'responsibility-category-labels'); labels.setAttribute('aria-hidden', 'true');
+        labels.append(element('span', 'Responsibility'), element('span', 'Talk to')); card.append(labels);
+        for (const item of group.items) {
+          const button = element('button', undefined, 'responsibility-task'); button.type = 'button';
+          button.setAttribute('aria-controls', detail.id); button.setAttribute('aria-expanded', 'false');
+          button.append(element('span', item.title, 'responsibility-task-title'), element('span', item.lead?.trim() || 'Unassigned', 'responsibility-task-owner'));
+          button.onclick = () => {
+            showDetail(selectedItem === item ? null : item);
+            if (selectedItem && matchMedia('(max-width: 760px)').matches) detail.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest'});
+          };
+          buttons.set(item, button); card.append(button);
+        }
+        cards.append(card);
       }
-      table.append(body); directory.append(table);
+      layout.append(cards, detail); directory.append(layout);
+      showDetail(items.includes(selectedItem) ? selectedItem : null);
     } else {
       const {people, unassigned} = groupResponsibilities(items);
       for (const person of people) {

@@ -22,3 +22,21 @@ test('unassigned responsibilities stay visible even when a backup is assigned', 
   assert.deepEqual(result.people, [{name: 'Sam', lead: [], backup: [noOwner]}]);
   assert.deepEqual(groupResponsibilities([]), {people: [], unassigned: []});
 });
+
+test('category view retains every original record and groups recruitment, war and custom duties', async () => {
+  const {categorizeResponsibilities} = await import('../r4-responsibilities.mjs');
+  const items = [
+    {title:'Recruitment — internal (1616)',lead:'Nikki'},
+    {title:'Recruitment — external'}, {title:'Transfer Planning Lead'},
+    {title:'Season preparation — war & SvS strategy'}, {title:'Canyon Storm & Desert Storm'},
+    {title:'Season preparation — mechanics & training'}, {title:'Alliance performance — data'},
+    {title:'Alliance Trains'}, {title:'A new custom role'}
+  ];
+  const groups = categorizeResponsibilities(items);
+  assert.deepEqual(groups.find(g => g.name === 'Recruitment & transfers').items, items.slice(0,3));
+  assert.deepEqual(groups.find(g => g.name === 'PvP & war planning').items, items.slice(3,5));
+  const flattened = groups.flatMap(g => g.items);
+  assert.equal(flattened.length, items.length);
+  items.forEach(item => assert.equal(flattened.filter(record => record === item).length, 1));
+  assert.equal(groups.at(-1).items[0], items.at(-1));
+});

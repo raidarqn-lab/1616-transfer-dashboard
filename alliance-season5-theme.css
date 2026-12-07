@@ -525,3 +525,35 @@ body.hub-page .train-setting-card [role=status]:empty {display:none}
 body.hub-page .train-setting-card[data-train-type=rotation] {background:#FBE8B7;border-color:#B58435;border-top-color:#E9A62B}
 body.hub-page .train-setting-card[data-train-type=purchased] {background:#EDE0D1;border-color:#8D755C;border-top-color:#6B5843}
 @media(max-width:1000px){body.hub-page .train-configuration-grid {grid-template-columns:1fr}}
+
+/* R4 category directory: compact tasks with an adjacent detail card. */
+body.hub-page .responsibility-category-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,35%);gap:18px;align-items:start;padding:16px}
+body.hub-page .responsibility-category-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;min-width:0}
+body.hub-page .responsibility-category-card {min-width:0;background:#FFFDF5;border:1px solid #C3B28D;border-radius:10px;overflow:hidden;box-shadow:0 3px 10px #392C2308}
+body.hub-page .responsibility-category-card>h3 {margin:0;padding:12px 14px;background:#07565B;color:#FFF8E8!important;font-family:inherit;font-size:15px;font-weight:700;line-height:1.3;letter-spacing:0}
+body.hub-page .responsibility-category-labels,body.hub-page button.responsibility-task {display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,34%);gap:12px;text-align:left}
+body.hub-page .responsibility-category-labels {padding:7px 14px;background:#F2E9D5;color:#5D4B3C;font-size:12px;font-weight:600}
+body.hub-page button.responsibility-task {width:100%;min-height:52px;margin:0;padding:11px 14px;border:0;border-top:1px solid #DED2B9;border-radius:0;background:#FFFDF5;color:#392C23;box-shadow:none;font-size:14px;line-height:1.35;letter-spacing:0;align-items:center;transition:background .16s ease,box-shadow .16s ease}
+body.hub-page button.responsibility-task:hover {background:#F6EACA}
+body.hub-page button.responsibility-task[aria-expanded=true] {background:#DFEEE8;box-shadow:inset 4px 0 #07565B}
+body.hub-page button.responsibility-task:focus-visible {outline:3px solid #A46500;outline-offset:-3px}
+body.hub-page .responsibility-task-title {font-weight:500;overflow-wrap:anywhere}
+body.hub-page .responsibility-task-owner {font-weight:700;color:#07565B;overflow-wrap:anywhere}
+body.hub-page .responsibility-detail {position:sticky;top:18px;background:#F5ECD9;border:1px dashed #B9A578;border-radius:12px;padding:20px;min-width:0;color:#5D4B3C;transition:background .2s ease,box-shadow .2s ease;scroll-margin:20px}
+body.hub-page .responsibility-detail.is-open {background:#FFFDF5;border:1px solid #B9A578;border-top:4px solid #E9A62B;box-shadow:0 12px 30px #392C2312;color:#392C23}
+body.hub-page .responsibility-detail h3 {font-family:inherit;font-size:20px;line-height:1.25;margin:10px 0 20px;color:#07565B;letter-spacing:0}
+body.hub-page .responsibility-detail h4 {font-family:inherit;font-size:13px;margin:18px 0 6px;color:#07565B;letter-spacing:0}
+body.hub-page .responsibility-detail p {font-size:14px;line-height:1.55;margin:0 0 10px;color:inherit}
+body.hub-page .responsibility-detail .responsibility-detail-kicker {font-size:12px;font-weight:700;color:#5D4B3C;margin:0 0 10px}
+body.hub-page button.responsibility-detail-close {font-size:12px;min-height:30px;padding:5px 9px;margin:0 0 4px;background:#F2E9D5;color:#392C23;border:1px solid #B9A578}
+body.hub-page .responsibility-detail-contacts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0;border-block:1px solid #DED2B9}
+body.hub-page .responsibility-contact-label {display:block;font-size:12px;color:#5D4B3C;margin-bottom:7px}
+body.hub-page .responsibility-detail .member-identity {gap:7px;min-width:0}
+body.hub-page .responsibility-detail .member-monogram {width:28px;height:28px;flex:0 0 28px;font-size:11px;background:#DFEEE8;color:#07565B}
+body.hub-page .responsibility-detail .member-identity-text strong {font-size:14px;color:#392C23;overflow-wrap:anywhere}
+body.hub-page .responsibility-detail-duties {white-space:pre-line;overflow-wrap:anywhere}
+body.hub-page .responsibility-detail-content {animation:responsibility-reveal .24s cubic-bezier(.2,.7,.2,1) both}
+@keyframes responsibility-reveal {from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:1250px){body.hub-page .responsibility-category-cards {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){body.hub-page .responsibility-category-layout {grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}body.hub-page .responsibility-detail {position:static}body.hub-page .responsibility-category-layout.has-selection .responsibility-detail {order:-1}body.hub-page .responsibility-detail h3 {font-size:18px}}
+@media(prefers-reduced-motion:reduce){body.hub-page .responsibility-detail-content {animation:none}body.hub-page :is(button.responsibility-task,.responsibility-detail) {transition:none}}
