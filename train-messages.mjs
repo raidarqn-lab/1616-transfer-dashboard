@@ -12,10 +12,8 @@ export function buildTrainMessage({week, rows = [], players = [], kind = 'weekly
   const assignments = normalizeTrainRows(rows);
   const lookup = new Map(players.map(player => [player.key, player.name]));
   const conductor = row => row.playerKey ? clean(lookup.get(row.playerKey) || row.name) || 'To be announced' : 'To be announced';
-  const backup = row => row.backupKey ? clean(lookup.get(row.backupKey)) || 'To be confirmed' : 'To be confirmed';
   const detail = row => [
     `Conductor: ${conductor(row)}`,
-    `Backup: ${backup(row)}`,
     clean(row.award) ? `Award: ${clean(row.award)}` : '',
     clean(row.reason) ? `Reason: ${clean(row.reason)}` : '',
   ].filter(Boolean).join('\n');

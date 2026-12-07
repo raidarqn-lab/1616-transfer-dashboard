@@ -14,7 +14,7 @@ test('weekly messages cover all seven days across a year boundary without mutati
 });
 test('member messages use current roster names and exclude private attendance information',()=>{
   const result=buildTrainMessage({week:'2026-12-07',rows:[row],players,kind:'daily',day:0});
-  assert.match(result,/Current Name/);assert.match(result,/Backup Player/);
+  assert.match(result,/Current Name/);assert.doesNotMatch(result,/Backup Player|Backup:/);
   assert.doesNotMatch(result,/Old Name|no-show|Leadership only/);
   assert.doesNotMatch(result,/Departure:/);
 });
@@ -29,8 +29,15 @@ test('conductor reminders include only the explicitly supplied departure details
   assert.match(result,/Departure: 18:00 server time/);
   assert.match(result,/Please confirm you can run the train/);
 });
-test('removed members retain saved conductor names, while missing backups stay unconfirmed',()=>{
+test('removed members retain saved conductor names without exposing historical backups',()=>{
   const result=buildTrainMessage({week:'2026-12-07',rows:[row],players:[],kind:'daily'});
   assert.match(result,/Conductor: Old Name/);
-  assert.match(result,/Backup: To be confirmed/);
+  assert.doesNotMatch(result,/Backup:/);
+});
+
+test('all message types omit historical backup assignments',()=>{
+  for(const kind of ['weekly','daily','conductor']){
+    const result=buildTrainMessage({week:'2026-12-07',rows:[row],players,kind});
+    assert.doesNotMatch(result,/Backup:|Backup Player/);
+  }
 });

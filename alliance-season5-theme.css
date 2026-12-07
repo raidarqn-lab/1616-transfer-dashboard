@@ -790,3 +790,6 @@ body.hub-page :is(.records-toolbar,.personal-view-tools) summary {
   line-height:20px;
   border-radius:var(--hub-control-radius);
 }
+
+/* Train summaries size to their remaining content; the editor keeps its own height. */
+body.hub-page [data-section=trains] :is(.train-flip-front,.train-purchase-card) {min-height:0}
