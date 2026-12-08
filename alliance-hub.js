@@ -1,38 +1,46 @@
-import {setupCoupons} from './coupons-dashboard.mjs?v=1';
-import {fetchRosterPassport} from './player-squads.js?v=coupons-1';
+import {createFeatureLoader} from './hub-feature-loader.mjs?v=1';
+import {setupCoupons} from './coupons-dashboard.mjs?v=loading-1';
+import {fetchRosterPassport} from './player-squads.js?v=loading-1';
 import {setupWinWin} from './win-win.js?v=2';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
 import {setupR4Announcements} from './r4-announcements.mjs?v=leadership-20261206';
 import {setupRecruitmentWaitlist} from './recruitment-waitlist.mjs?v=manual-20261207';
-import {setupResponsibilities} from './r4-responsibilities.mjs?v=r3-pill-20261206';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
-import {setupAllianceGuidelines} from './alliance-guidelines.js?v=bada-1';
-import {setupSeasonContributions} from './season-contributions.js?v=season-tabs-20261206';
-import {setupSeasonReview} from './season-review.js?v=season4-colors7';
-import {setupSeasonEvents} from './season-events.js?v=away-dropdowns-20261206';
 import {createWebsiteProfile} from './website-profile.js?v=avatars-20260928';
 import './site-tutorial.js?v=score-desk-3';
-import {setupStorm} from './storm-planner.js?v=away-dropdowns-20261206';
-import {setupShopCalendar} from './shop-calendar.js?v=shop-inline-20260928';
 import {setupTrains} from './train-dashboard.js?v=readable-history-20261207';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupLeaderInvitations} from './leader-invitations.js?v=individual-20260927';
-import {setupManualAccounts} from './manual-accounts-ui.js?v=password-options-1';
+import {setupManualAccounts} from './manual-accounts-ui.js?v=loading-1';
 import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=repeat-editor-20260927';
-import {user} from './live-session.js?v=leadership-20261025';
+import {user} from './live-session.js?v=shared-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
 const $=id=>document.getElementById(id);
 const duelNav=document.createElement('button');duelNav.type='button';duelNav.dataset.hubView='vs';duelNav.setAttribute('aria-label','Alliance Duel / VS');duelNav.title='Alliance Duel / VS';duelNav.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 3 16 16-2 2L3 5V3h2Zm14 0L3 19l2 2L21 5V3h-2Z" fill="currentColor"/></svg><span>Alliance Duel / VS</span>';document.querySelector('[data-hub-view="roster"]').after(duelNav);
 const donationsNav=document.createElement('button');donationsNav.type='button';donationsNav.dataset.hubView='donations';duelNav.after(donationsNav);
-setupShopCalendar({call:hubCall});
-setupStorm({call:hubCall});
-setupSeasonEvents({call:hubCall});
-setupAllianceGuidelines({call:hubCall});
-setupSeasonContributions({call:hubCall});
-setupSeasonReview({call:hubCall});
-setupResponsibilities({call:hubCall});
+const lazyFeatures=new Map();
+function registerFeature(view,exportName,load,anchor,position){
+ const button=document.createElement('button');button.type='button';button.dataset.hubView=view;
+ document.querySelector('[data-hub-view="'+anchor+'"]').insertAdjacentElement(position==='before'?'beforebegin':'afterend',button);
+ const placeholder=document.createElement('section');placeholder.className='hub-section';placeholder.dataset.section=view;placeholder.hidden=true;
+ const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Opening this section…';placeholder.append(message);document.querySelector('main>footer').before(placeholder);
+ lazyFeatures.set(view,createFeatureLoader(load,module=>{
+  module[exportName]({call:hubCall});
+  document.querySelectorAll('[data-hub-view="'+view+'"]').forEach(node=>{if(node!==button)node.remove();});
+  const actual=[...document.querySelectorAll('[data-section="'+view+'"]')].find(node=>node!==placeholder);
+  if(!actual)throw Error('This section could not be opened.');
+  sections.splice(sections.indexOf(placeholder),1,actual);placeholder.replaceWith(actual);actual.hidden=location.hash!=='#'+view;
+ }));
+}
+registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=shop-inline-20260928'),'events','after');
+registerFeature('storm','setupStorm',()=>import('./storm-planner.js?v=away-dropdowns-20261206'),'vs','after');
+registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=away-dropdowns-20261206'),'events','before');
+registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'),'announcements','after');
+registerFeature('contributions','setupSeasonContributions',()=>import('./season-contributions.js?v=season-tabs-20261206'),'season','after');
+registerFeature('review','setupSeasonReview',()=>import('./season-review.js?v=season4-colors7'),'contributions','after');
+registerFeature('responsibilities','setupResponsibilities',()=>import('./r4-responsibilities.mjs?v=r3-pill-20261206'),'roster','after');
 setupR4Announcements({call:hubCall});
 setupRecruitmentWaitlist({call:hubCall});
 setupWinWin({call:hubCall});
@@ -80,13 +88,25 @@ async function hubCall(body){
 function setStatus(message,error=false){const node=$('hub-admin-status');node.textContent=message;node.classList.toggle('error',error);document.querySelectorAll('.admin-dialog-status').forEach(n=>{n.textContent=message;n.classList.toggle('error',error);});}
 function signInUrl(){return './sign-in.html?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);}
 function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-in';box.innerHTML='<h1>Welcome to the Alliance Hub</h1><p>Sign in with your leadership username and password, or Google account.</p><a class="hub-sign-in-button">Sign in to Alliance Hub →</a><small>You’ll return to this page after signing in.</small>';box.querySelector('a').href=signInUrl();$('hub-identity').textContent='Not signed in';$('hub-role-name').textContent='Sign-in required';nav.forEach(button=>button.hidden=true);}
-function show(view){
+let viewRequest=0;
+async function show(view){
+ const request=++viewRequest;
  if(view==='bounties'||view==='score-review')view='vs';
  if(!user){location.href=signInUrl();return;}
  if(view==='admin'&&!access?.accountsManage){if(!user)location.href='./sign-in.html';return;}
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  nav.forEach(button=>button.classList.toggle('active',button.dataset.hubView===view));
  history.replaceState(null,'','#'+view);document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
+ if(lazyFeatures.has(view)){
+  try{await lazyFeatures.get(view)();if(request!==viewRequest)return;}
+  catch(error){if(request!==viewRequest)return;const root=sections.find(section=>section.dataset.section===view);root.replaceChildren();const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Could not open this section. '+error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Try Again';retry.onclick=()=>show(view);root.append(message,retry);return;}
+ }
+
+ if(['records','roster','vs','donations','admin'].includes(view)&&document.documentElement.dataset.hubRecordsReady!=='true'){
+  $('directory-status').textContent='Opening player records…';
+  await new Promise(resolve=>window.addEventListener('nova-records-ready',resolve,{once:true}));
+  if(request!==viewRequest)return;
+ }
  if(['records','roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='home')window.dispatchEvent(new Event('nova-home-open'));
  if(view==='responsibilities')window.dispatchEvent(new Event('nova-responsibilities-open'));
@@ -240,6 +260,7 @@ function trainSettingsForm(){
  form.onsubmit=async event=>{event.preventDefault();const days=Number($('train-cooldown-days').value);if(!Number.isInteger(days)||days<0||days>365)return;if(!confirm('Change the train cooldown to '+days+' days for all schedules?'))return;$('train-settings-save').disabled=true;try{const result=await hubCall({action:'train-save',settings:{cooldownDays:days,revision:trainSettingsRevision}});trainSettingsRevision=result.settingsRevision;$('train-settings-status').textContent='Saved · '+days+'-day cooldown';window.dispatchEvent(new CustomEvent('nova-train-settings',{detail:days}));}catch(error){$('train-settings-status').textContent=error.message;}finally{$('train-settings-save').disabled=false;}};return form;
 }
 async function loadTrainSettings(){if(!$('train-settings-status'))return;$('train-settings-status').textContent='Loading settings…';$('train-settings-save').disabled=true;try{const result=await hubCall({action:'train-load',week:'2026-09-21'});trainSettingsRevision=result.settingsRevision;$('train-cooldown-days').value=result.cooldownDays??14;$('train-settings-status').textContent='Current cooldown: '+(result.cooldownDays??14)+' days';$('train-settings-save').disabled=false;}catch(error){$('train-settings-status').textContent=error.message;}}
+
 
 
 

@@ -1,5 +1,6 @@
-import {currentMembers,knownMemberNames,previousMemberNames,memberIdentity} from './alliance-members.mjs?v=coupons-1';
-import {couponRow,summarizeCoupons,sortCouponRows,loadCouponMembers} from './coupon-data.mjs?v=1';
+import {loadCurrentRoster,passportSummary} from './hub-roster-data.mjs?v=1';
+import {currentMembers,knownMemberNames,previousMemberNames,memberIdentity} from './alliance-members.mjs?v=loading-1';
+import {couponRow,summarizeCoupons,sortCouponRows} from './coupon-data.mjs?v=1';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const stamp=value=>value?new Date(value).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Not Submitted';
 const format=value=>value===null?'—':value.toLocaleString();
@@ -56,8 +57,8 @@ export function setupCoupons({call,fetchPassport,root=document.querySelector('[d
   if(loading)return;if(!force&&loadedAt&&Date.now()-loadedAt<30000){paint();return;}
   loading=true;refresh.disabled=true;status.textContent='Loading the current NvSP roster…';root.setAttribute('aria-busy','true');
   try{
-   const members=currentMembers(await loadCouponMembers(call));rows=members.map(member=>couponRow(member,null,'loading'));paint();status.textContent='Reading Player Passports…';
-   await Promise.allSettled(members.map(async(member,index)=>{try{const record=await fetchPassport(member.key,{force});rows[index]=couponRow(member,record);}catch{rows[index]=couponRow(member,null,'error');}schedulePaint();}));
+   const members=currentMembers(await loadCurrentRoster(call,{force}));rows=members.map(member=>{const summary=passportSummary(member);return couponRow(member,summary,summary?'ready':'loading');});paint();status.textContent='Reading Player Passports…';
+   await Promise.allSettled(members.map(async(member,index)=>{try{const record=passportSummary(member)||await fetchPassport(member.key,{force});rows[index]=couponRow(member,record);}catch{rows[index]=couponRow(member,null,'error');}schedulePaint();}));
    loadedAt=Date.now();const total=summarizeCoupons(rows);status.textContent=total.errors?`${total.errors} ${total.errors===1?'player could':'players could'} not be loaded. Totals are confirmed subtotals. Refresh to retry.`:`Updated ${new Date(loadedAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})} · ${total.members} current NvSP members`;
   }catch(error){status.textContent='Could not refresh Coupons. '+error.message;loadedAt=0;}
   finally{loading=false;refresh.disabled=false;root.removeAttribute('aria-busy');paint();}
@@ -66,3 +67,4 @@ export function setupCoupons({call,fetchPassport,root=document.querySelector('[d
  window.addEventListener('nova-coupons-open',()=>load());window.addEventListener('nova-roster-imported',()=>{loadedAt=0;if(!root.hidden)load(true);});
  return {load};
 }
+
