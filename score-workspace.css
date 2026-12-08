@@ -402,3 +402,10 @@ body.hub-page:has(.score-review-work) .r4-match-dialog .r4-alliance-option:is(:h
  body.hub-page :is(.score-publish-dialog,.score-evidence-dialog) button{min-height:44px!important}
  body.hub-page .score-publish-dialog footer{flex-direction:column}
 }
+body.hub-page .score-review-work #counts.score-simple-progress{grid-template-columns:minmax(0,1fr)!important;min-width:0;width:100%}
+body.hub-page .score-review-work #counts.score-simple-progress strong{white-space:nowrap}
+body.hub-page .score-workspace .score-review-work .r4-inline-actions{min-width:0;max-width:100%}
+body.hub-page .score-workspace .score-review-work .r4-inline-actions :is(button,.r4-row-state){max-width:100%;min-width:0;box-sizing:border-box;white-space:normal!important;overflow-wrap:normal;text-align:center;line-height:1.2}
+body.hub-page .score-workspace .score-review-work .r4-inline-actions button{width:100%;padding:4px 5px!important}
+body.hub-page #preview-dialog.score-publish-dialog footer{margin:0!important}
+body.hub-page #preview-dialog.score-publish-dialog h2{color:#07565b!important}

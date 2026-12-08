@@ -18,7 +18,7 @@ export function createScoreEvidenceDeck({loadUrl}){
  }
  function observe({batchId,holders,getRow,getPageRows}){
   reset(batchId);observer?.disconnect();const ticket=generation;
-  const draw=async holder=>{const row=getRow(holder);if(!row)return;const label=el('small','Screenshot '+row.page+(row.rank?' · #'+row.rank:''));label.className='score-source-label';
+  const draw=async holder=>{const row=getRow(holder);if(!row)return;const label=el('small','Screenshot '+row.page);label.className='score-source-label';
    const wait=el('button','Load Screenshot '+row.page);wait.type='button';wait.className='r4-lane-image';wait.onclick=()=>open(row);holder.replaceChildren(wait,label);
    try{const image=await imageFor(row.page,batchId);if(ticket!==generation||!holder.isConnected)return;renderScreenshotLaneEvidence({container:holder,row,rows:getPageRows(row.page),image,onOpen:()=>open(row)});holder.append(label);}catch(e){if(ticket!==generation||!holder.isConnected)return;wait.textContent='Retry Screenshot '+row.page;wait.title=e.message;wait.onclick=()=>draw(holder);}
   };

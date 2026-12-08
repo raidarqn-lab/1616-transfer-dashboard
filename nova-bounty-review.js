@@ -1,5 +1,5 @@
 import {visibleReviewRows,reviewOverview} from './score-review-core.mjs?v=continuous-1';
-import {createScoreEvidenceDeck} from './score-review-evidence.mjs?v=continuous-1';
+import {createScoreEvidenceDeck} from './score-review-evidence.mjs?v=continuous-2';
 import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore} from './vs-auto-match.mjs?v=auto-roster-3';
 import {mountVsComparison,matchesScoreSearch} from './vs-comparison.mjs?v=dashboard-1';
 import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=dashboard-1';
@@ -285,7 +285,7 @@ function renderRows(){
   state.textContent=row.excluded?'Excluded':rowConfirmed(row)?'✓ Ready':!row.playerKey?'Choose Player':!readableScore(row)?'Check Reading':conflictingScoreRows(draft.rows).has(row)?'Duplicate':'Check Score';
   details.prepend(el('p',row.matchReviewReason||row.exclusionReason||issue||'Match details'));
   details.append(undo);confirm.hidden=rowConfirmed(row)||row.excluded||!row.playerKey||!readableScore(row);confirm.textContent='Accept';
-  more.textContent=!readableScore(row)&&!row.excluded?'Review Reading':'Details';more.className='score-row-details';more.setAttribute('aria-label',more.textContent+' for '+(row.playerName||row.name));
+  more.textContent=!readableScore(row)&&!row.excluded?'Fix Reading':'Details';more.className='score-row-details';more.setAttribute('aria-label',more.textContent+' for '+(row.playerName||row.name));
   actions.replaceChildren(state,confirm,more);
  }
  match.append(alliance,playerCell,score);line.append(evidence,match,actions);data.append(line,details);tr.append(data);tbody.append(tr);
