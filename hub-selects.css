@@ -24,7 +24,7 @@ body.hub-page #directory-profile select:not([multiple]):is(:not([size]), [size="
   color: var(--hub-select-ink) !important;
   color-scheme: light;
   font-family: var(--hub-font, 'Source Sans 3', sans-serif) !important;
-  font-size: 12px !important;
+  font-size: var(--hub-field-font-size, 12px) !important;
   font-weight: 500;
   line-height: 20px !important;
   box-shadow: var(--hub-select-shadow, inset 0 1px 0 #ffffffa6);

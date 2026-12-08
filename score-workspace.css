@@ -79,4 +79,4 @@ body.hub-page:has(.score-workspace) .workspace>header{height:auto;min-height:64p
 body.hub-page:has(.score-workspace) .website-profile-trigger{flex:none;margin-left:auto}
 body.hub-page .score-workspace .roster-controls{justify-content:flex-start;margin:0 0 8px}
 body.hub-page .score-workspace .roster-controls>button{margin-left:auto}
-@media(max-width:600px){body.hub-page :is(.opponent-dialog,.vs-upload-dialog) :is(button,input,select){min-height:44px!important}body.hub-page :is(.opponent-dialog,.vs-upload-dialog) :is(input,select,textarea){font-size:16px!important}}
+@media(max-width:600px){body.hub-page :is(.score-workspace,.opponent-dialog,.vs-upload-dialog){--hub-control-height:44px;--hub-field-font-size:16px}body.hub-page :is(.opponent-dialog,.vs-upload-dialog) :is(button,input,select){min-height:44px!important}body.hub-page :is(.opponent-dialog,.vs-upload-dialog) :is(input,select,textarea){font-size:16px!important}}

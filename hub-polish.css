@@ -21,7 +21,7 @@ body.hub-page :is(main, dialog, #directory-profile) :is(
   background: var(--hub-field-surface) !important;
   color: var(--hub-field-ink) !important;
   font-family: var(--hub-field-font, var(--hub-font, 'Source Sans 3', sans-serif)) !important;
-  font-size: 12px !important;
+  font-size: var(--hub-field-font-size, 12px) !important;
   box-shadow: inset 0 1px 0 #ffffffa6;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
