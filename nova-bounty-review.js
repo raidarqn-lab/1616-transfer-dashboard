@@ -765,8 +765,8 @@ window.addEventListener('nova-roster-imported',()=>{directoryCache.clear();profi
 
 function openScoreUpload(){return openVsUpload({week:rosterWeek,metric:rosterMetric,call,upload:async(batchId,sequence,file)=>{const form=new FormData();form.set('action','vs-upload');form.set('batchId',batchId);form.set('sequence',sequence);form.set('file',file);const response=await fetch(config.endpoint,{method:'POST',headers:{apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:form,signal:AbortSignal.timeout(60000)});const data=await response.json();if(!response.ok)throw Error(data.error||'Screenshot upload failed.');return data;},onReady:async batch=>{setScoreTab('uploads');if(!await openBatch(batch))throw Error('Screenshots are saved. Reopen this submission from Review Uploads to continue.');$('extract').click();}});}
 
-import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=auto-scores-1';
-const scoreWorkspace=installScoreWorkspace({call,load,openBatch,getWeek:()=>rosterWeek,onWeekChange:week=>{rosterWeek=week;searchDirectory();},onUpload:openScoreUpload,onOpenReport:player=>showDirectoryProfile(player,'reports'),getContext:()=>({metric:donationsOnly?'donations':'vs',active,dirty,extracting,reviewBusy}),getSummary:()=>issues(draft?.rows||[])});
+import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=auto-scores-2';
+const scoreWorkspace=installScoreWorkspace({call,load,openBatch,onShowScores:async()=>{try{if(active&&draft&&(dirty||saveJobs.has(active.id)))await saveDraft();await searchDirectory();}catch(error){status('Scores could not refresh. '+error.message);}},getWeek:()=>rosterWeek,onWeekChange:week=>{rosterWeek=week;searchDirectory();},onUpload:openScoreUpload,onOpenReport:player=>showDirectoryProfile(player,'reports'),getContext:()=>({metric:donationsOnly?'donations':'vs',active,dirty,extracting,reviewBusy}),getSummary:()=>issues(draft?.rows||[])});
 function configureScoreWorkspace(enabled){scoreWorkspace.configure(enabled);}
 function setScoreTab(tab){scoreWorkspace.select(tab);}
 

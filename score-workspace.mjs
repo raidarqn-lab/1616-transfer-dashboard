@@ -2,7 +2,7 @@ import {createScoreWeekNavigation} from './score-week-navigation.mjs?v=dashboard
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 export const scoreBatchMatches=(batch,metric)=>metric==='donations'?/^DNW-/.test(batch.bounty||''):/^VS[DW]/.test(batch.bounty||'');
 export const scoreBatchLabel=batch=>/^DN/.test(batch.bounty||'')?'Weekly Donations':/^VSW/.test(batch.bounty||'')?'Weekly VS':'Daily VS';
-export function installScoreWorkspace({call,load,openBatch,getContext,getWeek,onWeekChange,onUpload,onOpenReport}){
+export function installScoreWorkspace({call,load,openBatch,getContext,getWeek,onWeekChange,onUpload,onOpenReport,onShowScores}){
  const $=id=>document.getElementById(id),panel=document.querySelector('.directory-panel'),root=document.querySelector('[data-section="score-review"]');
  const title=panel.firstElementChild;title.classList.add('score-page-heading');const originalEyebrow=title.querySelector('.eyebrow').textContent,originalCopy=title.querySelector('p').textContent;
  const tabs=el('nav');tabs.className='score-tabs';tabs.setAttribute('aria-label','Score workspace');title.after(tabs);
@@ -16,7 +16,7 @@ export function installScoreWorkspace({call,load,openBatch,getContext,getWeek,on
  const review=el('section');review.className='score-review-panel';review.hidden=true;const bar=el('div');bar.className='score-review-top';bar.append(el('h3','Uploaded Screenshots'),$('refresh'));review.append(bar,$('status'),root.querySelector('.r4-layout'));panel.append(review);
  const history=el('section');history.className='score-history';history.hidden=true;panel.append(history);
  root.remove();let enabled=false,tab='scores',metric='vs',historyTicket=0;
- const buttons={};for(const [key,label] of [['scores','Scores'],['uploads','Uploads & Review'],['history','History']]){const b=el('button',label);b.type='button';b.onclick=()=>select(key);buttons[key]=b;tabs.append(b);}
+ const buttons={};for(const [key,label] of [['scores','Scores'],['uploads','Uploads & Review'],['history','History']]){const b=el('button',label);b.type='button';b.onclick=async()=>{await select(key);if(key==='scores')await onShowScores?.();};buttons[key]=b;tabs.append(b);}
  document.querySelector('.r4-queue .hint').textContent='Choose an upload to check players and scores. Completed reviews appear in History.';
  document.querySelector('.r4-reward').hidden=true;$('bounty-points').closest('label').hidden=true;$('bounty-points-help').hidden=true;
  const checks=document.querySelectorAll('.final-check');checks[1].parentElement.lastChild.textContent=' Score period and game date checked';
