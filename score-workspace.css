@@ -75,3 +75,7 @@ body.hub-page .score-workspace .r4-warning{background:#f7e9d1!important;color:#7
 body.hub-page .score-workspace .r4-pages button{position:relative!important;padding-right:30px!important;min-width:75px!important}
 body.hub-page .score-workspace .r4-pages .review-indicator{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:inherit!important}
 body.hub-page .opponent-dialog :is(header,footer){height:auto;min-height:0;position:static;border:0;background:#fff8e8!important;color:#392c23!important;padding:0}
+body.hub-page:has(.score-workspace) .workspace>header{height:auto;min-height:64px;align-items:center;padding-top:10px;padding-bottom:10px}
+body.hub-page:has(.score-workspace) .website-profile-trigger{flex:none;margin-left:auto}
+body.hub-page .score-workspace .roster-controls{justify-content:flex-start;margin:0 0 8px}
+body.hub-page .score-workspace .roster-controls>button{margin-left:auto}

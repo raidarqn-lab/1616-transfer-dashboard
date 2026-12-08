@@ -91,7 +91,7 @@ export async function createLeaderboardOcr(onProgress=()=>{},{careful=false}={})
  const module=await import(TESSERACT_URL);
  const {createWorker,PSM}=module.default??module;
  if(typeof createWorker!=='function'||!PSM)throw Error('The OCR library could not initialize. Reload this page and try again.');
- let nameWorker,arabicWorker,detailWorker;
+ let nameWorker,arabicWorker,detailWorker,latinWorker,digitWorker;
  const worker=await createWorker(['eng','vie','ara','chi_sim','chi_tra','jpn','kor'],1,{logger:event=>{if(event?.status)onProgress(event.status,Math.round((event.progress||0)*100));}});
  await worker.setParameters({tessedit_pageseg_mode:PSM.SPARSE_TEXT,preserve_interword_spaces:'1',user_defined_dpi:'300'});
  return {
@@ -115,6 +115,26 @@ export async function createLeaderboardOcr(onProgress=()=>{},{careful=false}={})
     onProgress('Reading individual names',Math.round(row.slot/rows.length*100));
     const pass=await detailWorker.recognize(nameCanvas(image,row.slot,row.nameBounds,layout)),name=cleanOcrName(pass.data.text);
     recordNameReading(row,name,pass.data.confidence);
+   }
+   // Always read the complete name line. Page OCR can detect only ornaments and
+   // produce a crop that drops the actual Latin name (e.g. BANGBANG or Mai).
+   latinWorker??=await createWorker(['eng','vie'],1);
+   await latinWorker.setParameters({tessedit_pageseg_mode:PSM.SINGLE_LINE,preserve_interword_spaces:'1',user_defined_dpi:'300'});
+   for(const row of rows){
+    onProgress('Reading full name lines',Math.round((row.slot+1)/rows.length*100));
+    const pass=await latinWorker.recognize(nameCanvas(image,row.slot,null,layout));
+    recordFullNameReading(row,cleanOcrName(pass.data.text),pass.data.confidence);
+   }
+   // Read positions separately from medals/avatars using only the white numeral.
+   // An uncertain position stays unknown; it is never inferred from row order.
+   digitWorker??=await createWorker(['eng'],1);
+   await digitWorker.setParameters({tessedit_pageseg_mode:PSM.SINGLE_WORD,tessedit_char_whitelist:'0123456789',user_defined_dpi:'300'});
+   for(const row of rows){
+    const band=layout.bands[row.slot],h=band.bottom-band.top,c=document.createElement('canvas');
+    const x=image.naturalWidth*.075,y=layout.top+band.top+h*.2,w=image.naturalWidth*.115,height=h*.65;
+    c.width=Math.round(w*3);c.height=Math.round(height*3);const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,x,y,w,height,0,0,c.width,c.height);
+    const pixels=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<pixels.data.length;i+=4){const value=Math.min(pixels.data[i],pixels.data[i+1],pixels.data[i+2])>225?0:255;pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=value;}ctx.putImageData(pixels,0,0);
+    const pass=await digitWorker.recognize(c),n=Number(digits(pass.data.text));row.rank=pass.data.confidence>=70&&n>0&&n<10000?n:0;row.ocrRankConflict=false;row.ocrRankAlternatives=[];
    }
    const arabicRows=rows.filter(row=>[row.name,...(row.ocrAlternatives||[])].some(n=>/\p{Script=Arabic}/u.test(n)));
    if(arabicRows.length&&!careful){
@@ -152,12 +172,13 @@ export async function createLeaderboardOcr(onProgress=()=>{},{careful=false}={})
    }
    return rows.map(({slot,nameBounds,slotBounds,...row})=>({...row,ocrSlot:slot,layoutUncertain:layout.uncertain}));
   },
-  terminate:()=>Promise.all([worker.terminate(),nameWorker?.terminate(),arabicWorker?.terminate(),detailWorker?.terminate()])
+  terminate:()=>Promise.all([worker.terminate(),nameWorker?.terminate(),arabicWorker?.terminate(),detailWorker?.terminate(),latinWorker?.terminate(),digitWorker?.terminate()])
  };
 }
 
 export function recordNameReading(row,name,confidence){
  if(!name||confidence<40)return;
+ if(!row.name){row.name=name;row.ocrNameRecovered=true;return;}
  row.ocrAlternatives=[...new Set([...(row.ocrAlternatives||[]),name])].filter(n=>n!==row.name);
  if(row.ocrAlternatives.length)row.ocrNeedsReview=true;
 }
@@ -167,10 +188,22 @@ export function combinePageReadings(original,contrast){
   const row=rows.find(r=>r.slot===other.slot);
   if(!row){rows.push({...other,ocrNeedsReview:true});continue;}
   recordNameReading(row,other.name,other.ocrConfidence);
-  if(!row.name&&other.name)row.ocrAlternatives=[...new Set([...(row.ocrAlternatives||[]),other.name])];
-  if(row.score!==other.score){row.ocrNeedsReview=true;row.ocrScoreConflict=true;row.ocrScoreAlternatives=[...new Set([...(row.ocrScoreAlternatives||[]),other.score].filter(v=>v!==''))];}
-  if(row.rank!==other.rank){row.ocrNeedsReview=true;row.ocrRankConflict=true;row.ocrRankAlternatives=[...new Set([...(row.ocrRankAlternatives||[]),other.rank])];}
+  if(!row.alliance&&other.alliance)row.alliance=other.alliance;
+  if(!row.score&&other.score){row.score=other.score;row.ocrScoreRecovered=true;}
+  if(!row.rank&&other.rank)row.rank=other.rank;
+  if(row.score&&other.score&&row.score!==other.score){row.ocrNeedsReview=true;row.ocrScoreConflict=true;row.ocrScoreAlternatives=[...new Set([...(row.ocrScoreAlternatives||[]),other.score].filter(v=>v!==''))];}
+  if(row.rank&&other.rank&&row.rank!==other.rank){row.ocrNeedsReview=true;row.ocrRankConflict=true;row.ocrRankAlternatives=[...new Set([...(row.ocrRankAlternatives||[]),other.rank])];}
 
  }
  return rows.sort((a,b)=>a.slot-b.slot);
+}
+
+export function recordFullNameReading(row,name,confidence){
+ if(confidence>=40){recordNameReading(row,name,confidence);return;}
+ // Keep a legible Latin fragment surrounded by ornaments as a weak suggestion.
+ // Weak readings cannot become automatically accepted exact-name suggestions.
+ if(name&&/[A-Za-z]{3,}/.test(name)){
+  row.ocrAlternatives=[...new Set([...(row.ocrAlternatives||[]),name])].filter(n=>n!==row.name);
+  row.ocrWeakAlternatives=[...new Set([...(row.ocrWeakAlternatives||[]),name])];row.ocrNeedsReview=true;
+ }
 }

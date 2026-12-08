@@ -1,7 +1,7 @@
-import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=score-desk-2';
-import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster} from './vs-import-core.mjs?v=score-desk-2';
-import {openVsUpload} from './vs-screenshot-import.mjs?v=score-desk-2';
-import {openVsPlayerPicker} from './vs-player-picker.mjs?v=score-desk-2';
+import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=score-desk-3';
+import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=score-desk-3';
+import {openVsUpload} from './vs-screenshot-import.mjs?v=score-desk-3';
+import {openVsPlayerPicker} from './vs-player-picker.mjs?v=score-desk-3';
 import {loadPlayerSquads,fetchPlayerPassport} from './player-squads.js?v=blocks-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=roster-sort-2';
@@ -22,7 +22,7 @@ const loadTrainHistory=async(...args)=>(await import('./train-history.js?v=reada
 const renderReports=async(...args)=>(await import('./player-reports.js?v=away-dropdowns-20261206')).renderReports(...args);
 import {user} from './live-session.js';
 import {bountyConnection as config} from './nova-bounty-config.js';
-import {createLeaderboardOcr} from './nova-bounty-ocr.js?v=toolkit-only-20261003';
+import {createLeaderboardOcr} from './nova-bounty-ocr.js?v=full-names-20261207';
 
 const $=id=>document.getElementById(id);
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
@@ -156,7 +156,7 @@ async function loadMatchingRosters(force=false){
  renderSummary();return state.promise;
 }
 function candidatesWithinRoster(row,{query,browse=false}={}){
- if(isVsReview()){if(matchingRosterState.status!=='ready')throw Error('Refresh the roster before matching.');const roster=rowMatchingRoster(row);if(!roster)return [];return vsCandidates(roster,query===undefined?nameReadings(row):[query],browse);}
+ if(isVsReview()){if(matchingRosterState.status!=='ready')throw Error('Refresh the roster before matching.');const roster=rowMatchingRoster(row);if(!roster)return [];return query===undefined?vsRowCandidates(roster,row,browse):vsCandidates(roster,[query],browse);}
  if(matchingRosterState.key!==matchingRosterKey()||matchingRosterState.status!=='ready')throw Error('The selected LW Toolkit roster is unavailable. Load the roster above before matching.');
  const tag=matchingSelections().find(s=>s.server===Number(row.allianceServer)&&allianceGroup(s.tag)===allianceGroup(row.alliance))?.tag;
  return rosterCandidates(matchingRosterState.rosters,{server:row.allianceServer,tag,names:query===undefined?nameReadings(row):[query],browse});
@@ -227,7 +227,7 @@ function renderRows(){
  const state=el('span',row.excluded?'Excluded':rowConfirmed(row)?'✓ Confirmed':!alliancesReady()?'Confirm alliances to start':row.playerKey||ready?'Ready to confirm':'Needs a match');state.className='r4-row-state '+(rowConfirmed(row)?'is-confirmed':row.playerKey||ready?'is-ready':'is-unmatched');state.setAttribute('role','status');const undo=el('button','Undo');undo.type='button';undo.className='r4-lane-undo';undo.hidden=!rowConfirmed(row);undo.onclick=()=>{resetConfirmations(row,'playerChecked','allianceChecked','scoreChecked');row.checked=false;markChanged();renderRows();status('Confirmation removed. The player match and score are kept. Save the draft to keep this change.');};actions.append(state,confirm,undo,more);const playerCell=el('div');playerCell.className='r4-player-suggestions';playerCell.append(player);const reading=el('small','Screenshot text: '+(row.name||'Unreadable'));reading.dir='auto';playerCell.append(reading);if(row.playerKey){const remove=el('button','Remove match');remove.type='button';remove.className='r4-remove-match';remove.setAttribute('aria-label','Remove match for '+(row.playerName||row.name));remove.onclick=()=>{const previous=row.playerName||row.name;row.playerKey='';row.playerName='';row.playerAlliance='';row.checked=false;resetConfirmations(row,'playerChecked','allianceChecked','scoreChecked');markChanged();renderRows();status('Match removed for '+previous+'. Original screenshot name and score retained. Save review draft to keep this change.');};playerCell.append(remove);}if(!row.playerKey&&!row.excluded&&alliancesReady()){const candidates=candidateCache.get(candidateKey(row));if(candidates){const assessment=assessCandidates(candidates),best=assessment.candidate;playerCell.append(el('small',assessment.label));for(const partial of (isVsReview()?[]:candidates.filter(p=>p.partialMatch).slice(0,3))){const option=el('button','Partial “'+partial.matchedFragment+'” · Compare '+partial.name);option.type='button';option.className='r4-suggested-player';option.onclick=()=>selectRow(index);playerCell.append(option);}if(best&&!ready){const suggestion=el('button','Compare '+best.name);suggestion.type='button';suggestion.className='r4-suggested-player';suggestion.setAttribute('aria-label','Compare possible player: '+best.name);suggestion.onclick=()=>selectRow(index);playerCell.append(suggestion);}}else playerCell.append(el('small',matchingRosterState.status==='error'?'Roster unavailable — saved matches kept':'Finding closest roster names…'));}const evidence=el('div');evidence.className='r4-lane-evidence';evidence.dataset.row=String(index);const match=el('div');match.className='r4-lane-match';
  if(isVsReview()&&matchingRosterState.status==='ready'&&rowMatchingRoster(row)){
   const picker=el('select');picker.className='score-row-player';picker.setAttribute('aria-label','Roster match for '+(row.name||'unreadable name'));const placeholder=el('option',row.playerName||'Choose player · closest matches first');placeholder.value=row.playerKey||'';picker.append(placeholder);
-  const pool=vsCandidates(rowMatchingRoster(row),nameReadings(row),true);const close=el('optgroup'),rest=el('optgroup');close.label='Closest Matches';rest.label='Full '+rowMatchingRoster(row).tag+' Roster';
+  const pool=vsRowCandidates(rowMatchingRoster(row),row,true);const close=el('optgroup'),rest=el('optgroup');close.label='Closest Matches';rest.label='Full '+rowMatchingRoster(row).tag+' Roster';
   pool.forEach((p,i)=>{if(p.key===row.playerKey)return;const option=el('option',p.name+(p.nameSimilarity===1?' · exact name':''));option.value=p.key;option.disabled=!availablePlayer(p,draft.rows,row);(i<8?close:rest).append(option);});picker.append(close,rest);picker.disabled=row.excluded;
   picker.onchange=()=>{const p=pool.find(p=>p.key===picker.value);if(p)attachCandidate(row,p);};playerCell.prepend(picker);
   player.classList.add('score-find-player');player.replaceChildren(el('span','Search All Players / Compare Names'));player.setAttribute('aria-label','Find player for '+row.name);
@@ -466,7 +466,7 @@ function drawRoster(players,results){
  if(duelOnly)drawWeekOpponent(results,{week:rosterWeek,call,onSaved:()=>{matchingRequest++;matchingRosterState.key='';candidateCache.clear();}});
  const controls=el('div');controls.className='roster-controls';
  if(rosterMetric==='members'){$('directory-status').textContent='';drawMembers(allPlayers,results,{element:el,openProfile:showDirectoryProfile,fetchPlayerPassport,designationCall:call,onRosterSaved:async()=>{directoryCache.clear();profileCache.clear();candidateCache.clear();renderedDirectoryKey='';await searchDirectory();},saveNicknames:async(member,aliases)=>{const saved=await saveMemberNicknames(member,aliases,call);directoryCache.clear();profileCache.clear();candidateCache.clear();return saved;},saveRank:async(member,rank)=>{const saved=await saveMemberRank(member,rank,call);directoryCache.clear();profileCache.clear();candidateCache.clear();matchingRequest++;return saved;}});return;}
- const label=el('label','Week of '),date=el('input');date.type='date';date.setAttribute('aria-label','Score week beginning');date.value=rosterWeek;date.onchange=()=>{if(date.value){rosterWeek=mondayOf(date.value+'T00:00:00Z');searchDirectory();}};label.append(date);controls.append(label);const reports=el('button','Player reports');reports.type='button';reports.onclick=()=>{let picker=results.querySelector('.roster-report-picker');if(picker){picker.remove();return;}picker=el('div');picker.className='roster-report-picker';const select=el('select');select.setAttribute('aria-label','Player for report');for(const p of allPlayers){const option=el('option',p.name);option.value=p.key;select.append(option);}const open=el('button','Open report');open.onclick=()=>showDirectoryProfile(allPlayers.find(p=>String(p.key)===select.value),'reports');picker.append(el('span','Choose a player to chart their actual scores'),select,open);controls.after(picker);};controls.append(reports);results.append(controls);players=allPlayers.filter(p=>rosterMatches(p,prefs.filter));
+ const label=el('label','Week of '),date=el('input');date.type='date';date.setAttribute('aria-label','Score week beginning');date.value=rosterWeek;date.onchange=()=>{if(date.value){rosterWeek=mondayOf(date.value+'T00:00:00Z');searchDirectory();}};label.append(date);controls.append(label);const reports=el('button','Player reports');reports.type='button';reports.onclick=()=>{let picker=results.querySelector('.roster-report-picker');if(picker){picker.remove();return;}picker=el('div');picker.className='roster-report-picker';const select=el('select');select.setAttribute('aria-label','Player for report');for(const p of allPlayers){const option=el('option',p.name);option.value=p.key;select.append(option);}const open=el('button','Open report');open.onclick=()=>showDirectoryProfile(allPlayers.find(p=>String(p.key)===select.value),'reports');picker.append(el('span','Choose a player to chart their actual scores'),select,open);controls.after(picker);};controls.append(reports);results.prepend(controls);players=allPlayers.filter(p=>rosterMatches(p,prefs.filter));
  if(rosterMetric==='donations'){
   results.append(el('p','Weekly donation target: 35,000 points · Missing screenshots stay unrecorded, never zero.'));
   drawRosterViewTools(results,allPlayers,prefs);const table=el('table');table.className='r4-table contacts-table roster-grid';const head=el('tr');for(const text of ['Player','Rank','Hard save','Anticipated leaving 1616','Weekly donations','Minimum','Status'])head.append(el('th',text));table.append(head);
@@ -679,7 +679,7 @@ function renderVsImportEntry(results){
  const reviews=el('button','Review Uploads');reviews.type='button';reviews.onclick=()=>{setScoreTab('uploads');};actions.append(upload,reviews);panel.append(copy,actions);results.append(panel);
 }
 
-import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=score-desk-2';
+import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=score-desk-3';
 const scoreWorkspace=installScoreWorkspace({call,load,openBatch,getContext:()=>({metric:donationsOnly?'donations':'vs',active,dirty,extracting,reviewBusy}),getSummary:()=>issues(draft?.rows||[])});
 function configureScoreWorkspace(enabled){scoreWorkspace.configure(enabled);}
 function setScoreTab(tab){scoreWorkspace.select(tab);}

@@ -54,11 +54,18 @@ export function validateScreenshots(files){
 export async function loadFullPortalRoster(call){
  const members=[];let total=0;
  for(let page=0;page<10;page++){
-  const result=await call({action:'player-search',query:'',browse:true,directoryView:true,page,pageSize:100,alliance:'NvSP',server:'1616',sort:'name'});
+  const result=await call({action:'player-search',query:'',browse:true,directoryView:true,page,pageSize:100,sort:'name',filter:{mode:'all',children:[{field:'alliance',op:'eq',value:'NvSP'},{field:'server',op:'eq',value:'1616'}]}});
   if(!Array.isArray(result?.players)||!Number.isInteger(Number(result.totalCount)))throw Error('The full roster could not be loaded. Retry before matching.');
   total=Number(result.totalCount);members.push(...result.players);
   if(members.length>=total)return portalRoster(members);
   if(!result.players.length)break;
  }
  throw Error('The roster response was incomplete. Retry before matching.');
+}
+
+export function vsRowCandidates(roster,row,browse=false){
+ const names=[...new Set([row.name,...(row.ocrAlternatives||[])].filter(Boolean))],weak=row.ocrWeakAlternatives||[];
+ const pool=vsCandidates(roster,names,browse);if(!weak.length)return pool;
+ const strong=new Map(vsCandidates(roster,names.filter(n=>!weak.includes(n)),true).map(p=>[p.key,p.nameSimilarity]));
+ return pool.map(p=>p.nameSimilarity===1&&strong.get(p.key)!==1?{...p,nameSimilarity:.98,strength:'Low-confidence reading — compare screenshot'}:p);
 }
