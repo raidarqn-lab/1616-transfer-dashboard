@@ -1,4 +1,4 @@
-import {availablePlayer,vsCandidates} from './vs-import-core.mjs?v=score-desk-1';
+import {availablePlayer,vsCandidates} from './vs-import-core.mjs?v=score-desk-2';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 export function openVsPlayerPicker({container,row,roster,getRows,isCurrent,call,onSelect}){
  const box=el('section');box.className='vs-player-picker';box.setAttribute('aria-label','Match Screenshot Player');const head=el('header'),title=el('strong','Match '+(row.name||'Unreadable Name')),close=el('button','Close');close.type='button';close.onclick=()=>box.remove();head.append(title,close);

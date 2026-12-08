@@ -50,3 +50,15 @@ export function validateScreenshots(files){
  if(files.some(f=>!['image/png','image/jpeg'].includes(f.type)||f.size<1||f.size>10*1024*1024))throw Error('Use JPG or PNG screenshots, up to 10 MB each.');
  if(files.reduce((n,f)=>n+f.size,0)>150*1024*1024)throw Error('Keep each upload below 150 MB.');
 }
+// Directory searches are paginated; the default quick-search response is only 30 names.
+export async function loadFullPortalRoster(call){
+ const members=[];let total=0;
+ for(let page=0;page<10;page++){
+  const result=await call({action:'player-search',query:'',browse:true,directoryView:true,page,pageSize:100,alliance:'NvSP',server:'1616',sort:'name'});
+  if(!Array.isArray(result?.players)||!Number.isInteger(Number(result.totalCount)))throw Error('The full roster could not be loaded. Retry before matching.');
+  total=Number(result.totalCount);members.push(...result.players);
+  if(members.length>=total)return portalRoster(members);
+  if(!result.players.length)break;
+ }
+ throw Error('The roster response was incomplete. Retry before matching.');
+}

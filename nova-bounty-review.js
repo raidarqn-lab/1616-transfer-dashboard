@@ -1,7 +1,7 @@
-import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=score-desk-1';
-import {portalRoster,vsCandidates,availablePlayer} from './vs-import-core.mjs?v=score-desk-1';
-import {openVsUpload} from './vs-screenshot-import.mjs?v=score-desk-1';
-import {openVsPlayerPicker} from './vs-player-picker.mjs?v=score-desk-1';
+import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=score-desk-2';
+import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster} from './vs-import-core.mjs?v=score-desk-2';
+import {openVsUpload} from './vs-screenshot-import.mjs?v=score-desk-2';
+import {openVsPlayerPicker} from './vs-player-picker.mjs?v=score-desk-2';
 import {loadPlayerSquads,fetchPlayerPassport} from './player-squads.js?v=blocks-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=roster-sort-2';
@@ -146,9 +146,9 @@ async function loadMatchingRosters(force=false){
  if(matchingRosterState.key===key){if(matchingRosterState.status==='loading')return matchingRosterState.promise;if(!force)return matchingRosterState.status==='ready';}
  const state={key,status:'loading',rosters:[],error:'',promise:null};matchingRosterState=state;candidateCache.clear();
  state.promise=(async()=>{try{
-  const result=isVsReview()?await call({action:'player-search',query:'',browse:true,alliance:'NvSP',server:'1616',sort:'name'}):await call({action:'matching-rosters',batchId:batch.id,selections});
+  const result=isVsReview()?await loadFullPortalRoster(call):await call({action:'matching-rosters',batchId:batch.id,selections});
   if(active!==batch||draft!==review||matchingRosterState!==state||matchingRosterKey()!==key)return false;
-  state.rosters=isVsReview()?[portalRoster(result)]:validateMatchingRosters(result,selections);
+  state.rosters=isVsReview()?[result]:validateMatchingRosters(result,selections);
   if(isVsReview()&&/^VS/.test(batch.bounty)){const weekData=await getWeekOpponent(call,mondayOf(batch.gameDate+'T00:00:00Z'));if(active!==batch||draft!==review||matchingRosterState!==state)return false;state.opponent=weekData.opponent;const opponent=opponentMatchingRoster(weekData);if(opponent)state.rosters.push(opponent);}
   state.status='ready';return true;
  }catch(error){if(matchingRosterState===state){state.status='error';state.error=error.message+' Retry the roster refresh; saved matches are kept.';}return false;
@@ -206,7 +206,7 @@ function renderRows(){
  const group=allianceGroups(draft.rows).find(g=>g.key===allianceGroup(row.alliance));const alliance=el('span',group?.label||row.alliance||'Not detected');alliance.className='r4-alliance-value';alliance.title='Detected: '+row.alliance+'. Edit this alliance for the whole set above.';
  const ready=readyRows.has(row),suggested=assessCandidates(candidateCache.get(candidateKey(row))||[]).candidate;
  const player=el('button');player.append(el('span',row.playerName||(ready?suggested?.name:null)||row.name||'Unnamed player'));const badge=el('span',rowConfirmed(row)?'✓ Confirmed':row.playerKey?'Change player':ready?'✓ Exact match · ready':'⌕ Match player');badge.className=rowConfirmed(row)?'r4-confirmed-badge':'r4-match-prompt';player.append(badge);player.setAttribute('aria-label',(row.playerName||row.name)+' — '+(rowConfirmed(row)?'Confirmed; change match':row.playerKey?'Change match':'Match player'));player.type='button';player.className='r4-inline-player';player.title=row.playerKey?'Linked player — click to change':'Click to match this player';player.disabled=false;player.onclick=()=>selectRow(index);
- const score=editable('Suggested score',formatScore(row.score),value=>{row.score=value.replace(/,/g,'');row.scoreResolved=true;resetConfirmations(row,'scoreChecked');});score.className='r4-inline-field r4-inline-score';
+ const score=editable('Suggested score',formatScore(row.score),value=>{row.score=value.replace(/,/g,'');row.scoreResolved=true;resetConfirmations(row,'scoreChecked');});score.className='r4-inline-field r4-inline-score';score.querySelector('input').setAttribute('aria-label','Score for '+(row.playerName||row.name||'unreadable player'));
  const actions=el('div');actions.className='r4-inline-actions';
  const issue=row.excluded?'Excluded row':unresolvedEvidence(row)?'Resolve the screenshot reading below':!/^\d{1,12}$/.test(row.score)?'Correct the score':!clean(row.alliance)?'Correct the alliance':'';
  const confirm=el('button',rowConfirmed(row)?'✓ Confirmed':'Confirm');confirm.type='button';confirm.disabled=row.excluded||rowConfirmed(row);confirm.title=issue||'Confirm player, alliance and score';confirm.onclick=async()=>{if(!alliancesReady()){confirmAlliancesForMatch(index);return;}if(issue){status(issue+' before confirming this row.');score.querySelector('input')?.focus();return;}if(!row.playerKey){const profile=assessCandidates(candidateCache.get(candidateKey(row))||[]).candidate;if(!profile||Number(profile.nameSimilarity)!==1){selectRow(index);return;}if((!isVsReview()&&String(profile.server)!==String(row.allianceServer))||draft.rows.some(r=>r!==row&&!r.excluded&&r.playerKey===profile.key)){status('This suggestion needs review because its server or another assigned row conflicts.');selectRow(index);return;}row.playerKey=profile.key;row.playerName=profile.name;row.playerAlliance=profile.alliance||'';profileCache.set(profile.key,profile);}if(group&&group.key!=='unknown')row.alliance=group.label;row.playerChecked=row.allianceChecked=row.scoreChecked=true;markChanged();renderRows();status('Saving confirmed row…');try{if(await saveDraft())status(dirty?'Confirmed row saved. Newer edits still need saving.':'✓ '+(row.playerName||row.name)+' confirmed and draft saved.');}catch(error){status('Row is checked but could not be saved. '+error.message+' Use Save review draft to retry.');}};
@@ -235,7 +235,7 @@ function renderRows(){
  }
  match.append(alliance,playerCell,score);line.append(evidence,match,actions);data.append(line,details);tr.append(data);tbody.append(tr);
  });
- if(!visible){const tr=el('tr'),td=el('td',draft.rows.length?'No rows match this filter.':'Choose Read & Match Screenshots to begin.');tr.append(td);tbody.append(tr);}renderLaneEvidence();renderSummary();
+ if(!visible){const tr=el('tr'),td=el('td',draft.rows.length?'No rows need attention on this page. Choose another screenshot or turn off the filter.':'Choose Read & Match Screenshots to begin.');tr.append(td);tbody.append(tr);}renderLaneEvidence();renderSummary();
 }
 
 function profileLine(label,value){const p=el('p');p.append(el('strong',`${label}: `),document.createTextNode(clean(value)||'Unknown'));return p;}
@@ -455,7 +455,8 @@ function drawRosterViewTools(results,players,prefs,config={}){
  const fields=config.columns|| (rosterMetric==='vs'?['Player','Rank','Hard save','Anticipated leaving 1616','Mon','Tue','Wed','Thu','Fri','Sat','Weekly total']:['Player','Rank','Hard save','Anticipated leaving 1616','Weekly donations','Minimum','Status']);const colOptions=el('div');colOptions.className='view-column-options';for(const label of [...fields,...(config.columns?[]:rosterExtras.map(x=>x[0]))]){const wrap=el('label'),input=el('input');input.type='checkbox';input.checked=!prefs.hidden.includes(label);input.disabled=label==='Player'||label==='Player name';input.setAttribute('role','switch');input.setAttribute('aria-label',label);input.onchange=()=>{prefs.hidden=input.checked?prefs.hidden.filter(x=>x!==label):[...new Set([...prefs.hidden,label])];save(prefs);applyRosterVisibility(results,prefs);};wrap.append(input,document.createTextNode(label));colOptions.append(wrap);}columns.append(colOptions);reset.type='button';reset.onclick=()=>{if(config.reset){config.reset();return;}try{localStorage.removeItem(viewStorageKey(rosterMetric));}catch{}redraw();};tools.append(filters,columns,reset);const count=el('small',config.count??`${players.filter(p=>rosterMatches(p,prefs.filter)).length} of ${players.length} players`);count.className='view-count';count.title='Filters and columns are saved only for your view on this browser.';tools.append(count);results.append(tools);
 }
 function applyRosterVisibility(results,prefs){results.querySelectorAll('[data-roster-column]').forEach(cell=>cell.hidden=prefs.hidden.includes(cell.dataset.rosterColumn));}
-function finishRosterTable(table,players,results,prefs){const heads=Array.from(table.querySelectorAll('th'));for(const th of heads)th.dataset.rosterColumn=th.firstChild?.textContent||th.textContent;const header=table.querySelector('tr');for(const [label] of rosterExtras){const th=el('th',label);th.dataset.rosterColumn=label;header.append(th);}const labels=Array.from(header.children).map(th=>th.dataset.rosterColumn);Array.from(table.querySelectorAll('tr')).slice(1).forEach((row,index)=>{const player=players[index];for(const [label,key] of rosterExtras)row.append(el('td',player[key]==null?'—':key==='kills'?formatScore(player[key]):player[key]));Array.from(row.children).forEach((cell,i)=>cell.dataset.rosterColumn=labels[i]);});const scroll=el('div');scroll.className='score-table-scroll';scroll.tabIndex=0;scroll.setAttribute('aria-label','Player scores; scroll horizontally for more days');scroll.append(table);results.append(scroll);applyRosterVisibility(results,prefs);}
+function finishRosterTable(table,players,results,prefs){const heads=Array.from(table.querySelectorAll('th'));for(const th of heads)th.dataset.rosterColumn=th.firstChild?.textContent||th.textContent;const header=table.querySelector('tr');for(const [label] of rosterExtras){const th=el('th',label);th.dataset.rosterColumn=label;header.append(th);}const labels=Array.from(header.children).map(th=>th.dataset.rosterColumn);Array.from(table.querySelectorAll('tr')).slice(1).forEach((row,index)=>{const player=players[index];for(const [label,key] of rosterExtras)row.append(el('td',player[key]==null?'—':key==='kills'?formatScore(player[key]):player[key]));Array.from(row.children).forEach((cell,i)=>cell.dataset.rosterColumn=labels[i]);});Array.from(header.children).forEach((th,col)=>{const label=th.textContent,button=el('button');button.className='score-sort';button.type='button';button.setAttribute('aria-label','Sort by '+label);while(th.firstChild)button.append(th.firstChild);button.append(el('span',' ↕'));th.append(button);let descending=col!==0;button.onclick=()=>{const rows=[...table.querySelectorAll('tr')].filter(r=>r!==header),parent=rows[0]?.parentElement;if(!parent)return;table.querySelectorAll('th').forEach(h=>h.removeAttribute('aria-sort'));th.setAttribute('aria-sort',descending?'descending':'ascending');rows.sort((a,b)=>{const av=a.children[col]?.textContent.trim()||'',bv=b.children[col]?.textContent.trim()||'',an=Number(av.replaceAll(',','')),bn=Number(bv.replaceAll(',',''));const result=av&&bv&&Number.isFinite(an)&&Number.isFinite(bn)?an-bn:av.localeCompare(bv,undefined,{numeric:true});return descending?-result:result;});rows.forEach(r=>parent.append(r));descending=!descending;};});
+ const scroll=el('div');scroll.className='score-table-scroll';scroll.tabIndex=0;scroll.setAttribute('aria-label','Player scores; scroll horizontally for more days');scroll.append(table);results.append(scroll);applyRosterVisibility(results,prefs);}
 
 function drawRoster(players,results){
  rosterMetric=donationsOnly?'donations':duelOnly?'vs':'members';
@@ -532,8 +533,8 @@ async function openBatch(batch){
  if(dirty&&!confirm('Discard unsaved review changes?'))return;
  const request=++openRequest;
  try{
-  const data=await call({action:'review-draft',batchId:batch.id});if(request!==openRequest)return;matchingRequest++;matchingRosterState={key:'',status:'idle',rosters:[],error:'',promise:null};candidateCache.clear();profileCache.clear();active=batch;draft={...data,...(batch.id.startsWith('staff-')?{rewardEligible:false}:{}),rows:(data.rows||[]).map(normalizeRow)};dirty=false;selected=-1;currentPage=draft.rows[0]?.page||1;$('workspace').hidden=false;$('workspace').classList.toggle('score-review-work',isVsReview());
-  $('bounty-points').value=isVsReview()?'0':String(data.rewardPoints??10);if(isVsReview()&&Number(data.rewardPoints??10)!==0)dirty=true;$('bounty-points-code').textContent=batch.bounty;
+  const data=await call({action:'review-draft',batchId:batch.id});if(request!==openRequest)return;matchingRequest++;matchingRosterState={key:'',status:'idle',rosters:[],error:'',promise:null};candidateCache.clear();profileCache.clear();active=batch;draft={...data,...(batch.id.startsWith('staff-')?{rewardEligible:false}:{}),rows:(data.rows||[]).map(normalizeRow)};dirty=false;selected=-1;currentPage=draft.rows[0]?.page||1;$('workspace').hidden=false;document.querySelector('.r4-layout').classList.remove('r4-show-queue');$('lane-queue-toggle').textContent='Show Upload Queue';$('workspace').classList.toggle('score-review-work',isVsReview());
+  $('bounty-points').value=String(data.rewardPoints??10);$('bounty-points-code').textContent=batch.bounty;
   document.querySelectorAll('.final-check').forEach(input=>input.checked=false);$('review-note').value=data.reviewNote||'';
   $('batch-title').textContent=/^VSD/.test(batch.bounty)?'Daily Alliance Duel leaderboard':/^VSW/.test(batch.bounty)?'Weekly Alliance Duel leaderboard':/^DN/.test(batch.bounty)?'Alliance donations':'Bounty evidence review';$('batch-meta').textContent=`${batch.gameDate} · ${batch.fileCount} uploaded screenshots · Submitted by ${batch.profileName||'Member'}`;
   $('evidence-title').textContent=`${batch.bounty} · ${batch.gameDate}`;$('evidence-meta').textContent=`${batch.fileCount} screenshots · ${batch.profileName||'Member'}`;$('evidence-code').textContent=batch.bounty;
@@ -579,10 +580,11 @@ $('extract').onclick=async()=>{
  extracting=true;$('extract').disabled=true;const suggestions=[];let ocr,readingPage=0;const batch=active,reviewDraft=draft,emptyPages=[];$('extract-status').textContent='Loading OCR engine and language files. The first run may take longer…';
  try{
   ocr=await createLeaderboardOcr((stage,percent)=>{$('extract-status').textContent=readingPage?`Reading screenshot ${readingPage} of ${batch.fileCount} · ${stage} ${percent}% · ${suggestions.length} rows found`:`Preparing OCR · ${stage} ${percent}%`;});
+  const opponent=/^VS/.test(batch.bounty)?(await getWeekOpponent(call,mondayOf(batch.gameDate+'T00:00:00Z'))).opponent:null;
   for(let page=1;page<=batch.fileCount;page++){
    if(active!==batch||draft!==reviewDraft)throw Error('The selected submission changed. Return to this submission to continue.');
    readingPage=page;$('extract-status').textContent=`Reading screenshot ${page} of ${batch.fileCount} · ${suggestions.length} rows found…`;
-   const opponent=/^VS/.test(batch.bounty)?(await getWeekOpponent(call,mondayOf(batch.gameDate+'T00:00:00Z'))).opponent:null;const rows=await ocr.read(await evidenceUrl(page,batch.id),page);if(!rows.length)emptyPages.push(page);
+   const rows=await ocr.read(await evidenceUrl(page,batch.id),page);if(!rows.length)emptyPages.push(page);
    suggestions.push(...rows.map(normalizeRow).map(r=>isVsReview()?{...r,alliance:r.alliance||'NvSP',allianceServer:r.allianceServer||(allianceGroup(r.alliance||'NvSP')==='nvsp'?'1616':opponent&&allianceGroup(r.alliance)===allianceGroup(opponent.tag)?String(opponent.server):''),allianceSet:allianceGroup(r.alliance||'NvSP')==='nvsp'||!!opponent&&allianceGroup(r.alliance)===allianceGroup(opponent.tag)}:r));
    // Reread results stay separate until every requested page has finished.
   }
@@ -602,6 +604,7 @@ $('preview').onclick=showPreview;$('decision-preview').onclick=showPreview;$('cl
 document.querySelectorAll('.final-check').forEach(input=>input.onchange=renderDecision);
 $('approve-review').onclick=async()=>{
  if(!decisionReady()||!confirm('Publish these checked scores to player histories and file the screenshots in Google Drive?'))return;
+ if(isVsReview()){$('bounty-points').value='0';dirty=true;}
  const batch=active,reviewDraft=draft;reviewBusy=true;const button=$('approve-review');button.disabled=true;$('workspace').inert=true;
  try{
   if(dirty)await saveDraft();if(active!==batch||draft!==reviewDraft||dirty)throw Error('Save all current edits before approval.');
@@ -667,7 +670,7 @@ readingTools.append(readingToolsTitle,readingToolsBody);$('extract').closest('.r
 $('extract').textContent='Read & match screenshots';
 const readingToolsStyle=el('style');readingToolsStyle.textContent='.r4-reading-tools{flex-basis:100%;margin-top:6px;border-top:1px solid #284854;padding-top:12px}.r4-reading-tools>summary{display:list-item;cursor:pointer;color:#9dbbc6;font-size:13px;font-weight:600;list-style-position:inside;padding:8px 0}.r4-reading-tools>summary:focus-visible{outline:2px solid #04d3dc;outline-offset:3px}.r4-reading-tools-body{display:flex;flex-wrap:wrap;gap:10px;padding:8px 0}.r4-reading-tools-body p{flex-basis:100%;margin:0 0 4px;color:#9dbbc6;font-size:13px}.r4-reading-tools-body button{font-size:13px;padding:9px 13px}';document.head.append(readingToolsStyle);
 
-$('lane-queue-toggle').onclick=()=>{const layout=document.querySelector('.r4-layout');const shown=layout.classList.toggle('r4-show-queue');$('lane-queue-toggle').textContent=shown?'Hide review queue':'Show review queue';};
+$('lane-queue-toggle').onclick=()=>{const layout=document.querySelector('.r4-layout');const shown=layout.classList.toggle('r4-show-queue');$('lane-queue-toggle').textContent=shown?'Hide Upload Queue':'Show Upload Queue';};
 
 window.addEventListener('nova-roster-imported',()=>{directoryCache.clear();profileCache.clear();if(location.hash==='#roster')searchDirectory();});
 
@@ -676,7 +679,7 @@ function renderVsImportEntry(results){
  const reviews=el('button','Review Uploads');reviews.type='button';reviews.onclick=()=>{setScoreTab('uploads');};actions.append(upload,reviews);panel.append(copy,actions);results.append(panel);
 }
 
-import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=score-desk-1';
+import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=score-desk-2';
 const scoreWorkspace=installScoreWorkspace({call,load,openBatch,getContext:()=>({metric:donationsOnly?'donations':'vs',active,dirty,extracting,reviewBusy}),getSummary:()=>issues(draft?.rows||[])});
 function configureScoreWorkspace(enabled){scoreWorkspace.configure(enabled);}
 function setScoreTab(tab){scoreWorkspace.select(tab);}

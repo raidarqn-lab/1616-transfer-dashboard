@@ -1,4 +1,4 @@
-import {vsReference,validateScreenshots} from './vs-import-core.mjs?v=score-desk-1';
+import {vsReference,validateScreenshots} from './vs-import-core.mjs?v=score-desk-2';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 export function openVsUpload({week,metric="vs",call,upload,onReady}){
  const donations=metric==='donations',subject=donations?'Alliance Donations':'Alliance Duel / VS';
