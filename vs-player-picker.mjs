@@ -1,17 +1,26 @@
 import {availablePlayer,vsCandidates,vsRowCandidates} from './vs-import-core.mjs?v=auto-roster-3';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
-export function openVsPlayerPicker({container,row,roster,getCandidates,getRows,isCurrent,call,onSelect}){
- const box=el('section');box.className='vs-player-picker';box.setAttribute('aria-label','Match Screenshot Player');const head=el('header'),title=el('strong','Match '+(row.name||'Unreadable Name')),close=el('button','Close');close.type='button';close.onclick=()=>box.remove();head.append(title,close);
- const input=el('input');input.type='search';input.placeholder='Name, alias, previous name or player ID';input.setAttribute('aria-label','Search player to match');input.value=row.name||'';
- const tabs=el('div');tabs.className='vs-picker-tabs';const matches=el('button','Closest Matches'),unused=el('button','Unmatched Roster'),all=el('button','Full Roster'),search=el('button','Search All Players');for(const b of [matches,unused,all,search]){b.type='button';tabs.append(b);}const info=el('p');info.setAttribute('role','status');const list=el('div');list.className='vs-player-options';box.append(head,input,tabs,info,list);container.append(box);
- let mode='suggested',request=0,timer;
- async function render(){const ticket=++request;list.replaceChildren();[matches,unused,all,search].forEach((b,i)=>b.setAttribute('aria-pressed',String(['suggested','unused','all','search'][i]===mode)));
- try{if(!isCurrent())throw Error('This review changed. Reopen the row.');let pool;
- if(mode==='search'){if(input.value.trim().length<2){info.textContent='Enter at least two characters to search all player records.';return;}info.textContent='Searching player records…';const result=await call({action:'player-search',query:input.value.trim(),browse:true,directoryView:true,page:0,pageSize:50,sort:'name'});if(ticket!==request||!box.isConnected||!isCurrent())return;if(!Array.isArray(result.players))throw Error('Player search unavailable. Retry.');pool=result.players;}
- else{pool=getCandidates?getCandidates({query:mode==='suggested'&&input.value===(row.name||'')?undefined:input.value,browse:mode!=='suggested'}):mode==='suggested'&&input.value===(row.name||'')?vsRowCandidates(roster,row):vsCandidates(roster,[input.value],mode!=='suggested');if(mode==='unused')pool=pool.filter(p=>availablePlayer(p,getRows(),row));}
- info.textContent=mode==='search'?'All player records · Select the account that appears in the screenshot.':pool.length+' '+roster.tag+' roster options · Closest names first, including aliases and previous names.';
- if(!pool.length)list.append(el('p',mode==='suggested'?'No roster names are available. Try Search All Players.':'No players found. Try another name or player ID.'));
- for(const p of pool){const card=el('article'),name=el('strong',p.name||'Unnamed'),meta=el('small',[p.alliance||'No alliance','Server '+(p.server||'—'),p.sourceUid||p.uid||''].filter(Boolean).join(' · '));name.dir='auto';card.append(name,meta);if(mode==='suggested')card.append(el('small',p.nameSimilarity===1?'Exact name':p.nameSimilarity>=.8?'Close name · compare screenshot':'Possible name · check carefully'));if(p.matchedName&&p.matchedName!==p.name)card.append(el('small','Matched Name: '+p.matchedName));const available=availablePlayer(p,getRows(),row),pick=el('button',available?'Select Player':'Already Matched');pick.type='button';pick.disabled=!available;pick.setAttribute('aria-label','Select '+p.name);pick.onclick=()=>{if(!isCurrent()||!availablePlayer(p,getRows(),row)){info.textContent='This player was matched elsewhere. Choose another.';return;}onSelect(p,mode==='search');box.remove();};card.append(pick);list.append(card);}
- }catch(e){if(ticket===request)info.textContent=e.message;}}
- input.oninput=()=>{clearTimeout(timer);request++;if(mode!=='search')mode='suggested';timer=setTimeout(render,mode==='search'?250:50);};matches.onclick=()=>{mode='suggested';render();};unused.onclick=()=>{mode='unused';render();};all.onclick=()=>{mode='all';render();};search.onclick=()=>{mode='search';render();};render();input.focus({preventScroll:true});return box;
+export function openVsPlayerPicker({container,row,roster,getCandidates,getRows,isCurrent,call,onSelect,onClose=()=>{}}){
+ const box=el('section');box.className='vs-player-picker score-simple-picker';box.setAttribute('aria-label','Find Player');
+ const head=el('header'),title=el('strong','Choose the player'),close=el('button','Close');close.type='button';close.onclick=()=>{box.remove();onClose();};head.append(title,close);
+ const input=el('input');input.type='search';input.placeholder='Search name, nickname, previous name or player ID';input.setAttribute('aria-label','Find player by name or player ID');input.autocomplete='off';
+ const info=el('p');info.className='score-picker-status';info.setAttribute('role','status');
+ const list=el('div');list.className='vs-player-options';box.append(head,input,info,list);container.append(box);
+ let request=0,timer;
+ function option(p,external){const available=availablePlayer(p,getRows(),row);if(!available)return null;
+  const pick=el('button');pick.type='button';pick.className='score-player-option';pick.setAttribute('aria-label','Select '+p.name);const identity=el('span');identity.append(el('strong',p.name||'Unnamed'),el('small',[p.alliance||'No alliance','Server '+(p.server||'—'),p.matchedName&&p.matchedName!==p.name?'Also known as '+p.matchedName:''].filter(Boolean).join(' · ')));pick.append(identity,el('span','Select →'));
+  pick.onclick=()=>{if(!isCurrent()||!availablePlayer(p,getRows(),row)){info.textContent='This player has already been matched. Choose another.';render();return;}onSelect(p,external);box.remove();};return pick;
+ }
+ function section(label,people,external){const items=people.map(p=>option(p,external)).filter(Boolean);if(!items.length)return;const group=el('div');group.className='score-player-group';group.append(el('small',label),...items);list.append(group);}
+ async function render(){const ticket=++request;list.replaceChildren();if(!isCurrent())return;
+  const query=input.value.trim(),pool=getCandidates?getCandidates({query:query||undefined,browse:true}):query?vsCandidates(roster,[query],true):vsRowCandidates(roster,row,true);
+  const candidates=pool.filter(p=>availablePlayer(p,getRows(),row)&&(!query||p.nameSimilarity>=.3||String(p.uid||p.sourceUid||'').includes(query))).slice(0,6);
+  section(query?'Alliance Roster':'Closest Available Matches',candidates,false);
+  info.textContent=query.length>=2?'Searching player records…':'Select a name to save the match. Type to search all player records.';
+  if(query.length<2){if(query&&!candidates.length)info.textContent='Type at least two characters to search.';return;}
+  try{const result=await call({action:'player-search',query,browse:true,directoryView:true,page:0,pageSize:30,sort:'name'});if(ticket!==request||!box.isConnected||!isCurrent())return;if(!Array.isArray(result.players))throw Error('Player search unavailable.');const used=new Set(candidates.map(p=>p.key));const other=result.players.filter(p=>!used.has(p.key)&&availablePlayer(p,getRows(),row)).slice(0,8);section('Other Player Records',other,true);info.textContent=list.children.length?'Select a name to save the match.':'No available player found. Try a previous name or player ID.';}catch(e){if(ticket===request&&box.isConnected)info.textContent='Roster matches are available. Other player records could not load; type again to retry.';}
+ }
+ input.oninput=()=>{clearTimeout(timer);request++;timer=setTimeout(render,220);};
+ box.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close.click();}if(event.key==='ArrowDown'&&event.target===input){event.preventDefault();list.querySelector('button')?.focus();}});
+ render();input.focus({preventScroll:true});return box;
 }

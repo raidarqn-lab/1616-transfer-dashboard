@@ -1,9 +1,11 @@
+import {visibleReviewRows,reviewOverview} from './score-review-core.mjs?v=continuous-1';
+import {createScoreEvidenceDeck} from './score-review-evidence.mjs?v=continuous-1';
 import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore} from './vs-auto-match.mjs?v=auto-roster-3';
 import {mountVsComparison,matchesScoreSearch} from './vs-comparison.mjs?v=dashboard-1';
 import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=dashboard-1';
 import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=auto-roster-3';
 import {openVsUpload} from './vs-screenshot-import.mjs?v=score-desk-4';
-import {openVsPlayerPicker} from './vs-player-picker.mjs?v=auto-roster-3';
+import {openVsPlayerPicker} from './vs-player-picker.mjs?v=continuous-1';
 import {loadPlayerSquads,fetchPlayerPassport} from './player-squads.js?v=blocks-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=roster-sort-2';
@@ -29,7 +31,7 @@ import {createLeaderboardOcr} from './nova-bounty-ocr.js?v=full-names-20261207';
 const $=id=>document.getElementById(id);
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
 const clean=value=>String(value??'').trim();
-const status=message=>$('status').textContent=message;
+const status=message=>{const node=$('status');node.textContent=message;node.dataset.reviewError=String(/could not|unable|failed|not saved|stopped|unavailable|retry|error/i.test(message));};
 const profileCache=new Map();
 let onlyAttention=false;
 let active=null,draft=null,dirty=false,selected=-1,currentPage=1,extracting=false,reviewBusy=false;
@@ -77,7 +79,8 @@ function renderDecision(){
  const unread=active?Array.from({length:active.fileCount},(_,i)=>i+1).filter(p=>!pageRows(p).length):[];
  $('decision-help').textContent=isVsReview()&&unread.length?'Read the remaining '+unread.length+' screenshot'+(unread.length===1?'':'s')+' before publishing.':ready?'Ready to save both alliances’ player histories and publish the NvSP leaderboard.':isVsReview()?'Resolve the remaining exceptions, then publish the matched scores.':'Confirm every included row, screenshot and final review check before publishing.';
 }
-function markChanged(){dirty=true;renderSummary();renderPages();}
+let scoreSaveTimer;
+function markChanged(){dirty=true;renderSummary();renderPages();if(isVsReview()&&!extracting&&!reviewBusy){clearTimeout(scoreSaveTimer);const batch=active,review=draft;scoreSaveTimer=setTimeout(async()=>{if(active!==batch||draft!==review||!dirty)return;try{await saveDraft();status('Changes saved automatically.');}catch(error){status('Changes could not be saved. '+error.message+' Open Advanced Tools and choose Save to retry.');}},650);}}
 function resetConfirmations(row,...keys){for(const key of keys)row[key]=false;}
 function formatScore(value){if(value==null||String(value).trim()==='')return '';const number=Number(String(value).replace(/,/g,''));return Number.isFinite(number)?number.toLocaleString():clean(value);}
 
@@ -113,9 +116,14 @@ function renderSummary(){
  const report=issues(draft.rows),reviewed=Array.from({length:active.fileCount},(_,index)=>index+1).filter(pageConfirmed).length;
  $('counts').textContent=isVsReview()?`${report.included.length-report.pending} ready · ${report.pending} need review · ${draft.rows.filter(r=>r.matchSource==='automatic-roster'&&!r.excluded).length} auto-matched · ${draft.rows.filter(r=>r.autoDuplicate&&r.excluded).length} repeated rows grouped`:`${draft.rows.length} suggested rows · ${report.included.length} included · ${report.unmatched} unmatched · ${report.pending} awaiting confirmation · ${report.duplicates} duplicate conflicts`;
  if(isVsReview()){
-  const counts=$('counts');counts.replaceChildren();counts.className='r4-wide score-review-metrics';
-  for(const [label,value]of [['Ready',report.included.length-report.pending],['Need Review',report.pending],['Auto-Matched',draft.rows.filter(r=>r.matchSource==='automatic-roster'&&!r.excluded).length],['Repeated Rows',draft.rows.filter(r=>r.autoDuplicate&&r.excluded).length]]){const item=el('span');item.append(el('b',String(value)),el('small',label));counts.append(item);}
-  const progress=el('progress');progress.max=Math.max(report.included.length,1);progress.value=report.included.length-report.pending;progress.setAttribute('aria-label','Rows ready to publish');counts.append(progress);
+  const counts=$('counts');counts.replaceChildren();counts.className='r4-wide score-review-metrics score-simple-progress';
+  const badge=el('strong',draft.rows.length?(report.pending+' Left'):'Ready to Read');counts.append(badge);
+  const progress=el('progress');progress.max=Math.max(report.included.length,1);progress.value=report.included.length-report.pending;progress.setAttribute('aria-label',(report.included.length-report.pending)+' of '+report.included.length+' rows ready');counts.append(progress);
+  $('batch-title').textContent=report.pending?'Match the Players':draft.rows.length?'Ready to Publish':'Review Screenshots';
+  $('batch-meta').textContent=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(active.gameDate+'T12:00:00Z'))+' · '+active.fileCount+' screenshots';
+  $('extract').hidden=!!draft.rows.length;
+  $('extract-status').hidden=!!draft.rows.length&&!extracting;
+  const saved=$('score-save-state');if(saved)saved.textContent=dirty?'Saving changes…':'All changes saved';
   document.querySelector('.r4-data h2').textContent=onlyAttention?'Needs Review':'All Rows';
   $('score-needs-review').textContent='Needs Review'+(report.pending?' · '+report.pending:'');
   document.querySelector('.r4-page-action-bar').hidden=true;
@@ -132,6 +140,7 @@ function renderSummary(){
 }
 
 async function evidence(page){
+ if(isVsReview())return;
  const batch=active,request=++imageRequest;
  const current=()=>request===imageRequest&&active===batch&&currentPage===page;
  $('image').replaceChildren();$('image-status').textContent=`Loading page ${page}…`;
@@ -148,6 +157,7 @@ async function evidenceUrl(page,batchId=active?.id){return (await call({action:'
 function renderPages(){
  const pages=$('pages');pages.replaceChildren();
  if(!active)return;
+ if(isVsReview()){pages.hidden=true;return;}pages.hidden=false;
  for(let page=1;page<=active.fileCount;page++){
   if(isVsReview()&&onlyAttention&&draft?.rows?.length&&pageConfirmed(page)&&page!==currentPage)continue;
   const button=el('button',`Page ${page}`),indicator=el('span',pageConfirmed(page)?'✓':'●');
@@ -194,7 +204,7 @@ async function suggestPageMatches({jump=false}={}){
   for(const row of draft.rows.filter(r=>!r.excluded&&!rowConfirmed(r)))candidateCache.set(candidateKey(row),candidatesWithinRoster(row));
   if(jump&&onlyAttention){const first=draft.rows.find(r=>!r.excluded&&!rowConfirmed(r));if(first&&first.page!==currentPage){currentPage=first.page;selected=-1;evidence(currentPage);}}
   if(result.changed)markChanged();renderPages();renderRows();
-  const remaining=issues(draft.rows).pending;$('extract-status').textContent=draft.rows.length?`${remaining?remaining+' items need review.':'All detected rows are matched.'} Clear roster matches are accepted automatically; use All Rows to inspect them.`:'Both roster lists are ready. Choose Read & Match Screenshots to begin.';
+  const remaining=issues(draft.rows).pending;$('extract-status').textContent=draft.rows.length?`${remaining?remaining+' items need review.':'All detected rows are matched.'} Clear roster matches are accepted automatically; use All Rows to inspect them.`:'Read the screenshots to find player names and scores.';
   if(result.changed){try{await saveDraft();status('Roster matches saved. '+remaining+' items need review. Scores are not published yet.');}catch(error){status('Matches are ready but could not be saved: '+error.message+' Use Save review draft to retry.');}}
   return;
  }
@@ -224,7 +234,9 @@ function editable(label,value,onchange,type='text'){
  const wrapper=el('label',label),input=el('input');input.type=type;input.value=value??'';input.onclick=event=>event.stopPropagation();
  input.oninput=()=>{onchange(input.value);markChanged();};input.onblur=()=>renderRows();wrapper.append(input);return wrapper;
 }
+const scoreEvidence=createScoreEvidenceDeck({loadUrl:(page,batch)=>evidenceUrl(page,batch)});
 function renderLaneEvidence(){
+ if(isVsReview()&&active&&draft){scoreEvidence.observe({batchId:active.id,holders:document.querySelectorAll('.r4-lane-evidence[data-row]'),getRow:holder=>draft.rows[Number(holder.dataset.row)],getPageRows:page=>pageRows(page)});return;}
  const candidate=$('image')?.querySelector('img'),image=candidate?.dataset.batch===active?.id&&candidate?.dataset.page===String(currentPage)?candidate:null;
  for(const holder of document.querySelectorAll('.r4-lane-evidence[data-row]')){
   const row=draft?.rows[Number(holder.dataset.row)];if(!row||row.page!==currentPage)continue;
@@ -233,11 +245,11 @@ function renderLaneEvidence(){
 }
 function renderRows(){
  if($('rows')?.contains(document.activeElement)&&document.activeElement?.tagName==='INPUT'){renderSummary();return;}
- const tbody=$('rows'),editor=$('editor');if(editor&&tbody.contains(editor)){tbody.closest('.r4-data').append(editor);editor.hidden=true;}tbody.replaceChildren();if(!draft)return;
+ const tbody=$('rows'),anchor=isVsReview()?[...tbody.querySelectorAll('tr[data-row]')].filter(tr=>tr.getBoundingClientRect().bottom>90).map(tr=>({index:tr.dataset.row,top:tr.getBoundingClientRect().top})):[],editor=$('editor');if(editor&&tbody.contains(editor)){tbody.closest('.r4-data').append(editor);editor.hidden=true;}tbody.replaceChildren();if(!draft)return;
  const readyRows=new Set(planPageConfirmation(pageRows(),draft.rows,r=>candidateCache.get(candidateKey(r)),rowConfirmed).ready.map(item=>item.row));
- const query=$('filter').value.toLowerCase();let visible=0;
+ const query=$('filter').value.toLowerCase(),continuous=isVsReview(),visibleSet=continuous?new Set(visibleReviewRows(draft.rows,{onlyAttention,query})):null;let visible=0;
  draft.rows.forEach((row,index)=>{
- if(row.page!==currentPage||(onlyAttention&&(rowConfirmed(row)||row.excluded))||query&&!`${row.name} ${row.alliance} ${row.playerName}`.toLowerCase().includes(query))return;visible++;
+ if(continuous?!visibleSet.has(row):row.page!==currentPage||(onlyAttention&&(rowConfirmed(row)||row.excluded))||query&&!`${row.name} ${row.alliance} ${row.playerName}`.toLowerCase().includes(query))return;visible++;
  const tr=el('tr');tr.dataset.row=String(index);tr.className=`${rowConfirmed(row)?'confirmed':'pending'}${index===selected?' selected':''}${row.excluded?' excluded-row':''}`;
  const data=el('td'),line=el('div');line.className='r4-single-row';
  const group=allianceGroups(draft.rows).find(g=>g.key===allianceGroup(row.alliance));const alliance=el('span',group?.label||row.alliance||'Not detected');alliance.className='r4-alliance-value';alliance.title='Detected: '+row.alliance+'. Edit this alliance for the whole set above.';
@@ -248,7 +260,7 @@ function renderRows(){
  const issue=row.excluded?'Excluded row':isVsReview()&&conflictingScoreRows(draft.rows).has(row)?'Conflicting duplicate player or leaderboard position':unresolvedEvidence(row)?'Resolve the screenshot reading below':!/^\d{1,12}$/.test(row.score)?'Correct the score':!clean(row.alliance)?'Correct the alliance':'';
  const confirm=el('button',rowConfirmed(row)?'✓ Confirmed':'Confirm');confirm.type='button';confirm.disabled=row.excluded||rowConfirmed(row);confirm.title=issue||'Confirm player, alliance and score';confirm.onclick=async()=>{if(!isVsReview()&&!alliancesReady()){confirmAlliancesForMatch(index);return;}if(issue){status(issue+' before confirming this row.');score.querySelector('input')?.focus();return;}if(!row.playerKey){const profile=assessCandidates(candidateCache.get(candidateKey(row))||[]).candidate;if(!profile||Number(profile.nameSimilarity)!==1){selectRow(index);return;}if((!isVsReview()&&String(profile.server)!==String(row.allianceServer))||draft.rows.some(r=>r!==row&&!r.excluded&&r.playerKey===profile.key)){status('This suggestion needs review because its server or another assigned row conflicts.');selectRow(index);return;}row.playerKey=profile.key;row.playerName=profile.name;row.playerAlliance=profile.alliance||'';profileCache.set(profile.key,profile);}if(isVsReview()){const profile=candidatesWithinRoster(row,{browse:true}).find(p=>p.key===row.playerKey);if(profile)acceptSelectedScorePlayer(row,profile);}if(group&&group.key!=='unknown')row.alliance=group.label;row.playerChecked=row.allianceChecked=row.scoreChecked=true;markChanged();renderRows();status('Saving confirmed row…');try{if(await saveDraft())status(dirty?'Confirmed row saved. Newer edits still need saving.':'✓ '+(row.playerName||row.name)+' confirmed and draft saved.');}catch(error){status('Row is checked but could not be saved. '+error.message+' Use Save review draft to retry.');}};
  const more=el('button','Details');more.type='button';more.setAttribute('aria-expanded','false');
- const details=el('div');details.className='r4-inline-details';details.hidden=true;more.onclick=()=>{details.hidden=!details.hidden;more.setAttribute('aria-expanded',String(!details.hidden));};
+ const details=el('div');details.className='r4-inline-details';details.hidden=true;more.onclick=()=>{if(isVsReview())currentPage=row.page;details.hidden=!details.hidden;more.setAttribute('aria-expanded',String(!details.hidden));};
  details.append(el('p',issue||'Player, alliance and score are ready to confirm.'));
  if(!isVsReview()&&unresolvedEvidence(row)){details.hidden=false;more.setAttribute('aria-expanded','true');}
  if(row.ocrScoreConflict&&!row.scoreResolved){details.append(el('p','The readers disagree about the score. Compare the original and choose a value, or type a correction above.'));for(const value of [...new Set([row.score,...(row.ocrScoreAlternatives||[])])]){const use=el('button','Use '+formatScore(value));use.onclick=()=>{row.score=value;row.scoreResolved=true;row.scoreChecked=false;markChanged();renderRows();};details.append(use);}}
@@ -260,21 +272,16 @@ function renderRows(){
  const editName=editable('Screenshot name',row.name,value=>{row.name=value;row.autoMatchBlocked=true;resetConfirmations(row,'playerChecked');});details.append(editName);
 
  const exclude=el('button',row.excluded?'Include row':'Exclude duplicate / pinned row');exclude.type='button';exclude.onclick=()=>{row.excluded=!row.excluded;markChanged();renderRows();};details.append(exclude);
- if(!row.playerKey){const candidates=candidateCache.get(candidateKey(row))||[];for(const profile of candidates){const pick=el('button','Use '+profile.name+' · '+profile.alliance+' · '+profile.strength);pick.type='button';pick.onclick=()=>attachCandidate(row,profile);details.append(pick);}}
+ if(!row.playerKey&&!isVsReview()){const candidates=candidateCache.get(candidateKey(row))||[];for(const profile of candidates){const pick=el('button','Use '+profile.name+' · '+profile.alliance+' · '+profile.strength);pick.type='button';pick.onclick=()=>attachCandidate(row,profile);details.append(pick);}}
  const state=el('span',row.excluded?'Excluded':rowConfirmed(row)?'✓ Confirmed':!alliancesReady()?'Confirm alliances to start':row.playerKey||ready?'Ready to confirm':'Needs a match');state.className='r4-row-state '+(rowConfirmed(row)?'is-confirmed':row.playerKey||ready?'is-ready':'is-unmatched');state.setAttribute('role','status');const undo=el('button','Undo');undo.type='button';undo.className='r4-lane-undo';undo.hidden=!rowConfirmed(row);undo.onclick=()=>{resetConfirmations(row,'playerChecked','allianceChecked','scoreChecked');row.checked=false;row.autoMatchBlocked=true;markChanged();renderRows();status('Confirmation removed. The player match and score are kept. Save the draft to keep this change.');};actions.append(state,confirm,undo,more);const playerCell=el('div');playerCell.className='r4-player-suggestions';playerCell.append(player);const reading=el('small','Screenshot text: '+(row.name||'Unreadable'));reading.dir='auto';playerCell.append(reading);if(row.playerKey){const remove=el('button','Remove match');remove.type='button';remove.className='r4-remove-match';remove.setAttribute('aria-label','Remove match for '+(row.playerName||row.name));remove.onclick=()=>{const previous=row.playerName||row.name;row.playerKey='';row.playerName='';row.playerAlliance='';row.checked=false;row.autoMatchBlocked=true;resetConfirmations(row,'playerChecked','allianceChecked','scoreChecked');markChanged();renderRows();status('Match removed for '+previous+'. Original screenshot name and score retained. Save review draft to keep this change.');};playerCell.append(remove);}if(!row.playerKey&&!row.excluded&&(isVsReview()||alliancesReady())){const candidates=candidateCache.get(candidateKey(row));if(candidates){const assessment=assessCandidates(candidates),best=assessment.candidate;playerCell.append(el('small',assessment.label));for(const partial of (isVsReview()?[]:candidates.filter(p=>p.partialMatch).slice(0,3))){const option=el('button','Partial “'+partial.matchedFragment+'” · Compare '+partial.name);option.type='button';option.className='r4-suggested-player';option.onclick=()=>selectRow(index);playerCell.append(option);}if(best&&!ready){const suggestion=el('button','Compare '+best.name);suggestion.type='button';suggestion.className='r4-suggested-player';suggestion.setAttribute('aria-label','Compare possible player: '+best.name);suggestion.onclick=()=>selectRow(index);playerCell.append(suggestion);}}else playerCell.append(el('small',matchingRosterState.status==='error'?'Roster unavailable — saved matches kept':'Finding closest roster names…'));}const evidence=el('div');evidence.className='r4-lane-evidence';evidence.dataset.row=String(index);const match=el('div');match.className='r4-lane-match';
- if(isVsReview()&&matchingRosterState.status==='ready'){
-  const picker=el('select');picker.className='score-row-player';picker.setAttribute('aria-label','Roster match for '+(row.name||'unreadable name'));const placeholder=el('option',row.playerName||'Choose player · closest matches first');placeholder.value=row.playerKey||'';picker.append(placeholder);
-  const pool=candidatesWithinRoster(row,{browse:true});const close=el('optgroup'),rest=el('optgroup');close.label='Closest Matches';rest.label='Full '+(rowMatchingRoster(row)?.tag||'Both Alliances')+' Roster';
-  pool.forEach((p,i)=>{if(p.key===row.playerKey)return;const option=el('option',p.name+(!rowMatchingRoster(row)?' · '+p.alliance:'')+(p.nameSimilarity===1?' · exact name':''));option.value=p.key;option.disabled=!availablePlayer(p,draft.rows,row);(i<8?close:rest).append(option);});picker.append(close,rest);picker.disabled=row.excluded;
-  picker.onchange=()=>{const p=pool.find(p=>p.key===picker.value);if(p)attachCandidate(row,p);};playerCell.prepend(picker);
-  player.classList.add('score-find-player');player.replaceChildren(el('span','Search All Players / Compare Names'));player.setAttribute('aria-label','Find player for '+row.name);
-  if(!row.playerKey&&pool[0]){const tip=el('small','Closest: '+pool.slice(0,3).map(p=>p.name).join(' · '));tip.className='score-closest';playerCell.append(tip);}
+ if(isVsReview()){
+  const picker=el('button',row.playerName||'Choose Player');picker.type='button';picker.className='score-row-player';picker.disabled=row.excluded;picker.setAttribute('aria-label','Match player for '+(row.name||'unreadable name'));picker.setAttribute('aria-expanded',String(index===selected));picker.onclick=()=>selectRow(index);playerCell.prepend(picker);
  }
  if(isVsReview()){
   const picker=playerCell.querySelector('.score-row-player');
-  for(const child of [...playerCell.children])if(child!==picker)details.append(child);
+  for(const child of [...playerCell.children])if(child!==picker){if(child===player||child.classList.contains('r4-suggested-player')||child.classList.contains('score-closest'))child.remove();else details.append(child);}
   const identity=el('small',(row.playerKey?row.alliance+' · ':'')+(row.playerKey?(row.matchSource==='automatic-roster'?'Auto-matched':'Selected match'):'Read: '+(row.name||'Unreadable name')));identity.className='score-match-context';identity.title=row.name||'';playerCell.append(identity);
-  const find=el('button','Search');find.type='button';find.className='score-find-player';find.setAttribute('aria-label','Search all players for '+row.name);find.onclick=()=>selectRow(index);playerCell.append(find);
+
   state.textContent=row.excluded?'Excluded':rowConfirmed(row)?'✓ Ready':!row.playerKey?'Choose Player':!readableScore(row)?'Check Reading':conflictingScoreRows(draft.rows).has(row)?'Duplicate':'Check Score';
   details.prepend(el('p',row.matchReviewReason||row.exclusionReason||issue||'Match details'));
   details.append(undo);confirm.hidden=rowConfirmed(row)||row.excluded||!row.playerKey||!readableScore(row);confirm.textContent='Accept';
@@ -283,7 +290,7 @@ function renderRows(){
  }
  match.append(alliance,playerCell,score);line.append(evidence,match,actions);data.append(line,details);tr.append(data);tbody.append(tr);
  });
- if(!visible){const tr=el('tr'),td=el('td');td.className='score-review-empty';const next=draft.rows.find(r=>r.page!==currentPage&&!r.excluded&&!rowConfirmed(r));td.append(el('strong',query?'No matching rows on this screenshot.':!draft.rows.length?'Ready to read your screenshots':next?'This screenshot is ready.':'All detected rows are ready.'));td.append(el('p',!draft.rows.length?'Read the upload once; clear roster matches will be handled automatically.':query?'Try another name or clear the filter.':next?'Continue to the next item that needs your attention.':'Switch to All Rows to inspect accepted matches. Publication remains your choice.'));if(next&&!query){const button=el('button','Next To Review →');button.type='button';button.className='primary';button.onclick=()=>selectPage(next.page);td.append(button);}tr.append(td);tbody.append(tr);}renderLaneEvidence();renderSummary();
+ if(!visible){const tr=el('tr'),td=el('td');td.className='score-review-empty';const next=continuous?null:draft.rows.find(r=>r.page!==currentPage&&!r.excluded&&!rowConfirmed(r));td.append(el('strong',query?'No matching rows in this upload.':!draft.rows.length?'Ready to read your screenshots':next?'This screenshot is ready.':'All rows are ready to publish.'));td.append(el('p',!draft.rows.length?'Read the upload once; clear roster matches will be handled automatically.':query?'Try another name or clear the filter.':next?'Continue to the next item that needs your attention.':'Switch to All Rows to inspect accepted matches. Publication remains your choice.'));if(next&&!query){const button=el('button','Next To Review →');button.type='button';button.className='primary';button.onclick=()=>selectPage(next.page);td.append(button);}tr.append(td);tbody.append(tr);}renderLaneEvidence();renderSummary();if(isVsReview()){const keep=anchor.find(a=>tbody.querySelector('tr[data-row="'+a.index+'"]'));if(keep){const top=tbody.querySelector('tr[data-row="'+keep.index+'"]').getBoundingClientRect().top;window.scrollBy(0,top-keep.top);}}
 }
 
 function profileLine(label,value){const p=el('p');p.append(el('strong',`${label}: `),document.createTextNode(clean(value)||'Unknown'));return p;}
@@ -567,13 +574,13 @@ function confirmAlliancesForMatch(index){
 }
 async function selectRow(index){
  if(!isVsReview()&&!alliancesReady()){confirmAlliancesForMatch(index);return;}
- const batch=active,review=draft,row=draft.rows[index],scope=matchingRosterKey();selected=index;
+ const batch=active,review=draft,row=draft.rows[index],scope=matchingRosterKey();selected=index;if(isVsReview()&&row)currentPage=row.page;
  if(!row||row.excluded)return;
  if(!await loadMatchingRosters()){status(matchingRosterState.error||'Load the selected LW Toolkit roster before matching.');return;}
  const isCurrent=()=>active===batch&&draft===review&&matchingRosterKey()===scope&&draft.rows.includes(row)&&!row.excluded;
  if(!isCurrent())return;
  renderRows();const container=document.createElement('div');container.className='r4-lane-picker-mount';$('rows').querySelector('tr[data-row="'+index+'"] td').append(container);
- if(isVsReview()){openVsPlayerPicker({container,row,roster:rowMatchingRoster(row)||{tag:'Both Alliances',server:0,members:[]},getCandidates:options=>candidatesWithinRoster(row,options),getRows:()=>draft.rows,isCurrent,call,onSelect:(p,external)=>{if(!availablePlayer(p,draft.rows,row))return;acceptSelectedScorePlayer(row,p,external?'player-search':'selected-roster');markChanged();renderRows();saveDraft().catch(error=>status(error.message));}});return;}
+ if(isVsReview()){openVsPlayerPicker({container,row,roster:rowMatchingRoster(row)||{tag:'Both Alliances',server:0,members:[]},getCandidates:options=>candidatesWithinRoster(row,options),getRows:()=>draft.rows,isCurrent,call,onClose:()=>{selected=-1;const field=$('rows').querySelector('tr[data-row="'+index+'"] .score-row-player');field?.setAttribute('aria-expanded','false');field?.focus({preventScroll:true});},onSelect:(p,external)=>{if(!availablePlayer(p,draft.rows,row))return;acceptSelectedScorePlayer(row,p,external?'player-search':'selected-roster');markChanged();renderRows();saveDraft().catch(error=>status(error.message));}});return;}
  openRosterMatchPicker({container,row,getRows:()=>draft.rows,getCandidates:options=>candidatesWithinRoster(row,options),isCurrent,onSelect:profile=>attachCandidate(row,profile),onViewProfile:(profile,select)=>showDirectoryProfile(profile,'all',{select})});
 }
 
@@ -588,7 +595,7 @@ async function openBatch(batch){
   $('batch-title').textContent=/^VSD/.test(batch.bounty)?'Daily Alliance Duel leaderboard':/^VSW/.test(batch.bounty)?'Weekly Alliance Duel leaderboard':/^DN/.test(batch.bounty)?'Alliance donations':'Bounty evidence review';$('batch-meta').textContent=`${batch.gameDate} · ${batch.fileCount} uploaded screenshots · Submitted by ${batch.profileName||'Member'}`;
   $('evidence-title').textContent=`${batch.bounty} · ${batch.gameDate}`;$('evidence-meta').textContent=`${batch.fileCount} screenshots · ${batch.profileName||'Member'}`;$('evidence-code').textContent=batch.bounty;
   document.querySelectorAll('.r4-queue-item').forEach(button=>button.classList.toggle('active',button.dataset.batch===batch.id));
-  renderPages();renderRows();renderSummary();evidence(currentPage);suggestPageMatches({jump:true});status('Upload opened. Matching roster names and showing only exceptions.');return true;
+  $('rows').replaceChildren();renderPages();renderRows();renderSummary();evidence(currentPage);suggestPageMatches({jump:true});status('Upload opened. Matching roster names and showing only exceptions.');return true;
  }catch(error){status(error.message);return false;}
 }
 let queueLoading=false;
@@ -626,7 +633,7 @@ const refreshMatches=el('button','Refresh player suggestions');refreshMatches.ty
 refreshMatches.onclick=async()=>{if(!active||!draft)return;if(!isVsReview()&&!alliancesReady()){confirmAlliancesForMatch(null);return;}matchingRequest++;candidateCache.clear();profileCache.clear();refreshMatches.disabled=true;renderRows();try{await suggestPageMatches();}finally{refreshMatches.disabled=false;}};
 $('extract').onclick=async()=>{
  if(extracting||!active)return;if(reviewBusy)return;
- extracting=true;$('extract').disabled=true;const suggestions=[];let ocr,readingPage=0;const batch=active,reviewDraft=draft,emptyPages=[];$('extract-status').textContent='Loading OCR engine and language files. The first run may take longer…';
+ extracting=true;$('extract').disabled=true;renderSummary();const suggestions=[];let ocr,readingPage=0;const batch=active,reviewDraft=draft,emptyPages=[];$('extract-status').textContent='Loading OCR engine and language files. The first run may take longer…';
  try{
   ocr=await createLeaderboardOcr((stage,percent)=>{$('extract-status').textContent=readingPage?`Reading screenshot ${readingPage} of ${batch.fileCount} · ${stage} ${percent}% · ${suggestions.length} rows found`:`Preparing OCR · ${stage} ${percent}%`;});
   const opponent=/^VS/.test(batch.bounty)?(await getWeekOpponent(call,mondayOf(batch.gameDate+'T00:00:00Z'))).opponent:null;
@@ -640,20 +647,32 @@ $('extract').onclick=async()=>{
   if(active!==batch||draft!==reviewDraft)throw Error('The selected submission changed; its draft was not replaced.');
   if(suggestions.length){reviewDraft.rows=mergeReread(reviewDraft.rows,suggestions);markChanged();selected=-1;candidateCache.clear();renderRows();}
   $('extract-status').textContent=suggestions.length?`OCR complete: ${suggestions.length} unconfirmed rows from ${batch.fileCount} screenshots.${emptyPages.length?' No rows detected on pages '+emptyPages.join(', ')+'. Check those originals manually.':''} Matching names against both full rosters…`:'OCR finished but could not detect leaderboard rows. Your existing draft has been kept. Check the screenshot layout or add rows manually.';
-  if(suggestions.length)await suggestPageMatches({jump:true});
+  if(suggestions.length)await suggestPageMatches({jump:true});if(dirty)await saveDraft();
  }
  catch(error){$('extract-status').textContent=`OCR stopped on screenshot ${readingPage||1} of ${batch.fileCount}. ${suggestions.length} rows were read${suggestions.length?' in a temporary reading only':''}. ${error.message} Your existing draft and confirmations were kept. Nothing was confirmed or awarded.`;}
- finally{try{await ocr?.terminate();}catch{}extracting=false;$('extract').disabled=false;}
+ finally{try{await ocr?.terminate();}catch{}extracting=false;$('extract').disabled=false;renderSummary();}
 };
+function returnToUnresolved(){
+ $('preview-dialog').close();setScoreReviewFilter(true);$('filter').value='';renderRows();const first=$('rows').querySelector('.score-row-player,button');first?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});first?.focus({preventScroll:true});
+}
 function showPreview(){
- const report=issues(draft.rows),out=$('preview-content');out.replaceChildren(el('div','FINAL REVIEW'),el('h2','Approval preview'),el('p',`${active.bounty}: ${report.included.length} included score rows. ${draft.rows.length-report.included.length} excluded.`),el('p',`${report.unmatched} unmatched, ${report.pending} awaiting confirmation, ${report.duplicates} duplicate conflicts.`),el('p','Publishing saves the checked scores and queues the screenshots for Google Drive filing.'));
- for(const row of report.included)out.append(el('p',`${rowConfirmed(row)?'✓':'●'} ${row.playerName||row.name} · ${row.playerAlliance||row.alliance||'Alliance unknown'}${row.playerKey?'':' · No player matched'} · ${formatScore(row.score)} points`));
- $('preview-dialog').showModal();
+ if(!active||!draft)return;const report=reviewOverview(draft.rows,active.fileCount),out=$('preview-content'),dialog=$('preview-dialog');dialog.classList.add('score-publish-dialog');dialog.setAttribute('aria-labelledby','score-publish-title');out.replaceChildren();
+ const title=el('h2',report.canPublish?'Ready to Publish':'Review in Progress');title.id='score-publish-title';
+ const date=new Intl.DateTimeFormat(undefined,{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(active.gameDate+'T12:00:00Z'));
+ const period=el('p',scoreBatchLabel(active)+' · '+date);period.className='score-publish-period';out.append(el('span','UPLOAD SUMMARY'),title,period);
+ const metrics=el('div');metrics.className='score-publish-metrics';for(const [value,label]of [[report.ready,'Ready'],[report.pending,'To Resolve'],[active.fileCount,'Screenshots']]){const item=el('div');item.append(el('b',String(value)),el('small',label));metrics.append(item);}out.append(metrics);
+ const description=el('div');description.className='score-publish-impact';description.append(el('strong',report.canPublish?'What happens next':'What remains'));
+ description.append(el('p',report.canPublish?'The checked scores will be saved to player histories. NvSP results will update the leaderboard, and the original screenshots will be queued for filing in Google Drive.':report.pending+' unresolved item'+(report.pending===1?'':'s')+' remain in the review list. Resolve them before publishing.'));
+ if(report.missingPages.length)description.append(el('p','No rows were read from screenshot'+(report.missingPages.length===1?' ':'s ')+report.missingPages.join(', ')+'. Reread these originals before publishing.'));
+ if(report.excluded)description.append(el('small',report.excluded+' excluded or repeated rows are retained with their original evidence.'));out.append(description);
+ const footer=el('footer'),back=el('button',report.canPublish?'Keep Reviewing':'Return to Unresolved Items');back.type='button';back.onclick=report.canPublish?()=>dialog.close():returnToUnresolved;footer.append(back);
+ if(report.canPublish){const publish=el('button','Publish '+report.total+' Scores');publish.type='button';publish.className='primary';publish.onclick=async()=>{if(!decisionReady()){dialog.close();status('This review changed. Resolve the remaining items before publishing.');return;}dialog.close();await publishReviewedScores();};footer.append(publish);}out.append(footer);dialog.showModal();
 }
 $('preview').onclick=showPreview;$('decision-preview').onclick=showPreview;$('close-preview').onclick=()=>$('preview-dialog').close();
 document.querySelectorAll('.final-check').forEach(input=>input.onchange=renderDecision);
-$('approve-review').onclick=async()=>{
- if(!decisionReady()||!confirm('Publish these checked scores to player histories and file the screenshots in Google Drive?'))return;
+$('approve-review').onclick=showPreview;
+async function publishReviewedScores(){
+ if(!decisionReady())return;
  if(isVsReview()){$('bounty-points').value='0';dirty=true;}
  const batch=active,reviewDraft=draft;reviewBusy=true;const button=$('approve-review');button.disabled=true;$('workspace').inert=true;
  try{
@@ -662,7 +681,7 @@ $('approve-review').onclick=async()=>{
   directoryCache.clear();profileCache.clear();dirty=false;active=null;draft=null;$('workspace').hidden=true;
   status(`Approved. ${result.published} NvSP scores published; ${result.opponentRowsRetained} opponent scores saved to private player histories. Screenshots queued for Google Drive filing.`);await load();
  }catch(error){status(error.message);}finally{reviewBusy=false;$('workspace').inert=false;renderDecision();}
-};
+}
 $('reject-review').onclick=async()=>{
  const note=clean($('review-note').value);if(note.length<3){status('Add a review note explaining why the submission is rejected.');$('review-note').focus();return;}
  if(!confirm('Reject this submission? No scores will be published.'))return;
@@ -713,11 +732,12 @@ const applyNameReadings=count=>{candidateCache.clear();markChanged();renderRows(
 attachEnhancedNames({button:enhancedNames,label:'Read difficult names on this device',getContext:nameReadContext,read:context=>readNamesLocally(context,true),onApply:applyNameReadings});
 attachEnhancedNames({button:rereadNames,label:'Review new screenshot readings',getContext:nameReadContext,read:context=>readNamesLocally(context,false),onApply:applyNameReadings});
 // Keep the normal review path clear; repair actions remain available on demand.
-const readingTools=el('details'),readingToolsTitle=el('summary','Reading tools'),readingToolsBody=el('div');
+const readingTools=el('details'),readingToolsTitle=el('summary','Advanced Tools'),readingToolsBody=el('div');
 readingTools.className='r4-reading-tools';readingToolsBody.className='r4-reading-tools-body';
 readingToolsBody.append(el('p','Reread difficult names, refresh roster matches, or add a missed row. Existing selections and score edits are kept.'),rereadNames,enhancedNames,refreshMatches,$('add'));
 readingTools.append(readingToolsTitle,readingToolsBody);$('extract').closest('.r4-toolbar').append(readingTools);
-$('extract').textContent='Read & match screenshots';
+const rereadUpload=el('button','Reread All Screenshots');rereadUpload.type='button';rereadUpload.onclick=()=>$('extract').click();readingToolsBody.append(rereadUpload);
+$('extract').textContent='Read Screenshots';
 const readingToolsStyle=el('style');readingToolsStyle.textContent='.r4-reading-tools{flex-basis:100%;margin-top:6px;border-top:1px solid #284854;padding-top:12px}.r4-reading-tools>summary{display:list-item;cursor:pointer;color:#9dbbc6;font-size:13px;font-weight:600;list-style-position:inside;padding:8px 0}.r4-reading-tools>summary:focus-visible{outline:2px solid #04d3dc;outline-offset:3px}.r4-reading-tools-body{display:flex;flex-wrap:wrap;gap:10px;padding:8px 0}.r4-reading-tools-body p{flex-basis:100%;margin:0 0 4px;color:#9dbbc6;font-size:13px}.r4-reading-tools-body button{font-size:13px;padding:9px 13px}';document.head.append(readingToolsStyle);
 
 $('lane-queue-toggle').onclick=()=>{const layout=document.querySelector('.r4-layout');const shown=layout.classList.toggle('r4-show-queue');$('lane-queue-toggle').textContent=shown?'Hide Upload Queue':'Show Upload Queue';};
@@ -726,7 +746,7 @@ window.addEventListener('nova-roster-imported',()=>{directoryCache.clear();profi
 
 function openScoreUpload(){return openVsUpload({week:rosterWeek,metric:rosterMetric,call,upload:async(batchId,sequence,file)=>{const form=new FormData();form.set('action','vs-upload');form.set('batchId',batchId);form.set('sequence',sequence);form.set('file',file);const response=await fetch(config.endpoint,{method:'POST',headers:{apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:form,signal:AbortSignal.timeout(60000)});const data=await response.json();if(!response.ok)throw Error(data.error||'Screenshot upload failed.');return data;},onReady:async batch=>{setScoreTab('uploads');if(!await openBatch(batch))throw Error('Screenshots are saved. Reopen this submission from Review Uploads to continue.');$('extract').click();}});}
 
-import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=auto-roster-3';
+import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=continuous-1';
 const scoreWorkspace=installScoreWorkspace({call,load,openBatch,getWeek:()=>rosterWeek,onWeekChange:week=>{rosterWeek=week;searchDirectory();},onUpload:openScoreUpload,onOpenReport:player=>showDirectoryProfile(player,'reports'),getContext:()=>({metric:donationsOnly?'donations':'vs',active,dirty,extracting,reviewBusy}),getSummary:()=>issues(draft?.rows||[])});
 function configureScoreWorkspace(enabled){scoreWorkspace.configure(enabled);}
 function setScoreTab(tab){scoreWorkspace.select(tab);}
