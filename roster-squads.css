@@ -1,0 +1,18 @@
+/* Each squad has its own compact, aligned roster column. */
+body.hub-page #directory-results .member-list-table .member-squad-cell{width:94px;min-width:94px;text-align:center;vertical-align:middle}
+.roster-squad-pill{display:inline-flex;align-items:center;gap:6px;min-width:78px;min-height:28px;padding:4px 8px;border:1px solid #b8d0c8;border-radius:999px;background:#e4efe9;color:#07565b;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
+.roster-squad-pill svg,.roster-squad-legend svg{width:16px;height:16px;flex:none}
+.roster-squad-pill strong{font-size:12px;font-weight:700;margin-left:auto}
+.roster-squad-pill[data-type=aircraft]{background:#e6eef6;border-color:#bbcedd;color:#264f71}
+.roster-squad-pill[data-type=missile]{background:#f5e8de;border-color:#dfc3ad;color:#814b26}
+.roster-squad-pill[data-type=mixed]{background:#ede7f1;border-color:#d2c3dc;color:#665077}
+.roster-squad-pill[data-type=unknown]{background:#f7f0e2;border-color:#ded0b8;color:#746651}
+.roster-squad-pill[data-state=error]{border-style:dashed}
+.roster-squad-legend{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid #dcc9a5;color:#625240;font-size:12px;line-height:1.4}
+.roster-squad-legend>span{display:inline-flex;align-items:center;gap:5px}
+.roster-squad-legend>span:last-child{margin-left:auto;font-size:11px}
+.roster-squad-legend [data-type=tank]{color:#07565b}.roster-squad-legend [data-type=aircraft]{color:#264f71}.roster-squad-legend [data-type=missile]{color:#814b26}.roster-squad-legend [data-type=mixed]{color:#665077}
+@media(max-width:600px){.roster-squad-legend>span:last-child{flex-basis:100%;margin-left:0}}
+
+body.hub-page #directory-results .member-list-table th.member-squad-heading{text-align:center}
+.roster-squad-pill[data-type=unknown]{justify-content:center}.roster-squad-pill[data-type=unknown] strong{margin-left:0}

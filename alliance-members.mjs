@@ -1,3 +1,4 @@
+import {renderRosterSquad,rosterSquadLegend} from './roster-squads.mjs?v=1';
 import {configureAbsences,createAbsenceControl} from './member-absences.mjs?v=self-absence-2';
 import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=2';
 import {isR3Plus, r3PlusBadge, loadR3Plus, saveR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
@@ -89,10 +90,10 @@ export async function saveMemberRank(member, nextRank, call) {
 
 export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, saveNicknames, designationCall, onRosterSaved, fetchPlayerPassport}) {
   const members = currentMembers(players);
-  const passportDates=new Map(),passportPending=new Map();let activePassportLoads=0;const passportQueue=[];
-  const pumpPassport=()=>{while(activePassportLoads<3&&passportQueue.length){const job=passportQueue.shift();activePassportLoads++;fetchPlayerPassport(job.key).then(data=>{passportDates.set(job.key,data.current?.updatedAt||null);job.resolve(data.current?.updatedAt||null);},job.reject).finally(()=>{activePassportLoads--;passportPending.delete(job.key);pumpPassport();});}};
-  const readPassportDate=key=>{if(passportDates.has(key))return Promise.resolve(passportDates.get(key));if(passportPending.has(key))return passportPending.get(key);const promise=new Promise((resolve,reject)=>passportQueue.push({key,resolve,reject}));passportPending.set(key,promise);pumpPassport();return promise;};
-  const dateObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const cell=entry.target;dateObserver.unobserve(cell);readPassportDate(cell.dataset.playerKey).then(stamp=>{if(!cell.isConnected)return;cell.textContent=stamp?new Date(stamp).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Not submitted';cell.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';}).catch(()=>{if(cell.isConnected){cell.textContent='Unavailable';cell.title='Open Passport to retry loading this member’s details.';}});}}, {rootMargin:'100px'});
+  const passportRecords=new Map(),passportPending=new Map();let activePassportLoads=0;const passportQueue=[];
+  const pumpPassport=()=>{while(activePassportLoads<3&&passportQueue.length){const job=passportQueue.shift();activePassportLoads++;Promise.resolve().then(()=>fetchPlayerPassport(job.key)).then(data=>{passportRecords.set(job.key,data.current||null);job.resolve(data.current||null);},job.reject).finally(()=>{activePassportLoads--;passportPending.delete(job.key);pumpPassport();});}};
+  const readPassport=key=>{if(passportRecords.has(key))return Promise.resolve(passportRecords.get(key));if(passportPending.has(key))return passportPending.get(key);const promise=new Promise((resolve,reject)=>passportQueue.push({key,resolve,reject}));passportPending.set(key,promise);pumpPassport();return promise;};
+  const dateObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const row=entry.target;dateObserver.unobserve(row);const cell=row.querySelector('.member-passport-date'),squads=row.querySelectorAll('.member-squad-cell');readPassport(row.dataset.playerKey).then(current=>{if(!row.isConnected)return;const stamp=current?.updatedAt;cell.textContent=stamp?new Date(stamp).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Not submitted';cell.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';squads.forEach((cell,slot)=>renderRosterSquad(cell,current,slot,{name:row.dataset.playerName}));}).catch(()=>{if(row.isConnected){cell.textContent='Unavailable';cell.title='Open Passport to retry loading this member’s details.';squads.forEach((cell,slot)=>renderRosterSquad(cell,null,slot,{status:'error',name:row.dataset.playerName}));}});}}, {rootMargin:'100px'});
 
   const absenceStore=designationCall?configureAbsences(designationCall):null;
   const supportStates = new Map(), supportInputs = new Map();
@@ -127,7 +128,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     count.textContent = `${visible.length} of ${members.length} members`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
     const thead = el('thead'), head = el('tr');
-    for (const label of ['Player', 'Rank', 'R3+', 'Hero power (M)', 'HQ', 'Kills', 'Profession level', 'Passport', 'Last Updated']) {const th = el('th', label); th.scope = 'col'; head.append(th);} thead.append(head); table.append(thead);
+    for (const label of ['Player', 'Rank', 'R3+', 'S1', 'S2', 'S3', 'S4', 'Hero power (M)', 'HQ', 'Kills', 'Profession level', 'Passport', 'Last Updated']) {const th = el('th', label); th.scope = 'col';if(/^S[1-4]$/.test(label)){th.className='member-squad-heading';th.title='Squad '+label.slice(1)+' · Type and power';} head.append(th);} thead.append(head); table.append(thead);
     const body = el('tbody');
     for (const member of visible) {
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
@@ -195,8 +196,9 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
         supportInputs.set(member.key,toggle);supportCell.append(toggle,status);
       } else {const mark=el('span',isR3Plus(member)?'R3+':'—');mark.setAttribute('aria-label',isR3Plus(member)?'R3+ leadership support':'R3+ applies to R3 members');supportCell.append(mark);}
       row.append(name, rankCell, supportCell);
+      for(let slot=0;slot<4;slot++){const squad=el('td');renderRosterSquad(squad,null,slot,{status:'loading',name:member.name});row.append(squad);}
       for (const field of ['power', 'hqLevel', 'kills', 'profession']) row.append(el('td', member[field] == null ? '—' : Number.isFinite(Number(member[field])) ? Number(member[field]).toLocaleString(undefined, {maximumFractionDigits: field === 'power' ? 1 : 0}) : String(member[field])));
-      const passportCell=el('td'),passport=el('button','Passport');passport.type='button';passport.setAttribute('aria-label','View Passport for '+member.name);passport.onclick=()=>openProfile(member,'squads');passportCell.append(passport);const updated=el('td','Loading…');updated.dataset.playerKey=String(member.key);updated.style.whiteSpace='nowrap';updated.style.fontSize='12px';row.append(passportCell,updated);dateObserver.observe(updated);
+      const passportCell=el('td'),passport=el('button','Passport');passport.type='button';passport.setAttribute('aria-label','View Passport for '+member.name);passport.onclick=()=>openProfile(member,'squads');passportCell.append(passport);const updated=el('td','Loading…');updated.className='member-passport-date';row.dataset.playerKey=String(member.key);row.dataset.playerName=member.name;updated.style.whiteSpace='nowrap';updated.style.fontSize='12px';row.append(passportCell,updated);dateObserver.observe(row);
       body.append(row);
     }
     table.append(body); wrap.replaceChildren(table);
@@ -206,7 +208,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel, supportLabel, sortLabel);
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:onRosterSaved});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
-  card.append(controls, wrap, footer); if(designationCall)card.after(supportHelp); render();
+  card.append(controls, rosterSquadLegend(),wrap, footer); if(designationCall)card.after(supportHelp); render();
   if(designationCall) loadR3Plus(designationCall).then(records=>{
     const byKey=new Map(records.map(p=>[p.key,p]));members.forEach(member=>{const record=byKey.get(member.key);member.r3Plus=record?.r3Plus===true;member.r3PlusRevision=record?.revision??0;});supportReady=true;if(host.isConnected)render();
   }).catch(error=>{supportError='R3+ unavailable. '+error.message;if(host.isConnected)render();});
