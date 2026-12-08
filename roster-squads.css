@@ -16,3 +16,5 @@ body.hub-page #directory-results .member-list-table .member-squad-cell{width:94p
 
 body.hub-page #directory-results .member-list-table th.member-squad-heading{text-align:center}
 .roster-squad-pill[data-type=unknown]{justify-content:center}.roster-squad-pill[data-type=unknown] strong{margin-left:0}
+
+body.hub-page #directory-results .member-list-table th:first-child,body.hub-page #directory-results .member-list-table td:first-child{min-width:260px}
