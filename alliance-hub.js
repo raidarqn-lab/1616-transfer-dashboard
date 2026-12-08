@@ -34,6 +34,7 @@ setupResponsibilities({call:hubCall});
 setupR4Announcements({call:hubCall});
 setupRecruitmentWaitlist({call:hubCall});
 setupWinWin({call:hubCall});
+duelNav.after(donationsNav);
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
 // Shared sidebar labels and icons keep every section consistent.

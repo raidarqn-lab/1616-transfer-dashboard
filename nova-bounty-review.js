@@ -1,5 +1,5 @@
 import {portalRoster,vsCandidates,availablePlayer} from './vs-import-core.mjs?v=2';
-import {openVsUpload} from './vs-screenshot-import.mjs?v=2';
+import {openVsUpload} from './vs-screenshot-import.mjs?v=3';
 import {openVsPlayerPicker} from './vs-player-picker.mjs?v=2';
 import {loadPlayerSquads,fetchPlayerPassport} from './player-squads.js?v=blocks-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
