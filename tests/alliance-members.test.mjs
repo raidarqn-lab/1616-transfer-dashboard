@@ -78,3 +78,9 @@ test('nickname saves change aliases only and reject stale names', async()=>{
   assert.deepEqual(calls[1].changes,{aliases:['New nickname']});assert.equal(saved.allianceRank,'R3');assert.deepEqual(saved.previousGameNames,player.previousGameNames);assert.equal(player.aliases[0],'Old nickname');
   await assert.rejects(saveMemberNicknames(player,['New'],async()=>({details:{...player,aliases:['Someone changed this']},revision:7})),/changed elsewhere/);
 });
+
+
+test('coupon sorting uses Passport balances, retains zero and keeps missing values last',()=>{
+ const rows=[member('Missing'),member('High'),member('Zero')];const passports=new Map([['High',{coupons:600,couponsPrefilled:true}],['Zero',{coupons:0}]]);
+ assert.deepEqual(sortRosterRows(rows,'coupons','desc',passports).map(p=>p.name),['High','Zero','Missing']);assert.deepEqual(sortRosterRows(rows,'coupons','asc',passports).map(p=>p.name),['Zero','High','Missing']);
+});

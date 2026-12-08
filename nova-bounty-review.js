@@ -9,9 +9,9 @@ import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeekl
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-1';
 import {isNvSPMember,searchDonationPlayers,scopeDonationRows} from './donation-review.mjs?v=1';
 import {openVsPlayerPicker} from './vs-player-picker.mjs?v=weekly-retention-1';
-import {loadPlayerSquads,fetchPlayerPassport} from './player-squads.js?v=blocks-1';
+import {loadPlayerSquads,fetchPlayerPassport,fetchRosterPassport} from './player-squads.js?v=coupons-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
-import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=roster-no-passport-1';
+import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=coupons-1';
 import {membershipLabels} from './player-membership.js?v=20261004';
 import {renderPlayerContributions} from './season-contributions.js?v=20261028b';
 import {renderScreenshotLaneEvidence} from './screenshot-lanes.js?v=lanes-20261004';
@@ -529,7 +529,7 @@ function drawRoster(players,results,performanceHistory={ready:true}){
  document.querySelector('.directory-panel')?.classList.toggle('roster-members-panel',rosterMetric==='members');
  let comparisonView;const context=el('div');context.className='score-context-grid';if(duelOnly)results.append(context);
  if(duelOnly)drawWeekOpponent(context,{week:rosterWeek,call,onLoaded:data=>comparisonView?.setOpponent(data),onSaved:()=>{matchingRequest++;matchingRosterState.key='';candidateCache.clear();}});
- if(rosterMetric==='members'){$('directory-status').textContent='';drawMembers(allPlayers,results,{element:el,openProfile:showDirectoryProfile,fetchPlayerPassport,designationCall:call,onRosterSaved:async()=>{directoryCache.clear();profileCache.clear();candidateCache.clear();renderedDirectoryKey='';await searchDirectory();},saveNicknames:async(member,aliases)=>{const saved=await saveMemberNicknames(member,aliases,call);directoryCache.clear();profileCache.clear();candidateCache.clear();return saved;},saveRank:async(member,rank)=>{const saved=await saveMemberRank(member,rank,call);directoryCache.clear();profileCache.clear();candidateCache.clear();matchingRequest++;return saved;}});return;}
+ if(rosterMetric==='members'){$('directory-status').textContent='';drawMembers(allPlayers,results,{element:el,openProfile:showDirectoryProfile,fetchPlayerPassport:fetchRosterPassport,designationCall:call,onRosterSaved:async()=>{directoryCache.clear();profileCache.clear();candidateCache.clear();renderedDirectoryKey='';await searchDirectory();},saveNicknames:async(member,aliases)=>{const saved=await saveMemberNicknames(member,aliases,call);directoryCache.clear();profileCache.clear();candidateCache.clear();return saved;},saveRank:async(member,rank)=>{const saved=await saveMemberRank(member,rank,call);directoryCache.clear();profileCache.clear();candidateCache.clear();matchingRequest++;return saved;}});return;}
  players=allPlayers.filter(p=>rosterMatches(p,prefs.filter)&&(!duelOnly||matchesScoreSearch(p,recordsQuery)));
  if(rosterMetric==='donations'){
   results.append(el('p','Weekly donation target: 35,000 points · Missing screenshots stay unrecorded, never zero.'));
@@ -782,3 +782,6 @@ function configureScoreWorkspace(enabled){scoreWorkspace.configure(enabled);}
 function setScoreTab(tab){scoreWorkspace.select(tab);}
 
 window.addEventListener('score-review-filter',event=>{setScoreReviewFilter(!!event.detail);renderPages();renderRows();});
+
+
+window.addEventListener('nova-coupon-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,'squads');});
