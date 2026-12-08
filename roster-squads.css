@@ -32,3 +32,4 @@ body.hub-page #directory-results .member-list-table th .member-sort-button:focus
 .member-sort-arrow{display:inline-block;min-width:10px;opacity:.55;font-size:12px}
 th[aria-sort=ascending] .member-sort-arrow,th[aria-sort=descending] .member-sort-arrow{color:#FFE0A1;opacity:1}
 .roster-squad-pill{width:88px;min-width:88px;box-sizing:border-box}
+body.hub-page #directory-results .member-list-table th .member-sort-button>span:first-child{color:inherit!important}
