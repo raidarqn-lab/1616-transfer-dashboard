@@ -1,4 +1,4 @@
-import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=universal-1';
+import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=roster-error-2';
 import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=score-desk-3';
 import {openVsUpload} from './vs-screenshot-import.mjs?v=score-desk-4';
 import {openVsPlayerPicker} from './vs-player-picker.mjs?v=score-desk-3';
