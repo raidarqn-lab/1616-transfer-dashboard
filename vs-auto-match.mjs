@@ -1,4 +1,4 @@
-import {vsRowCandidates,vsCandidates} from './vs-import-core.mjs?v=auto-roster-1';
+import {vsRowCandidates,vsCandidates} from './vs-import-core.mjs?v=auto-roster-3';
 import {unresolvedEvidence} from './review-safety.js?v=workflow-20261003';
 
 const normalize=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');

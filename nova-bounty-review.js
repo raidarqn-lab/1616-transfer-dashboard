@@ -1,9 +1,9 @@
-import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore} from './vs-auto-match.mjs?v=auto-roster-1';
+import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore} from './vs-auto-match.mjs?v=auto-roster-3';
 import {mountVsComparison,matchesScoreSearch} from './vs-comparison.mjs?v=dashboard-1';
 import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=dashboard-1';
-import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=auto-roster-1';
+import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=auto-roster-3';
 import {openVsUpload} from './vs-screenshot-import.mjs?v=score-desk-4';
-import {openVsPlayerPicker} from './vs-player-picker.mjs?v=auto-roster-1';
+import {openVsPlayerPicker} from './vs-player-picker.mjs?v=auto-roster-3';
 import {loadPlayerSquads,fetchPlayerPassport} from './player-squads.js?v=blocks-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=roster-sort-2';
@@ -273,7 +273,7 @@ function renderRows(){
  if(isVsReview()){
   const picker=playerCell.querySelector('.score-row-player');
   for(const child of [...playerCell.children])if(child!==picker)details.append(child);
-  const identity=el('small',row.playerKey?(row.matchSource==='automatic-roster'?'Auto-matched':'Selected match'):'Read: '+(row.name||'Unreadable name'));identity.className='score-match-context';identity.title=row.name||'';playerCell.append(identity);
+  const identity=el('small',(row.playerKey?row.alliance+' · ':'')+(row.playerKey?(row.matchSource==='automatic-roster'?'Auto-matched':'Selected match'):'Read: '+(row.name||'Unreadable name')));identity.className='score-match-context';identity.title=row.name||'';playerCell.append(identity);
   const find=el('button','Search');find.type='button';find.className='score-find-player';find.setAttribute('aria-label','Search all players for '+row.name);find.onclick=()=>selectRow(index);playerCell.append(find);
   state.textContent=row.excluded?'Excluded':rowConfirmed(row)?'✓ Ready':!row.playerKey?'Choose Player':!readableScore(row)?'Check Reading':conflictingScoreRows(draft.rows).has(row)?'Duplicate':'Check Score';
   details.prepend(el('p',row.matchReviewReason||row.exclusionReason||issue||'Match details'));
@@ -726,7 +726,7 @@ window.addEventListener('nova-roster-imported',()=>{directoryCache.clear();profi
 
 function openScoreUpload(){return openVsUpload({week:rosterWeek,metric:rosterMetric,call,upload:async(batchId,sequence,file)=>{const form=new FormData();form.set('action','vs-upload');form.set('batchId',batchId);form.set('sequence',sequence);form.set('file',file);const response=await fetch(config.endpoint,{method:'POST',headers:{apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:form,signal:AbortSignal.timeout(60000)});const data=await response.json();if(!response.ok)throw Error(data.error||'Screenshot upload failed.');return data;},onReady:async batch=>{setScoreTab('uploads');if(!await openBatch(batch))throw Error('Screenshots are saved. Reopen this submission from Review Uploads to continue.');$('extract').click();}});}
 
-import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=auto-roster-1';
+import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=auto-roster-3';
 const scoreWorkspace=installScoreWorkspace({call,load,openBatch,getWeek:()=>rosterWeek,onWeekChange:week=>{rosterWeek=week;searchDirectory();},onUpload:openScoreUpload,onOpenReport:player=>showDirectoryProfile(player,'reports'),getContext:()=>({metric:donationsOnly?'donations':'vs',active,dirty,extracting,reviewBusy}),getSummary:()=>issues(draft?.rows||[])});
 function configureScoreWorkspace(enabled){scoreWorkspace.configure(enabled);}
 function setScoreTab(tab){scoreWorkspace.select(tab);}

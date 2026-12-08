@@ -303,3 +303,15 @@ body.hub-page .score-review-work .r4-summary .eyebrow{display:none}
 body.hub-page .score-review-work #batch-meta{font-size:11px;line-height:1.4}
 body.hub-page .score-review-work .r4-summary h2{font-size:16px}
 @media(max-width:900px){body.hub-page .score-workspace .score-review-work .r4-summary{grid-template-columns:1fr}body.hub-page .score-review-work #counts.score-review-metrics{grid-column:1;grid-row:2;padding:6px 0;border-top:1px solid #d4ddc9}}
+@media(min-width:701px){
+ body.hub-page .score-workspace .score-review-work .r4-data #rows td{padding:7px 8px!important}
+ body.hub-page .score-review-work .r4-lane-image{padding:0!important;min-height:0!important}
+ body.hub-page .score-review-work .r4-lane-image canvas{max-height:44px}
+ body.hub-page .score-review-work .r4-lane-image:has(canvas) .r4-lane-caption{display:none}
+ body.hub-page .score-review-work .score-find-player{height:20px!important;min-height:20px!important;padding:0 3px!important;border:0!important;background:transparent!important}
+ body.hub-page .score-review-work .r4-lane-match .r4-alliance-value{display:none}
+ body.hub-page .score-review-work .r4-lane-match{align-items:center}
+ body.hub-page .score-review-work :is(.score-row-player,.r4-inline-score input){height:32px!important;min-height:32px!important}
+ body.hub-page .score-review-work .r4-inline-actions button{height:28px!important;min-height:28px!important}
+ body.hub-page .score-review-work .r4-inline-score{align-self:center}
+}

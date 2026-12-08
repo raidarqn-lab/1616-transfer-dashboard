@@ -32,6 +32,11 @@ export function vsCandidates(roster,names,browse=false){
   const known=[member.name,...(member.matchingNames||[]),...(member.previousNames||[]),...(member.aliases||[])].map(text).filter(Boolean);
   for(const name of known)for(const reading of readings){
    const a=foldName(name),b=foldName(reading);let score=Math.max(editSimilarity(a,b),Math.min(.98,editSimilarity(ocrFold(name),ocrFold(reading))));
+   // A complete Latin name can survive while the decorative/native-script suffix is unreadable.
+   // Keep this a close match; the automatic matcher still checks competing roster identities.
+   const latinName=String(name).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z]/g,'');
+   const latinReadings=String(reading).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().match(/[a-z]{5,}/g)||[];
+   if(/[^\p{Script=Latin}\p{M}\p{N}\p{P}\p{Z}]/u.test(name)&&latinName.length>=5&&latinReadings.includes(latinName))score=Math.max(score,.96);
    // Mixed-script ornaments and incomplete OCR often leave a distinctive name fragment.
    const tokens=[...String(reading).matchAll(/[\p{L}\p{N}]{3,}/gu)].map(m=>foldName(m[0]));
    for(const token of tokens)if(a.includes(token))score=Math.max(score,Math.min(.92,.68+.24*token.length/Math.max(a.length,1)));
