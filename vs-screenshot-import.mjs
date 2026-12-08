@@ -6,13 +6,13 @@ export function openVsUpload({week,metric="vs",call,upload,onReady}){
  const head=el('header'),title=el('div'),close=el('button','Close');close.type='button';title.append(el('small',subject),el('h2','Upload Screenshots'));head.append(title,close);
  const form=el('form'),fields=el('div');fields.className='vs-upload-fields';
  const kindLabel=el('label','Scores'),kind=el('select');kind.setAttribute('aria-label','Score period');for(const [v,t] of (donations?[['weekly','Weekly Donations']]:[['daily','Daily Scores'],['weekly','Weekly Total']])){const o=el('option',t);o.value=v;kind.append(o);}kindLabel.append(kind);
- const dateLabel=el('label','Game Date'),date=el('input');date.type='date';date.required=true;date.value=week;date.setAttribute('aria-label',donations?'Donation week beginning':'VS game date');dateLabel.append(date);fields.append(kindLabel,dateLabel);
+ const dateLabel=el('label','Game Date'),date=el('input');date.type='date';date.required=true;date.value=week;date.setAttribute('aria-label',donations?'Donation week beginning':'VS game date');dateLabel.append(date);if(!donations)fields.append(kindLabel);fields.append(dateLabel);
  const hint=el('p','Choose the game day shown by the leaderboard—not the date you took the screenshot.');
  kind.onchange=()=>{dateLabel.firstChild.textContent=kind.value==='weekly'?'Week Beginning (Monday)':'Game Date';hint.textContent=donations?'Choose the Monday for the week shown on the alliance donation leaderboard.':kind.value==='weekly'?'Choose the Monday for this weekly total. Daily and weekly scores are kept separate.':'Choose the game day shown by the leaderboard—not the date you took the screenshot.';};
  kind.onchange();
  const drop=el('label');drop.className='vs-dropzone';const input=el('input');input.type='file';input.multiple=true;input.accept='image/png,image/jpeg';input.setAttribute('aria-label',subject+' screenshots');drop.append(el('strong','Choose Screenshots'),el('span','Select multiple photos at once, or add more below · JPG / PNG · up to 10 MB each'),input);
  const previews=el('div');previews.className='vs-upload-previews';const feedback=el('p');feedback.setAttribute('role','status');const save=el('button','Upload & Match Players');save.type='submit';save.className='primary';save.disabled=true;
- const foot=el('footer');foot.append(el('p',(metric==='donations'?'Match against the NvSP roster.':'Match against NvSP and this week’s imported opponent roster.')+' Review scores before publishing. Approved screenshots are filed in your private Google Drive archive.'),save);
+ const foot=el('footer');foot.append(el('p',(metric==='donations'?'NvSP members only.':'Match against NvSP and this week’s imported opponent roster.')+' Clear matches save automatically; only uncertain names or readings need your review. Approved screenshots are filed in your private Google Drive archive.'),save);
  form.append(fields,hint,drop,previews,feedback,foot);dialog.append(head,form);let files=[],urls=[],busy=false,reservation=null,done=new Set(),requestId=crypto.randomUUID();
  function paint(){
   urls.forEach(URL.revokeObjectURL);urls=[];previews.replaceChildren();
