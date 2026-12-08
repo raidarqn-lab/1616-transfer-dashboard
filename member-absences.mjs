@@ -1,5 +1,5 @@
-import {ABSENCE_REASONS,MAX_ABSENCE_NOTES,serverDay,absenceStatus,absencesForDay,validateAbsence,absenceRange} from './member-absences-core.mjs?v=member-away-20261206';
-export {serverDay,absenceStatus,absencesForDay,absenceRange} from './member-absences-core.mjs?v=member-away-20261206';
+import {ABSENCE_REASONS,MAX_ABSENCE_NOTES,serverDay,absenceStatus,absencesForDay,validateAbsence,absenceRange} from './member-absences-core.mjs?v=server-utc2-1';
+export {serverDay,absenceStatus,absencesForDay,absenceRange} from './member-absences-core.mjs?v=server-utc2-1';
 
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 const statusLabels={away:'Away Now',upcoming:'Upcoming',past:'Past',cancelled:'Cancelled',unknown:'Dates Unavailable'};

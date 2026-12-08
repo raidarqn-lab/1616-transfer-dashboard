@@ -12,9 +12,9 @@ async function makeStore(call){
 }
 const list=(records=[])=>({records,recorders,canEdit:true});
 
-test('Away flags use inclusive calendar dates and the same server rollover as the Hub',()=>{
- assert.equal(serverDay('2026-12-07T02:59:59Z'),'2026-12-06');
- assert.equal(serverDay('2026-12-07T03:00:00Z'),'2026-12-07');
+test('Away flags use inclusive calendar dates and the fixed UTC−2 server rollover year-round',()=>{
+ assert.equal(serverDay('2026-12-07T01:59:59Z'),'2026-12-06');
+ assert.equal(serverDay('2026-12-07T02:00:00Z'),'2026-12-07');
  assert.equal(serverDay('2026-07-07T01:59:59Z'),'2026-07-06');
  assert.equal(serverDay('2026-07-07T02:00:00Z'),'2026-07-07');
  assert.equal(absenceStatus(absence(),'2026-12-06'),'away');

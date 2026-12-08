@@ -1,4 +1,4 @@
-import {serverDay,validDate} from './member-absences-core.mjs?v=20261206';
+import {serverDay,validDate} from './member-absences-core.mjs?v=server-utc2-1';
 
 const escape = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function absenceFlag(key,from=serverDay(),to=from){

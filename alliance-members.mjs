@@ -1,4 +1,4 @@
-import {configureAbsences,createAbsenceControl} from './member-absences.mjs?v=self-absence-1';
+import {configureAbsences,createAbsenceControl} from './member-absences.mjs?v=self-absence-2';
 import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=2';
 import {isR3Plus, r3PlusBadge, loadR3Plus, saveR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 // Membership comes from the portal's recorded alliance, never a VS participation row.

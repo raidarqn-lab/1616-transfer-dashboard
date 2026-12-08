@@ -1,8 +1,7 @@
-import {serverValue} from './season-events-core.js?v=checkbox-20260930';
 
 export const ABSENCE_REASONS=Object.freeze(['Vacation','Sick','Personal','Other']);
 export const MAX_ABSENCE_NOTES=2000;
-export const serverDay=(value=new Date())=>serverValue(value instanceof Date?value.toISOString():value).slice(0,10);
+export const serverDay=(value=new Date())=>new Date(new Date(value).getTime()-2*60*60*1000).toISOString().slice(0,10);
 export function validDate(value){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
  const date=new Date(value+'T12:00:00Z');
