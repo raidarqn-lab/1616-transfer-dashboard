@@ -1,4 +1,4 @@
-import {rosterProfession,renderRosterProfession,appendProfessionLegend} from './roster-profession.mjs?v=3';
+import {rosterProfession,renderRosterProfession,appendProfessionLegend} from './roster-profession.mjs?v=4';
 import {renderRosterSquad,rosterSquadLegend} from './roster-squads.mjs?v=1';
 import {configureAbsences,createAbsenceControl} from './member-absences.mjs?v=self-absence-2';
 import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=2';
