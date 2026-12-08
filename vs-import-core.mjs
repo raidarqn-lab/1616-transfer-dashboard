@@ -13,11 +13,11 @@ export function vsReference(kind,date,metric='vs'){
  if(kind!=='weekly'||day!==1)throw Error('For weekly scores, choose the Monday of that week.');
  return 'VSW-'+date.replaceAll('-','');
 }
-export function portalRoster(players){
+export function portalRoster(players,{weekly=false}={}){
  if(!Array.isArray(players))throw Error('The NvSP roster could not be loaded. Retry before matching.');
- const seen=new Set();const members=players.filter(p=>!p.deleted&&!p.mergedInto&&String(p.server)==='1616'&&['nvsp','novasapphire','nvspnovasapphire'].includes(String(p.alliance||'').toLowerCase().replace(/[^a-z0-9]/g,''))).map(p=>{
+ const seen=new Set();const members=players.filter(p=>!p.deleted&&!p.mergedInto&&(weekly||String(p.server)==='1616'&&['nvsp','novasapphire','nvspnovasapphire'].includes(String(p.alliance||'').toLowerCase().replace(/[^a-z0-9]/g,'')))).map(p=>{
   const key=String(p.key||'');if(!key||seen.has(key))throw Error('The roster contains conflicting player links. Refresh before matching.');seen.add(key);
-  return {...p,uid:String(p.sourceUid||p.uid||key),contactKey:key,preferredMatchingName:p.name,linkState:'linked',previousNames:[p.previousName,...(p.previousGameNames||[])].map(text).filter(n=>n&&!/^new\s+contact$/i.test(n)),matchingNames:[p.translatedName,p.nickname,...(p.aliases||[]).map(text)].filter(Boolean)};
+  return {...p,...(weekly?{currentAlliance:p.alliance,currentServer:p.server,alliance:'NvSP',server:'1616'}:{}),uid:String(p.sourceUid||p.uid||key),contactKey:key,preferredMatchingName:p.name,linkState:'linked',previousNames:[p.previousName,...(p.previousGameNames||[])].map(text).filter(n=>n&&!/^new\s+contact$/i.test(n)),matchingNames:[p.translatedName,p.nickname,...(p.aliases||[]).map(text)].filter(Boolean)};
  });
  if(!members.length)throw Error('No current NvSP members returned. Retry before matching.');
  return {tag:'NvSP',server:1616,members};
@@ -73,4 +73,21 @@ export function vsRowCandidates(roster,row,browse=false){
  const pool=vsCandidates(roster,names,browse);if(!weak.length)return pool;
  const strong=new Map(vsCandidates(roster,names.filter(n=>!weak.includes(n)),true).map(p=>[p.key,p.nameSimilarity]));
  return pool.map(p=>p.nameSimilarity===1&&strong.get(p.key)!==1?{...p,nameSimilarity:.98,strength:'Low-confidence reading — compare screenshot'}:p);
+}
+
+// The authorized weekly query includes recorded participants even after a transfer or departure.
+// Donations deliberately continue to use loadFullPortalRoster (current NvSP only).
+export async function loadWeeklyPortalRoster(call,week){
+ vsReference('weekly',week);
+ const members=[];let total=0;
+ for(let page=0;page<100;page++){
+  const result=await call({action:'player-search',query:'',browse:true,alliance:'NvSP',server:'',sort:'name',week,duelView:true,page});
+  if(!Array.isArray(result))throw Error('The weekly NvSP roster could not be loaded. Retry before matching.');
+  total=Number(result[0]?.totalCount??total);
+  if(!Number.isInteger(total)||total<0)throw Error('The weekly roster response was incomplete.');
+  members.push(...result);
+  if(members.length>=total)return portalRoster(members,{weekly:true});
+  if(!result.length)break;
+ }
+ throw Error('The weekly roster response was incomplete. Retry before matching.');
 }

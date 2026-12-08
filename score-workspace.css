@@ -418,3 +418,15 @@ body.hub-page #preview-dialog.score-publish-dialog h2{color:#07565b!important}
 .nova-name-review :is(header,section,article,footer,.name-review-row){background:#fff8e8!important;color:#40352b!important;border-color:#d9bd8d!important}
 .nova-name-review :is(input,select,button){background:#fffaf0!important;color:#075b60!important;border-color:#b9c8b9!important}
 .nova-name-review :is(h2,h3,strong){color:#075b60!important}
+
+/* Weekly NvSP performance: soft status fills, readable dark text, compact rank-review flag. */
+body.hub-page #directory-results .vs-performance-grid td.score-good{background:#e3f2e6!important;color:#205b3b!important}
+body.hub-page #directory-results .vs-performance-grid td.score-low{background:#fbe4e4!important;color:#943b3b!important}
+body.hub-page #directory-results .vs-performance-grid td.score-missing{background:#f6f1e7!important;color:#746552!important}
+body.hub-page #directory-results .vs-performance-grid td:first-child .vs-rank-review-flag{display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;margin:0 0 0 6px!important;padding:3px!important;border:0!important;border-radius:5px!important;background:transparent!important;color:#b23740!important;box-shadow:none!important;cursor:help}
+body.hub-page #directory-results .vs-rank-review-flag svg{display:block;width:19px;height:19px;flex:none}
+body.hub-page #directory-results .vs-rank-review-flag:is(:hover,:focus-visible){background:#fbe4e4!important;outline:2px solid #b23740!important;outline-offset:1px}
+
+body.hub-page .vs-rank-review-hint{background:#fff8e8!important;color:#493b30!important;border:1px solid #d6b7a8!important;border-top:3px solid #b23740!important;box-shadow:0 8px 24px #392c2326!important}
+body.hub-page .vs-rank-review-hint strong{color:#943b3b!important}
+body.hub-page .vs-rank-review-hint span{color:#493b30!important}
