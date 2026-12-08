@@ -87,8 +87,13 @@ export async function saveMemberRank(member, nextRank, call) {
   return saved.details;
 }
 
-export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, saveNicknames, designationCall, onRosterSaved}) {
+export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, saveNicknames, designationCall, onRosterSaved, fetchPlayerPassport}) {
   const members = currentMembers(players);
+  const passportDates=new Map(),passportPending=new Map();let activePassportLoads=0;const passportQueue=[];
+  const pumpPassport=()=>{while(activePassportLoads<3&&passportQueue.length){const job=passportQueue.shift();activePassportLoads++;fetchPlayerPassport(job.key).then(data=>{passportDates.set(job.key,data.current?.updatedAt||null);job.resolve(data.current?.updatedAt||null);},job.reject).finally(()=>{activePassportLoads--;passportPending.delete(job.key);pumpPassport();});}};
+  const readPassportDate=key=>{if(passportDates.has(key))return Promise.resolve(passportDates.get(key));if(passportPending.has(key))return passportPending.get(key);const promise=new Promise((resolve,reject)=>passportQueue.push({key,resolve,reject}));passportPending.set(key,promise);pumpPassport();return promise;};
+  const dateObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const cell=entry.target;dateObserver.unobserve(cell);readPassportDate(cell.dataset.playerKey).then(stamp=>{if(!cell.isConnected)return;cell.textContent=stamp?new Date(stamp).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Not submitted';cell.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';}).catch(()=>{if(cell.isConnected){cell.textContent='Unavailable';cell.title='Open Passport to retry loading this member’s details.';}});}}, {rootMargin:'100px'});
+
   const absenceStore=designationCall?configureAbsences(designationCall):null;
   const supportStates = new Map(), supportInputs = new Map();
   let supportReady = !designationCall, supportError = '';
@@ -116,13 +121,13 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const wrap = el('div'); wrap.className = 'records-table-wrap';
   const rankInputs = new Map();
   function render() {
-    rankInputs.clear(); supportInputs.clear(); updateSummary();
+    dateObserver.disconnect();rankInputs.clear(); supportInputs.clear(); updateSummary();
     supportHelp.textContent = supportError || (!supportReady ? 'Loading R3+ designations…' : 'R3+ = leadership support. Use the switch to add or remove R3+: Off is unassigned, teal is active. Their rank stays R3.');
     const visible = selectMembers(members, {query: search.value, rank: rank.value, sort: sort.value, support: support.value});
     count.textContent = `${visible.length} of ${members.length} members`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
     const thead = el('thead'), head = el('tr');
-    for (const label of ['Player', 'Rank', 'R3+', 'Hero power (M)', 'HQ', 'Kills', 'Profession level']) {const th = el('th', label); th.scope = 'col'; head.append(th);} thead.append(head); table.append(thead);
+    for (const label of ['Player', 'Rank', 'R3+', 'Hero power (M)', 'HQ', 'Kills', 'Profession level', 'Passport', 'Last Updated']) {const th = el('th', label); th.scope = 'col'; head.append(th);} thead.append(head); table.append(thead);
     const body = el('tbody');
     for (const member of visible) {
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
@@ -191,6 +196,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       } else {const mark=el('span',isR3Plus(member)?'R3+':'—');mark.setAttribute('aria-label',isR3Plus(member)?'R3+ leadership support':'R3+ applies to R3 members');supportCell.append(mark);}
       row.append(name, rankCell, supportCell);
       for (const field of ['power', 'hqLevel', 'kills', 'profession']) row.append(el('td', member[field] == null ? '—' : Number.isFinite(Number(member[field])) ? Number(member[field]).toLocaleString(undefined, {maximumFractionDigits: field === 'power' ? 1 : 0}) : String(member[field])));
+      const passportCell=el('td'),passport=el('button','Passport');passport.type='button';passport.setAttribute('aria-label','View Passport for '+member.name);passport.onclick=()=>openProfile(member,'squads');passportCell.append(passport);const updated=el('td','Loading…');updated.dataset.playerKey=String(member.key);updated.style.whiteSpace='nowrap';updated.style.fontSize='12px';row.append(passportCell,updated);dateObserver.observe(updated);
       body.append(row);
     }
     table.append(body); wrap.replaceChildren(table);
