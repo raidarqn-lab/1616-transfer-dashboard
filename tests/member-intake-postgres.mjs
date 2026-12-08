@@ -18,6 +18,18 @@ for(let i=0;i<3;i++){await db.query("insert into transfer_private.portal_records
 for(const file of ['member-intake','win-win'])await db.exec(await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8'));
 for(const file of ['member-intake','win-win'])await db.exec(await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8'));
 const call=async(action,args={})=>(await db.query('select public.nova_manual_accounts($1,$2) r',[action,args])).rows[0].r;
+await db.exec('begin');
+const renameArgs={token:'1'.repeat(64),accountId:ids[0],version:1,username:'new_username',playerKey:'p2'};
+assert.equal((await call('member-username-change',{...renameArgs,username:'bad name'})).error,'invalid_username');
+assert.equal((await call('member-username-change',{...renameArgs,username:'p1'})).error,'invalid_username');
+await db.query('update nova_evidence_private.manual_accounts set username=$1 where account_id=$2',['taken_name',ids[1]]);
+assert.equal((await call('member-username-change',{...renameArgs,username:'taken_name'})).error,'username_taken');
+assert.equal((await call('member-username-change',{...renameArgs,version:99})).error,'account_changed');
+assert.equal((await call('member-username-change',renameArgs)).username,'new_username');
+assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).error,'invalid_session');
+const account=(await db.query('select * from nova_evidence_private.manual_accounts where account_id=$1',[ids[0]])).rows[0];assert.equal(account.player_key,'p0');assert.equal(account.password_hash,'a'.repeat(64));
+const log=(await call('hub-squad-history',{staffEmail:'owner@test',playerKey:'p0'})).usernameHistory;assert.equal(log[0].previousUsername,'p0');assert.equal(log[0].username,'new_username');assert.ok(log[0].changedAt);
+await db.exec('rollback');
 const data=(profession='Engineer')=>({profession,preferredLanguage:'en',winWinUnlocked:profession==='Engineer',totalHeroPower:162375000,coupons:250,squads:[{type:'Tank',power:52000000},{type:'Aircraft',power:42000000},{type:'Missile',power:32000000},null]});
 const save=(i,d=data(),revision=0)=>call('member-intake-save',{token:String(i+1).repeat(64),data:d,revision,playerKey:'p2'});
 assert.equal((await call('member-intake-get',{token:'x'})).error,'invalid_session');

@@ -35,11 +35,20 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     if(action==='seat-image-save')Object.assign(args,{playerId:input.playerId,image:input.image,imageVersion:input.imageVersion,uploadId:input.uploadId});
     return seatReply(await rpc(action,args));
    }
-   const intakeErrors={access_denied:'Leadership access is required.',invalid_session:'Please sign in again.',not_member:'Member access is available only to current NvSP players on 1616.',invalid_details:'Complete squads 1–3, an optional squad 4, and a whole-number coupon balance.',record_changed:'Your details changed in another window. Reload before saving.',account_changed:'This account changed. Refresh the roster before trying again.',password_unavailable:'Use your leadership account settings or ask the owner to reset your password.',invalid_pair:'Choose a current Engineer with Win Win unlocked and a current War Leader.',invalid_action:'This action is unavailable.'};
+   const intakeErrors={access_denied:'Leadership access is required.',invalid_session:'Please sign in again.',not_member:'Member access is available only to current NvSP players on 1616.',invalid_details:'Complete squads 1–3, an optional squad 4, and a whole-number coupon balance.',record_changed:'Your details changed in another window. Reload before saving.',account_changed:'This account changed. Refresh the roster before trying again.',password_unavailable:'Use your leadership account settings or ask the owner to reset your password.',invalid_pair:'Choose a current Engineer with Win Win unlocked and a current War Leader.',invalid_username:'Use 3–32 letters, numbers or underscores.',username_taken:'That username is already in use.',invalid_action:'This action is unavailable.'};
    const intakeReply=result=>result.error?reply(['invalid_session'].includes(result.error)?401:['access_denied','not_member'].includes(result.error)?403:['record_changed','account_changed'].includes(result.error)?409:400,{error:intakeErrors[result.error]||'Unable to complete this request.',code:result.error}):reply(200,result);
-   if(['member-intake-get','member-intake-save','member-password-change','member-win-win-get'].includes(action)){
+   if(['member-intake-get','member-intake-save','member-password-change','member-username-change','member-win-win-get'].includes(action)){
     const token=(req.headers.get('x-nova-session')||'').replace(/^Bearer /,'');
     if(!/^(lm_)?[a-f0-9]{64}$/.test(token))return reply(401,{error:'Please sign in again.'});
+    if(action==='member-username-change'){
+     const username=String(input.username||'').trim().toLowerCase();
+     if(!/^[a-z0-9_]{3,32}$/.test(username)||typeof input.currentPassword!=='string'||input.currentPassword.length>128)return intakeReply({error:'invalid_username'});
+     const challenge=await rpc('member-password-begin',{token,ip:(req.headers.get('x-forwarded-for')||'unknown').split(',')[0].trim().slice(0,128)});
+     if(challenge.error==='try_later')return reply(429,{error:'Too many attempts. Try again in ten minutes.'});
+     if(challenge.error)return intakeReply(challenge);
+     if(!equalKey(await derive(input.currentPassword,challenge.salt||'0'.repeat(64)),challenge.hash))return reply(401,{error:'The current password is incorrect.'});
+     return intakeReply(await rpc(action,{token,accountId:challenge.accountId,version:challenge.version,username}));
+    }
     if(action==='member-password-change'){
      if(typeof input.currentPassword!=='string'||input.currentPassword.length>128||typeof input.newPassword!=='string'||input.newPassword.length<12||input.newPassword.length>128)return reply(400,{error:'Use a new password of 12–128 characters and enter your current password.'});
      if(input.currentPassword===input.newPassword)return reply(400,{error:'Choose a different new password.'});

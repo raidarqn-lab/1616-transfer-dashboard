@@ -1,4 +1,10 @@
 begin;
+create table if not exists nova_evidence_private.member_username_history(
+ id bigint generated always as identity primary key,account_id uuid not null,player_key text not null,previous_username text not null,username text not null,changed_at timestamptz not null default now()
+);
+alter table nova_evidence_private.member_username_history enable row level security;
+revoke all on nova_evidence_private.member_username_history from public,anon,authenticated;
+
 alter table nova_evidence_private.manual_accounts add column if not exists temporary_password boolean not null default false;
 create table if not exists nova_evidence_private.member_intake_history(
  id bigint generated always as identity primary key, player_key text not null,
@@ -72,11 +78,24 @@ begin
  if p is null or (action<>'hub-squad-history' and not nova_evidence_private.is_current_nvsp(p)) then return '{"error":"not_member"}';end if;
  if action in ('member-intake-get','hub-squad-history') then
   select coalesce(jsonb_agg(jsonb_build_object('revision',h.revision,'savedAt',h.saved_at,'data',h.data) order by h.revision),'[]') into result from nova_evidence_private.member_intake_history h where h.player_key=player;
-  return jsonb_build_object('playerName',p->>'name','preferredLanguage',p->>'preferredLanguage','current',p->'memberIntake','history',result,'temporaryPassword',coalesce(a.temporary_password,false),'canChangePassword',a.account_id is not null,'username',a.username);
+  return jsonb_build_object('playerName',p->>'name','preferredLanguage',p->>'preferredLanguage','current',p->'memberIntake','history',result,'temporaryPassword',coalesce(a.temporary_password,false),'canChangePassword',a.account_id is not null,'username',a.username,'usernameHistory',(select coalesce(jsonb_agg(jsonb_build_object('previousUsername',h.previous_username,'username',h.username,'changedAt',h.changed_at) order by h.changed_at desc),'[]') from nova_evidence_private.member_username_history h where h.player_key=player));
  elsif action='member-password-begin' then
   if a.account_id is null then return '{"error":"password_unavailable"}';end if;
   -- Reuse the normal login rate limiter; the username comes from this session.
   return public.nova_manual_accounts('login-begin',jsonb_build_object('username',a.username,'ip',args->>'ip'));
+ elsif action='member-username-change' then
+  if a.account_id is null or a.version is distinct from (args->>'version')::bigint or a.account_id::text is distinct from args->>'accountId' then return '{"error":"account_changed"}';end if;
+  uname:=lower(trim(args->>'username'));
+  if uname is null or uname !~ '^[a-z0-9_]{3,32}$' then return '{"error":"invalid_username"}';end if;
+  if uname=a.username then return jsonb_build_object('ok',true,'unchanged',true,'username',uname);end if;
+  begin
+   update nova_evidence_private.manual_accounts set username=uname,version=version+1,updated_by='member:'||a.account_id,updated_at=stamp where account_id=a.account_id and version=a.version;
+   if not found then return '{"error":"account_changed"}';end if;
+  exception when unique_violation then return '{"error":"username_taken"}';end;
+  insert into nova_evidence_private.member_username_history(account_id,player_key,previous_username,username,changed_at) values(a.account_id,player,a.username,uname,stamp);
+  delete from nova_evidence_private.manual_sessions where account_id=a.account_id;
+  insert into nova_evidence_private.hub_audit(actor_email,action,subject,detail) values('member:'||a.account_id,action,a.account_id::text,jsonb_build_object('previousUsername',a.username,'username',uname));
+  return jsonb_build_object('ok',true,'username',uname);
  elsif action='member-password-change' then
   if a.account_id is null or a.version is distinct from (args->>'version')::bigint or a.account_id::text is distinct from args->>'accountId' then return '{"error":"account_changed"}';end if;
   if coalesce(args->>'hash','') !~ '^[a-f0-9]{64}$' or coalesce(args->>'salt','') !~ '^[a-f0-9]{64}$' then raise exception 'Invalid hash';end if;
@@ -114,9 +133,9 @@ begin
  return jsonb_build_object('ok',true,'current',d);
 end $$;
 revoke all on function nova_evidence_private.member_intake_action(text,jsonb) from public,anon,authenticated;
-do $$declare definition text; injection text:=E'begin\n if action in (''hub-login-roster'',''hub-login-invite'',''hub-squad-history'',''member-intake-get'',''member-intake-save'',''member-password-begin'',''member-password-change'') then return nova_evidence_private.member_intake_action(action,args);end if;';begin
+do $$declare definition text; injection text:=E'begin\n if action in (''hub-login-roster'',''hub-login-invite'',''hub-squad-history'',''member-intake-get'',''member-intake-save'',''member-password-begin'',''member-password-change'',''member-username-change'') then return nova_evidence_private.member_intake_action(action,args);end if;';begin
  definition:=pg_get_functiondef('public.nova_manual_accounts(text,jsonb)'::regprocedure);
- if position('member_intake_action' in definition)=0 then execute regexp_replace(definition,'\mbegin\M',injection,'i');end if;
+ if position('member_intake_action' in definition)>0 and position('member-username-change' in definition)=0 then execute replace(definition,'''member-password-change''','''member-password-change'',''member-username-change''');elsif position('member_intake_action' in definition)=0 then execute regexp_replace(definition,'\mbegin\M',injection,'i');end if;
 end $$;
 create or replace function nova_evidence_private.member_exit_revoke() returns trigger language plpgsql security definer set search_path='' as $$
 begin

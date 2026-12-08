@@ -1,4 +1,4 @@
-import {renderSquadHistory} from './squad-history.js?v=preferred-language-1';
+import {renderSquadHistory} from './squad-history.js?v=username-history-1';
 import {user} from './live-session.js';
 import {bountyConnection as config} from './nova-bounty-config.js';
 export async function fetchPlayerPassport(playerKey){const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-auth'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action:'hub-squad-history',playerKey:String(playerKey)}),signal:AbortSignal.timeout(25000)});const data=await r.json();if(!r.ok||data.error)throw Error(data.error||'Unable to load Passport.');return data;}
