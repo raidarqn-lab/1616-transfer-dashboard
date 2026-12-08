@@ -15,6 +15,8 @@ create function public.nova_manual_accounts(action text,args jsonb) returns json
 create function public.nova_member_handoff(action text,args jsonb) returns jsonb language sql as $$select '{}'::jsonb$$;`);
 const ids=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'];
 for(let i=0;i<3;i++){await db.query("insert into transfer_private.portal_records values('players',$1,1,$2)",['p'+i,{name:'Player '+i,server:'1616',alliance:'NvSP',allianceRank:'R3',aliases:['keep'],history:[{text:'keep'}]}]);await db.query("insert into nova_evidence_private.manual_accounts(account_id,player_key,username,password_hash,password_salt,updated_by) values($1,$2,$2,$3,$4,'owner@test')",[ids[i],'p'+i,'a'.repeat(64),'b'.repeat(64)]);await db.query('insert into nova_evidence_private.member_links values($1,$2,true,now())',[ids[i],'p'+i]);await db.query("insert into nova_evidence_private.manual_sessions values($1,$2,1,now()+interval '1 hour')",[String(i+1).repeat(64),ids[i]]);}
+await db.exec("create table nova_evidence_private.r3_plus(player_key text,enabled boolean);create function public.nova_hub_store(action text,args jsonb) returns jsonb language plpgsql as $$begin return '{}'::jsonb;end$$;");
+for(const file of ['member-absences','member-self-absences']){const sql=await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8');await db.exec(sql);await db.exec(sql);}
 for(const file of ['member-intake','win-win'])await db.exec(await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8'));
 for(const file of ['member-intake','win-win'])await db.exec(await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8'));
 const call=async(action,args={})=>(await db.query('select public.nova_manual_accounts($1,$2) r',[action,args])).rows[0].r;
@@ -80,6 +82,33 @@ converted=await hours('Asia/Kolkata',[{days:'daily',start:'01:00',end:'02:00'}],
 converted=await hours('America/New_York',[{days:'daily',start:'02:30',end:'03:00'}],'2027-03-14T05:00:00Z');assert.equal(converted[0].clockChange,true,'DST gap prompts confirmation');
 await db.exec('rollback');
 console.log('PASS: alt ID matching, ambiguous/name-only matches excluded, planning preservation/history, gift consent, timezone validation, winter/summer/overnight/day-boundary/DST conversion.');
+
+await db.exec('begin');
+const ownArgs={token:'1'.repeat(64),revision:0,start:'2026-12-10',end:'2026-12-12',reason:'Personal',notes:'Private member comment',playerKey:'p2',recorderKey:'p2',staffEmail:'forged'};
+const own=await call('member-absence-save',ownArgs);assert.equal(own.ok,true);assert.equal(own.record.playerKey,'p0');assert.equal(own.record.recorderKey,'p0');assert.equal(own.record.memberReported,true);
+assert.equal((await call('member-absence-list',{token:'3'.repeat(64)})).records.length,0);
+assert.equal((await call('member-absence-cancel',{token:'3'.repeat(64),id:own.record.id,revision:1})).error,'absence_unavailable');
+assert.equal((await call('member-absence-save',ownArgs)).error,'absence_overlap');
+assert.equal((await call('member-absence-save',{...ownArgs,start:'2026-02-30'})).error,'absence_dates');
+assert.equal((await call('member-absence-save',{...ownArgs,notes:'x'.repeat(2001)})).error,'absence_details');
+assert.equal((await call('member-absence-save',{...ownArgs,id:own.record.id,revision:0})).error,'record_changed');
+assert.equal((await call('member-absence-save',{...ownArgs,id:own.record.id,revision:1,notes:'Updated'})).record.revision,2);
+const shared=await db.query("select * from nova_evidence_private.member_absences where id=$1",[own.record.id]);assert.equal(shared.rows[0].notes,'Updated');
+await db.query("insert into nova_evidence_private.member_absences(player_key,start_date,end_date,reason,notes,recorder_key,recorder_name,revision,updated_by) values('p0','2026-12-20','2026-12-21','Other','Leadership confidential','p2','Leader',1,'owner@test')");
+const mine=(await call('member-absence-list',{token:'1'.repeat(64)})).records;assert.equal(mine.find(r=>!r.memberReported).notes,'');assert.equal(mine.find(r=>!r.memberReported).canEdit,false);
+assert.equal((await call('member-absence-cancel',{token:'1'.repeat(64),id:own.record.id,revision:2})).record.cancelled,true);
+assert.equal((await db.query('select count(*)::int n from nova_evidence_private.member_absences_audit where absence_id=$1',[own.record.id])).rows[0].n,3);
+await db.exec('rollback');
+await db.exec('begin');
+const blocks=Array.from({length:7},(_,i)=>({day:i+1,status:'unknown',slots:Array(12).fill(0)}));blocks[0].status='blocks';blocks[0].slots[9]=1;blocks[0].slots[10]=2;blocks[1].status='variable';
+const blockPlan={isMainAccount:true,hasAlts:false,alts:[],timezone:'America/Vancouver',hours:[],hasGifts:'no',willing:'no',giftCount:0,blocks};
+assert.equal((await save(0,{...data(),planning:blockPlan},3)).ok,true);
+assert.equal((await save(0,{...data(),planning:blockPlan},4)).unchanged,true);
+assert.equal((await save(0,{...data(),coupons:1},4)).current.planning.blocks[0].slots[10],2);
+for(const bad of [blocks.slice(1),blocks.map(d=>({...d,day:1})),blocks.map(d=>({...d,slots:[3,...d.slots.slice(1)]}))])assert.equal((await save(0,{...data(),planning:{...blockPlan,blocks:bad}},5)).error,'invalid_details');
+let convertedBlocks=(await db.query('select nova_evidence_private.member_server_hours($1,$2) h',[blockPlan,'2026-12-07T20:00:00Z'])).rows[0].h;assert.equal(convertedBlocks[0].start,'2026-12-08 00:00');assert.equal(convertedBlocks[0].certainty,'usually');assert.equal(convertedBlocks[1].certainty,'sometimes');
+await db.exec('rollback');
+console.log('PASS: member-only absence scope, shared roster table, private leadership notes, revisions/cancellation/audit, daily two-hour certainty and validation.');
 
 console.log('PASS: own-record scope, validation, revisions, immutable history, pairing stability/reassignment, profession changes, membership revocation, preserved profile fields, invitation guards, migration idempotence.');
 }finally{await db.close();}

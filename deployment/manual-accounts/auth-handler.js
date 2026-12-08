@@ -14,7 +14,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
   if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json'))return reply(400,{error:'Invalid request.'});
   try{
-   const reader=req.body?.getReader();if(!reader)return reply(400,{error:'Invalid request.'});let size=0,chunks=[];const imageRequest=new URL(req.url).searchParams.get('upload')==='seat-image';const bodyLimit=imageRequest?1204096:4096;
+   const reader=req.body?.getReader();if(!reader)return reply(400,{error:'Invalid request.'});let size=0,chunks=[];const imageRequest=new URL(req.url).searchParams.get('upload')==='seat-image';const bodyLimit=imageRequest?1204096:16384;
    while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>bodyLimit){await reader.cancel();return reply(413,{error:'Request too large.'});}chunks.push(value);}
    const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
    const input=JSON.parse(new TextDecoder().decode(bytes));if(!input||typeof input!=='object'||Array.isArray(input))return reply(400,{error:'Invalid request.'});
@@ -37,7 +37,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
    }
    const intakeErrors={access_denied:'Leadership access is required.',invalid_session:'Please sign in again.',not_member:'Member access is available only to current NvSP players on 1616.',invalid_details:'Complete squads 1–3, an optional squad 4, and a whole-number coupon balance.',record_changed:'Your details changed in another window. Reload before saving.',account_changed:'This account changed. Refresh the roster before trying again.',password_unavailable:'Use your leadership account settings or ask the owner to reset your password.',invalid_pair:'Choose a current Engineer with Win Win unlocked and a current War Leader.',invalid_username:'Use 3–32 letters, numbers or underscores.',username_taken:'That username is already in use.',invalid_action:'This action is unavailable.'};
    const intakeReply=result=>result.error?reply(['invalid_session'].includes(result.error)?401:['access_denied','not_member'].includes(result.error)?403:['record_changed','account_changed'].includes(result.error)?409:400,{error:intakeErrors[result.error]||'Unable to complete this request.',code:result.error}):reply(200,result);
-   if(['member-intake-get','member-intake-save','member-password-change','member-username-change','member-win-win-get'].includes(action)){
+   if(['member-intake-get','member-intake-save','member-password-change','member-username-change','member-win-win-get','member-absence-list','member-absence-save','member-absence-cancel'].includes(action)){
     const token=(req.headers.get('x-nova-session')||'').replace(/^Bearer /,'');
     if(!/^(lm_)?[a-f0-9]{64}$/.test(token))return reply(401,{error:'Please sign in again.'});
     if(action==='member-username-change'){
@@ -59,6 +59,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
      const salt=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
      return intakeReply(await rpc(action,{token,accountId:challenge.accountId,version:challenge.version,salt,hash:await derive(input.newPassword,salt)}));
     }
+    if(action.startsWith('member-absence-'))return intakeReply(await rpc(action,{token,id:input.id,revision:input.revision,start:input.start,end:input.end,reason:input.reason,notes:input.notes}));
     return intakeReply(await rpc(action,{token,...(action==='member-intake-save'?{data:input.data,revision:input.revision}:{})}));
    }
    if(['hub-login-roster','hub-login-invite','hub-squad-history','hub-win-win-list','hub-win-win-save'].includes(action)){

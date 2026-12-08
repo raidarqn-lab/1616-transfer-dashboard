@@ -25,23 +25,33 @@ create or replace function nova_evidence_private.member_server_hours(planning js
  select (reference at time zone (planning->>'timezone'))::date+n as day
  from generate_series(0,6) n where planning ? 'timezone'
  ), local_windows as (
- select day,(day+(w->>'start')::time) as local_start,
+ select day,coalesce(w->>'certainty','legacy') certainty,(day+(w->>'start')::time) as local_start,
  (day+(case when w->>'end'<w->>'start' then 1 else 0 end)+(w->>'end')::time) as local_end
- from dates cross join lateral jsonb_array_elements(coalesce(planning->'hours','[]')) w
- where w->>'days'='daily' or (w->>'days'='weekdays' and extract(isodow from day)<=5) or (w->>'days'='weekends' and extract(isodow from day)>=6)
+ from dates cross join lateral (
+ select jsonb_build_object('start',to_char(time '00:00'+(n-1)*interval '2 hours','HH24:MI'),'end',to_char(time '00:00'+n*interval '2 hours','HH24:MI'),'certainty',case when v='1'::jsonb then 'usually' else 'sometimes' end) w
+ from jsonb_array_elements(coalesce(planning->'blocks','[]')) d cross join lateral jsonb_array_elements(d->'slots') with ordinality slot(v,n)
+ where (d->>'day')::int=extract(isodow from day) and d->>'status'='blocks' and v in ('1'::jsonb,'2'::jsonb)
+ union all
+ select jsonb_build_object('start',w->>0,'end',w->>1) w
+ from jsonb_array_elements(coalesce(planning->'week','[]')) d cross join lateral jsonb_array_elements(d->'windows') w
+ where not(planning ? 'blocks') and (d->>'day')::int=extract(isodow from day) and d->>'status'='available'
+ union all
+ select w from jsonb_array_elements(coalesce(planning->'hours','[]')) w
+ where not(planning ? 'blocks') and not(planning ? 'week') and (w->>'days'='daily' or (w->>'days'='weekdays' and extract(isodow from day)<=5) or (w->>'days'='weekends' and extract(isodow from day)>=6))
+ ) schedule
  ), instants as (
  select *,local_start at time zone (planning->>'timezone') as starts,local_end at time zone (planning->>'timezone') as ends from local_windows
  ) select coalesce(jsonb_agg(jsonb_build_object(
- 'start',to_char(starts at time zone 'Etc/GMT+2','YYYY-MM-DD HH24:MI'),
- 'end',to_char(ends at time zone 'Etc/GMT+2','YYYY-MM-DD HH24:MI'),
- 'clockChange',ends<=starts or (starts at time zone (planning->>'timezone'))<>local_start or (ends at time zone (planning->>'timezone'))<>local_end
- ) order by starts),'[]') from instants
+ 'start',to_char(greatest(starts at time zone 'Etc/GMT+2',server_day),'YYYY-MM-DD HH24:MI'),
+ 'end',to_char(least(ends at time zone 'Etc/GMT+2',server_day+interval '1 day'),'YYYY-MM-DD HH24:MI'),
+ 'certainty',certainty,'clockChange',ends<=starts or (starts at time zone (planning->>'timezone'))<>local_start or (ends at time zone (planning->>'timezone'))<>local_end
+ ) order by starts,server_day),'[]') from instants cross join lateral generate_series(date_trunc('day',starts at time zone 'Etc/GMT+2'),date_trunc('day',greatest(starts,ends) at time zone 'Etc/GMT+2'),interval '1 day') server_day where ends<=starts or least(ends at time zone 'Etc/GMT+2',server_day+interval '1 day')>greatest(starts at time zone 'Etc/GMT+2',server_day)
 $$;
 revoke all on function nova_evidence_private.member_server_hours(jsonb,timestamptz) from public,anon,authenticated;
 create or replace function nova_evidence_private.member_intake_action(action text,args jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare actor text:=lower(args->>'staffEmail'); identity jsonb; player text; p jsonb; a nova_evidence_private.manual_accounts;
  d jsonb; old jsonb; squads jsonb; s jsonb; i integer; rev bigint; expected bigint; result jsonb; account uuid; uname text; base text; suffix integer:=0;
- planning jsonb; item jsonb;
+ planning jsonb; item jsonb; blocks jsonb; weekly jsonb; day_record jsonb; time_window jsonb;
  c transfer_private.portal_control; events jsonb; stamp timestamptz:=clock_timestamp(); token text:=args->>'token';
 begin
  if action like 'hub-login-%' then
@@ -97,9 +107,10 @@ begin
  -- The server determines the player; a member cannot submit another player's ID.
  select payload into p from transfer_private.portal_records where kind='players' and key=player;
  if p is null or (action<>'hub-squad-history' and not nova_evidence_private.is_current_nvsp(p)) then return '{"error":"not_member"}';end if;
+ if action in ('member-absence-list','member-absence-save','member-absence-cancel') then return nova_evidence_private.member_self_absences(action,args,player,p->>'name',coalesce('member:'||a.account_id::text,'leader:'||(identity->>'leaderEmail')));end if;
  if action in ('member-intake-get','hub-squad-history') then
   select coalesce(jsonb_agg(jsonb_build_object('revision',h.revision,'savedAt',h.saved_at,'data',h.data) order by h.revision),'[]') into result from nova_evidence_private.member_intake_history h where h.player_key=player;
-  return jsonb_build_object('playerName',p->>'name','preferredLanguage',p->>'preferredLanguage','current',p->'memberIntake','history',result,'temporaryPassword',coalesce(a.temporary_password,false),'canChangePassword',a.account_id is not null,'username',a.username,'serverHours',nova_evidence_private.member_server_hours(p#>'{memberIntake,planning}'),'altMatches',(select coalesce(jsonb_agg(jsonb_build_object('reported',alt,'match',(select case when count(*)=1 then jsonb_build_object('key',min(r.key),'name',min(r.payload->>'name'),'server',min(r.payload->>'server'),'alliance',min(r.payload->>'alliance')) else null end from transfer_private.portal_records r where r.kind='players' and r.payload->>'sourceUid'=nullif(alt->>'playerId','') and coalesce(r.payload->>'deleted','false')<>'true' and coalesce(r.payload->>'status','')<>'deleted' and nullif(r.payload->>'mergedInto','') is null))),'[]') from jsonb_array_elements(coalesce(p#>'{memberIntake,planning,alts}','[]')) alt),'usernameHistory',(select coalesce(jsonb_agg(jsonb_build_object('previousUsername',h.previous_username,'username',h.username,'changedAt',h.changed_at) order by h.changed_at desc),'[]') from nova_evidence_private.member_username_history h where h.player_key=player));
+  return jsonb_build_object('playerName',p->>'name','preferredLanguage',p->>'preferredLanguage','current',p->'memberIntake','prefill',p->'memberIntakePrefill','history',result,'temporaryPassword',coalesce(a.temporary_password,false),'canChangePassword',a.account_id is not null,'username',a.username,'serverHours',nova_evidence_private.member_server_hours(p#>'{memberIntake,planning}'),'altMatches',(select coalesce(jsonb_agg(jsonb_build_object('reported',alt,'match',(select case when count(*)=1 then jsonb_build_object('key',min(r.key),'name',min(r.payload->>'name'),'server',min(r.payload->>'server'),'alliance',min(r.payload->>'alliance')) else null end from transfer_private.portal_records r where r.kind='players' and r.payload->>'sourceUid'=nullif(alt->>'playerId','') and coalesce(r.payload->>'deleted','false')<>'true' and coalesce(r.payload->>'status','')<>'deleted' and nullif(r.payload->>'mergedInto','') is null))),'[]') from jsonb_array_elements(coalesce(p#>'{memberIntake,planning,alts}','[]')) alt),'usernameHistory',(select coalesce(jsonb_agg(jsonb_build_object('previousUsername',h.previous_username,'username',h.username,'changedAt',h.changed_at) order by h.changed_at desc),'[]') from nova_evidence_private.member_username_history h where h.player_key=player));
  elsif action='member-password-begin' then
   if a.account_id is null then return '{"error":"password_unavailable"}';end if;
   -- Reuse the normal login rate limiter; the username comes from this session.
@@ -147,7 +158,42 @@ begin
   for item in select value from jsonb_array_elements(planning->'hours') loop
    if coalesce(item->>'days','') not in ('daily','weekdays','weekends') or coalesce(item->>'start','') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' or coalesce(item->>'end','') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' or item->>'start'=item->>'end' then return '{"error":"invalid_details"}';end if;
   end loop;
+  blocks:=coalesce(planning->'blocks',p#>'{memberIntake,planning,blocks}');
+  if blocks is not null then
+   if jsonb_typeof(blocks) is distinct from 'array' then return '{"error":"invalid_details"}';end if;
+   if jsonb_array_length(blocks)<>7 then return '{"error":"invalid_details"}';end if;
+   for day_record in select value from jsonb_array_elements(blocks) loop
+    if coalesce(day_record->>'day','') !~ '^[1-7]$' or coalesce(day_record->>'status','') not in ('unknown','blocks','variable','unavailable') or jsonb_typeof(day_record->'slots') is distinct from 'array' then return '{"error":"invalid_details"}';end if;
+    if jsonb_array_length(day_record->'slots')<>12 then return '{"error":"invalid_details"}';end if;
+    if exists(select 1 from jsonb_array_elements(day_record->'slots') v where v not in ('0'::jsonb,'1'::jsonb,'2'::jsonb) or (day_record->>'status'<>'blocks' and v<>'0'::jsonb)) then return '{"error":"invalid_details"}';end if;
+   end loop;
+   if (select count(distinct value->>'day') from jsonb_array_elements(blocks))<>7 then return '{"error":"invalid_details"}';end if;
+   select jsonb_agg(jsonb_build_object('day',(value->>'day')::int,'status',value->>'status','slots',value->'slots') order by (value->>'day')::int) into blocks from jsonb_array_elements(blocks);
+  end if;
+  weekly:=coalesce(planning->'week',p#>'{memberIntake,planning,week}');
+  if weekly is not null then
+   if jsonb_typeof(weekly) is distinct from 'array' then return '{"error":"invalid_details"}';end if;
+   if jsonb_array_length(weekly)<>7 then return '{"error":"invalid_details"}';end if;
+   for day_record in select value from jsonb_array_elements(weekly) loop
+    if coalesce(day_record->>'day','') !~ '^[1-7]$' or coalesce(day_record->>'status','') not in ('unknown','available','variable','unavailable') or jsonb_typeof(day_record->'windows') is distinct from 'array' then return '{"error":"invalid_details"}';end if;
+    if jsonb_array_length(day_record->'windows')>4 or (day_record->>'status'='available' and jsonb_array_length(day_record->'windows')=0) or (day_record->>'status'<>'available' and jsonb_array_length(day_record->'windows')<>0) then return '{"error":"invalid_details"}';end if;
+    for time_window in select value from jsonb_array_elements(day_record->'windows') loop
+     if jsonb_typeof(time_window) is distinct from 'array' then return '{"error":"invalid_details"}';end if;
+     if jsonb_array_length(time_window)<>2 or coalesce(time_window->>0,'') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' or coalesce(time_window->>1,'') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' or time_window->>0=time_window->>1 then return '{"error":"invalid_details"}';end if;
+    end loop;
+   end loop;
+   if (select count(distinct value->>'day') from jsonb_array_elements(weekly))<>7 then return '{"error":"invalid_details"}';end if;
+   -- Compare all intervals on a weekly minute axis, including Sunday into Monday.
+   if exists(with windows as (
+    select row_number() over() id,((d->>'day')::int-1)*1440+extract(epoch from (w->>0)::time)/60 a,
+    ((d->>'day')::int-1)*1440+extract(epoch from (w->>1)::time)/60+case when w->>1<w->>0 then 1440 else 0 end b
+    from jsonb_array_elements(weekly) d cross join lateral jsonb_array_elements(d->'windows') w
+   ) select 1 from windows x cross join windows y cross join (values(-10080),(0),(10080)) offsets(n) where x.id<y.id and greatest(x.a,y.a+n)<least(x.b,y.b+n)) then return '{"error":"overlapping_hours"}';end if;
+   select jsonb_agg(jsonb_build_object('day',(value->>'day')::int,'status',value->>'status','windows',(select coalesce(jsonb_agg(w order by w->>0),'[]') from jsonb_array_elements(value->'windows') w)) order by (value->>'day')::int) into weekly from jsonb_array_elements(weekly);
+  end if;
   planning:=jsonb_build_object('isMainAccount',planning->'isMainAccount','hasAlts',planning->'hasAlts','alts',case when (planning->>'hasAlts')::boolean then (select coalesce(jsonb_agg(jsonb_build_object('name',trim(value->>'name'),'server',value->>'server','playerId',value->>'playerId')),'[]') from jsonb_array_elements(planning->'alts')) else '[]'::jsonb end,'timezone',planning->>'timezone','hours',(select coalesce(jsonb_agg(jsonb_build_object('days',value->>'days','start',value->>'start','end',value->>'end')),'[]') from jsonb_array_elements(planning->'hours')),'hasGifts',planning->>'hasGifts','willing',planning->>'willing'='yes' and planning->>'hasGifts'='yes','giftCount',case when planning->>'willing'='yes' and planning->>'hasGifts'='yes' then (planning->>'giftCount')::int else 0 end,'updatedAt',stamp);
+  if blocks is not null then planning:=planning||jsonb_build_object('blocks',blocks);end if;
+  if weekly is not null then planning:=planning||jsonb_build_object('week',weekly);end if;
   if planning-'updatedAt'=coalesce(p#>'{memberIntake,planning}','{}')-'updatedAt' then planning:=p#>'{memberIntake,planning}';end if;
  end if;
  d:=jsonb_build_object('squads',(select jsonb_agg(case when value='null' then 'null'::jsonb else jsonb_build_object('type',value->'type','power',value->'power') end order by n) from jsonb_array_elements(squads) with ordinality e(value,n)),'coupons',d->'coupons','preferredLanguage',coalesce(d->>'preferredLanguage',p#>>'{memberIntake,preferredLanguage}',p->>'preferredLanguage'),'profession',d->'profession','totalHeroPower',d->'totalHeroPower','winWinUnlocked',case when d->>'profession'='Engineer' then d->'winWinUnlocked' else 'false'::jsonb end);
@@ -169,10 +215,11 @@ begin
  return jsonb_build_object('ok',true,'current',d);
 end $$;
 revoke all on function nova_evidence_private.member_intake_action(text,jsonb) from public,anon,authenticated;
-do $$declare definition text; injection text:=E'begin\n if action in (''hub-login-roster'',''hub-login-invite'',''hub-squad-history'',''member-intake-get'',''member-intake-save'',''member-password-begin'',''member-password-change'',''member-username-change'') then return nova_evidence_private.member_intake_action(action,args);end if;';begin
+do $$declare definition text; injection text:=E'begin\n if action in (''hub-login-roster'',''hub-login-invite'',''hub-squad-history'',''member-intake-get'',''member-intake-save'',''member-password-begin'',''member-password-change'',''member-username-change'',''member-absence-list'',''member-absence-save'',''member-absence-cancel'') then return nova_evidence_private.member_intake_action(action,args);end if;';begin
  definition:=pg_get_functiondef('public.nova_manual_accounts(text,jsonb)'::regprocedure);
  if position('member_intake_action' in definition)>0 and position('member-username-change' in definition)=0 then execute replace(definition,'''member-password-change''','''member-password-change'',''member-username-change''');elsif position('member_intake_action' in definition)=0 then execute regexp_replace(definition,'\mbegin\M',injection,'i');end if;
 end $$;
+do $$declare definition text;begin definition:=pg_get_functiondef('public.nova_manual_accounts(text,jsonb)'::regprocedure);if position('member-absence-list' in definition)=0 then execute replace(definition,'''member-username-change''','''member-username-change'',''member-absence-list'',''member-absence-save'',''member-absence-cancel''');end if;end $$;
 create or replace function nova_evidence_private.member_exit_revoke() returns trigger language plpgsql security definer set search_path='' as $$
 begin
  if old.kind='players' and nova_evidence_private.is_current_nvsp(old.payload) and (TG_OP='DELETE' or not nova_evidence_private.is_current_nvsp(new.payload)) then

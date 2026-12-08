@@ -23,7 +23,7 @@ test('member session cannot become staff from client-supplied email',async()=>{
  let count=0;const handler=createManualAuthHandler({rpc:async()=>{count++;return {user:{id:'member'}};}});assert.equal((await handler(make({action:'hub-login-search',query:'test',staffEmail:'owner'}, {'X-Portal-Token':'np_'+hash}))).status,403);assert.equal(count,1);
 });
 test('forbidden origins, malformed sessions and oversized requests never reach storage',async()=>{
- const handler=createManualAuthHandler({rpc:()=>assert.fail()});assert.equal((await handler(make({action:'login'}, {Origin:'https://evil.test'}))).status,403);assert.equal((await handler(make({action:'session'}))).status,401);assert.equal((await handler(make({padding:'x'.repeat(5000)}))).status,413);
+ const handler=createManualAuthHandler({rpc:()=>assert.fail()});assert.equal((await handler(make({action:'login'}, {Origin:'https://evil.test'}))).status,403);assert.equal((await handler(make({action:'session'}))).status,401);assert.equal((await handler(make({padding:'x'.repeat(17000)}))).status,413);
 });
 import {firebaseVerifier} from '../firebase-verifier.js';
 test('portal verification maps only a server-verified active leader, never a member',async()=>{
@@ -51,3 +51,5 @@ test('username change verifies password and sends only authenticated account ide
  const calls=[];const handler=createManualAuthHandler({verifyGoogle:async()=>{throw Error('not used')},derive:async()=>hash,rpc:async(action,args)=>{calls.push([action,args]);return action==='member-password-begin'?{salt,hash,accountId:'account-1',version:3}:{ok:true,username:'new_name'};}});
  const r=await handler(make({action:'member-username-change',username:' New_Name ',currentPassword:'example password',accountId:'forged',playerKey:'other'},{'x-nova-session':'a'.repeat(64)}));assert.equal(r.status,200);assert.deepEqual(calls[1],[ 'member-username-change',{token:'a'.repeat(64),accountId:'account-1',version:3,username:'new_name'}]);
 });
+
+test('member absence actions forward only scoped fields and the authenticated session',async()=>{let received;const handler=createManualAuthHandler({rpc:async(action,args)=>{received={action,args};return {records:[]};}});const response=await handler(make({action:'member-absence-save',playerKey:'someone-else',staffEmail:'owner@test',recorderKey:'forged',revision:0,start:'2026-12-10',end:'2026-12-11',reason:'Personal',notes:'Test comment'},{'X-Nova-Session':hash}));assert.equal(response.status,200);assert.equal(received.args.token,hash);assert.equal(received.args.playerKey,undefined);assert.equal(received.args.staffEmail,undefined);assert.equal(received.args.recorderKey,undefined);});
