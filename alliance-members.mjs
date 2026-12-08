@@ -1,3 +1,4 @@
+import {rosterProfession,renderRosterProfession,appendProfessionLegend} from './roster-profession.mjs?v=1';
 import {renderRosterSquad,rosterSquadLegend} from './roster-squads.mjs?v=1';
 import {configureAbsences,createAbsenceControl} from './member-absences.mjs?v=self-absence-2';
 import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=2';
@@ -97,6 +98,7 @@ export function sortRosterRows(rows,field='rank',direction='desc',passports=new 
     if(field==='support')return isR3Plus(member)?1:0;
     const current=passports.get(String(member.key));
     if(/^squad[1-4]$/.test(field))return number(current?.squads?.[Number(field.slice(-1))-1]?.power);
+    if(field==='professionType')return rosterProfession(current);
     if(field==='updated'){const stamp=Date.parse(current?.updatedAt||'');return Number.isFinite(stamp)?stamp:null;}
     return number(member[field]);
   };
@@ -108,7 +110,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const passportRecords=new Map(),passportPending=new Map();let activePassportLoads=0;const passportQueue=[];
   const pumpPassport=()=>{while(activePassportLoads<3&&passportQueue.length){const job=passportQueue.shift();activePassportLoads++;Promise.resolve().then(()=>fetchPlayerPassport(job.key)).then(data=>{passportRecords.set(job.key,data.current||null);job.resolve(data.current||null);},job.reject).finally(()=>{activePassportLoads--;passportPending.delete(job.key);pumpPassport();});}};
   const readPassport=key=>{if(passportRecords.has(key))return Promise.resolve(passportRecords.get(key));if(passportPending.has(key))return passportPending.get(key);const promise=new Promise((resolve,reject)=>passportQueue.push({key,resolve,reject}));passportPending.set(key,promise);pumpPassport();return promise;};
-  const dateObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const row=entry.target;dateObserver.unobserve(row);const cell=row.querySelector('.member-passport-date'),squads=row.querySelectorAll('.member-squad-cell');readPassport(row.dataset.playerKey).then(current=>{if(!row.isConnected)return;const stamp=current?.updatedAt;cell.textContent=stamp?new Date(stamp).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Not submitted';cell.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';squads.forEach((cell,slot)=>renderRosterSquad(cell,current,slot,{name:row.dataset.playerName}));}).catch(()=>{if(row.isConnected){cell.textContent='Unavailable';cell.title='Open Passport to retry loading this member’s details.';squads.forEach((cell,slot)=>renderRosterSquad(cell,null,slot,{status:'error',name:row.dataset.playerName}));}});}}, {rootMargin:'100px'});
+  const dateObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const row=entry.target;dateObserver.unobserve(row);const cell=row.querySelector('.member-passport-date'),squads=row.querySelectorAll('.member-squad-cell');readPassport(row.dataset.playerKey).then(current=>{if(!row.isConnected)return;renderRosterProfession(row.querySelector('.member-profession-cell'),current,{name:row.dataset.playerName});const stamp=current?.updatedAt;cell.textContent=stamp?new Date(stamp).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Not submitted';cell.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';squads.forEach((cell,slot)=>renderRosterSquad(cell,current,slot,{name:row.dataset.playerName}));}).catch(()=>{if(row.isConnected){renderRosterProfession(row.querySelector('.member-profession-cell'),null,{status:'error',name:row.dataset.playerName});cell.textContent='Unavailable';cell.title='Open Passport to retry loading this member’s details.';squads.forEach((cell,slot)=>renderRosterSquad(cell,null,slot,{status:'error',name:row.dataset.playerName}));}});}}, {rootMargin:'100px'});
 
   const absenceStore=designationCall?configureAbsences(designationCall):null;
   const supportStates = new Map(), supportInputs = new Map();
@@ -129,7 +131,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const rankLabel = el('label', 'Rank '), rank = el('select'); rank.setAttribute('aria-label', 'Filter member rank');
   for (const value of ['', 'R5', 'R4', 'R3', 'R2', 'R1']) {const option = el('option', value || 'All ranks'); option.value = value; rank.append(option);} rankLabel.append(rank);
   const sortLabel = el('label', 'Sort '), sort = el('select'); sort.setAttribute('aria-label', 'Sort members');
-  for (const [value, label] of [['rank','Rank'],['name','Player Name'],['support','R3+'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level'],['updated','Last Updated']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
+  for (const [value, label] of [['rank','Rank'],['name','Player Name'],['support','R3+'],['professionType','Profession'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level'],['updated','Last Updated']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
   const supportLabel = el('label', 'Hub role '), support = el('select');support.setAttribute('aria-label', 'Filter Hub designation');
   for (const [value,label] of [['','All members'],['r3-plus','R3+']]) {const option=el('option',label);option.value=value;support.append(option);}supportLabel.append(support);
   const supportHelp=el('p');supportHelp.className='r3-plus-help';supportHelp.setAttribute('role','status');
@@ -139,7 +141,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   async function changeSort(field,direction){
     if(sorting)return;
     sort.value=field;sortFailures=0;
-    if(/^squad[1-4]$/.test(field)||field==='updated'){
+    if(/^squad[1-4]$/.test(field)||field==='updated'||field==='professionType'){
       sorting=true;sort.disabled=true;count.textContent='Loading all member Passports for accurate sorting…';wrap.setAttribute('aria-busy','true');
       wrap.querySelectorAll('.member-sort-button').forEach(button=>button.disabled=true);
       const results=await Promise.allSettled(members.map(member=>readPassport(String(member.key))));
@@ -156,7 +158,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     count.textContent = sorting?'Loading all member Passports for accurate sorting…':`${visible.length} of ${members.length} members${sortFailures?' · '+sortFailures+' Passport(s) unavailable; missing values shown last':''}`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
     const thead = el('thead'), head = el('tr');
-    const columns=[['Player','name'],['Rank','rank'],['R3+','support'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession'],['Passport',null],['Last Updated','updated']];
+    const columns=[['Player','name'],['Rank','rank'],['R3+','support'],['Profession','professionType'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession'],['Passport',null],['Last Updated','updated']];
     for(const [label,field] of columns){
       const th=el('th');th.scope='col';
       if(field){
@@ -238,6 +240,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
         supportInputs.set(member.key,toggle);supportCell.append(toggle,status);
       } else {const mark=el('span',isR3Plus(member)?'R3+':'—');mark.setAttribute('aria-label',isR3Plus(member)?'R3+ leadership support':'R3+ applies to R3 members');supportCell.append(mark);}
       row.append(name, rankCell, supportCell);
+      const professionCell=el('td');renderRosterProfession(professionCell,passportRecords.get(String(member.key)),{status:passportRecords.has(String(member.key))?'ready':'loading',name:member.name});row.append(professionCell);
       for(let slot=0;slot<4;slot++){const squad=el('td');renderRosterSquad(squad,null,slot,{status:'loading',name:member.name});row.append(squad);}
       for (const field of ['power', 'hqLevel', 'kills', 'profession']) row.append(el('td', member[field] == null ? '—' : Number.isFinite(Number(member[field])) ? Number(member[field]).toLocaleString(undefined, {maximumFractionDigits: field === 'power' ? 1 : 0}) : String(member[field])));
       const passportCell=el('td'),passport=el('button','Passport');passport.type='button';passport.setAttribute('aria-label','View Passport for '+member.name);passport.onclick=()=>openProfile(member,'squads');passportCell.append(passport);const updated=el('td','Loading…');updated.className='member-passport-date';row.dataset.playerKey=String(member.key);row.dataset.playerName=member.name;updated.style.whiteSpace='nowrap';updated.style.fontSize='12px';row.append(passportCell,updated);dateObserver.observe(row);
@@ -250,7 +253,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel, supportLabel, sortLabel);
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:onRosterSaved});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
-  card.append(controls, rosterSquadLegend(),wrap, footer); if(designationCall)card.after(supportHelp); render();
+  const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render();
   if(designationCall) loadR3Plus(designationCall).then(records=>{
     const byKey=new Map(records.map(p=>[p.key,p]));members.forEach(member=>{const record=byKey.get(member.key);member.r3Plus=record?.r3Plus===true;member.r3PlusRevision=record?.revision??0;});supportReady=true;if(host.isConnected)render();
   }).catch(error=>{supportError='R3+ unavailable. '+error.message;if(host.isConnected)render();});

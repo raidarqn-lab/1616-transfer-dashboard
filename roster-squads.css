@@ -33,3 +33,10 @@ body.hub-page #directory-results .member-list-table th .member-sort-button:focus
 th[aria-sort=ascending] .member-sort-arrow,th[aria-sort=descending] .member-sort-arrow{color:#FFE0A1;opacity:1}
 .roster-squad-pill{width:88px;min-width:88px;box-sizing:border-box}
 body.hub-page #directory-results .member-list-table th .member-sort-button>span:first-child{color:inherit!important}
+
+body.hub-page #directory-results .member-list-table .member-profession-cell{width:82px;min-width:82px;text-align:center}
+.roster-profession{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:#dcece6;color:#07565b;border:1px solid #aac9bd;vertical-align:middle}
+.roster-profession[data-profession=engineer]{background:#efe3d1;color:#6b5843;border-color:#cdbba2}
+.roster-profession[data-profession=unknown]{background:transparent;color:#87755f;border-color:transparent}
+.roster-profession svg{width:19px;height:19px;flex:none}
+.roster-profession-legend svg{width:16px;height:16px;color:#07565b}
