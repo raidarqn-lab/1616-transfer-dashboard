@@ -22,7 +22,28 @@ export function portalRoster(players){
  if(!members.length)throw Error('No current NvSP members returned. Retry before matching.');
  return {tag:'NvSP',server:1616,members};
 }
-export function vsCandidates(roster,names,browse=false){return rosterCandidates([roster],{server:1616,tag:'NvSP',names,browse}).map(p=>({...p,rosterSource:'portal'}));}
+// Rank the complete roster. Low-confidence candidates remain visible for human review.
+const foldName=value=>String(value||'').normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/đ/g,'d').replace(/[^\p{L}\p{N}]/gu,'');
+const ocrFold=value=>foldName(value).replace(/[1il|]/g,'l').replace(/0/g,'o').replace(/rn/g,'m');
+function editSimilarity(a,b){const x=[...a],y=[...b];if(!x.length||!y.length)return 0;let prev=Array.from({length:y.length+1},(_,i)=>i);for(let i=1;i<=x.length;i++){const next=[i];for(let j=1;j<=y.length;j++)next[j]=Math.min(next[j-1]+1,prev[j]+1,prev[j-1]+(x[i-1]===y[j-1]?0:1));prev=next;}return 1-prev[y.length]/Math.max(x.length,y.length);}
+export function vsCandidates(roster,names,browse=false){
+ const readings=(names||[]).filter(Boolean),pool=rosterCandidates([roster],{server:roster.server,tag:roster.tag,names:readings,browse:true});
+ for(const member of pool){
+  const known=[member.name,...(member.matchingNames||[]),...(member.previousNames||[]),...(member.aliases||[])].map(text).filter(Boolean);
+  for(const name of known)for(const reading of readings){
+   const a=foldName(name),b=foldName(reading);let score=Math.max(editSimilarity(a,b),Math.min(.98,editSimilarity(ocrFold(name),ocrFold(reading))));
+   // Mixed-script ornaments and incomplete OCR often leave a distinctive name fragment.
+   const tokens=[...String(reading).matchAll(/[\p{L}\p{N}]{3,}/gu)].map(m=>foldName(m[0]));
+   for(const token of tokens)if(a.includes(token))score=Math.max(score,Math.min(.92,.68+.24*token.length/Math.max(a.length,1)));
+   // Accent folding and OCR confusables are suggestions, never exact identity evidence.
+   score=Math.min(.98,score);
+   if(score>member.nameSimilarity){member.nameSimilarity=score;member.matchedName=name;member.strength='Closest name — check screenshot';}
+  }
+  member.rosterSource='portal';
+ }
+ pool.sort((a,b)=>b.nameSimilarity-a.nameSimilarity||a.name.localeCompare(b.name));
+ return browse?pool:pool.slice(0,8);
+}
 export function availablePlayer(profile,rows,current){return !!profile?.key&&!rows.some(r=>r!==current&&!r.excluded&&String(r.playerKey)===String(profile.key));}
 export function validateScreenshots(files){
  if(!files.length||files.length>30)throw Error('Choose 1–30 screenshots per upload.');

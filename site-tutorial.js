@@ -9,7 +9,7 @@ ko:{ui:['사용 안내','허브 둘러보기','주제를 선택하거나 안내�
 };
 const leadership=location.pathname.includes('alliance-hub');
 const language=()=>{let value;try{value=localStorage.getItem('nova-language')}catch{}return document.querySelector('#language')?.value||value||'en'};
-const getCopy=()=>copy[chosenLanguage||language()]||copy.en;
+const getCopy=()=>{const c=copy[chosenLanguage||language()]||copy.en;if(!leadership)return c;const titles=[...c.titles],lead=[...c.lead];titles[3]='VS & Donations';lead[3]='Set the opponent for each VS week. Upload screenshots, check roster matches and scores, then publish. Use History to see Google Drive filing status.';return {...c,titles,lead};};
 let dialog,step=-1,opener,chosenLanguage;
 const languageNames={en:'English',fr:'Français',es:'Español',pt:'Português',vi:'Tiếng Việt',ko:'한국어',de:'Deutsch'};
 function open(){chosenLanguage=undefined;opener=document.activeElement;step=-1;dialog=document.createElement('dialog');dialog.className='nova-tutorial';dialog.setAttribute('aria-labelledby','nova-tutorial-title');document.body.append(dialog);dialog.addEventListener('change',e=>{if(e.target.id==='nt-language'){chosenLanguage=e.target.value;render()}});dialog.addEventListener('close',()=>{dialog.remove();opener?.focus()});dialog.addEventListener('click',e=>{const b=e.target.closest('[data-tutorial]');if(!b)return;const action=b.dataset.tutorial;if(action==='close')return dialog.close();if(action==='next'){if(step===(leadership?7:5))return dialog.close();step++}else if(action==='back')step--;else step=Number(action);render()});render();dialog.showModal()}

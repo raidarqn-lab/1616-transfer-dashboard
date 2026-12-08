@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="./hub-selects.css?v=away-layout-20261206-2">
 <link rel="stylesheet" href="./recruitment-waitlist.css?v=manual-20261207">
 <link rel="stylesheet" href="./player-squads.css?v=blocks-1"><link rel="stylesheet" href="./admin-clean.css?v=2"><link rel="stylesheet" href="./roster-squads.css?v=aligned-5"><link rel="stylesheet" href="./vs-screenshot-import.css?v=3">
+<link rel="stylesheet" href="./score-workspace.css?v=score-desk-1">
 </head>
 <body class="hub-page">
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -43,7 +44,6 @@
       <button data-hub-view="records" type="button" aria-label="All Players" title="All Players"><svg aria-hidden="true"><use href="#shield"></use></svg><span>All Players</span></button>
       <button data-hub-view="roster" type="button" aria-label="NvSP Roster" title="NvSP Roster"><svg aria-hidden="true"><use href="#shield"></use></svg><span>NvSP Roster</span></button>
       <button data-hub-view="recruitment" type="button" aria-label="Recruitment Waitlist" title="Recruitment Waitlist"><span>Recruitment Waitlist</span></button>
-      <button class="active" data-hub-view="bounties" type="button" aria-label="Bounty Blitz" title="Bounty Blitz"><svg aria-hidden="true"><use href="#target"></use></svg><span>Bounty Blitz</span></button>
       <button data-hub-view="winwin" type="button" aria-label="Win Win Pairings"><span>Win Win Pairings</span></button>
       <button data-hub-view="trains" type="button" aria-label="Trains" title="Trains"><svg aria-hidden="true"><use href="#train"></use></svg><span>Trains</span></button>
       <button data-hub-view="events" type="button" aria-label="Events" title="Events"><svg aria-hidden="true"><use href="#calendar"></use></svg><span>Events</span></button>
@@ -77,9 +77,9 @@
         <div class="records-toolbar"><details id="records-fields"><summary>Hide fields</summary><div id="records-field-options"></div></details><label>Sort<select id="records-sort"><option value="name">Player name</option><option value="server">Server</option><option value="alliance">Alliance</option></select></label><label>Server<input id="records-server" inputmode="numeric" placeholder="All servers"></label><button id="records-filter" type="button">Apply filter</button><button id="records-reset" type="button">Reset view</button></div><div id="directory-results" class="search-results directory-results"></div>
         <div class="r4-actions"><button id="records-previous" type="button" disabled>Previous</button><span id="records-page"></span><button id="records-next" type="button">Next</button></div><dialog id="directory-profile" class="player-profile-dialog"></dialog>
       </section></section>
-      <section class="hub-section" data-section="bounties">
+      <section class="hub-section" data-section="score-review" hidden>
       <div class="page-heading">
-        <div><div class="eyebrow">LEADERSHIP / SAPPHIRE INTELLIGENCE</div><h1>R4 Review</h1><p>Check the evidence. Confirm the suggested matches. Reward the contribution.</p></div>
+        <div><div class="eyebrow">LEADERSHIP / SAPPHIRE INTELLIGENCE</div><h1>Score Review</h1><p>Check screenshots, match players, and publish scores.</p></div>
         <button id="refresh">Refresh queue</button>
       </div>
 
@@ -90,14 +90,14 @@
           <div class="eyebrow">REVIEW QUEUE</div>
           <h2>Awaiting review <span id="queue-count">0</span></h2>
           <div id="queue"></div>
-          <p class="hint">Each submission is one complete bounty evidence set. Open it to review every uploaded screenshot.</p>
+          <p class="hint">Choose an upload to review its screenshots and scores.</p>
         </aside>
 
         <section id="workspace" class="r4-work r4-lanes-work" hidden>
           <button type="button" id="lane-queue-toggle">Show review queue</button>
           <section class="panel r4-summary">
             <div><div class="eyebrow">SUBMISSION BRIEF</div><h2 id="batch-title">Daily all-player leaderboard</h2><p id="batch-meta"></p><div id="batch-alliance" class="r4-set-alliances"></div></div>
-            <div class="r4-reward"><b>—</b><span>BOUNTY POINTS</span></div>
+            <div class="r4-reward" hidden><b>—</b><span>BOUNTY POINTS</span></div>
             <p id="counts" class="r4-wide"></p>
             <div class="r4-wide r4-toolbar"><button id="extract" class="primary">Read &amp; match screenshots</button><button id="save">Save review draft</button><button id="preview">Preview decision</button><button id="add">Add row</button></div>
             <p id="extract-status" class="r4-wide" role="status"></p>
@@ -132,7 +132,7 @@
               <label><input class="final-check" type="checkbox"> Alliances and all pages checked</label>
               <label><input class="final-check" type="checkbox"> Overlaps, duplicates and pinned rows checked</label>
             </div>
-            <label class="r4-reason">Bounty reward points · <span id="bounty-points-code"></span><input id="bounty-points" type="number" min="0" max="10000" step="1" value="10" required aria-describedby="bounty-points-help"></label><p id="bounty-points-help">The displayed amount is this bounty’s current reward. Excluded submitters receive no points. Override when needed, then save the review draft. Applies to pending approvals for this bounty; previous awards stay unchanged. These are contribution points, separate from player leaderboard scores.</p>
+            <label class="r4-reason" hidden>Legacy reward points · <span id="bounty-points-code"></span><input id="bounty-points" type="number" min="0" max="10000" step="1" value="10" required aria-describedby="bounty-points-help"></label><p id="bounty-points-help" hidden>The displayed amount is this bounty’s current reward. Excluded submitters receive no points. Override when needed, then save the review draft. Applies to pending approvals for this bounty; previous awards stay unchanged. These are contribution points, separate from player leaderboard scores.</p>
             <label class="r4-reason">Review note<textarea id="review-note" rows="4" placeholder="Record what was checked or corrected"></textarea></label>
             <div class="r4-actions"><button id="reject-review" class="reject-button">Reject submission</button><button id="decision-preview">Preview approval</button><button id="approve-review" class="primary" disabled>Approve results</button></div>
             <p id="decision-help">Confirm every included row and screenshot before publishing. Both alliances’ results are saved to player histories. Only NvSP scores appear on the member leaderboard.</p>
@@ -162,7 +162,7 @@
         <p id="hub-admin-status" class="hub-status" role="status"></p>
         <div class="hub-admin-layout"><section class="hub-card"><div class="eyebrow">NOVA MEMBER SITE · MEMBER ACCESS ONLY</div><h2>Choose a player</h2><p>Every login must belong to an existing All Players profile. Search and select the member to continue.</p><form id="member-create-search" class="hub-search"><label>Player name<input id="member-create-query" required minlength="2" placeholder="e.g. LizardMercer"></label><button type="submit">Find player</button></form><div id="member-create-results" class="search-results"></div><form id="member-create-form" class="hub-form-grid" hidden><div class="member-selected wide"><span class="eyebrow">LINKED PLAYER</span><strong id="member-create-player"></strong><button id="member-change-player" type="button">Change player</button></div><label class="wide">Member username<input id="member-create-username" required pattern="[a-z0-9_]{3,32}" minlength="3" maxlength="32" autocomplete="off"></label><small class="wide">3–32 lowercase letters, numbers or underscores. The member sets their own password with a private setup code.</small><button type="submit" class="primary">Create linked login</button></form><p id="member-create-status" role="status"></p><div id="member-create-output" hidden><p>Share these details privately with this member. The setup code expires in 48 hours.</p><label>Member sign-in<input readonly value="https://raidarqn-lab.github.io/nova-sapphire/"></label><label>Username<input id="member-created-username" readonly></label><label>Private setup code<input id="member-created-code" readonly autocomplete="off"></label><div class="hub-actions"><button id="member-copy-details" type="button" class="primary">Copy setup details</button><button id="member-created-hide" type="button">Done</button></div></div></section>
           <section class="hub-card"><h2>R4 leadership access</h2><label class="hub-search">Search username or alliance<input id="hub-staff-filter" type="search" placeholder="Search leadership"></label><div class="table-scroll"><table class="hub-table"><thead><tr><th>ACCOUNT</th><th>ROLE</th><th>WORKSPACES</th><th></th></tr></thead><tbody id="hub-staff-rows"></tbody></table></div></section>
-          <section class="hub-card"><div id="hub-account-empty" class="hub-empty">Select a leadership account to manage its permissions.</div><div id="hub-account-panel" class="hub-account-panel" hidden><div class="eyebrow">LEADERSHIP ACCOUNT</div><h2 id="hub-account-email"></h2><div class="hub-form-grid"><label>Alliance Hub role<select id="hub-role"><option value="r4">R4</option><option value="alliance_admin">Alliance administrator</option><option value="master">Master administrator</option></select></label><label>Alliance permissions<input id="hub-alliances" placeholder="NvSP, BaDa"></label></div><div class="hub-checks"><label><input id="hub-bounties" type="checkbox"> Bounties</label><label><input id="hub-events" type="checkbox"> Events</label><label><input id="hub-announcements" type="checkbox"> Announcements</label><label><input id="hub-accounts" type="checkbox"> Member administration</label><label><input id="hub-transfer" type="checkbox"> Transfer Hub access</label></div><div class="hub-actions"><button id="hub-save-access" class="primary" type="button">Save permissions</button><button id="hub-revoke" class="danger" type="button">Revoke R4 access</button></div></div></section>
+          <section class="hub-card"><div id="hub-account-empty" class="hub-empty">Select a leadership account to manage its permissions.</div><div id="hub-account-panel" class="hub-account-panel" hidden><div class="eyebrow">LEADERSHIP ACCOUNT</div><h2 id="hub-account-email"></h2><div class="hub-form-grid"><label>Alliance Hub role<select id="hub-role"><option value="r4">R4</option><option value="alliance_admin">Alliance administrator</option><option value="master">Master administrator</option></select></label><label>Alliance permissions<input id="hub-alliances" placeholder="NvSP, BaDa"></label></div><div class="hub-checks"><label><input id="hub-bounties" type="checkbox"> Score Reviews</label><label><input id="hub-events" type="checkbox"> Events</label><label><input id="hub-announcements" type="checkbox"> Announcements</label><label><input id="hub-accounts" type="checkbox"> Member administration</label><label><input id="hub-transfer" type="checkbox"> Transfer Hub access</label></div><div class="hub-actions"><button id="hub-save-access" class="primary" type="button">Save permissions</button><button id="hub-revoke" class="danger" type="button">Revoke R4 access</button></div></div></section>
           <section class="hub-card"><h2>Sapphire member accounts</h2><p>Search the protected accounts used to enter nova.join1616.com.</p><form id="hub-member-search" class="hub-search"><label>Username or player name<input id="hub-member-query" required minlength="2" placeholder="Search members"></label><button class="primary" type="submit">Search</button></form><div id="hub-member-results" class="search-results"></div></section>
           <section class="hub-card"><div class="eyebrow">SELECTED MEMBER</div><h2 id="hub-member-name">No member selected</h2><p>Account state: <strong id="hub-member-state">—</strong></p><input id="hub-member-id" type="hidden"><div class="hub-form-grid"><label class="wide">Username<input id="hub-member-username" pattern="[A-Za-z0-9_]{3,32}"></label></div><div class="hub-actions"><button id="hub-reset-username" type="button">Save username</button><button id="hub-reset-password" type="button">Issue private reset code</button><button id="hub-member-revoke" class="danger" type="button">Revoke member access</button></div><p>No email is needed. Issue a private reset code and share it directly with the member so they can choose their own password.</p><div id="hub-reset-output" hidden><p>This code is shown once, works once, and expires in one hour. Share it privately with the selected member.</p><code id="hub-reset-code"></code><p>Open <a href="https://raidarqn-lab.github.io/nova-sapphire/login.html" target="_blank" rel="noopener">member password setup</a>, choose <strong>Use setup / recovery code</strong>, and enter the username, this private code, and a new password. Then save the new backup code. No email is sent.</p></div></section>
         </div>
@@ -172,9 +172,9 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./nova-bounty-review.js?v=score-import-3"></script>
-  <script type="module" src="./alliance-hub.js?v=donations-2"></script>
-<script type="module" src="./bounty-manager.js?v=workflow-tools-20261003"></script>
+  <script type="module" src="./nova-bounty-review.js?v=score-desk-1"></script>
+  <script type="module" src="./alliance-hub.js?v=score-desk-1"></script>
+
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import {vsReference,validateScreenshots} from './vs-import-core.mjs';
+import {vsReference,validateScreenshots} from './vs-import-core.mjs?v=score-desk-1';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 export function openVsUpload({week,metric="vs",call,upload,onReady}){
  const donations=metric==='donations',subject=donations?'Alliance Donations':'Alliance Duel / VS';
@@ -12,7 +12,7 @@ export function openVsUpload({week,metric="vs",call,upload,onReady}){
  kind.onchange();
  const drop=el('label');drop.className='vs-dropzone';const input=el('input');input.type='file';input.multiple=true;input.accept='image/png,image/jpeg';input.setAttribute('aria-label',subject+' screenshots');drop.append(el('strong','Choose Screenshots'),el('span','Select multiple photos at once, or add more below · JPG / PNG · up to 10 MB each'),input);
  const previews=el('div');previews.className='vs-upload-previews';const feedback=el('p');feedback.setAttribute('role','status');const save=el('button','Upload & Match Players');save.type='submit';save.className='primary';save.disabled=true;
- const foot=el('footer');foot.append(el('p','Match against the NvSP roster, then review scores. Approved screenshots use the same private Google Drive filing as Bounty Blitz.'),save);
+ const foot=el('footer');foot.append(el('p','Match against the NvSP roster, then review scores. Approved screenshots are filed in your private Google Drive archive.'),save);
  form.append(fields,hint,drop,previews,feedback,foot);dialog.append(head,form);let files=[],urls=[],busy=false,reservation=null,done=new Set(),requestId=crypto.randomUUID();
  function paint(){
   urls.forEach(URL.revokeObjectURL);urls=[];previews.replaceChildren();
