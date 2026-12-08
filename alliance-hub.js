@@ -23,6 +23,7 @@ import {bountyConnection as config} from './nova-bounty-config.js';
 
 const $=id=>document.getElementById(id);
 const duelNav=document.createElement('button');duelNav.type='button';duelNav.dataset.hubView='vs';duelNav.setAttribute('aria-label','Alliance Duel / VS');duelNav.title='Alliance Duel / VS';duelNav.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 3 16 16-2 2L3 5V3h2Zm14 0L3 19l2 2L21 5V3h-2Z" fill="currentColor"/></svg><span>Alliance Duel / VS</span>';document.querySelector('[data-hub-view="roster"]').after(duelNav);
+const donationsNav=document.createElement('button');donationsNav.type='button';donationsNav.dataset.hubView='donations';duelNav.after(donationsNav);
 setupShopCalendar({call:hubCall});
 setupStorm({call:hubCall});
 setupSeasonEvents({call:hubCall});
@@ -43,6 +44,7 @@ const hubNavigation={
  roster:['NvSP Roster','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/>'],
  responsibilities:['R4 Responsibilities','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/>'],
  recruitment:['Recruitment Waitlist','<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m3-15v6m-3-3h6"/>'],
+ donations:['Alliance Donations','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 4 16 4 16 0V5M4 11v6c0 4 16 4 16 0v-6M8 9v3m8-3v3M8 15v3m8-3v3"/>'],
  vs:['Alliance Duel / VS','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5m-5 0 5-1-1 5M3 16l5 5m8-18 5 5"/>'],
  storm:['Desert Storm','<path d="M3 3h18M5 7h14M7 11h10M9 15h6m-4 4h3l-2 3"/>'],
  bounties:['Bounty Blitz','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>'],
@@ -77,10 +79,10 @@ function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-i
 function show(view){
  if(!user){location.href=signInUrl();return;}
  if(view==='admin'&&!access?.accountsManage){if(!user)location.href='./sign-in.html';return;}
- sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs'].includes(view)?'records':view));
+ sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  nav.forEach(button=>button.classList.toggle('active',button.dataset.hubView===view));
  history.replaceState(null,'','#'+view);document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
- if(['records','roster','vs'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs'}}));
+ if(['records','roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='home')window.dispatchEvent(new Event('nova-home-open'));
  if(view==='responsibilities')window.dispatchEvent(new Event('nova-responsibilities-open'));
  if(view==='recruitment')window.dispatchEvent(new Event('nova-recruitment-open'));
