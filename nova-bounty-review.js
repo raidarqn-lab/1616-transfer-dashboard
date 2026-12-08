@@ -74,7 +74,8 @@ function decisionReady(){
 function renderDecision(){
  const ready=decisionReady(),button=$('approve-review');if(!button)return;
  button.disabled=!ready;
- $('decision-help').textContent=ready?'Ready to save both alliances’ player histories and publish the NvSP leaderboard.':isVsReview()?'Resolve the remaining exceptions, then publish the matched scores.':'Confirm every included row, screenshot and final review check before publishing.';
+ const unread=active?Array.from({length:active.fileCount},(_,i)=>i+1).filter(p=>!pageRows(p).length):[];
+ $('decision-help').textContent=isVsReview()&&unread.length?'Read the remaining '+unread.length+' screenshot'+(unread.length===1?'':'s')+' before publishing.':ready?'Ready to save both alliances’ player histories and publish the NvSP leaderboard.':isVsReview()?'Resolve the remaining exceptions, then publish the matched scores.':'Confirm every included row, screenshot and final review check before publishing.';
 }
 function markChanged(){dirty=true;renderSummary();renderPages();}
 function resetConfirmations(row,...keys){for(const key of keys)row[key]=false;}
@@ -264,7 +265,7 @@ function renderRows(){
  if(isVsReview()&&matchingRosterState.status==='ready'){
   const picker=el('select');picker.className='score-row-player';picker.setAttribute('aria-label','Roster match for '+(row.name||'unreadable name'));const placeholder=el('option',row.playerName||'Choose player · closest matches first');placeholder.value=row.playerKey||'';picker.append(placeholder);
   const pool=candidatesWithinRoster(row,{browse:true});const close=el('optgroup'),rest=el('optgroup');close.label='Closest Matches';rest.label='Full '+(rowMatchingRoster(row)?.tag||'Both Alliances')+' Roster';
-  pool.forEach((p,i)=>{if(p.key===row.playerKey)return;const option=el('option',p.name+(p.nameSimilarity===1?' · exact name':''));option.value=p.key;option.disabled=!availablePlayer(p,draft.rows,row);(i<8?close:rest).append(option);});picker.append(close,rest);picker.disabled=row.excluded;
+  pool.forEach((p,i)=>{if(p.key===row.playerKey)return;const option=el('option',p.name+(!rowMatchingRoster(row)?' · '+p.alliance:'')+(p.nameSimilarity===1?' · exact name':''));option.value=p.key;option.disabled=!availablePlayer(p,draft.rows,row);(i<8?close:rest).append(option);});picker.append(close,rest);picker.disabled=row.excluded;
   picker.onchange=()=>{const p=pool.find(p=>p.key===picker.value);if(p)attachCandidate(row,p);};playerCell.prepend(picker);
   player.classList.add('score-find-player');player.replaceChildren(el('span','Search All Players / Compare Names'));player.setAttribute('aria-label','Find player for '+row.name);
   if(!row.playerKey&&pool[0]){const tip=el('small','Closest: '+pool.slice(0,3).map(p=>p.name).join(' · '));tip.className='score-closest';playerCell.append(tip);}
@@ -714,7 +715,7 @@ attachEnhancedNames({button:rereadNames,label:'Review new screenshot readings',g
 // Keep the normal review path clear; repair actions remain available on demand.
 const readingTools=el('details'),readingToolsTitle=el('summary','Reading tools'),readingToolsBody=el('div');
 readingTools.className='r4-reading-tools';readingToolsBody.className='r4-reading-tools-body';
-readingToolsBody.append(el('p','Screenshot reading runs on this device without an AI API. Difficult-name reading checks extra language-specific crops and may take longer. Suggestions compare the current NvSP roster, aliases and previous names.'),rereadNames,enhancedNames,refreshMatches,$('add'));
+readingToolsBody.append(el('p','Reread difficult names, refresh roster matches, or add a missed row. Existing selections and score edits are kept.'),rereadNames,enhancedNames,refreshMatches,$('add'));
 readingTools.append(readingToolsTitle,readingToolsBody);$('extract').closest('.r4-toolbar').append(readingTools);
 $('extract').textContent='Read & match screenshots';
 const readingToolsStyle=el('style');readingToolsStyle.textContent='.r4-reading-tools{flex-basis:100%;margin-top:6px;border-top:1px solid #284854;padding-top:12px}.r4-reading-tools>summary{display:list-item;cursor:pointer;color:#9dbbc6;font-size:13px;font-weight:600;list-style-position:inside;padding:8px 0}.r4-reading-tools>summary:focus-visible{outline:2px solid #04d3dc;outline-offset:3px}.r4-reading-tools-body{display:flex;flex-wrap:wrap;gap:10px;padding:8px 0}.r4-reading-tools-body p{flex-basis:100%;margin:0 0 4px;color:#9dbbc6;font-size:13px}.r4-reading-tools-body button{font-size:13px;padding:9px 13px}';document.head.append(readingToolsStyle);
