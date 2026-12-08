@@ -430,3 +430,51 @@ body.hub-page #directory-results .vs-rank-review-flag:is(:hover,:focus-visible){
 body.hub-page .vs-rank-review-hint{background:#fff8e8!important;color:#493b30!important;border:1px solid #d6b7a8!important;border-top:3px solid #b23740!important;box-shadow:0 8px 24px #392c2326!important}
 body.hub-page .vs-rank-review-hint strong{color:#943b3b!important}
 body.hub-page .vs-rank-review-hint span{color:#493b30!important}
+
+/* Daily score editing uses the same compact cream / teal Hub palette. */
+body.hub-page #directory-results :is(.vs-performance-grid,.vs-opponent-grid) .vs-score-cell-button{display:block;width:100%;min-width:92px;min-height:40px!important;height:auto!important;margin:0!important;padding:7px 8px!important;border:1px solid transparent!important;border-radius:6px!important;background:transparent!important;color:inherit!important;font:inherit!important;font-weight:600!important;font-variant-numeric:tabular-nums;text-align:right;box-shadow:none!important;white-space:nowrap}
+body.hub-page #directory-results td:has(>.vs-score-cell-button){padding:2px 4px!important}
+body.hub-page #directory-results .vs-score-cell-button:is(:hover,:focus-visible){border-color:currentColor!important;background:#fff8e870!important;outline:2px solid #07565b;outline-offset:-2px}
+body.hub-page .score-workspace .vs-daily-total-button{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;min-height:40px!important;height:auto!important;width:auto!important;margin:0!important;padding:4px 6px!important;border:1px solid #d9c49b!important;border-radius:7px!important;background:#fff8e8!important;color:#07565b!important;box-shadow:none!important}
+body.hub-page .score-workspace .vs-day-values>div:last-child .vs-daily-total-button{align-self:flex-end}
+body.hub-page .score-workspace .vs-daily-total-button>span{font-size:9px!important;text-transform:uppercase;letter-spacing:.04em;color:#6b5843!important}
+body.hub-page .score-workspace .vs-daily-total-button:is(:hover,:focus-visible){background:#e0eee7!important;border-color:#07565b!important;outline:2px solid #07565b;outline-offset:1px}
+body.hub-page .score-workspace .vs-calculated-hint{opacity:.85}
+body.hub-page dialog.vs-score-editor{box-sizing:border-box;width:min(680px,calc(100vw - 24px))!important;max-width:none!important;max-height:90dvh;padding:0!important;overflow:auto;border:1px solid #c4b58f!important;border-radius:18px!important;background:#fff8e8!important;color:#392c23!important;box-shadow:0 24px 80px #392c2340;color-scheme:light;font-size:13px;animation:vs-editor-enter .18s ease-out}
+body.hub-page dialog.vs-score-editor::backdrop{background:#392c2370;backdrop-filter:blur(4px)}
+body.hub-page .vs-score-editor>header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky!important;top:0;z-index:2;height:auto!important;min-height:0!important;margin:0!important;padding:18px 22px!important;border:0!important;border-bottom:1px solid #e3d5b9!important;background:#fff8e8!important;color:#392c23!important}
+body.hub-page .vs-score-editor h2{margin:3px 0 0!important;color:#07565b!important;font-size:22px!important;line-height:1.2;overflow-wrap:anywhere}
+body.hub-page .vs-score-editor small{color:#6b5843!important;font-size:11px!important;line-height:1.5}
+body.hub-page .vs-editor-body{padding:20px 22px}
+body.hub-page .vs-score-editor button{min-height:40px!important;height:auto!important;padding:8px 12px!important;border:1px solid #b8a17b!important;border-radius:8px!important;background:#fff8e8!important;color:#07565b!important;font:inherit!important;font-weight:600!important;box-shadow:none!important;cursor:pointer}
+body.hub-page .vs-score-editor button.primary{background:#07565b!important;color:#fff8e8!important;border-color:#07565b!important}
+body.hub-page .vs-score-editor button:disabled{opacity:.6;cursor:wait}
+body.hub-page .vs-score-editor .vs-editor-close{font-size:23px!important;width:40px!important;flex:none;line-height:1!important;padding:0!important;background:transparent!important}
+body.hub-page .vs-score-editor :is(input,textarea){box-sizing:border-box;width:100%!important;max-width:none!important;border:1px solid #b8a17b!important;border-radius:8px!important;padding:10px 12px!important;background:#fffdf6!important;color:#392c23!important;font:inherit!important;box-shadow:none!important}
+body.hub-page .vs-score-editor input{height:46px!important;min-height:46px!important;margin-top:7px!important;font-size:21px!important;line-height:24px!important;font-weight:600!important;font-variant-numeric:tabular-nums}
+body.hub-page .vs-score-editor textarea{min-height:70px;resize:vertical}
+body.hub-page .vs-score-editor :is(button,input,textarea,summary):focus-visible{outline:2px solid #07565b!important;outline-offset:2px!important}
+body.hub-page .vs-editor-form{display:grid;gap:9px;margin-top:18px}
+body.hub-page .vs-editor-form label{display:block!important;font-size:12px!important;font-weight:600!important;color:#392c23!important;margin:0!important}
+body.hub-page .vs-editor-form label>small{float:right;font-weight:400}
+body.hub-page .vs-editor-form p{font-size:12px!important;line-height:1.5;margin:0 0 5px!important;color:#6b5843!important}
+body.hub-page .vs-editor-form .vs-editor-status{color:#943b3b!important;min-height:0}
+body.hub-page .vs-editor-status:empty{display:none}
+body.hub-page .vs-editor-form footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;position:static!important;padding:12px 0 0!important;margin:2px 0 0!important;min-height:0!important;height:auto!important;background:transparent!important;border:0!important;border-top:1px solid #e3d5b9!important}
+body.hub-page .vs-editor-source-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;font-size:11px;color:#6b5843}
+body.hub-page .vs-score-editor .r4-lane-image{display:block;width:100%!important;padding:0!important;border-radius:10px!important;overflow:hidden;text-align:center;min-height:44px!important}
+body.hub-page .vs-score-editor .r4-lane-image canvas{display:block;width:100%;height:auto;max-height:none!important}
+body.hub-page .vs-score-editor .r4-lane-caption{display:block;padding:7px;background:#e0eee7!important;color:#07565b!important;font-size:11px!important;font-weight:500}
+body.hub-page .vs-editor-full{margin-top:8px;border:0!important;padding:0!important;font-size:11px}
+body.hub-page .vs-editor-full summary,body.hub-page .vs-editor-history summary{cursor:pointer;color:#07565b!important;padding:5px 0;min-height:25px;line-height:25px}
+body.hub-page .vs-editor-full img{display:block;width:100%;height:auto;max-height:65dvh;object-fit:contain;object-position:top;background:#e8dfcf;border-radius:8px;margin-top:8px}
+body.hub-page .vs-editor-no-source{padding:13px 15px;border-radius:10px;background:#f1e8d5;color:#6b5843!important;font-size:12px!important;line-height:1.6;margin:0}
+body.hub-page .vs-editor-calculated{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-radius:10px;background:#e0eee7;color:#07565b;font-size:12px}
+body.hub-page .vs-editor-calculated strong{font-size:17px;font-variant-numeric:tabular-nums}
+body.hub-page .vs-editor-form .vs-editor-reset{justify-self:start;background:transparent!important;border:0!important;font-size:11px!important;padding:4px 0!important;text-decoration:underline;min-height:32px!important}
+body.hub-page .vs-editor-history{margin-top:18px;padding:10px 0 0!important;border:0!important;border-top:1px solid #e3d5b9!important;font-size:11px}
+body.hub-page .vs-editor-history>div{display:grid;gap:3px;padding:9px 0;border-top:1px solid #e3d5b9}
+body.hub-page .vs-editor-history p{font-size:12px!important;margin:0!important;overflow-wrap:anywhere}
+@keyframes vs-editor-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){body.hub-page dialog.vs-score-editor{max-height:94dvh;border-radius:14px!important;width:calc(100vw - 16px)!important}body.hub-page .vs-score-editor>header{padding:14px 16px!important}body.hub-page .vs-editor-body{padding:16px}body.hub-page .vs-score-editor button{min-height:44px!important}body.hub-page .vs-score-editor textarea{font-size:16px!important}body.hub-page .vs-editor-calculated{align-items:flex-start;flex-direction:column;gap:4px}body.hub-page .vs-editor-form footer>button{flex:1}}
+@media(prefers-reduced-motion:reduce){body.hub-page dialog.vs-score-editor{animation:none}}

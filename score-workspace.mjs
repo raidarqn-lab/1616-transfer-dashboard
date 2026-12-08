@@ -1,6 +1,6 @@
 import {createScoreWeekNavigation} from './score-week-navigation.mjs?v=dashboard-1';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
-export const scoreBatchMatches=(batch,metric)=>metric==='donations'?/^DNW-/.test(batch.bounty||''):/^VS[DW]/.test(batch.bounty||'');
+export const scoreBatchMatches=(batch,metric)=>!String(batch.id||'').startsWith('manual-vs-')&&(metric==='donations'?/^DNW-/.test(batch.bounty||''):/^VS[DW]/.test(batch.bounty||''));
 export const scoreBatchLabel=batch=>/^DN/.test(batch.bounty||'')?'Weekly Donations':/^VSW/.test(batch.bounty||'')?'Weekly VS':'Daily VS';
 export function installScoreWorkspace({call,load,openBatch,getContext,getWeek,onWeekChange,onUpload,onOpenReport,onShowScores}){
  const $=id=>document.getElementById(id),panel=document.querySelector('.directory-panel'),root=document.querySelector('[data-section="score-review"]');

@@ -17,3 +17,16 @@ test('daily results require complete past-day evidence, never infer a loss from 
  assert.equal(dailyResult(day(100),day(100),2,2,'2026-12-08').label,'Awaiting Result');
  assert.equal(dailyResult(day(null,0,'2026-12-12'),day(null,0,'2026-12-12'),2,2,'2026-12-08').label,'Upcoming');
 });
+
+test('manual final totals override only their own week, server and alliance; reset returns to calculated totals',async()=>{
+ const {applyDailyFinals}=await import('../vs-comparison.mjs');const original=allianceWeekSummary([player({'2026-12-07':10,'2026-12-08':20},300)],week);
+ const finals=[{date:'2026-12-07',server:'1616',alliance:'NvSP',score:100,revision:1},{date:'2026-12-08',server:'1605',alliance:'Ll0N',score:900}];
+ const patched=applyDailyFinals(original,finals,'NvSP',1616);assert.equal(patched.total,120);assert.equal(patched.days[0].total,100);assert.equal(patched.days[0].calculatedTotal,10);assert.equal(patched.days[1].total,20);assert.equal(patched.days[2].total,null);assert.equal(patched.hasFinals,true);assert.equal(original.total,300);
+ const zero=applyDailyFinals(original,[{...finals[0],score:0}],'NvSP','1616');assert.equal(zero.days[0].total,0);assert.equal(zero.days[0].final,true);
+ const reset=applyDailyFinals(original,[{...finals[0],score:null}],'NvSP','1616');assert.equal(reset.total,300);assert.equal(reset.hasFinals,false);
+ const next=applyDailyFinals(allianceWeekSummary([], '2026-12-14'),finals,'NvSP','1616');assert.equal(next.total,null);
+});
+test('both declared final totals settle today without a complete player upload',()=>{
+ const a={date:'2026-12-08',total:100,recorded:0,final:true},b={...a,total:200};assert.equal(dailyResult(a,b,0,0,'2026-12-08').state,'loss');
+ assert.equal(dailyResult({...a,total:0},b,100,100,'2026-12-08').state,'loss');assert.equal(dailyResult(a,{...b,final:false,recorded:99},100,100,'2026-12-09').state,'trailing');
+});
