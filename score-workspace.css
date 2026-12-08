@@ -478,3 +478,7 @@ body.hub-page .vs-editor-history p{font-size:12px!important;margin:0!important;o
 @keyframes vs-editor-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){body.hub-page dialog.vs-score-editor{max-height:94dvh;border-radius:14px!important;width:calc(100vw - 16px)!important}body.hub-page .vs-score-editor>header{padding:14px 16px!important}body.hub-page .vs-editor-body{padding:16px}body.hub-page .vs-score-editor button{min-height:44px!important}body.hub-page .vs-score-editor textarea{font-size:16px!important}body.hub-page .vs-editor-calculated{align-items:flex-start;flex-direction:column;gap:4px}body.hub-page .vs-editor-form footer>button{flex:1}}
 @media(prefers-reduced-motion:reduce){body.hub-page dialog.vs-score-editor{animation:none}}
+body.hub-page dialog.vs-score-editor{--hub-control-radius:8px;--hub-field-font-size:13px}
+body.hub-page dialog.vs-score-editor #vs-edit-score{--hub-field-font-size:20px;--hub-control-height:46px}
+body.hub-page dialog.vs-score-editor .vs-editor-form footer{flex-direction:row!important;flex-wrap:nowrap!important}
+@media(max-width:600px){body.hub-page dialog.vs-score-editor{--hub-field-font-size:16px;--hub-control-height:44px}}
