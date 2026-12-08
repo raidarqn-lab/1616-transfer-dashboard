@@ -1,7 +1,7 @@
 const TESSERACT_URL='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js';
 
 const clean=value=>String(value??'').replace(/\s+/g,' ').trim();
-export const cleanOcrName=value=>clean(value).replace(/(\p{Script=Han})\s+(?=\p{Script=Han})/gu,'$1');
+export const cleanOcrName=value=>clean(value).normalize('NFC').replace(/(\p{Script=Han})\s+(?=\p{Script=Han})/gu,'$1');
 const digits=value=>clean(value).normalize('NFKC').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-0x660)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-0x6f0)).replace(/[^0-9]/g,'');
 
 function wordsFromTsv(tsv){
@@ -87,14 +87,39 @@ function nameCanvas(image,slot,bounds,layout){
 
 function loadImage(url){return new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>resolve(image);image.onerror=()=>reject(Error('The private screenshot could not be opened for OCR.'));image.src=url;});}
 
-export async function createLeaderboardOcr(onProgress=()=>{},{careful=false}={}){
+export async function createLeaderboardOcr(onProgress=()=>{},{careful=false,namesOnly=false,needsNameReview=()=>true}={}){
  const module=await import(TESSERACT_URL);
  const {createWorker,PSM}=module.default??module;
  if(typeof createWorker!=='function'||!PSM)throw Error('The OCR library could not initialize. Reload this page and try again.');
- let nameWorker,arabicWorker,detailWorker,latinWorker,digitWorker;
- const worker=await createWorker(['eng','vie','ara','chi_sim','chi_tra','jpn','kor'],1,{logger:event=>{if(event?.status)onProgress(event.status,Math.round((event.progress||0)*100));}});
- await worker.setParameters({tessedit_pageseg_mode:PSM.SPARSE_TEXT,preserve_interword_spaces:'1',user_defined_dpi:'300'});
+ let nameWorker,arabicWorker,detailWorker,latinWorker,digitWorker,nativeWorker;
+ const worker=namesOnly?null:await createWorker(['eng','vie','ara','chi_sim','chi_tra','jpn','kor'],1,{logger:event=>{if(event?.status)onProgress(event.status,Math.round((event.progress||0)*100));}});
+ await worker?.setParameters({tessedit_pageseg_mode:PSM.SPARSE_TEXT,preserve_interword_spaces:'1',user_defined_dpi:'300'});
+ async function focusedNames(image,layout,rows){
+  // Never let a failed mixed-script pass decide which script may be read.
+  // One worker at a time keeps the focused retry practical on mobile.
+  for(const [label,languages] of [['Korean',['kor','eng']],['Vietnamese',['vie','eng']],['Chinese',['chi_sim','chi_tra','eng']]]){
+   const pending=rows.filter(r=>needsNameReview(r)&&Number.isInteger(r.ocrSlot??r.slot)&&!!layout.bands[r.ocrSlot??r.slot]);
+   if(!pending.length)break;
+   if(nativeWorker)await nativeWorker.reinitialize(languages);else nativeWorker=await createWorker(languages,1,{}, {load_system_dawg:'0',load_freq_dawg:'0'});
+   await nativeWorker.setParameters({tessedit_pageseg_mode:PSM.SINGLE_LINE,preserve_interword_spaces:'1',user_defined_dpi:'300'});
+   for(let index=0;index<pending.length;index++){
+    const row=pending[index];onProgress('Reading '+label+' names',Math.round((index+1)/pending.length*100));
+    const pass=await nativeWorker.recognize(nameCanvas(image,row.ocrSlot??row.slot,null,layout));
+    const name=cleanOcrName(pass.data.text);recordNameReading(row,name,pass.data.confidence);
+    if(name&&pass.data.confidence>=40)row.nativeNameReadings=[...(row.nativeNameReadings||[]),{language:label,name,confidence:pass.data.confidence}].slice(-12);
+   }
+  }
+  return rows;
+ }
  return {
+  async readNames(url,page,existingRows){
+   const image=await loadImage(url),layout=imageLayout(image);
+   // Saved source slots must still fit a detected layout. Never guess an identity
+   // from a different row when a screenshot cannot be segmented reliably.
+   if(layout.uncertain)return [];
+   const rows=existingRows.filter(r=>r.page===page&&!r.playerKey&&!r.excluded&&Number.isInteger(r.ocrSlot)&&!!layout.bands[r.ocrSlot]).map(r=>({...r,nativeOriginalName:r.name,ocrAlternatives:[...(r.ocrAlternatives||[])],nativeNameReadings:[...(r.nativeNameReadings||[])]}));
+   return focusedNames(image,layout,rows);
+  },
   async read(url,page){
    const image=await loadImage(url),layout=imageLayout(image),canvas=cropLeaderboard(image,false,layout),result=await worker.recognize(canvas,{}, {tsv:true});let rows=parseLeaderboardTsv(result.data.tsv,{page,width:canvas.width,height:canvas.height,includeSlots:true,bands:layout.bands});
    // Use original pixels first. A contrast pass is only additional evidence.
@@ -155,6 +180,7 @@ export async function createLeaderboardOcr(onProgress=()=>{},{careful=false}={})
      recordNameReading(row,name,pass.data.confidence);
     }
    }
+   await focusedNames(image,layout,rows);
    if(careful){
     // A failed first pass must not decide which script is allowed to be read.
     // Full name-line crops retain characters omitted by page-level detection.
@@ -172,18 +198,25 @@ export async function createLeaderboardOcr(onProgress=()=>{},{careful=false}={})
    }
    return rows.map(({slot,nameBounds,slotBounds,...row})=>({...row,ocrSlot:slot,layoutUncertain:layout.uncertain}));
   },
-  terminate:()=>Promise.all([worker.terminate(),nameWorker?.terminate(),arabicWorker?.terminate(),detailWorker?.terminate(),latinWorker?.terminate(),digitWorker?.terminate()])
+  terminate:()=>Promise.all([worker?.terminate(),nameWorker?.terminate(),arabicWorker?.terminate(),detailWorker?.terminate(),latinWorker?.terminate(),digitWorker?.terminate(),nativeWorker?.terminate()])
  };
 }
 
 export function recordNameReading(row,name,confidence){
+ name=cleanOcrName(name);
  if(!name||confidence<40)return;
  if(!row.name){row.name=name;row.ocrNameRecovered=true;return;}
  row.ocrAlternatives=[...new Set([...(row.ocrAlternatives||[]),name])].filter(n=>n!==row.name);
  if(row.ocrAlternatives.length)row.ocrNeedsReview=true;
 }
+
+export function mergeNativeNameReadings(target,reading){
+ if(target.playerKey||target.excluded||target.autoMatchBlocked||target.page!==reading.page||target.ocrSlot!==reading.ocrSlot)return false;
+ for(const name of [reading.name,...(reading.ocrAlternatives||[])])recordNameReading(target,name,100);
+ target.nativeNameReadings=reading.nativeNameReadings||[];target.nativeNameVersion=1;return true;
+}
 export function combinePageReadings(original,contrast){
- const rows=original.map(r=>({...r,ocrAlternatives:[...(r.ocrAlternatives||[])]}));
+ const rows=original.map(r=>({...r,nativeOriginalName:r.name,ocrAlternatives:[...(r.ocrAlternatives||[])]}));
  for(const other of contrast){
   const row=rows.find(r=>r.slot===other.slot);
   if(!row){rows.push({...other,ocrNeedsReview:true});continue;}

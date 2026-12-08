@@ -409,3 +409,12 @@ body.hub-page .score-workspace .score-review-work .r4-inline-actions :is(button,
 body.hub-page .score-workspace .score-review-work .r4-inline-actions button{width:100%;padding:4px 5px!important}
 body.hub-page #preview-dialog.score-publish-dialog footer{margin:0!important}
 body.hub-page #preview-dialog.score-publish-dialog h2{color:#07565b!important}
+
+.score-workspace .score-publication-error{font-size:12px;color:#8c382e;margin:5px 0;max-width:30ch;line-height:1.4}
+.score-workspace .r4-decision{padding:14px 18px}
+.score-workspace .r4-decision h2{font-size:14px}
+.score-workspace #approve-review[hidden]{display:none!important}
+.nova-name-review{background:#fff8e8!important;color:#40352b!important;border:1px solid #d9bd8d!important;border-radius:18px!important}
+.nova-name-review :is(header,section,article,footer,.name-review-row){background:#fff8e8!important;color:#40352b!important;border-color:#d9bd8d!important}
+.nova-name-review :is(input,select,button){background:#fffaf0!important;color:#075b60!important;border-color:#b9c8b9!important}
+.nova-name-review :is(h2,h3,strong){color:#075b60!important}

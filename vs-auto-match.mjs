@@ -25,7 +25,7 @@ export function assessRosterMatch(candidates){
  return{profile:best,confidence,gap,reason:confidence===1?'Exact roster name':'Close roster name'};
 }
 export function readableScore(row){return /^\d{1,12}$/.test(String(row.score))&&!unresolvedEvidence(row)&&!(row.rereadScore&&String(row.rereadScore)!==String(row.score)&&!row.scoreResolved);}
-export function scoreRowConfirmed(row){return !!(!row.excluded&&row.playerKey&&row.playerChecked&&row.allianceChecked&&row.scoreChecked&&row.allianceSet&&row.allianceServer&&readableScore(row));}
+export function scoreRowConfirmed(row){return !!(!row.publicationError&&!row.excluded&&row.playerKey&&row.playerChecked&&row.allianceChecked&&row.scoreChecked&&row.allianceSet&&row.allianceServer&&readableScore(row));}
 export function conflictingScoreRows(rows){
  const result=new Set(),keys=new Map(),ranks=new Map();
  for(const row of rows.filter(r=>!r.excluded)){

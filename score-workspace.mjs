@@ -20,8 +20,8 @@ export function installScoreWorkspace({call,load,openBatch,getContext,getWeek,on
  document.querySelector('.r4-queue .hint').textContent='Choose an upload to check players and scores. Completed reviews appear in History.';
  document.querySelector('.r4-reward').hidden=true;$('bounty-points').closest('label').hidden=true;$('bounty-points-help').hidden=true;
  const checks=document.querySelectorAll('.final-check');checks[1].parentElement.lastChild.textContent=' Score period and game date checked';
- document.querySelector('.r4-summary .eyebrow').textContent='SCORE UPLOAD';document.querySelector('.r4-decision h2').textContent='Finish Review';$('approve-review').textContent='Review & Publish';$('reject-review').textContent='Reject Upload';
- document.querySelector('.r4-data>p').textContent='Choose a player for each row below. Your selections save automatically.';
+ document.querySelector('.r4-summary .eyebrow').textContent='SCORE UPLOAD';document.querySelector('.r4-decision h2').textContent='Saved Automatically';$('approve-review').hidden=true;$('reject-review').textContent='Reject Upload';
+ document.querySelector('.r4-data>p').textContent='Choose a player below. Approved scores are added to the selected day automatically.';
  const filter=document.querySelector('.r4-filter');filter.firstChild.textContent='';$('filter').placeholder='Filter names…';$('filter').setAttribute('aria-label','Filter all review rows');$('preview').hidden=true;$('decision-preview').textContent='Upload Summary';
  const evidenceHeader=document.querySelector('.r4-evidence .r4-section-head');evidenceHeader.querySelector('h2').textContent='Screenshots';evidenceHeader.querySelector('.pill').remove();
  const coverage=document.querySelector('.r4-coverage'),coverageDetails=el('details');coverageDetails.className='score-coverage-details';coverage.before(coverageDetails);coverageDetails.append(el('summary','Coverage & Overlaps'),coverage);coverage.querySelector('.r4-warning').textContent='Identical player and score repeats are grouped automatically. Their original rows and screenshots remain available in All Rows.';

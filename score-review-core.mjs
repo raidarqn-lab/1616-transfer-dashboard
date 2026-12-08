@@ -1,4 +1,4 @@
-import {needsScoreReview,conflictingScoreRows,readableScore} from './vs-auto-match.mjs?v=auto-roster-3';
+import {needsScoreReview,conflictingScoreRows,readableScore} from './vs-auto-match.mjs?v=auto-scores-1';
 export function visibleReviewRows(rows,{onlyAttention=true,query=''}={}){
  const q=String(query).normalize('NFKC').toLocaleLowerCase().trim();
  return rows.filter(row=>(!onlyAttention||needsScoreReview(row,rows))&&(!q||[row.name,row.playerName,row.alliance,row.playerKey].some(v=>String(v||'').normalize('NFKC').toLocaleLowerCase().includes(q))));
