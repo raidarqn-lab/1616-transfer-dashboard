@@ -1,7 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {currentMembers, selectMembers} from '../alliance-members.mjs';
+import {sortRosterRows} from '../alliance-members.mjs';
 const member = (name, patch = {}) => ({key: name, name, alliance: 'NvSP', server: '1616', ...patch});
+test('roster sorts raw squad powers in either direction with absent squads always last',()=>{
+  const rows=[member('Unknown'),member('High'),member('Low')];
+  const records=new Map([['High',{squads:[{power:100000000}],updatedAt:'2026-12-07T12:00:00Z'}],['Low',{squads:[{power:9000000}],updatedAt:'2026-12-06T12:00:00Z'}]]);
+  assert.deepEqual(sortRosterRows(rows,'squad1','desc',records).map(x=>x.name),['High','Low','Unknown']);
+  assert.deepEqual(sortRosterRows(rows,'squad1','asc',records).map(x=>x.name),['Low','High','Unknown']);
+  assert.deepEqual(sortRosterRows(rows,'updated','asc',records).map(x=>x.name),['Low','High','Unknown']);
+  assert.deepEqual(rows.map(x=>x.name),['Unknown','High','Low']);
+});
+test('numeric roster sorting preserves zero, puts missing values last and breaks ties by name',()=>{
+  const rows=[member('Missing',{kills:null}),member('Zed',{kills:10}),member('Amy',{kills:10}),member('Zero',{kills:0})];
+  assert.deepEqual(sortRosterRows(rows,'kills','asc').map(x=>x.name),['Zero','Amy','Zed','Missing']);
+  assert.deepEqual(sortRosterRows(rows,'kills','desc').map(x=>x.name),['Amy','Zed','Zero','Missing']);
+});
 test('current list excludes departed members, other servers, deleted and merged records', () => {
   const rows = [member('Current'), member('Previous VS participant', {alliance: 'WaE', daily: {vs: {weeklyTotal: 500}}}), member('Other server', {server: 1700}), member('Deleted', {deleted: true}), member('Merged', {mergedInto: 'Current'}), member('Unknown server', {server: null})];
   assert.deepEqual(currentMembers(rows).map(p => p.name), ['Current']);

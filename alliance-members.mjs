@@ -88,6 +88,21 @@ export async function saveMemberRank(member, nextRank, call) {
   return saved.details;
 }
 
+// Sort raw values, keep missing data last in either direction, and use names for ties.
+export function sortRosterRows(rows,field='rank',direction='desc',passports=new Map()) {
+  const number=value=>value==null||value===''||!Number.isFinite(Number(value))?null:Number(value);
+  const value=member=>{
+    if(field==='name')return String(member.name||'');
+    if(field==='rank')return /^R[1-5]$/.test(member.allianceRank||'')?Number(member.allianceRank.slice(1)):null;
+    if(field==='support')return isR3Plus(member)?1:0;
+    const current=passports.get(String(member.key));
+    if(/^squad[1-4]$/.test(field))return number(current?.squads?.[Number(field.slice(-1))-1]?.power);
+    if(field==='updated'){const stamp=Date.parse(current?.updatedAt||'');return Number.isFinite(stamp)?stamp:null;}
+    return number(member[field]);
+  };
+  return [...rows].sort((a,b)=>{const av=value(a),bv=value(b);if(av==null&&bv!=null)return 1;if(bv==null&&av!=null)return -1;const result=av==null?0:typeof av==='string'?av.localeCompare(bv):av-bv;return result*(direction==='asc'?1:-1)||String(a.name||'').localeCompare(String(b.name||''));});
+}
+
 export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, saveNicknames, designationCall, onRosterSaved, fetchPlayerPassport}) {
   const members = currentMembers(players);
   const passportRecords=new Map(),passportPending=new Map();let activePassportLoads=0;const passportQueue=[];
@@ -114,21 +129,48 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const rankLabel = el('label', 'Rank '), rank = el('select'); rank.setAttribute('aria-label', 'Filter member rank');
   for (const value of ['', 'R5', 'R4', 'R3', 'R2', 'R1']) {const option = el('option', value || 'All ranks'); option.value = value; rank.append(option);} rankLabel.append(rank);
   const sortLabel = el('label', 'Sort '), sort = el('select'); sort.setAttribute('aria-label', 'Sort members');
-  for (const [value, label] of [['rank', 'Rank, then name'], ['name', 'Player name'], ['power', 'Hero power']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
+  for (const [value, label] of [['rank','Rank'],['name','Player Name'],['support','R3+'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level'],['updated','Last Updated']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
   const supportLabel = el('label', 'Hub role '), support = el('select');support.setAttribute('aria-label', 'Filter Hub designation');
   for (const [value,label] of [['','All members'],['r3-plus','R3+']]) {const option=el('option',label);option.value=value;support.append(option);}supportLabel.append(support);
   const supportHelp=el('p');supportHelp.className='r3-plus-help';supportHelp.setAttribute('role','status');
   const count = el('span'); count.className = 'member-view-count'; count.setAttribute('role', 'status');
   const wrap = el('div'); wrap.className = 'records-table-wrap';
-  const rankInputs = new Map();
+  const rankInputs = new Map();let activeSort='rank',sortDirection='desc',sorting=false,sortFailures=0;
+  async function changeSort(field,direction){
+    if(sorting)return;
+    sort.value=field;sortFailures=0;
+    if(/^squad[1-4]$/.test(field)||field==='updated'){
+      sorting=true;sort.disabled=true;count.textContent='Loading all member Passports for accurate sorting…';wrap.setAttribute('aria-busy','true');
+      wrap.querySelectorAll('.member-sort-button').forEach(button=>button.disabled=true);
+      const results=await Promise.allSettled(members.map(member=>readPassport(String(member.key))));
+      sortFailures=results.filter(result=>result.status==='rejected').length;
+      sorting=false;sort.disabled=false;wrap.removeAttribute('aria-busy');
+    }
+    activeSort=field;sortDirection=direction;
+    if(host.isConnected){render();wrap.querySelector('[data-sort-field="'+field+'"]')?.focus({preventScroll:true});}
+  }
   function render() {
     dateObserver.disconnect();rankInputs.clear(); supportInputs.clear(); updateSummary();
     supportHelp.textContent = supportError || (!supportReady ? 'Loading R3+ designations…' : 'R3+ = leadership support. Use the switch to add or remove R3+: Off is unassigned, teal is active. Their rank stays R3.');
-    const visible = selectMembers(members, {query: search.value, rank: rank.value, sort: sort.value, support: support.value});
-    count.textContent = `${visible.length} of ${members.length} members`;
+    const visible = sortRosterRows(selectMembers(members, {query: search.value, rank: rank.value, sort:'name', support: support.value}),activeSort,sortDirection,passportRecords);
+    count.textContent = sorting?'Loading all member Passports for accurate sorting…':`${visible.length} of ${members.length} members${sortFailures?' · '+sortFailures+' Passport(s) unavailable; missing values shown last':''}`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
     const thead = el('thead'), head = el('tr');
-    for (const label of ['Player', 'Rank', 'R3+', 'S1', 'S2', 'S3', 'S4', 'Hero power (M)', 'HQ', 'Kills', 'Profession level', 'Passport', 'Last Updated']) {const th = el('th', label); th.scope = 'col';if(/^S[1-4]$/.test(label)){th.className='member-squad-heading';th.title='Squad '+label.slice(1)+' · Type and power';} head.append(th);} thead.append(head); table.append(thead);
+    const columns=[['Player','name'],['Rank','rank'],['R3+','support'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession'],['Passport',null],['Last Updated','updated']];
+    for(const [label,field] of columns){
+      const th=el('th');th.scope='col';
+      if(field){
+        const active=activeSort===field,button=el('button'),caption=el('span',label),arrow=el('span',active?(sortDirection==='asc'?'▴':'▾'):'↕');
+        const next=active&&sortDirection==='desc'?'asc':active?'desc':field==='name'?'asc':'desc';
+        th.setAttribute('aria-sort',active?(sortDirection==='asc'?'ascending':'descending'):'none');
+        button.type='button';button.className='member-sort-button';button.dataset.sortField=field;button.disabled=sorting;
+        button.setAttribute('aria-label',`Sort by ${label}, ${next==='asc'?'ascending':'descending'}`);arrow.className='member-sort-arrow';arrow.setAttribute('aria-hidden','true');button.append(caption,arrow);
+        button.onclick=()=>changeSort(field,next);th.append(button);
+      }else th.textContent=label;
+      if(/^S[1-4]$/.test(label)){th.className='member-squad-heading';th.title='Squad '+label.slice(1)+' · Type and power';}
+      head.append(th);
+    }
+    thead.append(head);table.append(thead);
     const body = el('tbody');
     for (const member of visible) {
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
@@ -204,7 +246,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     table.append(body); wrap.replaceChildren(table);
     if (!visible.length) wrap.append(el('p', 'No recorded members match. Clear the search or choose All ranks.'));
   }
-  search.oninput = render; rank.onchange = sort.onchange = support.onchange = render;
+  search.oninput = render;rank.onchange=support.onchange=render;sort.onchange=()=>changeSort(sort.value,sort.value==='name'?'asc':'desc');
   controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel, supportLabel, sortLabel);
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:onRosterSaved});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));

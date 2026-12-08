@@ -18,3 +18,17 @@ body.hub-page #directory-results .member-list-table th.member-squad-heading{text
 .roster-squad-pill[data-type=unknown]{justify-content:center}.roster-squad-pill[data-type=unknown] strong{margin-left:0}
 
 body.hub-page #directory-results .member-list-table th:first-child,body.hub-page #directory-results .member-list-table td:first-child{min-width:260px}
+
+/* Uniform column geometry and quiet, keyboard-accessible sorting controls. */
+body.hub-page #directory-results .member-list-table :is(th,td){vertical-align:middle;text-align:center;padding:8px 10px}
+body.hub-page #directory-results .member-list-table :is(th,td):first-child{text-align:left}
+body.hub-page #directory-results .member-list-table .member-row-identity{align-items:center}
+body.hub-page #directory-results .member-list-table .member-rank-status:empty,body.hub-page #directory-results .member-list-table .member-support-status:empty{display:none}
+body.hub-page #directory-results .member-list-table th{padding:0 10px;height:42px}
+body.hub-page #directory-results .member-list-table th .member-sort-button{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:42px;height:auto;padding:8px 0;margin:0;border:0;border-radius:0;background:transparent!important;color:inherit!important;box-shadow:none;font:inherit;font-weight:700;white-space:nowrap}
+body.hub-page #directory-results .member-list-table th:first-child .member-sort-button{justify-content:flex-start}
+body.hub-page #directory-results .member-list-table th .member-sort-button:hover{background:#ffffff15!important}
+body.hub-page #directory-results .member-list-table th .member-sort-button:focus-visible{outline:2px solid #E9A62B;outline-offset:-2px}
+.member-sort-arrow{display:inline-block;min-width:10px;opacity:.55;font-size:12px}
+th[aria-sort=ascending] .member-sort-arrow,th[aria-sort=descending] .member-sort-arrow{color:#FFE0A1;opacity:1}
+.roster-squad-pill{width:88px;min-width:88px;box-sizing:border-box}
