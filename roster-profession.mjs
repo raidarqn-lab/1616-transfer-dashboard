@@ -12,7 +12,7 @@ export function renderRosterProfession(cell,current,{status='ready',name='Member
  cell.replaceChildren();cell.className='member-profession-cell';const profession=rosterProfession(current),badge=document.createElement('span');badge.className='roster-profession';
  const label=status==='loading'?'Loading profession':status==='error'?'Profession unavailable':profession||'Profession not recorded';
  badge.title=label;badge.setAttribute('role','img');badge.setAttribute('aria-label',name+' · '+label);badge.dataset.profession=profession?professions[profession].kind:'unknown';
- if(profession){const text=document.createElement('span');text.textContent=profession;badge.append(icon(profession),text);}else badge.textContent=status==='loading'?'…':'—';cell.append(badge);
+ if(profession)badge.append(icon(profession));else badge.textContent=status==='loading'?'…':'—';cell.append(badge);
 }
 export function appendProfessionLegend(legend){
  for(const profession of Object.keys(professions)){const item=document.createElement('span');item.className='roster-profession-legend';item.append(icon(profession),document.createTextNode(profession));legend.insertBefore(item,legend.lastElementChild);}

@@ -34,9 +34,9 @@ th[aria-sort=ascending] .member-sort-arrow,th[aria-sort=descending] .member-sort
 .roster-squad-pill{width:88px;min-width:88px;box-sizing:border-box}
 body.hub-page #directory-results .member-list-table th .member-sort-button>span:first-child{color:inherit!important}
 
-body.hub-page #directory-results .member-list-table .member-profession-cell{width:120px;min-width:120px;text-align:center}
-.roster-profession{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:112px;height:32px;padding:3px 8px;box-sizing:border-box;border-radius:8px;background:#dcece6;color:#07565b;border:1px solid #aac9bd;vertical-align:middle}
+body.hub-page #directory-results .member-list-table .member-profession-cell{width:82px;min-width:82px;text-align:center}
+.roster-profession{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:4px;box-sizing:border-box;border-radius:8px;background:#dcece6;color:#07565b;border:1px solid #aac9bd;vertical-align:middle}
 .roster-profession[data-profession=engineer]{background:#efe3d1;color:#6b5843;border-color:#cdbba2}
 .roster-profession[data-profession=unknown]{background:transparent;color:#87755f;border-color:transparent}
-.roster-profession svg{width:23px;height:24px;flex:none}.roster-profession>span{font-size:11px;font-weight:700;white-space:nowrap}.roster-profession[data-profession=engineer] svg{width:19px;margin:0 2px}
+.roster-profession svg{width:27px;height:27px;flex:none}.roster-profession[data-profession=engineer] svg{width:22px;height:29px}
 .roster-profession-legend svg{width:19px;height:19px;color:#07565b}
