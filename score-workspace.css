@@ -80,3 +80,6 @@ body.hub-page:has(.score-workspace) .website-profile-trigger{flex:none;margin-le
 body.hub-page .score-workspace .roster-controls{justify-content:flex-start;margin:0 0 8px}
 body.hub-page .score-workspace .roster-controls>button{margin-left:auto}
 @media(max-width:600px){body.hub-page :is(.score-workspace,.opponent-dialog,.vs-upload-dialog){--hub-control-height:44px;--hub-field-font-size:16px}body.hub-page :is(.opponent-dialog,.vs-upload-dialog) :is(button,input,select){min-height:44px!important}body.hub-page :is(.opponent-dialog,.vs-upload-dialog) :is(input,select,textarea){font-size:16px!important}}
+
+body.hub-page .opponent-dialog .opponent-source-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:9px;background:#07565b;color:#fff8e8;font-weight:600;text-decoration:none;margin:8px 0 16px;box-sizing:border-box}
+body.hub-page .opponent-dialog .opponent-import-steps{padding-left:21px;font-size:13px;line-height:1.6}.opponent-import-steps li{padding:3px 0}.opponent-dialog details{padding:12px;border:1px solid #d9c49b;border-radius:10px;background:#f3ead8}.opponent-dialog details summary{cursor:pointer;font-weight:600}.opponent-dialog details a{display:inline-block;padding:10px;color:#07565b;font-weight:700}
