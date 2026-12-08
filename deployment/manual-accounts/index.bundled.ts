@@ -50,7 +50,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
      return intakeReply(await rpc(action,{token,accountId:challenge.accountId,version:challenge.version,username}));
     }
     if(action==='member-password-change'){
-     if(typeof input.currentPassword!=='string'||input.currentPassword.length>128||typeof input.newPassword!=='string'||input.newPassword.length<12||input.newPassword.length>128)return reply(400,{error:'Use a new password of 12–128 characters and enter your current password.'});
+     if(typeof input.currentPassword!=='string'||input.currentPassword.length>128||typeof input.newPassword!=='string'||input.newPassword.length<10||input.newPassword.length>128)return reply(400,{error:'Use a new password of 10–128 characters and enter your current password.'});
      if(input.currentPassword===input.newPassword)return reply(400,{error:'Choose a different new password.'});
      const challenge=await rpc('member-password-begin',{token,ip:(req.headers.get('x-forwarded-for')||'unknown').split(',')[0].trim().slice(0,128)});
      if(challenge.error==='try_later')return reply(429,{error:'Too many attempts. Try again in ten minutes.'});
@@ -68,14 +68,20 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     if(!staffEmail)return reply(403,{error:'Leadership access is required.'});
     if(action!=='hub-login-invite')return intakeReply(await rpc(action,{staffEmail,playerKey:input.playerKey,engineerKey:input.engineerKey,warLeaderKey:input.warLeaderKey,revision:input.revision}));
     const check=await rpc('hub-login-roster',{staffEmail});if(check.error)return intakeReply(check);
-    const temporaryPassword='Nv!'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const passwordMode=input.passwordMode??'generate';
+    if(!['generate','manual'].includes(passwordMode))return reply(400,{error:'Choose generated or manual password.'});
+    if(passwordMode==='manual'&&(typeof input.password!=='string'||input.password.length<10||input.password.length>128))return reply(400,{error:'Use a password of 10–128 characters.'});
+    if(passwordMode==='generate'&&input.password!==undefined)return reply(400,{error:'Choose manual password to enter your own password.'});
+    const username=input.username===undefined?undefined:String(input.username).trim().toLowerCase();
+    if(username!==undefined&&!/^[a-z0-9_]{3,32}$/.test(username))return intakeReply({error:'invalid_username'});
+    const temporaryPassword=passwordMode==='manual'?input.password:'Nv!'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
     const salt=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
-    const result=await rpc(action,{staffEmail,playerKey:input.playerKey,version:input.version??null,reset:input.reset===true,salt,hash:await derive(temporaryPassword,salt)});
+    const result=await rpc(action,{staffEmail,playerKey:input.playerKey,version:input.version??null,reset:input.reset===true,...(username!==undefined?{username}:{}),salt,hash:await derive(temporaryPassword,salt)});
     return result.error?intakeReply(result):reply(200,{...result,temporaryPassword});
    }
    if(action==='login'){
     const username=String(input.username||'').trim().toLowerCase(),password=input.password;
-    if(!/^[a-z0-9_]{3,32}$/.test(username)||typeof password!=='string'||password.length<12||password.length>128)return reply(401,{error:'Check your username and password, or ask the owner to reset it.'});
+    if(!/^[a-z0-9_]{3,32}$/.test(username)||typeof password!=='string'||password.length<10||password.length>128)return reply(401,{error:'Check your username and password, or ask the owner to reset it.'});
     const ip=(req.headers.get('x-forwarded-for')||'unknown').split(',')[0].trim().slice(0,128);
     const challenge=await rpc('login-begin',{username,ip});
     if(challenge.error==='try_later')return reply(429,{error:'Too many sign-in attempts. Try again in ten minutes.'});
@@ -101,7 +107,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
    if(action==='hub-login-search')args.query=String(input.query||'').slice(0,100);
    if(action==='hub-login-disable')args.accountId=input.accountId;
    if(action==='hub-login-save'||action==='hub-report-save'){
-    if(typeof input.password!=='string'||input.password.length<12||input.password.length>128)return reply(400,{error:'Use a password of 12–128 characters.'});
+    if(typeof input.password!=='string'||input.password.length<10||input.password.length>128)return reply(400,{error:'Use a password of 10–128 characters.'});
     // Check owner authorization before spending CPU hashing or accepting a mutation.
     await rpc('hub-login-search',{staffEmail,query:'__permission_check__'});
     const salt=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');

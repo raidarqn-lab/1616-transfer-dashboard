@@ -53,3 +53,28 @@ test('username change verifies password and sends only authenticated account ide
 });
 
 test('member absence actions forward only scoped fields and the authenticated session',async()=>{let received;const handler=createManualAuthHandler({rpc:async(action,args)=>{received={action,args};return {records:[]};}});const response=await handler(make({action:'member-absence-save',playerKey:'someone-else',staffEmail:'owner@test',recorderKey:'forged',revision:0,start:'2026-12-10',end:'2026-12-11',reason:'Personal',notes:'Test comment'},{'X-Nova-Session':hash}));assert.equal(response.status,200);assert.equal(received.args.token,hash);assert.equal(received.args.playerKey,undefined);assert.equal(received.args.staffEmail,undefined);assert.equal(received.args.recorderKey,undefined);});
+test('manual invitations hash the chosen password and send only normalized username and hashes to storage',async()=>{
+ const calls=[],derived=[];const password='synthetic-temp-password';
+ const handler=createManualAuthHandler({verifyGoogle:async()=>({email:'owner'}),derive:async(p,s)=>{derived.push([p,s]);return hash;},rpc:async(a,b)=>{calls.push([a,b]);return a==='hub-login-roster'?{accounts:[]}:{ok:true,username:b.username};}});
+ const response=await handler(make({action:'hub-login-invite',playerKey:'p',version:3,reset:true,username:' NEW_USER ',passwordMode:'manual',password},{'X-Portal-Token':'google'}));
+ assert.equal(response.status,200);assert.equal((await response.json()).temporaryPassword,password);assert.equal(derived[0][0],password);
+ assert.equal(calls[1][1].username,'new_user');assert.equal(calls[1][1].version,3);assert.equal(calls[1][1].password,undefined);assert.equal(calls[1][1].hash,hash);
+});
+test('invitation validation and stale/duplicate errors never return a password',async()=>{
+ let derived=0,stored=0;let failure='account_changed';
+ const handler=createManualAuthHandler({verifyGoogle:async()=>({email:'owner'}),derive:async()=>{derived++;return hash;},rpc:async a=>a==='hub-login-roster'?{accounts:[]}:(stored++,{error:failure})});
+ const run=extra=>handler(make({action:'hub-login-invite',playerKey:'p',...extra},{'X-Portal-Token':'google'}));
+ for(const extra of [{passwordMode:'unknown'},{passwordMode:'manual'},{passwordMode:'manual',password:'short'},{passwordMode:'manual',password:'a'.repeat(129)},{passwordMode:'generate',password:'synthetic-password'},{username:'bad name'}])assert.equal((await run(extra)).status,400);
+ assert.equal(derived,0);assert.equal(stored,0);
+ for(const error of ['account_changed','username_taken']){failure=error;const response=await run({passwordMode:'manual',password:'synthetic-password'});assert.ok(response.status>=400);assert.equal((await response.json()).temporaryPassword,undefined);}
+});
+test('10-character passwords work for manual invites, owner resets, login and member password changes; 9 are rejected',async()=>{
+ let derives=0;const handler=createManualAuthHandler({verifyGoogle:async()=>({email:'owner'}),derive:async()=>{derives++;return hash;},rpc:async a=>a==='hub-login-roster'?{accounts:[]}:a==='login-begin'||a==='member-password-begin'?{salt,hash,accountId:'id',version:1}:a==='login-finish'?{token:'c'.repeat(64)}:{ok:true}});
+ const cases=[
+  [n=>({action:'hub-login-invite',passwordMode:'manual',password:'x'.repeat(n)}),{'X-Portal-Token':'google'}],
+  [n=>({action:'hub-login-save',password:'x'.repeat(n)}),{'X-Portal-Token':'google'}],
+  [n=>({action:'login',username:'example',password:'x'.repeat(n)}),{}],
+  [n=>({action:'member-password-change',currentPassword:'old-synthetic',newPassword:'x'.repeat(n)}),{'X-Nova-Session':'c'.repeat(64)}]
+ ];
+ for(const [body,headers] of cases){const before=derives;assert.ok((await handler(make(body(9),headers))).status>=400);assert.equal(derives,before);assert.equal((await handler(make(body(10),headers))).status,200);assert.equal((await handler(make(body(128),headers))).status,200);assert.ok((await handler(make(body(129),headers))).status>=400);}
+});
