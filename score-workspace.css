@@ -423,13 +423,24 @@ body.hub-page #preview-dialog.score-publish-dialog h2{color:#07565b!important}
 body.hub-page #directory-results .vs-performance-grid td.score-good{background:#e3f2e6!important;color:#205b3b!important}
 body.hub-page #directory-results .vs-performance-grid td.score-low{background:#fbe4e4!important;color:#943b3b!important}
 body.hub-page #directory-results .vs-performance-grid td.score-missing{background:#f6f1e7!important;color:#746552!important}
-body.hub-page #directory-results .vs-performance-grid td:first-child .vs-rank-review-flag{display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;margin:0 0 0 6px!important;padding:3px!important;border:0!important;border-radius:5px!important;background:transparent!important;color:#b23740!important;box-shadow:none!important;cursor:help}
-body.hub-page #directory-results .vs-rank-review-flag svg{display:block;width:19px;height:19px;flex:none}
+body.hub-page #directory-results .vs-performance-grid td:first-child .vs-rank-review-flag{display:flex!important;align-items:center;justify-content:flex-start;gap:4px;width:max-content!important;max-width:100%;height:auto!important;min-width:0!important;min-height:24px!important;margin:2px 0 0!important;padding:2px 4px!important;border:0!important;border-radius:4px!important;background:transparent!important;color:#a73540!important;box-shadow:none!important;cursor:help;font-family:inherit;font-size:11px!important;line-height:1.3;font-weight:600;white-space:nowrap}
+body.hub-page #directory-results .vs-rank-review-flag span{font-size:11px!important;line-height:1.3;font-weight:650}
+body.hub-page #directory-results .vs-rank-review-flag svg{display:block;width:15px;height:15px;flex:none}
 body.hub-page #directory-results .vs-rank-review-flag:is(:hover,:focus-visible){background:#fbe4e4!important;outline:2px solid #b23740!important;outline-offset:1px}
+body.hub-page .vs-rank-review-hint{position:fixed;z-index:10000;box-sizing:border-box;width:390px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);display:flex;flex-direction:column;gap:8px;padding:15px 16px;border:1px solid #d6b7a8;border-top:3px solid #b23740;border-radius:12px;background:#fff8e8;color:#493b30;box-shadow:0 10px 32px #392c2326;font:12px/1.5 system-ui,sans-serif;text-align:left;white-space:normal;overflow-wrap:anywhere}
+body.hub-page .vs-rank-review-hint>strong{color:#943b3b;font-size:14px;line-height:1.3}
+body.hub-page .vs-rank-review-hint p{margin:0;font-size:12px;line-height:1.5;color:#493b30}
+body.hub-page .vs-rank-review-hint .vs-rank-counts{font-size:11px;color:#746151}
+body.hub-page .vs-rank-history{min-height:0;max-height:280px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bba78c #fff8e8}
+body.hub-page .vs-rank-history:focus-visible{outline:2px solid #0b6266;outline-offset:2px}
+body.hub-page .vs-rank-history h4{margin:6px 0;color:#746151;font:600 10px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+body.hub-page .vs-rank-history ul{list-style:none;padding:0;margin:0}
+body.hub-page .vs-rank-history li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;padding:7px 0;border-top:1px solid #e9dbc6}
+body.hub-page .vs-rank-history li span{font-size:11px;color:#493b30;line-height:1.5}
+body.hub-page .vs-rank-history li b{font-size:11px;color:#943b3b;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.hub-page .vs-rank-review-hint>small{font-size:10px;line-height:1.4;color:#746151;border-top:1px solid #e9dbc6;padding-top:8px}
+body.hub-page .vs-rank-history-warning{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;background:#fff0e1;color:#754423;border:1px solid #c7a27d;border-radius:8px;font-size:12px}
 
-body.hub-page .vs-rank-review-hint{background:#fff8e8!important;color:#493b30!important;border:1px solid #d6b7a8!important;border-top:3px solid #b23740!important;box-shadow:0 8px 24px #392c2326!important}
-body.hub-page .vs-rank-review-hint strong{color:#943b3b!important}
-body.hub-page .vs-rank-review-hint span{color:#493b30!important}
 
 /* Daily score editing uses the same compact cream / teal Hub palette. */
 body.hub-page #directory-results :is(.vs-performance-grid,.vs-opponent-grid) .vs-score-cell-button{display:block;width:100%;min-width:92px;min-height:40px!important;height:auto!important;margin:0!important;padding:7px 8px!important;border:1px solid transparent!important;border-radius:6px!important;background:transparent!important;color:inherit!important;font:inherit!important;font-weight:600!important;font-variant-numeric:tabular-nums;text-align:right;box-shadow:none!important;white-space:nowrap}
