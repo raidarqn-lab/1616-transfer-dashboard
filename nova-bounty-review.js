@@ -1,4 +1,4 @@
-import {loadPlayerSquads,fetchPlayerPassport} from './player-squads.js?v=username-history-1';
+import {loadPlayerSquads,fetchPlayerPassport} from './player-squads.js?v=planning-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=roster-passport-1';
 import {membershipLabels} from './player-membership.js?v=20261004';

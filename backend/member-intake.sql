@@ -18,9 +18,30 @@ create or replace function nova_evidence_private.is_current_nvsp(p jsonb) return
  select coalesce(p->>'server'='1616' and regexp_replace(lower(coalesce(p->>'alliance','')),'[^a-z0-9]','','g') in ('nvsp','novasapphire','nvspnovasapphire') and coalesce(p->>'deleted','false')<>'true' and coalesce(p->>'status','')<>'deleted' and nullif(p->>'mergedInto','') is null,false)
 $$;
 revoke all on function nova_evidence_private.is_current_nvsp(jsonb) from public,anon,authenticated;
+-- Render recurring local availability as dated server-time windows (UTC-2).
+-- Keep the IANA zone, rather than a fixed offset, so future DST changes apply.
+create or replace function nova_evidence_private.member_server_hours(planning jsonb, reference timestamptz default now()) returns jsonb language sql stable set search_path='' as $$
+ with dates as (
+ select (reference at time zone (planning->>'timezone'))::date+n as day
+ from generate_series(0,6) n where planning ? 'timezone'
+ ), local_windows as (
+ select day,(day+(w->>'start')::time) as local_start,
+ (day+(case when w->>'end'<w->>'start' then 1 else 0 end)+(w->>'end')::time) as local_end
+ from dates cross join lateral jsonb_array_elements(coalesce(planning->'hours','[]')) w
+ where w->>'days'='daily' or (w->>'days'='weekdays' and extract(isodow from day)<=5) or (w->>'days'='weekends' and extract(isodow from day)>=6)
+ ), instants as (
+ select *,local_start at time zone (planning->>'timezone') as starts,local_end at time zone (planning->>'timezone') as ends from local_windows
+ ) select coalesce(jsonb_agg(jsonb_build_object(
+ 'start',to_char(starts at time zone 'Etc/GMT+2','YYYY-MM-DD HH24:MI'),
+ 'end',to_char(ends at time zone 'Etc/GMT+2','YYYY-MM-DD HH24:MI'),
+ 'clockChange',ends<=starts or (starts at time zone (planning->>'timezone'))<>local_start or (ends at time zone (planning->>'timezone'))<>local_end
+ ) order by starts),'[]') from instants
+$$;
+revoke all on function nova_evidence_private.member_server_hours(jsonb,timestamptz) from public,anon,authenticated;
 create or replace function nova_evidence_private.member_intake_action(action text,args jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare actor text:=lower(args->>'staffEmail'); identity jsonb; player text; p jsonb; a nova_evidence_private.manual_accounts;
  d jsonb; old jsonb; squads jsonb; s jsonb; i integer; rev bigint; expected bigint; result jsonb; account uuid; uname text; base text; suffix integer:=0;
+ planning jsonb; item jsonb;
  c transfer_private.portal_control; events jsonb; stamp timestamptz:=clock_timestamp(); token text:=args->>'token';
 begin
  if action like 'hub-login-%' then
@@ -78,7 +99,7 @@ begin
  if p is null or (action<>'hub-squad-history' and not nova_evidence_private.is_current_nvsp(p)) then return '{"error":"not_member"}';end if;
  if action in ('member-intake-get','hub-squad-history') then
   select coalesce(jsonb_agg(jsonb_build_object('revision',h.revision,'savedAt',h.saved_at,'data',h.data) order by h.revision),'[]') into result from nova_evidence_private.member_intake_history h where h.player_key=player;
-  return jsonb_build_object('playerName',p->>'name','preferredLanguage',p->>'preferredLanguage','current',p->'memberIntake','history',result,'temporaryPassword',coalesce(a.temporary_password,false),'canChangePassword',a.account_id is not null,'username',a.username,'usernameHistory',(select coalesce(jsonb_agg(jsonb_build_object('previousUsername',h.previous_username,'username',h.username,'changedAt',h.changed_at) order by h.changed_at desc),'[]') from nova_evidence_private.member_username_history h where h.player_key=player));
+  return jsonb_build_object('playerName',p->>'name','preferredLanguage',p->>'preferredLanguage','current',p->'memberIntake','history',result,'temporaryPassword',coalesce(a.temporary_password,false),'canChangePassword',a.account_id is not null,'username',a.username,'serverHours',nova_evidence_private.member_server_hours(p#>'{memberIntake,planning}'),'altMatches',(select coalesce(jsonb_agg(jsonb_build_object('reported',alt,'match',(select case when count(*)=1 then jsonb_build_object('key',min(r.key),'name',min(r.payload->>'name'),'server',min(r.payload->>'server'),'alliance',min(r.payload->>'alliance')) else null end from transfer_private.portal_records r where r.kind='players' and r.payload->>'sourceUid'=nullif(alt->>'playerId','') and coalesce(r.payload->>'deleted','false')<>'true' and coalesce(r.payload->>'status','')<>'deleted' and nullif(r.payload->>'mergedInto','') is null))),'[]') from jsonb_array_elements(coalesce(p#>'{memberIntake,planning,alts}','[]')) alt),'usernameHistory',(select coalesce(jsonb_agg(jsonb_build_object('previousUsername',h.previous_username,'username',h.username,'changedAt',h.changed_at) order by h.changed_at desc),'[]') from nova_evidence_private.member_username_history h where h.player_key=player));
  elsif action='member-password-begin' then
   if a.account_id is null then return '{"error":"password_unavailable"}';end if;
   -- Reuse the normal login rate limiter; the username comes from this session.
@@ -115,7 +136,22 @@ begin
   if jsonb_typeof(s) is distinct from 'object' or coalesce(s->>'type','') not in ('Tank','Aircraft','Missile','Mixed')
    or jsonb_typeof(s->'power') is distinct from 'number' or (s->>'power') !~ '^[0-9]{1,12}$' or (s->>'power')::numeric<=0 then return '{"error":"invalid_details"}';end if;
  end loop;
+ planning:=coalesce(d->'planning',p#>'{memberIntake,planning}','{}'::jsonb);
+ if not (d ? 'planning') then planning:=coalesce(p#>'{memberIntake,planning}','{}'::jsonb);
+ else
+  if jsonb_typeof(planning) is distinct from 'object' or jsonb_typeof(planning->'isMainAccount') is distinct from 'boolean' or jsonb_typeof(planning->'hasAlts') is distinct from 'boolean' or jsonb_typeof(planning->'alts') is distinct from 'array' or jsonb_array_length(planning->'alts')>5 or jsonb_typeof(planning->'hours') is distinct from 'array' or jsonb_array_length(planning->'hours')>2 or not exists(select 1 from pg_timezone_names where name=planning->>'timezone') or coalesce(planning->>'hasGifts','') not in ('yes','no','unknown') or coalesce(planning->>'willing','') not in ('yes','no') or coalesce(planning->>'giftCount','') !~ '^[0-9]{1,6}$' then return '{"error":"invalid_details"}';end if;
+  for item in select value from jsonb_array_elements(planning->'alts') loop
+   if jsonb_typeof(item) is distinct from 'object' or length(trim(coalesce(item->>'name','')))=0 or length(item->>'name')>100 or coalesce(item->>'server','') !~ '^[1-9][0-9]{0,5}$' or coalesce(item->>'playerId','') !~ '^([0-9]{1,30})?$' then return '{"error":"invalid_details"}';end if;
+  end loop;
+  if (planning->>'hasAlts')::boolean and jsonb_array_length(planning->'alts')=0 then return '{"error":"invalid_details"}';end if;
+  for item in select value from jsonb_array_elements(planning->'hours') loop
+   if coalesce(item->>'days','') not in ('daily','weekdays','weekends') or coalesce(item->>'start','') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' or coalesce(item->>'end','') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' or item->>'start'=item->>'end' then return '{"error":"invalid_details"}';end if;
+  end loop;
+  planning:=jsonb_build_object('isMainAccount',planning->'isMainAccount','hasAlts',planning->'hasAlts','alts',case when (planning->>'hasAlts')::boolean then (select coalesce(jsonb_agg(jsonb_build_object('name',trim(value->>'name'),'server',value->>'server','playerId',value->>'playerId')),'[]') from jsonb_array_elements(planning->'alts')) else '[]'::jsonb end,'timezone',planning->>'timezone','hours',(select coalesce(jsonb_agg(jsonb_build_object('days',value->>'days','start',value->>'start','end',value->>'end')),'[]') from jsonb_array_elements(planning->'hours')),'hasGifts',planning->>'hasGifts','willing',planning->>'willing'='yes' and planning->>'hasGifts'='yes','giftCount',case when planning->>'willing'='yes' and planning->>'hasGifts'='yes' then (planning->>'giftCount')::int else 0 end,'updatedAt',stamp);
+  if planning-'updatedAt'=coalesce(p#>'{memberIntake,planning}','{}')-'updatedAt' then planning:=p#>'{memberIntake,planning}';end if;
+ end if;
  d:=jsonb_build_object('squads',(select jsonb_agg(case when value='null' then 'null'::jsonb else jsonb_build_object('type',value->'type','power',value->'power') end order by n) from jsonb_array_elements(squads) with ordinality e(value,n)),'coupons',d->'coupons','preferredLanguage',coalesce(d->>'preferredLanguage',p#>>'{memberIntake,preferredLanguage}',p->>'preferredLanguage'),'profession',d->'profession','totalHeroPower',d->'totalHeroPower','winWinUnlocked',case when d->>'profession'='Engineer' then d->'winWinUnlocked' else 'false'::jsonb end);
+ d:=d||jsonb_build_object('planning',planning);
  select * into strict c from transfer_private.portal_control where singleton for update;
  select payload into p from transfer_private.portal_records where kind='players' and key=player for update;
  if not nova_evidence_private.is_current_nvsp(p) then return '{"error":"not_member"}';end if;

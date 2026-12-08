@@ -57,5 +57,29 @@ const p=(await db.query("select payload from transfer_private.portal_records whe
 await db.exec("update transfer_private.portal_records set payload=jsonb_set(payload,'{alliance}','\"WaE\"') where key='p1'");assert.equal((await call('member-intake-get',{token:'2'.repeat(64)})).error,'invalid_session');assert.equal((await call('hub-squad-history',{staffEmail:'leader@test',playerKey:'p1'})).history.length,1);
 assert.equal((await call('hub-login-invite',{staffEmail:'owner@test',playerKey:'p1',hash:'a'.repeat(64),salt:'b'.repeat(64)})).error,'not_member');
 assert.equal((await call('hub-login-invite',{staffEmail:'owner@test',playerKey:'p2',hash:'a'.repeat(64),salt:'b'.repeat(64)})).error,'account_changed');
+// Planning is scoped to this member and records immutable updates without noisy no-ops.
+await db.exec('begin');
+const planning={isMainAccount:true,hasAlts:true,alts:[{name:'Old Alt Name',server:'1627',playerId:'987654321'}],timezone:'America/Vancouver',hours:[{days:'weekdays',start:'20:00',end:'01:00'}],hasGifts:'yes',willing:'yes',giftCount:7};
+await db.query("insert into transfer_private.portal_records values('players','alt-record',1,$1)",[{name:'Current Alt',server:'1616',alliance:'WaE',sourceUid:'987654321'}]);
+let planned=await save(0,{...data(),planning},3);assert.equal(planned.ok,true);assert.equal(planned.current.planning.giftCount,7);assert.equal(planned.current.planning.isMainAccount,true);assert.equal(planned.current.planning.willing,true);
+assert.equal((await save(0,{...data(),planning},4)).unchanged,true);
+let profile=await call('member-intake-get',{token:'1'.repeat(64)});assert.equal(profile.altMatches[0].match.name,'Current Alt');assert.equal(profile.altMatches[0].match.server,'1616');assert.ok(profile.serverHours.length);
+assert.equal((await save(0,{...data(),coupons:555},4)).current.planning.giftCount,7,'Old clients preserve planning');
+for(const invalid of [{isMainAccount:null},{timezone:'Fake/Timezone'},{hasGifts:null},{willing:null},{hours:[{start:'20:00',end:'21:00'}]},{hours:[{days:'daily',start:'20:00',end:'20:00'}]},{alts:[{name:'Bad',server:'1616',playerId:'abc'}]},{alts:[]},{giftCount:-1}])assert.equal((await save(0,{...data(),planning:{...planning,...invalid}},5)).error,'invalid_details',JSON.stringify(invalid));
+assert.equal((await save(0,{...data(),planning:{}},5)).error,'invalid_details');
+planned=await save(0,{...data(),planning:{...planning,willing:'no',giftCount:999}},5);assert.equal(planned.current.planning.giftCount,0);assert.equal(planned.current.planning.willing,false);
+profile=await call('hub-squad-history',{staffEmail:'leader@test',playerKey:'p0'});assert.equal(profile.history.at(-2).data.planning.giftCount,7,'Earlier consent preserved in history');
+await db.query("insert into transfer_private.portal_records values('players','duplicate-alt',1,$1)",[{name:'Duplicate',sourceUid:'987654321'}]);assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).altMatches[0].match,null,'Ambiguous IDs never link');
+await db.query("delete from transfer_private.portal_records where key='duplicate-alt'");
+await save(0,{...data(),planning:{...planning,alts:[{name:'Current Alt',server:'1616',playerId:''}]}},6);assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).altMatches[0].match,null,'Matching names alone never link');
+const hours=async(zone,windows,reference)=>(await db.query('select nova_evidence_private.member_server_hours($1,$2) h',[{timezone:zone,hours:windows},reference])).rows[0].h;
+const window=[{days:'daily',start:'20:00',end:'01:00'}];
+let converted=await hours('America/Vancouver',window,'2026-12-07T20:00:00Z');assert.equal(converted[0].start,'2026-12-08 02:00');assert.equal(converted[0].end,'2026-12-08 07:00');
+converted=await hours('America/Vancouver',window,'2026-07-06T20:00:00Z');assert.equal(converted[0].start,'2026-07-07 01:00');assert.equal(converted[0].end,'2026-07-07 06:00');
+converted=await hours('Asia/Kolkata',[{days:'daily',start:'01:00',end:'02:00'}],'2026-12-07T06:00:00Z');assert.equal(converted[0].start,'2026-12-06 17:30');
+converted=await hours('America/New_York',[{days:'daily',start:'02:30',end:'03:00'}],'2027-03-14T05:00:00Z');assert.equal(converted[0].clockChange,true,'DST gap prompts confirmation');
+await db.exec('rollback');
+console.log('PASS: alt ID matching, ambiguous/name-only matches excluded, planning preservation/history, gift consent, timezone validation, winter/summer/overnight/day-boundary/DST conversion.');
+
 console.log('PASS: own-record scope, validation, revisions, immutable history, pairing stability/reassignment, profession changes, membership revocation, preserved profile fields, invitation guards, migration idempotence.');
 }finally{await db.close();}
