@@ -70,20 +70,28 @@ begin
   if a.account_id is not null and (coalesce(args->>'reset','false')<>'true' or (args->>'version')::bigint is distinct from a.version) then return '{"error":"account_changed"}';end if;
   if a.account_id is null and args->>'version' is not null then return '{"error":"account_changed"}';end if;
   if coalesce(args->>'hash','') !~ '^[a-f0-9]{64}$' or coalesce(args->>'salt','') !~ '^[a-f0-9]{64}$' then raise exception 'Invalid hash';end if;
-  uname:=a.username;
+  uname:=case when args ? 'username' then lower(trim(args->>'username')) else a.username end;
+  if args ? 'username' and (uname is null or uname !~ '^[a-z0-9_]{3,32}$') then return '{"error":"invalid_username"}';end if;
   if uname is null then
    base:=left(regexp_replace(lower(p->>'name'),'[^a-z0-9_]','','g'),22);
    if length(base)<3 then base:='nvsp_'||left(md5(player),10);end if;
    uname:=base;
    while exists(select 1 from nova_evidence_private.manual_accounts where username=uname) loop suffix:=suffix+1;uname:=base||'_'||suffix;end loop;
-   select account_id into account from nova_evidence_private.member_links where player_key=player and active limit 1;
-   account:=coalesce(account,gen_random_uuid());
-   insert into nova_evidence_private.manual_accounts(account_id,player_key,username,password_hash,password_salt,updated_by,temporary_password)
-    values(account,player,uname,args->>'hash',args->>'salt',actor,true);
-  else
-   account:=a.account_id;
-   update nova_evidence_private.manual_accounts set password_hash=args->>'hash',password_salt=args->>'salt',version=version+1,active=true,temporary_password=true,updated_by=actor,updated_at=stamp where account_id=account;
   end if;
+  begin
+   if a.account_id is null then
+    select account_id into account from nova_evidence_private.member_links where player_key=player and active limit 1;
+    account:=coalesce(account,gen_random_uuid());
+    insert into nova_evidence_private.manual_accounts(account_id,player_key,username,password_hash,password_salt,updated_by,temporary_password)
+     values(account,player,uname,args->>'hash',args->>'salt',actor,true);
+   else
+    account:=a.account_id;
+    update nova_evidence_private.manual_accounts set username=uname,password_hash=args->>'hash',password_salt=args->>'salt',version=version+1,active=true,temporary_password=true,updated_by=actor,updated_at=stamp where account_id=account;
+    if uname is distinct from a.username then
+     insert into nova_evidence_private.member_username_history(account_id,player_key,previous_username,username,changed_at) values(account,player,a.username,uname,stamp);
+    end if;
+   end if;
+  exception when unique_violation then return '{"error":"username_taken"}';end;
   insert into nova_evidence_private.member_links(account_id,player_key,active,historical_until) values(account,player,true,stamp)
    on conflict(account_id) do update set active=true where nova_evidence_private.member_links.player_key=excluded.player_key;
   delete from nova_evidence_private.manual_sessions where account_id=account;
