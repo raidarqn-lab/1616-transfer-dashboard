@@ -482,3 +482,24 @@ body.hub-page dialog.vs-score-editor{--hub-control-radius:8px;--hub-field-font-s
 body.hub-page dialog.vs-score-editor #vs-edit-score{--hub-field-font-size:20px;--hub-control-height:46px}
 body.hub-page dialog.vs-score-editor .vs-editor-form footer{flex-direction:row!important;flex-wrap:nowrap!important}
 @media(max-width:600px){body.hub-page dialog.vs-score-editor{--hub-field-font-size:16px;--hub-control-height:44px}}
+
+/* A compact Season 5 matchup with the selected Thunderstrike entrance. */
+body.hub-page .score-context-grid:has(.has-rivalry){grid-template-columns:minmax(0,1.45fr) minmax(220px,1fr)}
+body.hub-page .score-context-grid .score-opponent.has-rivalry{padding:11px 12px 9px!important;position:relative;overflow:hidden;border-color:#c5b38e!important;box-shadow:0 3px 0 #e8ddc4,0 7px 18px #6b58430a;background:#fff8e8!important}
+body.hub-page .has-rivalry>header{position:relative;z-index:1}
+body.hub-page .has-rivalry>header small{font-weight:700;letter-spacing:.12em!important;font-size:10px!important}
+body.hub-page .score-context-grid .has-rivalry button{margin:0!important}
+body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{display:grid;grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);align-items:center;gap:6px;isolation:isolate;position:relative;margin:10px 0 0!important;padding:17px 9px!important;min-height:124px;box-sizing:border-box;border:1px solid #c8c7a8;border-radius:11px;background:linear-gradient(103deg,#dfede3 0%,#e6eee0 40%,#fff2cd 49%,#fff3d6 52%,#f3e3c8 62%,#f3e3c8 100%);overflow:hidden}
+body.hub-page .vs-rivalry-stage::before{content:'';position:absolute;inset:5px;border:1px solid #fffaf0b3;border-radius:7px;z-index:3;pointer-events:none}
+body.hub-page .vs-thunderstrike{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;z-index:1}
+body.hub-page .vs-rivalry-team{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;min-width:0;position:relative;z-index:2}
+body.hub-page .vs-rivalry-team strong{font-family:'Bevan',Georgia,serif!important;font-size:clamp(23px,2.6vw,34px)!important;font-weight:400!important;line-height:1.15!important;letter-spacing:-.035em;color:#07565b!important;overflow-wrap:anywhere;text-shadow:0 2px 0 #fff8e8}
+body.hub-page .vs-rivalry-team.opponent strong{color:#76502e!important}
+body.hub-page .vs-rivalry-team small{font-family:var(--hub-font,'Source Sans 3',sans-serif)!important;font-size:11px!important;font-weight:600!important;line-height:1.2!important;letter-spacing:.02em;color:#6b5843!important}
+body.hub-page .vs-rivalry-versus{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:3;background:#fff5db;color:#07565b!important;border-radius:3px;padding:3px 5px;font-family:'Source Sans 3',sans-serif;font-size:12px!important;font-weight:800;line-height:1!important;letter-spacing:.14em}
+body.hub-page .has-rivalry .score-opponent-footer{margin-top:9px;gap:8px}
+body.hub-page .has-rivalry .score-opponent-footer p{color:#6b5843!important;font-size:11px!important}
+body.hub-page .score-context-grid:has(.has-rivalry) .duel-strategy{display:flex;flex-direction:column;justify-content:center}
+@media(max-width:900px) and (min-width:701px){body.hub-page .score-context-grid:has(.has-rivalry){grid-template-columns:minmax(0,1.5fr) minmax(170px,1fr)}body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);padding-inline:5px;gap:2px}body.hub-page .vs-rivalry-team strong{font-size:25px!important}}
+@media(max-width:700px){body.hub-page .score-context-grid:has(.has-rivalry){grid-template-columns:1fr}body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{min-height:132px}body.hub-page .vs-rivalry-team strong{font-size:30px!important}}
+@media(max-width:380px){body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);padding-inline:3px;gap:2px}body.hub-page .vs-rivalry-team strong{font-size:25px!important}}
