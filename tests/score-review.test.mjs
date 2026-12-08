@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {visibleReviewRows,reviewOverview} from '../score-review-core.mjs';
+import {visibleReviewRows,reviewOverview,acceptReviewedReading} from '../score-review-core.mjs';
 const row=(name,page,extra={})=>({name,page,score:'123',rank:0,...extra});
 const ready=(name,page)=>row(name,page,{playerKey:name,playerName:name,playerChecked:true,allianceChecked:true,scoreChecked:true,allianceSet:true,allianceServer:'1616',alliance:'NvSP'});
 test('unresolved list spans the entire upload without paging and excludes accepted/omitted rows',()=>{const rows=[ready('A',1),row('B',1),row('C',7),row('D',15),row('Overlap',8,{excluded:true})];assert.deepEqual(visibleReviewRows(rows).map(r=>r.name),['B','C','D']);assert.equal(visibleReviewRows(rows,{onlyAttention:false}).length,5);assert.deepEqual(visibleReviewRows(rows,{query:'D'}).map(r=>r.page),[15]);});
 test('unclear readings and duplicate identities remain visible even with a selected player',()=>{const rows=[ready('A',1),ready('A',2),ready('B',3)];rows[2].ocrScoreConflict=true;assert.equal(visibleReviewRows(rows).length,3);assert.equal(reviewOverview(rows,3).canPublish,false);});
 test('publish summary requires every screenshot and every included row to be resolved',()=>{const rows=[ready('A',1),ready('B',2)];assert.equal(reviewOverview(rows,2).canPublish,true);const missing=reviewOverview(rows,3);assert.equal(missing.canPublish,false);assert.deepEqual(missing.missingPages,[3]);rows.push(row('Repeated B',3,{excluded:true}));const complete=reviewOverview(rows,3);assert.equal(complete.canPublish,true);assert.equal(complete.ready,2);assert.equal(complete.excluded,1);});
 test('resolved items disappear from the long review list while preserving their source pages',()=>{const rows=[row('A',1),row('B',9),row('C',15)];Object.assign(rows[1],ready('B',9));assert.deepEqual(visibleReviewRows(rows).map(r=>r.page),[1,15]);assert.equal(reviewOverview(rows,15).ready,1);assert.equal(rows[1].page,9);});
+
+test('one explicit reading correction resolves the row once identity and all evidence are clear',()=>{const r={...ready('A',1),scoreChecked:false,ocrScoreConflict:true};assert.equal(acceptReviewedReading(r),false);r.scoreResolved=true;assert.equal(acceptReviewedReading(r),true);assert.equal(visibleReviewRows([r]).length,0);const noPlayer=row('Unknown',1);assert.equal(acceptReviewedReading(noPlayer),false);});
