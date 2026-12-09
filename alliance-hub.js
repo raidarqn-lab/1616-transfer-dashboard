@@ -1,6 +1,6 @@
 import {createFeatureLoader} from './hub-feature-loader.mjs?v=1';
 import {setupCoupons} from './coupons-dashboard.mjs?v=loading-1';
-import {fetchRosterPassport} from './player-squads.js?v=record-1';
+import {fetchRosterPassport} from './player-squads.js?v=classic-1';
 import {setupWinWin} from './win-win.js?v=2';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';

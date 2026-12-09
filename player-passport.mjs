@@ -1,5 +1,5 @@
 import {squadIcon,squadSummary} from './roster-squads.mjs?v=record-1';
-import {BASE_SKINS,TURKEY_ID} from './player-base-catalog.mjs?v=1';
+import {BASE_SKINS,TURKEY_ID} from './player-base-catalog.mjs?v=classic-1';
 import {fullNumber} from './player-record-ui.mjs?v=1';
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;};
 const languages={en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',vi:'Tiếng Việt'};
@@ -13,7 +13,7 @@ export function passportFacts(record){
  return {current,coupons,owned,giftCount,turkey:b?.turkey==='yes'?'Owned':b?.turkey==='no'?'Not Owned':'Not Reported',giftNote:p?.hasGifts==='yes'&&p?.willing===false?'Not offered for distribution':p?.hasGifts==='no'?'None available':giftCount!=null?'Offered for distribution':'Not reported',language:languages[current?.preferredLanguage||record.preferredLanguage]||'Not reported'};
 }
 function heading(title,note){const h=el('div',null,'passport-section-heading');h.append(el('h3',title));if(note)h.append(el('small',note));return h;}
-function baseImage(base){const img=el('img');img.src=base.image;img.alt='';img.loading='lazy';img.decoding='async';img.width=80;img.height=80;img.onerror=()=>{img.hidden=true;};return img;}
+function baseImage(base){const img=el('img');img.src=base.image;img.alt='';img.loading='lazy';img.decoding='async';img.width=80;img.height=80;img.onerror=()=>{if(base.fallbackImage&&img.src!==base.fallbackImage){img.src=base.fallbackImage;}else img.hidden=true;};return img;}
 function snapshot(root,record){
  const f=passportFacts(record),c=f.current;
  const metrics=el('div',null,'passport-metrics');
