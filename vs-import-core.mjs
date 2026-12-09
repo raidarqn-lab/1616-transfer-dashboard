@@ -5,6 +5,7 @@ export function vsReference(kind,date,metric='vs'){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(+d)||d.toISOString().slice(0,10)!==date)throw Error('Choose a valid game date.');
  const day=d.getUTCDay();
  if(metric==='donations'){
+  if(kind==='daily')return 'DND-'+date.replaceAll('-','');
   if(kind!=='weekly'||day!==1)throw Error('For weekly donations, choose the Monday of that week.');
   return 'DNW-'+date.replaceAll('-','');
  }
@@ -91,3 +92,4 @@ export async function loadWeeklyPortalRoster(call,week){
  }
  throw Error('The weekly roster response was incomplete. Retry before matching.');
 }
+

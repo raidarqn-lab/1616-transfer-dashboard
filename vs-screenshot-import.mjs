@@ -1,14 +1,14 @@
-import {vsReference,validateScreenshots} from './vs-import-core.mjs?v=score-desk-3';
+import {vsReference,validateScreenshots} from './vs-import-core.mjs?v=donations-daily-1';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 export function openVsUpload({week,metric="vs",call,upload,onReady}){
  const donations=metric==='donations',subject=donations?'Alliance Donations':'Alliance Duel / VS';
  const dialog=el('dialog');dialog.className='vs-upload-dialog';dialog.setAttribute('aria-label','Upload '+subject+' Screenshots');
  const head=el('header'),title=el('div'),close=el('button','Close');close.type='button';title.append(el('small',subject),el('h2','Upload Screenshots'));head.append(title,close);
  const form=el('form'),fields=el('div');fields.className='vs-upload-fields';
- const kindLabel=el('label','Scores'),kind=el('select');kind.setAttribute('aria-label','Score period');for(const [v,t] of (donations?[['weekly','Weekly Donations']]:[['daily','Daily Scores'],['weekly','Weekly Total']])){const o=el('option',t);o.value=v;kind.append(o);}kindLabel.append(kind);
- const dateLabel=el('label','Game Date'),date=el('input');date.type='date';date.required=true;date.value=week;date.setAttribute('aria-label',donations?'Donation week beginning':'VS game date');dateLabel.append(date);if(!donations)fields.append(kindLabel);fields.append(dateLabel);
+ const kindLabel=el('label','Scores'),kind=el('select');kind.setAttribute('aria-label','Score period');for(const [v,t] of (donations?[['daily','Daily Donations'],['weekly','Weekly Total']]:[['daily','Daily Scores'],['weekly','Weekly Total']])){const o=el('option',t);o.value=v;kind.append(o);}kindLabel.append(kind);
+ const dateLabel=el('label','Game Date'),date=el('input');date.type='date';date.required=true;date.value=week;date.setAttribute('aria-label',donations?'Donation game date':'VS game date');dateLabel.append(date);fields.append(kindLabel,dateLabel);
  const hint=el('p','Choose the game day shown by the leaderboard—not the date you took the screenshot.');
- kind.onchange=()=>{dateLabel.firstChild.textContent=kind.value==='weekly'?'Week Beginning (Monday)':'Game Date';hint.textContent=donations?'Choose the Monday for the week shown on the alliance donation leaderboard.':kind.value==='weekly'?'Choose the Monday for this weekly total. Daily and weekly scores are kept separate.':'Choose the game day shown by the leaderboard—not the date you took the screenshot.';};
+ kind.onchange=()=>{dateLabel.firstChild.textContent=kind.value==='weekly'?'Week Beginning (Monday)':'Game Date';hint.textContent=donations?(kind.value==='weekly'?'Choose the Monday for the weekly total. Weekly totals do not identify low daily donations.':'Choose the actual game day. Upload the daily donation leaderboard, not the running weekly total. Minimum: 5,000 every day, including Sunday.'):kind.value==='weekly'?'Choose the Monday for this weekly total. Daily and weekly scores are kept separate.':'Choose the game day shown by the leaderboard—not the date you took the screenshot.';};
  kind.onchange();
  const drop=el('label');drop.className='vs-dropzone';const input=el('input');input.type='file';input.multiple=true;input.accept='image/png,image/jpeg';input.setAttribute('aria-label',subject+' screenshots');drop.append(el('strong','Choose Screenshots'),el('span','Select multiple photos at once, or add more below · JPG / PNG · up to 10 MB each'),input);
  const previews=el('div');previews.className='vs-upload-previews';const feedback=el('p');feedback.setAttribute('role','status');const save=el('button','Upload & Match Players');save.type='submit';save.className='primary';save.disabled=true;
@@ -34,3 +34,4 @@ export function openVsUpload({week,metric="vs",call,upload,onReady}){
  }catch(error){feedback.textContent=error.message+(reservation?' Your completed uploads are kept; retry to continue.':'');save.textContent=reservation?'Retry Upload & Continue':'Upload & Match Players';}finally{busy=false;save.disabled=close.disabled=false;kind.disabled=date.disabled=input.disabled=!!reservation;previews.querySelectorAll('button').forEach(b=>b.disabled=!!reservation);}};
  document.body.append(dialog);dialog.showModal();return dialog;
 }
+

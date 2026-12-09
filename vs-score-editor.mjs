@@ -51,15 +51,15 @@ async function screenshotSource(holder,source,playerKey){
   }catch(error){if(!holder.isConnected)return;crop.replaceChildren(el('p',error.message));const retry=el('button','Retry Screenshot');retry.type='button';retry.onclick=load;crop.append(retry);}
  };await load();
 }
-export function openPlayerScoreEditor({call,player,date,alliance,server,onSaved}){
+export function openPlayerScoreEditor({call,player,date,alliance,server,onSaved,metric='vs'}){
  const view=createEditor(player.name||'Player Score',alliance+' · '+date),{dialog,body}=view;
- const args={date,alliance,server:String(server),playerKey:player.key};
+ const args={date,alliance,server:String(server),playerKey:player.key,kind:metric==='donations'?'donation-score-editor':'vs-score-editor'};
  const load=async()=>{
   try{const value=await request(call,'hub-content-list',{operation:'player',...args});if(!dialog.open)return;body.replaceChildren();
    const evidence=el('section');body.append(evidence);
    if(value.source)screenshotSource(evidence,{...value.source,loadUrl:()=>call({action:'evidence',batchId:value.source.batchId,sequence:Number(value.source.row.page)})},player.key);
    else{const empty=el('p',value.score==null?'No score or screenshot is recorded for this day. You can enter a score manually.':'This score was entered manually; no screenshot is linked.');empty.className='vs-editor-no-source';evidence.append(empty);}
-   scoreForm({...view,score:value.score,label:'Daily Player Score',onSave:async(score,reason)=>{await request(call,'hub-content-save',{operation:'save-player',...args,score,reason,version:value.version});await onSaved?.();}});
+   scoreForm({...view,score:value.score,label:metric==='donations'?'Daily Donation Points':'Daily Player Score',onSave:async(score,reason)=>{await request(call,'hub-content-save',{operation:'save-player',...args,score,reason,version:value.version});await onSaved?.();}});
    if(value.changes?.length){const log=el('details');log.className='vs-editor-history';log.append(el('summary','Correction History · '+value.changes.length));for(const change of value.changes){const item=el('div');item.append(el('strong',format(change.from)+' → '+format(change.to)),el('small',change.by+' · '+new Date(change.at).toLocaleString()));if(change.note)item.append(el('p',change.note));log.append(item);}body.append(log);}
   }catch(error){if(dialog.open)showError(body,error,load);}
  };load();return dialog;
@@ -76,3 +76,4 @@ export function openDailyTotalEditor({call,date,alliance,server,calculated,onSav
   }catch(error){if(dialog.open)showError(body,error,load);}
  };load();return dialog;
 }
+

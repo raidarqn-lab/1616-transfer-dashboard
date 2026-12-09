@@ -9,7 +9,8 @@ test('bounded image uploads',()=>{validateScreenshots([{type:'image/png',size:5}
 
 test('weekly donation references never collide with VS',()=>{
  assert.equal(vsReference('weekly','2026-12-07','donations'),'DNW-20261207');
- assert.throws(()=>vsReference('daily','2026-12-07','donations'));
+ assert.equal(vsReference('daily','2026-12-07','donations'),'DND-20261207');
+ assert.equal(vsReference('daily','2026-12-06','donations'),'DND-20261206');
  assert.throws(()=>vsReference('weekly','2026-12-08','donations'));
 });
 
@@ -22,3 +23,4 @@ test('weekly matching retains former members and zero scores under the week’s 
  await assert.rejects(loadWeeklyPortalRoster(async()=>({players:[]}), '2026-12-07'),/could not/);
  await assert.rejects(loadWeeklyPortalRoster(async()=>[], '2026-12-08'),/Monday/);
 });
+

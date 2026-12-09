@@ -55,7 +55,7 @@ export function createRankReviewFlag(document,performance,{loadHistory,playerNam
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
  const pole=document.createElementNS(svg.namespaceURI,'path');pole.setAttribute('d','M5 3v18');pole.setAttribute('fill','none');pole.setAttribute('stroke','currentColor');pole.setAttribute('stroke-width','2');pole.setAttribute('stroke-linecap','round');
  const cloth=document.createElementNS(svg.namespaceURI,'path');cloth.setAttribute('d','M6 4c4-3 8 3 13 0v10c-5 3-9-3-13 0Z');cloth.setAttribute('fill','currentColor');svg.append(pole,cloth);flag.append(svg,el('span','Demote in rank'));
- flag.setAttribute('aria-label',`${playerName}: Demote in rank. ${performance.triggerDays.length} recorded days below 7.2M across the selected week and previous week. Show explanation.`);
+ flag.setAttribute('aria-label',`${playerName}: Demote in rank. ${performance.triggerDays.length} recorded days below ${performance.minimum===7200000?'7.2M':performance.minimum.toLocaleString('en-US')} across the selected week and previous week. Show explanation.`);
  const view=document.defaultView;let tip=null,hovered=false,focused=false,leaveTimer=null,loaded=!loadHistory;
  const hide=()=>{clearTimeout(leaveTimer);if(activeDismiss===dismiss)activeDismiss=null;tip?.remove();tip=null;flag.removeAttribute('aria-describedby');view.removeEventListener('scroll',scroll,true);view.removeEventListener('resize',dismiss);document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside,true);};
  const dismiss=()=>{hovered=false;focused=false;hide();};
@@ -67,7 +67,7 @@ export function createRankReviewFlag(document,performance,{loadHistory,playerNam
  const list=(entries,title)=>{const section=el('section'),heading=el('h4',title),ul=el('ul');for(const entry of entries){const li=el('li');li.append(el('span',entry.label),el('b',entry.score.toLocaleString('en-US')));ul.append(li);}section.append(heading,ul);return section;};
  const paint=(error=false)=>{
   if(!tip)return;tip.replaceChildren(el('strong','Demote in rank'));
-  const reason=el('p',`${performance.triggerDays.length} recorded days below 7,200,000 across two weeks. The flag appears at 2 days.`);reason.className='vs-rank-reason';
+  const reason=el('p',`${performance.triggerDays.length} recorded days below ${performance.minimum.toLocaleString('en-US')} across two weeks. The flag appears at 2 days.`);reason.className='vs-rank-reason';
   const counts=el('p',`Week of ${usDate(performance.week)}: ${performance.belowDays.length} · Previous week: ${performance.previousBelowDays.length}`);counts.className='vs-rank-counts';tip.append(reason,counts);
   const content=el('div');content.className='vs-rank-history';content.tabIndex=0;content.setAttribute('aria-label','Low-score dates and scores');
   if(!loaded||error){content.append(list(performance.triggerEntries,'Days triggering this flag'));content.append(el('p',error?'The past month could not be loaded. Close and reopen this flag to retry.':'Loading the past month…'));}
@@ -85,3 +85,4 @@ export function createRankReviewFlag(document,performance,{loadHistory,playerNam
  flag.onpointerenter=()=>{hovered=true;show();};flag.onpointerleave=e=>{hovered=!!tip?.contains(e.relatedTarget);leave();};flag.onfocus=()=>{focused=true;show();};flag.onblur=()=>{focused=false;leave();};flag.onclick=show;
  return flag;
 }
+
