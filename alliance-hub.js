@@ -1,7 +1,7 @@
 import {createFeatureLoader} from './hub-feature-loader.mjs?v=1';
 import {setupCoupons} from './coupons-dashboard.mjs?v=loading-1';
 import {fetchRosterPassport} from './player-squads.js?v=classic-1';
-import {setupWinWin} from './win-win.js?v=2';
+import {setupWinWin} from './win-win.js?v=dashboard-1';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
 import {setupR4Announcements} from './r4-announcements.mjs?v=leadership-20261206';
@@ -260,6 +260,7 @@ function trainSettingsForm(){
  form.onsubmit=async event=>{event.preventDefault();const days=Number($('train-cooldown-days').value);if(!Number.isInteger(days)||days<0||days>365)return;if(!confirm('Change the train cooldown to '+days+' days for all schedules?'))return;$('train-settings-save').disabled=true;try{const result=await hubCall({action:'train-save',settings:{cooldownDays:days,revision:trainSettingsRevision}});trainSettingsRevision=result.settingsRevision;$('train-settings-status').textContent='Saved · '+days+'-day cooldown';window.dispatchEvent(new CustomEvent('nova-train-settings',{detail:days}));}catch(error){$('train-settings-status').textContent=error.message;}finally{$('train-settings-save').disabled=false;}};return form;
 }
 async function loadTrainSettings(){if(!$('train-settings-status'))return;$('train-settings-status').textContent='Loading settings…';$('train-settings-save').disabled=true;try{const result=await hubCall({action:'train-load',week:'2026-09-21'});trainSettingsRevision=result.settingsRevision;$('train-cooldown-days').value=result.cooldownDays??14;$('train-settings-status').textContent='Current cooldown: '+(result.cooldownDays??14)+' days';$('train-settings-save').disabled=false;}catch(error){$('train-settings-status').textContent=error.message;}}
+
 
 
 
