@@ -6,10 +6,11 @@ export function exportPages(pairs,format){
  if(format!=='pdf')return [ordered];
  return Array.from({length:Math.ceil(ordered.length/24)},(_,i)=>ordered.slice(i*24,(i+1)*24));
 }
-function safePhoto(value){if(typeof value==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value))return value;try{const u=new URL(value);if(u.protocol==='https:'&&u.hostname==='lastwar-cdn.akamaized.net')return u.href;}catch{}return '';}
+// Only public game-CDN photos use the thumbnail cache; private data images stay local.
+function safePhoto(value){if(typeof value==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value))return value;try{const u=new URL(value);if(u.protocol==='https:'&&u.hostname==='lastwar-cdn.akamaized.net')return 'https://wsrv.nl/?'+new URLSearchParams({url:u.href,w:'96',h:'96',fit:'cover',output:'png'});}catch{}return '';}
 async function readPhotos(pairs,photos){
  const keys=[...new Set(pairs.flatMap(p=>[String(p.engineerKey),String(p.warLeaderKey)]))],loaded=new Map();let index=0;
- await Promise.all(Array.from({length:Math.min(6,keys.length)},async()=>{while(index<keys.length){const key=keys[index++],source=safePhoto(photos.get(key));if(!source)continue;const img=await new Promise(resolve=>{const image=new Image();let timer;const done=value=>{clearTimeout(timer);image.onload=image.onerror=null;resolve(value);};image.crossOrigin='anonymous';image.referrerPolicy='no-referrer';image.onload=()=>done(image);image.onerror=()=>done(null);timer=setTimeout(()=>{image.src='';done(null);},4000);image.src=source;});if(img)loaded.set(key,img);}}));return loaded;
+ await Promise.all(Array.from({length:Math.min(6,keys.length)},async()=>{while(index<keys.length){const key=keys[index++],source=safePhoto(photos.get(key));if(!source)continue;const img=await new Promise(resolve=>{const image=new Image();let timer;const done=value=>{clearTimeout(timer);image.onload=image.onerror=null;resolve(value);};image.crossOrigin='anonymous';image.referrerPolicy='no-referrer';image.onload=()=>done(image);image.onerror=()=>done(null);timer=setTimeout(()=>{image.src='';done(null);},8000);image.src=source;});if(img)loaded.set(key,img);}}));return loaded;
 }
 export function renderPairingCanvas(pairs,{photos=new Map(),generated=new Date(),total=pairs.length,page=1,pages=1,pdf=false,artwork={}}={}){
  const canvas=document.createElement('canvas'),width=1200,pad=52,rowHeight=48,top=370;
