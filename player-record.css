@@ -158,3 +158,5 @@ body.hub-page #directory-profile .hr-form .record-save{position:static;}
 body.hub-page #directory-profile .hr-summary{grid-template-columns:repeat(3,minmax(0,1fr));}
 body.hub-page #directory-profile select:not([multiple]):is(:not([size]),[size="1"]){appearance:none!important;-webkit-appearance:none!important;background-image:var(--hub-select-chevron)!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px 16px!important;padding-right:34px!important;}
 @media(max-width:600px){body.hub-page #directory-profile .hr-form>.record-save-bar{bottom:-14px;}body.hub-page #directory-profile .hr-summary>div{padding:10px 8px;}}
+
+body.hub-page #directory-profile .player-body>section>h2:first-child{display:none;}
