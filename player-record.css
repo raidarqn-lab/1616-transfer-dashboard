@@ -160,3 +160,10 @@ body.hub-page #directory-profile select:not([multiple]):is(:not([size]),[size="1
 @media(max-width:600px){body.hub-page #directory-profile .hr-form>.record-save-bar{bottom:-14px;}body.hub-page #directory-profile .hr-summary>div{padding:10px 8px;}}
 
 body.hub-page #directory-profile .player-body>section>h2:first-child{display:none;}
+
+/* Keep every tab on the same left-aligned icon and text columns. */
+body.hub-page #directory-profile .player-tabs[role=tablist] button{justify-content:flex-start!important;text-align:left!important;}
+body.hub-page #directory-profile .player-tabs button>svg{flex:0 0 16px;}
+body.hub-page #directory-profile .player-tabs button>span{min-width:0;text-align:left;}
+body.hub-page #directory-profile .passport-view-tabs{justify-content:flex-start;}
+body.hub-page #directory-profile .passport-view-tabs button{justify-content:flex-start!important;text-align:left!important;}
