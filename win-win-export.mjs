@@ -4,7 +4,7 @@ export function exportPages(pairs,format){
  if(!pairs.length)throw Error('There are no matched pairs to export yet.');
  const ordered=[...pairs].sort((a,b)=>String(a.warLeaderName).localeCompare(String(b.warLeaderName),undefined,{sensitivity:'base'}));
  if(format!=='pdf')return [ordered];
- return Array.from({length:Math.ceil(ordered.length/15)},(_,i)=>ordered.slice(i*15,(i+1)*15));
+ return Array.from({length:Math.ceil(ordered.length/24)},(_,i)=>ordered.slice(i*24,(i+1)*24));
 }
 function safePhoto(value){if(typeof value==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value))return value;try{const u=new URL(value);if(u.protocol==='https:'&&u.hostname==='lastwar-cdn.akamaized.net')return u.href;}catch{}return '';}
 async function readPhotos(pairs,photos){
@@ -12,28 +12,39 @@ async function readPhotos(pairs,photos){
  await Promise.all(Array.from({length:Math.min(6,keys.length)},async()=>{while(index<keys.length){const key=keys[index++],source=safePhoto(photos.get(key));if(!source)continue;const img=await new Promise(resolve=>{const image=new Image();let timer;const done=value=>{clearTimeout(timer);image.onload=image.onerror=null;resolve(value);};image.crossOrigin='anonymous';image.referrerPolicy='no-referrer';image.onload=()=>done(image);image.onerror=()=>done(null);timer=setTimeout(()=>{image.src='';done(null);},4000);image.src=source;});if(img)loaded.set(key,img);}}));return loaded;
 }
 export function renderPairingCanvas(pairs,{photos=new Map(),generated=new Date(),total=pairs.length,page=1,pages=1,pdf=false,artwork={}}={}){
- const canvas=document.createElement('canvas'),width=1200,pad=52,rowHeight=82,top=360;
- canvas.width=width;canvas.height=pdf?1697:top+pairs.length*rowHeight+106;
+ const canvas=document.createElement('canvas'),width=1200,pad=52,rowHeight=48,top=370;
+ canvas.width=width;canvas.height=pdf?1697:Math.max(1200,top+pairs.length*rowHeight+160);
  const c=canvas.getContext('2d'),ink='#392f26',teal='#07565b',muted='#71614f';
  const rect=(x,y,w,h,color,r=0)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
  const text=(value,x,y,size=23,color=ink,weight=500)=>{c.font=`${weight} ${size}px "Source Sans 3",system-ui,sans-serif`;c.fillStyle=color;c.fillText(String(value),x,y);};
- const name=(value,x,y,max)=>{const wrap=size=>{c.font=`650 ${size}px "Source Sans 3",system-ui,sans-serif`;const lines=[];let line='';for(const word of String(value||'Unnamed player').split(/\s+/)){if(line&&c.measureText(line+' '+word).width<=max){line+=' '+word;continue;}if(line){lines.push(line);line='';}for(const char of word){if(line&&c.measureText(line+char).width>max){lines.push(line);line='';}line+=char;}}if(line)lines.push(line);return lines;};let size=25,lines=wrap(size);while(lines.length>2&&size>16){size--;lines=wrap(size);}const lineHeight=size+3,start=y-(lines.length-1)*lineHeight/2;lines.forEach((line,i)=>text(line,x,start+i*lineHeight,size,ink,650));};
- rect(0,0,width,canvas.height,'#FFF5DF');
- rect(18,18,width-36,266,'#FFF8E8',14);c.strokeStyle='#D6AE65';c.lineWidth=2;c.strokeRect(28,28,width-56,246);
- text('NOVA SAPPHIRE  /  SERVER 1616  /  SEASON 5',pad+12,66,17,teal,700);
- c.font='52px Bevan,Georgia,serif';c.fillStyle=teal;c.fillText('Win Win Pairings',pad+12,139);
- text('Good company. Shared strength.',pad+12,185,27,'#392C23',600);
- text('Your Season 5 buddy list',pad+12,222,21,'#6B5843');
+ const name=(value,x,y,max)=>{const wrap=size=>{c.font=`650 ${size}px "Source Sans 3",system-ui,sans-serif`;const lines=[];let line='';for(const word of String(value||'Unnamed player').split(/\s+/)){if(line&&c.measureText(line+' '+word).width<=max){line+=' '+word;continue;}if(line){lines.push(line);line='';}for(const char of word){if(line&&c.measureText(line+char).width>max){lines.push(line);line='';}line+=char;}}if(line)lines.push(line);return lines;};let size=23,lines=wrap(size);if(lines.length>1){size=19;lines=wrap(size);}while(lines.length>2&&size>16){size--;lines=wrap(size);}const lineHeight=size+3,start=y-(lines.length-1)*lineHeight/2;lines.forEach((line,i)=>text(line,x,start+i*lineHeight,size,ink,650));};
  const artFit=(image,x,y,w,h)=>{if(!image)return;const ratio=Math.min(w/image.naturalWidth,h/image.naturalHeight);const iw=image.naturalWidth*ratio,ih=image.naturalHeight*ratio;c.drawImage(image,x+(w-iw)/2,y+(h-ih)/2,iw,ih);};
- artFit(artwork.winwin,851,32,273,230);
- artFit(artwork.divider,400,263,400,66);
- const stamp=generated.toISOString().slice(0,16).replace('T',' ')+' UTC';
- rect(pad,313,178,32,'#e1ecda',5);text(`${total} matched pairs`,pad+13,336,20,teal,700);c.textAlign='right';text('Exported '+stamp,width-pad,336,17,'#6B5843');c.textAlign='left';
- rect(pad,top-5,490,36,'#e1ecda',8);rect(604,top-5,544,36,'#eee0c3',8);text('ENGINEER · GIVES WIN WIN',pad+78,top+19,16,teal,700);text('WAR LEADER · YOUR BUDDY',669,top+19,16,'#795d31',700);
- const avatar=(key,label,x,y,tone)=>{rect(x,y,48,48,tone,10);const image=photos.get(String(key));if(image){c.save();c.beginPath();c.roundRect(x,y,48,48,10);c.clip();const side=Math.min(image.naturalWidth,image.naturalHeight);c.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,x,y,48,48);c.restore();}else{c.textAlign='center';text(Array.from(label||'?')[0],x+24,y+32,25,teal,700);c.textAlign='left';}};
- pairs.forEach((pair,i)=>{const y=top+38+i*rowHeight;rect(pad,y,width-pad*2,rowHeight-7,i%2?'#f2ecdc':'#fffbf1',15);avatar(pair.engineerKey,pair.engineerName,pad+14,y+14,'#dfece3');name(pair.engineerName,pad+78,y+45,400);avatar(pair.warLeaderKey,pair.warLeaderName,605,y+14,'#eee1ca');name(pair.warLeaderName,669,y+45,440);c.strokeStyle='#86a58f';c.lineWidth=2.5;c.beginPath();c.moveTo(552,y+38);c.lineTo(577,y+38);c.lineTo(570,y+31);c.moveTo(577,y+38);c.lineTo(570,y+45);c.stroke();});
- artFit(artwork.seal,width-210,canvas.height-85,64,65);const bottom=canvas.height-28;text('Engineers: keep your buddy supplied with Win Win!',pad,bottom,18,muted);c.textAlign='right';text(pages>1?`NvSP · ${page} / ${pages}`:'NvSP · Win Win',width-pad,bottom,18,teal,650);return canvas;
+ rect(0,0,width,canvas.height,'#FFF5DF');rect(0,0,16,canvas.height,teal);
+ rect(52,40,106,34,teal,4);text('NvSP',72,65,22,'#FFF8E8',750);text('SEASON 5  /  ALLIANCE SUPPORT',178,64,17,teal,650);
+ c.font='64px Bevan,Georgia,serif';c.fillStyle=teal;c.fillText('Win Win',pad,157);c.fillText('pairings.',pad,234);
+ text('Good company. Shared strength.',pad,281,25,ink,550);
+ // One official game illustration, with the Classic engraved flourish as its base.
+ artFit(artwork.winwin,826,27,278,259);artFit(artwork.divider,802,275,332,57);
+ rect(52,317,6,27,'#E9A62B',2);text(String(total).padStart(2,'0'),70,340,29,teal,750);text('MATCHED PAIRS',119,339,17,muted,650);
+ c.textAlign='right';text('ONE ENGINEER  →  ONE WAR LEADER',1148,339,17,teal,650);c.textAlign='left';
+ const bodyBottom=top+50+pairs.length*rowHeight;
+ rect(pad,top,width-pad*2,bodyBottom-top,'#FFF8E8',12);
+ // Calm reading columns replace the repeated boxes. Names and photos share a baseline.
+ rect(pad,top,width-pad*2,44,teal,7);text('ENGINEER',110,top+29,18,'#FFF8E8',700);text('Provides Win Win',265,top+29,17,'#d9e6d8');text('WAR LEADER',662,top+29,18,'#FFF8E8',700);text('Paired buddy',856,top+29,17,'#d9e6d8');
+ const avatar=(key,label,x,y,tone)=>{rect(x,y,34,34,tone,7);const image=photos.get(String(key));if(image){c.save();c.beginPath();c.roundRect(x,y,34,34,7);c.clip();const side=Math.min(image.naturalWidth,image.naturalHeight);c.drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,x,y,34,34);c.restore();}else{c.textAlign='center';text(Array.from(label||'?')[0],x+17,y+24,22,teal,700);c.textAlign='left';}};
+ pairs.forEach((pair,i)=>{const y=top+49+i*rowHeight;
+  if(i%2===1)rect(pad+1,y,width-pad*2-2,rowHeight,'#f4efdf');
+  text(String((page-1)*24+i+1).padStart(2,'0'),pad+12,y+31,14,'#95876f',500);
+  avatar(pair.engineerKey,pair.engineerName,110,y+8,'#dfece3');name(pair.engineerName,157,y+32,375);
+  avatar(pair.warLeaderKey,pair.warLeaderName,662,y+8,'#eee1ca');name(pair.warLeaderName,709,y+32,412);
+  c.strokeStyle='#a0b29a';c.lineWidth=2;c.beginPath();c.moveTo(586,y+25);c.lineTo(610,y+25);c.lineTo(604,y+19);c.moveTo(610,y+25);c.lineTo(604,y+31);c.stroke();
+ });
+ const foot=canvas.height-84;c.strokeStyle='#D6AE65';c.lineWidth=1;c.beginPath();c.moveTo(pad,foot-14);c.lineTo(width-pad,foot-14);c.stroke();
+ text('Engineers: keep your paired War Leader supplied with Win Win.',pad,foot+15,21,teal,650);
+ const stamp=generated.toISOString().slice(0,16).replace('T',' ')+' UTC';text('EXPORTED '+stamp,pad,foot+48,15,muted,500);
+ artFit(artwork.seal,width-112,foot-4,58,59);c.textAlign='right';text(pages>1?`NvSP  /  ${page} of ${pages}`:'NvSP  /  Stronger together',width-134,foot+47,16,muted,600);return canvas;
 }
+
 // Compact image-backed PDF: the browser renders every script with its native fonts.
 export function pairingPdf(canvases){
  const encoder=new TextEncoder(),chunks=[],offsets=[0];let length=0;
