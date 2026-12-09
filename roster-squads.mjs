@@ -13,7 +13,7 @@ export function squadSummary(current,slot){
   const type=Object.hasOwn(types,squad.type)?squad.type:null;
   return {label,type,state:'saved',description:`S${slot+1}: ${type||'type not recorded'} · ${valid?label+' power':'power not recorded'}`};
 }
-function icon(type){
+export function squadIcon(type){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(key,value);
   for(const d of types[type]?.paths||['M5 12h14']){const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);svg.append(path);}
@@ -26,10 +26,11 @@ export function renderRosterSquad(root,current,slot,{status='ready',name='member
   const description=status==='loading'?`S${slot+1}: loading Passport`:status==='error'?`S${slot+1}: unavailable; open Passport to retry`:item.description;
   pill.title=description;pill.setAttribute('aria-label',name+' · '+description);
   const power=document.createElement('strong');power.textContent=status==='loading'?'…':status==='error'?'—':item.label;
-  if(item.type)pill.append(icon(item.type));pill.append(power);root.append(pill);
+  if(item.type)pill.append(squadIcon(item.type));pill.append(power);root.append(pill);
 }
 export function rosterSquadLegend(){
   const legend=document.createElement('div');legend.className='roster-squad-legend';
-  for(const type of Object.keys(types)){const item=document.createElement('span');item.dataset.type=types[type].color;item.append(icon(type),document.createTextNode(type));legend.append(item);}
+  for(const type of Object.keys(types)){const item=document.createElement('span');item.dataset.type=types[type].color;item.append(squadIcon(type),document.createTextNode(type));legend.append(item);}
   const note=document.createElement('span');note.textContent='Squad power in millions · From Player Passports';legend.append(note);return legend;
 }
+
