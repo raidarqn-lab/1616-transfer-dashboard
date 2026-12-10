@@ -73,5 +73,20 @@ const before=await state();assert.equal((await edit({},6)).unchanged,true);asser
 assert.equal((await edit({professionLevel:null,kills:null,hqLevel:null},6)).ok,true);p=await state();
 assert.deepEqual([p.profession,p.kills,p.hqLevel],[null,null,null]);
 for(const role of ['anon','authenticated'])for(const fn of ['shared_passport_stats(jsonb)','sync_passport_player_stats()','sync_passport_stat_events()'])assert.equal((await db.query("select has_function_privilege($1,$2,'execute') allowed",[role,'nova_evidence_private.'+fn])).rows[0].allowed,false);
+// Statistics alone must not recalculate pairs; eligibility changes still do.
+await db.exec('create table pairing_calls(n int);insert into pairing_calls values(0)');
+const pairingFn=(await db.query("select pg_get_functiondef('nova_evidence_private.win_win_reconcile()'::regprocedure) body")).rows[0].body;
+await db.exec(pairingFn.replace('\nbegin\n','\nbegin\n update public.pairing_calls set n=n+1;\n'));
+await db.exec(`update transfer_private.portal_records set payload=payload||'{"power":178.000001,"profession":100,"kills":1,"hqLevel":35}' where key='p0'`);
+assert.equal((await db.query('select n from pairing_calls')).rows[0].n,0,'Shared stats skip unrelated pairing scans');
+assert.equal((await call('member-intake-save',{token:'2'.repeat(64),revision:0,data:{...data,profession:'War Leader',winWinUnlocked:false}})).ok,true);
+assert.equal((await db.query('select count(*)::int n from nova_evidence_private.win_win_pairs where ended_at is null')).rows[0].n,1);
+const activeRevision=(await read()).current.revision;
+assert.equal((await edit({winWinUnlocked:false},activeRevision)).ok,true);
+assert.equal((await db.query('select count(*)::int n from nova_evidence_private.win_win_pairs where ended_at is null')).rows[0].n,0,'Skill changes still revoke incompatible pairs');
+assert.equal((await edit({winWinUnlocked:true},activeRevision+1)).ok,true);
+assert.equal((await db.query('select count(*)::int n from nova_evidence_private.win_win_pairs where ended_at is null')).rows[0].n,1);
+await db.exec(`update transfer_private.portal_records set payload=payload||'{"alliance":"Other"}' where key='p1'`);
+assert.equal((await db.query('select count(*)::int n from nova_evidence_private.win_win_pairs where ended_at is null')).rows[0].n,0,'Membership changes still revoke incompatible pairs');
 console.log('PASS: reconciliation, exact THP units, four shared stats, history, old-client preservation, reverse sync, realtime consistency, revisions, validation and private access.');
 }catch(error){console.error(error.message,error.detail||'',(error.where||'').slice(-600),error.position||'',error.actual??'',error.expected??'');process.exitCode=1;}finally{await db.close();}

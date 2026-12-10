@@ -99,6 +99,24 @@ revoke all on function nova_evidence_private.sync_passport_stat_events() from pu
 create or replace trigger passport_stat_events before insert on transfer_private.portal_transactions
 for each row execute function nova_evidence_private.sync_passport_stat_events();
 
+-- Shared-stat updates cannot change Win Win eligibility. Avoid a full roster
+-- pairing scan for every reconciled row and later main-record statistic edit.
+do $winwin$
+declare definition text; anchor text:=E'\nbegin\n';
+begin
+ definition:=pg_get_functiondef('nova_evidence_private.win_win_on_profile()'::regprocedure);
+ if position('-- passport-stat-pairing-guard-v1' in definition)=0 then
+  if (length(definition)-length(replace(definition,anchor,'')))/length(anchor)<>1 then raise exception 'Unexpected Win Win trigger definition; migration aborted';end if;
+  execute replace(definition,anchor,anchor||$guard$ -- passport-stat-pairing-guard-v1
+ if TG_OP='UPDATE' and new.kind='players' and old.kind='players'
+  and nova_evidence_private.win_win_eligible(new.payload,'Engineer') is not distinct from nova_evidence_private.win_win_eligible(old.payload,'Engineer')
+  and nova_evidence_private.win_win_eligible(new.payload,'War Leader') is not distinct from nova_evidence_private.win_win_eligible(old.payload,'War Leader') then
+  return null;
+ end if;
+$guard$);
+ end if;
+end $winwin$;
+
 -- Retain only the affected statistics and their metadata for rollback; no alts, contacts or other player data.
 create table if not exists nova_evidence_private.passport_stat_reconciliations (
  player_key text primary key,before_stats jsonb not null,after_stats jsonb not null,
