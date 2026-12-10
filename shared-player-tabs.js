@@ -1,4 +1,4 @@
-import {loadPlayerSquads} from './player-squads.js?v=passport-edit-1';
+import {loadPlayerSquads} from './player-squads.js?v=shared-stats-1';
 import {renderSeasonHistory} from './season-events.js?v=20260930';
 import {loadTrainHistory} from './train-history.js?v=readable-history-20261207';
 import {user} from './live-session.js';

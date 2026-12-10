@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {powerFromMillions,snapshotChanges,planningInput} from '../passport-edit-core.mjs';
+import {powerFromMillions,snapshotChanges,planningInput,profileStatsFromPassport} from '../passport-edit-core.mjs';
 import {createManualAuthHandler} from '../deployment/manual-accounts/auth-handler.js';
 const current={coupons:200,totalHeroPower:123456789,profession:'Engineer',preferredLanguage:'en',winWinUnlocked:true,squads:[{type:'Tank',power:54000001},{type:'Aircraft',power:42000000},{type:'Missile',power:32000000},null]};
 const values=()=>({...current,squads:current.squads.map(s=>s?{...s,power:String(s.power/1e6)}:null)});
@@ -38,4 +38,13 @@ test('revision conflicts and revoked access remain distinguishable to the editor
   const handler=createManualAuthHandler({verifyGoogle:async()=>({email:'leader@test'}),rpc:async()=>({error:code})});
   const response=await handler(request({action:'hub-passport-save'},{'X-Portal-Token':'google'}));assert.equal(response.status,status);assert.equal((await response.json()).code,code);
  }
+});
+
+test('shared player statistics validate optional values and map exact THP units',()=>{
+ const v={...values(),professionLevel:'101',kills:'0',hqLevel:'36'};
+ assert.deepEqual(snapshotChanges(current,v),{professionLevel:101,kills:0,hqLevel:36});
+ assert.deepEqual(profileStatsFromPassport({...current,professionLevel:101,kills:0,hqLevel:36}),{power:123.456789,profession:101,kills:0,hqLevel:36});
+ assert.deepEqual(profileStatsFromPassport({hqLevel:null}),{hqLevel:null});
+ for(const bad of [{hqLevel:'101'},{professionLevel:'-1'},{kills:'1.5'},{professionLevel:'1001'}])assert.throws(()=>snapshotChanges(current,{...v,...bad}));
+ assert.deepEqual(snapshotChanges(current,{...values(),kills:''}),{kills:null});
 });

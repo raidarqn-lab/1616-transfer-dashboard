@@ -18,8 +18,16 @@ export function snapshotChanges(current,values){
   squads:values.squads.map((s,i)=>i===3&&s===null?null:{type:s?.type,power:powerFromMillions(s?.power,`Squad ${i+1}`)})};
  if(data.squads.length!==4||data.squads.some((s,i)=>!(i===3&&s===null)&&!SQUAD_TYPES.includes(s?.type)))throw Error('Choose a type for each squad.');
  if(!['Engineer','War Leader'].includes(data.profession)||!Object.hasOwn(PASSPORT_LANGUAGES,data.preferredLanguage))throw Error('Choose a profession and preferred language.');
+ for(const [key,label,max] of [['professionLevel','Profession level',1000],['kills','Kills',1000000000000000],['hqLevel','HQ level',100]])if(Object.hasOwn(values,key))data[key]=String(values[key]??'').trim()===''?null:wholeNumber(values[key],label,{max});
  return changedFields(current,data);
 }
 export function changedFields(current,values){return Object.fromEntries(Object.entries(values).filter(([key,value])=>JSON.stringify(current?.[key])!==JSON.stringify(value)));}
 // Stored willingness is boolean; member validation accepts yes/no input.
 export function planningInput(planning){const value=structuredClone(planning);delete value.updatedAt;value.willing=value.willing===true||value.willing==='yes'?'yes':'no';return value;}
+
+// The shared record stores THP in millions; the Passport uses full units.
+export function profileStatsFromPassport(current){
+ const result={};if(!current)return result;
+ for(const [source,target] of [['totalHeroPower','power'],['professionLevel','profession'],['kills','kills'],['hqLevel','hqLevel']])if(Object.hasOwn(current,source))result[target]=current[source]==null?null:source==='totalHeroPower'?current[source]/1e6:current[source];
+ return result;
+}

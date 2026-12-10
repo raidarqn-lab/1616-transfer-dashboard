@@ -6,6 +6,7 @@ on:
       - 'player-squads.js'
       - 'squad-history.js'
       - 'backend/**'
+      - 'supabase/migrations/**'
       - 'deployment/manual-accounts/**'
       - 'tests/**'
       - '.github/workflows/passport-editing.yml'
@@ -30,6 +31,7 @@ jobs:
           PGLITE_MODULE: ${{ runner.temp }}/passport-test-deps/node_modules/@electric-sql/pglite/dist/index.js
         run: |
           node tests/leader-passport-postgres.mjs
+          node tests/passport-shared-stats-postgres.mjs
           node tests/member-bases-postgres.mjs
           node tests/member-intake-postgres.mjs
       - name: Check generated runtime and whitespace
