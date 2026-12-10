@@ -1,0 +1,25 @@
+export const PASSPORT_LANGUAGES={en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',vi:'Tiếng Việt'};
+export const SQUAD_TYPES=['Tank','Aircraft','Missile','Mixed'];
+export function wholeNumber(value,label,{min=0,max=999999999}={}){
+ const text=String(value??'').trim();
+ if(!/^\d+$/.test(text)||!Number.isSafeInteger(Number(text))||Number(text)<min||Number(text)>max)throw Error(`${label}: enter a whole number from ${min.toLocaleString()} to ${max.toLocaleString()}.`);
+ return Number(text);
+}
+export function powerFromMillions(value,label){
+ const text=String(value??'').trim();
+ if(!/^\d+(\.\d{1,6})?$/.test(text))throw Error(`${label}: enter power in millions, for example 54.92.`);
+ const power=Math.round(Number(text)*1e6);
+ if(!Number.isSafeInteger(power)||power<=0||power>999999999999)throw Error(`${label}: enter power greater than zero, in millions.`);
+ return power;
+}
+export function snapshotChanges(current,values){
+ if(!current)throw Error('This player has not submitted a Passport yet.');
+ const data={coupons:wholeNumber(values.coupons,'Coupons'),totalHeroPower:wholeNumber(values.totalHeroPower,'Total hero power',{min:1,max:999999999999}),profession:values.profession,preferredLanguage:values.preferredLanguage,winWinUnlocked:values.profession==='Engineer'&&values.winWinUnlocked===true,
+  squads:values.squads.map((s,i)=>i===3&&s===null?null:{type:s?.type,power:powerFromMillions(s?.power,`Squad ${i+1}`)})};
+ if(data.squads.length!==4||data.squads.some((s,i)=>!(i===3&&s===null)&&!SQUAD_TYPES.includes(s?.type)))throw Error('Choose a type for each squad.');
+ if(!['Engineer','War Leader'].includes(data.profession)||!Object.hasOwn(PASSPORT_LANGUAGES,data.preferredLanguage))throw Error('Choose a profession and preferred language.');
+ return changedFields(current,data);
+}
+export function changedFields(current,values){return Object.fromEntries(Object.entries(values).filter(([key,value])=>JSON.stringify(current?.[key])!==JSON.stringify(value)));}
+// Stored willingness is boolean; member validation accepts yes/no input.
+export function planningInput(planning){const value=structuredClone(planning);delete value.updatedAt;value.willing=value.willing===true||value.willing==='yes'?'yes':'no';return value;}

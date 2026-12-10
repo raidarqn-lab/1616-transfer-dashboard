@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');const db=new PGlite();
+try{await db.exec(`create role anon;create role authenticated;create schema nova_evidence_private;create schema transfer_private;
+create table transfer_private.portal_records(kind text,key text,revision bigint,payload jsonb,primary key(kind,key));
+create table transfer_private.portal_control(singleton boolean primary key,revision bigint,admin_email text);insert into transfer_private.portal_control values(true,1,'owner@test');
+create table transfer_private.portal_transactions(id text primary key,actor text,events jsonb,revision bigint);
+create table nova_evidence_private.hub_staff(email text primary key,status text,role text,accounts_manage boolean,alliances jsonb);insert into nova_evidence_private.hub_staff values('owner@test','active','master',true,'[]'),('leader@test','active','r4',false,'["NvSP"]');
+create table nova_evidence_private.hub_audit(actor_email text,action text,subject text,detail jsonb);
+create table nova_evidence_private.admin_identities(email text,player_key text);
+create table nova_evidence_private.manual_accounts(account_id uuid primary key,player_key text unique,leader_email text,username text unique,password_hash text,password_salt text,version bigint default 1,active boolean default true,updated_at timestamptz default now(),updated_by text);
+create table nova_evidence_private.member_links(account_id uuid primary key,player_key text,active boolean,historical_until timestamptz);
+create table nova_evidence_private.manual_sessions(hash text primary key,account_id uuid,version bigint,expires_at timestamptz);
+create function public.nova_manual_accounts(action text,args jsonb) returns jsonb language plpgsql as $$declare u jsonb;begin
+ if action='session' then select jsonb_build_object('id',a.account_id,'playerRef',a.player_key,'username',a.username) into u from nova_evidence_private.manual_accounts a join nova_evidence_private.manual_sessions s on s.account_id=a.account_id and s.version=a.version where s.hash=args->>'token' and s.expires_at>now() and a.active;return jsonb_build_object('user',u);end if;return '{}';end$$;
+create function public.nova_member_handoff(action text,args jsonb) returns jsonb language sql as $$select '{}'::jsonb$$;`);
+const ids=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222','33333333-3333-4333-8333-333333333333'];
+for(let i=0;i<3;i++){await db.query("insert into transfer_private.portal_records values('players',$1,1,$2)",['p'+i,{name:'Player '+i,server:'1616',alliance:'NvSP',allianceRank:'R3',aliases:['keep'],history:[{text:'keep'}]}]);await db.query("insert into nova_evidence_private.manual_accounts(account_id,player_key,username,password_hash,password_salt,updated_by) values($1,$2,$2,$3,$4,'owner@test')",[ids[i],'p'+i,'a'.repeat(64),'b'.repeat(64)]);await db.query('insert into nova_evidence_private.member_links values($1,$2,true,now())',[ids[i],'p'+i]);await db.query("insert into nova_evidence_private.manual_sessions values($1,$2,1,now()+interval '1 hour')",[String(i+1).repeat(64),ids[i]]);}
+await db.exec("create table nova_evidence_private.r3_plus(player_key text,enabled boolean);create function public.nova_hub_store(action text,args jsonb) returns jsonb language plpgsql as $$begin return '{}'::jsonb;end$$;");
+for(const file of ['member-absences','member-self-absences']){const sql=await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8');await db.exec(sql);await db.exec(sql);}
+for(const file of ['member-intake','win-win'])await db.exec(await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8'));
+for(const file of ['member-intake','win-win'])await db.exec(await fs.readFile(new URL('../backend/'+file+'.sql',import.meta.url),'utf8'));
+await db.exec(await fs.readFile(new URL('../backend/member-base-collection.sql',import.meta.url),'utf8'));
+await db.exec(await fs.readFile(new URL('../backend/member-base-collection.sql',import.meta.url),'utf8'));
+const call=async(action,args={})=>(await db.query('select public.nova_manual_accounts($1,$2) r',[action,args])).rows[0].r;
+const migration=await fs.readFile(new URL('../backend/leader-passport-editing.sql',import.meta.url),'utf8');
+await db.exec(migration);await db.exec(migration);
+const data={profession:'Engineer',preferredLanguage:'en',winWinUnlocked:true,totalHeroPower:162375000,coupons:250,squads:[{type:'Tank',power:52000000},{type:'Aircraft',power:42000000},{type:'Missile',power:32000000},null],baseCollection:{turkey:'yes',owned:['10012'],other:'Test base',otherReported:true},planning:{isMainAccount:true,hasAlts:true,alts:[{name:'Test Alt',server:'1616',playerId:'123'}],timezone:'America/Vancouver',hours:[{days:'daily',start:'15:00',end:'18:00'}],hasGifts:'yes',willing:'yes',giftCount:4}};
+const memberSave=(revision,patch={})=>call('member-intake-save',{token:'1'.repeat(64),revision,data:{...data,...patch}});
+const edit=(changes,revision,patch={})=>call('hub-passport-save',{staffEmail:'leader@test',playerKey:'p0',data:changes,revision,...patch});
+const read=()=>call('hub-squad-history',{staffEmail:'leader@test',playerKey:'p0'});
+const state=async()=>(await db.query("select payload from transfer_private.portal_records where key='p0'")).rows[0].payload;
+assert.equal((await edit({coupons:1},0)).error,'passport_missing');
+assert.equal((await memberSave(0)).ok,true);
+const initial=await read();assert.equal(initial.canEditPassport,true);
+assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).canEditPassport,false);
+await db.exec("insert into nova_evidence_private.hub_staff values('other@test','active','r4',false,'[\"Other\"]'),('revoked@test','revoked','r4',false,'[\"NvSP\"]'),('viewer@test','active','viewer',false,'[\"NvSP\"]');");
+for(const staffEmail of ['other@test','revoked@test','viewer@test','missing@test',null])assert.equal((await edit({coupons:2},1,{staffEmail})).error,'access_denied');
+assert.equal((await call('hub-squad-history',{staffEmail:'viewer@test',playerKey:'p0'})).canEditPassport,false);
+for(const patch of [{alliance:'Other'},{server:'1605'},{deleted:true},{status:'deleted'},{mergedInto:'p1'}]){
+ await db.exec('begin');await db.query("update transfer_private.portal_records set payload=payload||$1 where key='p0'",[patch]);
+ assert.equal((await edit({coupons:2},1)).error,'not_member');await db.exec('rollback');
+}
+const before=await state();
+const result=await edit({coupons:0},1);assert.equal(result.ok,true);assert.equal(result.current.coupons,0);assert.equal(result.current.revision,2);assert.equal(result.current.updatedByRole,'leadership');
+assert.deepEqual(result.current.planning,initial.current.planning);assert.deepEqual(result.current.baseCollection,initial.current.baseCollection);
+assert.deepEqual(result.current.squads,initial.current.squads);
+const after=await state();const unchanged=({memberIntake,...rest})=>rest;assert.deepEqual(unchanged(after),unchanged(before));
+assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).current.coupons,0);
+assert.equal((await read()).history.length,2);assert.equal((await read()).history[0].data.coupons,250);
+const audit=(await db.query("select * from nova_evidence_private.hub_audit where action='hub-passport-save'")).rows;
+assert.equal(audit.length,1);assert.equal(audit[0].actor_email,'leader@test');assert.equal(audit[0].subject,'p0');assert.deepEqual(audit[0].detail.fields,['coupons']);
+assert.equal((await db.query('select actor from nova_evidence_private.member_intake_history where player_key=$1 and revision=2',['p0'])).rows[0].actor,'leader:leader@test');
+assert.equal((await db.query('select actor from transfer_private.portal_transactions order by revision desc limit 1')).rows[0].actor,'leader:leader@test');
+assert.equal((await edit({coupons:0},2)).unchanged,true);assert.equal((await read()).history.length,2);
+assert.equal((await edit({coupons:100},1)).error,'record_changed');
+assert.equal((await memberSave(1)).error,'record_changed');
+for(const invalid of [{coupons:-1},{coupons:1.5},{coupons:'1'},{coupons:1000000000},{squads:[null,null,null,null]},{squads:'bad'},{profession:'Owner'},{preferredLanguage:'xx'},{totalHeroPower:0},{updatedByRole:'member'},{revision:900},{playerKey:'p1'},{planning:null},{baseCollection:null},null,[],{__unrecognized:true}])assert.equal((await edit(invalid,2)).error,'invalid_details',JSON.stringify(invalid));
+for(const revision of [null,'2','bad',-1,1.5,1e16])assert.equal((await edit({coupons:4},revision)).error,'invalid_details');
+assert.deepEqual(await state(),after,'Rejected/no-op writes leave the entire record unchanged');
+const squads=[...initial.current.squads];squads[0]={type:'Aircraft',power:53920001};squads[3]={type:'Tank',power:12000000};
+assert.equal((await edit({squads},2,{staffEmail:'owner@test'})).ok,true);
+assert.equal((await edit({squads:[...squads.slice(0,3),null],profession:'War Leader',winWinUnlocked:true},3)).current.winWinUnlocked,false);
+const planning={...data.planning,giftCount:12,willing:'yes'};
+const next=await edit({planning,baseCollection:{turkey:'no',owned:[],other:'',otherReported:true}},4);assert.equal(next.ok,true);assert.equal(next.current.planning.giftCount,12);
+assert.equal((await read()).current.baseCollection.turkey,'no');
+assert.equal((await memberSave(5)).current.updatedByRole,'member','The member can update the same saved record later');
+assert.equal((await edit({coupons:1},5)).error,'record_changed','An R4 cannot overwrite a newer member save');
+await db.exec("update nova_evidence_private.hub_staff set status='revoked' where email='leader@test'");assert.equal((await edit({coupons:1},6)).error,'access_denied');
+assert.equal((await call('member-intake-get',{token:'2'.repeat(64)})).current,null,'Other players are untouched');
+for(const role of ['anon','authenticated'])for(const fn of ['can_edit_passport(text,jsonb)','member_intake_action(text,jsonb)'])assert.equal((await db.query("select has_function_privilege($1,$2,'execute') allowed",[role,'nova_evidence_private.'+fn])).rows[0].allowed,false);
+console.log('PASS: leader/member permissions, alliance scope, partial edits, exact values, history/audit, no-ops, stale updates, malformed payloads, idempotent migration, and member compatibility.');
+}finally{await db.close();}

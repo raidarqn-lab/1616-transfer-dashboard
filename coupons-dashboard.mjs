@@ -1,4 +1,4 @@
-import {loadCurrentRoster,passportSummary} from './hub-roster-data.mjs?v=1';
+import {loadCurrentRoster,passportSummary} from './hub-roster-data.mjs?v=passport-edit-1';
 import {currentMembers,knownMemberNames,previousMemberNames,memberIdentity} from './alliance-members.mjs?v=loading-1';
 import {couponRow,summarizeCoupons,sortCouponRows} from './coupon-data.mjs?v=1';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
@@ -27,7 +27,7 @@ export function setupCoupons({call,fetchPassport,root=document.querySelector('[d
  head.append(headerRow);table.append(head,body);tableWrap.append(table);root.append(tableWrap);
  const empty=el('p');empty.className='coupon-empty';empty.hidden=true;root.append(empty);
  const foot=el('p','— means not reported. Totals always use the full current NvSP roster, regardless of filters.');foot.className='coupon-footnote';root.append(foot);
- let rows=[],loading=false,loadedAt=0,scheduled=false;
+ let rows=[],loading=false,loadedAt=0,scheduled=false,refreshPending=false;
  function selectedRows(){const query=search.value.trim().normalize('NFKC').toLocaleLowerCase();return sortCouponRows(rows.filter(row=>{
   const member=row.member;if(query&&![member.name,...knownMemberNames(member),...previousMemberNames(member),member.sourceUid].some(v=>String(v||'').normalize('NFKC').toLocaleLowerCase().includes(query)))return false;
   return filter.value==='all'||filter.value==='available'&&row.giftState==='offered'&&row.gifts>0||filter.value==='none'&&row.giftState==='none'||filter.value==='not-offered'&&row.giftState==='not-offered'||filter.value==='missing'&&(row.giftState==='unreported'||row.status==='error');
@@ -54,17 +54,17 @@ export function setupCoupons({call,fetchPassport,root=document.querySelector('[d
  }
  function schedulePaint(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(root.isConnected)paint();});}
  async function load(force=false){
-  if(loading)return;if(!force&&loadedAt&&Date.now()-loadedAt<30000){paint();return;}
+  if(loading){if(force)refreshPending=true;return;}if(!force&&loadedAt&&Date.now()-loadedAt<30000){paint();return;}
   loading=true;refresh.disabled=true;status.textContent='Loading the current NvSP roster…';root.setAttribute('aria-busy','true');
   try{
    const members=currentMembers(await loadCurrentRoster(call,{force}));rows=members.map(member=>{const summary=passportSummary(member);return couponRow(member,summary,summary?'ready':'loading');});paint();status.textContent='Reading Player Passports…';
    await Promise.allSettled(members.map(async(member,index)=>{try{const record=passportSummary(member)||await fetchPassport(member.key,{force});rows[index]=couponRow(member,record);}catch{rows[index]=couponRow(member,null,'error');}schedulePaint();}));
    loadedAt=Date.now();const total=summarizeCoupons(rows);status.textContent=total.errors?`${total.errors} ${total.errors===1?'player could':'players could'} not be loaded. Totals are confirmed subtotals. Refresh to retry.`:`Updated ${new Date(loadedAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})} · ${total.members} current NvSP members`;
   }catch(error){status.textContent='Could not refresh Coupons. '+error.message;loadedAt=0;}
-  finally{loading=false;refresh.disabled=false;root.removeAttribute('aria-busy');paint();}
+  finally{loading=false;refresh.disabled=false;root.removeAttribute('aria-busy');paint();if(refreshPending){refreshPending=false;void load(true);}}
  }
  refresh.onclick=()=>load(true);search.oninput=filter.onchange=paintRows;
- window.addEventListener('nova-coupons-open',()=>load());window.addEventListener('nova-roster-imported',()=>{loadedAt=0;if(!root.hidden)load(true);});
+ window.addEventListener('nova-coupons-open',()=>load());for(const event of ['nova-roster-imported','nova-passport-saved'])window.addEventListener(event,()=>{loadedAt=0;if(!root.hidden)load(true);});
  return {load};
 }
 

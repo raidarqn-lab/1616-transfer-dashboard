@@ -1,0 +1,15 @@
+.passport-meta{flex-wrap:wrap;gap:10px}.passport-edit-button{margin-left:auto}
+.passport-editor{color:var(--ink,#302d27);max-width:980px}.passport-editor>p{line-height:1.5}
+.passport-edit-grid,.passport-edit-squads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.passport-editor label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.passport-editor input,.passport-editor select{box-sizing:border-box;min-width:0;width:100%;padding:10px;border:1px solid #b9ae98;border-radius:6px;background:#fffdf8;color:#302d27;font:inherit}
+.passport-editor input:focus-visible,.passport-editor select:focus-visible,.passport-editor button:focus-visible,.passport-editor summary:focus-visible{outline:3px solid #27777a;outline-offset:2px}
+.passport-editor fieldset{min-width:0;border:1px solid #d9ceb6;border-radius:9px;padding:14px;display:grid;gap:12px;margin:0}
+.passport-editor legend{font-weight:700;padding:0 6px;color:#07575b}.passport-editor :disabled{opacity:.65}
+.passport-edit-section{border-block-start:1px solid #d9ceb6;margin-top:20px;padding-top:15px}.passport-edit-section>summary{cursor:pointer;font-weight:700;padding:8px 0;color:#07575b}.passport-edit-section>div{margin-top:12px}
+.passport-editor .passport-edit-note{font-size:13px;color:#625c4f}.passport-base-options{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:260px;overflow:auto;padding:8px}
+.passport-base-options label{flex-direction:row;align-items:center}.passport-base-options input{width:18px;height:18px;flex:none}
+.passport-planning-fields{grid-column:1/-1}.passport-edit-alts{display:grid;gap:12px}.passport-time-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.passport-week-editor{display:grid;gap:16px}
+.passport-editor [hidden]{display:none!important}.passport-editor .record-save-bar{position:sticky;bottom:0;background:#fffaf0;border:1px solid #d9ceb6;border-radius:8px;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px;margin-top:24px;z-index:1}.passport-editor .record-edit-status{margin-right:auto;font-size:13px}
+.passport-editor [role=status]{line-height:1.5;white-space:pre-wrap}
+@media(max-width:640px){.passport-edit-grid,.passport-edit-squads{grid-template-columns:1fr}.passport-base-options,.passport-time-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.passport-editor .record-save-bar{flex-wrap:wrap}.passport-editor .record-edit-status{width:100%}}

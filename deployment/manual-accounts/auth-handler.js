@@ -35,7 +35,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     if(action==='seat-image-save')Object.assign(args,{playerId:input.playerId,image:input.image,imageVersion:input.imageVersion,uploadId:input.uploadId});
     return seatReply(await rpc(action,args));
    }
-   const intakeErrors={access_denied:'Leadership access is required.',invalid_session:'Please sign in again.',not_member:'Member access is available only to current NvSP players on 1616.',invalid_details:'Complete squads 1–3, an optional squad 4, and a whole-number coupon balance.',record_changed:'Your details changed in another window. Reload before saving.',account_changed:'This account changed. Refresh the roster before trying again.',password_unavailable:'Use your leadership account settings or ask the owner to reset your password.',invalid_pair:'Choose a current Engineer with Win Win unlocked and a current War Leader.',invalid_username:'Use 3–32 letters, numbers or underscores.',username_taken:'That username is already in use.',invalid_action:'This action is unavailable.'};
+   const intakeErrors={passport_missing:'This player has not submitted a Passport yet.',access_denied:'Leadership access is required.',invalid_session:'Please sign in again.',not_member:'Member access is available only to current NvSP players on 1616.',invalid_details:'Complete squads 1–3, an optional squad 4, and a whole-number coupon balance.',record_changed:'Your details changed in another window. Reload before saving.',account_changed:'This account changed. Refresh the roster before trying again.',password_unavailable:'Use your leadership account settings or ask the owner to reset your password.',invalid_pair:'Choose a current Engineer with Win Win unlocked and a current War Leader.',invalid_username:'Use 3–32 letters, numbers or underscores.',username_taken:'That username is already in use.',invalid_action:'This action is unavailable.'};
    const intakeReply=result=>result.error?reply(['invalid_session'].includes(result.error)?401:['access_denied','not_member'].includes(result.error)?403:['record_changed','account_changed'].includes(result.error)?409:400,{error:intakeErrors[result.error]||'Unable to complete this request.',code:result.error}):reply(200,result);
    if(['member-intake-get','member-intake-save','member-password-change','member-username-change','member-win-win-get','member-absence-list','member-absence-save','member-absence-cancel'].includes(action)){
     const token=(req.headers.get('x-nova-session')||'').replace(/^Bearer /,'');
@@ -62,10 +62,11 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     if(action.startsWith('member-absence-'))return intakeReply(await rpc(action,{token,id:input.id,revision:input.revision,start:input.start,end:input.end,reason:input.reason,notes:input.notes}));
     return intakeReply(await rpc(action,{token,...(action==='member-intake-save'?{data:input.data,revision:input.revision}:{})}));
    }
-   if(['hub-login-roster','hub-login-invite','hub-squad-history','hub-win-win-list','hub-win-win-save'].includes(action)){
+   if(['hub-login-roster','hub-login-invite','hub-squad-history','hub-passport-save','hub-win-win-list','hub-win-win-save'].includes(action)){
     const token=req.headers.get('x-portal-token');if(!token)return reply(401,{error:'Sign in to the Alliance Hub.'});
     const staffEmail=/^np_[a-f0-9]{64}$/.test(token)?(await rpc('session',{token:token.slice(3)})).user?.leaderEmail:(await verifyGoogle(token)).email;
     if(!staffEmail)return reply(403,{error:'Leadership access is required.'});
+    if(action==='hub-passport-save')return intakeReply(await rpc(action,{staffEmail,playerKey:input.playerKey,revision:input.revision,data:input.data}));
     if(action!=='hub-login-invite')return intakeReply(await rpc(action,{staffEmail,playerKey:input.playerKey,engineerKey:input.engineerKey,warLeaderKey:input.warLeaderKey,revision:input.revision}));
     const check=await rpc('hub-login-roster',{staffEmail});if(check.error)return intakeReply(check);
     const passwordMode=input.passwordMode??'generate';
