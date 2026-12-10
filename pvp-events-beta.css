@@ -1,0 +1,15 @@
+/* PvP Events (Beta): banner + embedded NvSP Draft tool, filling the workspace below the header. */
+.pvp-beta-section:not([hidden]){display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 56px - 48px);min-height:520px}
+.pvp-beta-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--hub-border,#D6AE65);border-radius:10px;background:var(--hub-raised,#F4E7CD);color:var(--hub-text,#392C23);font-size:14px;line-height:1.4}
+.pvp-beta-banner p{margin:0;flex:1 1 280px}
+.pvp-beta-tag{flex:none;padding:2px 8px;border-radius:999px;background:var(--hub-yellow,#805411);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em}
+.pvp-beta-open{flex:none;font-weight:700;color:var(--hub-cyan,#07565B);text-decoration:none;white-space:nowrap}
+.pvp-beta-open:hover,.pvp-beta-open:focus-visible{text-decoration:underline}
+.pvp-beta-frame{position:relative;flex:1;min-height:0;border:1px solid var(--hub-border,#D6AE65);border-radius:10px;overflow:hidden;background:#060b1a}
+.pvp-beta-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.pvp-beta-loading{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:#9fb3d1;font-size:14px}
+.pvp-beta-ready .pvp-beta-loading{display:none}
+@media (max-width:760px){
+ .pvp-beta-section:not([hidden]){height:calc(100dvh - 56px - 24px);min-height:440px;gap:8px}
+ .pvp-beta-banner{padding:8px 10px;font-size:13px;gap:8px}
+}
