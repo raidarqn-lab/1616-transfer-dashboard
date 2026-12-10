@@ -36,6 +36,7 @@ function registerFeature(view,exportName,load,anchor,position){
 }
 registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=shop-inline-20260928'),'events','after');
 registerFeature('storm','setupStorm',()=>import('./storm-planner.js?v=away-dropdowns-20261206'),'vs','after');
+registerFeature('pvp','setupPvpEventsBeta',()=>import('./pvp-events-beta.mjs?v=1'),'storm','after');
 registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=away-dropdowns-20261206'),'events','before');
 registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'),'announcements','after');
 registerFeature('contributions','setupSeasonContributions',()=>import('./season-contributions.js?v=season-tabs-20261206'),'season','after');
@@ -60,6 +61,7 @@ const hubNavigation={
  donations:['Alliance Donations','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 4 16 4 16 0V5M4 11v6c0 4 16 4 16 0v-6M8 9v3m8-3v3M8 15v3m8-3v3"/>'],
  vs:['Alliance Duel / VS','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5m-5 0 5-1-1 5M3 16l5 5m8-18 5 5"/>'],
  storm:['Desert Storm','<path d="M3 3h18M5 7h14M7 11h10M9 15h6m-4 4h3l-2 3"/>'],
+ pvp:['PvP Events (Beta)','<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6m-3 3 4 4m-1 1 2-2M9.5 6.5 6 3m3 3 3.5 3.5"/>'],
  trains:['Trains','<rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 10h14M12 2v8M8 18l-3 4m11-4 3 4M7 21h10"/><circle cx="8.5" cy="14" r=".75"/><circle cx="15.5" cy="14" r=".75"/>'],
  season:['Season Events','<path d="M5 22V3m0 1h14l-3 5 3 5H5"/>'],
  contributions:['Season Contributions','<path d="M12 22v-9M12 17C5 17 3 13 3 8c6 0 9 3 9 9Zm0-4c0-6 3-9 9-9 0 6-3 9-9 9Z"/>'],
