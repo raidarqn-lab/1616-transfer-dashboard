@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {powerFromMillions,snapshotChanges,planningInput} from '../passport-edit-core.mjs';
+import {createManualAuthHandler} from '../deployment/manual-accounts/auth-handler.js';
+const current={coupons:200,totalHeroPower:123456789,profession:'Engineer',preferredLanguage:'en',winWinUnlocked:true,squads:[{type:'Tank',power:54000001},{type:'Aircraft',power:42000000},{type:'Missile',power:32000000},null]};
+const values=()=>({...current,squads:current.squads.map(s=>s?{...s,power:String(s.power/1e6)}:null)});
+test('coupon-only editing preserves exact powers and sends only the changed field',()=>{
+ assert.deepEqual(snapshotChanges(current,values()),{});
+ assert.deepEqual(snapshotChanges(current,{...values(),coupons:'0'}),{coupons:0});
+ assert.equal(powerFromMillions('54.000001','S1'),54000001);
+ for(const value of ['', '-1','1e3','54,92','Infinity','1.1234567'])assert.throws(()=>powerFromMillions(value,'S1'));
+ for(const value of ['', '-1','1.5','1000000000'])assert.throws(()=>snapshotChanges(current,{...values(),coupons:value}));
+});
+test('squad removal and profession changes retain server contract',()=>{
+ const v=values();v.squads[3]={type:'Mixed',power:'31.25'};
+ assert.equal(snapshotChanges(current,v).squads[3].power,31250000);
+ assert.deepEqual(snapshotChanges(current,{...values(),profession:'War Leader'}),{profession:'War Leader',winWinUnlocked:false});
+ const p={willing:true,hasGifts:'yes',updatedAt:'yesterday',blocks:[{day:1}],alts:[{name:'Test'}]};
+ assert.deepEqual(planningInput(p),{willing:'yes',hasGifts:'yes',blocks:[{day:1}],alts:[{name:'Test'}]});assert.equal(p.willing,true);
+});
+const request=(body,headers={})=>new Request('https://example.test',{method:'POST',headers:{Origin:'https://portal.join1616.com','Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+test('staff Passport saves use verified Google or leadership sessions and ignore forged identity',async()=>{
+ for(const token of ['google','np_'+'a'.repeat(64)]){
+  const calls=[];const handler=createManualAuthHandler({verifyGoogle:async()=>({email:'leader@test'}),rpc:async(action,args)=>{calls.push([action,args]);return action==='session'?{user:{leaderEmail:'leader@test'}}:{ok:true};}});
+  const response=await handler(request({action:'hub-passport-save',staffEmail:'forged',playerKey:'p0',data:{coupons:0},revision:1,actor:'owner',token:'forged'},{'X-Portal-Token':token}));
+  assert.equal(response.status,200);assert.deepEqual(calls.at(-1),['hub-passport-save',{staffEmail:'leader@test',playerKey:'p0',data:{coupons:0},revision:1}]);
+ }
+});
+test('missing authentication and ordinary member sessions cannot save another Passport',async()=>{
+ let writes=0;const handler=createManualAuthHandler({rpc:async(action)=>{if(action==='session')return {user:{playerRef:'p0'}};writes++;return {};}});
+ const body={action:'hub-passport-save',playerKey:'p1',staffEmail:'owner',data:{coupons:99},revision:1};
+ assert.equal((await handler(request(body))).status,401);
+ assert.equal((await handler(request(body,{'X-Nova-Session':'a'.repeat(64)}))).status,401);
+ assert.equal((await handler(request(body,{'X-Portal-Token':'np_'+'a'.repeat(64)}))).status,403);assert.equal(writes,0);
+});
+test('revision conflicts and revoked access remain distinguishable to the editor',async()=>{
+ for(const [code,status] of [['record_changed',409],['access_denied',403],['passport_missing',400]]){
+  const handler=createManualAuthHandler({verifyGoogle:async()=>({email:'leader@test'}),rpc:async()=>({error:code})});
+  const response=await handler(request({action:'hub-passport-save'},{'X-Portal-Token':'google'}));assert.equal(response.status,status);assert.equal((await response.json()).code,code);
+ }
+});

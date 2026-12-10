@@ -32,7 +32,7 @@ export function createRosterLoader({ttl=30000, now=Date.now}={}) {
 const roster=createRosterLoader();
 export const loadCurrentRoster=(call,options)=>roster.load(call,options);
 export const invalidateCurrentRoster=()=>roster.invalidate();
-if(typeof window!=='undefined')window.addEventListener('nova-roster-imported',invalidateCurrentRoster);
+if(typeof window!=='undefined')for(const event of ['nova-roster-imported','nova-passport-saved'])window.addEventListener(event,invalidateCurrentRoster);
 export function passportSummary(member){
   const summary=member?.passportSummary;
   return summary?.version===1&&Object.hasOwn(summary,'current')&&Object.hasOwn(summary,'prefill')?summary:null;
