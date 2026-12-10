@@ -1,4 +1,4 @@
-import {PASSPORT_LANGUAGES,SQUAD_TYPES,snapshotChanges,planningInput,wholeNumber} from './passport-edit-core.mjs?v=1';
+import {PASSPORT_LANGUAGES,SQUAD_TYPES,snapshotChanges,planningInput,wholeNumber} from './passport-edit-core.mjs?v=shared-stats-1';
 import {BASE_SKINS,TURKEY_ID} from './player-base-catalog.mjs?v=classic-1';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn)=>{const n=el('button',text);n.type='button';n.onclick=fn;return n;};
@@ -14,10 +14,11 @@ export function renderPassportEditor(root,record,{save,cancel,reload,onSaved}){
  const current=record.current;if(!current||record.canEditPassport!==true)return;
  root.replaceChildren();root.className='record-passport';
  const form=el('form',null,'passport-editor'),title=el('h3','Edit Passport · '+record.playerName);
- title.tabIndex=-1;form.append(title,el('p','Save updated member details here. Each update is kept in the player’s history and appears on their Passport.'));
+ title.tabIndex=-1;form.append(title,el('p','These statistics are shared with the main player record. Each update is kept in the player’s history and appears on their Passport.'));
  const basic=el('div',null,'passport-edit-grid');form.append(basic);
  const coupons=field(basic,'Coupons',current.coupons,{type:'number',min:0,max:999999999,step:1});
  const total=field(basic,'Total hero power',current.totalHeroPower,{type:'number',min:1,max:999999999999,step:1});
+ const sharedInputs={};if(record.sharedStatsSupported)for(const [key,label,max] of [['professionLevel','Profession level',1000],['kills','Kills',1000000000000000],['hqLevel','HQ level',100]])sharedInputs[key]=field(basic,label,current[key],{type:'number',min:0,max,step:1,required:false});
  const profession=field(basic,'Profession',current.profession,{options:['Engineer','War Leader']});
  const language=field(basic,'Preferred language',current.preferredLanguage||record.preferredLanguage||'',{options:[['','Choose language'],...Object.entries(PASSPORT_LANGUAGES)]});
  const winWin=field(basic,'Win Win unlocked',current.winWinUnlocked?'yes':'no',{options:[['yes','Yes'],['no','No']]});
@@ -96,7 +97,7 @@ export function renderPassportEditor(root,record,{save,cancel,reload,onSaved}){
   event.preventDefault();if(busy||conflict||!form.reportValidity())return;
   let changes;
   try{
-   changes=snapshotChanges(current,{coupons:coupons.value,totalHeroPower:total.value,profession:profession.value,preferredLanguage:language.value,winWinUnlocked:winWin.value==='yes',squads:squadInputs.map((s,i)=>i===3&&s.type.value==='none'?null:{type:s.type.value,power:s.power.value})});
+   changes=snapshotChanges(current,{...Object.fromEntries(Object.entries(sharedInputs).map(([key,input])=>[key,input.value])),coupons:coupons.value,totalHeroPower:total.value,profession:profession.value,preferredLanguage:language.value,winWinUnlocked:winWin.value==='yes',squads:squadInputs.map((s,i)=>i===3&&s.type.value==='none'?null:{type:s.type.value,power:s.power.value})});
    if(JSON.stringify(baseValues())!==originalBases)changes.baseCollection=baseValues();
    if(planEnabled.value==='edit'&&(JSON.stringify(planValues())!==originalPlanning||availability.value==='edit'||!p.timezone)){
     changes.planning={...(p.timezone?planningInput(p):{hours:[]}),...planValues()};

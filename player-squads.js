@@ -1,5 +1,5 @@
 import {createPassportReader} from './coupon-data.mjs?v=1';
-const renderPassport=async(...args)=>(await import('./player-passport.mjs?v=passport-edit-1')).renderPassport(...args);
+const renderPassport=async(...args)=>(await import('./player-passport.mjs?v=shared-stats-1')).renderPassport(...args);
 import {user} from './live-session.js?v=shared-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 async function passportCall(body){
@@ -13,7 +13,7 @@ export async function loadPlayerSquads(root,playerKey,{read=()=>fetchPlayerPassp
  try{
   let record=await read();
   const draw=()=>renderPassport(root,record,{edit:async()=>{
-   try{const {renderPassportEditor}=await import('./passport-editor.mjs?v=1');if(!root.isConnected)return;
+   try{const {renderPassportEditor}=await import('./passport-editor.mjs?v=shared-stats-1');if(!root.isConnected)return;
     if(!document.querySelector('link[data-passport-editor]')){const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./passport-editor.css?v=1',import.meta.url).href;style.dataset.passportEditor='';document.head.append(style);}
     renderPassportEditor(root,record,{save:(changes,revision)=>savePlayerPassport(playerKey,changes,revision),cancel:draw,
      reload:()=>loadPlayerSquads(root,playerKey,{read:async()=>{const latest=await fetchPlayerPassport(playerKey);updated(latest);return latest;},updated}),

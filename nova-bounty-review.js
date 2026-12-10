@@ -1,6 +1,7 @@
+import {profileStatsFromPassport} from './passport-edit-core.mjs?v=shared-stats-1';
 import {DONATION_DAILY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview} from './donations-performance.mjs?v=1';
 import {recordIcon,recordMetrics,refineRecordOverview,canLeaveRecord} from './player-record-ui.mjs?v=1';
-import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=passport-edit-1';
+import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=shared-stats-1';
 import {openPlayerScoreEditor,openDailyTotalEditor} from './vs-score-editor.mjs?v=donations-daily-1';
 import {VS_DAILY_MINIMUM,vsWeekPerformance,createRankReviewFlag,loadVsPerformanceHistory,previousVsWeek,recentVsHistoryWeeks} from './vs-performance.mjs?v=donations-1';
 import {visibleReviewRows,reviewOverview,acceptReviewedReading} from './score-review-core.mjs?v=auto-scores-1';
@@ -12,7 +13,7 @@ import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeekl
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-daily-1';
 import {isNvSPMember,searchDonationPlayers,scopeDonationRows} from './donation-review.mjs?v=1';
 import {openVsPlayerPicker} from './vs-player-picker.mjs?v=weekly-retention-1';
-import {loadPlayerSquads,fetchPlayerPassport,fetchRosterPassport} from './player-squads.js?v=passport-edit-1';
+import {loadPlayerSquads,fetchPlayerPassport,fetchRosterPassport} from './player-squads.js?v=shared-stats-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=loading-1';
 import {membershipLabels} from './player-membership.js?v=20261004';
@@ -438,7 +439,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null){
  const facts=(label,values)=>{const section=el('section');section.className='player-info-card';section.append(el('h3',label));const list=el('dl');for(const [key,value] of values){const pair=el('div');pair.append(el('dt',key),el('dd',value===undefined||value===null||value===''?'Not recorded':String(value)));list.append(pair);}section.append(list);return section;};
  const empty=(title,description)=>{const box=el('div');box.className='player-empty';box.append(el('h3',title),el('p',description));body.append(box);};
  const draw=key=>{if(!choices.some(c=>c[0]===key))key='all';if(!canLeaveRecord(body,()=>draw(key)))return;body.classList.remove('hr-workspace','participation-reports');body.replaceChildren();for(const button of tabs.querySelectorAll('[role=tab]')){button.setAttribute('aria-selected',String(button.dataset.key===key));button.tabIndex=button.dataset.key===key?0:-1;}body.dataset.section=key;delete body.dataset.editing;body.scrollTop=0;body.setAttribute('aria-labelledby','record-tab-'+key);const name=choices.find(c=>c[0]===key)[1];body.append(el('h2',name));
- if(key==='squads'){const panel=el('div');body.append(panel);loadPlayerSquads(panel,profile.key,{read:readPassport,updated:record=>{passportRequest=record?Promise.resolve(record):null;}});return;}
+ if(key==='squads'){const panel=el('div');body.append(panel);loadPlayerSquads(panel,profile.key,{read:readPassport,updated:record=>{passportRequest=record?Promise.resolve(record):null;if(record?.current){const stats=profileStatsFromPassport(record.current);Object.assign(profile,stats);Object.assign(full.details,stats);full.revision=record.playerRevision??full.revision;}}});return;}
  if(key==='desert_storm'){const panel=el('section');body.append(panel);loadStormHistory(panel,call,profile.key);}
  if(key==='season'){const panel=el('section');body.append(panel);renderSeasonHistory(panel,call,profile.key,profile.power);return;}
  if(key==='contributions'){const panel=el('section');body.append(panel);renderPlayerContributions(panel,call,profile.key);return;}
