@@ -1,0 +1,25 @@
+name: Portal theme consistency
+on:
+  pull_request:
+    paths:
+      - '*.css'
+      - '*.js'
+      - '*.mjs'
+      - 'alliance-hub.html'
+      - 'portal-style-sources.json'
+      - 'deployment/portal-theme-audit.mjs'
+      - 'tests/portal-theme.test.mjs'
+      - '.github/workflows/portal-theme.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  themes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/portal-theme.test.mjs
+      - run: git diff --check
