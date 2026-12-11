@@ -2,8 +2,8 @@ import {parseRoster,enrichRoster,rosterBookmark,SNAPSHOT_URL} from './nvsp-roste
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 const labels={name:'Game Name',avatarUrl:'Photo',hqLevel:'HQ',power:'Hero Power (M)',gamePower:'Total Power',kills:'Kills',profession:'Profession Level',allianceRank:'Rank',sourceUid:'Player ID',server:'Server',alliance:'Alliance'};
 const display=(key,value)=>value==null?'—':key==='avatarUrl'?'Photo':typeof value==='number'?value.toLocaleString(undefined,{maximumFractionDigits:2}):String(value);
-export function addRosterRefresh(controls,{call,onSaved}){
- const open=el('button','Refresh Roster');open.type='button';open.className='nvsp-refresh-button';open.onclick=()=>openRefresh({call,onSaved});
+export function addRosterRefresh(controls,{call,onSaved,onReviewRecord}){
+ const open=el('button','Refresh Roster');open.type='button';open.className='nvsp-refresh-button';open.onclick=()=>openRefresh({call,onSaved,onReviewRecord});
  const info=el('span');info.className='nvsp-refresh-last';info.setAttribute('role','status');
  call({action:'hub-content-list',kind:'nvsp-roster-refresh'}).then(result=>{
   if(!controls.isConnected)return;
@@ -11,7 +11,7 @@ export function addRosterRefresh(controls,{call,onSaved}){
   if(result.lastImport){info.textContent='Refreshed '+new Date(result.lastImport.at).toLocaleDateString();info.title='Last roster import: '+new Date(result.lastImport.at).toLocaleString();controls.append(info);}
  }).catch(()=>{if(controls.isConnected){info.textContent='Roster refresh unavailable';controls.append(info);}});
 }
-function openRefresh({call,onSaved}){
+function openRefresh({call,onSaved,onReviewRecord}){
  const dialog=el('dialog');dialog.className='nvsp-roster-refresh';dialog.setAttribute('aria-label','Refresh NvSP Roster');document.body.append(dialog);
  let busy=false,prepared=null,preview=null;
  const header=el('header'),titles=el('div'),eyebrow=el('small','NVSP · ROSTER'),heading=el('h2','Refresh Roster'),close=el('button','×');close.type='button';close.setAttribute('aria-label','Close Roster Refresh');titles.append(eyebrow,heading);header.append(titles,close);
@@ -27,7 +27,7 @@ function openRefresh({call,onSaved}){
  const inputLabel=el('label','Paste Roster Export'),input=el('textarea');input.rows=5;input.placeholder='Paste the roster copied from LWServers…';input.setAttribute('aria-label','NvSP Roster Export');input.spellcheck=false;inputLabel.append(input);
  const paste=el('button','Paste From Clipboard');paste.type='button';paste.onclick=async()=>{try{input.value=await navigator.clipboard.readText();status.textContent='Roster pasted. Choose Review Changes.';}catch{input.focus();status.textContent='Paste directly into the field using Ctrl+V or Command+V.';}};
  const options=el('label'),names=el('input');names.type='checkbox';options.className='nvsp-refresh-option';options.append(names,document.createTextNode('Update Game Names and Keep Past Names Searchable'));
- const note=el('p','Missing photos keep the current image. Existing ranks, R3+, nicknames, assignments and history are preserved. New members are optional; missing members are never removed by this refresh.');note.className='nvsp-refresh-note';
+ const note=el('p','Missing photos keep the current image. Matched players are updated to NvSP on server 1616. Existing ranks, R3+, nicknames, assignments and history are preserved. New members are optional; missing members are never removed by this refresh.');note.className='nvsp-refresh-note';
  const inputNodes=[intro,setup,source,inputLabel,paste,options,note];
  function inputView(){content.replaceChildren(...inputNodes);back.textContent='Cancel';back.onclick=guardClose;review.textContent='Review Changes';review.onclick=previewImport;prepared=preview=null;setBusy(false);}
  async function previewImport(){
@@ -45,12 +45,23 @@ function openRefresh({call,onSaved}){
  function updateSelection(){review.textContent=`Apply ${selected.size} Selected`;review.disabled=busy||selected.size===0;}
  function paintPreview(){
   content.replaceChildren();selected=new Set(preview.rows.filter(r=>r.state==='update').map(r=>r.uid));
-  const summary=el('div');summary.className='nvsp-refresh-summary';for(const [state,label] of [['update','Updated'],['new','New'],['unchanged','Unchanged'],['blocked','Need Review']]){const stat=el('span');stat.append(el('strong',preview.rows.filter(r=>r.state===state).length),document.createTextNode(' '+label));summary.append(stat);}content.append(summary,el('p','Copied '+new Date(prepared.at).toLocaleString()+' · '+prepared.members.length+' source members'));
+  const summary=el('div');summary.className='nvsp-refresh-summary';for(const [state,label] of [['update','Updated'],['new','New'],['unchanged','Unchanged'],['blocked','Skipped · Review Records']]){const stat=el('span');stat.append(el('strong',preview.rows.filter(r=>r.state===state).length),document.createTextNode(' '+label));summary.append(stat);}content.append(summary,el('p','Copied '+new Date(prepared.at).toLocaleString()+' · '+prepared.members.length+' source members'));
   const wrap=el('div');wrap.className='nvsp-refresh-table';const table=el('table'),thead=el('thead'),head=el('tr');['Apply','Member','Changes'].forEach(text=>head.append(el('th',text)));thead.append(head);table.append(thead);const body=el('tbody');
   for(const row of preview.rows.filter(r=>r.state!=='unchanged')){
-   const tr=el('tr'),checkCell=el('td'),nameCell=el('td'),changesCell=el('td');nameCell.append(el('strong',row.name),el('small',row.state==='new'?'New Member':row.state==='blocked'?'Needs Review':'Existing Member'));
+   const tr=el('tr'),checkCell=el('td'),nameCell=el('td'),changesCell=el('td');nameCell.append(el('strong',row.name),el('small',row.state==='new'?'New Member':row.state==='blocked'?'Skipped — review records':'Existing Member'));
    if(['update','new'].includes(row.state)){const check=el('input');check.type='checkbox';check.checked=selected.has(row.uid);check.setAttribute('aria-label','Apply Changes for '+row.name);check.onchange=()=>{check.checked?selected.add(row.uid):selected.delete(row.uid);updateSelection();};checkCell.append(check);}
    if(row.reason)changesCell.append(el('span',row.reason));
+   if(row.state==='blocked'){
+    const details=el('details'),summary=el('summary','Review player records');details.append(summary,el('p','LWServers player ID: '+row.uid));
+    const help=row.reason?.includes('archived')?'This record is archived or merged. Open the records below to locate its active record; this import will not reactivate an archived copy.':row.reason?.includes('more than one')?'These records share a player ID. Check which record belongs to the current member. Ambiguous records are skipped; they are never merged by this import.':'A record already uses this name or ID. Compare the IDs below before linking or correcting the existing record.';
+    details.append(el('p',help));
+    for(const record of row.reviewRecords||[]){
+     const item=el('div');item.className='nvsp-review-record';item.append(el('strong',record.name||'Unnamed player'),el('small',`[${record.alliance||'No alliance'}] · Server ${record.server||'Unknown'} · Player ID ${record.uid||'Not linked'} · Record ${record.key}`));
+     if(record.deleted||record.mergedInto)item.append(el('small',record.mergedInto?'Merged into '+record.mergedInto:'Archived record'));
+     if(onReviewRecord){const open=el('button','Open player record');open.type='button';open.onclick=async()=>{try{await onReviewRecord(record);}catch(error){status.textContent=error.message;}};item.append(open);}details.append(item);
+    }
+    const recheck=el('button','Recheck after corrections');recheck.type='button';recheck.onclick=previewImport;details.append(recheck,el('p','You can apply the other selected players while this player remains skipped.'));changesCell.append(details);
+   }
    for(const [key,value] of Object.entries(row.patch||{})){
     if(row.state==='new'&&['sourceUid','server','alliance','name'].includes(key))continue;
     const line=el('div');line.className='nvsp-change';line.append(el('b',(labels[key]||key)+': '));
@@ -68,7 +79,7 @@ function openRefresh({call,onSaved}){
  async function applyImport(){
   setBusy(true);status.textContent='Saving selected changes…';
   try{const result=await call({action:'hub-content-save',kind:'nvsp-roster-refresh',operation:'apply',import:prepared,expectedDigest:preview.digest,selected:[...selected]});if(result.error)throw Error(result.error);if(!result.ok)throw Error('The import could not be verified.');
-   content.replaceChildren(el('h3','Roster Updated'),el('p',`${result.updated} profiles updated · ${result.added} members added`));status.textContent='Saved to the Alliance Hub. Ranks, R3+, nicknames and assignments were preserved.';preview=null;review.hidden=true;back.textContent='Done';back.onclick=guardClose;await onSaved?.();
+   content.replaceChildren(el('h3','Roster Updated'),el('p',`${result.updated} profiles updated · ${result.added} members added`));status.textContent='Saved to the Alliance Hub. Reload any Passport or Hub pages already open to see the refreshed photos. Ranks, R3+, nicknames and assignments were preserved.';preview=null;review.hidden=true;back.textContent='Done';back.onclick=guardClose;await onSaved?.();
   }catch(error){status.textContent=error.message+' Your selection is retained; retrying the same import will not duplicate a successful save.';}finally{setBusy(false);if(preview)updateSelection();}
  }
  inputView();dialog.showModal();input.focus();

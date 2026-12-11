@@ -33,7 +33,7 @@ create or replace function nova_evidence_private.nvsp_roster_refresh_store(actio
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare actor text:=lower(args->>'staffEmail');me nova_evidence_private.hub_staff; c transfer_private.portal_control%rowtype;
  d jsonb:=args->'import';m jsonb;p transfer_private.portal_records%rowtype; patch jsonb;changes jsonb:='[]';missing jsonb;
- uids text[]:=array[]::text[];matched text[]:=array[]::text[]; n integer;f text;v jsonb;k text;state text;reason text;
+ uids text[]:=array[]::text[];matched text[]:=array[]::text[]; n integer;eligible_count integer;review_records jsonb;f text;v jsonb;k text;state text;reason text;
  at_ timestamptz;rename boolean;digest_ text;revision_ bigint; selected_ jsonb:=args->'selected';s jsonb;old jsonb;q jsonb;
  before_ jsonb:='[]';events_ jsonb:='[]';receipt jsonb;stored nova_evidence_private.nvsp_roster_refreshes%rowtype;
  applying boolean:=args->>'operation'='apply';stamp text:=to_char(clock_timestamp() at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
@@ -83,21 +83,50 @@ begin
   end loop;
   select count(*) into n from transfer_private.portal_records where kind='players' and payload->>'sourceUid'=m->>'uid';
   p:=null;reason:=null;state:='update';k:=null;
+  -- Older transfer records can share an ID with the canonical current member.
+  -- Only resolve automatically when exactly one current NvSP record matches,
+  -- and its stable record key is the same game UID (or the importer UID key).
+  if n>1 then
+   select count(*) into eligible_count from transfer_private.portal_records
+   where kind='players' and payload->>'sourceUid'=m->>'uid'
+    and payload->>'server'='1616' and regexp_replace(lower(payload->>'alliance'),'[^a-z0-9]','','g') in ('nvsp','novasapphire','nvspnovasapphire')
+    and coalesce(payload->>'deleted','false')<>'true' and nullif(payload->>'mergedInto','') is null;
+   if eligible_count=1 then
+    select * into p from transfer_private.portal_records where kind='players' and payload->>'sourceUid'=m->>'uid'
+     and key in (m->>'uid','lw-'||(m->>'uid')) and payload->>'server'='1616'
+     and regexp_replace(lower(payload->>'alliance'),'[^a-z0-9]','','g') in ('nvsp','novasapphire','nvspnovasapphire')
+     and coalesce(payload->>'deleted','false')<>'true' and nullif(payload->>'mergedInto','') is null;
+    if found then n:=1;end if;
+   end if;
+  end if;
   if n>1 then state:='blocked';reason:='Player ID is linked to more than one record';
   elsif n=1 then
-   select * into p from transfer_private.portal_records where kind='players' and payload->>'sourceUid'=m->>'uid';k:=p.key;
-   if coalesce(p.payload->>'deleted','false')='true' or nullif(p.payload->>'mergedInto','') is not null or p.payload->>'server' is distinct from '1616' or coalesce(regexp_replace(lower(p.payload->>'alliance'),'[^a-z0-9]','','g'),'') not in ('nvsp','novasapphire','nvspnovasapphire') then state:='blocked';reason:='Existing record needs a membership review';end if;
+   if p.key is null then select * into p from transfer_private.portal_records where kind='players' and payload->>'sourceUid'=m->>'uid';end if;k:=p.key;
+   if coalesce(p.payload->>'deleted','false')='true' or nullif(p.payload->>'mergedInto','') is not null then state:='blocked';reason:='Existing record is archived or merged; review its active record';end if;
   else
    k:='lw-'||(m->>'uid');state:='new';
    if exists(select 1 from transfer_private.portal_records where kind='players' and (key=k or (coalesce(payload->>'deleted','false')<>'true' and nullif(payload->>'mergedInto','') is null and lower(trim(payload->>'name'))=lower(trim(m->>'name'))))) then state:='blocked';reason:='A record with this name or ID already exists; link its player ID first';end if;
   end if;
-  if state='blocked' then patch:='{}';
+  review_records:='[]';
+  if state='blocked' then
+   patch:='{}';
+   select coalesce(jsonb_agg(jsonb_build_object('key',key,'name',payload->>'name','uid',payload->>'sourceUid',
+    'server',payload->>'server','alliance',payload->>'alliance','deleted',coalesce(payload->>'deleted','false')='true','mergedInto',payload->>'mergedInto') order by key),'[]') into review_records
+   from transfer_private.portal_records where kind='players' and (payload->>'sourceUid'=m->>'uid' or key='lw-'||(m->>'uid') or lower(trim(payload->>'name'))=lower(trim(m->>'name')));
   else
    patch:=nova_evidence_private.nvsp_roster_patch(m,coalesce(p.payload,'{}'),rename or state='new',at_);
    if state='new' then patch:=patch||jsonb_build_object('name',m->>'name','alliance','NvSP','server','1616','sourceUid',m->>'uid','allianceRank',m->'rank');
-   else matched:=array_append(matched,k);if patch='{}' then state:='unchanged';end if;end if;
+   else
+    -- The freshly copied NvSP roster is the membership evidence for this exact UID.
+    -- Do not let an older export move a member back after a newer roster refresh.
+    if at_>=coalesce(nullif(p.payload->>'rosterRefreshedAt','')::timestamptz,'-infinity'::timestamptz) then
+     if p.payload->>'alliance' is distinct from 'NvSP' then patch:=patch||jsonb_build_object('alliance','NvSP');end if;
+     if p.payload->>'server' is distinct from '1616' then patch:=patch||jsonb_build_object('server','1616');end if;
+    end if;
+    matched:=array_append(matched,k);if patch='{}' then state:='unchanged';end if;
+   end if;
   end if;
-  changes:=changes||jsonb_build_array(jsonb_build_object('uid',m->>'uid','key',k,'name',coalesce(p.payload->>'name',m->>'name'),'sourceName',m->>'name','state',state,'reason',reason,'patch',patch,'before',(select coalesce(jsonb_object_agg(e.field,p.payload->e.field),'{}') from jsonb_object_keys(patch) e(field))));
+  changes:=changes||jsonb_build_array(jsonb_build_object('uid',m->>'uid','key',k,'name',coalesce(p.payload->>'name',m->>'name'),'sourceName',m->>'name','state',state,'reason',reason,'reviewRecords',review_records,'patch',patch,'before',(select coalesce(jsonb_object_agg(e.field,p.payload->e.field),'{}') from jsonb_object_keys(patch) e(field))));
  end loop;
  select coalesce(jsonb_agg(jsonb_build_object('key',key,'name',payload->>'name') order by lower(payload->>'name')),'[]') into missing
  from transfer_private.portal_records where kind='players' and payload->>'server'='1616' and regexp_replace(lower(payload->>'alliance'),'[^a-z0-9]','','g') in ('nvsp','novasapphire','nvspnovasapphire') and coalesce(payload->>'deleted','false')<>'true' and nullif(payload->>'mergedInto','') is null and not(coalesce(payload->>'sourceUid','')=any(uids));

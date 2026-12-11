@@ -3,7 +3,7 @@ import {rosterPassportCurrent,couponCount} from './coupon-data.mjs?v=1';
 import {rosterProfession,renderRosterProfession,appendProfessionLegend} from './roster-profession.mjs?v=4';
 import {renderRosterSquad,rosterSquadLegend} from './roster-squads.mjs?v=1';
 import {configureAbsences,createAbsenceControl} from './member-absences.mjs?v=self-absence-2';
-import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=photos-2';
+import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=review-3';
 import {isR3Plus, r3PlusBadge, loadR3Plus, saveR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 // Membership comes from the portal's recorded alliance, never a VS participation row.
 export function currentMembers(players) {
@@ -260,7 +260,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   }
   search.oninput = render;rank.onchange=support.onchange=render;sort.onchange=()=>changeSort(sort.value,sort.value==='name'?'asc':'desc');
   controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel, supportLabel, sortLabel);
-  if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:onRosterSaved});
+  if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:onRosterSaved,onReviewRecord:record=>openProfile(record,'all')});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render();
   if(designationCall) loadR3Plus(designationCall).then(records=>{
