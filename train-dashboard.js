@@ -13,18 +13,18 @@ const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.tex
 // Decorative icons accompany the visible award names; selection remains text-based.
 function awardIcon(row){
  const shapes={
-  hammer:[['M10 8h4l1 13H9Z','handle'],['M2 3h6v1h5c4 0 7 2 9 6l-5-2-3 1H8v1H2Z','gold'],['M5 4v5','line']],
-  trophy:[['M7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4','line'],['M7 3h10v6a5 5 0 0 1-10 0Z','gold'],['M12 14v5','line'],['M7 19h10v3H7Z','gold']],
-  coins:[['M3 7v11c0 2 3 3 6 3s6-1 6-3V7','gold'],['M3 7c0-2 3-3 6-3s6 1 6 3-3 3-6 3-6-1-6-3Z','light'],['M3 12c0 2 3 3 6 3m-6 3c0 2 3 3 6 3','line'],['M21 14a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z','gold'],['M15 11v6m-2-4h4m-4 2h4','line']],
-  star:[['m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z','gold']],
-  dice:[['M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z','light'],['M7 7h.01M17 7h.01M12 12h.01M7 17h.01M17 17h.01','pips']],
-  shield:[['m12 2 9 3v6c0 5-5 9-9 11-4-2-9-6-9-11V5Z','teal'],['m8 11 3 3 5-6','check']]
+  hammer:[['path',{d:'M4 3h14v6H4zM9 9v12h4V9',transform:'rotate(-35 12 12)'}]],
+  trophy:[['path',{d:'M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4M12 14v6M8 21h8'}]],
+  coins:[['ellipse',{cx:12,cy:5,rx:8,ry:3}],['path',{d:'M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6'}]],
+  star:[['path',{d:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z'}]],
+  dice:[['rect',{x:3,y:3,width:18,height:18,rx:3}],...[[8,8],[16,8],[12,12],[8,16],[16,16]].map(([cx,cy])=>['circle',{cx,cy,r:1,fill:'currentColor',stroke:'none'}])],
+  shield:[['path',{d:'m12 3 8 3v5c0 4.8-4.5 8.3-8 10-3.5-1.7-8-5.2-8-10V6ZM8 12l3 3 5-6'}]]
  };
  const kind=isGoldenHammer(row)?'hammer':row.slot===1?['trophy','coins','star','dice','star','shield','shield'][row.day]:null;
  if(!kind)return null;
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
- for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:'30',height:'30',fill:'none',stroke:'currentColor','stroke-width':'1.5','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false',class:'train-award-icon'+(kind==='hammer'?' is-golden':'')}))svg.setAttribute(key,value);
- for(const [d,tone] of shapes[kind]){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('class','train-icon-'+tone);svg.append(path);}return svg;
+ for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false',class:'train-award-icon'+(kind==='hammer'?' is-golden':'')}))svg.setAttribute(key,value);
+ for(const [tag,attributes] of shapes[kind]){const shape=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attributes))shape.setAttribute(key,String(value));svg.append(shape);}return svg;
 }
 export const shift=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 export function eligible(player,date,rows=[],history=[],cooldownDays=14){return !history.some(r=>(r.slot??1)===1&&r.playerKey===player.key&&['completed','scheduled','recorded'].includes(r.status)&&Math.abs((new Date(date)-new Date(r.date))/86400000)<cooldownDays)&&!rows.some(r=>(r.slot??1)===1&&r.playerKey===player.key);}

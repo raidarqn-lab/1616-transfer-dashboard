@@ -1,7 +1,7 @@
 {
   "alliance-guidelines.js": "a775dc404f62f5e49a91499bae82527bb6bb2f0a0d5a36a63abc5219f20807da",
-  "alliance-hub.html": "76b82754c9119fb78150525adb3203209b6ff88f5826b905e76576cf53cec8ee",
-  "alliance-hub.js": "2f79496b8730cae478d20a972269c92d78410bfa8cf1861b8aa2b1954072334d",
+  "alliance-hub.html": "0838d5da19450555655439c052f55b8118333ff701d6f011d7ce141bde5413e0",
+  "alliance-hub.js": "a65bf0a086bf02cc59149b795e85a92c4ca675e57f8f53dd1fe8a65064f35576",
   "alliance-members.mjs": "38e65d318954094d03e45c6b9095437cda01560debc0e47ba7306d3c471205ac",
   "alliance-names.mjs": "ebfbf7d15e5c9fa9b5ad10fda6f49402a7a5b330b3042c1cc6b8b302d5943c96",
   "backend/r4-responsibilities-selected-nvsp.sql": "dfb876f486023f466ef664d3d5f5a4e3a68d4266e78e6070f8cb6fcb2ec58f85",
@@ -110,7 +110,7 @@
   "toolkit-roster-publisher.js": "537fb5465c20561a1f59ff9ed6dd2af4f7bf9eec63f4b272c3a2c122c7013145",
   "train-attendance.mjs": "9b45322ebe75a998e06857999e6dc8f6c54fa5707aa2dfe16f51cde4f3636a1d",
   "train-awards-plan.mjs": "88d3d48f802f898301d5dec1106f4b3840ebf8e582c3f864d06a519b273e9be6",
-  "train-dashboard.js": "256b3ec578029e96b7ff55aee9f99885fa7251f9f44d2e669b6ecaecfa6e7ed2",
+  "train-dashboard.js": "46f670e805c8b3dc3cd87c825223d7604f56944e416c41dbedde0f1f2bd35016",
   "train-history.js": "1dd9a1f276bba6caf76c8f476cc259516d950a83c1db87c6a88f829c7c15942f",
   "train-messages.mjs": "a9f9a3389de4095a9d078e0846d3c6b8cbe63b4d871fa88706d3780a1e94f24d",
   "train-promo-export.mjs": "09b59fa799ea08bc4a516f6297ec82789ac00241041583a82868fa2ab681ba24",

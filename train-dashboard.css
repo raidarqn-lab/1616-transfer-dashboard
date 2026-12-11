@@ -163,12 +163,7 @@ body.hub-page [data-section=trains] .train-vip-edit:focus-visible{outline:2px so
 .train-award-title{display:flex;align-items:center;gap:7px;min-width:0}
 .train-assignment-caption>.train-award-title{background:none;padding:0;border-radius:0;white-space:normal;font-size:12px;letter-spacing:normal;text-transform:none;color:var(--portal-text,#756647)}
 .train-award-title strong{font-weight:600;overflow-wrap:anywhere}
-.train-award-icon{display:block;flex-shrink:0;width:30px;height:30px;padding:3px;box-sizing:border-box;color:var(--portal-text,#775b29);background:var(--portal-surface,#f4eddb);border-radius:6px}
-.train-award-icon.is-golden{color:var(--portal-warning,#77501d);background:var(--portal-raised,#fae9b9)}
-.train-icon-gold{fill:var(--portal-warning,#e8bc59)}.train-icon-light{fill:var(--portal-warning,#fffaf0)}
-.train-icon-handle{fill:var(--portal-warning,#99632d);stroke:var(--portal-warning,#65451f)}
-.train-icon-teal{fill:var(--portal-text,#37766b);stroke:var(--portal-text,#24584f)}
-.train-icon-check{stroke:var(--portal-warning,#fff6da);stroke-width:2}
-.train-icon-pips{stroke:var(--portal-text,#315e55);stroke-width:3;fill:none}
+.train-award-icon{display:block;flex:0 0 24px;width:24px;height:24px;color:var(--portal-accent);overflow:visible}
+.train-award-icon.is-golden{color:var(--portal-warning)}
 
 .train-member-guide{padding:22px;border:1px solid var(--portal-border,#c8dcd4);border-radius:18px;background:var(--portal-surface,#f6faf6);margin-bottom:20px;color:var(--portal-accent,#163e35)}.train-member-guide>p{max-width:78ch;color:var(--portal-text,#536c63)}.train-member-guide h3{margin-top:24px;color:var(--portal-accent,#164b3e)}.train-member-guide li{margin:7px 0;line-height:1.6}.train-member-guide [lang]{max-width:88ch}.train-member-guide select{background:var(--portal-input,#fff);color:var(--portal-accent,#163e35);border:1px solid var(--portal-border,#aac6b9);border-radius:9px;padding:8px 12px}.train-operator-rules>summary{cursor:pointer;font-weight:700;padding:14px 0;color:var(--portal-text,#245c4b)}.train-operator-rules[open]>summary{margin-bottom:10px}
