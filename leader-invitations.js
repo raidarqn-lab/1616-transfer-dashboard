@@ -10,7 +10,7 @@ export function setupLeaderInvitations({call}) {
   try {
    const players=await call({action:'hub-leader-invite-list'});out.replaceChildren();
    for(const player of players){
-    const row=document.createElement('div');row.style.cssText='padding:14px 0;border-bottom:1px solid #36505d;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
+    const row=document.createElement('div');row.style.cssText='padding:14px 0;border-bottom:1px solid var(--portal-border,#36505d);display:flex;gap:12px;align-items:center;flex-wrap:wrap';
     const name=document.createElement('strong');name.textContent=player.name+' · '+player.rank;name.style.flex='1';row.append(name);
     if(player.hasAccess){const status=document.createElement('span');status.textContent='Already has access';row.append(status);}
     else {

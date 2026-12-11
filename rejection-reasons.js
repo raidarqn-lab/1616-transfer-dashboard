@@ -34,7 +34,7 @@ export function setupRejectionReasonFields({select,player,editable=true}){
  for(const option of select.options)if(option.value==='Declined'){option.value='Declined';option.textContent='Rejected';}
  let box=select.parentElement.parentElement.querySelector('[data-rejection-for="'+(select.id||'binder-status')+'"]');
  if(!box){
-  box=document.createElement('section');box.dataset.rejectionFor=select.id||'binder-status';box.className='rejection-reason-fields';box.style.cssText='grid-column:1 / -1;padding:14px;border:1px solid #c899a5;border-radius:10px;background:#fff0ed;margin:10px 0';
+  box=document.createElement('section');box.dataset.rejectionFor=select.id||'binder-status';box.className='rejection-reason-fields';box.style.cssText='grid-column:1 / -1;padding:14px;border:1px solid var(--portal-border,#c899a5);border-radius:10px;background:var(--portal-surface,#fff0ed);margin:10px 0';
   box.innerHTML='<label>Reason for rejection<select data-rejection-code aria-label="Rejection reason"><option value="">Select a reason…</option></select></label><label data-message-label hidden>Message shown to the applicant<textarea data-rejection-text aria-label="Rejection message shown to the applicant" minlength="8" maxlength="1000" rows="6"></textarea></label><small>Selecting a reason fills in a suggested message. Edit it before saving; the applicant will see the exact saved wording. Selecting another reason replaces this draft. Keep internal team notes separate.</small>';
   const reasons=box.querySelector('select'),message=box.querySelector('textarea');
   for(const [value,label]of Object.entries(REJECTION_REASONS)){const option=document.createElement('option');option.value=value;option.textContent=label;reasons.append(option);}

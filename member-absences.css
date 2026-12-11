@@ -1,55 +1,55 @@
-body.hub-page #directory-results .member-list-table .member-absence-control{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:28px;min-height:28px;height:28px;padding:3px 7px;margin-left:4px;border:1px solid transparent;border-radius:99px;background:transparent;color:#6b5947!important;vertical-align:middle;font-size:11px!important;line-height:1.2!important;font-weight:600;white-space:nowrap;cursor:pointer}
+body.hub-page #directory-results .member-list-table .member-absence-control{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:28px;min-height:28px;height:28px;padding:3px 7px;margin-left:4px;border:1px solid transparent;border-radius:99px;background:transparent;color:var(--portal-text,#6b5947)!important;vertical-align:middle;font-size:11px!important;line-height:1.2!important;font-weight:600;white-space:nowrap;cursor:pointer}
 body.hub-page #directory-results .member-list-table .member-absence-control svg{width:14px;height:14px;flex:none}
-body.hub-page #directory-results .member-list-table .member-absence-control[data-state=away]{background:#f6e4b5;color:#614715!important}
-body.hub-page #directory-results .member-list-table .member-absence-control[data-state=upcoming]{background:#dfede5;color:#07565b!important}
-body.hub-page #directory-results .member-list-table .member-absence-control[data-state=error]{color:#8b3c2c!important;background:#f5e7d7}
-body.hub-page #directory-results .member-list-table .member-absence-control:hover{border-color:#c4a76e}
-body.hub-page dialog.member-absence-dialog{position:fixed;inset:0 0 0 auto;box-sizing:border-box;width:min(400px,100vw);height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:0;border:0;border-left:1px solid #c6aa75;border-radius:18px 0 0 18px;background:#fff8e8;color:#392c23;box-shadow:-18px 0 55px #392c2326;font:13px/1.45 'Source Sans 3',system-ui,sans-serif;overflow:hidden}
+body.hub-page #directory-results .member-list-table .member-absence-control[data-state=away]{background:var(--portal-raised,#f6e4b5);color:var(--portal-warning,#614715)!important}
+body.hub-page #directory-results .member-list-table .member-absence-control[data-state=upcoming]{background:var(--portal-surface,#dfede5);color:var(--portal-accent,#07565b)!important}
+body.hub-page #directory-results .member-list-table .member-absence-control[data-state=error]{color:var(--portal-danger,#8b3c2c)!important;background:var(--portal-danger-surface,#f5e7d7)}
+body.hub-page #directory-results .member-list-table .member-absence-control:hover{border-color:var(--portal-border,#c4a76e)}
+body.hub-page dialog.member-absence-dialog{position:fixed;inset:0 0 0 auto;box-sizing:border-box;width:min(400px,100vw);height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:0;border:0;border-left:1px solid var(--portal-border,#c6aa75);border-radius:18px 0 0 18px;background:var(--portal-surface,#fff8e8);color:var(--portal-text,#392c23);box-shadow:-18px 0 55px color-mix(in srgb,var(--portal-shadow,black) 15%,transparent);font:13px/1.45 'Source Sans 3',system-ui,sans-serif;overflow:hidden}
 body.hub-page dialog.member-absence-dialog[open]{display:flex;flex-direction:column;animation:memberAbsenceEnter .2s ease-out}
-body.hub-page .member-absence-dialog::backdrop{background:#302b2333;backdrop-filter:blur(1px)}
-body.hub-page .member-absence-dialog>header{display:flex;position:static;align-items:center;justify-content:space-between;gap:10px;flex:none;min-height:0;padding:21px 21px 18px;background:#fff8e8;border-bottom:1px solid #d8c49c}
+body.hub-page .member-absence-dialog::backdrop{background:var(--portal-backdrop,#302b2333);backdrop-filter:blur(1px)}
+body.hub-page .member-absence-dialog>header{display:flex;position:static;align-items:center;justify-content:space-between;gap:10px;flex:none;min-height:0;padding:21px 21px 18px;background:var(--portal-surface,#fff8e8);border-bottom:1px solid var(--portal-border,#d8c49c)}
 body.hub-page .member-absence-dialog .ma-identity{display:flex;align-items:center;gap:10px;min-width:0}
-body.hub-page .member-absence-dialog .ma-avatar{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:12px;background:#dfede5;color:#07565b;font-weight:700;font-size:13px}
-body.hub-page .member-absence-dialog header small{display:block;font-size:10px;letter-spacing:.09em;color:#6c5942}
-body.hub-page .member-absence-dialog h2{margin:3px 0 0;font:700 22px/1.2 'Source Sans 3',system-ui,sans-serif;color:#07565b;overflow-wrap:anywhere}
-body.hub-page .member-absence-dialog button.ma-close{display:grid;place-items:center;flex:none;width:31px;height:31px;min-height:31px;padding:0;border:1px solid #d6c197;border-radius:8px;color:#5c4a35;background:transparent;font-size:21px;line-height:1;cursor:pointer}
+body.hub-page .member-absence-dialog .ma-avatar{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--portal-surface,#dfede5);color:var(--portal-accent,#07565b);font-weight:700;font-size:13px}
+body.hub-page .member-absence-dialog header small{display:block;font-size:10px;letter-spacing:.09em;color:var(--portal-text,#6c5942)}
+body.hub-page .member-absence-dialog h2{margin:3px 0 0;font:700 22px/1.2 'Source Sans 3',system-ui,sans-serif;color:var(--portal-accent,#07565b);overflow-wrap:anywhere}
+body.hub-page .member-absence-dialog button.ma-close{display:grid;place-items:center;flex:none;width:31px;height:31px;min-height:31px;padding:0;border:1px solid var(--portal-border,#d6c197);border-radius:8px;color:var(--portal-text,#5c4a35);background:transparent;font-size:21px;line-height:1;cursor:pointer}
 body.hub-page .member-absence-dialog .ma-body{padding:20px 21px 12px;min-height:0;overflow:auto;flex:1;overscroll-behavior:contain}
 body.hub-page .member-absence-dialog .ma-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
-body.hub-page .member-absence-dialog h3{margin:0;font:700 15px/1.3 'Source Sans 3',system-ui,sans-serif;color:#392c23}
-body.hub-page .member-absence-dialog .ma-state{display:inline-flex;align-items:center;justify-content:center;border-radius:99px;padding:3px 8px;font-size:11px;line-height:1.3;white-space:nowrap;background:#ece5d5;color:#6b5842;font-weight:600}
-body.hub-page .member-absence-dialog .ma-state[data-state=away]{background:#f6e4b5;color:#614715}
-body.hub-page .member-absence-dialog .ma-state[data-state=upcoming],body.hub-page .member-absence-dialog .ma-state[data-state=new]{background:#dfede5;color:#07565b}
-body.hub-page .member-absence-dialog .ma-state[data-state=cancelled]{background:#f0e4db;color:#835a46}
+body.hub-page .member-absence-dialog h3{margin:0;font:700 15px/1.3 'Source Sans 3',system-ui,sans-serif;color:var(--portal-text,#392c23)}
+body.hub-page .member-absence-dialog .ma-state{display:inline-flex;align-items:center;justify-content:center;border-radius:99px;padding:3px 8px;font-size:11px;line-height:1.3;white-space:nowrap;background:var(--portal-surface,#ece5d5);color:var(--portal-text,#6b5842);font-weight:600}
+body.hub-page .member-absence-dialog .ma-state[data-state=away]{background:var(--portal-raised,#f6e4b5);color:var(--portal-warning,#614715)}
+body.hub-page .member-absence-dialog .ma-state[data-state=upcoming],body.hub-page .member-absence-dialog .ma-state[data-state=new]{background:var(--portal-surface,#dfede5);color:var(--portal-accent,#07565b)}
+body.hub-page .member-absence-dialog .ma-state[data-state=cancelled]{background:var(--portal-surface,#f0e4db);color:var(--portal-text,#835a46)}
 body.hub-page .member-absence-dialog .ma-form{display:grid;gap:13px}
-body.hub-page .member-absence-dialog .ma-form label{display:grid;gap:6px;min-width:0;font-size:12px;font-weight:600;color:#594631}
+body.hub-page .member-absence-dialog .ma-form label{display:grid;gap:6px;min-width:0;font-size:12px;font-weight:600;color:var(--portal-text,#594631)}
 body.hub-page .member-absence-dialog .ma-date-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-body.hub-page .member-absence-dialog .ma-form :is(input,select,textarea){box-sizing:border-box;display:block;width:100%;min-width:0;padding:8px 10px;border:1px solid #bfa57a;border-radius:8px;background:#fffdf5;color:#392c23;font:13px/1.4 'Source Sans 3',system-ui,sans-serif;box-shadow:inset 0 1px 2px #49351f05}
+body.hub-page .member-absence-dialog .ma-form :is(input,select,textarea){box-sizing:border-box;display:block;width:100%;min-width:0;padding:8px 10px;border:1px solid var(--portal-border,#bfa57a);border-radius:8px;background:var(--portal-input,#fffdf5);color:var(--portal-text,#392c23);font:13px/1.4 'Source Sans 3',system-ui,sans-serif;box-shadow:inset 0 1px 2px color-mix(in srgb,var(--portal-shadow,black) 2%,transparent)}
 body.hub-page .member-absence-dialog .ma-form :is(input,select){height:37px;min-height:37px}
 body.hub-page .member-absence-dialog .ma-form textarea{resize:vertical;min-height:92px;max-height:240px}
-body.hub-page .member-absence-dialog .ma-form :is(input,select,textarea):focus-visible{outline:2px solid #07565b;outline-offset:2px}
-body.hub-page .member-absence-dialog .ma-field-hint,body.hub-page .member-absence-dialog .ma-notes-hint{font-size:11px;color:#756249;margin-top:-7px}
+body.hub-page .member-absence-dialog .ma-form :is(input,select,textarea):focus-visible{outline:2px solid var(--portal-accent,#07565b);outline-offset:2px}
+body.hub-page .member-absence-dialog .ma-field-hint,body.hub-page .member-absence-dialog .ma-notes-hint{font-size:11px;color:var(--portal-muted,#756249);margin-top:-7px}
 body.hub-page .member-absence-dialog .ma-notes-hint{text-align:right}
-body.hub-page .member-absence-dialog .ma-manual-note{display:flex;gap:8px;align-items:flex-start;background:#f7edcf;border-radius:9px;padding:11px 12px;color:#685130;font-size:12px}
+body.hub-page .member-absence-dialog .ma-manual-note{display:flex;gap:8px;align-items:flex-start;background:var(--portal-surface,#f7edcf);border-radius:9px;padding:11px 12px;color:var(--portal-text,#685130);font-size:12px}
 body.hub-page .member-absence-dialog .ma-manual-note svg{width:16px;height:16px;flex:none;margin-top:1px}
 body.hub-page .member-absence-dialog .ma-form-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 0}
-body.hub-page .member-absence-dialog button.ma-primary{background:#07565b;color:#fff8e8;border:1px solid #07565b;border-radius:8px;padding:8px 15px;min-height:36px;font:600 13px/1.4 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
-body.hub-page .member-absence-dialog button.ma-text-action{border:0;background:transparent;padding:4px 0;min-height:28px;color:#07565b;font:600 12px/1.4 'Source Sans 3',system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-body.hub-page .member-absence-dialog button.ma-add{display:inline-flex;border:1px solid #c6b084;background:transparent;color:#07565b;border-radius:7px;padding:5px 9px;font-size:12px;min-height:30px;margin:-4px 0 16px;cursor:pointer}
+body.hub-page .member-absence-dialog button.ma-primary{background:var(--portal-surface,#07565b);color:var(--portal-warning,#fff8e8);border:1px solid var(--portal-border,#07565b);border-radius:8px;padding:8px 15px;min-height:36px;font:600 13px/1.4 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
+body.hub-page .member-absence-dialog button.ma-text-action{border:0;background:transparent;padding:4px 0;min-height:28px;color:var(--portal-accent,#07565b);font:600 12px/1.4 'Source Sans 3',system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body.hub-page .member-absence-dialog button.ma-add{display:inline-flex;border:1px solid var(--portal-border,#c6b084);background:transparent;color:var(--portal-accent,#07565b);border-radius:7px;padding:5px 9px;font-size:12px;min-height:30px;margin:-4px 0 16px;cursor:pointer}
 body.hub-page .member-absence-dialog button:disabled{opacity:.5;cursor:default}
-body.hub-page .member-absence-dialog .ma-history{border-top:1px solid #d8c49c;margin-top:24px;padding-top:15px}
-body.hub-page .member-absence-dialog .ma-history>summary{color:#07565b;font-size:13px;font-weight:700;cursor:pointer}
-body.hub-page .member-absence-dialog .ma-history-entry{padding:14px 0;border-bottom:1px solid #e1d1b0;font-size:12px}
+body.hub-page .member-absence-dialog .ma-history{border-top:1px solid var(--portal-border,#d8c49c);margin-top:24px;padding-top:15px}
+body.hub-page .member-absence-dialog .ma-history>summary{color:var(--portal-accent,#07565b);font-size:13px;font-weight:700;cursor:pointer}
+body.hub-page .member-absence-dialog .ma-history-entry{padding:14px 0;border-bottom:1px solid var(--portal-border,#e1d1b0);font-size:12px}
 body.hub-page .member-absence-dialog .ma-history-entry:last-child{border-bottom:0;padding-bottom:0}
 body.hub-page .member-absence-dialog .ma-history-heading{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
-body.hub-page .member-absence-dialog .ma-history-heading strong{font-size:12px;font-weight:600;color:#493a29}
-body.hub-page .member-absence-dialog .ma-history-entry>small{display:block;font-size:11px;color:#756249;margin-top:6px}
+body.hub-page .member-absence-dialog .ma-history-heading strong{font-size:12px;font-weight:600;color:var(--portal-text,#493a29)}
+body.hub-page .member-absence-dialog .ma-history-entry>small{display:block;font-size:11px;color:var(--portal-text,#756249);margin-top:6px}
 body.hub-page .member-absence-dialog .ma-history-actions{display:flex;gap:14px;margin-top:5px}
-body.hub-page .member-absence-dialog .ma-saved-notes{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#685540;line-height:1.45}
-body.hub-page .member-absence-dialog .ma-feedback{flex:none;margin:0;padding:0 21px 12px;color:#07565b;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+body.hub-page .member-absence-dialog .ma-saved-notes{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--portal-text,#685540);line-height:1.45}
+body.hub-page .member-absence-dialog .ma-feedback{flex:none;margin:0;padding:0 21px 12px;color:var(--portal-accent,#07565b);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 body.hub-page .member-absence-dialog .ma-feedback:empty{padding-bottom:0}
-body.hub-page .member-absence-dialog .ma-foot{flex:none;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 21px;border-top:1px solid #d8c49c;background:#fff8e8;color:#756249;font-size:10px}
-body.hub-page .member-absence-dialog .ma-empty{padding:15px 0;color:#685540;font-size:13px}
-body.hub-page .member-absence-dialog .ma-empty button{background:#07565b;color:#fff8e8;border:0;border-radius:7px;padding:7px 12px;min-height:34px;cursor:pointer}
+body.hub-page .member-absence-dialog .ma-foot{flex:none;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 21px;border-top:1px solid var(--portal-border,#d8c49c);background:var(--portal-surface,#fff8e8);color:var(--portal-text,#756249);font-size:10px}
+body.hub-page .member-absence-dialog .ma-empty{padding:15px 0;color:var(--portal-text,#685540);font-size:13px}
+body.hub-page .member-absence-dialog .ma-empty button{background:var(--portal-surface,#07565b);color:var(--portal-warning,#fff8e8);border:0;border-radius:7px;padding:7px 12px;min-height:34px;cursor:pointer}
 @keyframes memberAbsenceEnter{from{transform:translateX(18px);opacity:.7}to{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){body.hub-page dialog.member-absence-dialog[open]{animation:none}}
 @media(max-width:450px){body.hub-page dialog.member-absence-dialog{border-radius:0;border:0;width:100vw}body.hub-page .member-absence-dialog>header{padding:17px}body.hub-page .member-absence-dialog .ma-body{padding:16px 17px 12px}body.hub-page .member-absence-dialog .ma-foot{padding:12px 17px}body.hub-page .member-absence-dialog .ma-feedback{padding-left:17px;padding-right:17px}}

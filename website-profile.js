@@ -7,7 +7,7 @@ const copy={
  ko:['웹사이트 프로필','웹사이트 프로필 사진','회원 및 리더 허브에서 함께 사용하는 사진입니다. 게임 프로필 사진은 변경되지 않습니다.','이미지 선택','사진 저장','사진 삭제','취소','JPG, PNG 또는 WebP · 최대 5MB. 정사각형으로 자릅니다.','저장 중…','사진이 저장되었습니다.','사진을 불러올 수 없습니다. 다시 시도하세요.','5MB 이하의 JPG, PNG 또는 WebP 이미지를 선택하세요.','웹사이트 사진을 삭제할까요?','저장할 수 없습니다. 다시 시도하세요.'],
  de:['Website-Profil','Dein Website-Profilbild','Dieses Bild wird im Mitglieder- und Führungshub verwendet. Dein Spielprofilbild bleibt unverändert.','Bild auswählen','Bild speichern','Bild entfernen','Abbrechen','JPG, PNG oder WebP · bis 5 MB. Quadratischer Zuschnitt.','Wird gespeichert…','Bild gespeichert.','Bild konnte nicht geladen werden. Bitte erneut versuchen.','Wähle ein JPG-, PNG- oder WebP-Bild unter 5 MB.','Website-Profilbild entfernen?','Speichern fehlgeschlagen. Bitte erneut versuchen.']
 };
-const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./website-profile.css?v=avatars-20260928',import.meta.url);document.head.append(style);
+const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./website-profile.css?v=portal-theme-1',import.meta.url);document.head.append(style);
 export function createWebsiteProfile({request}){
  let image=null,loaded=false,loading=null,identity='',options={};
  const words=()=>copy[options.lang]||copy.en;

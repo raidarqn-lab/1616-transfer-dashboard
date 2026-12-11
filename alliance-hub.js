@@ -1,16 +1,16 @@
 import {hubNavigation} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader} from './hub-feature-loader.mjs?v=1';
 import {setupCoupons} from './coupons-dashboard.mjs?v=shared-stats-1';
-import {fetchRosterPassport} from './player-squads.js?v=shared-stats-1';
+import {fetchRosterPassport} from './player-squads.js?v=portal-theme-1';
 import {setupWinWin} from './win-win.js?v=ledger-all-languages-1';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
 import {setupR4Announcements} from './r4-announcements.mjs?v=leadership-20261206';
 import {setupRecruitmentWaitlist} from './recruitment-waitlist.mjs?v=manual-20261207';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
-import {createWebsiteProfile} from './website-profile.js?v=avatars-20260928';
-import './site-tutorial.js?v=score-desk-3';
-import {setupTrains} from './train-dashboard.js?v=shared-rules-1';
+import {createWebsiteProfile} from './website-profile.js?v=portal-theme-1';
+import './site-tutorial.js?v=portal-theme-1';
+import {setupTrains} from './train-dashboard.js?v=portal-theme-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupLeaderInvitations} from './leader-invitations.js?v=individual-20260927';
 import {setupManualAccounts} from './manual-accounts-ui.js?v=loading-1';
@@ -36,9 +36,9 @@ function registerFeature(view,exportName,load,anchor,position){
  }));
 }
 registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=shop-inline-20260928'),'events','after');
-registerFeature('storm','setupStorm',()=>import('./storm-planner.js?v=away-dropdowns-20261206'),'vs','after');
-registerFeature('pvp','setupPvpEventsBeta',()=>import('./pvp-events-beta.mjs?v=1'),'storm','after');
-registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=away-dropdowns-20261206'),'events','before');
+registerFeature('storm','setupStorm',()=>import('./storm-planner.js?v=portal-theme-1'),'vs','after');
+registerFeature('pvp','setupPvpEventsBeta',()=>import('./pvp-events-beta.mjs?v=portal-theme-1'),'storm','after');
+registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=portal-theme-1'),'events','before');
 registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'),'announcements','after');
 registerFeature('contributions','setupSeasonContributions',()=>import('./season-contributions.js?v=season-tabs-20261206'),'season','after');
 registerFeature('review','setupSeasonReview',()=>import('./season-review.js?v=season4-colors7'),'contributions','after');
@@ -238,7 +238,7 @@ async function uploadAnnouncementImage(file){if(!user)throw Error('Sign in to th
 let trainSettingsRevision=null;
 function trainSettingsForm(){
  const form=document.createElement('form');form.className='hub-card';form.style.maxWidth='560px';
- form.innerHTML='<h2>Conductor cooldown</h2><p>Set how many days must pass between a player’s Awards conductor turns.</p><label for="train-cooldown-days">Cooldown in days</label><input id="train-cooldown-days" type="number" min="0" max="365" step="1" required value="14" style="display:block;margin:12px 0;padding:12px;background:#102b3d;color:#eff8ff;border:1px solid #335568;border-radius:8px"><p>0 turns off the day-based cooldown. One Awards conductor assignment per player per week still applies. Alliance Rotation turns and VIP seats are exempt. Existing published schedules stay unchanged; the new rule applies when schedules are saved or published.</p><button type="submit" id="train-settings-save" disabled>Save cooldown</button><p id="train-settings-status" role="status"></p>';
+ form.innerHTML='<h2>Conductor cooldown</h2><p>Set how many days must pass between a player’s Awards conductor turns.</p><label for="train-cooldown-days">Cooldown in days</label><input id="train-cooldown-days" type="number" min="0" max="365" step="1" required value="14" style="display:block;margin:12px 0;padding:12px;background:var(--portal-surface,#102b3d);color:var(--portal-accent,#eff8ff);border:1px solid var(--portal-border,#335568);border-radius:8px"><p>0 turns off the day-based cooldown. One Awards conductor assignment per player per week still applies. Alliance Rotation turns and VIP seats are exempt. Existing published schedules stay unchanged; the new rule applies when schedules are saved or published.</p><button type="submit" id="train-settings-save" disabled>Save cooldown</button><p id="train-settings-status" role="status"></p>';
  form.onsubmit=async event=>{event.preventDefault();const days=Number($('train-cooldown-days').value);if(!Number.isInteger(days)||days<0||days>365)return;if(!confirm('Change the train cooldown to '+days+' days for all schedules?'))return;$('train-settings-save').disabled=true;try{const result=await hubCall({action:'train-save',settings:{cooldownDays:days,revision:trainSettingsRevision}});trainSettingsRevision=result.settingsRevision;$('train-settings-status').textContent='Saved · '+days+'-day cooldown';window.dispatchEvent(new CustomEvent('nova-train-settings',{detail:days}));}catch(error){$('train-settings-status').textContent=error.message;}finally{$('train-settings-save').disabled=false;}};return form;
 }
 async function loadTrainSettings(){if(!$('train-settings-status'))return;$('train-settings-status').textContent='Loading settings…';$('train-settings-save').disabled=true;try{const result=await hubCall({action:'train-load',week:'2026-09-21'});trainSettingsRevision=result.settingsRevision;$('train-cooldown-days').value=result.cooldownDays??14;$('train-settings-status').textContent='Current cooldown: '+(result.cooldownDays??14)+' days';$('train-settings-save').disabled=false;}catch(error){$('train-settings-status').textContent=error.message;}}
