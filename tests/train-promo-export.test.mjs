@@ -39,3 +39,10 @@ test('Wednesday and Friday use the published award and reason, never a fixed War
  const missing=buildTrainPromo({week:'2026-12-14',published:{rows:[{day:2,slot:1,playerKey:'one',name:'One'},{day:4,slot:1,playerKey:'two',name:'Two'}]}});
  assert.equal(missing.days[2].awardsTitle,'Alliance Standout');assert.equal(missing.days[4].awardsTitle,'Alliance Standout');
 });
+
+
+test('game-day labels follow the selected server week, including Sunday preparation',()=>{
+ const promo=buildTrainPromo({week:'2026-12-28',published:{rows:[]}});
+ assert.deepEqual(promo.days.map(day=>day.gameDay),['Radar Day','Building Day','Research Day','Hero Day','Troop Day','Enemy Buster','Preparation Day']);
+ assert.equal(promo.days[0].date,'2026-12-28');assert.equal(promo.days[6].date,'2027-01-03');
+});

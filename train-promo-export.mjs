@@ -1,6 +1,8 @@
 import {normalizeTrainRows} from './train-schedule.mjs?v=golden-hammer-1';
 import {HUB_LANGUAGES} from './hub-i18n-core.mjs?v=2';
 
+const GAME_DAYS=['Radar Day','Building Day','Research Day','Hero Day','Troop Day','Enemy Buster','Preparation Day'];
+
 // A member-facing snapshot always comes from the published week, never private edits.
 export function buildTrainPromo({week,published,players=[]},language='en'){
  const start=new Date(week+'T00:00:00Z');
@@ -15,7 +17,7 @@ export function buildTrainPromo({week,published,players=[]},language='en'){
  }:{title:'',reason:''};
  return {week,language:Object.hasOwn(HUB_LANGUAGES,language)?language:'en',days:Array.from({length:7},(_,day)=>{
   const awards=rows.find(row=>row.day===day&&row.slot===1),rotation=rows.find(row=>row.day===day&&row.slot===2),a=details(awards,1,day),r=details(rotation,2,day);
-  return {date:new Date(+start+day*86400000).toISOString().slice(0,10),awards:conductor(awards),rotation:conductor(rotation),awardsTitle:a.title,awardsReason:a.reason,rotationTitle:r.title,rotationReason:r.reason,goldenHammer:day===0};
+  return {date:new Date(+start+day*86400000).toISOString().slice(0,10),gameDay:GAME_DAYS[day],awards:conductor(awards),rotation:conductor(rotation),awardsTitle:a.title,awardsReason:a.reason,rotationTitle:r.title,rotationReason:r.reason,goldenHammer:day===0};
  })};
 }
 
@@ -41,7 +43,7 @@ export function renderTrainPromo(promo,{translate=value=>value,createCanvas=()=>
  const name=value=>{let b=block(value||translate('To be announced'),34,columnWidth,700);while(b.lines.length>2&&b.size>28)b=block(b.value,b.size-2,columnWidth,700);return b;};
  const directions=value=>/^[^A-Za-z\p{Script=Hangul}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(value)?'rtl':'ltr';
  const columns=[{key:'awards',label:'Alliance Awards Train',description:'Performance awards, special recognition, and R4 turns.'},{key:'rotation',label:'Alliance Rotation Train',description:'Monday: Golden Hammer, chosen by leadership. Tuesday–Sunday: regular member turns.'}];
- const title=block(translate('Your week on the rails.'),64,contentWidth,700),heroHeight=150+height(title)+70;
+ const title=block(translate('Your week on the rails.'),64,contentWidth,700),resetNote=block(translate('Days follow the game’s server reset.'),23,contentWidth),heroHeight=150+height(title)+70+height(resetNote)+10;
  const introWidth=(contentWidth-gap)/2,intros=columns.map(c=>({title:block(translate(c.label),29,introWidth,700),description:block(translate(c.description),23,introWidth)}));
  const introHeight=56+Math.max(...intros.map(i=>height(i.title)+12+height(i.description)))+32;
  const headings=[block(translate('Day / date'),24,dayWidth,700),...columns.map(c=>block(translate(c.label),24,columnWidth,700))];
@@ -49,9 +51,9 @@ export function renderTrainPromo(promo,{translate=value=>value,createCanvas=()=>
  const date=value=>new Date(value+'T00:00:00Z');
  const weekday=new Intl.DateTimeFormat(promo.language,{weekday:'long',timeZone:'UTC'}),shortDate=new Intl.DateTimeFormat(promo.language,{day:'2-digit',month:'short',timeZone:'UTC'});
  const rows=promo.days.map(day=>{
-  const dayName=block(weekday.format(date(day.date)),34,dayWidth,700),dayDate=block(shortDate.format(date(day.date)),22,dayWidth);
+  const dayName=block(weekday.format(date(day.date)),34,dayWidth,700),gameDay=block(translate(day.gameDay),25,dayWidth,600),dayDate=block(shortDate.format(date(day.date)),22,dayWidth);
   const cells=columns.map(c=>({name:name(day[c.key]),title:block(translate(day[c.key+'Title']),24,columnWidth,600),reason:block(translate(day[c.key+'Reason']),23,columnWidth)}));
-  return {dayName,dayDate,cells,height:Math.max(height(dayName)+8+height(dayDate),...cells.map(c=>height(c.name)+(c.title.value?12+height(c.title):0)+(c.reason.value?6+height(c.reason):0)))+56};
+  return {dayName,gameDay,dayDate,cells,height:Math.max(height(dayName)+8+height(gameDay)+8+height(dayDate),...cells.map(c=>height(c.name)+(c.title.value?12+height(c.title):0)+(c.reason.value?6+height(c.reason):0)))+56};
  });
  const H=tableY+headerHeight+rows.reduce((sum,row)=>sum+row.height,0)+102;
  canvas.width=W;canvas.height=H;ctx.fillStyle=palette.paper;ctx.fillRect(0,0,W,H);
@@ -63,13 +65,14 @@ export function renderTrainPromo(promo,{translate=value=>value,createCanvas=()=>
  const dates=new Intl.DateTimeFormat(promo.language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
  const range=dates.formatRange?dates.formatRange(date(promo.week),date(promo.days[6].date)):dates.format(date(promo.week))+' – '+dates.format(date(promo.days[6].date));
  draw(block(range,26,contentWidth),edge(0),127+height(title),palette.paper);
+ draw(resetNote,edge(0),169+height(title),palette.paper);
  intros.forEach((intro,i)=>{const x=edge(i*(introWidth+gap));draw(intro.title,x,heroHeight+38);draw(intro.description,x,heroHeight+50+height(intro.title),palette.muted);});
  ctx.fillStyle=palette.tint;ctx.fillRect(pad-20,tableY,contentWidth+40,headerHeight);ctx.fillStyle=palette.ink;ctx.fillRect(pad-20,tableY,contentWidth+40,4);
  const offsets=[0,dayWidth+gap,dayWidth+gap+columnWidth+gap];
  headings.forEach((heading,i)=>draw(heading,edge(offsets[i]),tableY+18,i===2?palette.gold:palette.ink));
  let y=tableY+headerHeight;
  rows.forEach(row=>{
-  draw(row.dayName,edge(0),y+28);draw(row.dayDate,edge(0),y+36+height(row.dayName),palette.muted);
+  draw(row.dayName,edge(0),y+28);draw(row.gameDay,edge(0),y+36+height(row.dayName));draw(row.dayDate,edge(0),y+44+height(row.dayName)+height(row.gameDay),palette.muted);
   row.cells.forEach((cell,i)=>{const x=edge(offsets[i+1]);let cellY=y+28;draw(cell.name,x,cellY,palette.ink,directions(cell.name.value));cellY+=height(cell.name);if(cell.title.value){cellY+=12;draw(cell.title,x,cellY,i===1?palette.gold:palette.ink);cellY+=height(cell.title);}if(cell.reason.value)draw(cell.reason,x,cellY+6,palette.muted);});
   y+=row.height;rule(y);
  });
@@ -85,7 +88,7 @@ export async function openTrainPromo(input,{language='en',translate=value=>value
  const url=URL.createObjectURL(blob),dialog=document.createElement('dialog');dialog.className='train-publish-review train-promo-preview';
  const heading=document.createElement('h2');heading.id='train-promo-title';heading.textContent='Weekly train promo';dialog.setAttribute('aria-labelledby',heading.id);
  const note=document.createElement('p');note.textContent='Both published trains · image uses your hub language.';
- const image=document.createElement('img');image.src=url;image.width=canvas.width;image.height=canvas.height;image.setAttribute('translate','no');image.alt=promo.days.map(day=>new Intl.DateTimeFormat(promo.language,{weekday:'long',timeZone:'UTC'}).format(new Date(day.date+'T00:00:00Z'))+': '+translate('Alliance Awards Train')+' — '+(day.awards||translate('To be announced'))+' — '+translate(day.awardsTitle)+'; '+translate(day.awardsReason)+'; '+translate('Alliance Rotation Train')+' — '+(day.rotation||translate('To be announced'))+' — '+translate(day.rotationTitle)+'; '+translate(day.rotationReason)).join('; ');
+ const image=document.createElement('img');image.src=url;image.width=canvas.width;image.height=canvas.height;image.setAttribute('translate','no');image.alt=promo.days.map(day=>new Intl.DateTimeFormat(promo.language,{weekday:'long',timeZone:'UTC'}).format(new Date(day.date+'T00:00:00Z'))+' — '+translate(day.gameDay)+': '+translate('Alliance Awards Train')+' — '+(day.awards||translate('To be announced'))+' — '+translate(day.awardsTitle)+'; '+translate(day.awardsReason)+'; '+translate('Alliance Rotation Train')+' — '+(day.rotation||translate('To be announced'))+' — '+translate(day.rotationTitle)+'; '+translate(day.rotationReason)).join('; ');
  const footer=document.createElement('footer'),close=document.createElement('button'),download=document.createElement('a');
  close.type='button';close.textContent='Close';close.onclick=()=>dialog.close();download.className='train-promo-download';download.textContent='Download PNG';download.href=url;download.download=`NvSP-Trains-${promo.week}-${promo.language}.png`;
  footer.append(close,download);dialog.append(heading,note,image,footer);document.body.append(dialog);
