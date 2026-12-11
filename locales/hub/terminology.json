@@ -593,6 +593,150 @@
       "게시된 두 열차 일정을 PNG로 미리 봅니다.",
       "Xem trước cả hai tàu đã công bố dưới dạng PNG.",
       "معاينة القطارين المنشورين بصيغة PNG."
+    ],
+    "Your week on the rails.": [
+      "Tu semana sobre rieles.",
+      "Sua semana nos trilhos.",
+      "Votre semaine sur les rails.",
+      "Deine Woche auf den Schienen.",
+      "이번 주 열차 일정",
+      "Tuần của bạn trên đường ray.",
+      "أسبوعك على السكك."
+    ],
+    "Day / date": [
+      "Día / fecha",
+      "Dia / data",
+      "Jour / date",
+      "Tag / Datum",
+      "요일 / 날짜",
+      "Thứ / ngày",
+      "اليوم / التاريخ"
+    ],
+    "Performance awards, special recognition, and R4 turns.": [
+      "Premios por rendimiento, reconocimientos especiales y turnos de R4.",
+      "Prêmios de desempenho, reconhecimentos especiais e turnos de R4.",
+      "Récompenses de performance, distinctions spéciales et tours des R4.",
+      "Leistungsauszeichnungen, besondere Anerkennung und R4-Turnus.",
+      "성과 보상, 특별 공로 인정 및 R4 순번.",
+      "Thưởng thành tích, vinh danh đặc biệt và lượt của R4.",
+      "جوائز الأداء والتكريم الخاص وأدوار R4."
+    ],
+    "Monday: Golden Hammer, chosen by leadership. Tuesday–Sunday: regular member turns.": [
+      "Lunes: Martillo de Oro, elegido por el liderazgo. Martes–domingo: turnos regulares de miembros.",
+      "Segunda: Martelo Dourado, escolhido pela liderança. Terça–domingo: turnos regulares dos membros.",
+      "Lundi : Marteau d’or, choisi par la direction. Mardi–dimanche : tours réguliers des membres.",
+      "Montag: Goldener Hammer, von der Führung gewählt. Dienstag–Sonntag: reguläre Mitgliederrotation.",
+      "월요일: 지휘부가 선정한 황금 망치. 화요일~일요일: 일반 멤버 순번.",
+      "Thứ Hai: Búa Vàng do ban lãnh đạo chọn. Thứ Ba–Chủ nhật: lượt luân phiên thông thường của thành viên.",
+      "الاثنين: المطرقة الذهبية باختيار القيادة. الثلاثاء–الأحد: أدوار الأعضاء المعتادة."
+    ],
+    "Selected by leadership.": [
+      "Elegido por el liderazgo.",
+      "Escolhido pela liderança.",
+      "Choisi par la direction.",
+      "Von der Führung ausgewählt.",
+      "지휘부 선정.",
+      "Do ban lãnh đạo lựa chọn.",
+      "باختيار القيادة."
+    ],
+    "Regular member rotation turn.": [
+      "Turno regular de rotación de miembros.",
+      "Turno regular no rodízio de membros.",
+      "Tour régulier dans la rotation des membres.",
+      "Regulärer Turnus in der Mitgliederrotation.",
+      "일반 멤버 순환 순번.",
+      "Lượt luân phiên thông thường của thành viên.",
+      "دور معتاد في تناوب الأعضاء."
+    ],
+    "Top VS recognition.": [
+      "Reconocimiento por VS destacado.",
+      "Reconhecimento por destaque no VS.",
+      "Reconnaissance pour les meilleurs résultats VS.",
+      "Anerkennung für Spitzenleistungen im VS.",
+      "VS 우수 성과 인정.",
+      "Vinh danh thành tích VS xuất sắc.",
+      "تكريم التميز في VS."
+    ],
+    "Top Donations recognition.": [
+      "Reconocimiento por donaciones destacadas.",
+      "Reconhecimento por destaque nas doações.",
+      "Reconnaissance pour les meilleurs dons.",
+      "Anerkennung für herausragende Spenden.",
+      "기부 우수 성과 인정.",
+      "Vinh danh đóng góp quyên góp xuất sắc.",
+      "تكريم التميز في التبرعات."
+    ],
+    "Warzone": [
+      "Zona de guerra",
+      "Zona de guerra",
+      "Zone de guerre",
+      "Kriegsgebiet",
+      "전쟁 지역",
+      "Chiến khu",
+      "منطقة الحرب"
+    ],
+    "Warzone recognition.": [
+      "Reconocimiento por la zona de guerra.",
+      "Reconhecimento pela zona de guerra.",
+      "Reconnaissance en zone de guerre.",
+      "Anerkennung im Kriegsgebiet.",
+      "전쟁 지역 공로 인정.",
+      "Vinh danh thành tích chiến khu.",
+      "تكريم في منطقة الحرب."
+    ],
+    "Warzone runner up": [
+      "Segundo puesto en la zona de guerra",
+      "Vice-campeão da zona de guerra",
+      "Deuxième en zone de guerre",
+      "Zweiter Platz im Kriegsgebiet",
+      "전쟁 지역 차점자",
+      "Á quân chiến khu",
+      "الوصيف في منطقة الحرب"
+    ],
+    "Warzone runner up recognition.": [
+      "Reconocimiento al segundo puesto en la zona de guerra.",
+      "Reconhecimento ao vice-campeão da zona de guerra.",
+      "Reconnaissance pour la deuxième place en zone de guerre.",
+      "Anerkennung für den zweiten Platz im Kriegsgebiet.",
+      "전쟁 지역 차점자 공로 인정.",
+      "Vinh danh á quân chiến khu.",
+      "تكريم الوصيف في منطقة الحرب."
+    ],
+    "Dice": [
+      "Dados",
+      "Dados",
+      "Dés",
+      "Würfel",
+      "주사위",
+      "Xúc xắc",
+      "النرد"
+    ],
+    "Dice win": [
+      "Victoria en los dados",
+      "Vitória nos dados",
+      "Victoire aux dés",
+      "Würfelsieg",
+      "주사위 승리",
+      "Thắng xúc xắc",
+      "الفوز بالنرد"
+    ],
+    "R4 recognition.": [
+      "Reconocimiento a R4.",
+      "Reconhecimento a R4.",
+      "Reconnaissance des R4.",
+      "R4-Anerkennung.",
+      "R4 공로 인정.",
+      "Vinh danh R4.",
+      "تكريم R4."
+    ],
+    "Golden Hammer Award · selected by leadership.": [
+      "Premio Martillo de Oro · elegido por el liderazgo.",
+      "Prêmio Martelo Dourado · escolhido pela liderança.",
+      "Prix Marteau d’or · choisi par la direction.",
+      "Goldener Hammer · von der Führung ausgewählt.",
+      "황금 망치 상 · 지휘부 선정.",
+      "Giải Búa Vàng · do ban lãnh đạo lựa chọn.",
+      "جائزة المطرقة الذهبية · باختيار القيادة."
     ]
   }
 }
