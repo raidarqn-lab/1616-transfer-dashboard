@@ -1,4 +1,4 @@
-import {normalizeTrainRows, trainLabel} from './train-schedule.mjs?v=awards-plan-20261207';
+import {normalizeTrainRows, trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const clean = value => String(value ?? '').trim();
 const dateFor = (week, day) => {
@@ -14,6 +14,7 @@ export function buildTrainMessage({week, rows = [], players = [], kind = 'weekly
   const conductor = row => row.playerKey ? clean(lookup.get(row.playerKey) || row.name) || 'To be announced' : 'To be announced';
   const detail = row => [
     `Conductor: ${conductor(row)}`,
+    `VIP: ${row.vipPlayerKey ? clean(lookup.get(row.vipPlayerKey) || row.vipName) || 'To be announced' : 'To be announced'}`,
     clean(row.award) ? `Award: ${clean(row.award)}` : '',
     clean(row.reason) ? `Reason: ${clean(row.reason)}` : '',
   ].filter(Boolean).join('\n');

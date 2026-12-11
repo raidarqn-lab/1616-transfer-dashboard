@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {rotationQueue,fillRotation,withDefaultVips} from '../train-rotation.mjs';
+import {normalizeTrainRows} from '../train-schedule.mjs';
+import {buildTrainMessage} from '../train-messages.mjs';
+
+const players=[{key:'a',name:'Zed',rank:'R3'},{key:'b',name:'Bee',rank:'R2'},{key:'c',name:'Cee',rank:'R5'},{key:'vip',name:'VIP member',rank:'R4'}];
+const context={players,order:['a','b','c','vip','departed'],startDate:'2026-12-07',week:'2026-12-28'};
+const keys=q=>q.map(p=>p.key);
+test('stable roster order excludes departed members and R4s, retaining R5 and renamed members',()=>{
+ assert.deepEqual(keys(rotationQueue(context)),['a','b','c']);
+ const changed=players.map(p=>p.key==='a'?{...p,name:'A new name'}:p);
+ assert.deepEqual(keys(rotationQueue({...context,players:changed})),['a','b','c']);
+});
+test('rotation crosses month/year boundaries and only consuming conductor turns move the queue',()=>{
+ const history=[
+  {date:'2026-12-29',slot:2,playerKey:'a',vipPlayerKey:'vip',status:'completed'},
+  {date:'2026-12-30',slot:1,playerKey:'b',status:'completed'},
+  {date:'2026-12-31',slot:2,playerKey:'b',status:'excused'},
+  {date:'2027-01-01',slot:2,playerKey:'c',status:'no-show'},
+  {date:'2027-01-02',slot:2,playerKey:'b',status:'scheduled'},
+ ];
+ assert.deepEqual(keys(rotationQueue({...context,history,asOf:'2027-01-02'})),['b','c','a']);
+ assert.deepEqual(keys(rotationQueue({...context,history,asOf:'2027-01-04'})),['c','a','b']);
+});
+test('former R4s and new members become eligible without resetting the existing order',()=>{
+ const changed=players.map(p=>p.key==='vip'?{...p,rank:'R3'}:p);
+ assert.deepEqual(keys(rotationQueue({...context,order:['a','b','c'],players:changed})),['a','b','c','vip']);
+});
+test('draft replaces that week’s published assignments and ignores VIPs and earlier history',()=>{
+ const history=[{week:context.week,date:'2026-12-28',slot:2,playerKey:'a',status:'scheduled'},{date:'2026-11-01',slot:2,playerKey:'b',status:'completed'}];
+ const rows=normalizeTrainRows([{day:0,slot:2,playerKey:'b',vipPlayerKey:'a'}]);
+ assert.deepEqual(keys(rotationQueue({...context,history,rows,asOf:'2027-01-04'})),['a','c','b']);
+});
+test('fill respects later reservations, leaves existing assignments intact and never assigns an R4',()=>{
+ const rows=normalizeTrainRows([{day:1,slot:2,playerKey:'a',reason:'Reserved',vipPlayerKey:'vip'}]);
+ const before=structuredClone(rows),filled=fillRotation(rows,context);
+ assert.equal(filled[1].playerKey,'b');assert.equal(filled[3].playerKey,'a');assert.equal(filled[3].reason,'Reserved');
+ assert.equal(filled[5].playerKey,'c');assert.ok(filled.filter(r=>r.slot===2).every(r=>r.playerKey!=='vip'));
+ assert.ok(filled.filter(r=>r.slot===1).every(r=>!r.playerKey));assert.deepEqual(rows,before);
+});
+test('six prior allocated turns remain at the back of the ongoing queue',()=>{
+ const roster=Array.from({length:10},(_,i)=>({key:String(i),name:'Member '+i,rank:'R3'}));
+ const history=Array.from({length:6},(_,i)=>({date:'2026-12-'+String(8+i).padStart(2,'0'),slot:2,playerKey:String(i),status:'scheduled'}));
+ assert.deepEqual(keys(rotationQueue({players:roster,order:roster.map(p=>p.key),history,asOf:'2026-12-14'})),['6','7','8','9','0','1','2','3','4','5']);
+});
+test('VIP defaults only fill missing values and never override manual or empty choices',()=>{
+ const rows=[{day:0,slot:1},{day:0,slot:2,vipPlayerKey:'b'},{day:1,slot:1,vipPlayerKey:''}];
+ assert.deepEqual(withDefaultVips(rows,'vip').map(r=>r.vipPlayerKey),['vip','b','']);
+ assert.deepEqual(withDefaultVips(rows,'vip',false),rows);
+ const message=buildTrainMessage({week:'2026-12-28',rows:[{day:0,slot:2,playerKey:'a',vipPlayerKey:'vip'}],players,kind:'daily'});
+ assert.match(message,/Alliance Rotation Train\nConductor: Zed\nVIP: VIP member/);
+});

@@ -1,7 +1,7 @@
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
-import {trainLabel} from './train-schedule.mjs?v=train-types-20261206';
+import {trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
 
-const stylesheet = new URL('./train-history.css?v=readable-history-20261207', import.meta.url).href;
+const stylesheet = new URL('./train-history.css?v=rotation-vip-1', import.meta.url).href;
 if (!document.querySelector('link[data-train-history]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -56,6 +56,7 @@ function chevron() {
 
 function recordDetails(row) {
   const metadata = [];
+  if (text(row.vipName)) metadata.push(['VIP', text(row.vipName)]);
   if (text(row.author)) metadata.push(['Recorded by', text(row.author)]);
   if (text(row.source)) metadata.push(['Source', row.source === 'spreadsheet' ? 'Spreadsheet' : text(row.source)]);
   if (assumed(row)) metadata.push(['Attendance', 'Assumed at week end; not a confirmed attendance report.']);
@@ -88,6 +89,7 @@ function entry(row, onPlayer, id) {
   } else person.append(el('strong', name, 'th-name'));
   const original = originalName(row);
   if (original) person.append(el('span', `Previously ${original}`, 'th-original-name'));
+  if (text(row.vipName)) person.append(el('span', `VIP · ${text(row.vipName)}`, 'th-original-name'));
   if (date) appendAbsenceFlag(person, row.playerKey, row.date);
   line.append(person);
 
@@ -156,32 +158,40 @@ export function renderTrainHistory(root, rows, onPlayer) {
   searchLabel.append(el('span', 'Search train history', 'th-sr'));
   const search = el('input', null, 'th-search');
   search.type = 'search';
-  search.placeholder = 'Search conductor, award or notes…';
+  search.placeholder = 'Search conductor, VIP, award or notes…';
   search.autocomplete = 'off';
   searchLabel.append(search);
   const filterLabel = el('label', null, 'th-filter-wrap');
   filterLabel.append(el('span', 'Train type', 'th-sr'));
   const filter = el('select', null, 'th-filter');
-  for (const [value, label] of [['all', 'All Trains'], ['awards', 'Awards Train'], ['rotation', 'Rotation Train'], ...(source.some(row => trainType(row) === 'purchased') ? [['purchased', 'Purchased']] : [])]) {
+  for (const [value, label] of [['all', 'All train types'], ['awards', 'Awards Train'], ['rotation', 'Alliance Rotation Train'], ...(source.some(row => trainType(row) === 'purchased') ? [['purchased', 'Purchased Train']] : [])]) {
     const option = el('option', label);
     option.value = value;
     filter.append(option);
   }
   filterLabel.append(filter);
-  toolbar.append(searchLabel, filterLabel);
+  const statusWrap=el('label',null,'th-filter-wrap'),statusFilter=el('select',null,'th-filter');
+  statusWrap.append(el('span','Attendance','th-sr'));
+  for(const [value,label] of [['all','All attendance'],['scheduled','Scheduled'],['completed','Completed'],['recorded','Recorded'],['excused','Excused'],['no-show','No-show']]){const option=el('option',label);option.value=value;statusFilter.append(option);}
+  statusWrap.append(statusFilter);
+  const dateInputs=['From','Through'].map(label=>{const wrap=el('label',null,'th-date-filter');const input=el('input',null,'th-filter');input.type='date';input.setAttribute('aria-label',label+' train date');wrap.append(el('span',label),input);return {wrap,input};});
+  toolbar.append(searchLabel,statusWrap,...dateInputs.map(x=>x.wrap));
+  const typeTabs=el('nav',null,'th-type-tabs');typeTabs.setAttribute('aria-label','Filter train history by type');
+  for(const option of filter.options){const button=el('button',option.textContent);button.type='button';button.dataset.value=option.value;button.onclick=()=>{filter.value=option.value;render();};typeTabs.append(button);}
   const summary = el('div', null, 'th-summary');
   const count = el('p', '', 'th-count');
   count.setAttribute('role', 'status');
   count.setAttribute('aria-live', 'polite');
   summary.append(count, el('span', 'Latest first', 'th-order'));
   const results = el('div', null, 'th-results');
-  view.append(toolbar, summary, results);
+  view.append(typeTabs,toolbar,summary,results);
 
-  const indexed = ordered.map(item => ({...item, search: [currentName(item.row), originalName(item.row), item.row.name, item.row.award, item.row.reason, item.row.author, item.row.sourceName, item.row.date, typeLabel(item.row)].map(text).join(' ').toLocaleLowerCase()}));
+  const indexed = ordered.map(item => ({...item, search: [currentName(item.row), originalName(item.row), item.row.name, item.row.vipName, item.row.award, item.row.reason, item.row.author, item.row.sourceName, item.row.date, typeLabel(item.row)].map(text).join(' ').toLocaleLowerCase()}));
   function render() {
     const query = search.value.trim().toLocaleLowerCase();
-    const selected = indexed.filter(item => (filter.value === 'all' || trainType(item.row) === filter.value) && (!query || item.search.includes(query)));
-    count.textContent = query || filter.value !== 'all' ? `${selected.length} of ${source.length} entries` : `${source.length} ${source.length === 1 ? 'entry' : 'entries'}`;
+    for(const button of typeTabs.children)button.setAttribute('aria-pressed',String(button.dataset.value===filter.value));
+    const selected = indexed.filter(item => (filter.value === 'all' || trainType(item.row) === filter.value) && (statusFilter.value==='all'||item.row.status===statusFilter.value) && (!dateInputs[0].input.value||item.row.date>=dateInputs[0].input.value) && (!dateInputs[1].input.value||item.row.date<=dateInputs[1].input.value) && (!query || item.search.includes(query)));
+    count.textContent = selected.length!==source.length ? `${selected.length} of ${source.length} entries` : `${source.length} ${source.length === 1 ? 'entry' : 'entries'}`;
     results.replaceChildren();
     if (!selected.length) {
       const empty = el('div', null, 'th-empty');
@@ -189,7 +199,7 @@ export function renderTrainHistory(root, rows, onPlayer) {
       if (source.length) {
         const reset = el('button', 'Clear Filters', 'th-reset');
         reset.type = 'button';
-        reset.addEventListener('click', () => {search.value = ''; filter.value = 'all'; render(); search.focus();});
+        reset.addEventListener('click', () => {search.value = ''; filter.value = statusFilter.value = 'all';dateInputs.forEach(x=>x.input.value='');render(); search.focus();});
         empty.append(reset);
       }
       results.append(empty);
@@ -223,6 +233,8 @@ export function renderTrainHistory(root, rows, onPlayer) {
   }
   search.addEventListener('input', render);
   filter.addEventListener('change', render);
+  statusFilter.addEventListener('change',render);
+  dateInputs.forEach(x=>x.input.addEventListener('change',render));
   render();
 }
 

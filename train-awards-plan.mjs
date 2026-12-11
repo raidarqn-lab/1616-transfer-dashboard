@@ -1,5 +1,5 @@
 export const AWARDS_PLAN=Object.freeze([
- {day:0,award:'Top VS Score',description:'Highest VS score from the previous week.'},
+ {day:0,award:'Top VS Score',description:'Win Week: highest eligible previous-week score. Save Week: least overspending after reaching 7.2M on all six days.'},
  {day:1,award:'Top Donations',description:'Highest donation total from the previous week.'},
  {day:2,award:'Alliance Standout',description:'Leadership chooses a standout member for this week.'},
  {day:3,award:'Dice Roll',description:'Leadership enters the dice-roll winner.'},
@@ -17,10 +17,17 @@ function score(value){
 const byName=(a,b)=>String(a.name??'').localeCompare(String(b.name??''),'en',{sensitivity:'base'})||String(a.key??'').localeCompare(String(b.key??''),'en');
 
 // Eligibility (including Awards cooldown) is resolved by the caller for the train date.
-export function awardSuggestion(players,day){
+export function saveWeekScore(player,week){
+ if(!week)return null;
+ const values=Array.from({length:6},(_,day)=>score(player.vsDays?.[new Date(Date.parse(week+'T00:00:00Z')+(day-7)*86400000).toISOString().slice(0,10)]));
+ return values.every(value=>value!==null&&value>=7200000)?values.reduce((sum,value)=>sum+value,0):null;
+}
+
+export function awardSuggestion(players,day,{mode='win',week}={}){
  if(day===0||day===1){
   const metric=day===0?'vs':'donations';
-  const ranked=players.map(player=>({player,score:score(player[metric])})).filter(row=>row.score!==null).sort((a,b)=>b.score-a.score);
+  const saving=day===0&&mode==='hold';
+  const ranked=players.map(player=>({player,score:saving?saveWeekScore(player,week):score(player[metric])})).filter(row=>row.score!==null).sort((a,b)=>saving?a.score-b.score:b.score-a.score);
   if(!ranked.length)return {player:null,tied:false};
   if(ranked.length>1&&ranked[0].score===ranked[1].score)return {player:null,tied:true};
   return {player:ranked[0].player,tied:false};
@@ -30,4 +37,23 @@ export function awardSuggestion(players,day){
   return {player:ranked[0]||null,tied:false};
  }
  return {player:null,tied:false};
+}
+
+// Fill only empty performance awards; keep manual choices and the two train types independent.
+export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownDays=14,r4AwardsOnlyKeys=[],mode='win'}={}){
+ const result=rows.map(row=>({...row})),notes=[];let filled=0;
+ const dateFor=day=>new Date(Date.parse(week+'T00:00:00Z')+day*86400000).toISOString().slice(0,10);
+ const priorWeek=dateFor(-7),priorEnd=dateFor(-1);
+ for(const day of [0,1]){
+  const row=result.find(r=>r.day===day&&Number(r.slot??1)===1);if(!row||row.playerKey)continue;
+  const date=dateFor(day),metric=day===0?'vs':'donations',label=day===0?'Top VS':'Top Donations';
+  const pool=players.filter(p=>!(p.rank==='R4'&&r4AwardsOnlyKeys.includes(p.key))&&!result.some(r=>Number(r.slot??1)===1&&r.playerKey===p.key)&&!history.some(h=>Number(h.slot??1)===1&&h.playerKey===p.key&&['completed','scheduled','recorded'].includes(h.status)&&(h.date<week||h.date>dateFor(6))&&Math.abs((Date.parse(date)-Date.parse(h.date))/86400000)<cooldownDays));
+  const suggestion=awardSuggestion(pool,day,{mode,week});
+  if(suggestion.tied){notes.push(label+': tied previous-week scores; choose the conductor.');continue;}
+  if(!suggestion.player){notes.push(label+(day===0&&mode==='hold'?': no eligible member with 7.2M+ on all six previous-week days.':': no eligible previous-week score available.'));continue;}
+  const p=suggestion.player;
+  const saving=day===0&&mode==='hold',total=saving?saveWeekScore(p,week):Number(p[metric]);
+  Object.assign(row,{playerKey:p.key,name:p.name,award:day===0?(saving?'Save Week VS':'Top VS Score'):row.award,selectionSource:day===0?'previous-week-vs':'previous-week-donations',reason:(saving?'Save Week · 7.2M+ on all six days; least eligible overspending. ':'')+total.toLocaleString('en-US')+' '+(day===0?'VS':'donation')+' points · '+priorWeek+' to '+priorEnd+'.'});filled++;
+ }
+ return {rows:result,notes,filled};
 }

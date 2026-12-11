@@ -153,3 +153,9 @@ body.hub-page .train-history .th-sr {position: absolute;width: 1px;height: 1px;p
   body.hub-page .train-history :is(.th-expand svg, .th-player-link) {transition: none;}
 }
 @keyframes th-reveal {from {opacity: 0;transform: translateY(-3px);} to {opacity: 1;transform: translateY(0);}}
+body.hub-page .train-history .th-type-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 18px}
+body.hub-page .train-history .th-type-tabs button{padding:8px 12px;border:1px solid #b8a17b;border-radius:6px;background:#fffaf0;color:#07565b;font:600 13px/1.4 'Source Sans 3',sans-serif;cursor:pointer}
+body.hub-page .train-history .th-type-tabs button[aria-pressed=true]{background:#07565b;color:#fff;border-color:#07565b}
+body.hub-page .train-history .th-date-filter{display:grid;gap:3px;font-size:11px;color:#6b5843;max-width:155px}
+body.hub-page .train-history .th-toolbar{align-items:end}
+body.hub-page .train-history .th-filter-wrap{flex-basis:180px}
