@@ -81,7 +81,8 @@ begin
     if jsonb_typeof(v) is distinct from 'string' or length(v#>>'{}')>100 then raise exception 'Invalid power source';end if;
    else raise exception 'Unsupported roster field: %',f;end if;
   end loop;
-  select count(*) into n from transfer_private.portal_records where kind='players' and payload->>'sourceUid'=m->>'uid';
+  select count(*) into n from transfer_private.portal_records where kind='players' and payload->>'sourceUid'=m->>'uid'
+   and coalesce(payload->>'deleted','false')<>'true' and nullif(payload->>'mergedInto','') is null;
   p:=null;reason:=null;state:='update';k:=null;
   -- Older transfer records can share an ID with the canonical current member.
   -- Only resolve automatically when exactly one current NvSP record matches,
@@ -101,11 +102,12 @@ begin
   end if;
   if n>1 then state:='blocked';reason:='Player ID is linked to more than one record';
   elsif n=1 then
-   if p.key is null then select * into p from transfer_private.portal_records where kind='players' and payload->>'sourceUid'=m->>'uid';end if;k:=p.key;
+   if p.key is null then select * into p from transfer_private.portal_records where kind='players' and payload->>'sourceUid'=m->>'uid' and coalesce(payload->>'deleted','false')<>'true' and nullif(payload->>'mergedInto','') is null;end if;k:=p.key;
    if coalesce(p.payload->>'deleted','false')='true' or nullif(p.payload->>'mergedInto','') is not null then state:='blocked';reason:='Existing record is archived or merged; review its active record';end if;
   else
    k:='lw-'||(m->>'uid');state:='new';
-   if exists(select 1 from transfer_private.portal_records where kind='players' and (key=k or (coalesce(payload->>'deleted','false')<>'true' and nullif(payload->>'mergedInto','') is null and lower(trim(payload->>'name'))=lower(trim(m->>'name'))))) then state:='blocked';reason:='A record with this name or ID already exists; link its player ID first';end if;
+   if exists(select 1 from transfer_private.portal_records where kind='players' and payload->>'sourceUid'=m->>'uid') then state:='blocked';reason:='Existing record is archived or merged; review its active record';
+   elsif exists(select 1 from transfer_private.portal_records where kind='players' and (key=k or (coalesce(payload->>'deleted','false')<>'true' and nullif(payload->>'mergedInto','') is null and lower(trim(payload->>'name'))=lower(trim(m->>'name'))))) then state:='blocked';reason:='A record with this name or ID already exists; link its player ID first';end if;
   end if;
   review_records:='[]';
   if state='blocked' then

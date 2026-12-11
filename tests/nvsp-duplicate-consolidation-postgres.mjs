@@ -45,5 +45,18 @@ try {
  const before=await db.query('select * from transfer_private.portal_records order by key');await db.exec(sql);
  assert.deepEqual(await db.query('select * from transfer_private.portal_records order by key'),before,'Replay is a no-op');
  for(const role of ['anon','authenticated'])assert.equal((await db.query("select has_table_privilege($1,'nova_evidence_private.nvsp_duplicate_consolidations','select') allowed",[role])).rows[0].allowed,false);
- console.log('PASS: ten duplicate pairs consolidated; current profiles and account links preserved; historical names, aliases and history combined; complete reversible backups; linked-record guard and atomic rollback; idempotent replay; private backups.');
+ const uid='1771476353001613';
+ const live={id:'existing-member',sourceUid:uid,name:'LittleHaraldini',server:'1616',alliance:'1BP',isAlt:true,altOwnerName:'Owner',history:[{text:'Transfer history'}],aliases:[]};
+ const earlier={id:uid,sourceUid:uid,name:'LittleHarry',server:'1614',alliance:'1BP',history:[{text:'Earlier history'}]};
+ await db.query("insert into transfer_private.portal_records values('players',$1,1,$2),('players',$3,1,$4),('shared','accountLinks',1,$5),('derivedNames','13',1,$6)",[live.id,live,uid,earlier,{data:[{a:live.id,b:'owner'}]},{data:{[uid]:{sourceUid:uid,sourceName:'LittleHarry'}}}]);
+ const finalSql=await fs.readFile(new URL('../backend/consolidate-nvsp-final-duplicate.sql',import.meta.url),'utf8');
+ const finalMigration=await fs.readFile(new URL('../supabase/migrations/20261211064603_finish_nvsp_roster_identity_repair.sql',import.meta.url),'utf8');
+ assert.ok(finalMigration.endsWith(finalSql.slice(finalSql.indexOf('begin;')+7)));
+ await db.exec(finalSql);await db.exec(finalSql);
+ const finalRecord=(await db.query("select payload from transfer_private.portal_records where key=$1",[live.id])).rows[0].payload;
+ assert.equal(finalRecord.alliance,'NvSP');assert.equal(finalRecord.isAlt,true);assert.equal(finalRecord.altOwnerName,'Owner');
+ assert.ok(finalRecord.history.some(h=>h.text==='Earlier history'));assert.ok(finalRecord.previousGameNames.some(h=>h.name==='LittleHarry'));
+ assert.equal((await db.query("select payload->>'mergedInto' target from transfer_private.portal_records where key=$1",[uid])).rows[0].target,live.id);
+ assert.deepEqual((await db.query("select payload from transfer_private.portal_records where kind='shared' and key='accountLinks'")).rows[0].payload,{data:[{a:live.id,b:'owner'}]});
+ console.log('PASS: eleven duplicate pairs consolidated; current profiles and account links preserved; historical names, aliases and history combined; complete reversible backups; linked-record guard and atomic rollback; idempotent replay; private backups.');
 } finally {await db.close();}

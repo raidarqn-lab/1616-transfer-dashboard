@@ -59,6 +59,12 @@ assert.equal((await call('hub-content-save',{operation:'preview',import:duplicat
 const migration=await fs.readFile(new URL('../supabase/migrations/20261211063203_nvsp_roster_review_resolution.sql',import.meta.url),'utf8');
 await db.exec(migration);await db.exec(migration);
 assert.equal((await call('hub-content-save',{operation:'preview',import:duplicateInput})).rows[0].state,'blocked');
+const finalMigration=await fs.readFile(new URL('../supabase/migrations/20261211064603_finish_nvsp_roster_identity_repair.sql',import.meta.url),'utf8');
+await db.exec(finalMigration.slice(0,finalMigration.indexOf('create table if not exists nova_evidence_private.nvsp_duplicate_consolidations'))+'commit;');
+await db.query("update transfer_private.portal_records set payload=$1 where key='legacy-9001'",[{...historic,deleted:true,mergedInto:'arbitrary'}]);
+const mergedAliasPreview=await call('hub-content-save',{operation:'preview',import:duplicateInput});
+assert.notEqual(mergedAliasPreview.rows[0].state,'blocked','Merged aliases do not block a non-UID record key');
+assert.equal(mergedAliasPreview.rows[0].key,'arbitrary');
 for(const role of ['anon','authenticated'])assert.equal((await db.query("select has_function_privilege($1,'nova_evidence_private.nvsp_roster_refresh_store(text,jsonb)','execute') allowed",[role])).rows[0].allowed,false);
 assert.deepEqual(await call('hub-content-list',{kind:'other'}),{existing:true});console.log('PASS: preview, protected fields, exact IDs, new-member opt-in, missing-member preservation, rename history, authorization, stale preview, idempotence, validation and migration repeatability.');
 }finally{await db.close();}

@@ -2,9 +2,10 @@ const PHOTO_HOST='lastwar-cdn.akamaized.net';
 export const SNAPSHOT_URL='https://lwservers.com/data/snapshots/1573-1700/players/1616.json';
 const number=(value,label)=>{if(value==null)return null;if(typeof value!=='number'||!Number.isFinite(value)||value<0||value>1e15)throw Error(`Invalid ${label}. Copy the roster again.`);return value;};
 function photo(value){if(value==null||value==='')return null;try{const url=new URL(value);if(url.protocol==='https:'&&url.hostname===PHOTO_HOST&&!url.username&&!url.password&&!url.port)return url.href;}catch{}throw Error('The roster contains an unsupported photo address.');}
-// Prefer the authenticated roster photo; fill missing photos by the same player ID.
+// The roster endpoint can lag behind player photos. Prefer the freshly fetched
+// public player snapshot for the exact UID; use the roster when it has no photo.
 export function rosterPhoto(member,snapshotRow){
- for(const value of [member?.avatarUrl,snapshotRow?.avatarUrl]){try{const src=photo(value);if(src)return src;}catch{}}
+ for(const value of [snapshotRow?.avatarUrl,member?.avatarUrl]){try{const src=photo(value);if(src)return src;}catch{}}
  return null;
 }
 export function parseRoster(text,now=Date.now()){
