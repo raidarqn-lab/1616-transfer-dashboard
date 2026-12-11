@@ -23,32 +23,34 @@ test('unassigned responsibilities stay visible even when a backup is assigned', 
   assert.deepEqual(groupResponsibilities([]), {people: [], unassigned: []});
 });
 
-test('category view retains every original record and groups recruitment, war and custom duties', async () => {
-  const {categorizeResponsibilities} = await import('../r4-responsibilities.mjs');
-  const items = [
-    {title:'Recruitment — internal (1616)',lead:'Nikki'},
-    {title:'Recruitment — external'}, {title:'Transfer Planning Lead'},
-    {title:'Season preparation — war & SvS strategy'}, {title:'Canyon Storm & Desert Storm'},
-    {title:'Season preparation — mechanics & training'}, {title:'Alliance performance — data'},
-    {title:'Alliance Trains'}, {title:'A new custom role'}
-  ];
-  const groups = categorizeResponsibilities(items);
-  assert.deepEqual(groups.find(g => g.name === 'Recruitment & transfers').items, items.slice(0,3));
-  assert.deepEqual(groups.find(g => g.name === 'PvP & competitive events').items, [items[4]]);
-  assert.deepEqual(groups.find(g => g.name === 'Season planning & operations').items, [items[3], items[5]]);
-  const flattened = groups.flatMap(g => g.items);
-  assert.equal(flattened.length, items.length);
-  items.forEach(item => assert.equal(flattened.filter(record => record === item).length, 1));
-  assert.equal(groups.at(-1).items[0], items.at(-1));
+import {categorizeResponsibilities,responsibilityActivities,filterResponsibilities,responsibilityCoverage,responsibilitySummary} from '../r4-activities.mjs';
+test('five work areas retain all 31 roles without mutating saved categories or assignments',()=>{
+ const copy=JSON.parse(fs.readFileSync(new URL('../deployment/r4-point-form.json',import.meta.url),'utf8'));
+ const items=copy.map((role,i)=>({title:role.title,category:'Legacy category',lead:i%2?'Nikki':'',duties:role.points.join('\n')}));
+ const before=structuredClone(items),groups=categorizeResponsibilities(items);
+ assert.deepEqual(groups.map(g=>g.name),responsibilityActivities.map(a=>a.name));
+ const flattened=groups.flatMap(g=>g.items);assert.equal(flattened.length,31);
+ items.forEach(item=>assert.equal(flattened.filter(row=>row===item).length,1));assert.deepEqual(items,before);
+ assert.ok(groups.find(g=>g.name==='Trains & Rewards').items.some(i=>i.title==='Reward policy & fairness'));
+ assert.ok(groups.find(g=>g.name==='Alliance Development').items.some(i=>i.title==='Season preparation — mechanics & training'));
+ assert.ok(groups.find(g=>g.name==='Battles & Events').items.some(i=>i.title==='Season preparation — war & SvS strategy'));
 });
-
-test('saved categories override title inference and custom groups retain every row',async()=>{
- const {categorizeResponsibilities}=await import('../r4-responsibilities.mjs');
- const items=[{title:'Alliance Trains',category:'Member rewards'},{title:'Zombie Siege',category:'Member rewards'},{title:'Desert Storm'}];
+test('explicit work areas override inference; custom and legacy categories remain searchable',()=>{
+ const items=[{title:'Alliance Trains',category:'Alliance Development'},{title:'Zombie Siege',category:'Member rewards'},{title:'Custom role',category:'Special projects'}];
  const groups=categorizeResponsibilities(items);
- assert.deepEqual(groups.find(g=>g.name==='Member rewards').items,items.slice(0,2));
- assert.equal(groups.find(g=>g.name==='PvP & competitive events').items[0],items[2]);
- assert.equal(groups.flatMap(g=>g.items).length,3);
+ assert.deepEqual(groups.find(g=>g.name==='Alliance Development').items,[items[0],items[2]]);
+ assert.equal(groups.find(g=>g.name==='Battles & Events').items[0],items[1]);
+ assert.deepEqual(filterResponsibilities(items,'special projects'),[items[2]]);
+ assert.deepEqual(filterResponsibilities(items,'battles'),[items[1]]);
+});
+test('coverage and combined search expose only roles needing a primary contact',()=>{
+ const items=[{title:'Train',lead:' Nikki ',backup:'Sam'},{title:'Storm',lead:' ',backup:'Sam',duties:'Prepare rosters'},{title:'Research'}];
+ assert.deepEqual(responsibilityCoverage(items),{total:3,assigned:1,unassigned:2});
+ assert.deepEqual(filterResponsibilities(items,'sam',true),[items[1]]);
+ assert.deepEqual(filterResponsibilities(items,'prepare'),[items[1]]);
+ assert.deepEqual(filterResponsibilities(items,'unknown'),[]);
+ assert.deepEqual(filterResponsibilities([],''),[]);
+ assert.equal(responsibilitySummary({duties:'- Plan the train.\n- Save it.\n\nDetails:\nLong notes.'}),'Plan the train.');
 });
 
 import {parseResponsibilityDuties} from '../r4-duty-format.mjs';
