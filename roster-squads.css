@@ -1,6 +1,6 @@
 /* Each squad has its own compact, aligned roster column. */
 body.hub-page #directory-results .member-list-table .member-squad-cell{width:94px;min-width:94px;text-align:center;vertical-align:middle}
-.roster-squad-pill{display:inline-flex;align-items:center;gap:6px;min-width:78px;min-height:28px;padding:4px 8px;border:1px solid var(--hub-cyan,#07565B);border-radius:999px;background:var(--hub-cyan,#07565B);color:var(--hub-panel,#FFF8E8);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
+.roster-squad-pill{display:inline-flex;align-items:center;gap:6px;min-width:78px;min-height:28px;padding:4px 8px;border:1px solid var(--hub-cyan,#07565B);border-radius:999px;background:var(--hub-cyan,#07565B);color:var(--portal-on-primary,var(--hub-panel,#FFF8E8));white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
 .roster-squad-pill svg,.roster-squad-legend svg{width:16px;height:16px;flex:none}
 .roster-squad-pill strong{font-size:12px;font-weight:700;margin-left:auto}
 .roster-squad-pill[data-type=aircraft]{background:var(--portal-surface,#E9A62B);border-color:var(--portal-border,#805411);color:var(--hub-text,#392C23)}

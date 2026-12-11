@@ -1,5 +1,5 @@
 import {esc} from './storm-core.js';
-import {serverDate} from './shop-calendar-core.js';
+import {serverDate} from './shop-calendar-core.js?v=portal-theme-1';
 import {activeBench} from './storm-participation.js';
 export function createPenaltyManager({call,getPlayers,onChange}){
  let rows=[],record=null,dialog=null,editing=null,message='',busy=false,page=0;

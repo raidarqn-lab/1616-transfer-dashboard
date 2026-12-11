@@ -31,7 +31,7 @@ import {assessCandidates} from './match-confidence.js?v=workflow-20261003';
 const renderSeasonHistory=async(...args)=>(await import('./season-events.js?v=portal-theme-1')).renderSeasonHistory(...args);
 import {loadTiers,tierOf,powerOf} from './season-events-core.js?v=20260930';
 import {allianceGroup,allianceGroups,correctAlliance} from './nova-review-alliances.js?v=set-20260929';
-const loadStormHistory=async(...args)=>(await import('./storm-profile.js?v=away-dropdowns-20261206')).loadStormHistory(...args);
+const loadStormHistory=async(...args)=>(await import('./storm-profile.js?v=portal-theme-1')).loadStormHistory(...args);
 const loadTrainHistory=async(...args)=>(await import('./train-history.js?v=portal-theme-1')).loadTrainHistory(...args);
 const renderReports=async(...args)=>(await import('./player-reports.js?v=away-dropdowns-20261206')).renderReports(...args);
 import {user} from './live-session.js?v=shared-1';

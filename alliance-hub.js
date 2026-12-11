@@ -12,7 +12,7 @@ import {createWebsiteProfile} from './website-profile.js?v=portal-theme-1';
 import './site-tutorial.js?v=portal-theme-1';
 import {setupTrains} from './train-dashboard.js?v=portal-theme-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
-import {setupLeaderInvitations} from './leader-invitations.js?v=individual-20260927';
+import {setupLeaderInvitations} from './leader-invitations.js?v=portal-theme-1';
 import {setupManualAccounts} from './manual-accounts-ui.js?v=loading-1';
 import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=repeat-editor-20260927';
 import {user} from './live-session.js?v=shared-1';
@@ -35,7 +35,7 @@ function registerFeature(view,exportName,load,anchor,position){
   sections.splice(sections.indexOf(placeholder),1,actual);placeholder.replaceWith(actual);actual.hidden=location.hash!=='#'+view;
  }));
 }
-registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=shop-inline-20260928'),'events','after');
+registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=portal-theme-1'),'events','after');
 registerFeature('storm','setupStorm',()=>import('./storm-planner.js?v=portal-theme-1'),'vs','after');
 registerFeature('pvp','setupPvpEventsBeta',()=>import('./pvp-events-beta.mjs?v=portal-theme-1'),'storm','after');
 registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=portal-theme-1'),'events','before');

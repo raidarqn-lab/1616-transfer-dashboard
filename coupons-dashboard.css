@@ -7,7 +7,7 @@ body.hub-page .coupon-header>div>span{font-size:13px;color:var(--coupon-muted)}
 body.hub-page .coupon-header .coupon-refresh{min-height:36px;height:36px;padding:7px 14px;border:1px solid var(--coupon-border);border-radius:8px;background:var(--coupon-cream);color:var(--coupon-teal);font-family:inherit;font-size:13px;line-height:1.2;font-weight:600;box-shadow:none}
 body.hub-page .coupon-summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-bottom:18px}
 body.hub-page .coupon-summary>section{padding:18px 20px;border:1px solid var(--coupon-border);border-radius:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
-body.hub-page .coupon-summary .coupon-total-gifts{background:var(--coupon-teal);color:var(--coupon-cream);border-color:var(--coupon-teal)}
+body.hub-page .coupon-summary .coupon-total-gifts{background:var(--coupon-teal);color:var(--portal-on-primary,var(--coupon-cream));border-color:var(--coupon-teal)}
 body.hub-page .coupon-summary .coupon-total-balance{background:var(--coupon-cream);color:var(--coupon-teal)}
 body.hub-page .coupon-summary small{font-size:13px;font-weight:600;color:inherit}
 body.hub-page .coupon-summary strong{font-size:36px;line-height:1.15;font-weight:700;color:inherit;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -22,7 +22,7 @@ body.hub-page .coupon-load-status{margin:8px 0 12px;font-size:12px;color:var(--c
 body.hub-page .coupon-table-wrap{border:1px solid var(--coupon-border);border-radius:12px;overflow:auto;background:var(--coupon-cream)}
 body.hub-page .coupon-table{border-collapse:collapse;width:100%;font-size:13px;color:var(--coupon-text)}
 body.hub-page .coupon-table :is(th,td){padding:10px 14px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--portal-border,#e8d8b9)}
-body.hub-page .coupon-table th{padding-top:0;padding-bottom:0;background:var(--coupon-teal);color:var(--coupon-cream)}
+body.hub-page .coupon-table th{padding-top:0;padding-bottom:0;background:var(--coupon-teal);color:var(--portal-on-primary,var(--coupon-cream))}
 body.hub-page .coupon-table th:not(:first-child){white-space:nowrap}
 body.hub-page .coupon-table tr:last-child td{border-bottom:0}
 body.hub-page .coupon-table th .coupon-sort{min-height:42px;height:auto;padding:10px 0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-weight:600;box-shadow:none;display:flex;align-items:center;gap:7px;white-space:nowrap}

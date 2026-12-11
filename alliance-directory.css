@@ -17,7 +17,7 @@ body.hub-page .member-list-controls .member-search,.responsibility-directory-con
 .member-list-controls .roster-controls{margin:0;gap:2px;padding:3px;border:1px solid var(--hub-border);border-radius:6px;background:var(--hub-panel)}
 body.hub-page .member-list-controls .roster-controls button,.responsibility-view-switch button{padding:6px 9px;min-height:28px;font-size:11px;border:0;border-radius:4px;background:transparent;white-space:nowrap}
 body.hub-page .member-list-controls .roster-controls button.active,
-body.hub-page .responsibility-view-switch button[aria-pressed="true"]{background:var(--hub-cyan);color:var(--portal-accent,#03222B);box-shadow:none}
+body.hub-page .responsibility-view-switch button[aria-pressed="true"]{background:var(--hub-cyan);color:var(--portal-on-primary,#03222B);box-shadow:none}
 body.hub-page .member-list-controls select{height:32px;font-size:12px;border:1px solid var(--portal-border,#425A82);padding:4px 6px;border-radius:5px;background:var(--hub-panel);color:var(--hub-text);max-width:140px}
 .member-list-controls label{gap:5px;white-space:nowrap}
 .member-directory-card .records-table-wrap{border:0;overflow-x:auto;border-radius:0}
@@ -49,7 +49,7 @@ body.hub-page .responsibilities-heading h2{grid-column:1;grid-row:1}
 .responsibility-status{margin:6px 0 12px;min-height:0;font-size:11px}
 .responsibility-directory-controls{justify-content:flex-start}
 .responsibility-view-switch{gap:2px;border:1px solid var(--hub-border);border-radius:6px;padding:3px;background:var(--hub-panel)}
-.responsibility-directory-controls [data-edit]{margin-left:auto;background:var(--hub-cyan);color:var(--hub-panel);border:0;min-height:32px;padding:7px 11px;font-weight:600}
+.responsibility-directory-controls [data-edit]{margin-left:auto;background:var(--hub-cyan);color:var(--portal-on-primary,var(--hub-panel));border:0;min-height:32px;padding:7px 11px;font-weight:600}
 body.hub-page .responsibility-directory-table th:first-child{width:54%}
 body.hub-page .responsibility-directory-table th:nth-child(2),body.hub-page .responsibility-directory-table th:nth-child(3){width:23%}
 body.hub-page .responsibility-directory-table td{padding:9px 12px;border:0;border-bottom:1px solid var(--hub-border);vertical-align:middle;height:43px;font-size:12px}
@@ -76,7 +76,7 @@ body.hub-page main:has(>.responsibilities:not([hidden]))>#hub-access-status:empt
 
 body.hub-page #directory-results .member-list-table td .member-identity{display:inline-flex;align-items:center;gap:9px}
 body.hub-page #directory-results .member-list-table td .member-monogram{display:inline-flex;align-items:center;justify-content:center}
-body.hub-page .responsibilities .responsibility-directory-controls [data-edit]{background:var(--hub-cyan);color:var(--portal-accent,#03222B)}
+body.hub-page .responsibilities .responsibility-directory-controls [data-edit]{background:var(--hub-cyan);color:var(--portal-on-primary,#03222B)}
 
 body.hub-page #directory-results .member-list-table .member-rank-select{width:58px;min-height:28px;height:28px;margin:0;padding:3px 5px;border:1px solid var(--portal-border,#425A82);border-radius:4px;background:var(--portal-input,#19294B);color:var(--portal-accent,#C7DCFF);font:600 11px/1.2 system-ui,sans-serif;cursor:pointer}
 body.hub-page #directory-results .member-list-table .member-rank-select:is([data-rank="R4"],[data-rank="R5"]){color:var(--hub-cyan);border-color:var(--portal-border,#30496E);background:var(--portal-input,#14384D)}

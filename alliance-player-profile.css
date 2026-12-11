@@ -120,7 +120,7 @@ body.hub-page #directory-profile .report-chart-section {padding: 16px !important
 body.hub-page #directory-profile .report-chart-section h3 {color: var(--player-text) !important; font-size: 15px !important;}
 body.hub-page #directory-profile .report-chart-section > p:first-of-type {background: var(--player-raised); color: var(--player-text);}
 body.hub-page #directory-profile .report-chart-section > p:nth-of-type(2) {color: var(--player-muted);}
-body.hub-page #directory-profile .report-exports button:first-child {background: var(--player-cyan) !important; color: var(--portal-accent,#03222b) !important; border-color: var(--player-cyan) !important;}
+body.hub-page #directory-profile .report-exports button:first-child {background: var(--player-cyan) !important; color:var(--portal-on-primary,#03222b) !important; border-color: var(--player-cyan) !important;}
 @media(max-width:760px) {
   body.hub-page #directory-profile .player-layout {grid-template-columns: 1fr; min-height: 0;}
   body.hub-page #directory-profile .player-tabs[role=tablist] {border-right: 0; border-bottom: 1px solid var(--player-line); padding: 8px;}
