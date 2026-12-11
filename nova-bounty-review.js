@@ -15,7 +15,7 @@ import {isNvSPMember,searchDonationPlayers,scopeDonationRows} from './donation-r
 import {openVsPlayerPicker} from './vs-player-picker.mjs?v=weekly-retention-1';
 import {loadPlayerSquads,fetchPlayerPassport,fetchRosterPassport} from './player-squads.js?v=shared-stats-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
-import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=loading-1';
+import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=roster-photos-20261211';
 import {membershipLabels} from './player-membership.js?v=20261004';
 const renderPlayerContributions=async(...args)=>(await import('./season-contributions.js?v=season-tabs-20261206')).renderPlayerContributions(...args);
 import {renderScreenshotLaneEvidence} from './screenshot-lanes.js?v=lanes-20261004';
