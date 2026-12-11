@@ -1,0 +1,20 @@
+name: Win Win export checks
+on:
+  pull_request:
+    paths:
+      - 'win-win*'
+      - 'tests/win-win*'
+      - '.github/workflows/win-win-exports.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/win-win-export.test.mjs tests/win-win-dashboard.test.mjs
+      - run: node --check win-win-export.mjs && node --check win-win.js && git diff --check
