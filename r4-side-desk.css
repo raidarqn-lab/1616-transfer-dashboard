@@ -88,3 +88,9 @@ body.hub-page .responsibilities .responsibility-long-notes>summary{font-size:11p
 body.hub-page .responsibilities .responsibility-long-notes>summary:focus-visible{outline:2px solid #07565b;outline-offset:3px;border-radius:3px;}
 body.hub-page .responsibilities .responsibility-long-notes[open]>summary{margin-bottom:10px;}
 body.hub-page .responsibilities .responsibility-read-notes .responsibility-duty-content{padding:0 0 8px;}
+body.hub-page .responsibilities .responsibility-related{border-top:1px solid #e2d5bd;margin-top:16px;padding-top:12px;}
+body.hub-page .responsibilities .responsibility-related h4{font-size:10px!important;letter-spacing:.08em;margin:0 0 8px;text-transform:uppercase;color:#71644f;}
+body.hub-page .responsibilities .responsibility-related>div{display:flex;flex-wrap:wrap;gap:7px;}
+body.hub-page .responsibilities .responsibility-related a{display:inline-flex;align-items:center;min-height:32px;padding:7px 9px;border:1px solid #c5d4c0;border-radius:7px;background:#edf3e8;color:#07565b!important;font-size:11px!important;font-weight:600;line-height:1.35;text-decoration:none;overflow-wrap:anywhere;}
+body.hub-page .responsibilities .responsibility-related a:hover{background:#dfeadc;border-color:#8fac95;}
+body.hub-page .responsibilities .responsibility-related a:focus-visible{outline:2px solid #07565b;outline-offset:3px;}

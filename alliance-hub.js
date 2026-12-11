@@ -1,3 +1,4 @@
+import {hubNavigation} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader} from './hub-feature-loader.mjs?v=1';
 import {setupCoupons} from './coupons-dashboard.mjs?v=shared-stats-1';
 import {fetchRosterPassport} from './player-squads.js?v=shared-stats-1';
@@ -9,7 +10,7 @@ import {setupRecruitmentWaitlist} from './recruitment-waitlist.mjs?v=manual-2026
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=avatars-20260928';
 import './site-tutorial.js?v=score-desk-3';
-import {setupTrains} from './train-dashboard.js?v=attendance-feedback-1';
+import {setupTrains} from './train-dashboard.js?v=r4-links-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupLeaderInvitations} from './leader-invitations.js?v=individual-20260927';
 import {setupManualAccounts} from './manual-accounts-ui.js?v=loading-1';
@@ -27,7 +28,7 @@ function registerFeature(view,exportName,load,anchor,position){
  const placeholder=document.createElement('section');placeholder.className='hub-section';placeholder.dataset.section=view;placeholder.hidden=true;
  const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Opening this section…';placeholder.append(message);document.querySelector('main>footer').before(placeholder);
  lazyFeatures.set(view,createFeatureLoader(load,module=>{
-  module[exportName]({call:hubCall});
+  module[exportName]({call:hubCall,openArea:(view,options)=>show(view,options)});
   document.querySelectorAll('[data-hub-view="'+view+'"]').forEach(node=>{if(node!==button)node.remove();});
   const actual=[...document.querySelectorAll('[data-section="'+view+'"]')].find(node=>node!==placeholder);
   if(!actual)throw Error('This section could not be opened.');
@@ -50,28 +51,7 @@ duelNav.after(donationsNav);
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
 // Shared sidebar labels and icons keep every section consistent.
-const hubNavigation={
- coupons:['Coupons','<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Z"/><path d="M9 6v2m0 3v2m0 3v2m4-6h4"/>'],
- winwin:['Win Win Pairings','<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M1 21v-3a6 6 0 0 1 12 0v3m-2-9a6 6 0 0 1 12 6v3M8 17l3 3 5-6"/>'],
- home:['R4 Announcements','<path d="m3 10 13-5v14L3 14Z"/><path d="m6 15 1 6h3l-1-5M20 9l2-1m-2 5h2m-2 4 2 1"/>'],
- records:['All Players','<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/>'],
- roster:['NvSP Roster','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/>'],
- responsibilities:['R4 Responsibilities','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/>'],
- recruitment:['Recruitment Waitlist','<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m3-15v6m-3-3h6"/>'],
- donations:['Alliance Donations','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 4 16 4 16 0V5M4 11v6c0 4 16 4 16 0v-6M8 9v3m8-3v3M8 15v3m8-3v3"/>'],
- vs:['Alliance Duel / VS','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5m-5 0 5-1-1 5M3 16l5 5m8-18 5 5"/>'],
- storm:['Desert Storm','<path d="M3 3h18M5 7h14M7 11h10M9 15h6m-4 4h3l-2 3"/>'],
- pvp:['PvP Events (Beta)','<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6m-3 3 4 4m-1 1 2-2M9.5 6.5 6 3m3 3 3.5 3.5"/>'],
- trains:['Trains','<rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 10h14M12 2v8M8 18l-3 4m11-4 3 4M7 21h10"/><circle cx="8.5" cy="14" r=".75"/><circle cx="15.5" cy="14" r=".75"/>'],
- season:['Season Events','<path d="M5 22V3m0 1h14l-3 5 3 5H5"/>'],
- contributions:['Season Contributions','<path d="M12 22v-9M12 17C5 17 3 13 3 8c6 0 9 3 9 9Zm0-4c0-6 3-9 9-9 0 6-3 9-9 9Z"/>'],
- review:['End of Season Review','<path d="M4 3v18h17M8 17v-4m5 4V9m5 8V5"/><path d="m7 8 4-3 3 1 5-4"/>'],
- events:['Events','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h2m4 0h2m-8 3h2"/>'],
- shop:['Shop Calendar','<path d="m3 9 2-6h14l2 6M4 13v8h16v-8M9 21v-7h6v7"/><path d="M3 9v1a3 3 0 0 0 6 0V9m0 0v1a3 3 0 0 0 6 0V9m0 0v1a3 3 0 0 0 6 0V9M3 9h18"/>'],
- announcements:['Member Announcements','<path d="M20 4H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3v4l5-4h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M7 9h10M7 13h6"/>'],
- guidelines:['Alliance Guidelines','<path d="M12 5v16M12 5C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 1Z"/><path d="M5 8h4m6 0h4M5 12h4m6 0h4"/>'],
- admin:['Admin','<path d="M4 3v6m0 4v8M12 3v12m0 4v2M20 3v2m0 4v12"/><circle cx="4" cy="11" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="20" cy="7" r="2"/>']
-};
+
 for(const button of nav){
  const item=hubNavigation[button.dataset.hubView];if(!item)continue;
  const [label,icon]=item;
@@ -91,7 +71,7 @@ function setStatus(message,error=false){const node=$('hub-admin-status');node.te
 function signInUrl(){return './sign-in.html?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);}
 function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-in';box.innerHTML='<h1>Welcome to the Alliance Hub</h1><p>Sign in with your leadership username and password, or Google account.</p><a class="hub-sign-in-button">Sign in to Alliance Hub →</a><small>You’ll return to this page after signing in.</small>';box.querySelector('a').href=signInUrl();$('hub-identity').textContent='Not signed in';$('hub-role-name').textContent='Sign-in required';nav.forEach(button=>button.hidden=true);}
 let viewRequest=0;
-async function show(view){
+async function show(view,options={}){
  const request=++viewRequest;
  if(view==='bounties'||view==='score-review')view='vs';
  if(!user){location.href=signInUrl();return;}
@@ -120,7 +100,7 @@ async function show(view){
  if(view==='storm')window.dispatchEvent(new Event('nova-storm-open'));
  if(view==='winwin')window.dispatchEvent(new Event('nova-winwin-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
- if(view==='trains')window.dispatchEvent(new Event('nova-trains-open'));
+ if(view==='trains')window.dispatchEvent(new CustomEvent('nova-trains-open',{detail:{tab:options.tab}}));
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));
  if(view==='admin'){loadStaff();window.dispatchEvent(new Event('nova-initiatives-open'));}
  if(view==='events'||view==='announcements')loadContent();

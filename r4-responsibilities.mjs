@@ -1,3 +1,4 @@
+import {renderResponsibilityLinks} from './r4-role-links.mjs?v=1';
 import {renderResponsibilityDuties} from './r4-duty-format.mjs?v=1';
 import {loadR3Plus, isR3Plus, r3PlusBadge, populateAssignmentSelect} from './r3-plus.mjs?v=r3-pill-20261206';
 import {renderResponsibilityDesk} from './r4-side-desk.mjs?v=point-form-1';
@@ -41,7 +42,7 @@ export function categorizeResponsibilities(items) {
   return groups.filter(group => group.items.length).map(({name, items}) => ({name, items}));
 }
 
-export function setupResponsibilities({call}) {
+export function setupResponsibilities({call,openArea}) {
   const nav = document.createElement('button'); nav.type = 'button'; nav.dataset.hubView = 'responsibilities'; nav.title = 'R4 responsibilities'; nav.setAttribute('aria-label', 'R4 responsibilities');
   nav.innerHTML = '<svg aria-hidden="true"><use href="#shield"></use></svg><span>R4 responsibilities</span>';
   document.querySelector('[data-hub-view="roster"]').after(nav);
@@ -142,6 +143,7 @@ export function setupResponsibilities({call}) {
     details.append(element('summary', item.title));
     if (item.cadence) details.append(element('p', `When: ${item.cadence}`, 'responsibility-cadence'));
     details.append(renderResponsibilityDuties(item.duties));
+    const related=renderResponsibilityLinks(item.title,{openArea});if(related)details.append(related);
     return details;
   }
   function drawDirectory() {
@@ -154,7 +156,7 @@ export function setupResponsibilities({call}) {
     if (view === 'responsibility') {
       renderResponsibilityDesk({
         directory, groups: categorizeResponsibilities(items), selectedCategory,
-        selectedTitle: selectedItem?.title, memberIdentity: assignmentIdentity,
+        selectedTitle: selectedItem?.title, memberIdentity: assignmentIdentity, openArea,
         onSelect: (category, item) => {selectedCategory = category; selectedItem = item;}
       });
     } else {

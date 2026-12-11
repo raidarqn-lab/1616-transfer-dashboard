@@ -1,3 +1,4 @@
+import {renderResponsibilityLinks} from './r4-role-links.mjs?v=1';
 import {renderResponsibilityDuties} from './r4-duty-format.mjs?v=1';
 // Read-only directory navigation. Assignment editing and persistence stay in the board module.
 const categorySymbols = ['shield', 'layers', 'shield', 'megaphone', 'calendar', 'target', 'train', 'layers', 'layers'];
@@ -12,7 +13,7 @@ function categoryIcon(name) {
   const wrap = el('span', undefined, 'responsibility-desk-icon'); wrap.append(icon); return wrap;
 }
 
-export function renderResponsibilityDesk({directory, groups, selectedCategory, selectedTitle, memberIdentity, onSelect}) {
+export function renderResponsibilityDesk({directory, groups, selectedCategory, selectedTitle, memberIdentity, onSelect, openArea}) {
   const layout = el('div', undefined, 'responsibility-side-desk');
   const nav = el('nav', undefined, 'responsibility-desk-nav'); nav.setAttribute('aria-label', 'Responsibility categories');
   const list = el('section', undefined, 'responsibility-desk-list'); list.id = 'responsibility-desk-list';
@@ -34,6 +35,7 @@ export function renderResponsibilityDesk({directory, groups, selectedCategory, s
     const contact = el('div', undefined, 'responsibility-desk-contact'); contact.append(el('span', 'Talk to', 'responsibility-desk-label'));
     contact.append(item.lead?.trim() ? memberIdentity(item.lead) : el('strong', 'Unassigned', 'responsibility-desk-unassigned'));
     content.append(top, title, contact, el('h4', 'What they handle'), renderResponsibilityDuties(item.duties));
+    const related=renderResponsibilityLinks(item.title,{openArea});if(related)content.append(related);
     if (item.cadence) content.append(el('h4', 'When'), el('p', item.cadence));
     const backup = el('div', undefined, 'responsibility-desk-backup'); backup.append(el('span', 'Backup contact'), el('strong', item.backup?.trim() || 'Unassigned'));content.append(backup);detail.append(content);
     if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) content.classList.add('is-entering');
