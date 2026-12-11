@@ -146,13 +146,15 @@ export function setupTrains({call}){
  }
  async function persistAttendance(update,confirmation,focusSelector){
   if(busy)return;busy=true;const controls=[...root.querySelectorAll('button,input,select,textarea')].map(node=>({node,disabled:node.disabled}));controls.forEach(({node})=>node.disabled=true);
+  const trigger=root.querySelector(focusSelector),label=trigger?.textContent,accessibleLabel=trigger?.getAttribute('aria-label'),hint=trigger?.nextElementSibling,hintText=hint?.textContent;
+  if(trigger){trigger.textContent='Saving…';trigger.setAttribute('aria-label','Saving attendance…');trigger.setAttribute('aria-busy','true');}if(hint)hint.textContent='Please wait for confirmation';
   announce('Saving attendance…');
   try{
    const result=await call({action:'train-save',week,revision:data.revision,...update});
    acceptResult(result);paint();announce(confirmation+' Saved to the published schedule and history.');
    const focus=root.querySelector(focusSelector);if(focus&&!focus.disabled)focus.focus();else {message.tabIndex=-1;message.focus();}
-  }catch(error){announce(error.message.replace(/\.?$/,'.')+' Attendance was not confirmed; reload before retrying.',true);}
-  finally{busy=false;controls.forEach(({node,disabled})=>node.disabled=disabled);}
+  }catch(error){announce(error.message.replace(/\.?$/,'.')+' Attendance was not confirmed; reload before retrying.',true);message.tabIndex=-1;message.focus();}
+  finally{busy=false;controls.forEach(({node,disabled})=>node.disabled=disabled);if(trigger?.isConnected){trigger.textContent=label;trigger.removeAttribute('aria-busy');if(accessibleLabel===null)trigger.removeAttribute('aria-label');else trigger.setAttribute('aria-label',accessibleLabel);if(hint)hint.textContent=hintText;}}
  }
  function recalculateVs(){
   const row=draft.rows.find(r=>r.day===0&&r.slot===1);row.playerKey='';row.name='';row.reason='';row.status='scheduled';delete row.selectionSource;
