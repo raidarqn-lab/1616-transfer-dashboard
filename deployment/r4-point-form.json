@@ -1,0 +1,347 @@
+[
+  {
+    "title": "Alliance morale & activities",
+    "points": [
+      "Plan optional themes, introductions, contests and celebrations.",
+      "Make activities accessible across languages, time zones and budgets.",
+      "Agree dates and prizes with event leads and Daily Reminders.",
+      "Celebrate achievements, gather feedback and check in with members."
+    ],
+    "beforeHash": "39574ddc0a5753033593ed96c4653cda",
+    "afterHash": "c24e1e3d8c03d319bc9ee1e9cf79b450"
+  },
+  {
+    "title": "Recruitment — internal (1616)",
+    "points": [
+      "Track alliance openings and player placement needs within 1616.",
+      "Match players by goals, activity, language and event availability.",
+      "Agree moves with the player and relevant alliance leaders.",
+      "Confirm space, then hand arrivals over to onboarding and event leads."
+    ],
+    "beforeHash": "fc0f1fcda093c76880e2ea862ff39f7b",
+    "afterHash": "89a50d58fab4763332d6985ea32f498d"
+  },
+  {
+    "title": "Recruitment — external",
+    "points": [
+      "Build relationships with players and groups on other servers.",
+      "Explain 1616 and assess each prospect’s goals, availability and fit.",
+      "Keep prospect notes, interest levels and next steps current.",
+      "Refer candidates to Transfer Planning; promise only confirmed places."
+    ],
+    "beforeHash": "0a45c55a096aa54f2003dda1bf6a4d6a",
+    "afterHash": "72e8329c5f213ee614250e71595361dc"
+  },
+  {
+    "title": "Canyon Storm & Desert Storm",
+    "points": [
+      "Collect availability, register teams and arrange substitutes.",
+      "Publish balanced teams, individual roles and map objectives.",
+      "Confirm a battle caller, communication channel and any partner-alliance coordination.",
+      "Brief players and manage replacements during the event.",
+      "Record attendance and lessons for the next battle."
+    ],
+    "beforeHash": "a7c02895b68f94e19634a20e98eaa07a",
+    "afterHash": "9fa9a57927b407e8b159826557d226db"
+  },
+  {
+    "title": "Alliance Trains",
+    "points": [
+      "Publish the weekly Awards, Rotation and Purchased train schedule.",
+      "Confirm conductors, backups and any VIP or defender selections.",
+      "Apply the cooldown only to Awards trains; Rotation trains do not affect it.",
+      "Monday Rotation is the custom-selected Golden Hammer Award; keep the winner’s regular rotation turn.",
+      "Send boarding reminders and record completed or missed turns."
+    ],
+    "beforeHash": "aa4f72e91765845780a90bc746be547f",
+    "afterHash": "2073bde4b12e330b2960a7360a3659f5"
+  },
+  {
+    "title": "Daily Alliance Reminders",
+    "points": [
+      "Collect confirmed plans from each event and responsibility lead.",
+      "Publish one short daily briefing with server times, deadlines and links.",
+      "Include events, VS priorities, sign-ups and preparation actions.",
+      "Communicate urgent changes and keep Hub, alliance and Discord messages consistent.",
+      "Remove outdated instructions."
+    ],
+    "beforeHash": "5a4205e6d8f2bb3f11df5683c9605552",
+    "afterHash": "76942df15146d18ce86c1dd4384a07b6"
+  },
+  {
+    "title": "MG / Alliance Exercise",
+    "points": [
+      "Confirm the event version, difficulty, start time and backup officer.",
+      "Explain preparation, positioning and how to start or join rallies.",
+      "Coordinate rally participation during the exercise.",
+      "Review turnout, completion and rewards; adjust the next plan.",
+      "Send confirmed timing and instructions to Daily Reminders."
+    ],
+    "beforeHash": "286b8a354c3f569c2f9e5c0fd48bf525",
+    "afterHash": "b5a83ff7924606a441a80bc5b5247854"
+  },
+  {
+    "title": "Zombie Siege",
+    "points": [
+      "Choose an agreed start time and suitable difficulty.",
+      "Check readiness, warn members and arrange officer cover.",
+      "Explain base defence and reinforcement arrangements.",
+      "Coordinate support during the waves.",
+      "Review results and improve the next siege’s preparation."
+    ],
+    "beforeHash": "41431ee02091c8c9c219952b588be1b9",
+    "afterHash": "628610ba840d00056760541b1606fead"
+  },
+  {
+    "title": "Season preparation — mechanics & training",
+    "points": [
+      "Explain season mechanics and practical progression priorities.",
+      "Create concise guides, graphics, FAQs and training sessions.",
+      "Check information against features available on 1616; label unconfirmed guidance.",
+      "Align teaching with war and map plans.",
+      "Answer questions and update or retire outdated guidance."
+    ],
+    "beforeHash": "d04b0727c6371662e8f9d9eaa532a3a5",
+    "afterHash": "5d01ab6589cd0f798e350c0cd6d61402"
+  },
+  {
+    "title": "Season preparation — war & SvS strategy",
+    "points": [
+      "Assess opposition, availability, squad strength, resources and leadership coverage.",
+      "Agree combat objectives, command roles and fallback plans with R5 and server leaders.",
+      "Give strategic objectives to Map Planning and readiness requirements to the SvS lead.",
+      "Review the strategy at major milestones and as conditions change."
+    ],
+    "beforeHash": "ae126ab8553546f71cfd6ac5fe4f3aa5",
+    "afterHash": "ae3dda912c53ffe5669f4e22f7c200d7"
+  },
+  {
+    "title": "Season preparation — map planning",
+    "points": [
+      "Track territory, access requirements, unlock timings and priority objectives.",
+      "Plan routes, staging areas and fallback locations.",
+      "Agree boundaries and routes with allied leadership.",
+      "Maintain one clearly dated map.",
+      "Share coordinates, deadlines and dependencies; update the plan when conditions change."
+    ],
+    "beforeHash": "a90c7a2767ed6ba8e3b1a4ff0ec95cb7",
+    "afterHash": "00c3b95fdf74854dff0bdfa583f81b5f"
+  },
+  {
+    "title": "SvS planning — Warzone coordination",
+    "points": [
+      "Agree each cycle’s objectives and plan with authorised 1616 leadership.",
+      "Confirm availability, rally and defence coverage, staging and timings.",
+      "Align participating alliances and communication channels.",
+      "Identify live callers and publish one confirmed plan.",
+      "Record commitments and outcomes; escalate diplomatic decisions for approval."
+    ],
+    "beforeHash": "73c63ae3dca949e5b4143779fd87c24f",
+    "afterHash": "35c2bc57e6567bd0dd13a5661d98ed15"
+  },
+  {
+    "title": "Alliance performance — data",
+    "points": [
+      "Maintain agreed VS, attendance, donation and progression records.",
+      "Record each source, reporting period and collection date.",
+      "Reconcile name changes and roster moves.",
+      "Flag missing or uncertain data; do not treat it as zero.",
+      "Record relevant absences and saving plans, correct errors and hand clean data to Analysis."
+    ],
+    "beforeHash": "99efa47331104ac6aa4bbe927f85a012",
+    "afterHash": "fa664e4675e59b06d70bee1325871806"
+  },
+  {
+    "title": "Alliance performance — analysis",
+    "points": [
+      "Review trends across multiple events and agreed alliance goals.",
+      "Account for participation opportunities, roles, absences and saving plans.",
+      "Identify recognition, support and leadership-review needs.",
+      "Present evidence and its limits to R5 and the relevant leads.",
+      "Avoid judging a member from one score or power figure."
+    ],
+    "beforeHash": "c15d002e3eb0696f593860c8d771cc8c",
+    "afterHash": "d0abffb7067528fc94713c459b207ba7"
+  },
+  {
+    "title": "Alliance performance — rank changes",
+    "points": [
+      "Review evidence and member circumstances against agreed criteria.",
+      "Prepare proposed changes with reasons and effective dates.",
+      "Record the required leadership approval.",
+      "Communicate approved changes and align game ranks with roster records.",
+      "Resolve questions and errors; do not make automatic changes from a threshold alone."
+    ],
+    "beforeHash": "cc4100d11f762442d47530fcdfc81a8d",
+    "afterHash": "0bac50a0c9f10fbd648f279a93a30a56"
+  },
+  {
+    "title": "Alliance performance — cut communications",
+    "points": [
+      "Act only after leadership approves a departure or move.",
+      "Speak privately and explain the decision, timing and next steps respectfully.",
+      "Discuss a suitable 1616 placement where available.",
+      "Coordinate with R5, Internal Recruitment and the roster owner.",
+      "Keep sensitive details private and refer disputed facts back for review."
+    ],
+    "beforeHash": "097bd942e79874191e0b4f45b1fffa0b",
+    "afterHash": "22e1b4aafd61f72e70607a2468f8ce14"
+  },
+  {
+    "title": "VS strategy & tracking",
+    "points": [
+      "Assess the opponent and alliance resources for each matchup.",
+      "Agree when to push or save with leadership.",
+      "Publish daily priorities, targets and scoring-stage preparation.",
+      "Track progress and communicate changes early.",
+      "Align spending with season and SvS goals; pass results and context to Performance."
+    ],
+    "beforeHash": "be7643e9c098d62a81add3fe7514c960",
+    "afterHash": "9d30d7a572394f5e286c3bc9b867bfa8"
+  },
+  {
+    "title": "Meteorite planning",
+    "points": [
+      "Check the countdown, server grouping and current event rules.",
+      "Confirm rounds, meeting locations, gathering roles and combat roles.",
+      "Coordinate allied assignments and avoid conflicts.",
+      "Explain positioning, collection, combat exposure and fallback instructions.",
+      "Keep live calls clear and review results before the next round."
+    ],
+    "beforeHash": "1abc6c24f010f79b0ecb6b27a8f9333e",
+    "afterHash": "92c40f3899b74c6845a647c6bff27ed9"
+  },
+  {
+    "title": "Transfer Planning Lead",
+    "points": [
+      "Consolidate candidates and review alliance and server capacity.",
+      "Check current transfer rules, eligibility, seats and approvals.",
+      "Track invitations, deadlines, next actions and responsible contacts.",
+      "Confirm final placements with Internal Recruitment and authorised server leadership.",
+      "Give confirmed arrival instructions and coordinate onboarding."
+    ],
+    "beforeHash": "b00d19fbe4b8621bab6df151677ea37a",
+    "afterHash": "56f00827f085ac6850bb7f2c57365118"
+  },
+  {
+    "title": "Officer team & coverage",
+    "points": [
+      "R5 leads responsibility and backup coverage.",
+      "Keep time-zone coverage and handovers clear.",
+      "Support officer development and succession.",
+      "Share the workload fairly."
+    ],
+    "beforeHash": "b21fdf7fa2fb8a76dc2fe8bd9a842f4c",
+    "afterHash": "496f8490c9a812bf54c543b6f92b1ea7"
+  },
+  {
+    "title": "Diplomacy & alliance relationships",
+    "points": [
+      "Maintain relationships with 1616 and cross-server leaders.",
+      "Coordinate alliance agreements.",
+      "Resolve incidents involving attacks, plunder or disputed territory."
+    ],
+    "beforeHash": "0fbbd40ce30f464aab8dd6dc3fd33105",
+    "afterHash": "79ec48fa30b6280a965a21c3e01b9b73"
+  },
+  {
+    "title": "Member conduct & conflict resolution",
+    "points": [
+      "Handle disagreements and rule concerns privately.",
+      "Apply agreed standards consistently.",
+      "Escalate serious decisions to R5."
+    ],
+    "beforeHash": "e49aabfcd2785ab5f417a4d17404748f",
+    "afterHash": "7f2311bf123adf95ca2e89faf9350c5a"
+  },
+  {
+    "title": "Reward policy & fairness",
+    "points": [
+      "Keep criteria for discretionary rewards and recognition clear.",
+      "Review exceptions with event leads and R5.",
+      "Resolve reward disputes against the agreed criteria."
+    ],
+    "beforeHash": "be9de705ed43218e3aecd2b4b06538ce",
+    "afterHash": "351e9f8b8a12af9529057c9104feeb84"
+  },
+  {
+    "title": "New-member onboarding",
+    "points": [
+      "Welcome new arrivals and explain NvSP’s expectations.",
+      "Introduce communication channels and event contacts.",
+      "Help members settle in and follow up during their first week."
+    ],
+    "beforeHash": "1c5afa14166772ce40eada1553b8d57c",
+    "afterHash": "ed133ce6c0cb9881ad9b0f7964183ce5"
+  },
+  {
+    "title": "Player development & mentoring",
+    "points": [
+      "Connect members with squad and progression advice.",
+      "Help with resource planning and combat fundamentals.",
+      "Tailor support to each member’s goals and available time."
+    ],
+    "beforeHash": "959dc4052608b24ecbc3285b299b622f",
+    "afterHash": "ef5d0e006a592353d66aadf5f12c61a6"
+  },
+  {
+    "title": "Alliance research & donations",
+    "points": [
+      "Coordinate alliance research priorities.",
+      "Share recommended donation targets and track progress.",
+      "Explain how research choices support current alliance goals."
+    ],
+    "beforeHash": "84df08de9e395943b349a758fe843408",
+    "afterHash": "2de493260c07b117ab4983e9246b2a4e"
+  },
+  {
+    "title": "Guides, graphics & translation",
+    "points": [
+      "Keep evergreen guides and visual explanations accurate.",
+      "Maintain clear translated messages.",
+      "Work with subject leads and make current guidance easy to find."
+    ],
+    "beforeHash": "40ce158b56e7ee77e7f9a968044c91e9",
+    "afterHash": "1d2bf0a379710a30d2cfacba0faba14d"
+  },
+  {
+    "title": "Hub & Discord administration",
+    "points": [
+      "Maintain channels, access and published contact details.",
+      "Keep leadership-only information appropriately restricted.",
+      "Organise decisions and current documents so they are easy to find."
+    ],
+    "beforeHash": "833cd0668e8714a007f9873dbeabe0fa",
+    "afterHash": "a016e987a6ed304e86a1ad3f90eb9196"
+  },
+  {
+    "title": "Hive positioning & alliance movement",
+    "points": [
+      "Turn agreed maps into practical base placements.",
+      "Coordinate relocation plans and alliance moves.",
+      "Help members maintain useful positions as the map changes."
+    ],
+    "beforeHash": "49b361d4d8c06fef5ed5a2ac5bc64bf8",
+    "afterHash": "e20c3936e5080127ad0fc6f313fb2df2"
+  },
+  {
+    "title": "End-of-season review & transition",
+    "points": [
+      "Review results and member feedback.",
+      "Coordinate reward and event deadlines with the relevant leads.",
+      "Carry useful lessons into the next season’s plans."
+    ],
+    "beforeHash": "86059079f84fbc2a66b5e419e5c5e7b2",
+    "afterHash": "cb71b14262e5ec2b771a3b10c3497c30"
+  },
+  {
+    "title": "Attendance, absences & participation support",
+    "points": [
+      "Keep member availability and approved absences current.",
+      "Follow up on missed commitments.",
+      "Coordinate support before participation gaps become disciplinary issues."
+    ],
+    "beforeHash": "53bd481aa204892d806bdd4be400ef00",
+    "afterHash": "256ff15b70d07c5b0f497148b1780670"
+  }
+]
