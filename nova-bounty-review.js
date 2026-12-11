@@ -1,4 +1,4 @@
-import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=1';
+import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=2';
 import {rosterIdentity} from './roster-photo.mjs?v=1';
 import {profileStatsFromPassport} from './passport-edit-core.mjs?v=shared-stats-1';
 import {DONATION_DAILY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview} from './donations-performance.mjs?v=1';
@@ -9,7 +9,7 @@ import {VS_DAILY_MINIMUM,vsWeekPerformance,createRankReviewFlag,loadVsPerformanc
 import {visibleReviewRows,reviewOverview,acceptReviewedReading} from './score-review-core.mjs?v=auto-scores-1';
 import {createScoreEvidenceDeck} from './score-review-evidence.mjs?v=continuous-2';
 import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore,assessRosterMatch} from './vs-auto-match.mjs?v=auto-scores-1';
-import {mountVsComparison,matchesScoreSearch} from './vs-comparison.mjs?v=roster-photos-2';
+import {mountVsComparison,matchesScoreSearch} from './vs-comparison.mjs?v=roster-photos-3';
 import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=roster-photos-2';
 import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeeklyPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=weekly-retention-1';
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-daily-1';
