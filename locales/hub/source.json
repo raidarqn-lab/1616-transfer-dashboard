@@ -15296,14 +15296,6 @@
     "train-promo-export.mjs",
     "train-dashboard.js"
   ],
-  "Published Rotation schedule · image uses your hub language.": [
-    "train-promo-export.mjs",
-    "train-dashboard.js"
-  ],
-  "Preview the published Rotation schedule as a PNG.": [
-    "train-promo-export.mjs",
-    "train-dashboard.js"
-  ],
   "Publish this week’s schedule before exporting.": [
     "train-promo-export.mjs",
     "train-dashboard.js"
@@ -15321,6 +15313,14 @@
     "train-dashboard.js"
   ],
   "Download PNG": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
+  ],
+  "Both published trains · image uses your hub language.": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
+  ],
+  "Preview both published trains as a PNG.": [
     "train-promo-export.mjs",
     "train-dashboard.js"
   ]

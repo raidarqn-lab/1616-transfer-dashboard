@@ -4723,11 +4723,11 @@
   "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": "권장: 1600 × 900px(16:9), JPG, PNG 또는 WebP, 1MB 미만. HTTPS 이미지 직접 링크를 사용하세요. 모바일에서 잘리지 않도록 중요한 내용을 중앙에 배치하세요.",
   "Export week image": "주간 이미지 내보내기",
   "Weekly train promo": "주간 열차 홍보 이미지",
-  "Published Rotation schedule · image uses your hub language.": "게시된 순환 일정 · 이미지는 허브에서 선택한 언어를 사용합니다.",
-  "Preview the published Rotation schedule as a PNG.": "게시된 순환 일정을 PNG로 미리 봅니다.",
   "Publish this week’s schedule before exporting.": "내보내기 전에 이번 주 일정을 게시하세요.",
   "Choose a valid schedule week.": "올바른 일정 주간을 선택하세요.",
   "Image export is unavailable in this browser.": "이 브라우저에서는 이미지 내보내기를 사용할 수 없습니다.",
   "The promo image could not be created. Please try again.": "홍보 이미지를 만들 수 없습니다. 다시 시도하세요.",
-  "Download PNG": "PNG 다운로드"
+  "Download PNG": "PNG 다운로드",
+  "Both published trains · image uses your hub language.": "게시된 두 열차 일정 · 이미지는 허브에서 선택한 언어를 사용합니다.",
+  "Preview both published trains as a PNG.": "게시된 두 열차 일정을 PNG로 미리 봅니다."
 }

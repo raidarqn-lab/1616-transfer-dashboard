@@ -7,7 +7,7 @@ import {buildTrainMessage} from './train-messages.mjs?v=golden-hammer-1';
 import {renderTrainHistory} from './train-history.js?v=portal-theme-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=1';
 import {createTrainTour} from './train-tour.mjs?v=2';
-import {openTrainPromo} from './train-promo-export.mjs?v=1';
+import {openTrainPromo} from './train-promo-export.mjs?v=2';
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 // Decorative icons accompany the visible award names; selection remains text-based.
@@ -85,7 +85,7 @@ export function setupTrains({call}){
    if(promo.disabled)return;promo.disabled=true;promo.setAttribute('aria-busy','true');
    try{await openTrainPromo({week,published:data.published,players:data.players},{language:window.NovaHubI18n?.language||'en',translate:value=>window.NovaHubI18n?.t(value)||value,opener:promo});}
    catch(error){announce(error.message,true);}finally{promo.disabled=!data.published;promo.removeAttribute('aria-busy');}
-  },'train-export-week');promo.disabled=!data.published;promo.title=data.published?'Preview the published Rotation schedule as a PNG.':'Publish this week’s schedule before exporting.';
+  },'train-export-week');promo.disabled=!data.published;promo.title=data.published?'Preview both published trains as a PNG.':'Publish this week’s schedule before exporting.';
   viewActions.append(promo,viewAction);toolbar.append(toolbarCopy,viewActions);body.append(toolbar);
   if(editing)paintPlanner();
   else if(data.published&&JSON.stringify(data.draft)!==JSON.stringify(data.published)){const note=e('div',null,'train-draft-notice');note.append(e('span','A private draft has changes waiting for review.'),button('Review draft',()=>{editing=true;paint();}));body.append(note);}

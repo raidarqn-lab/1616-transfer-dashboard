@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildTrainPromo} from '../train-promo-export.mjs';
 
-test('promo contains only the published Rotation conductors, without private operational details',()=>{
+test('promo contains both published train conductors, without private operational details',()=>{
  const input={week:'2026-12-07',players:[{key:'one',name:'Current name'}],published:{rows:[
   {day:0,slot:2,playerKey:'one',name:'Old name',reason:'Private reason',backupKey:'backup',vipName:'VIP',status:'completed'},
   {day:1,slot:2,playerKey:'former',name:'Former member'},
@@ -10,15 +10,15 @@ test('promo contains only the published Rotation conductors, without private ope
  ]},draft:{rows:[{day:0,slot:2,playerKey:'draft',name:'Private draft'}]}};
  const before=structuredClone(input),promo=buildTrainPromo(input,'ar');
  assert.equal(promo.language,'ar');assert.equal(promo.days.length,7);
- assert.deepEqual(promo.days[0],{date:'2026-12-07',name:'Current name',goldenHammer:true});
- assert.equal(promo.days[1].name,'Former member');assert.equal(promo.days[2].name,null);
+ assert.deepEqual(promo.days[0],{date:'2026-12-07',awards:'Awards winner',rotation:'Current name',goldenHammer:true});
+ assert.equal(promo.days[1].rotation,'Former member');assert.equal(promo.days[2].rotation,null);
  assert.equal(promo.days.filter(day=>day.goldenHammer).length,1);
- assert.equal(JSON.stringify(promo).includes('Private'),false);assert.equal(JSON.stringify(promo).includes('Awards winner'),false);
+ assert.equal(JSON.stringify(promo).includes('Private'),false);assert.equal(promo.days[1].awards,null);
  assert.deepEqual(input,before);
 });
 test('promo dates cross year boundaries correctly and purchased trains are excluded',()=>{
- const promo=buildTrainPromo({week:'2026-12-28',published:{rows:[{day:1,slot:2,playerKey:'paid',name:'Paid seat',trainType:'purchased'},{day:2,slot:2,name:'Stale unassigned name'}]}},'unknown');
- assert.equal(promo.days[6].date,'2027-01-03');assert.equal(promo.days[1].name,null);assert.equal(promo.days[2].name,null);assert.equal(promo.language,'en');
+ const promo=buildTrainPromo({week:'2026-12-28',published:{rows:[{day:0,slot:1,playerKey:'paid-award',name:'Paid award',trainType:'purchased'},{day:1,slot:2,playerKey:'paid',name:'Paid seat',trainType:'purchased'},{day:2,slot:2,name:'Stale unassigned name'}]}},'unknown');
+ assert.equal(promo.days[0].awards,null);assert.equal(promo.days[6].date,'2027-01-03');assert.equal(promo.days[1].rotation,null);assert.equal(promo.days[2].rotation,null);assert.equal(promo.language,'en');
 });
 test('unpublished and invalid weeks cannot become a member promo',()=>{
  assert.throws(()=>buildTrainPromo({week:'2026-12-07',draft:{rows:[]}}),/Publish/);

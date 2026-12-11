@@ -4723,11 +4723,11 @@
   "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": "Khuyến nghị: 1600 × 900 px (16:9), JPG, PNG hoặc WebP, dưới 1 MB. Dùng liên kết HTTPS trực tiếp đến ảnh. Đặt nội dung chính ở giữa để phù hợp khi cắt ảnh trên điện thoại.",
   "Export week image": "Xuất ảnh tuần",
   "Weekly train promo": "Ảnh quảng bá tàu hằng tuần",
-  "Published Rotation schedule · image uses your hub language.": "Lịch luân phiên đã công bố · ảnh sử dụng ngôn ngữ của cổng thông tin.",
-  "Preview the published Rotation schedule as a PNG.": "Xem trước lịch luân phiên đã công bố dưới dạng PNG.",
   "Publish this week’s schedule before exporting.": "Công bố lịch tuần này trước khi xuất.",
   "Choose a valid schedule week.": "Chọn tuần lịch trình hợp lệ.",
   "Image export is unavailable in this browser.": "Trình duyệt này không hỗ trợ xuất ảnh.",
   "The promo image could not be created. Please try again.": "Không thể tạo ảnh quảng bá. Vui lòng thử lại.",
-  "Download PNG": "Tải PNG"
+  "Download PNG": "Tải PNG",
+  "Both published trains · image uses your hub language.": "Cả hai tàu đã công bố · ảnh sử dụng ngôn ngữ của cổng thông tin.",
+  "Preview both published trains as a PNG.": "Xem trước cả hai tàu đã công bố dưới dạng PNG."
 }
