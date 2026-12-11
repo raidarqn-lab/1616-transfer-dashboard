@@ -1,4 +1,4 @@
-import {HUB_LANGUAGES,HUB_LANGUAGE_KEY,preferredLanguage,createTranslator} from './hub-i18n-core.mjs?v=1';
+import {HUB_LANGUAGES,HUB_LANGUAGE_KEY,preferredLanguage,createTranslator} from './hub-i18n-core.mjs?v=2';
 
 // Only shipped interface copy is translated. No page content is sent off-device.
 const root=document.documentElement,textState=new WeakMap(),attributeState=new WeakMap(),cache=new Map([['en',{}]]);
@@ -59,7 +59,7 @@ async function apply(next,{persist=true}={}){
  next=preferredLanguage(next);const currentRequest=++request;
  select.setAttribute('aria-busy','true');status.textContent='';
  try{
-  if(!cache.has(next)){const response=await fetch(new URL('./locales/hub/'+next+'.json?v=1',import.meta.url));if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,data);}
+  if(!cache.has(next)){const response=await fetch(new URL('./locales/hub/'+next+'.json?v=2',import.meta.url));if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,data);}
   if(currentRequest!==request)return false;
   observer.disconnect();language=next;translate=createTranslator(cache.get(next),{language:next});root.lang=next;root.dir=next==='ar'?'rtl':'ltr';select.value=next;
   if(persist)try{localStorage.setItem(HUB_LANGUAGE_KEY,next);}catch{}

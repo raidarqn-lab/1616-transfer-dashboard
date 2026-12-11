@@ -1,6 +1,6 @@
 .hub-language-control{display:flex;align-items:center;gap:6px;flex:none;min-width:0;color:var(--portal-text)}
 .hub-language-control svg{width:18px;height:18px;flex:none}
-.hub-language-control select{max-width:135px;min-height:34px;font:600 12px/1.2 inherit;border:1px solid var(--portal-control-border);border-radius:9px;background:var(--portal-surface);color:var(--portal-text);padding:6px 24px 6px 8px}
+.hub-language-control select{max-width:135px;min-height:34px;font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;border:1px solid var(--portal-control-border);border-radius:9px;background:var(--portal-surface);color:var(--portal-text);padding:6px 24px 6px 8px}
 #hub-language-status:empty{display:none}
 #hub-language-status{position:absolute;inset-block-start:100%;inset-inline-end:12px;max-width:280px;padding:10px;border:1px solid var(--portal-danger);background:var(--portal-surface);color:var(--portal-danger);border-radius:8px;z-index:10}
 html[dir="rtl"] .hub-language-control select{padding-inline:8px 24px}

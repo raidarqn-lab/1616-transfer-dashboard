@@ -1,6 +1,6 @@
 # Portal languages
 
-**Draft rollout:** the language controls are implemented, but catalog coverage is incomplete. The language audit currently fails and this branch must not be merged or deployed until every pack is complete and reviewed. Google Translate returned HTTP 429 during generation.
+All seven translated interface catalogs cover the source-copy inventory and pass placeholder validation. The header selector offers all eight application languages, including English. Machine-generated wording has terminology overrides; further language-quality improvements follow the same reviewed publishing process below.
 
 The Alliance Hub offers the eight 1616 application languages: English, Spanish, Portuguese, French, Arabic, Vietnamese, Korean, and German. `hub-i18n-core.mjs` owns the supported-language registry. The header selector persists `nova-portal-language`; browser language is used only before an explicit selection. Arabic sets `lang="ar"` and `dir="rtl"`.
 

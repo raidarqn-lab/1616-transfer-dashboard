@@ -27,9 +27,9 @@ export function createTranslator(catalog={}, {language='en'}={}){
  function translate(value,split=true){
   const original=String(value??''),key=normalizeCopy(original);if(!key)return original;
   let result=Object.hasOwn(catalog,key)?catalog[key]:undefined;
-  if(result===undefined&&split&&key.includes(' · '))result=key.split(' · ').map(part=>translate(part,false)).join(' · ');
+  if(result===undefined&&split&&key.includes(' · ')){const parts=key.split(' · ').map(part=>translate(part,false)).join(' · ');if(parts!==key)result=parts;}
   if(result===undefined&&language!=='en'){const date=key.match(/^(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?) (\d{1,2})(?:, (\d{4}))?$/);if(date){const month=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(date[1].slice(0,3));result=new Intl.DateTimeFormat(language,{month:date[1].length>3?'long':'short',day:'numeric',...(date[3]?{year:'numeric'}:{}),timeZone:'UTC'}).format(new Date(Date.UTC(Number(date[3]||2000),month,Number(date[2]))));}}
-  if(result===undefined&&split&&key.includes(' – '))result=key.split(' – ').map(part=>translate(part,false)).join(' – ');
+  if(result===undefined&&split&&key.includes(' – ')){const parts=key.split(' – ').map(part=>translate(part,false)).join(' – ');if(parts!==key)result=parts;}
   if(result===undefined){for(const {expression,ids,target}of patterns){const match=key.match(expression);if(!match)continue;const args=Object.fromEntries(ids.map((id,i)=>[id,match[i+1]]));result=target.replace(/⟦(\d+)⟧/g,(_,id)=>args[id]);break;}}
   if(result===undefined)return original;
   const leading=original.match(/^\s*/)[0],trailing=original.match(/\s*$/)[0];return leading+result+trailing;
