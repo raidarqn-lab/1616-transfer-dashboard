@@ -21,6 +21,6 @@ test('duplicate or purchased slots cannot silently replace alliance assignments'
 test('daily announcements list both trains and reminders target the requested slot',()=>{
  const args={week:'2026-12-07',players:[{key:'a',name:'Player A'},{key:'b',name:'Player B'}],rows:[{day:0,slot:1,playerKey:'a'},{day:0,slot:2,playerKey:'b'}]};
  const daily=buildTrainMessage({...args,kind:'daily'});
- assert.match(daily,/Awards Train\nConductor: Player A/);assert.match(daily,/Alliance Rotation Train\nConductor: Player B/);assert.match(daily,/Purchased: optional/);
+ assert.match(daily,/Alliance Awards Train - Player A/);assert.match(daily,/Alliance Rotation Train - Player B/);assert.doesNotMatch(daily,/Purchased:|VIP:/);
  const reminder=buildTrainMessage({...args,kind:'conductor',slot:2});assert.match(reminder,/Hi Player B/);assert.match(reminder,/Alliance Rotation Train/);assert.doesNotMatch(reminder,/Player A/);
 });

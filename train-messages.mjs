@@ -19,13 +19,15 @@ export function buildTrainMessage({week, rows = [], players = [], kind = 'weekly
     clean(row.reason) ? `Reason: ${clean(row.reason)}` : '',
   ].filter(Boolean).join('\n');
   const timing = clean(departure) ? `Departure: ${clean(departure)}` : '';
-  const daily = index => assignments.filter(row => row.day === index).map(row => `${trainLabel(row)}\n${detail(row)}`).join('\n\n');
-  const purchased = 'Purchased: optional daily train; arranged separately.';
+  const inline = value => clean(value).replace(/\s+/g, ' ');
+  const daily = index => assignments.filter(row => row.day === index).map(row => {
+    const name=inline(conductor(row));
+    if(row.slot===2)return `Alliance Rotation Train - ${name}`;
+    const reason=row.playerKey?inline(row.reason)||inline(row.award):'';
+    return `Alliance Awards Train - ${name}${reason?' ('+reason+')':''}`;
+  }).join('\n');
   if (kind === 'weekly') {
-    const entries = days.map((name, index) => {
-      return `${name} · ${dateFor(week, index)}\n${daily(index)}`;
-    });
-    return [`NvSP train schedule · ${week} – ${dateFor(week, 6)}`, 'Two alliance trains per day. One additional purchasable train is optional.', timing, ...entries].filter(Boolean).join('\n\n');
+    return [timing,...days.map((name,index)=>`${name}\n${daily(index)}`)].filter(Boolean).join('\n\n');
   }
   const row = assignments.find(item => item.day === day && item.slot === slot);
   const heading = `${days[day]} · ${dateFor(week, day)}`;
@@ -38,5 +40,5 @@ export function buildTrainMessage({week, rows = [], players = [], kind = 'weekly
       'Please confirm you can run the train. If you’re unavailable, let R4 know so we can arrange cover.',
     ].filter(Boolean).join('\n\n');
   }
-  return [`NvSP trains · ${heading}`, timing, daily(day), purchased].filter(Boolean).join('\n\n');
+  return [timing,`${days[day]}\n${daily(day)}`].filter(Boolean).join('\n\n');
 }
