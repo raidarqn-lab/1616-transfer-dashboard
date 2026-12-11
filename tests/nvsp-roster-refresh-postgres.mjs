@@ -25,6 +25,40 @@ const renamed={...data,updateNames:true,at:new Date(Date.now()+1000).toISOString
 const p2=(await db.query("select payload from transfer_private.portal_records where key='one'")).rows[0].payload;assert.equal(p2.name,'Source Name');assert.equal(p2.previousGameNames.at(-1).name,'Current Name');
 for(const change of [{wz:999},{members:[]},{members:[data.members[0],data.members[0]]},{members:[{...data.members[0],avatarUrl:'https://evil.invalid/a.jpg'}]},{members:[{...data.members[0],allianceRank:'R5'}]}])await assert.rejects(call('hub-content-save',{operation:'preview',import:{...data,...change}}));
 const duplicate=await call('hub-content-save',{operation:'preview',import:{...data,members:[{uid:'999',name:'Source Name'}]}});assert.equal(duplicate.rows[0].state,'blocked');
+// A roster refresh updates exact-ID membership and previews the old alliance.
+await db.query("insert into transfer_private.portal_records values ('players','7001',1,$1)",[{...old,id:'7001',sourceUid:'7001',name:'Returning Member',alliance:'Other',server:'1615'}]);
+const returning={...data,at:new Date().toISOString(),members:[{uid:'7001',name:'Returning Member'}]};
+const membership=await call('hub-content-save',{operation:'preview',import:returning});
+assert.equal(membership.rows[0].state,'update');assert.equal(membership.rows[0].patch.alliance,'NvSP');assert.equal(membership.rows[0].before.alliance,'Other');assert.equal(membership.rows[0].patch.server,'1616');
+await call('hub-content-save',{operation:'apply',import:returning,expectedDigest:membership.digest,selected:['7001']});
+const memberRecord=(await db.query("select payload from transfer_private.portal_records where key='7001'")).rows[0].payload;
+assert.equal(memberRecord.alliance,'NvSP');assert.equal(memberRecord.allianceRank,'R4');assert.equal(memberRecord.history[0].previousValues.alliance,'Other');
+await db.query("update transfer_private.portal_records set payload=$1 where key='7001'",[{...memberRecord,alliance:'Other',rosterRefreshedAt:new Date(Date.now()+1000).toISOString()}]);
+assert.equal((await call('hub-content-save',{operation:'preview',import:returning})).rows[0].state,'unchanged','Older export cannot revert newer membership');
+await db.query("update transfer_private.portal_records set payload=$1 where key='7001'",[{...memberRecord,deleted:true}]);
+assert.equal((await call('hub-content-save',{operation:'preview',import:returning})).rows[0].state,'blocked','Archived record is not reactivated');
+// Historical records must not block the uniquely identified current member.
+const canonical={...old,id:'9001',name:'Current Member',sourceUid:'9001'};
+const historic={...canonical,id:'legacy-9001',name:'Previous Name',alliance:'Other'};
+await db.query("insert into transfer_private.portal_records values ('players','9001',1,$1),('players','legacy-9001',1,$2)",[canonical,historic]);
+const duplicateInput={...data,at:new Date().toISOString(),members:[{uid:'9001',name:'Current Member',avatarUrl:'https://lastwar-cdn.akamaized.net/current.jpg'}]};
+const canonicalPreview=await call('hub-content-save',{operation:'preview',import:duplicateInput});
+assert.equal(canonicalPreview.rows[0].state,'update');assert.equal(canonicalPreview.rows[0].key,'9001');
+await call('hub-content-save',{operation:'apply',import:duplicateInput,expectedDigest:canonicalPreview.digest,selected:['9001']});
+assert.deepEqual((await db.query("select payload from transfer_private.portal_records where key='legacy-9001'")).rows[0].payload,historic,'Historical record stays untouched');
+assert.equal((await db.query("select payload->>'avatarUrl' photo from transfer_private.portal_records where key='9001'")).rows[0].photo,duplicateInput.members[0].avatarUrl);
+await db.query("update transfer_private.portal_records set payload=$1 where key='legacy-9001'",[{...historic,alliance:'NvSP'}]);
+const ambiguous=await call('hub-content-save',{operation:'preview',import:duplicateInput});
+assert.equal(ambiguous.rows[0].state,'blocked');assert.equal(ambiguous.rows[0].reviewRecords.length,2);
+assert.deepEqual(ambiguous.rows[0].patch,{});await assert.rejects(call('hub-content-save',{operation:'apply',import:duplicateInput,expectedDigest:ambiguous.digest,selected:['9001']}),/not eligible/);
+assert.ok(duplicate.rows[0].reviewRecords.some(r=>r.key==='one'),'Name collision exposes records to inspect');
+// Do not infer a canonical identity from a name or arbitrary record key.
+await db.query("update transfer_private.portal_records set payload=$1 where key='legacy-9001'",[historic]);
+await db.query("update transfer_private.portal_records set key='arbitrary' where key='9001'");
+assert.equal((await call('hub-content-save',{operation:'preview',import:duplicateInput})).rows[0].state,'blocked');
+const migration=await fs.readFile(new URL('../supabase/migrations/20261211063203_nvsp_roster_review_resolution.sql',import.meta.url),'utf8');
+await db.exec(migration);await db.exec(migration);
+assert.equal((await call('hub-content-save',{operation:'preview',import:duplicateInput})).rows[0].state,'blocked');
 for(const role of ['anon','authenticated'])assert.equal((await db.query("select has_function_privilege($1,'nova_evidence_private.nvsp_roster_refresh_store(text,jsonb)','execute') allowed",[role])).rows[0].allowed,false);
 assert.deepEqual(await call('hub-content-list',{kind:'other'}),{existing:true});console.log('PASS: preview, protected fields, exact IDs, new-member opt-in, missing-member preservation, rename history, authorization, stale preview, idempotence, validation and migration repeatability.');
 }finally{await db.close();}
