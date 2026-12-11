@@ -1,0 +1,52 @@
+/* Player VS history: scoped to the player record, using the Portal palette. */
+body.hub-page #directory-profile .player-vs-dashboard{container:player-vs / inline-size;min-width:0;color:#342e27;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-intro{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-intro p{margin:0;font-size:12px;color:#6d604e;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-intro .pvs-eyebrow{font-size:9px;letter-spacing:.13em;font-weight:700;color:#587467;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-tools{display:grid;grid-template-columns:minmax(160px,1fr) 150px 165px;gap:9px;margin-bottom:14px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-tools label{display:grid;gap:5px;font-size:10px;font-weight:600;min-width:0;color:#6d604e;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-tools :is(input,select){width:100%!important;max-width:none!important;min-width:0;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #d8d4bf;background:#ded3bc;gap:1px;border-radius:10px;overflow:hidden;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-stat{display:flex;flex-direction:column;padding:13px 12px;background:#fffcf4;min-width:0;gap:4px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-stat:first-child{background:#e6eee6;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-stat>span{font-size:10px;color:#655f4f;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-stat>strong{font-size:23px;line-height:1.15;letter-spacing:-.6px;color:#07565b;font-variant-numeric:tabular-nums;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-stat>small{font-size:10px;line-height:1.35;color:#716650;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-basis{font-size:10px;line-height:1.5;margin:8px 0 17px;color:#796c56;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-history-heading h3{font-size:14px;color:#344e43;margin:0;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-history-heading>span{font-size:11px;color:#796c56;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-weeks{display:grid;gap:10px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-week{border:1px solid #ded3bc;border-radius:10px;background:#fffcf5;overflow:hidden;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-week-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 13px;border-bottom:1px solid #e6ddcb;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-week-heading h4{font-size:12px;font-weight:650;color:#38493d;margin:0 0 3px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-coverage{font-size:10px;color:#7c6d54;}
+body.hub-page #directory-profile .player-vs-dashboard button.pvs-week-total{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:3px 6px;border:0;min-width:108px;background:transparent;color:#07565b;border-radius:5px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-week-total strong{font-size:19px;line-height:1.15;color:#07565b;font-variant-numeric:tabular-nums;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-week-total small{font-size:9px;font-weight:400;color:#77664c;}
+body.hub-page #directory-profile .player-vs-dashboard button.pvs-week-total:hover{background:#e9f0e6;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-day-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:8px;gap:5px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:8px 3px;border:1px solid transparent;border-radius:6px;line-height:1.2;font-family:inherit;text-align:center;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-day[data-state=met]{background:#eaf1e8;color:#295c4e;border-color:#d4e2d4;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-day[data-state=below]{background:#faf0dc;color:#87531a;border-color:#ecdbb8;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-day[data-state=missing]{background:#f5f1e7;color:#91846d;border:1px dashed #e0d7c4;}
+body.hub-page #directory-profile .player-vs-dashboard button.pvs-day:hover{border-color:#739a88;box-shadow:0 1px 4px #294f4315;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-day>span{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:inherit;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-day>strong{font-size:14px;line-height:1.2;font-weight:650;font-variant-numeric:tabular-nums;color:inherit;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-day>small{font-size:8px;font-weight:400;line-height:1.2;color:inherit;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-record-panel{padding:13px 15px;border:1px solid #b7caba;border-left:3px solid #467b67;background:#edf2e8;border-radius:8px;margin-bottom:16px;scroll-margin-top:12px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-record-panel[hidden],body.hub-page #directory-profile .player-vs-dashboard .pvs-more[hidden]{display:none!important;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-panel-heading h3{margin:0;font-size:13px;color:#295c4e;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-panel-heading button{background:transparent;border:1px solid #b7caba;color:#295c4e;white-space:nowrap;font-size:11px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-record-panel dl{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.3fr);gap:12px;margin:12px 0 0;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-record-panel dl>div{display:block;padding:0;border:0;min-width:0;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-record-panel dt{max-width:none;font-size:10px;color:#6b745d;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-record-panel dd{margin:3px 0 0;font-size:12px;text-align:left;color:#354e40;overflow-wrap:anywhere;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-record-panel p{font-size:11px;color:#66715a;margin:9px 0 0;}
+body.hub-page #directory-profile .player-vs-dashboard button.pvs-more{width:100%;margin-top:12px;background:#fffcf4;border:1px solid #cfc4ab;color:#466557;font-size:12px;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-empty{padding:24px 16px;text-align:center;border:1px dashed #d6c9b0;border-radius:9px;background:#fffcf4;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-empty h3{font-size:14px;margin:0;color:#4b5e50;}
+body.hub-page #directory-profile .player-vs-dashboard .pvs-empty p{font-size:12px;color:#7b705a;}
+@container player-vs (max-width:560px){body.hub-page #directory-profile .player-vs-dashboard .pvs-tools{grid-template-columns:1fr 1fr;}body.hub-page #directory-profile .player-vs-dashboard .pvs-tools label:first-child{grid-column:1/-1;}body.hub-page #directory-profile .player-vs-dashboard .pvs-summary{grid-template-columns:repeat(2,minmax(0,1fr));}body.hub-page #directory-profile .player-vs-dashboard .pvs-stat{padding:10px 12px;}body.hub-page #directory-profile .player-vs-dashboard .pvs-stat>strong{font-size:22px;}}
+@container player-vs (max-width:420px){body.hub-page #directory-profile .player-vs-dashboard .pvs-day-grid{grid-template-columns:repeat(3,minmax(0,1fr));}body.hub-page #directory-profile .player-vs-dashboard .pvs-record-panel dl{grid-template-columns:1fr;}body.hub-page #directory-profile .player-vs-dashboard .pvs-week-heading{padding:10px;gap:8px;}body.hub-page #directory-profile .player-vs-dashboard .pvs-week-heading h4{font-size:11px;}body.hub-page #directory-profile .player-vs-dashboard .pvs-panel-heading{align-items:flex-start;}body.hub-page #directory-profile .player-vs-dashboard .pvs-intro{gap:4px;}}
