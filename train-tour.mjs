@@ -1,5 +1,5 @@
 const steps=[
- {title:'Welcome to your train station',text:'Start here to see this week’s progress, who is next in the rotation and the default VIP. This tour shows you around without saving or publishing changes.',tab:'Schedule',target:'[data-tour="overview"]'},
+ {title:'Welcome to your train station',text:'Start here to see this week’s progress, today’s conductors and the default VIP. This tour shows you around without saving or publishing changes.',tab:'Schedule',target:'[data-tour="overview"]'},
  {title:'Choose the week',text:'Use the date or week arrows to look ahead or check an earlier schedule. “This week” brings you back. The published badge tells you what members can see.',tab:'Schedule',target:'[data-tour="week"]'},
  {title:'Two trains, side by side',text:'Each day has an Awards Train and an Alliance Rotation Train. The conductor is the large name; the VIP is a separate seat underneath. Open “Why this member?” to see the reason.',tab:'Schedule',target:'.train-schedule-card'},
  {title:'Confirm completed journeys',text:'Use “Mark completed” on an individual train. “Confirm all completed” reviews the Rotation trains through today in this week. Attendance saves immediately; each completed card has Undo.',tab:'Schedule',target:'.train-column-heading.rotation'},
