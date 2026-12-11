@@ -22,7 +22,8 @@ html[data-hub-theme] {
  --hub-lime:var(--portal-success)!important;--hub-yellow:var(--portal-warning)!important;--hub-red:var(--portal-danger)!important;--hub-input:var(--portal-input)!important;--hub-selected:var(--portal-selected)!important;
 }
 html[data-hub-theme] body.hub-page {background:var(--portal-canvas);color:var(--portal-text)}
-html[data-hub-theme] body.hub-page :is(input,textarea,select,option,optgroup) {color-scheme:var(--portal-scheme)!important;color:var(--portal-text)!important;background-color:var(--portal-input)!important;border-color:var(--portal-control-border)!important}
+html[data-hub-theme] body.hub-page :is(input,textarea,select,option,optgroup),
+html[data-hub-theme] body.hub-page :is(main,dialog,#directory-profile,#directory-results) :is(input,textarea,select,option,optgroup) {color-scheme:var(--portal-scheme)!important;color:var(--portal-text)!important;background-color:var(--portal-input)!important;border-color:var(--portal-control-border)!important}
 html[data-hub-theme] body.hub-page :is(input,textarea)::placeholder {color:var(--portal-muted)!important;opacity:1}
 html[data-hub-theme] body.hub-page :is(button.primary,.primary,.hub-sign-in-button,.ds-primary,.leadership-primary,.se-primary,.nt-primary,.ww-primary,.train-primary) {background:var(--portal-primary)!important;color:var(--portal-on-primary)!important;border-color:var(--portal-primary)!important}
 html[data-hub-theme] body.hub-page :is(button.primary,.primary,.ds-primary,.leadership-primary,.se-primary,.nt-primary,.ww-primary,.train-primary) :is(span,strong,svg) {color:inherit!important}
