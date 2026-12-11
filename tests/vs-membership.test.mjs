@@ -30,3 +30,22 @@ test('a Sunday departure before the score week labels every day without adding s
  const note={events:[{date:'2026-12-06',destination:'B14K',confirmed:true}]};
  for(const day of ['2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12'])assert.equal(movementLabel(movementForDay(note,day),'NvSP'),'Moved to B14K');
 });
+
+function cellFixture(text){
+ const make=(tag,text='')=>({tag,dataset:{},children:[],attrs:{},_text:text,
+  get textContent(){return this._text+this.children.map(c=>c.textContent).join('');},set textContent(t){this._text=t;this.children=[];},
+  append(...nodes){for(const n of nodes){this.children.push(n);n.parent=this;}},replaceChildren(...nodes){this._text='';this.children=[];this.append(...nodes);},
+  remove(){this.parent.children=this.parent.children.filter(c=>c!==this);},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},
+  querySelectorAll(selector){return this.children.flatMap(c=>[...(selector.split(', ').some(s=>c.className?.split(' ').includes(s.slice(1)))?[c]:[]),...c.querySelectorAll(selector)]);},querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
+ });
+ const cell=make('td'),button=make('button',text);button.className='vs-score-cell-button';cell.append(button);cell.ownerDocument={createElement:make};return{cell,button};
+}
+test('movement wording replaces only missing scores, preserves editing, and restores earlier days',async()=>{
+ const {markMovementCell,paintMovementCell}=await import('../vs-membership.mjs');const event={destination:'B14K',destinationServer:'1616',confirmed:true};
+ for(const score of ['—','0','7,200,000']){
+  const {cell,button}=cellFixture(score);let opened=false;button.onclick=()=>opened=true;markMovementCell(cell,player,'NvSP','2026-12-07');
+  paintMovementCell(cell,event,'NvSP');assert.match(cell.textContent,/Moved to B14K/);assert.equal(cell.textContent.includes('—'),false);if(score!=='—')assert.ok(cell.textContent.startsWith(score));
+  button.onclick();assert.equal(opened,true);paintMovementCell(cell,event,'NvSP');assert.equal(cell.querySelectorAll('.vs-day-movement').length,1);
+  paintMovementCell(cell,null,'NvSP');assert.equal(cell.textContent,score);
+ }
+});
