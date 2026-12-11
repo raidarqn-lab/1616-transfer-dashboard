@@ -119,6 +119,13 @@ body.hub-page [data-section=trains] .train-today-heading h2{font-size:22px!impor
 .train-workspace-tabs{margin-top:12px}
 .train-week-controls{margin:12px 0;padding-bottom:12px}
 .train-view-toolbar{margin:16px 0 12px}
+.train-view-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.train-promo-preview>img{display:block;width:min(100%,420px);height:auto;margin:20px auto;border:1px solid var(--portal-border);border-radius:4px}
+.train-promo-preview>p{color:var(--portal-muted);font-size:14px}
+.train-promo-download{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border:1px solid var(--portal-control-border);border-radius:6px;background:var(--portal-primary);color:var(--portal-on-primary);font:600 15px/1.4 'Source Sans 3',system-ui,sans-serif;text-decoration:none}
+.train-promo-download:focus-visible{outline:3px solid var(--portal-accent);outline-offset:3px}
+body.hub-page .train-promo-preview a.train-promo-download{color:var(--portal-on-primary)!important}
+@media(max-width:620px){.train-view-toolbar{align-items:flex-start;flex-wrap:wrap}.train-view-actions{width:100%;justify-content:flex-start}}
 .train-view-toolbar p{margin-top:4px}
 .train-overview{margin-bottom:14px;border-radius:8px}
 .train-overview-item{padding:10px 14px;gap:3px}
