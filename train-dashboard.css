@@ -163,3 +163,5 @@ body.hub-page [data-section=trains] .train-vip-edit:focus-visible{outline:2px so
 .train-icon-teal{fill:#37766b;stroke:#24584f}
 .train-icon-check{stroke:#fff6da;stroke-width:2}
 .train-icon-pips{stroke:#315e55;stroke-width:3;fill:none}
+
+.train-member-guide{padding:22px;border:1px solid #c8dcd4;border-radius:18px;background:#f6faf6;margin-bottom:20px;color:#163e35}.train-member-guide>p{max-width:78ch;color:#536c63}.train-member-guide h3{margin-top:24px;color:#164b3e}.train-member-guide li{margin:7px 0;line-height:1.6}.train-member-guide [lang]{max-width:88ch}.train-member-guide select{background:#fff;color:#163e35;border:1px solid #aac6b9;border-radius:9px;padding:8px 12px}.train-operator-rules>summary{cursor:pointer;font-weight:700;padding:14px 0;color:#245c4b}.train-operator-rules[open]>summary{margin-bottom:10px}

@@ -1,3 +1,4 @@
+import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=1';
 import {AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
@@ -190,6 +191,12 @@ export function setupTrains({call}){
  async function save(publish){if(busy)return;if(!data.vipSupported){announce('The new scheduler is awaiting its database update. Your changes have not been submitted.',true);return;}if(publish&&!await reviewPublication())return;busy=true;const buttons=[...root.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);announce(publish?'Publishing schedule…':'Saving draft…');try{await call({action:publish?'train-publish':'train-save',week,revision:data.revision,draft:{schemaVersion:2,mode:draft.mode||'win',rows:draft.rows.map(r=>({...r,backupKey:'',backupName:null}))}});dirty=false;if(publish)editing=false;await load();announce(publish?'Published. Members can see these conductors and VIPs.':'Draft saved. The published member schedule is unchanged.');}catch(error){announce(error.message,true);}finally{busy=false;buttons.forEach(b=>b.disabled=false);}}
  function paintMessages(){body.append(e('h2','Train messages'),e('p','Copy a weekly schedule, daily announcement or conductor reminder. Messages use the last saved draft. Copying does not send or publish anything.','train-help'));if(!savedDraft){body.append(button('Save draft first',()=>save(false)));return;}const controls=e('div',null,'train-message-controls');let kind='weekly',day=0,slot=1;const preview=e('textarea');preview.rows=18;preview.className='train-message-preview';preview.setAttribute('aria-label','Train message preview');const departure=e('input');departure.placeholder='Departure time and time zone (optional)';departure.setAttribute('aria-label','Departure details');const refresh=()=>preview.value=buildTrainMessage({week,rows:savedDraft.rows,players:data.players,kind,day,slot,departure:departure.value});controls.append(field('Message type',[['weekly','Weekly schedule'],['daily','Daily announcement'],['conductor','Conductor reminder']],kind,v=>{kind=v;refresh();}).wrap,field('Day',days.map((d,i)=>[String(i),d]),'0',v=>{day=Number(v);refresh();}).wrap,field('Train',[['1','Awards Train'],['2','Alliance Rotation Train']],'1',v=>{slot=Number(v);refresh();}).wrap,departure);departure.oninput=refresh;body.append(controls,preview,button('Copy message',async()=>{try{await navigator.clipboard.writeText(preview.value);announce('Copied. Ready to paste into game chat or Discord.');}catch{preview.focus();preview.select();announce('Message selected. Use Copy on your device.');}}));refresh();}
  function paintRules(){
+  body.dataset.tour='rules';
+  mountMemberRuleGuide(body,{cooldownDays:data.cooldownDays??14});
+  const details=e('details',null,'train-operator-rules'),summary=e('summary','Scheduler controls & leadership notes'),content=e('div');
+  details.append(summary,content);body.append(details);paintSchedulerRules(content);
+ }
+ function paintSchedulerRules(body){
   body.dataset.tour='rules';
   body.append(e('h2','Train rules'),e('p','Two separate conductor systems, with one VIP seat on each train. These rules explain the choices and checks used by this scheduler.','train-help'));
   const grid=e('div',null,'train-rules-grid');

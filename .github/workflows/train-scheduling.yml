@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'train-*'
+      - 'member-*'
+      - 'storm-*'
+      - 'tests/member-rule*'
+      - 'supabase/migrations/*member_rule*'
       - 'alliance-hub.*'
       - 'supabase/migrations/*train*'
       - 'tests/*train*'
@@ -17,17 +21,21 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - name: Test queue, awards, schedule and messages
-        run: node --test tests/train-rotation.test.mjs tests/train-schedule.test.mjs tests/train-awards-plan.test.mjs tests/train-messages.test.mjs tests/train-attendance.test.mjs
+        run: node --test tests/train-rotation.test.mjs tests/train-schedule.test.mjs tests/train-awards-plan.test.mjs tests/train-messages.test.mjs tests/train-attendance.test.mjs tests/member-rules.test.mjs
       - name: Install isolated database test dependency
         run: npm install --prefix "$RUNNER_TEMP/train-test-deps" --no-audit --no-fund @electric-sql/pglite@0.3.14
       - name: Test database migration and protections
         env:
           PGLITE_MODULE: ${{ runner.temp }}/train-test-deps/node_modules/@electric-sql/pglite/dist/index.js
-        run: node tests/train-rotation-postgres.mjs
+        run: |
+          node tests/train-rotation-postgres.mjs
+          node tests/member-rule-settings-postgres.mjs
       - name: Check syntax and whitespace
         run: |
           node --check train-dashboard.js
