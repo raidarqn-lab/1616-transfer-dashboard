@@ -8,7 +8,7 @@ test('weekly messages use only day headings and two compact train lines without 
   const rows=[{...row,day:6},row];const before=structuredClone(rows);
   const result=buildTrainMessage({week:'2026-12-28',rows,players});
   const entries=result.split('\n\n');assert.equal(entries.length,7);
-  assert.equal(entries[0],'Monday\nAlliance Awards Train - Current Name (Excellent teamwork.)\nAlliance Rotation Train - To be announced');
+  assert.equal(entries[0],'Monday\nAlliance Awards Train - Current Name (Excellent teamwork.)\nAlliance Rotation Train - To be announced (Golden Hammer Award)');
   assert.equal(entries[6],'Sunday\nAlliance Awards Train - Current Name (Excellent teamwork.)\nAlliance Rotation Train - To be announced');
   assert.equal(result.split('\n').filter(Boolean).length,21);
   assert.doesNotMatch(result,/VIP:|Award:|Reason:|Conductor:|Purchased|NvSP train schedule|2026-/);
@@ -47,7 +47,7 @@ test('all message types omit historical backup assignments',()=>{
 test('compact messages keep Awards reasons inline, omit rotation reasons, and use the award when no reason is saved',()=>{
  const rows=[{...row,reason:'  Teamwork\n and support  '},{day:0,slot:2,playerKey:'b',reason:'Long rotation explanation',vipName:'VIP name'}];
  const message=buildTrainMessage({week:'2026-12-07',rows,players,kind:'daily'});
- assert.equal(message,'Monday\nAlliance Awards Train - Current Name (Teamwork and support)\nAlliance Rotation Train - Backup Player');
+ assert.equal(message,'Monday\nAlliance Awards Train - Current Name (Teamwork and support)\nAlliance Rotation Train - Backup Player (Golden Hammer Award)');
  const fallback=buildTrainMessage({week:'2026-12-07',rows:[{...row,reason:''}],players,kind:'daily'});
  assert.match(fallback,/Current Name \(VS Performance\)/);
 });

@@ -28,15 +28,15 @@ test('former R4s and new members become eligible without resetting the existing 
  assert.deepEqual(keys(rotationQueue({...context,order:['a','b','c'],players:changed})),['a','b','c','vip']);
 });
 test('draft replaces that week’s published assignments and ignores VIPs and earlier history',()=>{
- const history=[{week:context.week,date:'2026-12-28',slot:2,playerKey:'a',status:'scheduled'},{date:'2026-11-01',slot:2,playerKey:'b',status:'completed'}];
- const rows=normalizeTrainRows([{day:0,slot:2,playerKey:'b',vipPlayerKey:'a'}]);
+ const history=[{week:context.week,date:'2026-12-29',slot:2,playerKey:'a',status:'scheduled'},{date:'2026-11-01',slot:2,playerKey:'b',status:'completed'}];
+ const rows=normalizeTrainRows([{day:1,slot:2,playerKey:'b',vipPlayerKey:'a'}]);
  assert.deepEqual(keys(rotationQueue({...context,history,rows,asOf:'2027-01-04'})),['a','c','b']);
 });
 test('fill respects later reservations, leaves existing assignments intact and never assigns an R4',()=>{
  const rows=normalizeTrainRows([{day:1,slot:2,playerKey:'a',reason:'Reserved',vipPlayerKey:'vip'}]);
  const before=structuredClone(rows),filled=fillRotation(rows,context);
- assert.equal(filled[1].playerKey,'b');assert.equal(filled[3].playerKey,'a');assert.equal(filled[3].reason,'Reserved');
- assert.equal(filled[5].playerKey,'c');assert.ok(filled.filter(r=>r.slot===2).every(r=>r.playerKey!=='vip'));
+ assert.equal(filled[1].playerKey,'');assert.equal(filled[3].playerKey,'a');assert.equal(filled[3].reason,'Reserved');
+ assert.equal(filled[5].playerKey,'b');assert.ok(filled.filter(r=>r.slot===2).every(r=>r.playerKey!=='vip'));
  assert.ok(filled.filter(r=>r.slot===1).every(r=>!r.playerKey));assert.deepEqual(rows,before);
 });
 test('six prior allocated turns remain at the back of the ongoing queue',()=>{
@@ -50,4 +50,12 @@ test('VIP defaults only fill missing values and never override manual or empty c
  assert.deepEqual(withDefaultVips(rows,'vip',false),rows);
  const message=buildTrainMessage({week:'2026-12-28',rows:[{day:0,slot:2,playerKey:'a',vipPlayerKey:'vip'}],players,kind:'daily'});
  assert.match(message,/Alliance Rotation Train - Zed/);assert.doesNotMatch(message,/VIP:/);
+});
+
+test('Monday Golden Hammer is manual and keeps the recipient’s regular queue position',()=>{
+ const rows=normalizeTrainRows([{day:0,slot:2,playerKey:'b',reason:'Golden Hammer Award'}]);
+ const filled=fillRotation(rows,context);assert.equal(filled[1].playerKey,'b');assert.equal(filled[1].reason,'Golden Hammer Award');assert.equal(filled[3].playerKey,'a');assert.equal(filled[5].playerKey,'b');
+ assert.deepEqual(keys(rotationQueue({...context,rows,asOf:'2027-01-04'})),['a','b','c']);
+ for(const status of ['scheduled','completed','recorded'])assert.deepEqual(keys(rotationQueue({...context,history:[{date:'2026-12-28',slot:2,playerKey:'b',status}],asOf:'2027-01-04'})),['a','b','c']);
+ const empty=fillRotation(normalizeTrainRows([]),context);assert.equal(empty[1].playerKey,'');assert.equal(empty[1].award,'Golden Hammer Award');assert.equal(empty[3].playerKey,'a');
 });
