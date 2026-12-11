@@ -531,24 +531,6 @@
       "Ảnh quảng bá tàu hằng tuần",
       "ملصق القطار الأسبوعي"
     ],
-    "Published Rotation schedule · image uses your hub language.": [
-      "Horario de rotación publicado · la imagen usa el idioma de tu portal.",
-      "Programação de rodízio publicada · a imagem usa o idioma do seu portal.",
-      "Planning de rotation publié · l’image utilise la langue de votre espace.",
-      "Veröffentlichter Rotationsplan · das Bild verwendet deine Portalsprache.",
-      "게시된 순환 일정 · 이미지는 허브에서 선택한 언어를 사용합니다.",
-      "Lịch luân phiên đã công bố · ảnh sử dụng ngôn ngữ của cổng thông tin.",
-      "جدول التناوب المنشور · تستخدم الصورة لغة مركزك."
-    ],
-    "Preview the published Rotation schedule as a PNG.": [
-      "Vista previa del horario de rotación publicado en PNG.",
-      "Prévia da programação de rodízio publicada em PNG.",
-      "Aperçu du planning de rotation publié au format PNG.",
-      "Vorschau des veröffentlichten Rotationsplans als PNG.",
-      "게시된 순환 일정을 PNG로 미리 봅니다.",
-      "Xem trước lịch luân phiên đã công bố dưới dạng PNG.",
-      "معاينة جدول التناوب المنشور بصيغة PNG."
-    ],
     "Publish this week’s schedule before exporting.": [
       "Publica el horario de esta semana antes de exportar.",
       "Publique a programação desta semana antes de exportar.",
@@ -593,6 +575,24 @@
       "PNG 다운로드",
       "Tải PNG",
       "تنزيل PNG"
+    ],
+    "Both published trains · image uses your hub language.": [
+      "Ambos trenes publicados · la imagen usa el idioma de tu portal.",
+      "Os dois trens publicados · a imagem usa o idioma do seu portal.",
+      "Les deux trains publiés · l’image utilise la langue de votre espace.",
+      "Beide veröffentlichten Züge · das Bild verwendet deine Portalsprache.",
+      "게시된 두 열차 일정 · 이미지는 허브에서 선택한 언어를 사용합니다.",
+      "Cả hai tàu đã công bố · ảnh sử dụng ngôn ngữ của cổng thông tin.",
+      "القطاران المنشوران · تستخدم الصورة لغة مركزك."
+    ],
+    "Preview both published trains as a PNG.": [
+      "Vista previa de ambos trenes publicados en PNG.",
+      "Prévia dos dois trens publicados em PNG.",
+      "Aperçu des deux trains publiés au format PNG.",
+      "Vorschau beider veröffentlichten Züge als PNG.",
+      "게시된 두 열차 일정을 PNG로 미리 봅니다.",
+      "Xem trước cả hai tàu đã công bố dưới dạng PNG.",
+      "معاينة القطارين المنشورين بصيغة PNG."
     ]
   }
 }
