@@ -325,9 +325,6 @@
   "ALLIANCE OPERATIONS": [
     "alliance-hub.html"
   ],
-  "Abbrechen": [
-    "website-profile.js"
-  ],
   "AbortError": [
     "storm-registration-media.js",
     "storm-registration.js",
@@ -335,18 +332,6 @@
   ],
   "About this alliance": [
     "alliance-guidelines.js"
-  ],
-  "Abra o plano publicado para ver sua equipe, edifícios, reservas e instruções.": [
-    "site-tutorial.js"
-  ],
-  "Abra perfis pela lista de jogadores. Confirme as alterações antes de salvar.": [
-    "site-tutorial.js"
-  ],
-  "Abre el plan publicado para ver tu equipo, edificios, reservas e instrucciones.": [
-    "site-tutorial.js"
-  ],
-  "Abre perfiles desde la plantilla o Todos los jugadores. Confirma los cambios antes de guardarlos.": [
-    "site-tutorial.js"
   ],
   "Absence cancelled. Attendance records were not changed.": [
     "member-absences.mjs"
@@ -597,9 +582,6 @@
   "Age of Science": [
     "player-vs-dashboard.mjs",
     "vs-performance.mjs"
-  ],
-  "Agende eventos, configure repetições e edite eventos existentes.": [
-    "site-tutorial.js"
   ],
   "Agree boundaries and routes with allied leadership.": [
     "deployment/r4-point-form.json"
@@ -1068,33 +1050,6 @@
   "Anchor: ⟦0⟧": [
     "storm-profile.js"
   ],
-  "Ancla": [
-    "storm-core.js"
-  ],
-  "Ancla: permanece para asegurar el edificio asignado.": [
-    "storm-core.js"
-  ],
-  "Ancrage": [
-    "storm-core.js"
-  ],
-  "Ancrage : reste sur place pour sécuriser le bâtiment.": [
-    "storm-core.js"
-  ],
-  "Anker": [
-    "storm-core.js"
-  ],
-  "Anker: bleibt vor Ort und sichert das zugewiesene Gebäude.": [
-    "storm-core.js"
-  ],
-  "Ankündigungen": [
-    "site-tutorial.js"
-  ],
-  "Anleitung": [
-    "site-tutorial.js"
-  ],
-  "Annonces": [
-    "site-tutorial.js"
-  ],
   "Announcement": [
     "alliance-hub.js"
   ],
@@ -1132,9 +1087,6 @@
   "Announcements could not load. Try Refresh.": [
     "r4-announcements.mjs"
   ],
-  "Annuler": [
-    "website-profile.js"
-  ],
   "Another person updated this Passport. Your changes are still shown here. Reload the latest Passport before editing again.": [
     "passport-editor.mjs"
   ],
@@ -1156,26 +1108,8 @@
   "Anticipated plans only. These do not approve or confirm a transfer.": [
     "nova-bounty-review.js"
   ],
-  "Anuncios": [
-    "site-tutorial.js"
-  ],
   "Any condition (OR)": [
     "nova-bounty-review.js"
-  ],
-  "Anúncios": [
-    "site-tutorial.js"
-  ],
-  "Apoio": [
-    "storm-core.js"
-  ],
-  "Apoio: pode se mover quando o edifício estiver seguro.": [
-    "storm-core.js"
-  ],
-  "Apoyo": [
-    "storm-core.js"
-  ],
-  "Apoyo: puede moverse cuando el edificio esté asegurado.": [
-    "storm-core.js"
   ],
   "Applicant Messenger": [
     "manual-accounts-ui.js"
@@ -1368,9 +1302,6 @@
   "As concerns arise": [
     "backend/r4-responsibilities-selected-nvsp.sql"
   ],
-  "Asigna conductores, revisa los plazos de espera y registra el motivo.": [
-    "site-tutorial.js"
-  ],
   "Assess opposition, availability, squad strength, resources and leadership coverage.": [
     "deployment/r4-point-form.json"
   ],
@@ -1440,9 +1371,6 @@
   "At season end; before the next season": [
     "backend/r4-responsibilities-selected-nvsp.sql"
   ],
-  "Atrás": [
-    "site-tutorial.js"
-  ],
   "Attendance": [
     "nova-bounty-review.js",
     "season-events.js",
@@ -1493,9 +1421,6 @@
   ],
   "Attending · notice": [
     "season-events.js"
-  ],
-  "Attribuez les trains, vérifiez les délais et indiquez le motif.": [
-    "site-tutorial.js"
   ],
   "Audience": [
     "alliance-hub.html"
@@ -1742,29 +1667,11 @@
   "Benched": [
     "storm-planner.js"
   ],
-  "Berichte": [
-    "site-tutorial.js"
-  ],
   "Best": [
     "player-vs-dashboard.mjs"
   ],
   "Best recorded day": [
     "player-vs-dashboard.mjs"
-  ],
-  "Bild auswählen": [
-    "website-profile.js"
-  ],
-  "Bild entfernen": [
-    "website-profile.js"
-  ],
-  "Bild gespeichert.": [
-    "website-profile.js"
-  ],
-  "Bild konnte nicht geladen werden. Bitte erneut versuchen.": [
-    "website-profile.js"
-  ],
-  "Bild speichern": [
-    "website-profile.js"
   ],
   "Blood Night": [
     "alliance-hub.html"
@@ -1820,12 +1727,6 @@
   "Build your team, assign buildings, then review.": [
     "storm-planner.js"
   ],
-  "Busca jugadores para ver perfiles, nombres anteriores e historial.": [
-    "site-tutorial.js"
-  ],
-  "Busque jogadores para consultar perfis, nomes anteriores e histórico.": [
-    "site-tutorial.js"
-  ],
   "By activity": [
     "r4-responsibilities.mjs"
   ],
@@ -1846,15 +1747,6 @@
   ],
   "Calendar week": [
     "shop-calendar.js"
-  ],
-  "Calendario de tiendas": [
-    "site-tutorial.js"
-  ],
-  "Calendrier des boutiques": [
-    "site-tutorial.js"
-  ],
-  "Calendário de lojas": [
-    "site-tutorial.js"
   ],
   "Cancel": [
     "alliance-hub.js",
@@ -1890,9 +1782,6 @@
   "Cancel notice": [
     "season-availability.js"
   ],
-  "Cancelar": [
-    "website-profile.js"
-  ],
   "Cancelled": [
     "member-absences.mjs",
     "season-availability.js"
@@ -1923,12 +1812,6 @@
   ],
   "Celebrate achievements, gather feedback and check in with members.": [
     "deployment/r4-point-form.json"
-  ],
-  "Cerrar": [
-    "site-tutorial.js"
-  ],
-  "Cette photo est partagée entre les espaces membres et dirigeants. Votre photo de jeu reste inchangée.": [
-    "website-profile.js"
   ],
   "Change": [
     "nova-bounty-review.js",
@@ -2078,18 +1961,6 @@
   ],
   "Checking this week’s alliance moves…": [
     "vs-membership.mjs"
-  ],
-  "Choisir une image": [
-    "website-profile.js"
-  ],
-  "Choisissez le joueur, le rapport et les dates pour consulter ses résultats réels.": [
-    "site-tutorial.js"
-  ],
-  "Choisissez un sujet ou suivez la visite.": [
-    "site-tutorial.js"
-  ],
-  "Choisissez une image JPG, PNG ou WebP de moins de 5 Mo.": [
-    "website-profile.js"
   ],
   "Choose": [
     "win-win.js"
@@ -2671,9 +2542,6 @@
     "train-dashboard.js",
     "train-history.js"
   ],
-  "Concluir": [
-    "site-tutorial.js"
-  ],
   "Conduct": [
     "nova-bounty-review.js"
   ],
@@ -2694,9 +2562,6 @@
   ],
   "Conductors, VIPs and attendance at a glance.": [
     "train-dashboard.js"
-  ],
-  "Confira datas e capturas exigidas antes de enviar uma recompensa aberta.": [
-    "site-tutorial.js"
   ],
   "Confirm": [
     "nova-bounty-review.js",
@@ -2898,24 +2763,6 @@
   ],
   "Consolidate candidates and review alliance and server capacity.": [
     "deployment/r4-point-form.json"
-  ],
-  "Consulta eventos de compra, fechas e iconos.": [
-    "site-tutorial.js"
-  ],
-  "Consulta los conductores de la semana y el motivo de cada premio.": [
-    "site-tutorial.js"
-  ],
-  "Consulta próximos eventos. La hora del servidor es la referencia común; tu hora corresponde a tu zona horaria.": [
-    "site-tutorial.js"
-  ],
-  "Consultez les conducteurs de la semaine et le motif de chaque récompense.": [
-    "site-tutorial.js"
-  ],
-  "Consultez les événements d’achat, leurs dates et leurs icônes.": [
-    "site-tutorial.js"
-  ],
-  "Consultez les événements à venir. L’heure du serveur est la référence commune ; votre heure correspond à votre fuseau horaire.": [
-    "site-tutorial.js"
   ],
   "Contact details unavailable": [
     "recruitment-waitlist-core.mjs"
@@ -3209,12 +3056,6 @@
   "Covers ⟦0⟧": [
     "storm-core.js"
   ],
-  "Crea y edita eventos de tienda y publícalos.": [
-    "site-tutorial.js"
-  ],
-  "Crea y publica anuncios para los miembros.": [
-    "site-tutorial.js"
-  ],
   "Create Invitation": [
     "member-intake-admin.js"
   ],
@@ -3277,12 +3118,6 @@
   ],
   "Creating ⟦0⟧ of all ⟦1⟧ matched pairs…": [
     "win-win.js"
-  ],
-  "Crie e publique anúncios para os membros.": [
-    "site-tutorial.js"
-  ],
-  "Créez et publiez des annonces pour les membres.": [
-    "site-tutorial.js"
   ],
   "Current": [
     "season-contributions.js"
@@ -3579,9 +3414,6 @@
   "Defeat ↓": [
     "season-review.js"
   ],
-  "Dein Website-Profilbild": [
-    "website-profile.js"
-  ],
   "Delete": [
     "alliance-hub.js",
     "event-schedule.js",
@@ -3675,24 +3507,11 @@
   "Detected: ⟦0⟧. Edit this alliance for the whole set above.": [
     "nova-bounty-review.js"
   ],
-  "Deutsch": [
-    "alliance-guidelines.js",
-    "member-rule-guide.mjs",
-    "nova-bounty-review.js",
-    "passport-edit-core.mjs",
-    "player-passport.mjs",
-    "site-tutorial.js",
-    "squad-history.js",
-    "storm-planner.js"
-  ],
   "Develop the season’s combat objectives, readiness priorities and fallback plans with R5 and server partners, then review them as conditions change.": [
     "backend/r4-responsibilities-selected-nvsp.sql"
   ],
   "Dice Roll": [
     "train-awards-plan.mjs"
-  ],
-  "Dieses Bild wird im Mitglieder- und Führungshub verwendet. Dein Spielprofilbild bleibt unverändert.": [
-    "website-profile.js"
   ],
   "Diplomacy & alliance relationships": [
     "deployment/r4-point-form.json",
@@ -3891,9 +3710,6 @@
   "Duty": [
     "storm-planner.js"
   ],
-  "Découvrez votre espace": [
-    "site-tutorial.js"
-  ],
   "EMPTY_ROSTER": [
     "roster-refresh.js"
   ],
@@ -4045,18 +3861,6 @@
   "Editing ⟦0⟧ VIP. Save a draft or Review & publish when ready.": [
     "train-dashboard.js"
   ],
-  "Elegir imagen": [
-    "website-profile.js"
-  ],
-  "Elige jugador, informe y fechas para revisar resultados reales.": [
-    "site-tutorial.js"
-  ],
-  "Elige un tema o inicia el recorrido.": [
-    "site-tutorial.js"
-  ],
-  "Elige una imagen JPG, PNG o WebP de menos de 5 MB.": [
-    "website-profile.js"
-  ],
   "Eligible Engineers will appear here when available.": [
     "win-win.js"
   ],
@@ -4174,17 +3978,8 @@
   "English, Vietnamese & Korean": [
     "storm-registration.js"
   ],
-  "Enregistrement…": [
-    "website-profile.js"
-  ],
-  "Enregistrer": [
-    "website-profile.js"
-  ],
   "Enrollment history": [
     "storm-profile.js"
-  ],
-  "Entdecke dein Portal": [
-    "site-tutorial.js"
   ],
   "Enter": [
     "nova-bounty-review.js",
@@ -4244,15 +4039,6 @@
   "Entry names": [
     "alliance-hub.js"
   ],
-  "Ereignisse": [
-    "site-tutorial.js"
-  ],
-  "Erstelle und bearbeite Shop-Ereignisse und veröffentliche sie.": [
-    "site-tutorial.js"
-  ],
-  "Erstelle und veröffentliche Ankündigungen für Mitglieder.": [
-    "site-tutorial.js"
-  ],
   "Escalate serious decisions to R5.": [
     "deployment/r4-point-form.json"
   ],
@@ -4264,37 +4050,6 @@
     "vs-performance.mjs",
     "vs-player-picker.mjs",
     "win-win.js"
-  ],
-  "Escolha condutores, confira os intervalos e registre o motivo.": [
-    "site-tutorial.js"
-  ],
-  "Escolha jogador, relatório e datas para consultar resultados reais.": [
-    "site-tutorial.js"
-  ],
-  "Escolha um tema ou inicie a visita.": [
-    "site-tutorial.js"
-  ],
-  "Escolha uma imagem JPG, PNG ou WebP com menos de 5 MB.": [
-    "website-profile.js"
-  ],
-  "Escolher imagem": [
-    "website-profile.js"
-  ],
-  "Español": [
-    "alliance-guidelines.js",
-    "member-rule-guide.mjs",
-    "nova-bounty-review.js",
-    "passport-edit-core.mjs",
-    "player-passport.mjs",
-    "site-tutorial.js",
-    "squad-history.js",
-    "storm-planner.js"
-  ],
-  "Esta foto se comparte entre los portales de miembros y líderes. Tu foto del juego no cambia.": [
-    "website-profile.js"
-  ],
-  "Esta foto é compartilhada entre os portais de membros e líderes. Sua foto do jogo não muda.": [
-    "website-profile.js"
   ],
   "Estimated Availability · Server Time (UTC−2)": [
     "player-planning.js"
@@ -4352,9 +4107,6 @@
   "Event, creator or instructions": [
     "event-schedule.js"
   ],
-  "Eventos": [
-    "site-tutorial.js"
-  ],
   "Events": [
     "alliance-hub.html",
     "hub-navigation.mjs",
@@ -4391,9 +4143,6 @@
   "Exact roster name": [
     "toolkit-roster-matches.js",
     "vs-auto-match.mjs"
-  ],
-  "Examinez les soumissions et gérez les primes. Vérifiez la période avant de valider les données.": [
-    "site-tutorial.js"
   ],
   "Example Member": [
     "member-intake-admin.js"
@@ -4492,14 +4241,8 @@
   "Explain the season’s systems and progression priorities through graphics, guides, presentations and live training; keep answers aligned with the current game.": [
     "backend/r4-responsibilities-selected-nvsp.sql"
   ],
-  "Explora tu portal": [
-    "site-tutorial.js"
-  ],
   "Explore a role": [
     "r4-side-desk.mjs"
-  ],
-  "Explore o portal": [
-    "site-tutorial.js"
   ],
   "Explore your hub": [
     "site-tutorial.js"
@@ -4566,15 +4309,6 @@
   ],
   "FRI": [
     "vs-import-core.mjs"
-  ],
-  "Fechar": [
-    "site-tutorial.js"
-  ],
-  "Fermer": [
-    "site-tutorial.js"
-  ],
-  "Fertig": [
-    "site-tutorial.js"
   ],
   "Field": [
     "season-contributions.js"
@@ -4671,9 +4405,6 @@
   ],
   "Final decision: ⟦0⟧": [
     "season-review.js"
-  ],
-  "Finalizar": [
-    "site-tutorial.js"
   ],
   "Finalize attendance": [
     "season-events.js"
@@ -4825,36 +4556,14 @@
   "For weekly scores, choose the Monday of that week.": [
     "vs-import-core.mjs"
   ],
-  "Forma equipos, asigna edificios por fase y publica el plan.": [
-    "site-tutorial.js"
-  ],
   "Format": [
     "r4-excel.mjs"
   ],
   "Former member": [
     "train-dashboard.js"
   ],
-  "Formez les équipes, attribuez les bâtiments par phase et publiez le plan.": [
-    "site-tutorial.js"
-  ],
-  "Foto guardada.": [
-    "website-profile.js"
-  ],
-  "Foto salva.": [
-    "website-profile.js"
-  ],
   "Fourth": [
     "event-schedule.js"
-  ],
-  "Français": [
-    "alliance-guidelines.js",
-    "member-rule-guide.mjs",
-    "nova-bounty-review.js",
-    "passport-edit-core.mjs",
-    "player-passport.mjs",
-    "site-tutorial.js",
-    "squad-history.js",
-    "storm-planner.js"
   ],
   "Free": [
     "locales/hub/terminology.json"
@@ -5006,12 +4715,6 @@
   ],
   "Guaranteed participant seats · ⟦0⟧/20": [
     "storm-core-roster.js"
-  ],
-  "Guardando…": [
-    "website-profile.js"
-  ],
-  "Guardar foto": [
-    "website-profile.js"
   ],
   "Guide language": [
     "member-rule-guide.mjs"
@@ -5339,9 +5042,6 @@
   "Imported ⟦0⟧ players and ⟦1⟧ scores. Shared player history is preserved.": [
     "season-contributions.js"
   ],
-  "Impossible de charger la photo. Réessayez.": [
-    "website-profile.js"
-  ],
   "In progress": [
     "nova-bounty-review.js"
   ],
@@ -5365,9 +5065,6 @@
   ],
   "Info Center": [
     "storm-core.js"
-  ],
-  "Informes": [
-    "site-tutorial.js"
   ],
   "Initial account setup": [
     "manual-accounts-ui.js"
@@ -5454,35 +5151,14 @@
   "JPG Image": [
     "win-win.js"
   ],
-  "JPG, PNG o WebP · hasta 5 MB. Recorte cuadrado.": [
-    "website-profile.js"
-  ],
-  "JPG, PNG oder WebP · bis 5 MB. Quadratischer Zuschnitt.": [
-    "website-profile.js"
-  ],
   "JPG, PNG or WebP · up to 5 MB. Cropped to a square.": [
     "website-profile.js"
-  ],
-  "JPG, PNG ou WebP · 5 Mo maximum. Recadrage carré.": [
-    "website-profile.js"
-  ],
-  "JPG, PNG ou WebP · até 5 MB. Recorte quadrado.": [
-    "website-profile.js"
-  ],
-  "Jogadores": [
-    "site-tutorial.js"
   ],
   "Joined NvSP": [
     "recruitment-waitlist.mjs"
   ],
   "Joined and withdrawn requests will stay here for reference.": [
     "recruitment-waitlist.mjs"
-  ],
-  "Joueurs": [
-    "site-tutorial.js"
-  ],
-  "Jugadores": [
-    "site-tutorial.js"
   ],
   "Jump to a week": [
     "score-week-navigation.mjs"
@@ -5850,9 +5526,6 @@
   "Leave blank to generate a username": [
     "member-intake-admin.js"
   ],
-  "Lee los anuncios en el inicio y consulta publicaciones anteriores en Anuncios.": [
-    "site-tutorial.js"
-  ],
   "Left": [
     "nova-bounty-review.js",
     "player-membership.js",
@@ -5870,9 +5543,6 @@
   "Legend language": [
     "storm-planner.js"
   ],
-  "Leia os anúncios na página inicial e consulte publicações anteriores em Anúncios.": [
-    "site-tutorial.js"
-  ],
   "Level": [
     "alliance-hub.html",
     "event-schedule.js",
@@ -5880,9 +5550,6 @@
   ],
   "Level ⟦0⟧": [
     "event-schedule.js"
-  ],
-  "Lies Ankündigungen auf der Startseite und ältere Beiträge unter Ankündigungen.": [
-    "site-tutorial.js"
   ],
   "Lift bench": [
     "storm-penalties.js"
@@ -5926,9 +5593,6 @@
   ],
   "Linked ⟦0⟧. Check the score and screenshot alliance, then confirm and save draft.": [
     "nova-bounty-review.js"
-  ],
-  "Lisez les annonces sur la page d’accueil et retrouvez les publications précédentes dans Annonces.": [
-    "site-tutorial.js"
   ],
   "Load Screenshot": [
     "score-review-evidence.mjs"
@@ -6169,18 +5833,6 @@
   ],
   "M hero power": [
     "storm-registration.js"
-  ],
-  "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 2": [
-    "vs-comparison.mjs"
-  ],
-  "M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-4-2-7-1-10 1Zm0 0v16": [
-    "r4-side-desk.mjs"
-  ],
-  "M6 17h12V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2ZM6 9h12M9 13h.01M15 13h.01M9 17l-3 4m9-4 3 4M8 20h8": [
-    "r4-side-desk.mjs"
-  ],
-  "M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 1v7m-4 0h8": [
-    "vs-comparison.mjs"
   ],
   "MASTER": [
     "alliance-hub.html"
@@ -6625,9 +6277,6 @@
   ],
   "Monday: Golden Hammer Award, selected by leadership. Tuesday–Sunday: member rotation. No Awards cooldown.": [
     "train-dashboard.js"
-  ],
-  "Monte equipes, atribua edifícios por fase e publique o plano.": [
-    "site-tutorial.js"
   ],
   "Monthly": [
     "event-schedule.js"
@@ -7349,12 +6998,6 @@
   "No score or screenshot is recorded for this day. You can enter a score manually.": [
     "vs-score-editor.mjs"
   ],
-  "No se pudo cargar la foto. Inténtalo de nuevo.": [
-    "website-profile.js"
-  ],
-  "No se pudo guardar. Inténtalo de nuevo.": [
-    "website-profile.js"
-  ],
   "No season contribution totals recorded.": [
     "season-contributions.js"
   ],
@@ -7802,12 +7445,6 @@
   "NvSP, BaDa": [
     "alliance-hub.html"
   ],
-  "Não foi possível carregar a foto. Tente novamente.": [
-    "website-profile.js"
-  ],
-  "Não foi possível salvar. Tente novamente.": [
-    "website-profile.js"
-  ],
   "OCR complete: ⟦0⟧ unconfirmed rows from ⟦1⟧ screenshots. Matching names against both full rosters…": [
     "nova-bounty-review.js"
   ],
@@ -8139,12 +7776,6 @@
   "Other responsibilities": [
     "r4-responsibilities.mjs"
   ],
-  "Ouvrez le plan publié pour voir votre équipe, vos bâtiments, les réservistes et les consignes.": [
-    "site-tutorial.js"
-  ],
-  "Ouvrez un profil depuis les listes de joueurs. Confirmez les modifications avant de les enregistrer.": [
-    "site-tutorial.js"
-  ],
   "Overall power": [
     "player-record-ui.mjs"
   ],
@@ -8363,12 +7994,6 @@
   "People": [
     "r4-excel.mjs"
   ],
-  "Perfil del sitio": [
-    "website-profile.js"
-  ],
-  "Perfil do site": [
-    "website-profile.js"
-  ],
   "Performance": [
     "nova-bounty-review.js"
   ],
@@ -8389,9 +8014,6 @@
   ],
   "Photo": [
     "nvsp-roster-refresh.mjs"
-  ],
-  "Photo enregistrée.": [
-    "website-profile.js"
   ],
   "Photo refresh was unavailable; saved photos will be kept.": [
     "vs-opponents.mjs"
@@ -8455,15 +8077,6 @@
   ],
   "Plan this week": [
     "train-dashboard.js"
-  ],
-  "Plane Ereignisse, lege Wiederholungen fest und bearbeite vorhandene Termine.": [
-    "site-tutorial.js"
-  ],
-  "Plane Zugführer und Ersatz, prüfe Wartezeiten und erfasse den Grund.": [
-    "site-tutorial.js"
-  ],
-  "Planifiez les événements, définissez leur récurrence et modifiez les événements existants.": [
-    "site-tutorial.js"
   ],
   "Planning & Alts": [
     "player-passport.mjs"
@@ -8651,16 +8264,6 @@
   "Portal ranks · changes save automatically": [
     "alliance-members.mjs"
   ],
-  "Português": [
-    "alliance-guidelines.js",
-    "member-rule-guide.mjs",
-    "nova-bounty-review.js",
-    "passport-edit-core.mjs",
-    "player-passport.mjs",
-    "site-tutorial.js",
-    "squad-history.js",
-    "storm-planner.js"
-  ],
   "Position": [
     "enhanced-name-review.js",
     "nova-bounty-review.js",
@@ -8829,9 +8432,6 @@
   "Primary contact: ⟦0⟧": [
     "r4-responsibilities.mjs"
   ],
-  "Primes": [
-    "site-tutorial.js"
-  ],
   "Print / Save PDF": [
     "storm-planner.js"
   ],
@@ -8916,27 +8516,9 @@
   "Profession unavailable": [
     "roster-profession.mjs"
   ],
-  "Profil du site": [
-    "website-profile.js"
-  ],
   "Profile photo unavailable": [
     "nova-bounty-review.js",
     "roster-photo.mjs"
-  ],
-  "Programa eventos, configura repeticiones y edita eventos existentes.": [
-    "site-tutorial.js"
-  ],
-  "Prämien": [
-    "site-tutorial.js"
-  ],
-  "Próximo": [
-    "site-tutorial.js"
-  ],
-  "Prüfe Einreichungen und verwalte Prämien. Prüfe den Zeitraum vor der Datenfreigabe.": [
-    "site-tutorial.js"
-  ],
-  "Prüfe Zeitraum und Screenshot-Anforderungen, bevor du eine offene Prämie einreichst.": [
-    "site-tutorial.js"
   ],
   "Publish all languages": [
     "alliance-guidelines.js"
@@ -9036,17 +8618,11 @@
   "PvP Events (Beta) — NvSP Draft": [
     "pvp-events-beta.mjs"
   ],
-  "Quay lại": [
-    "site-tutorial.js"
-  ],
   "Queued for Google Drive filing": [
     "score-workspace.mjs"
   ],
   "Quick completion is awaiting its database update.": [
     "train-attendance.mjs"
-  ],
-  "Quitar foto": [
-    "website-profile.js"
   ],
   "R3+ = leadership support. Use the switch to add or remove R3+: Off is unassigned, teal is active. Their rank stays R3.": [
     "alliance-members.mjs"
@@ -9151,9 +8727,6 @@
   "Rank not recorded": [
     "alliance-members.mjs",
     "nova-bounty-review.js"
-  ],
-  "Rapports": [
-    "site-tutorial.js"
   ],
   "Reach 7,200,000 each day, open boxes, and save resources.": [
     "nova-bounty-review.js"
@@ -9350,9 +8923,6 @@
   "Recheck after corrections": [
     "nvsp-roster-refresh.mjs"
   ],
-  "Recherchez un joueur pour consulter son profil, ses anciens noms et son historique.": [
-    "site-tutorial.js"
-  ],
   "Recognition": [
     "nova-bounty-review.js"
   ],
@@ -9364,9 +8934,6 @@
   ],
   "Recognizing the week’s achievements.": [
     "train-dashboard.js"
-  ],
-  "Recompensas": [
-    "site-tutorial.js"
   ],
   "Reconcile name changes and roster moves.": [
     "deployment/r4-point-form.json"
@@ -9455,9 +9022,6 @@
   ],
   "Recording or screenshots": [
     "storm-registration.js"
-  ],
-  "Recorrido guiado": [
-    "site-tutorial.js"
   ],
   "Recruitment Waitlist": [
     "alliance-hub.html",
@@ -9565,9 +9129,6 @@
   ],
   "Related areas for ⟦0⟧": [
     "r4-role-links.mjs"
-  ],
-  "Relatórios": [
-    "site-tutorial.js"
   ],
   "Reload": [
     "train-dashboard.js"
@@ -9677,12 +9238,6 @@
   ],
   "Removed · Initiative on · ⟦0⟧ → ⟦1⟧": [
     "nova-bounty-review.js"
-  ],
-  "Remover foto": [
-    "website-profile.js"
-  ],
-  "Remover sua foto do site?": [
-    "website-profile.js"
   ],
   "Reopen": [
     "season-review.js"
@@ -9895,9 +9450,6 @@
   ],
   "Restored as a draft. Edit and publish when ready.": [
     "event-schedule.js"
-  ],
-  "Retour": [
-    "site-tutorial.js"
   ],
   "Retrieved": [
     "toolkit-roster-publisher.js"
@@ -10144,15 +9696,6 @@
   "Reviewer: not voted": [
     "season-review.js"
   ],
-  "Revisa envíos y administra recompensas. Comprueba el período antes de aprobar los datos.": [
-    "site-tutorial.js"
-  ],
-  "Revisa las fechas y capturas requeridas antes de enviar una recompensa abierta.": [
-    "site-tutorial.js"
-  ],
-  "Revise envios e gerencie recompensas. Confira o período antes de aprovar os dados.": [
-    "site-tutorial.js"
-  ],
   "Revoke": [
     "alliance-hub.js"
   ],
@@ -10315,9 +9858,6 @@
   "Rules & guidelines": [
     "alliance-guidelines.js"
   ],
-  "Rundgang starten": [
-    "site-tutorial.js"
-  ],
   "S1 Power": [
     "alliance-members.mjs"
   ],
@@ -10365,12 +9905,6 @@
   ],
   "SUN": [
     "vs-import-core.mjs"
-  ],
-  "Salvando…": [
-    "website-profile.js"
-  ],
-  "Salvar foto": [
-    "website-profile.js"
   ],
   "Same day of the month": [
     "event-schedule.js"
@@ -10884,9 +10418,6 @@
   "Scheduler controls & leadership notes": [
     "train-dashboard.js"
   ],
-  "Schließen": [
-    "site-tutorial.js"
-  ],
   "Science Hub": [
     "storm-core.js"
   ],
@@ -11296,12 +10827,6 @@
   "See who played recently and who is due a turn.": [
     "storm-planner.js"
   ],
-  "Selecciona jugadores, métricas y fechas. Los datos ausentes no equivalen a cero.": [
-    "site-tutorial.js"
-  ],
-  "Selecione jogadores, métricas e datas. Dados ausentes não equivalem a zero.": [
-    "site-tutorial.js"
-  ],
   "Select": [
     "recruitment-waitlist.mjs",
     "roster-match-picker.js",
@@ -11623,9 +11148,6 @@
   "Shop event editor": [
     "shop-calendar.js"
   ],
-  "Shop-Kalender": [
-    "site-tutorial.js"
-  ],
   "Show": [
     "alliance-hub.html",
     "coupons-dashboard.mjs",
@@ -11687,15 +11209,6 @@
   "Sick": [
     "member-absences-core.mjs"
   ],
-  "Sieh Kaufereignisse mit Datum und Symbolen.": [
-    "site-tutorial.js"
-  ],
-  "Sieh die Zugführer der Woche und den Grund für jede Auszeichnung.": [
-    "site-tutorial.js"
-  ],
-  "Sieh kommende Ereignisse. Serverzeit ist die gemeinsame Referenz; deine Zeit zeigt deine lokale Zeitzone.": [
-    "site-tutorial.js"
-  ],
   "Sign in at nova.join1616.com/login.html.": [
     "manual-accounts-ui.js"
   ],
@@ -11717,9 +11230,6 @@
   ],
   "Sign in with your leadership username and password, or Google account.": [
     "alliance-hub.js"
-  ],
-  "Siguiente": [
-    "site-tutorial.js"
   ],
   "Since": [
     "win-win.js"
@@ -11812,20 +11322,11 @@
   "Source unavailable": [
     "season-events-core.js"
   ],
-  "Soutien": [
-    "storm-core.js"
-  ],
   "Speak privately and explain the decision, timing and next steps respectfully.": [
     "deployment/r4-point-form.json"
   ],
   "Specific dates": [
     "season-availability.js"
-  ],
-  "Speichern fehlgeschlagen. Bitte erneut versuchen.": [
-    "website-profile.js"
-  ],
-  "Spieler": [
-    "site-tutorial.js"
   ],
   "Split votes": [
     "season-review.js"
@@ -11962,9 +11463,6 @@
     "nova-bounty-review.js",
     "player-reports.js"
   ],
-  "Stelle Teams zusammen, weise Gebäude je Phase zu und veröffentliche den Plan.": [
-    "site-tutorial.js"
-  ],
   "Step 1 · Confirm the participating alliances": [
     "nova-bounty-review.js"
   ],
@@ -11986,9 +11484,6 @@
   "Stronghold Capture": [
     "alliance-hub.html",
     "alliance-hub.js"
-  ],
-  "Sua foto no site": [
-    "website-profile.js"
   ],
   "Submission rejected. No scores were published.": [
     "nova-bounty-review.js"
@@ -12049,17 +11544,11 @@
   "Substitutes: ⟦0⟧": [
     "storm-core.js"
   ],
-  "Suche Spielerprofile, frühere Namen und gespeicherte Verlaufsdaten.": [
-    "site-tutorial.js"
-  ],
   "Suggested from the A/B marker; check the frame.": [
     "storm-registration-core.js"
   ],
   "Suggested score": [
     "nova-bounty-review.js"
-  ],
-  "Suivant": [
-    "site-tutorial.js"
   ],
   "Sun": [
     "event-schedule.js",
@@ -12091,12 +11580,6 @@
   "Support: ⟦0⟧": [
     "storm-profile.js"
   ],
-  "Supprimer la photo": [
-    "website-profile.js"
-  ],
-  "Supprimer votre photo du site ?": [
-    "website-profile.js"
-  ],
   "SvS planning — WarZone coordination": [
     "backend/r4-responsibilities-selected-nvsp.sql"
   ],
@@ -12122,9 +11605,6 @@
   ],
   "Switch to ⟦0⟧ mode": [
     "hub-theme.js"
-  ],
-  "Sélectionnez joueurs, indicateurs et dates. Une donnée manquante ne vaut pas zéro.": [
-    "site-tutorial.js"
   ],
   "S⟦0⟧: loading Passport": [
     "roster-squads.mjs"
@@ -12219,12 +11699,6 @@
   ],
   "Team row ⟦0⟧⟦1⟧": [
     "storm-registration.js"
-  ],
-  "Tempestade do Deserto": [
-    "site-tutorial.js"
-  ],
-  "Terminer": [
-    "site-tutorial.js"
   ],
   "That event already exists at this time.": [
     "season-events.js"
@@ -12707,9 +12181,6 @@
     "nova-bounty-review.js",
     "r4-announcements.mjs"
   ],
-  "Tiếp theo": [
-    "site-tutorial.js"
-  ],
   "To Resolve": [
     "nova-bounty-review.js"
   ],
@@ -12744,9 +12215,6 @@
   ],
   "Top VS Score": [
     "train-awards-plan.mjs"
-  ],
-  "Tormenta del Desierto": [
-    "site-tutorial.js"
   ],
   "Total Hero Power": [
     "player-passport.mjs",
@@ -12886,12 +12354,6 @@
     "alliance-hub.html",
     "storm-planner.js"
   ],
-  "Trenes": [
-    "site-tutorial.js"
-  ],
-  "Trens": [
-    "site-tutorial.js"
-  ],
   "Try Again": [
     "alliance-hub.js",
     "member-absences.mjs"
@@ -12926,9 +12388,6 @@
   ],
   "Try another title, player name or keyword.": [
     "r4-announcements.mjs"
-  ],
-  "Tu foto del sitio": [
-    "website-profile.js"
   ],
   "Tue": [
     "event-schedule.js",
@@ -12971,9 +12430,6 @@
   ],
   "Tutorial progress": [
     "train-tour.mjs"
-  ],
-  "Tutoriel": [
-    "site-tutorial.js"
   ],
   "Two separate conductor systems, with one VIP seat on each train. These rules explain the choices and checks used by this scheduler.": [
     "train-dashboard.js"
@@ -13247,12 +12703,6 @@
   ],
   "Unsaved edits discarded.": [
     "train-dashboard.js"
-  ],
-  "Unterstützung": [
-    "storm-core.js"
-  ],
-  "Unterstützung: darf weiterziehen, sobald das Gebäude gesichert ist.": [
-    "storm-core.js"
   ],
   "Until": [
     "event-schedule.js"
@@ -13588,15 +13038,6 @@
   "Varies — ask member": [
     "player-planning.js"
   ],
-  "Veja eventos de compra, datas e ícones.": [
-    "site-tutorial.js"
-  ],
-  "Veja os condutores da semana e o motivo de cada prêmio.": [
-    "site-tutorial.js"
-  ],
-  "Veja os próximos eventos. A hora do servidor é a referência comum; sua hora corresponde ao seu fuso horário.": [
-    "site-tutorial.js"
-  ],
   "Verified Portal session": [
     "alliance-hub.html"
   ],
@@ -13654,26 +13095,11 @@
   "Visibility": [
     "shop-calendar.js"
   ],
-  "Visita guiada": [
-    "site-tutorial.js"
-  ],
-  "Visite guidée": [
-    "site-tutorial.js"
-  ],
-  "Voltar": [
-    "site-tutorial.js"
-  ],
   "Vote": [
     "season-review.js"
   ],
   "Votes missing ↓": [
     "season-review.js"
-  ],
-  "Votre photo sur le site": [
-    "website-profile.js"
-  ],
-  "Vérifiez les dates et les captures demandées avant de soumettre une prime ouverte.": [
-    "site-tutorial.js"
   ],
   "WED": [
     "vs-import-core.mjs"
@@ -13741,12 +13167,6 @@
     "messenger-access-message.js"
   ],
   "Website profile": [
-    "website-profile.js"
-  ],
-  "Website-Profil": [
-    "website-profile.js"
-  ],
-  "Website-Profilbild entfernen?": [
     "website-profile.js"
   ],
   "Wed": [
@@ -13868,9 +13288,6 @@
   "Weekly; before and after events": [
     "backend/r4-responsibilities-selected-nvsp.sql"
   ],
-  "Weiter": [
-    "site-tutorial.js"
-  ],
   "Welcome arrivals, explain NvSP’s expectations and communication channels, connect them with event leads and help them settle into alliance life.": [
     "backend/r4-responsibilities-selected-nvsp.sql"
   ],
@@ -13971,9 +13388,6 @@
   "Wins": [
     "vs-comparison.mjs"
   ],
-  "Wird gespeichert…": [
-    "website-profile.js"
-  ],
   "Withdrawn": [
     "recruitment-waitlist.mjs"
   ],
@@ -14000,21 +13414,6 @@
   ],
   "Write the message members receive with their login details.": [
     "member-intake-admin.js"
-  ],
-  "Wähle Spieler, Bericht und Zeitraum für die tatsächlichen Ergebnisse.": [
-    "site-tutorial.js"
-  ],
-  "Wähle Spieler, Kennzahlen und Daten. Fehlende Daten sind keine Nullwerte.": [
-    "site-tutorial.js"
-  ],
-  "Wähle ein JPG-, PNG- oder WebP-Bild unter 5 MB.": [
-    "website-profile.js"
-  ],
-  "Wähle ein Thema oder starte den Rundgang.": [
-    "site-tutorial.js"
-  ],
-  "Wüstensturm": [
-    "site-tutorial.js"
   ],
   "X coordinate": [
     "alliance-hub.html"
@@ -14127,12 +13526,6 @@
   ],
   "Zombies": [
     "alliance-hub.html"
-  ],
-  "Zurück": [
-    "site-tutorial.js"
-  ],
-  "Züge": [
-    "site-tutorial.js"
   ],
   "[BaDa] BadaBingBadaBoom": [
     "alliance-names.mjs"
@@ -14356,15 +13749,6 @@
   ],
   "lines read. Review matches and check only the players to add.": [
     "storm-teams.js"
-  ],
-  "m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Zm-4 9 3 3 5-6": [
-    "r4-side-desk.mjs"
-  ],
-  "m12 3 8 4v5c0 4-4 7-8 9-4-2-8-5-8-9V7l8-4Zm-3 6 6 6m0-6-6 6": [
-    "vs-comparison.mjs"
-  ],
-  "m3 3 12 12m-2-5 5 5m-5 5 5-5M3 3l1 6 3-2 2-3ZM21 3 9 15m2-5-5 5m5 5-5-5m15-12-1 6-3-2-2-3Z": [
-    "r4-side-desk.mjs"
   ],
   "matched pairs. Check your downloads to share the file.": [
     "win-win.js"
@@ -14953,21 +14337,6 @@
   ],
   "· ⟦0⟧ unknown": [
     "season-events.js"
-  ],
-  "¿Quitar tu foto del sitio?": [
-    "website-profile.js"
-  ],
-  "Âncora": [
-    "storm-core.js"
-  ],
-  "Échec de l’enregistrement. Réessayez.": [
-    "website-profile.js"
-  ],
-  "Öffne Profile über die Spielerliste. Bestätige Änderungen vor dem Speichern.": [
-    "site-tutorial.js"
-  ],
-  "Öffne den veröffentlichten Plan für Team, Gebäudezuweisungen, Reserven und Anweisungen.": [
-    "site-tutorial.js"
   ],
   "— means not reported. Totals always use the full current NvSP roster, regardless of filters.": [
     "coupons-dashboard.mjs"
@@ -15894,5 +15263,29 @@
   ],
   "🔒 Core · DS Group ⟦0⟧": [
     "storm-profile.js"
+  ],
+  "Edit VIP": [
+    "train-dashboard.js"
+  ],
+  "Create, schedule and publish the events shown to signed-in members on nova.join1616.com.": [
+    "alliance-hub.html"
+  ],
+  "Daily all-player leaderboard": [
+    "alliance-hub.html"
+  ],
+  "In-game identity": [
+    "alliance-hub.html"
+  ],
+  "Member sign-in": [
+    "alliance-hub.html"
+  ],
+  "Record what was checked or corrected": [
+    "alliance-hub.html"
+  ],
+  "1600 × 900 px (16:9) recommended. JPG, PNG or WebP; maximum 5 MB, ideally under 1 MB. The image is saved privately when you save the announcement.": [
+    "alliance-hub.html"
+  ],
+  "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": [
+    "alliance-hub.html"
   ]
 }

@@ -1,42 +1,517 @@
 {
-  "languages": ["es", "pt", "fr", "de", "ko", "vi", "ar"],
+  "languages": [
+    "es",
+    "pt",
+    "fr",
+    "de",
+    "ko",
+    "vi",
+    "ar"
+  ],
   "terms": {
-    "Interface language": ["Idioma de la interfaz", "Idioma da interface", "Langue de l’interface", "Oberflächensprache", "인터페이스 언어", "Ngôn ngữ giao diện", "لغة الواجهة"],
-    "Could not load this language. Please try again.": ["No se pudo cargar este idioma. Inténtalo de nuevo.", "Não foi possível carregar este idioma. Tente novamente.", "Impossible de charger cette langue. Réessayez.", "Diese Sprache konnte nicht geladen werden. Bitte erneut versuchen.", "언어를 불러오지 못했습니다. 다시 시도해 주세요.", "Không tải được ngôn ngữ này. Vui lòng thử lại.", "تعذّر تحميل هذه اللغة. يرجى المحاولة مجددًا."],
-    "Mark completed": ["Marcar como completado", "Marcar como concluído", "Marquer comme terminé", "Als abgeschlossen markieren", "완료로 표시", "Đánh dấu hoàn tất", "وضع علامة مكتمل"],
-    "Completed": ["Completado", "Concluído", "Terminé", "Abgeschlossen", "완료", "Đã hoàn tất", "مكتمل"],
-    "Scheduled": ["Programado", "Agendado", "Programmé", "Geplant", "예정", "Đã lên lịch", "مجدول"],
-    "History": ["Historial", "Histórico", "Historique", "Verlauf", "기록", "Lịch sử", "السجل"],
-    "Free": ["Sin pareja", "Sem parceiro", "Sans partenaire", "Ohne Partner", "파트너 없음", "Chưa có cặp", "بلا شريك"],
-    "Lead": ["Responsable", "Responsável", "Responsable", "Leitung", "담당", "Phụ trách", "المسؤول"],
-    "Backup": ["Suplente", "Suplente", "Remplaçant", "Vertretung", "대체 담당", "Dự phòng", "البديل"],
-    "Save": ["Guardar", "Salvar", "Enregistrer", "Speichern", "저장", "Lưu", "حفظ"],
-    "Cancel": ["Cancelar", "Cancelar", "Annuler", "Abbrechen", "취소", "Hủy", "إلغاء"],
-    "Close": ["Cerrar", "Fechar", "Fermer", "Schließen", "닫기", "Đóng", "إغلاق"],
-    "Undo": ["Deshacer", "Desfazer", "Annuler", "Rückgängig", "실행 취소", "Hoàn tác", "تراجع"],
-    "Light": ["Claro", "Claro", "Clair", "Hell", "라이트", "Sáng", "فاتح"],
-    "Dark": ["Oscuro", "Escuro", "Sombre", "Dunkel", "다크", "Tối", "داكن"],
-    "Dark mode": ["Modo oscuro", "Modo escuro", "Mode sombre", "Dunkler Modus", "다크 모드", "Chế độ tối", "الوضع الداكن"],
-    "Switch to light mode": ["Cambiar al modo claro", "Mudar para o modo claro", "Passer au mode clair", "Zum hellen Modus wechseln", "라이트 모드로 전환", "Chuyển sang chế độ sáng", "التبديل إلى الوضع الفاتح"],
-    "Switch to dark mode": ["Cambiar al modo oscuro", "Mudar para o modo escuro", "Passer au mode sombre", "Zum dunklen Modus wechseln", "다크 모드로 전환", "Chuyển sang chế độ tối", "التبديل إلى الوضع الداكن"],
-    "Awards Train": ["Tren de premios", "Trem de prêmios", "Train de récompense", "Auszeichnungszug", "보상 열차", "Tàu thưởng", "قطار الجوائز"],
-    "Alliance Awards Train": ["Tren de premios de la alianza", "Trem de prêmios da aliança", "Train de récompense de l’alliance", "Allianz-Auszeichnungszug", "연맹 보상 열차", "Tàu thưởng liên minh", "قطار جوائز التحالف"],
-    "Alliance Rotation Train": ["Tren de rotación de la alianza", "Trem de rotação da aliança", "Train de rotation de l’alliance", "Allianz-Rotationszug", "연맹 순환 열차", "Tàu luân phiên liên minh", "قطار تناوب التحالف"],
-    "Golden Hammer Award": ["Premio Martillo de Oro", "Prêmio Martelo de Ouro", "Prix du Marteau d’or", "Goldener Hammer", "황금 망치상", "Giải Búa Vàng", "جائزة المطرقة الذهبية"],
-    "Win Win Pairings": ["Parejas de Win Win", "Pares de Win Win", "Binômes Win Win", "Win-Win-Paarungen", "Win Win 파트너", "Ghép cặp Win Win", "أزواج Win Win"],
-    "Trains": ["Trenes", "Trens", "Trains", "Züge", "열차", "Tàu", "القطارات"],
-    "All Players": ["Todos los jugadores", "Todos os jogadores", "Tous les joueurs", "Alle Spieler", "모든 플레이어", "Tất cả người chơi", "جميع اللاعبين"],
-    "NvSP Roster": ["Miembros de NvSP", "Membros da NvSP", "Effectif NvSP", "NvSP-Mitglieder", "NvSP 명단", "Danh sách NvSP", "قائمة NvSP"],
-    "R4 Responsibilities": ["Responsabilidades R4", "Responsabilidades R4", "Responsabilités R4", "R4-Aufgaben", "R4 담당 업무", "Trách nhiệm R4", "مسؤوليات R4"],
-    "Recruitment Waitlist": ["Lista de espera de reclutamiento", "Lista de espera de recrutamento", "Liste d’attente du recrutement", "Rekrutierungswarteliste", "모집 대기 명단", "Danh sách chờ tuyển", "قائمة انتظار التجنيد"],
-    "Alliance Duel / VS": ["Duelo de alianzas / VS", "Duelo de alianças / VS", "Duel d’alliances / VS", "Allianzduell / VS", "연맹 대결 / VS", "Đối kháng liên minh / VS", "مبارزة التحالفات / VS"],
-    "Season Events": ["Eventos de temporada", "Eventos da temporada", "Événements de saison", "Saison-Events", "시즌 이벤트", "Sự kiện mùa", "فعاليات الموسم"],
-    "Season Contributions": ["Contribuciones de temporada", "Contribuições da temporada", "Contributions de saison", "Saisonbeiträge", "시즌 기여", "Đóng góp mùa", "مساهمات الموسم"],
-    "End of Season Review": ["Revisión de fin de temporada", "Revisão de fim de temporada", "Bilan de fin de saison", "Saisonrückblick", "시즌 종료 검토", "Tổng kết cuối mùa", "مراجعة نهاية الموسم"],
-    "Shop Calendar": ["Calendario de la tienda", "Calendário da loja", "Calendrier de la boutique", "Shop-Kalender", "상점 일정", "Lịch cửa hàng", "تقويم المتجر"],
-    "Member Announcements": ["Anuncios para miembros", "Avisos aos membros", "Annonces aux membres", "Mitgliedermitteilungen", "멤버 공지", "Thông báo thành viên", "إعلانات الأعضاء"],
-    "Alliance Guidelines": ["Normas de la alianza", "Diretrizes da aliança", "Règles de l’alliance", "Allianzregeln", "연맹 규칙", "Nội quy liên minh", "قواعد التحالف"],
-    "⟦0⟧ conductor seats still open": ["Quedan ⟦0⟧ plazas de conductor", "Restam ⟦0⟧ vagas de condutor", "⟦0⟧ places de conducteur à attribuer", "Noch ⟦0⟧ Zugführerplätze offen", "차장 자리 ⟦0⟧개 미배정", "Còn ⟦0⟧ vị trí lái tàu", "لا تزال ⟦0⟧ مقاعد قيادة شاغرة"],
-    "⟦0⟧ conductor seat still open": ["Queda ⟦0⟧ plaza de conductor", "Resta ⟦0⟧ vaga de condutor", "⟦0⟧ place de conducteur à attribuer", "Noch ⟦0⟧ Zugführerplatz offen", "차장 자리 ⟦0⟧개 미배정", "Còn ⟦0⟧ vị trí lái tàu", "لا يزال ⟦0⟧ مقعد قيادة شاغرًا"]
+    "Interface language": [
+      "Idioma de la interfaz",
+      "Idioma da interface",
+      "Langue de l’interface",
+      "Oberflächensprache",
+      "인터페이스 언어",
+      "Ngôn ngữ giao diện",
+      "لغة الواجهة"
+    ],
+    "Could not load this language. Please try again.": [
+      "No se pudo cargar este idioma. Inténtalo de nuevo.",
+      "Não foi possível carregar este idioma. Tente novamente.",
+      "Impossible de charger cette langue. Réessayez.",
+      "Diese Sprache konnte nicht geladen werden. Bitte erneut versuchen.",
+      "언어를 불러오지 못했습니다. 다시 시도해 주세요.",
+      "Không tải được ngôn ngữ này. Vui lòng thử lại.",
+      "تعذّر تحميل هذه اللغة. يرجى المحاولة مجددًا."
+    ],
+    "Mark completed": [
+      "Marcar como completado",
+      "Marcar como concluído",
+      "Marquer comme terminé",
+      "Als abgeschlossen markieren",
+      "완료로 표시",
+      "Đánh dấu hoàn tất",
+      "وضع علامة مكتمل"
+    ],
+    "Completed": [
+      "Completado",
+      "Concluído",
+      "Terminé",
+      "Abgeschlossen",
+      "완료",
+      "Đã hoàn tất",
+      "مكتمل"
+    ],
+    "Scheduled": [
+      "Programado",
+      "Agendado",
+      "Programmé",
+      "Geplant",
+      "예정",
+      "Đã lên lịch",
+      "مجدول"
+    ],
+    "History": [
+      "Historial",
+      "Histórico",
+      "Historique",
+      "Verlauf",
+      "기록",
+      "Lịch sử",
+      "السجل"
+    ],
+    "Free": [
+      "Sin pareja",
+      "Sem parceiro",
+      "Sans partenaire",
+      "Ohne Partner",
+      "파트너 없음",
+      "Chưa có cặp",
+      "بلا شريك"
+    ],
+    "Lead": [
+      "Responsable",
+      "Responsável",
+      "Responsable",
+      "Leitung",
+      "담당",
+      "Phụ trách",
+      "المسؤول"
+    ],
+    "Backup": [
+      "Suplente",
+      "Suplente",
+      "Remplaçant",
+      "Vertretung",
+      "대체 담당",
+      "Dự phòng",
+      "البديل"
+    ],
+    "Save": [
+      "Guardar",
+      "Salvar",
+      "Enregistrer",
+      "Speichern",
+      "저장",
+      "Lưu",
+      "حفظ"
+    ],
+    "Cancel": [
+      "Cancelar",
+      "Cancelar",
+      "Annuler",
+      "Abbrechen",
+      "취소",
+      "Hủy",
+      "إلغاء"
+    ],
+    "Close": [
+      "Cerrar",
+      "Fechar",
+      "Fermer",
+      "Schließen",
+      "닫기",
+      "Đóng",
+      "إغلاق"
+    ],
+    "Undo": [
+      "Deshacer",
+      "Desfazer",
+      "Annuler",
+      "Rückgängig",
+      "실행 취소",
+      "Hoàn tác",
+      "تراجع"
+    ],
+    "Light": [
+      "Claro",
+      "Claro",
+      "Clair",
+      "Hell",
+      "라이트",
+      "Sáng",
+      "فاتح"
+    ],
+    "Dark": [
+      "Oscuro",
+      "Escuro",
+      "Sombre",
+      "Dunkel",
+      "다크",
+      "Tối",
+      "داكن"
+    ],
+    "Dark mode": [
+      "Modo oscuro",
+      "Modo escuro",
+      "Mode sombre",
+      "Dunkler Modus",
+      "다크 모드",
+      "Chế độ tối",
+      "الوضع الداكن"
+    ],
+    "Switch to light mode": [
+      "Cambiar al modo claro",
+      "Mudar para o modo claro",
+      "Passer au mode clair",
+      "Zum hellen Modus wechseln",
+      "라이트 모드로 전환",
+      "Chuyển sang chế độ sáng",
+      "التبديل إلى الوضع الفاتح"
+    ],
+    "Switch to dark mode": [
+      "Cambiar al modo oscuro",
+      "Mudar para o modo escuro",
+      "Passer au mode sombre",
+      "Zum dunklen Modus wechseln",
+      "다크 모드로 전환",
+      "Chuyển sang chế độ tối",
+      "التبديل إلى الوضع الداكن"
+    ],
+    "Awards Train": [
+      "Tren de premios",
+      "Trem de prêmios",
+      "Train de récompense",
+      "Auszeichnungszug",
+      "보상 열차",
+      "Tàu thưởng",
+      "قطار الجوائز"
+    ],
+    "Alliance Awards Train": [
+      "Tren de premios de la alianza",
+      "Trem de prêmios da aliança",
+      "Train de récompense de l’alliance",
+      "Allianz-Auszeichnungszug",
+      "연맹 보상 열차",
+      "Tàu thưởng liên minh",
+      "قطار جوائز التحالف"
+    ],
+    "Alliance Rotation Train": [
+      "Tren de rotación de la alianza",
+      "Trem de rotação da aliança",
+      "Train de rotation de l’alliance",
+      "Allianz-Rotationszug",
+      "연맹 순환 열차",
+      "Tàu luân phiên liên minh",
+      "قطار تناوب التحالف"
+    ],
+    "Golden Hammer Award": [
+      "Premio Martillo de Oro",
+      "Prêmio Martelo de Ouro",
+      "Prix du Marteau d’or",
+      "Goldener Hammer",
+      "황금 망치상",
+      "Giải Búa Vàng",
+      "جائزة المطرقة الذهبية"
+    ],
+    "Win Win Pairings": [
+      "Parejas de Win Win",
+      "Pares de Win Win",
+      "Binômes Win Win",
+      "Win-Win-Paarungen",
+      "Win Win 파트너",
+      "Ghép cặp Win Win",
+      "أزواج Win Win"
+    ],
+    "Trains": [
+      "Trenes",
+      "Trens",
+      "Trains",
+      "Züge",
+      "열차",
+      "Tàu",
+      "القطارات"
+    ],
+    "All Players": [
+      "Todos los jugadores",
+      "Todos os jogadores",
+      "Tous les joueurs",
+      "Alle Spieler",
+      "모든 플레이어",
+      "Tất cả người chơi",
+      "جميع اللاعبين"
+    ],
+    "NvSP Roster": [
+      "Miembros de NvSP",
+      "Membros da NvSP",
+      "Effectif NvSP",
+      "NvSP-Mitglieder",
+      "NvSP 명단",
+      "Danh sách NvSP",
+      "قائمة NvSP"
+    ],
+    "R4 Responsibilities": [
+      "Responsabilidades R4",
+      "Responsabilidades R4",
+      "Responsabilités R4",
+      "R4-Aufgaben",
+      "R4 담당 업무",
+      "Trách nhiệm R4",
+      "مسؤوليات R4"
+    ],
+    "Recruitment Waitlist": [
+      "Lista de espera de reclutamiento",
+      "Lista de espera de recrutamento",
+      "Liste d’attente du recrutement",
+      "Rekrutierungswarteliste",
+      "모집 대기 명단",
+      "Danh sách chờ tuyển",
+      "قائمة انتظار التجنيد"
+    ],
+    "Alliance Duel / VS": [
+      "Duelo de alianzas / VS",
+      "Duelo de alianças / VS",
+      "Duel d’alliances / VS",
+      "Allianzduell / VS",
+      "연맹 대결 / VS",
+      "Đối kháng liên minh / VS",
+      "مبارزة التحالفات / VS"
+    ],
+    "Season Events": [
+      "Eventos de temporada",
+      "Eventos da temporada",
+      "Événements de saison",
+      "Saison-Events",
+      "시즌 이벤트",
+      "Sự kiện mùa",
+      "فعاليات الموسم"
+    ],
+    "Season Contributions": [
+      "Contribuciones de temporada",
+      "Contribuições da temporada",
+      "Contributions de saison",
+      "Saisonbeiträge",
+      "시즌 기여",
+      "Đóng góp mùa",
+      "مساهمات الموسم"
+    ],
+    "End of Season Review": [
+      "Revisión de fin de temporada",
+      "Revisão de fim de temporada",
+      "Bilan de fin de saison",
+      "Saisonrückblick",
+      "시즌 종료 검토",
+      "Tổng kết cuối mùa",
+      "مراجعة نهاية الموسم"
+    ],
+    "Shop Calendar": [
+      "Calendario de la tienda",
+      "Calendário da loja",
+      "Calendrier de la boutique",
+      "Shop-Kalender",
+      "상점 일정",
+      "Lịch cửa hàng",
+      "تقويم المتجر"
+    ],
+    "Member Announcements": [
+      "Anuncios para miembros",
+      "Avisos aos membros",
+      "Annonces aux membres",
+      "Mitgliedermitteilungen",
+      "멤버 공지",
+      "Thông báo thành viên",
+      "إعلانات الأعضاء"
+    ],
+    "Alliance Guidelines": [
+      "Normas de la alianza",
+      "Diretrizes da aliança",
+      "Règles de l’alliance",
+      "Allianzregeln",
+      "연맹 규칙",
+      "Nội quy liên minh",
+      "قواعد التحالف"
+    ],
+    "⟦0⟧ conductor seats still open": [
+      "Quedan ⟦0⟧ plazas de conductor",
+      "Restam ⟦0⟧ vagas de condutor",
+      "⟦0⟧ places de conducteur à attribuer",
+      "Noch ⟦0⟧ Zugführerplätze offen",
+      "차장 자리 ⟦0⟧개 미배정",
+      "Còn ⟦0⟧ vị trí lái tàu",
+      "لا تزال ⟦0⟧ مقاعد قيادة شاغرة"
+    ],
+    "⟦0⟧ conductor seat still open": [
+      "Queda ⟦0⟧ plaza de conductor",
+      "Resta ⟦0⟧ vaga de condutor",
+      "⟦0⟧ place de conducteur à attribuer",
+      "Noch ⟦0⟧ Zugführerplatz offen",
+      "차장 자리 ⟦0⟧개 미배정",
+      "Còn ⟦0⟧ vị trí lái tàu",
+      "لا يزال ⟦0⟧ مقعد قيادة شاغرًا"
+    ],
+    "Edit VIP": [
+      "Editar VIP",
+      "Editar VIP",
+      "Modifier le VIP",
+      "VIP bearbeiten",
+      "VIP 수정",
+      "Chỉnh sửa VIP",
+      "تعديل VIP"
+    ],
+    "Today’s conductors": [
+      "Conductores de hoy",
+      "Condutores de hoje",
+      "Conducteurs du jour",
+      "Heutige Zugführer",
+      "오늘의 차장",
+      "Người lái tàu hôm nay",
+      "قادة قطارات اليوم"
+    ],
+    "Conductor": [
+      "Conductor",
+      "Condutor",
+      "Conducteur",
+      "Zugführer",
+      "차장",
+      "Người lái tàu",
+      "قائد القطار"
+    ],
+    "Schedule week": [
+      "Semana del horario",
+      "Semana da programação",
+      "Semaine du planning",
+      "Planungswoche",
+      "일정 주간",
+      "Tuần lịch trình",
+      "أسبوع الجدول"
+    ],
+    "Take the guided tour": [
+      "Ver la guía",
+      "Ver o guia",
+      "Suivre la visite guidée",
+      "Rundgang starten",
+      "사용 안내 보기",
+      "Xem hướng dẫn",
+      "عرض الدليل التفاعلي"
+    ],
+    "Assign conductor": [
+      "Asignar conductor",
+      "Atribuir condutor",
+      "Désigner un conducteur",
+      "Zugführer zuweisen",
+      "차장 배정",
+      "Chọn người lái tàu",
+      "تعيين قائد القطار"
+    ],
+    "Alliance Rotation": [
+      "Rotación de la alianza",
+      "Rodízio da aliança",
+      "Rotation de l’alliance",
+      "Allianzrotation",
+      "연맹 순환",
+      "Luân phiên liên minh",
+      "تناوب التحالف"
+    ],
+    "R4 Rotation": [
+      "Rotación R4",
+      "Rodízio R4",
+      "Rotation R4",
+      "R4-Rotation",
+      "R4 순환",
+      "Luân phiên R4",
+      "تناوب R4"
+    ],
+    "Top VS Score": [
+      "Mayor puntuación VS",
+      "Maior pontuação VS",
+      "Meilleur score VS",
+      "Höchste VS-Punktzahl",
+      "최고 VS 점수",
+      "Điểm VS cao nhất",
+      "أعلى نقاط VS"
+    ],
+    "No scheduled Rotation trains to confirm through today": [
+      "No hay trenes de rotación programados para confirmar hasta hoy",
+      "Não há trens de rodízio programados para confirmar até hoje",
+      "Aucun train de rotation prévu à confirmer jusqu’à aujourd’hui",
+      "Bis heute sind keine geplanten Rotationszüge zu bestätigen",
+      "오늘까지 확인할 예정된 순환 열차가 없습니다",
+      "Không có tàu luân phiên theo lịch cần xác nhận tính đến hôm nay",
+      "لا توجد قطارات تناوب مجدولة لتأكيدها حتى اليوم"
+    ],
+    "⟦0⟧-day cooldown · performance & R4 rotation": [
+      "Espera de ⟦0⟧ días · rendimiento y rotación R4",
+      "Intervalo de ⟦0⟧ dias · desempenho e rodízio R4",
+      "Délai de ⟦0⟧ jours · performance et rotation R4",
+      "⟦0⟧ Tage Wartezeit · Leistung und R4-Rotation",
+      "대기 기간 ⟦0⟧일 · 성과 및 R4 순환",
+      "Thời gian chờ ⟦0⟧ ngày · thành tích và luân phiên R4",
+      "فترة انتظار ⟦0⟧ يومًا · الأداء وتناوب R4"
+    ],
+    "ALLIANCE HUB": [
+      "CENTRO DE LA ALIANZA",
+      "CENTRAL DA ALIANÇA",
+      "ESPACE ALLIANCE",
+      "ALLIANZPORTAL",
+      "연맹 허브",
+      "TRUNG TÂM LIÊN MINH",
+      "مركز التحالف"
+    ],
+    "Create, schedule and publish the events shown to signed-in members on nova.join1616.com.": [
+      "Crea, programa y publica los eventos que ven los miembros con sesión iniciada en nova.join1616.com.",
+      "Crie, agende e publique os eventos exibidos aos membros conectados em nova.join1616.com.",
+      "Créez, planifiez et publiez les événements visibles par les membres connectés sur nova.join1616.com.",
+      "Erstelle, plane und veröffentliche die Ereignisse, die angemeldete Mitglieder auf nova.join1616.com sehen.",
+      "nova.join1616.com에 로그인한 멤버에게 표시할 이벤트를 만들고 일정을 정해 게시하세요.",
+      "Tạo, lên lịch và công bố sự kiện cho thành viên đã đăng nhập trên nova.join1616.com.",
+      "أنشئ الفعاليات وحدّد مواعيدها وانشرها للأعضاء المسجلين دخولهم على nova.join1616.com."
+    ],
+    "Daily all-player leaderboard": [
+      "Clasificación diaria de todos los jugadores",
+      "Classificação diária de todos os jogadores",
+      "Classement quotidien de tous les joueurs",
+      "Tägliche Rangliste aller Spieler",
+      "전체 플레이어 일일 순위",
+      "Bảng xếp hạng hằng ngày của tất cả người chơi",
+      "الترتيب اليومي لجميع اللاعبين"
+    ],
+    "In-game identity": [
+      "Identidad en el juego",
+      "Identidade no jogo",
+      "Identité dans le jeu",
+      "Identität im Spiel",
+      "게임 내 정보",
+      "Danh tính trong trò chơi",
+      "الهوية داخل اللعبة"
+    ],
+    "Member sign-in": [
+      "Acceso de miembros",
+      "Acesso de membros",
+      "Connexion des membres",
+      "Mitgliederanmeldung",
+      "멤버 로그인",
+      "Đăng nhập thành viên",
+      "تسجيل دخول الأعضاء"
+    ],
+    "Record what was checked or corrected": [
+      "Registra lo que se revisó o corrigió",
+      "Registre o que foi verificado ou corrigido",
+      "Indiquez ce qui a été vérifié ou corrigé",
+      "Notiere, was geprüft oder korrigiert wurde",
+      "확인하거나 수정한 내용을 기록하세요",
+      "Ghi lại nội dung đã kiểm tra hoặc sửa",
+      "سجّل ما تم التحقق منه أو تصحيحه"
+    ],
+    "1600 × 900 px (16:9) recommended. JPG, PNG or WebP; maximum 5 MB, ideally under 1 MB. The image is saved privately when you save the announcement.": [
+      "Se recomiendan 1600 × 900 px (16:9). JPG, PNG o WebP; máximo 5 MB, preferiblemente menos de 1 MB. La imagen se guarda de forma privada al guardar el anuncio.",
+      "Recomendado: 1600 × 900 px (16:9). JPG, PNG ou WebP; máximo de 5 MB, idealmente menos de 1 MB. A imagem é salva de forma privada ao salvar o anúncio.",
+      "Format conseillé : 1600 × 900 px (16:9). JPG, PNG ou WebP ; 5 Mo maximum, idéalement moins de 1 Mo. L’image est enregistrée en privé lorsque vous enregistrez l’annonce.",
+      "Empfohlen: 1600 × 900 px (16:9). JPG, PNG oder WebP; maximal 5 MB, idealerweise unter 1 MB. Das Bild wird beim Speichern der Ankündigung privat gespeichert.",
+      "권장 크기: 1600 × 900px(16:9). JPG, PNG 또는 WebP, 최대 5MB이며 1MB 미만을 권장합니다. 공지 저장 시 이미지는 비공개로 저장됩니다.",
+      "Khuyến nghị 1600 × 900 px (16:9). JPG, PNG hoặc WebP; tối đa 5 MB, nên dưới 1 MB. Ảnh được lưu riêng tư khi bạn lưu thông báo.",
+      "المقاس المقترح 1600 × 900 بكسل (16:9). الصيغ: JPG أو PNG أو WebP؛ الحد الأقصى 5 ميغابايت، ويفضل أقل من 1 ميغابايت. تُحفظ الصورة بشكل خاص عند حفظ الإعلان."
+    ],
+    "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": [
+      "Recomendado: 1600 × 900 px (16:9), JPG, PNG o WebP, menos de 1 MB. Usa un enlace HTTPS directo a la imagen. Centra el contenido importante para el recorte en móviles.",
+      "Recomendado: 1600 × 900 px (16:9), JPG, PNG ou WebP, menos de 1 MB. Use um link HTTPS direto para a imagem. Centralize os elementos importantes para o recorte em celulares.",
+      "Conseillé : 1600 × 900 px (16:9), JPG, PNG ou WebP, moins de 1 Mo. Utilisez un lien HTTPS direct vers l’image. Centrez les éléments importants pour le recadrage sur mobile.",
+      "Empfohlen: 1600 × 900 px (16:9), JPG, PNG oder WebP, unter 1 MB. Verwende einen direkten HTTPS-Bildlink. Platziere wichtige Bildinhalte mittig für den Zuschnitt auf Mobilgeräten.",
+      "권장: 1600 × 900px(16:9), JPG, PNG 또는 WebP, 1MB 미만. HTTPS 이미지 직접 링크를 사용하세요. 모바일에서 잘리지 않도록 중요한 내용을 중앙에 배치하세요.",
+      "Khuyến nghị: 1600 × 900 px (16:9), JPG, PNG hoặc WebP, dưới 1 MB. Dùng liên kết HTTPS trực tiếp đến ảnh. Đặt nội dung chính ở giữa để phù hợp khi cắt ảnh trên điện thoại.",
+      "المقترح: 1600 × 900 بكسل (16:9)، بصيغة JPG أو PNG أو WebP، وأقل من 1 ميغابايت. استخدم رابط HTTPS مباشرًا للصورة. ضع العناصر المهمة في الوسط لتناسب اقتصاص الصورة على الهاتف."
+    ]
   }
 }
