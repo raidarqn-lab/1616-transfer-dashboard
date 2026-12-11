@@ -31,6 +31,8 @@ try {
  revoke all on function public.nova_train_store(text,jsonb) from public;grant execute on function public.nova_train_store(text,jsonb) to service_role;`);
  const migration=await fs.readFile(new URL('../supabase/migrations/20261211001053_train_rotation_vip.sql',import.meta.url),'utf8');
  await db.exec(migration);await db.exec(migration);
+ const attendanceMigration=await fs.readFile(new URL('../supabase/migrations/20261211010030_train_quick_completion.sql',import.meta.url),'utf8');
+ await db.exec(attendanceMigration);await db.exec(attendanceMigration);
  const call=async(action,args={})=>(await db.query('select public.nova_train_store($1,$2) result',[action,JSON.stringify({staffEmail:'r4@test.invalid',week:'2099-12-07',...args})])).rows[0].result;
  for(const staffEmail of ['unknown@test.invalid','other@test.invalid','revoked@test.invalid'])await assert.rejects(call('train-load',{staffEmail}),/Access denied/);
  await db.exec(`insert into nova_evidence_private.batches values(1,'approved','{}');
@@ -91,7 +93,61 @@ try {
  await assert.rejects(call('train-publish',{week:'2099-12-21',revision:0,draft:saving}),/each of the six/);
  await db.exec(`update nova_evidence_private.published_scores set score=7200000 where player_key='member' and metric='vs' and period_type='day' and period_start='2099-12-14'`);
  await call('train-publish',{week:'2099-12-21',revision:0,draft:saving});
+ // One-click attendance only changes the published target and matching draft status.
+ const attendanceWeek='2020-11-02',attendanceRows=normalizeTrainRows([{day:0,slot:1,playerKey:'member',reason:'Award',status:'scheduled',attendanceSource:'manual',vipPlayerKey:'r4'}]);
+ const publishedAttendance={schemaVersion:2,mode:'manual',rows:attendanceRows},privateAttendance=structuredClone(publishedAttendance);
+ privateAttendance.rows[0].vipPlayerKey='other';privateAttendance.rows[3].playerKey='other';privateAttendance.rows[3].reason='Unpublished rotation change';
+ await db.query('insert into nova_evidence_private.train_weeks(week,revision,draft,published) values($1,1,$2,$3)',[attendanceWeek,JSON.stringify(privateAttendance),JSON.stringify(publishedAttendance)]);
+ const complete={day:0,slot:1,playerKey:'member',previousStatus:'scheduled',status:'completed'};
+ const attendance=(change=complete,extra={})=>call('train-save',{week:attendanceWeek,revision:1,attendance:change,...extra});
+ for(const staffEmail of ['unknown@test.invalid','other@test.invalid','revoked@test.invalid'])await assert.rejects(attendance(complete,{staffEmail}),/Access denied/);
+ await db.exec(`create or replace function transfer_private.nova_portal_reviewer(text) returns boolean language sql as $$select $1='reviewer@test.invalid'$$`);
+ await assert.rejects(attendance(complete,{staffEmail:'reviewer@test.invalid'}),/Only NvSP leadership/);
+ await assert.rejects(attendance(complete,{revision:0}),/Another leader/);
+ for(const change of [{...complete,day:7},{...complete,slot:3},{...complete,status:'no-show'},{...complete,previousStatus:null}])await assert.rejects(attendance(change),/Invalid attendance/);
+ await assert.rejects(attendance({...complete,playerKey:'other'}),/published conductor changed/);
+ await assert.rejects(attendance({...complete,day:1,slot:2}),/published conductor changed/);
+ await assert.rejects(attendance({...complete,previousStatus:'completed',status:'scheduled'}),/Attendance changed/);
+ let recorded=await attendance();assert.equal(recorded.quickCompletionSupported,true);assert.match(recorded.trainToday,/^\d{4}-\d{2}-\d{2}$/);assert.equal(recorded.revision,2);
+ assert.equal(recorded.published.rows[0].status,'completed');assert.equal(recorded.published.rows[0].vipPlayerKey,'r4');assert.equal(recorded.published.rows[3].playerKey,'');
+ assert.equal(recorded.draft.rows[0].status,'completed');assert.equal(recorded.draft.rows[0].vipPlayerKey,'other');assert.equal(recorded.draft.rows[3].reason,'Unpublished rotation change');
+ assert.equal(recorded.history.find(r=>r.week===attendanceWeek).status,'completed');
+ assert.equal((await call('member-trains')).find(w=>w.week===attendanceWeek).rows[0].status,'completed');
+ await assert.rejects(attendance(),/Another leader/);
+ recorded=await attendance({...complete,previousStatus:'completed',status:'scheduled'},{revision:2});assert.equal(recorded.published.rows[0].status,'scheduled');
+ assert.equal((await call('train-load',{week:attendanceWeek})).published.rows[0].status,'scheduled','Undo must not be reversed by week-end assumptions');
+ assert.equal((await call('member-trains')).find(w=>w.week===attendanceWeek).rows[0].status,'scheduled');
+ // A conflicting private conductor or status is not replaced by public attendance.
+ await db.exec(`update nova_evidence_private.train_weeks set draft=jsonb_set(draft,'{rows,0,playerKey}','"other"') where week='2020-11-02'`);
+ recorded=await attendance(complete,{revision:3});assert.equal(recorded.draft.rows[0].playerKey,'other');assert.equal(recorded.draft.rows[0].status,'scheduled');
+ await db.exec(`update nova_evidence_private.train_weeks set draft=jsonb_set(jsonb_set(draft,'{rows,0,playerKey}','"member"'),'{rows,0,status}','"no-show"') where week='2020-11-02'`);
+ recorded=await attendance({...complete,previousStatus:'completed',status:'scheduled'},{revision:4});assert.equal(recorded.draft.rows[0].status,'no-show');
+ assert.equal((await db.query("select count(*)::int n from nova_evidence_private.train_audit where operation='train-attendance' and week=$1",[attendanceWeek])).rows[0].n,4);
+ await assert.rejects(attendance({...complete,playerKey:'r4',day:5},{week:'2099-12-14',revision:1}),/Future trains/);
+ await assert.rejects(attendance(complete,{week:'2020-10-05',revision:0}),/Publish this assignment/);
+ // Confirm all is an atomic, Rotation-only update, with one revision for the batch.
+ const bulkWeek='2020-09-07',bulkPublished={schemaVersion:2,mode:'manual',rows:normalizeTrainRows([
+  {day:0,slot:1,playerKey:'member',reason:'Award',attendanceSource:'manual'},
+  {day:0,slot:2,playerKey:'member',reason:'Rotation',attendanceSource:'manual',vipPlayerKey:'r4'},
+  {day:1,slot:2,playerKey:'other',reason:'Rotation',attendanceSource:'manual'},
+  {day:2,slot:2,playerKey:'member',reason:'Absent',status:'no-show',attendanceSource:'manual'}])};
+ const bulkDraft=structuredClone(bulkPublished);bulkDraft.rows[1].vipPlayerKey='other';bulkDraft.rows[0].reason='Private award edit';
+ await db.query('insert into nova_evidence_private.train_weeks(week,revision,draft,published) values($1,1,$2,$3)',[bulkWeek,JSON.stringify(bulkDraft),JSON.stringify(bulkPublished)]);
+ const batch=[{...complete,slot:2},{...complete,day:1,slot:2,playerKey:'other'}];
+ const bulkCall=attendanceBatch=>call('train-save',{week:bulkWeek,revision:1,attendanceBatch});
+ for(const invalid of [[],{},Array(8).fill(batch[0])])await assert.rejects(bulkCall(invalid),/Rotation/);
+ await assert.rejects(bulkCall([batch[0],batch[0]]),/distinct scheduled Rotation/);
+ await assert.rejects(bulkCall([batch[0],{...batch[1],slot:1}]),/distinct scheduled Rotation/);
+ await assert.rejects(bulkCall([batch[0],{...batch[1],playerKey:'wrong'}]),/published conductor changed/);
+ await assert.rejects(bulkCall([batch[0],{...batch[1],day:2,playerKey:'member'}]),/Attendance changed/);
+ assert.equal((await call('train-load',{week:bulkWeek})).revision,1);
+ assert.equal((await call('train-load',{week:bulkWeek})).published.rows[1].status,'scheduled','A failed batch must not partially complete earlier rows');
+ const bulkSaved=await bulkCall(batch);assert.equal(bulkSaved.revision,2);assert.equal(bulkSaved.published.rows[1].status,'completed');assert.equal(bulkSaved.published.rows[3].status,'completed');
+ assert.equal(bulkSaved.published.rows[0].status,'scheduled');assert.equal(bulkSaved.published.rows[5].status,'no-show');assert.equal(bulkSaved.published.rows[1].vipPlayerKey,'r4');
+ assert.equal(bulkSaved.draft.rows[1].status,'completed');assert.equal(bulkSaved.draft.rows[3].status,'completed');assert.equal(bulkSaved.draft.rows[1].vipPlayerKey,'other');assert.equal(bulkSaved.draft.rows[0].reason,'Private award edit');
+ const auditBatch=(await db.query("select details from nova_evidence_private.train_audit where operation='train-attendance' and week=$1",[bulkWeek])).rows;
+ assert.equal(auditBatch.length,1);assert.equal(auditBatch[0].details.changes.length,2);
  const acl=(await db.query("select has_function_privilege('anon','public.nova_train_store(text,jsonb)','execute') a,has_function_privilege('service_role','public.nova_train_store(text,jsonb)','execute') s,has_function_privilege('authenticated','nova_evidence_private.train_with_vips(jsonb,jsonb,boolean)','execute') h")).rows[0];
  assert.deepEqual(acl,{a:false,s:true,h:false});
- console.log('PASS: idempotent migration, permissions, current roster, R4 exclusion/re-entry, past assignment preservation, VIP defaults/overrides/legacy saves, draft privacy, publishing, revisions and future attendance.');
+ console.log('PASS: idempotent migration, permissions, current roster, R4 exclusion/re-entry, past assignment preservation, VIP defaults/overrides/legacy saves, draft privacy, publishing, revisions, future attendance, single completion/Undo and atomic Rotation batches.');
 } finally {await db.close();}
