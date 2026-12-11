@@ -1,5 +1,5 @@
 /* Rebuilt scheduling workspace: one column per train, with direct editing. */
-body.hub-page [data-section=trains] .train-workspace-heading{padding:0 0 16px;border-bottom:1px solid var(--hub-border,#cbbda5)}
+body.hub-page [data-section=trains] .train-workspace-heading{display:block;height:auto;min-height:0;padding:0 0 16px;background:transparent;color:var(--hub-text,#392c23);border-bottom:1px solid var(--hub-border,#cbbda5)}
 .train-workspace-heading h1{font-size:30px;margin:5px 0}.train-eyebrow{font-size:11px;letter-spacing:.12em;font-weight:700}.train-workspace-heading p{margin:6px 0}
 .train-week-controls,.train-schedule-actions,.train-workspace-tabs,.train-week-summary{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}
 .train-week-controls>strong{margin-left:auto}.train-save-state{padding:6px 10px;border-radius:5px;background:#eee3cb;font-size:12px;font-weight:650}.train-save-state[data-state=published]{background:#dcece1;color:#235047}.train-save-state[data-state=dirty]{background:#ffe9b8;color:#6f410a}
