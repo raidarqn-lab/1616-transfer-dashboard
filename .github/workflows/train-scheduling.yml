@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '24'
       - name: Test queue, awards, schedule and messages
-        run: node --test tests/train-rotation.test.mjs tests/train-schedule.test.mjs tests/train-awards-plan.test.mjs tests/train-messages.test.mjs
+        run: node --test tests/train-rotation.test.mjs tests/train-schedule.test.mjs tests/train-awards-plan.test.mjs tests/train-messages.test.mjs tests/train-attendance.test.mjs
       - name: Install isolated database test dependency
         run: npm install --prefix "$RUNNER_TEMP/train-test-deps" --no-audit --no-fund @electric-sql/pglite@0.3.14
       - name: Test database migration and protections
@@ -32,4 +32,5 @@ jobs:
         run: |
           node --check train-dashboard.js
           node --check train-history.js
+          node --check train-tour.mjs
           git diff --check
