@@ -31,3 +31,19 @@ test('restores saved theme before paint and switches without navigation',()=>{co
 test('storage failure and reduced motion keep toggle usable',()=>{const p=page({blocked:true,reduced:true});p.click();assert.equal(p.document.documentElement.dataset.hubTheme,'dark');assert.equal(p.transitions(),0);p.click();assert.equal(p.document.documentElement.dataset.hubTheme,'light');});
 test('cross-tab theme changes update the switch without writing storage again',()=>{const p=page();p.storage('dark');assert.equal(p.button['aria-checked'],'true');assert.equal(p.saved.length,0);p.storage(null);assert.equal(p.label.textContent,'Light');});
 test('unsupported transitions still switch and persist',()=>{const p=page({transition:false,stored:'invalid'});p.click();assert.equal(p.document.documentElement.dataset.hubTheme,'dark');assert.equal(p.saved.length,1);});
+
+test('roster coupon values and recruitment actions keep contrast in both themes',async()=>{
+ const coupons=await fs.readFile(new URL('../coupons-dashboard.css',import.meta.url),'utf8');
+ const recruitment=await fs.readFile(new URL('../recruitment-waitlist.css',import.meta.url),'utf8');
+ const block=(source,selector)=>source.slice(source.indexOf(selector)+selector.length).match(/^\s*\{([^}]+)\}/)[1];
+ const coupon=block(coupons,'body.hub-page #directory-results .member-list-table .member-coupons-cell');
+ const action=block(recruitment,'body.hub-page #recruitment-waitlist .rw-button.rw-primary');
+ const hover=block(recruitment,'body.hub-page #recruitment-waitlist .rw-button.rw-primary:hover');
+ for(const mode of ['light','dark']){
+  const paletteBlock=css.match(new RegExp('html\\[data-hub-theme="'+mode+'"\\]\\s*\\{([^}]+)'))[1];
+  const values=Object.fromEntries([...paletteBlock.matchAll(/(--portal-[\w-]+):\s*(#[\da-f]{6})[;\s]/gi)].map(m=>[m[1],m[2]]));
+  const value=(rule,property)=>{const raw=rule.match(new RegExp('(?:^|;)\\s*'+property+':([^;]+)'))[1].trim();const variable=raw.match(/^var\((--[\w-]+),\s*(#[\da-f]+)\)$/i);return variable?values[variable[1]]||variable[2]:raw;};
+  assert.ok(contrast(value(coupon,'color'),values['--portal-surface'])>=4.5,mode+': roster cell outside coupons section');
+  for(const state of [action,hover])assert.ok(contrast(value(action,'color'),value(state,'background'))>=4.5,mode+': recruitment action and hover');
+ }
+});
