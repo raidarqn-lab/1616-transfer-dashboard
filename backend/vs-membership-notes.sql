@@ -53,7 +53,7 @@ begin
     if old.week is null or coalesce((args->>'revision')::bigint,-1)<>old.revision then raise exception 'Another leader updated this move; reload before saving';end if;
     effective:=(item->>'date')::date;
     if (jsonb_array_length(events_)>1 and effective<(events_->(jsonb_array_length(events_)-2)->>'date')::date) then raise exception 'Move date must not precede the previous recorded move';end if;
-    if effective is null or effective<w or effective>w+6 or effective>day_ or dest is null then raise exception 'Enter the alliance and a move date within this week';end if;
+    if effective is null or effective>w+6 or effective>day_ or dest is null then raise exception 'Enter the alliance and a move date on or before the end of this week';end if;
     event_:=latest||jsonb_build_object('date',effective,'destination',dest,'destinationServer',dest_server,'confirmed',true,'source','Leader confirmed');
     events_:=jsonb_set(events_,array[(jsonb_array_length(events_)-1)::text],event_);
    end if;
