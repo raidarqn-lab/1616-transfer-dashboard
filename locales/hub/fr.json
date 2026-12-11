@@ -4720,5 +4720,14 @@
   "Member sign-in": "Connexion des membres",
   "Record what was checked or corrected": "Indiquez ce qui a été vérifié ou corrigé",
   "1600 × 900 px (16:9) recommended. JPG, PNG or WebP; maximum 5 MB, ideally under 1 MB. The image is saved privately when you save the announcement.": "Format conseillé : 1600 × 900 px (16:9). JPG, PNG ou WebP ; 5 Mo maximum, idéalement moins de 1 Mo. L’image est enregistrée en privé lorsque vous enregistrez l’annonce.",
-  "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": "Conseillé : 1600 × 900 px (16:9), JPG, PNG ou WebP, moins de 1 Mo. Utilisez un lien HTTPS direct vers l’image. Centrez les éléments importants pour le recadrage sur mobile."
+  "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": "Conseillé : 1600 × 900 px (16:9), JPG, PNG ou WebP, moins de 1 Mo. Utilisez un lien HTTPS direct vers l’image. Centrez les éléments importants pour le recadrage sur mobile.",
+  "Export week image": "Exporter l’image de la semaine",
+  "Weekly train promo": "Affiche hebdomadaire du train",
+  "Published Rotation schedule · image uses your hub language.": "Planning de rotation publié · l’image utilise la langue de votre espace.",
+  "Preview the published Rotation schedule as a PNG.": "Aperçu du planning de rotation publié au format PNG.",
+  "Publish this week’s schedule before exporting.": "Publiez le planning de cette semaine avant de l’exporter.",
+  "Choose a valid schedule week.": "Choisissez une semaine valide.",
+  "Image export is unavailable in this browser.": "L’export d’images n’est pas disponible dans ce navigateur.",
+  "The promo image could not be created. Please try again.": "Impossible de créer l’affiche. Réessayez.",
+  "Download PNG": "Télécharger le PNG"
 }

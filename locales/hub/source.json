@@ -15287,5 +15287,41 @@
   ],
   "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": [
     "alliance-hub.html"
+  ],
+  "Export week image": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
+  ],
+  "Weekly train promo": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
+  ],
+  "Published Rotation schedule · image uses your hub language.": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
+  ],
+  "Preview the published Rotation schedule as a PNG.": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
+  ],
+  "Publish this week’s schedule before exporting.": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
+  ],
+  "Choose a valid schedule week.": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
+  ],
+  "Image export is unavailable in this browser.": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
+  ],
+  "The promo image could not be created. Please try again.": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
+  ],
+  "Download PNG": [
+    "train-promo-export.mjs",
+    "train-dashboard.js"
   ]
 }

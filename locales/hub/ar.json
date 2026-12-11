@@ -4720,5 +4720,14 @@
   "Member sign-in": "تسجيل دخول الأعضاء",
   "Record what was checked or corrected": "سجّل ما تم التحقق منه أو تصحيحه",
   "1600 × 900 px (16:9) recommended. JPG, PNG or WebP; maximum 5 MB, ideally under 1 MB. The image is saved privately when you save the announcement.": "المقاس المقترح 1600 × 900 بكسل (16:9). الصيغ: JPG أو PNG أو WebP؛ الحد الأقصى 5 ميغابايت، ويفضل أقل من 1 ميغابايت. تُحفظ الصورة بشكل خاص عند حفظ الإعلان.",
-  "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": "المقترح: 1600 × 900 بكسل (16:9)، بصيغة JPG أو PNG أو WebP، وأقل من 1 ميغابايت. استخدم رابط HTTPS مباشرًا للصورة. ضع العناصر المهمة في الوسط لتناسب اقتصاص الصورة على الهاتف."
+  "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": "المقترح: 1600 × 900 بكسل (16:9)، بصيغة JPG أو PNG أو WebP، وأقل من 1 ميغابايت. استخدم رابط HTTPS مباشرًا للصورة. ضع العناصر المهمة في الوسط لتناسب اقتصاص الصورة على الهاتف.",
+  "Export week image": "تصدير صورة الأسبوع",
+  "Weekly train promo": "ملصق القطار الأسبوعي",
+  "Published Rotation schedule · image uses your hub language.": "جدول التناوب المنشور · تستخدم الصورة لغة مركزك.",
+  "Preview the published Rotation schedule as a PNG.": "معاينة جدول التناوب المنشور بصيغة PNG.",
+  "Publish this week’s schedule before exporting.": "انشر جدول هذا الأسبوع قبل التصدير.",
+  "Choose a valid schedule week.": "اختر أسبوعًا صالحًا للجدول.",
+  "Image export is unavailable in this browser.": "تصدير الصور غير متاح في هذا المتصفح.",
+  "The promo image could not be created. Please try again.": "تعذر إنشاء الملصق. يرجى المحاولة مرة أخرى.",
+  "Download PNG": "تنزيل PNG"
 }
