@@ -25,8 +25,10 @@ assert.equal((await call('hub-content-list',{week:'2026-12-14'})).opponent,null)
 await call('hub-content-save',{operation:'set',revision:0,week:'2026-12-14',server:1630,tag:'NEXT'});assert.equal((await call('hub-content-list')).members.length,2);
 const withoutPhoto={...roster,members:roster.members.map(({avatarUrl,...p})=>p)};
 assert.match((await call('hub-content-save',{operation:'preview',revision:2,roster:{...roster,members:[{uid:'123',name:'Bad',avatarUrl:'https://evil.example/photo.jpg'}]}})).error,/photo/);
-result=await call('hub-content-save',{operation:'import',revision:2,roster:withoutPhoto});assert.equal(result.members[0].avatarUrl,roster.members[0].avatarUrl);
-await call('hub-content-save',{operation:'set',revision:3,server:1627,tag:'OTHER'});assert.equal((await call('hub-content-list')).members.length,0);
-assert.equal((await db.query('select count(*) n from nova_evidence_private.vs_opponents_audit')).rows[0].n,5);
+result=await call('hub-content-save',{operation:'import',revision:2,roster:withoutPhoto});assert.equal(result.members[0].avatarUrl,roster.members[0].avatarUrl);assert.equal(result.members[1].avatarUrl,null);
+result=await call('hub-content-save',{operation:'import',revision:3,roster:{...withoutPhoto,members:[withoutPhoto.members[0]]}});assert.equal(result.members.length,2);assert.equal(result.members.find(p=>p.uid==='456').rosterMissing,true);
+result=await call('hub-content-save',{operation:'import',revision:4,roster:withoutPhoto});assert.equal(result.members.find(p=>p.uid==='456').rosterMissing,undefined);
+await call('hub-content-save',{operation:'set',revision:5,server:1627,tag:'OTHER'});assert.equal((await call('hub-content-list')).members.length,0);
+assert.equal((await db.query('select count(*) n from nova_evidence_private.vs_opponents_audit')).rows[0].n,7);
 console.log('Weekly opponent SQL: auth, revisions, scopes, preview, exact UID links, new contacts, audit and week isolation passed.');
 }finally{await db.close();}
