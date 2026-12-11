@@ -16,8 +16,8 @@ body.hub-page #recruitment-waitlist .rw-button {
   transition:background 140ms,border-color 140ms;
 }
 body.hub-page #recruitment-waitlist .rw-button:hover {background:var(--portal-raised,#f3ead6);border-color:var(--portal-border,#8eaa9d)}
-body.hub-page #recruitment-waitlist .rw-button.rw-primary {background:var(--rw-teal);border-color:var(--rw-teal);color:var(--portal-warning,#fffaf0)}
-body.hub-page #recruitment-waitlist .rw-button.rw-primary:hover {background:var(--portal-raised,#06494d)}
+body.hub-page #recruitment-waitlist .rw-button.rw-primary {background:var(--portal-primary,#07565b);border-color:var(--portal-primary,#07565b);color:var(--portal-on-primary,#fffaf0)}
+body.hub-page #recruitment-waitlist .rw-button.rw-primary:hover {background:var(--portal-primary,#06494d)}
 body.hub-page #recruitment-waitlist .rw-button[aria-pressed=true] {background:var(--rw-mint);color:var(--rw-teal);border-color:var(--portal-border,#85a99c)}
 body.hub-page #recruitment-waitlist button:disabled {opacity:.5;cursor:default}
 #recruitment-waitlist .rw-switch {display:inline-flex;gap:3px;background:var(--portal-raised,#eee4cc);border-radius:9px;padding:3px}
