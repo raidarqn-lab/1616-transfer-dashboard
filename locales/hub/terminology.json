@@ -737,6 +737,69 @@
       "황금 망치 상 · 지휘부 선정.",
       "Giải Búa Vàng · do ban lãnh đạo lựa chọn.",
       "جائزة المطرقة الذهبية · باختيار القيادة."
+    ],
+    "Radar Day": [
+      "Día de radar",
+      "Dia de radar",
+      "Jour du radar",
+      "Radartag",
+      "레이더의 날",
+      "Ngày radar",
+      "يوم الرادار"
+    ],
+    "Building Day": [
+      "Día de construcción",
+      "Dia de construção",
+      "Jour de construction",
+      "Bautag",
+      "건설의 날",
+      "Ngày xây dựng",
+      "يوم البناء"
+    ],
+    "Research Day": [
+      "Día de investigación",
+      "Dia de pesquisa",
+      "Jour de recherche",
+      "Forschungstag",
+      "연구의 날",
+      "Ngày nghiên cứu",
+      "يوم البحث"
+    ],
+    "Hero Day": [
+      "Día de héroes",
+      "Dia dos heróis",
+      "Jour des héros",
+      "Heldentag",
+      "영웅의 날",
+      "Ngày anh hùng",
+      "يوم الأبطال"
+    ],
+    "Troop Day": [
+      "Día de tropas",
+      "Dia das tropas",
+      "Jour des troupes",
+      "Truppentag",
+      "병력의 날",
+      "Ngày quân lính",
+      "يوم القوات"
+    ],
+    "Preparation Day": [
+      "Día de preparación",
+      "Dia de preparação",
+      "Jour de préparation",
+      "Vorbereitungstag",
+      "준비의 날",
+      "Ngày chuẩn bị",
+      "يوم الاستعداد"
+    ],
+    "Days follow the game’s server reset.": [
+      "Los días siguen el reinicio del servidor del juego.",
+      "Os dias seguem a reinicialização do servidor do jogo.",
+      "Les jours suivent la réinitialisation du serveur du jeu.",
+      "Die Tage richten sich nach dem Server-Reset des Spiels.",
+      "요일은 게임 서버 초기화 시간을 기준으로 합니다.",
+      "Các ngày tính theo thời điểm đặt lại máy chủ trong game.",
+      "تتبع الأيام إعادة ضبط خادم اللعبة."
     ]
   }
 }
