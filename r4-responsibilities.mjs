@@ -1,5 +1,7 @@
+import {renderResponsibilityLinks} from './r4-role-links.mjs?v=1';
+import {renderResponsibilityDuties} from './r4-duty-format.mjs?v=1';
 import {loadR3Plus, isR3Plus, r3PlusBadge, populateAssignmentSelect} from './r3-plus.mjs?v=r3-pill-20261206';
-import {renderResponsibilityDesk} from './r4-side-desk.mjs?v=side-desk-20261206';
+import {renderResponsibilityDesk} from './r4-side-desk.mjs?v=point-form-1';
 import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=categories-20261206';
 import {memberIdentity} from './alliance-members.mjs?v=r3-pill-20261206';
 
@@ -40,7 +42,7 @@ export function categorizeResponsibilities(items) {
   return groups.filter(group => group.items.length).map(({name, items}) => ({name, items}));
 }
 
-export function setupResponsibilities({call}) {
+export function setupResponsibilities({call,openArea}) {
   const nav = document.createElement('button'); nav.type = 'button'; nav.dataset.hubView = 'responsibilities'; nav.title = 'R4 responsibilities'; nav.setAttribute('aria-label', 'R4 responsibilities');
   nav.innerHTML = '<svg aria-hidden="true"><use href="#shield"></use></svg><span>R4 responsibilities</span>';
   document.querySelector('[data-hub-view="roster"]').after(nav);
@@ -54,7 +56,7 @@ export function setupResponsibilities({call}) {
   const rows = document.createElement('tbody'); rows.dataset.duties = ''; sheet.querySelector('table').append(rows);
   const sheetHint = document.createElement('p'); sheetHint.className = 'responsibility-sheet-hint'; sheetHint.textContent = 'Tab across cells · Use Category to add or rename a group · Open Notes for full duties'; sheet.after(sheetHint);
   const notesDialog = document.createElement('dialog'); notesDialog.className = 'responsibility-notes-dialog';
-  notesDialog.innerHTML = '<h3></h3><label>Duties & handoff notes<textarea maxlength="3000" rows="10"></textarea></label><p>Notes are included when you save assignments.</p><button type="button" class="primary">Done</button>';
+  notesDialog.innerHTML = '<h3></h3><label>Duties & handoff notes<textarea maxlength="3000" rows="10"></textarea></label><p>Use one action per line starting with “- ”. Add “Details:” on its own line before longer notes. Notes are included when you save assignments.</p><button type="button" class="primary">Done</button>';
   section.append(notesDialog);
   let notesRow = null;
   notesDialog.querySelector('button').onclick = () => notesDialog.close();
@@ -140,7 +142,8 @@ export function setupResponsibilities({call}) {
     const details = element('details', undefined, 'responsibility-read-notes');
     details.append(element('summary', item.title));
     if (item.cadence) details.append(element('p', `When: ${item.cadence}`, 'responsibility-cadence'));
-    details.append(element('p', item.duties || 'No duties added yet.', 'responsibility-description'));
+    details.append(renderResponsibilityDuties(item.duties));
+    const related=renderResponsibilityLinks(item.title,{openArea});if(related)details.append(related);
     return details;
   }
   function drawDirectory() {
@@ -153,7 +156,7 @@ export function setupResponsibilities({call}) {
     if (view === 'responsibility') {
       renderResponsibilityDesk({
         directory, groups: categorizeResponsibilities(items), selectedCategory,
-        selectedTitle: selectedItem?.title, memberIdentity: assignmentIdentity,
+        selectedTitle: selectedItem?.title, memberIdentity: assignmentIdentity, openArea,
         onSelect: (category, item) => {selectedCategory = category; selectedItem = item;}
       });
     } else {

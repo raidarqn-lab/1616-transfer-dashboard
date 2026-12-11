@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - '*passport*'
+      - 'r4-*'
+      - 'hub-navigation.mjs'
+      - 'deployment/r4-point-form.*'
       - 'nvsp-roster-*.mjs'
       - 'alliance-members.mjs'
       - 'alliance-hub.html'
@@ -29,7 +32,7 @@ jobs:
       - name: Install isolated database test dependency
         run: npm install --prefix "$RUNNER_TEMP/passport-test-deps" --no-audit --no-fund @electric-sql/pglite@0.3.14
       - name: Test editing, authentication and roster compatibility
-        run: node --test tests/passport-editing.test.mjs tests/manual-auth.test.mjs tests/player-record.test.mjs tests/coupon-data.test.mjs tests/hub-loading.test.mjs tests/nvsp-roster-import.test.mjs
+        run: node --test tests/passport-editing.test.mjs tests/manual-auth.test.mjs tests/player-record.test.mjs tests/coupon-data.test.mjs tests/hub-loading.test.mjs tests/nvsp-roster-import.test.mjs tests/r4-directory.test.mjs tests/r4-excel.test.mjs
       - name: Test SQL permissions, history and member compatibility
         env:
           PGLITE_MODULE: ${{ runner.temp }}/passport-test-deps/node_modules/@electric-sql/pglite/dist/index.js
@@ -39,6 +42,7 @@ jobs:
           node tests/member-bases-postgres.mjs
           node tests/member-intake-postgres.mjs
           node tests/nvsp-roster-refresh-postgres.mjs
+          node tests/r4-responsibilities-postgres.mjs
       - name: Check generated runtime and whitespace
         run: |
           node deployment/manual-accounts/build.mjs

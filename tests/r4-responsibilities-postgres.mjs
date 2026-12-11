@@ -68,6 +68,24 @@ try {
   assert.match(merged.items.find(row=>row.title==='Alliance Trains').duties, /cooldown only to the Awards train/);
   await db.exec(selected);
   assert.deepEqual((await load(args.staffEmail)).boards[0], merged);
+  const {responsibilityCopySql,copy}=await import('../deployment/r4-point-form.mjs');
+  // Live copy already uses the editorial spelling “Warzone”.
+  const beforeCopy={...merged,items:merged.items.map(row=>({...row,duties:row.duties.replaceAll('WarZone','Warzone')}))};
+  await db.query("update nova_evidence_private.r4_responsibilities set items=$1::jsonb where alliance='NvSP'",[JSON.stringify(beforeCopy.items)]);
+  const auditBefore=(await db.query('select count(*)::int n from nova_evidence_private.r4_responsibilities_audit')).rows[0].n;
+  await db.exec(responsibilityCopySql());
+  const clarified=(await load(args.staffEmail)).boards[0];
+  assert.equal(clarified.revision,beforeCopy.revision+1);assert.equal(clarified.state,beforeCopy.state);assert.equal(clarified.items.length,31);
+  for(const original of beforeCopy.items){const revised=clarified.items.find(row=>row.title===original.title);const {duties,...rest}=revised;const {duties:prior,...priorRest}=original;assert.deepEqual(rest,priorRest);assert.ok(duties.startsWith('- '));assert.ok(duties.endsWith('Details:\n'+prior));assert.ok(duties.length<=3000);}
+  assert.match(clarified.items.find(row=>row.title==='Alliance Trains').duties,/Golden Hammer/);
+  await db.exec(responsibilityCopySql());assert.deepEqual((await load(args.staffEmail)).boards[0],clarified);
+  assert.equal((await db.query('select count(*)::int n from nova_evidence_private.r4_responsibilities_audit')).rows[0].n,auditBefore+1);
+  // Changed notes and missing roles abort the whole edit; no partial updates.
+  await db.query("update nova_evidence_private.r4_responsibilities set items=$1::jsonb where alliance='NvSP'", [JSON.stringify(beforeCopy.items.map((row,i)=>i===30?{...row,duties:'New leadership note'}:row))]);
+  const changed=(await load(args.staffEmail)).boards[0];
+  await assert.rejects(db.exec(responsibilityCopySql()),/Description changed/);await db.exec('rollback');assert.deepEqual((await load(args.staffEmail)).boards[0],changed);
+  await assert.rejects(db.exec(responsibilityCopySql([{...copy[0],title:'Missing role'}])),/Expected one responsibility/);await db.exec('rollback');assert.deepEqual((await load(args.staffEmail)).boards[0],changed);
+  console.log('PASS: 31 point-form descriptions, original notes and assignments preserved, one audited edit, rerun safety and concurrent-note guard.');
   console.log('PASS: 31-role selection, 30-to-50 limit migration, preserved assignments and full notes, blank new owners, audit and idempotence.');
   console.log('PASS: 19-role seed, blank assignments, rerunnable seed and preservation of existing boards.');
   console.log('PASS: empty initial boards, alliance scope, revoked access, persistence, conflict protection, validation, audit, migration rerun, existing routes and private table access.');
