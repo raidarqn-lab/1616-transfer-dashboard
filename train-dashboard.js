@@ -2,7 +2,7 @@ import {AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from '.
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainLabel,trainRowLabel} from './train-schedule.mjs?v=rotation-vip-1';
 import {withDefaultVips,rotationQueue,fillRotation} from './train-rotation.mjs?v=1';
-import {buildTrainMessage} from './train-messages.mjs?v=rotation-vip-1';
+import {buildTrainMessage} from './train-messages.mjs?v=compact-1';
 import {renderTrainHistory} from './train-history.js?v=rotation-vip-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=1';
 import {createTrainTour} from './train-tour.mjs?v=2';
