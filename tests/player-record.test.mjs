@@ -23,3 +23,35 @@ test('squad absence is distinguished from no submission and preserves native typ
 test('growth retains removal and type change boundaries',()=>{
  const history=[{savedAt:'2026-12-01',data:{squads:[{type:'Tank',power:30e6}]}},{savedAt:'2026-12-02',data:{squads:[null]}},{savedAt:'2026-12-03',data:{squads:[{type:'Aircraft',power:32e6}]}}];assert.deepEqual(squadSeries(history,0).map(x=>x.squad?.type||null),['Tank',null,'Aircraft']);
 });
+
+import {buildVsWeeks,summarizeVsWeeks,filterVsWeeks} from '../player-vs-dashboard.mjs';
+const vs=(date,score,period='day',extra={})=>({metric:'vs',date,score,period,...extra});
+test('VS averages count real zeroes and exclude missing, invalid and unrelated activity',()=>{
+ const weeks=buildVsWeeks([vs('2026-12-07',0),vs('2026-12-08','7200000'),vs('2026-12-09',null),vs('2026-12-10',''),vs('2026-12-11',-1),vs('2026-12-12',true),{...vs('2026-12-08',999999),metric:'donations'}]);
+ assert.deepEqual(summarizeVsWeeks(weeks),{days:2,average:3600000,best:7200000,met:1,rate:50,weeklyAverage:null,completeWeeks:0});assert.equal(weeks[0].total,7200000);assert.equal(weeks[0].complete,false);
+});
+test('VS weekly totals are never double counted with daily readings',()=>{
+ const data=Array.from({length:6},(_,i)=>vs('2026-12-'+String(7+i).padStart(2,'0'),7200000));
+ let weeks=buildVsWeeks([...data,vs('2026-12-07',50000000,'week')]);assert.equal(weeks[0].total,50000000);assert.equal(weeks[0].totalSource,'reported');assert.equal(summarizeVsWeeks(weeks).average,7200000);assert.equal(summarizeVsWeeks(weeks).weeklyAverage,50000000);
+ weeks=buildVsWeeks(data);assert.equal(weeks[0].total,43200000);assert.equal(weeks[0].complete,true);assert.equal(weeks[0].totalSource,'daily');
+});
+test('VS current records win duplicates; unknown daily breakdown is not inferred from a weekly total',()=>{
+ const weeks=buildVsWeeks([vs('2026-12-07',0,'week'),vs('2026-12-07',100,'week'),vs('2026-11-30',3),vs('2026-11-30',9)]);
+ assert.equal(weeks[0].total,0);assert.equal(weeks[0].recorded,0);assert.equal(weeks[0].complete,true);assert.equal(weeks[1].days[0].score,3);assert.equal(summarizeVsWeeks(weeks).weeklyAverage,0);
+});
+test('VS week grouping handles year boundaries and rejects invalid dates and Sunday daily records',()=>{
+ const weeks=buildVsWeeks([vs('2027-01-01',7),vs('2026-12-28',8),vs('2027-01-03',999),vs('2026-02-30',999),vs('not-a-date',999)]);
+ assert.equal(weeks.length,1);assert.equal(weeks[0].start,'2026-12-28');assert.equal(weeks[0].recorded,2);assert.equal(weeks[0].total,15);
+});
+test('VS range, text and completeness filters work together without changing source records',()=>{
+ const activity=[vs('2026-12-07',7000000,'day',{bounty:'VSDMon-20261207'}),vs('2026-07-20',200000000,'week')];
+ const before=structuredClone(activity),weeks=buildVsWeeks(activity);
+ assert.equal(filterVsWeeks(weeks,{range:'4',today:'2026-12-11'}).length,1);
+ assert.equal(filterVsWeeks(weeks,{query:'radar 2026-12-07',status:'below'}).length,1);
+ assert.equal(filterVsWeeks(weeks,{query:'VSDMon'}).length,1);
+ assert.equal(filterVsWeeks(weeks,{status:'complete'})[0].start,'2026-07-20');
+ assert.equal(filterVsWeeks(weeks,{query:'no match'}).length,0);assert.deepEqual(activity,before);
+});
+test('VS empty history has no invented scores or percentages',()=>{
+ assert.deepEqual(summarizeVsWeeks([]),{days:0,average:null,best:null,met:0,rate:null,weeklyAverage:null,completeWeeks:0});
+});
