@@ -48,7 +48,13 @@ begin
     if latest is null and lower(coalesce(dest,''))=lower(team) and coalesce(dest_server,sv::text)=sv::text then continue;end if;
     effective:=day_;confirmed:=false;
     event_:=jsonb_build_object('date',effective,'observedOn',day_,'destination',dest,'destinationServer',dest_server,'confirmed',confirmed,'source','LWServers / roster check');
-    events_:=events_||jsonb_build_array(event_);
+    -- Resolving an unknown destination enriches the same departure, not a second move.
+    if latest is not null and latest->>'destination' is null and dest is not null and lower(dest)<>lower(team) then
+     event_:=latest||jsonb_build_object('destination',dest,'destinationServer',dest_server,'source','LWServers / roster check');
+     events_:=jsonb_set(events_,array[(jsonb_array_length(events_)-1)::text],event_);
+    else
+     events_:=events_||jsonb_build_array(event_);
+    end if;
    else
     if old.week is null or coalesce((args->>'revision')::bigint,-1)<>old.revision then raise exception 'Another leader updated this move; reload before saving';end if;
     effective:=(item->>'date')::date;
