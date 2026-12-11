@@ -1,3 +1,4 @@
+import {renderPlayerVs} from './player-vs-dashboard.mjs?v=1';
 import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=3';
 import {rosterIdentity} from './roster-photo.mjs?v=2';
 import {profileStatsFromPassport} from './passport-edit-core.mjs?v=shared-stats-1';
@@ -447,6 +448,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null){
  if(key==='contributions'){const panel=el('section');body.append(panel);renderPlayerContributions(panel,call,profile.key);return;}
  if(key==='trains'){const panel=el('section');body.append(panel);loadTrainHistory(panel,call,profile.key);return;}
  if(key==='reports'){const panel=el('section');body.append(panel);renderReports(panel,{...full,key:profile.key});return;}
+ if(key==='vs'){renderPlayerVs(body,full);return;}
  if(key==='server_plans'){drawServerPlans(body,profile,full);return;}
  if(key==='hr'){drawPlayerHR(body,profile,full);return;}
  if(key==='bounties'){drawPlayerBounties(body,full);return;}
