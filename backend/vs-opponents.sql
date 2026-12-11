@@ -64,7 +64,12 @@ begin
    receipt:=public.transfer_portal_commit(c.admin_email,c.revision,'vs-opponent-'||md5(w::text||d::text||c.revision::text),events_);
    if coalesce((receipt->>'retry')::boolean,false)or jsonb_array_length(receipt->'events')is distinct from jsonb_array_length(events_)then raise exception 'Contacts changed. Preview again';end if;
   end if;
-  update nova_evidence_private.vs_opponents set roster=jsonb_build_object('vsRoster',1,'wz',prev.server,'alliance',prev.tag,'at',at_,'members',(select jsonb_agg(jsonb_build_object('uid',value->>'uid','name',trim(value->>'name'),'avatarUrl',coalesce(nullif(value->>'avatarUrl',''),(select old->>'avatarUrl' from jsonb_array_elements(coalesce(prev.roster->'members','[]')) old where old->>'uid'=value->>'uid' limit 1))))from jsonb_array_elements(d->'members'))),revision=prev.revision+1,updated_at=now(),updated_by=actor where week=w returning * into next;
+  update nova_evidence_private.vs_opponents set roster=jsonb_build_object('vsRoster',1,'wz',prev.server,'alliance',prev.tag,'at',at_,'members',(select jsonb_agg(member order by ord) from (
+    select jsonb_build_object('uid',value->>'uid','name',trim(value->>'name'),'avatarUrl',coalesce(nullif(value->>'avatarUrl',''),(select old->>'avatarUrl' from jsonb_array_elements(coalesce(prev.roster->'members','[]')) old where old->>'uid'=fresh_member.value->>'uid' limit 1))) member,ordinality ord from jsonb_array_elements(d->'members') with ordinality as fresh_member(value,ordinality)
+    union all
+    select value||jsonb_build_object('rosterMissing',true,'firstMissingAt',coalesce(value->>'firstMissingAt',at_::text)),1000+ordinality from jsonb_array_elements(coalesce(prev.roster->'members','[]')) with ordinality as prior(value,ordinality)
+    where not exists(select 1 from jsonb_array_elements(d->'members') fresh where fresh->>'uid'=prior.value->>'uid')
+   ) retained)),revision=prev.revision+1,updated_at=now(),updated_by=actor where week=w returning * into next;
  end if;
  insert into nova_evidence_private.vs_opponents_audit(week,actor,previous,next)values(w,actor,case when prev.week is not null then to_jsonb(prev)end,to_jsonb(next));
  return nova_evidence_private.vs_opponent_result(w)||jsonb_build_object('ok',true,'newContacts',jsonb_array_length(events_));
