@@ -6,7 +6,7 @@ declare r nova_evidence_private.vs_opponents;members jsonb;
 begin
  select * into r from nova_evidence_private.vs_opponents where week=w;
  if not found then return jsonb_build_object('week',w,'revision',0,'opponent',null,'members','[]'::jsonb,'scoresIncluded',true);end if;
- select coalesce(jsonb_agg(m.value||jsonb_build_object('contactKey',case when c.n=1 then c.key end,'daily',jsonb_build_object('vs',coalesce(sc.summary,jsonb_build_object('days','{}'::jsonb,'weeklyTotal',null))),'linkState',case when c.n=1 then 'linked' when c.n>1 then 'duplicate-uid' else 'new-contact' end,'contactName',case when c.n=1 then c.payload->>'name' end,'previousNames',case when c.n=1 then coalesce(c.payload->'previousGameNames','[]') else '[]'::jsonb end,'aliases',case when c.n=1 then coalesce(c.payload->'aliases','[]') else '[]'::jsonb end) order by m.ord),'[]'::jsonb) into members
+ select coalesce(jsonb_agg(m.value||jsonb_build_object('avatarUrl',coalesce(nullif(m.value->>'avatarUrl',''),case when c.n=1 then c.payload->>'avatarUrl' end),'contactKey',case when c.n=1 then c.key end,'daily',jsonb_build_object('vs',coalesce(sc.summary,jsonb_build_object('days','{}'::jsonb,'weeklyTotal',null))),'linkState',case when c.n=1 then 'linked' when c.n>1 then 'duplicate-uid' else 'new-contact' end,'contactName',case when c.n=1 then c.payload->>'name' end,'previousNames',case when c.n=1 then coalesce(c.payload->'previousGameNames','[]') else '[]'::jsonb end,'aliases',case when c.n=1 then coalesce(c.payload->'aliases','[]') else '[]'::jsonb end) order by m.ord),'[]'::jsonb) into members
  -- A roster refresh describes current members, not everyone who participated this week.
  -- Retain accepted screenshot identities, including score 0, independently of current membership.
  from (

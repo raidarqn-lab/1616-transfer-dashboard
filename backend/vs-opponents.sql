@@ -50,6 +50,7 @@ begin
   select * into strict c from transfer_private.portal_control where singleton for update;
   for m in select value from jsonb_array_elements(d->'members')loop
    if jsonb_typeof(m->'uid') is distinct from 'string' or m->>'uid'!~'^[0-9]{1,30}$' or m->>'uid'=any(ids) or jsonb_typeof(m->'name')is distinct from 'string' or length(trim(m->>'name'))not between 1 and 160 then return jsonb_build_object('error','Roster names and unique player IDs are required.');end if;ids:=array_append(ids,m->>'uid');
+   if nullif(m->>'avatarUrl','') is not null and (jsonb_typeof(m->'avatarUrl') is distinct from 'string' or m->>'avatarUrl'!~'^https://lastwar-cdn[.]akamaized[.]net/[A-Za-z0-9/_?.=&%+-]+$' or length(m->>'avatarUrl')>2048) then return jsonb_build_object('error','Unsupported player photo address.');end if;
    select count(*) into n from transfer_private.portal_records where kind='players' and payload->>'sourceUid'=m->>'uid' and coalesce(payload->>'deleted','false')<>'true' and nullif(payload->>'mergedInto','') is null;
    if n=0 then
     k:='lw-'||(m->>'uid');if exists(select 1 from transfer_private.portal_records where kind='players' and key=k)then return jsonb_build_object('error','An archived contact needs review before this roster can be imported.');end if;
@@ -63,7 +64,7 @@ begin
    receipt:=public.transfer_portal_commit(c.admin_email,c.revision,'vs-opponent-'||md5(w::text||d::text||c.revision::text),events_);
    if coalesce((receipt->>'retry')::boolean,false)or jsonb_array_length(receipt->'events')is distinct from jsonb_array_length(events_)then raise exception 'Contacts changed. Preview again';end if;
   end if;
-  update nova_evidence_private.vs_opponents set roster=jsonb_build_object('vsRoster',1,'wz',prev.server,'alliance',prev.tag,'at',at_,'members',(select jsonb_agg(jsonb_build_object('uid',value->>'uid','name',trim(value->>'name')))from jsonb_array_elements(d->'members'))),revision=prev.revision+1,updated_at=now(),updated_by=actor where week=w returning * into next;
+  update nova_evidence_private.vs_opponents set roster=jsonb_build_object('vsRoster',1,'wz',prev.server,'alliance',prev.tag,'at',at_,'members',(select jsonb_agg(jsonb_build_object('uid',value->>'uid','name',trim(value->>'name'),'avatarUrl',coalesce(nullif(value->>'avatarUrl',''),(select old->>'avatarUrl' from jsonb_array_elements(coalesce(prev.roster->'members','[]')) old where old->>'uid'=value->>'uid' limit 1))))from jsonb_array_elements(d->'members'))),revision=prev.revision+1,updated_at=now(),updated_by=actor where week=w returning * into next;
  end if;
  insert into nova_evidence_private.vs_opponents_audit(week,actor,previous,next)values(w,actor,case when prev.week is not null then to_jsonb(prev)end,to_jsonb(next));
  return nova_evidence_private.vs_opponent_result(w)||jsonb_build_object('ok',true,'newContacts',jsonb_array_length(events_));
