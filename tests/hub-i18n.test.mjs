@@ -31,3 +31,8 @@ test('translated role terms and bullet duties are searchable without changing st
 test('prototype names remain plain text and dates use the selected locale',()=>{
  const t=createTranslator({},{language:'es'});assert.equal(t('constructor'),'constructor');assert.equal(t('__proto__'),'__proto__');assert.equal(t('Dec 11, 2026'),new Intl.DateTimeFormat('es',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date('2026-12-11T00:00:00Z')));
 });
+test('separated labels translate while full dynamic messages retain their templates',()=>{
+ const t=createTranslator({'⟦0⟧-day cooldown · performance & R4 rotation':'Espera de ⟦0⟧ días · rendimiento y rotación R4','Edit VIP':'Editar VIP','Monday':'Lunes','Awards Train':'Tren de premios'});
+ assert.equal(t('14-day cooldown · performance & R4 rotation'),'Espera de 14 días · rendimiento y rotación R4');
+ assert.equal(t('Edit VIP · Monday · Awards Train'),'Editar VIP · Lunes · Tren de premios');
+});
