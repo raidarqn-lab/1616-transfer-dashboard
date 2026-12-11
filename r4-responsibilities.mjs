@@ -1,7 +1,8 @@
+import {categorizeResponsibilities,filterResponsibilities,responsibilityCoverage,responsibilityActivities} from './r4-activities.mjs?v=1';
 import {renderResponsibilityLinks} from './r4-role-links.mjs?v=1';
 import {renderResponsibilityDuties} from './r4-duty-format.mjs?v=1';
 import {loadR3Plus, isR3Plus, r3PlusBadge, populateAssignmentSelect} from './r3-plus.mjs?v=r3-pill-20261206';
-import {renderResponsibilityDesk} from './r4-side-desk.mjs?v=point-form-1';
+import {renderResponsibilityDesk} from './r4-side-desk.mjs?v=activity-1';
 import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=categories-20261206';
 import {memberIdentity} from './alliance-members.mjs?v=r3-pill-20261206';
 
@@ -20,34 +21,14 @@ export function groupResponsibilities(items) {
   return {people: [...people.values()].sort((a, b) => a.name.localeCompare(b.name)), unassigned};
 }
 
-// Explicit categories take priority; older boards retain their inferred grouping.
-export function categorizeResponsibilities(items) {
-  const groups = [
-    {name: 'Leadership & diplomacy', match: /officer team|diplomacy|conduct|conflict|reward policy|alliance direction/i},
-    {name: 'Recruitment & transfers', match: /recruit|transfer|onboarding|roster capacity/i},
-    {name: 'Member experience & development', match: /morale|community|activities|mentoring|player development|member support|research.*donations/i},
-    {name: 'Communications & administration', match: /reminder|announcements|guides.*graphics|translation|administration|calendar.*scheduling/i},
-    {name: 'Season planning & operations', match: /season|map planning|hive positioning|alliance movement/i},
-    {name: 'PvP & competitive events', match: /canyon|desert|meteorite|scouting|battle command|\bpvp\b|\bsvs\b|warzone|\bwar\b|\bvs\b/i},
-    {name: 'Trains & cooperative events', match: /trains?|\bmg\b|marshal|exercise|zombie|cooperative.*pve/i},
-    {name: 'Performance & accountability', match: /performance|rank|cut communications|departures|attendance|absences/i},
-    {name: 'Other responsibilities', match: /./}
-  ].map(group => ({...group, items: []}));
-  for (const item of items) {
-    const explicit=typeof item.category==='string'?item.category.trim():'';
-    let group=explicit?groups.find(group=>group.name.toLocaleLowerCase()===explicit.toLocaleLowerCase()):groups.find(group=>group.match?.test(item.title||''));
-    if(!group){group=explicit?{name:explicit,items:[]}:groups.find(g=>g.name==='Other responsibilities');if(explicit)groups.push(group);}
-    group.items.push(item);
-  }
-  return groups.filter(group => group.items.length).map(({name, items}) => ({name, items}));
-}
+export {categorizeResponsibilities} from './r4-activities.mjs?v=1';
 
 export function setupResponsibilities({call,openArea}) {
   const nav = document.createElement('button'); nav.type = 'button'; nav.dataset.hubView = 'responsibilities'; nav.title = 'R4 responsibilities'; nav.setAttribute('aria-label', 'R4 responsibilities');
   nav.innerHTML = '<svg aria-hidden="true"><use href="#shield"></use></svg><span>R4 responsibilities</span>';
   document.querySelector('[data-hub-view="roster"]').after(nav);
   const section = document.createElement('section'); section.className = 'hub-section responsibilities'; section.dataset.section = 'responsibilities'; section.hidden = true;
-  section.innerHTML = '<section class="panel responsibilities-panel"><div class="responsibilities-heading"><div class="eyebrow">NvSP LEADERSHIP</div><h2>R4 responsibilities</h2><p>Roles, coverage and handoff notes.</p></div><div class="responsibility-toolbar"><button type="button" data-reload>Reload saved board</button></div><p class="responsibility-status" role="status" aria-live="polite"></p><form hidden><div class="responsibility-board-bar"><label class="board-state">Board status <select name="state"><option value="draft">Draft for leadership review</option><option value="agreed">Agreed responsibilities</option></select></label><div class="hub-actions"><button type="button" data-add>Add responsibility</button><button type="submit" class="primary">Save shared board</button></div></div><div data-duties></div><p class="responsibility-footnote">Assignments do not change portal permissions.</p></form></section>';
+  section.innerHTML = '<section class="panel responsibilities-panel"><div class="responsibilities-heading"><div class="eyebrow">NvSP LEADERSHIP</div><h2>R4 responsibilities</h2><p>Browse five work areas or find an officer and their duties.</p></div><div class="responsibility-toolbar"><button type="button" data-reload>Refresh</button></div><p class="responsibility-status" role="status" aria-live="polite"></p><form hidden><div class="responsibility-board-bar"><label class="board-state">Board status <select name="state"><option value="draft">Draft for leadership review</option><option value="agreed">Agreed responsibilities</option></select></label><div class="hub-actions"><button type="button" data-add>Add responsibility</button><button type="submit" class="primary">Save shared board</button></div></div><div data-duties></div><p class="responsibility-footnote">Assignments do not change portal permissions.</p></form></section>';
   document.querySelector('.hub-section').after(section);
   const form = section.querySelector('form'), feedback = section.querySelector('[role=status]'), list = section.querySelector('[data-duties]');
   const sheet = document.createElement('div'); sheet.className = 'responsibility-sheet-scroll';
@@ -63,11 +44,11 @@ export function setupResponsibilities({call,openArea}) {
   notesDialog.querySelector('textarea').oninput = event => {if (notesRow) {notesRow.querySelector('[name="duties"]').value = event.target.value; changed();}};
   notesDialog.addEventListener('close', () => {notesRow?.querySelector('[data-notes]')?.focus(); notesRow = null;});
   const controls = document.createElement('div'); controls.className = 'responsibility-directory-controls'; controls.hidden = true;
-  controls.innerHTML = '<div class="responsibility-view-switch" role="group" aria-label="View responsibilities"><button type="button" data-view="responsibility" aria-pressed="true">By responsibility</button><button type="button" data-view="person" aria-pressed="false">By person</button></div><button type="button" data-edit>Edit assignments</button>';
+  controls.innerHTML = '<div class="responsibility-view-switch" role="group" aria-label="View responsibilities"><button type="button" data-view="responsibility" aria-pressed="true">By activity</button><button type="button" data-view="person" aria-pressed="false">Find a person</button></div><button type="button" data-edit>Edit roles</button>';
   form.before(controls);
   const directory = document.createElement('div'); directory.className = 'responsibility-directory'; directory.hidden = true; form.before(directory);
   const directoryShell = document.createElement('div'); directoryShell.className = 'responsibility-directory-shell'; form.before(directoryShell); directoryShell.append(controls, directory);
-  const search = document.createElement('input'); search.type = 'search'; search.placeholder = 'Search roles or people'; search.setAttribute('aria-label', 'Search responsibilities'); controls.prepend(search);
+  const search = document.createElement('input'); search.type = 'search'; search.placeholder = 'Search roles, people or duties'; search.setAttribute('aria-label', 'Search responsibilities'); controls.prepend(search);
   section.querySelector('.responsibilities-heading').append(section.querySelector('.responsibility-toolbar'));
   const footnote = section.querySelector('.responsibility-footnote'); form.after(footnote);
   const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel editing'; form.querySelector('.hub-actions').prepend(cancel);
@@ -84,9 +65,12 @@ export function setupResponsibilities({call,openArea}) {
     try {assignmentPlayers=await loadR3Plus(call);rows.querySelectorAll('select[name=lead],select[name=backup]').forEach(select=>populateAssignmentSelect(select,assignmentPlayers,select.value));pickerStatus.textContent='Choose an R4, R5 or R3+ member. Manage R3+ in NvSP Roster → Members.';}
     catch(error){pickerStatus.textContent='Assignment choices unavailable. Existing assignments are preserved. '+error.message;}
   }
-  function assignmentIdentity(name){const identity=memberIdentity(name);if(assignmentPlayers.some(p=>p.name===name&&isR3Plus(p)))identity.append(r3PlusBadge());return identity;}
+  function assignmentIdentity(name){const player=assignmentPlayers.find(p=>p.name?.trim().toLocaleLowerCase()===name.trim().toLocaleLowerCase());const identity=memberIdentity(name,{avatarUrl:player?.avatarUrl});if(assignmentPlayers.some(p=>p.name===name&&isR3Plus(p)))identity.append(r3PlusBadge());return identity;}
 
-  let current = null, dirty = false, busy = false, editing = false, view = 'responsibility', selectedItem = null, selectedCategory = null;
+  let current = null, dirty = false, busy = false, editing = false, view = 'responsibility', selectedItem = null, selectedCategory = null, needsLead = false;
+  const overview=document.createElement('div');overview.className='responsibility-overview';directoryShell.prepend(overview);
+  const coverageFilter=document.createElement('button');coverageFilter.type='button';coverageFilter.className='responsibility-coverage-filter';coverageFilter.textContent='Needs a lead';coverageFilter.setAttribute('aria-pressed','false');controls.querySelector('[data-edit]').before(coverageFilter);
+  coverageFilter.onclick=()=>{needsLead=!needsLead;coverageFilter.setAttribute('aria-pressed',String(needsLead));drawDirectory(true);};
   const message = text => {feedback.textContent = text;};
   const element = (tag, text, className) => {const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node;};
   const collectItems = () => [...rows.children].map(row => Object.fromEntries([...row.querySelectorAll('input,select')].map(input => [input.name, input.value.trim()])));
@@ -146,48 +130,52 @@ export function setupResponsibilities({call,openArea}) {
     const related=renderResponsibilityLinks(item.title,{openArea});if(related)details.append(related);
     return details;
   }
-  function drawDirectory() {
-    directory.replaceChildren();
+  function drawDirectory(animate=false) {
+    if(!current)return;
+    directory.replaceChildren();directory.classList.toggle('is-switching',animate);
     const query = search.value.trim().toLocaleLowerCase();
-    const items = current.items.filter(item => [item.title, item.lead, item.backup, item.cadence, item.duties, categorizeResponsibilities([item])[0]?.name].some(value => String(value || '').toLocaleLowerCase().includes(query)));
-    section.querySelector('.responsibilities-heading p').textContent = `${current.items.length} responsibilities · ${current.items.filter(item => item.lead?.trim()).length} with a primary contact`;
-    if (!current.items.length) {directory.append(element('p', 'No responsibilities added yet. Use Edit assignments to create the directory.')); return;}
-    if (!items.length) {directory.append(element('p', 'No responsibilities match. Try a player name or another role.', 'responsibility-empty')); return;}
+    const items=filterResponsibilities(current.items,query,needsLead),coverage=responsibilityCoverage(current.items);
+    overview.replaceChildren();
+    for(const [value,label] of [[coverage.total,'Total roles'],[coverage.assigned,'Have a lead'],[coverage.unassigned,'Need a lead']]){const stat=element('span',undefined,'responsibility-stat');stat.append(element('strong',String(value)),element('span',label));overview.append(stat);}
+    overview.setAttribute('aria-label','Role coverage');
+    section.querySelector('.responsibilities-heading p').textContent='Browse five work areas or find an officer and their duties.';
+    if (!current.items.length) {directory.append(element('p', 'No responsibilities added yet. Use Edit roles to create the directory.')); return;}
+    if (!items.length) {const empty=element('div',undefined,'responsibility-empty');empty.append(element('h3','No matching roles'),element('p','Try another name or keyword, or clear your filters.'));const clear=element('button','Clear filters');clear.type='button';clear.onclick=()=>{search.value='';needsLead=false;coverageFilter.setAttribute('aria-pressed','false');drawDirectory();search.focus();};empty.append(clear);directory.append(empty);return;}
     if (view === 'responsibility') {
       renderResponsibilityDesk({
         directory, groups: categorizeResponsibilities(items), selectedCategory,
-        selectedTitle: selectedItem?.title, memberIdentity: assignmentIdentity, openArea,
+        selectedTitle: selectedItem?.title, memberIdentity: assignmentIdentity, openArea, animate,
         onSelect: (category, item) => {selectedCategory = category; selectedItem = item;}
       });
     } else {
       const {people, unassigned} = groupResponsibilities(items);
-      for (const person of people) {
+      const peopleGrid=element('div',undefined,'responsibility-people-grid');directory.append(peopleGrid);
+      const nameMatches=query?people.filter(p=>p.name.toLocaleLowerCase().includes(query)):[];
+      for (const person of (nameMatches.length?nameMatches:people)) {
         const row = element('section', undefined, 'responsibility-person'); row.setAttribute('aria-label', `${person.name} responsibilities`);
-        const identity = element('h3'); identity.append(assignmentIdentity(person.name)); row.append(identity);
+        const identity = element('h3'); identity.append(assignmentIdentity(person.name)); row.append(identity,element('p',`${person.lead.length} primary · ${person.backup.length} backup`,'responsibility-person-count'));
         const duties = element('div');
         if (person.lead.length) {
           duties.append(element('p', 'Primary contact', 'responsibility-person-label'));
           person.lead.forEach(item => duties.append(roleDetails(item)));
-        } else duties.append(element('p', 'No primary responsibilities assigned.', 'responsibility-backup'));
+        } else duties.append(element('p', 'Available as a backup contact.', 'responsibility-backup'));
         if (person.backup.length) {
           duties.append(element('p', 'Backup for', 'responsibility-person-label'));
-          const backups = element('ul', undefined, 'responsibility-backup-list');
-          for (const item of person.backup) backups.append(element('li', `${item.title} · Primary: ${item.lead || 'Unassigned'}`));
-          duties.append(backups);
+          for(const item of person.backup){const detail=roleDetails(item);detail.insertBefore(element('p',`Primary contact: ${item.lead||'Needs a lead'}`,'responsibility-backup'),detail.children[1]||null);duties.append(detail);}
         }
-        row.append(duties); directory.append(row);
+        row.append(duties); peopleGrid.append(row);
       }
       if (unassigned.length) {
-        const group = element('section', undefined, 'responsibility-unassigned-group');
-        group.append(element('h3', `Needs a primary contact (${unassigned.length})`));
-        const note = people.length ? 'These responsibilities still need an owner.' : 'No primary contacts assigned yet. Assign leads in Edit assignments to build the people directory.';
+        const group = element('details', undefined, 'responsibility-unassigned-group');
+        group.append(element('summary', `${unassigned.length} roles still need a lead`));
+        const note = people.length ? 'These responsibilities still need an owner.' : 'No primary contacts assigned yet. Assign leads in Edit roles to build the people directory.';
         group.append(element('p', note, 'responsibility-backup'));
         for (const item of unassigned) {
           const row = element('div', undefined, 'responsibility-unassigned-row'); row.append(roleDetails(item));
           if (item.backup) row.append(element('span', `Backup: ${item.backup}`, 'responsibility-backup'));
           group.append(row);
         }
-        directory.append(group);
+        if(!people.length){const empty=element('div',undefined,'responsibility-empty');empty.append(element('h3','Your officer directory starts here'),element('p','Assign primary and backup contacts to make it easy for members of leadership to find the right person.'));const assign=element('button','Assign contacts');assign.type='button';assign.onclick=()=>controls.querySelector('[data-edit]').click();empty.append(assign);directory.prepend(empty);}directory.append(group);
       }
     }
   }
@@ -197,11 +185,11 @@ export function setupResponsibilities({call,openArea}) {
     controls.hidden = !current; controls.querySelector('[data-edit]').hidden = value;
     controls.querySelector('.responsibility-view-switch').hidden = value;
   }
-  search.oninput = drawDirectory;
+  search.oninput = () => drawDirectory();
   controls.querySelectorAll('[data-view]').forEach(button => button.onclick = () => {
     view = button.dataset.view;
     controls.querySelectorAll('[data-view]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-    drawDirectory();
+    drawDirectory(true);
   });
   controls.querySelector('[data-edit]').onclick = () => {refreshCandidates();setEditing(true); message('Editing assignments. Changes appear in both views after saving.'); rows.querySelector('input')?.focus();};
   cancel.onclick = () => {if (dirty && !confirm('Discard unsaved assignment changes?')) return; render(current); controls.querySelector('[data-edit]').focus();};
@@ -258,10 +246,10 @@ export function setupResponsibilities({call,openArea}) {
   }
   function changed() {dirty = true; message('Unsaved changes. Save the shared board when ready.');}
   function render(board) {
-    current = board; categoryNames=[...new Set(board.items.map(categoryFor))]; form.elements.state.value = board.state; rows.replaceChildren(); board.items.forEach(addRow); dirty = false; drawDirectory(); setEditing(false);
+    current = board; categoryNames=[...new Set([...responsibilityActivities.map(a=>a.name),...board.items.map(categoryFor)])]; form.elements.state.value = board.state; rows.replaceChildren(); board.items.forEach(addRow); dirty = false; setEditing(false); drawDirectory();
     message(board.revision ? `Saved shared board · ${board.state === 'agreed' ? 'Agreed' : 'Draft'} · ${new Date(board.updatedAt).toLocaleString()}` : board.items.length ? 'Draft responsibilities · Review duties and assign leads before saving.' : 'No shared responsibilities saved yet. Add the roles and people agreed by your leadership team.');
   }
-  function setBusy(value) {busy = value; section.querySelectorAll('button,input,textarea,select').forEach(control => {control.disabled = value;});}
+  function setBusy(value) {busy = value; section.querySelectorAll('button,input,textarea,select').forEach(control => {control.disabled = value || control.dataset.unavailable === 'true';});}
   async function load() {
     if (busy) return; if (dirty && !confirm('Discard unsaved changes and reload the shared board?')) return;
     setBusy(true); message('Loading shared responsibilities…');
