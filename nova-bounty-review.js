@@ -16,7 +16,7 @@ import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeekl
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-daily-1';
 import {isNvSPMember,searchDonationPlayers,scopeDonationRows} from './donation-review.mjs?v=1';
 import {openVsPlayerPicker} from './vs-player-picker.mjs?v=weekly-retention-1';
-import {loadPlayerSquads,fetchPlayerPassport,fetchRosterPassport} from './player-squads.js?v=shared-stats-1';
+import {loadPlayerSquads,fetchPlayerPassport,fetchRosterPassport} from './player-squads.js?v=portal-theme-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {drawMembers,saveMemberRank,saveMemberNicknames,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=roster-snapshot-20261211';
 import {membershipLabels} from './player-membership.js?v=20261004';
@@ -28,11 +28,11 @@ import {openRosterMatchPicker} from './roster-match-picker.js?v=lanes-20261004';
 import {nameReadings,mergeReread,unresolvedEvidence,approvalReward} from './review-safety.js?v=workflow-20261003';
 import {planPageConfirmation} from './page-confirmation.js?v=workflow-20261003';
 import {assessCandidates} from './match-confidence.js?v=workflow-20261003';
-const renderSeasonHistory=async(...args)=>(await import('./season-events.js?v=away-dropdowns-20261206')).renderSeasonHistory(...args);
+const renderSeasonHistory=async(...args)=>(await import('./season-events.js?v=portal-theme-1')).renderSeasonHistory(...args);
 import {loadTiers,tierOf,powerOf} from './season-events-core.js?v=20260930';
 import {allianceGroup,allianceGroups,correctAlliance} from './nova-review-alliances.js?v=set-20260929';
-const loadStormHistory=async(...args)=>(await import('./storm-profile.js?v=away-dropdowns-20261206')).loadStormHistory(...args);
-const loadTrainHistory=async(...args)=>(await import('./train-history.js?v=readable-history-20261207')).loadTrainHistory(...args);
+const loadStormHistory=async(...args)=>(await import('./storm-profile.js?v=portal-theme-1')).loadStormHistory(...args);
+const loadTrainHistory=async(...args)=>(await import('./train-history.js?v=portal-theme-1')).loadTrainHistory(...args);
 const renderReports=async(...args)=>(await import('./player-reports.js?v=away-dropdowns-20261206')).renderReports(...args);
 import {user} from './live-session.js?v=shared-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
@@ -732,8 +732,8 @@ $('reject-review').onclick=async()=>{
 };
 $('filter').oninput=renderRows;$('add').onclick=()=>{draft.rows.push(normalizeRow({rank:0,name:'New row',alliance:'',score:'0',page:currentPage,playerKey:'',excluded:false}));markChanged();selected=draft.rows.length-1;renderRows();selectRow(selected);};
 const pageActionBar=el('div');pageActionBar.className='r4-page-action-bar';
-pageActionBar.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 0;position:sticky;top:0;background:#08232f;z-index:2';
-const pageAction=$('confirm-page');pageAction.style.cssText='background:#04d3dc;color:#00232d;border:0;border-radius:9px;padding:12px 18px;font-weight:700';
+pageActionBar.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 0;position:sticky;top:0;background:var(--portal-surface,#08232f);z-index:2';
+const pageAction=$('confirm-page');pageAction.style.cssText='background:var(--portal-surface,#04d3dc);color:var(--portal-accent,#00232d);border:0;border-radius:9px;padding:12px 18px;font-weight:700';
 const rowTable=$('rows').closest('table');rowTable.before(pageActionBar);pageActionBar.append(pageAction);
 if($('confirm-page-help'))pageActionBar.append($('confirm-page-help'));
 $('confirm-page').onclick=async()=>{
@@ -761,7 +761,7 @@ window.addEventListener('nova-train-player',event=>showDirectoryProfile(event.de
 
 
 
-import {attachEnhancedNames} from './enhanced-name-review.js?v=toolkit-only-20261003';
+import {attachEnhancedNames} from './enhanced-name-review.js?v=portal-theme-1';
 const enhancedNames=el('button','Read difficult names');enhancedNames.type='button';
 async function recoverNativeNames(){
  if(!isVsReview()||!draft||extracting)return;

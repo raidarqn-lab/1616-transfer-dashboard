@@ -22,7 +22,7 @@ export function pvpBetaMarkup() {
 export function setupPvpEventsBeta() {
  if (!document.querySelector('link[data-pvp-beta]')) {
   const css = document.createElement('link');
-  css.rel = 'stylesheet'; css.href = './pvp-events-beta.css?v=1'; css.dataset.pvpBeta = '';
+  css.rel = 'stylesheet'; css.href = './pvp-events-beta.css?v=portal-theme-1'; css.dataset.pvpBeta = '';
   document.head.append(css);
  }
  const section = document.createElement('section');

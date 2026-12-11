@@ -4,7 +4,7 @@
   "train-schedule.mjs": "98f2e661950b76951e3bc444e36f3087f674d5bdd0b0d38d6f2f0144940cb6aa",
   "storm-teams-core.js": "0374b1b082bd8f9704399a753a595ad67e979e7d226db41f4c7f16668b720992",
   "storm-registration-core.js": "d953ff36fee476ff037de4839bf7b403f3ac6446d76659e8573aa0fafaf7ae0b",
-  "storm-penalties.js": "cfab57e4c68f3ae2ea97b9ebd129fb8f46b523706dcc823755db2c602fdaccd9",
+  "storm-penalties.js": "a32afdc4365b71695ea43b727ae00fb58d45956417ab932b59dbfc4b7f3997f5",
   "backend/train-two-slots.sql": "18539e99b0e0d7ef25e4755f1ecce326a3af1ab1648bb9074d4c5d8c6ccb104c",
   "supabase/migrations/20261211001053_train_rotation_vip.sql": "0b3777a57ddf06f3463860e75dc57be19e5da7b4956501cf992a76c445ff2ed4",
   "supabase/migrations/20261211010030_train_quick_completion.sql": "a6ff36b3a022c3658594a9b2311d5195a5b8ba9f4f13e976c7032caf125f6e54"

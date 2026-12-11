@@ -14,7 +14,7 @@ export async function loadPlayerSquads(root,playerKey,{read=()=>fetchPlayerPassp
   let record=await read();
   const draw=()=>renderPassport(root,record,{edit:async()=>{
    try{const {renderPassportEditor}=await import('./passport-editor.mjs?v=shared-stats-1');if(!root.isConnected)return;
-    if(!document.querySelector('link[data-passport-editor]')){const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./passport-editor.css?v=1',import.meta.url).href;style.dataset.passportEditor='';document.head.append(style);}
+    if(!document.querySelector('link[data-passport-editor]')){const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./passport-editor.css?v=portal-theme-1',import.meta.url).href;style.dataset.passportEditor='';document.head.append(style);}
     renderPassportEditor(root,record,{save:(changes,revision)=>savePlayerPassport(playerKey,changes,revision),cancel:draw,
      reload:()=>loadPlayerSquads(root,playerKey,{read:async()=>{const latest=await fetchPlayerPassport(playerKey);updated(latest);return latest;},updated}),
      onSaved:async result=>{

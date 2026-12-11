@@ -1,0 +1,787 @@
+/* Shared portal layout. Colours come from hub-theme.css in both modes. */
+
+
+
+body.hub-page{background:var(--hub-bg);color:var(--hub-text)}
+body.hub-page .rail{background:var(--hub-rail);border-color:var(--hub-border);color:var(--hub-text)}
+body.hub-page .rail :is(.brand,.brand strong,.brand strong span,.rail-label,.rail-bottom,.rail-bottom p,.rail-bottom a,.rail-bottom button){color:var(--hub-text)}
+body.hub-page .rail nav :is(button,a){color:var(--hub-text);background:transparent;box-shadow:none}
+body.hub-page .rail nav button :is(span,svg){color:inherit}
+body.hub-page .rail nav :is(button.active,button:hover,a:hover){background:var(--hub-selected);color:var(--hub-text);border-left-color:var(--hub-yellow);box-shadow:inset 3px 0 var(--hub-yellow)}
+body.hub-page .hub-collapse{background:var(--hub-selected);color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page :is(.workspace,main){background:var(--hub-bg)}
+body.hub-page .workspace>header{background:var(--hub-panel);border-color:var(--hub-border);color:var(--hub-text)}
+body.hub-page :is(.breadcrumb,.breadcrumb strong,.breadcrumb span,.member-badge small,.page-heading p,.eyebrow,.game-date>span,.game-date small,.hub-admin-note,.hub-admin-status,.admin-search-hint,.admin-owner-note){color:var(--hub-muted)}
+body.hub-page :is(h1,h2,h3,h4,.game-date strong,.game-date b){color:var(--hub-cyan)}
+body.hub-page :is(.member-badge>span,.demo-badge,.hub-role){background:var(--hub-raised);color:var(--hub-cyan);border-color:var(--hub-border)}
+body.hub-page .status-dot{background:var(--hub-yellow);box-shadow:none}
+body.hub-page :is(.panel,.hub-card,.hub-stat,.directory-panel,.bounty-management,.r4-work-panel,.score-panel,.queue-panel,.event-card,.announcement-card,.admin-category-panel,.member-recovery-panel,.guidelines-editor,.member-summary>div,.responsibility-card){background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border);box-shadow:none}
+body.hub-page :is(.hub-empty,.hub-card p,.hub-card small,.hub-stat span,.member-summary span,.responsibility-card label,.member-admin-toolbar>strong,.guidelines-editor small){color:var(--hub-muted)}
+body.hub-page :is(.hub-stat strong,.member-summary strong,.responsibility-card legend){color:var(--hub-cyan)}
+body.hub-page :is(button,.hub-sign-in-button){background:var(--hub-panel);color:var(--hub-cyan);border-color:var(--portal-border,#C4A76F)}
+body.hub-page button:hover{background:var(--hub-raised);color:var(--hub-cyan);border-color:var(--hub-cyan)}
+body.hub-page :is(button.primary,.primary,.hub-sign-in-button){background:var(--hub-cyan);color:var(--portal-on-primary,var(--hub-text));border-color:var(--hub-cyan)}
+body.hub-page :is(button.primary:hover,.primary:hover,.hub-sign-in-button:hover){background:var(--hub-selected);color:var(--hub-text)}
+body.hub-page :is(.roster-controls,.admin-category-tabs,.admin-workflow-tabs,.profile-tabs,.hub-actions) button.active,
+body.hub-page button[aria-pressed=true]{background:var(--hub-cyan);color:var(--portal-on-primary,var(--hub-text));border-color:var(--hub-cyan)}
+body.hub-page button:disabled{opacity:.6;cursor:not-allowed}
+body.hub-page :is(input,select,textarea){background:var(--hub-input)!important;color:var(--hub-text)!important;border-color:var(--portal-border,#AD956F)!important;accent-color:var(--hub-cyan)}
+body.hub-page :is(input,textarea)::placeholder{color:var(--portal-muted,#76634D);opacity:1}
+body.hub-page select option{background:var(--hub-panel);color:var(--hub-text)}
+body.hub-page :is(a,summary){color:var(--hub-cyan)}
+body.hub-page :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid var(--hub-cyan);outline-offset:3px}
+body.hub-page .rail :is(button,a):focus-visible{outline-color:var(--hub-yellow)}
+body.hub-page :is(table,.contacts-table,.r4-table,.hub-table){background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page :is(.contacts-table,.r4-table,.hub-table) :is(th,td){border-color:var(--hub-border)}
+body.hub-page :is(.contacts-table,.r4-table,.hub-table) th{background:var(--hub-raised);color:var(--hub-cyan)}
+body.hub-page :is(.contacts-table,.r4-table,.hub-table) td{background:var(--hub-panel);color:var(--hub-text)}
+body.hub-page :is(.contacts-table,.r4-table,.hub-table) tr:hover td{background:var(--hub-raised)}
+body.hub-page :is(.contacts-table,.r4-table,.hub-table) td button{color:var(--hub-cyan);background:transparent}
+body.hub-page :is(.personal-view-tools,.records-pagination,.roster-controls,.record-toolbar,.roster-report-picker){background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page :is(.personal-view-tools,.records-pagination,.roster-controls) :is(label,small,summary){color:var(--hub-muted)}
+body.hub-page :is(.score-good,td.score-good){background:var(--portal-success-surface,#E1EDDC)!important;color:var(--portal-success,#35573A)!important}
+body.hub-page :is(.score-low,td.score-low){background:var(--portal-danger-surface,#F8E2DA)!important;color:var(--portal-danger,#9B332D)!important}
+body.hub-page :is(.score-missing,td.score-missing){background:var(--portal-raised,#EFE5D0)!important;color:var(--hub-muted)!important}
+body.hub-page :is(.danger,.error,.r4-warning,.hub-role.revoked){color:var(--hub-red)}
+body.hub-page dialog{background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border);box-shadow:0 16px 60px color-mix(in srgb,var(--portal-shadow,black) 20%,transparent)}
+body.hub-page dialog::backdrop{background:var(--portal-backdrop,#392C2370)}
+body.hub-page dialog :is(header,footer,.admin-dialog-bar,.profile-header,.profile-tabs,.player-info-grid,.profile-section){background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page #directory-profile{background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page #directory-profile :is(h2,h3,h4,dt){color:var(--hub-cyan)}
+body.hub-page #directory-profile :is(p,small,dd){color:var(--hub-text)}
+body.hub-page #directory-profile :is(.player-info-grid,.profile-tabs,.profile-access-badges){background:var(--hub-panel);border-color:var(--hub-border)}
+body.hub-page .hub-sign-in{background:var(--hub-panel);border-color:var(--hub-border);box-shadow:0 12px 40px color-mix(in srgb,var(--portal-shadow,black) 13%,transparent)}
+body.hub-page .hub-sign-in h1{color:var(--hub-cyan)}
+body.hub-page .hub-sign-in :is(p,small){color:var(--hub-muted)}
+body.hub-page :is(.r4-queue-item,.r4-match-workspace,.r4-coverage,.r4-page-action-bar,.r4-reading-tools,.r4-reading-tools-body){background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page :is(.r4-queue-item small,.r4-queue-item span){color:var(--hub-muted)}
+body.hub-page footer{color:var(--hub-muted);border-color:var(--hub-border)}
+
+body.hub-page :is(.member-list-controls label,.responsibility-toolbar label,.board-state){color:var(--hub-muted)}
+
+body.hub-page #directory-results .contacts-table{background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page #directory-results :is(th,td){border-color:var(--hub-border)}
+body.hub-page #directory-results th{background:var(--hub-raised);color:var(--hub-cyan)}
+body.hub-page #directory-results td{background:var(--hub-panel);color:var(--hub-text)}
+body.hub-page #directory-results td button{background:transparent;color:var(--hub-cyan)}
+body.hub-page #directory-results :is(small,.member-source-note,.member-view-count){color:var(--hub-muted)}
+body.hub-page .header-clocks :is(time,span),body.hub-page .live-badge{color:var(--hub-muted);border-color:var(--hub-border)}
+body.hub-page .rail .hub-collapse{background:var(--hub-selected);color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page .rail .hub-collapse :is(span,svg){color:inherit}
+body.hub-page :is(.hub-status,.directory-search label){color:var(--hub-muted)}
+
+/* Compact shell and common controls. */
+body.hub-page {font:12px/1.5 'Source Sans 3',system-ui,sans-serif}
+body.hub-page .workspace {min-width:0}
+body.hub-page main {padding:22px 24px 0;min-width:0}
+body.hub-page .workspace>header {height:56px;padding:0 24px;gap:16px;background:var(--hub-rail)}
+body.hub-page .rail {width:214px;padding:16px 10px;gap:5px;scrollbar-color:var(--portal-text,#C4A76F) var(--hub-rail)}
+body.hub-page .workspace {margin-left:214px}
+body.hub-page .rail .brand {flex-direction:row;gap:8px;justify-content:center}
+body.hub-page .rail .brand img {width:38px;height:38px;margin:0}
+body.hub-page .rail .brand strong {font-size:16px;letter-spacing:-.3px;gap:3px}
+body.hub-page .rail .brand strong span {color:var(--hub-cyan)}
+body.hub-page .rail .rail-label {font-size:9px;letter-spacing:.6px;margin:8px 0 5px;color:var(--hub-muted)}
+body.hub-page .hub-leadership-only {background:var(--portal-surface,#E5EBDD);border-color:var(--portal-border,#B1C6B8);color:var(--portal-accent,#07565B);font-size:9px;letter-spacing:.7px;margin:0 0 5px;padding:3px 8px}
+body.hub-page .rail .hub-collapse {background:transparent;color:var(--hub-muted);border-color:var(--hub-border);padding:6px 8px;margin:5px 4px 9px;font-size:10px}
+body.hub-page .rail nav {gap:3px}
+body.hub-page .rail nav button {min-height:34px;padding:8px 10px;gap:10px;border-radius:6px;color:var(--hub-muted);font-size:12px;font-weight:550}
+body.hub-page .rail nav button span {font-size:12px}
+body.hub-page .rail nav button svg {width:17px;height:17px;flex-basis:17px}
+body.hub-page .rail nav :is(button.active,button:hover) {color:var(--portal-accent,#07565B);background:var(--hub-selected);box-shadow:inset 3px 0 var(--hub-cyan)}
+body.hub-page .rail nav [data-hub-view=admin] svg {background:transparent;outline:0;box-shadow:none}
+body.hub-page .rail-bottom {padding:12px 4px 0;font-size:9px;color:var(--hub-muted)}
+body.hub-page .rail-bottom a {font-size:11px;min-height:34px;padding:8px;border-color:var(--hub-border);background:var(--hub-panel)}
+body.hub-page .rail-bottom p {font-size:10px;color:var(--hub-muted)}
+body.hub-page .page-heading {margin-bottom:18px}
+body.hub-page :is(.page-heading h1,.hub-overview h1,.train-heading h1,.ds h1,.review-header h2) {font-size:24px;line-height:1.2;letter-spacing:-.5px;margin:5px 0 8px;color:var(--hub-text)}
+body.hub-page :is(h1,h2,h3,h4) {color:var(--hub-text)}
+body.hub-page :is(p,small,label,legend) {color:var(--hub-muted)}
+body.hub-page :is(button,.hub-sign-in-button) {background:var(--portal-surface,#FFF8E8);color:var(--hub-text);border-color:var(--portal-border,#C4A76F);font-family:inherit;font-size:12px;border-radius:6px;padding:7px 10px}
+body.hub-page button:hover {background:var(--portal-raised,#F1E5CE);color:var(--hub-text);border-color:var(--portal-border,#07565B)}
+body.hub-page :is(button.primary,.primary,.hub-sign-in-button,.ds-primary,.leadership-primary) {background:var(--hub-cyan);color:var(--portal-on-primary,#FFF8E8);border-color:var(--hub-cyan)}
+body.hub-page :is(button.primary:hover,.primary:hover,.hub-sign-in-button:hover) {background:var(--portal-primary,#0A646A);color:var(--portal-on-primary,#FFF8E8);border-color:var(--portal-border,#0A646A)}
+body.hub-page :is(button.active,button[aria-pressed=true],button[aria-selected=true]) {background:var(--hub-selected);color:var(--portal-accent,#07565B);border-color:var(--portal-border,#07565B)}
+body.hub-page :is(input,select,textarea) {color-scheme:var(--portal-scheme,light);background:var(--hub-input)!important;color:var(--hub-text)!important;border-color:var(--portal-border,#AD956F)!important;accent-color:var(--hub-cyan);font-family:inherit;font-size:12px;border-radius:5px}
+body.hub-page select {background-image:none!important;appearance:auto}
+body.hub-page select :is(option,optgroup) {background:var(--hub-panel);color:var(--hub-text)}
+body.hub-page :is(input,textarea)::placeholder {color:var(--portal-muted,#76634D)}
+body.hub-page :is(button,a,summary,input,select,textarea):focus-visible {outline:2px solid var(--hub-cyan);outline-offset:2px}
+body.hub-page :is(a,summary) {color:var(--hub-cyan)}
+body.hub-page :is(table,.contacts-table,.r4-table,.hub-table) {background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page :is(th,td) {border-color:var(--hub-border);font-variant-numeric:tabular-nums}
+body.hub-page th {background:var(--hub-panel);color:var(--hub-muted);font-size:11px;letter-spacing:0}
+body.hub-page td {font-size:12px;color:var(--hub-text)}
+body.hub-page tbody tr:hover {background:var(--hub-raised)}
+body.hub-page :is(.hub-table,.contacts-table) :is(th,td) {padding:9px 10px}
+body.hub-page :is(.hub-card,.directory-panel,.bounty-management,.admin-category-panel,.guidelines-editor) {padding:16px;border-radius:9px}
+body.hub-page :is(.hub-card h2,.hub-card h3) {font-size:16px}
+body.hub-page :is(.hub-stat strong,.member-summary strong) {color:var(--hub-text)}
+body.hub-page dialog {background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border);border-radius:10px}
+body.hub-page dialog::backdrop {background:var(--portal-backdrop,#392C2370)}
+body.hub-page dialog :is(header,footer) {background:var(--hub-panel);border-color:var(--hub-border);color:var(--hub-text)}
+body.hub-page :is(.hub-admin-note,.train-cooldown-panel) {background:var(--portal-warning-surface,#FFF0CB);color:var(--hub-yellow)!important;border-color:var(--portal-border,#D6AE65)}
+body.hub-page :is(.hub-admin-note,.train-cooldown-panel) :is(p,summary) {color:var(--hub-yellow)}
+body.hub-page :is(.danger,.error,.r4-warning,.hub-role.revoked) {color:var(--hub-red)}
+body.hub-page button.danger {background:var(--portal-danger-surface,#F8E2DA);color:var(--hub-red);border-color:var(--portal-border,#B87962)}
+body.hub-page :is(.header-clocks time,.header-clocks span,.live-badge) {color:var(--hub-muted);border-color:var(--hub-border)}
+body.hub-page .status-dot {background:var(--hub-cyan)}
+
+/* Directory, assignments and leadership announcements share the same surface. */
+body.hub-page :is(.member-directory-card,.responsibility-directory-shell,.leadership-feed) {background:var(--hub-panel);border-color:var(--hub-border)}
+body.hub-page :is(.member-list-controls,.responsibility-directory-controls,.leadership-toolbar,.responsibility-view-switch) {background:var(--hub-panel);border-color:var(--hub-border)}
+body.hub-page #directory-results :is(th,td),body.hub-page .responsibility-directory-table :is(th,td) {background:transparent;color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page #directory-results th,body.hub-page .responsibility-directory-table th {background:var(--hub-panel);color:var(--hub-muted)}
+body.hub-page #directory-results tbody tr:hover td,body.hub-page .responsibility-directory-table tbody tr:hover td {background:var(--hub-raised)}
+body.hub-page #directory-results td .member-profile-link {color:var(--hub-text)}
+body.hub-page :is(.member-list-controls .roster-controls button.active,.responsibility-view-switch button[aria-pressed=true],.leadership-toolbar button[aria-pressed=true]) {background:var(--hub-selected);color:var(--portal-accent,#07565B)}
+body.hub-page .responsibilities .responsibility-directory-controls [data-edit],body.hub-page .leadership-home .leadership-primary {background:var(--hub-cyan);color:var(--portal-on-primary,#FFF8E8);border-color:var(--hub-cyan)}
+body.hub-page .leadership-home button {color:var(--hub-text);border-color:var(--portal-border,#C4A76F);background:var(--portal-surface,#FFF8E8)}
+body.hub-page .leadership-home .leadership-post-actions button {color:var(--hub-cyan);background:transparent}
+body.hub-page .leadership-editor label {color:var(--hub-muted)}
+body.hub-page .responsibility-read-notes summary {color:var(--hub-text)}
+body.hub-page .responsibility-read-notes[open] summary {color:var(--hub-cyan)}
+body.hub-page .responsibility-sheet :is(th,td) {background:var(--hub-panel)}
+body.hub-page .responsibility-sheet input:focus {background:var(--hub-raised)!important}
+body.hub-page .responsibility-sheet td:focus-within {background:var(--hub-raised)}
+body.hub-page .member-monogram {background:var(--portal-surface,#E5EBDD);border-color:var(--portal-border,#B1C6B8);color:var(--portal-accent,#07565B)}
+
+/* Existing operational modules keep their layouts and semantic status colours. */
+body.hub-page :is(.ds,.ds-team-board,.ds-playbook) {--ds-edge:var(--hub-border);--ds-ink:var(--hub-text);font-size:12px}
+body.hub-page :is(.season-review,.review-dialog) {--rv-bg:var(--hub-panel);--rv-line:var(--hub-border);--rv-muted:var(--hub-muted);--rv-text:var(--hub-text);font-size:12px}
+body.hub-page :is(.ds-panel,.ds-summary,.ds-building,.ds-week-card,.ds-week-blank,.ds-team-columns>section,.ds-registration,.ds-playbook,.ds-start-guide,.ds-team-guide,.ds-guide-note,.ds-week-heading,.ds-week-metrics>div,.ds-plan-library,.ds-team-board,.ds-member-tray,.train-day,.review-controls,.review-tool-body,.review-stat-panel,.review-roster,.contribution-import,.event-card,.announcement-card,.plan-card,.report-chart-section,.report-sections,.roster-report-picker,.hub-dialog,.filter-builder,.view-column-options,#records-field-options) {background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border);box-shadow:none}
+body.hub-page :is(.ds-panel,.ds-summary,.ds-building,.ds-week-card,.train-day,.review-controls,.review-metrics>div,.review-tool-body) {padding:16px;border-radius:9px}
+body.hub-page :is(.ds-canvas,.ds-footer,.ds-team-footer,.ds-preview,.ds-registration-tools,.review-save,.r4-page-action-bar) {background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border)}
+body.hub-page :is(.ds-head,.train-heading) {margin-bottom:16px;padding-bottom:12px}
+body.hub-page :is(.ds p,.ds-summary small,.ds label,.train-heading p,.train-day label,.train-controls label,.review-intro,.review-controls label,.review-metrics span) {color:var(--hub-muted);font-size:12px}
+body.hub-page :is(.ds h2,.ds-summary h2,.ds-building h3,.train-day h2,.review-stat-panel h3) {font-size:16px;color:var(--hub-text)}
+body.hub-page :is(.train-day header,.contribution-import footer) {background:var(--hub-panel);border-color:var(--hub-border);color:var(--hub-text)}
+body.hub-page :is(.ds button,.ds a.ds-button,.ds-team-board button,.ds-playbook button,.train-controls button,.season-review button,.review-dialog button) {background:var(--portal-surface,#FFF8E8);color:var(--hub-text);border-color:var(--portal-border,#C4A76F);font-size:12px;border-radius:6px;padding:7px 10px;min-height:32px}
+body.hub-page :is(.ds .ds-primary,.ds-team-board .ds-primary,.ds-playbook .ds-primary) {background:var(--hub-cyan);border-color:var(--hub-cyan);color:var(--portal-on-primary,#FFF8E8)}
+body.hub-page :is(.ds-tabs button[aria-selected=true],.ds-tabs button[aria-pressed=true],.train-controls button.active) {background:var(--hub-selected);color:var(--portal-accent,#07565B);border-color:var(--portal-border,#07565B)}
+body.hub-page :is(.ds-roster,.ds-registration-table,.train-table,.contribution-table,.review-roster) :is(th,td) {padding:8px 10px;font-size:12px;border-color:var(--hub-border)}
+body.hub-page :is(.ds-roster,.ds-registration-table,.train-table,.contribution-table,.review-roster) th {font-size:11px;color:var(--hub-muted);background:var(--hub-panel)}
+body.hub-page :is(.ds-roster,.ds-registration-table,.train-table,.contribution-table,.review-roster) td {color:var(--hub-text)}
+body.hub-page .review-controls :is(input,select) {font-size:12px;min-height:32px;padding:7px 9px}
+body.hub-page .contribution-section {padding:16px}
+body.hub-page .event-type-menu button {background:transparent;color:var(--hub-muted);border-color:var(--hub-border);border-radius:6px;padding:8px;min-height:50px;grid-template-columns:36px minmax(0,1fr);font-size:12px}
+body.hub-page .event-type-menu :is(.event-art,svg.event-custom-art) {width:36px;height:36px}
+body.hub-page .event-type-menu button.active {background:var(--hub-selected);color:var(--portal-accent,#07565B);box-shadow:inset 3px 0 var(--hub-cyan)}
+body.hub-page :is(.report-player-heading,.report-chart-section) h3 {color:var(--hub-text)!important}
+body.hub-page .report-player-heading {background:var(--hub-panel)!important;border-color:var(--hub-border)!important;border-left-color:var(--hub-cyan)!important}
+body.hub-page .report-chart-section>p:first-of-type {background:var(--hub-raised);color:var(--hub-text)}
+body.hub-page .report-chart-section>p:nth-of-type(2) {color:var(--hub-muted)}
+@media(min-width:1001px) {body.hub-collapsed .rail{width:160px}body.hub-collapsed .workspace{margin-left:160px}body.hub-collapsed .rail .brand strong{display:none}}
+@media(min-width:621px) and (max-width:1000px) {body.hub-page .rail{width:190px}body.hub-page .workspace{margin-left:190px}}
+@media(max-width:620px) {body.hub-page .rail,body.hub-collapsed .rail{width:100%;height:auto;padding:10px;position:static}body.hub-page .workspace,body.hub-collapsed .workspace{margin-left:0}body.hub-page main{padding:16px 12px 0}body.hub-page .workspace>header{padding:0 12px;gap:10px}body.hub-page .rail .brand{display:flex}body.hub-page .rail nav{gap:4px}body.hub-page .rail nav button{min-height:40px}body.hub-page .rail .rail-bottom{padding-top:8px}body.hub-page .header-clocks{gap:8px}}
+@media(pointer:coarse) {body.hub-page :is(button,input,select){min-height:40px}}
+body.hub-page :is(.workspace,dialog) :is(h1,h2,h3,h4) {color:var(--hub-text)}
+body.hub-page .workspace>header {min-height:56px}
+body.hub-page :is(.season-event,.season-card,.se-card,.se-panel,.se-event,.se-summary) {background:var(--hub-panel);border-color:var(--hub-border);color:var(--hub-text)}
+/* Season attendance originally used a separate light theme. */
+body.hub-page :is(.season-register,.se-dialog) {--line:var(--hub-border);--muted:var(--hub-muted);--accent:var(--hub-cyan);background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border);font:12px/1.5 'Source Sans 3',system-ui,sans-serif;color-scheme:var(--portal-scheme,light);padding:16px}
+body.hub-page .season-register h1 {font-size:24px;color:var(--hub-text)}
+body.hub-page :is(.season-register,.se-dialog) :is(label,p,small,.se-tiers,.se-legend,.se-status-meta,.se-muted) {color:var(--hub-muted)}
+body.hub-page :is(.se-sheet th,.se-sheet td,.se-sheet th:first-child,.se-sheet td:first-child,.se-footer,.se-dialog.se-availability footer) {background:var(--hub-panel);color:var(--hub-text);border-color:var(--hub-border);padding:8px 10px}
+body.hub-page .se-sheet th {color:var(--hub-muted);font-size:11px}
+body.hub-page .se-sheet .se-name {color:var(--hub-text);background:transparent}
+body.hub-page .se-counts strong {color:var(--hub-text)}
+body.hub-page :is(.season-register,.se-dialog) button {color:var(--hub-text);background:var(--portal-surface,#FFF8E8);border-color:var(--portal-border,#C4A76F);font-size:12px}
+body.hub-page :is(.season-register,.se-dialog) .se-primary {background:var(--hub-cyan);color:var(--portal-on-primary,#FFF8E8);border-color:var(--hub-cyan)}
+body.hub-page .season-register .se-status-toggle {background:var(--hub-input);border-color:var(--hub-border)}
+body.hub-page .season-register .se-status-toggle button:not([aria-pressed=true]) {color:var(--hub-muted);background:transparent}
+body.hub-page .season-register .se-status-meta .se-clear {background:transparent;color:var(--hub-cyan)}
+body.hub-page .season-register .se-cell.available {color:var(--portal-text,#35573A)}
+body.hub-page .season-register .se-cell.absent {color:var(--hub-red)}
+body.hub-page .season-register .se-cell.pending {color:var(--hub-muted)}
+body.hub-page .se-alert {color:var(--hub-yellow)!important}
+/* Final contrast and spacing checks across the legacy modules. */
+body.hub-page #hub-access-status:empty {display:none}
+body.hub-page :is(.roster-controls,.admin-category-tabs,.admin-workflow-tabs,.profile-tabs,.hub-actions) button.active {background:var(--hub-selected);color:var(--portal-accent,#07565B);border-color:var(--portal-border,#07565B)}
+body.hub-page .hard-save-empty {color:var(--hub-muted)}
+body.hub-page .ds-week-blank>span {color:var(--hub-muted);font-size:26px}
+body.hub-page .ds-home-steps>i {color:var(--hub-muted)}
+body.hub-page .se-alert:empty {display:none}
+body.hub-page .season-register .se-head {min-height:0;height:auto;padding:0;background:transparent;border:0}
+
+
+body.hub-page #directory-profile.player-profile-dialog {
+  --player-bg: var(--portal-surface,#FFF5DF);
+  --player-panel: var(--portal-surface,#FFF8E8);
+  --player-raised: var(--portal-raised,#F4E7CD);
+  --player-line: var(--portal-border,#D6AE65);
+  --player-text: var(--portal-text,#392C23);
+  --player-muted: var(--portal-muted,#6B5843);
+  --player-cyan: var(--portal-accent,#07565B);
+  color-scheme: var(--portal-scheme,light);
+  background: var(--player-bg);
+  color: var(--player-text);
+  border: 1px solid var(--player-line);
+  border-radius: 14px;
+  width: min(1080px, 94vw);
+  max-height: 92dvh;
+  padding: 0;
+  font: 12px/1.5 'Source Sans 3',system-ui,sans-serif;
+  box-shadow: 0 24px 80px color-mix(in srgb,var(--portal-shadow,black) 20%,transparent);
+}
+body.hub-page #directory-profile::backdrop {background: var(--portal-backdrop,#392C2370);}
+body.hub-page #directory-profile :is(h2,h3,h4,dd,strong,summary) {color: var(--player-text);}
+body.hub-page #directory-profile :is(p,small,dt,label,legend) {color: var(--player-muted);}
+body.hub-page #directory-profile :is(a,.player-transfer-link) {color: var(--player-cyan);}
+body.hub-page #directory-profile .player-header {
+  background: var(--player-panel);
+  border-bottom: 1px solid var(--player-line);
+  padding: 18px 20px;
+  gap: 16px;
+}
+body.hub-page #directory-profile .player-identity {gap: 14px; min-width: 0;}
+body.hub-page #directory-profile .player-avatar {
+  width: 64px; height: 64px; border-radius: 12px;
+  background: var(--player-raised); color: var(--player-cyan); border-color: var(--player-line);
+}
+body.hub-page #directory-profile .player-header h2 {
+  color: var(--player-text); font: 750 24px/1.2 'Source Sans 3',system-ui,sans-serif;
+  letter-spacing: -.6px; margin: 4px 0 5px; overflow-wrap: anywhere;
+}
+body.hub-page #directory-profile .player-header small {color: var(--player-muted); font-size: 9px; letter-spacing: 1px;}
+body.hub-page #directory-profile .player-header p {color: var(--player-muted); font-size: 12px;}
+body.hub-page #directory-profile .profile-access-badges {background: transparent; gap: 5px; margin-top: 9px;}
+body.hub-page #directory-profile .profile-access-badges > span {
+  color: var(--portal-accent,#07565B); background: var(--portal-surface,#E5EBDD); border: 1px solid var(--portal-border,#B1C6B8);
+  border-radius: 4px; padding: 2px 7px; font-size: 10px; line-height: 1.5;
+}
+body.hub-page #directory-profile .profile-access-badges .alliance-rank-badge {
+  height: auto; min-width: 0; box-shadow: none; color: var(--portal-accent,#07565B);
+}
+body.hub-page #directory-profile .profile-access-badges .leader-badge {background: var(--portal-raised,#F9E7BD); color: var(--portal-warning,#805411); border-color: var(--portal-border,#D6AE65);}
+body.hub-page #directory-profile .player-layout {grid-template-columns: 178px minmax(0,1fr); min-height: 440px;}
+body.hub-page #directory-profile .player-tabs[role=tablist] {
+  background: var(--player-bg); border-right: 1px solid var(--player-line); padding: 14px 10px; gap: 3px;
+}
+body.hub-page #directory-profile button {
+  background: var(--portal-surface,#FFF8E8); color: var(--player-text); border: 1px solid var(--portal-border,#C4A76F);
+  border-radius: 6px; padding: 7px 10px; font: 600 12px/1.4 'Source Sans 3',system-ui,sans-serif;
+  box-shadow: none;
+}
+body.hub-page #directory-profile button:hover {background: var(--portal-raised,#F1E5CE); border-color: var(--portal-border,#07565B);}
+body.hub-page #directory-profile button:focus-visible {outline: 2px solid var(--player-cyan); outline-offset: 3px;}
+body.hub-page #directory-profile button:disabled {opacity: .55; cursor: default;}
+body.hub-page #directory-profile .player-close {flex: none; background: transparent;}
+body.hub-page #directory-profile .player-tabs button {
+  background: transparent; color: var(--player-muted); border: 0; padding: 8px 10px;
+  font-size: 11px; font-weight: 500; text-align: left;
+}
+body.hub-page #directory-profile .player-tabs button:hover {background: var(--player-raised); color: var(--player-text);}
+body.hub-page #directory-profile .player-tabs button[aria-selected=true] {
+  background: var(--portal-selected,#DFEDE3); color: var(--portal-accent,#07565B); box-shadow: inset 3px 0 var(--player-cyan); font-weight: 650;
+}
+body.hub-page #directory-profile .player-body {background: var(--player-bg); color: var(--player-text); padding: 18px;}
+body.hub-page #directory-profile .player-body > h2 {font-size: 18px; font-weight: 650; margin: 0 0 14px;}
+body.hub-page #directory-profile .player-body p {font-size: 12px; line-height: 1.55;}
+body.hub-page #directory-profile .player-info-grid {background: transparent; gap: 12px;}
+body.hub-page #directory-profile :is(.player-info-card,.plan-card,.hr-composer,.report-sections,.report-chart-section,.player-empty) {
+  background: var(--player-panel); border-color: var(--player-line); border-radius: 9px; color: var(--player-text);
+}
+body.hub-page #directory-profile :is(.player-info-card,.plan-card) {padding: 14px;}
+body.hub-page #directory-profile .player-info-card h3 {font-size: 12px; font-weight: 650; margin: 0 0 9px;}
+body.hub-page #directory-profile dl > div {gap: 12px; padding: 7px 0; border-color: var(--player-line); align-items: baseline;}
+body.hub-page #directory-profile dt {font-size: 11px; flex-shrink: 0; max-width: 48%;}
+body.hub-page #directory-profile dd {font-size: 12px; font-variant-numeric: tabular-nums; min-width: 0;}
+body.hub-page #directory-profile .player-empty {padding: 22px 16px; margin-top: 14px;}
+body.hub-page #directory-profile :is(table,.player-activity-table) {font-size: 12px; color: var(--player-text);}
+body.hub-page #directory-profile :is(th,td) {padding: 8px 10px; border-color: var(--player-line); color: var(--player-text); background: transparent;}
+body.hub-page #directory-profile :is(th,.player-activity-table th) {background: var(--player-panel); color: var(--player-muted); font-size: 10px; font-weight: 600;}
+body.hub-page #directory-profile tbody tr:hover {background: var(--player-raised);}
+body.hub-page #directory-profile :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  color-scheme: var(--portal-scheme,light); background: var(--player-bg) !important; color: var(--player-text) !important;
+  border: 1px solid var(--portal-border,#AD956F) !important; border-radius: 5px !important; padding: 7px 9px !important;
+  font: 12px/1.4 'Source Sans 3',system-ui,sans-serif; min-height: 32px; box-shadow: none !important;
+}
+body.hub-page #directory-profile select {background-image: none !important; appearance: auto;}
+body.hub-page #directory-profile :is(option,optgroup) {background: var(--player-panel); color: var(--player-text);}
+body.hub-page #directory-profile :is(input,textarea)::placeholder {color: var(--portal-muted,#76634D); opacity: 1;}
+body.hub-page #directory-profile :is(input,select,textarea):focus-visible {outline: 2px solid var(--player-cyan); outline-offset: 2px;}
+body.hub-page #directory-profile :is(input[type=checkbox],input[type=radio]) {accent-color: var(--player-cyan);}
+body.hub-page #directory-profile .overview-edit {margin-bottom: 12px;}
+body.hub-page #directory-profile .overview-confirm {border-color: var(--player-cyan);}
+body.hub-page #directory-profile .hr-summary {gap: 10px; margin: 14px 0;}
+body.hub-page #directory-profile .hr-summary > div {padding: 12px; background: var(--player-panel); border-color: var(--player-line);}
+body.hub-page #directory-profile .hr-summary strong {font-size: 23px; color: var(--player-text);}
+body.hub-page #directory-profile .hr-summary span {color: var(--player-muted); font-size: 11px;}
+body.hub-page #directory-profile .hr-composer > summary {padding: 12px 14px; color: var(--player-cyan);}
+body.hub-page #directory-profile .hr-form {background: var(--player-panel); border-color: var(--player-line);}
+body.hub-page #directory-profile .hr-badge {color: var(--portal-accent,#07565B); background: var(--portal-surface,#DFEDE3);}
+body.hub-page #directory-profile .hr-overdue {color: var(--portal-danger,#9B332D); background: var(--portal-surface,#F8E2DA);}
+body.hub-page #directory-profile .bounty-history-row {border-color: var(--player-line);}
+body.hub-page #directory-profile .bounty-history-row summary {color: var(--player-text); font-size: 12px;}
+body.hub-page #directory-profile .report-player-heading {
+  background: var(--player-panel) !important; border-color: var(--player-line) !important;
+  border-left-color: var(--player-cyan) !important; padding: 16px !important; margin: 16px 0 !important;
+}
+body.hub-page #directory-profile .report-player-heading::before {color: var(--player-cyan);}
+body.hub-page #directory-profile .report-player-heading h3 {color: var(--player-text) !important; font-size: 21px !important;}
+body.hub-page #directory-profile .report-player-heading p {color: var(--player-muted) !important;}
+body.hub-page #directory-profile .report-chart-section {padding: 16px !important;}
+body.hub-page #directory-profile .report-chart-section h3 {color: var(--player-text) !important; font-size: 15px !important;}
+body.hub-page #directory-profile .report-chart-section > p:first-of-type {background: var(--player-raised); color: var(--player-text);}
+body.hub-page #directory-profile .report-chart-section > p:nth-of-type(2) {color: var(--player-muted);}
+body.hub-page #directory-profile .report-exports button:first-child {background: var(--player-cyan) !important; color:var(--portal-on-primary,#FFF8E8) !important; border-color: var(--player-cyan) !important;}
+@media(max-width:760px) {
+  body.hub-page #directory-profile .player-layout {grid-template-columns: 1fr; min-height: 0;}
+  body.hub-page #directory-profile .player-tabs[role=tablist] {border-right: 0; border-bottom: 1px solid var(--player-line); padding: 8px;}
+  body.hub-page #directory-profile .player-tabs button[aria-selected=true] {box-shadow: inset 0 -2px var(--player-cyan);}
+  body.hub-page #directory-profile .player-header {padding: 14px; gap: 10px;}
+  body.hub-page #directory-profile .player-header h2 {font-size: 20px;}
+  body.hub-page #directory-profile .player-avatar {width: 50px; height: 50px;}
+  body.hub-page #directory-profile .player-body {padding: 12px; overflow-x: auto;}
+  body.hub-page #directory-profile .player-info-grid {grid-template-columns: 1fr;}
+}
+
+/* Brand typography: readable information at the Hub's existing compact scale. */
+body.hub-page {--hub-font:'Source Sans 3',system-ui,'Noto Sans',sans-serif;--hub-board-font:Bevan,Georgia,serif;--season-gold:var(--portal-warning,#E9A62B);font-family:var(--hub-font)}
+body.hub-page :is(button,input,select,textarea,.season-register,.se-dialog),body.hub-page #directory-profile :is(button,input,select,textarea) {font-family:var(--hub-font)}
+body.hub-page :is(h1,h2,h3,.rail .brand strong),body.hub-page #directory-profile .player-header h2 {font-family:var(--hub-board-font);font-weight:400;letter-spacing:0;text-transform:none;color:var(--portal-accent,#07565B)}
+body.hub-page :is(.workspace,dialog) :is(h1,h2,h3,h4) {color:var(--portal-accent,#07565B)}
+body.hub-page .rail .brand strong {font-family:var(--hub-font);font-weight:700}
+body.hub-page .rail nav :is(button.active,button:hover) {box-shadow:inset 3px 0 var(--portal-shadow,#E9A62B);color:var(--portal-accent,#07565B)}
+body.hub-page :is(.status-dot,.status-indicator) {background:var(--portal-surface,#E9A62B)}
+body.hub-page :is(.hub-admin-note,.train-cooldown-panel) {color:var(--portal-warning,#6B5843)!important;background:var(--portal-warning-surface,#FFF0CB);border-color:var(--portal-border,#D6AE65)}
+body.hub-page :is(.hub-admin-note,.train-cooldown-panel) :is(p,summary) {color:var(--portal-warning,#6B5843)}
+body.hub-page :is(.se-alert,.warning) {color:var(--portal-warning,#805411)!important}
+body.hub-page :is(button.primary,.primary,.hub-sign-in-button,.ds-primary,.leadership-primary),body.hub-page .leadership-home .leadership-primary {background:var(--portal-primary,#07565B);color:var(--portal-on-primary,#FFF8E8);border-color:var(--portal-border,#07565B)}
+body.hub-page .train-heading>div,body.hub-page .train-cooldown-hint {color:var(--portal-warning,#07565B)}
+body.hub-page .train-cooldown-hint.is-blocked {color:var(--portal-warning,#9B332D)}
+body.hub-page .train-heading {border-color:var(--portal-border,#D6AE65)}
+body.hub-page .train-cooldown-list>div {background:var(--portal-warning-surface,#FFF8E8);border-color:var(--portal-border,#D6AE65)}
+body.hub-page .train-cooldown-list :is(button,span) {color:var(--portal-warning,#07565B)}
+body.hub-page [data-section=trains] {color:var(--portal-text,#392C23);font-family:var(--hub-font)}
+body.hub-page [data-section=trains] .train-heading h1 {font:400 24px/1.25 var(--hub-board-font);color:var(--portal-accent,#07565B)}
+body.hub-page [data-section=trains] .train-view-controls button[aria-pressed=true] {background:var(--portal-selected,#DFEDE3)!important;color:var(--portal-accent,#07565B)!important;border-color:var(--portal-border,#07565B)!important}
+body.hub-page [data-section=trains] .train-cooldown-panel {background:var(--portal-warning-surface,#FFF0CB);color:var(--portal-warning,#6B5843)}
+body.hub-page [data-section=trains] .train-day-group>h2 {color:var(--portal-accent,#07565B);font:400 17px/1.4 var(--hub-board-font)}
+/* The same palette covers the live cards and the pending two-train preview. */
+body.hub-page [data-section=trains] .train-flip-shell {--train-accent:var(--portal-accent,#07565B);--train-edge:var(--portal-accent,#07565B);--train-tint:var(--portal-selected,#E3EDE3);--train-front:linear-gradient(155deg,var(--portal-surface,#FFF8E8),var(--portal-surface,#F0E9D6));--train-back:linear-gradient(155deg,var(--portal-surface,#FFF8E8),var(--portal-surface,#E6ECDD))}
+body.hub-page [data-section=trains] .train-flip-shell[data-slot="2"] {--train-edge:var(--portal-warning,#B58435);--train-tint:var(--portal-selected,#F7E6C2);--train-front:linear-gradient(155deg,var(--portal-surface,#FFF8E8),var(--portal-surface,#F5E5C8));--train-back:linear-gradient(155deg,var(--portal-surface,#FFF8E8),var(--portal-surface,#F2E0B8))}
+body.hub-page [data-section=trains] .train-flip-face {color:var(--portal-text,#392C23);border-color:var(--train-edge);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--portal-shadow,black) 53%,transparent),0 6px 16px -8px color-mix(in srgb,var(--portal-shadow,black) 16%,transparent)}
+body.hub-page [data-section=trains] .train-flip-front {background:var(--train-front)}
+body.hub-page [data-section=trains] .train-flip-back {background:var(--train-back)}
+body.hub-page [data-section=trains] .train-flip-front:hover {border-color:var(--portal-border,#07565B);box-shadow:0 0 0 1px var(--portal-shadow,#07565B),0 6px 16px -8px color-mix(in srgb,var(--portal-shadow,black) 16%,transparent)}
+body.hub-page [data-section=trains] .train-card-avatar {color:var(--portal-accent,#07565B);background:var(--portal-surface,#DFEDE3)}
+body.hub-page [data-section=trains] .train-card-identity>span {color:var(--portal-text,#6B5843)}
+body.hub-page [data-section=trains] .train-card-identity>strong {font:700 16px/1.2 var(--hub-font);color:var(--portal-accent,#07565B);text-transform:none;letter-spacing:0}
+body.hub-page [data-section=trains] .train-card-badges>span {color:var(--portal-accent,#07565B);background:var(--portal-surface,#DFEDE3);font-family:var(--hub-font)}
+body.hub-page [data-section=trains] .train-card-badges>[data-status=completed] {background:var(--portal-success-surface,#E1EDDC);color:var(--portal-success,#35573A)}
+body.hub-page [data-section=trains] .train-card-badges>[data-status=no-show] {background:var(--portal-danger-surface,#F8E2DA);color:var(--portal-danger,#9B332D)}
+body.hub-page [data-section=trains] .train-card-badges>[data-status=excused] {background:var(--portal-raised,#F9E7BD);color:var(--portal-warning,#805411)}
+body.hub-page [data-section=trains] :is(.train-card-stats,.train-card-details)>div {background:var(--portal-surface,#FFF8E8);border:1px solid var(--portal-border,#D6AE6570)}
+body.hub-page [data-section=trains] :is(.train-card-stats,.train-card-details) dt {color:var(--portal-text,#6B5843)}
+body.hub-page [data-section=trains] .train-card-stats dd {font:700 14px/1.4 var(--hub-font);color:var(--portal-text,#392C23)}
+body.hub-page [data-section=trains] .train-card-details dd {font-family:var(--hub-font);color:var(--portal-text,#392C23)}
+body.hub-page [data-section=trains] .train-card-award {background:var(--train-tint);color:var(--portal-accent,#07565B);box-shadow:inset 0 0 0 1px var(--portal-shadow,#D6AE65)}
+body.hub-page [data-section=trains] .train-card-award strong {font:700 13px/1.25 var(--hub-font)}
+body.hub-page [data-section=trains] :is(.train-card-reason,.train-flip-back>small,.train-flip-fields label) {color:var(--portal-text,#6B5843)}
+body.hub-page [data-section=trains] :is(.train-flip-front>span:last-child,.train-flip-fields>span) {color:var(--portal-accent,#07565B)}
+body.hub-page [data-section=trains] .train-flip-fields :is(select,textarea) {background:var(--portal-input,#FFF8E8)!important;color:var(--portal-text,#392C23)!important;border-color:var(--portal-border,#AD956F)!important}
+body.hub-page [data-section=trains] .train-flip-back-header strong {font:700 15px/1.3 var(--hub-font);color:var(--portal-accent,#07565B);text-transform:none}
+body.hub-page [data-section=trains] .train-flip-back-header button {background:var(--portal-surface,#DFEDE3);color:var(--portal-accent,#07565B);border-color:var(--portal-border,#07565B)}
+body.hub-page [data-section=trains] .train-purchase-card {background:linear-gradient(155deg,var(--portal-surface,#FFF8E8),var(--portal-raised,#F7E2B4));color:var(--portal-text,#392C23);border-color:var(--portal-border,#D6AE65);border-top-color:var(--portal-border,#E9A62B);box-shadow:0 6px 16px -8px color-mix(in srgb,var(--portal-shadow,black) 16%,transparent)}
+body.hub-page [data-section=trains] .train-purchase-card>span {color:var(--portal-accent,#07565B)}
+body.hub-page [data-section=trains] .train-purchase-card h3 {font:400 19px/1.3 var(--hub-board-font);color:var(--portal-accent,#07565B);text-transform:none}
+body.hub-page [data-section=trains] .train-purchase-card :is(p,small) {color:var(--portal-text,#6B5843)}
+body.hub-page [data-section=trains] .has-conflict .train-flip-front {outline:2px solid var(--portal-accent,#9B332D);outline-offset:2px}
+body.hub-page .th-player-link {color:var(--portal-accent,#07565B)}
+body.hub-page .th-player-link:hover {color:var(--portal-text,#392C23)}
+
+/* Readability pass: compact rows with readable text, not miniature labels. */
+body.hub-page {font-size:14px;line-height:1.5;font-weight:400;--hub-muted:var(--portal-muted,#5D4B3C)}
+body.hub-page :is(.hub-section,dialog) :is(h2,h3,h4),body.hub-page #directory-profile .player-header h2 {font-family:var(--hub-font)!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;color:var(--portal-accent,#07565B)}
+body.hub-page :is(.hub-section,dialog) h2 {font-size:21px}
+body.hub-page :is(.hub-section,dialog) h3 {font-size:16px}
+body.hub-page :is(.hub-section,dialog) h4 {font-size:14px}
+body.hub-page :is(.hub-section,dialog) :is(p,td,li,dd,input,select,textarea,button) {font-size:14px!important;line-height:1.45}
+body.hub-page :is(.hub-section,dialog) :is(label,small,dt,legend,summary) {font-size:12px;line-height:1.45}
+body.hub-page :is(.hub-section,dialog) :is(p,td,li,dd,label,legend) {color:var(--portal-text,#392C23)}
+body.hub-page :is(.hub-section,dialog) :is(th) {font-size:12px!important;font-weight:600}
+body.hub-page .rail nav :is(button,button span) {font-size:13px;line-height:1.35;color:var(--portal-text,#392C23)}
+body.hub-page .rail nav button {padding:9px 10px}
+body.hub-page .rail nav button.active {font-weight:700}
+body.hub-page .rail-bottom :is(a,p) {font-size:12px}
+body.hub-page :is(.member-list-summary,.member-source-note,.member-view-count,.board-state,.header-clocks time,.header-clocks span,.breadcrumb) {font-size:12px;color:var(--portal-text,#5D4B3C)}
+body.hub-page #directory-results td :is(button,.member-profile-link) {color:var(--portal-text,#392C23)!important;font-size:14px!important;font-weight:600}
+body.hub-page :is(.responsibility-directory-table,.contacts-table,.hub-table,.train-week-table) :is(th,td),body.hub-page #directory-results :is(th,td) {padding:10px 12px}
+body.hub-page :is(.responsibility-directory-table,.contacts-table,.hub-table,.train-week-table) thead th,body.hub-page #directory-results th {background:var(--portal-surface,#07565B);color:var(--portal-warning,#FFF8E8)!important}
+body.hub-page #directory-results tbody tr:nth-child(even) td,body.hub-page .responsibility-directory-table tbody tr:nth-child(even) td {background:var(--portal-surface,#F5ECD9)}
+body.hub-page #directory-results tbody tr:hover td,body.hub-page .responsibility-directory-table tbody tr:hover td {background:var(--portal-raised,#E2EBDD)}
+body.hub-page #directory-profile.player-profile-dialog {--player-muted:var(--portal-muted,#5D4B3C);font-size:14px}
+body.hub-page #directory-profile :is(.player-body p,dd,.player-tabs button,.player-info-card h3) {font-family:var(--hub-font);font-size:14px;line-height:1.45}
+body.hub-page #directory-profile .player-header h2 {font-size:24px}
+body.hub-page #directory-profile :is(dt,.player-header small,.profile-access-badges>span) {font-size:12px}
+body.hub-page #directory-profile .player-tabs[role=tablist] {padding:12px 8px}
+body.hub-page #directory-profile .player-tabs button {padding:9px 10px}
+body.hub-page [data-section=trains] .train-card-identity>span {font-size:12px}
+body.hub-page [data-section=trains] .train-card-identity>strong {font-size:18px}
+body.hub-page [data-section=trains] :is(.train-card-stats,.train-card-details) dt {font-size:12px}
+body.hub-page [data-section=trains] .train-card-award :is(span,strong) {font-family:var(--hub-font);font-size:13px}
+body.hub-page [data-section=trains] .train-card-reason {font-size:13px!important}
+body.hub-page [data-section=trains] :is(.train-flip-front>span:last-child,.train-flip-back>small,.train-purchase-card small) {font-size:12px}
+body.hub-page [data-section=trains] .train-flip-face {min-height:302px}
+body.hub-page [data-section=trains] .train-purchase-card {min-height:302px}
+body.hub-page [data-section=trains] .train-purchase-card h3 {font:700 20px/1.3 var(--hub-font)}
+body.hub-page [data-section=trains] .train-card-badges>span {font-size:12px;min-height:22px}
+body.hub-page .train-week-table label {font-size:0!important}
+body.hub-page .train-week-table .train-cooldown-hint {font-size:11px}
+body.hub-page :is(.responsibility-directory-table,.contacts-table,.hub-table,.train-week-table) thead th,body.hub-page #directory-results th {background:var(--portal-surface,#07565B)!important;color:var(--portal-warning,#FFF8E8)!important}
+body.hub-page #directory-results .member-identity-text strong {font-size:14px!important;line-height:1.4;color:var(--portal-text,#392C23)}
+body.hub-page #directory-results .member-identity-text small {font-size:12px!important;color:var(--portal-text,#5D4B3C)}
+
+/* Complete the light palette in dynamically loaded operational views. */
+body.hub-page :is(.r4-notice,.review-feedback,.ds-callout,.ds-home-empty,.ds-map-help) {background:var(--portal-surface,#E3EDE3);color:var(--portal-text,#392C23);border-color:var(--portal-border,#B5C7BA);border-radius:8px}
+body.hub-page :is(.season-review,.review-dialog,.ds,.ds-team-board,.ds-playbook) {color-scheme:var(--portal-scheme,light);font-family:var(--hub-font);font-size:14px}
+body.hub-page .review-metrics strong {color:var(--portal-accent,#07565B);font-size:22px}
+body.hub-page .review-metrics>div {background:var(--portal-surface,#FFF8E8);border:1px solid var(--portal-border,#D6AE65);padding:10px 14px;flex:1;min-width:150px}
+body.hub-page .review-roster tr {background:var(--portal-surface,#FFF8E8)}
+body.hub-page .review-roster tr:nth-child(even) {background:var(--portal-surface,#F5ECD9)}
+body.hub-page .review-roster :is(small,label,dt),body.hub-page .review-roster td::before {color:var(--portal-text,#5D4B3C);font-size:12px}
+body.hub-page .review-roster td:nth-child(2) {background:var(--portal-surface,#E1EDDC);color:var(--portal-text,#35573A);border-color:var(--portal-border,#B5C7BA)}
+body.hub-page .review-roster td:nth-child(3) {background:var(--portal-surface,#F8E2DA);color:var(--portal-danger,#9B332D);border-color:var(--portal-border,#D6ADA3)}
+body.hub-page .review-roster td:nth-child(4) {background:var(--portal-surface,#E3EDE3);color:var(--portal-accent,#07565B);border-color:var(--portal-border,#B5C7BA)}
+body.hub-page .review-roster td:nth-child(2)::before {color:var(--portal-text,#35573A)}
+body.hub-page .review-roster td:nth-child(3)::before {color:var(--portal-danger,#9B332D)}
+body.hub-page .review-roster td:nth-child(4)::before {color:var(--portal-accent,#07565B)}
+body.hub-page .review-stat-panel {border-color:var(--portal-border,#B5C7BA);border-top-color:var(--portal-border,#07565B)}
+body.hub-page .review-stat-season {border-color:var(--portal-border,#D6AE65);border-top-color:var(--portal-border,#B58435);background:var(--portal-surface,#FFF0CB)}
+body.hub-page .review-stat-panel h3 {font-size:14px;line-height:1.35;min-height:38px}
+body.hub-page .review-stat-panel dl>div {min-height:31px;border-color:var(--portal-border,#D6AE6560)}
+body.hub-page .review-roster .review-stat-panel dd {color:var(--portal-text,#392C23)}
+body.hub-page .review-roster .review-stat-panel dt {color:var(--portal-text,#5D4B3C)}
+@container(max-width:900px) {body.hub-page .review-stat-groups {grid-template-columns:1fr}body.hub-page .review-stat-panel h3 {min-height:0}}
+
+body.hub-page :is(.ds-eyebrow,.ds-board-status,.ds-tag,.ds-dashboard-stats strong,.ds-history-link) {color:var(--portal-muted,#07565B)}
+body.hub-page .ds-status {color:var(--portal-text,#5D4B3C)!important}
+body.hub-page :is(.ds,.ds-team-board,.ds-playbook,.ds-core-dialog,.ds-history-dialog,.ds-rotation-dialog) :is(small,dt,label,.ds-map-caption,.ds-rotation-summary,.ds-history-foot,.ds-pool-note) {color:var(--portal-text,#5D4B3C);font-size:12px}
+body.hub-page :is(.ds-core-dialog,.ds-history-dialog,.ds-rotation-dialog,.ds-exit-dialog,.ds-inspector,.ds-team-pool,.ds-starter-lane,.ds-member-tray,.ds-map-substitutes,.ds-team-column,.ds-registration-frame,.ds-history-content article,.ds-dashboard-stats button) {background:var(--portal-surface,#FFF8E8);color:var(--portal-text,#392C23);border-color:var(--portal-border,#D6AE65)}
+body.hub-page :is(.ds-playbook .ds-canvas-grid,.ds-team-board .ds-matrix-scroll,.ds-roster-matrix tbody th) {background:var(--portal-surface,#FFF8E8)}
+body.hub-page :is(.ds-member-tray .ds-map-substitutes,.ds-matrix-settings,.ds-team-guide,.ds-pill,.ds-home-steps b) {background:var(--portal-surface,#E3EDE3);color:var(--portal-accent,#07565B)}
+body.hub-page :is(.ds-team-pool,.ds-inspector,.ds-member-tray) button {background:var(--portal-surface,#FFF5DF);color:var(--portal-accent,#07565B);border-color:var(--portal-border,#B5C7BA)}
+body.hub-page :is(.ds-member-tray,.ds-team-pool,.ds-inspector) :is(p,strong,span,small) {color:var(--portal-text,#392C23)}
+body.hub-page :is(.ds-week-time span,.ds-week-metrics span,.ds-week-roster span,.ds-home-steps,.ds-home-tools>summary small,.ds-substitute-chips small,.ds-week-checks ul,.ds-week-checks small) {color:var(--portal-text,#5D4B3C)}
+body.hub-page :is(.ds-plan-library>summary,.ds-week-roster summary,.ds-home-tools>summary,.ds-rotation-summary b) {color:var(--portal-accent,#07565B)}
+body.hub-page .ds .ds-home-status button[aria-pressed=true] {background:var(--portal-selected,#E3EDE3);color:var(--portal-accent,#07565B);border-color:var(--portal-border,#07565B)}
+body.hub-page .ds :is(.ds-name,.ds-core-name,.ds-core-label) {color:var(--portal-accent,#07565B)!important}
+body.hub-page .ds :is(.ds-priority-name,.ds-priority-note) {color:var(--portal-warning,#805411)!important}
+body.hub-page :is(.ds-pill.due,.ds-pool-note.due) {background:var(--portal-surface,#FFF0CB);color:var(--portal-warning,#805411)}
+body.hub-page :is(.ds-pill.bench,.ds-pool-note.bench,.ds .ds-plan-delete) {background:var(--portal-surface,#F8E2DA);color:var(--portal-danger,#9B332D)}
+body.hub-page :is(.ds-registration .ds-head,.ds .ds-lane-heading) {background:var(--portal-surface,#07565B);color:var(--portal-warning,#FFF8E8)}
+body.hub-page .ds-registration .ds-head :is(h2,p) {color:var(--portal-warning,#FFF8E8)!important}
+body.hub-page .ds .ds-lane-heading :is(span,strong) {color:var(--portal-warning,#FFF8E8)}
+body.hub-page :is(.ds-roster,.ds-registration-table,.ds-rotation-table,.contribution-table) thead th {background:var(--portal-surface,#07565B);color:var(--portal-warning,#FFF8E8)}
+body.hub-page .ds-week-progress {background:var(--portal-raised,#DFE4CF)}
+body.hub-page .ds-week-progress span {background:var(--portal-surface,#07565B)}
+body.hub-page :is(button,a,input,select,textarea,summary):focus-visible {outline:2px solid var(--portal-accent,#07565B);outline-offset:3px}
+body.hub-page .hub-section :is(.eyebrow,.ds-eyebrow) {font-size:11px;letter-spacing:.08em}
+body.hub-page .responsibility-directory-table :is(summary,.contact-chip,.unassigned-label) {font-size:14px;line-height:1.45}
+body.hub-page .responsibility-directory-table summary {font-weight:600}
+body.hub-page .responsibility-directory-table .unassigned-label {color:var(--portal-warning,#5D4B3C)}
+body.hub-page :is(.contacts-table,.responsibility-directory-table,.contribution-table,.train-week-table) {font-variant-numeric:tabular-nums}
+body.hub-page .hub-section .hub-status {color:var(--portal-text,#5D4B3C)!important}
+body.hub-page .ds-start-guide li::marker {color:var(--portal-accent,#07565B)}
+
+/* Three daily trains: named categories with distinct, readable brand colours. */
+body.hub-page [data-section=trains] .train-flip-shell[data-slot="1"] {--train-accent:var(--portal-accent,#07565B);--train-edge:var(--portal-accent,#07565B);--train-tint:var(--portal-selected,#C5DFD7);--train-front:var(--portal-surface,#DFEEE8);--train-back:var(--portal-surface,#DFEEE8)}
+body.hub-page [data-section=trains] .train-flip-shell[data-slot="2"] {--train-accent:var(--portal-warning,#6B4815);--train-edge:var(--portal-warning,#B58435);--train-tint:var(--portal-selected,#F2D38C);--train-front:var(--portal-surface,#FBE8B7);--train-back:var(--portal-surface,#FBE8B7)}
+body.hub-page [data-section=trains] .train-card-category {margin:-10px -10px 3px;padding:11px 12px;background:var(--portal-surface,#07565B);color:var(--portal-warning,#FFF8E8)!important;font:700 14px/1.35 var(--hub-font)!important;border-radius:8px 8px 0 0;letter-spacing:0;min-height:38px;display:flex;align-items:center}
+body.hub-page [data-section=trains] [data-slot="2"] .train-card-category {background:var(--portal-surface,#E9A62B);color:var(--portal-text,#392C23)!important}
+body.hub-page [data-section=trains] .train-card-identity>span {color:var(--portal-text,#5D4B3C)!important}
+body.hub-page [data-section=trains] .train-purchase-card {background:var(--portal-raised,#EDE0D1);border-color:var(--portal-border,#8D755C);border-top:4px solid var(--portal-border,#6B5843);padding:10px;gap:12px}
+body.hub-page [data-section=trains] .train-purchase-card h3 {margin:-10px -10px 0;padding:11px 12px;min-height:38px;display:flex;align-items:center;background:var(--portal-surface,#6B5843);color:var(--portal-warning,#FFF8E8)!important;border-radius:8px 8px 0 0;font:700 14px/1.35 var(--hub-font)!important}
+body.hub-page [data-section=trains] .train-purchase-card>span {color:var(--portal-text,#5D4B3C);font-size:12px;letter-spacing:0;text-transform:none}
+body.hub-page [data-section=trains] .train-daily-cards {align-items:stretch}
+body.hub-page [data-section=trains] .train-daily-cards .train-flip-shell {display:flex}
+body.hub-page [data-section=trains] .train-daily-cards .train-flip-inner {display:grid;width:100%}
+body.hub-page [data-section=trains] .train-card-stats dd {overflow-wrap:anywhere;white-space:normal}
+/* Rank is metadata; attendance status remains a distinct, high-contrast badge. */
+body.hub-page [data-section=trains] .train-card-badges {align-items:center;gap:8px;margin-top:3px}
+body.hub-page [data-section=trains] .train-card-badges>span:not([data-status]) {background:transparent;color:var(--portal-text,#392C23);border:0;border-radius:0;padding:0;min-height:0;font:600 12px/1.4 var(--hub-font)}
+body.hub-page [data-section=trains] .train-card-badges>span:not([data-status])::before {content:"Rank ";white-space:pre;font-weight:400}
+body.hub-page [data-section=trains] .train-card-badges>[data-status] {background:var(--portal-surface,#07565B);color:var(--portal-warning,#FFF8E8);border:1px solid var(--portal-border,#06464A);border-radius:5px;padding:3px 8px;min-height:24px;font:600 12px/1.4 var(--hub-font);box-sizing:border-box}
+body.hub-page [data-section=trains] .train-card-badges>[data-status=completed] {background:var(--portal-success-surface,#35573A);border-color:var(--portal-border,#29452D);color:var(--portal-success,#FFF8E8)}
+body.hub-page [data-section=trains] .train-card-badges>[data-status=excused] {background:var(--portal-surface,#805411);border-color:var(--portal-border,#68440D);color:var(--portal-warning,#FFF8E8)}
+body.hub-page [data-section=trains] .train-card-badges>[data-status=no-show] {background:var(--portal-danger-surface,#9B332D);border-color:var(--portal-border,#7C2824);color:var(--portal-danger,#FFF8E8)}
+body.hub-page .train-configuration-grid {display:grid;grid-template-columns:minmax(260px,1.4fr) repeat(2,minmax(180px,1fr));gap:12px;align-items:start}
+body.hub-page .train-setting-card {padding:16px;border:1px solid var(--portal-border,#B5C7BA);border-top:4px solid var(--portal-border,#07565B);border-radius:10px;background:var(--portal-surface,#DFEEE8)}
+body.hub-page .train-setting-card h3 {margin:0 0 14px;font-size:16px}
+body.hub-page .train-setting-card label {display:grid;gap:6px;font-weight:600}
+body.hub-page .train-setting-card input {max-width:130px}
+body.hub-page .train-setting-card p {margin:10px 0}
+body.hub-page .train-setting-card [role=status]:empty {display:none}
+body.hub-page .train-setting-card[data-train-type=rotation] {background:var(--portal-raised,#FBE8B7);border-color:var(--portal-border,#B58435);border-top-color:var(--portal-border,#E9A62B)}
+body.hub-page .train-setting-card[data-train-type=purchased] {background:var(--portal-raised,#EDE0D1);border-color:var(--portal-border,#8D755C);border-top-color:var(--portal-border,#6B5843)}
+@media(max-width:1000px){body.hub-page .train-configuration-grid {grid-template-columns:1fr}}
+
+/* R4 category directory: compact tasks with an adjacent detail card. */
+body.hub-page .responsibility-category-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,35%);gap:18px;align-items:start;padding:16px}
+body.hub-page .responsibility-category-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;min-width:0}
+body.hub-page .responsibility-category-card {min-width:0;background:var(--portal-surface,#FFFDF5);border:1px solid var(--portal-border,#C3B28D);border-radius:10px;overflow:hidden;box-shadow:0 3px 10px color-mix(in srgb,var(--portal-shadow,black) 3%,transparent)}
+body.hub-page .responsibility-category-card>h3 {margin:0;padding:12px 14px;background:var(--portal-surface,#07565B);color:var(--portal-warning,#FFF8E8)!important;font-family:inherit;font-size:15px;font-weight:700;line-height:1.3;letter-spacing:0}
+body.hub-page .responsibility-category-labels,body.hub-page button.responsibility-task {display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,34%);gap:12px;text-align:left}
+body.hub-page .responsibility-category-labels {padding:7px 14px;background:var(--portal-surface,#F2E9D5);color:var(--portal-text,#5D4B3C);font-size:12px;font-weight:600}
+body.hub-page button.responsibility-task {width:100%;min-height:52px;margin:0;padding:11px 14px;border:0;border-top:1px solid var(--portal-border,#DED2B9);border-radius:0;background:var(--portal-surface,#FFFDF5);color:var(--portal-text,#392C23);box-shadow:none;font-size:14px;line-height:1.35;letter-spacing:0;align-items:center;transition:background .16s ease,box-shadow .16s ease}
+body.hub-page button.responsibility-task:hover {background:var(--portal-raised,#F6EACA)}
+body.hub-page button.responsibility-task[aria-expanded=true] {background:var(--portal-surface,#DFEEE8);box-shadow:inset 4px 0 var(--portal-shadow,#07565B)}
+body.hub-page button.responsibility-task:focus-visible {outline:3px solid var(--portal-accent,#A46500);outline-offset:-3px}
+body.hub-page .responsibility-task-title {font-weight:500;overflow-wrap:anywhere}
+body.hub-page .responsibility-task-owner {font-weight:700;color:var(--portal-accent,#07565B);overflow-wrap:anywhere}
+body.hub-page .responsibility-detail {position:sticky;top:18px;background:var(--portal-surface,#F5ECD9);border:1px dashed var(--portal-border,#B9A578);border-radius:12px;padding:20px;min-width:0;color:var(--portal-text,#5D4B3C);transition:background .2s ease,box-shadow .2s ease;scroll-margin:20px}
+body.hub-page .responsibility-detail.is-open {background:var(--portal-surface,#FFFDF5);border:1px solid var(--portal-border,#B9A578);border-top:4px solid var(--portal-border,#E9A62B);box-shadow:0 12px 30px color-mix(in srgb,var(--portal-shadow,black) 7%,transparent);color:var(--portal-text,#392C23)}
+body.hub-page .responsibility-detail h3 {font-family:inherit;font-size:20px;line-height:1.25;margin:10px 0 20px;color:var(--portal-accent,#07565B);letter-spacing:0}
+body.hub-page .responsibility-detail h4 {font-family:inherit;font-size:13px;margin:18px 0 6px;color:var(--portal-accent,#07565B);letter-spacing:0}
+body.hub-page .responsibility-detail p {font-size:14px;line-height:1.55;margin:0 0 10px;color:inherit}
+body.hub-page .responsibility-detail .responsibility-detail-kicker {font-size:12px;font-weight:700;color:var(--portal-muted,#5D4B3C);margin:0 0 10px}
+body.hub-page button.responsibility-detail-close {font-size:12px;min-height:30px;padding:5px 9px;margin:0 0 4px;background:var(--portal-surface,#F2E9D5);color:var(--portal-text,#392C23);border:1px solid var(--portal-border,#B9A578)}
+body.hub-page .responsibility-detail-contacts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0;border-block:1px solid var(--portal-border,#DED2B9)}
+body.hub-page .responsibility-contact-label {display:block;font-size:12px;color:var(--portal-text,#5D4B3C);margin-bottom:7px}
+body.hub-page .responsibility-detail .member-identity {gap:7px;min-width:0}
+body.hub-page .responsibility-detail .member-monogram {width:28px;height:28px;flex:0 0 28px;font-size:11px;background:var(--portal-surface,#DFEEE8);color:var(--portal-accent,#07565B)}
+body.hub-page .responsibility-detail .member-identity-text strong {font-size:14px;color:var(--portal-text,#392C23);overflow-wrap:anywhere}
+body.hub-page .responsibility-detail-duties {white-space:pre-line;overflow-wrap:anywhere}
+body.hub-page .responsibility-detail-content {animation:responsibility-reveal .24s cubic-bezier(.2,.7,.2,1) both}
+@keyframes responsibility-reveal {from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:1250px){body.hub-page .responsibility-category-cards {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){body.hub-page .responsibility-category-layout {grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}body.hub-page .responsibility-detail {position:static}body.hub-page .responsibility-category-layout.has-selection .responsibility-detail {order:-1}body.hub-page .responsibility-detail h3 {font-size:18px}}
+@media(prefers-reduced-motion:reduce){body.hub-page .responsibility-detail-content {animation:none}body.hub-page :is(button.responsibility-task,.responsibility-detail) {transition:none}}
+
+/* Keep train toolbar fields and actions on the same compact baseline. */
+body.hub-page [data-section=trains] {--train-control-height:36px}
+body.hub-page [data-section=trains] .train-controls {align-items:flex-end;gap:8px}
+body.hub-page [data-section=trains] .train-controls :is(button,input,select) {
+  box-sizing:border-box;
+  height:var(--train-control-height);
+  min-height:var(--train-control-height);
+  margin:0;
+  padding:7px 10px;
+  border-width:1px;
+  border-radius:6px;
+  line-height:20px;
+  vertical-align:middle;
+}
+body.hub-page [data-section=trains] .train-controls button {display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+body.hub-page [data-section=trains] .train-controls label {min-width:0;max-width:100%;margin:0;gap:6px}
+body.hub-page [data-section=trains] .train-controls :is(input,select) {max-width:100%;min-width:0}
+body.hub-page [data-section=trains] .train-controls .train-view-controls {margin-block:0;align-self:flex-end}
+body.hub-page [data-section=trains] .train-controls input[type=date]::-webkit-datetime-edit {padding:0}
+@media(pointer:coarse) {body.hub-page [data-section=trains] {--train-control-height:44px}}
+
+/* Shared leadership control sizing: one scale for every Hub workspace. */
+body.hub-page {--hub-control-height:36px;--hub-control-radius:6px;--hub-control-gap:8px}
+body.hub-page :is(main,dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]):not([type=image]),select:not([multiple]):not([size])) {
+  box-sizing:border-box;
+  height:var(--hub-control-height)!important;
+  min-height:var(--hub-control-height)!important;
+  padding:7px 10px!important;
+  border-width:1px;
+  border-radius:var(--hub-control-radius);
+  margin-block:0!important;
+  line-height:20px!important;
+  vertical-align:middle;
+}
+body.hub-page :is(
+  .train-controls,
+  .member-list-controls,
+  .responsibility-directory-controls,
+  .responsibility-toolbar,
+  .responsibility-board-bar,
+  .responsibility-file-tools,
+  .responsibility-view-switch,
+  .leadership-toolbar,
+  .leadership-heading,
+  .hub-actions,
+  .r4-actions,
+  .r4-toolbar,
+  .r4-inline-actions,
+  .r4-match-card-actions,
+  .r4-roster-publish-actions,
+  .r4-row-actions,
+  .directory-search,
+  .records-toolbar,
+  .roster-controls,
+  .hub-search,
+  .member-admin-toolbar,
+  .bounty-manager-toolbar,
+  .event-filters,
+  .initiative-filters,
+  .personal-view-tools,
+  .admin-category-tabs,
+  .admin-workflow-tabs,
+  .profile-tabs,
+  .player-tabs,
+  .view-tabs,
+  .r4-game-tabs,
+  .contribution-toolbar,
+  .review-controls,
+  .review-tools,
+  .se-actions,
+  .se-toolbar,
+  .ds-actions,
+  .ds-home-filters,
+  .ds-home-tools,
+  .ds-plan-actions,
+  .ds-rotation-controls,
+  .ds-tabs,
+  .ds-team-tools,
+  .ds-toolbar,
+  .ds-registration-tools,
+  .ds-matrix-toolbar,
+  .event-row-actions,
+  .overview-inline-actions,
+  .hr-tools
+) {gap:var(--hub-control-gap);align-items:flex-end}
+body.hub-page :is(
+  .train-controls,
+  .member-list-controls,
+  .responsibility-directory-controls,
+  .responsibility-toolbar,
+  .responsibility-board-bar,
+  .responsibility-file-tools,
+  .responsibility-view-switch,
+  .leadership-toolbar,
+  .leadership-heading,
+  .hub-actions,
+  .r4-actions,
+  .r4-toolbar,
+  .r4-inline-actions,
+  .r4-match-card-actions,
+  .r4-roster-publish-actions,
+  .r4-row-actions,
+  .directory-search,
+  .records-toolbar,
+  .roster-controls,
+  .hub-search,
+  .member-admin-toolbar,
+  .bounty-manager-toolbar,
+  .event-filters,
+  .initiative-filters,
+  .personal-view-tools,
+  .admin-category-tabs,
+  .admin-workflow-tabs,
+  .profile-tabs,
+  .player-tabs,
+  .view-tabs,
+  .r4-game-tabs,
+  .contribution-toolbar,
+  .review-controls,
+  .review-tools,
+  .se-actions,
+  .se-toolbar,
+  .ds-actions,
+  .ds-home-filters,
+  .ds-home-tools,
+  .ds-plan-actions,
+  .ds-rotation-controls,
+  .ds-tabs,
+  .ds-team-tools,
+  .ds-toolbar,
+  .ds-registration-tools,
+  .ds-matrix-toolbar,
+  .event-row-actions,
+  .overview-inline-actions,
+  .hr-tools,
+  .page-heading,.responsibilities-heading,.train-configuration,
+  .leadership-editor footer,.responsibility-notes-dialog,
+  .responsibility-import-dialog,.announcement-confirm
+) button,
+body.hub-page :is(.hub-form-grid,.hub-search)>button,
+body.hub-page dialog>button {
+  box-sizing:border-box;
+  height:var(--hub-control-height)!important;
+  min-height:var(--hub-control-height)!important;
+  padding:7px 10px!important;
+  margin-block:0;
+  border-radius:var(--hub-control-radius);
+  line-height:20px!important;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+}
+body.hub-page :is(
+  .train-controls,
+  .member-list-controls,
+  .responsibility-directory-controls,
+  .responsibility-toolbar,
+  .responsibility-board-bar,
+  .responsibility-file-tools,
+  .responsibility-view-switch,
+  .leadership-toolbar,
+  .leadership-heading,
+  .hub-actions,
+  .r4-actions,
+  .r4-toolbar,
+  .r4-inline-actions,
+  .r4-match-card-actions,
+  .r4-roster-publish-actions,
+  .r4-row-actions,
+  .directory-search,
+  .records-toolbar,
+  .roster-controls,
+  .hub-search,
+  .member-admin-toolbar,
+  .bounty-manager-toolbar,
+  .event-filters,
+  .initiative-filters,
+  .personal-view-tools,
+  .admin-category-tabs,
+  .admin-workflow-tabs,
+  .profile-tabs,
+  .player-tabs,
+  .view-tabs,
+  .r4-game-tabs,
+  .contribution-toolbar,
+  .review-controls,
+  .review-tools,
+  .se-actions,
+  .se-toolbar,
+  .ds-actions,
+  .ds-home-filters,
+  .ds-home-tools,
+  .ds-plan-actions,
+  .ds-rotation-controls,
+  .ds-tabs,
+  .ds-team-tools,
+  .ds-toolbar,
+  .ds-registration-tools,
+  .ds-matrix-toolbar,
+  .event-row-actions,
+  .overview-inline-actions,
+  .hr-tools
+) label {margin-block:0;min-width:0}
+body.hub-page :is(.member-list-controls,.responsibility-directory-controls,.leadership-toolbar) {align-items:center}
+body.hub-page :is(.member-list-controls .roster-controls,.responsibility-view-switch,.leadership-toolbar [role=group]) {
+  box-sizing:border-box;
+  height:var(--hub-control-height);
+  min-height:var(--hub-control-height);
+  padding:3px;
+  margin-block:0;
+  gap:2px;
+  align-items:center;
+}
+body.hub-page :is(.member-list-controls .roster-controls,.responsibility-view-switch,.leadership-toolbar [role=group]) button {
+  height:calc(var(--hub-control-height) - 8px)!important;
+  min-height:calc(var(--hub-control-height) - 8px)!important;
+  padding:3px 9px!important;
+}
+body.hub-page :is(main,dialog) input:is([type=date],[type=datetime-local],[type=time])::-webkit-datetime-edit {padding:0}
+body.hub-page :is(.responsibility-sheet input,.responsibility-sheet button) {height:var(--hub-control-height)!important;min-height:var(--hub-control-height)!important}
+body.hub-page .responsibility-sheet input {border-radius:0!important}
+@media(pointer:coarse) {body.hub-page {--hub-control-height:44px}}
+
+body.hub-page :is(.records-toolbar,.personal-view-tools) summary {
+  box-sizing:border-box;
+  height:var(--hub-control-height);
+  min-height:var(--hub-control-height);
+  padding:7px 10px;
+  line-height:20px;
+  border-radius:var(--hub-control-radius);
+}
+
+/* Train summaries size to their remaining content; the editor keeps its own height. */
+body.hub-page [data-section=trains] :is(.train-flip-front,.train-purchase-card) {min-height:0}

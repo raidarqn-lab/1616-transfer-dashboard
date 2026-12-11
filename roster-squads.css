@@ -1,9 +1,9 @@
 /* Each squad has its own compact, aligned roster column. */
 body.hub-page #directory-results .member-list-table .member-squad-cell{width:94px;min-width:94px;text-align:center;vertical-align:middle}
-.roster-squad-pill{display:inline-flex;align-items:center;gap:6px;min-width:78px;min-height:28px;padding:4px 8px;border:1px solid var(--hub-cyan,#07565B);border-radius:999px;background:var(--hub-cyan,#07565B);color:var(--hub-panel,#FFF8E8);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
+.roster-squad-pill{display:inline-flex;align-items:center;gap:6px;min-width:78px;min-height:28px;padding:4px 8px;border:1px solid var(--hub-cyan,#07565B);border-radius:999px;background:var(--hub-cyan,#07565B);color:var(--portal-on-primary,var(--hub-panel,#FFF8E8));white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
 .roster-squad-pill svg,.roster-squad-legend svg{width:16px;height:16px;flex:none}
 .roster-squad-pill strong{font-size:12px;font-weight:700;margin-left:auto}
-.roster-squad-pill[data-type=aircraft]{background:#E9A62B;border-color:#805411;color:var(--hub-text,#392C23)}
+.roster-squad-pill[data-type=aircraft]{background:var(--portal-surface,#E9A62B);border-color:var(--portal-border,#805411);color:var(--hub-text,#392C23)}
 .roster-squad-pill[data-type=missile]{background:var(--hub-muted,#6B5843);border-color:var(--hub-muted,#6B5843);color:var(--hub-panel,#FFF8E8)}
 .roster-squad-pill[data-type=mixed]{background:var(--hub-panel,#FFF8E8);border-color:var(--hub-border,#D6AE65);color:var(--hub-cyan,#07565B)}
 .roster-squad-pill[data-type=unknown]{background:var(--hub-raised,#F4E7CD);border-color:var(--hub-border,#D6AE65);color:var(--hub-muted,#6B5843)}
@@ -27,18 +27,18 @@ body.hub-page #directory-results .member-list-table .member-rank-status:empty,bo
 body.hub-page #directory-results .member-list-table th{padding:0 10px;height:42px}
 body.hub-page #directory-results .member-list-table th .member-sort-button{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:42px;height:auto;padding:8px 0;margin:0;border:0;border-radius:0;background:transparent!important;color:inherit!important;box-shadow:none;font:inherit;font-weight:700;white-space:nowrap}
 body.hub-page #directory-results .member-list-table th:first-child .member-sort-button{justify-content:flex-start}
-body.hub-page #directory-results .member-list-table th .member-sort-button:hover{background:#ffffff15!important}
-body.hub-page #directory-results .member-list-table th .member-sort-button:focus-visible{outline:2px solid #E9A62B;outline-offset:-2px}
+body.hub-page #directory-results .member-list-table th .member-sort-button:hover{background:var(--portal-raised,#ffffff15)!important}
+body.hub-page #directory-results .member-list-table th .member-sort-button:focus-visible{outline:2px solid var(--portal-accent,#E9A62B);outline-offset:-2px}
 .member-sort-arrow{display:inline-block;min-width:10px;opacity:.55;font-size:12px}
-th[aria-sort=ascending] .member-sort-arrow,th[aria-sort=descending] .member-sort-arrow{color:#FFE0A1;opacity:1}
+th[aria-sort=ascending] .member-sort-arrow,th[aria-sort=descending] .member-sort-arrow{color:var(--portal-warning,#FFE0A1);opacity:1}
 .roster-squad-pill{width:88px;min-width:88px;box-sizing:border-box}
 body.hub-page #directory-results .member-list-table th .member-sort-button>span:first-child{color:inherit!important}
 
 body.hub-page #directory-results .member-list-table .member-profession-cell{width:82px;min-width:82px;text-align:center}
-.roster-profession{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;color:#07565b;vertical-align:middle}
-.roster-profession[data-profession=engineer]{color:#6b5843}
-.roster-profession[data-profession=unknown]{color:#87755f}
+.roster-profession{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;color:var(--portal-accent,#07565b);vertical-align:middle}
+.roster-profession[data-profession=engineer]{color:var(--portal-text,#6b5843)}
+.roster-profession[data-profession=unknown]{color:var(--portal-text,#87755f)}
 .roster-profession svg{width:27px;height:27px;flex:none}
-.roster-profession-legend svg{width:19px;height:19px;color:#07565b}
+.roster-profession-legend svg{width:19px;height:19px;color:var(--portal-accent,#07565b)}
 body.hub-page #directory-results :is(.roster-profession,.roster-profession-legend) :is(svg,path){fill:currentColor!important;stroke:none!important}
 body.hub-page #directory-results :is(.roster-profession,.roster-profession-legend) svg[data-symbol=war-leader],body.hub-page #directory-results :is(.roster-profession,.roster-profession-legend) svg[data-symbol=war-leader] path{fill:none!important;stroke:currentColor!important}

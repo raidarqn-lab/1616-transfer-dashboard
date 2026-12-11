@@ -1,6 +1,6 @@
 import {esc,assignmentText,issues} from './storm-core.js?v=weekly-20261014';
-import {weekPlans,selectedPlan,readiness,shiftWeek,currentWeek} from './storm-week.js?v=weekly-20261014';
-import {serverValue} from './shop-calendar-core.js';
+import {weekPlans,selectedPlan,readiness,shiftWeek,currentWeek} from './storm-week.js?v=portal-theme-1';
+import {serverValue} from './shop-calendar-core.js?v=portal-theme-1';
 const dateLabel=day=>new Date(day+'T12:00:00Z').toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 export function weeklyOverview(items,week,selections){
  const chosen={};

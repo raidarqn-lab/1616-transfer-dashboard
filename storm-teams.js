@@ -5,7 +5,7 @@ import {esc,issues} from './storm-core.js?v=compact3-20261023';
 import {rosterRows,rosterTable} from './storm-roster-table.js?v=away-dropdowns-20261206';
 import {coreProblems} from './storm-core-roster.js?v=20260928';
 import {monday,participation} from './storm-participation.js?v=20260928';
-import {serverValue,serverToUtc} from './shop-calendar-core.js';
+import {serverValue,serverToUtc} from './shop-calendar-core.js?v=portal-theme-1';
 import {moveTeamMember,screenshotRows} from './storm-teams-core.js?v=compact3-20261023';
 import {setPairing} from './storm-coverage.js?v=weekly-20261014';
 export function openTeamBoard({planningWeek,plan,record,items,players,core,penalties,call,author,hasUnsaved,onSaved,onHistory,onContinue,onExit}){

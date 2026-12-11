@@ -1,7 +1,7 @@
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
 
-const stylesheet = new URL('./train-history.css?v=rotation-vip-1', import.meta.url).href;
+const stylesheet = new URL('./train-history.css?v=portal-theme-1', import.meta.url).href;
 if (!document.querySelector('link[data-train-history]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';

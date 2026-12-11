@@ -1,4 +1,4 @@
-import {serverValue,serverDate} from './shop-calendar-core.js';
+import {serverValue,serverDate} from './shop-calendar-core.js?v=portal-theme-1';
 import {coveredPlayer} from './storm-coverage.js?v=weekly-20261014';
 // Dates here are calendar dates on the existing game-server clock, not UTC weeks.
 export function weekOf(day){

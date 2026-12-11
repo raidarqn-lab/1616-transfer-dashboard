@@ -1,0 +1,41 @@
+/* The portal's only palette. Component files consume these semantic tokens. */
+html[data-hub-theme="light"] {
+ --portal-select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4.5 6.25 3.5 3.5 3.5-3.5' stroke='%2307565b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ --portal-scheme:light;--portal-canvas:#fff5df;--portal-rail:#fff8e8;--portal-surface:#fffdf7;--portal-raised:#f2ecdd;--portal-input:#fffdf7;--portal-selected:#e0eee4;
+ --portal-text:#332f27;--portal-muted:#586356;--portal-accent:#07565b;--portal-primary:#07565b;--portal-on-primary:#fffdf7;
+ --portal-border:#d3d6c6;--portal-control-border:#71867d;--portal-shadow:#26372d;--portal-backdrop:#283a3f99;
+ --portal-success:#28593f;--portal-success-surface:#e4efe2;--portal-warning:#765215;--portal-warning-surface:#f7ecd0;--portal-danger:#962e3c;--portal-danger-surface:#fae6e7;--portal-purple:#683e8d;
+}
+html[data-hub-theme="dark"] {
+ --portal-select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4.5 6.25 3.5 3.5 3.5-3.5' stroke='%233ed6f2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ --portal-scheme:dark;--portal-canvas:#050a18;--portal-rail:#081127;--portal-surface:#0e1f4a;--portal-raised:#13296a;--portal-input:#0a1736;--portal-selected:#17375d;
+ --portal-text:#eaf2ff;--portal-muted:#a9bde3;--portal-accent:#3ed6f2;--portal-primary:#3ed6f2;--portal-on-primary:#03222b;
+ --portal-border:#354c76;--portal-control-border:#718fbd;--portal-shadow:#000000;--portal-backdrop:#020614bb;
+ --portal-success:#a8e8c1;--portal-success-surface:#16382f;--portal-warning:#f0d58b;--portal-warning-surface:#393222;--portal-danger:#ffb5be;--portal-danger-surface:#382338;--portal-purple:#d4b8ff;
+}
+html[data-hub-theme] {
+ --hub-teal:var(--portal-accent)!important;--ink:var(--portal-text)!important;
+ --bg:var(--portal-canvas)!important;--panel:var(--portal-surface)!important;--line:var(--portal-border)!important;--text:var(--portal-text)!important;--muted:var(--portal-muted)!important;--cyan:var(--portal-accent)!important;--lime:var(--portal-success)!important;--gold:var(--portal-warning)!important;
+ color-scheme:var(--portal-scheme);background:var(--portal-canvas);color:var(--portal-text);
+ --hub-bg:var(--portal-canvas)!important;--hub-rail:var(--portal-rail)!important;--hub-panel:var(--portal-surface)!important;--hub-raised:var(--portal-raised)!important;
+ --hub-border:var(--portal-border)!important;--hub-text:var(--portal-text)!important;--hub-muted:var(--portal-muted)!important;--hub-cyan:var(--portal-accent)!important;
+ --hub-lime:var(--portal-success)!important;--hub-yellow:var(--portal-warning)!important;--hub-red:var(--portal-danger)!important;--hub-input:var(--portal-input)!important;--hub-selected:var(--portal-selected)!important;
+}
+html[data-hub-theme] body.hub-page {background:var(--portal-canvas);color:var(--portal-text)}
+html[data-hub-theme] body.hub-page :is(input,textarea,select,option,optgroup),
+html[data-hub-theme] body.hub-page :is(main,dialog,#directory-profile,#directory-results) :is(input,textarea,select,option,optgroup) {color-scheme:var(--portal-scheme)!important;color:var(--portal-text)!important;background-color:var(--portal-input)!important;border-color:var(--portal-control-border)!important}
+html[data-hub-theme] body.hub-page :is(input,textarea)::placeholder {color:var(--portal-muted)!important;opacity:1}
+html[data-hub-theme] body.hub-page :is(button.primary,.primary,.hub-sign-in-button,.ds-primary,.leadership-primary,.se-primary,.nt-primary,.ww-primary,.train-primary) {background:var(--portal-primary)!important;color:var(--portal-on-primary)!important;border-color:var(--portal-primary)!important}
+html[data-hub-theme] body.hub-page :is(button.primary,.primary,.ds-primary,.leadership-primary,.se-primary,.nt-primary,.ww-primary,.train-primary) :is(span,strong,svg) {color:inherit!important}
+html[data-hub-theme] body.hub-page :is(button.active,button[aria-pressed=true],[role=tab][aria-selected=true]) {background-color:var(--portal-selected)!important;color:var(--portal-accent)!important;border-color:var(--portal-accent)!important}
+html[data-hub-theme] body.hub-page :is(a,button,input,select,textarea,summary):focus-visible {outline:3px solid var(--portal-accent)!important;outline-offset:3px}
+html[data-hub-theme] body.hub-page dialog::backdrop {background:var(--portal-backdrop)}
+html[data-hub-theme] body.hub-page .hub-theme-toggle {display:inline-flex;align-items:center;gap:7px;flex:none;min-height:36px;padding:5px 9px;border:1px solid var(--portal-control-border);border-radius:20px;background:var(--portal-surface);color:var(--portal-text);font:600 12px/1.2 'Source Sans 3',system-ui,sans-serif;white-space:nowrap;box-shadow:none}
+html[data-hub-theme] body.hub-page .hub-theme-track {position:relative;width:32px;height:19px;border-radius:20px;background:var(--portal-raised);border:1px solid var(--portal-control-border)}
+html[data-hub-theme] body.hub-page .hub-theme-track>span {position:absolute;left:3px;top:3px;width:11px;height:11px;border-radius:50%;background:var(--portal-accent);transition:transform .18s ease}
+html[data-hub-theme="dark"] body.hub-page .hub-theme-track>span {transform:translateX(13px)}
+html[data-hub-theme] body.hub-page .hub-theme-toggle:hover {background:var(--portal-selected);border-color:var(--portal-accent)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:180ms;animation-timing-function:ease-out}
+@media(max-width:1000px){body.hub-page .workspace>header .breadcrumb{display:none}body.hub-page .workspace>header{gap:10px}}
+@media(max-width:600px){body.hub-page .workspace>header{padding-inline:12px;gap:8px}body.hub-page .workspace>header .live-badge{display:none}body.hub-page .header-clocks{margin-right:auto}html[data-hub-theme] body.hub-page .hub-theme-toggle{min-height:40px;padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}html[data-hub-theme] body.hub-page .hub-theme-track>span{transition:none}}
