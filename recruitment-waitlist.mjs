@@ -24,7 +24,7 @@ export function setupRecruitmentWaitlist({call}) {
   search.oninput=()=>{query=search.value;draw();};
   const report=(text,error=false)=>{feedback.textContent=text;feedback.classList.toggle('rw-error',error);};
   const editable=()=>loaded&&canEdit&&!busy&&!loading;
-  function rememberFocus(){const focused=document.activeElement;if(list.contains(focused)){const card=focused.closest('.rw-card');if(card)focusAfterDraw={id:card.dataset.id,label:focused.getAttribute('aria-label'),name:focused.name,text:focused.textContent};}}
+  function rememberFocus(){const focused=document.activeElement;if(list.contains(focused)){const card=focused.closest('.rw-card');if(card)focusAfterDraw={id:card.dataset.id,label:window.NovaHubI18n?.attributeSource(focused,'aria-label')||focused.getAttribute('aria-label'),name:focused.name,text:window.NovaHubI18n?.source(focused)||focused.textContent};}}
   function updateControls(){
     root.setAttribute('aria-busy',String(busy||loading));
     root.querySelectorAll('button,input,select,textarea').forEach(control=>{control.disabled=(busy||loading)||control.dataset.unavailable==='true'||(control.dataset.edit==='true'&&!canEdit);});

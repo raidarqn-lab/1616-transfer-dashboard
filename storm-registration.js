@@ -1,4 +1,4 @@
-import {esc} from './storm-core.js?v=weekly-20261014';
+import {esc} from './storm-core.js?v=portal-i18n-1';
 import {readRegistrationMedia} from './storm-registration-media.js?v=registration-20261014';
 export function openRegistrationImport({players,onApply}){
  const dialog=document.createElement('dialog');dialog.className='ds ds-registration';let rows=[],previews=new Map(),page=0,busy=false,controller=null,files=[],language='eng+vie+kor',notice='';

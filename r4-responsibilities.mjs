@@ -1,8 +1,8 @@
-import {categorizeResponsibilities,filterResponsibilities,responsibilityCoverage,responsibilityActivities} from './r4-activities.mjs?v=1';
+import {categorizeResponsibilities,filterResponsibilities,responsibilityCoverage,responsibilityActivities} from './r4-activities.mjs?v=portal-i18n-1';
 import {renderResponsibilityLinks} from './r4-role-links.mjs?v=1';
 import {renderResponsibilityDuties} from './r4-duty-format.mjs?v=1';
 import {loadR3Plus, isR3Plus, r3PlusBadge, populateAssignmentSelect} from './r3-plus.mjs?v=r3-pill-20261206';
-import {renderResponsibilityDesk} from './r4-side-desk.mjs?v=activity-1';
+import {renderResponsibilityDesk} from './r4-side-desk.mjs?v=portal-i18n-1';
 import {compareAssignmentImport, MAX_EXCEL_BYTES} from './r4-excel.mjs?v=categories-20261206';
 import {memberIdentity} from './alliance-members.mjs?v=r3-pill-20261206';
 
@@ -21,7 +21,7 @@ export function groupResponsibilities(items) {
   return {people: [...people.values()].sort((a, b) => a.name.localeCompare(b.name)), unassigned};
 }
 
-export {categorizeResponsibilities} from './r4-activities.mjs?v=1';
+export {categorizeResponsibilities} from './r4-activities.mjs?v=portal-i18n-1';
 
 export function setupResponsibilities({call,openArea}) {
   const nav = document.createElement('button'); nav.type = 'button'; nav.dataset.hubView = 'responsibilities'; nav.title = 'R4 responsibilities'; nav.setAttribute('aria-label', 'R4 responsibilities');
@@ -134,7 +134,7 @@ export function setupResponsibilities({call,openArea}) {
     if(!current)return;
     directory.replaceChildren();directory.classList.toggle('is-switching',animate);
     const query = search.value.trim().toLocaleLowerCase();
-    const items=filterResponsibilities(current.items,query,needsLead),coverage=responsibilityCoverage(current.items);
+    const items=filterResponsibilities(current.items,query,needsLead,window.NovaHubI18n?.t),coverage=responsibilityCoverage(current.items);
     overview.replaceChildren();
     for(const [value,label] of [[coverage.total,'Total roles'],[coverage.assigned,'Have a lead'],[coverage.unassigned,'Need a lead']]){const stat=element('span',undefined,'responsibility-stat');stat.append(element('strong',String(value)),element('span',label));overview.append(stat);}
     overview.setAttribute('aria-label','Role coverage');

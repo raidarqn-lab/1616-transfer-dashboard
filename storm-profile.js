@@ -1,5 +1,5 @@
 import {absenceFlag} from './member-absence-flags.mjs?v=20261206';
-import {assignmentText,esc} from './storm-core.js';
+import {assignmentText,esc} from './storm-core.js?v=portal-i18n-1';
 import {serverValue} from './shop-calendar-core.js?v=portal-theme-1';
 export async function loadStormHistory(root,call,key){
  const wrap=document.createElement('section');wrap.className='player-info-card ds-history-content';wrap.textContent='Loading DS enrollment history…';root.append(wrap);

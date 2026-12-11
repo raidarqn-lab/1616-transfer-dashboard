@@ -1,0 +1,30 @@
+name: Portal languages
+on:
+  pull_request:
+    paths:
+      - '**/*.js'
+      - '**/*.mjs'
+      - 'alliance-hub.html'
+      - 'locales/hub/**'
+      - 'deployment/r4-point-form.json'
+      - 'backend/r4-responsibilities-selected-nvsp.sql'
+      - '.github/workflows/portal-languages.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**/*.js'
+      - '**/*.mjs'
+      - 'alliance-hub.html'
+      - 'locales/hub/**'
+permissions:
+  contents: read
+jobs:
+  languages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node deployment/portal-language-audit.mjs
+      - run: node --test tests/hub-i18n.test.mjs tests/r4-directory.test.mjs tests/train-schedule.test.mjs tests/train-messages.test.mjs

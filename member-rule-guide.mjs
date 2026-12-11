@@ -19,6 +19,9 @@ export function mountMemberRuleGuide(root,{cooldownDays}){
  for(const [value,label] of Object.entries(languages)){const option=element('option',label);option.value=value;language.append(option);}
  for(const [value,label] of [['train','Train rules'],['pvp','DS / CS rules']]){const option=element('option',label);option.value=value;topic.append(option);}
  language.setAttribute('aria-label','Guide language');topic.setAttribute('aria-label','Member guide');controls.append(topic,language);status.setAttribute('role','status');
+ language.value=window.NovaHubI18n?.language||'en';
+ content.setAttribute('translate','no');language.setAttribute('translate','no');
+ window.addEventListener('nova-language-change',event=>{if(!section.isConnected)return;language.value=event.detail.language;if(published)paint();});
  let published;
  const paint=()=>{content.lang=language.value;content.dir=language.value==='ar'?'rtl':'ltr';renderMemberGuide(content,published.translations[language.value][topic.value].replaceAll('{cooldownDays}',String(cooldownDays)));};
  language.onchange=topic.onchange=()=>{if(published)paint();};

@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script type="module" src="./hub-i18n.js?v=2"></script>
+  <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=1">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=portal-theme-1">
-  <link rel="modulepreload" href="./nova-bounty-review.js?v=portal-theme-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=portal-i18n-1">
+  <link rel="modulepreload" href="./nova-bounty-review.js?v=portal-i18n-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -70,6 +72,7 @@
       <div class="breadcrumb">ALLIANCE OPERATIONS <span>/</span> <strong>ALLIANCE HUB</strong></div>
       <div class="live-badge">LIVE DATA</div>
       <div class="header-clocks" aria-label="Current server and local time"><div><span>SERVER · UTC</span><time id="server-time">—</time></div><div><span>LOCAL</span><time id="local-time">—</time></div></div>
+      <label class="hub-language-control"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg><select id="hub-language" aria-label="Interface language" translate="no"></select></label><span id="hub-language-status" role="status"></span>
       <button id="hub-theme-toggle" class="hub-theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="hub-theme-track" aria-hidden="true"><span></span></span><span data-theme-label>Light</span></button>
       <div class="member-badge"><span>R4</span><div id="hub-identity">Leadership<small>Verified Portal session</small></div></div>
     </header>
@@ -185,8 +188,8 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./nova-bounty-review.js?v=portal-theme-1"></script>
-  <script type="module" src="./alliance-hub.js?v=portal-theme-1"></script>
+  <script type="module" src="./nova-bounty-review.js?v=portal-i18n-1"></script>
+  <script type="module" src="./alliance-hub.js?v=portal-i18n-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

@@ -4,14 +4,14 @@ export const scoreBatchMatches=(batch,metric)=>!/^manual-(vs|donations)-/.test(S
 export const scoreBatchLabel=batch=>/^DND/.test(batch.bounty||'')?'Daily Donations':/^DNW/.test(batch.bounty||'')?'Weekly Donations':/^VSW/.test(batch.bounty||'')?'Weekly VS':'Daily VS';
 export function installScoreWorkspace({call,load,openBatch,getContext,getWeek,onWeekChange,onUpload,onOpenReport,onShowScores}){
  const $=id=>document.getElementById(id),panel=document.querySelector('.directory-panel'),root=document.querySelector('[data-section="score-review"]');
- const title=panel.firstElementChild;title.classList.add('score-page-heading');const originalEyebrow=title.querySelector('.eyebrow').textContent,originalCopy=title.querySelector('p').textContent;
+ const title=panel.firstElementChild;title.classList.add('score-page-heading');const originalEyebrow=window.NovaHubI18n?.source(title.querySelector('.eyebrow'))||title.querySelector('.eyebrow').textContent,originalCopy=window.NovaHubI18n?.source(title.querySelector('p'))||title.querySelector('p').textContent;
  const tabs=el('nav');tabs.className='score-tabs';tabs.setAttribute('aria-label','Score workspace');title.after(tabs);
  const results=$('directory-results'),search=$('directory-search'),count=$('directory-status'),pager=$('records-page').parentElement;
  const upload=el('button','Upload Screenshots');upload.type='button';upload.className='primary score-upload-action';upload.onclick=onUpload;upload.hidden=true;title.append(upload);
  let reportPlayers=[];const reportPanel=el('div');reportPanel.className='score-report-panel';reportPanel.hidden=true;
  const weekNav=createScoreWeekNavigation({week:getWeek(),onChange:week=>{reportPanel.hidden=true;onWeekChange(week);},onReports:()=>{if(!reportPanel.hidden){reportPanel.hidden=true;return;}reportPanel.replaceChildren();const label=el('label','Player Report'),select=el('select'),open=el('button','Open Report');select.setAttribute('aria-label','Player for report');for(const player of reportPlayers){const option=el('option',player.name);option.value=player.key;select.append(option);}open.type='button';open.onclick=()=>{const player=reportPlayers.find(p=>String(p.key)===select.value);if(player)onOpenReport(player);};label.append(select);reportPanel.append(label,open);reportPanel.hidden=false;}});
  weekNav.element.hidden=true;tabs.after(weekNav.element,reportPanel);
- const searchLabel=search.querySelector('label').firstChild,originalSearchLabel=searchLabel.textContent;const searchInput=$('directory-query'),originalPlaceholder=searchInput.placeholder;
+ const searchLabel=search.querySelector('label').firstChild,originalSearchLabel=window.NovaHubI18n?.source(searchLabel)||searchLabel.textContent;const searchInput=$('directory-query'),originalPlaceholder=window.NovaHubI18n?.attributeSource(searchInput,'placeholder')||searchInput.placeholder;
 
  const review=el('section');review.className='score-review-panel';review.hidden=true;const bar=el('div');bar.className='score-review-top';bar.append(el('h3','Uploaded Screenshots'),$('refresh'));review.append(bar,$('status'),root.querySelector('.r4-layout'));panel.append(review);
  const history=el('section');history.className='score-history';history.hidden=true;panel.append(history);

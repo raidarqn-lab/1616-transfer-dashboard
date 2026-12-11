@@ -1,4 +1,4 @@
-import {esc} from './storm-core.js';
+import {esc} from './storm-core.js?v=portal-i18n-1';
 export function coreProblems(plan,core){
  if(plan.start&&+new Date(plan.start)<Date.now())return [];
  const required=core.filter(m=>m.team===plan.team),wrong=core.filter(m=>m.team!==plan.team&&plan.members.some(p=>p.key===m.key));

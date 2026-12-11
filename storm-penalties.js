@@ -1,4 +1,4 @@
-import {esc} from './storm-core.js';
+import {esc} from './storm-core.js?v=portal-i18n-1';
 import {serverDate} from './shop-calendar-core.js?v=portal-theme-1';
 import {activeBench} from './storm-participation.js';
 export function createPenaltyManager({call,getPlayers,onChange}){
