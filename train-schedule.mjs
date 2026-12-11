@@ -1,6 +1,7 @@
 import {AWARDS_PLAN} from './train-awards-plan.mjs?v=20261207';
 export const TRAIN_DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const awards = AWARDS_PLAN.map(rule=>rule.award);
+export const isGoldenHammer = row => Number(row.slot)===2&&(row.day===0||(!Number.isInteger(row.day)&&/^\d{4}-\d{2}-\d{2}$/.test(row.date||'')&&new Date(row.date+'T00:00:00Z').getUTCDay()===1));
 export const trainKey = row => `${row.day}-${row.slot ?? 1}`;
 export const trainLabel = row => (row.slot ?? 1) === 1 ? 'Awards Train' : 'Alliance Rotation Train';
 export const trainRowLabel = row => `${TRAIN_DAYS[row.day]} · ${trainLabel(row)}`;
@@ -16,7 +17,7 @@ export function normalizeTrainRows(rows = []) {
     saved.set(key, row);
   }
   return TRAIN_DAYS.flatMap((_, day) => [1,2].map(slot => ({
-    award: slot === 1 ? awards[day] : 'Alliance Rotation',
+    award: slot === 1 ? awards[day] : day===0 ? 'Golden Hammer Award' : 'Alliance Rotation',
     playerKey:'', backupKey:'', reason:'', status:'scheduled',
     ...saved.get(`${day}-${slot}`), day, slot,
   })));
