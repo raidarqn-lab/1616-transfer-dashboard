@@ -1,4 +1,4 @@
-import {parseRoster,enrichRoster,rosterBookmark,SNAPSHOT_URL} from './nvsp-roster-import.mjs?v=1';
+import {parseRoster,enrichRoster,rosterBookmark,SNAPSHOT_URL} from './nvsp-roster-import.mjs?v=photos-2';
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 const labels={name:'Game Name',avatarUrl:'Photo',hqLevel:'HQ',power:'Hero Power (M)',gamePower:'Total Power',kills:'Kills',profession:'Profession Level',allianceRank:'Rank',sourceUid:'Player ID',server:'Server',alliance:'Alliance'};
 const display=(key,value)=>value==null?'—':key==='avatarUrl'?'Photo':typeof value==='number'?value.toLocaleString(undefined,{maximumFractionDigits:2}):String(value);
@@ -19,7 +19,7 @@ function openRefresh({call,onSaved}){
  const footer=el('footer'),back=el('button','Cancel'),review=el('button','Review Changes');back.type=review.type='button';review.className='primary';footer.append(back,review);dialog.append(header,content,status,footer);
  const guardClose=()=>{if(!busy)dialog.close();};close.onclick=guardClose;back.onclick=guardClose;dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});dialog.addEventListener('close',()=>dialog.remove());
  const setBusy=value=>{busy=value;close.disabled=back.disabled=review.disabled=value;content.querySelectorAll('button,input,textarea').forEach(n=>n.disabled=value);};
- const intro=el('p','Copy NvSP’s roster while signed in to LWServers, then paste it here.');
+ const intro=el('p','Copy NvSP’s roster while signed in to LWServers, then paste it here. Available profile photos are refreshed too.');
  const setup=el('details'),summary=el('summary','Set Up the Roster Bookmark');setup.append(summary);const setupText=el('p','Drag the bookmark below to your browser’s bookmarks bar. Open LWServers, sign in, then click that bookmark.');
  const bookmark=el('a','NvSP Roster → Hub');bookmark.className='nvsp-bookmark';bookmark.href=rosterBookmark();bookmark.draggable=true;bookmark.onclick=e=>{e.preventDefault();status.textContent='Drag this link to your bookmarks bar and click it while on LWServers.';};
  const copy=el('button','Copy Bookmark Code');copy.type='button';const code=el('textarea');code.readOnly=true;code.hidden=true;code.value=bookmark.href;code.setAttribute('aria-label','Roster Bookmark Code');copy.onclick=async()=>{try{await navigator.clipboard.writeText(bookmark.href);status.textContent='Code copied. Create a bookmark and paste the code into its URL field.';}catch{code.hidden=false;code.focus();code.select();status.textContent='Copy the selected code and use it as a bookmark URL.';}};
@@ -27,14 +27,14 @@ function openRefresh({call,onSaved}){
  const inputLabel=el('label','Paste Roster Export'),input=el('textarea');input.rows=5;input.placeholder='Paste the roster copied from LWServers…';input.setAttribute('aria-label','NvSP Roster Export');input.spellcheck=false;inputLabel.append(input);
  const paste=el('button','Paste From Clipboard');paste.type='button';paste.onclick=async()=>{try{input.value=await navigator.clipboard.readText();status.textContent='Roster pasted. Choose Review Changes.';}catch{input.focus();status.textContent='Paste directly into the field using Ctrl+V or Command+V.';}};
  const options=el('label'),names=el('input');names.type='checkbox';options.className='nvsp-refresh-option';options.append(names,document.createTextNode('Update Game Names and Keep Past Names Searchable'));
- const note=el('p','Existing ranks, R3+, nicknames, assignments and history are preserved. New members are optional; missing members are never removed by this refresh.');note.className='nvsp-refresh-note';
+ const note=el('p','Missing photos keep the current image. Existing ranks, R3+, nicknames, assignments and history are preserved. New members are optional; missing members are never removed by this refresh.');note.className='nvsp-refresh-note';
  const inputNodes=[intro,setup,source,inputLabel,paste,options,note];
  function inputView(){content.replaceChildren(...inputNodes);back.textContent='Cancel';back.onclick=guardClose;review.textContent='Review Changes';review.onclick=previewImport;prepared=preview=null;setBusy(false);}
  async function previewImport(){
   try{prepared=parseRoster(input.value);prepared.updateNames=names.checked;}catch(error){status.textContent=error.message;return;}
-  setBusy(true);status.textContent='Checking player IDs and available stats…';let snapshotWarning='';
+  setBusy(true);status.textContent='Checking player IDs, profile photos and available stats…';let snapshotWarning='';
   try{
-   try{const response=await fetch(SNAPSHOT_URL,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error();prepared=enrichRoster(prepared,await response.json());}catch{snapshotWarning='Public stats could not be refreshed. Your saved stats will be retained. ';}
+   try{const response=await fetch(SNAPSHOT_URL,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error();prepared=enrichRoster(prepared,await response.json());}catch{snapshotWarning='The public snapshot is unavailable. Only values in your roster export will be reviewed; missing photos and stats stay unchanged. ';}
    const result=await call({action:'hub-content-save',kind:'nvsp-roster-refresh',operation:'preview',import:prepared});
    if(result.error)throw Error(result.error);if(!Array.isArray(result.rows)||!result.digest)throw Error('The import preview is unavailable.');
    preview=result;

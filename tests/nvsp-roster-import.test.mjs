@@ -6,3 +6,22 @@ test('bookmark format validates identities and preserves missing measurements',(
 test('wrong server, empty roster, stale export, unsafe photo, numeric and duplicate IDs rejected',()=>{for(const value of [raw([]),raw([row,row]),raw([row],{wz:1700}),raw([row],{at:'2026-01-01'}),raw([{...row,uid:123456}]),raw([{...row,avatarUrl:'https://evil.invalid/p.jpg'}]),raw([{...row,power:-1}])])assert.throws(()=>parseRoster(value,now));});
 test('snapshot enrichment keeps roster membership and skips zero, stale and legacy THP',()=>{const roster=parseRoster(raw(),now);for(const patch of [{heroPower:0},{heroPower:100,thpIsLegacy:true},{heroPower:100,thpSeenAt:'2026-01-01'},{heroPower:100,gamePower:100}]){const out=enrichRoster(roster,[{uid:row.uid,thpSeenAt:at,...patch}],now);assert.equal(out.members[0].heroPower,undefined);}const out=enrichRoster(roster,[{uid:row.uid,name:'Unreviewed Rename',alliance:'Other',heroPower:100000000,thpSeenAt:at,kills:2000,pf:[90]},{uid:'999',name:'Not a member'}],now);assert.equal(out.members.length,1);assert.equal(out.members[0].name,'Member');assert.equal(out.members[0].heroPower,100000000);assert.equal(out.members[0].professionLevel,90);});
 test('standalone bookmark reads NvSP through LWServers own roster loader and exports no credentials',()=>{const s=decodeURIComponent(rosterBookmark().slice(11));assert.match(s,/loadRoster\(1616,'NvSP'\)/);assert.doesNotMatch(s,/novapvp|nvsp-draft|idToken|refreshToken|localStorage/);assert.match(s,/navigator.clipboard.writeText/);new Function(s);});
+test('photo enrichment uses exact player IDs and preserves the live roster photo',()=>{
+ const old=row.avatarUrl,newPhoto='https://lastwar-cdn.akamaized.net/new.jpg';
+ const roster=parseRoster(raw([{...row,avatarUrl:null}]),now);
+ assert.equal(enrichRoster(roster,[{uid:row.uid,avatarUrl:newPhoto}],now).members[0].avatarUrl,newPhoto);
+ assert.equal(enrichRoster(parseRoster(raw(),now),[{uid:row.uid,avatarUrl:newPhoto}],now).members[0].avatarUrl,old);
+ assert.equal(enrichRoster(roster,[{uid:'999',name:row.name,avatarUrl:newPhoto}],now).members[0].avatarUrl,null);
+ for(const avatarUrl of [null,'','https://evil.invalid/a.jpg','http://lastwar-cdn.akamaized.net/a.jpg'])assert.equal(enrichRoster(roster,[{uid:row.uid,avatarUrl}],now).members[0].avatarUrl,null);
+});
+test('bookmark includes snapshot photos when roster omits them and tolerates unavailable snapshot',async()=>{
+ const script=decodeURIComponent(rosterBookmark().slice(11)).replace("const {loadRoster}=await import('/js/dsb-roster.js');",'');
+ const run=async(fetch)=>{
+  let exported;const document={createElement:()=>({style:{},append(){},setAttribute(){},addEventListener(){},showModal(){}}),body:{append(){}}};
+  await new Function('loadRoster','fetch','location','document','navigator','alert','return '+script)(async()=>[{...row,avatarUrl:null}],fetch,{hostname:'lwservers.com'},document,{clipboard:{writeText:async data=>{exported=JSON.parse(data);}}},message=>{throw Error(message);});return exported;
+ };
+ const photo='https://lastwar-cdn.akamaized.net/current.jpg';
+ const exported=await run(async()=>({ok:true,json:async()=>[{uid:row.uid,avatarUrl:photo},{uid:'999',avatarUrl:'https://lastwar-cdn.akamaized.net/other.jpg'}]}));
+ assert.equal(exported.members.length,1);assert.equal(exported.members[0].avatarUrl,photo);
+ const unavailable=await run(async()=>{throw Error('offline');});assert.equal(unavailable.members[0].avatarUrl,null);assert.equal(unavailable.members[0].uid,row.uid);
+});
