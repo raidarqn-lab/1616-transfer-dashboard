@@ -31,10 +31,9 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
  const teams=new Map();let checking=false,pending=false;
  const request=(team,extra={})=>call({action:'hub-content-list',kind:'vs-membership',week,alliance:team.tag,server:team.server,...extra});
  function paint(){
-  for(const old of scopeRoot.querySelectorAll('.vs-day-movement'))old.remove();
   for(const cell of scopeRoot.querySelectorAll('[data-vs-move-uid]')){
-   const team=teams.get(cell.dataset.vsMoveTeam),note=team?.notes.find(n=>n.uid===cell.dataset.vsMoveUid),event=movementForDay(note,cell.dataset.vsMoveDay);if(!event)continue;
-   const label=node('small',movementLabel(event,team.tag));label.className='vs-day-movement';label.dataset.review=String(!event.confirmed||!event.destination);label.title=event.confirmed?'Move date confirmed by leadership':'First observed '+event.observedOn+'; exact move date needs confirmation';cell.append(label);
+   const team=teams.get(cell.dataset.vsMoveTeam),note=team?.notes.find(n=>n.uid===cell.dataset.vsMoveUid);
+   paintMovementCell(cell,movementForDay(note,cell.dataset.vsMoveDay),team?.tag||cell.dataset.vsMoveTeam);
   }
   list.replaceChildren();let count=0,pending=0;
   for(const team of teams.values())for(const note of team.notes){
@@ -68,4 +67,16 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
  check.onclick=refreshAll;setTeam('NvSP',1616,ownPlayers);
  return{paint,setOpponent(data){for(const key of teams.keys())if(key!=='NvSP'&&key!==data?.opponent?.tag)teams.delete(key);if(data?.opponent)setTeam(data.opponent.tag,data.opponent.server,(data.members||[]).map(p=>({...p,key:p.contactKey,sourceUid:p.uid})));else paint();}};
 }
-export function markMovementCell(cell,player,team,day){cell.dataset.vsMoveUid=String(player.sourceUid||player.uid||'');cell.dataset.vsMoveTeam=team;cell.dataset.vsMoveDay=day;}
+export function markMovementCell(cell,player,team,day){cell.dataset.vsMoveUid=String(player.sourceUid||player.uid||'');cell.dataset.vsMoveTeam=team;cell.dataset.vsMoveDay=day;
+ cell.dataset.vsScoreMissing=String(cell.textContent.trim()==='—');
+ if(!cell.querySelector('.vs-score-cell-button')){const value=cell.ownerDocument.createElement('span');value.className='vs-score-value';value.textContent=cell.textContent;cell.replaceChildren(value);}
+}
+export function paintMovementCell(cell,event,team){
+ for(const old of cell.querySelectorAll('.vs-day-movement'))old.remove();
+ const value=cell.querySelector('.vs-score-cell-button, .vs-score-value'),missing=cell.dataset.vsScoreMissing==='true';
+ if(missing){value.textContent='—';value.removeAttribute('aria-description');}
+ if(!event)return;
+ const label=cell.ownerDocument.createElement('small');label.textContent=movementLabel(event,team);label.className='vs-day-movement';label.dataset.review=String(!event.confirmed||!event.destination);
+ label.title=event.confirmed?'Move date confirmed by leadership':'First observed '+event.observedOn+'; exact move date needs confirmation';
+ if(missing){value.replaceChildren(label);value.setAttribute('aria-description',label.textContent);}else cell.append(label);
+}

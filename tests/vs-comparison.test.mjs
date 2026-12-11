@@ -30,3 +30,16 @@ test('both declared final totals settle today without a complete player upload',
  const a={date:'2026-12-08',total:100,recorded:0,final:true},b={...a,total:200};assert.equal(dailyResult(a,b,0,0,'2026-12-08').state,'loss');
  assert.equal(dailyResult({...a,total:0},b,100,100,'2026-12-08').state,'loss');assert.equal(dailyResult(a,{...b,final:false,recorded:99},100,100,'2026-12-09').state,'trailing');
 });
+
+// The same totals drive the displayed weekly score and both alliance podiums.
+test('weekly podium uses the full selected week, handles ties, and recalculates after edits',async()=>{
+ const {weeklyPodium}=await import('../vs-comparison.mjs');const week='2026-12-07';
+ const p=(name,days={},weeklyTotal=null)=>({name,daily:{vs:{days,weeklyTotal}}});
+ const a=p('A',{'2026-12-07':80,'2026-12-08':30,'2026-11-30':9999}),b=p('B',{},100),c=p('C',{'2026-12-07':100}),d=p('D',{'2026-12-07':0}),missing=p('Unknown');
+ const roster=[missing,c,d,a,b],ranks=weeklyPodium(roster,week);
+ assert.equal(ranks.get(a),1);assert.equal(ranks.get(b),2);assert.equal(ranks.get(c),2);assert.equal(ranks.has(d),false);assert.equal(ranks.has(missing),false);
+ assert.equal(roster.filter(x=>x.name==='C').map(x=>ranks.get(x))[0],2);
+ b.daily.vs.weeklyTotal=120;const updated=weeklyPodium(roster,week);assert.equal(updated.get(b),1);assert.equal(updated.get(a),2);assert.equal(updated.get(c),3);
+ assert.equal(weeklyPodium([d,missing],week).get(d),1);assert.equal(weeklyPodium([missing],week).size,0);
+ assert.equal(weeklyPodium([c],week).get(c),1);assert.equal(weeklyPodium([a], '2026-12-14').size,0);
+});
