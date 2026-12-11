@@ -5,7 +5,7 @@ import {withDefaultVips,rotationQueue,fillRotation} from './train-rotation.mjs?v
 import {buildTrainMessage} from './train-messages.mjs?v=rotation-vip-1';
 import {renderTrainHistory} from './train-history.js?v=rotation-vip-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=1';
-import {createTrainTour} from './train-tour.mjs?v=1';
+import {createTrainTour} from './train-tour.mjs?v=2';
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 export const shift=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
@@ -51,9 +51,14 @@ export function setupTrains({call}){
   const viewAction=button(editing?'Back to schedule':'Edit schedule',()=>{if(editing&&dirty){announce('Save or discard your edits before leaving the planner.',true);return;}editing=!editing;paint();},'train-edit-toggle');toolbar.append(toolbarCopy,viewAction);body.append(toolbar);
   if(editing)paintPlanner();
   else if(data.published&&JSON.stringify(data.draft)!==JSON.stringify(data.published)){const note=e('div',null,'train-draft-notice');note.append(e('span','A private draft has changes waiting for review.'),button('Review draft',()=>{editing=true;paint();}));body.append(note);}
-  const next=rotationQueue({...context(),rows,asOf:shift(week,7)})[0],summary=e('div',null,'train-overview');summary.dataset.tour='overview';
+  const summary=e('div',null,'train-overview');summary.dataset.tour='overview';
   const stat=(label,value,detail)=>{const item=e('div',null,'train-overview-item');item.append(e('span',label),e('strong',value),e('small',detail));summary.append(item);};
-  stat('THIS WEEK',completed+' / '+assigned.length+' completed',(14-assigned.length)+' conductor '+(14-assigned.length===1?'seat':'seats')+' still open');stat('NEXT IN ROTATION',next?.name||'No eligible member','After this week’s assigned turns');stat('DEFAULT VIP',playerName(data.defaultVipPlayerKey),'Individual VIPs can be changed in Edit schedule');body.append(summary);
+  stat('THIS WEEK',completed+' / '+assigned.length+' completed',(14-assigned.length)+' conductor '+(14-assigned.length===1?'seat':'seats')+' still open');
+  const todayRows=data.trainToday>=week&&data.trainToday<=shift(week,6)?normalizeTrainRows(data.published?.rows||[]).filter(r=>shift(week,r.day)===data.trainToday):(data.history||[]).filter(r=>r.date===data.trainToday);
+  const today=e('div',null,'train-overview-item train-today-conductors');today.append(e('span','TODAY’S CONDUCTORS'));
+  for(const [slot,label] of [[1,'Awards'],[2,'Alliance Rotation']]){const row=todayRows.find(r=>Number(r.slot??1)===slot&&r.trainType!=='purchased'),line=e('div',null,'train-today-conductor');line.append(e('small',label),e('strong',row?.playerKey?playerName(row.playerKey,row.currentName||row.name):'To be announced'));today.append(line);}
+  today.append(e('small',data.trainToday?dateLabel(data.trainToday):'Current game day'));summary.append(today);
+  stat('DEFAULT VIP',playerName(data.defaultVipPlayerKey),'Individual VIPs can be changed in Edit schedule');body.append(summary);
   const board=e('div',null,'train-schedule-board');board.setAttribute('aria-label','Weekly train schedule');
   const awardsHeader=e('div',null,'train-column-heading'),rotationHeader=e('div',null,'train-column-heading rotation');awardsHeader.append(e('span','01 · PERFORMANCE & LEADERSHIP'),e('h2','Awards Train'),e('p','Recognizing the week’s achievements.'),e('small',(data.cooldownDays??14)+'-day cooldown · performance & R4 rotation'));
   rotationHeader.append(e('span','02 · EVERY MEMBER’S TURN'),e('h2','Alliance Rotation Train'),e('p','A continuous queue for current non-R4 members.'));
