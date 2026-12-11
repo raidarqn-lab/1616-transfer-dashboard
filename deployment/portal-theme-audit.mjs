@@ -29,6 +29,7 @@ export async function auditPortalThemes(){
   styles.push(...[...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]));
   styles.push(...[...source.matchAll(/style\.textContent\s*=\s*(['"`])([\s\S]*?)\1/g)].map(m=>m[2]));
   styles.push(...[...source.matchAll(/\.style\.cssText\s*=\s*(['"])([^'"\n]*)\1/g)].map(m=>'inline{'+m[2]+'}'));
+  styles.push(...[...source.matchAll(/(?:const|let)\s+\w*Styles\s*=\s*`([\s\S]*?)`/g)].map(m=>m[1]));
   const colors=styles.flatMap(fixedColors);if(colors.length)errors.push(file+': inline UI must use shared tokens: '+colors.slice(0,8).join(', '));
  }
  return errors;
