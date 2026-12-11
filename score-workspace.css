@@ -526,3 +526,10 @@ body.hub-page #directory-results .donation-dashboard .donation-metric strong{col
 .roster-grid .roster-identity-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .roster-grid .roster-identity-name{min-width:0;overflow-wrap:anywhere;line-height:1.3}
 .roster-grid .roster-identity:focus-visible{outline:2px solid #07565b;outline-offset:3px;border-radius:12px}
+
+.vs-movement-panel{grid-column:1/-1;padding:16px 20px;border:1px solid #c4b28e;border-radius:16px;background:#f6f2e5;color:#243e3c}
+.vs-movement-panel>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}.vs-movement-panel p{margin:8px 0;font-size:14px}
+.vs-movement-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #d8cbb0;flex-wrap:wrap}.vs-movement-item span{flex:1;min-width:180px;font-size:14px}
+.roster-grid .vs-day-movement{display:block!important;white-space:normal;min-width:100px;max-width:155px;margin-top:6px;padding:5px 7px;border-radius:7px;background:#e5ece4;color:#244e42;font:600 11px/1.35 system-ui;text-align:left}
+.roster-grid .vs-day-movement[data-review=true]{background:#f5e6c5;color:#6e4d1c}
+.vs-movement-panel button{min-height:36px;padding:7px 12px;border:1px solid #bca777;border-radius:8px;background:#fffaf0;color:#07565b;font:600 14px/1.3 inherit}.opponent-dialog form>label{display:grid;gap:5px;margin:12px 0}
