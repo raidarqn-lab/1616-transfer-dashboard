@@ -5,6 +5,8 @@ on:
       - '*passport*'
       - 'nvsp-roster-*.mjs'
       - 'alliance-members.mjs'
+      - 'alliance-hub.html'
+      - 'nova-bounty-review.js'
       - 'player-squads.js'
       - 'squad-history.js'
       - 'backend/**'
