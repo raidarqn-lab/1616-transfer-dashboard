@@ -17,6 +17,7 @@ create function nova_evidence_private.vs_opponent_result(w date)returns jsonb la
  await db.exec(await fs.readFile(new URL('../deployment/duel-history/weekly-participants.sql',import.meta.url),'utf8'));
  const followup=await fs.readFile(new URL('../supabase/migrations/20261211071401_vs_departed_membership_review.sql',import.meta.url),'utf8');await db.exec(followup);await db.exec(followup);
  const {week,today}=(await db.query("select date_trunc('week',now() at time zone 'UTC')::date::text week,(now() at time zone 'UTC')::date::text today")).rows[0];
+ const priorSunday=new Date(Date.parse(week+'T00:00:00Z')-86400000).toISOString().slice(0,10);
  const call=async(action,args={})=>(await db.query('select public.nova_hub_store($1,$2) r',[action,{staffEmail:'leader@test.invalid',kind:'vs-membership',week,alliance:'NvSP',server:1616,...args}])).rows[0].r;
  await assert.rejects(call('hub-content-list',{staffEmail:'outsider@test.invalid'}),/Access denied/);
  await assert.rejects(call('hub-content-list',{alliance:'OTHER'}),/not in this VS week/);
@@ -27,9 +28,9 @@ create function nova_evidence_private.vs_opponent_result(w date)returns jsonb la
  assert.equal((await roster(true)).some(p=>p.key==='p1'),true);assert.equal((await roster(false)).some(p=>p.key==='p1'),false);
  const nextWeek=new Date(Date.parse(week+'T00:00:00Z')+7*86400000).toISOString().slice(0,10);assert.equal((await roster(true,nextWeek)).some(p=>p.key==='p1'),false);
  const initial=r.notes[0].revision;r=await call('hub-content-save',{operation:'observe',players:[{uid:'123',key:'p1',destination:null}]});assert.equal(r.notes[0].revision,initial);
- r=await call('hub-content-save',{operation:'confirm',revision:initial,players:[{uid:'123',key:'p1',destination:'TEST',destinationServer:'1616',date:week}]});assert.equal(r.notes[0].events[0].date,week);assert.equal(r.notes[0].events[0].confirmed,true);
+ r=await call('hub-content-save',{operation:'confirm',revision:initial,players:[{uid:'123',key:'p1',destination:'TEST',destinationServer:'1616',date:priorSunday}]});assert.equal(r.notes[0].events[0].date,priorSunday);assert.equal(r.notes[0].events[0].confirmed,true);
  await assert.rejects(call('hub-content-save',{operation:'confirm',revision:initial,players:[{uid:'123',key:'p1',destination:'BAD',date:week}]}),/Another leader/);
- r=await call('hub-content-save',{operation:'observe',players:[{uid:'123',key:'p1',destination:'TEST',destinationServer:'1616'}]});assert.equal(r.notes[0].events[0].date,week);assert.equal(r.notes[0].revision,initial+1);
+ r=await call('hub-content-save',{operation:'observe',players:[{uid:'123',key:'p1',destination:'TEST',destinationServer:'1616'}]});assert.equal(r.notes[0].events[0].date,priorSunday);assert.equal(r.notes[0].revision,initial+1);
  r=await call('hub-content-save',{operation:'observe',players:[{uid:'123',key:'p1',destination:'NvSP',destinationServer:'1616'}]});assert.equal(r.notes[0].events.length,2);assert.equal(r.notes[0].events[1].destination,'NvSP');
  assert.equal((await db.query("select payload->>'alliance' a from transfer_private.portal_records where key='p1'")).rows[0].a,'B14K');
  assert.equal((await db.query('select count(*) n from nova_evidence_private.vs_membership_notes_audit')).rows[0].n,3);
