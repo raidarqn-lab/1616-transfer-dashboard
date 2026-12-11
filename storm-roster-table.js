@@ -1,4 +1,4 @@
-import {esc} from './storm-core.js?v=compact3-20261023';
+import {esc} from './storm-core.js?v=portal-i18n-1';
 export const rosterColumns=[['A','participant','DS A Starter',20],['A','reserve','DS A Substitute',10],['B','participant','DS B Starter',20],['B','reserve','DS B Substitute',10]];
 export function rosterRows(players,boards,query=''){
  const rows=new Map(players.map(p=>[p.key,{...p,inRoster:true}]));

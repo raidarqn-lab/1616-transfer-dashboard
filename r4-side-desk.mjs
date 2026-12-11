@@ -1,6 +1,6 @@
 import {renderResponsibilityLinks} from './r4-role-links.mjs?v=1';
 import {renderResponsibilityDuties} from './r4-duty-format.mjs?v=1';
-import {responsibilitySummary,responsibilityActivities} from './r4-activities.mjs?v=1';
+import {responsibilitySummary,responsibilityActivities} from './r4-activities.mjs?v=portal-i18n-1';
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
 const paths={people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',swords:'m3 3 12 12m-2-5 5 5m-5 5 5-5M3 3l1 6 3-2 2-3ZM21 3 9 15m2-5-5 5m5 5-5-5m15-12-1 6-3-2-2-3Z',train:'M6 17h12V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2ZM6 9h12M9 13h.01M15 13h.01M9 17l-3 4m9-4 3 4M8 20h8',book:'M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-4-2-7-1-10 1Zm0 0v16',shield:'m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Zm-4 9 3 3 5-6'};
 function icon(name){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[name]||paths.book);svg.append(path);const wrap=el('span',undefined,'responsibility-desk-icon');wrap.append(svg);return wrap;}

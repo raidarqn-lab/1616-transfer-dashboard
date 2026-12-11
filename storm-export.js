@@ -1,4 +1,4 @@
-import {esc} from './storm-core.js?v=compact3-20261023';
+import {esc} from './storm-core.js?v=portal-i18n-1';
 
 // Stable building numbers, with badges in clear terrain below the map's labels.
 // Coordinates refer to the original 1610 × 978 map, not the scaled canvas.
