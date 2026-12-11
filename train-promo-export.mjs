@@ -9,15 +9,17 @@ export function buildTrainPromo({week,published,players=[]},language='en'){
  const names=new Map(players.map(player=>[String(player.key),player.name]));
  const rows=normalizeTrainRows(published.rows);
  const conductor=row=>row.playerKey&&row.trainType!=='purchased'?String(names.get(String(row.playerKey))||row.name||row.currentName||''):null;
- return {week,language:Object.hasOwn(HUB_LANGUAGES,language)?language:'en',days:Array.from({length:7},(_,day)=>({
-  date:new Date(+start+day*86400000).toISOString().slice(0,10),
-  awards:conductor(rows.find(row=>row.day===day&&row.slot===1)),
-  rotation:conductor(rows.find(row=>row.day===day&&row.slot===2)),
-  goldenHammer:day===0
- }))};
+ const details=(row,slot,day)=>conductor(row)?{
+  title:String(row.award|| (slot===1?'Alliance Awards Train':day===0?'Golden Hammer Award':'Alliance Rotation')).trim(),
+  reason:String(row.reason|| (slot===2?(day===0?'Selected by leadership.':'Regular member rotation turn.'):'')).trim()
+ }:{title:'',reason:''};
+ return {week,language:Object.hasOwn(HUB_LANGUAGES,language)?language:'en',days:Array.from({length:7},(_,day)=>{
+  const awards=rows.find(row=>row.day===day&&row.slot===1),rotation=rows.find(row=>row.day===day&&row.slot===2),a=details(awards,1,day),r=details(rotation,2,day);
+  return {date:new Date(+start+day*86400000).toISOString().slice(0,10),awards:conductor(awards),rotation:conductor(rotation),awardsTitle:a.title,awardsReason:a.reason,rotationTitle:r.title,rotationReason:r.reason,goldenHammer:day===0};
+ })};
 }
 
-const palette={paper:'#FFF8E8',ink:'#07565B',muted:'#59716B',line:'#D9DFD2',gold:'#AF7A22'};
+const palette={paper:'#FFF8E8',ink:'#07565B',muted:'#566865',line:'#D8DFD5',gold:'#8C601A',tint:'#EDF1E8'};
 const fontFamily='"Source Sans 3", "Noto Sans Arabic", "Noto Sans KR", system-ui, sans-serif';
 const segments=value=>typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(value)].map(part=>part.segment):Array.from(value);
 function wrap(ctx,value,width){
@@ -31,47 +33,47 @@ function wrap(ctx,value,width){
 }
 export function renderTrainPromo(promo,{translate=value=>value,createCanvas=()=>document.createElement('canvas')}={}){
  const canvas=createCanvas(),ctx=canvas.getContext('2d');if(!ctx)throw Error('Image export is unavailable in this browser.');
- const W=1080,pad=72,width=W-pad*2,gap=56,columnWidth=(width-gap)/2,rtl=promo.language==='ar',edge=rtl?W-pad:pad,align=rtl?'right':'left';
+ const W=1440,pad=64,gap=38,dayWidth=224,contentWidth=W-pad*2,columnWidth=(contentWidth-dayWidth-gap*2)/2;
+ const rtl=promo.language==='ar',align=rtl?'right':'left',edge=offset=>rtl?W-pad-offset:pad+offset;
  const font=(size,weight=400)=>`${weight} ${size}px ${fontFamily}`;
- const layout=(value,size,maxWidth)=>{ctx.font=font(size,600);return wrap(ctx,value,maxWidth);};
- const columns=[{key:'awards',label:translate('Alliance Awards Train')},{key:'rotation',label:translate('Alliance Rotation Train')}].map((column,i)=>({...column,x:rtl?W-pad-i*(columnWidth+gap):pad+i*(columnWidth+gap),lines:layout(column.label,30,columnWidth)}));
- const title=layout(translate('Weekly train schedule'),54,width),headerTop=230+title.length*64;
- const top=headerTop+Math.max(...columns.map(column=>column.lines.length))*36+24;
- const rowNames=promo.days.map(day=>columns.map(column=>{
-  const value=day[column.key]||translate('To be announced');let size=38,lines=layout(value,size,columnWidth);
-  while(lines.length>2&&size>28){size-=2;lines=layout(value,size,columnWidth);}return {value,size,lines};
- }));
- const hammer=layout(translate('Golden Hammer Award'),22,columnWidth-32);
- const heights=rowNames.map((names,i)=>Math.max(132,72+Math.max(...names.map(name=>name.lines.length*(name.size+8)))+(i===0?hammer.length*28+12:0)));
- const H=top+heights.reduce((a,b)=>a+b,0)+100;
- canvas.width=W;canvas.height=H;
- ctx.fillStyle=palette.paper;ctx.fillRect(0,0,W,H);
- const text=(value,x,y,size=24,color=palette.ink,weight=400,direction=rtl?'rtl':'ltr')=>{ctx.font=font(size,weight);ctx.fillStyle=color;ctx.direction=direction;ctx.textAlign=align;ctx.fillText(value,x,y);};
- const rule=y=>{ctx.strokeStyle=palette.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();};
- text('NOVA SAPPHIRE / 1616',edge,80,24,palette.ink,600,'ltr');
- ctx.fillStyle=palette.gold;ctx.fillRect(rtl?W-pad-44:pad,104,44,4);
- title.forEach((line,i)=>text(line,edge,171+i*64,54,palette.ink,600));
+ const block=(value,size,width,weight=400)=>{ctx.font=font(size,weight);return {value:String(value),size,weight,lines:wrap(ctx,value,width),leading:Math.ceil(size*1.3)};};
+ const height=b=>b.lines.length*b.leading;
+ const name=value=>{let b=block(value||translate('To be announced'),34,columnWidth,700);while(b.lines.length>2&&b.size>28)b=block(b.value,b.size-2,columnWidth,700);return b;};
+ const directions=value=>/^[^A-Za-z\p{Script=Hangul}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(value)?'rtl':'ltr';
+ const columns=[{key:'awards',label:'Alliance Awards Train',description:'Performance awards, special recognition, and R4 turns.'},{key:'rotation',label:'Alliance Rotation Train',description:'Monday: Golden Hammer, chosen by leadership. Tuesday–Sunday: regular member turns.'}];
+ const title=block(translate('Your week on the rails.'),64,contentWidth,700),heroHeight=150+height(title)+70;
+ const introWidth=(contentWidth-gap)/2,intros=columns.map(c=>({title:block(translate(c.label),29,introWidth,700),description:block(translate(c.description),23,introWidth)}));
+ const introHeight=56+Math.max(...intros.map(i=>height(i.title)+12+height(i.description)))+32;
+ const headings=[block(translate('Day / date'),24,dayWidth,700),...columns.map(c=>block(translate(c.label),24,columnWidth,700))];
+ const headerHeight=Math.max(...headings.map(height))+36,tableY=heroHeight+introHeight;
  const date=value=>new Date(value+'T00:00:00Z');
- const dates=new Intl.DateTimeFormat(promo.language,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
- const range=dates.formatRange?dates.formatRange(date(promo.week),date(promo.days[6].date)):dates.format(date(promo.week))+' – '+dates.format(date(promo.days[6].date));
- text(range,edge,headerTop-48,27,palette.muted);
- columns.forEach(column=>column.lines.forEach((line,i)=>text(line,column.x,headerTop+i*36,30,palette.ink,600)));
- let y=top;
- promo.days.forEach((day,i)=>{
-  rule(y);const dayName=new Intl.DateTimeFormat(promo.language,{weekday:'long',timeZone:'UTC'}).format(date(day.date));
-  text(dayName,edge,y+34,25,palette.muted,600);
-  rowNames[i].forEach((name,j)=>{
-   const nameDirection=/^[^A-Za-z\p{Script=Hangul}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(name.value)?'rtl':'ltr';
-   name.lines.forEach((line,index)=>text(line,columns[j].x,y+82+index*(name.size+8),name.size,palette.ink,600,nameDirection));
-  });
-  if(day.goldenHammer){
-   const x=columns[1].x,sign=rtl?-1:1,name=rowNames[i][1],labelY=y+82+(name.lines.length-1)*(name.size+8)+34;
-   hammer.forEach((line,index)=>text(line,x+sign*32,labelY+index*28,22,palette.gold,600));
-   ctx.save();ctx.translate(x+sign*10,labelY-9);ctx.rotate(-.45);ctx.fillStyle=palette.gold;ctx.fillRect(-3,-1,6,19);ctx.fillRect(-12,-10,24,10);ctx.restore();
-  }
-  y+=heights[i];
+ const weekday=new Intl.DateTimeFormat(promo.language,{weekday:'long',timeZone:'UTC'}),shortDate=new Intl.DateTimeFormat(promo.language,{day:'2-digit',month:'short',timeZone:'UTC'});
+ const rows=promo.days.map(day=>{
+  const dayName=block(weekday.format(date(day.date)),34,dayWidth,700),dayDate=block(shortDate.format(date(day.date)),22,dayWidth);
+  const cells=columns.map(c=>({name:name(day[c.key]),title:block(translate(day[c.key+'Title']),24,columnWidth,600),reason:block(translate(day[c.key+'Reason']),23,columnWidth)}));
+  return {dayName,dayDate,cells,height:Math.max(height(dayName)+8+height(dayDate),...cells.map(c=>height(c.name)+(c.title.value?12+height(c.title):0)+(c.reason.value?6+height(c.reason):0)))+56};
  });
- rule(y);text('JOIN1616.COM',edge,y+49,20,palette.muted,600,'ltr');
+ const H=tableY+headerHeight+rows.reduce((sum,row)=>sum+row.height,0)+102;
+ canvas.width=W;canvas.height=H;ctx.fillStyle=palette.paper;ctx.fillRect(0,0,W,H);
+ const draw=(b,x,y,color=palette.ink,direction=rtl?'rtl':'ltr')=>{ctx.font=font(b.size,b.weight);ctx.fillStyle=color;ctx.direction=direction;ctx.textAlign=align;ctx.textBaseline='top';b.lines.forEach((line,i)=>ctx.fillText(line,x,y+i*b.leading));};
+ const rule=y=>{ctx.strokeStyle=palette.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();};
+ ctx.fillStyle=palette.ink;ctx.fillRect(0,0,W,heroHeight);
+ draw(block('NOVA SAPPHIRE / 1616',22,contentWidth,600),edge(0),48,palette.paper,'ltr');
+ draw(title,edge(0),115,palette.paper);
+ const dates=new Intl.DateTimeFormat(promo.language,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ const range=dates.formatRange?dates.formatRange(date(promo.week),date(promo.days[6].date)):dates.format(date(promo.week))+' – '+dates.format(date(promo.days[6].date));
+ draw(block(range,26,contentWidth),edge(0),127+height(title),palette.paper);
+ intros.forEach((intro,i)=>{const x=edge(i*(introWidth+gap));draw(intro.title,x,heroHeight+38);draw(intro.description,x,heroHeight+50+height(intro.title),palette.muted);});
+ ctx.fillStyle=palette.tint;ctx.fillRect(pad-20,tableY,contentWidth+40,headerHeight);ctx.fillStyle=palette.ink;ctx.fillRect(pad-20,tableY,contentWidth+40,4);
+ const offsets=[0,dayWidth+gap,dayWidth+gap+columnWidth+gap];
+ headings.forEach((heading,i)=>draw(heading,edge(offsets[i]),tableY+18,i===2?palette.gold:palette.ink));
+ let y=tableY+headerHeight;
+ rows.forEach(row=>{
+  draw(row.dayName,edge(0),y+28);draw(row.dayDate,edge(0),y+36+height(row.dayName),palette.muted);
+  row.cells.forEach((cell,i)=>{const x=edge(offsets[i+1]);let cellY=y+28;draw(cell.name,x,cellY,palette.ink,directions(cell.name.value));cellY+=height(cell.name);if(cell.title.value){cellY+=12;draw(cell.title,x,cellY,i===1?palette.gold:palette.ink);cellY+=height(cell.title);}if(cell.reason.value)draw(cell.reason,x,cellY+6,palette.muted);});
+  y+=row.height;rule(y);
+ });
+ draw(block('JOIN1616.COM',20,contentWidth,600),edge(0),y+35,palette.muted,'ltr');
  return canvas;
 }
 
@@ -83,7 +85,7 @@ export async function openTrainPromo(input,{language='en',translate=value=>value
  const url=URL.createObjectURL(blob),dialog=document.createElement('dialog');dialog.className='train-publish-review train-promo-preview';
  const heading=document.createElement('h2');heading.id='train-promo-title';heading.textContent='Weekly train promo';dialog.setAttribute('aria-labelledby',heading.id);
  const note=document.createElement('p');note.textContent='Both published trains · image uses your hub language.';
- const image=document.createElement('img');image.src=url;image.width=canvas.width;image.height=canvas.height;image.setAttribute('translate','no');image.alt=promo.days.map(day=>new Intl.DateTimeFormat(promo.language,{weekday:'long',timeZone:'UTC'}).format(new Date(day.date+'T00:00:00Z'))+': '+translate('Alliance Awards Train')+' — '+(day.awards||translate('To be announced'))+'; '+translate('Alliance Rotation Train')+' — '+(day.rotation||translate('To be announced'))).join('; ');
+ const image=document.createElement('img');image.src=url;image.width=canvas.width;image.height=canvas.height;image.setAttribute('translate','no');image.alt=promo.days.map(day=>new Intl.DateTimeFormat(promo.language,{weekday:'long',timeZone:'UTC'}).format(new Date(day.date+'T00:00:00Z'))+': '+translate('Alliance Awards Train')+' — '+(day.awards||translate('To be announced'))+' — '+translate(day.awardsTitle)+'; '+translate(day.awardsReason)+'; '+translate('Alliance Rotation Train')+' — '+(day.rotation||translate('To be announced'))+' — '+translate(day.rotationTitle)+'; '+translate(day.rotationReason)).join('; ');
  const footer=document.createElement('footer'),close=document.createElement('button'),download=document.createElement('a');
  close.type='button';close.textContent='Close';close.onclick=()=>dialog.close();download.className='train-promo-download';download.textContent='Download PNG';download.href=url;download.download=`NvSP-Trains-${promo.week}-${promo.language}.png`;
  footer.append(close,download);dialog.append(heading,note,image,footer);document.body.append(dialog);

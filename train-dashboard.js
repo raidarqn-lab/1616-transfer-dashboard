@@ -7,7 +7,7 @@ import {buildTrainMessage} from './train-messages.mjs?v=golden-hammer-1';
 import {renderTrainHistory} from './train-history.js?v=portal-theme-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=1';
 import {createTrainTour} from './train-tour.mjs?v=2';
-import {openTrainPromo} from './train-promo-export.mjs?v=2';
+import {openTrainPromo} from './train-promo-export.mjs?v=3';
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 // Decorative icons accompany the visible award names; selection remains text-based.
