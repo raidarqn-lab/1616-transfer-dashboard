@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {AWARDS_PLAN,awardSuggestion} from '../train-awards-plan.mjs';
+import {AWARDS_PLAN,awardSuggestion,fillPerformanceAwards} from '../train-awards-plan.mjs';
+import {normalizeTrainRows} from '../train-schedule.mjs';
 
 const player=(key,extra={})=>({key,name:key,rank:'R3',...extra});
 
@@ -10,7 +11,7 @@ test('the immutable seven-day Awards plan follows the agreed weekly categories',
   [4,'Alliance Standout'],[5,'R4 Rotation'],[6,'R4 Rotation']
  ]);
  assert.ok(Object.isFrozen(AWARDS_PLAN));assert.ok(AWARDS_PLAN.every(Object.isFrozen));
- assert.match(AWARDS_PLAN[0].description,/previous week/);assert.match(AWARDS_PLAN[1].description,/previous week/);
+ assert.match(AWARDS_PLAN[0].description,/previous.week/);assert.match(AWARDS_PLAN[1].description,/previous week/);
 });
 
 test('Monday selects highest VS rather than closest to 43.2M and Tuesday top donations',()=>{
@@ -69,4 +70,44 @@ test('standout and dice-roll days remain manual and suggestions never mutate can
  for(const day of [0,1,5,6])awardSuggestion(players,day);
  assert.deepEqual(players,original);
  for(const day of [0,1,5,6])assert.deepEqual(awardSuggestion([],day),{player:null,tied:false});
+});
+
+test('performance autofill skips recent Awards conductors and takes the next score in each metric',()=>{
+ const players=[player('first',{vs:100,donations:500}),player('next-vs',{vs:90,donations:100}),player('next-donations',{vs:80,donations:400})];
+ const history=[{slot:1,playerKey:'first',date:'2026-12-02',status:'completed'}];
+ const rows=normalizeTrainRows([]),before=structuredClone(rows);
+ const result=fillPerformanceAwards(rows,{players,history,week:'2026-12-14'});
+ assert.equal(result.rows[0].playerKey,'next-vs');assert.equal(result.rows[2].playerKey,'next-donations');assert.equal(result.filled,2);
+ assert.match(result.rows[0].reason,/90 VS points · 2026-12-07 to 2026-12-13/);
+ assert.match(result.rows[2].reason,/400 donation points/);assert.deepEqual(rows,before);
+});
+test('exactly 14 days is eligible, and Rotation or VIP appearances do not start the Awards cooldown',()=>{
+ const players=[player('winner',{vs:100,donations:100}),player('second',{vs:90,donations:90})];
+ for(const event of [{slot:1,date:'2026-11-30',playerKey:'winner'},{slot:2,date:'2026-12-13',playerKey:'winner'},{slot:1,date:'2026-12-13',playerKey:'else',vipPlayerKey:'winner'}]){
+  const result=fillPerformanceAwards(normalizeTrainRows([]),{players,history:[{...event,status:'completed'}],week:'2026-12-14'});
+  assert.equal(result.rows[0].playerKey,'winner');assert.equal(result.rows[2].playerKey,'second');
+ }
+});
+test('autofill respects existing assignments, restricted R4 turns and tied or missing data',()=>{
+ const rows=normalizeTrainRows([{day:0,slot:1,playerKey:'manual',reason:'Keep this choice'}]);
+ const players=[player('vip',{rank:'R4',donations:1000}),player('one',{donations:100}),player('two',{donations:100})];
+ const result=fillPerformanceAwards(rows,{players,week:'2026-12-14',r4AwardsOnlyKeys:['vip']});
+ assert.equal(result.rows[0].playerKey,'manual');assert.equal(result.rows[0].reason,'Keep this choice');assert.equal(result.rows[2].playerKey,'');assert.match(result.notes[0],/tied/);
+ const empty=fillPerformanceAwards(normalizeTrainRows([]),{players:[],week:'2026-12-14'});assert.equal(empty.filled,0);assert.equal(empty.notes.length,2);
+});
+
+test('Save Weeks require 7.2M each day, then choose the least overspending after cooldowns',()=>{
+ const days=values=>Object.fromEntries(values.map((value,i)=>['2026-12-'+String(7+i).padStart(2,'0'),value]));
+ const players=[
+  player('below',{vs:43200000,vsDays:days([7100000,7300000,7200000,7200000,7200000,7200000])}),
+  player('weekly-only',{vs:43200000}),
+  player('recent-perfect',{vs:43200000,vsDays:days(Array(6).fill(7200000))}),
+  player('disciplined',{vs:43800000,vsDays:days(Array(6).fill(7300000))}),
+  player('spender',{vs:60000000,vsDays:days(Array(6).fill(10000000))})
+ ];
+ const context={players,history:[{slot:1,playerKey:'recent-perfect',date:'2026-12-10',status:'completed'}],week:'2026-12-14'};
+ const saving=fillPerformanceAwards(normalizeTrainRows([]),{...context,mode:'hold'});
+ assert.equal(saving.rows[0].playerKey,'disciplined');assert.equal(saving.rows[0].award,'Save Week VS');assert.match(saving.rows[0].reason,/43,800,000/);
+ const win=fillPerformanceAwards(normalizeTrainRows([]),{...context,mode:'win'});assert.equal(win.rows[0].playerKey,'spender');
+ const tie=awardSuggestion([players[3],{...players[3],key:'same'}],0,{mode:'hold',week:'2026-12-14'});assert.equal(tie.tied,true);
 });

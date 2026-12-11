@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {normalizeTrainRows} from '../train-schedule.mjs';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite();
+try {
+ await db.exec(`create role anon;create role authenticated;create role service_role;
+ create schema nova_evidence_private;create schema transfer_private;
+ create table nova_evidence_private.train_weeks(week date primary key,revision int,draft jsonb,published jsonb,author text,updated_at timestamptz default now());
+ create table nova_evidence_private.train_settings(id boolean primary key,cooldown_days int,revision int);
+ insert into nova_evidence_private.train_settings values(true,14,1);
+ create table nova_evidence_private.train_audit(id serial,week date,author text,operation text,details jsonb);
+ create table nova_evidence_private.hub_staff(email text,role text,alliances jsonb,status text);
+ insert into nova_evidence_private.hub_staff values ('owner@test.invalid','master','[]','active'),('r4@test.invalid','r4','["NvSP"]','active'),('other@test.invalid','r4','["Other"]','active'),('revoked@test.invalid','r4','["NvSP"]','revoked');
+ create table nova_evidence_private.member_links(account_id uuid,active boolean);
+ create table nova_evidence_private.admin_identities(email text,display_name text);
+ create table transfer_private.portal_records(kind text,key text,payload jsonb);
+ insert into transfer_private.portal_records values
+ ('players','r4','{"name":"Leader","alliance":"NvSP","allianceRank":"R4"}'),
+ ('players','member','{"name":"Member","alliance":"NvSP","allianceRank":"R3"}'),
+ ('players','other','{"name":"Other VIP","alliance":"NvSP","allianceRank":"R3"}'),
+ ('players','gone','{"name":"Former member","alliance":"Other","allianceRank":"R3"}'),
+ ('players','merged','{"name":"Merged member","alliance":"NvSP","merged":true}');
+ create table nova_evidence_private.published_scores(id serial,player_key text,metric text,period_type text,period_start date,score numeric,published_at timestamptz,batch_id int,alliance text default 'NvSP',server text default '1616');
+ create table nova_evidence_private.batches(id int,state text,notes jsonb);
+ create function transfer_private.nova_portal_reviewer(text) returns boolean language sql as $$select false$$;
+ create function nova_evidence_private.is_current_nvsp(p jsonb) returns boolean language sql as $$select lower(p->>'alliance')='nvsp' and coalesce(p->>'deleted','false')<>'true' and coalesce(p->>'merged','false')<>'true'$$;
+ `);
+ await db.exec(await fs.readFile(new URL('./fixtures/train-store-before.sql',import.meta.url),'utf8'));
+ await db.exec(`create function nova_evidence_private.train_combined_history(as_of date) returns setof jsonb language sql as $$select x||jsonb_build_object('week',w.week,'date',w.week+(x->>'day')::int) from nova_evidence_private.train_weeks w cross join lateral jsonb_array_elements(nova_evidence_private.train_effective(w.published,w.week,as_of)->'rows') x where w.published is not null and nullif(x->>'playerKey','') is not null$$;
+ revoke all on function public.nova_train_store(text,jsonb) from public;grant execute on function public.nova_train_store(text,jsonb) to service_role;`);
+ const migration=await fs.readFile(new URL('../supabase/migrations/20261211001053_train_rotation_vip.sql',import.meta.url),'utf8');
+ await db.exec(migration);await db.exec(migration);
+ const call=async(action,args={})=>(await db.query('select public.nova_train_store($1,$2) result',[action,JSON.stringify({staffEmail:'r4@test.invalid',week:'2099-12-07',...args})])).rows[0].result;
+ for(const staffEmail of ['unknown@test.invalid','other@test.invalid','revoked@test.invalid'])await assert.rejects(call('train-load',{staffEmail}),/Access denied/);
+ await db.exec(`insert into nova_evidence_private.batches values(1,'approved','{}');
+ insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id) values
+ ('member','vs','week','2099-11-30',500,'2099-12-06',1),('member','vs','week','2099-11-30',1500,'2099-12-07',1),
+ ('member','donations','week','2099-11-30',1000,'2099-12-06',1),('member','vs','week','2099-12-07',999999,'2099-12-08',1);
+ insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id)
+ select 'other','vs','day',date '2099-11-30'+n,100,'2099-12-06'::timestamptz,1 from generate_series(0,5) n;`);
+ const initial=await call('train-load');assert.equal(initial.vipSupported,true);assert.equal(initial.canConfigure,false);assert.equal(initial.players.length,3);assert.equal(initial.players.find(p=>p.key==='member').vs,1500);assert.equal(initial.players.find(p=>p.key==='member').donations,1000);assert.equal(initial.players.find(p=>p.key==='other').vs,600);
+ await assert.rejects(call('train-save',{settings:{revision:1,cooldownDays:14,defaultVipPlayerKey:'r4'}}),/Only the portal owner/);
+ await assert.rejects(call('train-save',{staffEmail:'owner@test.invalid',settings:{revision:1,cooldownDays:14,defaultVipPlayerKey:'gone'}}),/current NvSP/);
+ const settings=await call('train-save',{staffEmail:'owner@test.invalid',settings:{revision:1,cooldownDays:14,defaultVipPlayerKey:'r4'}});
+ assert.equal(settings.defaultVipPlayerKey,'r4');assert.equal(settings.settingsRevision,2);
+ await assert.rejects(call('train-save',{staffEmail:'owner@test.invalid',settings:{revision:1,cooldownDays:14}}),/Reload settings/);
+ let draft={schemaVersion:2,mode:'manual',rows:normalizeTrainRows([{day:0,slot:2,playerKey:'member',reason:'Rotation'}])};
+ let saved=await call('train-save',{revision:0,draft});
+ assert.ok(saved.draft.rows.every(r=>r.vipPlayerKey==='r4'&&r.vipName==='Leader'));
+ assert.equal((await call('member-trains')).length,0);
+ await assert.rejects(call('train-save',{revision:0,draft}),/Another leader/);
+ draft=saved.draft;draft.rows[0].vipPlayerKey='other';draft.rows[1].vipPlayerKey='';
+ saved=await call('train-save',{revision:1,draft});
+ const oldClient=structuredClone(saved.draft);oldClient.rows.forEach(r=>{delete r.vipPlayerKey;delete r.vipName;});
+ saved=await call('train-publish',{revision:2,draft:oldClient});
+ assert.equal(saved.draft.rows[0].vipPlayerKey,'other');assert.equal(saved.draft.rows[1].vipPlayerKey,'');assert.equal(saved.draft.rows[2].vipPlayerKey,'r4');
+ const memberView=await call('member-trains');assert.equal(memberView[0].rows[0].vipName,'Other VIP');
+ const bad=structuredClone(saved.draft);bad.rows[1].playerKey='r4';
+ await assert.rejects(call('train-save',{revision:3,draft:bad}),/R4s cannot conduct/);
+ bad.rows[1].playerKey='gone';await assert.rejects(call('train-save',{revision:3,draft:bad}),/active NvSP/);
+ bad.rows[1].playerKey='member';bad.rows[1].vipPlayerKey='gone';await assert.rejects(call('train-save',{revision:3,draft:bad}),/current NvSP/);
+ bad.rows[1].vipPlayerKey='r4';bad.rows[1].status='completed';await assert.rejects(call('train-save',{revision:3,draft:bad}),/Future trains/);
+ await db.exec(`update nova_evidence_private.train_settings set r4_awards_only_keys='["r4"]'`);
+ const restricted={schemaVersion:2,mode:'manual',rows:normalizeTrainRows([{day:0,slot:1,playerKey:'r4',reason:'Performance award'}])};
+ await assert.rejects(call('train-save',{week:'2099-12-14',revision:0,draft:restricted}),/weekend R4 Awards rotation/);
+ // An R4 may conduct the Awards rotation while remaining VIP on both trains.
+ const weekend={schemaVersion:2,mode:'manual',rows:normalizeTrainRows([{day:5,slot:1,playerKey:'r4',reason:'R4 rotation'}])};
+ await call('train-publish',{week:'2099-12-14',revision:0,draft:weekend});
+ await db.exec(`update transfer_private.portal_records set payload=jsonb_set(payload,'{allianceRank}','"R3"') where key='r4'`);
+ const former=structuredClone(saved.draft);former.rows[1].playerKey='r4';
+ await call('train-save',{revision:3,draft:former});
+ await db.exec(`update transfer_private.portal_records set payload=jsonb_set(payload,'{allianceRank}','"R4"') where key='r4'`);
+ // Preserve a supplied past published R4 assignment, but reject newly assigned R4s.
+ const past=structuredClone(former);
+ await db.query("insert into nova_evidence_private.train_weeks(week,revision,draft,published) values('2020-12-07',1,$1,$1)",[JSON.stringify(past)]);
+ await call('train-save',{week:'2020-12-07',revision:1,draft:past});
+ const changedPast=structuredClone(past);changedPast.rows[3].playerKey='r4';
+ await assert.rejects(call('train-save',{week:'2020-12-07',revision:2,draft:changedPast}),/R4s cannot conduct/);
+ // Daily donation totals require all seven days; partial weeks must stay unknown.
+ await db.exec(`insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id)
+ select 'other','donations','day',date '2099-11-30'+n,5000,'2099-12-06'::timestamptz,1 from generate_series(0,5) n;`);
+ assert.equal((await call('train-load')).players.find(p=>p.key==='other').donations,null);
+ await db.exec(`insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id) values('other','donations','day','2099-12-06',5000,'2099-12-06',1);`);
+ assert.equal((await call('train-load')).players.find(p=>p.key==='other').donations,35000);
+ // A high weekly total cannot mask an individual day below the Save Week minimum.
+ const saving={schemaVersion:2,mode:'hold',rows:normalizeTrainRows([{day:0,slot:1,playerKey:'member',reason:'Save Week'}])};
+ await assert.rejects(call('train-publish',{week:'2099-12-21',revision:0,draft:saving}),/each of the six/);
+ await db.exec(`insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id)
+ select 'member','vs','day',date '2099-12-14'+n,case when n=0 then 7199999 else 10000000 end,'2099-12-20'::timestamptz,1 from generate_series(0,5) n;`);
+ await assert.rejects(call('train-publish',{week:'2099-12-21',revision:0,draft:saving}),/each of the six/);
+ await db.exec(`update nova_evidence_private.published_scores set score=7200000 where player_key='member' and metric='vs' and period_type='day' and period_start='2099-12-14'`);
+ await call('train-publish',{week:'2099-12-21',revision:0,draft:saving});
+ const acl=(await db.query("select has_function_privilege('anon','public.nova_train_store(text,jsonb)','execute') a,has_function_privilege('service_role','public.nova_train_store(text,jsonb)','execute') s,has_function_privilege('authenticated','nova_evidence_private.train_with_vips(jsonb,jsonb,boolean)','execute') h")).rows[0];
+ assert.deepEqual(acl,{a:false,s:true,h:false});
+ console.log('PASS: idempotent migration, permissions, current roster, R4 exclusion/re-entry, past assignment preservation, VIP defaults/overrides/legacy saves, draft privacy, publishing, revisions and future attendance.');
+} finally {await db.close();}

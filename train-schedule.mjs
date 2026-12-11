@@ -2,7 +2,7 @@ import {AWARDS_PLAN} from './train-awards-plan.mjs?v=20261207';
 export const TRAIN_DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const awards = AWARDS_PLAN.map(rule=>rule.award);
 export const trainKey = row => `${row.day}-${row.slot ?? 1}`;
-export const trainLabel = row => (row.slot ?? 1) === 1 ? 'Alliance Train - Awards' : 'Alliance Train - Rotation';
+export const trainLabel = row => (row.slot ?? 1) === 1 ? 'Awards Train' : 'Alliance Rotation Train';
 export const trainRowLabel = row => `${TRAIN_DAYS[row.day]} · ${trainLabel(row)}`;
 
 // Legacy assignments always become Train 1; never clone a winner into Train 2.
