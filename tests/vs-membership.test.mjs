@@ -25,3 +25,8 @@ test('return observations are recorded only when a previous move exists',()=>{
  assert.equal(detectAllianceMoves([player],[{...fresh,alliance:'NvSP'}],'NvSP',1616,[],now).length,0);
  assert.equal(detectAllianceMoves([player],[{...fresh,alliance:'NvSP'}],'NvSP',1616,[{uid:'123'}],now)[0].destination,'NvSP');
 });
+
+test('a Sunday departure before the score week labels every day without adding scores',()=>{
+ const note={events:[{date:'2026-12-06',destination:'B14K',confirmed:true}]};
+ for(const day of ['2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12'])assert.equal(movementLabel(movementForDay(note,day),'NvSP'),'Moved to B14K');
+});

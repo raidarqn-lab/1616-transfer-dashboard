@@ -31,7 +31,9 @@ begin
    if coalesce(uid_,'')!~'^[0-9]{1,30}$' then raise exception 'A stable player ID is required';end if;
    select payload->>'name' into name_ from transfer_private.portal_records where kind='players' and key=k and coalesce(nullif(payload->>'sourceUid',''),key)=uid_ and coalesce(payload->>'deleted','false')<>'true' and nullif(payload->>'mergedInto','') is null;
    if name_ is null then raise exception 'Player identity changed; reload the roster';end if;
-   if not exists(select 1 from nova_evidence_private.published_scores s join nova_evidence_private.batches b on b.id=s.batch_id where s.player_key=k and s.metric='vs' and s.score>=0 and lower(s.alliance)=lower(team) and s.server=sv::text and s.period_start between w and w+6 and (b.state='approved' or (b.state='pending_review' and b.notes->>'autoScoreSync'='1')))
+   -- vs_existing_move_review_v1: an already-authorized weekly record stays reviewable after a membership update.
+   if not exists(select 1 from nova_evidence_private.vs_membership_notes move where move.week=w and move.alliance=team and move.server=sv and move.uid=uid_ and move.player_key=k)
+    and not exists(select 1 from nova_evidence_private.published_scores s join nova_evidence_private.batches b on b.id=s.batch_id where s.player_key=k and s.metric='vs' and s.score>=0 and lower(s.alliance)=lower(team) and s.server=sv::text and s.period_start between w and w+6 and (b.state='approved' or (b.state='pending_review' and b.notes->>'autoScoreSync'='1')))
     and not (team='NvSP' and exists(select 1 from transfer_private.portal_records p where p.kind='players' and p.key=k and (regexp_replace(lower(coalesce(p.payload->>'alliance','')),'[^a-z0-9]','','g') in ('nvsp','novasapphire','nvspnovasapphire') or exists(select 1 from jsonb_array_elements(coalesce(p.payload->'membershipEvents','[]')) e where e->>'alliance'='NvSP' and e->>'date' between w::text and (w+6)::text))))
     and not exists(select 1 from jsonb_array_elements(nova_evidence_private.vs_opponent_result(w)->'members') p where p->>'uid'=uid_ and team<>'NvSP')
     then raise exception 'Player is not a participant in this VS week';end if;
@@ -51,7 +53,7 @@ begin
     if old.week is null or coalesce((args->>'revision')::bigint,-1)<>old.revision then raise exception 'Another leader updated this move; reload before saving';end if;
     effective:=(item->>'date')::date;
     if (jsonb_array_length(events_)>1 and effective<(events_->(jsonb_array_length(events_)-2)->>'date')::date) then raise exception 'Move date must not precede the previous recorded move';end if;
-    if effective is null or effective<w or effective>w+6 or effective>day_ or dest is null then raise exception 'Enter the alliance and a move date within this week';end if;
+    if effective is null or effective>w+6 or effective>day_ or dest is null then raise exception 'Enter the alliance and a move date on or before the end of this week';end if;
     event_:=latest||jsonb_build_object('date',effective,'destination',dest,'destinationServer',dest_server,'confirmed',true,'source','Leader confirmed');
     events_:=jsonb_set(events_,array[(jsonb_array_length(events_)-1)::text],event_);
    end if;

@@ -1,4 +1,4 @@
-import {markMovementCell} from './vs-membership.mjs?v=1';
+import {markMovementCell} from './vs-membership.mjs?v=2';
 import {rosterIdentity} from './roster-photo.mjs?v=1';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 const score=v=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);
