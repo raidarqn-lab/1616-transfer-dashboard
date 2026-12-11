@@ -15323,5 +15323,53 @@
   "Preview both published trains as a PNG.": [
     "train-promo-export.mjs",
     "train-dashboard.js"
+  ],
+  "Your week on the rails.": [
+    "train-promo-export.mjs"
+  ],
+  "Day / date": [
+    "train-promo-export.mjs"
+  ],
+  "Performance awards, special recognition, and R4 turns.": [
+    "train-promo-export.mjs"
+  ],
+  "Monday: Golden Hammer, chosen by leadership. Tuesday–Sunday: regular member turns.": [
+    "train-promo-export.mjs"
+  ],
+  "Selected by leadership.": [
+    "train-promo-export.mjs"
+  ],
+  "Regular member rotation turn.": [
+    "train-promo-export.mjs"
+  ],
+  "Top VS recognition.": [
+    "train-promo-export.mjs"
+  ],
+  "Top Donations recognition.": [
+    "train-promo-export.mjs"
+  ],
+  "Warzone": [
+    "train-promo-export.mjs"
+  ],
+  "Warzone recognition.": [
+    "train-promo-export.mjs"
+  ],
+  "Warzone runner up": [
+    "train-promo-export.mjs"
+  ],
+  "Warzone runner up recognition.": [
+    "train-promo-export.mjs"
+  ],
+  "Dice": [
+    "train-promo-export.mjs"
+  ],
+  "Dice win": [
+    "train-promo-export.mjs"
+  ],
+  "R4 recognition.": [
+    "train-promo-export.mjs"
+  ],
+  "Golden Hammer Award · selected by leadership.": [
+    "train-promo-export.mjs"
   ]
 }
