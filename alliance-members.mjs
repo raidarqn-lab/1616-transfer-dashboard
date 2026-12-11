@@ -3,7 +3,7 @@ import {rosterPassportCurrent,couponCount} from './coupon-data.mjs?v=1';
 import {rosterProfession,renderRosterProfession,appendProfessionLegend} from './roster-profession.mjs?v=4';
 import {renderRosterSquad,rosterSquadLegend} from './roster-squads.mjs?v=1';
 import {configureAbsences,createAbsenceControl} from './member-absences.mjs?v=self-absence-2';
-import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=review-3';
+import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=snapshot-4';
 import {isR3Plus, r3PlusBadge, loadR3Plus, saveR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 // Membership comes from the portal's recorded alliance, never a VS participation row.
 export function currentMembers(players) {

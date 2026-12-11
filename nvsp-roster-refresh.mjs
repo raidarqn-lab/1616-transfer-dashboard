@@ -1,4 +1,4 @@
-import {parseRoster,enrichRoster,rosterBookmark,SNAPSHOT_URL} from './nvsp-roster-import.mjs?v=photos-2';
+import {parseRoster,enrichRoster,rosterBookmark,SNAPSHOT_URL} from './nvsp-roster-import.mjs?v=snapshot-3';
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 const labels={name:'Game Name',avatarUrl:'Photo',hqLevel:'HQ',power:'Hero Power (M)',gamePower:'Total Power',kills:'Kills',profession:'Profession Level',allianceRank:'Rank',sourceUid:'Player ID',server:'Server',alliance:'Alliance'};
 const display=(key,value)=>value==null?'—':key==='avatarUrl'?'Photo':typeof value==='number'?value.toLocaleString(undefined,{maximumFractionDigits:2}):String(value);
