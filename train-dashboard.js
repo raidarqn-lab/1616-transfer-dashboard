@@ -10,19 +10,19 @@ const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunda
 const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 // Decorative icons accompany the visible award names; selection remains text-based.
 function awardIcon(row){
- const paths={
-  hammer:['M14 4 20 10 17 13 11 7Z','m12 8-9 9a2.1 2.1 0 0 0 3 3l9-9','m15 3 6 6'],
-  trophy:['M7 3h10v6a5 5 0 0 1-10 0Z','M7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4','M12 14v6m-5 1h10'],
-  coins:['M13 5c0 1.7-2.2 3-5 3S3 6.7 3 5s2.2-3 5-3 5 1.3 5 3Z','M3 5v5c0 1.7 2.2 3 5 3m5-8v3','M3 10v5c0 1.7 2.2 3 5 3','M21 12c0 1.7-2.2 3-5 3s-5-1.3-5-3 2.2-3 5-3 5 1.3 5 3Z','M11 12v6c0 1.7 2.2 3 5 3s5-1.3 5-3v-6'],
-  star:['m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z'],
-  dice:['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z','M7 7h.01M17 7h.01M12 12h.01M7 17h.01M17 17h.01'],
-  shield:['m12 2 8 3v6c0 5-4 8-8 11-4-3-8-6-8-11V5Z','m8 11 3 3 5-6']
+ const shapes={
+  hammer:[['M10 8h4l1 13H9Z','handle'],['M2 3h6v1h5c4 0 7 2 9 6l-5-2-3 1H8v1H2Z','gold'],['M5 4v5','line']],
+  trophy:[['M7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4','line'],['M7 3h10v6a5 5 0 0 1-10 0Z','gold'],['M12 14v5','line'],['M7 19h10v3H7Z','gold']],
+  coins:[['M3 7v11c0 2 3 3 6 3s6-1 6-3V7','gold'],['M3 7c0-2 3-3 6-3s6 1 6 3-3 3-6 3-6-1-6-3Z','light'],['M3 12c0 2 3 3 6 3m-6 3c0 2 3 3 6 3','line'],['M21 14a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z','gold'],['M15 11v6m-2-4h4m-4 2h4','line']],
+  star:[['m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z','gold']],
+  dice:[['M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z','light'],['M7 7h.01M17 7h.01M12 12h.01M7 17h.01M17 17h.01','pips']],
+  shield:[['m12 2 9 3v6c0 5-5 9-9 11-4-2-9-6-9-11V5Z','teal'],['m8 11 3 3 5-6','check']]
  };
  const kind=isGoldenHammer(row)?'hammer':row.slot===1?['trophy','coins','star','dice','star','shield','shield'][row.day]:null;
  if(!kind)return null;
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
- for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:'22',height:'22',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false',class:'train-award-icon'+(kind==='hammer'?' is-golden':'')}))svg.setAttribute(key,value);
- for(const d of paths[kind]){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path);}return svg;
+ for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:'30',height:'30',fill:'none',stroke:'currentColor','stroke-width':'1.5','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false',class:'train-award-icon'+(kind==='hammer'?' is-golden':'')}))svg.setAttribute(key,value);
+ for(const [d,tone] of shapes[kind]){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('class','train-icon-'+tone);svg.append(path);}return svg;
 }
 export const shift=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 export function eligible(player,date,rows=[],history=[],cooldownDays=14){return !history.some(r=>(r.slot??1)===1&&r.playerKey===player.key&&['completed','scheduled','recorded'].includes(r.status)&&Math.abs((new Date(date)-new Date(r.date))/86400000)<cooldownDays)&&!rows.some(r=>(r.slot??1)===1&&r.playerKey===player.key);}

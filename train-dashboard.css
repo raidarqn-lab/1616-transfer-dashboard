@@ -156,5 +156,10 @@ body.hub-page [data-section=trains] .train-vip-edit:focus-visible{outline:2px so
 .train-award-title{display:flex;align-items:center;gap:7px;min-width:0}
 .train-assignment-caption>.train-award-title{background:none;padding:0;border-radius:0;white-space:normal;font-size:12px;letter-spacing:normal;text-transform:none;color:#756647}
 .train-award-title strong{font-weight:600;overflow-wrap:anywhere}
-.train-award-icon{display:block;flex-shrink:0;color:#597f72}
-.train-award-icon.is-golden{color:#9b701d;background:#f7edcf;border-radius:5px;padding:3px;box-sizing:content-box}
+.train-award-icon{display:block;flex-shrink:0;width:30px;height:30px;padding:3px;box-sizing:border-box;color:#775b29;background:#f4eddb;border-radius:6px}
+.train-award-icon.is-golden{color:#77501d;background:#fae9b9}
+.train-icon-gold{fill:#e8bc59}.train-icon-light{fill:#fffaf0}
+.train-icon-handle{fill:#99632d;stroke:#65451f}
+.train-icon-teal{fill:#37766b;stroke:#24584f}
+.train-icon-check{stroke:#fff6da;stroke-width:2}
+.train-icon-pips{stroke:#315e55;stroke-width:3;fill:none}
