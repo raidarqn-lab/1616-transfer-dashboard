@@ -35,12 +35,26 @@ export function setupTrains({call}){
  controls.dataset.tour='week';const range=e('strong'),state=e('span',null,'train-save-state');controls.append(button('← Previous week',()=>navigate(shift(week,-7))),date,button('Next week →',()=>navigate(shift(week,7))),button('This week',()=>navigate(monday())),button('Reload',()=>navigate(week)),range,state);
  const nav=e('nav',null,'train-workspace-tabs');nav.setAttribute('aria-label','Train workspace');const body=e('div',null,'train-workspace-body'),message=e('p',null,'train-workspace-status');message.setAttribute('role','status');
  for(const label of ['Schedule','Rotation queue','History','Rules','Messages','Settings'])nav.append(button(label,()=>{tab=label;paint();}));
- root.replaceChildren(heading,nav,controls,message,body);
+ const todaySpotlight=e('section',null,'train-today-spotlight');todaySpotlight.setAttribute('aria-label','Today’s conductors');todaySpotlight.hidden=true;
+ root.replaceChildren(heading,todaySpotlight,nav,controls,message,body);
  const tour=createTrainTour({root,getView:()=>({tab,editing}),setView:view=>{tab=view.tab;editing=view.editing;paint();},canStart:()=>{if(dirty){announce('Save or discard your edits before starting the tour.',true);return false;}return !!draft;},restore:view=>{tab=view.tab;editing=dirty||view.editing;paint();}});
  async function navigate(next){if(busy)return;if(dirty&&!confirm('Discard unsaved train changes?')){date.value=week;return;}week=next;date.value=week;await load();}
  function acceptResult(result){data=result;draft={...(data.draft||{mode:'win'}),schemaVersion:2,rows:withDefaultVips(normalizeTrainRows(data.draft?.rows||[]),data.defaultVipPlayerKey,data.vipSupported&&week>=data.rotationStart)};savedDraft=data.draft?structuredClone(draft):null;dirty=false;}
- async function load(){const ticket=++loading;busy=true;announce('Loading train schedule…');body.replaceChildren();try{const result=await call({action:'train-load',week});if(ticket!==loading)return;acceptResult(result);if(!data.published)editing=true;let note='';if(!data.draft&&data.vipSupported){const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,r4AwardsOnlyKeys:data.r4AwardsOnlyKeys||[],mode:draft.mode});draft.rows=auto.rows;dirty=auto.filled>0;note=(auto.filled?'Previous-week performance awards filled. Review and save the draft. ':'')+auto.notes.join(' ');}announce(note);paint();}catch(error){announce(error.message,true);body.append(button('Retry loading',load));}finally{busy=false;}}
+ async function load(){const ticket=++loading;busy=true;announce('Loading train schedule…');todaySpotlight.hidden=true;body.replaceChildren();try{const result=await call({action:'train-load',week});if(ticket!==loading)return;acceptResult(result);if(!data.published)editing=true;let note='';if(!data.draft&&data.vipSupported){const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,r4AwardsOnlyKeys:data.r4AwardsOnlyKeys||[],mode:draft.mode});draft.rows=auto.rows;dirty=auto.filled>0;note=(auto.filled?'Previous-week performance awards filled. Review and save the draft. ':'')+auto.notes.join(' ');}announce(note);paint();}catch(error){announce(error.message,true);body.append(button('Retry loading',load));}finally{busy=false;}}
+ function paintToday(){
+  todaySpotlight.replaceChildren();todaySpotlight.hidden=!data.trainToday;if(!data.trainToday)return;
+  const rows=data.trainToday>=week&&data.trainToday<=shift(week,6)?normalizeTrainRows(data.published?.rows||[]).filter(r=>shift(week,r.day)===data.trainToday):(data.history||[]).filter(r=>r.date===data.trainToday);
+  const header=e('div',null,'train-today-heading'),title=e('div');title.append(e('span','ON THE RAILS TODAY','train-today-eyebrow'),e('h2','Today’s conductors'));
+  const day=e('time',dateLabel(data.trainToday),'train-today-date');day.dateTime=data.trainToday;header.append(title,day);
+  const cards=e('div',null,'train-today-seats');
+  for(const [slot,label] of [[1,'Awards Train'],[2,'Alliance Rotation Train']]){
+   const row=rows.find(r=>Number(r.slot??1)===slot&&r.trainType!=='purchased'),card=e('div',null,'train-today-seat');card.dataset.slot=slot;
+   card.append(e('span',label,'train-today-type'),e('strong',row?.playerKey?playerName(row.playerKey,row.currentName||row.name):'To be announced','train-today-name'));cards.append(card);
+  }
+  todaySpotlight.append(header,cards);
+ }
  function paint(){
+  paintToday();
   range.textContent=dateLabel(week)+' – '+dateLabel(shift(week,6));state.textContent=dirty?'Unsaved changes':data.published?'Published schedule'+(JSON.stringify(data.draft)!==JSON.stringify(data.published)?' · separate draft saved':''):savedDraft?'Draft saved · not published':'New draft';state.dataset.state=dirty?'dirty':data.published?'published':'draft';
   delete body.dataset.tour;for(const b of nav.children)b.setAttribute('aria-current',b.textContent===tab?'page':'false');body.replaceChildren();if(!draft)return;
   if(tab==='Rules'){paintRules();return;}
@@ -54,10 +68,6 @@ export function setupTrains({call}){
   const summary=e('div',null,'train-overview');summary.dataset.tour='overview';
   const stat=(label,value,detail)=>{const item=e('div',null,'train-overview-item');item.append(e('span',label),e('strong',value),e('small',detail));summary.append(item);};
   stat('THIS WEEK',completed+' / '+assigned.length+' completed',(14-assigned.length)+' conductor '+(14-assigned.length===1?'seat':'seats')+' still open');
-  const todayRows=data.trainToday>=week&&data.trainToday<=shift(week,6)?normalizeTrainRows(data.published?.rows||[]).filter(r=>shift(week,r.day)===data.trainToday):(data.history||[]).filter(r=>r.date===data.trainToday);
-  const today=e('div',null,'train-overview-item train-today-conductors');today.append(e('span','TODAY’S CONDUCTORS'));
-  for(const [slot,label] of [[1,'Awards'],[2,'Alliance Rotation']]){const row=todayRows.find(r=>Number(r.slot??1)===slot&&r.trainType!=='purchased'),line=e('div',null,'train-today-conductor');line.append(e('small',label),e('strong',row?.playerKey?playerName(row.playerKey,row.currentName||row.name):'To be announced'));today.append(line);}
-  today.append(e('small',data.trainToday?dateLabel(data.trainToday):'Current game day'));summary.append(today);
   stat('DEFAULT VIP',playerName(data.defaultVipPlayerKey),'Individual VIPs can be changed in Edit schedule');body.append(summary);
   const board=e('div',null,'train-schedule-board');board.setAttribute('aria-label','Weekly train schedule');
   const awardsHeader=e('div',null,'train-column-heading'),rotationHeader=e('div',null,'train-column-heading rotation');awardsHeader.append(e('span','01 · PERFORMANCE & LEADERSHIP'),e('h2','Awards Train'),e('p','Recognizing the week’s achievements.'),e('small',(data.cooldownDays??14)+'-day cooldown · performance & R4 rotation'));
