@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {HUB_LANGUAGES,preferredLanguage,createTranslator,validateCatalog} from '../hub-i18n-core.mjs';
+import {PASSPORT_LANGUAGES} from '../passport-edit-core.mjs';
+import {filterResponsibilities} from '../r4-activities.mjs';
+test('hub offers every application and passport language',()=>{
+ assert.deepEqual(Object.keys(HUB_LANGUAGES).sort(),['ar','de','en','es','fr','ko','pt','vi']);
+ assert.deepEqual(Object.keys(HUB_LANGUAGES).sort(),Object.keys(PASSPORT_LANGUAGES).sort());
+});
+test('explicit selection wins, browser variants resolve, unsupported values fall back safely',()=>{
+ assert.equal(preferredLanguage('ar',['fr-FR']),'ar');assert.equal(preferredLanguage(null,['zh','pt_BR']),'pt');assert.equal(preferredLanguage('unknown',['de-DE']),'de');assert.equal(preferredLanguage(null,['zh']),'en');
+});
+test('translations retain whitespace, counts, names, and punctuation without interpreting markup',()=>{
+ const t=createTranslator({'Save':'Guardar','Assigned to ⟦0⟧':'Asignado a ⟦0⟧','⟦0⟧ players':'⟦0⟧ jugadores','Published':'Publicado','Completed':'Completado'});
+ assert.equal(t(' Save '),' Guardar ');assert.equal(t('Assigned to <b>Nikki86</b>'),'Asignado a <b>Nikki86</b>');assert.equal(t('123 players'),'123 jugadores');assert.equal(t('Published · Completed'),'Publicado · Completado');assert.equal(t('Nikki86'),'Nikki86');
+});
+test('specific templates win over generic templates and placeholders may reorder',()=>{
+ const t=createTranslator({'Assign ⟦0⟧':'Z ⟦0⟧','Assign ⟦0⟧ to ⟦1⟧':'⟦1⟧ ← ⟦0⟧'});
+ assert.equal(t('Assign Nikki86 to Monday'),'Monday ← Nikki86');
+});
+test('missing translations and damaged placeholders cannot pass catalog validation',()=>{
+ const source={'Save':[],'⟦0⟧ of ⟦1⟧':[]};
+ assert.equal(validateCatalog(source,{'Save':'Guardar','⟦0⟧ of ⟦1⟧':'⟦1⟧ / ⟦0⟧'}).length,0);
+ assert.equal(validateCatalog(source,{'⟦0⟧ of ⟦1⟧':'⟦0⟧'}).length,2);
+});
+test('translated role terms and bullet duties are searchable without changing stored roles',()=>{
+ const roles=[{title:'Alliance Trains',duties:'- Publish the schedule.',lead:'Nikki86'},{title:'Research',lead:'Mary'}];const before=structuredClone(roles);
+ const t=createTranslator({'Alliance Trains':'Trenes de alianza','Publish the schedule.':'Publicar el horario.'});
+ assert.deepEqual(filterResponsibilities(roles,'horario',false,t),[roles[0]]);assert.deepEqual(filterResponsibilities(roles,'trenes',false,t),[roles[0]]);assert.deepEqual(filterResponsibilities(roles,'nikki',false,t),[roles[0]]);assert.deepEqual(roles,before);
+});
+test('prototype names remain plain text and dates use the selected locale',()=>{
+ const t=createTranslator({},{language:'es'});assert.equal(t('constructor'),'constructor');assert.equal(t('__proto__'),'__proto__');assert.equal(t('Dec 11, 2026'),new Intl.DateTimeFormat('es',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date('2026-12-11T00:00:00Z')));
+});
