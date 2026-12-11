@@ -83,7 +83,7 @@ test('performance autofill skips recent Awards conductors and takes the next sco
 });
 test('exactly 14 days is eligible, and Rotation or VIP appearances do not start the Awards cooldown',()=>{
  const players=[player('winner',{vs:100,donations:100}),player('second',{vs:90,donations:90})];
- for(const event of [{slot:1,date:'2026-11-30',playerKey:'winner'},{slot:2,date:'2026-12-13',playerKey:'winner'},{slot:1,date:'2026-12-13',playerKey:'else',vipPlayerKey:'winner'}]){
+ for(const event of [{slot:1,date:'2026-11-30',playerKey:'winner'},{slot:2,date:'2026-12-13',playerKey:'winner'},{slot:2,date:'2026-12-07',playerKey:'winner',award:'Golden Hammer Award'},{slot:1,date:'2026-12-13',playerKey:'else',vipPlayerKey:'winner'}]){
   const result=fillPerformanceAwards(normalizeTrainRows([]),{players,history:[{...event,status:'completed'}],week:'2026-12-14'});
   assert.equal(result.rows[0].playerKey,'winner');assert.equal(result.rows[2].playerKey,'second');
  }

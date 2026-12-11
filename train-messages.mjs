@@ -1,4 +1,4 @@
-import {normalizeTrainRows, trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
+import {normalizeTrainRows, trainLabel, isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const clean = value => String(value ?? '').trim();
 const dateFor = (week, day) => {
@@ -22,7 +22,7 @@ export function buildTrainMessage({week, rows = [], players = [], kind = 'weekly
   const inline = value => clean(value).replace(/\s+/g, ' ');
   const daily = index => assignments.filter(row => row.day === index).map(row => {
     const name=inline(conductor(row));
-    if(row.slot===2)return `Alliance Rotation Train - ${name}`;
+    if(row.slot===2)return `Alliance Rotation Train - ${name}${isGoldenHammer(row)?' (Golden Hammer Award)':''}`;
     const reason=row.playerKey?inline(row.reason)||inline(row.award):'';
     return `Alliance Awards Train - ${name}${reason?' ('+reason+')':''}`;
   }).join('\n');
