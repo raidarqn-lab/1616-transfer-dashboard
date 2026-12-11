@@ -512,6 +512,87 @@
       "권장: 1600 × 900px(16:9), JPG, PNG 또는 WebP, 1MB 미만. HTTPS 이미지 직접 링크를 사용하세요. 모바일에서 잘리지 않도록 중요한 내용을 중앙에 배치하세요.",
       "Khuyến nghị: 1600 × 900 px (16:9), JPG, PNG hoặc WebP, dưới 1 MB. Dùng liên kết HTTPS trực tiếp đến ảnh. Đặt nội dung chính ở giữa để phù hợp khi cắt ảnh trên điện thoại.",
       "المقترح: 1600 × 900 بكسل (16:9)، بصيغة JPG أو PNG أو WebP، وأقل من 1 ميغابايت. استخدم رابط HTTPS مباشرًا للصورة. ضع العناصر المهمة في الوسط لتناسب اقتصاص الصورة على الهاتف."
+    ],
+    "Export week image": [
+      "Exportar imagen semanal",
+      "Exportar imagem da semana",
+      "Exporter l’image de la semaine",
+      "Wochenbild exportieren",
+      "주간 이미지 내보내기",
+      "Xuất ảnh tuần",
+      "تصدير صورة الأسبوع"
+    ],
+    "Weekly train promo": [
+      "Promoción semanal del tren",
+      "Divulgação semanal do trem",
+      "Affiche hebdomadaire du train",
+      "Wöchentliches Zugplakat",
+      "주간 열차 홍보 이미지",
+      "Ảnh quảng bá tàu hằng tuần",
+      "ملصق القطار الأسبوعي"
+    ],
+    "Published Rotation schedule · image uses your hub language.": [
+      "Horario de rotación publicado · la imagen usa el idioma de tu portal.",
+      "Programação de rodízio publicada · a imagem usa o idioma do seu portal.",
+      "Planning de rotation publié · l’image utilise la langue de votre espace.",
+      "Veröffentlichter Rotationsplan · das Bild verwendet deine Portalsprache.",
+      "게시된 순환 일정 · 이미지는 허브에서 선택한 언어를 사용합니다.",
+      "Lịch luân phiên đã công bố · ảnh sử dụng ngôn ngữ của cổng thông tin.",
+      "جدول التناوب المنشور · تستخدم الصورة لغة مركزك."
+    ],
+    "Preview the published Rotation schedule as a PNG.": [
+      "Vista previa del horario de rotación publicado en PNG.",
+      "Prévia da programação de rodízio publicada em PNG.",
+      "Aperçu du planning de rotation publié au format PNG.",
+      "Vorschau des veröffentlichten Rotationsplans als PNG.",
+      "게시된 순환 일정을 PNG로 미리 봅니다.",
+      "Xem trước lịch luân phiên đã công bố dưới dạng PNG.",
+      "معاينة جدول التناوب المنشور بصيغة PNG."
+    ],
+    "Publish this week’s schedule before exporting.": [
+      "Publica el horario de esta semana antes de exportar.",
+      "Publique a programação desta semana antes de exportar.",
+      "Publiez le planning de cette semaine avant de l’exporter.",
+      "Veröffentliche den Wochenplan vor dem Export.",
+      "내보내기 전에 이번 주 일정을 게시하세요.",
+      "Công bố lịch tuần này trước khi xuất.",
+      "انشر جدول هذا الأسبوع قبل التصدير."
+    ],
+    "Choose a valid schedule week.": [
+      "Elige una semana válida.",
+      "Escolha uma semana válida.",
+      "Choisissez une semaine valide.",
+      "Wähle eine gültige Planungswoche.",
+      "올바른 일정 주간을 선택하세요.",
+      "Chọn tuần lịch trình hợp lệ.",
+      "اختر أسبوعًا صالحًا للجدول."
+    ],
+    "Image export is unavailable in this browser.": [
+      "Este navegador no permite exportar imágenes.",
+      "A exportação de imagens não está disponível neste navegador.",
+      "L’export d’images n’est pas disponible dans ce navigateur.",
+      "Dieser Browser unterstützt keinen Bildexport.",
+      "이 브라우저에서는 이미지 내보내기를 사용할 수 없습니다.",
+      "Trình duyệt này không hỗ trợ xuất ảnh.",
+      "تصدير الصور غير متاح في هذا المتصفح."
+    ],
+    "The promo image could not be created. Please try again.": [
+      "No se pudo crear la imagen promocional. Inténtalo de nuevo.",
+      "Não foi possível criar a imagem de divulgação. Tente novamente.",
+      "Impossible de créer l’affiche. Réessayez.",
+      "Das Plakat konnte nicht erstellt werden. Bitte versuche es erneut.",
+      "홍보 이미지를 만들 수 없습니다. 다시 시도하세요.",
+      "Không thể tạo ảnh quảng bá. Vui lòng thử lại.",
+      "تعذر إنشاء الملصق. يرجى المحاولة مرة أخرى."
+    ],
+    "Download PNG": [
+      "Descargar PNG",
+      "Baixar PNG",
+      "Télécharger le PNG",
+      "PNG herunterladen",
+      "PNG 다운로드",
+      "Tải PNG",
+      "تنزيل PNG"
     ]
   }
 }

@@ -7,6 +7,7 @@ import {buildTrainMessage} from './train-messages.mjs?v=golden-hammer-1';
 import {renderTrainHistory} from './train-history.js?v=portal-theme-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=1';
 import {createTrainTour} from './train-tour.mjs?v=2';
+import {openTrainPromo} from './train-promo-export.mjs?v=1';
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 // Decorative icons accompany the visible award names; selection remains text-based.
@@ -79,7 +80,13 @@ export function setupTrains({call}){
   if(tab==='Rotation queue'){paintQueue();return;}if(tab==='Messages'){paintMessages();return;}if(tab==='Settings'){paintSettings();return;}
   const rows=displayRows(),assigned=rows.filter(r=>r.playerKey),completed=assigned.filter(r=>r.status==='completed').length;
   const toolbar=e('div',null,'train-view-toolbar'),toolbarCopy=e('div');toolbarCopy.append(e('h2',editing?'Plan this week':'Weekly schedule'),e('p',editing?'Your changes stay private until you publish.':'Conductors, VIPs and attendance at a glance.','train-help'));
-  const viewAction=button(editing?'Back to schedule':'Edit schedule',()=>{if(editing&&dirty){announce('Save or discard your edits before leaving the planner.',true);return;}editing=!editing;paint();},'train-edit-toggle');toolbar.append(toolbarCopy,viewAction);body.append(toolbar);
+  const viewAction=button(editing?'Back to schedule':'Edit schedule',()=>{if(editing&&dirty){announce('Save or discard your edits before leaving the planner.',true);return;}editing=!editing;paint();},'train-edit-toggle');
+  const viewActions=e('div',null,'train-view-actions'),promo=button('Export week image',async()=>{
+   if(promo.disabled)return;promo.disabled=true;promo.setAttribute('aria-busy','true');
+   try{await openTrainPromo({week,published:data.published,players:data.players},{language:window.NovaHubI18n?.language||'en',translate:value=>window.NovaHubI18n?.t(value)||value,opener:promo});}
+   catch(error){announce(error.message,true);}finally{promo.disabled=!data.published;promo.removeAttribute('aria-busy');}
+  },'train-export-week');promo.disabled=!data.published;promo.title=data.published?'Preview the published Rotation schedule as a PNG.':'Publish this week’s schedule before exporting.';
+  viewActions.append(promo,viewAction);toolbar.append(toolbarCopy,viewActions);body.append(toolbar);
   if(editing)paintPlanner();
   else if(data.published&&JSON.stringify(data.draft)!==JSON.stringify(data.published)){const note=e('div',null,'train-draft-notice');note.append(e('span','A private draft has changes waiting for review.'),button('Review draft',()=>{editing=true;paint();}));body.append(note);}
   const summary=e('div',null,'train-overview');summary.dataset.tour='overview';

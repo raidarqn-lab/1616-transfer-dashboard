@@ -4720,5 +4720,14 @@
   "Member sign-in": "Mitgliederanmeldung",
   "Record what was checked or corrected": "Notiere, was geprüft oder korrigiert wurde",
   "1600 × 900 px (16:9) recommended. JPG, PNG or WebP; maximum 5 MB, ideally under 1 MB. The image is saved privately when you save the announcement.": "Empfohlen: 1600 × 900 px (16:9). JPG, PNG oder WebP; maximal 5 MB, idealerweise unter 1 MB. Das Bild wird beim Speichern der Ankündigung privat gespeichert.",
-  "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": "Empfohlen: 1600 × 900 px (16:9), JPG, PNG oder WebP, unter 1 MB. Verwende einen direkten HTTPS-Bildlink. Platziere wichtige Bildinhalte mittig für den Zuschnitt auf Mobilgeräten."
+  "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": "Empfohlen: 1600 × 900 px (16:9), JPG, PNG oder WebP, unter 1 MB. Verwende einen direkten HTTPS-Bildlink. Platziere wichtige Bildinhalte mittig für den Zuschnitt auf Mobilgeräten.",
+  "Export week image": "Wochenbild exportieren",
+  "Weekly train promo": "Wöchentliches Zugplakat",
+  "Published Rotation schedule · image uses your hub language.": "Veröffentlichter Rotationsplan · das Bild verwendet deine Portalsprache.",
+  "Preview the published Rotation schedule as a PNG.": "Vorschau des veröffentlichten Rotationsplans als PNG.",
+  "Publish this week’s schedule before exporting.": "Veröffentliche den Wochenplan vor dem Export.",
+  "Choose a valid schedule week.": "Wähle eine gültige Planungswoche.",
+  "Image export is unavailable in this browser.": "Dieser Browser unterstützt keinen Bildexport.",
+  "The promo image could not be created. Please try again.": "Das Plakat konnte nicht erstellt werden. Bitte versuche es erneut.",
+  "Download PNG": "PNG herunterladen"
 }
