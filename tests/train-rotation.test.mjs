@@ -49,5 +49,5 @@ test('VIP defaults only fill missing values and never override manual or empty c
  assert.deepEqual(withDefaultVips(rows,'vip').map(r=>r.vipPlayerKey),['vip','b','']);
  assert.deepEqual(withDefaultVips(rows,'vip',false),rows);
  const message=buildTrainMessage({week:'2026-12-28',rows:[{day:0,slot:2,playerKey:'a',vipPlayerKey:'vip'}],players,kind:'daily'});
- assert.match(message,/Alliance Rotation Train\nConductor: Zed\nVIP: VIP member/);
+ assert.match(message,/Alliance Rotation Train - Zed/);assert.doesNotMatch(message,/VIP:/);
 });

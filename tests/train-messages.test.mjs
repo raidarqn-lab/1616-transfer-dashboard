@@ -4,12 +4,14 @@ import {buildTrainMessage} from '../train-messages.mjs';
 
 const players = [{key:'a',name:'Current Name'},{key:'b',name:'Backup Player'}];
 const row = {day:0,playerKey:'a',name:'Old Name',backupKey:'b',award:'VS Performance',reason:'Excellent teamwork.',status:'no-show',privateNote:'Leadership only'};
-test('weekly messages cover all seven days across a year boundary without mutating assignments',()=>{
+test('weekly messages use only day headings and two compact train lines without mutating assignments',()=>{
   const rows=[{...row,day:6},row];const before=structuredClone(rows);
   const result=buildTrainMessage({week:'2026-12-28',rows,players});
-  assert.match(result,/2026-12-28 – 2027-01-03/);
-  assert.match(result,/Sunday · 2027-01-03/);
-  assert.equal((result.match(/Conductor:/g)||[]).length,14);
+  const entries=result.split('\n\n');assert.equal(entries.length,7);
+  assert.equal(entries[0],'Monday\nAlliance Awards Train - Current Name (Excellent teamwork.)\nAlliance Rotation Train - To be announced');
+  assert.equal(entries[6],'Sunday\nAlliance Awards Train - Current Name (Excellent teamwork.)\nAlliance Rotation Train - To be announced');
+  assert.equal(result.split('\n').filter(Boolean).length,21);
+  assert.doesNotMatch(result,/VIP:|Award:|Reason:|Conductor:|Purchased|NvSP train schedule|2026-/);
   assert.deepEqual(rows,before);
 });
 test('member messages use current roster names and exclude private attendance information',()=>{
@@ -20,7 +22,7 @@ test('member messages use current roster names and exclude private attendance in
 });
 test('unassigned days are announced honestly and do not generate a personal reminder',()=>{
   const args={week:'2026-12-07',rows:[],players,day:4};
-  assert.match(buildTrainMessage({...args,kind:'daily'}),/Conductor: To be announced/);
+  assert.match(buildTrainMessage({...args,kind:'daily'}),/Alliance Awards Train - To be announced/);
   assert.equal(buildTrainMessage({...args,kind:'conductor'}),'');
 });
 test('conductor reminders include only the explicitly supplied departure details',()=>{
@@ -31,7 +33,7 @@ test('conductor reminders include only the explicitly supplied departure details
 });
 test('removed members retain saved conductor names without exposing historical backups',()=>{
   const result=buildTrainMessage({week:'2026-12-07',rows:[row],players:[],kind:'daily'});
-  assert.match(result,/Conductor: Old Name/);
+  assert.match(result,/Alliance Awards Train - Old Name/);
   assert.doesNotMatch(result,/Backup:/);
 });
 
@@ -40,4 +42,12 @@ test('all message types omit historical backup assignments',()=>{
     const result=buildTrainMessage({week:'2026-12-07',rows:[row],players,kind});
     assert.doesNotMatch(result,/Backup:|Backup Player/);
   }
+});
+
+test('compact messages keep Awards reasons inline, omit rotation reasons, and use the award when no reason is saved',()=>{
+ const rows=[{...row,reason:'  Teamwork\n and support  '},{day:0,slot:2,playerKey:'b',reason:'Long rotation explanation',vipName:'VIP name'}];
+ const message=buildTrainMessage({week:'2026-12-07',rows,players,kind:'daily'});
+ assert.equal(message,'Monday\nAlliance Awards Train - Current Name (Teamwork and support)\nAlliance Rotation Train - Backup Player');
+ const fallback=buildTrainMessage({week:'2026-12-07',rows:[{...row,reason:''}],players,kind:'daily'});
+ assert.match(fallback,/Current Name \(VS Performance\)/);
 });
