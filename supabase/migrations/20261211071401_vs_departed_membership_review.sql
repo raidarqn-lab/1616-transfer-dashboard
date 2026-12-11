@@ -27,4 +27,15 @@ begin
   execute definition;
  end if;
 end $migration$;
+-- A departure can predate the selected week; its label then applies to every day.
+do $migration$
+declare definition text;needle text:='effective is null or effective<w or effective>w+6';
+begin
+ definition:=pg_get_functiondef('nova_evidence_private.vs_membership_store(text,jsonb)'::regprocedure);
+ if position(needle in definition)>0 then
+  definition:=replace(definition,needle,'effective is null or effective>w+6');
+  definition:=replace(definition,'Enter the alliance and a move date within this week','Enter the alliance and a move date on or before the end of this week');
+  execute definition;
+ end if;
+end $migration$;
 commit;
