@@ -41,7 +41,7 @@ registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=aw
 registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'),'announcements','after');
 registerFeature('contributions','setupSeasonContributions',()=>import('./season-contributions.js?v=season-tabs-20261206'),'season','after');
 registerFeature('review','setupSeasonReview',()=>import('./season-review.js?v=season4-colors7'),'contributions','after');
-registerFeature('responsibilities','setupResponsibilities',()=>import('./r4-responsibilities.mjs?v=r3-pill-20261206'),'roster','after');
+registerFeature('responsibilities','setupResponsibilities',()=>import('./r4-responsibilities.mjs?v=point-form-1'),'roster','after');
 setupR4Announcements({call:hubCall});
 setupRecruitmentWaitlist({call:hubCall});
 setupWinWin({call:hubCall});

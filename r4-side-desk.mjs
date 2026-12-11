@@ -1,3 +1,4 @@
+import {renderResponsibilityDuties} from './r4-duty-format.mjs?v=1';
 // Read-only directory navigation. Assignment editing and persistence stay in the board module.
 const categorySymbols = ['shield', 'layers', 'shield', 'megaphone', 'calendar', 'target', 'train', 'layers', 'layers'];
 const categoryNames = ['Leadership & diplomacy', 'Recruitment & transfers', 'Member experience & development', 'Communications & administration', 'Season planning & operations', 'PvP & competitive events', 'Trains & cooperative events', 'Performance & accountability', 'Other responsibilities'];
@@ -32,7 +33,7 @@ export function renderResponsibilityDesk({directory, groups, selectedCategory, s
     const title = el('h3', item.title); title.id = 'responsibility-detail-title';
     const contact = el('div', undefined, 'responsibility-desk-contact'); contact.append(el('span', 'Talk to', 'responsibility-desk-label'));
     contact.append(item.lead?.trim() ? memberIdentity(item.lead) : el('strong', 'Unassigned', 'responsibility-desk-unassigned'));
-    content.append(top, title, contact, el('h4', 'What they handle'), el('p', item.duties || 'No details added yet.', 'responsibility-desk-duties'));
+    content.append(top, title, contact, el('h4', 'What they handle'), renderResponsibilityDuties(item.duties));
     if (item.cadence) content.append(el('h4', 'When'), el('p', item.cadence));
     const backup = el('div', undefined, 'responsibility-desk-backup'); backup.append(el('span', 'Backup contact'), el('strong', item.backup?.trim() || 'Unassigned'));content.append(backup);detail.append(content);
     if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) content.classList.add('is-entering');
