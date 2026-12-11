@@ -32,4 +32,5 @@ jobs:
         run: |
           node --check train-dashboard.js
           node --check train-history.js
+          node --check train-tour.mjs
           git diff --check
