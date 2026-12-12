@@ -10762,6 +10762,9 @@
     "nova-bounty-review.js",
     "season-contributions.js"
   ],
+  "Season Events & Data": [
+    "hub-navigation.mjs"
+  ],
   "Season Events": [
     "hub-navigation.mjs",
     "nova-bounty-review.js",

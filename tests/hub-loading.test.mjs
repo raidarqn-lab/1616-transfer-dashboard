@@ -94,10 +94,29 @@ test('read cache shares requests, expires snapshots and never recaches responses
  await assert.rejects(cache.load('failed',async()=>{throw Error('Offline');}),/Offline/);assert.equal(await cache.load('failed',async()=>42),42);
 });
 
-import {sidebarMarkup,sidebarOrder} from '../deployment/hub-navigation-build.mjs';
-import {hubNavigation} from '../hub-navigation.mjs';
+import {sidebarMarkup,sidebarOrder,seasonMarkup} from '../deployment/hub-navigation-build.mjs';
+import {hubNavigation,seasonViews} from '../hub-navigation.mjs';
 test('the complete sidebar is in the first HTML response and matches the canonical registry',async()=>{
  const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
  assert.ok(html.includes(sidebarMarkup()));
- assert.deepEqual([...sidebarOrder].sort(),Object.keys(hubNavigation).sort());
+ assert.ok(html.includes(seasonMarkup()));
+ assert.deepEqual([...sidebarOrder,...seasonViews].sort(),Object.keys(hubNavigation).sort());
+});
+
+test('season pages keep distinct link targets behind a single sidebar entry',async()=>{
+ const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
+ const rail=sidebarMarkup(),pages=seasonMarkup();
+ assert.equal(rail.match(/data-hub-group="season-data"/g)?.length,1);
+ assert.match(rail,/aria-controls="hub-season-nav"/);
+ assert.match(rail,/data-hub-view="events"/);
+ assert.match(pages,/<nav id="hub-season-nav" [^>]*hidden>/);
+ assert.deepEqual(seasonViews,['season','contributions','review']);
+ for(const view of seasonViews){
+  const target='data-hub-view="'+view+'"';
+  assert.ok(!rail.includes(target));
+  assert.ok(pages.includes(target));
+  assert.equal(html.split(target).length,2);
+ }
+ const orders=[...rail.matchAll(/--hub-nav-order:(\d+)/g)].map(m=>Number(m[1]));
+ assert.deepEqual(orders,sidebarOrder.map((_,index)=>index));
 });
