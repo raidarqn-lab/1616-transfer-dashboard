@@ -1,3 +1,4 @@
+import {createSeasonContext} from './season-context.mjs?v=1';
 import {hubNavigation,seasonViews} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader,loadSectionStyles} from './hub-feature-loader.mjs?v=3';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
@@ -23,7 +24,7 @@ function registerFeature(view,exportName,load){
  lazyFeatures.set(view,createFeatureLoader(async()=>{
   const [module]=await Promise.all([load(),loadSectionStyles(document,view)]);return module;
  },module=>{
-  module[exportName]({call:hubCall,access,openArea:(view,options)=>show(view,options),
+  module[exportName]({call:hubCall,access,onSeasonChange:value=>seasonContext.select(view,value),openArea:(view,options)=>show(view,options),
    // Overlap the records module and styles with the planner's member lookup.
    preparePlayer:()=>existingFeatures.get('records')().catch(()=>{}),
    openPlayer:async member=>{
@@ -74,6 +75,11 @@ startHubClocks();
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
 const seasonNav=$('hub-season-nav'),seasonButton=document.querySelector('[data-hub-group="season-data"]');
+const seasonContext=createSeasonContext((label,short)=>{
+ $('hub-season-label').textContent=label;
+ $('hub-season-short').textContent=short;
+ $('hub-season-short').hidden=!short;
+});
 // Shared sidebar labels and icons keep every section consistent.
 
 for(const button of nav){
@@ -107,6 +113,7 @@ async function show(view,options={}){
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  const inSeason=seasonViews.includes(view);
  seasonNav.hidden=!inSeason;
+ seasonContext.show(view);
  seasonButton.classList.toggle('active',inSeason);
  if(inSeason)seasonButton.setAttribute('aria-current','true');
  else seasonButton.removeAttribute('aria-current');

@@ -120,3 +120,36 @@ test('season pages keep distinct link targets behind a single sidebar entry',asy
  const orders=[...rail.matchAll(/--hub-nav-order:(\d+)/g)].map(m=>Number(m[1]));
  assert.deepEqual(orders,sidebarOrder.map((_,index)=>index));
 });
+
+import {createSeasonContext,seasonLabel} from '../season-context.mjs';
+test('the event register and contributions keep independent seasons while the review is always S4',()=>{
+ const seen=[];
+ const context=createSeasonContext((label,short)=>seen.push([label,short]));
+ context.show('roster');
+ assert.deepEqual(seen.at(-1),['Season 4','S4']);
+ context.show('contributions');context.select('contributions',5);
+ assert.deepEqual(seen.at(-1),['Season 5','S5']);
+ context.show('review');context.select('review',5);
+ // A background draw from a hidden section must not relabel the review.
+ context.select('season','Season 6');
+ assert.deepEqual(seen.at(-1),['Season 4','S4']);
+ context.show('contributions');assert.deepEqual(seen.at(-1),['Season 5','S5']);
+ context.show('season');assert.deepEqual(seen.at(-1),['Season 6','S6']);
+ context.select('season','Preseason');assert.deepEqual(seen.at(-1),['Preseason','']);
+});
+test('player season labels preserve unknown values and never invent S4',()=>{
+ for(const input of [4,'4','Season 4','S4'])assert.equal(seasonLabel(input),'Season 4');
+ assert.equal(seasonLabel('Season 5'),'Season 5');
+ assert.equal(seasonLabel('Finals'),'Finals');
+ for(const input of [null,undefined,''])assert.equal(seasonLabel(input),'—');
+});
+test('a translated season badge contains only its season, including later seasons',async()=>{
+ const {createTranslator,HUB_LANGUAGES}=await import('../hub-i18n-core.mjs');
+ for(const language of Object.keys(HUB_LANGUAGES).filter(code=>code!=='en')){
+  const catalog=JSON.parse(await fs.readFile(new URL('../locales/hub/'+language+'.json',import.meta.url),'utf8'));
+  const translate=createTranslator(catalog,{language});
+  assert.equal(translate('Season 4'),catalog['Season 4']);
+  assert.ok(translate('Season 5').includes('5'));
+  assert.doesNotMatch(translate('Season 5'),/\n/);
+ }
+});
