@@ -2,7 +2,10 @@ import {createReadCache} from './hub-read-cache.mjs?v=1';
 
 // Short-lived, memory-only cache; explicit Search always refreshes live data.
 const directoryCache=createReadCache();
-export const clearDirectoryCache=()=>directoryCache.clear();
+export function clearDirectoryCache(){
+ directoryCache.clear();
+ discardDuelHeader();
+}
 export function readDirectory(call,request,force=false){
  return directoryCache.load(JSON.stringify(request),async()=>{
   const players=await call(request);
@@ -38,11 +41,31 @@ export function startDirectoryRead(call,view,user,week=mondayOf()){
  return readDirectory(call,request);
 }
 
-// These reads are only for an actual Duel open. They can finish while the
-// paginated scores are arriving. Consumers own errors, even on a superseded view.
-export function startDuelHeader(call,week){
- const strategy=call({action:'profile',profileOperation:'week-get',week});
+// One short-lived, single-use handoff from the Performance menu to the
+// selected week. Never persist a roster, plan or leadership note.
+let preview;
+export function discardDuelHeader(){
+ clearTimeout(preview?.timer);
+ preview=undefined;
+}
+function readHeader(call,week){
  const opponent=call({action:'hub-content-list',kind:'vs-opponents',week});
+ const strategy=call({action:'profile',profileOperation:'week-get',week});
+ // Navigation may be cancelled before the view takes ownership.
  strategy.catch(()=>{});opponent.catch(()=>{});
  return {week,strategy,opponent};
+}
+export function prepareDuelHeader(call,week=mondayOf()){
+ if(preview?.week===week)return;
+ discardDuelHeader();
+ const header=preview=readHeader(call,week);
+ const discard=()=>{if(preview===header)discardDuelHeader();};
+ header.timer=setTimeout(discard,15000);
+ header.strategy.catch(discard);
+ header.opponent.catch(discard);
+}
+export function startDuelHeader(call,week,force=false){
+ const header=!force&&preview?.week===week?preview:null;
+ discardDuelHeader();
+ return header||readHeader(call,week);
 }
