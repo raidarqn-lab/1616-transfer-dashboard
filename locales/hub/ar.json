@@ -4888,5 +4888,11 @@
   "Reload train settings and try again.": "أعد تحميل إعدادات القطار وحاول مجددًا.",
   "Enter a whole number from 0 to 365 days.": "أدخل عددًا صحيحًا من 0 إلى 365 يومًا.",
   "Train settings changed. Reload settings before saving": "تغيّرت الإعدادات. أعد تحميلها قبل الحفظ.",
-  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "راجع مدة انتظار قطار الجوائز في الإعدادات. لا يشمل ذلك قطار التناوب ومقاعد VIP."
+  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "راجع مدة انتظار قطار الجوائز في الإعدادات. لا يشمل ذلك قطار التناوب ومقاعد VIP.",
+  "Favourites": "المفضلة",
+  "Pin": "تثبيت",
+  "Players, tools, rules and events": "اللاعبون والأدوات والقواعد والفعاليات",
+  "Search the portal": "البحث في البوابة",
+  "Tools": "الأدوات",
+  "Unpin": "إلغاء التثبيت"
 }

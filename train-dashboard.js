@@ -1,5 +1,5 @@
 import {saveTrainSetting,settingsAvailable} from './train-settings.mjs?v=1';
-import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=portal-i18n-1';
+import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=hub-search-1';
 import {AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
@@ -34,6 +34,7 @@ export function rankCandidates(players,metric,mode){return players.filter(p=>p[m
 const dateLabel=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 function monday(value){let d;if(value)d=new Date(value+'T00:00:00Z');else{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));d=new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour+5));}d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);}
 export function setupTrains({call,onTabChange}){
+ let guide;
  const root=document.querySelector('[data-section=trains]');if(!root)return;
  const startTab=new URLSearchParams(location.search).get('trainTab');
  let savingSettings=false;
@@ -205,7 +206,7 @@ export function setupTrains({call,onTabChange}){
  function paintMessages(){body.append(e('h2','Train messages'),e('p','Copy a weekly schedule, daily announcement or conductor reminder. Messages use the last saved draft. Copying does not send or publish anything.','train-help'));if(!savedDraft){body.append(button('Save draft first',()=>save(false)));return;}const controls=e('div',null,'train-message-controls');let kind='weekly',day=0,slot=1;const preview=e('textarea');preview.rows=18;preview.className='train-message-preview';preview.setAttribute('aria-label','Train message preview');const departure=e('input');departure.placeholder='Departure time and time zone (optional)';departure.setAttribute('aria-label','Departure details');const refresh=()=>preview.value=buildTrainMessage({week,rows:savedDraft.rows,players:data.players,kind,day,slot,departure:departure.value}).split('\n').map(line=>window.NovaHubI18n?.t(line)||line).join('\n');controls.append(field('Message type',[['weekly','Weekly schedule'],['daily','Daily announcement'],['conductor','Conductor reminder']],kind,v=>{kind=v;refresh();}).wrap,field('Day',days.map((d,i)=>[String(i),d]),'0',v=>{day=Number(v);refresh();}).wrap,field('Train',[['1','Awards Train'],['2','Alliance Rotation Train']],'1',v=>{slot=Number(v);refresh();}).wrap,departure);departure.oninput=refresh;body.append(controls,preview,button('Copy message',async()=>{try{await navigator.clipboard.writeText(preview.value);announce('Copied. Ready to paste into game chat or Discord.');}catch{preview.focus();preview.select();announce('Message selected. Use Copy on your device.');}}));refresh();}
  function paintRules(){
   body.dataset.tour='rules';
-  mountMemberRuleGuide(body,{cooldownDays:data.cooldownDays??14});
+  mountMemberRuleGuide(body,{cooldownDays:data.cooldownDays??14,guide});guide=undefined;
   const details=e('details',null,'train-operator-rules'),summary=e('summary','Scheduler controls & leadership notes'),content=e('div');
   details.append(summary,content);body.append(details);paintSchedulerRules(content);
  }
@@ -327,5 +328,5 @@ export function setupTrains({call,onTabChange}){
   }
   details.append(e('summary','Default weekly Awards plan'),table);body.append(details);
  }
- window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;if(!draft&&!busy)load();else if(draft)paint();});window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
+ window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}guide=event.detail?.guide;if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;if(!draft&&!busy)load();else if(draft)paint();});window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 }

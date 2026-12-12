@@ -255,3 +255,46 @@ test('an unclaimed or failed waitlist read never traps a later visit',async t=>{
  t.mock.timers.tick(15001);
  assert.equal(await first.take(),3);
 });
+
+import {ranked,readPins,guideItems} from '../hub-search.mjs';
+test('search prefers an exact title, accepts localized words and preserves source order',()=>{
+ const tools=[{name:'Scheduled trains',keywords:'Réglages'},{name:'Trains'},{name:'Trains and awards'}];
+ assert.deepEqual(ranked(tools,'TRAINS').map(t=>t.name),['Trains','Trains and awards','Scheduled trains']);
+ assert.deepEqual(ranked(tools,'reglages train'),[tools[0]]);
+ assert.equal(ranked([{name:'إعدادات القطار'}],'القطار').length,1);
+ assert.equal(ranked([{name:'기차 일정'}],'기차').length,1);
+ assert.equal(tools[0].name,'Scheduled trains');
+});
+test('favourites are limited to distinct available routes even with corrupt or revoked pins',()=>{
+ const tools=['home','trains','vs','roster','events'].map(id=>({id}));
+ assert.deepEqual(readPins('bad data',tools),[]);
+ assert.deepEqual(readPins('{"admin":true}',tools),[]);
+ assert.deepEqual(readPins('["admin","roster","roster","vs","trains","home","events"]',tools),['roster','vs','trains','home']);
+});
+test('searchable member guide headings link to the same topic and section in every language',async()=>{
+ const book=JSON.parse(await fs.readFile(new URL('../member-guides.json',import.meta.url),'utf8'));
+ for(const language of Object.keys(book.translations)){
+  const rows=guideItems(book,language);
+  for(const topic of ['train','pvp']){
+   const names=book.translations[language][topic].split('\n').filter(line=>line.startsWith('## '));
+   assert.ok(names.length);
+   for(const [index,heading] of names.entries()){
+    const item=rows.find(r=>r.topic===topic&&r.index===index);
+    assert.equal(item.name,heading.slice(3).trim());
+    assert.ok(!item.keywords.includes('{cooldownDays}'));
+   }
+  }
+ }
+ assert.ok(ranked(guideItems(book,'en'),'golden hammer').some(row=>row.topic==='train'));
+});
+
+test('portal release keeps the interactive lists deferred and does not preload private search data',async t=>{
+ const [startup,portal,search]=await Promise.all([
+  startupInventory(),portalInventory(),fs.readFile(new URL('../hub-search.mjs',import.meta.url),'utf8')
+ ]);
+ t.diagnostic(JSON.stringify({startup,duplicateBytes:portal.duplicateBytes,deferredStyles:portal.deferredStyles}));
+ assert.ok(portal.deferredStyles>=16);
+ assert.equal(portal.duplicateBytes,0);
+ assert.doesNotMatch(search,/^import .*from .*?(?:nova-bounty-review|alliance-members|recruitment-waitlist|train-dashboard)/m);
+ assert.deepEqual(search.match(/localStorage\.setItem\(.*?\)\)/g),['localStorage.setItem(key,JSON.stringify(pins))']);
+});

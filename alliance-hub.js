@@ -1,3 +1,5 @@
+import {setupHubSearch} from './hub-search.mjs?v=1';
+import {createReadCache} from './hub-read-cache.mjs?v=1';
 import {createSeasonContext} from './season-context.mjs?v=1';
 import {hubNavigation,seasonViews,setupSidebar} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor,createFirstRead,canPrepare} from './hub-feature-loader.mjs?v=5';
@@ -11,7 +13,7 @@ import './site-tutorial.js?v=portal-i18n-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupLeaderInvitations} from './leader-invitations.js?v=portal-theme-1';
 import {setupManualAccounts} from './manual-accounts-ui.js?v=loading-1';
-import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=repeat-editor-20260927';
+import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=hub-search-1';
 import {user} from './live-session.js?v=shared-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
@@ -60,9 +62,9 @@ function deferSection(view,source,initialize){
  },initialize));
 }
 const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
-deferSection('recruitment','./recruitment-waitlist.mjs?v=players-fast-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
-deferSection('winwin','./win-win.js?v=quick-open-1',module=>module.setupWinWin({call:hubCall}));
-deferSection('trains','./train-dashboard.js?v=accordion-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
+deferSection('recruitment','./recruitment-waitlist.mjs?v=hub-search-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
+deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
+deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
 deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.setupCoupons({call:hubCall,
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
@@ -113,8 +115,45 @@ async function hubCall(body){
 function setStatus(message,error=false){const node=$('hub-admin-status');node.textContent=message;node.classList.toggle('error',error);document.querySelectorAll('.admin-dialog-status').forEach(n=>{n.textContent=message;n.classList.toggle('error',error);});}
 function signInUrl(){return './sign-in.html?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);}
 function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-in';box.innerHTML='<h1>Welcome to the Alliance Hub</h1><p>Sign in with your leadership username and password, or Google account.</p><a class="hub-sign-in-button">Sign in to Alliance Hub →</a><small>You’ll return to this page after signing in.</small>';box.querySelector('a').href=signInUrl();$('hub-identity').textContent='Not signed in';$('hub-role-name').textContent='Sign-in required';$('hub-sidebar').querySelector('nav').hidden=true;}
-let viewRequest=0;
+let viewRequest=0,activeView='';
+const positions=new Map();
+function restorePosition(view,request){
+ const target=positions.get(view)||0;
+ // Never pull someone back after they start scrolling while a list is arriving.
+ const controller=new AbortController();
+ const stop=()=>{observer.disconnect();controller.abort();};
+ const observer=new ResizeObserver(()=>{
+  if(viewRequest!==request||window.scrollY>=target-1)return stop();
+  window.scrollTo({top:target,behavior:'instant'});
+ });
+ window.scrollTo({top:target,behavior:'instant'});
+ if(!target||window.scrollY>=target-1)return;
+ observer.observe(document.querySelector('.workspace>main'));
+ for(const type of ['wheel','touchstart','keydown','pointerdown'])window.addEventListener(type,stop,{once:true,passive:true,signal:controller.signal});
+ setTimeout(stop,3000);
+}
 window.addEventListener('nova-pvp-open',({detail})=>show('pvp',{pvpTarget:detail}));
+// Local browser timing only. Use fixed route names, never search terms or records.
+function measureList(view,request){
+ const target=['roster','vs','donations','records'].includes(view)?$('directory-results'):view==='recruitment'?$('recruitment-waitlist'):null;
+ if(!target||!performance.measure)return;
+ const start=performance.now(),name='hub:list:'+view;
+ const finish=()=>{
+  if(request!==viewRequest)return stop();
+  if(target.closest('[data-list-pending]')||target.getAttribute('aria-busy')==='true'||!target.childElementCount)return;
+  stop();
+  performance.clearMeasures(name);
+  const elapsed=performance.now()-start;
+  performance.measure(name,{start});
+  if(elapsed>1500)console.warn(name,Math.round(elapsed)+'ms');
+ };
+ const observer=new MutationObserver(finish);
+ let frame;
+ const stop=()=>{observer.disconnect();clearTimeout(limit);cancelAnimationFrame(frame);};
+ const limit=setTimeout(stop,30000);
+ observer.observe(target.closest('[data-section]'),{subtree:true,childList:true,attributes:true,attributeFilter:['aria-busy','data-list-pending']});
+ frame=requestAnimationFrame(finish);
+}
 async function show(view,options={}){
  const request=++viewRequest;
  const shared=/^pvp\/view\/[a-zA-Z0-9_-]{1,100}$/.test(view)?view:'';
@@ -123,15 +162,18 @@ async function show(view,options={}){
  if(view==='bounties'||view==='score-review')view='vs';
  if(!user){location.href=signInUrl();return;}
  if(view==='admin'&&!access?.accountsManage){if(!user)location.href='./sign-in.html';return;}
+ measureList(view,request);
+ const changed=activeView!==view;
+ if(activeView&&changed)positions.set(activeView,window.scrollY);
+ activeView=view;
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  seasonContext.show(view);
  sidebar.select(view,options.tab);
  if(options.tab&&view==='admin')$('admin-tab-'+options.tab)?.click();
  if(options.fromSidebar&&matchMedia('(max-width:620px)').matches&&!document.body.classList.contains('hub-panel-hidden')){
-  $('hub-panel').focus({preventScroll:true});
-  $('hub-panel').click();
-  $('hub-panel').scrollIntoView({block:'nearest'});
+  setPanel(false);
  }
+ if(changed&&options.fromSidebar&&!options.guide)restorePosition(view,request);
  history.replaceState(null,'','#'+(shared||view));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
  const feature=featureFor(view);
  const loader=existingFeatures.get(feature)||lazyFeatures.get(feature);
@@ -184,18 +226,40 @@ async function show(view,options={}){
  if(view==='review')window.dispatchEvent(new Event('nova-review-open'));
  if(view==='winwin')window.dispatchEvent(new CustomEvent('nova-winwin-open',{detail:{pairs}}));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
- if(view==='trains')window.dispatchEvent(new CustomEvent('nova-trains-open',{detail:{tab:options.tab}}));
+ if(view==='trains')window.dispatchEvent(new CustomEvent('nova-trains-open',{detail:{tab:options.tab,guide:options.guide}}));
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));
  if(view==='admin'){loadStaff();window.dispatchEvent(new Event('nova-initiatives-open'));}
- if(view==='events'||view==='announcements')loadContent();
+ if(view==='events'||view==='announcements'){
+  await loadContent(false);
+  if(options.eventId&&request===viewRequest){
+   const item=scheduledEvents(content).find(row=>String(row.id)===options.eventId&&row.status==='published');
+   if(item)window.dispatchEvent(new CustomEvent('nova-find-event',{detail:item}));
+  }
+ }
 }
-$('hub-panel').onclick=()=>{
- const hidden=document.body.classList.toggle('hub-panel-hidden');
- const button=$('hub-panel'),label=hidden?'Show sidebar':'Hide sidebar';
- button.setAttribute('aria-expanded',String(!hidden));
+const mobile=matchMedia('(max-width:620px)');
+let desktopOpen=true;
+function setPanel(open){
+ const button=$('hub-panel'),label=open?'Hide sidebar':'Show sidebar';
+ document.body.classList.toggle('hub-panel-hidden',!open);
+ button.setAttribute('aria-expanded',String(open));
  button.setAttribute('aria-label',label);button.title=label;
- if(!hidden&&matchMedia('(max-width:620px)').matches)$('hub-sidebar').scrollIntoView({block:'start'});
-};
+ const drawer=mobile.matches&&open;
+ $('hub-shade').hidden=!drawer;
+ document.querySelector('.workspace').inert=drawer;
+ if(drawer){
+  if(document.body.classList.contains('hub-collapsed'))$('hub-collapse').click();
+  $('hub-dismiss').focus({preventScroll:true});
+ }else if(mobile.matches&&document.activeElement?.closest('#hub-sidebar'))button.focus({preventScroll:true});
+ if(!mobile.matches)desktopOpen=open;
+}
+$('hub-panel').onclick=()=>setPanel(document.body.classList.contains('hub-panel-hidden'));
+$('hub-shade').onclick=$('hub-dismiss').onclick=()=>setPanel(false);
+window.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!$('hub-shade').hidden&&!document.querySelector('dialog[open]'))setPanel(false);
+});
+mobile.addEventListener('change',()=>setPanel(!mobile.matches&&desktopOpen));
+if(mobile.matches)setPanel(false);
 $('hub-collapse').onclick=()=>{const collapsed=document.body.classList.toggle('hub-collapsed');$('hub-collapse').setAttribute('aria-expanded',String(!collapsed));$('hub-collapse').setAttribute('aria-label',collapsed?'Expand Sidebar':'Collapse Sidebar');$('hub-collapse').title=collapsed?'Expand Sidebar':'Collapse Sidebar';};
 
 function staffRow(item){
@@ -229,17 +293,32 @@ let announcementView='active';
 function contentCard(item){const card=document.createElement('article');card.className='announcement-manage-card';const deleted=!!item.payload?.announcementDeletedAt;card.innerHTML=`<span class="announcement-state">${deleted?'Deleted':escapeHtml(item.status)}</span><h3>${escapeHtml(item.title)}</h3><small>${escapeHtml(allianceTag(item.alliance)||'All Sapphire members')}</small><div class="hub-actions"></div>`;const actions=card.querySelector('.hub-actions');const add=(label,fn)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=fn;actions.append(button);};if(!deleted)add('Edit',()=>{fillContent(item);$('announcement-editor').scrollIntoView({block:'nearest',behavior:'smooth'});});if(item.status==='archived'||deleted)add('Restore as draft',()=>changeAnnouncement(item,'restore'));else add('Archive',()=>changeAnnouncement(item,'archive'));if(!deleted)add('Delete',()=>changeAnnouncement(item,'delete'));return card;}
 async function changeAnnouncement(item,action){const dialog=document.createElement('dialog');dialog.className='announcement-confirm';const labels={archive:'Archive announcement',delete:'Delete announcement',restore:'Restore as draft'};dialog.innerHTML=`<h2>${labels[action]}?</h2><p>${escapeHtml(item.title)}</p><p>${action==='delete'?'This removes it from the member site and moves it to Trash. It can be restored later.':action==='archive'?'This removes it from the member site and keeps it in Archived for future use.':'This returns it to your active list as a draft. It will not publish automatically.'}</p><p role="status"></p><div class="hub-actions"><button data-cancel>Cancel</button><button data-confirm>${labels[action]}</button></div>`;dialog.addEventListener('close',()=>dialog.remove());dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();dialog.querySelector('[data-confirm]').onclick=async()=>{dialog.querySelectorAll('button').forEach(b=>b.disabled=true);try{const payload={...item.payload};if(action==='delete'){payload.announcementDeletedAt=new Date().toISOString();}else delete payload.announcementDeletedAt;await hubCall({action:'hub-content-save',id:item.id,revision:item.revision,kind:'announcement',status:action==='restore'?'draft':'archived',alliance:item.alliance||'NvSP',title:item.title,body:item.body||'',startsAt:item.startsAt||'',endsAt:item.endsAt||'',payload});const form=$('announcement-editor');if(form.dataset.id===item.id){form.reset();delete form.dataset.id;delete form.dataset.revision;}dialog.close();await loadContent();setStatus(action==='delete'?'Announcement moved to Trash.':action==='archive'?'Announcement archived.':'Announcement restored as a draft.');}catch(error){dialog.querySelector('[role="status"]').textContent='Not saved. '+error.message;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);}};document.body.append(dialog);dialog.showModal();}
 function paintContent(){
- const events=content.filter(item=>item.kind==='event'&&!item.payload?.pvpEvent&&!item.payload?.pvpRoster&&!item.payload?.hivePlan&&!item.payload?.shopEvent&&!item.payload?.stormPlan&&!item.payload?.dsCore&&!item.payload?.dsPenalties&&!item.payload?.seasonEvent&&!item.payload?.seasonAvailability),announcements=content.filter(item=>item.kind==='announcement');
+ const events=scheduledEvents(content),announcements=content.filter(item=>item.kind==='announcement');
  renderEventSchedule(events);$('event-count').textContent=events.filter(item=>item.status==='published').length;$('announcement-count').textContent=announcements.filter(item=>item.status==='published'&&!item.payload?.announcementDeletedAt).length;
  for(const [id,items] of [['announcement-list',announcements.filter(item=>announcementView==='trash'?!!item.payload?.announcementDeletedAt:!item.payload?.announcementDeletedAt&&(announcementView==='archived'?item.status==='archived':item.status!=='archived'))]]){const out=$(id);out.classList.toggle('hub-empty',!items.length);out.replaceChildren();if(!items.length)out.textContent='No announcements in this view.';else items.forEach(item=>out.append(contentCard(item)));}
 }
 function fillContent(item){const form=$(item.kind==='event'?'event-editor':'announcement-editor');form.dataset.id=item.id;form.dataset.revision=item.revision;for(const field of form.elements){if(!field.name)continue;if(field.name==='startsAt'||field.name==='endsAt')field.value=item[field.name]?new Date(item[field.name]).toISOString().slice(0,16):'';else field.value=item[field.name]??item.payload?.[field.name]??'';}if(item.kind==='announcement')previewAnnouncementImage();if(item.kind==='event'){paintEventType();openEventEditor(item);}}
-async function loadContent(){try{content=await hubCall({action:'hub-content-list'});paintContent();}catch(error){setStatus(error.message,true);}}
+const scheduledEvents=content=>content.filter(item=>item.kind==='event'&&!item.payload?.pvpEvent&&!item.payload?.pvpRoster&&!item.payload?.hivePlan&&!item.payload?.shopEvent&&!item.payload?.stormPlan&&!item.payload?.dsCore&&!item.payload?.dsPenalties&&!item.payload?.seasonEvent&&!item.payload?.seasonAvailability);
+const contentCache=createReadCache({limit:1});
+let contentRequest=0;
+const readContent=()=>contentCache.load('schedule',()=>hubCall({action:'hub-content-list'}));
+async function loadContent(force=true){
+ const request=++contentRequest;
+ if(force)contentCache.clear();
+ try{
+  const next=await readContent();
+  if(request===contentRequest&&next!==content){content=next;paintContent();}
+ }catch(error){if(request===contentRequest)setStatus(error.message,true);}
+}
 async function saveContent(event){event.preventDefault();const form=event.currentTarget;if(form.dataset.saving==='true')return;const kind=form.id==='event-editor'?'event':'announcement',values=Object.fromEntries(new FormData(form)),id=form.dataset.id||'',revision=Number(form.dataset.revision||0);let recurrence;if(kind==='event'&&!id){try{recurrence=eventRecurrencePayload(form);}catch(error){document.querySelector('#event-dialog .admin-dialog-status').textContent=error.message;return;}}const payload=kind==='event'?{...JSON.parse(form.dataset.payload||'{}'),category:values.category,...eventLocationPayload(values),...(!id?{recurrence}:{})}:{...(content.find(item=>item.id===id)?.payload||{}),priority:values.priority,audience:values.audience,imagePath:values.imagePath||'',imageUrl:values.imagePath?'':values.imageUrl?.trim()||'',imageAlt:values.imageAlt?.trim()||''};const eventFeedback=kind==='event'?document.querySelector('#event-dialog .admin-dialog-status'):null;if(eventFeedback)eventFeedback.textContent='';if(kind==='event'&&values.endsAt&&values.endsAt<=values.startsAt){eventFeedback.textContent='End must be after start.';return;}if(kind==='event'&&!confirm((id?'Save changes to ':'Schedule ')+values.category+' at '+values.startsAt.replace('T',' ')+' UTC'+(!id&&values.repeatFrequency!=='once'?' · '+recurrence.count+' occurrences':'')+'?'))return;form.dataset.saving='true';const submit=form.querySelector('[type=submit]');submit.disabled=true;try{if(kind==='announcement'){const file=$('announcement-image-file').files[0];if(file){const uploaded=await uploadAnnouncementImage(file);payload.imagePath=uploaded.imagePath;payload.imageUrl='';form.elements.imagePath.value=uploaded.imagePath;form.elements.imageUrl.value=uploaded.imageUrl;$('announcement-image-file').value='';previewAnnouncementImage();}}await hubCall({action:'hub-content-save',id,revision,kind,status:values.status,alliance:'NvSP',title:kind==='event'?values.category:values.title,body:values.body||'',startsAt:values.startsAt?`${values.startsAt}:00Z`:'',endsAt:values.endsAt?`${values.endsAt}:00Z`:'',payload});form.reset();delete form.dataset.id;delete form.dataset.revision;await loadContent();if(kind==='event')eventSaved();setStatus(`${kind==='event'?'Event':'Announcement'} saved. Published content is now available to signed-in members on nova.join1616.com.`);}catch(error){if(eventFeedback){eventFeedback.textContent='Not saved. '+error.message;eventFeedback.scrollIntoView({block:'nearest'});}else setStatus(error.message,true);}finally{delete form.dataset.saving;submit.disabled=false;}}
 $('announcement-view').onchange=event=>{announcementView=event.target.value;paintContent();};$('announcement-new').onclick=()=>{const form=$('announcement-editor');form.reset();delete form.dataset.id;delete form.dataset.revision;form.elements.title.focus();};
 $('event-editor').onsubmit=saveContent;$('announcement-editor').onsubmit=saveContent;
 
-(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);show(location.hash.slice(1)||'home');}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
+(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
+ setupHubSearch({uid:user.uid||user.email,searchPlayers:query=>hubCall({action:'player-search',query}),
+  prepareRecord:()=>existingFeatures.get('records')(),
+  events:async()=>scheduledEvents(await readContent()).filter(item=>item.status==='published')});
+ show(location.hash.slice(1)||'home');}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
 
 const eventTypeSelect=document.querySelector('#event-editor [name="category"]');
 const locationEventTypes=new Set(["Marshall's Guard (MG)",'City Capture','Trading Post','Trading Post Capture','Stronghold Capture','Trading Post Opens']);

@@ -57,7 +57,7 @@ export function setupSidebar(sidebar,openView,expandRail,prepare,onGroupOpen){
  }
  for(const link of links){
   if(prepare)link.onpointerenter=link.onfocus=()=>prepare(viewOf(link));
-  link.onclick=()=>openView(viewOf(link),{tab:link.dataset.hubTab});
+  link.onclick=()=>openView(viewOf(link),{tab:link.dataset.hubTab,...(link.dataset.guide?{guide:link.dataset.guide}:{}),...(link.dataset.eventId?{eventId:link.dataset.eventId}:{})});
   if(link.dataset.hubTab&&!tabs.has(viewOf(link)))tabs.set(viewOf(link),link.dataset.hubTab);
  }
  function highlight(reveal){

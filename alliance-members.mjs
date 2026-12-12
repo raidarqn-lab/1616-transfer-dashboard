@@ -1,3 +1,4 @@
+import {playerImage,rosterPhotoUrl,clearPhotos} from './roster-photo.mjs?v=2';
 import {passportSummary} from './hub-roster-data.mjs?v=batch-1';
 import {rosterPassportCurrent,couponCount} from './coupon-data.mjs?v=1';
 import {rosterProfession,renderRosterProfession,appendProfessionLegend} from './roster-profession.mjs?v=4';
@@ -66,11 +67,12 @@ export function memberIdentity(name, {avatarUrl, subtitle} = {}) {
   const avatar = document.createElement('span'); avatar.className = 'member-monogram'; avatar.setAttribute('aria-hidden', 'true');
   const letters = String(name || '?').match(/[\p{L}\p{N}]/gu) || ['?'];
   avatar.textContent = letters.slice(0, 2).join('').toLocaleUpperCase();
-  // The same image sources accepted by the existing player profile.
-  let source = '';
-  if (typeof avatarUrl === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(avatarUrl)) source = avatarUrl;
-  else {try {const url = new URL(avatarUrl); if (url.protocol === 'https:' && url.hostname === 'lastwar-cdn.akamaized.net') source = url.href;} catch {}}
-  if (source) {const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.onerror = () => { avatar.textContent = letters.slice(0, 2).join('').toLocaleUpperCase(); }; img.src = source; avatar.replaceChildren(img);}
+  const source=rosterPhotoUrl(avatarUrl);
+  if(source){
+    const img=playerImage(source);
+    img.onerror=()=>{avatar.textContent=letters.slice(0,2).join('').toLocaleUpperCase();};
+    avatar.replaceChildren(img);
+  }
   const text = document.createElement('span'); text.className = 'member-identity-text';
   const primary = document.createElement('strong'); primary.textContent = name || 'Unnamed member'; text.append(primary);
   if (subtitle) {const secondary = document.createElement('small'); secondary.textContent = subtitle; secondary.title = subtitle; text.append(secondary);}
@@ -127,7 +129,7 @@ export function renderMemberBatches(rows,append,isCurrent,schedule=requestAnimat
   next();
 }
 
-export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, saveNicknames, designationCall, designationRead, onRosterSaved, fetchPlayerPassport}) {
+export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, saveNicknames, designationCall, designationRead, onRosterSaved, workspace={}, fetchPlayerPassport}) {
   const whole=new Intl.NumberFormat(undefined,{maximumFractionDigits:0});
   const power=new Intl.NumberFormat(undefined,{maximumFractionDigits:1});
   const date=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -136,7 +138,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const passportRecords=new Map(members.filter(member=>passportSummary(member)).map(member=>[String(member.key),rosterPassportCurrent(passportSummary(member))])),passportPending=new Map();let activePassportLoads=0;const passportQueue=[];
   const pumpPassport=()=>{while(activePassportLoads<3&&passportQueue.length){const job=passportQueue.shift();activePassportLoads++;Promise.resolve().then(()=>fetchPlayerPassport(job.key)).then(data=>{const current=rosterPassportCurrent(data);passportRecords.set(job.key,current);job.resolve(current);},job.reject).finally(()=>{activePassportLoads--;passportPending.delete(job.key);pumpPassport();});}};
   const readPassport=key=>{if(passportRecords.has(key))return Promise.resolve(passportRecords.get(key));if(passportPending.has(key))return passportPending.get(key);const promise=new Promise((resolve,reject)=>passportQueue.push({key,resolve,reject}));passportPending.set(key,promise);pumpPassport();return promise;};
-  const dateObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const row=entry.target;dateObserver.unobserve(row);const cell=row.querySelector('.member-passport-date'),squads=row.querySelectorAll('.member-squad-cell');readPassport(row.dataset.playerKey).then(current=>{if(!row.isConnected)return;renderRosterProfession(row.querySelector('.member-profession-cell'),current,{name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),current);const stamp=current?.updatedAt;cell.textContent=stamp?formatDate(stamp):'Not submitted';cell.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';squads.forEach((cell,slot)=>renderRosterSquad(cell,current,slot,{name:row.dataset.playerName}));}).catch(()=>{if(row.isConnected){renderRosterProfession(row.querySelector('.member-profession-cell'),null,{status:'error',name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),null,'error');cell.textContent='Unavailable';cell.title='Open the player profile to retry loading these details.';squads.forEach((cell,slot)=>renderRosterSquad(cell,null,slot,{status:'error',name:row.dataset.playerName}));}});}}, {rootMargin:'100px'});
+  const dateObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const row=entry.target;dateObserver.unobserve(row);const cell=row.querySelector('.member-passport-date'),squads=row.querySelectorAll('.member-squad-cell');readPassport(row.dataset.playerKey).then(current=>{if(!row.isConnected)return;renderRosterProfession(row.querySelector('.member-profession-cell'),current,{name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),current);const stamp=current?.updatedAt;cell.textContent=stamp?formatDate(stamp):'Not submitted';cell.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';squads.forEach((cell,slot)=>renderRosterSquad(cell,current,slot,{name:row.dataset.playerName}));}).catch(()=>{if(row.isConnected){renderRosterProfession(row.querySelector('.member-profession-cell'),null,{status:'error',name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),null,'error');cell.textContent='Unavailable';cell.title='Open the player profile to retry loading these details.';squads.forEach((cell,slot)=>renderRosterSquad(cell,null,slot,{status:'error',name:row.dataset.playerName}));}});}}, {rootMargin:'360px 0px'});
 
   const absenceStore=designationCall?configureAbsences(designationCall):null;
   const supportStates = new Map(), supportInputs = new Map();
@@ -187,7 +189,10 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     toggle.querySelector('.member-support-label').textContent=enabled?'R3+':'Off';
     toggle.disabled=!supportReady||!!supportStates.get(member.key)?.pending||!!rankStates.get(member.key)?.pending;
   }
+  search.value=workspace.query||'';rank.value=workspace.rank||'';support.value=workspace.support||'';
   function render(initial=false) {
+    Object.assign(workspace,{query:search.value,rank:rank.value,support:support.value});
+    let rowNumber=0;
     dateObserver.disconnect();rankInputs.clear(); supportInputs.clear(); updateSummary();
     updateSupportHelp();
     const visible = sortRosterRows(selectMembers(members, {query: search.value, rank: rank.value, sort:'name', support: support.value}),activeSort,sortDirection,passportRecords);
@@ -275,11 +280,22 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
         supportInputs.set(member.key,toggle);supportCell.append(toggle,status);
       } else {const mark=el('span',isR3Plus(member)?'R3+':'—');mark.setAttribute('aria-label',isR3Plus(member)?'R3+ leadership support':'R3+ applies to R3 members');supportCell.append(mark);}
       row.append(name, rankCell, supportCell);
-      const professionCell=el('td');renderRosterProfession(professionCell,passportRecords.get(String(member.key)),{status:passportRecords.has(String(member.key))?'ready':'loading',name:member.name});row.append(professionCell);
-      for(let slot=0;slot<4;slot++){const squad=el('td');renderRosterSquad(squad,passportRecords.get(String(member.key)),slot,{status:passportRecords.has(String(member.key))?'ready':'loading',name:member.name});row.append(squad);}
-      const coupons=el('td');coupons.className='member-coupons-cell';renderMemberCoupons(coupons,passportRecords.get(String(member.key)),passportRecords.has(String(member.key))?'ready':'loading');row.append(coupons);
+      // Leave names, rank controls and sortable values in the DOM for every member.
+      // Expensive squad badges below the first screen hydrate just ahead of scrolling.
+      const key=String(member.key),ready=++rowNumber<=14&&passportRecords.has(key);
+      const professionCell=el('td');professionCell.className='member-profession-cell';
+      if(ready)renderRosterProfession(professionCell,passportRecords.get(key),{name:member.name});
+      row.append(professionCell);
+      for(let slot=0;slot<4;slot++){
+        const squad=el('td');squad.className='member-squad-cell';
+        if(ready)renderRosterSquad(squad,passportRecords.get(key),slot,{name:member.name});
+        row.append(squad);
+      }
+      const coupons=el('td');coupons.className='member-coupons-cell';
+      if(ready)renderMemberCoupons(coupons,passportRecords.get(key),'ready');
+      row.append(coupons);
       for (const field of ['power', 'hqLevel', 'kills', 'profession']) row.append(el('td', member[field] == null ? '—' : Number.isFinite(Number(member[field])) ? (field==='power'?power:whole).format(Number(member[field])) : String(member[field])));
-      const updated=el('td','Loading…');updated.className='member-passport-date';row.dataset.playerKey=String(member.key);row.dataset.playerName=member.name;updated.style.whiteSpace='nowrap';updated.style.fontSize='12px';row.append(updated);if(passportRecords.has(String(member.key))){const stamp=passportRecords.get(String(member.key))?.updatedAt;updated.textContent=stamp?formatDate(stamp):'Not submitted';updated.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';}else dateObserver.observe(row);
+      const updated=el('td','Loading…');updated.className='member-passport-date';row.dataset.playerKey=String(member.key);row.dataset.playerName=member.name;updated.style.whiteSpace='nowrap';updated.style.fontSize='12px';row.append(updated);if(ready){const stamp=passportRecords.get(String(member.key))?.updatedAt;updated.textContent=stamp?formatDate(stamp):'Not submitted';updated.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';}else dateObserver.observe(row);
       return row;
     }
     table.append(body);wrap.replaceChildren(table);
@@ -290,7 +306,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   }
   search.oninput = render;rank.onchange=support.onchange=render;sort.onchange=()=>changeSort(sort.value,sort.value==='name'?'asc':'desc');
   controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel, supportLabel, sortLabel);
-  if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:onRosterSaved,onReviewRecord:record=>openProfile(record,'all')});
+  if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:async(...args)=>{clearPhotos();return onRosterSaved?.(...args);},onReviewRecord:record=>openProfile(record,'all')});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render(true);
   if(designationCall)(designationRead||loadR3Plus(designationCall)).then(records=>{

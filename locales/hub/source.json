@@ -15828,5 +15828,23 @@
   ],
   "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": [
     "train-tour.mjs"
+  ],
+  "Favourites": [
+    "hub-search.mjs"
+  ],
+  "Pin": [
+    "hub-search.mjs"
+  ],
+  "Players, tools, rules and events": [
+    "alliance-hub.html"
+  ],
+  "Search the portal": [
+    "alliance-hub.html"
+  ],
+  "Tools": [
+    "hub-search.mjs"
+  ],
+  "Unpin": [
+    "hub-search.mjs"
   ]
 }
