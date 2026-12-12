@@ -57,7 +57,13 @@ export function showRatingGuide(el,member,rating,actions){
       stats.append(block);
     }
     dialog.append(name,stats);
-    if(actions)mountLedger(el,dialog,member,actions,rating);
+    if(actions?.openProfile){
+      const summary=el('p'),open=el('button','Penalties');
+      summary.className='avr-adjustments';open.type='button';
+      open.onclick=()=>{dialog.close();actions.openProfile(member,'penalties');};
+      summary.append(el('span','Meteorite'),el('b',' +'+(rating.meteorite??0)),open,el('b',' −'+(rating.deduction??0)));
+      dialog.append(summary);
+    }
   }
   const list=el('dl');
   for(const [weight,copy] of guide)list.append(el('dt',weight),el('dd',copy));
@@ -76,81 +82,4 @@ export function paintRating(el,cell,member,rating,field,actions){
   const change=field==='overall'&&trend(el,rating);
   if(change)button.append(change);
   cell.replaceChildren(button);
-}
-
-const categories={
-  event:'Dig or drone launch during MG, DS or another scheduled event',
-  loss:'Avoidable alliance troop losses',
-  nap:'Non-aggression pact (NAP) violation',
-  announcement:'No response to an R4/R5 announcement',marker:'No response to an alliance marker',
-  dm:'No response to an R4/R5 direct message',
-  shield:'Unshielded on Buster Day',position:'Incorrect base placement in the hive',
-  relocation:'Missed seasonal hive relocation',gap:'Gap left in the seasonal hive defenses',
-  abandon:'Left war position',orders:'Ignored war orders'
-};
-const automatic={
-  vs:'Below the daily VS minimum (7.2M)',donations:'Below the weekly donation minimum (38,500)',
-  'desert-absent':'Desert Storm no-show','canyon-absent':'Canyon Storm no-show',
-  'desert-withdrawn':'Late Desert Storm withdrawal','canyon-withdrawn':'Late Canyon Storm withdrawal'
-};
-function mountLedger(el,dialog,member,{call,refresh},rating){
-  const summary=el('p'),details=el('details'),form=el('form'),category=el('select'),date=el('input');
-  const submit=el('button','Add penalty'),status=el('p'),list=el('div');
-  details.className='avr-ledger';details.append(el('summary','Penalties'));
-  const updateStats=r=>{
-    summary.replaceChildren(el('span','Meteorite'),el('b',' +'+(r?.meteorite??0)),el('span','Penalties'),el('b',' −'+(r?.deduction??0)));
-    if(!r)return;
-    for(const [index,key] of Object.keys(ratingFields).entries()){
-      const block=dialog.querySelector('.avr-stats').children[index];
-      block.querySelector('b').textContent=r[key].toFixed(1);
-      block.querySelector('.avr-change')?.remove();
-      const change=index===0&&trend(el,r);if(change)block.append(change);
-    }
-  };
-  summary.className='avr-adjustments';updateStats(rating);
-  category.setAttribute('aria-label','Penalties');
-  for(const [key,label] of Object.entries(categories)){const o=el('option',label);o.value=key;category.append(o);}
-  date.type='date';date.required=true;date.setAttribute('aria-label','Server date');
-  status.setAttribute('role','status');submit.type='submit';form.append(category,date,submit);
-  const hint=el('p','One entry per type and server date. Adding applies the penalty immediately. Storm penalties are managed in Canyon/Desert Storm.');
-  const guidance=el('p');
-  category.onchange=()=>{
-    guidance.textContent=category.value==='loss'?'For example, starting a zombie boss or general you cannot defeat without warning the alliance first.':'';
-    guidance.hidden=!guidance.textContent;
-  };
-  category.onchange();
-  const autoHint=el('p','Automatic entries already affect the rating. Correct them at the source to avoid a second deduction.');
-  details.append(hint,form,guidance,status,autoHint,list);dialog.append(summary,details);
-  let busy=false,loaded=false;
-  async function request(operation,fields={}){
-    if(busy)return;
-    const writing=operation!=='avr-history';
-    busy=true;form.hidden=!loaded;status.textContent='Loading…';
-    details.querySelectorAll('button,input,select').forEach(node=>node.disabled=true);
-    try{
-      const data=await call({action:writing?'save-review':'player-search',operation,playerKey:member.key,...fields});
-      if(!data.allowed||!data.entries)throw Error();
-      date.max=data.today;if(!date.value)date.value=data.today;
-      list.replaceChildren();loaded=true;form.hidden=false;
-      for(const entry of data.entries.sort((a,b)=>b.day.localeCompare(a.day))){
-        const row=el('div'),undo=el('button','Undo');row.className='avr-entry';
-        undo.type='button';undo.onclick=()=>request('avr-undo',{id:entry.id});
-        row.append(el('time',entry.day),el('span',categories[entry.category]||automatic[entry.category]));
-        if(entry.automatic){
-          if(entry.value!=null)row.append(el('b',Number(entry.value).toLocaleString()));
-          row.append(el('small','Automatic'));
-        }else row.append(entry.reversed?el('small','Reversed'):undo);
-        list.append(row);
-      }
-      status.textContent=writing?(data.changed?'Saved':'No changes'):'';
-      if(writing){
-        const values=await refresh();
-        if(values)updateStats(values.get(String(member.key)));
-        else status.textContent='AVR unavailable';
-      }
-    }catch{status.textContent='Check the server date and try again.';}
-    finally{busy=false;details.querySelectorAll('button,input,select').forEach(node=>node.disabled=false);}
-  }
-  details.ontoggle=()=>{if(details.open&&!loaded)void request('avr-history');};
-  form.onsubmit=event=>{event.preventDefault();void request('avr-add',{category:category.value,day:date.value});};
 }
