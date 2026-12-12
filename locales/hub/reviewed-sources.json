@@ -1,7 +1,7 @@
 {
   "alliance-guidelines.js": "a775dc404f62f5e49a91499bae82527bb6bb2f0a0d5a36a63abc5219f20807da",
-  "alliance-hub.html": "5dc318decc54c88283335f02cae15a1fff7aac0b99423f71e8688cb20729bb1f",
-  "alliance-hub.js": "5373d83c0163ae596e8351001b8831d85697f6d4c1e5dfceb6cf610582e4a480",
+  "alliance-hub.html": "dfabcb8f32f576eafc45c69e93ebc28ff7fdc6c6ee1e7a3ac63f87814b436388",
+  "alliance-hub.js": "9d0ce896525235439a3fd451c2d2805b2f0d8ebc01363ab9f23c955f9e787077",
   "alliance-members.mjs": "45db3f8801eb420d89afe16951f7236c81a47eeaf1343bec89cbdcb49197a3cd",
   "alliance-names.mjs": "ebfbf7d15e5c9fa9b5ad10fda6f49402a7a5b330b3042c1cc6b8b302d5943c96",
   "backend/r4-responsibilities-selected-nvsp.sql": "dfb876f486023f466ef664d3d5f5a4e3a68d4266e78e6070f8cb6fcb2ec58f85",
@@ -58,7 +58,7 @@
   "pvp-events-beta.mjs": "aed9e324cbc5c6e5619ae6fc28723c426b6906d14770ee327ea2afb6d8bedb8a",
   "r3-plus.mjs": "493fd78be856444d22f3035330d2079b59a35a872f4046a67266d6e2835101be",
   "r4-activities.mjs": "f2b861171d9e83c0c66684dbafa2afd231004a71948c76dc23703a7dd55be1c9",
-  "r4-announcements.mjs": "706753269d989b13218fd3006b2b190e70fbac6a85e1a6fdd11eb9e7b9a190ef",
+  "r4-announcements.mjs": "96501f177d906b13b672cab1eb38aab8bf8603a01adbe1f52f69b90357d52357",
   "r4-duty-format.mjs": "6b07726ad4eb0e6a1aee41ea36ca67fddcc1c6179e6624b253deeeb3ba6df30a",
   "r4-excel-worker.js": "bf4dba1fd8201384f7c5f9bf119d3b8498a77f54f6302d4961a0a68c675dcd82",
   "r4-excel.mjs": "436d139d1e6247edfff9462acc217de82c4fc24d41ac6c63c0de51c396c549b2",
