@@ -42,7 +42,7 @@ export function renderTrainPromo(promo,{translate=value=>value,createCanvas=()=>
  const height=b=>b.lines.length*b.leading;
  const name=value=>{let b=block(value||translate('To be announced'),34,columnWidth,700);while(b.lines.length>2&&b.size>28)b=block(b.value,b.size-2,columnWidth,700);return b;};
  const directions=value=>/^[^A-Za-z\p{Script=Hangul}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(value)?'rtl':'ltr';
- const columns=[{key:'awards',label:'Alliance Awards Train',description:'Performance awards, special recognition, and R4 turns.'},{key:'rotation',label:'Alliance Rotation Train',description:'Monday: Golden Hammer, chosen by leadership. Tuesday–Sunday: regular member turns.'}];
+ const columns=[{key:'awards',label:'Alliance Awards Train',description:'Performance awards, recognition and R4 or R3+ turns.'},{key:'rotation',label:'Alliance Rotation Train',description:'Monday: Golden Hammer, chosen by leadership. Tuesday–Sunday: regular member turns.'}];
  const title=block(translate('Your week on the rails.'),64,contentWidth,700),resetNote=block(translate('Days follow the game’s server reset.'),23,contentWidth),heroHeight=150+height(title)+70+height(resetNote)+10;
  const introWidth=(contentWidth-gap)/2,intros=columns.map(c=>({title:block(translate(c.label),29,introWidth,700),description:block(translate(c.description),23,introWidth)}));
  const introHeight=56+Math.max(...intros.map(i=>height(i.title)+12+height(i.description)))+32;

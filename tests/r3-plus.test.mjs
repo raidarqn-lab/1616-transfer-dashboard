@@ -6,7 +6,8 @@ test('R3+ is a designation, not an extra in-game rank',()=>{
  const support={key:'a',name:'Support',alliance:'NvSP',server:1616,allianceRank:'R3',r3Plus:true};
  const normal={...support,key:'b',name:'Member',r3Plus:false};
  assert.ok(isR3Plus(support));assert.equal(isR3Plus({...support,allianceRank:'R4'}),false);
- assert.equal(selectMembers([support,normal],{rank:'R3'}).length,2);
+ assert.equal(selectMembers([support,normal],{rank:'R3'}).length,1);
+ assert.deepEqual(selectMembers([support,normal],{rank:'R3+'}),[support]);
  assert.deepEqual(selectMembers([support,normal],{support:'r3-plus'}),[support]);
  assert.equal(support.allianceRank,'R3');
 });
@@ -21,4 +22,20 @@ test('designation writes carry only the designation, stable player ID and revisi
  assert.deepEqual(sent,{action:'hub-content-save',kind:'r3-plus',playerKey:'id1',revision:4,enabled:true});
  assert.equal(result.allianceRank,'R3');assert.equal(player.allianceRank,'R3');
  await assert.rejects(saveR3Plus(player,true,async()=>({error:'Another leader changed this designation.'})),/Another leader/);
+});
+test('rank edits round-trip the designation and reject concurrent changes',async()=>{
+ const {saveMemberRank,sortRosterRows}=await import('../alliance-members.mjs');
+ const start={key:'p',server:1616,alliance:'NvSP',allianceRank:'R2',r3PlusRevision:0};
+ const save=async(player,rank)=>{
+  const plus=rank==='R3+';
+  return saveMemberRank(player,rank,async args=>{
+   if(!args.profileOperation)return {details:player,revision:8,r3Plus:!!player.r3Plus,r3PlusRevision:player.r3PlusRevision};
+   assert.deepEqual(args.changes,{allianceRank:rank,r3PlusRevision:player.r3PlusRevision});
+   return {details:{...player,allianceRank:plus?'R3':rank},r3Plus:plus,r3PlusRevision:player.r3PlusRevision+1};
+  });
+ };
+ const helper=await save(start,'R3+'),regular=await save(helper,'R3'),lead=await save(helper,'R4');
+ assert.ok(isR3Plus(helper));assert.ok(!isR3Plus(regular));assert.ok(!lead.r3Plus);
+ assert.deepEqual(sortRosterRows([regular,lead,helper,start]),[lead,helper,regular,start]);
+ await assert.rejects(saveMemberRank(start,'R3+',async()=>({details:start,revision:8,r3PlusRevision:3})),/changed elsewhere/);
 });

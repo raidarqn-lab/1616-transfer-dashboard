@@ -16104,5 +16104,41 @@
   ],
   "VS scores and weekly donations count toward both ratings and the penalty timeline starting Monday, December 7, 2026. Earlier records remain in the profile.": [
     "roster-avr.mjs"
+  ],
+  "R4 and R3+ can keep a past published turn. Choose another member for a new Rotation train.": [
+    "train-dashboard.js"
+  ],
+  "R4 and R3+ rotate on Saturday and Sunday. Eligible members who have waited longest since their last Awards train go first.": [
+    "train-dashboard.js"
+  ],
+  "From Tuesday through Sunday, members take turns. R4 and R3+ conduct on the Awards train instead.": [
+    "train-dashboard.js"
+  ],
+  "R4 and R3+ excluded": [
+    "train-dashboard.js"
+  ],
+  "Names are linked to the same player record, so a rename never creates an extra turn. Members rejoin the queue when they leave R4 or R3+.": [
+    "train-dashboard.js"
+  ],
+  "Older published assignments stay in history even when a member’s rank changes. R4 and R3+ can keep only past published Rotation assignments.": [
+    "train-dashboard.js"
+  ],
+  "-day cooldown · performance & R4 / R3+ rotation": [
+    "train-dashboard.js"
+  ],
+  "The queue continues across months. R4 and R3+ are excluded and rejoin the queue when they leave those roles. Search for a member to find their place and last completed Rotation turn.": [
+    "train-tour.mjs"
+  ],
+  "R4 and R3+ rotate, starting with whoever has waited longest since their last Awards train.": [
+    "train-awards-plan.mjs"
+  ],
+  "Performance awards, recognition and R4 or R3+ turns.": [
+    "train-promo-export.mjs"
+  ],
+  "CS and DS deductions fall to 50% after 7 days, 25% after 14, 10% after 30, 5% after 90 and 2% after 180. The last 2% stays.": [
+    "roster-avr.mjs"
+  ],
+  "Manual deductions fall to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays.": [
+    "roster-avr.mjs"
   ]
 }

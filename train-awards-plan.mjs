@@ -1,11 +1,13 @@
+// R3+ is stored separately from the R3 game rank.
+export const inLeadershipRotation=p=>p?.rank==='R4'||(p?.rank==='R3'&&p.r3Plus===true);
 export const AWARDS_PLAN=Object.freeze([
  {day:0,award:'Top VS Score',description:'Win Week: highest eligible previous-week score. Save Week: least overspending after reaching 7.2M on all six days.'},
  {day:1,award:'Top Donations',description:'Highest donation total from the previous week.'},
  {day:2,award:'Alliance Standout',description:'Leadership chooses a standout member for this week.'},
  {day:3,award:'Dice Roll',description:'Leadership enters the dice-roll winner.'},
  {day:4,award:'Alliance Standout',description:'Leadership chooses another standout member for this week.'},
- {day:5,award:'R4 Rotation',description:'R4 rotation, starting with the longest since their last Awards train.'},
- {day:6,award:'R4 Rotation',description:'R4 rotation, starting with the longest since their last Awards train.'}
+ {day:5,award:'R4 Rotation',description:'R4 and R3+ rotate, starting with whoever has waited longest since their last Awards train.'},
+ {day:6,award:'R4 Rotation',description:'R4 and R3+ rotate, starting with whoever has waited longest since their last Awards train.'}
 ].map(Object.freeze));
 
 function score(value){
@@ -33,7 +35,7 @@ export function awardSuggestion(players,day,{mode='win',week}={}){
   return {player:ranked[0].player,tied:false};
  }
  if(day===5||day===6){
-  const ranked=players.filter(player=>player.rank==='R4').sort((a,b)=>String(a.lastTrain||'').localeCompare(String(b.lastTrain||''))||byName(a,b));
+  const ranked=players.filter(player=>inLeadershipRotation(player)).sort((a,b)=>String(a.lastTrain||'').localeCompare(String(b.lastTrain||''))||byName(a,b));
   return {player:ranked[0]||null,tied:false};
  }
  return {player:null,tied:false};
@@ -47,7 +49,7 @@ export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownD
  for(const day of [0,1]){
   const row=result.find(r=>r.day===day&&Number(r.slot??1)===1);if(!row||row.playerKey)continue;
   const date=dateFor(day),metric=day===0?'vs':'donations',label=day===0?'Top VS':'Top Donations';
-  const pool=players.filter(p=>!(p.rank==='R4'&&r4AwardsOnlyKeys.includes(p.key))&&!result.some(r=>Number(r.slot??1)===1&&r.playerKey===p.key)&&!history.some(h=>Number(h.slot??1)===1&&h.playerKey===p.key&&['completed','scheduled','recorded'].includes(h.status)&&(h.date<week||h.date>dateFor(6))&&Math.abs((Date.parse(date)-Date.parse(h.date))/86400000)<cooldownDays));
+  const pool=players.filter(p=>!(inLeadershipRotation(p)&&r4AwardsOnlyKeys.includes(p.key))&&!result.some(r=>Number(r.slot??1)===1&&r.playerKey===p.key)&&!history.some(h=>Number(h.slot??1)===1&&h.playerKey===p.key&&['completed','scheduled','recorded'].includes(h.status)&&(h.date<week||h.date>dateFor(6))&&Math.abs((Date.parse(date)-Date.parse(h.date))/86400000)<cooldownDays));
   const suggestion=awardSuggestion(pool,day,{mode,week});
   if(suggestion.tied){notes.push(label+': tied previous-week scores; choose the conductor.');continue;}
   if(!suggestion.player){notes.push(label+(day===0&&mode==='hold'?': no eligible member with 7.2M+ on all six previous-week days.':': no eligible previous-week score available.'));continue;}

@@ -101,11 +101,20 @@ try{
  await db.exec("alter table nova_evidence_private.pvp_workspace add column settings jsonb default '{}'");
  await db.exec(stormMigration);await db.exec(stormMigration);
  assert.equal((await one('select count(*)::int v from nova_evidence_private.avr_storm_roster')),0);
- const shield=await add('shield','2024-01-03');
+ const decay=read('supabase/migrations/20261212234315_storm_decay.sql');
+ await db.exec(decay);await db.exec(decay);
+ const weight=age=>one('select nova_evidence_private.storm_weight('+age+')::float v');
+ for(const [day,value] of [[0,1],[7,.5],[14,.25],[30,.10],[90,.05],[180,.02],[999,.02]])assert.equal(await weight(day),value);
+ assert.equal((await calc('2024-01-15'))['6'].deduction,2.5);
+ assert.equal((await calc('2024-01-22'))['6'].deduction,1.25);
+ assert.equal((await calc('2026-12-07'))['6'].deduction,.1);
+ const shield=await add('shield','2024-01-03',{playerKey:'6'});
  assert.equal(shield.changed,true);
- assert.equal((await add('shield','2024-01-03')).changed,false);
+ assert.equal((await calc('2026-12-07'))['6'].deduction,.25); // 5% of the shield plus 2% of the no-show.
+
+ assert.equal((await add('shield','2024-01-03',{playerKey:'6'})).changed,false);
  assert.ok((await add('shield','2099-01-01')).error);
- await op('save-review','avr-undo',{id:shield.entries.find(r=>r.category==='shield').id});
+ await op('save-review','avr-undo',{playerKey:'6',id:shield.entries.find(r=>r.category==='shield').id});
  // Never use old scores, even for Lifetime, shortfalls or a late import.
  await db.exec(`insert into nova_evidence_private.published_scores(batch_id,player_key,alliance,server,metric,period_type,period_start,score)
  values ('ok','1','NvSP','1616','donations','week','2026-11-30',0),

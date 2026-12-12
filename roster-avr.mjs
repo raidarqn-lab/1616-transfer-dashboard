@@ -36,7 +36,8 @@ const guide=[
  ['−2','Manual penalties start at 2 points each unless listed below. Repeats are counted separately for each category.'],
  ['−1 – 8','Poor hive positioning costs 1 point, a missing shield 3, leaving a war position 5 and ignoring war orders 8.'],
  ['−10','Storm withdrawals cost 2 and no-shows cost 5. Each repeat of the same kind adds 25% up to 2.5×. The combined deduction is capped at 10.'],
- ['100% → 5%','Deductions decrease gradually to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays. The same rules apply to manual penalties.']
+ ['100% → 2%','CS and DS deductions fall to 50% after 7 days, 25% after 14, 10% after 30, 5% after 90 and 2% after 180. The last 2% stays.'],
+ ['100% → 5%','Manual deductions fall to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays.']
 ];
 function trend(el,rating){
   const delta=weeklyChange(rating);
