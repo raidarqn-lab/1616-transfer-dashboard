@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {hubNavigation} from '../hub-navigation.mjs';
-export const sidebarOrder=['home','records','roster','responsibilities','vs','donations','storm','pvp','hive','recruitment','coupons','winwin','trains','season','contributions','review','events','shop','announcements','guidelines','admin'];
+export const sidebarOrder=['home','records','roster','responsibilities','vs','donations','battles','storm','pvp','hive','recruitment','coupons','winwin','trains','season','contributions','review','events','shop','announcements','guidelines','admin'];
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 export function sidebarMarkup(){
  return '<nav aria-label="Alliance Hub navigation" class="hub-nav-reveal">\n'+sidebarOrder.map((key,index)=>{
