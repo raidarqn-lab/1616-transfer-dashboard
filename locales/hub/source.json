@@ -15456,5 +15456,118 @@
   ],
   "Weekly totals of 38,500 or more": [
     "donations-performance.mjs"
+  ],
+  "Hive Planner": [
+    "hive-planner.mjs",
+    "hub-navigation.mjs",
+    "alliance-hub.html"
+  ],
+  "Hive map": [
+    "hive-planner.mjs"
+  ],
+  "Alliance Center": [
+    "hive-planner.mjs"
+  ],
+  "Assigned": [
+    "hive-planner.mjs"
+  ],
+  "Auto-fill": [
+    "hive-planner.mjs"
+  ],
+  "Beacon": [
+    "hive-planner.mjs"
+  ],
+  "Check locks, overlaps and map boundaries.": [
+    "hive-planner.mjs"
+  ],
+  "Compact · 100": [
+    "hive-planner.mjs"
+  ],
+  "Could not load plans and roster. Refresh to retry.": [
+    "hive-planner.mjs"
+  ],
+  "Could not save. Export JSON before refreshing.": [
+    "hive-planner.mjs"
+  ],
+  "Drag a base to move it. Drag the grid to pan.": [
+    "hive-planner.mjs"
+  ],
+  "Empty map": [
+    "hive-planner.mjs"
+  ],
+  "Fills open bases by rank, then power. Existing assignments stay in place.": [
+    "hive-planner.mjs"
+  ],
+  "Fit map": [
+    "hive-planner.mjs"
+  ],
+  "Former members": [
+    "hive-planner.mjs"
+  ],
+  "Import JSON": [
+    "hive-planner.mjs"
+  ],
+  "Invalid hive plan": [
+    "hive-planner.mjs"
+  ],
+  "Layout": [
+    "hive-planner.mjs"
+  ],
+  "Lock": [
+    "hive-planner.mjs"
+  ],
+  "Mountain": [
+    "hive-planner.mjs"
+  ],
+  "Move": [
+    "hive-planner.mjs"
+  ],
+  "Move whole hive": [
+    "hive-planner.mjs"
+  ],
+  "New plan": [
+    "hive-planner.mjs"
+  ],
+  "No open bases": [
+    "hive-planner.mjs"
+  ],
+  "Open bases": [
+    "hive-planner.mjs"
+  ],
+  "Recharge area": [
+    "hive-planner.mjs"
+  ],
+  "Redo": [
+    "hive-planner.mjs"
+  ],
+  "Save plan": [
+    "hive-planner.mjs"
+  ],
+  "Saved for leadership": [
+    "hive-planner.mjs"
+  ],
+  "Saved plans": [
+    "hive-planner.mjs"
+  ],
+  "Select a clear spot on the map.": [
+    "hive-planner.mjs"
+  ],
+  "Spaced · 100": [
+    "hive-planner.mjs"
+  ],
+  "Unassign": [
+    "hive-planner.mjs"
+  ],
+  "Unlock": [
+    "hive-planner.mjs"
+  ],
+  "Zoom in": [
+    "hive-planner.mjs"
+  ],
+  "Zoom out": [
+    "hive-planner.mjs"
+  ],
+  "Choose a different plan name.": [
+    "hive-planner.mjs"
   ]
 }
