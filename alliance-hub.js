@@ -98,7 +98,10 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...option
  if(!access||!canPrepare(navigator.connection))return;
  if(group==='performance'){
   if(existingFeatures.get('records').ready())window.dispatchEvent(new Event('nova-vs-prepare'));
-  else void import('./hub-directory-data.mjs?v=1').then(({startDirectoryRead})=>startDirectoryRead(hubCall,'vs',user)).catch(()=>{});
+  else void import('./hub-directory-data.mjs?v=1').then(({prepareDuelHeader,startDirectoryRead})=>{
+   prepareDuelHeader(hubCall);
+   return startDirectoryRead(hubCall,'vs',user);
+  }).catch(()=>{});
   return;
  }
  if(group!=='players')return;
@@ -216,8 +219,10 @@ async function show(view,options={}){
 
  if(view==='pvp'&&(options.pvpTarget||options.tab))window.dispatchEvent(new CustomEvent('nova-pvp-target',{detail:options.pvpTarget||{tab:options.tab}}));
  if(cold&&['records','vs','donations'].includes(view)){
-  void import('./hub-directory-data.mjs?v=1').then(({startDirectoryRead})=>{
-   if(request===viewRequest)return startDirectoryRead(hubCall,view,user);
+  void import('./hub-directory-data.mjs?v=1').then(({prepareDuelHeader,startDirectoryRead})=>{
+   if(request!==viewRequest)return;
+   if(view==='vs')prepareDuelHeader(hubCall);
+   return startDirectoryRead(hubCall,view,user);
   }).catch(()=>{}); // The normal page request handles errors and retries.
  }
  const pairs=cold&&view==='winwin'?hubCall({action:'hub-win-win-list'}):null;

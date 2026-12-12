@@ -58,9 +58,10 @@ export function mountThunderstrike(stage,{animate=true}={}){
   branches.forEach((b,i)=>bolt(partial(b,clamp((travel-(.13+i*.19))/.24)),opacity*.85,.65));
   if(travel<1){const tip=partial(main,travel).at(-1);if(tip)glow(tip[0],tip[1],17,opacity);}
   if(t>.55){const resting=clamp((t-.55)/.45);glow(0,75,60,resting*.22);bolt(main,resting*.8,.8);branches.forEach(b=>bolt(b,resting*.38,.42));}
-  const enter=ease((t-.06)/.52),offset=(1-enter)*(width<380?8:28);
+  // Keep the names and VS legible from the first frame of the full lightning effect.
+  const enter=ease(t/.18),offset=(1-enter)*(width<380?5:14);
   home.style.transform=`translateX(${-offset}px)`;away.style.transform=`translateX(${offset}px)`;
-  home.style.opacity=away.style.opacity=String(.45+enter*.55);mark.style.opacity=String(ease((t-.3)/.38));
+  home.style.opacity=away.style.opacity=String(.92+enter*.08);mark.style.opacity=String(.9+enter*.1);
  }
  function fit(){
   const bounds=stage.getBoundingClientRect();if(!bounds.width||!bounds.height)return;

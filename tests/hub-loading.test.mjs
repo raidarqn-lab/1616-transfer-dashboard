@@ -330,7 +330,7 @@ test('Duel header requests overlap, keep the week and handle independent failure
   calls.push(request);
   return request.kind?Promise.reject(Error('Offline')):new Promise(resolve=>finish=resolve);
  },week);
- assert.deepEqual(calls.map(c=>c.profileOperation||c.kind),['week-get','vs-opponents']);
+ assert.deepEqual(calls.map(c=>c.profileOperation||c.kind),['vs-opponents','week-get']);
  assert.ok(calls.every(c=>c.week===week));
  await assert.rejects(job.opponent,/Offline/);
  finish({mode:'win'});
@@ -375,4 +375,68 @@ test('the opponent joining an in-flight membership check does not restart the ho
  for(const resolve of pending)resolve({today:'2026-12-12',notes:[]});
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(calls.length,2);
+});
+
+import {prepareDuelHeader,discardDuelHeader} from '../hub-directory-data.mjs';
+import {drawWeekOpponent} from '../vs-opponents.mjs';
+test('menu, direct navigation and the active banner share a single week-specific pair of reads',async t=>{
+ t.after(discardDuelHeader);
+ const week='2026-12-07',other='2026-11-30',calls=[];
+ const call=async request=>{calls.push(request);return {week:request.week};};
+ prepareDuelHeader(call,week);
+ prepareDuelHeader(call,week);
+ const first=startDuelHeader(call,week);
+ assert.equal(calls.length,2);
+ assert.equal((await first.opponent).week,week);
+ assert.equal((await first.strategy).week,week);
+ startDuelHeader(call,week);
+ assert.equal(calls.length,4,'consumed previews must not be replayed');
+ prepareDuelHeader(call,week);
+ const past=startDuelHeader(call,other);
+ assert.equal((await past.opponent).week,other);
+ assert.equal((await past.strategy).week,other);
+ assert.equal(calls.length,8);
+});
+test('editor saves, rejected reads, explicit refreshes and expired previews cannot supply a stale banner',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ t.after(discardDuelHeader);
+ const week='2026-12-07';
+ for(const reason of ['save','failure','refresh','timeout']){
+  const read=async request=>{
+   if(reason==='failure'&&request.kind)throw Error('offline');
+   return 'old';
+  };
+  prepareDuelHeader(read,week);
+  await Promise.resolve();
+  if(reason==='save')clearDirectoryCache();
+  if(reason==='timeout')t.mock.timers.tick(15001);
+  const next=startDuelHeader(async()=>'new',week,reason==='refresh');
+  assert.equal(await next.opponent,'new',reason);
+  assert.equal(await next.strategy,'new',reason);
+ }
+});
+test('the banner has a visible home team while loading and delivers the actual opponent without waiting for scores',async t=>{
+ const doc=duelFixture(),previous=globalThis.document,make=doc.createElement;
+ doc.createElement=tag=>Object.assign(make(tag),{
+  classList:{add(){},remove(){},toggle(){}},
+  prepend(...children){this.children.unshift(...children);},getContext(){return null;}
+ });
+ globalThis.document=doc;
+ t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+ const root=doc.createElement('div'),plan=doc.createElement('section'),loaded=[];
+ let finish;
+ const initialOpponent=new Promise(resolve=>finish=resolve);
+ const box=drawWeekOpponent(root,{week:'2026-12-07',initialOpponent,strategyPanel:plan,
+  call:()=>assert.fail('duplicate opponent read'),onLoaded:data=>loaded.push(data)});
+ const stage=()=>box.children.find(n=>n.className==='vs-rivalry-stage');
+ const team=side=>stage().children.find(n=>n.className==='vs-rivalry-team '+side).children[0].textContent;
+ assert.equal(team('own'),'NvSP');
+ assert.equal(team('opponent'),'…');
+ assert.ok(stage().children.includes(plan));
+ assert.equal(loaded.length,0);
+ const matchup={opponent:{tag:'Other',server:1605},members:[]};
+ finish(matchup);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(team('opponent'),'Other');
+ assert.ok(stage().children.includes(plan));
+ assert.deepEqual(loaded,[matchup]);
 });
