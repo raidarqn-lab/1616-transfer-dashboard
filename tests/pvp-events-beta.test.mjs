@@ -138,3 +138,48 @@ test('planner code and recognition assets are local and pinned independently of 
   assert.equal(hash,assets[filename].sha256);
  }
 });
+
+import {serverClock} from '../hub-clocks.mjs';
+import {participation} from '../player-pvp.mjs';
+import {polledSnapshot} from '../vendor/nvsp/changes.mjs';
+test('server clock uses the fixed game offset through midnight and seasonal clock changes',()=>{
+ for(const [utc,expected] of [['2026-12-12T06:12:00Z','12 04 12'],['2026-06-12T02:00:00Z','12 00 00'],['2026-01-01T01:59:00Z','31 23 59']]){
+  const parts=Object.fromEntries(serverClock.formatToParts(new Date(utc)).map(({type,value})=>[type,value]));
+  assert.equal([parts.day,parts.hour,parts.minute].join(' '),expected);
+ }
+ assert.match(read('alliance-hub.html'),/SERVER · UTC−2/);
+});
+test('only confirmed attendance determines percentage and personal outcomes',()=>{
+ const done={status:'done'};
+ const p=participation([{...done,presence:'attended',score:10,outcome:'win',lane:'start'},
+  {...done,presence:'noShow',outcome:'loss',lane:'sub'},{...done,presence:'withdrew'},
+  {...done,score:0},{...done,conflict:true,score:555,presence:'attended'},{status:'planning',lane:'start'}]);
+ assert.deepEqual([p.rate,p.starters,p.subs,p.wins,p.losses],[50,1,1,1,0]);
+ assert.deepEqual(p.scores.map(e=>e.score),[0,10]);
+ assert.equal(participation([done]).rate,null);
+});
+test('roster-only polling never replaces event data or overwrites pending drafts',()=>{
+ const model={players:{123:{name:'Old'}},events:{a:{id:'a'}},settings:{},audit:[]};
+ const refresh={players:{123:{name:'Updated'}},revision:5,rosterRevision:4};
+ const next=polledSnapshot(model,refresh,5,3,{});
+ assert.equal(next.events,model.events);
+ assert.equal(next.players['123'].name,'Updated');
+ assert.deepEqual(notifications(model,next),[{table:'players',id:'123',data:{name:'Updated'}}]);
+ assert.equal(polledSnapshot(model,refresh,6,3,{}),null);
+ assert.equal(polledSnapshot(model,refresh,5,4,{}),null);
+ assert.equal(plannerRequest({type:'load',rosterRevision:4},{}).rosterRevision,4);
+});
+test('only explicit nickname edits pass the original aliases to the portal',()=>{
+ const p={uid:'123',name:'M',nicknames:['Old']};
+ const before={players:{123:p},events:{},settings:{},audit:[]};
+ const after={...before,players:{123:{...p,nicknames:[]}},audit:[{action:'player-nick',id:'x',uid:'123'}]};
+ assert.deepEqual(delta(before,after).nicknameBase,{123:['Old']});
+ assert.equal(delta(before,{...after,audit:[]}).nicknameBase,undefined);
+});
+test('member management stays in the hub, with a single language and event time control',()=>{
+ const members=read('vendor/nvsp/Members-Q524sbZs.js'),shell=read('vendor/nvsp/index-d6xWVzw9.js');
+ assert.doesNotMatch(members,/members\.refresh|members\.rankAria|member\.kick|member\.rejoin|members\.demoLoad|lwservers\.com/);
+ assert.match(members,/nvsp:member/);assert.match(members,/nvsp:roster/);
+ assert.match(shell,/Event times/);assert.doesNotMatch(shell,/time-switch is-|Mr,\{compact:!0\}/);
+ assert.match(read('nova-bounty-review.js'),/showDirectoryProfile\(event.detail,'pvp'\)/);
+});
