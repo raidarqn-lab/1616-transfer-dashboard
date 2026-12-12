@@ -15709,5 +15709,62 @@
     "alliance-hub.html",
     "pvp-events-beta.mjs",
     "storm-profile.js"
+  ],
+  "Hide sidebar": [
+    "alliance-hub.html",
+    "alliance-hub.js"
+  ],
+  "Show sidebar": [
+    "alliance-hub.html",
+    "alliance-hub.js"
+  ],
+  "Average score": [
+    "player-pvp.mjs"
+  ],
+  "Best score": [
+    "player-pvp.mjs"
+  ],
+  "Recorded scores": [
+    "player-pvp.mjs"
+  ],
+  "Overlapping events are excluded from totals.": [
+    "player-pvp.mjs"
+  ],
+  "No events yet": [
+    "player-pvp.mjs"
+  ],
+  "No linked PvP player": [
+    "player-pvp.mjs"
+  ],
+  "Locked": [
+    "player-pvp.mjs"
+  ],
+  "Field Hospital": [
+    "player-pvp.mjs"
+  ],
+  "Power Tower": [
+    "player-pvp.mjs"
+  ],
+  "Defense System": [
+    "player-pvp.mjs"
+  ],
+  "Sample Warehouse": [
+    "player-pvp.mjs"
+  ],
+  "Oil Refinery": [
+    "player-pvp.mjs"
+  ],
+  "Data Center": [
+    "player-pvp.mjs"
+  ],
+  "Serum Factory": [
+    "player-pvp.mjs"
+  ],
+  "Viro Lab": [
+    "player-pvp.mjs"
+  ],
+  "Canyon/Desert Storm": [
+    "hub-navigation.mjs",
+    "alliance-hub.html"
   ]
 }
