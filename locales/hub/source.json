@@ -10723,6 +10723,7 @@
     "season-review.js"
   ],
   "Season 4": [
+    "season-context.mjs",
     "season-events.js",
     "season-review.js"
   ],
@@ -10807,6 +10808,7 @@
     "season-contributions.js"
   ],
   "Season ⟦0⟧": [
+    "season-context.mjs",
     "season-contributions.js"
   ],
   "Season ⟦0⟧ contributions will appear here once recorded.": [
