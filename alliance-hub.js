@@ -23,17 +23,15 @@ function registerFeature(view,exportName,load){
  lazyFeatures.set(view,createFeatureLoader(async()=>{
   const [module]=await Promise.all([load(),loadSectionStyles(document,view)]);return module;
  },module=>{
-  module[exportName]({call:hubCall,openArea:(view,options)=>show(view,options)});
+  module[exportName]({call:hubCall,access,openArea:(view,options)=>show(view,options)});
   document.querySelectorAll('[data-hub-view="'+view+'"]').forEach(node=>{if(node!==button)node.remove();});
   const actual=[...document.querySelectorAll('[data-section="'+view+'"]')].find(node=>node!==placeholder);
   if(!actual)throw Error('This section could not be opened.');
-  sections.splice(sections.indexOf(placeholder),1,actual);placeholder.replaceWith(actual);actual.hidden=location.hash!=='#'+view;
+  sections.splice(sections.indexOf(placeholder),1,actual);placeholder.replaceWith(actual);actual.hidden=location.hash!=='#'+view&&!(view==='pvp'&&location.hash.startsWith('#pvp/view/'));
  }));
 }
 registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=portal-theme-1'));
-registerFeature('battles','setupBattles',()=>import('./battle-planner.mjs?v=1'));
-registerFeature('storm','setupStorm',()=>import('./storm-planner.js?v=portal-i18n-1'));
-registerFeature('pvp','setupPvpEventsBeta',()=>import('./pvp-events-beta.mjs?v=portal-theme-1'));
+registerFeature('pvp','setupPvpEvents',()=>import('./pvp-events-beta.mjs?v=nvsp-1'));
 registerFeature('hive','setupHive',()=>import('./hive-planner.mjs?v=1'));
 registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=portal-theme-1'));
 registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'));
@@ -91,12 +89,14 @@ function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-i
 let viewRequest=0;
 async function show(view,options={}){
  const request=++viewRequest;
+ const shared=/^pvp\/view\/[a-zA-Z0-9_-]{1,100}$/.test(view)?view:'';
+ if(shared||view==='storm'||view==='battles')view='pvp';
  if(view==='bounties'||view==='score-review')view='vs';
  if(!user){location.href=signInUrl();return;}
  if(view==='admin'&&!access?.accountsManage){if(!user)location.href='./sign-in.html';return;}
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  nav.forEach(button=>button.classList.toggle('active',button.dataset.hubView===view));
- history.replaceState(null,'','#'+view);document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
+ history.replaceState(null,'','#'+(shared||view));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
  if(lazyFeatures.has(view)){
   try{await lazyFeatures.get(view)();if(request!==viewRequest)return;}
   catch(error){if(request!==viewRequest)return;const root=sections.find(section=>section.dataset.section===view);root.replaceChildren();const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Could not open this section. '+error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Try Again';retry.onclick=()=>show(view);root.append(message,retry);return;}
@@ -114,7 +114,6 @@ async function show(view,options={}){
  if(view==='season')window.dispatchEvent(new Event('nova-season-open'));
  if(view==='contributions')window.dispatchEvent(new Event('nova-contributions-open'));
  if(view==='review')window.dispatchEvent(new Event('nova-review-open'));
- if(view==='storm')window.dispatchEvent(new Event('nova-storm-open'));
  if(view==='winwin')window.dispatchEvent(new Event('nova-winwin-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains')window.dispatchEvent(new CustomEvent('nova-trains-open',{detail:{tab:options.tab}}));

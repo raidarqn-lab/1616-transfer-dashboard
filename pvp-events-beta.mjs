@@ -1,34 +1,47 @@
-// PvP Events (Beta): embeds the separate NvSP Draft tool (Canyon Storm / Desert Storm line-up planning)
-// inside the Alliance Hub. The tool runs on its own host with its own sign-in and database;
-// nothing entered there is stored in the Alliance Hub. The tool only allows framing from portal.join1616.com.
-export const PVP_BETA_ORIGIN = 'https://nvsp-draft.novapvp.workers.dev';
-export const PVP_BETA_URL = PVP_BETA_ORIGIN + '/?embed=1#/board';
-// The sandbox keeps the tool's own origin (needed for its sign-in storage) but grants no top-navigation:
-// the embedded tool can never redirect the Hub. Cross-origin isolation already keeps it away from Hub data.
-export const PVP_BETA_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals';
-
-export function pvpBetaMarkup() {
- return '<div class="pvp-beta-banner" role="note">'
-  + '<span class="pvp-beta-tag">BETA</span>'
-  + '<p><strong>Embedded from an external site.</strong> NvSP Draft is a separate tool with its own sign-in. '
-  + 'Data entered here is not saved in the Alliance Hub.</p>'
-  + '<a class="pvp-beta-open" href="' + PVP_BETA_URL.replace('?embed=1', '') + '" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>'
-  + '</div>'
-  + '<div class="pvp-beta-frame"><p class="pvp-beta-loading" role="status">Loading PvP Events…</p>'
-  + '<iframe title="PvP Events (Beta) — NvSP Draft" src="' + PVP_BETA_URL + '" sandbox="' + PVP_BETA_SANDBOX + '" '
-  + 'allow="clipboard-write; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+// Only the portal can make authenticated calls. Pass the embedded client a single-purpose port.
+export const plannerPath='./vendor/nvsp/index.html?v=1.2.19-1';
+export function plannerRoute(hash){
+ const id=/^#pvp\/view\/([a-zA-Z0-9_-]{1,100})$/.exec(hash)?.[1];
+ return id?'#/view/'+id:'#/board';
 }
-
-export function setupPvpEventsBeta() {
- if (!document.querySelector('link[data-pvp-beta]')) {
-  const css = document.createElement('link');
-  css.rel = 'stylesheet'; css.href = './pvp-events-beta.css?v=portal-theme-1'; css.dataset.pvpBeta = '';
-  document.head.append(css);
- }
- const section = document.createElement('section');
- section.className = 'hub-section pvp-beta-section'; section.dataset.section = 'pvp'; section.hidden = true;
- section.innerHTML = pvpBetaMarkup();
- const frame = section.querySelector('iframe');
- frame.addEventListener('load', () => section.classList.add('pvp-beta-ready'), { once: true });
- document.querySelector('main>footer').before(section);
+export function plannerIdentity(access,language){
+ const editor=access.events===true;
+ return {display_name:access.displayName||'NvSP',id:'portal',
+  role:editor?(access.role==='master'?'admin':'editor'):'viewer',language:language==='pt'?'pt-BR':language};
+}
+export function plannerRequest(request,identity){
+ const {type,revision,patch}=request;
+ if(type==='load')return {action:'hub-content-list',kind:'nvsp-draft',revision};
+ if(type!=='save'||identity.role==='viewer'||!Number.isSafeInteger(revision)||!patch)throw Error('Access denied');
+ return {action:'hub-content-save',kind:'nvsp-draft',revision,patch};
+}
+export function setupPvpEvents({call,access}){
+ const section=document.createElement('section');
+ section.className='hub-section pvp-workspace';section.dataset.section='pvp';section.hidden=true;
+ const frame=document.createElement('iframe');
+ frame.title='PvP Events';frame.allow='clipboard-read; clipboard-write; fullscreen';
+ frame.referrerPolicy='no-referrer';
+ const language=()=>document.documentElement.lang||'en';
+ const profile=()=>plannerIdentity(access,language());
+ let port;
+ function sendVisibility(){port?.postMessage({type:'visible',value:!section.hidden&&!document.hidden});}
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data!=='nvsp:ready')return;
+  port?.close();
+  const {port1,port2}=new MessageChannel();port=port1;
+  port1.onmessage=async({data})=>{
+   try{
+    const result=await call(plannerRequest(data,profile()));
+    if(!Number.isSafeInteger(result?.revision)||result.error)throw Error('Planner unavailable');
+    port1.postMessage({id:data.id,result});
+   }catch{port1.postMessage({id:data.id,error:true});}
+  };
+  frame.contentWindow.postMessage({type:'nvsp:portal',profile:profile()},location.origin,[port2]);
+  sendVisibility();
+ });
+ new MutationObserver(sendVisibility).observe(section,{attributes:true,attributeFilter:['hidden']});
+ document.addEventListener('visibilitychange',sendVisibility);
+ window.addEventListener('nova-language-change',()=>port?.postMessage({type:'language',value:profile().language}));
+ frame.src=plannerPath+plannerRoute(location.hash);
+ section.append(frame);document.querySelector('main>footer').before(section);
 }

@@ -14,7 +14,7 @@ const roles={
  'Daily Alliance Reminders':['announcements','events','trains'],
  'Guides, graphics & translation':['guidelines','announcements'],
  'Hub & Discord administration':['admin','announcements'],
- 'Canyon Storm & Desert Storm':['battles','storm','pvp'],
+ 'Canyon Storm & Desert Storm':['pvp'],
  'VS strategy & tracking':['vs','records'],
  'SvS planning — Warzone coordination':['pvp','season'],
  'Meteorite planning':['pvp','events'],
@@ -30,7 +30,7 @@ const roles={
  'Alliance performance — analysis':['review','records'],
  'Alliance performance — rank changes':['roster','records'],
  'Alliance performance — cut communications':['records','recruitment'],
- 'Attendance, absences & participation support':['roster','storm','events']
+ 'Attendance, absences & participation support':['roster','pvp','events']
 };
 const normal=value=>String(value||'').trim().toLocaleLowerCase();
 export function responsibilityLinks(title){
