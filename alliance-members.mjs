@@ -1,4 +1,4 @@
-import {ratingFields,rankedRatings,paintRating,showRatingGuide} from './roster-avr.mjs?v=1';
+import {ratingFields,rankedRatings,paintRating,showRatingGuide} from './roster-avr.mjs?v=timeline-1';
 import {playerImage,rosterPhotoUrl,clearPhotos} from './roster-photo.mjs?v=2';
 import {passportSummary} from './hub-roster-data.mjs?v=batch-1';
 import {rosterPassportCurrent,couponCount} from './coupon-data.mjs?v=1';
@@ -158,7 +158,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const ratingField=()=>Object.hasOwn(ratingFields,activeSort)?activeSort:'overall';
   function fillRating(cell,member){
     cell.hidden=ratingAccess==='hidden';
-    if(ratingAccess==='ready')paintRating(el,cell,member,ratings.get(String(member.key)),ratingField(),{call:designationCall,refresh:loadRatings});
+    if(ratingAccess==='ready')paintRating(el,cell,member,ratings.get(String(member.key)),ratingField(),{openProfile});
   }
   function paintFlag(slot,member){
     if(!vsHistory.ready)return;
@@ -330,10 +330,13 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:async(...args)=>{clearPhotos();return onRosterSaved?.(...args);},onReviewRecord:record=>openProfile(record,'all')});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render(true);
-  async function loadRatings(){
+  let ratingRequest=0;
+  card.addEventListener('nova-penalty-saved',event=>void loadRatings(event.detail));
+  async function loadRatings(pending){
+    const request=++ratingRequest;
     try{
-      const data=await designationCall({action:'player-search',operation:'roster-avr',alliance:'NvSP',server:'1616'});
-      if(!card.isConnected)return;
+      const data=await (pending||designationCall({action:'player-search',operation:'roster-avr',alliance:'NvSP',server:'1616'}));
+      if(!card.isConnected||request!==ratingRequest)return;
       if(data?.allowed===false){
         ratingAccess='hidden';wrap.querySelector('.avr-heading')?.remove();
         ratingCells.forEach(cell=>cell.remove());ratingCells.clear();return;
@@ -353,7 +356,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       if(button)button.disabled=sorting;
       ratingCells.forEach(fillRating);
     }catch{
-      if(!card.isConnected)return;
+      if(!card.isConnected||request!==ratingRequest)return;
       const message=el('div'),retry=el('button','Retry');
       message.className='vs-rank-history-warning';message.setAttribute('role','status');
       retry.type='button';retry.onclick=()=>{message.remove();void loadRatings();};

@@ -55,3 +55,35 @@ test('VS range, text and completeness filters work together without changing sou
 test('VS empty history has no invented scores or percentages',()=>{
  assert.deepEqual(summarizeVsWeeks([]),{days:0,average:null,best:null,met:0,rate:null,weeklyAverage:null,completeWeeks:0});
 });
+
+import {groupPenaltyWeeks,penaltyState,preparePenaltyTab} from '../player-penalties.mjs';
+test('penalty weeks start Monday across year changes, keep corrections and count only active repeats',()=>{
+ const input=[{day:'2026-01-05',category:'dm'},{day:'2026-01-04',category:'dm',reversed:true},{day:'2025-12-31',category:'dm'},{day:'2026-01-05',category:'vs',automatic:true,value:0}];
+ const result=groupPenaltyWeeks(input);
+ assert.deepEqual(result.weeks.map(w=>[w.monday,w.active]),[['2026-01-05',2],['2025-12-29',1]]);
+ assert.equal(result.total,3);assert.equal(result.repeated,1);
+ assert.equal(result.weeks[0].rows.find(r=>r.category==='dm').occurrence,2);
+ assert.equal(result.weeks[0].rows.find(r=>r.category==='vs').value,0);
+ assert.ok(result.weeks[1].rows[0].reversed);
+ assert.equal(input[0].occurrence,undefined);
+});
+test('quick entry prevents same day duplicates, dates in the future and shields outside Buster Day',()=>{
+ const today='2026-12-12',past='2026-12-11',log=[{category:'dm',day:today}];
+ assert.equal(penaltyState('shield',past,today,log),'saturday');
+ assert.equal(penaltyState('shield',today,today,log),'available');
+ assert.equal(penaltyState('dm','2026-12-13',today,log),'invalid');
+ assert.equal(penaltyState('dm',today,today,log),'recorded');
+ assert.equal(penaltyState('dm',past,today,log),'available');
+ log[0].reversed=true;
+ assert.equal(penaltyState('dm',today,today,log),'available');
+});
+test('private tab waits for the per-player leadership check and stays hidden on denial',async()=>{
+ for(const allowed of [false,true]){
+  const calls=[],button={};
+  const tab=preparePenaltyTab(async req=>{calls.push(req);return {allowed};},'test');
+  tab.gate(button);assert.equal(button.hidden,true);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(button.hidden,!allowed);
+  assert.deepEqual(calls,[{action:'player-search',operation:'avr-history',playerKey:'test'}]);
+ }
+});

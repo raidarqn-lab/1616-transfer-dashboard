@@ -655,7 +655,8 @@
     "train-history.js"
   ],
   "All categories": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "player-penalties.mjs"
   ],
   "All changes saved": [
     "nova-bounty-review.js",
@@ -5799,7 +5800,7 @@
     "alliance-members.mjs",
     "coupon-data.mjs",
     "coupons-dashboard.mjs",
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Lock a Core seat for ⟦0⟧ in DS Group ⟦1⟧?": [
     "storm-core-roster.js"
@@ -6733,7 +6734,7 @@
   ],
   "No changes": [
     "passport-editor.mjs",
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "No changes to save.": [
     "nova-bounty-review.js",
@@ -10182,7 +10183,7 @@
   "Saved": [
     "alliance-members.mjs",
     "nova-bounty-review.js",
-    "roster-avr.mjs",
+    "player-penalties.mjs",
     "squad-history.js",
     "storm-planner.js"
   ],
@@ -10392,6 +10393,7 @@
     "alliance-members.mjs",
     "nova-bounty-review.js",
     "passport-editor.mjs",
+    "player-penalties.mjs",
     "r4-announcements.mjs",
     "recruitment-waitlist.mjs",
     "shop-calendar.js",
@@ -12392,7 +12394,8 @@
   "Try Again": [
     "alliance-hub.js",
     "member-absences.mjs",
-    "meteorite.mjs"
+    "meteorite.mjs",
+    "player-penalties.mjs"
   ],
   "Try a different date, theme or filter.": [
     "player-vs-dashboard.mjs"
@@ -12634,7 +12637,7 @@
   ],
   "Undo": [
     "nova-bounty-review.js",
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Undo completion": [
     "train-attendance.mjs"
@@ -13234,6 +13237,7 @@
     "vs-opponents.mjs"
   ],
   "Week of": [
+    "player-penalties.mjs",
     "player-reports.js",
     "player-vs-dashboard.mjs",
     "season-events.js",
@@ -15635,7 +15639,7 @@
   "Server date": [
     "battle-planner.mjs",
     "meteorite.mjs",
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Leave a team time blank to skip that team.": [
     "battle-planner.mjs"
@@ -15879,9 +15883,6 @@
   "Arrows show the change in overall points since Monday at 00:00 server time. A dash means unchanged. No arrow appears without a previous rating.": [
     "roster-avr.mjs"
   ],
-  "Decreased by ⟦0⟧": [
-    "roster-avr.mjs"
-  ],
   "Each scored event earns 4 points plus 14 × the fraction beaten among the eight closest teammates by current hero power and 4 × the fraction beaten on the whole team. Ties count half.": [
     "roster-avr.mjs"
   ],
@@ -15893,9 +15894,6 @@
   ],
   "How it works": [
     "alliance-members.mjs"
-  ],
-  "Increased by ⟦0⟧": [
-    "roster-avr.mjs"
   ],
   "Loyalty grows daily for 26 weeks from the recorded join date or the earliest verified activity when that date is missing.": [
     "roster-avr.mjs"
@@ -15925,25 +15923,17 @@
     "roster-avr.mjs"
   ],
   "Left war position": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Ignored war orders": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Penalties": [
-    "roster-avr.mjs"
-  ],
-  "Add penalty": [
-    "roster-avr.mjs"
-  ],
-  "One entry per type and server date. Adding applies the penalty immediately. Storm penalties are managed in Canyon/Desert Storm.": [
+    "nova-bounty-review.js",
     "roster-avr.mjs"
   ],
   "Reversed": [
-    "roster-avr.mjs"
-  ],
-  "Check the server date and try again.": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Meteorite": [
     "hub-navigation.mjs",
@@ -15975,63 +15965,132 @@
     "meteorite.mjs"
   ],
   "Dig or drone launch during MG, DS or another scheduled event": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Avoidable alliance troop losses": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Non-aggression pact (NAP) violation": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "No response to an R4/R5 announcement": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "No response to an alliance marker": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "No response to an R4/R5 direct message": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Unshielded on Buster Day": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Incorrect base placement in the hive": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Missed seasonal hive relocation": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Gap left in the seasonal hive defenses": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Below the daily VS minimum (7.2M)": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Below the weekly donation minimum (38,500)": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Desert Storm no-show": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Canyon Storm no-show": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Late Desert Storm withdrawal": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Late Canyon Storm withdrawal": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Manual penalties start at 2 points each unless listed below. Repeats are counted separately for each category.": [
     "roster-avr.mjs"
   ],
   "For example, starting a zombie boss or general you cannot defeat without warning the alliance first.": [
-    "roster-avr.mjs"
-  ],
-  "Automatic entries already affect the rating. Correct them at the source to avoid a second deduction.": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
   ],
   "Automatic": [
-    "roster-avr.mjs"
+    "player-penalties.mjs"
+  ],
+  "No DM response": [
+    "player-penalties.mjs"
+  ],
+  "Missed marker": [
+    "player-penalties.mjs"
+  ],
+  "Missed notice": [
+    "player-penalties.mjs"
+  ],
+  "No shield": [
+    "player-penalties.mjs"
+  ],
+  "Hive placement": [
+    "player-penalties.mjs"
+  ],
+  "Digs or drones": [
+    "player-penalties.mjs"
+  ],
+  "Troop losses": [
+    "player-penalties.mjs"
+  ],
+  "NAP violation": [
+    "player-penalties.mjs"
+  ],
+  "Hive relocation": [
+    "player-penalties.mjs"
+  ],
+  "Defense gap": [
+    "player-penalties.mjs"
+  ],
+  "Quick entry": [
+    "player-penalties.mjs"
+  ],
+  "Fewer categories": [
+    "player-penalties.mjs"
+  ],
+  "Current deduction": [
+    "player-penalties.mjs"
+  ],
+  "Incidents": [
+    "player-penalties.mjs"
+  ],
+  "Repeat types": [
+    "player-penalties.mjs"
+  ],
+  "One tap saves immediately. Use Undo to reverse an entry.": [
+    "player-penalties.mjs"
+  ],
+  "Weekly history": [
+    "player-penalties.mjs"
+  ],
+  "VS, donations and Storm attendance update automatically. Correct automatic entries at the source.": [
+    "player-penalties.mjs"
+  ],
+  "Choose a valid server date.": [
+    "player-penalties.mjs"
+  ],
+  "No penalties recorded.": [
+    "player-penalties.mjs"
+  ],
+  "Occurrence": [
+    "player-penalties.mjs"
+  ],
+  "Access denied": [
+    "player-penalties.mjs"
+  ],
+  "Unable to verify penalty history.": [
+    "player-penalties.mjs"
+  ],
+  "Missing shields can only be recorded for Saturdays.": [
+    "player-penalties.mjs"
   ]
 }

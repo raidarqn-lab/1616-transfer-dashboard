@@ -1,0 +1,230 @@
+const categories={
+  event:'Dig or drone launch during MG, DS or another scheduled event',
+  loss:'Avoidable alliance troop losses',
+  nap:'Non-aggression pact (NAP) violation',
+  announcement:'No response to an R4/R5 announcement',marker:'No response to an alliance marker',
+  dm:'No response to an R4/R5 direct message',
+  shield:'Unshielded on Buster Day',position:'Incorrect base placement in the hive',
+  relocation:'Missed seasonal hive relocation',gap:'Gap left in the seasonal hive defenses',
+  abandon:'Left war position',orders:'Ignored war orders'
+};
+const automatic={
+  vs:'Below the daily VS minimum (7.2M)',donations:'Below the weekly donation minimum (38,500)',
+  'desert-absent':'Desert Storm no-show','canyon-absent':'Canyon Storm no-show',
+  'desert-withdrawn':'Late Desert Storm withdrawal','canyon-withdrawn':'Late Canyon Storm withdrawal'
+};
+
+// In display order. The initial six stay in the same place for every player.
+const shortcuts=[
+  ['dm','No DM response','M3 5h18v14H3z M3 6l9 7 9-7'],
+  ['marker','Missed marker','M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
+  ['announcement','Missed notice','M3 9h5l12-5v16L8 15H3z M8 9v6 M5 15l2 6h4l-2-6'],
+  ['shield','No shield','M4 6l8-4 8 4v6a10 10 0 0 1-1 4 M4 10v2c0 5 5 9 8 10l4-3 M2 2l20 20'],
+  ['position','Hive placement','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
+  ['event','Digs or drones','M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M10 13l4 5 M14 13l-4 5'],
+  ['loss','Troop losses','M4 4v16h16 M7 8l5 5 3-3 6 6 M16 16h5v-5'],
+  ['nap','NAP violation','M6 3h12v18H6z M9 7h6 M10 12l4 5 M14 12l-4 5'],
+  ['relocation','Hive relocation','M3 12h18 M12 3v18 M3 12l3-3 M3 12l3 3 M21 12l-3-3 M21 12l-3 3 M9 6l3-3 3 3 M9 18l3 3 3-3'],
+  ['gap','Defense gap','M3 4h6v5H3z M15 4h6v5h-6z M3 14h18v6H3z M12 14v6'],
+  ['abandon','Left war position','M5 22V3 M5 4h14l-4 5 4 5H5'],
+  ['orders','Ignored war orders','M4 4h16v16H4z M12 8v5 M12 16h.01']
+];
+const dayNumber=day=>new Date(day+'T00:00:00Z').getUTCDay();
+export function groupPenaltyWeeks(entries){
+  const counts=new Map(),weeks=new Map();
+  for(const row of [...entries].sort((a,b)=>a.day.localeCompare(b.day))){
+    const date=new Date(row.day+'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
+    const monday=date.toISOString().slice(0,10);
+    if(!weeks.has(monday))weeks.set(monday,{monday,active:0,rows:[]});
+    const week=weeks.get(monday);
+    const occurrence=(counts.get(row.category)||0)+1;
+    if(!row.reversed){week.active++;counts.set(row.category,occurrence);}
+    week.rows.unshift({...row,occurrence:row.reversed?0:occurrence});
+  }
+  const list=[...weeks.values()].reverse();
+  return {weeks:list,total:list.reduce((sum,w)=>sum+w.active,0),repeated:[...counts.values()].filter(n=>n>1).length};
+}
+export function penaltyState(key,date,today,entries){
+  if(!date||date>today)return 'invalid';
+  if(key==='shield'&&dayNumber(date)!==6)return 'saturday';
+  return entries.some(e=>e.day===date&&e.category===key&&!e.reversed)?'recorded':'available';
+}
+function node(tag,label,cls){
+  const n=document.createElement(tag);
+  if(label!=null)n.textContent=label;
+  if(cls)n.className=cls;
+  return n;
+}
+function button(label,cls,action){
+  const b=node('button',label,cls);b.type='button';b.onclick=action;return b;
+}
+function symbol(path){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),shape=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  shape.setAttribute('d',path);svg.append(shape);return svg;
+}
+function formatted(day,year=false){
+  const format={month:'short',day:'numeric',timeZone:'UTC'};
+  if(year)format.year='numeric';
+  const time=node('time',new Date(day+'T00:00:00Z').toLocaleDateString(document.documentElement.lang||'en',format));
+  time.dateTime=day;return time;
+}
+
+// Scoped to one signed-in profile. The existing ledger enforces both staff
+// membership and R4/R5 rank on every read and write.
+export function preparePenaltyTab(call,playerKey){
+  const read=()=>call({action:'player-search',operation:'avr-history',playerKey});
+  let tab,writing,first=read().catch(()=>null),started=Date.now();
+  return {
+    gate(button){
+      tab=button;button.hidden=true;
+      first.then(data=>{button.hidden=data?.allowed===false;});
+    },
+    async mount(panel){
+      panel.className='penalty-panel';
+      const active=()=>panel.isConnected;
+      const deny=()=>{
+        if(tab)tab.hidden=true;
+        if(active())panel.replaceChildren(node('p','Access denied'));
+      };
+      let epoch=0,expanded=false,ledger,selected,custom=false;
+      const date=node('input'),tiles=node('div',null,'penalty-tiles'),status=node('div',null,'penalty-status');
+      const timeline=node('div',null,'penalty-timeline'),summary=node('div',null,'penalty-stats');
+      const amount=node('b','…'),total=node('b'),repeat=node('b'),detailsOpen=new Map();
+      const more=button('All categories','penalty-link',()=>{
+        expanded=!expanded;paintAvailability();
+      });
+      date.type='date';date.required=true;date.setAttribute('aria-label','Server date');
+      status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+      const controls=node('div',null,'penalty-controls'),label=node('label');
+      label.append(node('span','Server date'),date);controls.append(node('h3','Quick entry'),label);
+      const quick=shortcuts.map(([key,title,icon])=>{
+        const item=button(null,'penalty-tile',()=>save('avr-add',{category:key,day:selected}));
+        const mark=node('b');mark.setAttribute('aria-hidden','true');
+        item.append(symbol(icon),node('span',title),mark);tiles.append(item);
+        return {key,item,mark};
+      });
+      const info=node('div',null,'penalty-options');
+      info.append(more,node('small','One tap saves immediately. Use Undo to reverse an entry.'));
+      const history=node('div',null,'penalty-history-head');
+      history.append(node('h3','Weekly history'));
+      for(const [text,value] of [['Current deduction',amount],['Incidents',total],['Repeat types',repeat]]){
+        const stat=node('div');stat.append(node('span',text),value);summary.append(stat);
+      }
+      const auto=node('small','VS, donations and Storm attendance update automatically. Correct automatic entries at the source.');
+      const note=node('small','For example, starting a zombie boss or general you cannot defeat without warning the alliance first.');
+      const loss=node('div',null,'penalty-example');loss.append(node('strong','Avoidable alliance troop losses'),note);
+      const hint=node('small');hint.className='penalty-date-hint';
+      function paintAvailability(){
+        const busy=!!writing;
+        date.disabled=busy;more.disabled=busy;
+        more.textContent=expanded?'Fewer categories':'All categories';
+        more.setAttribute('aria-expanded',String(expanded));loss.hidden=!expanded;
+        hint.textContent=!selected||selected>ledger.today?'Choose a valid server date.':dayNumber(selected)!==6?'Missing shields can only be recorded for Saturdays.':'';
+        quick.forEach(({key,item,mark},index)=>{
+          const state=penaltyState(key,selected,ledger.today,ledger.entries);
+          const recorded=state==='recorded';
+          item.hidden=index>5&&!expanded;item.disabled=busy||state!=='available';
+          item.dataset.state=state;item.title=categories[key];
+          item.setAttribute('aria-label',categories[key]);mark.textContent=recorded?'✓':state==='available'?'+':'–';
+        });
+        panel.querySelectorAll('.penalty-undo').forEach(b=>b.disabled=busy);
+      }
+      date.onchange=()=>{selected=date.value;custom=selected!==ledger.today;paintAvailability();};
+      function drawLedger(data){
+        ledger=data;date.max=data.today;
+        if(!custom)selected=data.today;
+        date.value=selected;
+        const result=groupPenaltyWeeks(data.entries);
+        total.textContent=result.total;repeat.textContent=result.repeated;
+        for(const block of timeline.children)if(block.dataset.week)detailsOpen.set(block.dataset.week,block.open);
+        timeline.replaceChildren();
+        if(!result.weeks.length)timeline.append(node('p','No penalties recorded.'));
+        result.weeks.forEach(({monday,active,rows},index)=>{
+          const block=node('details'),heading=node('summary'),week=node('span'),count=node('span');
+          block.dataset.week=monday;
+          block.open=detailsOpen.get(monday)??(index<2||rows.some(r=>r.day===selected));
+          week.append(node('span','Week of'),formatted(monday,true));
+          count.append(node('span','Incidents'),node('b',active));heading.append(week,count);block.append(heading);
+          for(const entry of rows){
+            const row=node('div',null,'penalty-row'),copy=node('div',null,'penalty-copy');
+            const name=categories[entry.category]||automatic[entry.category];
+            copy.append(node(entry.reversed?'s':'strong',name));
+            if(entry.value!=null)copy.append(node('small',Number(entry.value).toLocaleString(document.documentElement.lang||'en')));
+            if(entry.occurrence>1){
+              const n=node('small',null,'penalty-repeat');n.append(node('span','Occurrence'),node('b',entry.occurrence));copy.append(n);
+            }
+            row.append(formatted(entry.day),copy);
+            if(entry.automatic)row.append(node('span','Automatic','penalty-auto'));
+            else if(entry.reversed)row.append(node('span','Reversed','penalty-reversed'));
+            else row.append(undoButton(entry));
+            block.append(row);
+          }
+          timeline.append(block);
+        });
+        paintAvailability();
+      }
+      function undoButton(entry){
+        const undo=button('Undo','penalty-undo',()=>save('avr-undo',{id:entry.id}));
+        undo.title=categories[entry.category];return undo;
+      }
+      async function refreshRating(changed){
+        const request=++epoch;
+        amount.textContent='…';
+        const pending=call({action:'player-search',operation:'roster-avr',alliance:'NvSP',server:'1616'});
+        if(changed)document.querySelector('.member-directory-card')?.dispatchEvent(new CustomEvent('nova-penalty-saved',{detail:pending}));
+        try{
+          const response=await pending;
+          if(!active()||request!==epoch)return;
+          if(response?.allowed===false){deny();return;}
+          const value=response?.ratings?.[playerKey]?.deduction;
+          amount.textContent=Number.isFinite(value)?'−'+value.toFixed(2):'—';
+        }catch{if(request===epoch)amount.textContent='—';}
+      }
+      async function save(operation,fields){
+        if(writing||!active())return;
+        if(operation==='avr-add'&&penaltyState(fields.category,fields.day,ledger.today,ledger.entries)!=='available')return;
+        const action=call({action:'save-review',operation,playerKey,...fields});
+        writing=action;paintAvailability();status.replaceChildren(node('span','Saving…'));
+        try{
+          const data=await action;
+          if(data?.allowed===false){deny();return;}
+          if(!data?.allowed||!Array.isArray(data.entries))throw Error();
+          void refreshRating(true);
+          if(!active())return;
+          drawLedger(data);
+          status.replaceChildren(node('span',data.changed?'Saved':'No changes'));
+          if(operation==='avr-add'){
+            const entry=data.entries.find(r=>!r.reversed&&r.category===fields.category&&r.day===fields.day);
+            if(entry&&data.changed)status.append(node('span',categories[entry.category]),formatted(entry.day),undoButton(entry));
+          }else if(data.changed)status.replaceChildren(node('span','Reversed'));
+        }catch{
+          // A lost response can follow a committed save. Re-read before any retry.
+          if(active())showRetry();
+        }finally{
+          writing=null;
+          if(active()&&tiles.isConnected)paintAvailability();
+        }
+      }
+      function showRetry(){
+        panel.replaceChildren(node('p','Unable to verify penalty history.'),button('Try Again','penalty-link',()=>load(true)));
+      }
+      async function load(retry=false){
+        panel.replaceChildren(node('p','Loading…'));
+        try{
+          if(writing)await writing.catch(()=>{});
+          const data=!retry&&first&&Date.now()-started<15000?await first:await read();
+          first=null;
+          if(!active())return;
+          if(data?.allowed===false){deny();return;}
+          if(!data?.allowed||!Array.isArray(data.entries))throw Error();
+          status.replaceChildren();
+          panel.replaceChildren(controls,tiles,hint,info,loss,status,summary,history,auto,timeline);
+          drawLedger(data);void refreshRating(retry);
+        }catch{if(active())showRetry();}
+      }
+      await load();
+    }
+  };
+}
