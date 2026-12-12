@@ -1,5 +1,5 @@
 import {hubNavigation} from './hub-navigation.mjs?v=1';
-import {createFeatureLoader,loadSectionStyles} from './hub-feature-loader.mjs?v=2';
+import {createFeatureLoader,loadSectionStyles} from './hub-feature-loader.mjs?v=3';
 import {startHubClocks} from './hub-clocks.mjs?v=1';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
@@ -23,7 +23,9 @@ function registerFeature(view,exportName,load,anchor,position){
  document.querySelector('[data-hub-view="'+anchor+'"]').insertAdjacentElement(position==='before'?'beforebegin':'afterend',button);
  const placeholder=document.createElement('section');placeholder.className='hub-section';placeholder.dataset.section=view;placeholder.hidden=true;
  const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Opening this section…';placeholder.append(message);document.querySelector('main>footer').before(placeholder);
- lazyFeatures.set(view,createFeatureLoader(load,module=>{
+ lazyFeatures.set(view,createFeatureLoader(async()=>{
+  const [module]=await Promise.all([load(),loadSectionStyles(document,view)]);return module;
+ },module=>{
   module[exportName]({call:hubCall,openArea:(view,options)=>show(view,options)});
   document.querySelectorAll('[data-hub-view="'+view+'"]').forEach(node=>{if(node!==button)node.remove();});
   const actual=[...document.querySelectorAll('[data-section="'+view+'"]')].find(node=>node!==placeholder);

@@ -56,6 +56,13 @@ test('hub startup defers records and larger tools; roster consumers share one ca
 });
 
 import {startupInventory} from '../deployment/portal-startup-audit.mjs';
+import {portalInventory} from '../deployment/portal-performance-audit.mjs';
+test('all hub features resolve shared dependencies once and keep feature styles off startup',async()=>{
+ const inventory=await portalInventory();
+ assert.deepEqual(inventory.duplicates,[], 'Use the hub import map to canonicalize shared dependency URLs.');
+ assert.ok(inventory.initialStyleBytes<400000, `Initial CSS grew to ${inventory.initialStyleBytes} source bytes.`);
+ assert.ok(inventory.deferredStyles>=13);
+});
 test('shared startup stays within its local module budget',async()=>{
  const inventory=await startupInventory();
  assert.ok(inventory.modules<=35,`Startup now requires ${inventory.modules} modules; defer unrelated features.`);

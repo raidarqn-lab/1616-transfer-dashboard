@@ -11,7 +11,7 @@ export function createFeatureLoader(load,initialize){
 // Existing link positions preserve the cascade; unused sections don't block paint.
 const styles=new WeakMap();
 export function loadSectionStyles(document,view){
- return Promise.all([...document.querySelectorAll('[data-hub-style="'+view+'"]')].map(link=>{
+ return Promise.all([...document.querySelectorAll('[data-hub-style~="'+view+'"]')].map(link=>{
   if(styles.has(link))return styles.get(link);
   const pending=new Promise((resolve,reject)=>{
    const finish=error=>{clearTimeout(timer);link.removeEventListener('load',onLoad);link.removeEventListener('error',onError);if(error){styles.delete(link);link.removeAttribute('href');reject(error);}else resolve();};

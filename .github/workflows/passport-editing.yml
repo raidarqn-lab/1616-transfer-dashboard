@@ -5,6 +5,9 @@ on:
       - '*passport*'
       - 'r4-*'
       - 'hub-navigation.mjs'
+      - 'hub-feature-loader.mjs'
+      - 'alliance-hub.js'
+      - 'deployment/portal-performance-audit.mjs'
       - 'deployment/r4-point-form.*'
       - 'nvsp-roster-*.mjs'
       - 'alliance-members.mjs'
@@ -40,6 +43,7 @@ jobs:
           node tests/leader-passport-postgres.mjs
           node tests/passport-shared-stats-postgres.mjs
           node tests/roster-passport-summary-postgres.mjs
+          node tests/hub-current-roster-index-postgres.mjs
           node tests/member-bases-postgres.mjs
           node tests/member-intake-postgres.mjs
           node tests/nvsp-roster-refresh-postgres.mjs
