@@ -6,7 +6,7 @@ const steps=[
  {title:'Plan privately, then publish',text:'“Edit schedule” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.',tab:'Schedule',editing:true,target:'[data-tour="planning"]'},
  {title:'Know whose turn is next',text:'The queue continues across months. Current R4s are excluded, and eligible members return after leaving R4. Search for a member to find their place and last completed Rotation turn.',tab:'Rotation queue',target:'.train-queue-toolbar'},
  {title:'Look back with confidence',text:'Filter history by train type, member, dates or attendance. Expand an entry for more detail, including whether completion was recorded or assumed at week end.',tab:'History',target:'.th-type-tabs'},
- {title:'The rules are always here',text:'Check eligibility, the 14-day Awards cooldown, Win and Save Week scoring, and VIP rules whenever you need them. You can replay this tour from the welcome banner.',tab:'Rules',target:'[data-tour="rules"]>h2'}
+ {title:'The rules are always here',text:'Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.',tab:'Rules',target:'[data-tour="rules"]>h2'}
 ];
 
 export function createTrainTour({root,getView,setView,canStart,restore}){

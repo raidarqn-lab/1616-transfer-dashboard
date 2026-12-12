@@ -4877,5 +4877,13 @@
   "Canyon/Desert Storm": "Bão Hẻm Núi/Sa Mạc",
   "Attendance rate": "Tỷ lệ tham gia",
   "Search events": "Tìm sự kiện",
-  "SERVER · UTC−2": "MÁY CHỦ · UTC−2"
+  "SERVER · UTC−2": "MÁY CHỦ · UTC−2",
+  "Set 0–365 days between Awards turns. Use 0 to turn off the cooldown. One Awards turn per member per week still applies.": "Đặt khoảng cách 0–365 ngày giữa các lượt lái tàu thưởng. Chọn 0 để tắt thời gian chờ. Mỗi thành viên vẫn chỉ được lái một lần mỗi tuần.",
+  "Rotation trains and VIP seats are exempt.": "Tàu luân phiên và ghế VIP được miễn.",
+  "Saved changes update the member rules. Published schedules stay unchanged.": "Khi lưu, quy tắc thành viên sẽ được cập nhật. Lịch đã công bố vẫn giữ nguyên.",
+  "Save default VIP": "Lưu VIP mặc định",
+  "Reload train settings and try again.": "Tải lại cài đặt tàu rồi thử lại.",
+  "Enter a whole number from 0 to 365 days.": "Nhập số ngày nguyên từ 0 đến 365.",
+  "Train settings changed. Reload settings before saving": "Cài đặt đã thay đổi. Tải lại trước khi lưu.",
+  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "Xem thời gian chờ của tàu thưởng trong Cài đặt. Tàu luân phiên và ghế VIP được miễn."
 }

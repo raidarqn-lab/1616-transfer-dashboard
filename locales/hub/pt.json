@@ -4877,5 +4877,13 @@
   "Canyon/Desert Storm": "Tempestade do Cânion/Deserto",
   "Attendance rate": "Taxa de presença",
   "Search events": "Buscar eventos",
-  "SERVER · UTC−2": "SERVIDOR · UTC−2"
+  "SERVER · UTC−2": "SERVIDOR · UTC−2",
+  "Set 0–365 days between Awards turns. Use 0 to turn off the cooldown. One Awards turn per member per week still applies.": "Defina de 0 a 365 dias entre turnos no trem de prêmios. Use 0 para desativar o intervalo. O limite continua sendo um turno por membro por semana.",
+  "Rotation trains and VIP seats are exempt.": "O trem de rodízio e os assentos VIP são isentos.",
+  "Saved changes update the member rules. Published schedules stay unchanged.": "Ao salvar, as regras dos membros são atualizadas. Os horários publicados não mudam.",
+  "Save default VIP": "Salvar VIP padrão",
+  "Reload train settings and try again.": "Recarregue as configurações dos trens e tente novamente.",
+  "Enter a whole number from 0 to 365 days.": "Digite um número inteiro de 0 a 365 dias.",
+  "Train settings changed. Reload settings before saving": "As configurações mudaram. Recarregue antes de salvar.",
+  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "Confira o intervalo do trem de prêmios nas configurações. O trem de rodízio e os assentos VIP são isentos."
 }

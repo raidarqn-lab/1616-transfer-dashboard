@@ -7592,7 +7592,8 @@
     "vs-performance.mjs"
   ],
   "Only the portal owner can change these settings.": [
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "train-settings.mjs"
   ],
   "Only this alliance’s LW Toolkit roster. Selecting a player leaves the score unchanged.": [
     "roster-match-picker.js"
@@ -10030,7 +10031,7 @@
     "alliance-hub.js"
   ],
   "Save cooldown": [
-    "alliance-hub.js"
+    "train-dashboard.js"
   ],
   "Save display name only": [
     "manual-accounts-ui.js"
@@ -15780,5 +15781,30 @@
   ],
   "SERVER · UTC−2": [
     "alliance-hub.html"
+  ],
+  "Set 0–365 days between Awards turns. Use 0 to turn off the cooldown. One Awards turn per member per week still applies.": [
+    "train-dashboard.js"
+  ],
+  "Rotation trains and VIP seats are exempt.": [
+    "train-dashboard.js"
+  ],
+  "Saved changes update the member rules. Published schedules stay unchanged.": [
+    "train-dashboard.js"
+  ],
+  "Save default VIP": [
+    "train-dashboard.js"
+  ],
+  "Reload train settings and try again.": [
+    "train-dashboard.js",
+    "train-settings.mjs"
+  ],
+  "Enter a whole number from 0 to 365 days.": [
+    "train-settings.mjs"
+  ],
+  "Train settings changed. Reload settings before saving": [
+    "train-dashboard.js"
+  ],
+  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": [
+    "train-tour.mjs"
   ]
 }

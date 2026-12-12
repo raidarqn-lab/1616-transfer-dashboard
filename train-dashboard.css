@@ -167,3 +167,28 @@ body.hub-page [data-section=trains] .train-vip-edit:focus-visible{outline:2px so
 .train-award-icon.is-golden{color:var(--portal-warning)}
 
 .train-member-guide{padding:22px;border:1px solid var(--portal-border,#c8dcd4);border-radius:18px;background:var(--portal-surface,#f6faf6);margin-bottom:20px;color:var(--portal-accent,#163e35)}.train-member-guide>p{max-width:78ch;color:var(--portal-text,#536c63)}.train-member-guide h3{margin-top:24px;color:var(--portal-accent,#164b3e)}.train-member-guide li{margin:7px 0;line-height:1.6}.train-member-guide [lang]{max-width:88ch}.train-member-guide select{background:var(--portal-input,#fff);color:var(--portal-accent,#163e35);border:1px solid var(--portal-border,#aac6b9);border-radius:9px;padding:8px 12px}.train-operator-rules>summary{cursor:pointer;font-weight:700;padding:14px 0;color:var(--portal-text,#245c4b)}.train-operator-rules[open]>summary{margin-bottom:10px}
+
+/* These two defaults apply across weeks. The schedule and its draft stay independent. */
+.train-week-controls[hidden]{display:none!important}
+.train-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.train-settings-head :is(h2,h3){margin:0;line-height:1.25}
+.train-workspace-body>.train-settings-head{margin:18px 0 12px}
+.train-settings-cards{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.train-settings-cards .train-settings-form{
+ display:flex;flex-direction:column;gap:12px;max-width:none;min-width:0;padding:18px;
+ background:var(--portal-surface);border:1px solid var(--portal-border);border-radius:12px;
+}
+.train-settings-cards .train-settings-form:first-child{border-block-start:3px solid var(--portal-accent)}
+.train-settings-cards .train-settings-form h3{font-size:17px}
+.train-settings-cards .train-settings-form p{margin:0;line-height:1.48;font-size:13px}
+.train-settings-cards .train-settings-form label{margin-top:auto;gap:6px}
+.train-settings-cards .train-settings-form :is(input,select){width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:42px}
+.train-settings-cards .train-primary{width:100%;min-height:40px;white-space:normal;overflow-wrap:anywhere}
+.train-settings-cards .train-primary:disabled{opacity:.72;cursor:default}
+.train-cooldown-value{display:inline-flex;align-items:baseline;gap:4px;background:var(--portal-selected);color:var(--portal-accent);padding:5px 10px;border-radius:8px;font-size:13px}
+.train-cooldown-value span:first-child{font-size:19px}
+.train-settings-note{color:var(--portal-muted)}
+.train-setting-status:empty{display:none}
+.train-settings-cards .train-setting-status:not(.train-warning){color:var(--portal-success);font-weight:700}
+.train-operator-rules{overflow-x:auto}
+@media(max-width:920px){.train-settings-cards{grid-template-columns:minmax(0,1fr)}}
