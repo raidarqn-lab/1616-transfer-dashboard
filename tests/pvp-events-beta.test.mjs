@@ -38,6 +38,7 @@ test('banner states the external source and offers a safe new-tab link',()=>{
 
 test('hub registers the section lazily after Desert Storm with a sidebar label',()=>{
  const hub=readFileSync(new URL('../alliance-hub.js',import.meta.url),'utf8');
- assert.match(hub,/registerFeature\('pvp','setupPvpEventsBeta',\(\)=>import\('\.\/pvp-events-beta\.mjs\?v=[^']+'\),'storm','after'\);/);
- assert.match(hub,/ pvp:\['PvP Events \(Beta\)',/);
+ assert.match(hub,/registerFeature\('pvp','setupPvpEventsBeta',\(\)=>import\('\.\/pvp-events-beta\.mjs\?v=[^']+'\)\);/);
+ const html=readFileSync(new URL('../alliance-hub.html',import.meta.url),'utf8');
+ assert.match(html,/data-hub-view="storm"[^\n]*\n\s*<button data-hub-view="pvp"[^>]*aria-label="PvP Events \(Beta\)"/);
 });
