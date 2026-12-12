@@ -15569,5 +15569,139 @@
   ],
   "Choose a different plan name.": [
     "hive-planner.mjs"
+  ],
+  "Planning": [
+    "battle-planner.mjs"
+  ],
+  "Results": [
+    "battle-planner.mjs"
+  ],
+  "Draw": [
+    "battle-planner.mjs"
+  ],
+  "Defense": [
+    "battle-planner.mjs"
+  ],
+  "Jump": [
+    "battle-planner.mjs"
+  ],
+  "Statistics": [
+    "battle-planner.mjs"
+  ],
+  "PvP Planner": [
+    "battle-planner.mjs",
+    "hub-navigation.mjs",
+    "alliance-hub.html"
+  ],
+  "Server date": [
+    "battle-planner.mjs"
+  ],
+  "Leave a team time blank to skip that team.": [
+    "battle-planner.mjs"
+  ],
+  "Check team times and existing events.": [
+    "battle-planner.mjs"
+  ],
+  "Save failed. Download a copy before refreshing.": [
+    "battle-planner.mjs"
+  ],
+  "Choose a mode and set server times to start a lineup.": [
+    "battle-planner.mjs"
+  ],
+  "No-show": [
+    "battle-planner.mjs"
+  ],
+  "Kept in history only.": [
+    "battle-planner.mjs"
+  ],
+  "Same team and time. Both entries are excluded from statistics until reviewed.": [
+    "battle-planner.mjs"
+  ],
+  "Include": [
+    "battle-planner.mjs"
+  ],
+  "Exclude this entry": [
+    "battle-planner.mjs"
+  ],
+  "Either": [
+    "battle-planner.mjs"
+  ],
+  "Seated": [
+    "battle-planner.mjs"
+  ],
+  "Suspended": [
+    "battle-planner.mjs"
+  ],
+  "Warning": [
+    "battle-planner.mjs"
+  ],
+  "Register players first. Auto-fill keeps existing seats and respects suspensions.": [
+    "battle-planner.mjs"
+  ],
+  "Completed events only. Averages use recorded scores only.": [
+    "battle-planner.mjs"
+  ],
+  "Unconfirmed": [
+    "battle-planner.mjs"
+  ],
+  "Withdrew": [
+    "battle-planner.mjs"
+  ],
+  "Select a location to filter players. Select it again to show everyone.": [
+    "battle-planner.mjs"
+  ],
+  "Review scores before applying. Attendance stays unchanged.": [
+    "battle-planner.mjs"
+  ],
+  "Review registrations before applying. Seats stay unchanged.": [
+    "battle-planner.mjs"
+  ],
+  "Player name + score": [
+    "battle-planner.mjs"
+  ],
+  "Skip": [
+    "battle-planner.mjs"
+  ],
+  "No results": [
+    "battle-planner.mjs"
+  ],
+  "Check duplicates and scores.": [
+    "battle-planner.mjs"
+  ],
+  "Check team capacity and suspensions.": [
+    "battle-planner.mjs"
+  ],
+  "Information Center": [
+    "battle-planner.mjs"
+  ],
+  "Silo": [
+    "battle-planner.mjs"
+  ],
+  "Factory": [
+    "battle-planner.mjs"
+  ],
+  "Tower": [
+    "battle-planner.mjs"
+  ],
+  "Switch I": [
+    "battle-planner.mjs"
+  ],
+  "Data Center I": [
+    "battle-planner.mjs"
+  ],
+  "Switch II": [
+    "battle-planner.mjs"
+  ],
+  "Data Center II": [
+    "battle-planner.mjs"
+  ],
+  "Switch III": [
+    "battle-planner.mjs"
+  ],
+  "Switch IV": [
+    "battle-planner.mjs"
+  ],
+  "Clear attendance and scores before moving this player.": [
+    "battle-planner.mjs"
   ]
 }
