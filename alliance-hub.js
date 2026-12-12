@@ -24,6 +24,8 @@ function registerFeature(view,exportName,load){
   const [module]=await Promise.all([load(),loadSectionStyles(document,view)]);return module;
  },module=>{
   module[exportName]({call:hubCall,access,openArea:(view,options)=>show(view,options),
+   // Overlap the records module and styles with the planner's member lookup.
+   preparePlayer:()=>existingFeatures.get('records')().catch(()=>{}),
    openPlayer:async member=>{
     const request=viewRequest;
     if(await ensureExisting('records',view)&&request===viewRequest)
@@ -36,7 +38,7 @@ function registerFeature(view,exportName,load){
  }));
 }
 registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=portal-theme-1'));
-registerFeature('pvp','setupPvpEvents',()=>import('./pvp-events-beta.mjs?v=nvsp-sync-1'));
+registerFeature('pvp','setupPvpEvents',()=>import('./pvp-events-beta.mjs?v=fast-profile-1'));
 registerFeature('hive','setupHive',()=>import('./hive-planner.mjs?v=1'));
 registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=portal-theme-1'));
 registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'));

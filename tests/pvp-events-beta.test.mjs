@@ -62,7 +62,8 @@ test('offline supplement only carries game fields and requires exact event agree
 });
 
 import {profileRoute} from '../pvp-events-beta.mjs';
-import {profileReader,summary} from '../player-pvp.mjs';
+import {summary} from '../player-pvp.mjs';
+import {createStormPanel} from '../player-pvp-loader.mjs';
 import {runInNewContext} from 'node:vm';
 test('profile scores include recorded zero and exclude missing, overlapping and unfinished records',()=>{
  const done={status:'done'};
@@ -75,7 +76,7 @@ test('profile scores include recorded zero and exclude missing, overlapping and 
 });
 test('overview and tab share one request per player, allow retry and refresh, and link to local routes only',async()=>{
  let requests=0;
- const read=profileReader(async input=>{
+ const {read}=createStormPanel(async input=>{
   assert.deepEqual(input,{action:'hub-content-list',kind:'nvsp-player',playerKey:'fixture'});
   if(++requests===1)return [];
   return {uid:'123',events:[]};
@@ -182,4 +183,56 @@ test('member management stays in the hub, with a single language and event time 
  assert.match(members,/nvsp:member/);assert.match(members,/nvsp:roster/);
  assert.match(shell,/Event times/);assert.doesNotMatch(shell,/time-switch is-|Mr,\{compact:!0\}/);
  assert.match(read('nova-bounty-review.js'),/showDirectoryProfile\(event.detail,'pvp'\)/);
+});
+
+test('Storm data starts before the renderer resolves and is shared across fast tab switches',async()=>{
+ let resolveRenderer,resolveHistory,loads=0,requests=0;
+ const painted=[];
+ const panel=createStormPanel(()=>{
+  requests++;
+  return new Promise(resolve=>{resolveHistory=resolve;});
+ },'one',{load:()=>{
+  loads++;
+  return new Promise(resolve=>{resolveRenderer=resolve;});
+ }});
+ assert.equal(loads+requests,0);
+ panel.warm();
+ const overview={isConnected:true},tab={isConnected:true};
+ const first=panel.mount(overview,{}),second=panel.mount(tab,{});
+ await Promise.resolve();
+ assert.equal(loads,1);assert.equal(requests,1);
+ overview.isConnected=false;
+ resolveRenderer({renderProfile:async(root,options,history)=>painted.push([root,await history])});
+ const data={uid:'1',events:[]};
+ resolveHistory(data);
+ await Promise.all([first,second]);
+ assert.deepEqual(painted,[[tab,data]]);
+ assert.equal(requests,1);
+});
+test('history expires per open profile and Refresh cannot fall back to an outdated score',async()=>{
+ let time=0,requests=0;
+ const call=async({playerKey})=>{
+  requests++;
+  if(requests===4)throw Error('offline');
+  return {uid:playerKey,events:[{score:requests}]};
+ };
+ const panel=createStormPanel(call,'first',{now:()=>time});
+ const first=await panel.read();
+ time=19999;assert.equal(await panel.read(),first);
+ const other=createStormPanel(call,'second',{now:()=>time});
+ assert.equal((await other.read()).uid,'second');
+ time=20000;assert.equal((await panel.read()).events[0].score,3);
+ await Promise.all([assert.rejects(panel.read(true),/offline/),assert.rejects(panel.read(),/offline/)]);
+ assert.equal((await panel.read()).events[0].score,5);
+});
+test('a failed renderer can retry without repeating a successful player read',async()=>{
+ let requests=0,loads=0;
+ const panel=createStormPanel(async()=>{requests++;return {uid:'a',events:[]};},'a',{load:async()=>{
+  if(!loads++)throw Error('offline');
+  return {renderProfile:async(root,options,history)=>{root.result=await history;}};
+ }});
+ const root={isConnected:true};
+ await assert.rejects(panel.mount(root,{}),/offline/);
+ await panel.mount(root,{});
+ assert.equal(root.result.uid,'a');assert.equal(requests,1);
 });

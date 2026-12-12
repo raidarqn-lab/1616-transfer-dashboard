@@ -19,7 +19,7 @@ export function plannerRequest(request,identity){
  if(type!=='save'||identity.role==='viewer'||!Number.isSafeInteger(revision)||!patch)throw Error('Access denied');
  return {action:'hub-content-save',kind:'nvsp-draft',revision,patch};
 }
-export function setupPvpEvents({call,access,openArea,openPlayer}){
+export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer}){
  const section=document.createElement('section');
  section.className='hub-section pvp-workspace';section.dataset.section='pvp';section.hidden=true;
  const frame=document.createElement('iframe');
@@ -44,6 +44,7 @@ export function setupPvpEvents({call,access,openArea,openPlayer}){
    if(!route)return;
    const seq=++opening;
    try{
+    preparePlayer?.();
     const member=await call({action:'hub-content-list',kind:'nvsp-draft',operation:'member',uid});
     if(section.hidden||seq!==opening)return;
     if(member?.key){await openPlayer(member);return;}

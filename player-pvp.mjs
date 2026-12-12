@@ -20,22 +20,6 @@ export function summary(events){
  };
 }
 
-export function profileReader(call,playerKey){
- let request,expires=0;
- return (refresh=false)=>{
-  if(refresh||!request||Date.now()>=expires){
-   expires=Date.now()+20000;
-   request=call({action:'hub-content-list',kind:'nvsp-player',playerKey}).then(data=>{
-    if(!Array.isArray(data?.events)||!Object.hasOwn(data,'uid'))throw Error('Invalid profile');
-    return data;
-   });
-   const current=request;
-   current.catch(()=>{if(current===request)request=null;});
-  }
-  return request;
- };
-}
-
 function node(tag,text,cls){
  const n=document.createElement(tag);
  if(cls)n.className=cls;
@@ -57,11 +41,11 @@ function metric(label,value){
  n.append(node('small',label),node('strong',number(value)));
  return n;
 }
-function eventRow(e,open){
+function eventRow(e,open,dates){
  const row=button(null,()=>open({event:e.id}),'pp-event');
  const date=node('span',null,'pp-date'),seat=node('span',null,'pp-seat'),score=node('span',null,'pp-score');
  const when=new Date(e.date+'T12:00:00Z');
- const day=Number.isFinite(+when)?when.toLocaleDateString(locale(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):e.date;
+ const day=Number.isFinite(+when)?dates.format(when):e.date;
  date.append(node('strong',modes[e.mode]),parts(node('small'),[day,e.time]));
  const role={start:'Starter',sub:'Substitute'}[e.lane];
  const assignment=node('strong');
@@ -138,6 +122,7 @@ function display(root,data,options){
   }else link.append(node('small',events.some(e=>e.conflict)?'Review':events.length?'Upcoming':empty));
   link.append(node('span','Explore →','pp-more'));root.replaceChildren(link);return;
  }
+ const dates=new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
  const tools=node('div',null,'pp-tools'),filters=node('div',null,'pp-filters'),panel=node('div');
  let active=options.active||'';
  const select=mode=>{
@@ -159,7 +144,7 @@ function display(root,data,options){
    const header=node('h3',label),items=[];
    panel.append(header);
    for(const e of group){
-    const item=eventRow(e,open);item.dataset.mode=e.mode;panel.append(item);
+    const item=eventRow(e,open,dates);item.dataset.mode=e.mode;panel.append(item);
     items.push({item,keywords:[e.date,e.mode,e.mode==='desert'?'ds':'cs',e.team,e.score].join(' ')});
    }
    groups.push({header,items});
@@ -182,7 +167,7 @@ function display(root,data,options){
  }
  if(events.length)tools.append(filters);
  if(data.uid)tools.append(button('Statistics',()=>open({player:data.uid})));
- tools.append(button('Refresh',()=>renderProfile(root,{...options,active},true)));
+ tools.append(button('Refresh',()=>renderProfile(root,{...options,active},options.read(true))));
  root.replaceChildren(tools);
  if(options.aliases?.length){
   const names=node('small',null,'pp-nicknames'),value=node('span',options.aliases.join(' · '));
@@ -190,13 +175,13 @@ function display(root,data,options){
  }
  root.append(panel);select(active);
 }
-export async function renderProfile(root,options,refresh=false){
+export async function renderProfile(root,options,request=options.read()){
  root.className='pp-profile';
  root.replaceChildren(node('small','Loading…'));
  try{
-  const data=await options.read(refresh);
+  const data=await request;
   if(root.isConnected)display(root,data,options);
  }catch{
-  root.replaceChildren(node('small','Canyon/Desert Storm'),button('Try Again',()=>renderProfile(root,options,true)));
+  root.replaceChildren(node('small','Canyon/Desert Storm'),button('Try Again',()=>renderProfile(root,options,options.read(true))));
  }
 }
