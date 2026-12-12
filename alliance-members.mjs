@@ -1,4 +1,4 @@
-import {passportSummary} from './hub-roster-data.mjs?v=passport-edit-1';
+import {passportSummary} from './hub-roster-data.mjs?v=batch-1';
 import {rosterPassportCurrent,couponCount} from './coupon-data.mjs?v=1';
 import {rosterProfession,renderRosterProfession,appendProfessionLegend} from './roster-profession.mjs?v=4';
 import {renderRosterSquad,rosterSquadLegend} from './roster-squads.mjs?v=1';

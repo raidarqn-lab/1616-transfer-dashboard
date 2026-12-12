@@ -1,4 +1,4 @@
-import {loadCurrentRoster} from './hub-roster-data.mjs?v=passport-edit-1';
+import {loadCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {pairingSummary,visiblePairs,pairingImpact,searchKey} from './win-win-core.mjs?v=1';
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;};
 const icon=(type='link')=>{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',type==='arrow'?'M4 12h16m-6-6 6 6-6 6':type==='check'?'m5 12 4 4L19 6':'m10 13 4-4 M8 15l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0 M16 9l1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0');svg.append(p);return svg;};
