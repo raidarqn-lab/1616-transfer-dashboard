@@ -23,3 +23,61 @@ export const hubNavigation={
  admin:['Admin','<path d="M4 3v6m0 4v8M12 3v12m0 4v2M20 3v2m0 4v12"/><circle cx="4" cy="11" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="20" cy="7" r="2"/>']
 };
 export const seasonViews=['season','contributions','review'];
+
+// Disclosure is independent of navigation. Browsing another group never reloads a view.
+export function setupSidebar(sidebar,openView,expandRail){
+ const groups=[...sidebar.querySelectorAll('[data-hub-group]')];
+ const links=[...sidebar.querySelectorAll('[data-hub-view],[data-hub-shortcut]')];
+ const viewOf=link=>link.dataset.hubView||link.dataset.hubShortcut;
+ const groupOf=link=>link.closest('.hub-nav-group').querySelector('[data-hub-group]');
+ const tabs=new Map();
+ let current;
+ function expand(selected){
+  for(const group of groups){
+   const expanded=group===selected;
+   group.setAttribute('aria-expanded',String(expanded));
+   group.nextElementSibling.hidden=!expanded;
+  }
+ }
+ for(const group of groups){
+  group.onclick=()=>{
+   const wasCompact=expandRail();
+   expand(!wasCompact&&group.getAttribute('aria-expanded')==='true'?null:group);
+  };
+  group.nextElementSibling.onkeydown=event=>{
+   if(event.key==='Escape'){expand(null);group.focus();}
+  };
+ }
+ for(const link of links){
+  link.onclick=()=>openView(viewOf(link),{tab:link.dataset.hubTab});
+  if(link.dataset.hubTab&&!tabs.has(viewOf(link)))tabs.set(viewOf(link),link.dataset.hubTab);
+ }
+ function highlight(reveal){
+  const active=links.find(link=>viewOf(link)===current&&link.dataset.hubTab===tabs.get(current));
+  const parent=active&&groupOf(active);
+  for(const group of groups)group.classList.toggle('active',group===parent);
+  for(const link of links){
+   link.classList.toggle('active',link===active);
+   if(link===active)link.setAttribute('aria-current','page');
+   else link.removeAttribute('aria-current');
+  }
+  if(reveal)expand(parent);
+ }
+ return {
+  select(view,tab){
+   current=view;
+   if(tab&&links.some(link=>viewOf(link)===view&&link.dataset.hubTab===tab))tabs.set(view,tab);
+   highlight(true);
+  },
+  tabChanged(view,tab){
+   tabs.set(view,tab);
+   if(current===view)highlight(false);
+  },
+  allowAdmin(allowed){
+   const admin=groups.find(group=>group.dataset.hubGroup==='admin');
+   admin.parentElement.hidden=!allowed;
+   // Related tools use the canonical link's hidden property to filter permissions.
+   links.find(link=>viewOf(link)==='admin').hidden=!allowed;
+  }
+ };
+}

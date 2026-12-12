@@ -48,7 +48,7 @@ html[dir=rtl] #hub-panel[aria-expanded=false] svg {transform:none}
  body.hub-page .workspace>header>.nova-tutorial-trigger {grid-column:2/-1;grid-row:3;justify-self:end}
 }
 
-/* One sidebar destination, with a separate current page inside the season workspace. */
+/* Season context follows the active register or review. */
 .rail [data-hub-group="season-data"]:has(#hub-season-short:not([hidden])) svg{display:none}
 #hub-season-short:not([hidden]),#hub-season-label,.player-season-label{
  display:inline-flex;align-items:center;justify-content:center;
@@ -59,38 +59,55 @@ html[dir=rtl] #hub-panel[aria-expanded=false] svg {transform:none}
  flex:none;padding:4px;min-width:24px;box-sizing:border-box;font-size:11px;
  border:1px solid currentColor;
 }
-#hub-season-label{font-size:14px;max-width:16em;padding:6px 16px;overflow-wrap:anywhere}
+#hub-season-label{font-size:12px;justify-self:start;padding:4px 8px;overflow-wrap:anywhere}
 .player-season-label{margin-block:12px 4px;padding:5px 10px;font-size:13px}
 .player-season-totals tbody td:first-child{color:var(--portal-accent);font-weight:750;white-space:nowrap}
-#hub-season-nav[hidden]{display:none}
-#hub-season-nav:not([hidden]){
- display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:stretch;
- gap:4px;width:100%;box-sizing:border-box;margin:0 0 16px;padding:4px;
- background:var(--portal-raised);border:1px solid var(--portal-border);border-radius:12px;
+
+/* The active page and the group being browsed are independent. */
+#hub-sidebar .hub-nav-reveal[hidden],#hub-sidebar .hub-nav-group[hidden],
+#hub-sidebar .hub-submenu[hidden],.hub-collapsed #hub-sidebar .hub-submenu{display:none}
+#hub-sidebar .hub-nav-reveal{display:flex;flex-direction:column;gap:3px;min-width:0}
+#hub-sidebar .hub-nav-group{min-width:0}
+#hub-sidebar .hub-nav-group button{
+ gap:9px;padding:8px;min-height:39px;text-align:start;white-space:normal;
+ border-radius:8px;box-shadow:none;color:var(--portal-text);
 }
-#hub-season-nav button{
- display:flex;align-items:center;justify-content:center;gap:8px;
- min-height:40px;min-width:0;padding:8px 10px;
- background:transparent;border:1px solid transparent;border-radius:8px;
- color:var(--portal-muted);font-size:13px;font-weight:600;line-height:1.3;
- white-space:normal;text-align:center;cursor:pointer;
+#hub-sidebar .hub-nav-group button span{min-width:0;overflow-wrap:anywhere;color:inherit;font-size:13px}
+#hub-sidebar [data-hub-group]{font-weight:650}
+#hub-sidebar [data-hub-group]::before{
+ content:"";order:2;flex:0 0 6px;height:6px;margin-inline-start:auto;margin-inline-end:4px;
+ border-inline-end:1.7px solid currentColor;border-block-end:1.7px solid currentColor;
+ transform:rotate(-45deg);opacity:.78;
 }
-#hub-season-nav button span{min-width:0;overflow-wrap:anywhere;color:inherit}
-#hub-season-nav svg{width:17px;height:17px;flex:none}
-#hub-season-nav button:hover{background:var(--portal-surface);color:var(--portal-text)}
-#hub-season-nav [aria-current="page"]{
- background:var(--portal-primary);color:var(--portal-on-primary);font-weight:700;
+[dir=rtl] #hub-sidebar [data-hub-group]::before{transform:rotate(45deg)}
+#hub-sidebar .hub-nav-group [aria-expanded=true]::before{transform:rotate(45deg)}
+[dir=rtl] #hub-sidebar .hub-nav-group [aria-expanded=true]::before{transform:rotate(-45deg)}
+#hub-sidebar .hub-nav-group button:hover{background:var(--portal-raised);color:var(--portal-accent)}
+#hub-sidebar .hub-nav-group [data-hub-group]:is(.active,[aria-expanded=true]){
+ background:var(--portal-selected);color:var(--portal-accent);
 }
+#hub-sidebar .hub-nav-group [data-hub-group].active{box-shadow:inset 3px 0 var(--portal-accent)}
+[dir=rtl] #hub-sidebar .hub-nav-group [data-hub-group].active{box-shadow:inset -3px 0 var(--portal-accent)}
+#hub-sidebar .hub-submenu{
+ display:grid;gap:2px;margin:4px 0 5px;margin-inline-start:16px;
+ padding-inline-start:7px;border-inline-start:1px solid var(--portal-border);
+}
+#hub-sidebar .hub-submenu button{min-height:35px;padding:7px 6px;color:var(--portal-muted)}
+#hub-sidebar .hub-submenu button svg{width:15px;height:15px;flex-basis:15px}
+#hub-sidebar .hub-submenu button.active{background:var(--portal-surface);color:var(--portal-accent);font-weight:750}
+#hub-sidebar .hub-submenu button.active::after{content:"";margin-inline-start:auto;flex:0 0 6px;height:6px;border-radius:50%;background:currentColor}
+.hub-collapsed #hub-sidebar [data-hub-group]::before{display:none}
 @media(prefers-reduced-motion:no-preference){
- #hub-season-nav button{transition:color 130ms ease,background-color 130ms ease}
+ #hub-sidebar [data-hub-group]::before{transition:transform 140ms ease-out}
+ #hub-sidebar .hub-submenu{animation:hub-nav-enter 140ms ease-out}
 }
-@media(max-width:900px){
- #hub-season-nav:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
- #hub-season-label{grid-column:1/-1;max-width:none;padding:5px 10px;font-size:13px}
- #hub-season-nav button{min-height:46px;padding:7px 4px;font-size:12px}
- #hub-season-nav svg{display:none}
+@media(max-width:620px),(pointer:coarse){
+ #hub-sidebar .hub-nav-group button{min-height:44px}
 }
-@media(max-width:420px){
- #hub-season-nav:not([hidden]){gap:2px;padding:3px}
- #hub-season-nav button{padding-inline:2px}
+@media(max-width:620px){
+ body.hub-page.hub-collapsed #hub-sidebar .hub-nav-reveal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ body.hub-page #hub-sidebar .hub-collapse{margin-block:0 6px!important}
+}
+@media(min-width:621px){
+ html[dir=rtl] body.hub-collapsed.hub-page:not(.hub-panel-hidden) .workspace{margin-inline-start:82px!important;margin-inline-end:0!important}
 }

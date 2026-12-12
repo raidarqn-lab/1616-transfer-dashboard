@@ -825,6 +825,9 @@
   "Alliance Membership": [
     "nova-bounty-review.js"
   ],
+  "Alliance Performance": [
+    "alliance-hub.html"
+  ],
   "Alliance Roster": [
     "vs-player-picker.mjs"
   ],
@@ -3622,6 +3625,9 @@
     "shop-calendar-core.js",
     "storm-planner.js"
   ],
+  "Draft Board": [
+    "alliance-hub.html"
+  ],
   "Draft for leadership review": [
     "r4-responsibilities.mjs"
   ],
@@ -4843,6 +4849,7 @@
     "train-history.js"
   ],
   "History": [
+    "alliance-hub.html",
     "score-workspace.mjs",
     "storm-roster-table.js",
     "train-dashboard.js",
@@ -5449,6 +5456,7 @@
     "storm-profile.js"
   ],
   "Leadership & Access": [
+    "alliance-hub.html",
     "alliance-hub.js"
   ],
   "Leadership & Diplomacy": [
@@ -5814,6 +5822,7 @@
     "manual-accounts-ui.js"
   ],
   "Logins & passwords": [
+    "alliance-hub.html",
     "alliance-hub.js"
   ],
   "Look back with confidence": [
@@ -6163,6 +6172,7 @@
     "manual-accounts-ui.js"
   ],
   "Members": [
+    "alliance-hub.html",
     "season-review.js"
   ],
   "Members & Recruitment": [
@@ -6206,6 +6216,7 @@
     "train-dashboard.js"
   ],
   "Messages": [
+    "alliance-hub.html",
     "train-dashboard.js"
   ],
   "Meteorite planning": [
@@ -8132,7 +8143,11 @@
     "nvsp-roster-refresh.mjs"
   ],
   "Player Initiatives": [
+    "alliance-hub.html",
     "alliance-hub.js"
+  ],
+  "Player Intel": [
+    "alliance-hub.html"
   ],
   "Player Name": [
     "alliance-members.mjs"
@@ -8231,6 +8246,7 @@
     "nova-bounty-review.js"
   ],
   "Players": [
+    "alliance-hub.html",
     "coupons-dashboard.mjs",
     "site-tutorial.js",
     "storm-planner.js"
@@ -9794,6 +9810,7 @@
     "storm-planner.js"
   ],
   "Rotation queue": [
+    "alliance-hub.html",
     "train-dashboard.js",
     "train-tour.mjs"
   ],
@@ -9852,6 +9869,7 @@
     "nova-bounty-review.js"
   ],
   "Rules": [
+    "alliance-hub.html",
     "r4-role-links.mjs",
     "train-dashboard.js",
     "train-tour.mjs"
@@ -10377,6 +10395,7 @@
     "website-profile.js"
   ],
   "Schedule": [
+    "alliance-hub.html",
     "alliance-hub.js",
     "train-dashboard.js",
     "train-tour.mjs"
@@ -11084,6 +11103,7 @@
     "nova-bounty-review.js"
   ],
   "Settings": [
+    "alliance-hub.html",
     "train-dashboard.js"
   ],
   "Settings saved. Existing VIP choices are unchanged.": [
@@ -15577,6 +15597,7 @@
     "hive-planner.mjs"
   ],
   "Planning": [
+    "alliance-hub.html",
     "battle-planner.mjs"
   ],
   "Results": [
@@ -15592,6 +15613,7 @@
     "battle-planner.mjs"
   ],
   "Statistics": [
+    "alliance-hub.html",
     "battle-planner.mjs"
   ],
   "PvP Planner": [

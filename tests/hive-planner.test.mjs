@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {template,validate,cleanPlan,assign,fill,move,draftRequest,toCSV} from '../hive-core.mjs';
 import {frame} from '../hive-map.mjs';
 import {responsibilityLinks} from '../r4-role-links.mjs';
-import {sidebarOrder} from '../deployment/hub-navigation-build.mjs';
+import {sidebarGroups} from '../deployment/hub-navigation-build.mjs';
 const roster=Array.from({length:100},(_,i)=>({key:i,name:'Player '+i,power:i,allianceRank:i===5?'R5':'R3'}));
 test('100 collision-free bases and a 9x9 center fit both templates and the mobile viewport',()=>{
   for(const gap of [0,1]){
@@ -63,5 +63,5 @@ test('coordinate exports handle aliases, quotes, formulas and former players',()
 });
 test('the associated R4 role and sidebar route to the native planner',()=>{
   assert.ok(responsibilityLinks('Hive positioning & alliance movement').some(x=>x.view==='hive'));
-  assert.equal(sidebarOrder.indexOf('hive'),sidebarOrder.indexOf('pvp')+1);
+  assert.ok(sidebarGroups.find(([key])=>key==='planning')[3].includes('hive'));
 });

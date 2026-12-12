@@ -33,7 +33,7 @@ export function cooldownInfo(key,date,history=[],cooldownDays=14){const r=histor
 export function rankCandidates(players,metric,mode){return players.filter(p=>p[metric]!=null&&(metric!=='vs'||mode!=='hold'||Number(p.vs)>=43200000)).sort((a,b)=>metric==='vs'&&mode==='hold'?a.vs-b.vs:b[metric]-a[metric]);}
 const dateLabel=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 function monday(value){let d;if(value)d=new Date(value+'T00:00:00Z');else{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));d=new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour+5));}d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);}
-export function setupTrains({call}){
+export function setupTrains({call,onTabChange}){
  const root=document.querySelector('[data-section=trains]');if(!root)return;
  const startTab=new URLSearchParams(location.search).get('trainTab');
  let savingSettings=false;
@@ -55,7 +55,8 @@ export function setupTrains({call}){
  const controls=e('div',null,'train-week-controls'),date=e('input');date.type='date';date.value=week;date.setAttribute('aria-label','Schedule week');date.onchange=()=>navigate(monday(date.value));
  controls.dataset.tour='week';const range=e('strong'),state=e('span',null,'train-save-state');controls.append(button('← Previous week',()=>navigate(shift(week,-7))),date,button('Next week →',()=>navigate(shift(week,7))),button('This week',()=>navigate(monday())),button('Reload',()=>navigate(week)),range,state);
  const nav=e('nav',null,'train-workspace-tabs');nav.setAttribute('aria-label','Train workspace');const body=e('div',null,'train-workspace-body'),message=e('p',null,'train-workspace-status');message.setAttribute('role','status');
- for(const label of ['Schedule','Rotation queue','History','Rules','Messages','Settings']){const item=button(label,()=>{if(savingSettings||tab===label)return;tab=label;paint();});item.dataset.trainTab=label;nav.append(item);}
+ const trainTabs=['Schedule','Rotation queue','History','Rules','Messages','Settings'];
+ for(const label of trainTabs){const item=button(label,()=>{if(savingSettings||tab===label)return;tab=label;paint();});item.dataset.trainTab=label;nav.append(item);}
  const todaySpotlight=e('section',null,'train-today-spotlight');todaySpotlight.setAttribute('aria-label','Today’s conductors');todaySpotlight.hidden=true;
  root.replaceChildren(heading,todaySpotlight,nav,controls,message,body);
  const tour=createTrainTour({root,getView:()=>({tab,editing}),setView:view=>{tab=view.tab;editing=view.editing;paint();},canStart:()=>{if(savingSettings)return false;if(dirty){announce('Save or discard your edits before starting the tour.',true);return false;}return !!draft;},restore:view=>{tab=view.tab;editing=dirty||view.editing;paint();}});
@@ -75,6 +76,7 @@ export function setupTrains({call}){
   todaySpotlight.append(header,cards);
  }
  function paint(){
+  onTabChange?.(tab);
   controls.hidden=tab==='Settings';
   if(controls.hidden)todaySpotlight.hidden=true;else paintToday();
   range.textContent=dateLabel(week)+' – '+dateLabel(shift(week,6));state.textContent=dirty?'Unsaved changes':data.published?'Published schedule'+(JSON.stringify(data.draft)!==JSON.stringify(data.published)?' · separate draft saved':''):savedDraft?'Draft saved · not published':'New draft';state.dataset.state=dirty?'dirty':data.published?'published':'draft';
@@ -325,5 +327,5 @@ export function setupTrains({call}){
   }
   details.append(e('summary','Default weekly Awards plan'),table);body.append(details);
  }
- window.addEventListener('nova-trains-open',event=>{if(savingSettings)return;if(['Schedule','Rules','Settings'].includes(event.detail?.tab))tab=event.detail.tab;if(!draft&&!busy)load();else if(draft)paint();});window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
+ window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;if(!draft&&!busy)load();else if(draft)paint();});window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 }

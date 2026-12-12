@@ -18,6 +18,8 @@ test('only one PvP destination and both previous shortcuts redirect to the same 
  assert.doesNotMatch(hub,/registerFeature\('(storm|battles)'/);
  assert.match(hub,/registerFeature\('pvp','setupPvpEvents'/);
  assert.match(plannerPath,/^\.\/vendor\/nvsp\//);
+ for(const tab of ['board','members','stats'])assert.equal(profileRoute({tab}),'#/'+tab);
+ assert.equal(profileRoute({tab:'../admin'}),null);
  assert.equal(plannerRoute('#pvp/view/abc-123'),'#/view/abc-123');
  assert.equal(plannerRoute('#pvp/view/../../admin'),'#/board');
 });
