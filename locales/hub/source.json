@@ -15703,5 +15703,11 @@
   ],
   "Clear attendance and scores before moving this player.": [
     "battle-planner.mjs"
+  ],
+  "PvP Events": [
+    "hub-navigation.mjs",
+    "alliance-hub.html",
+    "pvp-events-beta.mjs",
+    "storm-profile.js"
   ]
 }
