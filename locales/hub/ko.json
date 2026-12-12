@@ -4979,5 +4979,17 @@
   "New drafts compare players by their relative power gaps when planning starts. Squad 1 counts for 75% and total hero power for 25%. Older events and comparisons missing Squad 1 use hero power.": "새로운 드래프트는 계획이 시작될 때 플레이어의 상대적인 전력 격차를 비교합니다. 분대 1은 75%로 계산되고 총 영웅 파워는 25%로 계산됩니다. Squad 1이 누락된 이전 이벤트 및 비교에서는 영웅 능력을 사용합니다.",
   "Missing a CS or DS signup starts at one point per event. Trying either team counts, including benching. Only eligible members tracked from planning to completion are assessed. Excused absences are exempt.": "CS 또는 DS 가입 누락은 이벤트당 한 지점부터 시작됩니다. 벤치를 포함하여 두 팀 중 하나를 시도합니다. 계획부터 완료까지 추적된 적격 회원만 평가됩니다. 양해된 결석은 면제됩니다.",
   "Poor hive positioning costs 1 point, a missing shield 3, leaving a war position 5 and ignoring war orders 8.": "허술한 하이브 위치 지정 비용은 1점, 방패 누락 3, 전쟁 위치 유지 5, 전쟁 명령 무시 8입니다.",
-  "VS scores and weekly donations count toward both ratings and the penalty timeline starting Monday, December 7, 2026. Earlier records remain in the profile.": "VS 점수와 주간 기부는 2026년 12월 7일 월요일부터 등급과 페널티 타임라인 모두에 반영됩니다. 이전 기록은 프로필에 유지됩니다."
+  "VS scores and weekly donations count toward both ratings and the penalty timeline starting Monday, December 7, 2026. Earlier records remain in the profile.": "VS 점수와 주간 기부는 2026년 12월 7일 월요일부터 등급과 페널티 타임라인 모두에 반영됩니다. 이전 기록은 프로필에 유지됩니다.",
+  "R4 and R3+ can keep a past published turn. Choose another member for a new Rotation train.": "R4 및 R3+는 과거에 게시된 차례를 유지할 수 있습니다. 새로운 Rotation 열차의 다른 멤버를 선택하세요.",
+  "R4 and R3+ rotate on Saturday and Sunday. Eligible members who have waited longest since their last Awards train go first.": "R4와 R3+는 토요일과 일요일에 순환됩니다. 마지막 어워드 열차 이후 가장 오랫동안 기다려온 자격을 갖춘 회원이 먼저 출발합니다.",
+  "From Tuesday through Sunday, members take turns. R4 and R3+ conduct on the Awards train instead.": "화요일부터 일요일까지 회원들은 교대로 활동합니다. 대신 R4와 R3+는 수상 열차를 운행합니다.",
+  "R4 and R3+ excluded": "R4 및 R3+ 제외",
+  "Names are linked to the same player record, so a rename never creates an extra turn. Members rejoin the queue when they leave R4 or R3+.": "이름은 동일한 플레이어 기록에 연결되어 있으므로 이름을 바꾸더라도 추가 턴이 생성되지 않습니다. 회원은 R4 또는 R3+를 나갈 때 대기열에 다시 합류합니다.",
+  "Older published assignments stay in history even when a member’s rank changes. R4 and R3+ can keep only past published Rotation assignments.": "이전에 게시된 과제는 회원의 순위가 변경되더라도 기록에 남아 있습니다. R4 및 R3+는 과거에 게시된 순환 할당만 유지할 수 있습니다.",
+  "-day cooldown · performance & R4 / R3+ rotation": "-일 쿨타임 · 성능 & R4 / R3+ 로테이션",
+  "The queue continues across months. R4 and R3+ are excluded and rejoin the queue when they leave those roles. Search for a member to find their place and last completed Rotation turn.": "대기열은 몇 달에 걸쳐 계속됩니다. R4 및 R3+는 제외되고 해당 역할을 떠날 때 대기열에 다시 합류합니다. 회원을 검색하여 자신의 위치와 마지막으로 완료된 순환 차례를 찾으세요.",
+  "R4 and R3+ rotate, starting with whoever has waited longest since their last Awards train.": "R4와 R3+는 마지막 어워드 열차 이후 가장 오래 기다린 사람부터 시작하여 교대로 진행됩니다.",
+  "Performance awards, recognition and R4 or R3+ turns.": "성과 상, 표창 및 R4 또는 R3+ 턴.",
+  "CS and DS deductions fall to 50% after 7 days, 25% after 14, 10% after 30, 5% after 90 and 2% after 180. The last 2% stays.": "CS 및 DS 공제는 7일 이후 50%, 14일 이후 25%, 30일 이후 10%, 90일 이후 5%, 180일 이후 2%로 감소합니다. 마지막 2%는 그대로 유지됩니다.",
+  "Manual deductions fall to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays.": "수동 공제액은 30일, 90일, 180일, 365일 이후에는 60%, 30%, 15%, 5%로 감소합니다. 마지막 5%는 남습니다."
 }

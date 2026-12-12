@@ -9,6 +9,7 @@ const context={players,order:['a','b','c','vip','departed'],startDate:'2026-12-0
 const keys=q=>q.map(p=>p.key);
 test('stable roster order excludes departed members and R4s, retaining R5 and renamed members',()=>{
  assert.deepEqual(keys(rotationQueue(context)),['a','b','c']);
+ assert.deepEqual(keys(rotationQueue({...context,players:players.map(p=>({...p,r3Plus:true}))})),['b','c']);
  const changed=players.map(p=>p.key==='a'?{...p,name:'A new name'}:p);
  assert.deepEqual(keys(rotationQueue({...context,players:changed})),['a','b','c']);
 });

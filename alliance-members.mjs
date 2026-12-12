@@ -1,4 +1,4 @@
-import {ratingFields,rankedRatings,paintRating,showRatingGuide} from './roster-avr.mjs?v=storm-signup-1';
+import {ratingFields,rankedRatings,paintRating,showRatingGuide} from './roster-avr.mjs?v=rank-1';
 import {playerImage,rosterPhotoUrl,clearPhotos} from './roster-photo.mjs?v=2';
 import {passportSummary} from './hub-roster-data.mjs?v=batch-1';
 import {rosterPassportCurrent,couponCount} from './coupon-data.mjs?v=1';
@@ -6,7 +6,7 @@ import {rosterProfession,renderRosterProfession,appendProfessionLegend} from './
 import {renderRosterSquad,rosterSquadLegend} from './roster-squads.mjs?v=1';
 import {configureAbsences,createAbsenceControl} from './member-absences.mjs?v=self-absence-2';
 import {addRosterRefresh} from './nvsp-roster-refresh.mjs?v=snapshot-4';
-import {isR3Plus, r3PlusBadge, loadR3Plus, saveR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
+import {isR3Plus, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 // Membership comes from the portal's recorded alliance, never a VS participation row.
 export function currentMembers(players) {
   return players.filter(player => !player.deleted && !player.mergedInto &&
@@ -55,11 +55,15 @@ export async function saveMemberNicknames(member, aliases, call) {
   return saved.details;
 }
 
+const ranks=['R5','R4','R3+','R3','R2','R1'];
+const displayedRank=p=>isR3Plus(p)?'R3+':p.allianceRank||'';
+const rankOrder=p=>isR3Plus(p)?3.5:Number(String(p.allianceRank||'').slice(1))||0;
+
 export function selectMembers(players, {query = '', rank = '', sort = 'rank', support = ''} = {}) {
   const search = query.trim().toLocaleLowerCase();
-  return currentMembers(players).filter(player => (!rank || player.allianceRank === rank) && (!support || isR3Plus(player)) &&
+  return currentMembers(players).filter(player => (!rank || displayedRank(player) === rank) && (!support || isR3Plus(player)) &&
     (!search || [player.name, ...knownMemberNames(player), ...previousMemberNames(player), player.sourceUid, player.key].some(value => String(value ?? '').toLocaleLowerCase().includes(search))))
-    .sort((a, b) => (sort === 'rank' ? (Number(String(b.allianceRank || '').slice(1)) || 0) - (Number(String(a.allianceRank || '').slice(1)) || 0) :
+    .sort((a, b) => (sort === 'rank' ? rankOrder(b)-rankOrder(a) :
       sort === 'power' ? (Number(b.power) || 0) - (Number(a.power) || 0) : 0) || String(a.name || '').localeCompare(String(b.name || '')));
 }
 
@@ -81,17 +85,19 @@ export function memberIdentity(name, {avatarUrl, subtitle} = {}) {
 }
 
 export async function saveMemberRank(member, nextRank, call) {
-  if (!/^R[1-5]$/.test(nextRank)) throw Error('Choose a rank from R1 to R5.');
+  if (!ranks.includes(nextRank)) throw Error('Choose a rank from R1 to R5.');
   const current = await call({action: 'profile', playerKey: member.key});
   if (!current.details || current.revision == null) throw Error('Unable to load this player. Refresh the roster and try again.');
   if (!currentMembers([{...current.details, key: member.key}]).length ||
-      (current.details.allianceRank || '') !== (member.allianceRank || '')) {
+      (current.details.allianceRank || '') !== (member.allianceRank || '') ||
+      (current.r3Plus===true)!==isR3Plus(member) ||
+      (member.r3PlusRevision!=null && member.r3PlusRevision!==current.r3PlusRevision)) {
     throw Error('This member changed elsewhere. Refresh the roster before changing their rank.');
   }
   const saved = await call({action: 'profile', profileOperation: 'save', playerKey: member.key,
-    expectedRevision: current.revision, confirmed: true, changes: {allianceRank: nextRank}});
-  if (saved.details?.allianceRank !== nextRank) throw Error('The rank could not be verified. Refresh the roster before retrying.');
-  return saved.details;
+    expectedRevision: current.revision, confirmed: true, changes: {allianceRank: nextRank,...(current.r3PlusRevision==null?{}:{r3PlusRevision:current.r3PlusRevision})}});
+  if (!saved.details || displayedRank({...saved.details,r3Plus:saved.r3Plus}) !== nextRank) throw Error('The rank could not be verified. Refresh the roster before retrying.');
+  return {...saved.details,r3Plus:saved.r3Plus===true,r3PlusRevision:saved.r3PlusRevision};
 }
 
 // Sort raw values, keep missing data last in either direction, and use names for ties.
@@ -99,8 +105,7 @@ export function sortRosterRows(rows,field='rank',direction='desc',passports=new 
   const number=value=>value==null||value===''||!Number.isFinite(Number(value))?null:Number(value);
   const value=member=>{
     if(field==='name')return String(member.name||'');
-    if(field==='rank')return /^R[1-5]$/.test(member.allianceRank||'')?Number(member.allianceRank.slice(1)):null;
-    if(field==='support')return isR3Plus(member)?1:0;
+    if(field==='rank')return rankOrder(member)||null;
     const current=passports.get(String(member.key));
     if(/^squad[1-4]$/.test(field))return number(current?.squads?.[Number(field.slice(-1))-1]?.power);
     if(field==='professionType')return rosterProfession(current);
@@ -140,7 +145,6 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const passportObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const row=entry.target;passportObserver.unobserve(row);const squads=row.querySelectorAll('.member-squad-cell');readPassport(row.dataset.playerKey).then(current=>{if(!row.isConnected)return;renderRosterProfession(row.querySelector('.member-profession-cell'),current,{name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),current);squads.forEach((cell,slot)=>renderRosterSquad(cell,current,slot,{name:row.dataset.playerName}));}).catch(()=>{if(row.isConnected){renderRosterProfession(row.querySelector('.member-profession-cell'),null,{status:'error',name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),null,'error');squads.forEach((cell,slot)=>renderRosterSquad(cell,null,slot,{status:'error',name:row.dataset.playerName}));}});}}, {rootMargin:'360px 0px'});
 
   const absenceStore=designationCall?configureAbsences(designationCall):null;
-  const supportStates = new Map(), supportInputs = new Map();
   let supportReady = !designationCall, supportError = '';
 
   const summary = el('div'); summary.className = 'member-summary';
@@ -170,11 +174,9 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const controls = el('div'); controls.className = 'member-list-controls';
   const search = el('input'); search.type = 'search'; search.placeholder = 'Name, nickname or past name'; search.setAttribute('aria-label', 'Search NvSP members'); search.className = 'member-search';
   const rankLabel = el('label', 'Rank '), rank = el('select'); rank.setAttribute('aria-label', 'Filter member rank');
-  for (const value of ['', 'R5', 'R4', 'R3', 'R2', 'R1']) {const option = el('option', value || 'All ranks'); option.value = value; rank.append(option);} rankLabel.append(rank);
+  for (const value of ['',...ranks]) {const option = el('option', value || 'All ranks'); option.value = value; rank.append(option);} rankLabel.append(rank);
   const sortLabel = el('label', 'Sort '), sort = el('select'); sort.setAttribute('aria-label', 'Sort members');
-  for (const [value, label] of [['rank','Rank'],['name','Player Name'],['support','R3+'],['professionType','Profession'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['coupons','Coupons'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
-  const supportLabel = el('label', 'Hub role '), support = el('select');support.setAttribute('aria-label', 'Filter Hub designation');
-  for (const [value,label] of [['','All members'],['r3-plus','R3+']]) {const option=el('option',label);option.value=value;support.append(option);}supportLabel.append(support);
+  for (const [value, label] of [['rank','Rank'],['name','Player Name'],['professionType','Profession'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['coupons','Coupons'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
   const supportHelp=el('p');supportHelp.className='r3-plus-help';supportHelp.setAttribute('role','status');
   const count = el('span'); count.className = 'member-view-count'; count.setAttribute('role', 'status');
   const wrap = el('div'); wrap.className = 'records-table-wrap';
@@ -193,26 +195,20 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     if(host.isConnected){render();wrap.querySelector('[data-sort-field="'+field+'"]')?.focus({preventScroll:true});}
   }
   function updateSupportHelp(){
-    supportHelp.textContent = supportError || (!supportReady ? 'Loading R3+ designations…' : 'R3+ = leadership support. Use the switch to add or remove R3+: Off is unassigned, teal is active. Their rank stays R3.');
+    supportHelp.textContent = supportError || (supportReady?'':'Loading R3+ designations…');
+    supportHelp.hidden=!supportHelp.textContent;
   }
-  function paintSwitch(toggle,member){
-    const enabled=isR3Plus(member);
-    toggle.setAttribute('aria-checked',String(enabled));
-    toggle.title=enabled?'Remove R3+ · rank stays R3':'Add R3+ · rank stays R3';
-    toggle.querySelector('.member-support-label').textContent=enabled?'R3+':'Off';
-    toggle.disabled=!supportReady||!!supportStates.get(member.key)?.pending||!!rankStates.get(member.key)?.pending;
-  }
-  search.value=workspace.query||'';rank.value=workspace.rank||'';support.value=workspace.support||'';
+  search.value=workspace.query||'';rank.value=workspace.rank||'';
   function render(initial=false) {
-    Object.assign(workspace,{query:search.value,rank:rank.value,support:support.value});
+    Object.assign(workspace,{query:search.value,rank:rank.value});
     let rowNumber=0;
-    passportObserver.disconnect();flagSlots.clear();ratingCells.clear();rankInputs.clear(); supportInputs.clear(); updateSummary();
+    passportObserver.disconnect();flagSlots.clear();ratingCells.clear();rankInputs.clear(); updateSummary();
     updateSupportHelp();
-    const visible = sortRosterRows(selectMembers(members, {query: search.value, rank: rank.value, sort:'name', support: support.value}),activeSort,sortDirection,passportRecords,ratings);
+    const visible = sortRosterRows(selectMembers(members, {query: search.value, rank: rank.value, sort:'name'}),activeSort,sortDirection,passportRecords,ratings);
     count.textContent = sorting?'Loading all member Passports for accurate sorting…':`${visible.length} of ${members.length} members${sortFailures?' · '+sortFailures+' Passport(s) unavailable; missing values shown last':''}`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
     const thead = el('thead'), head = el('tr');
-    const columns=[['Player','name'],['Rank','rank'],['R3+','support'],['Profession','professionType'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Coupons','coupons'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession']];
+    const columns=[['Player','name'],['Rank','rank'],['Profession','professionType'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Coupons','coupons'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession']];
     if(ratingAccess!=='hidden')columns.splice(1,0,[ratingFields[ratingField()],ratingField()]);
     for(const [label,field] of columns){
       const th=el('th');th.scope='col';
@@ -238,7 +234,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     const body = el('tbody');
     function buildRow(member) {
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
-      open.append(memberIdentity(member.name, {avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member)})); name.append(open); if (isR3Plus(member)) name.append(r3PlusBadge());
+      open.append(memberIdentity(member.name, {avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member)})); name.append(open);
       if(vsHistory){
         const slot=el('span');slot.className='member-vs-flag';
         flagSlots.set(member,slot);
@@ -250,18 +246,18 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       const rankCell = el('td');
       if (saveRank) {
         const state = rankStates.get(member.key), input = el('select');
-        input.className = 'member-rank-select'; input.dataset.rank = member.allianceRank || '';
+        input.className = 'member-rank-select'; input.dataset.rank = displayedRank(member);
         input.setAttribute('aria-label', `Rank for ${member.name}`);
         input.title = 'Change portal rank · saves automatically';
         if (!/^R[1-5]$/.test(member.allianceRank || '')) {const unknown = el('option', '—'); unknown.value = ''; unknown.disabled = true; input.append(unknown);}
-        for (const value of ['R5', 'R4', 'R3', 'R2', 'R1']) {const option = el('option', value); option.value = value; input.append(option);}
-        input.value = state?.pending ? state.rank : member.allianceRank || '';
-        input.disabled = !!state?.pending || !!supportStates.get(member.key)?.pending;
+        for (const value of ranks) {const option = el('option', value); option.value = value; input.append(option);}
+        input.value = state?.pending ? state.rank : displayedRank(member);
+        input.disabled = !!state?.pending || !supportReady;
         const message = el('small', state?.message || ''); message.className = 'member-rank-status';
         message.setAttribute('role', 'status'); message.dataset.error = String(!!state?.error);
         input.onchange = async () => {
           const nextRank = input.value;
-          if (nextRank === member.allianceRank || rankStates.get(member.key)?.pending) return;
+          if (nextRank === displayedRank(member) || rankStates.get(member.key)?.pending) return;
           rankStates.set(member.key, {pending: true, rank: nextRank, message: 'Saving…'});
           input.disabled = true; message.textContent = 'Saving…'; message.dataset.error = 'false';
           try {
@@ -276,31 +272,14 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
         };
         rankInputs.set(member.key, input); rankCell.append(input, message);
       } else {
-        const badge = el('span', member.allianceRank || '—'); badge.className = 'member-rank-badge'; badge.dataset.rank = member.allianceRank || ''; rankCell.append(badge);
+        const badge = el('span', displayedRank(member) || '—'); badge.className = 'member-rank-badge'; badge.dataset.rank = displayedRank(member); rankCell.append(badge);
       }
-      const supportCell=el('td');supportCell.className='member-support-cell';
-      if(member.allianceRank==='R3' && designationCall) {
-        const state=supportStates.get(member.key),toggle=el('button');toggle.type='button';toggle.className='member-support-toggle';
-        toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',`R3+ designation for ${member.name}`);
-        const track=el('span');track.className='member-support-track';track.setAttribute('aria-hidden','true');
-        const label=el('span');label.className='member-support-label';label.setAttribute('aria-hidden','true');toggle.append(track,label);
-        paintSwitch(toggle,member);
-        const status=el('small',state?.message||'');status.className='member-support-status';status.setAttribute('role','status');status.dataset.error=String(!!state?.error);
-        toggle.onclick=async()=>{
-          if(!supportReady||supportStates.get(member.key)?.pending)return;
-          supportStates.set(member.key,{pending:true,message:'Saving…'});toggle.disabled=true;rankInputs.get(member.key)?.setAttribute('disabled','');status.textContent='Saving…';
-          try {const result=await saveR3Plus({key:member.key,revision:member.r3PlusRevision},!isR3Plus(member),designationCall);member.r3Plus=result.r3Plus;member.r3PlusRevision=result.revision;supportStates.set(member.key,{message:'Saved'});window.dispatchEvent(new Event('nova-r3-plus-updated'));}
-          catch(error){supportStates.set(member.key,{error:true,message:'Not saved. '+error.message});}
-          const focus=document.activeElement===toggle;if(host.isConnected){render();if(focus)supportInputs.get(member.key)?.focus();}
-        };
-        supportInputs.set(member.key,toggle);supportCell.append(toggle,status);
-      } else {const mark=el('span',isR3Plus(member)?'R3+':'—');mark.setAttribute('aria-label',isR3Plus(member)?'R3+ leadership support':'R3+ applies to R3 members');supportCell.append(mark);}
       row.append(name);
       if(ratingAccess!=='hidden'){
         const cell=el('td','…');cell.className='avr-cell';ratingCells.set(member,cell);
         fillRating(cell,member);row.append(cell);
       }
-      row.append(rankCell,supportCell);
+      row.append(rankCell);
       // Leave names, rank controls and sortable values in the DOM for every member.
       // Expensive squad badges below the first screen hydrate just ahead of scrolling.
       const key=String(member.key),ready=++rowNumber<=14&&passportRecords.has(key);
@@ -325,8 +304,8 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     else append(visible);
     if (!visible.length) wrap.append(el('p', 'No recorded members match. Clear the search or choose All ranks.'));
   }
-  search.oninput = render;rank.onchange=support.onchange=render;sort.onchange=()=>changeSort(sort.value,sort.value==='name'?'asc':'desc');
-  controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel, supportLabel, sortLabel);
+  search.oninput = render;rank.onchange=render;sort.onchange=()=>changeSort(sort.value,sort.value==='name'?'asc':'desc');
+  controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel, sortLabel);
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:async(...args)=>{clearPhotos();return onRosterSaved?.(...args);},onReviewRecord:record=>openProfile(record,'all')});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render(true);
@@ -385,16 +364,13 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       member.r3Plus=record?.r3Plus===true;member.r3PlusRevision=record?.revision??0;
     }
     supportReady=true;
-    if(activeSort==='support'||support.value){render();return;}
+    if(activeSort==='rank'||rank.value){render();return;}
     updateSummary();updateSupportHelp();
     for(const member of members){
-      const toggle=supportInputs.get(member.key);
-      if(!toggle)continue; // Later batches read the new designation when they mount.
-      paintSwitch(toggle,member);
-      const identity=toggle.closest('tr').querySelector('.member-row-identity');
-      const badge=identity.querySelector('.r3-plus-badge');
-      if(isR3Plus(member)){if(!badge)identity.querySelector('.member-profile-link').after(r3PlusBadge());}
-      else badge?.remove();
+      const input=rankInputs.get(member.key);
+      if(!input)continue;
+      input.value=input.dataset.rank=displayedRank(member);
+      input.disabled=!!rankStates.get(member.key)?.pending;
     }
   }).catch(error=>{supportError='R3+ unavailable. '+error.message;supportHelp.dataset.error='true';if(card.isConnected)updateSupportHelp();});
 }

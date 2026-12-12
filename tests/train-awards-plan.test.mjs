@@ -45,14 +45,14 @@ test('ties at the highest valid score need manual selection, including numeric-s
  }
 });
 
-test('weekend rotation is strictly R4, oldest first, with deterministic name and key ties',()=>{
+test('weekend rotation is R4 and R3+, oldest first, with deterministic name and key ties',()=>{
  const recent=player('recent',{rank:'R4',lastTrain:'2026-12-01'});
  const oldest=player('oldest',{rank:'R4',lastTrain:'2026-11-01'});
  const r3Plus=player('helper',{rank:'R3',r3Plus:true,lastTrain:'2026-01-01'});
  const r5=player('r5',{rank:'R5',lastTrain:'2026-01-01'});
  for(const day of [5,6]){
-  assert.deepEqual(awardSuggestion([recent,r3Plus,r5,oldest],day),{player:oldest,tied:false});
-  assert.deepEqual(awardSuggestion([r3Plus,r5],day),{player:null,tied:false});
+  assert.deepEqual(awardSuggestion([recent,r3Plus,r5,oldest],day),{player:r3Plus,tied:false});
+  assert.deepEqual(awardSuggestion([{...r3Plus,r3Plus:false},r5],day),{player:null,tied:false});
   const never=player('never',{rank:'R4',lastTrain:null});
   assert.equal(awardSuggestion([oldest,never],day).player,never);
   const alpha=player('alpha',{name:'Alpha',rank:'R4',lastTrain:'2026-11-01'});

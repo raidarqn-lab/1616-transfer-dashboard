@@ -33,3 +33,5 @@ try{
 // Check the signed-in roster photo projection with its own isolated database.
 await import('./leader-avatar-postgres.mjs');
 await import('./roster-avr-postgres.mjs');
+await import('./r3-plus-postgres.mjs');
+await import('./r3-rank-postgres.mjs');
