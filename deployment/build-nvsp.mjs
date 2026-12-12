@@ -2,6 +2,7 @@
 // node deployment/build-nvsp.mjs /path/to/flat/assets
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {portalRosterClient} from './portal-nvsp-roster.mjs';
 import {join} from 'node:path';
 const dir=process.argv[2],out=new URL('../vendor/nvsp/',import.meta.url);
 const pins=JSON.parse(readFileSync(new URL('nvsp-release.json',import.meta.url)));
@@ -56,5 +57,5 @@ for(const [name,pin] of Object.entries(pins)){
   if(name.startsWith('Board-'))s=replace(s,'`${location.origin}${location.pathname}#/view/${l.id}`','`${location.origin}/alliance-hub.html#pvp/view/${encodeURIComponent(l.id)}`');
   if(name.endsWith('.css'))s=s.replaceAll('url(/assets/','url(./').replace(/,url\(\.\/[^)]+\.woff\)format\([^)]*\)/g,'');
   if(/supabase\.co|sb_publishable_|\.auth\.sign|\.from\(`profiles`/.test(s))throw Error('Unexpected backend in '+name);
-  writeFileSync(file,s);
+  writeFileSync(file,portalRosterClient(name,s));
 }
