@@ -14,7 +14,7 @@ const roles={
  'Daily Alliance Reminders':['announcements','events','trains'],
  'Guides, graphics & translation':['guidelines','announcements'],
  'Hub & Discord administration':['admin','announcements'],
- 'Canyon Storm & Desert Storm':['storm','pvp'],
+ 'Canyon Storm & Desert Storm':['battles','storm','pvp'],
  'VS strategy & tracking':['vs','records'],
  'SvS planning — Warzone coordination':['pvp','season'],
  'Meteorite planning':['pvp','events'],
