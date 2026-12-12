@@ -300,3 +300,79 @@ test('portal release keeps the interactive lists deferred and does not preload p
  assert.doesNotMatch(search,/^import .*from .*?(?:nova-bounty-review|alliance-members|recruitment-waitlist|train-dashboard)/m);
  assert.deepEqual(search.match(/localStorage\.setItem\(.*?\)\)/g),['localStorage.setItem(key,JSON.stringify(pins))']);
 });
+
+import {startDuelHeader} from '../hub-directory-data.mjs';
+import {mountVsComparison} from '../vs-comparison.mjs';
+import {mountVsMembership} from '../vs-membership.mjs';
+test('Duel preparation reuses all four pages for the actual selected week without fetching history',async()=>{
+ clearDirectoryCache();
+ const week='2026-11-02',calls=[],user={uid:'test'};
+ const call=async request=>{
+  calls.push(request);
+  return Array.from({length:request.page===3?13:30},(_,i)=>({key:String(request.page*30+i),totalCount:103}));
+ };
+ const early=startDirectoryRead(call,'vs',user,week);
+ const request=directoryRequest({prefs:readPreferences(user),week,rosterOnly:true,duelOnly:true});
+ const result=await readDirectory(call,request);
+ assert.equal(result,await early);
+ assert.equal(result.length,103);
+ assert.deepEqual(calls.map(c=>c.page),[0,1,2,3]);
+ assert.ok(calls.every(c=>c.week===week&&c.duelView));
+ assert.equal(await readDirectory(call,request),result);
+ clearDirectoryCache();
+ assert.notEqual(await readDirectory(call,request),result);
+ clearDirectoryCache();
+});
+test('Duel header requests overlap, keep the week and handle independent failure',async()=>{
+ const week='2026-11-02',calls=[];
+ let finish;
+ const job=startDuelHeader(request=>{
+  calls.push(request);
+  return request.kind?Promise.reject(Error('Offline')):new Promise(resolve=>finish=resolve);
+ },week);
+ assert.deepEqual(calls.map(c=>c.profileOperation||c.kind),['week-get','vs-opponents']);
+ assert.ok(calls.every(c=>c.week===week));
+ await assert.rejects(job.opponent,/Offline/);
+ finish({mode:'win'});
+ assert.equal((await job.strategy).mode,'win');
+});
+function duelFixture(){
+ const doc={createElement:tag=>({
+  tag,ownerDocument:doc,children:[],dataset:{},isConnected:true,textContent:'',
+  setAttribute(){},removeAttribute(){},querySelector(){return null;},querySelectorAll(){return [];},
+  append(...children){this.children.push(...children);},replaceChildren(...children){this.children=children;}
+ })};
+ return doc;
+}
+test('opponent rows and comparison reads wait for their tabs and are reused until opponent changes',async t=>{
+ const doc=duelFixture(),previous=globalThis.document;
+ globalThis.document=doc;
+ t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document;});
+ const root=doc.createElement('div'),ownPanel=doc.createElement('div');
+ let reads=0,paints=0;
+ const view=mountVsComparison(root,{week:'2026-12-07',ownPlayers:[],ownPanel,
+  onRosterPaint:()=>paints++,call:async()=>{reads++;throw Error('Offline');}});
+ const [home,away,compare]=root.children[0].children[0].children;
+ const opponent={opponent:{tag:'Other',server:1605},members:[{name:'One',uid:'1'}]};
+ view.setOpponent(opponent);
+ assert.equal(paints,0);
+ assert.equal(reads,0);
+ away.onclick();home.onclick();away.onclick();
+ assert.equal(paints,1);
+ assert.equal(reads,0);
+ compare.onclick();home.onclick();compare.onclick();
+ assert.equal(reads,1);
+ home.onclick();view.setOpponent(opponent);
+ assert.equal(paints,1);
+ away.onclick();assert.equal(paints,2);
+});
+test('the opponent joining an in-flight membership check does not restart the home check',async()=>{
+ const root=duelFixture().createElement('div'),calls=[],pending=[];
+ const view=mountVsMembership(root,{scopeRoot:root,week:'2026-11-02',ownPlayers:[],
+  call:request=>{calls.push(request.alliance);return new Promise(resolve=>pending.push(resolve));}});
+ view.setOpponent({opponent:{tag:'Other',server:1605},members:[]});
+ assert.deepEqual(calls,['NvSP','Other']);
+ for(const resolve of pending)resolve({today:'2026-12-12',notes:[]});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(calls.length,2);
+});

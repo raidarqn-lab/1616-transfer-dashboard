@@ -28,12 +28,16 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
  const panel=node('section');panel.className='vs-movement-panel';panel.setAttribute('aria-label','Alliance moves and leader follow-up');
  const heading=node('div'),title=node('strong','Alliance moves'),check=node('button','Check alliance moves');check.type='button';heading.append(title,check);
  const status=node('p','Checking this week’s alliance moves…'),list=node('div');status.setAttribute('role','status');panel.append(heading,status,list);root.append(panel);
- const teams=new Map();let checking=false,pending=false;
+ const teams=new Map(),checking=new Set();
+ const current=team=>panel.isConnected&&teams.get(team.tag)===team;
  const request=(team,extra={})=>call({action:'hub-content-list',kind:'vs-membership',week,alliance:team.tag,server:team.server,...extra});
  function paint(){
+  if(!panel.isConnected)return;
+  const byTeam=new Map([...teams].map(([tag,team])=>[tag,new Map(team.notes.map(note=>[note.uid,note]))]));
   for(const cell of scopeRoot.querySelectorAll('[data-vs-move-uid]')){
-   const team=teams.get(cell.dataset.vsMoveTeam),note=team?.notes.find(n=>n.uid===cell.dataset.vsMoveUid);
-   paintMovementCell(cell,movementForDay(note,cell.dataset.vsMoveDay),team?.tag||cell.dataset.vsMoveTeam);
+   const {vsMoveTeam:tag,vsMoveUid:uid,vsMoveDay:day}=cell.dataset;
+   const note=byTeam.get(tag)?.get(uid);
+   if(note||paintedMoves.has(cell))paintMovementCell(cell,note&&movementForDay(note,day),tag);
   }
   list.replaceChildren();let count=0,pending=0;
   for(const team of teams.values())for(const note of team.notes){
@@ -42,18 +46,40 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
    const detail=node('span',movementLabel(latest,team.tag)+' · '+(latest.confirmed?'From '+latest.date:'First observed '+latest.observedOn+' · confirm move date'));
    const review=node('button',needsReview?'Review move':'Edit move');review.type='button';review.onclick=()=>edit(team,note);row.append(identity,detail,review);list.append(row);
   }
-  if(!checking){const failed=[...teams.values()].some(t=>t.error);status.textContent=(pending?pending+' move'+(pending===1?' needs':'s need')+' R4 / leader review. ':count?count+' alliance move'+(count===1?'':'s')+' recorded. ':'No alliance changes found. ')+(failed?'Some live lookups were unavailable. Review known departures and retry the check.':'Players stay in this week’s rosters, matching queue, and totals.');}
+  if(!checking.size){const failed=[...teams.values()].some(t=>t.error);status.textContent=(pending?pending+' move'+(pending===1?' needs':'s need')+' R4 / leader review. ':count?count+' alliance move'+(count===1?'':'s')+' recorded. ':'No alliance changes found. ')+(failed?'Some live lookups were unavailable. Review known departures and retry the check.':'Players stay in this week’s rosters, matching queue, and totals.');}
  }
  async function refresh(team){
-  try{let result=await request(team);if(result.error)throw Error(result.error);team.notes=result.notes||[];team.error='';paint();
+  if(!current(team)||checking.has(team))return;
+  checking.add(team);check.disabled=true;
+  status.textContent='Checking player IDs against current LWServers snapshots…';
+  try{
+   let result=await request(team);
+   if(!current(team))return;
+   if(result.error)throw Error(result.error);
+   team.notes=result.notes||[];team.error='';paint();
    if(result.today<week||result.today>new Date(Date.parse(week+'T00:00:00Z')+6*86400000).toISOString().slice(0,10))return;
-   let snapshot=[];try{const response=await fetch(opponentSnapshotUrl(team.server),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error();snapshot=await response.json();if(!Array.isArray(snapshot))throw Error();}catch{team.error='lookup';snapshot=[];}
+   let snapshot=[];
+   try{
+    const response=await fetch(opponentSnapshotUrl(team.server),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw Error();
+    snapshot=await response.json();if(!Array.isArray(snapshot))throw Error();
+   }catch{team.error='lookup';snapshot=[];}
+   if(!current(team))return;
    const changes=detectAllianceMoves(team.players,snapshot,team.tag,team.server,team.notes);
-   if(changes.length){result=await request(team,{action:'hub-content-save',operation:'observe',players:changes});if(result.error)throw Error(result.error);team.notes=result.notes||team.notes;}
-  }catch(error){team.error=error.message||'lookup';}finally{paint();}
+   if(changes.length){
+    result=await request(team,{action:'hub-content-save',operation:'observe',players:changes});
+    if(result.error)throw Error(result.error);
+    team.notes=result.notes||team.notes;
+   }
+  }catch(error){team.error=error.message||'lookup';}
+  finally{checking.delete(team);check.disabled=checking.size>0;paint();}
  }
- async function refreshAll(){if(checking){pending=true;return;}checking=true;check.disabled=true;status.textContent='Checking player IDs against current LWServers snapshots…';await Promise.all([...teams.values()].map(refresh));checking=false;check.disabled=false;paint();if(pending){pending=false;refreshAll();}}
- function setTeam(tag,server,players){const existing=teams.get(tag);if(existing){existing.players=players;refreshAll();return;}teams.set(tag,{tag,server,players,notes:[],error:''});refreshAll();}
+ function refreshAll(){for(const team of teams.values())void refresh(team);}
+ // An opponent arriving during the home check must not restart that check.
+ function setTeam(tag,server,players){
+  const team={tag,server,players,notes:[],error:''};
+  teams.set(tag,team);void refresh(team);
+ }
  function edit(team,note){
   const latest=note.events.at(-1),dialog=node('dialog');dialog.className='opponent-dialog';dialog.setAttribute('aria-label','Review alliance move');const form=node('form'),h=node('h2',note.name+' · Alliance move');
   const description=node('p','Confirm the destination and the first game day outside '+team.tag+', including a move before this week. The note will appear on each affected day. Scores and weekly totals are preserved. If the date is uncertain, close this and keep it flagged.');
@@ -71,7 +97,15 @@ export function markMovementCell(cell,player,team,day){cell.dataset.vsMoveUid=St
  cell.dataset.vsScoreMissing=String(cell.textContent.trim()==='—');
  if(!cell.querySelector('.vs-score-cell-button')){const value=cell.ownerDocument.createElement('span');value.className='vs-score-value';value.textContent=cell.textContent;cell.replaceChildren(value);}
 }
+const paintedMoves=new WeakMap();
 export function paintMovementCell(cell,event,team){
+ // Most cells never have a movement. Leave score buttons and focus intact.
+ if(!event&&!paintedMoves.has(cell))return;
+ if(event){
+  const signature=JSON.stringify([team,event]);
+  if(paintedMoves.get(cell)===signature)return;
+  paintedMoves.set(cell,signature);
+ }else paintedMoves.delete(cell);
  for(const old of cell.querySelectorAll('.vs-day-movement'))old.remove();
  const value=cell.querySelector('.vs-score-cell-button, .vs-score-value'),missing=cell.dataset.vsScoreMissing==='true';
  if(missing){value.textContent='—';value.removeAttribute('aria-description');}

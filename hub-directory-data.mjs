@@ -32,8 +32,17 @@ export function directoryRequest({prefs,query='',page=0,week=mondayOf(),rosterOn
  };
 }
 
-export function startDirectoryRead(call,view,user){
- const request=directoryRequest({prefs:readPreferences(user),rosterOnly:view!=='records',
+export function startDirectoryRead(call,view,user,week=mondayOf()){
+ const request=directoryRequest({prefs:readPreferences(user),week,rosterOnly:view!=='records',
   duelOnly:view==='vs',donationsOnly:view==='donations'});
  return readDirectory(call,request);
+}
+
+// These reads are only for an actual Duel open. They can finish while the
+// paginated scores are arriving. Consumers own errors, even on a superseded view.
+export function startDuelHeader(call,week){
+ const strategy=call({action:'profile',profileOperation:'week-get',week});
+ const opponent=call({action:'hub-content-list',kind:'vs-opponents',week});
+ strategy.catch(()=>{});opponent.catch(()=>{});
+ return {week,strategy,opponent};
 }

@@ -94,8 +94,14 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...option
  const feature=featureFor(view);
  if(!(existingFeatures.get(feature)||lazyFeatures.get(feature))?.ready())preparePage(view);
 },group=>{
- // Only an explicit Players expansion by a signed-in leader starts list reads.
- if(group!=='players'||!access||!canPrepare(navigator.connection))return;
+ // Only explicit menu expansion starts authenticated list reads.
+ if(!access||!canPrepare(navigator.connection))return;
+ if(group==='performance'){
+  if(existingFeatures.get('records').ready())window.dispatchEvent(new Event('nova-vs-prepare'));
+  else void import('./hub-directory-data.mjs?v=1').then(({startDirectoryRead})=>startDirectoryRead(hubCall,'vs',user)).catch(()=>{});
+  return;
+ }
+ if(group!=='players')return;
  if(!existingFeatures.get('recruitment').ready())waitlist.prepare();
  void import('./hub-roster-data.mjs?v=batch-1').then(({loadCurrentRoster})=>loadCurrentRoster(hubCall)).catch(()=>{});
 });
@@ -183,6 +189,10 @@ async function show(view,options={}){
   directory.dataset.listPending='roster';
   $('directory-title').textContent=hubNavigation.roster[0];
   $('directory-title').closest('.directory-panel').classList.add('roster-members-panel');
+  $('directory-status').textContent='Loading player records…';
+ }else if(view==='vs'&&!$('directory-results').querySelector('.vs-matchup')){
+  directory.dataset.listPending='vs';
+  $('directory-title').textContent=hubNavigation.vs[0];
   $('directory-status').textContent='Loading player records…';
  }else directory.removeAttribute('data-list-pending');
  if(view==='recruitment'&&cold){

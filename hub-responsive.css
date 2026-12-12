@@ -127,6 +127,7 @@ html[dir=rtl] #hub-panel[aria-expanded=false] svg {transform:none}
 }
 
 /* A single, stable progress state while the list code and data arrive. */
+.hub-page [data-list-pending="vs"] .directory-panel>:not(.directory-heading,#directory-status),
 .hub-page [data-list-pending="roster"] .directory-panel>:not(.directory-heading,#directory-status),
 .hub-page [data-list-pending="recruitment"] #recruitment-waitlist>:not(.rw-feedback){display:none!important}
 .hub-page [data-list-pending]::after{
