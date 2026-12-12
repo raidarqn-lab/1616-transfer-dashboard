@@ -1,0 +1,45 @@
+// Run in a disposable PostgreSQL database with PGlite or point PGLITE_ENTRY at its installed dist/index.js.
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const {PGlite}=await import(process.env.PGLITE_ENTRY||'@electric-sql/pglite');
+const db=new PGlite();
+await db.exec(`create role anon;create role authenticated;
+create schema nova_evidence_private;create schema transfer_private;
+create table nova_evidence_private.hub_content(kind text,status text,alliance text,payload jsonb);
+create table nova_evidence_private.hub_staff(email text,role text,status text,alliances jsonb,events boolean);
+create table nova_evidence_private.hub_audit(actor_email text,action text,subject text,detail jsonb);
+create table transfer_private.portal_records(key text,kind text,payload jsonb);
+create function nova_evidence_private.admin_name(text) returns text language sql as $$select 'Leader'::text$$;
+create function public.nova_hub_store(action text,args jsonb) returns jsonb language plpgsql security definer as $$begin return '{"old":true}'::jsonb; end$$;
+insert into nova_evidence_private.hub_staff values('leader','master','active','[]',true),('reader','leader','active','["NvSP"]',false),('other','leader','active','["Other"]',true);
+insert into transfer_private.portal_records values('fixture','players','{"name":"Example","sourceUid":"123","alliance":"NvSP","server":"1616","power":105,"email":"private"}');
+insert into nova_evidence_private.hub_content values('event','draft','NvSP','{"pvpRoster":{"members":{"123":{"key":"fixture","fixed":false}},"fixedTopN":10}}'),
+ ('event','draft','NvSP','{"pvpEvent":{"id":"first","status":"done","mode":"desert","registrations":{"123":"A"},"teams":{}}}');`);
+const migration=readFileSync(new URL('../supabase/migrations/20261212061500_nvsp_draft_workspace.sql',import.meta.url),'utf8');
+await db.exec(migration);
+const run=async(fields={},save=false)=>(await db.query('select public.nova_hub_store($1,$2) as result',[
+ save?'hub-content-save':'hub-content-list',JSON.stringify({kind:'nvsp-draft',staffEmail:'leader',...fields})])).rows[0].result;
+assert.deepEqual(await run({kind:'event'}),{old:true});
+const initial=await run();
+assert.equal(initial.revision,1);
+assert.equal(initial.players['123'].heroPower,105000000);
+assert.equal(initial.players['123'].fixed,false);
+assert.equal(initial.players['123'].email,undefined);
+assert.equal(initial.events.first.status,'done');
+await assert.rejects(run({staffEmail:'other'}),/Access denied/);
+await assert.rejects(run({staffEmail:'reader',patch:{},revision:1},true),/Access denied/);
+const event={...initial.events.first,maps:{A:{places:{123:'fh1'}}}};
+const saved=await run({revision:1,patch:{events:{first:event},settings:{fixedTopN:8},audit:[{action:'map-place',id:'note',user:'forged'}]}},true);
+assert.equal(saved.revision,2);
+assert.deepEqual(await run({revision:2}),{revision:2});
+assert.equal((await run({revision:1,patch:{events:{first:null}}},true)).conflict,true);
+assert.equal((await run()).audit[0].user,'Leader');
+assert.deepEqual((await run({operation:'profile',playerKey:'fixture'})).events,[event]);
+await assert.rejects(run({revision:2,patch:{events:{first:{id:'wrong'}}}},true),/Invalid event/);
+assert.equal((await run()).revision,2);
+await db.exec(migration);
+assert.equal((await run()).settings.fixedTopN,8);
+assert.equal((await run({revision:2,patch:{events:{first:null}}},true)).revision,3);
+assert.deepEqual((await run()).events,{});
+await db.close();
+console.log('PvP database tests passed');
