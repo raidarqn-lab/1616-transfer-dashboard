@@ -5,7 +5,7 @@
     /* All entries exist in the first document; reveal once without waiting for feature downloads. */
     @media(prefers-reduced-motion:no-preference){
       .hub-page .rail .hub-nav-reveal>button{animation:hub-nav-enter 180ms ease-out backwards;animation-delay:calc(var(--hub-nav-order,0)*14ms)}
-      .hub-page .rail .hub-nav-reveal:focus-within>button{animation:none}
+      .hub-page .rail .hub-nav-reveal:focus-within>button{animation-duration:0s;animation-delay:0s}
     }
     @keyframes hub-nav-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
   </style>
