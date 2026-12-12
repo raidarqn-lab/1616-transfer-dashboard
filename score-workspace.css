@@ -582,3 +582,10 @@ html[dir=rtl] body.hub-page .vs-rivalry-stage .strategy-pennant{clip-path:polygo
  body.hub-page .vs-rivalry-stage .strategy-pennant svg{width:18px;height:18px}
  body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant .strategy-badge{font-size:18px!important}
 }
+
+body.hub-page .score-workspace #directory-results .donation-weekly-grid{width:100%;min-width:440px}
+.donation-status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650;background:var(--portal-raised);color:var(--portal-muted)}
+.donation-status[data-status=met]{color:var(--portal-success)}
+.donation-status[data-status=below]{color:var(--portal-danger)}
+body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=teal]{background:var(--portal-primary)!important}
+body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=teal] :is(strong,span,small){color:var(--portal-on-primary)!important}
