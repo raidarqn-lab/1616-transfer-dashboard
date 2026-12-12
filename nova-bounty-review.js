@@ -4,7 +4,7 @@ import {rosterIdentity} from './roster-photo.mjs?v=2';
 import {profileStatsFromPassport} from './passport-edit-core.mjs?v=shared-stats-1';
 import {DONATION_DAILY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview} from './donations-performance.mjs?v=1';
 import {recordIcon,recordMetrics,refineRecordOverview,canLeaveRecord} from './player-record-ui.mjs?v=1';
-import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=shared-stats-1';
+import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=passport-edit-1';
 import {openPlayerScoreEditor,openDailyTotalEditor} from './vs-score-editor.mjs?v=donations-daily-1';
 import {VS_DAILY_MINIMUM,vsWeekPerformance,createRankReviewFlag,loadVsPerformanceHistory,previousVsWeek,recentVsHistoryWeeks} from './vs-performance.mjs?v=donations-1';
 import {visibleReviewRows,reviewOverview,acceptReviewedReading} from './score-review-core.mjs?v=auto-scores-1';
@@ -48,12 +48,8 @@ let active=null,draft=null,dirty=false,selected=-1,currentPage=1,extracting=fals
 let rosterPublishAccess=null;
 let imageRequest=0,openRequest=0;const saveJobs=new Map();
 
-function updateClocks(){
- const now=new Date();
- $('server-time').textContent=now.toLocaleString('en-CA',{timeZone:'UTC',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})+' UTC';
- $('local-time').textContent=now.toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
-}
-updateClocks();setInterval(updateClocks,1000);
+import {startHubClocks} from './hub-clocks.mjs?v=1';
+startHubClocks();
 window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 
 async function call(body){
