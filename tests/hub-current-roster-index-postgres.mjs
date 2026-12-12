@@ -1,3 +1,4 @@
+import {testOpponentIndex} from './vs-opponent-index-postgres.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
@@ -26,4 +27,5 @@ try{
  await db.query(`update transfer_private.portal_records set payload=payload||'{"alliance":"NvSP"}'::jsonb where key='1'`);
  assert.equal((await db.query(query)).rows.length,99);
  console.log('Current-roster partial index: identical results, index-backed plan, aliases, departures, deleted/merged records, server moves and rejoining verified.');
+ await testOpponentIndex(db);
 }finally{await db.close();}
