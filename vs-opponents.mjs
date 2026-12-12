@@ -41,9 +41,12 @@ function rivalryBanner(opponent){
  const versus=el('span','VS');versus.className='vs-rivalry-versus';versus.setAttribute('aria-hidden','true');
  stage.append(team('NvSP','1616','own'),gap,team(opponent.tag,opponent.server,'opponent'),versus);return stage;
 }
-export function drawWeekOpponent(root,{week,call,onSaved,onLoaded,strategyPanel}){
+export function drawWeekOpponent(root,{week,call,onSaved,onLoaded,strategyPanel,initialOpponent}){
  const box=el('section');box.className='score-opponent';box.setAttribute('aria-label','Weekly VS Opponent');root.append(box);let data,lastMatchup='',stopThunderstrike=()=>{};
- async function refresh(){box.replaceChildren(el('p','Loading this week’s opponent…'));try{data=await getWeekOpponent(call,week);if(box.isConnected)paint();}catch(e){box.replaceChildren(el('p',e.message));const retry=el('button','Retry Opponent Setup');retry.onclick=refresh;box.append(retry);}}
+ async function refresh(){
+  const initial=initialOpponent;initialOpponent=null;
+  box.replaceChildren(el('p','Loading this week’s opponent…'));
+  try{data=await getWeekOpponent(initial?()=>initial:call,week);if(box.isConnected)paint();}catch(e){box.replaceChildren(el('p',e.message));const retry=el('button','Retry Opponent Setup');retry.onclick=refresh;box.append(retry);}}
  function paint(){
   onLoaded?.(data);stopThunderstrike();box.replaceChildren();box.classList.toggle('has-rivalry',!!data.opponent);
   const head=el('header'),titles=el('div');titles.append(el('small',data.opponent?'THIS WEEK’S MATCHUP':'THIS WEEK’S OPPONENT'));
