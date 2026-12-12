@@ -471,3 +471,38 @@ test('the hub reserves space for its controls before authentication and feature 
  assert.match(header,/role="switch" aria-label="Dark mode"/);
  assert.match(header,/aria-label="Search the portal"/);
 });
+
+test('Roster and VS share review flags by player key across renames, filters and redraws',async()=>{
+ const doc=duelFixture(),calls=[];
+ doc.createElementNS=(ns,tag)=>doc.createElement(tag);
+ const players=[
+  {key:'a',name:'New name',daily:{vs:{days:{'2026-12-07':0}}}},
+  {key:'b',name:'Old name',daily:{vs:{days:{'2026-12-07':1}}}},
+  {key:'c',name:'At minimum',daily:{vs:{days:{'2026-12-07':7200000}}}}
+ ];
+ const history=createVsHistoryState({players,week:'2026-12-07',today:'2026-12-11',loadWeek:async week=>{
+  calls.push(week);
+  return ['a','c','departed'].map(key=>({key,name:'Old name',daily:{vs:{days:{'2026-12-02':1000}}}}));
+ }});
+ assert.equal(history.flagFor(doc,players[0]),null);
+ await history.start();
+ assert.deepEqual(players.map(p=>history.flagFor(doc,p)?.className||null),['vs-rank-review-flag',null,null]);
+ assert.equal(history.flagFor(doc,{key:'departed'}),null);
+ const review=history.flagFor(doc,{...players[0]});
+ assert.equal(review.type,'button');
+ assert.equal(typeof review.onclick,'function');
+ assert.equal(typeof review.onfocus,'function');
+ assert.deepEqual(calls,['2026-11-30']);
+});
+
+test('roster flags stay off on failed history and recover with a retry',async()=>{
+ const doc=duelFixture(),player={key:'a',name:'Member',daily:{vs:{days:{'2026-12-07':1,'2026-12-08':2}}}};
+ doc.createElementNS=(ns,tag)=>doc.createElement(tag);
+ let attempts=0;
+ const history=createVsHistoryState({players:[player],week:'2026-12-07',today:'2026-12-11',
+  loadWeek:async()=>{if(!attempts++)throw Error('Offline');return [];}});
+ await history.start();assert.equal(history.flagFor(doc,player),null);
+ const retry=history.start();assert.equal(history.pending,true);await retry;
+ assert.equal(history.flagFor(doc,player).className,'vs-rank-review-flag');
+ assert.equal(attempts,2);
+});

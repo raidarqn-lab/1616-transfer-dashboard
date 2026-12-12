@@ -21,17 +21,19 @@ body.hub-page .responsibility-desk-owner .r3-plus-badge {width:auto;height:16px;
 
 /* Compact, readable alternate names; never replace the in-game name. */
 body.hub-page #directory-results .member-list-table .member-identity-text small{display:block;max-width:330px;white-space:normal;overflow-wrap:anywhere;color:var(--portal-text,#6b5947);font-size:11px;line-height:1.45;font-weight:500}
-body.hub-page #directory-results .member-list-table button.member-nickname-edit{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-height:28px;padding:0;margin-left:5px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--portal-text,#70542c);font-size:17px;vertical-align:middle}
-body.hub-page #directory-results .member-list-table button.member-nickname-edit:hover,body.hub-page #directory-results .member-list-table button.member-nickname-edit:focus-visible{background:var(--portal-raised,#f9e8bc);border-color:var(--portal-border,#b58c42)}
-body.hub-page .member-nickname-dialog{width:min(420px,calc(100vw - 32px));padding:22px;border:1px solid var(--portal-border,#d3b070);border-radius:16px;background:var(--portal-surface,#fff8e8);color:var(--portal-text,#392b21);box-shadow:0 16px 60px color-mix(in srgb,var(--portal-shadow,black) 25%,transparent)}
-body.hub-page .member-nickname-dialog::backdrop{background:var(--portal-backdrop,#102e3090)}
-body.hub-page .member-nickname-dialog h2{font-size:20px;margin:0 0 8px;color:var(--portal-accent,#005b60)}
-body.hub-page .member-nickname-dialog p{font-size:12px;line-height:1.5}
-body.hub-page .member-nickname-dialog label{display:block;font-size:12px;font-weight:700}
-body.hub-page .member-nickname-dialog textarea{display:block;box-sizing:border-box;width:100%;margin-top:7px;padding:9px;font:inherit;line-height:1.5;resize:vertical;border:1px solid var(--portal-border,#bca079);border-radius:7px;background:var(--portal-input,#fffdf6);color:var(--portal-text,#392b21)}
-body.hub-page .member-nickname-dialog footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-body.hub-page .member-nickname-dialog button{min-height:34px;font-size:12px;padding:6px 12px;border-radius:7px}
-@media(pointer:coarse){body.hub-page #directory-results .member-list-table button.member-nickname-edit{width:44px;height:44px}}
+/* The compact roster flag shares its accessible name and score history with VS. */
+body.hub-page #directory-results .member-vs-flag:empty{display:none}
+body.hub-page #directory-results .member-list-table .member-vs-flag .vs-rank-review-flag{
+ display:inline-grid;place-items:center;vertical-align:middle;cursor:pointer;
+ width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;
+ padding:0!important;margin:0!important;border:1px solid transparent!important;border-radius:9px!important;
+ color:var(--portal-danger)!important;background:var(--portal-danger-surface)!important;box-shadow:none!important;
+}
+body.hub-page #directory-results .member-vs-flag .vs-rank-review-flag span{display:none}
+body.hub-page #directory-results .member-vs-flag .vs-rank-review-flag svg{width:18px;height:18px}
+@media(pointer:coarse){
+ body.hub-page #directory-results .member-list-table .member-vs-flag .vs-rank-review-flag{width:40px!important;height:40px!important}
+}
 
 /* A stable spreadsheet grid: equal cell controls, deliberate column widths. */
 body.hub-page .responsibility-sheet-scroll{max-width:100%;overflow:auto;border:1px solid var(--portal-border,#cfb889);border-radius:10px}
@@ -48,7 +50,6 @@ body.hub-page .responsibilities table.responsibility-sheet :is(input:not([type=h
 body.hub-page .responsibilities table.responsibility-sheet select{padding-right:24px!important;cursor:pointer}
 body.hub-page .responsibilities table.responsibility-sheet td:focus-within{box-shadow:inset 0 0 0 2px var(--portal-shadow,#07565b);background:var(--portal-surface,#fffdf6)}
 body.hub-page .responsibility-board-bar,body.hub-page .responsibility-file-tools{flex-wrap:wrap;gap:8px}
-body.hub-page .member-nickname-dialog input{box-sizing:border-box;width:100%;margin-top:7px;padding:8px;border:1px solid var(--portal-border,#bca079);border-radius:7px;background:var(--portal-input,#fffdf6);color:var(--portal-text,#392b21)}
 
 body.hub-page .responsibility-sheet-scroll{max-height:calc(100dvh - 340px);min-height:240px;scrollbar-gutter:stable;overscroll-behavior:contain}
 body.hub-page .responsibility-sheet thead th{position:sticky;top:0;z-index:2;background:var(--portal-surface,#f8edcf)!important;box-shadow:0 1px 0 var(--portal-shadow,#c7ad79)}
