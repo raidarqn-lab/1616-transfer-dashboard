@@ -765,10 +765,12 @@
   "Alliance Donations": [
     "hub-navigation.mjs",
     "nova-bounty-review.js",
+    "player-ranking.mjs",
     "vs-screenshot-import.mjs"
   ],
   "Alliance Duel": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "player-ranking.mjs"
   ],
   "Alliance Duel / VS": [
     "alliance-hub.js",
@@ -1796,7 +1798,8 @@
   ],
   "Canyon Storm": [
     "alliance-hub.html",
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "player-ranking.mjs"
   ],
   "Canyon Storm & Desert Storm": [
     "deployment/r4-point-form.json",
@@ -3475,6 +3478,7 @@
     "alliance-hub.html",
     "hub-navigation.mjs",
     "nova-bounty-review.js",
+    "player-ranking.mjs",
     "site-tutorial.js",
     "storm-planner.js",
     "storm-teams.js"
@@ -8279,6 +8283,7 @@
     "train-dashboard.js"
   ],
   "Points": [
+    "player-ranking.mjs",
     "player-reports.js"
   ],
   "Portal access": [
@@ -8734,6 +8739,7 @@
     "meteorite.mjs",
     "nova-bounty-review.js",
     "nvsp-roster-refresh.mjs",
+    "player-ranking.mjs",
     "train-dashboard.js"
   ],
   "Rank Not Recorded": [
@@ -15810,8 +15816,9 @@
     "player-pvp.mjs"
   ],
   "Canyon/Desert Storm": [
+    "alliance-hub.html",
     "hub-navigation.mjs",
-    "alliance-hub.html"
+    "player-ranking.mjs"
   ],
   "Attendance rate": [
     "player-pvp.mjs"
@@ -15892,9 +15899,6 @@
   "How it works": [
     "alliance-members.mjs"
   ],
-  "Loyalty grows daily for 26 weeks from the recorded join date or the earliest verified activity when that date is missing.": [
-    "roster-avr.mjs"
-  ],
   "Only planned days count. Below 7.2M earns zero. Win earns full credit from 7.2M. Save earns full credit from 7.2M to 7.5M, then declines evenly to zero at 12M.": [
     "roster-avr.mjs"
   ],
@@ -15924,6 +15928,7 @@
   ],
   "Penalties": [
     "nova-bounty-review.js",
+    "player-ranking.mjs",
     "roster-avr.mjs"
   ],
   "Reversed": [
@@ -15932,7 +15937,8 @@
   "Meteorite": [
     "hub-navigation.mjs",
     "meteorite.mjs",
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "player-ranking.mjs"
   ],
   "Meteorite Iron War": [
     "meteorite.mjs"
@@ -16061,7 +16067,8 @@
     "player-penalties.mjs"
   ],
   "Weekly history": [
-    "player-penalties.mjs"
+    "player-penalties.mjs",
+    "player-ranking.mjs"
   ],
   "VS, donations and Storm attendance update automatically. Correct automatic entries at the source.": [
     "player-penalties.mjs"
@@ -16140,5 +16147,56 @@
   ],
   "Manual deductions fall to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays.": [
     "roster-avr.mjs"
+  ],
+  "Loyalty starts December 12, 2026 for existing members and on the first roster day for later arrivals. Earn up to 3 points over 26 weeks. Time outside NvSP pauses the count.": [
+    "roster-avr.mjs"
+  ],
+  "Current R3+, R4 and R5 members earn 2 points for volunteering. This bonus ends when the role ends. The maximum rating stays at 100.": [
+    "roster-avr.mjs"
+  ],
+  "Ranking": [
+    "nova-bounty-review.js"
+  ],
+  "Win / Save strategy": [
+    "player-ranking.mjs"
+  ],
+  "Loyalty": [
+    "player-ranking.mjs"
+  ],
+  "Leadership service": [
+    "player-ranking.mjs"
+  ],
+  "Score limit and rounding": [
+    "player-ranking.mjs"
+  ],
+  "Storm no-show": [
+    "player-ranking.mjs"
+  ],
+  "Storm withdrawal": [
+    "player-ranking.mjs"
+  ],
+  "Recent": [
+    "player-ranking.mjs"
+  ],
+  "Lifetime": [
+    "player-ranking.mjs"
+  ],
+  "First recorded week": [
+    "player-ranking.mjs"
+  ],
+  "Recorded activity": [
+    "player-ranking.mjs"
+  ],
+  "No rating recorded yet.": [
+    "player-ranking.mjs"
+  ],
+  "Loyalty start": [
+    "player-ranking.mjs"
+  ],
+  "Credited days": [
+    "player-ranking.mjs"
+  ],
+  "Live": [
+    "player-ranking.mjs"
   ]
 }

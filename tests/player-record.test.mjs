@@ -87,3 +87,39 @@ test('private tab waits for the per-player leadership check and stays hidden on 
   assert.deepEqual(calls,[{action:'player-search',operation:'avr-history',playerKey:'test'}]);
  }
 });
+
+import {componentRows,renderRanking} from '../player-ranking.mjs';
+test('weekly point changes reconcile with both scores, including missing categories and the ceiling',()=>{
+ const before={recent:80,lifetime:71.1,parts:{recent:{vs:77,loyalty:3},lifetime:{vs:71.06}}};
+ const now={recent:100,lifetime:69.2,parts:{recent:{vs:95,storm:6,volunteer:2},lifetime:{storm:67.22,volunteer:2}}};
+ const rows=componentRows(now,before);
+ assert.equal(rows.find(x=>x.key==='balance').cells[0].points,-3);
+ assert.equal(rows.find(x=>x.key==='vs').cells[1].change,-71.06);
+ for(const [i,field] of ['recent','lifetime'].entries()){
+  assert.equal(rows.reduce((n,r)=>n+Math.round(r.cells[i].change*100),0),Math.round(100*(now[field]-before[field])));
+ }
+ assert.ok(componentRows(now,null).every(r=>r.cells.every(v=>v.change===null)));
+});
+test('weekly ranking opens the current week and lazily expands an older one',()=>{
+ const prior=globalThis.document;
+ class Element{
+  constructor(tag){this.tag=tag;this.dataset={};this.children=[]}
+  get childElementCount(){return this.children.length}
+  append(...items){this.children.push(...items)}
+  replaceChildren(...items){this.children=items}
+  all(){return [this,...this.children.flatMap(c=>c.all())]}
+ }
+ try{
+  globalThis.document={createElement:t=>new Element(t),documentElement:{lang:'en'}};
+  const panel=new Element('section');
+  const row={recent:84,lifetime:75,recentRank:2,lifetimeRank:4,loyaltyStart:'2026-12-12',loyaltyDays:3,
+   parts:{recent:{vs:82,volunteer:2},lifetime:{vs:73,volunteer:2}},entries:[['2026-12-14','vs',7500000]]};
+  renderRanking(panel,{today:'2026-12-15',timeline:[{...row,week:'2026-12-14',through:'2026-12-15'},
+    {...row,week:'2026-12-07',through:'2026-12-13',recentRank:3}]});
+  const [live,closed]=panel.all().filter(e=>e.tag==='details');
+  assert.ok(live.open);assert.equal(live.children.length,2);assert.equal(closed.children.length,1);
+  closed.open=true;closed.ontoggle();closed.ontoggle();assert.equal(closed.children.length,2);
+  assert.ok(panel.all().some(e=>e.textContent==='Leadership service'));
+  assert.ok(panel.all().some(e=>e.textContent==='↑ 1'));
+ }finally{globalThis.document=prior}
+});

@@ -234,3 +234,42 @@ body.hub-page #directory-profile .penalty-panel :is(button.penalty-link,button.p
  #directory-profile .penalty-timeline summary>span:nth-child(2) span{display:none}
 }
 @media(pointer:coarse){body.hub-page #directory-profile .penalty-panel :is(button.penalty-undo,button.penalty-link,summary){min-height:44px}}
+
+/* Private weekly ranking. Actual profile width controls the small-screen layout. */
+#directory-profile .rank-panel{container-type:inline-size;display:grid;gap:10px;color:var(--portal-text);font-variant-numeric:tabular-nums;line-height:1.4;overflow-wrap:anywhere;font-size:13px}
+#directory-profile .rank-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#directory-profile .rank-metric{padding:14px;border-radius:12px;background:var(--portal-raised);border:1px solid var(--portal-border)}
+#directory-profile .rank-metric:first-child{background:var(--portal-selected);border-color:var(--portal-accent)}
+#directory-profile .rank-panel :is(h3,h4){margin:0;font-size:14px;line-height:1.4;color:var(--portal-text)}
+#directory-profile .rank-metric>div,#directory-profile .rank-service,#directory-profile .rank-line>div,#directory-profile .rank-panel summary>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px}
+#directory-profile .rank-metric strong{color:var(--portal-accent);font-size:30px;line-height:1.4;letter-spacing:-.03em;margin-inline-end:5px}
+#directory-profile .rank-metric b{font-size:18px}
+#directory-profile .rank-metric span,#directory-profile .rank-service>span,#directory-profile .rank-line>div>span,#directory-profile .rank-activity time{font-size:12px;color:var(--portal-muted)}
+#directory-profile .rank-service{padding:2px 0 8px;align-items:center;border-bottom:1px solid var(--portal-border)}
+#directory-profile .rank-service time{margin-inline-end:10px}
+#directory-profile .rank-line{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));align-items:center;gap:8px;padding:7px 10px}
+#directory-profile .rank-head{padding-block:2px;text-align:end}
+#directory-profile .rank-head h3{text-align:start}
+#directory-profile .rank-panel details{border:1px solid var(--portal-border);border-radius:10px}
+#directory-profile .rank-panel summary{cursor:pointer;list-style:none;min-height:42px;font-size:13px}
+#directory-profile .rank-panel summary::-webkit-details-marker{display:none}
+#directory-profile .rank-panel summary:focus-visible{outline:2px solid var(--portal-accent);outline-offset:2px}
+#directory-profile .rank-panel summary:hover,#directory-profile .rank-panel details[open]>summary{background:var(--portal-raised);border-radius:9px}
+#directory-profile .rank-panel summary>span:before{content:'›';color:var(--portal-accent);font-weight:700}
+#directory-profile .rank-panel details[open]>summary>span:before{transform:rotate(90deg)}
+#directory-profile .rank-panel summary small{font-size:12px;font-weight:700;color:var(--portal-accent)}
+#directory-profile .rank-line>div{justify-content:flex-end}
+#directory-profile .rank-panel .rank-delta{white-space:nowrap;font-weight:600}
+#directory-profile .rank-panel .rank-delta[data-direction=up]{color:var(--portal-accent)}
+#directory-profile .rank-panel .rank-delta[data-direction=down]{color:var(--portal-danger)}
+#directory-profile .rank-detail .rank-line{border-top:1px solid var(--portal-border)}
+#directory-profile .rank-activity{padding:9px 10px 11px;background:var(--portal-raised);border-radius:0 0 9px 9px}
+#directory-profile .rank-activity>div{display:grid;grid-template-columns:minmax(0,5.5em) minmax(0,1fr) auto;gap:7px;padding-block:4px}
+@container(max-width:460px){
+ #directory-profile .rank-metric{padding:9px}
+ #directory-profile .rank-metric strong{font-size:24px}
+ #directory-profile .rank-pair{gap:6px}
+ #directory-profile .rank-line{padding-inline:7px;gap:5px;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr))}
+ #directory-profile .rank-line>div{flex-direction:column;align-items:flex-end}
+ #directory-profile .rank-service{display:grid;grid-template-columns:auto 1fr}
+}
