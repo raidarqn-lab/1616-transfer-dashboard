@@ -33,8 +33,10 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
   }
   function checked(result){if(result?.error){const error=Error(result.error);error.confirmed=true;throw error;}return result;}
   async function invoke(body){return checked(await call(body));}
+  let updated=0,readVersion=0,checking=false;
   function accept(result){
     if(!snapshotIsValid(result))throw Error('The saved waitlist could not be verified. Retry the same action.');
+    updated=Date.now();readVersion++;
     entries=result.entries;priorityOrder=result.priorityOrder;orderRevision=Number(result.orderRevision);canEdit=result.canEdit===true;loaded=true;
     for(const [id,draft] of drafts){const entry=entries.find(item=>item.id===id);if(!draft.dirty){drafts.delete(id);continue;}draft.stale=!!entry&&Number(entry.revision)!==Number(draft.revision);}
   }
@@ -272,7 +274,24 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
     if(oldPositions?.size){list.querySelectorAll('.rw-card').forEach(item=>{const old=oldPositions.get(item.dataset.id),delta=old==null?0:old-item.getBoundingClientRect().top;if(Math.abs(delta)>1&&Math.abs(delta)<800)item.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});});}
     updateControls();
   }
-  window.addEventListener('nova-recruitment-open',()=>{if(!loaded)load();});
+  // Never replace a draft or a newer action while this read is in flight.
+  const idle=()=>!busy&&!loading&&!adding&&!selected&&!dragged&&!tickets.size&&!noteDrafts.size&&
+    ![...drafts.values()].some(d=>d.dirty)&&!list.contains(document.activeElement);
+  async function revalidate(){
+    if(checking||Date.now()-updated<30000||!idle())return;
+    checking=true;
+    const version=readVersion;
+    try{
+      const next=await invoke({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'});
+      if(version!==readVersion||!idle()||!snapshotIsValid(next))return;
+      const unchanged=JSON.stringify([entries,priorityOrder,orderRevision,canEdit])===
+        JSON.stringify([next.entries,next.priorityOrder,Number(next.orderRevision),next.canEdit===true]);
+      accept(next);
+      if(!unchanged)draw();
+    }catch(error){if(version===readVersion&&idle())report(error.message,true);}
+    finally{checking=false;}
+  }
+  window.addEventListener('nova-recruitment-open',()=>{if(!loaded)load();else void revalidate();});
   window.addEventListener('beforeunload',event=>{if(busy||adding||[...drafts.values()].some(draft=>draft.dirty)||[...noteDrafts.values()].some(Boolean)){event.preventDefault();event.returnValue='';}});
   draw();updateControls();
   return {load};

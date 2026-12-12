@@ -16,24 +16,24 @@
     "./r4-role-links.mjs?v=1": "./r4-role-links.mjs?v=nvsp-1",
     "./season-contributions.js?v=season-tabs-20261206": "./season-contributions.js?v=season-context-1",
     "./season-events.js?v=portal-theme-1": "./season-events.js?v=accordion-1",
-    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=players-fast-1",
+    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=hub-search-1",
     "./player-reports.js?v=away-dropdowns-20261206": "./player-reports.js?v=donations-weekly-1",
     "./score-workspace.mjs?v=portal-i18n-1": "./score-workspace.mjs?v=donations-weekly-1",
     "./vs-screenshot-import.mjs?v=donations-daily-1": "./vs-screenshot-import.mjs?v=donations-weekly-1",
     "./vs-score-editor.mjs?v=donations-daily-1": "./vs-score-editor.mjs?v=donations-weekly-1",
     "./donations-performance.mjs?v=1": "./donations-performance.mjs?v=donations-weekly-1",
-    "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=players-fast-1",
+    "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=hub-search-1",
     "./vs-opponents.mjs?v=roster-photos-2": "./vs-opponents.mjs?v=pennant-1",
     "./vs-thunderstrike.mjs?v=1": "./vs-thunderstrike.mjs?v=2",
     "./member-absence-flags.mjs?v=server-utc2-1": "./member-absence-flags.mjs?v=shared-audit-1",
     "./member-absence-flags.mjs?v=20261206": "./member-absence-flags.mjs?v=shared-audit-1",
-    "./roster-photo.mjs?v=2": "./roster-photo.mjs?v=shared-audit-1",
-    "./roster-photo.mjs?v=1": "./roster-photo.mjs?v=shared-audit-1",
+    "./roster-photo.mjs?v=2": "./roster-photo.mjs?v=hub-search-1",
+    "./roster-photo.mjs?v=1": "./roster-photo.mjs?v=hub-search-1",
     "./vs-import-core.mjs?v=weekly-retention-1": "./vs-import-core.mjs?v=donations-weekly-1",
     "./vs-import-core.mjs?v=auto-roster-3": "./vs-import-core.mjs?v=donations-weekly-1",
     "./vs-import-core.mjs?v=donations-daily-1": "./vs-import-core.mjs?v=donations-weekly-1",
-    "./alliance-members.mjs?v=response-1": "./alliance-members.mjs?v=players-fast-1",
-    "./alliance-members.mjs?v=r3-pill-20261206": "./alliance-members.mjs?v=players-fast-1",
+    "./alliance-members.mjs?v=response-1": "./alliance-members.mjs?v=hub-search-1",
+    "./alliance-members.mjs?v=r3-pill-20261206": "./alliance-members.mjs?v=hub-search-1",
     "./toolkit-roster-matches.js?v=dated-20261004": "./toolkit-roster-matches.js?v=shared-audit-1",
     "./toolkit-roster-matches.js": "./toolkit-roster-matches.js?v=shared-audit-1",
     "./season-events-core.js?v=20260930": "./season-events-core.js?v=shared-audit-1",
@@ -52,12 +52,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=quick-open-1"></script>
+  <script type="module" src="./hub-i18n.js?v=hub-search-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=vs-impact-2">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=players-fast-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=hub-search-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -87,7 +87,7 @@
 <link rel="stylesheet" data-hub-style="trains" data-href="train-dashboard.css?v=awards-settings-1">
 <link rel="stylesheet" data-hub-style="pvp" data-href="./pvp-events-beta.css?v=nvsp-1">
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
-<link rel="stylesheet" href="./hub-responsive.css?v=players-fast-1">
+<link rel="stylesheet" href="./hub-responsive.css?v=hub-search-1">
 </head>
 <body class="hub-page">
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -99,7 +99,17 @@
     <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 9 4-1 8-8 8-8-8-1-8 9-4Z"></path><path d="m8 12 3 3 5-6"></path></symbol>
 <symbol id="event-storm" viewBox="0 0 64 64"><g fill="none" stroke="var(--portal-accent,#e2edf6)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 45A26 26 0 0 1 22 8M42 8a26 26 0 0 1 13 37M10 53q22 7 44 0"/><path d="m13 46 5-13 7-4 12 2 8 9 8 6M15 44l10-7 10 1 8 6M19 48h27l4 5H15Z"/><path d="M26 38v-7h10v7m-2-7 9-7 3 2-9 8"/><circle cx="22" cy="50" r="1"/><circle cx="30" cy="50" r="1"/><circle cx="38" cy="50" r="1"/><path stroke="var(--portal-accent,#00d9e6)" d="M15 22h26q8 0 8-5t-6-3M11 27h23M24 17h9q5 0 5-4t-5-3M48 32h8M9 36h6"/></g></symbol><symbol id="event-mountain" viewBox="0 0 64 64"><g fill="none" stroke="var(--portal-accent,#e2edf6)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 45A26 26 0 0 1 22 8M42 8a26 26 0 0 1 13 37M10 53q22 7 44 0"/><path d="m10 48 4-18 9-12 5 3-4 13 4 7-5 9M54 48l-4-22-8-10-6 5 5 10-2 10 5 9M15 30l7-3m-8 13 8-5m23-8 5 6m-8 2 8 8"/><path stroke="var(--portal-accent,#00d9e6)" d="m31 22-3 9 6 5-5 8 5 7M19 53l12 3 13-3M27 12h13l-4 4M30 8h17"/><path d="m17 18 3-6m28 7 3-4"/></g></symbol><symbol id="event-skull" viewBox="0 0 24 24"><path d="M8 21v-4c-4-2-5-5-4-9a8 8 0 0 1 16 0c1 4 0 7-4 9v4H8Zm4-3v3"/><circle cx="8" cy="10" r="1"/><circle cx="16" cy="10" r="1"/><path d="m11 14 1-2 1 2"/></symbol><symbol id="event-moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></symbol><symbol id="event-city" viewBox="0 0 24 24"><path d="M3 21V7h7v14m0-17h10v17M1 21h22M6 10h1m-1 4h1m7-6h2m-2 4h2m-2 4h2"/></symbol><symbol id="event-flag" viewBox="0 0 64 64"><g fill="none" stroke="var(--portal-accent,#e2edf6)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 45A26 26 0 0 1 22 8M42 8a26 26 0 0 1 13 37M10 53q22 7 44 0"/><path d="M16 48V30l8-7h17l8 7v18M13 49h39M21 33h23l-3-7H24Zm3 1v13m16-13v13M27 48V38h10v10M17 35h4m22 0h5M32 23V7"/><path stroke="var(--portal-accent,#00d9e6)" d="M33 8c6-4 10 5 17 0v10c-7 5-11-4-17 0M9 23v-5h5m41 5v-5h-5M9 43v5h4m42-5v5h-4"/><path d="m15 53 6 2m22 0 6-2"/></g></symbol><symbol id="event-castle" viewBox="0 0 24 24"><path d="M3 21V3h4v4h3V3h4v4h3V3h4v18H3Zm6 0v-6a3 3 0 0 1 6 0v6"/></symbol><symbol id="event-shop" viewBox="0 0 64 64"><g fill="none" stroke="var(--portal-accent,#e2edf6)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 45A26 26 0 0 1 22 8M42 8a26 26 0 0 1 13 37M10 53q22 7 44 0"/><path d="M16 48V30l8-7h17l8 7v18M13 49h39M21 33h23l-3-7H24Zm3 1v13m16-13v13M27 48V38l5-2v12m0-12 5 2v10M17 35h4m22 0h5"/><path stroke="var(--portal-accent,#00d9e6)" d="M24 17h18m-5-5 5 5-5 5M16 16l1-4 1 4 4 1-4 1-1 4-1-4-4-1Zm32 23 1-3 1 3 3 1-3 1-1 3-1-3-3-1"/><path d="M27 53h10m-6-43v4m17 9 4-2"/></g></symbol>  </svg>
 
+  <dialog id="hub-finder" aria-label="Search the portal">
+    <div class="hub-find-bar">
+      <input id="hub-query" type="search" aria-label="Search the portal" placeholder="Players, tools, rules and events" autocomplete="off" maxlength="100" autofocus>
+      <button id="hub-search-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="hub-hits" translate="no"></div>
+    <div id="hub-hit-status" role="status" translate="no"></div>
+  </dialog>
+  <button id="hub-shade" type="button" aria-hidden="true" aria-label="Hide sidebar" hidden tabindex="-1"></button>
   <aside class="rail" id="hub-sidebar">
+    <button id="hub-dismiss" type="button" aria-label="Hide sidebar">×</button>
     <a class="brand" href="./alliance-hub.html" aria-label="Alliance Hub for Leaders">
       <img src="https://raidarqn-lab.github.io/nova-sapphire/assets/nova-transparent.png" alt="Nova alliance">
       <strong>ALLIANCE<span>HUB</span></strong>
@@ -107,6 +117,7 @@
     <div class="rail-label">LEADERSHIP · SERVER 1616</div>
     <div class="hub-leadership-only">LEADERSHIP ONLY</div>
     <button id="hub-collapse" class="hub-collapse" type="button" aria-label="Collapse Sidebar" title="Collapse Sidebar" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-12-4 4 4 4"/></svg><span class="hub-collapse-label">Collapse Panel</span></button>
+    <div id="hub-favourites" hidden></div>
     <nav aria-label="Alliance Hub navigation" class="hub-nav-reveal">
       <div class="hub-nav-group" style="--hub-nav-order:0">
         <button data-hub-group="news" aria-controls="hub-sub-news" aria-expanded="false" type="button" aria-label="Announcements" title="Announcements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 13-5v14L3 14Z"/><path d="m6 15 1 6h3l-1-5M20 9l2-1m-2 5h2m-2 4 2 1"/></svg><span>Announcements</span></button>
@@ -197,7 +208,10 @@
       <button id="hub-panel" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="hub-sidebar" aria-expanded="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m8-11-3 3 3 3"/></svg>
       </button>
-      <div class="breadcrumb">ALLIANCE OPERATIONS <span>/</span> <strong>ALLIANCE HUB</strong></div>
+      <button type="button" id="hub-search" aria-label="Search the portal" aria-haspopup="dialog" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <span>Search</span><kbd translate="no">⌘ K</kbd>
+      </button>
       <div class="live-badge">LIVE DATA</div>
       <div class="header-clocks" aria-label="Current server and local time"><div><span>SERVER · UTC−2</span><time id="server-time">—</time></div><div><span>LOCAL</span><time id="local-time">—</time></div></div>
       <label class="hub-language-control"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg><select id="hub-language" aria-label="Interface language" translate="no"></select></label><span id="hub-language-status" role="status"></span>
@@ -316,7 +330,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=players-fast-1"></script>
+  <script type="module" src="./alliance-hub.js?v=hub-search-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

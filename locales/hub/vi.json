@@ -4888,5 +4888,11 @@
   "Reload train settings and try again.": "Tải lại cài đặt tàu rồi thử lại.",
   "Enter a whole number from 0 to 365 days.": "Nhập số ngày nguyên từ 0 đến 365.",
   "Train settings changed. Reload settings before saving": "Cài đặt đã thay đổi. Tải lại trước khi lưu.",
-  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "Xem thời gian chờ của tàu thưởng trong Cài đặt. Tàu luân phiên và ghế VIP được miễn."
+  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "Xem thời gian chờ của tàu thưởng trong Cài đặt. Tàu luân phiên và ghế VIP được miễn.",
+  "Favourites": "Yêu thích",
+  "Pin": "Ghim",
+  "Players, tools, rules and events": "Người chơi, công cụ, quy tắc và sự kiện",
+  "Search the portal": "Tìm kiếm trong cổng thông tin",
+  "Tools": "Công cụ",
+  "Unpin": "Bỏ ghim"
 }

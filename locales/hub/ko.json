@@ -4888,5 +4888,11 @@
   "Reload train settings and try again.": "열차 설정을 다시 불러온 후 다시 시도하세요.",
   "Enter a whole number from 0 to 365 days.": "0~365 사이의 정수로 입력하세요.",
   "Train settings changed. Reload settings before saving": "설정이 변경되었습니다. 저장 전에 다시 불러오세요.",
-  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "설정에서 보상 열차 대기 시간을 확인하세요. 순환 열차와 VIP 좌석은 제외됩니다."
+  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "설정에서 보상 열차 대기 시간을 확인하세요. 순환 열차와 VIP 좌석은 제외됩니다.",
+  "Favourites": "즐겨찾기",
+  "Pin": "고정",
+  "Players, tools, rules and events": "플레이어, 도구, 규칙 및 이벤트",
+  "Search the portal": "포털 검색",
+  "Tools": "도구",
+  "Unpin": "고정 해제"
 }

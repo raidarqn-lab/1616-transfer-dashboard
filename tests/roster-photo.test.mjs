@@ -22,3 +22,18 @@ test('lazy photos attach to the document and failed photos leave initials and cl
  const image=root.children[0].children[0];assert.equal(image.src,photo);assert.equal(image.loading,'lazy');assert.equal(image.alt,'');
  image.onerror();assert.equal(root.children[0].children.length,0);assert.equal(root.children[0].textContent,'L');assert.equal(root.children[1].textContent,'Lions');root.onclick();assert.equal(opened,true);
 });
+
+import {playerImage,clearPhotos} from '../roster-photo.mjs';
+test('photo reuse is URL specific and an older load cannot repopulate a cleared cache',()=>{
+ const doc={createElement:()=>({cloneNode(){return {src:this.src,cloneNode:this.cloneNode};}})};
+ clearPhotos();
+ const first=playerImage(photo,doc);
+ first.onload();
+ const reused=playerImage(photo,doc);
+ assert.notEqual(first,reused);
+ assert.equal(reused.loading,'eager');
+ assert.equal(playerImage(photo+'?v=2',doc).loading,'lazy');
+ clearPhotos();
+ reused.onload();
+ assert.equal(playerImage(photo,doc).loading,'lazy');
+});

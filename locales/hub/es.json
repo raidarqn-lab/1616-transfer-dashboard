@@ -4888,5 +4888,11 @@
   "Reload train settings and try again.": "Vuelve a cargar los ajustes de los trenes e inténtalo de nuevo.",
   "Enter a whole number from 0 to 365 days.": "Introduce un número entero de 0 a 365 días.",
   "Train settings changed. Reload settings before saving": "Los ajustes han cambiado. Vuelve a cargarlos antes de guardar.",
-  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "Consulta la espera del tren de premios en Ajustes. El tren de rotación y los asientos VIP están exentos."
+  "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "Consulta la espera del tren de premios en Ajustes. El tren de rotación y los asientos VIP están exentos.",
+  "Favourites": "Favoritos",
+  "Pin": "Fijar",
+  "Players, tools, rules and events": "Jugadores, herramientas, reglas y eventos",
+  "Search the portal": "Buscar en el portal",
+  "Tools": "Herramientas",
+  "Unpin": "Desfijar"
 }
