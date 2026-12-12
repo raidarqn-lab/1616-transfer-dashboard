@@ -1,0 +1,32 @@
+/* Shared narrow-screen layout. Keep controls and translated headings in normal flow. */
+@media(max-width:760px){
+ body.hub-page .workspace>header{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+  height:auto;min-height:0;padding:12px;gap:10px;align-items:center;
+ }
+ body.hub-page .workspace>header>.header-clocks{
+  grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;max-width:none;width:100%;margin:0!important;text-align:start;
+ }
+ body.hub-page .workspace>header>.header-clocks>div{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+ body.hub-page .workspace>header>.header-clocks :is(time,span){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35;letter-spacing:0;font-size:11px}
+ body.hub-page .workspace>header>.hub-language-control{grid-column:1;grid-row:2;min-width:0}
+ body.hub-page .workspace>header>.hub-theme-toggle{grid-column:2;grid-row:2}
+ body.hub-page .workspace>header>.website-profile-trigger{grid-column:3;grid-row:2;margin:0}
+ body.hub-page .workspace>header>.nova-tutorial-trigger{grid-column:1/-1;justify-self:start}
+ body.hub-page .workspace>header>:is(.breadcrumb,.live-badge,.member-badge){display:none}
+ body.hub-page .hub-section :is(h1,h2,h3,h4){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+ body.hub-page .hub-section :is(.page-heading,.train-heading,.review-header,.leadership-heading,.directory-heading,.coupons-heading,.ww-heading,.contribution-heading){height:auto;min-height:0;flex-wrap:wrap;align-items:flex-start;gap:12px}
+ body.hub-page .hub-section :is(.page-heading,.train-heading,.review-header,.leadership-heading)>div{min-width:0;max-width:100%;flex:1 1 220px}
+ body.hub-page .hub-section header{height:auto;min-height:0;flex-wrap:wrap}
+ body.hub-page .hub-section :is(.page-heading,.train-heading,.review-header,.leadership-heading) :is(p,button,a){white-space:normal;overflow-wrap:anywhere}
+ body.hub-page #directory-profile .player-header{height:auto;min-height:0;flex-wrap:wrap}
+ body.hub-page #directory-profile .player-identity{min-width:0;flex:1 1 180px}
+ body.hub-page #directory-profile .player-header h2{overflow-wrap:anywhere;line-height:1.25}
+}
+@media(max-width:620px){
+ body.hub-page.hub-collapsed .rail{width:100%!important;height:auto;position:static}
+ body.hub-page.hub-collapsed .workspace{margin-left:0!important;margin-right:0!important}
+ body.hub-page.hub-collapsed .rail nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ body.hub-page.hub-collapsed .rail :is(nav button,.rail-bottom a)::after{display:none}
+}

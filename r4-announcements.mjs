@@ -11,9 +11,9 @@ export function announcementRequest(post, values) {
   return {action:'hub-content-save',kind:'r4-announcements',alliance:'NvSP',operation:'save',id:post.id,revision:post.revision,title,body,priority:values.priority,pinned:!!values.pinned};
 }
 export function setupR4Announcements({call}) {
-  const nav = el('button'); nav.type = 'button'; nav.dataset.hubView = 'home'; nav.title = 'R4 announcements'; nav.setAttribute('aria-label','R4 announcements');
+  const nav = document.querySelector('.rail [data-hub-view="home"]') || el('button'); nav.type = 'button'; nav.dataset.hubView = 'home'; nav.title = 'R4 announcements'; nav.setAttribute('aria-label','R4 announcements');
   nav.innerHTML = '<svg aria-hidden="true"><use href="#megaphone"></use></svg><span>R4 announcements</span>';
-  document.querySelector('.rail nav').prepend(nav);
+  if(!nav.isConnected)document.querySelector('.rail nav').prepend(nav);
   const section = el('section',undefined,'hub-section leadership-home'); section.dataset.section = 'home'; section.hidden = true;
   section.innerHTML = `<header class="leadership-heading"><div><h1>R4 announcements</h1><p>NvSP · Private to R4/R5 leadership</p></div><button type="button" class="leadership-primary" data-new disabled>New announcement</button></header>
   <nav class="leadership-shortcuts" aria-label="Leadership shortcuts"><button type="button" data-go="roster">Member roster</button><button type="button" data-go="responsibilities">R4 responsibilities</button></nav>
