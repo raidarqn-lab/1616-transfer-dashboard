@@ -99,7 +99,21 @@ html[dir=rtl] #hub-panel[aria-expanded=false] svg {transform:none}
 .hub-collapsed #hub-sidebar [data-hub-group]::before{display:none}
 @media(prefers-reduced-motion:no-preference){
  #hub-sidebar [data-hub-group]::before{transition:transform 140ms ease-out}
- #hub-sidebar .hub-submenu{animation:hub-nav-enter 140ms ease-out}
+ /* Stagger only the first few blocks. No height tween, input lock or wait for data. */
+ #hub-sidebar .hub-submenu>button,
+ .hub-page main>.hub-section:not([hidden])>:is(header,section,div,nav,article):not([hidden]){
+  animation:hub-roll-in 155ms cubic-bezier(.2,.75,.25,1) backwards;
+  animation-delay:var(--hub-roll-delay,0ms);
+ }
+ :is(#hub-sidebar .hub-submenu,.hub-page main>.hub-section)>:nth-child(2){--hub-roll-delay:16ms}
+ :is(#hub-sidebar .hub-submenu,.hub-page main>.hub-section)>:nth-child(3){--hub-roll-delay:32ms}
+ :is(#hub-sidebar .hub-submenu,.hub-page main>.hub-section)>:nth-child(4){--hub-roll-delay:48ms}
+ :is(#hub-sidebar .hub-submenu,.hub-page main>.hub-section)>:nth-child(n+5){--hub-roll-delay:64ms}
+ #hub-sidebar .hub-submenu>button:focus-visible{animation:none}
+ @keyframes hub-roll-in{
+  from{opacity:.45;translate:0 -7px}
+  to{opacity:1;translate:0 0}
+ }
 }
 @media(max-width:620px),(pointer:coarse){
  #hub-sidebar .hub-nav-group button{min-height:44px}

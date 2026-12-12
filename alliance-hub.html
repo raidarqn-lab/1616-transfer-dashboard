@@ -4,7 +4,7 @@
   <style>
     /* All entries exist in the first document; reveal once without waiting for feature downloads. */
     @media(prefers-reduced-motion:no-preference){
-      .hub-page .rail .hub-nav-reveal>.hub-nav-group{animation:hub-nav-enter 180ms ease-out backwards;animation-delay:calc(var(--hub-nav-order,0)*14ms)}
+      .hub-page .rail .hub-nav-reveal>.hub-nav-group{animation:hub-nav-enter 140ms ease-out backwards;animation-delay:calc(var(--hub-nav-order,0)*9ms)}
       .hub-page .rail .hub-nav-reveal:focus-within>.hub-nav-group{animation-duration:0s;animation-delay:0s}
     }
     @keyframes hub-nav-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
@@ -16,13 +16,13 @@
     "./r4-role-links.mjs?v=1": "./r4-role-links.mjs?v=nvsp-1",
     "./season-contributions.js?v=season-tabs-20261206": "./season-contributions.js?v=season-context-1",
     "./season-events.js?v=portal-theme-1": "./season-events.js?v=accordion-1",
-    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=accordion-1",
+    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=quick-open-1",
     "./player-reports.js?v=away-dropdowns-20261206": "./player-reports.js?v=donations-weekly-1",
     "./score-workspace.mjs?v=portal-i18n-1": "./score-workspace.mjs?v=donations-weekly-1",
     "./vs-screenshot-import.mjs?v=donations-daily-1": "./vs-screenshot-import.mjs?v=donations-weekly-1",
     "./vs-score-editor.mjs?v=donations-daily-1": "./vs-score-editor.mjs?v=donations-weekly-1",
     "./donations-performance.mjs?v=1": "./donations-performance.mjs?v=donations-weekly-1",
-    "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=fast-profile-1",
+    "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=quick-open-1",
     "./vs-opponents.mjs?v=roster-photos-2": "./vs-opponents.mjs?v=pennant-1",
     "./vs-thunderstrike.mjs?v=1": "./vs-thunderstrike.mjs?v=2",
     "./member-absence-flags.mjs?v=server-utc2-1": "./member-absence-flags.mjs?v=shared-audit-1",
@@ -52,12 +52,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=17"></script>
+  <script type="module" src="./hub-i18n.js?v=quick-open-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=vs-impact-2">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=accordion-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=quick-open-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -87,7 +87,7 @@
 <link rel="stylesheet" data-hub-style="trains" data-href="train-dashboard.css?v=awards-settings-1">
 <link rel="stylesheet" data-hub-style="pvp" data-href="./pvp-events-beta.css?v=nvsp-1">
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
-<link rel="stylesheet" href="./hub-responsive.css?v=7">
+<link rel="stylesheet" href="./hub-responsive.css?v=quick-open-1">
 </head>
 <body class="hub-page">
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -316,7 +316,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=accordion-1"></script>
+  <script type="module" src="./alliance-hub.js?v=quick-open-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

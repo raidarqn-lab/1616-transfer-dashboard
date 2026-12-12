@@ -1,11 +1,13 @@
 // Lazy initialization is shared across rapid clicks; failed downloads can retry.
 export function createFeatureLoader(load,initialize){
  let pending=null,ready=false;
- return async()=>{
+ const open=async()=>{
   if(ready)return;
   if(!pending)pending=Promise.resolve().then(load).then(initialize).then(()=>{ready=true;}).catch(error=>{pending=null;throw error;});
   return pending;
  };
+ open.ready=()=>ready;
+ return open;
 }
 
 // Existing link positions preserve the cascade; unused sections don't block paint.
@@ -20,4 +22,31 @@ export function loadSectionStyles(document,view){
    link.addEventListener('load',onLoad,{once:true});link.addEventListener('error',onError,{once:true});link.href=link.dataset.href;
   });styles.set(link,pending);return pending;
  }));
+}
+
+// Preload only static files for an explicitly opened menu. Nothing here runs
+// feature code, installs a stylesheet, or reads a player's data.
+export function createPageHints(doc,sources,{connection,resolve=url=>url}={}){
+ const hinted=new Set();
+ function hint(rel,href){
+  if(hinted.has(href))return;
+  const link=doc.createElement('link');
+  link.rel=rel;link.href=href;link.fetchPriority='low';
+  if(rel==='preload')link.as='style';
+  link.onerror=()=>{hinted.delete(href);link.remove();};
+  hinted.add(href);
+  doc.head.append(link);
+ }
+ return view=>{
+  if(connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType))return;
+  const feature=featureFor(view),source=sources.get(feature);
+  if(!source)return;
+  hint('modulepreload',resolve(source));
+  for(const link of doc.querySelectorAll('[data-hub-style~="'+feature+'"]')){
+   if(!link.hasAttribute('href'))hint('preload',link.dataset.href);
+  }
+ };
+}
+export function featureFor(view){
+ return ['roster','vs','donations','admin'].includes(view)?'records':view;
 }

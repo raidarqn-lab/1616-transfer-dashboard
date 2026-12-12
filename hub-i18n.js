@@ -53,7 +53,7 @@ const observer=new MutationObserver(records=>{
   if(record.type==='childList')record.addedNodes.forEach(node=>pending.add(node));else pending.add(record.target);
  }
  if(queued||!pending.size)return;queued=true;
- requestAnimationFrame(()=>{queued=false;observer.disconnect();const nodes=mutationRoots(pending);pending.clear();for(const node of nodes)localize(node);observe();});
+ requestAnimationFrame(()=>{queued=false;if(language==='en')return;observer.disconnect();const nodes=mutationRoots(pending);pending.clear();for(const node of nodes)localize(node);observe();});
 });
 function observe(){observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attributes});}
 async function apply(next,{persist=true}={}){
@@ -62,9 +62,13 @@ async function apply(next,{persist=true}={}){
  try{
   if(!cache.has(next)){const response=await fetch(new URL('./locales/hub/'+next+'.json?v=17',import.meta.url));if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,data);}
   if(currentRequest!==request)return false;
-  observer.disconnect();language=next;translate=createTranslator(cache.get(next),{language:next});root.lang=next;root.dir=next==='ar'?'rtl':'ltr';select.value=next;
+  const previous=language;observer.disconnect();pending.clear();language=next;translate=createTranslator(cache.get(next),{language:next});root.lang=next;root.dir=next==='ar'?'rtl':'ltr';select.value=next;
   if(persist)try{localStorage.setItem(HUB_LANGUAGE_KEY,next);}catch{}
-  localize();localize(document.querySelector('title'));select.setAttribute('aria-label',translate('Interface language'));observe();
+  // English is the source text. Restore it once when switching back, then
+  // avoid walking every new table row, menu item and clock tick.
+  if(next!=='en'||previous!=='en'){localize();localize(document.querySelector('title'));}
+  select.setAttribute('aria-label',translate('Interface language'));
+  if(next!=='en')observe();
   window.dispatchEvent(new CustomEvent('nova-language-change',{detail:{language:next}}));return true;
  }catch{
   if(currentRequest!==request)return false;select.value=language;status.textContent=translate('Could not load this language. Please try again.');return false;
@@ -77,4 +81,4 @@ for(const method of ['alert','confirm','prompt']){const native=window[method].bi
 function source(node){if(!node)return '';if(node.nodeType===3){const state=textState.get(node);return state&&node.nodeValue===state.output?state.source:node.nodeValue;}return node.childNodes?[...node.childNodes].map(source).join(''):node.textContent||'';}
 function attributeSource(element,name){const current=element?.getAttribute(name),state=attributeState.get(element)?.[name];return state&&state.output===current?state.source:current;}
 window.NovaHubI18n=Object.freeze({get language(){return language;},t:value=>translate(value),source,attributeSource,setLanguage:apply});
-observe();apply(initial,{persist:false});
+apply(initial,{persist:false});
