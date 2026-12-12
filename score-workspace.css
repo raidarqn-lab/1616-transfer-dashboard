@@ -540,3 +540,45 @@ body.hub-page #directory-results .donation-dashboard .donation-metric strong{col
 .roster-identity .vs-weekly-rank-2{color:var(--portal-text,#344753);background:linear-gradient(135deg,var(--portal-surface,#f2f6f9),var(--portal-raised,#bfcdd6));}
 .roster-identity .vs-weekly-rank-3{color:var(--portal-text,#64371f);background:linear-gradient(135deg,var(--portal-surface,#f9e0cd),var(--portal-surface,#d9a780));}
 .vs-score-cell-button .vs-day-movement{margin:0;text-align:left;white-space:normal;}
+
+/* Victory Pennant: the saved weekly plan shares the full-width matchup. */
+body.hub-page .score-context-grid{grid-template-columns:minmax(0,1fr)!important}
+body.hub-page .strategy-pennant{display:flex;align-items:center;gap:9px;min-width:0}
+body.hub-page .strategy-pennant svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.hub-page .strategy-pennant>div{min-width:0}
+body.hub-page .strategy-pennant span{display:block;font-size:10px;font-weight:700;letter-spacing:.1em}
+body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);grid-template-rows:auto minmax(104px,auto) auto;gap:0;padding:0!important;min-height:220px}
+body.hub-page .vs-rivalry-stage .vs-rivalry-team{grid-row:2;margin:22px 10px 28px}
+body.hub-page .vs-rivalry-stage .vs-rivalry-team.own{grid-column:1}
+body.hub-page .vs-rivalry-stage .vs-rivalry-team.opponent{grid-column:3}
+body.hub-page .vs-rivalry-stage>span[aria-hidden=true]:not(.vs-rivalry-versus){grid-area:2/2}
+body.hub-page .vs-rivalry-stage .vs-rivalry-versus{position:relative;bottom:auto;left:auto;transform:none;grid-area:2/2;align-self:end;justify-self:center;margin-bottom:22px}
+body.hub-page .vs-rivalry-stage .vs-rivalry-team strong{font-size:clamp(30px,4vw,46px)!important}
+body.hub-page .score-context-grid .vs-rivalry-stage .duel-strategy,
+body.hub-page .score-context-grid .vs-rivalry-stage .strategy-strip,
+body.hub-page .score-context-grid .vs-rivalry-stage .strategy-identity{display:contents!important}
+body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant{grid-area:1/1/2/4;justify-self:start;z-index:3;max-width:calc(100% - 18px);box-sizing:border-box;margin:14px 0 0;padding:10px 30px 10px 15px;background:var(--portal-primary);color:var(--portal-on-primary);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%)}
+body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant :is(span,strong){color:inherit!important;background:transparent!important}
+body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant .strategy-badge{display:block;width:auto;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:2px 0 0!important;font-size:22px!important;font-weight:800!important;line-height:1.2!important;text-transform:uppercase;white-space:normal;overflow-wrap:anywhere}
+body.hub-page .score-context-grid .vs-rivalry-stage :is(.strategy-description,.strategy-actions,.strategy-leadership-note){position:relative;z-index:2;background:var(--portal-surface)!important;color:var(--portal-text)!important;min-width:0;box-sizing:border-box}
+body.hub-page .score-context-grid .vs-rivalry-stage .strategy-description{grid-area:3/1/4/3;align-self:stretch;display:flex;align-items:center;padding:12px!important;font-size:12px!important;line-height:1.45!important}
+body.hub-page .score-context-grid .vs-rivalry-stage .strategy-actions{grid-area:3/3;display:flex;align-items:center;justify-content:flex-end;padding:10px 12px}
+body.hub-page .score-context-grid .vs-rivalry-stage .strategy-actions button{height:auto!important;min-height:34px!important;max-width:100%;white-space:normal;line-height:1.3;padding:6px 10px!important}
+body.hub-page .score-context-grid .vs-rivalry-stage .strategy-leadership-note{grid-area:4/1/5/4;padding:0 12px 12px!important;margin:0!important;white-space:pre-wrap;overflow-wrap:anywhere}
+body.hub-page .vs-rivalry-stage .duel-strategy> :is(span,p){grid-area:1/1/2/4;z-index:2;padding:12px;margin:0;font-size:12px}
+html[dir=rtl] body.hub-page .vs-rivalry-stage .strategy-pennant{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,14px 50%);padding-inline:15px 30px}
+@media(max-width:480px){
+ body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)}
+ body.hub-page .vs-rivalry-stage .vs-rivalry-team{margin-inline:5px}
+ body.hub-page .vs-rivalry-stage .vs-rivalry-team strong{font-size:30px!important}
+ body.hub-page .score-context-grid .vs-rivalry-stage .strategy-description{grid-area:3/1/4/4;padding-bottom:4px!important}
+ body.hub-page .score-context-grid .vs-rivalry-stage .strategy-actions{grid-area:4/1/5/4;padding-top:4px}
+ body.hub-page .score-context-grid .vs-rivalry-stage .strategy-leadership-note{grid-area:5/1/6/4}
+}
+
+@media(max-width:380px){
+ body.hub-page .vs-rivalry-stage .vs-rivalry-team strong{font-size:25px!important}
+ body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant{gap:7px;padding-inline:10px 24px}
+ body.hub-page .vs-rivalry-stage .strategy-pennant svg{width:18px;height:18px}
+ body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant .strategy-badge{font-size:18px!important}
+}
