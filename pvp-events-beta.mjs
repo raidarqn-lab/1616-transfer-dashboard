@@ -1,8 +1,12 @@
 // Only the portal can make authenticated calls. Pass the embedded client a single-purpose port.
-export const plannerPath='./vendor/nvsp/index.html?v=1.2.19-1';
+export const plannerPath='./vendor/nvsp/index.html?v=1.2.19-2';
 export function plannerRoute(hash){
  const id=/^#pvp\/view\/([a-zA-Z0-9_-]{1,100})$/.exec(hash)?.[1];
  return id?'#/view/'+id:'#/board';
+}
+export function profileRoute({player,event}={}){
+ const id=player||event;
+ return typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id)?(player?'#/player/':'#/board/')+id:null;
 }
 export function plannerIdentity(access,language){
  const editor=access.events===true;
@@ -23,7 +27,12 @@ export function setupPvpEvents({call,access}){
  frame.referrerPolicy='no-referrer';
  const language=()=>document.documentElement.lang||'en';
  const profile=()=>plannerIdentity(access,language());
- let port;
+ let port,pending;
+ function navigate(){
+  if(!port||!pending)return;
+  frame.contentWindow.location.hash=pending;pending=null;
+ }
+ window.addEventListener('nova-pvp-target',({detail})=>{pending=profileRoute(detail);navigate();});
  function sendVisibility(){port?.postMessage({type:'visible',value:!section.hidden&&!document.hidden});}
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data!=='nvsp:ready')return;
@@ -37,7 +46,7 @@ export function setupPvpEvents({call,access}){
    }catch{port1.postMessage({id:data.id,error:true});}
   };
   frame.contentWindow.postMessage({type:'nvsp:portal',profile:profile()},location.origin,[port2]);
-  sendVisibility();
+  sendVisibility();navigate();
  });
  new MutationObserver(sendVisibility).observe(section,{attributes:true,attributeFilter:['hidden']});
  document.addEventListener('visibilitychange',sendVisibility);

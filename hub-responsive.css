@@ -30,3 +30,20 @@
  body.hub-page.hub-collapsed .rail nav{grid-template-columns:repeat(5,minmax(0,1fr))}
  body.hub-page.hub-collapsed .rail :is(nav button,.rail-bottom a)::after{display:none}
 }
+
+/* Full-width view is independent of the compact icon rail. */
+body.hub-page.hub-panel-hidden #hub-sidebar {display:none!important}
+html body.hub-page.hub-panel-hidden>.workspace {margin-inline:0!important;width:100%;max-width:none}
+body.hub-page .workspace>header #hub-panel {
+ display:inline-grid;place-items:center;order:-1;flex:none;width:36px;height:36px;padding:6px;
+ color:var(--portal-accent);background:var(--portal-selected);border:1px solid var(--portal-control-border);
+ border-radius:9px;cursor:pointer;
+}
+#hub-panel svg {width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#hub-panel[aria-expanded=false] svg,html[dir=rtl] #hub-panel[aria-expanded=true] svg {transform:scaleX(-1)}
+html[dir=rtl] #hub-panel[aria-expanded=false] svg {transform:none}
+@media(max-width:1300px){body.hub-page .workspace>header>.breadcrumb {display:none}}
+@media(max-width:760px){
+ body.hub-page .workspace>header #hub-panel {grid-column:1;grid-row:3;justify-self:start}
+ body.hub-page .workspace>header>.nova-tutorial-trigger {grid-column:2/-1;grid-row:3;justify-self:end}
+}

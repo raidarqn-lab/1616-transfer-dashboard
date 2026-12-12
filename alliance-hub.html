@@ -12,15 +12,15 @@
   <!-- One browser module instance per shared dependency, including legacy import URLs. -->
   <script type="importmap">{
   "imports": {
-    "./storm-profile.js?v=portal-i18n-1": "./storm-profile.js?v=nvsp-1",
+    "./storm-profile.js?v=portal-i18n-1": "./storm-profile.js?v=pvp-profile-1",
     "./r4-role-links.mjs?v=1": "./r4-role-links.mjs?v=nvsp-1",
-    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=nvsp-1",
+    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=pvp-profile-1",
     "./player-reports.js?v=away-dropdowns-20261206": "./player-reports.js?v=donations-weekly-1",
     "./score-workspace.mjs?v=portal-i18n-1": "./score-workspace.mjs?v=donations-weekly-1",
     "./vs-screenshot-import.mjs?v=donations-daily-1": "./vs-screenshot-import.mjs?v=donations-weekly-1",
     "./vs-score-editor.mjs?v=donations-daily-1": "./vs-score-editor.mjs?v=donations-weekly-1",
     "./donations-performance.mjs?v=1": "./donations-performance.mjs?v=donations-weekly-1",
-    "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=donations-weekly-1",
+    "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=pvp-profile-1",
     "./vs-opponents.mjs?v=roster-photos-2": "./vs-opponents.mjs?v=pennant-1",
     "./vs-thunderstrike.mjs?v=1": "./vs-thunderstrike.mjs?v=2",
     "./member-absence-flags.mjs?v=server-utc2-1": "./member-absence-flags.mjs?v=shared-audit-1",
@@ -50,12 +50,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=11"></script>
+  <script type="module" src="./hub-i18n.js?v=12"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=vs-impact-2">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=nvsp-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=pvp-profile-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -79,12 +79,13 @@
 <link rel="stylesheet" data-hub-style="coupons" data-href="./coupons-dashboard.css?v=portal-theme-2">
 <link rel="stylesheet" data-hub-style="records" data-href="./player-record.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="records" data-href="./player-vs-dashboard.css?v=portal-theme-1">
+<link rel="stylesheet" data-hub-style="records" data-href="./player-pvp.css?v=1">
 <link rel="stylesheet" data-hub-style="records" data-href="./all-players-dashboard.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="winwin" data-href="./win-win.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="trains" data-href="train-dashboard.css?v=train-icons-1">
 <link rel="stylesheet" data-hub-style="pvp" data-href="./pvp-events-beta.css?v=nvsp-1">
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
-<link rel="stylesheet" href="./hub-responsive.css?v=3">
+<link rel="stylesheet" href="./hub-responsive.css?v=4">
 </head>
 <body class="hub-page">
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -96,7 +97,7 @@
     <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 9 4-1 8-8 8-8-8-1-8 9-4Z"></path><path d="m8 12 3 3 5-6"></path></symbol>
 <symbol id="event-storm" viewBox="0 0 64 64"><g fill="none" stroke="var(--portal-accent,#e2edf6)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 45A26 26 0 0 1 22 8M42 8a26 26 0 0 1 13 37M10 53q22 7 44 0"/><path d="m13 46 5-13 7-4 12 2 8 9 8 6M15 44l10-7 10 1 8 6M19 48h27l4 5H15Z"/><path d="M26 38v-7h10v7m-2-7 9-7 3 2-9 8"/><circle cx="22" cy="50" r="1"/><circle cx="30" cy="50" r="1"/><circle cx="38" cy="50" r="1"/><path stroke="var(--portal-accent,#00d9e6)" d="M15 22h26q8 0 8-5t-6-3M11 27h23M24 17h9q5 0 5-4t-5-3M48 32h8M9 36h6"/></g></symbol><symbol id="event-mountain" viewBox="0 0 64 64"><g fill="none" stroke="var(--portal-accent,#e2edf6)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 45A26 26 0 0 1 22 8M42 8a26 26 0 0 1 13 37M10 53q22 7 44 0"/><path d="m10 48 4-18 9-12 5 3-4 13 4 7-5 9M54 48l-4-22-8-10-6 5 5 10-2 10 5 9M15 30l7-3m-8 13 8-5m23-8 5 6m-8 2 8 8"/><path stroke="var(--portal-accent,#00d9e6)" d="m31 22-3 9 6 5-5 8 5 7M19 53l12 3 13-3M27 12h13l-4 4M30 8h17"/><path d="m17 18 3-6m28 7 3-4"/></g></symbol><symbol id="event-skull" viewBox="0 0 24 24"><path d="M8 21v-4c-4-2-5-5-4-9a8 8 0 0 1 16 0c1 4 0 7-4 9v4H8Zm4-3v3"/><circle cx="8" cy="10" r="1"/><circle cx="16" cy="10" r="1"/><path d="m11 14 1-2 1 2"/></symbol><symbol id="event-moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></symbol><symbol id="event-city" viewBox="0 0 24 24"><path d="M3 21V7h7v14m0-17h10v17M1 21h22M6 10h1m-1 4h1m7-6h2m-2 4h2m-2 4h2"/></symbol><symbol id="event-flag" viewBox="0 0 64 64"><g fill="none" stroke="var(--portal-accent,#e2edf6)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 45A26 26 0 0 1 22 8M42 8a26 26 0 0 1 13 37M10 53q22 7 44 0"/><path d="M16 48V30l8-7h17l8 7v18M13 49h39M21 33h23l-3-7H24Zm3 1v13m16-13v13M27 48V38h10v10M17 35h4m22 0h5M32 23V7"/><path stroke="var(--portal-accent,#00d9e6)" d="M33 8c6-4 10 5 17 0v10c-7 5-11-4-17 0M9 23v-5h5m41 5v-5h-5M9 43v5h4m42-5v5h-4"/><path d="m15 53 6 2m22 0 6-2"/></g></symbol><symbol id="event-castle" viewBox="0 0 24 24"><path d="M3 21V3h4v4h3V3h4v4h3V3h4v18H3Zm6 0v-6a3 3 0 0 1 6 0v6"/></symbol><symbol id="event-shop" viewBox="0 0 64 64"><g fill="none" stroke="var(--portal-accent,#e2edf6)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 45A26 26 0 0 1 22 8M42 8a26 26 0 0 1 13 37M10 53q22 7 44 0"/><path d="M16 48V30l8-7h17l8 7v18M13 49h39M21 33h23l-3-7H24Zm3 1v13m16-13v13M27 48V38l5-2v12m0-12 5 2v10M17 35h4m22 0h5"/><path stroke="var(--portal-accent,#00d9e6)" d="M24 17h18m-5-5 5 5-5 5M16 16l1-4 1 4 4 1-4 1-1 4-1-4-4-1Zm32 23 1-3 1 3 3 1-3 1-1 3-1-3-3-1"/><path d="M27 53h10m-6-43v4m17 9 4-2"/></g></symbol>  </svg>
 
-  <aside class="rail">
+  <aside class="rail" id="hub-sidebar">
     <a class="brand" href="./alliance-hub.html" aria-label="Alliance Hub for Leaders">
       <img src="https://raidarqn-lab.github.io/nova-sapphire/assets/nova-transparent.png" alt="Nova alliance">
       <strong>ALLIANCE<span>HUB</span></strong>
@@ -111,7 +112,7 @@
       <button data-hub-view="responsibilities" type="button" aria-label="R4 Responsibilities" title="R4 Responsibilities" style="--hub-nav-order:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg><span>R4 Responsibilities</span></button>
       <button data-hub-view="vs" type="button" aria-label="Alliance Duel / VS" title="Alliance Duel / VS" style="--hub-nav-order:4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5m-5 0 5-1-1 5M3 16l5 5m8-18 5 5"/></svg><span>Alliance Duel / VS</span></button>
       <button data-hub-view="donations" type="button" aria-label="Alliance Donations" title="Alliance Donations" style="--hub-nav-order:5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 4 16 4 16 0V5M4 11v6c0 4 16 4 16 0v-6M8 9v3m8-3v3M8 15v3m8-3v3"/></svg><span>Alliance Donations</span></button>
-      <button data-hub-view="pvp" type="button" aria-label="PvP Events" title="PvP Events" style="--hub-nav-order:6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6m-3 3 4 4m-1 1 2-2M9.5 6.5 6 3m3 3 3.5 3.5"/></svg><span>PvP Events</span></button>
+      <button data-hub-view="pvp" type="button" aria-label="Canyon/Desert Storm" title="Canyon/Desert Storm" style="--hub-nav-order:6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6m-3 3 4 4m-1 1 2-2M9.5 6.5 6 3m3 3 3.5 3.5"/></svg><span>Canyon/Desert Storm</span></button>
       <button data-hub-view="hive" type="button" aria-label="Hive Planner" title="Hive Planner" style="--hub-nav-order:7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8.66 5v10L12 22l-8.66-5V7L12 2Zm0 5 4.33 2.5v5L12 17l-4.33-2.5v-5L12 7Zm0-5v5m8.66 10-4.33-2.5m-12.99 2.5 4.33-2.5"/></svg><span>Hive Planner</span></button>
       <button data-hub-view="recruitment" type="button" aria-label="Recruitment Waitlist" title="Recruitment Waitlist" style="--hub-nav-order:8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m3-15v6m-3-3h6"/></svg><span>Recruitment Waitlist</span></button>
       <button data-hub-view="coupons" type="button" aria-label="Coupons" title="Coupons" style="--hub-nav-order:9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Z"/><path d="M9 6v2m0 3v2m0 3v2m4-6h4"/></svg><span>Coupons</span></button>
@@ -131,6 +132,9 @@
 
   <div class="workspace">
     <header>
+      <button id="hub-panel" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="hub-sidebar" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m8-11-3 3 3 3"/></svg>
+      </button>
       <div class="breadcrumb">ALLIANCE OPERATIONS <span>/</span> <strong>ALLIANCE HUB</strong></div>
       <div class="live-badge">LIVE DATA</div>
       <div class="header-clocks" aria-label="Current server and local time"><div><span>SERVER · UTC</span><time id="server-time">—</time></div><div><span>LOCAL</span><time id="local-time">—</time></div></div>
@@ -250,7 +254,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=nvsp-1"></script>
+  <script type="module" src="./alliance-hub.js?v=pvp-profile-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>
