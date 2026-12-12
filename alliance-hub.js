@@ -3,7 +3,7 @@ import {createFeatureLoader,loadSectionStyles} from './hub-feature-loader.mjs?v=
 import {startHubClocks} from './hub-clocks.mjs?v=1';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
-import {setupR4Announcements} from './r4-announcements.mjs?v=leadership-20261206';
+import {setupR4Announcements} from './r4-announcements.mjs?v=response-1';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=portal-theme-1';
 import './site-tutorial.js?v=portal-i18n-1';
@@ -48,13 +48,13 @@ function deferSection(view,load,initialize){
  },initialize));
 }
 deferSection('recruitment',()=>import('./recruitment-waitlist.mjs?v=portal-i18n-1'),module=>module.setupRecruitmentWaitlist({call:hubCall}));
-deferSection('winwin',()=>import('./win-win.js?v=loading-2'),module=>module.setupWinWin({call:hubCall}));
+deferSection('winwin',()=>import('./win-win.js?v=response-1'),module=>module.setupWinWin({call:hubCall}));
 deferSection('trains',()=>import('./train-dashboard.js?v=train-icons-1'),module=>module.setupTrains({call:hubCall}));
-deferSection('coupons',()=>import('./coupons-dashboard.mjs?v=loading-2'),module=>module.setupCoupons({call:hubCall,
+deferSection('coupons',()=>import('./coupons-dashboard.mjs?v=response-1'),module=>module.setupCoupons({call:hubCall,
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
 }));
-deferSection('records',()=>import('./nova-bounty-review.js?v=loading-2'),()=>{});
+deferSection('records',()=>import('./nova-bounty-review.js?v=response-1'),()=>{});
 async function ensureExisting(feature,view=feature){
  const root=document.querySelector('[data-section="'+view+'"]');
  let feedback=root.querySelector(':scope > [data-section-loading]');

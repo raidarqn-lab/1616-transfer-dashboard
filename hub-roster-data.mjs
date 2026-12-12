@@ -8,10 +8,10 @@ export function createRosterLoader({ttl=30000, now=Date.now}={}) {
       if(pending)return pending;
       const version=generation;
       const job=(async()=>{
-        const request={action:'player-search',query:'',browse:true,page:0,alliance:'NvSP',server:'1616',sort:'name',passportSummaries:true};
+        const request={action:'player-search',query:'',browse:true,page:0,alliance:'NvSP',server:'1616',sort:'name',passportSummaries:true,rosterBatch:true};
         const first=await call(request);
         if(!Array.isArray(first))throw Error('The NvSP roster could not be loaded.');
-        if(!first.length)return [];
+        if(!first.length){if(version===generation)saved={rows:[],at:now()};return [];}
         const total=Number(first[0].totalCount),size=first.length;
         if(!Number.isSafeInteger(total)||total<size||total>3000)throw Error('The NvSP roster response was incomplete.');
         const rows=[...first],pages=Math.ceil(total/size);

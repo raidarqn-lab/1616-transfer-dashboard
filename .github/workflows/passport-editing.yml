@@ -39,6 +39,7 @@ jobs:
         run: |
           node tests/leader-passport-postgres.mjs
           node tests/passport-shared-stats-postgres.mjs
+          node tests/roster-passport-summary-postgres.mjs
           node tests/member-bases-postgres.mjs
           node tests/member-intake-postgres.mjs
           node tests/nvsp-roster-refresh-postgres.mjs

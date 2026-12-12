@@ -61,3 +61,28 @@ test('shared startup stays within its local module budget',async()=>{
  assert.ok(inventory.modules<=35,`Startup now requires ${inventory.modules} modules; defer unrelated features.`);
  assert.ok(inventory.bytes<=210000,`Startup now requires ${inventory.bytes} uncompressed bytes; review new eager dependencies.`);
 });
+
+test('one batch response serves a 100-member roster; old paginated servers still work',async()=>{
+ let calls=0;const loader=createRosterLoader();const rows=await loader.load(async request=>{calls++;assert.equal(request.rosterBatch,true);return roster;});assert.equal(calls,1);assert.equal(rows.length,100);
+ await loader.load(async()=>{throw Error('Fresh snapshot should be reused');});
+});
+import {createVsHistoryState} from '../vs-history-loading.mjs';
+test('current VS scores remain usable while history loads; flags wait for a complete result',async()=>{
+ let finish,updates=0;const players=[{key:'p',name:'Current name',daily:{vs:{days:{'2026-12-07':8000000}}}}];
+ const history=createVsHistoryState({players,week:'2026-12-07',today:'2026-12-11',loadWeek:()=>new Promise(resolve=>finish=resolve)});history.onChange=()=>updates++;
+ const pending=history.start();assert.equal(history.pending,true);assert.equal(history.ready,false);assert.equal(players[0].daily.vs.days['2026-12-07'],8000000);assert.equal(history.start(),pending);
+ finish([{key:'p',name:'Old name',daily:{vs:{days:{'2026-11-30':1000000}}}}]);await pending;
+ assert.equal(history.ready,true);assert.equal(history.pending,false);assert.equal(updates,1);assert.equal(history.byKey.get('p').name,'Current name');assert.equal(history.byKey.get('p').vsRankHistory['2026-11-30'],1000000);assert.equal(players[0].vsRankHistory,undefined);
+});
+test('failed or superseded history cannot publish partial rank flags',async()=>{
+ const failed=createVsHistoryState({players:[],week:'2026-12-07',today:'2026-12-11',loadWeek:async()=>{throw Error('Offline');}});await failed.start();assert.equal(failed.ready,false);assert.equal(failed.pending,false);
+ let finish,current=true,updates=0;const old=createVsHistoryState({players:[],week:'2026-12-07',today:'2026-12-11',loadWeek:()=>new Promise(resolve=>finish=resolve),isCurrent:()=>current});old.onChange=()=>updates++;const pending=old.start();current=false;finish([]);await pending;assert.equal(updates,0);assert.equal(old.ready,false);
+});
+import {createReadCache} from '../hub-read-cache.mjs';
+test('read cache shares requests, expires snapshots and never recaches responses invalidated by a write',async()=>{
+ let time=0,calls=0;const cache=createReadCache({now:()=>time}),read=async()=>++calls;
+ assert.deepEqual(await Promise.all([cache.load('week',read),cache.load('week',read)]),[1,1]);
+ assert.equal(await cache.load('week',read),1);time=31000;assert.equal(await cache.load('week',read),2);assert.equal(await cache.load('week',read,{force:true}),3);
+ let release;const stale=cache.load('other',()=>new Promise(resolve=>release=resolve));await Promise.resolve();cache.clear();assert.equal(await cache.load('other',async()=>99),99);release(1);await stale;assert.equal(await cache.load('other',read),99);
+ await assert.rejects(cache.load('failed',async()=>{throw Error('Offline');}),/Offline/);assert.equal(await cache.load('failed',async()=>42),42);
+});

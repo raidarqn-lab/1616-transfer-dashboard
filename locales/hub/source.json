@@ -15392,5 +15392,6 @@
   ],
   "Days follow the game’s server reset.": [
     "train-promo-export.mjs"
-  ]
+  ],
+  "Loading previous-week scores…": ["nova-bounty-review.js"]
 }

@@ -1,5 +1,5 @@
-import {loadCurrentRoster,passportSummary} from './hub-roster-data.mjs?v=passport-edit-1';
-import {currentMembers,knownMemberNames,previousMemberNames,memberIdentity} from './alliance-members.mjs?v=loading-1';
+import {loadCurrentRoster,passportSummary} from './hub-roster-data.mjs?v=batch-1';
+import {currentMembers,knownMemberNames,previousMemberNames,memberIdentity} from './alliance-members.mjs?v=response-1';
 import {couponRow,summarizeCoupons,sortCouponRows} from './coupon-data.mjs?v=1';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const stamp=value=>value?new Date(value).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Not Submitted';

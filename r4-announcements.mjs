@@ -61,9 +61,11 @@ export function setupR4Announcements({call}) {
       list.append(groupSection);
     }
   }
-  async function load() {
+  let loadedAt=0;
+  async function load(force=false) {
+    if(!force&&loadedAt&&Date.now()-loadedAt<30000)return;
     if (loading) return; loading = true; refresh.disabled = true; feedback.textContent = 'Loading leadership updates…';
-    try {const result = await request({action:'hub-content-list',kind:'r4-announcements',alliance:'NvSP'}); if (!Array.isArray(result.posts)) throw Error('Announcements could not load. Try Refresh.'); posts = result.posts; loaded = true; create.disabled = !result.canPost; draw(); feedback.textContent = '';}
+    try {const result = await request({action:'hub-content-list',kind:'r4-announcements',alliance:'NvSP'}); if (!Array.isArray(result.posts)) throw Error('Announcements could not load. Try Refresh.'); posts = result.posts; loaded = true; loadedAt=Date.now(); create.disabled = !result.canPost; draw(); feedback.textContent = '';}
     catch(error) {feedback.textContent = error.message+' Select Refresh to try again.';} finally {loading = false; refresh.disabled = false;}
   }
   function editor(existing) {
@@ -85,8 +87,8 @@ export function setupR4Announcements({call}) {
     };
     dialog.addEventListener('close',() => {window.removeEventListener('beforeunload',guard); dialog.remove(); create.focus();}); section.append(dialog); dialog.showModal(); form.elements.title.focus();
   }
-  create.onclick = () => editor(); refresh.onclick = load; search.oninput = draw;
+  create.onclick = () => editor(); refresh.onclick = ()=>load(true); search.oninput = draw;
   section.querySelectorAll('[data-view]').forEach(button => button.onclick = () => {archived = button.dataset.view === 'archived'; section.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed',String(b === button))); draw();});
   section.querySelectorAll('[data-go]').forEach(button => button.onclick = () => document.querySelector(`[data-hub-view="${button.dataset.go}"]`).click());
-  window.addEventListener('nova-home-open',load);
+  window.addEventListener('nova-home-open',()=>load());
 }
