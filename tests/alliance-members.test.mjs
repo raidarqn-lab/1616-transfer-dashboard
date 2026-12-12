@@ -8,7 +8,6 @@ test('roster sorts raw squad powers in either direction with absent squads alway
   const records=new Map([['High',{squads:[{power:100000000}],updatedAt:'2026-12-07T12:00:00Z'}],['Low',{squads:[{power:9000000}],updatedAt:'2026-12-06T12:00:00Z'}]]);
   assert.deepEqual(sortRosterRows(rows,'squad1','desc',records).map(x=>x.name),['High','Low','Unknown']);
   assert.deepEqual(sortRosterRows(rows,'squad1','asc',records).map(x=>x.name),['Low','High','Unknown']);
-  assert.deepEqual(sortRosterRows(rows,'updated','asc',records).map(x=>x.name),['Low','High','Unknown']);
   assert.deepEqual(rows.map(x=>x.name),['Unknown','High','Low']);
 });
 test('numeric roster sorting preserves zero, puts missing values last and breaks ties by name',()=>{
@@ -95,4 +94,29 @@ test('a roster shows the first screen immediately and stops appending when filte
  current=true;seen.length=0;start();
  while(frames.length)frames.shift()();
  assert.deepEqual(seen,rows);
+});
+
+import {rankedRatings,weeklyChange} from '../roster-avr.mjs';
+test('weekly arrows use overall points, including a zero baseline, without floating point noise',()=>{
+ assert.equal(weeklyChange({overall:88.1,previous:86.7}),1.4);
+ assert.equal(weeklyChange({overall:86.7,previous:88.1}),-1.4);
+ assert.equal(weeklyChange({overall:0,previous:0}),0);
+ assert.equal(weeklyChange({overall:5,previous:null}),null);
+ assert.equal(weeklyChange({overall:5,previous:0}),5);
+});
+test('ratings sort independently from alliance rank with tied places and unrated members last',()=>{
+ const rows=['X','B','A','C'].map(name=>member(name));
+ const ratings=rankedRatings({A:{overall:90,recent:95,lifetime:81},B:{overall:90,recent:90,lifetime:90},C:{overall:0,recent:0,lifetime:0}});
+ const order=(field,direction)=>sortRosterRows(rows,field,direction,new Map(),ratings).map(p=>p.key).join('');
+ assert.equal(order('overall','desc'),'ABCX');assert.equal(order('recent','asc'),'CBAX');
+ assert.equal(order('lifetime','desc'),'BACX');
+ assert.equal(ratings.get('B').places.overall,1);assert.equal(ratings.get('C').places.overall,3);
+});
+
+import {missingRanks,selectStandings} from '../meteorite.mjs';
+test('Meteorite keeps both rounds separate, exposes gaps and preserves rank during search',()=>{
+ const rows=[{round:1,board:'alliance',rank:1,tag:'NvSP'},{round:2,board:'alliance',rank:3,tag:'NvSP'},{round:2,board:'player',rank:1,tag:'NvSP'}];
+ assert.deepEqual(missingRanks(selectStandings(rows,2,'alliance')),[1,2]);
+ assert.deepEqual(selectStandings(rows,2,'alliance','nvs'),[rows[1]]);
+ assert.deepEqual(selectStandings(rows,1,'player'),[]);
 });

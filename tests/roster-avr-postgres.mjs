@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite();
+const read=file=>fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+const one=async sql=>(await db.query(sql)).rows[0].v;
+try{
+ await db.exec(`
+ create role anon;create role authenticated;create role service_role;
+ create schema nova_evidence_private;create schema transfer_private;create schema cron;
+ create function cron.schedule(text,text,text) returns bigint language sql as $$select 1::bigint$$;
+ create table transfer_private.portal_records(kind text,key text,payload jsonb,primary key(kind,key));
+ create table nova_evidence_private.hub_staff(email text,status text,role text,alliances jsonb);
+ create table nova_evidence_private.admin_identities(email text,player_key text);
+ create table nova_evidence_private.member_absences(player_key text,start_date date,end_date date,cancelled boolean);
+ create table nova_evidence_private.batches(id text,state text,notes jsonb);
+ create table nova_evidence_private.published_scores(id serial,batch_id text,player_key text,alliance text,server text,
+   metric text,period_type text,period_start date,score bigint,published_at timestamptz default now());
+ create table nova_evidence_private.duel_week_strategy(week date,mode text);
+ create table nova_evidence_private.pvp_workspace(alliance text,players jsonb,events jsonb);
+ ${read('backend/member-intake.sql').match(/create or replace function nova_evidence_private\.is_current_nvsp\(p jsonb\)[\s\S]*?\$\$;/)[0]}
+ create function public.nova_matching_store(action text,args jsonb) returns jsonb language sql as $$select '[]'::jsonb$$;
+ revoke all on function public.nova_matching_store(text,jsonb) from public;
+ grant execute on function public.nova_matching_store(text,jsonb) to service_role;
+ insert into transfer_private.portal_records select 'players',i::text,jsonb_build_object('sourceUid','u'||i,
+ 'server','1616','alliance','NvSP','allianceRank',case when i=1 then 'R4' else 'R3' end) from generate_series(1,8) i;
+ insert into nova_evidence_private.hub_staff values('lead','active','r4','["NvSP"]'),('helper','active','r4','["NvSP"]');
+ insert into nova_evidence_private.admin_identities values('lead','1'),('helper','2');
+ insert into nova_evidence_private.batches values('ok','approved','{}'),('bad','rejected','{}');
+ insert into nova_evidence_private.duel_week_strategy values('2024-01-01','hold'),('2024-01-08','win');
+ insert into nova_evidence_private.published_scores(batch_id,player_key,alliance,server,metric,period_type,period_start,score)
+ values ('ok','1','NvSP','1616','vs','day','2024-01-01',7200000),
+ ('ok','1','NvSP','1616','vs','day','2024-01-08',0),
+ ('ok','2','NvSP','1616','vs','day','2024-01-01',12000000),
+ ('ok','3','NvSP',null,'donations','week','2024-01-01',38500),
+ ('ok','4','NvSP','1616','donations','week','2024-01-01',57750),
+ ('ok','5','NvSP','1616','vs','week','2024-01-01',30000000),
+ ('bad','5','NvSP','1616','vs','day','2024-01-01',1000),
+ ('ok','5','NvSP','1616','vs','day','2024-01-02',0),
+ ('ok','5','Other','1616','vs','day','2024-01-03',0);
+ insert into nova_evidence_private.member_absences values ('5','2024-01-02','2024-01-02',false);
+ insert into nova_evidence_private.pvp_workspace values('NvSP','{"u6":{"heroPower":1},"u7":{"heroPower":2}}',
+ '{"a":{"mode":"desert","status":"done","date":"2024-01-01","scores":{"A":{"u6":100,"u7":10}}},
+   "b":{"mode":"canyon","status":"done","date":"2024-01-08","noShows":["u6"],"absences":{"u6":{"kind":"noShow"}}}}');
+ `);
+ await db.exec(read('supabase/migrations/20261212001940_hub_roster_batch.sql'));
+ const migration=read('supabase/migrations/20261212225747_roster_avr.sql');
+ await db.exec(migration);await db.exec(migration);
+ const rpc=email=>one(`select public.nova_matching_store('player-search','{"staffEmail":"${email}","operation":"roster-avr"}') v`);
+ for(const who of ['helper','unknown'])assert.deepEqual(await rpc(who),{allowed:false});
+ assert.equal((await rpc('lead')).allowed,true);
+ assert.deepEqual(await one("select public.nova_matching_store('player-search','{}') v"),[]);
+ const calc=date=>one("select nova_evidence_private.calculate_avr('"+date+"') v");
+ const a=await calc('2024-01-01');
+ assert.deepEqual(a['1'],{overall:97,recent:97,lifetime:97,weeks:1,deduction:0,meteorite:0});
+ assert.equal(a['2'].overall,64.7);assert.equal(a['3'].overall,87.3);assert.equal(a['4'].overall,97);
+ assert.equal(a['5'],undefined);assert.ok(a['6'].overall>a['7'].overall);assert.equal(a['8'],undefined);
+ const b=await calc('2024-01-08');
+ assert.equal(b['1'].weeks,2);assert.ok(b['1'].recent<b['1'].lifetime);
+ assert.equal(b['6'].overall,65.7);
+ const op=(action,operation,extra={})=>one("select public.nova_matching_store('"+action+"','"+JSON.stringify({staffEmail:'lead',playerKey:'1',operation,...extra})+"') v");
+ const add=(category,day,extra={})=>op('save-review','avr-add',{category,day,...extra});
+ const today=await one("select (now() at time zone 'Etc/GMT+2')::date::text v");
+ assert.equal((await add('dm',today,{staffEmail:'helper'})).allowed,false);
+ assert.equal((await add('dm',today)).changed,true);
+ assert.equal((await add('dm',today)).changed,false);
+ const second=await add('announcement',today);assert.equal(second.entries.length,2);
+ assert.equal((await rpc('lead')).ratings['1'].deduction,4);
+ const yesterday=await one("select ((now() at time zone 'Etc/GMT+2')::date-1)::text v");
+ await add('dm',yesterday);
+ assert.equal((await rpc('lead')).ratings['1'].deduction,6.47);
+ const history=await op('player-search','avr-history');
+ for(const item of history.entries)assert.ok((await op('save-review','avr-undo',{id:item.id})).changed);
+ assert.ok((await op('player-search','avr-history')).entries.every(r=>r.reversed));
+ assert.equal((await rpc('lead')).ratings['1'].deduction,0);
+ await db.exec(`insert into nova_evidence_private.meteorite_results values
+ ('2024-01-06',1,'alliance',1,'NvSP','Nova Sapphire','123456',null,null),
+ ('2024-01-06',1,'player',1,'NvSP','Test','1.1M','1616','1'),
+ ('2024-01-06',2,'player',100,'NvSP','Test','900.1K','1616','1'),
+ ('2024-01-06',2,'player',1,'Other','Test 2','1.5M','1616','2');`);
+ assert.equal((await calc('2024-01-05'))['1'].meteorite,0);
+ assert.equal((await calc('2024-01-06'))['1'].meteorite,3);
+ assert.equal((await calc('2024-01-06'))['2'].meteorite,0);
+ assert.equal((await op('player-search','meteorite')).results.length,2);
+ assert.equal((await op('player-search','meteorite',{playerKey:null})).results.length,4);
+ assert.equal((await op('player-search','meteorite',{staffEmail:'unknown'})).allowed,false);
+ const load=read('backend/meteorite-import.sql');
+ const upload=rows=>db.query(load,['2024-01-13',JSON.stringify(rows)]);
+ const entry={rd:1,rank:1,tag:'NvSP',name:'Nova Sapphire',score:'555000'};
+ await assert.rejects(upload([entry,{...entry,key:'stale',server:'1616'}]));
+ assert.equal((await upload([entry])).rows.length,1);
+ await assert.rejects(upload([entry]));
+ const before=await rpc('lead');
+ await db.exec("update nova_evidence_private.published_scores set score=7200000 where player_key='1';select nova_evidence_private.capture_avr()");
+ const after=await rpc('lead');
+ assert.equal(before.ratings['1'].overall,after.ratings['1'].previous+3);
+ assert.ok(after.ratings['1'].overall>after.ratings['1'].previous);
+ await db.exec("update nova_evidence_private.hub_staff set status='disabled'");
+ assert.deepEqual(await rpc('lead'),{allowed:false});
+ console.log('Roster ratings: private access, historical weighting, zero, absence, Save, donations, Storm, cards and weekly rollover passed.');
+}finally{await db.close();}

@@ -63,6 +63,9 @@ const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recr
 deferSection('recruitment','./recruitment-waitlist.mjs?v=hub-search-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
+deferSection('meteorite','./meteorite.mjs?v=1',module=>module.setupMeteorite({call:hubCall,
+ openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','meteorite')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-meteorite-player-open',{detail:{member}}));}
+}));
 deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.setupCoupons({call:hubCall,
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
@@ -232,6 +235,7 @@ async function show(view,options={}){
  if(view==='contributions')window.dispatchEvent(new Event('nova-contributions-open'));
  if(view==='review')window.dispatchEvent(new Event('nova-review-open'));
  if(view==='winwin')window.dispatchEvent(new CustomEvent('nova-winwin-open',{detail:{pairs}}));
+ if(view==='meteorite')window.dispatchEvent(new Event('nova-meteorite-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains')window.dispatchEvent(new CustomEvent('nova-trains-open',{detail:{tab:options.tab,guide:options.guide}}));
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));

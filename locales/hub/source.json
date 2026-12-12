@@ -741,6 +741,7 @@
   "Alliance": [
     "alliance-guidelines.js",
     "alliance-hub.html",
+    "meteorite.mjs",
     "nova-bounty-review.js",
     "nvsp-roster-refresh.mjs",
     "r4-excel.mjs"
@@ -5797,7 +5798,8 @@
   "Loading…": [
     "alliance-members.mjs",
     "coupon-data.mjs",
-    "coupons-dashboard.mjs"
+    "coupons-dashboard.mjs",
+    "roster-avr.mjs"
   ],
   "Lock a Core seat for ⟦0⟧ in DS Group ⟦1⟧?": [
     "storm-core-roster.js"
@@ -6730,7 +6732,8 @@
     "train-history.js"
   ],
   "No changes": [
-    "passport-editor.mjs"
+    "passport-editor.mjs",
+    "roster-avr.mjs"
   ],
   "No changes to save.": [
     "nova-bounty-review.js",
@@ -6752,6 +6755,7 @@
     "train-dashboard.js"
   ],
   "No confirmed activity yet": [
+    "meteorite.mjs",
     "nova-bounty-review.js"
   ],
   "No contact selected": [
@@ -8114,6 +8118,7 @@
   "Player": [
     "alliance-members.mjs",
     "coupons-dashboard.mjs",
+    "meteorite.mjs",
     "nova-bounty-review.js",
     "player-reports.js",
     "recruitment-waitlist.mjs",
@@ -8725,6 +8730,7 @@
   ],
   "Rank": [
     "alliance-members.mjs",
+    "meteorite.mjs",
     "nova-bounty-review.js",
     "nvsp-roster-refresh.mjs",
     "train-dashboard.js"
@@ -10176,6 +10182,7 @@
   "Saved": [
     "alliance-members.mjs",
     "nova-bounty-review.js",
+    "roster-avr.mjs",
     "squad-history.js",
     "storm-planner.js"
   ],
@@ -10442,6 +10449,7 @@
     "storm-core.js"
   ],
   "Score": [
+    "meteorite.mjs",
     "nova-bounty-review.js",
     "player-vs-dashboard.mjs"
   ],
@@ -12383,7 +12391,8 @@
   ],
   "Try Again": [
     "alliance-hub.js",
-    "member-absences.mjs"
+    "member-absences.mjs",
+    "meteorite.mjs"
   ],
   "Try a different date, theme or filter.": [
     "player-vs-dashboard.mjs"
@@ -12611,7 +12620,8 @@
     "enhanced-name-review.js"
   ],
   "Unchanged": [
-    "nvsp-roster-refresh.mjs"
+    "nvsp-roster-refresh.mjs",
+    "roster-avr.mjs"
   ],
   "Unchecked planning defaults updated:": [
     "season-events.js"
@@ -12623,7 +12633,8 @@
     "train-history.js"
   ],
   "Undo": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "roster-avr.mjs"
   ],
   "Undo completion": [
     "train-attendance.mjs"
@@ -15622,7 +15633,9 @@
     "alliance-hub.html"
   ],
   "Server date": [
-    "battle-planner.mjs"
+    "battle-planner.mjs",
+    "meteorite.mjs",
+    "roster-avr.mjs"
   ],
   "Leave a team time blank to skip that team.": [
     "battle-planner.mjs"
@@ -15691,7 +15704,8 @@
     "battle-planner.mjs"
   ],
   "No results": [
-    "battle-planner.mjs"
+    "battle-planner.mjs",
+    "meteorite.mjs"
   ],
   "Check duplicates and scores.": [
     "battle-planner.mjs"
@@ -15846,5 +15860,133 @@
   ],
   "Unpin": [
     "hub-search.mjs"
+  ],
+  "AVR unavailable": [
+    "alliance-members.mjs"
+  ],
+  "AVR · Lifetime": [
+    "roster-avr.mjs"
+  ],
+  "AVR · Recent": [
+    "roster-avr.mjs"
+  ],
+  "Alliance Value Rating": [
+    "roster-avr.mjs"
+  ],
+  "Alliance Value Rating measures contribution to NvSP on a 0–100 scale. Overall combines 65% recent performance and 35% lifetime performance.": [
+    "roster-avr.mjs"
+  ],
+  "Arrows show the change in overall points since Monday at 00:00 server time. A dash means unchanged. No arrow appears without a previous rating.": [
+    "roster-avr.mjs"
+  ],
+  "Decreased by ⟦0⟧": [
+    "roster-avr.mjs"
+  ],
+  "Each scored event earns 4 points plus 14 × the fraction beaten among the eight closest teammates by current hero power and 4 × the fraction beaten on the whole team. Ties count half.": [
+    "roster-avr.mjs"
+  ],
+  "Earn 40 times the share of recorded Monday–Saturday scores of at least 7.2M. Weekly totals alone cannot establish daily results.": [
+    "roster-avr.mjs"
+  ],
+  "Fewer than three recorded weeks. Missing categories are skipped and the rest share 97 points. Recorded zeros count. Excused dates are skipped. Equal ratings share a rank across the full roster.": [
+    "roster-avr.mjs"
+  ],
+  "How it works": [
+    "alliance-members.mjs"
+  ],
+  "Increased by ⟦0⟧": [
+    "roster-avr.mjs"
+  ],
+  "Loyalty grows daily for 26 weeks from the recorded join date or the earliest verified activity when that date is missing.": [
+    "roster-avr.mjs"
+  ],
+  "Only planned days count. Below 7.2M earns zero. Win earns full credit from 7.2M. Save earns full credit from 7.2M to 7.5M, then declines evenly to zero at 12M.": [
+    "roster-avr.mjs"
+  ],
+  "Recent VS and donations use up to eight recorded weeks each. Weights from newest to oldest are 25, 20, 16, 13, 10, 7, 5 and 4. VS also weights by recorded days. Lifetime includes all eligible records.": [
+    "roster-avr.mjs"
+  ],
+  "Recent uses the last six scored events of each type. Both averages include two neutral results of 13. Missing comparisons get half credit. Benching has no cost.": [
+    "roster-avr.mjs"
+  ],
+  "Storm withdrawals cost 2 and no-shows cost 5. Each repeat of the same kind adds 25% up to 2.5×. The combined deduction is capped at 10.": [
+    "roster-avr.mjs"
+  ],
+  "Weekly donations earn up to 13.5 points at 38,500 and another 1.5 at 57,750. Both increases are linear. Weeks overlapping an absence are excluded.": [
+    "roster-avr.mjs"
+  ],
+  "Meteorite uses the best NvSP rank per event. The bonus falls evenly from 3 for first to 0.5 for 100th. Recent weights the last three finishes 5, 3 and 2. Lifetime averages all finishes. Missing events have no effect.": [
+    "roster-avr.mjs"
+  ],
+  "Ignoring an R4/R5 announcement or direct message costs 2 points. Repeats are tracked separately for each type. Adding an entry applies it immediately.": [
+    "roster-avr.mjs"
+  ],
+  "Poor hive positioning costs 1 point, a missed Buster shield 3, leaving a war position 5 and ignoring war orders 8.": [
+    "roster-avr.mjs"
+  ],
+  "Deductions decrease gradually to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays. The same rules apply to manual penalties.": [
+    "roster-avr.mjs"
+  ],
+  "Ignored R4/R5 announcement": [
+    "roster-avr.mjs"
+  ],
+  "Ignored R4/R5 direct message": [
+    "roster-avr.mjs"
+  ],
+  "No shield on Buster Day": [
+    "roster-avr.mjs"
+  ],
+  "Incorrect hive position": [
+    "roster-avr.mjs"
+  ],
+  "Left war position": [
+    "roster-avr.mjs"
+  ],
+  "Ignored war orders": [
+    "roster-avr.mjs"
+  ],
+  "Penalties": [
+    "roster-avr.mjs"
+  ],
+  "Add penalty": [
+    "roster-avr.mjs"
+  ],
+  "One entry per type and server date. Adding applies the penalty immediately. Storm penalties are managed in Canyon/Desert Storm.": [
+    "roster-avr.mjs"
+  ],
+  "Reversed": [
+    "roster-avr.mjs"
+  ],
+  "Check the server date and try again.": [
+    "roster-avr.mjs"
+  ],
+  "Meteorite": [
+    "hub-navigation.mjs",
+    "meteorite.mjs",
+    "nova-bounty-review.js"
+  ],
+  "Meteorite Iron War": [
+    "meteorite.mjs"
+  ],
+  "Alliance standings": [
+    "meteorite.mjs"
+  ],
+  "Individual standings": [
+    "meteorite.mjs"
+  ],
+  "Search players or alliances": [
+    "meteorite.mjs"
+  ],
+  "Ranks missing from the upload": [
+    "meteorite.mjs"
+  ],
+  "Scores use the precision shown in game. Select a linked name to open its profile.": [
+    "meteorite.mjs"
+  ],
+  "Round 1": [
+    "meteorite.mjs"
+  ],
+  "Round 2": [
+    "meteorite.mjs"
   ]
 }
