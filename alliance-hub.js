@@ -31,7 +31,7 @@ function registerFeature(view,exportName,load){
  }));
 }
 registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=portal-theme-1'));
-registerFeature('pvp','setupPvpEvents',()=>import('./pvp-events-beta.mjs?v=nvsp-1'));
+registerFeature('pvp','setupPvpEvents',()=>import('./pvp-events-beta.mjs?v=pvp-profile-1'));
 registerFeature('hive','setupHive',()=>import('./hive-planner.mjs?v=1'));
 registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=portal-theme-1'));
 registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'));
@@ -87,6 +87,7 @@ function setStatus(message,error=false){const node=$('hub-admin-status');node.te
 function signInUrl(){return './sign-in.html?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);}
 function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-in';box.innerHTML='<h1>Welcome to the Alliance Hub</h1><p>Sign in with your leadership username and password, or Google account.</p><a class="hub-sign-in-button">Sign in to Alliance Hub →</a><small>You’ll return to this page after signing in.</small>';box.querySelector('a').href=signInUrl();$('hub-identity').textContent='Not signed in';$('hub-role-name').textContent='Sign-in required';nav.forEach(button=>button.hidden=true);}
 let viewRequest=0;
+window.addEventListener('nova-pvp-open',({detail})=>show('pvp',{pvpTarget:detail}));
 async function show(view,options={}){
  const request=++viewRequest;
  const shared=/^pvp\/view\/[a-zA-Z0-9_-]{1,100}$/.test(view)?view:'';
@@ -102,6 +103,7 @@ async function show(view,options={}){
   catch(error){if(request!==viewRequest)return;const root=sections.find(section=>section.dataset.section===view);root.replaceChildren();const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Could not open this section. '+error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Try Again';retry.onclick=()=>show(view);root.append(message,retry);return;}
  }
 
+ if(view==='pvp'&&options.pvpTarget)window.dispatchEvent(new CustomEvent('nova-pvp-target',{detail:options.pvpTarget}));
  const recordsView=['records','roster','vs','donations','admin'].includes(view);
  if(existingFeatures.has(view)||recordsView){
   if(!await ensureExisting(recordsView?'records':view,recordsView&&view!=='admin'?'records':view)||request!==viewRequest)return;
@@ -122,6 +124,13 @@ async function show(view,options={}){
  if(view==='events'||view==='announcements')loadContent();
 }
 nav.forEach(button=>button.onclick=()=>show(button.dataset.hubView));
+$('hub-panel').onclick=()=>{
+ const hidden=document.body.classList.toggle('hub-panel-hidden');
+ const button=$('hub-panel'),label=hidden?'Show sidebar':'Hide sidebar';
+ button.setAttribute('aria-expanded',String(!hidden));
+ button.setAttribute('aria-label',label);button.title=label;
+ if(!hidden&&matchMedia('(max-width:620px)').matches)$('hub-sidebar').scrollIntoView({block:'start'});
+};
 $('hub-collapse').onclick=()=>{const collapsed=document.body.classList.toggle('hub-collapsed');$('hub-collapse').setAttribute('aria-expanded',String(!collapsed));$('hub-collapse').setAttribute('aria-label',collapsed?'Expand Sidebar':'Collapse Sidebar');$('hub-collapse').title=collapsed?'Expand Sidebar':'Collapse Sidebar';};
 
 function staffRow(item){

@@ -1,0 +1,63 @@
+/* The signed-in hub supplies these tokens. Keep the published dark planner untouched. */
+:root[data-hub-theme=light] {
+ color-scheme:light;
+ --ground:var(--portal-rail);--ground-2:var(--portal-surface);--stage:var(--portal-canvas);
+ --panel:var(--portal-surface);--panel-2:var(--portal-selected);
+ --plate:var(--portal-surface);--plate-hi:var(--portal-surface);
+ --line:var(--portal-border);--line-strong:var(--portal-control-border);
+ --text:var(--portal-text);--text-2:var(--portal-muted);--text-3:var(--portal-muted);
+ --start:var(--portal-accent);--sub:var(--portal-success);
+ --start-ink:var(--portal-on-primary);--sub-ink:var(--portal-on-primary);
+ --out:var(--portal-muted);--prio:var(--portal-warning);--ban:var(--portal-danger);
+ --brand-a:var(--start);--brand-b:var(--sub);
+ --accent:var(--start);--bg:var(--panel);--muted:var(--text-2);--border:var(--line);
+ --shadow-rest:0 2px 8px color-mix(in srgb,var(--portal-shadow) 9%,transparent);
+ --shadow-lift:0 14px 36px -12px color-mix(in srgb,var(--portal-shadow) 32%,transparent);
+ & body {background:radial-gradient(ellipse at 50% 0,var(--portal-selected),transparent 480px),var(--ground);}
+ & ::selection {color:var(--start-ink);background:var(--start);}
+ & :focus-visible {outline:2px solid var(--start);outline-offset:2px;}
+ & :is(.topbar,.tabbar) {background:color-mix(in srgb,var(--panel) 95%,transparent);}
+ & .btn-primary {color:var(--start-ink);background:linear-gradient(105deg,var(--start),var(--sub));box-shadow:var(--shadow-rest);}
+ & .btn-primary:hover {background:var(--start);box-shadow:var(--shadow-lift);}
+ & :is(.btn-danger-solid,.btn-danger-solid:hover,.nav-alert) {background:var(--ban);color:var(--start-ink);}
+ & .dialog-backdrop {background:var(--portal-backdrop);}
+ & :is(.tone-warn,.backup-last.is-old,.pq-score svg,.log-fixed h3) {color:var(--prio);}
+ & .tone-info {color:var(--portal-purple);}
+ & :is(.tone-fixed,.tone-flex,.board-banner,.slot-no) {color:var(--start);background:var(--portal-selected);}
+ & .slot[data-lane=sub] .slot-no {color:var(--sub);background:var(--portal-success-surface);}
+ & .slot-empty {background:var(--ground-2);}
+ & :is(.stage,.draft-intro) {background:radial-gradient(ellipse at 50% 0,var(--portal-selected),transparent 60%),var(--stage);}
+ & :is(.plate-face,.pcard-face,.pcard-face.back,.plate-face.back) {background:var(--panel);box-shadow:var(--shadow-rest);border:1px solid var(--line);}
+ & :is(.plate-face.back,.pcard-face.back) {background:var(--portal-selected);}
+ & :is(.plate.is-noshow .plate-face,.pcard.is-banned .pcard-face.front) {background:var(--portal-danger-surface);}
+ & :is(.plate.is-withdrew .plate-face,.pcard.is-withdrew .pcard-face.front) {background:var(--portal-warning-surface);}
+ & .reveal {background:linear-gradient(105deg,var(--portal-selected),var(--panel));}
+ & .reveal-no {color:var(--start);}
+ & :is(.strength,.pcard-date,.pcard-stats>div,.ns-rates,.team-card,.setup-tile,.fair-ex,.att-row,.audit-summary,
+  .id-row,.match-scores,.time-switch,.bf-head,.bf-zone,.ri2-diff-row) {background:var(--portal-raised);}
+ & :is(.pcard-stats>.hl dd,.pcard-date.hl dd,.pcard-sortval.hl b,.log-added h3) {color:var(--sub);}
+ & .log-changed h3 {color:var(--start);}
+ & :is(.back-ban,.hist-pill.k-out,.hist-pill.k-banned,.ns-ban,.log-removed h3) {color:var(--ban);}
+ & :is(.hist-pill.k-noShow,.scorer-rank.top1,.ms-rank.top1,.pcard-flag.flag-ban,.pcard-flag.flag-withdrew,
+  .phase-step.is-current .phase-dot,.prio-pill.is-sure,.swap-btn b) {color:var(--start-ink);}
+ /* Labels on the map sit on dark translucent chips over the original artwork. */
+ & :is(.map-stage,.map-drag-ghost,.name-chip,.subs-box,.bld-count,.map-text-input,.map-plus,.map-drop-preview) {
+  --ground:#050a18;--ground-2:#081127;--panel:#0e1f4a;--panel-2:#13296a;
+  --text:#eaf2ff;--text-2:#a9bde3;--text-3:#a9bde3;--start:#3ed6f2;--start-ink:#03222b;
+  --sub:#a3e86a;--sub-ink:#13280a;--prio:#ffbb4d;--ban:#ff6272;color:var(--text);
+ }
+}
+
+/* Both themes. On small boards the existing Pool / Board control stays in charge. */
+.roster-toggle[aria-expanded=false] svg {transform:scaleX(-1)}
+.planner.players-hidden {grid-template-columns:minmax(0,1fr)}
+.planner.players-hidden>.planner-side {display:none}
+@media(width>1100px){
+ .draft.players-hidden {grid-template-columns:minmax(0,1fr)}
+ .draft.players-hidden>.pool {display:none}
+}
+@media(width<=1100px){.roster-toggle.board-toggle {display:none}}
+:root[data-hub-theme=light] .planner-side .name-chip {
+ background:var(--portal-selected);color:var(--portal-accent);box-shadow:none;
+ --text:var(--portal-text);--text-2:var(--portal-muted);--text-3:var(--portal-muted);
+}

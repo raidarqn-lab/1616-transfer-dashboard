@@ -10,6 +10,8 @@ const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const folder=new URL('../vendor/nvsp/',import.meta.url);
 test('only one PvP destination and both previous shortcuts redirect to the same board',()=>{
  const shell=read('alliance-hub.html'),hub=read('alliance-hub.js');
+ assert.ok(shell.includes('aria-label="Canyon/Desert Storm"'));
+ assert.ok(read('hub-navigation.mjs').includes("pvp:['Canyon/Desert Storm'"));
  assert.equal(shell.match(/data-hub-view="pvp"/g).length,1);
  assert.doesNotMatch(shell,/data-hub-view="(battles|storm)"/);
  assert.match(hub,/view==='storm'\|\|view==='battles'/);
@@ -57,4 +59,82 @@ test('offline supplement only carries game fields and requires exact event agree
  const src=JSON.parse(Buffer.from(sql.match(/decode\('([^']+)'/)[1],'base64'));
  assert.deepEqual(src.players['123'],{heroPower:51});assert.deepEqual(src.audit,[]);
  assert.match(sql,/doc\.events<>source/);assert.match(sql,/doc\.revision<>1/);
+});
+
+import {profileRoute} from '../pvp-events-beta.mjs';
+import {profileReader,summary} from '../player-pvp.mjs';
+import {runInNewContext} from 'node:vm';
+test('profile scores include recorded zero and exclude missing, overlapping and unfinished records',()=>{
+ const done={status:'done'};
+ assert.deepEqual(summary([{...done,score:0,presence:'attended'},{...done,score:321},
+  {...done,presence:'noShow',score:null},{...done,presence:'withdrew'},
+  {...done,presence:'attended',score:999,conflict:true},{status:'planning',score:123}]),
+  {attended:1,absent:1,scored:2,average:161,best:321});
+ assert.equal(summary([done]).average,null);
+ assert.equal(summary([{...done,score:0}]).best,0);
+});
+test('overview and tab share one request per player, allow retry and refresh, and link to local routes only',async()=>{
+ let requests=0;
+ const read=profileReader(async input=>{
+  assert.deepEqual(input,{action:'hub-content-list',kind:'nvsp-player',playerKey:'fixture'});
+  if(++requests===1)return [];
+  return {uid:'123',events:[]};
+ },'fixture');
+ await assert.rejects(read());
+ await Promise.all([read(),read()]);assert.equal(requests,2);
+ await read(true);assert.equal(requests,3);
+ assert.equal(profileRoute({player:'123'}),'#/player/123');
+ assert.equal(profileRoute({event:'cs-2'}),'#/board/cs-2');
+ assert.equal(profileRoute({player:'../../admin'}),null);
+});
+test('frame inherits the hub theme and palette before paint and follows changes in place',()=>{
+ const root={dataset:{},style:{setProperty(k,v){this[k]=v;}}},host={dataset:{hubTheme:'light'}};
+ const palette=Object.assign(['--portal-text','--other'],{getPropertyValue:()=>host.dataset.hubTheme});
+ const parent={location:{origin:'https://portal.example'},document:{documentElement:host},getComputedStyle:()=>palette,
+  addEventListener(key,fn){this[key]=fn;},removeEventListener(key){delete this[key];}};
+ const window={addEventListener(k,fn){this[k]=fn;}};
+ runInNewContext(read('vendor/nvsp/theme.js'),{parent,location:parent.location,window,document:{documentElement:root}});
+ assert.equal(root.dataset.hubTheme,'light');
+ assert.equal(root.style['--portal-text'],'light');assert.equal(root.style['--other'],undefined);
+ host.dataset.hubTheme='dark';parent['nova-theme-change']();
+ assert.equal(root.dataset.hubTheme,'dark');
+ window.pagehide({persisted:false});assert.equal(parent['nova-theme-change'],undefined);
+ assert.match(read('vendor/nvsp/index.html'),/theme\.js[\s\S]+light\.css[\s\S]+index-.*\.js/);
+});
+
+import {ar} from '../vendor/nvsp/ar.mjs';
+test('every planner language has the full English key set and preserves template fields',()=>{
+ const dictionary=prefix=>{
+  const file=readdirSync(folder).find(f=>f.startsWith(prefix+'-')&&f.endsWith('.js'));
+  const source=read('vendor/nvsp/'+file);
+  const catalog=prefix==='dates'?source.slice(source.indexOf('var _={"app.name"'),source.indexOf('},v=`modulepreload`')):source;
+  const entries=catalog.matchAll(/"([\w.-]+)":`((?:\\.|[^`])*)`/g);
+  return Object.fromEntries(Array.from(entries,([,key,value])=>[key,value]));
+ };
+ const en=dictionary('dates'),keys=Object.keys(en);
+ assert.ok(keys.length>=1147);
+ const fields=value=>[...new Set(value.match(/\{\w+\}/g))].sort();
+ for(const code of ['de','es','fr','pt-BR','ko','vi','ar']){
+  const dict=code==='ar'?ar:dictionary(code);
+  for(const key of keys){
+   assert.ok(dict[key]?.trim(),code+' missing '+key);
+   assert.deepEqual(fields(dict[key]),fields(en[key]),code+' '+key);
+  }
+ }
+});
+
+import {createHash} from 'node:crypto';
+test('planner code and recognition assets are local and pinned independently of Beta',()=>{
+ const csp=read('vendor/nvsp/index.html');
+ assert.match(csp,/script-src 'self' 'wasm-unsafe-eval';/);
+ assert.match(csp,/connect-src 'self' https:\/\/lwservers\.com data: blob:;/);
+ const client=read('vendor/nvsp/src-CohbRWDK.js');
+ assert.doesNotMatch(client,/cdn\.jsdelivr\.net/);
+ assert.match(client,/workerPath:new URL\("\.\/worker\.min\.js",import\.meta\.url\)/);
+ const assets=JSON.parse(read('vendor/nvsp/ocr-assets.json'));
+ for(const filename of ['worker.min.js',...['eng','kor','chi_sim','vie'].map(x=>x+'.traineddata.gz'),
+  ...['','-simd','-relaxedsimd'].map(x=>'tesseract-core'+x+'-lstm.wasm.js')]){
+  const hash=createHash('sha256').update(readFileSync(new URL(filename,folder))).digest('hex');
+  assert.equal(hash,assets[filename].sha256);
+ }
 });

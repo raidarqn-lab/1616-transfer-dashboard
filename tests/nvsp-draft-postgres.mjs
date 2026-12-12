@@ -39,6 +39,32 @@ await assert.rejects(run({revision:2,patch:{events:{first:{id:'wrong'}}}},true),
 assert.equal((await run()).revision,2);
 await db.exec(migration);
 assert.equal((await run()).settings.fixedTopN,8);
+const profileMigration=readFileSync(new URL('../supabase/migrations/20261212063000_nvsp_player_profile.sql',import.meta.url),'utf8');
+await db.exec(profileMigration);
+await db.exec(profileMigration);
+const profile={kind:'nvsp-player',playerKey:'fixture'};
+await assert.rejects(run({...profile,staffEmail:'other'}),/Access denied/);
+assert.deepEqual(await run({...profile,playerKey:'missing'}),{uid:null,events:[]});
+assert.equal((await run({...profile,staffEmail:'reader'})).uid,'123');
+assert.deepEqual(await run({kind:'event'}),{old:true});
+const match={...event,date:'2026-12-04',times:{A:'15:00'},teamIds:['A'],teams:{A:{start:['123'],sub:[]}},
+ attended:['123'],scores:{A:{123:0,456:999}},results:{A:{outcome:'win'}},absences:{456:{note:'private'}}};
+const pending={...match,id:'next',date:'2026-12-11',status:'planning',teams:{A:{sub:['123']}},attended:[],scores:{},results:{}};
+const overlap={...match,id:'other',registrations:{},teams:{},attended:[],scores:{}};
+await db.exec('begin');
+await db.query("update nova_evidence_private.pvp_workspace set events=$1",[JSON.stringify({first:match,other:overlap,next:pending})]);
+const report=await run(profile);
+assert.equal(report.events.length,2);assert.equal(report.events[0].lane,'sub');
+assert.deepEqual(report.events[1],{id:'first',date:match.date,time:'15:00',mode:'desert',status:'done',conflict:true,
+ team:'A',lane:'start',place:'fh1',score:0,outcome:'win',presence:'attended'});
+assert.doesNotMatch(JSON.stringify(report),/456|private|999/);
+await db.exec(`update transfer_private.portal_records set payload='{"sourceUid":"alias"}';
+ update nova_evidence_private.pvp_workspace set players='{"123":{"altUids":["alias"]}}',
+ events=jsonb_set(events,'{other,excluded}','true')`);
+assert.equal((await run(profile)).uid,'123');assert.equal((await run(profile)).events[1].conflict,false);
+await db.exec(`update nova_evidence_private.pvp_workspace set players=players||'{"456":{"altUids":["alias"]}}'::jsonb`);
+assert.equal((await run(profile)).uid,null);
+await db.exec('rollback');
 assert.equal((await run({revision:2,patch:{events:{first:null}}},true)).revision,3);
 assert.deepEqual((await run()).events,{});
 await db.close();
