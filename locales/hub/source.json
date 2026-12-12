@@ -15918,25 +15918,10 @@
   "Meteorite uses the best NvSP rank per event. The bonus falls evenly from 3 for first to 0.5 for 100th. Recent weights the last three finishes 5, 3 and 2. Lifetime averages all finishes. Missing events have no effect.": [
     "roster-avr.mjs"
   ],
-  "Ignoring an R4/R5 announcement or direct message costs 2 points. Repeats are tracked separately for each type. Adding an entry applies it immediately.": [
-    "roster-avr.mjs"
-  ],
   "Poor hive positioning costs 1 point, a missed Buster shield 3, leaving a war position 5 and ignoring war orders 8.": [
     "roster-avr.mjs"
   ],
   "Deductions decrease gradually to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays. The same rules apply to manual penalties.": [
-    "roster-avr.mjs"
-  ],
-  "Ignored R4/R5 announcement": [
-    "roster-avr.mjs"
-  ],
-  "Ignored R4/R5 direct message": [
-    "roster-avr.mjs"
-  ],
-  "No shield on Buster Day": [
-    "roster-avr.mjs"
-  ],
-  "Incorrect hive position": [
     "roster-avr.mjs"
   ],
   "Left war position": [
@@ -15988,5 +15973,65 @@
   ],
   "Round 2": [
     "meteorite.mjs"
+  ],
+  "Dig or drone launch during MG, DS or another scheduled event": [
+    "roster-avr.mjs"
+  ],
+  "Avoidable alliance troop losses": [
+    "roster-avr.mjs"
+  ],
+  "Non-aggression pact (NAP) violation": [
+    "roster-avr.mjs"
+  ],
+  "No response to an R4/R5 announcement": [
+    "roster-avr.mjs"
+  ],
+  "No response to an alliance marker": [
+    "roster-avr.mjs"
+  ],
+  "No response to an R4/R5 direct message": [
+    "roster-avr.mjs"
+  ],
+  "Unshielded on Buster Day": [
+    "roster-avr.mjs"
+  ],
+  "Incorrect base placement in the hive": [
+    "roster-avr.mjs"
+  ],
+  "Missed seasonal hive relocation": [
+    "roster-avr.mjs"
+  ],
+  "Gap left in the seasonal hive defenses": [
+    "roster-avr.mjs"
+  ],
+  "Below the daily VS minimum (7.2M)": [
+    "roster-avr.mjs"
+  ],
+  "Below the weekly donation minimum (38,500)": [
+    "roster-avr.mjs"
+  ],
+  "Desert Storm no-show": [
+    "roster-avr.mjs"
+  ],
+  "Canyon Storm no-show": [
+    "roster-avr.mjs"
+  ],
+  "Late Desert Storm withdrawal": [
+    "roster-avr.mjs"
+  ],
+  "Late Canyon Storm withdrawal": [
+    "roster-avr.mjs"
+  ],
+  "Manual penalties start at 2 points each unless listed below. Repeats are counted separately for each category.": [
+    "roster-avr.mjs"
+  ],
+  "For example, starting a zombie boss or general you cannot defeat without warning the alliance first.": [
+    "roster-avr.mjs"
+  ],
+  "Automatic entries already affect the rating. Correct them at the source to avoid a second deduction.": [
+    "roster-avr.mjs"
+  ],
+  "Automatic": [
+    "roster-avr.mjs"
   ]
 }

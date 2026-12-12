@@ -64,14 +64,16 @@ try{
  assert.equal((await add('dm',today,{staffEmail:'helper'})).allowed,false);
  assert.equal((await add('dm',today)).changed,true);
  assert.equal((await add('dm',today)).changed,false);
- const second=await add('announcement',today);assert.equal(second.entries.length,2);
+ const second=await add('announcement',today);assert.equal(second.entries.filter(item=>!item.automatic).length,2);
  assert.equal((await rpc('lead')).ratings['1'].deduction,4);
  const yesterday=await one("select ((now() at time zone 'Etc/GMT+2')::date-1)::text v");
  await add('dm',yesterday);
  assert.equal((await rpc('lead')).ratings['1'].deduction,6.47);
  const history=await op('player-search','avr-history');
- for(const item of history.entries)assert.ok((await op('save-review','avr-undo',{id:item.id})).changed);
- assert.ok((await op('player-search','avr-history')).entries.every(r=>r.reversed));
+ assert.ok(history.entries.some(item=>item.automatic&&item.category==='vs'&&item.value===0));
+ assert.ok((await op('player-search','avr-history',{playerKey:'6'})).entries.some(item=>item.category==='canyon-absent'));
+ for(const item of history.entries.filter(item=>!item.automatic))assert.ok((await op('save-review','avr-undo',{id:item.id})).changed);
+ assert.ok((await op('player-search','avr-history')).entries.every(r=>r.automatic||r.reversed));
  assert.equal((await rpc('lead')).ratings['1'].deduction,0);
  await db.exec(`insert into nova_evidence_private.meteorite_results values
  ('2024-01-06',1,'alliance',1,'NvSP','Nova Sapphire','123456',null,null),

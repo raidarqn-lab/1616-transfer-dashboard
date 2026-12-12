@@ -19,7 +19,7 @@ create table if not exists nova_evidence_private.meteorite_results(
 create index if not exists meteorite_player_history on nova_evidence_private.meteorite_results(player_key,event_day desc) where player_key is not null;
 create table if not exists nova_evidence_private.avr_incidents(
  id uuid primary key default gen_random_uuid(),player_key text not null,day date not null,
- category text not null check(category in ('announcement','dm','shield','position','abandon','orders')),
+ category text not null check(category in ('announcement','dm','shield','position','abandon','orders','event','loss','nap','marker','relocation','gap')),
  recorded_by text not null,created_at timestamptz not null default now(),
  reversed_by text,reversed_at timestamptz
 );
@@ -30,7 +30,7 @@ alter table nova_evidence_private.avr_incidents enable row level security;
 revoke all on nova_evidence_private.meteorite_results,nova_evidence_private.avr_incidents from public,anon,authenticated;
 
 -- One set-based calculation for both live ratings and the weekly checkpoint.
-create or replace function nova_evidence_private.calculate_avr(today date) returns jsonb
+create or replace function nova_evidence_private.calculate_avr(today date, history_for text default null) returns jsonb
 language sql stable security invoker set search_path='' as $$
  with members as materialized (
   select key, nullif(payload->>'sourceUid','') uid,
@@ -104,11 +104,19 @@ language sql stable security invoker set search_path='' as $$
  ), games as (
   select *,row_number() over(partition by k,mode order by d desc,id) seq from performance
  ), cards as (
-  select i.k,v.d,v.id,case when v.e->'noShows' ? i.uid or v.e->'absences'->i.uid->>'kind'='noShow'
+  select i.k,v.d,v.id,v.mode,case when v.e->'noShows' ? i.uid or v.e->'absences'->i.uid->>'kind'='noShow'
     then 5 else 2 end cost
-  from (select distinct on(id) id,e,d from valid order by id) v cross join identities i
+  from (select distinct on(id) id,e,d,mode from valid order by id) v cross join identities i
   where (v.e->'noShows' ? i.uid or v.e->'absences'->i.uid->>'kind' in ('noShow','withdrew'))
     and not exists(select from away a where a.k=i.k and v.d between a.d1 and a.d2)
+ ), automatic as (
+  -- Reuse the exact filters used by the rating. Shortfalls are recorded here
+  -- for explanation only. They already reduce the VS and donation components.
+  select d,case when metric='vs' then 'vs' else 'donations' end category,v
+   from scores where k=history_for and ((metric='vs' and v<7200000) or (metric='donations' and v<38500))
+  union all
+  select d,mode||case when cost=5 then '-absent' else '-withdrawn' end,null::numeric
+   from cards where k=history_for
  ), ledger as (
   select k,d,id,cost,'storm-'||cost category from cards
   union all
@@ -159,11 +167,14 @@ language sql stable security invoker set search_path='' as $$
   from components c join members m on m.key=c.k join activity a on a.k=c.k left join deductions dx on dx.k=c.k left join bonuses bn on bn.k=c.k
   where coalesce(vs,donations,storm) is not null
  )
- select coalesce(jsonb_object_agg(r.k,
+ select case when history_for is not null then (
+  select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('day',d,'category',category,'value',v,'automatic',true))
+   order by d desc,category),'[]') from automatic
+ ) else (select coalesce(jsonb_object_agg(r.k,
    jsonb_build_object('overall',round(r.value*0.65+l.value*0.35,1),'recent',r.value,'lifetime',l.value,'weeks',r.weeks,'deduction',round(r.penalty,2),'meteorite',round(r.bonus,2))),'{}')
- from totals r join totals l using(k) where r.recent and not l.recent;
+ from totals r join totals l using(k) where r.recent and not l.recent) end;
 $$;
-revoke all on function nova_evidence_private.calculate_avr(date) from public,anon,authenticated;
+revoke all on function nova_evidence_private.calculate_avr(date,text) from public,anon,authenticated;
 
 -- Monday midnight game time. Keep the closing value immutable even if scores
 -- are corrected afterwards. Seed the first comparison from dated history.
@@ -235,7 +246,7 @@ begin
  select coalesce(jsonb_agg(jsonb_build_object('id',id,'day',day,'category',category,'reversed',reversed_at is not null)
    order by day desc,created_at desc),'[]') into entries
  from nova_evidence_private.avr_incidents where player_key=k;
- return jsonb_build_object('allowed',true,'entries',entries,'today',today,'changed',changed);
+ return jsonb_build_object('allowed',true,'entries',entries||nova_evidence_private.calculate_avr(today,k),'today',today,'changed',changed);
 end $$;
 revoke all on function nova_evidence_private.avr_ledger(jsonb) from public,anon,authenticated;
 

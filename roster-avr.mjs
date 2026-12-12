@@ -30,7 +30,7 @@ const guide=[
  ['6 + 6','Recent uses the last six scored events of each type. Both averages include two neutral results of 13. Missing comparisons get half credit. Benching has no cost.'],
  ['+3','Loyalty grows daily for 26 weeks from the recorded join date or the earliest verified activity when that date is missing.'],
  ['+0.5 – 3','Meteorite uses the best NvSP rank per event. The bonus falls evenly from 3 for first to 0.5 for 100th. Recent weights the last three finishes 5, 3 and 2. Lifetime averages all finishes. Missing events have no effect.'],
- ['−2','Ignoring an R4/R5 announcement or direct message costs 2 points. Repeats are tracked separately for each type. Adding an entry applies it immediately.'],
+ ['−2','Manual penalties start at 2 points each unless listed below. Repeats are counted separately for each category.'],
  ['−1 – 8','Poor hive positioning costs 1 point, a missed Buster shield 3, leaving a war position 5 and ignoring war orders 8.'],
  ['−10','Storm withdrawals cost 2 and no-shows cost 5. Each repeat of the same kind adds 25% up to 2.5×. The combined deduction is capped at 10.'],
  ['100% → 5%','Deductions decrease gradually to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays. The same rules apply to manual penalties.']
@@ -79,9 +79,19 @@ export function paintRating(el,cell,member,rating,field,actions){
 }
 
 const categories={
-  announcement:'Ignored R4/R5 announcement',dm:'Ignored R4/R5 direct message',
-  shield:'No shield on Buster Day',position:'Incorrect hive position',
+  event:'Dig or drone launch during MG, DS or another scheduled event',
+  loss:'Avoidable alliance troop losses',
+  nap:'Non-aggression pact (NAP) violation',
+  announcement:'No response to an R4/R5 announcement',marker:'No response to an alliance marker',
+  dm:'No response to an R4/R5 direct message',
+  shield:'Unshielded on Buster Day',position:'Incorrect base placement in the hive',
+  relocation:'Missed seasonal hive relocation',gap:'Gap left in the seasonal hive defenses',
   abandon:'Left war position',orders:'Ignored war orders'
+};
+const automatic={
+  vs:'Below the daily VS minimum (7.2M)',donations:'Below the weekly donation minimum (38,500)',
+  'desert-absent':'Desert Storm no-show','canyon-absent':'Canyon Storm no-show',
+  'desert-withdrawn':'Late Desert Storm withdrawal','canyon-withdrawn':'Late Canyon Storm withdrawal'
 };
 function mountLedger(el,dialog,member,{call,refresh},rating){
   const summary=el('p'),details=el('details'),form=el('form'),category=el('select'),date=el('input');
@@ -103,7 +113,14 @@ function mountLedger(el,dialog,member,{call,refresh},rating){
   date.type='date';date.required=true;date.setAttribute('aria-label','Server date');
   status.setAttribute('role','status');submit.type='submit';form.append(category,date,submit);
   const hint=el('p','One entry per type and server date. Adding applies the penalty immediately. Storm penalties are managed in Canyon/Desert Storm.');
-  details.append(hint,form,status,list);dialog.append(summary,details);
+  const guidance=el('p');
+  category.onchange=()=>{
+    guidance.textContent=category.value==='loss'?'For example, starting a zombie boss or general you cannot defeat without warning the alliance first.':'';
+    guidance.hidden=!guidance.textContent;
+  };
+  category.onchange();
+  const autoHint=el('p','Automatic entries already affect the rating. Correct them at the source to avoid a second deduction.');
+  details.append(hint,form,guidance,status,autoHint,list);dialog.append(summary,details);
   let busy=false,loaded=false;
   async function request(operation,fields={}){
     if(busy)return;
@@ -115,10 +132,14 @@ function mountLedger(el,dialog,member,{call,refresh},rating){
       if(!data.allowed||!data.entries)throw Error();
       date.max=data.today;if(!date.value)date.value=data.today;
       list.replaceChildren();loaded=true;form.hidden=false;
-      for(const entry of data.entries){
+      for(const entry of data.entries.sort((a,b)=>b.day.localeCompare(a.day))){
         const row=el('div'),undo=el('button','Undo');row.className='avr-entry';
         undo.type='button';undo.onclick=()=>request('avr-undo',{id:entry.id});
-        row.append(el('time',entry.day),el('span',categories[entry.category]),entry.reversed?el('small','Reversed'):undo);
+        row.append(el('time',entry.day),el('span',categories[entry.category]||automatic[entry.category]));
+        if(entry.automatic){
+          if(entry.value!=null)row.append(el('b',Number(entry.value).toLocaleString()));
+          row.append(el('small','Automatic'));
+        }else row.append(entry.reversed?el('small','Reversed'):undo);
         list.append(row);
       }
       status.textContent=writing?(data.changed?'Saved':'No changes'):'';
