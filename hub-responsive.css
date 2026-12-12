@@ -49,9 +49,22 @@ html[dir=rtl] #hub-panel[aria-expanded=false] svg {transform:none}
 }
 
 /* One sidebar destination, with a separate current page inside the season workspace. */
+.rail [data-hub-group="season-data"]:has(#hub-season-short:not([hidden])) svg{display:none}
+#hub-season-short:not([hidden]),#hub-season-label,.player-season-label{
+ display:inline-flex;align-items:center;justify-content:center;
+ background:var(--portal-warning-surface);color:var(--portal-warning);
+ font-weight:750;line-height:1.25;text-align:center;border-radius:7px;
+}
+#hub-season-short:not([hidden]){
+ flex:none;padding:4px;min-width:24px;box-sizing:border-box;font-size:11px;
+ border:1px solid currentColor;
+}
+#hub-season-label{font-size:14px;max-width:16em;padding:6px 16px;overflow-wrap:anywhere}
+.player-season-label{margin-block:12px 4px;padding:5px 10px;font-size:13px}
+.player-season-totals tbody td:first-child{color:var(--portal-accent);font-weight:750;white-space:nowrap}
 #hub-season-nav[hidden]{display:none}
 #hub-season-nav:not([hidden]){
- display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;
+ display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:stretch;
  gap:4px;width:100%;box-sizing:border-box;margin:0 0 16px;padding:4px;
  background:var(--portal-raised);border:1px solid var(--portal-border);border-radius:12px;
 }
@@ -72,6 +85,8 @@ html[dir=rtl] #hub-panel[aria-expanded=false] svg {transform:none}
  #hub-season-nav button{transition:color 130ms ease,background-color 130ms ease}
 }
 @media(max-width:900px){
+ #hub-season-nav:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #hub-season-label{grid-column:1/-1;max-width:none;padding:5px 10px;font-size:13px}
  #hub-season-nav button{min-height:46px;padding:7px 4px;font-size:12px}
  #hub-season-nav svg{display:none}
 }

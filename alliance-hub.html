@@ -14,6 +14,8 @@
   "imports": {
     "./storm-profile.js?v=portal-i18n-1": "./storm-profile.js?v=pvp-profile-1",
     "./r4-role-links.mjs?v=1": "./r4-role-links.mjs?v=nvsp-1",
+    "./season-events.js?v=portal-theme-1": "./season-events.js?v=season-context-1",
+    "./season-contributions.js?v=season-tabs-20261206": "./season-contributions.js?v=season-context-1",
     "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=season-data-1",
     "./player-reports.js?v=away-dropdowns-20261206": "./player-reports.js?v=donations-weekly-1",
     "./score-workspace.mjs?v=portal-i18n-1": "./score-workspace.mjs?v=donations-weekly-1",
@@ -50,12 +52,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=14"></script>
+  <script type="module" src="./hub-i18n.js?v=15"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=vs-impact-2">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=season-data-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=season-context-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -85,7 +87,7 @@
 <link rel="stylesheet" data-hub-style="trains" data-href="train-dashboard.css?v=train-icons-1">
 <link rel="stylesheet" data-hub-style="pvp" data-href="./pvp-events-beta.css?v=nvsp-1">
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
-<link rel="stylesheet" href="./hub-responsive.css?v=5">
+<link rel="stylesheet" href="./hub-responsive.css?v=6">
 </head>
 <body class="hub-page">
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -118,7 +120,7 @@
       <button data-hub-view="coupons" type="button" aria-label="Coupons" title="Coupons" style="--hub-nav-order:9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Z"/><path d="M9 6v2m0 3v2m0 3v2m4-6h4"/></svg><span>Coupons</span></button>
       <button data-hub-view="winwin" type="button" aria-label="Win Win Pairings" title="Win Win Pairings" style="--hub-nav-order:10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M1 21v-3a6 6 0 0 1 12 0v3m-2-9a6 6 0 0 1 12 6v3M8 17l3 3 5-6"/></svg><span>Win Win Pairings</span></button>
       <button data-hub-view="trains" type="button" aria-label="Trains" title="Trains" style="--hub-nav-order:11"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 10h14M12 2v8M8 18l-3 4m11-4 3 4M7 21h10"/><circle cx="8.5" cy="14" r=".75"/><circle cx="15.5" cy="14" r=".75"/></svg><span>Trains</span></button>
-      <button data-hub-group="season-data" aria-controls="hub-season-nav" type="button" aria-label="Season Events &amp; Data" title="Season Events &amp; Data" style="--hub-nav-order:12"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><span>Season Events &amp; Data</span></button>
+      <button data-hub-group="season-data" aria-controls="hub-season-nav" aria-describedby="hub-season-label" type="button" aria-label="Season Events &amp; Data" title="Season Events &amp; Data" style="--hub-nav-order:12"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><b id="hub-season-short" dir="ltr" translate="no" aria-hidden="true">S4</b><span>Season Events &amp; Data</span></button>
       <button data-hub-view="events" type="button" aria-label="Events" title="Events" style="--hub-nav-order:13"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h2m4 0h2m-8 3h2"/></svg><span>Events</span></button>
       <button data-hub-view="shop" type="button" aria-label="Shop Calendar" title="Shop Calendar" style="--hub-nav-order:14"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 9 2-6h14l2 6M4 13v8h16v-8M9 21v-7h6v7"/><path d="M3 9v1a3 3 0 0 0 6 0V9m0 0v1a3 3 0 0 0 6 0V9m0 0v1a3 3 0 0 0 6 0V9M3 9h18"/></svg><span>Shop Calendar</span></button>
       <button data-hub-view="announcements" type="button" aria-label="Member Announcements" title="Member Announcements" style="--hub-nav-order:15"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3v4l5-4h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M7 9h10M7 13h6"/></svg><span>Member Announcements</span></button>
@@ -144,6 +146,7 @@
     <main>
       <p id="hub-access-status" class="hub-status" role="status"></p>
       <nav id="hub-season-nav" aria-label="Season Events &amp; Data" hidden>
+        <strong id="hub-season-label" aria-live="polite">Season 4</strong>
       <button data-hub-view="season" type="button" aria-label="Season Events" title="Season Events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 22V3m0 1h14l-3 5 3 5H5"/></svg><span>Season Events</span></button>
       <button data-hub-view="contributions" type="button" aria-label="Season Contributions" title="Season Contributions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22v-9M12 17C5 17 3 13 3 8c6 0 9 3 9 9Zm0-4c0-6 3-9 9-9 0 6-3 9-9 9Z"/></svg><span>Season Contributions</span></button>
       <button data-hub-view="review" type="button" aria-label="End of Season Review" title="End of Season Review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v18h17M8 17v-4m5 4V9m5 8V5"/><path d="m7 8 4-3 3 1 5-4"/></svg><span>End of Season Review</span></button>
@@ -257,7 +260,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=season-data-1"></script>
+  <script type="module" src="./alliance-hub.js?v=season-context-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>
