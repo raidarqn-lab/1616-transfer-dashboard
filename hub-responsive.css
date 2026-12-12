@@ -125,3 +125,23 @@ html[dir=rtl] #hub-panel[aria-expanded=false] svg {transform:none}
 @media(min-width:621px){
  html[dir=rtl] body.hub-collapsed.hub-page:not(.hub-panel-hidden) .workspace{margin-inline-start:82px!important;margin-inline-end:0!important}
 }
+
+/* A single, stable progress state while the list code and data arrive. */
+.hub-page [data-list-pending="roster"] .directory-panel>:not(.directory-heading,#directory-status),
+.hub-page [data-list-pending="recruitment"] #recruitment-waitlist>:not(.rw-feedback){display:none!important}
+.hub-page [data-list-pending]::after{
+ content:"";display:block;block-size:184px;margin-block-start:12px;border-radius:9px;
+ background:
+  radial-gradient(circle at 18px 21px,var(--portal-border) 11px,transparent 12px) 0 0/100% 46px,
+  linear-gradient(transparent 16px,var(--portal-border) 16px 26px,transparent 26px) 42px 0/27% 46px repeat-y,
+  linear-gradient(transparent 16px,var(--portal-border) 16px 26px,transparent 26px) 93% 0/15% 46px repeat-y,
+  repeating-linear-gradient(to bottom,var(--portal-raised) 0 42px,transparent 42px 46px);
+ opacity:.65;
+}
+html[dir=rtl] .hub-page [data-list-pending]::after{scale:-1 1}
+@media(prefers-reduced-motion:no-preference){
+ .hub-page [data-list-pending]::after{animation:hub-roll-in 150ms ease-out backwards}
+ .hub-page #directory-results .member-summary,
+ .hub-page #directory-results .member-directory-card,
+ .hub-page #recruitment-waitlist .rw-list{animation:hub-roll-in 140ms ease-out backwards}
+}
