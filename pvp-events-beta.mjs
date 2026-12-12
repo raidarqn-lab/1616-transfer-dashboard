@@ -4,7 +4,8 @@ export function plannerRoute(hash){
  const id=/^#pvp\/view\/([a-zA-Z0-9_-]{1,100})$/.exec(hash)?.[1];
  return id?'#/view/'+id:'#/board';
 }
-export function profileRoute({player,event}={}){
+export function profileRoute({player,event,tab}={}){
+ if(['board','members','stats'].includes(tab))return '#/'+tab;
  const id=player||event;
  return typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id)?(player?'#/player/':'#/board/')+id:null;
 }
@@ -19,7 +20,7 @@ export function plannerRequest(request,identity){
  if(type!=='save'||identity.role==='viewer'||!Number.isSafeInteger(revision)||!patch)throw Error('Access denied');
  return {action:'hub-content-save',kind:'nvsp-draft',revision,patch};
 }
-export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer}){
+export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer,onTabChange}){
  const section=document.createElement('section');
  section.className='hub-section pvp-workspace';section.dataset.section='pvp';section.hidden=true;
  const frame=document.createElement('iframe');
@@ -33,6 +34,10 @@ export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer}){
   frame.contentWindow.location.hash=pending;pending=null;
  }
  window.addEventListener('nova-pvp-target',({detail})=>{pending=profileRoute(detail);navigate();});
+ function syncTab(){
+  const page=frame.contentWindow.location.hash.split('/')[1];
+  onTabChange?.(page==='player'?'members':['view','map'].includes(page)?'board':page);
+ }
  function sendVisibility(){port?.postMessage({type:'visible',value:!section.hidden&&!document.hidden});}
  let opening=0;
  window.addEventListener('nova-roster-imported',()=>port?.postMessage({type:'refresh'}));
@@ -64,7 +69,8 @@ export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer}){
    }catch{port1.postMessage({id:data.id,error:true});}
   };
   frame.contentWindow.postMessage({type:'nvsp:portal',profile:profile()},location.origin,[port2]);
-  sendVisibility();navigate();
+  frame.contentWindow.addEventListener('hashchange',syncTab);
+  sendVisibility();navigate();syncTab();
  });
  new MutationObserver(sendVisibility).observe(section,{attributes:true,attributeFilter:['hidden']});
  document.addEventListener('visibilitychange',sendVisibility);

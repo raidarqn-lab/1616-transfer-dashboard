@@ -94,31 +94,59 @@ test('read cache shares requests, expires snapshots and never recaches responses
  await assert.rejects(cache.load('failed',async()=>{throw Error('Offline');}),/Offline/);assert.equal(await cache.load('failed',async()=>42),42);
 });
 
-import {sidebarMarkup,sidebarOrder,seasonMarkup} from '../deployment/hub-navigation-build.mjs';
-import {hubNavigation,seasonViews} from '../hub-navigation.mjs';
-test('the complete sidebar is in the first HTML response and matches the canonical registry',async()=>{
+import {sidebarMarkup,sidebarGroups} from '../deployment/hub-navigation-build.mjs';
+import {hubNavigation,seasonViews,setupSidebar} from '../hub-navigation.mjs';
+test('the initial document includes each canonical destination once, grouped under ten disclosures',async()=>{
  const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
- assert.ok(html.includes(sidebarMarkup()));
- assert.ok(html.includes(seasonMarkup()));
- assert.deepEqual([...sidebarOrder,...seasonViews].sort(),Object.keys(hubNavigation).sort());
+ const rail=sidebarMarkup();
+ assert.ok(html.includes(rail));
+ assert.deepEqual([...rail.matchAll(/data-hub-view="([^"]+)"/g)].map(m=>m[1]).sort(),
+  Object.keys(hubNavigation).filter(key=>key!=='season-data').sort());
+ const orders=[...rail.matchAll(/--hub-nav-order:(\d+)/g)].map(m=>Number(m[1]));
+ assert.deepEqual(orders,sidebarGroups.map((_,index)=>index));
+ assert.equal(orders.length,10);
+ for(const [,id] of rail.matchAll(/aria-controls="([^"]+)"/g)){
+  assert.equal(html.split('id="'+id+'"').length,2);
+  assert.ok(rail.includes('id="'+id+'" hidden'));
+ }
+ assert.deepEqual(sidebarGroups.find(group=>group[1]==='Player Intel')[3],['coupons','winwin']);
+ assert.deepEqual(seasonViews,['season','contributions','review']);
+ const season=rail.split('id="hub-season-nav"')[1].split('</div>')[0];
+ for(const view of seasonViews)assert.ok(season.includes('data-hub-view="'+view+'"'));
+ assert.equal(html.match(/id="hub-season-nav"/g).length,1);
+ assert.match(rail,/class="hub-nav-group" [^>]*hidden>\s*<button data-hub-group="admin"/);
 });
 
-test('season pages keep distinct link targets behind a single sidebar entry',async()=>{
- const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
- const rail=sidebarMarkup(),pages=seasonMarkup();
- assert.equal(rail.match(/data-hub-group="season-data"/g)?.length,1);
- assert.match(rail,/aria-controls="hub-season-nav"/);
- assert.match(rail,/data-hub-view="events"/);
- assert.match(pages,/<nav id="hub-season-nav" [^>]*hidden>/);
- assert.deepEqual(seasonViews,['season','contributions','review']);
- for(const view of seasonViews){
-  const target='data-hub-view="'+view+'"';
-  assert.ok(!rail.includes(target));
-  assert.ok(pages.includes(target));
-  assert.equal(html.split(target).length,2);
- }
- const orders=[...rail.matchAll(/--hub-nav-order:(\d+)/g)].map(m=>Number(m[1]));
- assert.deepEqual(orders,sidebarOrder.map((_,index)=>index));
+test('disclosures preserve the current page, route shortcuts and restrict admin visibility',()=>{
+ const element=dataset=>({dataset,classList:{toggle(){}},setAttribute(k,v){this[k]=v;},getAttribute(k){return this[k];},removeAttribute(k){delete this[k];}});
+ const links=[],opened=[];
+ const groups=sidebarGroups.map(([key,,,children])=>{
+  const group=element({hubGroup:key});
+  group.nextElementSibling={};group.parentElement={querySelector:()=>group};
+  for(const [i,child] of children.entries()){
+   const link=element(typeof child==='string'?{hubView:child}:{[i?'hubShortcut':'hubView']:key,hubTab:child[0]});
+   link.closest=()=>group.parentElement;links.push(link);
+  }
+  return group;
+ });
+ const sidebar=setupSidebar({querySelectorAll:q=>q==='[data-hub-group]'?groups:links},(...args)=>opened.push(args),()=>false);
+ const expanded=()=>groups.filter(g=>!g.nextElementSibling.hidden).map(g=>g.dataset.hubGroup);
+ const current=()=>links.filter(b=>b['aria-current']==='page').map(b=>b.dataset.hubTab||b.dataset.hubView);
+ sidebar.allowAdmin(false);
+ assert.ok(groups.at(-1).parentElement.hidden&&links.find(b=>b.dataset.hubView==='admin').hidden);
+ sidebar.select('contributions');
+ assert.deepEqual(expanded(),['season-data']);
+ const intel=groups.find(g=>g.dataset.hubGroup==='intel');
+ intel.onclick();assert.deepEqual(expanded(),['intel']);
+ assert.deepEqual(current(),['contributions']);assert.deepEqual(opened,[]);
+ intel.onclick();assert.deepEqual(expanded(),[]);
+ links.find(b=>b.dataset.hubTab==='Settings').onclick();
+ assert.deepEqual(opened,[['trains',{tab:'Settings'}]]);
+ sidebar.select('trains','Settings');assert.deepEqual(current(),['Settings']);
+ sidebar.tabChanged('trains','History');assert.deepEqual(current(),['History']);
+ sidebar.select('winwin');assert.deepEqual(expanded(),['intel']);
+ sidebar.tabChanged('trains','Rules');assert.deepEqual(current(),['winwin']);
+ sidebar.allowAdmin(true);assert.equal(groups.at(-1).parentElement.hidden,false);
 });
 
 import {createSeasonContext,seasonLabel} from '../season-context.mjs';

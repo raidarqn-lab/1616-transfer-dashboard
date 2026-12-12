@@ -1,5 +1,5 @@
 import {createSeasonContext} from './season-context.mjs?v=1';
-import {hubNavigation,seasonViews} from './hub-navigation.mjs?v=1';
+import {hubNavigation,seasonViews,setupSidebar} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader,loadSectionStyles} from './hub-feature-loader.mjs?v=3';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
@@ -24,7 +24,7 @@ function registerFeature(view,exportName,load){
  lazyFeatures.set(view,createFeatureLoader(async()=>{
   const [module]=await Promise.all([load(),loadSectionStyles(document,view)]);return module;
  },module=>{
-  module[exportName]({call:hubCall,access,onSeasonChange:value=>seasonContext.select(view,value),openArea:(view,options)=>show(view,options),
+  module[exportName]({call:hubCall,access,onTabChange:tab=>sidebar.tabChanged(view,tab),onSeasonChange:value=>seasonContext.select(view,value),openArea:(view,options)=>show(view,options),
    // Overlap the records module and styles with the planner's member lookup.
    preparePlayer:()=>existingFeatures.get('records')().catch(()=>{}),
    openPlayer:async member=>{
@@ -39,9 +39,9 @@ function registerFeature(view,exportName,load){
  }));
 }
 registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=portal-theme-1'));
-registerFeature('pvp','setupPvpEvents',()=>import('./pvp-events-beta.mjs?v=fast-profile-1'));
+registerFeature('pvp','setupPvpEvents',()=>import('./pvp-events-beta.mjs?v=accordion-1'));
 registerFeature('hive','setupHive',()=>import('./hive-planner.mjs?v=1'));
-registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=portal-theme-1'));
+registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=accordion-1'));
 registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'));
 registerFeature('contributions','setupSeasonContributions',()=>import('./season-contributions.js?v=season-tabs-20261206'));
 registerFeature('review','setupSeasonReview',()=>import('./season-review.js?v=season4-colors7'));
@@ -56,7 +56,7 @@ function deferSection(view,load,initialize){
 }
 deferSection('recruitment',()=>import('./recruitment-waitlist.mjs?v=portal-i18n-1'),module=>module.setupRecruitmentWaitlist({call:hubCall}));
 deferSection('winwin',()=>import('./win-win.js?v=response-1'),module=>module.setupWinWin({call:hubCall}));
-deferSection('trains',()=>import('./train-dashboard.js?v=awards-settings-1'),module=>module.setupTrains({call:hubCall}));
+deferSection('trains',()=>import('./train-dashboard.js?v=accordion-1'),module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
 deferSection('coupons',()=>import('./coupons-dashboard.mjs?v=response-1'),module=>module.setupCoupons({call:hubCall,
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
@@ -73,23 +73,16 @@ async function ensureExisting(feature,view=feature){
 }
 startHubClocks();
 const sections=[...document.querySelectorAll('.hub-section')];
-const nav=[...document.querySelectorAll('[data-hub-view]')];
-const seasonNav=$('hub-season-nav'),seasonButton=document.querySelector('[data-hub-group="season-data"]');
+const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...options,fromSidebar:true}),()=>{
+ if(!document.body.classList.contains('hub-collapsed'))return false;
+ $('hub-collapse').click();
+ return true;
+});
 const seasonContext=createSeasonContext((label,short)=>{
  $('hub-season-label').textContent=label;
  $('hub-season-short').textContent=short;
  $('hub-season-short').hidden=!short;
 });
-// Shared sidebar labels and icons keep every section consistent.
-
-for(const button of nav){
- const item=hubNavigation[button.dataset.hubView];if(!item)continue;
- const [label,icon]=item;
- button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+icon+'</svg><span></span>';
- button.querySelector('span').textContent=label;
- button.title=label;button.setAttribute('aria-label',label);
-}
-
 let access=null,staff=[],selectedEmail='',content=[];
 
 async function hubCall(body){
@@ -99,7 +92,7 @@ async function hubCall(body){
 }
 function setStatus(message,error=false){const node=$('hub-admin-status');node.textContent=message;node.classList.toggle('error',error);document.querySelectorAll('.admin-dialog-status').forEach(n=>{n.textContent=message;n.classList.toggle('error',error);});}
 function signInUrl(){return './sign-in.html?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);}
-function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-in';box.innerHTML='<h1>Welcome to the Alliance Hub</h1><p>Sign in with your leadership username and password, or Google account.</p><a class="hub-sign-in-button">Sign in to Alliance Hub →</a><small>You’ll return to this page after signing in.</small>';box.querySelector('a').href=signInUrl();$('hub-identity').textContent='Not signed in';$('hub-role-name').textContent='Sign-in required';nav.forEach(button=>button.hidden=true);}
+function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-in';box.innerHTML='<h1>Welcome to the Alliance Hub</h1><p>Sign in with your leadership username and password, or Google account.</p><a class="hub-sign-in-button">Sign in to Alliance Hub →</a><small>You’ll return to this page after signing in.</small>';box.querySelector('a').href=signInUrl();$('hub-identity').textContent='Not signed in';$('hub-role-name').textContent='Sign-in required';$('hub-sidebar').querySelector('nav').hidden=true;}
 let viewRequest=0;
 window.addEventListener('nova-pvp-open',({detail})=>show('pvp',{pvpTarget:detail}));
 async function show(view,options={}){
@@ -111,25 +104,21 @@ async function show(view,options={}){
  if(!user){location.href=signInUrl();return;}
  if(view==='admin'&&!access?.accountsManage){if(!user)location.href='./sign-in.html';return;}
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
- const inSeason=seasonViews.includes(view);
- seasonNav.hidden=!inSeason;
  seasonContext.show(view);
- seasonButton.classList.toggle('active',inSeason);
- if(inSeason)seasonButton.setAttribute('aria-current','true');
- else seasonButton.removeAttribute('aria-current');
- for(const button of nav){
-  const active=button.dataset.hubView===view;
-  button.classList.toggle('active',active&&!seasonNav.contains(button));
-  if(active)button.setAttribute('aria-current','page');
-  else button.removeAttribute('aria-current');
+ sidebar.select(view,options.tab);
+ if(options.tab&&view==='admin')$('admin-tab-'+options.tab)?.click();
+ if(options.fromSidebar&&matchMedia('(max-width:620px)').matches&&!document.body.classList.contains('hub-panel-hidden')){
+  $('hub-panel').focus({preventScroll:true});
+  $('hub-panel').click();
+  $('hub-panel').scrollIntoView({block:'nearest'});
  }
  history.replaceState(null,'','#'+(shared||view));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
  if(lazyFeatures.has(view)){
   try{await lazyFeatures.get(view)();if(request!==viewRequest)return;}
-  catch(error){if(request!==viewRequest)return;const root=sections.find(section=>section.dataset.section===view);root.replaceChildren();const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Could not open this section. '+error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Try Again';retry.onclick=()=>show(view);root.append(message,retry);return;}
+  catch(error){if(request!==viewRequest)return;const root=sections.find(section=>section.dataset.section===view);root.replaceChildren();const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Could not open this section. '+error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Try Again';retry.onclick=()=>show(view,options);root.append(message,retry);return;}
  }
 
- if(view==='pvp'&&options.pvpTarget)window.dispatchEvent(new CustomEvent('nova-pvp-target',{detail:options.pvpTarget}));
+ if(view==='pvp'&&(options.pvpTarget||options.tab))window.dispatchEvent(new CustomEvent('nova-pvp-target',{detail:options.pvpTarget||{tab:options.tab}}));
  const recordsView=['records','roster','vs','donations','admin'].includes(view);
  if(existingFeatures.has(view)||recordsView){
   if(!await ensureExisting(recordsView?'records':view,recordsView&&view!=='admin'?'records':view)||request!==viewRequest)return;
@@ -149,12 +138,6 @@ async function show(view,options={}){
  if(view==='admin'){loadStaff();window.dispatchEvent(new Event('nova-initiatives-open'));}
  if(view==='events'||view==='announcements')loadContent();
 }
-nav.forEach(button=>button.onclick=()=>show(button.dataset.hubView));
-seasonButton.onclick=()=>{
- if(seasonNav.hidden)show('season-data');
- // Re-entering the open group must not reload a page with unsaved edits.
- seasonNav.querySelector('[aria-current="page"]')?.focus();
-};
 $('hub-panel').onclick=()=>{
  const hidden=document.body.classList.toggle('hub-panel-hidden');
  const button=$('hub-panel'),label=hidden?'Show sidebar':'Hide sidebar';
@@ -205,7 +188,7 @@ async function saveContent(event){event.preventDefault();const form=event.curren
 $('announcement-view').onchange=event=>{announcementView=event.target.value;paintContent();};$('announcement-new').onclick=()=>{const form=$('announcement-editor');form.reset();delete form.dataset.id;delete form.dataset.revision;form.elements.title.focus();};
 $('event-editor').onsubmit=saveContent;$('announcement-editor').onsubmit=saveContent;
 
-(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';document.querySelector('[data-hub-view="admin"]').hidden=!access.accountsManage;show(location.hash.slice(1)||'home');}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
+(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);show(location.hash.slice(1)||'home');}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
 
 const eventTypeSelect=document.querySelector('#event-editor [name="category"]');
 const locationEventTypes=new Set(["Marshall's Guard (MG)",'City Capture','Trading Post','Trading Post Capture','Stronghold Capture','Trading Post Opens']);
@@ -224,7 +207,7 @@ function organizeAdmin(){
  const tabs=document.createElement('div');tabs.className='admin-category-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Administration categories');
  const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['initiatives','Player Initiatives','Hard-save orders and season departure plans']];
  const panels=configs.map(([key,label,description])=>{const panel=document.createElement('section');panel.id='admin-category-'+key;panel.className='admin-category-panel';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','admin-tab-'+key);const intro=document.createElement('p');intro.className='admin-category-description';intro.textContent=description;panel.append(intro);const button=document.createElement('button');button.id='admin-tab-'+key;button.type='button';button.textContent=label;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);button.onclick=()=>select(key);tabs.append(button);return panel;});
- const select=key=>{setStatus('');configs.forEach(([id],i)=>{const active=id===key;panels[i].hidden=!active;tabs.children[i].setAttribute('aria-selected',String(active));tabs.children[i].tabIndex=active?0:-1;});};
+ const select=key=>{sidebar.tabChanged('admin',key);setStatus('');configs.forEach(([id],i)=>{const active=id===key;panels[i].hidden=!active;tabs.children[i].setAttribute('aria-selected',String(active));tabs.children[i].tabIndex=active?0:-1;});};
  tabs.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let i=[...tabs.children].indexOf(document.activeElement);i=e.key==='Home'?0:e.key==='End'?configs.length-1:(i+(e.key==='ArrowRight'?1:configs.length-1))%configs.length;select(configs[i][0]);tabs.children[i].focus();};
  const memberGrid=document.createElement('div');memberGrid.className='admin-member-grid';
  cards[3].querySelector('h2').textContent='Find a member';cards[3].querySelector('p').textContent='Search an existing account, then select it to manage the username or recovery options.';
