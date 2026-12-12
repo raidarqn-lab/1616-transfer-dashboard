@@ -63,6 +63,8 @@ async function apply(next,{persist=true}={}){
   if(!cache.has(next)){const response=await fetch(new URL('./locales/hub/'+next+'.json?v=18',import.meta.url));if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,data);}
   if(currentRequest!==request)return false;
   const previous=language;observer.disconnect();pending.clear();language=next;translate=createTranslator(cache.get(next),{language:next});root.lang=next;root.dir=next==='ar'?'rtl':'ltr';select.value=next;
+  document.getElementById('hub-language-code').textContent=next.toUpperCase();
+  document.getElementById('hub-language-name').textContent=HUB_LANGUAGES[next];
   if(persist)try{localStorage.setItem(HUB_LANGUAGE_KEY,next);}catch{}
   // English is the source text. Restore it once when switching back, then
   // avoid walking every new table row, menu item and clock tick.
