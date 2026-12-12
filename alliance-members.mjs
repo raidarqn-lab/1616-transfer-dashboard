@@ -1,3 +1,4 @@
+import {ratingFields,rankedRatings,paintRating,showRatingGuide} from './roster-avr.mjs?v=1';
 import {playerImage,rosterPhotoUrl,clearPhotos} from './roster-photo.mjs?v=2';
 import {passportSummary} from './hub-roster-data.mjs?v=batch-1';
 import {rosterPassportCurrent,couponCount} from './coupon-data.mjs?v=1';
@@ -94,7 +95,7 @@ export async function saveMemberRank(member, nextRank, call) {
 }
 
 // Sort raw values, keep missing data last in either direction, and use names for ties.
-export function sortRosterRows(rows,field='rank',direction='desc',passports=new Map()) {
+export function sortRosterRows(rows,field='rank',direction='desc',passports=new Map(),ratings=new Map()) {
   const number=value=>value==null||value===''||!Number.isFinite(Number(value))?null:Number(value);
   const value=member=>{
     if(field==='name')return String(member.name||'');
@@ -104,7 +105,7 @@ export function sortRosterRows(rows,field='rank',direction='desc',passports=new 
     if(/^squad[1-4]$/.test(field))return number(current?.squads?.[Number(field.slice(-1))-1]?.power);
     if(field==='professionType')return rosterProfession(current);
     if(field==='coupons')return couponCount(current?.coupons);
-    if(field==='updated'){const stamp=Date.parse(current?.updatedAt||'');return Number.isFinite(stamp)?stamp:null;}
+    if(Object.hasOwn(ratingFields,field))return number(ratings.get(String(member.key))?.[field]);
     return number(member[field]);
   };
   return [...rows].sort((a,b)=>{const av=value(a),bv=value(b);if(av==null&&bv!=null)return 1;if(bv==null&&av!=null)return -1;const result=av==null?0:typeof av==='string'?av.localeCompare(bv):av-bv;return result*(direction==='asc'?1:-1)||String(a.name||'').localeCompare(String(b.name||''));});
@@ -132,13 +133,11 @@ export function renderMemberBatches(rows,append,isCurrent,schedule=requestAnimat
 export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, vsHistory, designationCall, designationRead, onRosterSaved, workspace={}, fetchPlayerPassport}) {
   const whole=new Intl.NumberFormat(undefined,{maximumFractionDigits:0});
   const power=new Intl.NumberFormat(undefined,{maximumFractionDigits:1});
-  const date=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
-  const formatDate=stamp=>Number.isFinite(Date.parse(stamp))?date.format(new Date(stamp)):'—';
   const members = currentMembers(players);
   const passportRecords=new Map(members.filter(member=>passportSummary(member)).map(member=>[String(member.key),rosterPassportCurrent(passportSummary(member))])),passportPending=new Map();let activePassportLoads=0;const passportQueue=[];
   const pumpPassport=()=>{while(activePassportLoads<3&&passportQueue.length){const job=passportQueue.shift();activePassportLoads++;Promise.resolve().then(()=>fetchPlayerPassport(job.key)).then(data=>{const current=rosterPassportCurrent(data);passportRecords.set(job.key,current);job.resolve(current);},job.reject).finally(()=>{activePassportLoads--;passportPending.delete(job.key);pumpPassport();});}};
   const readPassport=key=>{if(passportRecords.has(key))return Promise.resolve(passportRecords.get(key));if(passportPending.has(key))return passportPending.get(key);const promise=new Promise((resolve,reject)=>passportQueue.push({key,resolve,reject}));passportPending.set(key,promise);pumpPassport();return promise;};
-  const dateObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const row=entry.target;dateObserver.unobserve(row);const cell=row.querySelector('.member-passport-date'),squads=row.querySelectorAll('.member-squad-cell');readPassport(row.dataset.playerKey).then(current=>{if(!row.isConnected)return;renderRosterProfession(row.querySelector('.member-profession-cell'),current,{name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),current);const stamp=current?.updatedAt;cell.textContent=stamp?formatDate(stamp):'Not submitted';cell.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';squads.forEach((cell,slot)=>renderRosterSquad(cell,current,slot,{name:row.dataset.playerName}));}).catch(()=>{if(row.isConnected){renderRosterProfession(row.querySelector('.member-profession-cell'),null,{status:'error',name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),null,'error');cell.textContent='Unavailable';cell.title='Open the player profile to retry loading these details.';squads.forEach((cell,slot)=>renderRosterSquad(cell,null,slot,{status:'error',name:row.dataset.playerName}));}});}}, {rootMargin:'360px 0px'});
+  const passportObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const row=entry.target;passportObserver.unobserve(row);const squads=row.querySelectorAll('.member-squad-cell');readPassport(row.dataset.playerKey).then(current=>{if(!row.isConnected)return;renderRosterProfession(row.querySelector('.member-profession-cell'),current,{name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),current);squads.forEach((cell,slot)=>renderRosterSquad(cell,current,slot,{name:row.dataset.playerName}));}).catch(()=>{if(row.isConnected){renderRosterProfession(row.querySelector('.member-profession-cell'),null,{status:'error',name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),null,'error');squads.forEach((cell,slot)=>renderRosterSquad(cell,null,slot,{status:'error',name:row.dataset.playerName}));}});}}, {rootMargin:'360px 0px'});
 
   const absenceStore=designationCall?configureAbsences(designationCall):null;
   const supportStates = new Map(), supportInputs = new Map();
@@ -154,7 +153,13 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   summary.setAttribute('aria-label', 'NvSP roster summary'); host.append(summary);
   // Update the current rows in place. Sorting, filtering and later batches
   // all use the same two-week snapshot, without rebuilding the roster.
-  const flagSlots=new Map();
+  const flagSlots=new Map(),ratingCells=new Map();
+  let ratings=new Map(),ratingAccess=designationCall?'loading':'hidden';
+  const ratingField=()=>Object.hasOwn(ratingFields,activeSort)?activeSort:'overall';
+  function fillRating(cell,member){
+    cell.hidden=ratingAccess==='hidden';
+    if(ratingAccess==='ready')paintRating(el,cell,member,ratings.get(String(member.key)),ratingField(),{call:designationCall,refresh:loadRatings});
+  }
   function paintFlag(slot,member){
     if(!vsHistory.ready)return;
     const flag=vsHistory.flagFor(document,member);
@@ -167,7 +172,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const rankLabel = el('label', 'Rank '), rank = el('select'); rank.setAttribute('aria-label', 'Filter member rank');
   for (const value of ['', 'R5', 'R4', 'R3', 'R2', 'R1']) {const option = el('option', value || 'All ranks'); option.value = value; rank.append(option);} rankLabel.append(rank);
   const sortLabel = el('label', 'Sort '), sort = el('select'); sort.setAttribute('aria-label', 'Sort members');
-  for (const [value, label] of [['rank','Rank'],['name','Player Name'],['support','R3+'],['professionType','Profession'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['coupons','Coupons'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level'],['updated','Last Updated']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
+  for (const [value, label] of [['rank','Rank'],['name','Player Name'],['support','R3+'],['professionType','Profession'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['coupons','Coupons'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
   const supportLabel = el('label', 'Hub role '), support = el('select');support.setAttribute('aria-label', 'Filter Hub designation');
   for (const [value,label] of [['','All members'],['r3-plus','R3+']]) {const option=el('option',label);option.value=value;support.append(option);}supportLabel.append(support);
   const supportHelp=el('p');supportHelp.className='r3-plus-help';supportHelp.setAttribute('role','status');
@@ -177,7 +182,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   async function changeSort(field,direction){
     if(sorting)return;
     sort.value=field;sortFailures=0;
-    if(/^squad[1-4]$/.test(field)||field==='updated'||field==='professionType'||field==='coupons'){
+    if(/^squad[1-4]$/.test(field)||field==='professionType'||field==='coupons'){
       sorting=true;sort.disabled=true;count.textContent='Loading all member Passports for accurate sorting…';wrap.setAttribute('aria-busy','true');
       wrap.querySelectorAll('.member-sort-button').forEach(button=>button.disabled=true);
       const results=await Promise.allSettled(members.map(member=>readPassport(String(member.key))));
@@ -201,13 +206,14 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   function render(initial=false) {
     Object.assign(workspace,{query:search.value,rank:rank.value,support:support.value});
     let rowNumber=0;
-    dateObserver.disconnect();flagSlots.clear();rankInputs.clear(); supportInputs.clear(); updateSummary();
+    passportObserver.disconnect();flagSlots.clear();ratingCells.clear();rankInputs.clear(); supportInputs.clear(); updateSummary();
     updateSupportHelp();
-    const visible = sortRosterRows(selectMembers(members, {query: search.value, rank: rank.value, sort:'name', support: support.value}),activeSort,sortDirection,passportRecords);
+    const visible = sortRosterRows(selectMembers(members, {query: search.value, rank: rank.value, sort:'name', support: support.value}),activeSort,sortDirection,passportRecords,ratings);
     count.textContent = sorting?'Loading all member Passports for accurate sorting…':`${visible.length} of ${members.length} members${sortFailures?' · '+sortFailures+' Passport(s) unavailable; missing values shown last':''}`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
     const thead = el('thead'), head = el('tr');
-    const columns=[['Player','name'],['Rank','rank'],['R3+','support'],['Profession','professionType'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Coupons','coupons'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession'],['Last Updated','updated']];
+    const columns=[['Player','name'],['Rank','rank'],['R3+','support'],['Profession','professionType'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Coupons','coupons'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession']];
+    if(ratingAccess!=='hidden')columns.splice(1,0,[ratingFields[ratingField()],ratingField()]);
     for(const [label,field] of columns){
       const th=el('th');th.scope='col';
       if(field){
@@ -219,6 +225,13 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
         button.onclick=()=>changeSort(field,next);th.append(button);
       }else th.textContent=label;
       if(/^S[1-4]$/.test(label)){th.className='member-squad-heading';th.title='Squad '+label.slice(1)+' · Type and power';}
+      if(Object.hasOwn(ratingFields,field)){
+        th.className='avr-heading';
+        th.querySelector('button').disabled=sorting||ratingAccess!=='ready';
+        const help=el('button','How it works');
+        help.type='button';help.className='avr-help';help.setAttribute('aria-haspopup','dialog');
+        help.onclick=()=>showRatingGuide(el);th.append(help);
+      }
       head.append(th);
     }
     thead.append(head);table.append(thead);
@@ -282,7 +295,12 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
         };
         supportInputs.set(member.key,toggle);supportCell.append(toggle,status);
       } else {const mark=el('span',isR3Plus(member)?'R3+':'—');mark.setAttribute('aria-label',isR3Plus(member)?'R3+ leadership support':'R3+ applies to R3 members');supportCell.append(mark);}
-      row.append(name, rankCell, supportCell);
+      row.append(name);
+      if(ratingAccess!=='hidden'){
+        const cell=el('td','…');cell.className='avr-cell';ratingCells.set(member,cell);
+        fillRating(cell,member);row.append(cell);
+      }
+      row.append(rankCell,supportCell);
       // Leave names, rank controls and sortable values in the DOM for every member.
       // Expensive squad badges below the first screen hydrate just ahead of scrolling.
       const key=String(member.key),ready=++rowNumber<=14&&passportRecords.has(key);
@@ -298,7 +316,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       if(ready)renderMemberCoupons(coupons,passportRecords.get(key),'ready');
       row.append(coupons);
       for (const field of ['power', 'hqLevel', 'kills', 'profession']) row.append(el('td', member[field] == null ? '—' : Number.isFinite(Number(member[field])) ? (field==='power'?power:whole).format(Number(member[field])) : String(member[field])));
-      const updated=el('td','Loading…');updated.className='member-passport-date';row.dataset.playerKey=String(member.key);row.dataset.playerName=member.name;updated.style.whiteSpace='nowrap';updated.style.fontSize='12px';row.append(updated);if(ready){const stamp=passportRecords.get(String(member.key))?.updatedAt;updated.textContent=stamp?formatDate(stamp):'Not submitted';updated.title=stamp?'Passport saved '+new Date(stamp).toLocaleString():'No Player Passport submission yet';}else dateObserver.observe(row);
+      row.dataset.playerKey=key;row.dataset.playerName=member.name;if(!ready)passportObserver.observe(row);
       return row;
     }
     table.append(body);wrap.replaceChildren(table);
@@ -312,6 +330,37 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:async(...args)=>{clearPhotos();return onRosterSaved?.(...args);},onReviewRecord:record=>openProfile(record,'all')});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render(true);
+  async function loadRatings(){
+    try{
+      const data=await designationCall({action:'player-search',operation:'roster-avr',alliance:'NvSP',server:'1616'});
+      if(!card.isConnected)return;
+      if(data?.allowed===false){
+        ratingAccess='hidden';wrap.querySelector('.avr-heading')?.remove();
+        ratingCells.forEach(cell=>cell.remove());ratingCells.clear();return;
+      }
+      if(!data?.allowed||!data.ratings)throw Error('AVR');
+      const refresh=ratingAccess==='ready';
+      ratings=rankedRatings(data.ratings);ratingAccess='ready';
+      if(refresh){
+        if(Object.hasOwn(ratingFields,activeSort))render();
+        else ratingCells.forEach(fillRating);
+        return ratings;
+      }
+      for(const [field,label] of Object.entries(ratingFields)){
+        const option=el('option',label);option.value=field;sort.append(option);
+      }
+      const button=wrap.querySelector('.avr-heading .member-sort-button');
+      if(button)button.disabled=sorting;
+      ratingCells.forEach(fillRating);
+    }catch{
+      if(!card.isConnected)return;
+      const message=el('div'),retry=el('button','Retry');
+      message.className='vs-rank-history-warning';message.setAttribute('role','status');
+      retry.type='button';retry.onclick=()=>{message.remove();void loadRatings();};
+      message.append(el('span','AVR unavailable'),retry);controls.after(message);
+    }
+  }
+  if(designationCall)void loadRatings();
   if(vsHistory){
     vsHistory.onChange=()=>{
       if(!card.isConnected)return;

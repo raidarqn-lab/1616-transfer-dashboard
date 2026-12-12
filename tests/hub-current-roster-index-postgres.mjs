@@ -32,3 +32,4 @@ try{
 
 // Check the signed-in roster photo projection with its own isolated database.
 await import('./leader-avatar-postgres.mjs');
+await import('./roster-avr-postgres.mjs');

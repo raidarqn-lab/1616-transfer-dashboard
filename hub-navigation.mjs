@@ -7,6 +7,7 @@ export const hubNavigation={
  roster:['NvSP Roster','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/>'],
  responsibilities:['R4 Responsibilities','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/>'],
  recruitment:['Recruitment Waitlist','<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m3-15v6m-3-3h6"/>'],
+ meteorite:['Meteorite','<path d="M3 12 14 2l-2 6 9-5-4 9 5-2-8 10a7 7 0 0 1-11-8Z"/><circle cx="9" cy="15" r="3"/>'],
  donations:['Alliance Donations','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 4 16 4 16 0V5M4 11v6c0 4 16 4 16 0v-6M8 9v3m8-3v3M8 15v3m8-3v3"/>'],
  vs:['Alliance Duel / VS','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5m-5 0 5-1-1 5M3 16l5 5m8-18 5 5"/>'],
  hive:['Hive Planner','<path d="m12 2 8.66 5v10L12 22l-8.66-5V7L12 2Zm0 5 4.33 2.5v5L12 17l-4.33-2.5v-5L12 7Zm0-5v5m8.66 10-4.33-2.5m-12.99 2.5 4.33-2.5"/>'],
