@@ -39,7 +39,7 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
  const trigger=byId('hub-search'),dialog=byId('hub-finder'),input=byId('hub-query');
  const rail=byId('hub-sidebar'),favourites=byId('hub-favourites'),results=byId('hub-hits');
  const key='nova-hub-pins:'+uid;
- const tools=[...rail.querySelectorAll('[data-hub-view],[data-hub-shortcut]')].filter(link=>!link.hidden&&!link.closest('.hub-nav-group').hidden).map(link=>{
+ const tools=[...rail.querySelectorAll('.hub-nav-group [data-hub-view],.hub-nav-group [data-hub-shortcut]')].filter(link=>!link.hidden&&!link.closest('.hub-nav-group').hidden).map(link=>{
   const {hubView,hubShortcut,hubTab}=link.dataset,view=hubView||hubShortcut;
   const group=link.closest('.hub-nav-group').querySelector('[data-hub-group]');
   const label=el=>window.NovaHubI18n?.attributeSource(el,'aria-label')||el.getAttribute('aria-label');
@@ -101,6 +101,7 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
  function search(){
   clearTimeout(timer);
   const request=++version,q=input.value.trim();
+  let opening=false;
   const current=()=>request===version&&dialog.open;
   results.replaceChildren();results.scrollTop=0;
   const status=byId('hub-hit-status');
@@ -111,7 +112,7 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
   if(matches.length)list.append(node('h3',tr('Tools')));
   for(const tool of matches)addHit(list,tool.name,tr(tool.group),()=>navigate(tool),tool);
   let pending=0;
-  const refresh=()=>{status.textContent=pending?tr('Loading…'):results.querySelector('[data-hit]')?'':tr('No results');};
+  const refresh=()=>{status.textContent=pending||opening?tr('Loading…'):results.querySelector('[data-hit]')?'':tr('No results');};
   if(q.length<2){refresh();return;}
   function group(title,load){
    const section=node('section');
@@ -131,14 +132,15 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
    const data=await searchPlayers(q);
    return add=>data.slice(0,8).forEach(person=>add(person.name,[person.alliance,person.server].filter(Boolean).join(' · '),async event=>{
     const button=event.currentTarget;
-    if(button.disabled)return;
+    if(button.disabled||opening)return;
+    opening=true;
     button.disabled=true;status.textContent=tr('Loading…');
     try{
      await prepareRecord();
      if(!current())return;
      dialog.close();
      window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member:person}}));
-    }catch{if(current()){button.disabled=false;status.textContent=tr('Try again');}}
+    }catch{if(current()){opening=false;button.disabled=false;status.textContent=tr('Try again');}}
    }));
   });
   const guides=group('Rules',async()=>{
@@ -163,6 +165,7 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
   timer=setTimeout(()=>{players();guides();schedule();},230);
  }
  if(!/Mac|iPhone|iPad/.test(navigator.platform))trigger.querySelector('kbd').textContent='Ctrl K';
+ trigger.title=tr('Search the portal');
  trigger.disabled=false;
  trigger.onclick=()=>{
   if(document.querySelector('dialog[open]'))return;

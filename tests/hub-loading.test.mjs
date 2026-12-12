@@ -289,10 +289,12 @@ test('searchable member guide headings link to the same topic and section in eve
 });
 
 test('portal release keeps the interactive lists deferred and does not preload private search data',async t=>{
- const [startup,portal,search]=await Promise.all([
-  startupInventory(),portalInventory(),fs.readFile(new URL('../hub-search.mjs',import.meta.url),'utf8')
+ const [startup,portal,search,hub]=await Promise.all([
+  startupInventory(),portalInventory(),fs.readFile(new URL('../hub-search.mjs',import.meta.url),'utf8'),
+  fs.readFile(new URL('../alliance-hub.js',import.meta.url),'utf8')
  ]);
  t.diagnostic(JSON.stringify({startup,duplicateBytes:portal.duplicateBytes,deferredStyles:portal.deferredStyles}));
+ assert.doesNotMatch(hub,/^import .*hub-search\.mjs/m);
  assert.ok(portal.deferredStyles>=16);
  assert.equal(portal.duplicateBytes,0);
  assert.doesNotMatch(search,/^import .*from .*?(?:nova-bounty-review|alliance-members|recruitment-waitlist|train-dashboard)/m);

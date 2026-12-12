@@ -1,4 +1,3 @@
-import {setupHubSearch} from './hub-search.mjs?v=1';
 import {createReadCache} from './hub-read-cache.mjs?v=1';
 import {createSeasonContext} from './season-context.mjs?v=1';
 import {hubNavigation,seasonViews,setupSidebar} from './hub-navigation.mjs?v=1';
@@ -314,11 +313,26 @@ async function saveContent(event){event.preventDefault();const form=event.curren
 $('announcement-view').onchange=event=>{announcementView=event.target.value;paintContent();};$('announcement-new').onclick=()=>{const form=$('announcement-editor');form.reset();delete form.dataset.id;delete form.dataset.revision;form.elements.title.focus();};
 $('event-editor').onsubmit=saveContent;$('announcement-editor').onsubmit=saveContent;
 
-(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
- setupHubSearch({uid:user.uid||user.email,searchPlayers:query=>hubCall({action:'player-search',query}),
+// Search is independent of the current page. A failed download can be retried
+// without hiding the leadership workspace or repeating the access check.
+async function enableSearch(open=false){
+ const trigger=$('hub-search');
+ trigger.disabled=true;
+ try{
+  const {setupHubSearch}=await import('./hub-search.mjs?v=1');
+  setupHubSearch({uid:user.uid||user.email,searchPlayers:query=>hubCall({action:'player-search',query}),
   prepareRecord:()=>existingFeatures.get('records')(),
   events:async()=>scheduledEvents(await readContent()).filter(item=>item.status==='published')});
- show(location.hash.slice(1)||'home');}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
+  if(open)trigger.click();
+ }catch{
+  trigger.disabled=false;
+  trigger.title=window.NovaHubI18n?.t('Try again')||'Try again';
+  trigger.onclick=()=>enableSearch(true);
+ }
+}
+(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
+ show(location.hash.slice(1)||'home');
+ void enableSearch();}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
 
 const eventTypeSelect=document.querySelector('#event-editor [name="category"]');
 const locationEventTypes=new Set(["Marshall's Guard (MG)",'City Capture','Trading Post','Trading Post Capture','Stronghold Capture','Trading Post Opens']);

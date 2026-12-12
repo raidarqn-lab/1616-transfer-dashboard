@@ -1,7 +1,7 @@
 {
   "alliance-guidelines.js": "a775dc404f62f5e49a91499bae82527bb6bb2f0a0d5a36a63abc5219f20807da",
   "alliance-hub.html": "40146a9eb40754b2f4385bd7022a36f5361310207029a6ebabc3aae127484adf",
-  "alliance-hub.js": "7a24728c4e2ec6da46838b8a26f558c297ddea2197b405a88907b92ccc457d0d",
+  "alliance-hub.js": "b169c17be5149f9066236bfe707583efda7021606c55d2fb9065d49113c8ee52",
   "alliance-members.mjs": "c09e43b5129213dd00ba3b92cc4cb7544329813b0b901c3b9f06f6460052429d",
   "alliance-names.mjs": "ebfbf7d15e5c9fa9b5ad10fda6f49402a7a5b330b3042c1cc6b8b302d5943c96",
   "backend/r4-responsibilities-selected-nvsp.sql": "dfb876f486023f466ef664d3d5f5a4e3a68d4266e78e6070f8cb6fcb2ec58f85",
@@ -27,7 +27,7 @@
   "hub-navigation.mjs": "4c1a88e17e1d607be3860114b1217c89822dbf002408f684880bc73f7d38fb8f",
   "hub-read-cache.mjs": "bc024d2dc10373b904581bf51e5518681a53e402b5154035f703c8cdd5034b5b",
   "hub-roster-data.mjs": "8c96be43cfefdb512ee237e8a8ff27fba3397cb9a447019f31fa77bc7a98ad60",
-  "hub-search.mjs": "e3136aca7558c0b171b95015e25c22689513d2bcc01affd32095bf75bf06438a",
+  "hub-search.mjs": "f72811b2cc1281b2661cf6e273c9ab96bfc73fc25c642758783a84d4a26fa859",
   "hub-selects.mjs": "c9bcb404051c3280bf0d2334ea82f96793d2851ebd05d7071b83ea3902cef32c",
   "hub-theme.js": "cd72c60cc6351c6fb47ea08b8e86ae06306e57cc2702758bf9bd40ccdc894637",
   "leader-invitations.js": "8b0144aa95614f6d9f174e493c8eef2cfe27190d976dc76274d2e14431da9d3c",
