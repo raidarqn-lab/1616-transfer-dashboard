@@ -1,4 +1,4 @@
-import {hubNavigation} from './hub-navigation.mjs?v=1';
+import {hubNavigation,seasonViews} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader,loadSectionStyles} from './hub-feature-loader.mjs?v=3';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
@@ -73,6 +73,7 @@ async function ensureExisting(feature,view=feature){
 startHubClocks();
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
+const seasonNav=$('hub-season-nav'),seasonButton=document.querySelector('[data-hub-group="season-data"]');
 // Shared sidebar labels and icons keep every section consistent.
 
 for(const button of nav){
@@ -99,11 +100,22 @@ async function show(view,options={}){
  const request=++viewRequest;
  const shared=/^pvp\/view\/[a-zA-Z0-9_-]{1,100}$/.test(view)?view:'';
  if(shared||view==='storm'||view==='battles')view='pvp';
+ if(view==='season-data')view=seasonViews[0];
  if(view==='bounties'||view==='score-review')view='vs';
  if(!user){location.href=signInUrl();return;}
  if(view==='admin'&&!access?.accountsManage){if(!user)location.href='./sign-in.html';return;}
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
- nav.forEach(button=>button.classList.toggle('active',button.dataset.hubView===view));
+ const inSeason=seasonViews.includes(view);
+ seasonNav.hidden=!inSeason;
+ seasonButton.classList.toggle('active',inSeason);
+ if(inSeason)seasonButton.setAttribute('aria-current','true');
+ else seasonButton.removeAttribute('aria-current');
+ for(const button of nav){
+  const active=button.dataset.hubView===view;
+  button.classList.toggle('active',active&&!seasonNav.contains(button));
+  if(active)button.setAttribute('aria-current','page');
+  else button.removeAttribute('aria-current');
+ }
  history.replaceState(null,'','#'+(shared||view));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
  if(lazyFeatures.has(view)){
   try{await lazyFeatures.get(view)();if(request!==viewRequest)return;}
@@ -131,6 +143,11 @@ async function show(view,options={}){
  if(view==='events'||view==='announcements')loadContent();
 }
 nav.forEach(button=>button.onclick=()=>show(button.dataset.hubView));
+seasonButton.onclick=()=>{
+ if(seasonNav.hidden)show('season-data');
+ // Re-entering the open group must not reload a page with unsaved edits.
+ seasonNav.querySelector('[aria-current="page"]')?.focus();
+};
 $('hub-panel').onclick=()=>{
  const hidden=document.body.classList.toggle('hub-panel-hidden');
  const button=$('hub-panel'),label=hidden?'Show sidebar':'Hide sidebar';

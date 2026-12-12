@@ -12,6 +12,7 @@ export const hubNavigation={
  hive:['Hive Planner','<path d="m12 2 8.66 5v10L12 22l-8.66-5V7L12 2Zm0 5 4.33 2.5v5L12 17l-4.33-2.5v-5L12 7Zm0-5v5m8.66 10-4.33-2.5m-12.99 2.5 4.33-2.5"/>'],
  pvp:['Canyon/Desert Storm','<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6m-3 3 4 4m-1 1 2-2M9.5 6.5 6 3m3 3 3.5 3.5"/>'],
  trains:['Trains','<rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 10h14M12 2v8M8 18l-3 4m11-4 3 4M7 21h10"/><circle cx="8.5" cy="14" r=".75"/><circle cx="15.5" cy="14" r=".75"/>'],
+ 'season-data':['Season Events & Data','<path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/>'],
  season:['Season Events','<path d="M5 22V3m0 1h14l-3 5 3 5H5"/>'],
  contributions:['Season Contributions','<path d="M12 22v-9M12 17C5 17 3 13 3 8c6 0 9 3 9 9Zm0-4c0-6 3-9 9-9 0 6-3 9-9 9Z"/>'],
  review:['End of Season Review','<path d="M4 3v18h17M8 17v-4m5 4V9m5 8V5"/><path d="m7 8 4-3 3 1 5-4"/>'],
@@ -21,3 +22,4 @@ export const hubNavigation={
  guidelines:['Alliance Guidelines','<path d="M12 5v16M12 5C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 1Z"/><path d="M5 8h4m6 0h4M5 12h4m6 0h4"/>'],
  admin:['Admin','<path d="M4 3v6m0 4v8M12 3v12m0 4v2M20 3v2m0 4v12"/><circle cx="4" cy="11" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="20" cy="7" r="2"/>']
 };
+export const seasonViews=['season','contributions','review'];
