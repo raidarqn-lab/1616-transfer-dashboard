@@ -56,5 +56,24 @@ assert.equal((await db.query('select count(*) n from nova_evidence_private.drive
 await db.query("insert into nova_evidence_private.published_scores(batch_id,player_key,metric,period_type,period_start,score,alliance,server) values($1,'own','donations','week','2026-11-30',35000,'NvSP','1616')",[reserved.id+'-weekly']).catch(async()=>{await db.query("insert into nova_evidence_private.batches(id,bounty_reference,game_date,provenance,state,notes) values($1,'DNW-20261130','2026-11-30','manual_score_entry','approved','{}')",[reserved.id+'-weekly']);await db.query("insert into nova_evidence_private.published_scores(batch_id,player_key,metric,period_type,period_start,score,alliance,server) values($1,'own','donations','week','2026-11-30',35000,'NvSP','1616')",[reserved.id+'-weekly']);});
 const week=await call('week',{week:'2026-11-30'});assert.equal(week.players.length,1);assert.equal(week.players[0].weeklyTotal,35000);assert.equal(week.players[0].days['2026-12-06'],4999);assert.equal(week.players[0].days['2026-11-29'],0);
 for(const fn of ['donation_week(jsonb)','donation_score_editor(text,jsonb)'])assert.equal((await db.query("select has_function_privilege('anon',$1,'execute') ok",['nova_evidence_private.'+fn])).rows[0].ok,false);
-console.log('PASS: seven-day upload, Sunday scores, incremental publication, NvSP-only enforcement, zero/missing distinction, screenshot source and corrections, stale edits, separate weekly totals, private archive and idempotent migration.');
+for(let i=0;i<2;i++)await db.exec(await fs.readFile(new URL('../backend/donations-weekly.sql',import.meta.url),'utf8'));
+const weeklyCall=(op,args={})=>call(op,{kind:'donation-weekly-editor',date:'2026-11-30',...args});
+let weekly=await weeklyCall('player');assert.equal(weekly.score,35000);
+assert.equal((await weeklyCall('save-player',{score:38500,version:weekly.version})).ok,true);
+assert.ok((await weeklyCall('save-player',{score:40000,version:weekly.version})).error);
+assert.equal((await call('player')).score,4999,'weekly correction preserves old daily score');
+weekly=await weeklyCall('player');assert.equal(weekly.score,38500);assert.equal(weekly.changes.length,1);
+assert.equal((await call('player')).changes.length,1,'daily and weekly audit trails stay separate');
+assert.ok((await weeklyCall('player',{date:'2026-12-01'})).error);
+for(const patch of [{playerKey:'opp'},{playerKey:'other'},{alliance:'WaE'},{server:'1605'}])assert.ok((await weeklyCall('player',patch)).error);
+await assert.rejects(weeklyCall('player',{staffEmail:'unknown@test.invalid'}),/Access denied/);
+const noTotal=await weeklyCall('player',{date:'2026-12-07'});assert.equal(noTotal.score,null);
+assert.equal((await weeklyCall('save-player',{date:'2026-12-07',score:0,version:noTotal.version})).ok,true);
+assert.equal((await weeklyCall('player',{date:'2026-12-07'})).score,0);
+const created=(await db.query("select period_type,bounty_reference from nova_evidence_private.published_scores s join nova_evidence_private.batches b on b.id=s.batch_id where s.period_start='2026-12-07'")).rows[0];assert.deepEqual(created,{period_type:'week',bounty_reference:'DNW-20261207'});
+await db.query('insert into nova_evidence_private.review_drafts(batch_id,rows,revision) values($1,$2,1)',[reserved.id+'-weekly',[row('own',38500)]]);
+weekly=await weeklyCall('player');assert.equal((await weeklyCall('save-player',{score:40000,version:weekly.version})).ok,true);
+weekly=await weeklyCall('player');assert.equal(weekly.source.row.score,'40000');assert.equal(weekly.source.row.originalScore,'38500');
+assert.equal((await call('week',{week:'2026-11-30'})).players[0].weeklyTotal,40000);
+console.log('PASS: daily compatibility and weekly totals; isolated edits/audit, 0 vs missing, Monday validation, NvSP access, stale edits, screenshot corrections, idempotent migration.');
 }finally{await db.close()}

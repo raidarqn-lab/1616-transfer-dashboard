@@ -11677,6 +11677,7 @@
     "player-reports.js"
   ],
   "Target met": [
+    "nova-bounty-review.js",
     "player-vs-dashboard.mjs"
   ],
   "Target:": [
@@ -15393,5 +15394,67 @@
   "Days follow the game’s server reset.": [
     "train-promo-export.mjs"
   ],
-  "Loading previous-week scores…": ["nova-bounty-review.js"]
+  "Loading previous-week scores…": [
+    "nova-bounty-review.js"
+  ],
+  "5,500 × 7 days · Monday–Sunday": [
+    "donations-performance.mjs"
+  ],
+  "Add total": [
+    "nova-bounty-review.js"
+  ],
+  "Below weekly target": [
+    "nova-bounty-review.js"
+  ],
+  "Choose the Monday for the weekly donation total.": [
+    "vs-score-editor.mjs"
+  ],
+  "Donation week beginning": [
+    "vs-screenshot-import.mjs"
+  ],
+  "Edit weekly donations for ⟦0⟧": [
+    "nova-bounty-review.js"
+  ],
+  "No weekly total or screenshot is recorded. You can enter a total manually.": [
+    "vs-score-editor.mjs"
+  ],
+  "NvSP only · One weekly donation total · Minimum 38,500 points.": [
+    "score-workspace.mjs"
+  ],
+  "One total per member": [
+    "donations-performance.mjs"
+  ],
+  "Record the weekly total shown in-game. Green: target met · Red: below target · —: not recorded.": [
+    "donations-performance.mjs"
+  ],
+  "Target Met": [
+    "donations-performance.mjs"
+  ],
+  "Upload the weekly donation leaderboard and choose its Monday. Weekly minimum: 38,500 points (5,500 × 7 days).": [
+    "vs-screenshot-import.mjs"
+  ],
+  "Weekly Donation Points": [
+    "vs-score-editor.mjs"
+  ],
+  "Weekly Minimum": [
+    "donations-performance.mjs"
+  ],
+  "Weekly alliance donations": [
+    "nova-bounty-review.js"
+  ],
+  "Weekly donation minimum: 38,500 · 5,500 × 7 days · Monday–Sunday": [
+    "nova-bounty-review.js"
+  ],
+  "Weekly donations are unavailable. Refresh to retry.": [
+    "donations-performance.mjs"
+  ],
+  "Weekly minimum: 38,500 points (5,500 × 7 days).": [
+    "vs-score-editor.mjs"
+  ],
+  "Weekly target met": [
+    "nova-bounty-review.js"
+  ],
+  "Weekly totals of 38,500 or more": [
+    "donations-performance.mjs"
+  ]
 }

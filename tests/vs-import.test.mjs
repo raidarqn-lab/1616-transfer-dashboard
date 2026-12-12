@@ -9,8 +9,8 @@ test('bounded image uploads',()=>{validateScreenshots([{type:'image/png',size:5}
 
 test('weekly donation references never collide with VS',()=>{
  assert.equal(vsReference('weekly','2026-12-07','donations'),'DNW-20261207');
- assert.equal(vsReference('daily','2026-12-07','donations'),'DND-20261207');
- assert.equal(vsReference('daily','2026-12-06','donations'),'DND-20261206');
+ assert.throws(()=>vsReference('daily','2026-12-07','donations'));
+ assert.throws(()=>vsReference('daily','2026-12-06','donations'));
  assert.throws(()=>vsReference('weekly','2026-12-08','donations'));
 });
 
