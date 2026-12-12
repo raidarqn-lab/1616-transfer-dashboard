@@ -1,3 +1,4 @@
+import {setSeasonBadge} from './season-context.mjs?v=season-badges-1';
 import {selectReviewRows,reviewCsv,attachReviewStats} from './season-review-core.mjs?v=season4-stats6';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};
@@ -7,7 +8,7 @@ function download(name,headers,rows){const url=URL.createObjectURL(new Blob([rev
 export function setupSeasonReview({call}){
  const nav=el('button','End of Season Review');nav.type='button';nav.dataset.hubView='review';document.querySelector('[data-hub-view="contributions"]').after(nav);
  const section=el('section');section.className='hub-section season-review';section.dataset.section='review';section.hidden=true;document.querySelector('.hub-section').before(section);
- const header=el('div'),title=el('h1','Season 4'),subtitle=el('h2','End of Season Review'),guide=el('a','How to use this page →');guide.href='./season-review-guide.html';guide.target='_blank';guide.rel='noopener';header.className='review-header';const heading=el('div');heading.append(title,subtitle);header.append(heading,guide);
+ const header=el('div'),title=el('h1'),subtitle=el('h2','End of Season Review'),guide=el('a','How to use this page →');guide.href='./season-review-guide.html';guide.target='_blank';guide.rel='noopener';header.className='review-header';const heading=el('div');setSeasonBadge(title,4);heading.append(title,subtitle);header.append(heading,guide);
  const intro=el('p','Review Season 4 stats, vote Keep or Cut, and save. — means no recorded value.');intro.className='review-intro';const metrics=el('div');metrics.className='review-metrics';
  const controls=el('div');controls.className='review-controls';const search=el('input');search.type='search';search.placeholder='Search member or UID';search.setAttribute('aria-label','Search members');
  const [filterLabel,filter]=select('Show',[['all','All members'],['mine-missing','Reviewer: not voted'],['keep','Reviewer: Keep'],['reviewer-cut','Reviewer: Cut'],['cut','Has Cut votes'],['missing','Missing votes'],['split','Split votes']]);
