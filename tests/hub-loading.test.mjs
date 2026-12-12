@@ -24,3 +24,40 @@ test('invalidating during a pending request cannot recache an outdated roster',a
 test('rapid tab clicks initialize once and failed module loads can retry',async()=>{
  let loads=0,starts=0,fail=true;const open=createFeatureLoader(async()=>{loads++;if(fail)throw Error('Offline');return {name:'Storm'};},module=>{assert.equal(module.name,'Storm');starts++;});await assert.rejects(open(),/Offline/);fail=false;await Promise.all([open(),open(),open()]);await open();assert.equal(loads,2);assert.equal(starts,1);
 });
+
+import {loadSectionStyles} from '../hub-feature-loader.mjs';
+import {mutationRoots} from '../hub-dom-updates.mjs';
+import fs from 'node:fs/promises';
+test('deferred styles share a download, preserve their position, and retry after failure',async()=>{
+ class Link extends EventTarget{dataset={href:'trains.css'};removeAttribute(name){delete this[name];}}
+ const link=new Link(),document={querySelectorAll:()=>[link]};
+ const first=loadSectionStyles(document,'trains'),second=loadSectionStyles(document,'trains');
+ assert.equal(link.href,'trains.css');link.dispatchEvent(new Event('error'));
+ await assert.rejects(first,/could not be opened/);await assert.rejects(second,/could not be opened/);assert.equal(link.href,undefined);
+ const retry=loadSectionStyles(document,'trains');link.dispatchEvent(new Event('load'));await retry;await loadSectionStyles(document,'trains');
+});
+test('translation batches visit only connected top-level changed nodes without pairwise scans',()=>{
+ const root={isConnected:true,parentNode:null},branch={isConnected:true,parentNode:root},leaf={isConnected:true,parentNode:branch};
+ const other={isConnected:true,parentNode:null},detached={isConnected:false};
+ assert.deepEqual(mutationRoots(new Set([leaf,other,branch,root,detached])),[other,root]);
+ let walks=0;const siblings=Array.from({length:10000},()=>({isConnected:true,get parentNode(){walks++;return root;}}));
+ assert.equal(mutationRoots(new Set(siblings)).length,10000);assert.equal(walks,10000);
+});
+test('hub startup defers records and larger tools; roster consumers share one cache URL',async()=>{
+ const read=name=>fs.readFile(new URL('../'+name,import.meta.url),'utf8');
+ const html=await read('alliance-hub.html'),hub=await read('alliance-hub.js');
+ assert.doesNotMatch(html,/(?:src|href)="\.\/nova-bounty-review\.js/);
+ for(const name of ['nova-bounty-review','coupons-dashboard','win-win','train-dashboard','recruitment-waitlist']){
+  assert.doesNotMatch(hub,new RegExp('^import .*'+name.replaceAll('-','\\-'),'m'));
+  assert.match(hub,new RegExp('import\\(\'\\./'+name));
+ }
+ const urls=await Promise.all(['nova-bounty-review.js','coupons-dashboard.mjs','win-win.js','alliance-members.mjs'].map(async name=>(await read(name)).match(/\.\/hub-roster-data\.mjs\?[^']+/)[0]));
+ assert.equal(new Set(urls).size,1);
+});
+
+import {startupInventory} from '../deployment/portal-startup-audit.mjs';
+test('shared startup stays within its local module budget',async()=>{
+ const inventory=await startupInventory();
+ assert.ok(inventory.modules<=35,`Startup now requires ${inventory.modules} modules; defer unrelated features.`);
+ assert.ok(inventory.bytes<=210000,`Startup now requires ${inventory.bytes} uncompressed bytes; review new eager dependencies.`);
+});
