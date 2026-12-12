@@ -11,6 +11,8 @@ for(const mode of ['light','dark'])test(mode+' palette keeps text and control bo
  const block=css.match(new RegExp('html\\[data-hub-theme="'+mode+'"\\]\\s*\\{([^}]+)'))[1];const palette=Object.fromEntries([...block.matchAll(/--portal-([\w-]+):\s*(#[\da-f]{6})[;\s]/gi)].map(m=>[m[1],m[2]]));
  for(const surface of ['canvas','rail','surface','raised','input','selected'])for(const ink of ['text','muted','accent'])assert.ok(contrast(palette[ink],palette[surface])>=4.5,`${mode}: ${ink} on ${surface}`);
  for(const status of ['success','warning','danger'])assert.ok(contrast(palette[status],palette[status+'-surface'])>=4.5,mode+': '+status);
+ for(const surface of ['vs-home','vs-center','vs-away'])for(const ink of ['text','accent','warning'])assert.ok(contrast(palette[ink],palette[surface])>=4.5,`${mode}: ${ink} on ${surface}`);
+ assert.equal(new Set(['vs-home','vs-center','vs-away'].map(key=>palette[key])).size,3,'VS lighting keeps three distinct colour stops');
  assert.ok(contrast(palette.primary,palette['on-primary'])>=4.5);
  for(const surface of ['input','surface','raised'])assert.ok(contrast(palette['control-border'],palette[surface])>=3,mode+': control boundary '+surface);
 });
