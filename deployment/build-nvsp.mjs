@@ -49,6 +49,8 @@ for(const [name,pin] of Object.entries(pins)){
     s=replace(s,'D={de:','D={ar:()=>import("./ar.mjs").then(m=>m.ar),de:');
     s=replace(s,'document.documentElement.lang=j','document.documentElement.lang=j;document.documentElement.dir=j==="ar"?"rtl":"ltr"');
   }
+  // The recognition worker, WebAssembly and four models are hosted beside this module.
+  if(name.startsWith('src-'))s=replace(s,'workerPath:`https://cdn.jsdelivr.net/npm/tesseract.js@v${r}/dist/worker.min.js`','workerPath:new URL("./worker.min.js",import.meta.url).href,corePath:new URL(".",import.meta.url).href.slice(0,-1),langPath:new URL(".",import.meta.url).href.slice(0,-1)');
   if(name.startsWith('de-'))s=replace(s,'{name}: als „nicht erschienen“ markiert','{name}: nicht erschienen → für {n} Tage gesperrt');
   if(name.startsWith('MapPlanner-'))s=s.replaceAll('img:`/maps/','img:`./');
   if(name.startsWith('Board-'))s=replace(s,'`${location.origin}${location.pathname}#/view/${l.id}`','`${location.origin}/alliance-hub.html#pvp/view/${encodeURIComponent(l.id)}`');
