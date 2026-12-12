@@ -129,7 +129,7 @@ export function renderMemberBatches(rows,append,isCurrent,schedule=requestAnimat
   next();
 }
 
-export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, saveNicknames, designationCall, designationRead, onRosterSaved, workspace={}, fetchPlayerPassport}) {
+export function drawMembers(players, host, {element: el, openProfile, tabs, saveRank, vsHistory, designationCall, designationRead, onRosterSaved, workspace={}, fetchPlayerPassport}) {
   const whole=new Intl.NumberFormat(undefined,{maximumFractionDigits:0});
   const power=new Intl.NumberFormat(undefined,{maximumFractionDigits:1});
   const date=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -152,6 +152,14 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   }
   }
   summary.setAttribute('aria-label', 'NvSP roster summary'); host.append(summary);
+  // Update the current rows in place. Sorting, filtering and later batches
+  // all use the same two-week snapshot, without rebuilding the roster.
+  const flagSlots=new Map();
+  function paintFlag(slot,member){
+    if(!vsHistory.ready)return;
+    const flag=vsHistory.flagFor(document,member);
+    if(flag)slot.replaceChildren(flag);
+  }
   const rankStates = new Map();
   const card = el('div'); card.className = 'member-directory-card'; host.append(card);
   const controls = el('div'); controls.className = 'member-list-controls';
@@ -193,7 +201,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   function render(initial=false) {
     Object.assign(workspace,{query:search.value,rank:rank.value,support:support.value});
     let rowNumber=0;
-    dateObserver.disconnect();rankInputs.clear(); supportInputs.clear(); updateSummary();
+    dateObserver.disconnect();flagSlots.clear();rankInputs.clear(); supportInputs.clear(); updateSummary();
     updateSupportHelp();
     const visible = sortRosterRows(selectMembers(members, {query: search.value, rank: rank.value, sort:'name', support: support.value}),activeSort,sortDirection,passportRecords);
     count.textContent = sorting?'Loading all member Passports for accurate sorting…':`${visible.length} of ${members.length} members${sortFailures?' · '+sortFailures+' Passport(s) unavailable; missing values shown last':''}`;
@@ -218,16 +226,11 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     function buildRow(member) {
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
       open.append(memberIdentity(member.name, {avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member)})); name.append(open); if (isR3Plus(member)) name.append(r3PlusBadge());
-      if(saveNicknames) {
-        const edit=el('button','✎');edit.type='button';edit.className='member-nickname-edit';edit.title='Edit nicknames';edit.setAttribute('aria-label',`Edit nicknames for ${member.name}`);
-        edit.onclick=()=>{
-          const dialog=el('dialog');dialog.className='member-nickname-dialog';dialog.setAttribute('aria-label',`Nicknames for ${member.name}`);
-          const form=el('form'),heading=el('h2',member.name),label=el('label','Nicknames / aliases'),input=el('textarea');input.rows=3;input.maxLength=8050;input.value=(member.aliases||[]).join('\n');input.setAttribute('aria-label','Nicknames / aliases');input.placeholder='One nickname per line';label.append(input);
-          const help=el('p','Shown beneath their player name and included in searches. Add one nickname per line. Their current name and saved name history stay the same.');
-          const feedback=el('p');feedback.setAttribute('role','status');const actions=el('footer'),cancel=el('button','Cancel'),save=el('button','Save nicknames');cancel.type='button';save.type='submit';cancel.onclick=()=>dialog.close();actions.append(cancel,save);form.append(heading,help,label,feedback,actions);dialog.append(form);
-          form.onsubmit=async event=>{event.preventDefault();save.disabled=cancel.disabled=true;input.disabled=true;feedback.textContent='Saving…';try{const details=await saveNicknames(member,input.value.split('\n'));Object.assign(member,details);dialog.close();if(host.isConnected)render();}catch(error){feedback.textContent='Not saved. '+error.message;}finally{save.disabled=cancel.disabled=false;input.disabled=false;}};
-          dialog.addEventListener('cancel',event=>{if(save.disabled)event.preventDefault();});dialog.onclose=()=>{dialog.remove();if(edit.isConnected)edit.focus();};document.body.append(dialog);dialog.showModal();input.focus();
-        };name.append(edit);
+      if(vsHistory){
+        const slot=el('span');slot.className='member-vs-flag';
+        flagSlots.set(member,slot);
+        paintFlag(slot,member);
+        name.append(slot);
       }
       if(absenceStore)name.append(createAbsenceControl({member,store:absenceStore}));
       const identityRow=el('div');identityRow.className='member-row-identity';identityRow.append(...name.childNodes);name.append(identityRow);
@@ -309,6 +312,19 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:async(...args)=>{clearPhotos();return onRosterSaved?.(...args);},onReviewRecord:record=>openProfile(record,'all')});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render(true);
+  if(vsHistory){
+    vsHistory.onChange=()=>{
+      if(!card.isConnected)return;
+      if(vsHistory.ready){flagSlots.forEach(paintFlag);return;}
+      const message=el('div'),retry=el('button','Retry');
+      message.className='vs-rank-history-warning';message.setAttribute('role','status');
+      retry.type='button';
+      retry.onclick=()=>{message.remove();void vsHistory.start();};
+      message.append(el('span','VS history could not be read.'),retry);
+      controls.after(message);
+    };
+    void vsHistory.start();
+  }
   if(designationCall)(designationRead||loadR3Plus(designationCall)).then(records=>{
     if(!card.isConnected)return;
     const byKey=new Map(records.map(p=>[p.key,p]));
