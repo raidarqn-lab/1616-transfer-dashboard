@@ -20,7 +20,7 @@
     "./vs-screenshot-import.mjs?v=donations-daily-1": "./vs-screenshot-import.mjs?v=donations-weekly-1",
     "./vs-score-editor.mjs?v=donations-daily-1": "./vs-score-editor.mjs?v=donations-weekly-1",
     "./donations-performance.mjs?v=1": "./donations-performance.mjs?v=donations-weekly-1",
-    "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=pvp-profile-1",
+    "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=nvsp-sync-1",
     "./vs-opponents.mjs?v=roster-photos-2": "./vs-opponents.mjs?v=pennant-1",
     "./vs-thunderstrike.mjs?v=1": "./vs-thunderstrike.mjs?v=2",
     "./member-absence-flags.mjs?v=server-utc2-1": "./member-absence-flags.mjs?v=shared-audit-1",
@@ -50,12 +50,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=12"></script>
+  <script type="module" src="./hub-i18n.js?v=13"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=vs-impact-2">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=pvp-profile-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=nvsp-sync-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -79,7 +79,7 @@
 <link rel="stylesheet" data-hub-style="coupons" data-href="./coupons-dashboard.css?v=portal-theme-2">
 <link rel="stylesheet" data-hub-style="records" data-href="./player-record.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="records" data-href="./player-vs-dashboard.css?v=portal-theme-1">
-<link rel="stylesheet" data-hub-style="records" data-href="./player-pvp.css?v=1">
+<link rel="stylesheet" data-hub-style="records" data-href="./player-pvp.css?v=2">
 <link rel="stylesheet" data-hub-style="records" data-href="./all-players-dashboard.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="winwin" data-href="./win-win.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="trains" data-href="train-dashboard.css?v=train-icons-1">
@@ -137,7 +137,7 @@
       </button>
       <div class="breadcrumb">ALLIANCE OPERATIONS <span>/</span> <strong>ALLIANCE HUB</strong></div>
       <div class="live-badge">LIVE DATA</div>
-      <div class="header-clocks" aria-label="Current server and local time"><div><span>SERVER · UTC</span><time id="server-time">—</time></div><div><span>LOCAL</span><time id="local-time">—</time></div></div>
+      <div class="header-clocks" aria-label="Current server and local time"><div><span>SERVER · UTC−2</span><time id="server-time">—</time></div><div><span>LOCAL</span><time id="local-time">—</time></div></div>
       <label class="hub-language-control"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg><select id="hub-language" aria-label="Interface language" translate="no"></select></label><span id="hub-language-status" role="status"></span>
       <button id="hub-theme-toggle" class="hub-theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="hub-theme-track" aria-hidden="true"><span></span></span><span data-theme-label>Light</span></button>
       <div class="member-badge"><span>R4</span><div id="hub-identity">Leadership<small>Verified Portal session</small></div></div>
@@ -254,7 +254,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=pvp-profile-1"></script>
+  <script type="module" src="./alliance-hub.js?v=nvsp-sync-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

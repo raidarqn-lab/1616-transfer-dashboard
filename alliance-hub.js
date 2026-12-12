@@ -1,6 +1,6 @@
 import {hubNavigation} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader,loadSectionStyles} from './hub-feature-loader.mjs?v=3';
-import {startHubClocks} from './hub-clocks.mjs?v=1';
+import {startHubClocks} from './hub-clocks.mjs?v=2';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
 import {setupR4Announcements} from './r4-announcements.mjs?v=menu-1';
@@ -23,7 +23,12 @@ function registerFeature(view,exportName,load){
  lazyFeatures.set(view,createFeatureLoader(async()=>{
   const [module]=await Promise.all([load(),loadSectionStyles(document,view)]);return module;
  },module=>{
-  module[exportName]({call:hubCall,access,openArea:(view,options)=>show(view,options)});
+  module[exportName]({call:hubCall,access,openArea:(view,options)=>show(view,options),
+   openPlayer:async member=>{
+    const request=viewRequest;
+    if(await ensureExisting('records',view)&&request===viewRequest)
+     window.dispatchEvent(new CustomEvent('nova-storm-player-open',{detail:member}));
+   }});
   document.querySelectorAll('[data-hub-view="'+view+'"]').forEach(node=>{if(node!==button)node.remove();});
   const actual=[...document.querySelectorAll('[data-section="'+view+'"]')].find(node=>node!==placeholder);
   if(!actual)throw Error('This section could not be opened.');
@@ -31,7 +36,7 @@ function registerFeature(view,exportName,load){
  }));
 }
 registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=portal-theme-1'));
-registerFeature('pvp','setupPvpEvents',()=>import('./pvp-events-beta.mjs?v=pvp-profile-1'));
+registerFeature('pvp','setupPvpEvents',()=>import('./pvp-events-beta.mjs?v=nvsp-sync-1'));
 registerFeature('hive','setupHive',()=>import('./hive-planner.mjs?v=1'));
 registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=portal-theme-1'));
 registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'));
