@@ -30,5 +30,22 @@ try {
  assert.deepEqual(await call({directoryView:true}),{players:[],totalCount:0});
  for(const role of ['anon','authenticated'])for(const fn of ['public.nova_matching_store','nova_evidence_private.matching_before_passport_summary'])assert.equal((await db.query('select has_function_privilege($1,$2,\'execute\') ok',[role,fn+'(text,jsonb)'])).rows[0].ok,false);
  assert.deepEqual((await db.query('select * from transfer_private.portal_records order by key')).rows,before);
+ // Batching preserves the original authorized page projection and never expands other scopes.
+ await db.exec(`create or replace function nova_evidence_private.matching_before_passport_summary(action text,args jsonb) returns jsonb language plpgsql security definer as $$
+ declare total integer:=coalesce((args->>'fixtureTotal')::integer,100); page integer:=coalesce((args->>'page')::integer,0); result jsonb;
+ begin
+ if coalesce(args->>'staffEmail','') not in ('owner','leader','other','revoked') then raise exception 'Access denied';end if;
+ select coalesce(jsonb_agg(jsonb_build_object('key',case when args->>'fixtureBad'='duplicate' and page=1 then (i-30)::text else i::text end,'name','Player '||i,'totalCount',total) order by i),'[]') into result
+ from generate_series(page*30,least(total-1,page*30+29)) i where not(args->>'fixtureBad'='missing' and page=2 and i=60) or args->>'fixtureBad' is null;
+ return result;end$$;`);
+ const batchArgs={browse:true,page:0,query:'',rosterBatch:true};
+ const batch=await call(batchArgs);assert.equal(batch.length,100);assert.equal(new Set(batch.map(p=>p.key)).size,100);
+ const oldPages=(await Promise.all([0,1,2,3].map(page=>call({...batchArgs,rosterBatch:false,page})))).flat();assert.deepEqual(batch,oldPages);
+ for(const patch of [{staffEmail:'other'},{staffEmail:'revoked'},{alliance:'Ll0N'},{server:'1605'},{passportSummaries:false},{duelView:true},{directoryView:true},{query:'Player'},{page:1},{rosterBatch:false},{fixtureTotal:151}])assert.equal((await call({...batchArgs,...patch})).length,30);
+ assert.equal((await call({...batchArgs,fixtureTotal:0})).length,0);
+ assert.equal((await call({...batchArgs,fixtureTotal:150})).length,150);
+ await assert.rejects(call({...batchArgs,fixtureBad:'duplicate'}),/roster changed/);
+ await assert.rejects(call({...batchArgs,fixtureBad:'missing'}),/roster changed/);
+ await assert.rejects(call({...batchArgs,staffEmail:'unknown'}),/Access denied/);
  console.log('PASS: authorized summary, no private history or unrelated planning, explicit zero, prefill, other roles, old clients, idempotency, original data and permissions preserved.');
 }finally{await db.close();}
