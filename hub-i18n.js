@@ -1,3 +1,4 @@
+import {mutationRoots} from './hub-dom-updates.mjs?v=1';
 import {HUB_LANGUAGES,HUB_LANGUAGE_KEY,preferredLanguage,createTranslator} from './hub-i18n-core.mjs?v=2';
 
 // Only shipped interface copy is translated. No page content is sent off-device.
@@ -52,7 +53,7 @@ const observer=new MutationObserver(records=>{
   if(record.type==='childList')record.addedNodes.forEach(node=>pending.add(node));else pending.add(record.target);
  }
  if(queued||!pending.size)return;queued=true;
- requestAnimationFrame(()=>{queued=false;observer.disconnect();const nodes=[...pending].filter(node=>node.isConnected);pending.clear();for(const node of nodes)if(!nodes.some(other=>other!==node&&other.contains?.(node)))localize(node);observe();});
+ requestAnimationFrame(()=>{queued=false;observer.disconnect();const nodes=mutationRoots(pending);pending.clear();for(const node of nodes)localize(node);observe();});
 });
 function observe(){observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attributes});}
 async function apply(next,{persist=true}={}){

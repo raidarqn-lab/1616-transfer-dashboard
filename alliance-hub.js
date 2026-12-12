@@ -1,16 +1,12 @@
 import {hubNavigation} from './hub-navigation.mjs?v=1';
-import {createFeatureLoader} from './hub-feature-loader.mjs?v=1';
-import {setupCoupons} from './coupons-dashboard.mjs?v=shared-stats-1';
-import {fetchRosterPassport} from './player-squads.js?v=portal-theme-1';
-import {setupWinWin} from './win-win.js?v=ledger-all-languages-1';
+import {createFeatureLoader,loadSectionStyles} from './hub-feature-loader.mjs?v=2';
+import {startHubClocks} from './hub-clocks.mjs?v=1';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
 import {setupR4Announcements} from './r4-announcements.mjs?v=leadership-20261206';
-import {setupRecruitmentWaitlist} from './recruitment-waitlist.mjs?v=portal-i18n-1';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=portal-theme-1';
 import './site-tutorial.js?v=portal-i18n-1';
-import {setupTrains} from './train-dashboard.js?v=train-icons-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupLeaderInvitations} from './leader-invitations.js?v=portal-theme-1';
 import {setupManualAccounts} from './manual-accounts-ui.js?v=loading-1';
@@ -44,9 +40,31 @@ registerFeature('contributions','setupSeasonContributions',()=>import('./season-
 registerFeature('review','setupSeasonReview',()=>import('./season-review.js?v=season4-colors7'),'contributions','after');
 registerFeature('responsibilities','setupResponsibilities',()=>import('./r4-responsibilities.mjs?v=portal-i18n-1'),'roster','after');
 setupR4Announcements({call:hubCall});
-setupRecruitmentWaitlist({call:hubCall});
-setupWinWin({call:hubCall});
-setupCoupons({call:hubCall,fetchPassport:fetchRosterPassport});
+// Keep each feature's shell and navigation available without downloading its tools.
+const existingFeatures=new Map();
+function deferSection(view,load,initialize){
+ existingFeatures.set(view,createFeatureLoader(async()=>{
+  const [module]=await Promise.all([load(),loadSectionStyles(document,view)]);return module;
+ },initialize));
+}
+deferSection('recruitment',()=>import('./recruitment-waitlist.mjs?v=portal-i18n-1'),module=>module.setupRecruitmentWaitlist({call:hubCall}));
+deferSection('winwin',()=>import('./win-win.js?v=loading-2'),module=>module.setupWinWin({call:hubCall}));
+deferSection('trains',()=>import('./train-dashboard.js?v=train-icons-1'),module=>module.setupTrains({call:hubCall}));
+deferSection('coupons',()=>import('./coupons-dashboard.mjs?v=loading-2'),module=>module.setupCoupons({call:hubCall,
+ fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
+ openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
+}));
+deferSection('records',()=>import('./nova-bounty-review.js?v=loading-2'),()=>{});
+async function ensureExisting(feature,view=feature){
+ const root=document.querySelector('[data-section="'+view+'"]');
+ let feedback=root.querySelector(':scope > [data-section-loading]');
+ if(!feedback){feedback=document.createElement('div');feedback.dataset.sectionLoading='';feedback.setAttribute('role','status');root.prepend(feedback);}
+ feedback.hidden=false;feedback.textContent='Opening this section…';root.setAttribute('aria-busy','true');
+ try{await existingFeatures.get(feature)();feedback.remove();return true;}
+ catch(error){if(!feedback.isConnected)root.prepend(feedback);feedback.textContent='Could not open this section. '+error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Try Again';retry.onclick=()=>show(view);feedback.append(retry);return false;}
+ finally{root.removeAttribute('aria-busy');}
+}
+startHubClocks();
 duelNav.after(donationsNav);
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
@@ -84,10 +102,9 @@ async function show(view,options={}){
   catch(error){if(request!==viewRequest)return;const root=sections.find(section=>section.dataset.section===view);root.replaceChildren();const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Could not open this section. '+error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Try Again';retry.onclick=()=>show(view);root.append(message,retry);return;}
  }
 
- if(['records','roster','vs','donations','admin'].includes(view)&&document.documentElement.dataset.hubRecordsReady!=='true'){
-  $('directory-status').textContent='Opening player records…';
-  await new Promise(resolve=>window.addEventListener('nova-records-ready',resolve,{once:true}));
-  if(request!==viewRequest)return;
+ const recordsView=['records','roster','vs','donations','admin'].includes(view);
+ if(existingFeatures.has(view)||recordsView){
+  if(!await ensureExisting(recordsView?'records':view,recordsView&&view!=='admin'?'records':view)||request!==viewRequest)return;
  }
  if(['records','roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='home')window.dispatchEvent(new Event('nova-home-open'));
@@ -149,7 +166,6 @@ async function saveContent(event){event.preventDefault();const form=event.curren
 $('announcement-view').onchange=event=>{announcementView=event.target.value;paintContent();};$('announcement-new').onclick=()=>{const form=$('announcement-editor');form.reset();delete form.dataset.id;delete form.dataset.revision;form.elements.title.focus();};
 $('event-editor').onsubmit=saveContent;$('announcement-editor').onsubmit=saveContent;
 
-setupTrains({call:hubCall});
 (async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';document.querySelector('[data-hub-view="admin"]').hidden=!access.accountsManage;show(location.hash.slice(1)||'home');}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
 
 const eventTypeSelect=document.querySelector('#event-editor [name="category"]');
