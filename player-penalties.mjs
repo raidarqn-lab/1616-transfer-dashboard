@@ -4,12 +4,13 @@ const categories={
   nap:'Non-aggression pact (NAP) violation',
   announcement:'No response to an R4/R5 announcement',marker:'No response to an alliance marker',
   dm:'No response to an R4/R5 direct message',
-  shield:'Unshielded on Buster Day',position:'Incorrect base placement in the hive',
+  shield:'Missing shield',position:'Incorrect base placement in the hive',
   relocation:'Missed seasonal hive relocation',gap:'Gap left in the seasonal hive defenses',
   abandon:'Left war position',orders:'Ignored war orders'
 };
 const automatic={
   vs:'Below the daily VS minimum (7.2M)',donations:'Below the weekly donation minimum (38,500)',
+  'desert-signup':'Missed Desert Storm signup','canyon-signup':'Missed Canyon Storm signup',
   'desert-absent':'Desert Storm no-show','canyon-absent':'Canyon Storm no-show',
   'desert-withdrawn':'Late Desert Storm withdrawal','canyon-withdrawn':'Late Canyon Storm withdrawal'
 };
@@ -29,7 +30,6 @@ const shortcuts=[
   ['abandon','Left war position','M5 22V3 M5 4h14l-4 5 4 5H5'],
   ['orders','Ignored war orders','M4 4h16v16H4z M12 8v5 M12 16h.01']
 ];
-const dayNumber=day=>new Date(day+'T00:00:00Z').getUTCDay();
 export function groupPenaltyWeeks(entries){
   const counts=new Map(),weeks=new Map();
   for(const row of [...entries].sort((a,b)=>a.day.localeCompare(b.day))){
@@ -47,7 +47,6 @@ export function groupPenaltyWeeks(entries){
 }
 export function penaltyState(key,date,today,entries){
   if(!date||date>today)return 'invalid';
-  if(key==='shield'&&dayNumber(date)!==6)return 'saturday';
   return entries.some(e=>e.day===date&&e.category===key&&!e.reversed)?'recorded':'available';
 }
 function node(tag,label,cls){
@@ -121,7 +120,7 @@ export function preparePenaltyTab(call,playerKey){
         date.disabled=busy;more.disabled=busy;
         more.textContent=expanded?'Fewer categories':'All categories';
         more.setAttribute('aria-expanded',String(expanded));loss.hidden=!expanded;
-        hint.textContent=!selected||selected>ledger.today?'Choose a valid server date.':dayNumber(selected)!==6?'Missing shields can only be recorded for Saturdays.':'';
+        hint.textContent=!selected||selected>ledger.today?'Choose a valid server date.':'';
         quick.forEach(({key,item,mark},index)=>{
           const state=penaltyState(key,selected,ledger.today,ledger.entries);
           const recorded=state==='recorded';

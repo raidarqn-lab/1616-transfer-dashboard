@@ -1,4 +1,4 @@
-import {ratingFields,rankedRatings,paintRating,showRatingGuide} from './roster-avr.mjs?v=timeline-1';
+import {ratingFields,rankedRatings,paintRating,showRatingGuide} from './roster-avr.mjs?v=storm-signup-1';
 import {playerImage,rosterPhotoUrl,clearPhotos} from './roster-photo.mjs?v=2';
 import {passportSummary} from './hub-roster-data.mjs?v=batch-1';
 import {rosterPassportCurrent,couponCount} from './coupon-data.mjs?v=1';

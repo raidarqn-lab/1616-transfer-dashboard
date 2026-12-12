@@ -97,6 +97,74 @@ try{
  const after=await rpc('lead');
  assert.equal(before.ratings['1'].overall,after.ratings['1'].previous+3);
  assert.ok(after.ratings['1'].overall>after.ratings['1'].previous);
+ const stormMigration=read('supabase/migrations/20261212233357_storm_participation.sql');
+ await db.exec("alter table nova_evidence_private.pvp_workspace add column settings jsonb default '{}'");
+ await db.exec(stormMigration);await db.exec(stormMigration);
+ assert.equal((await one('select count(*)::int v from nova_evidence_private.avr_storm_roster')),0);
+ const shield=await add('shield','2024-01-03');
+ assert.equal(shield.changed,true);
+ assert.equal((await add('shield','2024-01-03')).changed,false);
+ assert.ok((await add('shield','2099-01-01')).error);
+ await op('save-review','avr-undo',{id:shield.entries.find(r=>r.category==='shield').id});
+ // Never use old scores, even for Lifetime, shortfalls or a late import.
+ await db.exec(`insert into nova_evidence_private.published_scores(batch_id,player_key,alliance,server,metric,period_type,period_start,score)
+ values ('ok','1','NvSP','1616','donations','week','2026-11-30',0),
+ ('ok','1','NvSP','1616','vs','day','2026-12-05',0),
+ ('ok','1','NvSP','1616','vs','day','2026-12-07',7200000),
+ ('ok','1','NvSP','1616','donations','week','2026-12-07',57750),
+ ('ok','2','NvSP','1616','vs','day','2026-12-07',0),
+ ('ok','2','NvSP','1616','donations','week','2026-12-07',38499)`);
+ assert.equal((await calc('2026-12-06'))['1'],undefined);
+ const first=await calc('2026-12-07');
+ assert.equal(first['1'].weeks,1);
+ assert.equal(first['1'].recent,100);assert.equal(first['1'].lifetime,100);
+ assert.equal(first['3'],undefined);
+ assert.deepEqual(await one("select nova_evidence_private.calculate_avr('2026-12-07','1') v"),[]);
+ assert.deepEqual((await one("select nova_evidence_private.calculate_avr('2026-12-07','2') v")).map(x=>x.category),['donations','vs']);
+ if(today>='2026-12-07'&&today<'2026-12-14')assert.equal((await rpc('lead')).ratings['1'].previous,null);
+ // Verify a complete future signup window using synthetic game days.
+ const future=await one("select (current_date+14)::text v");
+ await db.exec("update transfer_private.portal_records set payload=payload||'{\"memberIntake\":{\"squads\":[{\"power\":12345678}]}}'::jsonb");
+ const players=Object.fromEntries(Array.from({length:8},(_,i)=>['u'+(i+1),{inAlliance:true,heroPower:100+i}]));
+ const event={mode:'desert',date:future,status:'planning',registrations:{u2:'A',u3:null,u4:'B'},teams:{A:{start:['u2'],sub:[]},B:{start:[],sub:[]}},out:['u3']};
+ const save=async events=>db.query('update nova_evidence_private.pvp_workspace set events=$1::jsonb,players=$2::jsonb',[JSON.stringify(events),JSON.stringify(players)]);
+ const missed=async()=> (await db.query('select k from nova_evidence_private.avr_missed_signups($1) order by k',[future])).rows.map(r=>r.k);
+ await save({new:event});
+ assert.equal(Number(await one("select s1 v from nova_evidence_private.avr_storm_roster where player_key='1'")),12345678);
+ assert.deepEqual(await missed(),[]);
+ delete event.registrations.u4; // A signup removed afterwards is still an attempt.
+ players.u5.inAlliance=false;await save({new:event});players.u5.inAlliance=true;
+ event.status='done';event.noShows=['u6'];event.attended=['u7'];
+ await save({new:event});
+ assert.deepEqual(await missed(),['1','8']);
+ await db.query("insert into nova_evidence_private.member_absences values ('8',$1,$1,false)",[future]);
+ const stormHistory=async key=> (await db.query('select nova_evidence_private.calculate_avr($1,$2) v',[future,key])).rows[0].v;
+ assert.ok((await stormHistory('1')).some(e=>e.category==='desert-signup'));
+ assert.ok(!(await stormHistory('8')).some(e=>e.category==='desert-signup'));
+ assert.equal((await calc(future))['1'].deduction,1);
+ event.registrations.u1='B';await save({new:event});
+ assert.equal((await calc(future))['1'].deduction,0);
+ // One try across two team drafts protects both. Neither can charge twice.
+ const split={...event,mode:'canyon',teamIds:['A'],status:'planning',registrations:{u2:'A'}};
+ const splitB={...split,teamIds:['B'],registrations:{u1:'B'},teams:{B:{start:['u1']}}};
+ await save({east:split,west:splitB});
+ split.status='done';await save({east:split,west:splitB});
+ assert.deepEqual(await missed(),[]);
+ splitB.status='done';await save({east:split,west:splitB});
+ assert.deepEqual(await missed(),['4','5','8']);
+ assert.equal((await stormHistory('4')).filter(e=>e.category==='canyon-signup').length,1);
+ // Nine scored peers. The strongest scorer is closest by hero power alone,
+ // but farthest by Squad 1, so a power-aware comparison should score higher.
+ await db.exec(`insert into transfer_private.portal_records
+   select 'players',i::text,jsonb_build_object('sourceUid','u'||i,'server','1616','alliance','NvSP',
+   'memberIntake','{"squads":[{"power":12345678}]}'::jsonb) from generate_series(9,10) i;
+   update transfer_private.portal_records set payload=jsonb_set(payload,'{memberIntake,squads,0,power}','99999999') where key='2'`);
+ players.u9={inAlliance:true,heroPower:108};players.u10={inAlliance:true,heroPower:109};
+ const field={...event,status:'planning',noShows:[],out:[],scores:{A:Object.fromEntries(Object.keys(players).map(u=>[u,u==='u2'?30:u==='u1'?20:10]))}};
+ await save({field});field.status='done';await save({field});
+ const withSquad=(await calc(future))['1'].overall;
+ await db.exec('update nova_evidence_private.avr_storm_roster set s1=null');
+ assert.ok(withSquad>(await calc(future))['1'].overall);
  await db.exec("update nova_evidence_private.hub_staff set status='disabled'");
  assert.deepEqual(await rpc('lead'),{allowed:false});
  console.log('Roster ratings: private access, historical weighting, zero, absence, Save, donations, Storm, cards and weekly rollover passed.');

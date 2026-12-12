@@ -4902,7 +4902,6 @@
   "Alliance Value Rating measures contribution to NvSP on a 0–100 scale. Overall combines 65% recent performance and 35% lifetime performance.": "Das Alliance Value Rating misst den Beitrag zum NvSP auf einer Skala von 0 bis 100. Insgesamt sind 65 % der aktuellen Leistung und 35 % der Gesamtleistung kombiniert.",
   "Arrows show the change in overall points since Monday at 00:00 server time. A dash means unchanged. No arrow appears without a previous rating.": "Pfeile zeigen die Veränderung der Gesamtpunktzahl seit Montag um 00:00 Uhr Serverzeit. Ein Bindestrich bedeutet unverändert. Ohne vorherige Bewertung erscheint kein Pfeil.",
   "Decreased by ⟦0⟧": "Um ⟦0⟧ verringert",
-  "Each scored event earns 4 points plus 14 × the fraction beaten among the eight closest teammates by current hero power and 4 × the fraction beaten on the whole team. Ties count half.": "Für jedes gewertete Ereignis erhält man 4 Punkte plus 14 × den Anteil der geschlagenen acht Teamkollegen mit der aktuellen Heldenstärke und 4 × den geschlagenen Anteil des gesamten Teams. Unentschieden zählen zur Hälfte.",
   "Earn 40 times the share of recorded Monday–Saturday scores of at least 7.2M. Weekly totals alone cannot establish daily results.": "Verdienen Sie den 40-fachen Anteil der von Montag bis Samstag aufgezeichneten Ergebnisse von mindestens 7,2 Millionen. Wöchentliche Summen allein können keine Tagesergebnisse liefern.",
   "Fewer than three recorded weeks. Missing categories are skipped and the rest share 97 points. Recorded zeros count. Excused dates are skipped. Equal ratings share a rank across the full roster.": "Weniger als drei aufgezeichnete Wochen. Fehlende Kategorien werden übersprungen und der Rest erhält 97 Punkte. Es zählen die aufgezeichneten Nullen. Entschuldigte Termine werden übersprungen. Gleiche Bewertungen teilen sich einen Rang im gesamten Kader.",
   "How it works": "Berechnung",
@@ -4914,7 +4913,6 @@
   "Storm withdrawals cost 2 and no-shows cost 5. Each repeat of the same kind adds 25% up to 2.5×. The combined deduction is capped at 10.": "Bei CS/DS kosten Absagen nach der Aufstellung 2 Punkte und Nichterscheinen 5 Punkte. Jede Wiederholung derselben Art erhöht den Abzug um 25 % des Grundwerts, maximal auf das 2,5-Fache. Insgesamt werden höchstens 10 Punkte abgezogen.",
   "Weekly donations earn up to 13.5 points at 38,500 and another 1.5 at 57,750. Both increases are linear. Weeks overlapping an absence are excluded.": "Wöchentliche Spenden bringen bis zu 13,5 Punkte bei 38.500 und weitere 1,5 bei 57.750. Beide Steigerungen sind linear. Wochen, die sich mit einer Abwesenheit überschneiden, sind ausgeschlossen.",
   "Meteorite uses the best NvSP rank per event. The bonus falls evenly from 3 for first to 0.5 for 100th. Recent weights the last three finishes 5, 3 and 2. Lifetime averages all finishes. Missing events have no effect.": "Meteorite verwendet den besten NvSP-Rang pro Event. Der Bonus fällt gleichmäßig von 3 für den ersten auf 0,5 für den 100. Bonus. Zuletzt gewichtet die letzten drei Platzierungen 5, 3 und 2. Der Lifetime-Durchschnitt aller Platzierungen. Fehlende Ereignisse haben keine Auswirkung.",
-  "Poor hive positioning costs 1 point, a missed Buster shield 3, leaving a war position 5 and ignoring war orders 8.": "Eine schlechte Positionierung des Bienenstocks kostet 1 Punkt, ein verpasster Buster-Schild 3, das Verlassen einer Kriegsposition 5 und das Ignorieren von Kriegsbefehlen 8.",
   "Deductions decrease gradually to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays. The same rules apply to manual penalties.": "Die Abzüge verringern sich nach 30, 90, 180 und 365 Tagen schrittweise auf 60 %, 30 %, 15 % und 5 %. Die letzten 5 % bleiben bestehen. Die gleichen Regeln gelten für manuelle Strafen.",
   "Left war position": "Linke Kriegsposition",
   "Ignored war orders": "Kriegsbefehle ignoriert",
@@ -4938,7 +4936,6 @@
   "No response to an R4/R5 announcement": "Keine Reaktion auf eine R4/R5-Ankündigung",
   "No response to an alliance marker": "Keine Reaktion auf einen Allianzmarker",
   "No response to an R4/R5 direct message": "Keine Antwort auf eine R4/R5-Direktnachricht",
-  "Unshielded on Buster Day": "Ungeschützt am Buster Day",
   "Incorrect base placement in the hive": "Falsche Platzierung der Basis im Bienenstock",
   "Missed seasonal hive relocation": "Saisonale Bienenstockverlagerung verpasst",
   "Gap left in the seasonal hive defenses": "Lücke in der saisonalen Bienenstockabwehr",
@@ -4975,5 +4972,12 @@
   "Occurrence": "Vorkommen",
   "Access denied": "Zugriff verweigert",
   "Unable to verify penalty history.": "Der Strafverlauf kann nicht überprüft werden.",
-  "Missing shields can only be recorded for Saturdays.": "Fehlender Schildschutz kann nur für Samstage eingetragen werden."
+  "Missing shield": "Fehlender Schild",
+  "Missed Desert Storm signup": "Anmeldung für Desert Storm verpasst",
+  "Missed Canyon Storm signup": "Canyon Storm-Anmeldung verpasst",
+  "Each scored event earns 4 points plus 14 × the fraction beaten among the eight closest teammates by power and 4 × the fraction beaten on the whole team. Ties count half.": "Für jedes gewertete Ereignis erhält man 4 Punkte plus 14 × den geschlagenen Anteil der acht leistungsstärksten Teamkollegen und 4 × den geschlagenen Anteil des gesamten Teams. Unentschieden zählen zur Hälfte.",
+  "New drafts compare players by their relative power gaps when planning starts. Squad 1 counts for 75% and total hero power for 25%. Older events and comparisons missing Squad 1 use hero power.": "Neue Drafts vergleichen die Spieler zu Beginn der Planung anhand ihrer relativen Machtunterschiede. Trupp 1 zählt zu 75 % und die gesamte Heldenkraft zu 25 %. Ältere Ereignisse und Vergleiche, bei denen Squad 1 fehlt, nutzen Heldenkraft.",
+  "Missing a CS or DS signup starts at one point per event. Trying either team counts, including benching. Only eligible members tracked from planning to completion are assessed. Excused absences are exempt.": "Das Versäumen einer CS- oder DS-Anmeldung beginnt an einem Punkt pro Veranstaltung. Es zählt das Ausprobieren einer der beiden Mannschaften, einschließlich Bankspielen. Bewertet werden nur berechtigte Mitglieder, die von der Planung bis zur Fertigstellung verfolgt werden. Entschuldigte Abwesenheiten sind steuerfrei.",
+  "Poor hive positioning costs 1 point, a missing shield 3, leaving a war position 5 and ignoring war orders 8.": "Eine schlechte Positionierung des Bienenstocks kostet 1 Punkt, ein fehlender Schild 3, das Verlassen einer Kriegsposition 5 und das Ignorieren von Kriegsbefehlen 8.",
+  "VS scores and weekly donations count toward both ratings and the penalty timeline starting Monday, December 7, 2026. Earlier records remain in the profile.": "VS-Ergebnisse und wöchentliche Spenden zählen ab Montag, dem 7. Dezember 2026, sowohl für die Bewertungen als auch für den Strafzeitplan. Frühere Aufzeichnungen bleiben im Profil erhalten."
 }
