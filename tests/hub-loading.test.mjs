@@ -49,7 +49,7 @@ test('hub startup defers records and larger tools; roster consumers share one ca
  assert.doesNotMatch(html,/(?:src|href)="\.\/nova-bounty-review\.js/);
  for(const name of ['nova-bounty-review','coupons-dashboard','win-win','train-dashboard','recruitment-waitlist']){
   assert.doesNotMatch(hub,new RegExp('^import .*'+name.replaceAll('-','\\-'),'m'));
-  assert.match(hub,new RegExp('import\\(\'\\./'+name));
+  assert.ok(hub.split('\n').some(line=>line.startsWith('deferSection(')&&line.includes("'./"+name)));
  }
  const urls=await Promise.all(['nova-bounty-review.js','coupons-dashboard.mjs','win-win.js','alliance-members.mjs'].map(async name=>(await read(name)).match(/\.\/hub-roster-data\.mjs\?[^']+/)[0]));
  assert.equal(new Set(urls).size,1);
@@ -119,7 +119,7 @@ test('the initial document includes each canonical destination once, grouped und
 
 test('disclosures preserve the current page, route shortcuts and restrict admin visibility',()=>{
  const element=dataset=>({dataset,classList:{toggle(){}},setAttribute(k,v){this[k]=v;},getAttribute(k){return this[k];},removeAttribute(k){delete this[k];}});
- const links=[],opened=[];
+ const links=[],opened=[],hints=[];
  const groups=sidebarGroups.map(([key,,,children])=>{
   const group=element({hubGroup:key});
   group.nextElementSibling={};group.parentElement={querySelector:()=>group};
@@ -129,7 +129,7 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
   }
   return group;
  });
- const sidebar=setupSidebar({querySelectorAll:q=>q==='[data-hub-group]'?groups:links},(...args)=>opened.push(args),()=>false);
+ const sidebar=setupSidebar({querySelectorAll:q=>q==='[data-hub-group]'?groups:links},(...args)=>opened.push(args),()=>false,view=>hints.push(view));
  const expanded=()=>groups.filter(g=>!g.nextElementSibling.hidden).map(g=>g.dataset.hubGroup);
  const current=()=>links.filter(b=>b['aria-current']==='page').map(b=>b.dataset.hubTab||b.dataset.hubView);
  sidebar.allowAdmin(false);
@@ -137,7 +137,9 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  sidebar.select('contributions');
  assert.deepEqual(expanded(),['season-data']);
  const intel=groups.find(g=>g.dataset.hubGroup==='intel');
+ assert.deepEqual(hints,[]);
  intel.onclick();assert.deepEqual(expanded(),['intel']);
+ assert.deepEqual(hints,['coupons','winwin']);
  assert.deepEqual(current(),['contributions']);assert.deepEqual(opened,[]);
  intel.onclick();assert.deepEqual(expanded(),[]);
  links.find(b=>b.dataset.hubTab==='Settings').onclick();
@@ -180,4 +182,56 @@ test('a translated season badge contains only its season, including later season
   assert.ok(translate('Season 5').includes('5'));
   assert.doesNotMatch(translate('Season 5'),/\n/);
  }
+});
+
+import {createPageHints,featureFor} from '../hub-feature-loader.mjs';
+import {clearDirectoryCache,readDirectory,directoryRequest,readPreferences,startDirectoryRead} from '../hub-directory-data.mjs';
+test('group hints download only static assets, deduplicate shared tools, and honor data saving',()=>{
+ const hints=[],queries=[];
+ const doc={createElement:()=>({remove(){}}),head:{append:node=>hints.push(node)},
+  querySelectorAll:selector=>{queries.push(selector);return [
+   {hasAttribute:()=>true,dataset:{href:'loaded.css'}},{hasAttribute:()=>false,dataset:{href:'scores.css'}}
+  ];}};
+ const sources=new Map([['records','./records.mjs'],['winwin','./win-win.js']]);
+ const prepare=createPageHints(doc,sources,{resolve:s=>s+'?canonical'});
+ assert.equal(hints.length,0);
+ for(const view of ['vs','donations','roster','admin','records']){
+  assert.equal(featureFor(view),'records');prepare(view);
+ }
+ assert.deepEqual(hints.map(link=>[link.rel,link.href,link.as]),[
+  ['modulepreload','./records.mjs?canonical',undefined],['preload','scores.css','style']
+ ]);
+ assert.ok(hints.every(link=>link.fetchPriority==='low'));
+ assert.ok(queries.every(q=>q.includes('records')));
+ hints[0].onerror();prepare('vs');assert.equal(hints.length,3);
+ for(const connection of [{saveData:true},{effectiveType:'2g'}])createPageHints(doc,sources,{connection})('winwin');
+ prepare('home');assert.equal(hints.length,3);
+});
+test('first directory reads share pending work with the selected page, including weekly pagination',async()=>{
+ for(const view of ['records','vs','donations']){
+  clearDirectoryCache();
+  const requests=[],user={uid:'test'};
+  const call=async request=>{
+   requests.push(request);
+   return request.directoryView?{players:[],totalCount:0}:[{key:request.page,totalCount:60}];
+  };
+  const early=startDirectoryRead(call,view,user);
+  const request=directoryRequest({prefs:readPreferences(user),query:'',page:0,rosterOnly:view!=='records',duelOnly:view==='vs',donationsOnly:view==='donations'});
+  const displayed=readDirectory(call,request);
+  assert.equal(await early,await displayed);
+  assert.equal(requests.length,view==='records'?1:2);
+  assert.equal(requests[0].duelView,view==='vs');
+  assert.equal(requests[0].server,view==='donations'?'1616':'');
+  await readDirectory(call,request,true);
+  assert.equal(requests.length,view==='records'?2:4);
+ }
+ clearDirectoryCache();
+});
+test('only the successful initialization bypasses loading feedback on repeat visits',async()=>{
+ let attempts=0;
+ const open=createFeatureLoader(async()=>{if(++attempts===1)throw Error('offline');},()=>{});
+ assert.equal(open.ready(),false);
+ await assert.rejects(open());assert.equal(open.ready(),false);
+ await Promise.all([open(),open()]);assert.equal(open.ready(),true);
+ await open();assert.equal(attempts,2);
 });

@@ -25,7 +25,7 @@ export const hubNavigation={
 export const seasonViews=['season','contributions','review'];
 
 // Disclosure is independent of navigation. Browsing another group never reloads a view.
-export function setupSidebar(sidebar,openView,expandRail){
+export function setupSidebar(sidebar,openView,expandRail,prepare){
  const groups=[...sidebar.querySelectorAll('[data-hub-group]')];
  const links=[...sidebar.querySelectorAll('[data-hub-view],[data-hub-shortcut]')];
  const viewOf=link=>link.dataset.hubView||link.dataset.hubShortcut;
@@ -35,6 +35,7 @@ export function setupSidebar(sidebar,openView,expandRail){
  function expand(selected){
   for(const group of groups){
    const expanded=group===selected;
+   if(group.getAttribute('aria-expanded')===String(expanded))continue;
    group.setAttribute('aria-expanded',String(expanded));
    group.nextElementSibling.hidden=!expanded;
   }
@@ -42,13 +43,19 @@ export function setupSidebar(sidebar,openView,expandRail){
  for(const group of groups){
   group.onclick=()=>{
    const wasCompact=expandRail();
-   expand(!wasCompact&&group.getAttribute('aria-expanded')==='true'?null:group);
+   const opening=wasCompact||group.getAttribute('aria-expanded')!=='true';
+   expand(opening?group:null);
+   if(opening&&prepare){
+    const views=new Set(links.filter(link=>groupOf(link)===group).map(viewOf));
+    for(const view of views)prepare(view);
+   }
   };
   group.nextElementSibling.onkeydown=event=>{
    if(event.key==='Escape'){expand(null);group.focus();}
   };
  }
  for(const link of links){
+  if(prepare)link.onpointerenter=link.onfocus=()=>prepare(viewOf(link));
   link.onclick=()=>openView(viewOf(link),{tab:link.dataset.hubTab});
   if(link.dataset.hubTab&&!tabs.has(viewOf(link)))tabs.set(viewOf(link),link.dataset.hubTab);
  }
@@ -70,6 +77,7 @@ export function setupSidebar(sidebar,openView,expandRail){
    highlight(true);
   },
   tabChanged(view,tab){
+   if(tabs.get(view)===tab)return;
    tabs.set(view,tab);
    if(current===view)highlight(false);
   },

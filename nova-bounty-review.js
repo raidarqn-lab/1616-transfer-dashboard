@@ -1,5 +1,5 @@
 import {createStormPanel} from './player-pvp-loader.mjs?v=1';
-import {createReadCache} from './hub-read-cache.mjs?v=1';
+import {clearDirectoryCache,readDirectory,directoryRequest,mondayOf,playerViewKey,readPreferences} from './hub-directory-data.mjs?v=1';
 import {createVsHistoryState} from './vs-history-loading.mjs?v=1';
 import {renderPlayerVs} from './player-vs-dashboard.mjs?v=1';
 import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=3';
@@ -487,25 +487,8 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null){
 
 let recordsPage=0,recordsQuery='',rosterOnly=false,duelOnly=false,donationsOnly=false,directoryRequestId=0;
 let rosterMetric='members',vsRosterView='nvsp';
-// Short-lived, memory-only cache; explicit Search always refreshes live data.
-const directoryCache=createReadCache();
-const clearDirectoryCache=()=>directoryCache.clear();
 let renderedDirectoryKey='';
-function loadDirectory(request,force=false){
- return directoryCache.load(JSON.stringify(request),async()=>{
-  const players=await call(request);
-  if(request.alliance==='NvSP'){
-   const pages=Math.ceil((players[0]?.totalCount||players.length)/30);
-   for(let page=1;page<pages;page+=3){
-    const rest=await Promise.all(Array.from({length:Math.min(3,pages-page)},(_,i)=>call({...request,page:page+i})));
-    players.push(...rest.flat());
-   }
-  }
-  return players;
- },{force});
-}
-
-function mondayOf(value=new Date()){const d=new Date(value);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
+const loadDirectory=(request,force)=>readDirectory(call,request,force);
 let rosterWeek=mondayOf();
 function drawDuelStrategy(results,week){
  const box=el('section');box.className='duel-strategy';box.setAttribute('aria-label','Weekly Alliance Duel strategy');box.append(el('span','Loading weekly strategy…'));results.append(box);
@@ -537,7 +520,7 @@ function drawDuelStrategy(results,week){
 function hardSaveMarker(profile){const marker=el('span',profile.hardSave?'H':'—');marker.className=profile.hardSave?'hard-save-marker':'hard-save-empty';if(profile.hardSave)attachPlayerHint(marker,'Hard save','Conserve resources.'+(profile.hardSaveLabel?' '+profile.hardSaveLabel+'.':''));else marker.setAttribute('aria-label','No hard save order recorded');return marker;}
 function hardSaveCell(profile){const cell=el('td');cell.className='hard-save-column';cell.append(hardSaveMarker(profile));return cell;}
 const rosterExtras=[['Alliance','alliance'],['Server','server'],['Hero power','power'],['Kills','kills'],['Profession level','profession']];
-const viewStorageKey=metric=>'nova-roster-view-v1:'+String(user?.uid||user?.email||'signed-out')+':'+metric;
+const viewStorageKey=metric=>playerViewKey(user,metric);
 function rosterPreferences(){const fallback={hidden:[...rosterExtras.map(x=>x[0]),'Hard save','Anticipated leaving 1616'],filter:{mode:'all',children:[]}};try{const value=JSON.parse(localStorage.getItem(viewStorageKey(rosterMetric))||'null');return value&&Array.isArray(value.hidden)&&value.filter?.children?value:fallback;}catch{return fallback;}}
 function saveRosterPreferences(prefs){try{localStorage.setItem(viewStorageKey(rosterMetric),JSON.stringify(prefs));}catch{}}
 function rosterFilterFields(){const common=[['name','Player name','text'],['allianceRank','Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['hardSave','Hard save','boolean'],['anticipatedExit','Anticipated leaving 1616','boolean'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number'],['weekly','Weekly total','number']];if(rosterMetric==='donations')return [...common,['target','Weekly target met','boolean']];return [...common,...['Mon','Tue','Wed','Thu','Fri','Sat'].map((day,i)=>['day'+i,day+' score','number']),['below','Days below 7,200,000','number'],['missing','Days not recorded','number']];}
@@ -594,7 +577,7 @@ function drawRoster(players,results,performanceHistory={ready:true}){
 const recordColumns=['Player name','Rank','Alliance','Server','Hero power','Kills','Profession level','Hard save','Anticipated leaving 1616'];
 const recordFields=()=>[['name','Player name','text'],['allianceRank','Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number'],['hardSave','Hard save','boolean'],['anticipatedExit','Anticipated leaving 1616','boolean']];
 const recordViewKey=()=>viewStorageKey('all-players');
-function recordPreferences(){const fallback={hidden:['Hard save','Anticipated leaving 1616'],filter:{mode:'all',children:[]},pageSize:25,sort:'name'};try{const v=JSON.parse(localStorage.getItem(recordViewKey()));return v&&Array.isArray(v.hidden)&&Array.isArray(v.filter?.children)?{...fallback,...v,pageSize:[25,50,100].includes(v.pageSize)?v.pageSize:25}:fallback;}catch{return fallback;}}
+const recordPreferences=()=>readPreferences(user);
 function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),JSON.stringify(prefs));}catch{}}
 function drawRecords(players,total,results,prefs){
  const redraw=()=>{recordsPage=0;searchDirectory();};
@@ -632,7 +615,7 @@ function drawRecords(players,total,results,prefs){
 async function searchDirectory(event){
  const requestId=++directoryRequestId;event?.preventDefault();if(event){recordsPage=0;recordsQuery=clean($('directory-query').value);}
  const button=$('directory-search').querySelector('button'),results=$('directory-results');button.disabled=true;results.setAttribute('aria-busy','true');if(!rosterOnly&&$('records-page'))$('records-page').parentElement.hidden=true;$('directory-status').textContent='Loading player records…';$('directory-profile').replaceChildren();
- try{const prefs=recordPreferences(),request={action:'player-search',query:duelOnly||donationsOnly?'':recordsQuery,browse:true,page:recordsPage,alliance:rosterOnly?'NvSP':null,server:rosterOnly&&!duelOnly?'1616':'',sort:rosterOnly?'name':prefs.sort,week:rosterWeek,duelView:duelOnly,...(!rosterOnly?{directoryView:true,pageSize:prefs.pageSize,filter:prefs.filter}:{})};const key=JSON.stringify(request);if(renderedDirectoryKey!==key){results.replaceChildren();renderedDirectoryKey='';}else $('directory-status').textContent='Refreshing player records…';const previousWeekRequest=duelOnly?loadDirectory({...request,week:previousVsWeek(request.week),page:0},!!event).then(players=>({players}),error=>({error})):null;const donationRequest=donationsOnly?call({action:'hub-content-list',kind:'donation-score-editor',operation:'week',week:request.week}).then(value=>({value}),error=>({error})):null;let data=rosterOnly&&!duelOnly&&!donationsOnly?await loadCurrentRoster(call,{force:!!event}):await loadDirectory(request,!!event);if(requestId!==directoryRequestId)return;const performanceHistory={ready:true,week:request.week,today:new Date().toISOString().slice(0,10)};
+ try{const prefs=recordPreferences(),request=directoryRequest({prefs,query:recordsQuery,page:recordsPage,week:rosterWeek,rosterOnly,duelOnly,donationsOnly});const key=JSON.stringify(request);if(renderedDirectoryKey!==key){results.replaceChildren();renderedDirectoryKey='';}else $('directory-status').textContent='Refreshing player records…';const previousWeekRequest=duelOnly?loadDirectory({...request,week:previousVsWeek(request.week),page:0},!!event).then(players=>({players}),error=>({error})):null;const donationRequest=donationsOnly?call({action:'hub-content-list',kind:'donation-score-editor',operation:'week',week:request.week}).then(value=>({value}),error=>({error})):null;let data=rosterOnly&&!duelOnly&&!donationsOnly?await loadCurrentRoster(call,{force:!!event}):await loadDirectory(request,!!event);if(requestId!==directoryRequestId)return;const performanceHistory={ready:true,week:request.week,today:new Date().toISOString().slice(0,10)};
  if(donationsOnly){const loaded=await donationRequest;if(loaded.error)throw loaded.error;if(loaded.value.error)throw Error(loaded.value.error);if(requestId!==directoryRequestId)return;data=mergeDonationScores(data.filter(isNvSPMember),loaded.value);performanceHistory.today=loaded.value.today;}
 
  if(duelOnly){const loadWeek=async week=>{if(week===previousVsWeek(request.week)){const prior=await previousWeekRequest;if(prior.error)throw prior.error;return prior.players;}return loadDirectory({...request,week,page:0},!!event);};

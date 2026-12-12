@@ -1,6 +1,6 @@
 import {createSeasonContext} from './season-context.mjs?v=1';
 import {hubNavigation,seasonViews,setupSidebar} from './hub-navigation.mjs?v=1';
-import {createFeatureLoader,loadSectionStyles} from './hub-feature-loader.mjs?v=3';
+import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor} from './hub-feature-loader.mjs?v=4';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
@@ -16,13 +16,17 @@ import {user} from './live-session.js?v=shared-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
 const $=id=>document.getElementById(id);
-const lazyFeatures=new Map();
-function registerFeature(view,exportName,load){
+const lazyFeatures=new Map(),sources=new Map();
+const preparePage=createPageHints(document,sources,{
+ connection:navigator.connection,resolve:source=>import.meta.resolve?.(source)??source
+});
+function registerFeature(view,exportName,source){
+ sources.set(view,source);
  const button=document.querySelector('[data-hub-view="'+view+'"]');
  const placeholder=document.createElement('section');placeholder.className='hub-section';placeholder.dataset.section=view;placeholder.hidden=true;
  const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Opening this section…';placeholder.append(message);document.querySelector('main>footer').before(placeholder);
  lazyFeatures.set(view,createFeatureLoader(async()=>{
-  const [module]=await Promise.all([load(),loadSectionStyles(document,view)]);return module;
+  const [module]=await Promise.all([import(source),loadSectionStyles(document,view)]);return module;
  },module=>{
   module[exportName]({call:hubCall,access,onTabChange:tab=>sidebar.tabChanged(view,tab),onSeasonChange:value=>seasonContext.select(view,value),openArea:(view,options)=>show(view,options),
    // Overlap the records module and styles with the planner's member lookup.
@@ -38,31 +42,33 @@ function registerFeature(view,exportName,load){
   sections.splice(sections.indexOf(placeholder),1,actual);placeholder.replaceWith(actual);actual.hidden=location.hash!=='#'+view&&!(view==='pvp'&&location.hash.startsWith('#pvp/view/'));
  }));
 }
-registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=portal-theme-1'));
-registerFeature('pvp','setupPvpEvents',()=>import('./pvp-events-beta.mjs?v=accordion-1'));
-registerFeature('hive','setupHive',()=>import('./hive-planner.mjs?v=1'));
-registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=accordion-1'));
-registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'));
-registerFeature('contributions','setupSeasonContributions',()=>import('./season-contributions.js?v=season-tabs-20261206'));
-registerFeature('review','setupSeasonReview',()=>import('./season-review.js?v=season4-colors7'));
-registerFeature('responsibilities','setupResponsibilities',()=>import('./r4-responsibilities.mjs?v=portal-i18n-1'));
+registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=portal-theme-1');
+registerFeature('pvp','setupPvpEvents','./pvp-events-beta.mjs?v=accordion-1');
+registerFeature('hive','setupHive','./hive-planner.mjs?v=1');
+registerFeature('season','setupSeasonEvents','./season-events.js?v=accordion-1');
+registerFeature('guidelines','setupAllianceGuidelines','./alliance-guidelines.js?v=bada-1');
+registerFeature('contributions','setupSeasonContributions','./season-contributions.js?v=season-tabs-20261206');
+registerFeature('review','setupSeasonReview','./season-review.js?v=season4-colors7');
+registerFeature('responsibilities','setupResponsibilities','./r4-responsibilities.mjs?v=portal-i18n-1');
 setupR4Announcements({call:hubCall});
 // Keep each feature's shell and navigation available without downloading its tools.
 const existingFeatures=new Map();
-function deferSection(view,load,initialize){
+function deferSection(view,source,initialize){
+ sources.set(view,source);
  existingFeatures.set(view,createFeatureLoader(async()=>{
-  const [module]=await Promise.all([load(),loadSectionStyles(document,view)]);return module;
+  const [module]=await Promise.all([import(source),loadSectionStyles(document,view)]);return module;
  },initialize));
 }
-deferSection('recruitment',()=>import('./recruitment-waitlist.mjs?v=portal-i18n-1'),module=>module.setupRecruitmentWaitlist({call:hubCall}));
-deferSection('winwin',()=>import('./win-win.js?v=response-1'),module=>module.setupWinWin({call:hubCall}));
-deferSection('trains',()=>import('./train-dashboard.js?v=accordion-1'),module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
-deferSection('coupons',()=>import('./coupons-dashboard.mjs?v=response-1'),module=>module.setupCoupons({call:hubCall,
+deferSection('recruitment','./recruitment-waitlist.mjs?v=portal-i18n-1',module=>module.setupRecruitmentWaitlist({call:hubCall}));
+deferSection('winwin','./win-win.js?v=quick-open-1',module=>module.setupWinWin({call:hubCall}));
+deferSection('trains','./train-dashboard.js?v=accordion-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
+deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.setupCoupons({call:hubCall,
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
 }));
-deferSection('records',()=>import('./nova-bounty-review.js?v=response-1'),()=>{});
+deferSection('records','./nova-bounty-review.js?v=response-1',()=>{});
 async function ensureExisting(feature,view=feature){
+ if(existingFeatures.get(feature).ready())return true;
  const root=document.querySelector('[data-section="'+view+'"]');
  let feedback=root.querySelector(':scope > [data-section-loading]');
  if(!feedback){feedback=document.createElement('div');feedback.dataset.sectionLoading='';feedback.setAttribute('role','status');root.prepend(feedback);}
@@ -77,6 +83,9 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...option
  if(!document.body.classList.contains('hub-collapsed'))return false;
  $('hub-collapse').click();
  return true;
+},view=>{
+ const feature=featureFor(view);
+ if(!(existingFeatures.get(feature)||lazyFeatures.get(feature))?.ready())preparePage(view);
 });
 const seasonContext=createSeasonContext((label,short)=>{
  $('hub-season-label').textContent=label;
@@ -113,15 +122,31 @@ async function show(view,options={}){
   $('hub-panel').scrollIntoView({block:'nearest'});
  }
  history.replaceState(null,'','#'+(shared||view));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
- if(lazyFeatures.has(view)){
+ const feature=featureFor(view);
+ const loader=existingFeatures.get(feature)||lazyFeatures.get(feature);
+ const cold=loader&&!loader.ready();
+ // Start data only after navigation, alongside the first download. The
+ // feature consumes the same pending read and handles retry and errors.
+ if(cold&&['coupons','roster','winwin','hive'].includes(view)){
+  void import('./hub-roster-data.mjs?v=batch-1').then(({loadCurrentRoster})=>{
+   if(request===viewRequest)return loadCurrentRoster(hubCall);
+  }).catch(()=>{});
+ }
+ if(cold&&lazyFeatures.has(view)){
   try{await lazyFeatures.get(view)();if(request!==viewRequest)return;}
   catch(error){if(request!==viewRequest)return;const root=sections.find(section=>section.dataset.section===view);root.replaceChildren();const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Could not open this section. '+error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Try Again';retry.onclick=()=>show(view,options);root.append(message,retry);return;}
  }
 
  if(view==='pvp'&&(options.pvpTarget||options.tab))window.dispatchEvent(new CustomEvent('nova-pvp-target',{detail:options.pvpTarget||{tab:options.tab}}));
- const recordsView=['records','roster','vs','donations','admin'].includes(view);
- if(existingFeatures.has(view)||recordsView){
-  if(!await ensureExisting(recordsView?'records':view,recordsView&&view!=='admin'?'records':view)||request!==viewRequest)return;
+ if(cold&&['records','vs','donations'].includes(view)){
+  void import('./hub-directory-data.mjs?v=1').then(({startDirectoryRead})=>{
+   if(request===viewRequest)return startDirectoryRead(hubCall,view,user);
+  }).catch(()=>{}); // The normal page request handles errors and retries.
+ }
+ const pairs=cold&&view==='winwin'?hubCall({action:'hub-win-win-list'}):null;
+ pairs?.catch(()=>{}); // Navigation can be superseded before the listener takes ownership.
+ if(cold&&existingFeatures.has(feature)){
+  if(!await ensureExisting(feature,view==='admin'?view:feature)||request!==viewRequest)return;
  }
  if(['records','roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='home')window.dispatchEvent(new Event('nova-home-open'));
@@ -131,7 +156,7 @@ async function show(view,options={}){
  if(view==='season')window.dispatchEvent(new Event('nova-season-open'));
  if(view==='contributions')window.dispatchEvent(new Event('nova-contributions-open'));
  if(view==='review')window.dispatchEvent(new Event('nova-review-open'));
- if(view==='winwin')window.dispatchEvent(new Event('nova-winwin-open'));
+ if(view==='winwin')window.dispatchEvent(new CustomEvent('nova-winwin-open',{detail:{pairs}}));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains')window.dispatchEvent(new CustomEvent('nova-trains-open',{detail:{tab:options.tab}}));
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));
