@@ -35,13 +35,13 @@ export async function refreshOpponentPhotos(roster,fetcher=fetch){
 export async function getWeekOpponent(call,week){const data=await call({action:'hub-content-list',kind:'vs-opponents',week});if(data.error)throw Error(data.error);if(!Array.isArray(data.members))throw Error('Opponent setup is unavailable.');return data;}
 export function opponentMatchingRoster(data){if(!data?.opponent||!data.members?.length)return null;return {tag:data.opponent.tag,server:data.opponent.server,retrievedAt:data.retrievedAt,members:data.members.map(p=>({...p,key:p.contactKey||'',sourceUid:p.uid,preferredMatchingName:p.name,matchingNames:[p.contactName,...(p.aliases||[]).map(n=>typeof n==='string'?n:n.name)].filter(Boolean)}))};}
 function rivalryBanner(opponent){
- const stage=el('h3');stage.className='vs-rivalry-stage';stage.setAttribute('aria-label','NvSP versus '+opponent.tag);
+ const stage=el('div');stage.className='vs-rivalry-stage';stage.setAttribute('role','group');stage.setAttribute('aria-label','NvSP versus '+opponent.tag);
  const team=(tag,server,side)=>{const node=el('span');node.className='vs-rivalry-team '+side;node.append(el('strong',tag),el('small','Server '+server));return node;};
  const gap=el('span');gap.setAttribute('aria-hidden','true');
  const versus=el('span','VS');versus.className='vs-rivalry-versus';versus.setAttribute('aria-hidden','true');
  stage.append(team('NvSP','1616','own'),gap,team(opponent.tag,opponent.server,'opponent'),versus);return stage;
 }
-export function drawWeekOpponent(root,{week,call,onSaved,onLoaded}){
+export function drawWeekOpponent(root,{week,call,onSaved,onLoaded,strategyPanel}){
  const box=el('section');box.className='score-opponent';box.setAttribute('aria-label','Weekly VS Opponent');root.append(box);let data,lastMatchup='',stopThunderstrike=()=>{};
  async function refresh(){box.replaceChildren(el('p','Loading this week’s opponent…'));try{data=await getWeekOpponent(call,week);if(box.isConnected)paint();}catch(e){box.replaceChildren(el('p',e.message));const retry=el('button','Retry Opponent Setup');retry.onclick=refresh;box.append(retry);}}
  function paint(){
@@ -50,10 +50,10 @@ export function drawWeekOpponent(root,{week,call,onSaved,onLoaded}){
   if(!data.opponent)titles.append(el('h3','Set This Week’s Opponent'));
   const edit=el('button',data.opponent?'Change Opponent':'Set Opponent');edit.type='button';edit.onclick=()=>editOpponent();head.append(titles,edit);box.append(head);
   if(data.opponent){
-   const banner=rivalryBanner(data.opponent),matchup=JSON.stringify([week,data.opponent.server,data.opponent.tag]);box.append(banner);stopThunderstrike=mountThunderstrike(banner,{animate:matchup!==lastMatchup});lastMatchup=matchup;
+   const banner=rivalryBanner(data.opponent),matchup=JSON.stringify([week,data.opponent.server,data.opponent.tag]);box.append(banner);if(strategyPanel)banner.append(strategyPanel);stopThunderstrike=mountThunderstrike(banner,{animate:matchup!==lastMatchup});lastMatchup=matchup;
    const linked=data.members.filter(p=>p.linkState==='linked').length,info=el('p',data.members.length?(linked===data.members.length?data.members.length+' opponent players ready':data.members.length+' players · '+linked+' linked contacts'):'Import the opponent roster to match screenshots.');
    const refresh=el('button',data.members.length?'Refresh Roster':'Import Roster');refresh.type='button';refresh.onclick=()=>importRoster();const foot=el('div');foot.className='score-opponent-footer';foot.append(info,refresh);box.append(foot);
-  }else box.append(el('p','One opponent per week. Previous weeks keep their own setup and roster.'));
+  }else {box.append(el('p','One opponent per week. Previous weeks keep their own setup and roster.'));if(strategyPanel)box.append(strategyPanel);}
  }
 
  function modal(title){const d=el('dialog');d.className='opponent-dialog';d.setAttribute('aria-label',title);const header=el('header'),close=el('button','Close');close.type='button';close.onclick=()=>d.close();header.append(el('h2',title),close);d.append(header);d.onclose=()=>d.remove();document.body.append(d);return d;}
