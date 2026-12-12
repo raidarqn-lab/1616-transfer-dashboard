@@ -1,12 +1,42 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- One browser module instance per shared dependency, including legacy import URLs. -->
+  <script type="importmap">{
+  "imports": {
+    "./member-absence-flags.mjs?v=server-utc2-1": "./member-absence-flags.mjs?v=shared-audit-1",
+    "./member-absence-flags.mjs?v=20261206": "./member-absence-flags.mjs?v=shared-audit-1",
+    "./roster-photo.mjs?v=2": "./roster-photo.mjs?v=shared-audit-1",
+    "./roster-photo.mjs?v=1": "./roster-photo.mjs?v=shared-audit-1",
+    "./vs-import-core.mjs?v=weekly-retention-1": "./vs-import-core.mjs?v=shared-audit-1",
+    "./vs-import-core.mjs?v=auto-roster-3": "./vs-import-core.mjs?v=shared-audit-1",
+    "./vs-import-core.mjs?v=donations-daily-1": "./vs-import-core.mjs?v=shared-audit-1",
+    "./alliance-members.mjs?v=response-1": "./alliance-members.mjs?v=shared-audit-1",
+    "./alliance-members.mjs?v=r3-pill-20261206": "./alliance-members.mjs?v=shared-audit-1",
+    "./toolkit-roster-matches.js?v=dated-20261004": "./toolkit-roster-matches.js?v=shared-audit-1",
+    "./toolkit-roster-matches.js": "./toolkit-roster-matches.js?v=shared-audit-1",
+    "./season-events-core.js?v=20260930": "./season-events-core.js?v=shared-audit-1",
+    "./season-events-core.js?v=checkbox-20260930": "./season-events-core.js?v=shared-audit-1",
+    "./nova-bounty-ocr.js?v=native-names-1": "./nova-bounty-ocr.js?v=shared-audit-1",
+    "./nova-bounty-ocr.js?v=browser-20261003": "./nova-bounty-ocr.js?v=shared-audit-1",
+    "./train-schedule.mjs?v=rotation-vip-1": "./train-schedule.mjs?v=shared-audit-1",
+    "./train-schedule.mjs?v=golden-hammer-1": "./train-schedule.mjs?v=shared-audit-1",
+    "./train-awards-plan.mjs?v=20261207": "./train-awards-plan.mjs?v=shared-audit-1",
+    "./train-awards-plan.mjs?v=rotation-vip-1": "./train-awards-plan.mjs?v=shared-audit-1",
+    "./roster-squads.mjs?v=1": "./roster-squads.mjs?v=shared-audit-1",
+    "./roster-squads.mjs?v=record-1": "./roster-squads.mjs?v=shared-audit-1",
+    "./storm-participation.js?v=20260928": "./storm-participation.js?v=shared-audit-1",
+    "./storm-participation.js": "./storm-participation.js?v=shared-audit-1",
+    "./storm-teams-core.js?v=compact3-20261023": "./storm-teams-core.js?v=shared-audit-1",
+    "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
+  }
+}</script>
   <script type="module" src="./hub-i18n.js?v=7"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=1">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=response-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=audit-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -19,18 +49,18 @@
 .ds select option:checked{background-color:var(--portal-selected,#245461)!important;color:var(--portal-text,#fff)!important}
 .ds select:focus-visible,.ds-team-board select:focus-visible,.ds-playbook select:focus-visible{outline:2px solid var(--portal-accent,#50dfd0);outline-offset:2px;border-color:var(--portal-border,#50dfd0)!important}
 .ds select:hover{border-color:var(--portal-border,#72ded4)!important}.ds select:disabled{opacity:.55;cursor:not-allowed}
-</style><link rel="stylesheet" href="./roster-match-picker.css?v=portal-theme-1"><link rel="stylesheet" href="./screenshot-lanes.css?v=portal-theme-1"><link rel="stylesheet" href="./season-contributions.css?v=portal-theme-1"><link rel="stylesheet" href="./season-review.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-operations.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-directory.css?v=portal-theme-1"><link rel="stylesheet" href="./r4-announcements.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-player-profile.css?v=portal-theme-1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bevan&family=Source+Sans+3:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="./alliance-pvp-cards.css?v=portal-theme-1"><link rel="stylesheet" href="./hub-layout.css?v=portal-theme-1"><link rel="stylesheet" href="./r4-side-desk.css?v=portal-theme-1"><link rel="stylesheet" href="./r3-plus.css?v=portal-theme-1">  <link rel="stylesheet" href="./nvsp-roster-refresh.css?v=portal-theme-1">
+</style><link rel="stylesheet" data-hub-style="records" data-href="./roster-match-picker.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="records" data-href="./screenshot-lanes.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="records contributions" data-href="./season-contributions.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="review" data-href="./season-review.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-operations.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-directory.css?v=portal-theme-1"><link rel="stylesheet" href="./r4-announcements.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-player-profile.css?v=portal-theme-1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bevan&family=Source+Sans+3:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="./alliance-pvp-cards.css?v=portal-theme-1"><link rel="stylesheet" href="./hub-layout.css?v=portal-theme-1"><link rel="stylesheet" href="./r4-side-desk.css?v=portal-theme-1"><link rel="stylesheet" href="./r3-plus.css?v=portal-theme-1">  <link rel="stylesheet" href="./nvsp-roster-refresh.css?v=portal-theme-1">
 <link rel="stylesheet" href="./hub-polish.css?v=portal-theme-1">
 <link rel="stylesheet" href="./member-absences.css?v=portal-theme-1">
 <link rel="stylesheet" href="./member-absence-flags.css?v=portal-theme-1">
 <link rel="stylesheet" href="./hub-selects.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="recruitment" data-href="./recruitment-waitlist.css?v=portal-theme-2">
-<link rel="stylesheet" href="./player-squads.css?v=portal-theme-1"><link rel="stylesheet" href="./passport-editor.css?v=portal-theme-1" data-passport-editor><link rel="stylesheet" href="./admin-clean.css?v=portal-theme-1"><link rel="stylesheet" href="./roster-squads.css?v=portal-theme-1"><link rel="stylesheet" href="./vs-screenshot-import.css?v=portal-theme-1">
-<link rel="stylesheet" href="./score-workspace.css?v=portal-theme-1">
+<link rel="stylesheet" href="./player-squads.css?v=portal-theme-1"><link rel="stylesheet" href="./passport-editor.css?v=portal-theme-1" data-passport-editor><link rel="stylesheet" href="./admin-clean.css?v=portal-theme-1"><link rel="stylesheet" href="./roster-squads.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="records" data-href="./vs-screenshot-import.css?v=portal-theme-1">
+<link rel="stylesheet" data-hub-style="records" data-href="./score-workspace.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="coupons" data-href="./coupons-dashboard.css?v=portal-theme-2">
-<link rel="stylesheet" href="./player-record.css?v=portal-theme-1">
-<link rel="stylesheet" href="./player-vs-dashboard.css?v=portal-theme-1">
-<link rel="stylesheet" href="./all-players-dashboard.css?v=portal-theme-1">
+<link rel="stylesheet" data-hub-style="records" data-href="./player-record.css?v=portal-theme-1">
+<link rel="stylesheet" data-hub-style="records" data-href="./player-vs-dashboard.css?v=portal-theme-1">
+<link rel="stylesheet" data-hub-style="records" data-href="./all-players-dashboard.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="winwin" data-href="./win-win.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="trains" data-href="train-dashboard.css?v=train-icons-1">
 </head>
@@ -187,7 +217,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=response-1"></script>
+  <script type="module" src="./alliance-hub.js?v=audit-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>
