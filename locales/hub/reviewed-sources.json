@@ -1,7 +1,7 @@
 {
   "alliance-guidelines.js": "a775dc404f62f5e49a91499bae82527bb6bb2f0a0d5a36a63abc5219f20807da",
-  "alliance-hub.html": "a17807060f4c088628bd2b99393cba4d32a6416430a52c0d4a7d05d72d505e96",
-  "alliance-hub.js": "507f3686f3cfd6368d824ee8a852cda40a476c281ba855130d7ae61d5c5b7934",
+  "alliance-hub.html": "4a53b715592a131b2bdc4d1a01faf9d8dc2f6d0c41dd8f3a8f5a589aa486a6a0",
+  "alliance-hub.js": "1db300e3f22aea045684dcb5268965e7f2e1cd7f1502daf981ae4051b12a169c",
   "alliance-members.mjs": "c09e43b5129213dd00ba3b92cc4cb7544329813b0b901c3b9f06f6460052429d",
   "alliance-names.mjs": "ebfbf7d15e5c9fa9b5ad10fda6f49402a7a5b330b3042c1cc6b8b302d5943c96",
   "backend/r4-responsibilities-selected-nvsp.sql": "dfb876f486023f466ef664d3d5f5a4e3a68d4266e78e6070f8cb6fcb2ec58f85",
@@ -45,7 +45,7 @@
   "messenger-access-message.js": "9b45b4b0b49da8e03d48bfd8753b2888c1c361b771bfa593bf0efc3a910dd69b",
   "nova-bounty-config.js": "dd200b269909152611e43acea9bd4ce44398045a72a6e5ca068d579d7f6a8179",
   "nova-bounty-ocr.js": "e106e7406ac2f27712f4ba122f76c52eebf2c0e9da8353537e31e108000475bd",
-  "nova-bounty-review.js": "d709c5ac9e7850aa919560330131f0d0f0a4b19a0ffc6c5d32bb533a32d4a7aa",
+  "nova-bounty-review.js": "c95935601d25365de9615d006f4cb99a18a5a36adc2c5fa1290f0e8facecaa0c",
   "nova-review-alliances.js": "268e70ff893129b8ea1fb158ac9a520dae11e39cf60cd665aa5b971387246d7b",
   "nvsp-roster-import.mjs": "6b80a1495b581402cd7deae93c703a8928ca4217bd6288fda408d0cf789cd1b5",
   "nvsp-roster-refresh.mjs": "09b86820e77df7ccc0b82413ff11a2f23d92babafd2ba8989b562eb247520432",
@@ -127,7 +127,7 @@
   "vs-score-editor.mjs": "0d4e80eedc7741b284b8c1e8196a8dfc3f1481afaed973a4fcd6757110e6b488",
   "vs-screenshot-import.mjs": "81cceb76f6e17cac5edf228a7c17456877c4a69b7e13e1b7797af2083de916e7",
   "vs-thunderstrike.mjs": "823c8bf01c8c555e42827dbd170be907c1578bff96170a88c4d8f76a9acdc30f",
-  "website-profile.js": "1f7aa499696eab36bf105822aa6675c68f28ff099275d5e34a3520484741d18b",
+  "website-profile.js": "fe896f34cb3e657f85089f951c2ba4cb6950b7855e38f8253c0e119cd3cf6142",
   "win-win-core.mjs": "96a61813ff46b4412a3418960a420ef3790598656201b88bf5ea85c1bdc57886",
   "win-win-export.mjs": "e8ee6f80d276d9298aca6358835b2398ca5712dad554233be26323c0a10a6121",
   "win-win.js": "3f6d30ad1b580d0c1063f0df556857f4fc84ffc4e959c25a9d01298b33665936"

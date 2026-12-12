@@ -8,6 +8,8 @@ on:
       - 'deployment/hub-navigation-build.mjs'
       - 'hub-feature-loader.mjs'
       - 'alliance-hub.js'
+      - 'website-profile.js'
+      - 'roster-photo.mjs'
       - 'deployment/portal-performance-audit.mjs'
       - 'deployment/r4-point-form.*'
       - 'nvsp-roster-*.mjs'
@@ -36,11 +38,12 @@ jobs:
       - name: Install isolated database test dependency
         run: npm install --prefix "$RUNNER_TEMP/passport-test-deps" --no-audit --no-fund @electric-sql/pglite@0.3.14
       - name: Test editing, authentication and roster compatibility
-        run: node --test tests/passport-editing.test.mjs tests/manual-auth.test.mjs tests/player-record.test.mjs tests/coupon-data.test.mjs tests/hub-loading.test.mjs tests/nvsp-roster-import.test.mjs tests/r4-directory.test.mjs tests/r4-excel.test.mjs
+        run: node --test tests/roster-photo.test.mjs tests/passport-editing.test.mjs tests/manual-auth.test.mjs tests/player-record.test.mjs tests/coupon-data.test.mjs tests/hub-loading.test.mjs tests/nvsp-roster-import.test.mjs tests/r4-directory.test.mjs tests/r4-excel.test.mjs
       - name: Test SQL permissions, history and member compatibility
         env:
           PGLITE_MODULE: ${{ runner.temp }}/passport-test-deps/node_modules/@electric-sql/pglite/dist/index.js
         run: |
+          node tests/leader-avatar-postgres.mjs
           node tests/leader-passport-postgres.mjs
           node tests/passport-shared-stats-postgres.mjs
           node tests/roster-passport-summary-postgres.mjs

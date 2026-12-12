@@ -37,3 +37,45 @@ test('photo reuse is URL specific and an older load cannot repopulate a cleared 
  reused.onload();
  assert.equal(playerImage(photo,doc).loading,'lazy');
 });
+
+test('leadership avatar follows game photos, keeps uploads and ignores late reads',async t=>{
+ const doc=documentStub(),make=doc.createElement;
+ doc.createElement=tag=>({
+  ...make(tag),dataset:{},listeners:{},
+  addEventListener(event,handler){this.listeners[event]=handler;},
+  querySelector(){return this.children[0];},
+  set textContent(value){this.text=value;this.children=[];},
+  replaceChildren(child){this.children=[child];child.parentNode=this;}
+ });
+ doc.head=doc.createElement('head');
+ globalThis.document=doc;
+ globalThis.window=new EventTarget();
+ t.after(()=>{delete globalThis.window;delete globalThis.document;});
+ const {createWebsiteProfile}=await import('../website-profile.js');
+ const target=doc.createElement('div'),upload='data:image/webp;base64,AAAA';
+ let response={image:null,gameImage:photo};
+ const profile=createWebsiteProfile({request:async action=>{assert.equal(action,'get');return response;}});
+ const mount=key=>profile.mount({key,target,name:'Nova'});
+ await mount('A');
+ const circle=target.children[0].children[0],img=()=>circle.children[0];
+ assert.equal(img().src,photo);
+ assert.equal(img().referrerPolicy,'no-referrer');
+ response={image:upload,gameImage:photo+'?2'};
+ window.dispatchEvent(new Event('nova-roster-photos-refreshed'));
+ await mount('A');
+ assert.equal(img().src,upload);
+ img().onerror();
+ assert.equal(img().src,photo+'?2');
+ img().onerror();
+ assert.equal(circle.text,'N');
+ let finish;
+ response=new Promise(resolve=>{finish=resolve;});
+ window.dispatchEvent(new Event('nova-roster-imported'));
+ const pending=mount('A');
+ response={image:null,gameImage:'https://untrusted.example/image'};
+ await mount('B');
+ finish({image:upload,gameImage:photo});
+ await pending;
+ assert.equal(img(),undefined);
+ assert.equal(circle.text,'N');
+});
