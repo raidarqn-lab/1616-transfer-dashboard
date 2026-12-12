@@ -5,6 +5,7 @@ on:
       - '*passport*'
       - 'r4-*'
       - 'hub-navigation.mjs'
+      - 'deployment/hub-navigation-build.mjs'
       - 'hub-feature-loader.mjs'
       - 'alliance-hub.js'
       - 'deployment/portal-performance-audit.mjs'
