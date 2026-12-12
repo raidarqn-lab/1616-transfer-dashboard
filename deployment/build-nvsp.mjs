@@ -49,6 +49,7 @@ for(const [name,pin] of Object.entries(pins)){
     s=replace(s,'D={de:','D={ar:()=>import("./ar.mjs").then(m=>m.ar),de:');
     s=replace(s,'document.documentElement.lang=j','document.documentElement.lang=j;document.documentElement.dir=j==="ar"?"rtl":"ltr"');
   }
+  if(name.startsWith('de-'))s=replace(s,'{name}: als „nicht erschienen“ markiert','{name}: nicht erschienen → für {n} Tage gesperrt');
   if(name.startsWith('MapPlanner-'))s=s.replaceAll('img:`/maps/','img:`./');
   if(name.startsWith('Board-'))s=replace(s,'`${location.origin}${location.pathname}#/view/${l.id}`','`${location.origin}/alliance-hub.html#pvp/view/${encodeURIComponent(l.id)}`');
   if(name.endsWith('.css'))s=s.replaceAll('url(/assets/','url(./').replace(/,url\(\.\/[^)]+\.woff\)format\([^)]*\)/g,'');
