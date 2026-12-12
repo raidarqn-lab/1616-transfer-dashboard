@@ -1,4 +1,5 @@
 // A single, bounded entrance effect. The matchup remains readable without canvas.
+const DURATION=1800;
 const clamp=value=>Math.max(0,Math.min(1,value));
 const ease=value=>1-Math.pow(1-clamp(value),3);
 function random(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -44,29 +45,32 @@ export function mountThunderstrike(stage,{animate=true}={}){
   const px=width/2+x,py=y*height/150,g=ctx.createRadialGradient(px,py,0,px,py,r);
   g.addColorStop(0,`rgba(255,254,230,${alpha})`);g.addColorStop(.2,`rgba(255,214,116,${alpha*.8})`);g.addColorStop(1,'rgba(239,171,42,0)');ctx.fillStyle=g;ctx.fillRect(px-r,py-r,r*2,r*2);
  }
- function drawRest(){ctx.clearRect(0,0,width,height);bolt(main,.65,1,false);branches.forEach(b=>bolt(b,.25,.6,false));}
+ function drawRest(){
+  ctx.clearRect(0,0,width,height);
+  glow(0,75,60,.22);bolt(main,.8,.8);branches.forEach(b=>bolt(b,.38,.42));
+ }
  function resetText(){for(const team of [home,away]){team.style.removeProperty('transform');team.style.removeProperty('opacity');}mark.style.removeProperty('opacity');}
  function finish(){cancelAnimationFrame(raf);playing=false;resetText();drawRest();stage.dataset.thunderstrike=started?'complete':'static';}
  function draw(t){
   ctx.clearRect(0,0,width,height);
   const energy=t<.34?1:Math.pow(1-clamp((t-.34)/.66),1.7),opacity=Math.min(1,t/.045)*energy,travel=clamp(t/.25);
-  glow(0,75,70,opacity*.33);bolt(partial(main,travel),opacity,1.15);
-  branches.forEach((b,i)=>bolt(partial(b,clamp((travel-(.13+i*.19))/.24)),opacity*.7,.47));
+  glow(0,75,96,opacity*.55);bolt(partial(main,travel),opacity,1.5);
+  branches.forEach((b,i)=>bolt(partial(b,clamp((travel-(.13+i*.19))/.24)),opacity*.85,.65));
   if(travel<1){const tip=partial(main,travel).at(-1);if(tip)glow(tip[0],tip[1],17,opacity);}
-  if(t>.55){const resting=clamp((t-.55)/.45);bolt(main,resting*.65,1,false);branches.forEach(b=>bolt(b,resting*.25,.6,false));}
-  const enter=ease((t-.06)/.52),offset=(1-enter)*18;
+  if(t>.55){const resting=clamp((t-.55)/.45);glow(0,75,60,resting*.22);bolt(main,resting*.8,.8);branches.forEach(b=>bolt(b,resting*.38,.42));}
+  const enter=ease((t-.06)/.52),offset=(1-enter)*(width<380?8:28);
   home.style.transform=`translateX(${-offset}px)`;away.style.transform=`translateX(${offset}px)`;
-  home.style.opacity=away.style.opacity=String(.1+enter*.9);mark.style.opacity=String(ease((t-.3)/.38));
+  home.style.opacity=away.style.opacity=String(.45+enter*.55);mark.style.opacity=String(ease((t-.3)/.38));
  }
  function fit(){
   const bounds=stage.getBoundingClientRect();if(!bounds.width||!bounds.height)return;
   width=bounds.width;height=bounds.height;const dpr=Math.min(devicePixelRatio||1,2);
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  playing?draw(clamp((performance.now()-start)/1400)):drawRest();
+  playing?draw(clamp((performance.now()-start)/DURATION)):drawRest();
  }
  function tick(now){
   if(!stage.isConnected){dispose();return;}
-  const t=clamp((now-start)/1400);draw(t);if(t<1)raf=requestAnimationFrame(tick);else finish();
+  const t=clamp((now-start)/DURATION);draw(t);if(t<1)raf=requestAnimationFrame(tick);else finish();
  }
  function begin(){
   if(started||disposed||document.hidden||!width)return;

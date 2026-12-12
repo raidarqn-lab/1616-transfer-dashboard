@@ -1,6 +1,7 @@
 /* The portal's only palette. Component files consume these semantic tokens. */
 html[data-hub-theme="light"] {
  --portal-select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4.5 6.25 3.5 3.5 3.5-3.5' stroke='%2307565b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ --portal-vs-home:#d5e9dd;--portal-vs-center:#fff0bd;--portal-vs-away:#ecd3ac;
  --portal-scheme:light;--portal-canvas:#fff5df;--portal-rail:#fff8e8;--portal-surface:#fffdf7;--portal-raised:#f2ecdd;--portal-input:#fffdf7;--portal-selected:#e0eee4;
  --portal-text:#332f27;--portal-muted:#586356;--portal-accent:#07565b;--portal-primary:#07565b;--portal-on-primary:#fffdf7;
  --portal-border:#d3d6c6;--portal-control-border:#71867d;--portal-shadow:#26372d;--portal-backdrop:#283a3f99;
@@ -8,6 +9,7 @@ html[data-hub-theme="light"] {
 }
 html[data-hub-theme="dark"] {
  --portal-select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4.5 6.25 3.5 3.5 3.5-3.5' stroke='%233ed6f2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ --portal-vs-home:#093642;--portal-vs-center:#3c3545;--portal-vs-away:#392b24;
  --portal-scheme:dark;--portal-canvas:#050a18;--portal-rail:#081127;--portal-surface:#0e1f4a;--portal-raised:#13296a;--portal-input:#0a1736;--portal-selected:#17375d;
  --portal-text:#eaf2ff;--portal-muted:#a9bde3;--portal-accent:#3ed6f2;--portal-primary:#3ed6f2;--portal-on-primary:#03222b;
  --portal-border:#354c76;--portal-control-border:#718fbd;--portal-shadow:#000000;--portal-backdrop:#020614bb;

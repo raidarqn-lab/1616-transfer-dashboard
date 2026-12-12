@@ -1,6 +1,6 @@
 {
   "alliance-guidelines.js": "a775dc404f62f5e49a91499bae82527bb6bb2f0a0d5a36a63abc5219f20807da",
-  "alliance-hub.html": "a17ee5cada427526c9e004ceb98d553dbbb29ce7eec847c6176f3c6ce9d89498",
+  "alliance-hub.html": "41a022db022087fe991fd36ee0358fe22aea82ba673ac6171c7bd0e1430c102c",
   "alliance-hub.js": "9d0ce896525235439a3fd451c2d2805b2f0d8ebc01363ab9f23c955f9e787077",
   "alliance-members.mjs": "45db3f8801eb420d89afe16951f7236c81a47eeaf1343bec89cbdcb49197a3cd",
   "alliance-names.mjs": "ebfbf7d15e5c9fa9b5ad10fda6f49402a7a5b330b3042c1cc6b8b302d5943c96",
@@ -131,7 +131,7 @@
   "vs-roster-bookmark.mjs": "b9ed03e2c2f0c792884afe82e8796ffd21c0212c40a107b45bb1530c719886f0",
   "vs-score-editor.mjs": "c09ae1d43a24c93bedfea5c8133f03b5f0347eb2a02070ec1915f23bc207b2ec",
   "vs-screenshot-import.mjs": "55494866d6a56e733b1d980fde99eba6c4f5497dfb9f5260b3b444c1fedc1f5b",
-  "vs-thunderstrike.mjs": "edabfa617d0b9d48c5a3c5bb1b4898f738f4b081d3dbd93fb4947aa4a3b93ab4",
+  "vs-thunderstrike.mjs": "040756672f497452a3657455d8d0c4b00c1baf9cdeae290763e0ecbe73388c23",
   "website-profile.js": "1f7aa499696eab36bf105822aa6675c68f28ff099275d5e34a3520484741d18b",
   "win-win-core.mjs": "96a61813ff46b4412a3418960a420ef3790598656201b88bf5ea85c1bdc57886",
   "win-win-export.mjs": "e8ee6f80d276d9298aca6358835b2398ca5712dad554233be26323c0a10a6121",
