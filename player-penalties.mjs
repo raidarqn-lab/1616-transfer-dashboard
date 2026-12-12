@@ -15,6 +15,8 @@ const automatic={
   'desert-withdrawn':'Late Desert Storm withdrawal','canyon-withdrawn':'Late Canyon Storm withdrawal'
 };
 
+export const incidentName=key=>categories[key]||automatic[key];
+
 // In display order. The initial six stay in the same place for every player.
 const shortcuts=[
   ['dm','No DM response','M3 5h18v14H3z M3 6l9 7 9-7'],
@@ -74,17 +76,39 @@ function formatted(day,year=false){
 // membership and R4/R5 rank on every read and write.
 export function preparePenaltyTab(call,playerKey){
   const read=()=>call({action:'player-search',operation:'avr-history',playerKey});
-  let tab,writing,first=read().catch(()=>null),started=Date.now();
+  const tabs=new Set();
+  let writing,first=read().catch(()=>null),started=Date.now();
   return {
     gate(button){
-      tab=button;button.hidden=true;
-      first.then(data=>{button.hidden=data?.allowed===false;});
+      tabs.add(button);button.hidden=true;
+      first.then(data=>{button.hidden=data?.allowed!==true;});
+    },
+    async ranking(panel){
+      panel.className='rank-panel';
+      const load=async()=>{
+        panel.replaceChildren(node('p','Loading…'));
+        try{
+          if(writing)await writing.catch(()=>{});
+          const [data,view]=await Promise.all([readRanking(),import('./player-ranking.mjs?v=1')]);
+          if(!panel.isConnected)return;
+          if(data?.allowed===false){
+            for(const tab of tabs)tab.hidden=true;
+            panel.replaceChildren(node('p','Access denied'));return;
+          }
+          if(!data?.allowed||!Array.isArray(data.timeline))throw Error();
+          view.renderRanking(panel,data);
+        }catch{
+          if(panel.isConnected)panel.replaceChildren(button('Try Again','penalty-link',load));
+        }
+      };
+      const readRanking=()=>call({action:'player-search',operation:'avr-history',playerKey,includeRanking:true});
+      await load();
     },
     async mount(panel){
       panel.className='penalty-panel';
       const active=()=>panel.isConnected;
       const deny=()=>{
-        if(tab)tab.hidden=true;
+        for(const tab of tabs)tab.hidden=true;
         if(active())panel.replaceChildren(node('p','Access denied'));
       };
       let epoch=0,expanded=false,ledger,selected,custom=false;

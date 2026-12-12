@@ -31,7 +31,8 @@ const guide=[
  ['75% / 25%','New drafts compare players by their relative power gaps when planning starts. Squad 1 counts for 75% and total hero power for 25%. Older events and comparisons missing Squad 1 use hero power.'],
  ['−1','Missing a CS or DS signup starts at one point per event. Trying either team counts, including benching. Only eligible members tracked from planning to completion are assessed. Excused absences are exempt.'],
  ['6 + 6','Recent uses the last six scored events of each type. Both averages include two neutral results of 13. Missing comparisons get half credit. Benching has no cost.'],
- ['+3','Loyalty grows daily for 26 weeks from the recorded join date or the earliest verified activity when that date is missing.'],
+ ['+3','Loyalty starts December 12, 2026 for existing members and on the first roster day for later arrivals. Earn up to 3 points over 26 weeks. Time outside NvSP pauses the count.'],
+ ['+2','Current R3+, R4 and R5 members earn 2 points for volunteering. This bonus ends when the role ends. The maximum rating stays at 100.'],
  ['+0.5 – 3','Meteorite uses the best NvSP rank per event. The bonus falls evenly from 3 for first to 0.5 for 100th. Recent weights the last three finishes 5, 3 and 2. Lifetime averages all finishes. Missing events have no effect.'],
  ['−2','Manual penalties start at 2 points each unless listed below. Repeats are counted separately for each category.'],
  ['−1 – 8','Poor hive positioning costs 1 point, a missing shield 3, leaving a war position 5 and ignoring war orders 8.'],
@@ -81,7 +82,7 @@ export function paintRating(el,cell,member,rating,field,actions){
   }
   const button=el('button'),place=el('span','#'+rating.places[field]),value=el('strong',rating[field].toFixed(1)+(rating.weeks<3?'*':''));
   button.type='button';button.className='avr-score';button.setAttribute('aria-haspopup','dialog');
-  button.onclick=()=>showRatingGuide(el,member,rating,actions);
+  button.onclick=()=>actions?.openProfile?actions.openProfile(member,'ranking'):showRatingGuide(el,member,rating,actions);
   button.append(place,value);
   const change=field==='overall'&&trend(el,rating);
   if(change)button.append(change);
