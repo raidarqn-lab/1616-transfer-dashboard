@@ -15766,5 +15766,14 @@
   "Canyon/Desert Storm": [
     "hub-navigation.mjs",
     "alliance-hub.html"
+  ],
+  "Attendance rate": [
+    "player-pvp.mjs"
+  ],
+  "Search events": [
+    "player-pvp.mjs"
+  ],
+  "SERVER · UTC−2": [
+    "alliance-hub.html"
   ]
 }

@@ -65,7 +65,100 @@ assert.equal((await run(profile)).uid,'123');assert.equal((await run(profile)).e
 await db.exec(`update nova_evidence_private.pvp_workspace set players=players||'{"456":{"altUids":["alias"]}}'::jsonb`);
 assert.equal((await run(profile)).uid,null);
 await db.exec('rollback');
-assert.equal((await run({revision:2,patch:{events:{first:null}}},true)).revision,3);
+// Reuse the portal's membership predicate in this isolated schema.
+await db.exec(`create function nova_evidence_private.is_current_nvsp(p jsonb) returns boolean language sql immutable as $$
+ select coalesce(p->>'server'='1616' and p->>'alliance'='NvSP' and coalesce(p->>'deleted','false')<>'true'
+ and coalesce(p->>'status','')<>'deleted' and nullif(p->>'mergedInto','') is null,false)
+$$;`);
+await db.exec(`
+alter table transfer_private.portal_records add column revision bigint default 1;
+create table transfer_private.portal_control(singleton boolean,admin_email text,revision bigint);
+insert into transfer_private.portal_control values(true,'leader',1);
+create function public.transfer_portal_commit(text,bigint,text,jsonb) returns jsonb language plpgsql as $$
+begin
+ update transfer_private.portal_records set payload=x->'value',revision=revision+1
+ from jsonb_array_elements($4) x where key=x->>'key';
+ return jsonb_build_object('events',$4);
+end;$$;
+create function public.nova_bounty_store(action text,args jsonb) returns jsonb language plpgsql as $$
+declare updated jsonb;
+begin
+ if action<>'profile' or args->>'profileOperation'<>'save' or args->>'staffEmail'<>'leader'
+  or args->>'confirmed'<>'true' then raise exception 'Invalid profile request';end if;
+ update transfer_private.portal_records set payload=payload||(args->'changes'),revision=revision+1
+ where key=args->>'playerKey' and revision=(args->>'expectedRevision')::bigint returning payload into strict updated;
+ return jsonb_build_object('details',updated);
+end;$$;
+update transfer_private.portal_records set payload=payload||'{"aliases":["Ace","Junior"]}';
+update nova_evidence_private.pvp_workspace set players=jsonb_set(players,'{123,nicknames}','["Junior","Cliff"]');
+`);
+const sync=readFileSync(new URL('../supabase/migrations/20261212063001_nvsp_roster_sync.sql',import.meta.url),'utf8');
+await db.exec(sync);
+const beforeSync=await run();
+await db.exec(sync);
+assert.deepEqual(await run(),beforeSync);
+assert.equal(beforeSync.players['123'].fixed,false);
+assert.deepEqual(beforeSync.players['123'].nicknames,['Ace','Junior','Cliff']);
+assert.deepEqual(await run({operation:'member',uid:'123'}),{key:'fixture',name:'Example'});
+assert.deepEqual(await run({operation:'member',uid:'unknown'}),{});
+const editPortal=async fields=>db.query("update transfer_private.portal_records set payload=payload||$1::jsonb where key='fixture'",[JSON.stringify(fields)]);
+const poll=({revision,rosterRevision})=>run({revision,rosterRevision});
+assert.deepEqual(await poll(beforeSync),{revision:2});
+await db.exec(`begin;
+ update transfer_private.portal_records set payload=payload||'{"name":"New name","allianceRank":"R4","avatarUrl":"https://lastwar-cdn.akamaized.net/new","hqLevel":36,"gamePower":482000000,"power":222.255,"heroPowerRaw":100,"strongestHeroPower":8500000}';
+ insert into transfer_private.portal_records values('other','players','{"sourceUid":"456","name":"New member","server":"1616","alliance":"NvSP","email":"private"}');
+ insert into transfer_private.portal_records values('other-server','players','{"sourceUid":"987","name":"Other","server":"1600","alliance":"NvSP"}');
+ commit;`);
+const rosterOnly=await poll(beforeSync);
+assert.equal(rosterOnly.rosterRevision,beforeSync.rosterRevision+1);
+assert.equal(rosterOnly.events,undefined);
+assert.equal(rosterOnly.players['456'].inAlliance,true);
+assert.equal(rosterOnly.players['456'].email,undefined);
+assert.equal(rosterOnly.players['987'],undefined);
+const live=rosterOnly.players['123'];
+assert.equal(live.name,'New name');assert.deepEqual(live.formerNames,['Example']);
+assert.equal(live.heroPower,222255000);assert.equal(live.rank,'R4');assert.equal(live.level,36);
+assert.equal(live.gamePower,482000000);assert.equal(live.oneHeroPower,8500000);
+assert.equal(live.avatarUrl,'https://lastwar-cdn.akamaized.net/new');
+assert.deepEqual((await run()).events,beforeSync.events);
+await editPortal({email:'changed'});
+assert.deepEqual(await poll(rosterOnly),{revision:2});
+// A stale viewer may still send a full player with a planning edit.
+const stale={...beforeSync.players['123'],inAlliance:false,fixed:true,fsp:84000000,nickname:'Cliff'};
+assert.equal((await run({revision:2,patch:{players:{123:stale,456:null}}},true)).revision,3);
+const edited=await run();
+assert.equal(edited.players['123'].name,'New name');assert.equal(edited.players['123'].inAlliance,true);
+assert.equal(edited.players['456'].inAlliance,true);
+assert.equal(edited.players['123'].fixed,true);assert.equal(edited.players['123'].fsp,84000000);
+assert.deepEqual(edited.players['123'].nicknames,['Ace','Junior','Cliff']);
+const editNames={revision:3,patch:{players:{123:{...edited.players['123'],nicknames:['Scout']}},nicknameBase:{123:['Ace','Junior','Cliff']}}};
+await editPortal({aliases:['Leader']});
+await assert.rejects(run(editNames,true),/Nicknames changed/);
+editNames.patch.nicknameBase[123]=['Leader'];
+assert.equal((await run(editNames,true)).revision,4);
+assert.deepEqual((await db.query("select payload->'aliases' a from transfer_private.portal_records where key='fixture'")).rows[0].a,['Scout']);
+assert.deepEqual((await run()).players['123'].nicknames,['Scout']);
+await editPortal({aliases:[]});
+assert.deepEqual((await run()).players['123'].nicknames,[]);
+await editPortal({alliance:'Other'});
+const left=await run();
+assert.equal(left.players['123'].inAlliance,false);assert.ok(left.players['123'].leftAt);
+assert.deepEqual(left.events,beforeSync.events);assert.deepEqual(left.settings,beforeSync.settings);
+assert.deepEqual((await run(profile)).events.map(e=>e.id),['first']);
+await editPortal({alliance:'NvSP',name:'Returned'});
+const returned=await run();
+assert.equal(returned.players['123'].leftAt,null);assert.equal(returned.players['123'].inAlliance,true);
+assert.equal(returned.players['123'].fixed,true);assert.deepEqual(returned.players['123'].nicknames,[]);
+assert.deepEqual(returned.players['123'].formerNames,['Example','New name']);
+await db.exec("delete from transfer_private.portal_records where key='other'");
+assert.equal((await run()).players['456'].inAlliance,false);
+await editPortal({mergedInto:'resolved'});
+assert.equal((await run()).players['123'].inAlliance,false);
+await assert.rejects(run({staffEmail:'other'}),/Access denied/);
+await assert.rejects(run({staffEmail:'reader',patch:{},revision:3},true),/Access denied/);
+assert.equal((await run({revision:2,patch:{events:{first:null}}},true)).conflict,true);
+assert.equal((await run({revision:4,patch:{events:{first:null}}},true)).revision,5);
+
 assert.deepEqual((await run()).events,{});
 await db.close();
 console.log('PvP database tests passed');

@@ -1,4 +1,4 @@
-import {delta,notifications} from './changes.mjs';
+import {delta,notifications,polledSnapshot} from './changes.mjs';
 import {m as setLanguage,u as locale} from './dates-BUquLauv.js';
 const labels={
  en:['Download copy','Reload','Discard unsaved changes?','Could not save. Download your changes before reloading.'],
@@ -12,7 +12,7 @@ const labels={
 };
 const t=key=>(labels[locale()]||labels.en)[['portal.download','portal.reload','portal.discard','portal.error'].indexOf(key)];
 const status=document.getElementById('sync');
-let port,revision,current,listener,visible=false,nextId=0,pending=0,failed=false,polling=false;
+let port,revision,rosterRevision=0,current,listener,visible=false,nextId=0,pending=0,failed=false,polling=false;
 let queue=Promise.resolve();
 const requests=new Map();
 const ready=new Promise((resolve,reject)=>{
@@ -23,6 +23,7 @@ const ready=new Promise((resolve,reject)=>{
   port=event.ports[0];
   port.onmessage=({data})=>{
    if(data.type==='visible'){visible=data.value;if(visible)poll();return;}
+   if(data.type==='refresh'){poll();return;}
    if(data.type==='language'){setLanguage(data.value,{persistRemote:false});return;}
    const done=requests.get(data.id);
    if(done){requests.delete(data.id);done(data);}
@@ -46,13 +47,13 @@ function request(type,values={}){
   port.postMessage({id,type,...values});
  });
 }
-const snapshot=({revision:_,...data},defaults)=>({...data,settings:{...defaults,...data.settings}});
+const snapshot=({revision:_,rosterRevision:ignored,...data},defaults)=>({...data,settings:{...defaults,...data.settings}});
 let defaults;
 export async function load(initial){
  defaults=initial.settings;
  const data=await request('load');
  if(!data.players||!data.events||!Array.isArray(data.audit))throw Error('Invalid planner response');
- revision=data.revision;
+ revision=data.revision;rosterRevision=data.rosterRevision??0;
  current=snapshot(data,defaults);
  return current;
 }
@@ -61,10 +62,12 @@ async function poll(){
  polling=true;
  const before=revision;
  try{
-  const data=await request('load',{revision});
-  if(pending||failed||revision!==before||data.revision<=before||!data.events)return;
-  const next=snapshot(data,defaults),updates=notifications(current,next);
-  current=next;revision=data.revision;
+  const data=await request('load',{revision,rosterRevision});
+  if(pending||failed||revision!==before)return;
+  const next=polledSnapshot(current,data,revision,rosterRevision,defaults);
+  if(!next)return;
+  const updates=notifications(current,next);
+  current=next;revision=data.revision;rosterRevision=data.rosterRevision??0;
   for(const msg of updates)listener(msg);
  }catch{/* Read-only polling retries. Writes always surface failures. */}
  finally{polling=false;}
@@ -110,3 +113,15 @@ export async function backup(){
  if(failed)throw Error(t('portal.error'));
  return {...current,players:Object.values(current.players),events:Object.values(current.events),users:[],invites:[]};
 }
+
+// Route member links through the authenticated parent. Direct planner routes
+// remain available for detailed statistics and unlinked historical players.
+document.addEventListener('click',event=>{
+ if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ const href=event.target.closest?.('a')?.getAttribute('href');
+ if(!href?.startsWith('#/player/'))return;
+ const uid=decodeURIComponent(href.slice(9));
+ if(!Object.hasOwn(current?.players||{},uid))return;
+ event.preventDefault();
+ parent.postMessage({type:'nvsp:member',uid},location.origin);
+},true);
