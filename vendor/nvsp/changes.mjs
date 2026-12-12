@@ -12,6 +12,12 @@ export function delta(previous,next){
  const known=new Set(previous.audit.map(a=>a.id));
  const added=next.audit.filter(a=>!known.has(a.id));
  if(added.length)change.audit=added;
+ // Only an explicit nickname edit can write to the portal profile.
+ for(const entry of added){
+  if(entry.action!=='player-nick'||!Object.hasOwn(change.players||{},entry.uid))continue;
+  const player=previous.players[entry.uid];
+  if(player)(change.nicknameBase??={})[entry.uid]=player.nicknames??(player.nickname?[player.nickname]:[]);
+ }
  return change;
 }
 export function notifications(before,after){
@@ -26,4 +32,15 @@ export function notifications(before,after){
  const known=new Set(before.audit.map(a=>a.id));
  for(const entry of [...after.audit].reverse())if(!known.has(entry.id))messages.push({table:'audit',entry});
  return messages;
+}
+
+export function polledSnapshot(current,data,revision,rosterRevision,defaults){
+ if(!data.players||data.revision<revision)return null;
+ if(data.revision===revision){
+  if(!Number.isSafeInteger(data.rosterRevision)||data.rosterRevision<=rosterRevision)return null;
+  return {...current,players:data.players};
+ }
+ if(!data.events)return null;
+ const {revision:_,rosterRevision:ignored,...next}=data;
+ return {...next,settings:{...defaults,...next.settings}};
 }
