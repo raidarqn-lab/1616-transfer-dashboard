@@ -8,7 +8,7 @@ import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
 import {setupR4Announcements} from './r4-announcements.mjs?v=menu-1';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=portal-theme-1';
-import './site-tutorial.js?v=portal-i18n-1';
+import './site-tutorial.js?v=topbar-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupLeaderInvitations} from './leader-invitations.js?v=portal-theme-1';
 import {setupManualAccounts} from './manual-accounts-ui.js?v=loading-1';
@@ -345,7 +345,7 @@ async function enableSearch(open=false){
   trigger.onclick=()=>enableSearch(true);
  }
 }
-(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-identity').closest('header'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
+(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
  show(location.hash.slice(1)||'home');
  void enableSearch();}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
 

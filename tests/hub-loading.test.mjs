@@ -440,3 +440,32 @@ test('the banner has a visible home team while loading and delivers the actual o
  assert.ok(stage().children.includes(plan));
  assert.deepEqual(loaded,[matchup]);
 });
+
+import {clockFormats,serverClock,utcOffset} from '../hub-clocks.mjs';
+import {HUB_LANGUAGES} from '../hub-i18n-core.mjs';
+
+test('top bar shows each clock’s own date, including a server midnight and fractional local offsets',()=>{
+ const instant=new Date('2026-12-12T02:01:05Z');
+ const server=clockFormats('en',serverClock.resolvedOptions().timeZone);
+ const local=clockFormats('en','America/Los_Angeles');
+ assert.equal(server.time.format(instant),'00:01:05');
+ assert.equal(server.date.format(instant),'Dec 12');
+ assert.equal(local.time.format(instant),'18:01:05');
+ assert.equal(local.date.format(instant),'Dec 11');
+ assert.deepEqual([-210,0,345].map(utcOffset),['UTC−3:30','UTC+0','UTC+5:45']);
+ for(const language of Object.keys(HUB_LANGUAGES)){
+  const {date,time}=clockFormats(language,'Etc/GMT+2');
+  assert.equal(date.resolvedOptions().locale.split('-')[0],language);
+  assert.equal(time.resolvedOptions().hourCycle,'h23');
+ }
+});
+
+test('the hub reserves space for its controls before authentication and feature loading',async()=>{
+ const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
+ const header=html.match(/<header id="hub-topbar">([\s\S]*?)<\/header>/)[1];
+ for(const id of ['hub-panel','hub-search','server-time','local-time','server-date','local-date','local-offset','hub-tutorial','hub-language','hub-theme-toggle','hub-avatar']){
+  assert.equal(header.split('id="'+id+'"').length,2,id);
+ }
+ assert.match(header,/role="switch" aria-label="Dark mode"/);
+ assert.match(header,/aria-label="Search the portal"/);
+});

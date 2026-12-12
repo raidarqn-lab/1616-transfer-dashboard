@@ -16,6 +16,7 @@
     "./r4-role-links.mjs?v=1": "./r4-role-links.mjs?v=nvsp-1",
     "./season-contributions.js?v=season-tabs-20261206": "./season-contributions.js?v=season-context-1",
     "./season-events.js?v=portal-theme-1": "./season-events.js?v=accordion-1",
+    "./hub-clocks.mjs?v=2": "./hub-clocks.mjs?v=topbar-1",
     "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=hub-search-1",
     "./player-reports.js?v=away-dropdowns-20261206": "./player-reports.js?v=donations-weekly-1",
     "./score-workspace.mjs?v=portal-i18n-1": "./score-workspace.mjs?v=donations-weekly-1",
@@ -55,12 +56,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=hub-search-1"></script>
+  <script type="module" src="./hub-i18n.js?v=topbar-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=vs-impact-2">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=duel-banner-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=topbar-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -90,7 +91,7 @@
 <link rel="stylesheet" data-hub-style="trains" data-href="train-dashboard.css?v=awards-settings-1">
 <link rel="stylesheet" data-hub-style="pvp" data-href="./pvp-events-beta.css?v=nvsp-1">
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
-<link rel="stylesheet" href="./hub-responsive.css?v=duel-fast-1">
+<link rel="stylesheet" href="./hub-responsive.css?v=topbar-1">
 </head>
 <body class="hub-page">
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -207,19 +208,47 @@
   </aside>
 
   <div class="workspace">
-    <header>
-      <button id="hub-panel" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="hub-sidebar" aria-expanded="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m8-11-3 3 3 3"/></svg>
-      </button>
-      <button type="button" id="hub-search" aria-label="Search the portal" aria-haspopup="dialog" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-        <span>Search</span><kbd translate="no">⌘ K</kbd>
-      </button>
-      <div class="live-badge">LIVE DATA</div>
-      <div class="header-clocks" aria-label="Current server and local time"><div><span>SERVER · UTC−2</span><time id="server-time">—</time></div><div><span>LOCAL</span><time id="local-time">—</time></div></div>
-      <label class="hub-language-control"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg><select id="hub-language" aria-label="Interface language" translate="no"></select></label><span id="hub-language-status" role="status"></span>
-      <button id="hub-theme-toggle" class="hub-theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode"><span class="hub-theme-track" aria-hidden="true"><span></span></span><span data-theme-label>Light</span></button>
-      <div class="member-badge"><span>R4</span><div id="hub-identity">Leadership<small>Verified Portal session</small></div></div>
+    <header id="hub-topbar">
+      <div class="hub-bar">
+        <button id="hub-panel" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="hub-sidebar" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="rail-symbol"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16m8-11-3 3 3 3"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="menu-symbol"><path d="M3 5h18M3 12h18M3 19h12"/></svg>
+        </button>
+        <button type="button" id="hub-search" aria-label="Search the portal" aria-haspopup="dialog" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <span>Search</span><kbd translate="no" aria-hidden="true">⌘ K</kbd>
+        </button>
+        <div class="hub-times" role="group" aria-label="Current server and local time">
+          <div class="hub-clock hub-game-clock">
+            <div class="clock-caption"><i title="LIVE DATA" aria-hidden="true"></i><span>SERVER · UTC−2</span></div>
+            <div class="clock-reading" translate="no"><time id="server-time">—</time><span id="server-date"></span></div>
+          </div>
+          <div class="hub-clock">
+            <div class="clock-caption">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+              <span>LOCAL</span><bdi id="local-offset" translate="no" dir="ltr"></bdi>
+            </div>
+            <div class="clock-reading" translate="no"><time id="local-time">—</time><span id="local-date"></span></div>
+          </div>
+        </div>
+        <button type="button" id="hub-tutorial" aria-haspopup="dialog" aria-label="Tutorial" title="Tutorial">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M9.2 9a2.85 2.85 0 1 1 4.24 2.45c-.95.55-1.44 1.05-1.44 2.1m0 3.05v.06"/></svg>
+        </button>
+        <label class="hub-language-control" title="Interface language">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M3 12h18M12 2.75c-5.4 5-5.4 13.5 0 18.5 5.4-5 5.4-13.5 0-18.5Z"/></svg>
+          <span id="hub-language-code" aria-hidden="true" translate="no">EN</span>
+          <span id="hub-language-name" aria-hidden="true" translate="no">English</span>
+          <svg class="language-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          <select id="hub-language" aria-label="Interface language" translate="no"></select>
+        </label>
+        <button id="hub-theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M20.8 14a9 9 0 0 1-10.9-11A9.1 9.1 0 1 0 20.8 14Z"/></svg>
+          <span data-theme-label hidden>Light</span>
+        </button>
+        <div id="hub-account"><span id="hub-identity" translate="no" dir="auto"></span><div id="hub-avatar"></div></div>
+      </div>
+      <span id="hub-language-status" role="status"></span>
     </header>
 
     <main>
@@ -333,7 +362,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=duel-banner-1"></script>
+  <script type="module" src="./alliance-hub.js?v=topbar-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>
