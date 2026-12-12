@@ -93,3 +93,11 @@ test('read cache shares requests, expires snapshots and never recaches responses
  let release;const stale=cache.load('other',()=>new Promise(resolve=>release=resolve));await Promise.resolve();cache.clear();assert.equal(await cache.load('other',async()=>99),99);release(1);await stale;assert.equal(await cache.load('other',read),99);
  await assert.rejects(cache.load('failed',async()=>{throw Error('Offline');}),/Offline/);assert.equal(await cache.load('failed',async()=>42),42);
 });
+
+import {sidebarMarkup,sidebarOrder} from '../deployment/hub-navigation-build.mjs';
+import {hubNavigation} from '../hub-navigation.mjs';
+test('the complete sidebar is in the first HTML response and matches the canonical registry',async()=>{
+ const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
+ assert.ok(html.includes(sidebarMarkup()));
+ assert.deepEqual([...sidebarOrder].sort(),Object.keys(hubNavigation).sort());
+});

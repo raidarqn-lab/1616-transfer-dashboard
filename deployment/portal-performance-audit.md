@@ -93,7 +93,13 @@ Advisor coverage was complete for security, performance and health. Performance 
 1. PvP Beta's authenticated dashboard is a separately hosted application and was not audited internally. Its embed/sign-in boundary is verified.
 2. Real low-end Android/iOS CPU and network-throttled field measurements, Core Web Vitals percentiles, cold CDN/cache samples and long-session heap profiling are not available from this browser session. The 600 ms fixture is a controlled response-delay check, not a simulated mobile radio or a Lighthouse score.
 3. Split the remaining records/profile/import module only with focused regression tests. Keep export workers lazy and avoid preloading every section.
-4. Investigate the narrow-width header overlap separately from loading optimization. Mobile table containment passed; header usability has a known issue.
+4. The follow-up mobile layout correction removes the fixed 56-pixel header height, gives clocks/controls separate rows, wraps section headings, and keeps collapsed navigation within the mobile viewport. Local checks passed at 320 pixels in all eight languages and across 11 section heading layouts at 390 pixels.
 5. If slow requests remain after the index deployment, add bounded action-level timings to identify which `nova-auth` / `nova-bounty` actions dominate the tail before changing more queries. Do not log tokens, identities or payloads.
 
 Release procedure: draft PR, checks, diff review, ready/merge, Pages verification, apply the index migration from merged source, re-run the membership EXPLAIN and live read checks. Production verification results belong with the release record; pre-deployment baseline values above are not presented as post-deployment measurements.
+
+## Release verification and navigation follow-up
+
+PR 188 merged as `8979d7c2e17e07e3a4e1f48bc4884325f24a18de`; all four CI checks and Pages deployment 48908040044 passed. The index migration was applied from that merged source. Production EXPLAIN used `portal_current_nvsp_name`, returned the same 100-member count, and took 6.414 ms versus the 417.886 ms baseline (single observations, not a fleet-wide speed claim). Advisor warning categories and coverage were unchanged. Live deployed reads verified 25 directory rows, 100 roster members, season-review metrics and Win Win loading completion; no console errors were captured.
+
+The sidebar follow-up renders all 20 entries in the initial document. Regenerate it with `node deployment/hub-navigation-build.mjs` whenever the canonical labels, icons or ordering change; the existing loading CI suite checks that it matches the registry. A one-time 180 ms fade/4-pixel slide, staggered by 14 ms per entry, finishes in 446 ms. It does not depend on feature downloads, does not replay on navigation, and is disabled for reduced-motion preferences or keyboard focus within the menu.

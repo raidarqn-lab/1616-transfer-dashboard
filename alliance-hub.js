@@ -3,7 +3,7 @@ import {createFeatureLoader,loadSectionStyles} from './hub-feature-loader.mjs?v=
 import {startHubClocks} from './hub-clocks.mjs?v=1';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
-import {setupR4Announcements} from './r4-announcements.mjs?v=response-1';
+import {setupR4Announcements} from './r4-announcements.mjs?v=menu-1';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=portal-theme-1';
 import './site-tutorial.js?v=portal-i18n-1';
@@ -15,12 +15,9 @@ import {user} from './live-session.js?v=shared-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
 const $=id=>document.getElementById(id);
-const duelNav=document.createElement('button');duelNav.type='button';duelNav.dataset.hubView='vs';duelNav.setAttribute('aria-label','Alliance Duel / VS');duelNav.title='Alliance Duel / VS';duelNav.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 3 16 16-2 2L3 5V3h2Zm14 0L3 19l2 2L21 5V3h-2Z" fill="currentColor"/></svg><span>Alliance Duel / VS</span>';document.querySelector('[data-hub-view="roster"]').after(duelNav);
-const donationsNav=document.createElement('button');donationsNav.type='button';donationsNav.dataset.hubView='donations';duelNav.after(donationsNav);
 const lazyFeatures=new Map();
-function registerFeature(view,exportName,load,anchor,position){
- const button=document.createElement('button');button.type='button';button.dataset.hubView=view;
- document.querySelector('[data-hub-view="'+anchor+'"]').insertAdjacentElement(position==='before'?'beforebegin':'afterend',button);
+function registerFeature(view,exportName,load){
+ const button=document.querySelector('[data-hub-view="'+view+'"]');
  const placeholder=document.createElement('section');placeholder.className='hub-section';placeholder.dataset.section=view;placeholder.hidden=true;
  const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Opening this section…';placeholder.append(message);document.querySelector('main>footer').before(placeholder);
  lazyFeatures.set(view,createFeatureLoader(async()=>{
@@ -33,14 +30,14 @@ function registerFeature(view,exportName,load,anchor,position){
   sections.splice(sections.indexOf(placeholder),1,actual);placeholder.replaceWith(actual);actual.hidden=location.hash!=='#'+view;
  }));
 }
-registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=portal-theme-1'),'events','after');
-registerFeature('storm','setupStorm',()=>import('./storm-planner.js?v=portal-i18n-1'),'vs','after');
-registerFeature('pvp','setupPvpEventsBeta',()=>import('./pvp-events-beta.mjs?v=portal-theme-1'),'storm','after');
-registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=portal-theme-1'),'events','before');
-registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'),'announcements','after');
-registerFeature('contributions','setupSeasonContributions',()=>import('./season-contributions.js?v=season-tabs-20261206'),'season','after');
-registerFeature('review','setupSeasonReview',()=>import('./season-review.js?v=season4-colors7'),'contributions','after');
-registerFeature('responsibilities','setupResponsibilities',()=>import('./r4-responsibilities.mjs?v=portal-i18n-1'),'roster','after');
+registerFeature('shop','setupShopCalendar',()=>import('./shop-calendar.js?v=portal-theme-1'));
+registerFeature('storm','setupStorm',()=>import('./storm-planner.js?v=portal-i18n-1'));
+registerFeature('pvp','setupPvpEventsBeta',()=>import('./pvp-events-beta.mjs?v=portal-theme-1'));
+registerFeature('season','setupSeasonEvents',()=>import('./season-events.js?v=portal-theme-1'));
+registerFeature('guidelines','setupAllianceGuidelines',()=>import('./alliance-guidelines.js?v=bada-1'));
+registerFeature('contributions','setupSeasonContributions',()=>import('./season-contributions.js?v=season-tabs-20261206'));
+registerFeature('review','setupSeasonReview',()=>import('./season-review.js?v=season4-colors7'));
+registerFeature('responsibilities','setupResponsibilities',()=>import('./r4-responsibilities.mjs?v=portal-i18n-1'));
 setupR4Announcements({call:hubCall});
 // Keep each feature's shell and navigation available without downloading its tools.
 const existingFeatures=new Map();
@@ -67,7 +64,6 @@ async function ensureExisting(feature,view=feature){
  finally{root.removeAttribute('aria-busy');}
 }
 startHubClocks();
-duelNav.after(donationsNav);
 const sections=[...document.querySelectorAll('.hub-section')];
 const nav=[...document.querySelectorAll('[data-hub-view]')];
 // Shared sidebar labels and icons keep every section consistent.
