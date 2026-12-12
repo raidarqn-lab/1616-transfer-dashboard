@@ -1,3 +1,4 @@
+import {saveTrainSetting,settingsAvailable} from './train-settings.mjs?v=1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=portal-i18n-1';
 import {AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
@@ -6,7 +7,7 @@ import {withDefaultVips,rotationQueue,fillRotation} from './train-rotation.mjs?v
 import {buildTrainMessage} from './train-messages.mjs?v=golden-hammer-1';
 import {renderTrainHistory} from './train-history.js?v=portal-theme-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=1';
-import {createTrainTour} from './train-tour.mjs?v=2';
+import {createTrainTour} from './train-tour.mjs?v=3';
 import {openTrainPromo} from './train-promo-export.mjs?v=4';
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -34,7 +35,9 @@ const dateLabel=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{mo
 function monday(value){let d;if(value)d=new Date(value+'T00:00:00Z');else{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));d=new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour+5));}d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);}
 export function setupTrains({call}){
  const root=document.querySelector('[data-section=trains]');if(!root)return;
- let week=monday(),data={},draft=null,savedDraft=null,dirty=false,busy=false,loading=0,tab=new URLSearchParams(location.search).get('trainTab')==='Rules'?'Rules':'Schedule',editing=false;
+ const startTab=new URLSearchParams(location.search).get('trainTab');
+ let savingSettings=false;
+ let week=monday(),data={},draft=null,savedDraft=null,dirty=false,busy=false,loading=0,tab=['Rules','Settings'].includes(startTab)?startTab:'Schedule',editing=false;
  const button=(label,fn,cls)=>{const b=e('button',label,cls);b.type='button';b.onclick=fn;return b;};
  const field=(label,options,value,onchange)=>{const wrap=e('label'),title=e('span',label),input=e('select');input.setAttribute('aria-label',label);for(const [key,name] of options){const o=e('option',name);o.value=key;input.append(o);}input.value=value??'';input.onchange=()=>onchange(input.value);wrap.append(title,input);return {wrap,input};};
  const lookup=key=>data.players?.find(p=>p.key===key);
@@ -46,17 +49,17 @@ export function setupTrains({call}){
  const announce=(text,error=false)=>{message.textContent=text;message.classList.toggle('is-error',error);};
  const heading=e('header',null,'train-workspace-heading'),heroCopy=e('div',null,'train-hero-copy');
  heroCopy.append(e('p','NOVA SAPPHIRE','train-eyebrow'),e('h1','Alliance trains'),e('p','Plan the week. Recognize your members. Keep every turn fair.','train-hero-description'));
- const heroActions=e('div',null,'train-hero-actions');heroActions.append(button('Take the guided tour',()=>tour.start(),'train-tour-start'),button('Jump to today',async()=>{if(dirty){announce('Save or discard your edits before jumping to today.',true);return;}tab='Schedule';editing=false;await navigate(monday());root.querySelector('[data-train-date="'+data.trainToday+'"]')?.scrollIntoView({block:'start',behavior:'smooth'});},'train-today-link'));heroCopy.append(heroActions);
+ const heroActions=e('div',null,'train-hero-actions');heroActions.append(button('Take the guided tour',()=>tour.start(),'train-tour-start'),button('Jump to today',async()=>{if(savingSettings)return;if(dirty){announce('Save or discard your edits before jumping to today.',true);return;}tab='Schedule';editing=false;await navigate(monday());root.querySelector('[data-train-date="'+data.trainToday+'"]')?.scrollIntoView({block:'start',behavior:'smooth'});},'train-today-link'));heroCopy.append(heroActions);
  const art=e('img',null,'train-hero-art');art.src='https://join1616.com/S5bg/assets/133.webp';art.alt='';art.width=640;art.height=320;art.decoding='async';
  heading.append(heroCopy,art);
  const controls=e('div',null,'train-week-controls'),date=e('input');date.type='date';date.value=week;date.setAttribute('aria-label','Schedule week');date.onchange=()=>navigate(monday(date.value));
  controls.dataset.tour='week';const range=e('strong'),state=e('span',null,'train-save-state');controls.append(button('← Previous week',()=>navigate(shift(week,-7))),date,button('Next week →',()=>navigate(shift(week,7))),button('This week',()=>navigate(monday())),button('Reload',()=>navigate(week)),range,state);
  const nav=e('nav',null,'train-workspace-tabs');nav.setAttribute('aria-label','Train workspace');const body=e('div',null,'train-workspace-body'),message=e('p',null,'train-workspace-status');message.setAttribute('role','status');
- for(const label of ['Schedule','Rotation queue','History','Rules','Messages','Settings']){const item=button(label,()=>{tab=label;paint();});item.dataset.trainTab=label;nav.append(item);}
+ for(const label of ['Schedule','Rotation queue','History','Rules','Messages','Settings']){const item=button(label,()=>{if(savingSettings||tab===label)return;tab=label;paint();});item.dataset.trainTab=label;nav.append(item);}
  const todaySpotlight=e('section',null,'train-today-spotlight');todaySpotlight.setAttribute('aria-label','Today’s conductors');todaySpotlight.hidden=true;
  root.replaceChildren(heading,todaySpotlight,nav,controls,message,body);
- const tour=createTrainTour({root,getView:()=>({tab,editing}),setView:view=>{tab=view.tab;editing=view.editing;paint();},canStart:()=>{if(dirty){announce('Save or discard your edits before starting the tour.',true);return false;}return !!draft;},restore:view=>{tab=view.tab;editing=dirty||view.editing;paint();}});
- async function navigate(next){if(busy)return;if(dirty&&!confirm('Discard unsaved train changes?')){date.value=week;return;}week=next;date.value=week;await load();}
+ const tour=createTrainTour({root,getView:()=>({tab,editing}),setView:view=>{tab=view.tab;editing=view.editing;paint();},canStart:()=>{if(savingSettings)return false;if(dirty){announce('Save or discard your edits before starting the tour.',true);return false;}return !!draft;},restore:view=>{tab=view.tab;editing=dirty||view.editing;paint();}});
+ async function navigate(next){if(busy||savingSettings)return;if(dirty&&!confirm('Discard unsaved train changes?')){date.value=week;return;}week=next;date.value=week;await load();}
  function acceptResult(result){data=result;draft={...(data.draft||{mode:'win'}),schemaVersion:2,rows:withDefaultVips(normalizeTrainRows(data.draft?.rows||[]),data.defaultVipPlayerKey,data.vipSupported&&week>=data.rotationStart)};savedDraft=data.draft?structuredClone(draft):null;dirty=false;}
  async function load(){const ticket=++loading;busy=true;announce('Loading train schedule…');todaySpotlight.hidden=true;body.replaceChildren();try{const result=await call({action:'train-load',week});if(ticket!==loading)return;acceptResult(result);if(!data.published)editing=true;let note='';if(!data.draft&&data.vipSupported){const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,r4AwardsOnlyKeys:data.r4AwardsOnlyKeys||[],mode:draft.mode});draft.rows=auto.rows;dirty=auto.filled>0;note=(auto.filled?'Previous-week performance awards filled. Review and save the draft. ':'')+auto.notes.join(' ');}announce(note);paint();}catch(error){announce(error.message,true);body.append(button('Retry loading',load));}finally{busy=false;}}
  function paintToday(){
@@ -72,7 +75,8 @@ export function setupTrains({call}){
   todaySpotlight.append(header,cards);
  }
  function paint(){
-  paintToday();
+  controls.hidden=tab==='Settings';
+  if(controls.hidden)todaySpotlight.hidden=true;else paintToday();
   range.textContent=dateLabel(week)+' – '+dateLabel(shift(week,6));state.textContent=dirty?'Unsaved changes':data.published?'Published schedule'+(JSON.stringify(data.draft)!==JSON.stringify(data.published)?' · separate draft saved':''):savedDraft?'Draft saved · not published':'New draft';state.dataset.state=dirty?'dirty':data.published?'published':'draft';
   delete body.dataset.tour;for(const b of nav.children)b.setAttribute('aria-current',b.dataset.trainTab===tab?'page':'false');body.replaceChildren();if(!draft)return;
   if(tab==='Rules'){paintRules();return;}
@@ -243,7 +247,83 @@ export function setupTrains({call}){
   body.append(grid,e('h3','Default weekly Awards plan'));
   const table=e('table',null,'train-queue-table');for(const rule of AWARDS_PLAN){const tr=e('tr');tr.append(e('th',days[rule.day]),e('td',rule.award),e('td',rule.description));table.append(tr);}body.append(table,e('p','Leadership can edit the award label for a particular week. Purchased trains are arranged separately and do not consume the Alliance Rotation queue.','train-help'));
  }
- function paintSettings(){body.append(e('h2','Train settings'),e('p','The VIP default applies to new assignments. It never replaces a manually selected VIP.','train-help'));const form=e('form',null,'train-settings-form'),label=e('label'),cooldown=e('input');cooldown.type='number';cooldown.min=0;cooldown.max=365;cooldown.step=1;cooldown.required=true;cooldown.value=data.cooldownDays??14;label.append(e('span','Awards cooldown in days'),cooldown);const vip=field('Default VIP for both trains',playerOptions(data.players,'No default VIP'),data.defaultVipPlayerKey,()=>{});cooldown.disabled=vip.input.disabled=!data.canConfigure;form.append(label,vip.wrap,e('p','Only Awards conductor turns use the cooldown. R4s conduct through the Awards rotation, and can be VIPs on either train. Alliance Rotation continues until everyone has had a turn.','train-help'));const submit=e('button','Save settings','train-primary');submit.disabled=!data.canConfigure;form.append(submit);if(!data.canConfigure)form.append(e('p','Only the portal owner can change these settings.'));form.onsubmit=async event=>{event.preventDefault();submit.disabled=true;try{const result=await call({action:'train-save',settings:{revision:data.settingsRevision,cooldownDays:Number(cooldown.value),defaultVipPlayerKey:vip.input.value}});Object.assign(data,result);announce('Settings saved. Existing VIP choices are unchanged.');}catch(error){announce(error.message,true);}finally{submit.disabled=!data.canConfigure;}};body.append(form);const table=e('table',null,'train-queue-table');for(const rule of AWARDS_PLAN){const tr=e('tr');tr.append(e('th',days[rule.day]),e('td',rule.award),e('td',rule.description));table.append(tr);}body.append(e('h3','Default weekly Awards plan'),table);}
- window.addEventListener('nova-train-settings',event=>{data.cooldownDays=event.detail;data.settingsRevision=(data.settingsRevision||0)+1;if(draft)paint();});
- window.addEventListener('nova-trains-open',event=>{if(['Schedule','Rules'].includes(event.detail?.tab))tab=event.detail.tab;if(!draft&&!busy)load();else if(draft)paint();});window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
+ function paintSettings(){
+  const bindings=[];
+  const head=e('div',null,'train-settings-head'),reload=button('Reload',async()=>{
+   if(savingSettings||busy)return;
+   savingSettings=true;bindings.forEach(update=>update());reload.disabled=true;reload.textContent='Loading…';
+   try{
+    const result=await call({action:'train-load',week});
+    if(!settingsAvailable(result))throw Error('Reload train settings and try again.');
+    // Refresh global settings without replacing an unsaved weekly draft.
+    for(const key of ['canConfigure','settingsRevision','cooldownDays','defaultVipPlayerKey'])data[key]=result[key];
+    savingSettings=false;announce('');paint();
+   }catch(error){announce(error.message,true);}
+   finally{savingSettings=false;bindings.forEach(update=>update());reload.disabled=false;reload.textContent='Reload';}
+  });
+  head.append(e('h2','Train settings'),reload);body.append(head);
+  if(!settingsAvailable(data)){body.append(e('p','Reload train settings and try again.','train-warning'));return;}
+  if(!data.canConfigure)body.append(e('p','Only the portal owner can change these settings.','train-help'));
+  const cards=e('div',null,'train-settings-cards');body.append(cards);
+  const cooldown=e('input');
+  cooldown.type='number';cooldown.min=0;cooldown.max=365;cooldown.step=1;cooldown.required=true;
+  cooldown.inputMode='numeric';cooldown.value=data.cooldownDays;
+  const label=e('label');label.append(e('span','Awards cooldown in days'),cooldown);
+  const savedDays=e('strong',null,'train-cooldown-value');savedDays.setAttribute('aria-live','polite');
+  function showDays(){
+   savedDays.replaceChildren();
+   if(data.cooldownDays===0)savedDays.append(e('span','Off'));
+   else savedDays.append(e('span',String(data.cooldownDays)),e('span',data.cooldownDays===1?'day':'days'));
+  }
+  showDays();
+  const vipOptions=playerOptions(data.players,'No default VIP');
+  if(data.defaultVipPlayerKey&&!lookup(data.defaultVipPlayerKey))vipOptions.push([data.defaultVipPlayerKey,'Former member']);
+  const vip=field('Default VIP for both trains',vipOptions,data.defaultVipPlayerKey,()=>{});
+  function card(title,fieldName,input,control,action,help,marker){
+   const form=e('form',null,'train-settings-form'),header=e('div',null,'train-settings-head');
+   header.append(e('h3',title));if(marker)header.append(marker);
+   const save=e('button',action,'train-primary'),status=e('p',null,'train-setting-status');
+   save.type='submit';status.setAttribute('role','status');
+   const description=e('p',help,'train-help');description.id='train-help-'+fieldName;
+   input.setAttribute('aria-describedby',description.id);
+   form.append(header,description,control,save,status);cards.append(form);
+   const value=()=>input===cooldown?input.valueAsNumber:input.value;
+   function sync(){
+    input.disabled=!data.canConfigure||savingSettings;
+    save.disabled=input.disabled||!input.validity.valid||value()===(data[fieldName]??'');
+   }
+   input.oninput=input.onchange=()=>{status.textContent='';sync();};
+   bindings.push(sync);sync();
+   form.onsubmit=async event=>{
+    event.preventDefault();
+    if(busy||savingSettings||!data.canConfigure||save.disabled||!form.reportValidity())return;
+    const next=value();
+    savingSettings=true;bindings.forEach(update=>update());reload.disabled=true;
+    form.setAttribute('aria-busy','true');save.textContent='Saving…';status.textContent='';
+    try{
+     const result=await saveTrainSetting(call,data,fieldName,next);
+     Object.assign(data,result);showDays();
+     status.classList.remove('train-warning');status.textContent='Saved';
+    }catch(error){
+     status.classList.add('train-warning');status.textContent=error.message;
+    }finally{
+     savingSettings=false;reload.disabled=false;form.removeAttribute('aria-busy');
+     save.textContent=action;bindings.forEach(update=>update());
+    }
+   };
+  }
+  card('Alliance Awards Train','cooldownDays',cooldown,label,'Save cooldown',
+   'Set 0–365 days between Awards turns. Use 0 to turn off the cooldown. One Awards turn per member per week still applies.',savedDays);
+  card('VIP','defaultVipPlayerKey',vip.input,vip.wrap,'Save default VIP',
+   'The VIP default applies to new assignments. It never replaces a manually selected VIP.');
+  const note=e('p',null,'train-settings-note');
+  note.append(e('span','Rotation trains and VIP seats are exempt.'),' ',e('span','Saved changes update the member rules. Published schedules stay unchanged.'));
+  label.before(note);
+  const details=e('details',null,'train-operator-rules'),table=e('table',null,'train-queue-table');
+  for(const rule of AWARDS_PLAN){
+   const tr=e('tr');tr.append(e('th',days[rule.day]),e('td',rule.award),e('td',rule.description));table.append(tr);
+  }
+  details.append(e('summary','Default weekly Awards plan'),table);body.append(details);
+ }
+ window.addEventListener('nova-trains-open',event=>{if(savingSettings)return;if(['Schedule','Rules','Settings'].includes(event.detail?.tab))tab=event.detail.tab;if(!draft&&!busy)load();else if(draft)paint();});window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 }
