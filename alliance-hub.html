@@ -14,8 +14,8 @@
   "imports": {
     "./storm-profile.js?v=portal-i18n-1": "./storm-profile.js?v=pvp-profile-1",
     "./r4-role-links.mjs?v=1": "./r4-role-links.mjs?v=nvsp-1",
-    "./season-contributions.js?v=season-tabs-20261206": "./season-contributions.js?v=season-context-1",
-    "./season-events.js?v=portal-theme-1": "./season-events.js?v=accordion-1",
+    "./season-contributions.js?v=season-tabs-20261206": "./season-contributions.js?v=season-badges-1",
+    "./season-events.js?v=portal-theme-1": "./season-events.js?v=season-badges-1",
     "./hub-clocks.mjs?v=2": "./hub-clocks.mjs?v=topbar-1",
     "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=hub-search-1",
     "./player-reports.js?v=away-dropdowns-20261206": "./player-reports.js?v=donations-weekly-1",
@@ -61,7 +61,7 @@
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=vs-impact-2">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=leader-avatar-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=season-badges-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -91,7 +91,7 @@
 <link rel="stylesheet" data-hub-style="trains" data-href="train-dashboard.css?v=awards-settings-1">
 <link rel="stylesheet" data-hub-style="pvp" data-href="./pvp-events-beta.css?v=nvsp-1">
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
-<link rel="stylesheet" href="./hub-responsive.css?v=topbar-1">
+<link rel="stylesheet" href="./hub-responsive.css?v=season-badges-1">
 </head>
 <body class="hub-page">
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -180,9 +180,8 @@
         </div>
       </div>
       <div class="hub-nav-group" style="--hub-nav-order:7">
-        <button data-hub-group="season-data" aria-controls="hub-season-nav" aria-expanded="false" aria-describedby="hub-season-label" type="button" aria-label="Season Events &amp; Data" title="Season Events &amp; Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><b id="hub-season-short" dir="ltr" translate="no" aria-hidden="true">S4</b><span>Season Events &amp; Data</span></button>
+        <button data-hub-group="season-data" aria-controls="hub-season-nav" aria-expanded="false" type="button" aria-label="Season Events &amp; Data" title="Season Events &amp; Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><span>Season Events &amp; Data</span></button>
         <div class="hub-submenu" id="hub-season-nav" hidden>
-          <strong id="hub-season-label" aria-live="polite">Season 4</strong>
           <button data-hub-view="season" type="button" aria-label="Season Events" title="Season Events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 22V3m0 1h14l-3 5 3 5H5"/></svg><span>Season Events</span></button>
           <button data-hub-view="contributions" type="button" aria-label="Season Contributions" title="Season Contributions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22v-9M12 17C5 17 3 13 3 8c6 0 9 3 9 9Zm0-4c0-6 3-9 9-9 0 6-3 9-9 9Z"/></svg><span>Season Contributions</span></button>
           <button data-hub-view="review" type="button" aria-label="End of Season Review" title="End of Season Review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v18h17M8 17v-4m5 4V9m5 8V5"/><path d="m7 8 4-3 3 1 5-4"/></svg><span>End of Season Review</span></button>
@@ -362,7 +361,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=leader-avatar-1"></script>
+  <script type="module" src="./alliance-hub.js?v=season-badges-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

@@ -151,21 +151,23 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  sidebar.allowAdmin(true);assert.equal(groups.at(-1).parentElement.hidden,false);
 });
 
-import {createSeasonContext,seasonLabel} from '../season-context.mjs';
-test('the event register and contributions keep independent seasons while the review is always S4',()=>{
- const seen=[];
- const context=createSeasonContext((label,short)=>seen.push([label,short]));
- context.show('roster');
- assert.deepEqual(seen.at(-1),['Season 4','S4']);
- context.show('contributions');context.select('contributions',5);
- assert.deepEqual(seen.at(-1),['Season 5','S5']);
- context.show('review');context.select('review',5);
- // A background draw from a hidden section must not relabel the review.
- context.select('season','Season 6');
- assert.deepEqual(seen.at(-1),['Season 4','S4']);
- context.show('contributions');assert.deepEqual(seen.at(-1),['Season 5','S5']);
- context.show('season');assert.deepEqual(seen.at(-1),['Season 6','S6']);
- context.select('season','Preseason');assert.deepEqual(seen.at(-1),['Preseason','']);
+import {setSeasonBadge,seasonLabel} from '../season-context.mjs';
+test('only page headings show season badges, independent of the sidebar and other tabs',()=>{
+ const rail=sidebarMarkup();
+ assert.doesNotMatch(rail,/hub-season-(short|label)|>S\d+<|>Season \d+</);
+ assert.match(rail,/data-hub-group="season-data"[^>]*><svg/);
+ const node=()=>({classList:{add(){}},setAttribute(key,value){this[key]=value;}});
+ const register=node(),contributions=node(),review=node();
+ setSeasonBadge(register,'Season 4');setSeasonBadge(contributions,4);setSeasonBadge(review,4);
+ assert.equal(register.textContent,'S4');
+ setSeasonBadge(contributions,5);
+ setSeasonBadge(register,'Season 6');
+ assert.equal(register.textContent,'S6');
+ assert.equal(contributions.textContent,'S5');
+ assert.equal(contributions['aria-label'],'Season 5');
+ assert.equal(review.textContent,'S4');
+ setSeasonBadge(register,'Preseason');
+ assert.equal(register.textContent,'Preseason');
 });
 test('player season labels preserve unknown values and never invent S4',()=>{
  for(const input of [4,'4','Season 4','S4'])assert.equal(seasonLabel(input),'Season 4');

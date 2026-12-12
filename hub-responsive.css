@@ -19,18 +19,17 @@
 /* Full-width view is independent of the compact icon rail. */
 body.hub-page.hub-panel-hidden #hub-sidebar {display:none!important}
 html body.hub-page.hub-panel-hidden>.workspace {margin-inline:0!important;width:100%;max-width:none}
-/* Season context follows the active register or review. */
-.rail [data-hub-group="season-data"]:has(#hub-season-short:not([hidden])) svg{display:none}
-#hub-season-short:not([hidden]),#hub-season-label,.player-season-label{
+/* The season belongs to the active page, never the navigation group. */
+.hub-page .hub-section .season-page-badge,.player-season-label{
  display:inline-flex;align-items:center;justify-content:center;
  background:var(--portal-warning-surface);color:var(--portal-warning);
  font-weight:750;line-height:1.25;text-align:center;border-radius:7px;
 }
-#hub-season-short:not([hidden]){
- flex:none;padding:4px;min-width:24px;box-sizing:border-box;font-size:11px;
- border:1px solid currentColor;
+.hub-page .hub-section .season-page-badge{
+ font-size:13px;letter-spacing:.025em;padding:4px 8px;vertical-align:middle;
+ max-width:100%;white-space:normal;overflow-wrap:anywhere;text-transform:none;
 }
-#hub-season-label{font-size:12px;justify-self:start;padding:4px 8px;overflow-wrap:anywhere}
+.hub-page :is(.se-kicker,.contribution-section h1) .season-page-badge{margin-inline-start:8px}
 .player-season-label{margin-block:12px 4px;padding:5px 10px;font-size:13px}
 .player-season-totals tbody td:first-child{color:var(--portal-accent);font-weight:750;white-space:nowrap}
 

@@ -1,5 +1,4 @@
 import {createReadCache} from './hub-read-cache.mjs?v=1';
-import {createSeasonContext} from './season-context.mjs?v=1';
 import {hubNavigation,seasonViews,setupSidebar} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor,createFirstRead,canPrepare} from './hub-feature-loader.mjs?v=5';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
@@ -29,7 +28,7 @@ function registerFeature(view,exportName,source){
  lazyFeatures.set(view,createFeatureLoader(async()=>{
   const [module]=await Promise.all([import(source),loadSectionStyles(document,view)]);return module;
  },module=>{
-  module[exportName]({call:hubCall,access,onTabChange:tab=>sidebar.tabChanged(view,tab),onSeasonChange:value=>seasonContext.select(view,value),openArea:(view,options)=>show(view,options),
+  module[exportName]({call:hubCall,access,onTabChange:tab=>sidebar.tabChanged(view,tab),openArea:(view,options)=>show(view,options),
    // Overlap the records module and styles with the planner's member lookup.
    preparePlayer:()=>existingFeatures.get('records')().catch(()=>{}),
    openPlayer:async member=>{
@@ -46,10 +45,10 @@ function registerFeature(view,exportName,source){
 registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=portal-theme-1');
 registerFeature('pvp','setupPvpEvents','./pvp-events-beta.mjs?v=accordion-1');
 registerFeature('hive','setupHive','./hive-planner.mjs?v=1');
-registerFeature('season','setupSeasonEvents','./season-events.js?v=accordion-1');
+registerFeature('season','setupSeasonEvents','./season-events.js?v=season-badges-1');
 registerFeature('guidelines','setupAllianceGuidelines','./alliance-guidelines.js?v=bada-1');
 registerFeature('contributions','setupSeasonContributions','./season-contributions.js?v=season-tabs-20261206');
-registerFeature('review','setupSeasonReview','./season-review.js?v=season4-colors7');
+registerFeature('review','setupSeasonReview','./season-review.js?v=season-badges-1');
 registerFeature('responsibilities','setupResponsibilities','./r4-responsibilities.mjs?v=portal-i18n-1');
 setupR4Announcements({call:hubCall});
 // Keep each feature's shell and navigation available without downloading its tools.
@@ -107,11 +106,6 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...option
  if(group!=='players')return;
  if(!existingFeatures.get('recruitment').ready())waitlist.prepare();
  void import('./hub-roster-data.mjs?v=batch-1').then(({loadCurrentRoster})=>loadCurrentRoster(hubCall)).catch(()=>{});
-});
-const seasonContext=createSeasonContext((label,short)=>{
- $('hub-season-label').textContent=label;
- $('hub-season-short').textContent=short;
- $('hub-season-short').hidden=!short;
 });
 let access=null,staff=[],selectedEmail='',content=[];
 
@@ -175,7 +169,6 @@ async function show(view,options={}){
  if(activeView&&changed)positions.set(activeView,window.scrollY);
  activeView=view;
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
- seasonContext.show(view);
  sidebar.select(view,options.tab);
  if(options.tab&&view==='admin')$('admin-tab-'+options.tab)?.click();
  if(options.fromSidebar&&matchMedia('(max-width:620px)').matches&&!document.body.classList.contains('hub-panel-hidden')){

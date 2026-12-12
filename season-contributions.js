@@ -1,12 +1,13 @@
-import {seasonLabel} from './season-context.mjs?v=1';
+import {seasonLabel,setSeasonBadge} from './season-context.mjs?v=season-badges-1';
 import {contributionFields,validateSeasonImport} from './season-contributions-core.mjs?v=20261028';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const number=v=>v==null?'—':Number(v).toLocaleString();
 function table(headers,rows){const t=el('table');t.className='contribution-table';const h=el('tr');headers.forEach(x=>h.append(el('th',x)));const head=el('thead');head.append(h);t.append(head);const body=el('tbody');for(const row of rows){const tr=el('tr');row.forEach(x=>tr.append(el('td',x)));body.append(tr);}t.append(body);return t;}
-export function setupSeasonContributions({call,onSeasonChange}){
+export function setupSeasonContributions({call}){
  const nav=el('button','Season Contributions');nav.type='button';nav.dataset.hubView='contributions';document.querySelector('[data-hub-view="season"]').after(nav);
  const section=el('section');section.className='hub-section contribution-section';section.dataset.section='contributions';section.hidden=true;document.querySelector('.hub-section').before(section);
  const heading=el('h1','Season Contributions'),intro=el('p','Season totals for Nova Sapphire, linked to each player’s shared profile.');
+ const badge=el('span');heading.append(' ',badge);
  const seasons=[4,5],tabs=el('div'),tabButtons=new Map();tabs.className='contribution-season-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Contribution Seasons');
  const panel=el('div');panel.id='contribution-season-panel';panel.setAttribute('role','tabpanel');panel.tabIndex=0;
  const toolbar=el('div');toolbar.className='contribution-toolbar';
@@ -20,7 +21,7 @@ export function setupSeasonContributions({call,onSeasonChange}){
   const query=search.value.toLocaleLowerCase(),visible=rows.filter(p=>(p.name+' '+p.uid).toLocaleLowerCase().includes(query));
   results.replaceChildren(visible.length?table(['Player','UID',...contributionFields.map(f=>f[1]),'Recorded'],visible.map(p=>[p.name,p.uid,...contributionFields.map(([key])=>number(p.scores[key])),p.rosterDate])):el('p','No players match this search.'));
  };
- function syncTabs(){onSeasonChange?.(selectedSeason);for(const [value,button] of tabButtons){const active=value===selectedSeason;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;}panel.setAttribute('aria-labelledby','contribution-season-'+selectedSeason);}
+ function syncTabs(){setSeasonBadge(badge,selectedSeason);for(const [value,button] of tabButtons){const active=value===selectedSeason;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;}panel.setAttribute('aria-labelledby','contribution-season-'+selectedSeason);}
  async function load(){
   const id=++request,season=selectedSeason;loadedSeason=null;rows=[];results.replaceChildren();refresh.disabled=search.disabled=true;importButton.hidden=true;panel.setAttribute('aria-busy','true');status.textContent='Loading Season '+season+' totals…';
   try{const result=await call({action:'hub-content-list',kind:'season-contributions',season,alliance:'NvSP'});if(id!==request)return;rows=result.players||[];importButton.hidden=!result.canImport;loadedSeason=season;draw();status.textContent=rows.length?`${rows.length} players · Season ${season} totals`:'No contribution totals recorded for Season '+season+'.';}
