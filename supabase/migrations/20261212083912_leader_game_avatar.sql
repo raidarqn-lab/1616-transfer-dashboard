@@ -14,6 +14,8 @@ declare
    from transfer_private.portal_records p
    where p.kind='players' and p.key=player
     and coalesce(p.payload->>'deleted','false')<>'true'
+    and coalesce(p.payload->>'status','')<>'deleted'
+    and nullif(p.payload->>'mergedInto','') is null
     and length(p.payload->>'avatarUrl')<=2048
     and p.payload->>'avatarUrl' ~ '^https://lastwar-cdn[.]akamaized[.]net/[A-Za-z0-9/_?.=&%+-]+$'
   ));

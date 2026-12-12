@@ -29,3 +29,6 @@ try{
  console.log('Current-roster partial index: identical results, index-backed plan, aliases, departures, deleted/merged records, server moves and rejoining verified.');
  await testOpponentIndex(db);
 }finally{await db.close();}
+
+// Check the signed-in roster photo projection with its own isolated database.
+await import('./leader-avatar-postgres.mjs');

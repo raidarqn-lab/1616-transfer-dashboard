@@ -32,7 +32,9 @@ await db.exec(`update transfer_private.portal_records set payload='{"avatarUrl":
 assert.equal((await rpc('get',a)).image,image);
 let restored=await rpc('remove',a);
 assert.equal(restored.image,null);assert.equal(restored.gameImage,one.replace('one','new'));
-await db.exec(`update transfer_private.portal_records set payload=payload||'{"deleted":true}'::jsonb`);
-assert.equal((await rpc('get',a)).gameImage,null);
+for(const patch of [{deleted:true},{status:'deleted'},{mergedInto:'p2'}]){
+ await db.query("update transfer_private.portal_records set payload=$1::jsonb where key='p1'",[JSON.stringify({avatarUrl:one,...patch})]);
+ assert.equal((await rpc('get',a)).gameImage,null);
+}
 console.log('Isolated avatar migration and permissions, link, validation, upload, refresh, removal, deleted record checks passed');
 await db.close();
