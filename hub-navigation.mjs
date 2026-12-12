@@ -25,7 +25,7 @@ export const hubNavigation={
 export const seasonViews=['season','contributions','review'];
 
 // Disclosure is independent of navigation. Browsing another group never reloads a view.
-export function setupSidebar(sidebar,openView,expandRail,prepare){
+export function setupSidebar(sidebar,openView,expandRail,prepare,onGroupOpen){
  const groups=[...sidebar.querySelectorAll('[data-hub-group]')];
  const links=[...sidebar.querySelectorAll('[data-hub-view],[data-hub-shortcut]')];
  const viewOf=link=>link.dataset.hubView||link.dataset.hubShortcut;
@@ -45,6 +45,7 @@ export function setupSidebar(sidebar,openView,expandRail,prepare){
    const wasCompact=expandRail();
    const opening=wasCompact||group.getAttribute('aria-expanded')!=='true';
    expand(opening?group:null);
+   if(opening)onGroupOpen?.(group.dataset.hubGroup);
    if(opening&&prepare){
     const views=new Set(links.filter(link=>groupOf(link)===group).map(viewOf));
     for(const view of views)prepare(view);

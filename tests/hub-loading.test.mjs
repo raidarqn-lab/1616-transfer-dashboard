@@ -235,3 +235,23 @@ test('only the successful initialization bypasses loading feedback on repeat vis
  await Promise.all([open(),open()]);assert.equal(open.ready(),true);
  await open();assert.equal(attempts,2);
 });
+
+import {createFirstRead,canPrepare} from '../hub-feature-loader.mjs';
+test('the first waitlist open shares an in-flight read, then refresh bypasses it',async()=>{
+ let calls=0;
+ const first=createFirstRead(async()=>++calls);
+ first.prepare();first.prepare();
+ assert.equal(await first.take(),1);
+ assert.equal(await first.take(),2);
+ for(const hint of [{saveData:true},{effectiveType:'slow-2g'},{effectiveType:'2g'}])assert.equal(canPrepare(hint),false);
+ assert.equal(canPrepare(undefined),true);
+});
+test('an unclaimed or failed waitlist read never traps a later visit',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ let calls=0;
+ const first=createFirstRead(async()=>{calls++;if(calls===1)throw Error('offline');return calls;});
+ first.prepare();await new Promise(resolve=>setImmediate(resolve));
+ first.prepare();await new Promise(resolve=>setImmediate(resolve));
+ t.mock.timers.tick(15001);
+ assert.equal(await first.take(),3);
+});

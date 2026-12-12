@@ -1,6 +1,6 @@
 import {createSeasonContext} from './season-context.mjs?v=1';
 import {hubNavigation,seasonViews,setupSidebar} from './hub-navigation.mjs?v=1';
-import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor} from './hub-feature-loader.mjs?v=4';
+import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor,createFirstRead,canPrepare} from './hub-feature-loader.mjs?v=5';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
@@ -59,7 +59,8 @@ function deferSection(view,source,initialize){
   const [module]=await Promise.all([import(source),loadSectionStyles(document,view)]);return module;
  },initialize));
 }
-deferSection('recruitment','./recruitment-waitlist.mjs?v=portal-i18n-1',module=>module.setupRecruitmentWaitlist({call:hubCall}));
+const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
+deferSection('recruitment','./recruitment-waitlist.mjs?v=players-fast-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
 deferSection('winwin','./win-win.js?v=quick-open-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=accordion-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
 deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.setupCoupons({call:hubCall,
@@ -67,14 +68,19 @@ deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.s
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
 }));
 deferSection('records','./nova-bounty-review.js?v=response-1',()=>{});
-async function ensureExisting(feature,view=feature){
+async function ensureExisting(feature,view=feature,destination=view){
  if(existingFeatures.get(feature).ready())return true;
  const root=document.querySelector('[data-section="'+view+'"]');
  let feedback=root.querySelector(':scope > [data-section-loading]');
  if(!feedback){feedback=document.createElement('div');feedback.dataset.sectionLoading='';feedback.setAttribute('role','status');root.prepend(feedback);}
- feedback.hidden=false;feedback.textContent='Opening this section…';root.setAttribute('aria-busy','true');
+ feedback.hidden=root.hasAttribute('data-list-pending');feedback.textContent='Opening this section…';root.setAttribute('aria-busy','true');
  try{await existingFeatures.get(feature)();feedback.remove();return true;}
- catch(error){if(!feedback.isConnected)root.prepend(feedback);feedback.textContent='Could not open this section. '+error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Try Again';retry.onclick=()=>show(view);feedback.append(retry);return false;}
+ catch(error){if(root.hasAttribute('data-list-pending')){
+   root.removeAttribute('data-list-pending');
+   if(feature==='records')$('directory-status').textContent='';
+   if(feature==='recruitment')$('recruitment-waitlist').textContent='';
+  }
+  feedback.hidden=false;if(!feedback.isConnected)root.prepend(feedback);feedback.textContent='Could not open this section. '+error.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Try Again';retry.onclick=()=>show(destination);feedback.append(retry);return false;}
  finally{root.removeAttribute('aria-busy');}
 }
 startHubClocks();
@@ -86,6 +92,11 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...option
 },view=>{
  const feature=featureFor(view);
  if(!(existingFeatures.get(feature)||lazyFeatures.get(feature))?.ready())preparePage(view);
+},group=>{
+ // Only an explicit Players expansion by a signed-in leader starts list reads.
+ if(group!=='players'||!access||!canPrepare(navigator.connection))return;
+ if(!existingFeatures.get('recruitment').ready())waitlist.prepare();
+ void import('./hub-roster-data.mjs?v=batch-1').then(({loadCurrentRoster})=>loadCurrentRoster(hubCall)).catch(()=>{});
 });
 const seasonContext=createSeasonContext((label,short)=>{
  $('hub-season-label').textContent=label;
@@ -125,8 +136,23 @@ async function show(view,options={}){
  const feature=featureFor(view);
  const loader=existingFeatures.get(feature)||lazyFeatures.get(feature);
  const cold=loader&&!loader.ready();
+ // Keep the real heading in place through both the module and data requests.
+ const directory=$('directory-title').closest('[data-section]');
+ if(view==='roster'&&!$('directory-results').querySelector('.member-list-table')){
+  directory.dataset.listPending='roster';
+  $('directory-title').textContent=hubNavigation.roster[0];
+  $('directory-title').closest('.directory-panel').classList.add('roster-members-panel');
+  $('directory-status').textContent='Loading player records…';
+ }else directory.removeAttribute('data-list-pending');
+ if(view==='recruitment'&&cold){
+  const waitlistRoot=$('recruitment-waitlist');
+  waitlistRoot.closest('[data-section]').dataset.listPending='recruitment';
+  waitlistRoot.setAttribute('role','status');
+  waitlistRoot.textContent='Loading the NvSP waitlist…';
+ }
  // Start data only after navigation, alongside the first download. The
  // feature consumes the same pending read and handles retry and errors.
+ if(cold&&view==='recruitment')waitlist.prepare();
  if(cold&&['coupons','roster','winwin','hive'].includes(view)){
   void import('./hub-roster-data.mjs?v=batch-1').then(({loadCurrentRoster})=>{
    if(request===viewRequest)return loadCurrentRoster(hubCall);
@@ -146,7 +172,7 @@ async function show(view,options={}){
  const pairs=cold&&view==='winwin'?hubCall({action:'hub-win-win-list'}):null;
  pairs?.catch(()=>{}); // Navigation can be superseded before the listener takes ownership.
  if(cold&&existingFeatures.has(feature)){
-  if(!await ensureExisting(feature,view==='admin'?view:feature)||request!==viewRequest)return;
+  if(!await ensureExisting(feature,view==='admin'?view:feature,view)||request!==viewRequest)return;
  }
  if(['records','roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='home')window.dispatchEvent(new Event('nova-home-open'));

@@ -26,6 +26,9 @@ export function loadSectionStyles(document,view){
 
 // Preload only static files for an explicitly opened menu. Nothing here runs
 // feature code, installs a stylesheet, or reads a player's data.
+export function canPrepare(connection){
+ return !connection?.saveData&&!['slow-2g','2g'].includes(connection?.effectiveType);
+}
 export function createPageHints(doc,sources,{connection,resolve=url=>url}={}){
  const hinted=new Set();
  function hint(rel,href){
@@ -38,7 +41,7 @@ export function createPageHints(doc,sources,{connection,resolve=url=>url}={}){
   doc.head.append(link);
  }
  return view=>{
-  if(connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType))return;
+  if(!canPrepare(connection))return;
   const feature=featureFor(view),source=sources.get(feature);
   if(!source)return;
   hint('modulepreload',resolve(source));
@@ -49,4 +52,23 @@ export function createPageHints(doc,sources,{connection,resolve=url=>url}={}){
 }
 export function featureFor(view){
  return ['roster','vs','donations','admin'].includes(view)?'records':view;
+}
+
+// A short head start on the first list read. Never reuse it for a refresh,
+// a contact search, or any mutation. Discard unclaimed results promptly.
+export function createFirstRead(read,{ttl=15000}={}){
+ let pending;
+ function prepare(){
+  if(pending)return;
+  const job=Promise.resolve().then(read);
+  pending=job;
+  const discard=()=>{if(pending===job)pending=null;};
+  job.then(()=>{if(pending===job)setTimeout(discard,ttl);},discard);
+ }
+ function take(){
+  const job=pending;
+  pending=null;
+  return job||read();
+ }
+ return {prepare,take};
 }

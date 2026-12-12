@@ -1,3 +1,4 @@
+const millions=new Intl.NumberFormat('en',{maximumFractionDigits:3});
 const types={
   Tank:{color:'tank',paths:['M3 14h15a3 3 0 0 1 0 6H6a3 3 0 0 1-3-6Z','M6 14V9h8l3 5','M10 9V6h5v3','M15 7h7','M7 17h.01M12 17h.01M17 17h.01']},
   Aircraft:{color:'aircraft',paths:['m12 2 2 8 8 4v2l-8-2v5l3 2v1l-5-1-5 1v-1l3-2v-5l-8 2v-2l8-4 2-8Z']},
@@ -9,7 +10,7 @@ export function squadSummary(current,slot){
   if(!current)return {label:'—',type:null,state:'missing',description:`S${slot+1}: not submitted`};
   if(!squad)return {label:slot===3?'N/A':'—',type:null,state:slot===3?'unused':'missing',description:`S${slot+1}: ${slot===3?'not used':'not recorded'}`};
   const valid=typeof squad.power==='number'&&Number.isFinite(squad.power)&&squad.power>0;
-  const label=valid?new Intl.NumberFormat('en',{maximumFractionDigits:3}).format(squad.power/1e6)+'M':'—';
+  const label=valid?millions.format(squad.power/1e6)+'M':'—';
   const type=Object.hasOwn(types,squad.type)?squad.type:null;
   return {label,type,state:'saved',description:`S${slot+1}: ${type||'type not recorded'} · ${valid?label+' power':'power not recorded'}`};
 }

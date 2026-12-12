@@ -84,3 +84,15 @@ test('coupon sorting uses Passport balances, retains zero and keeps missing valu
  const rows=[member('Missing'),member('High'),member('Zero')];const passports=new Map([['High',{coupons:600,couponsPrefilled:true}],['Zero',{coupons:0}]]);
  assert.deepEqual(sortRosterRows(rows,'coupons','desc',passports).map(p=>p.name),['High','Zero','Missing']);assert.deepEqual(sortRosterRows(rows,'coupons','asc',passports).map(p=>p.name),['Zero','High','Missing']);
 });
+
+import {renderMemberBatches} from '../alliance-members.mjs';
+test('a roster shows the first screen immediately and stops appending when filtered or replaced',()=>{
+ const rows=Array.from({length:101},(_,i)=>i),seen=[],frames=[];
+ let current=true;
+ const start=()=>renderMemberBatches(rows,batch=>seen.push(...batch),()=>current,job=>frames.push(job));
+ start();assert.deepEqual(seen,rows.slice(0,20));assert.equal(frames.length,1);
+ current=false;frames.shift()();assert.equal(frames.length,0);assert.equal(seen.length,20);
+ current=true;seen.length=0;start();
+ while(frames.length)frames.shift()();
+ assert.deepEqual(seen,rows);
+});
