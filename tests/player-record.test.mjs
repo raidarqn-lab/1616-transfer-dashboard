@@ -67,9 +67,9 @@ test('penalty weeks start Monday across year changes, keep corrections and count
  assert.ok(result.weeks[1].rows[0].reversed);
  assert.equal(input[0].occurrence,undefined);
 });
-test('quick entry prevents same day duplicates, dates in the future and shields outside Buster Day',()=>{
+test('quick entry prevents same day duplicates, dates in the future and accepts shields on any server day',()=>{
  const today='2026-12-12',past='2026-12-11',log=[{category:'dm',day:today}];
- assert.equal(penaltyState('shield',past,today,log),'saturday');
+ assert.equal(penaltyState('shield',past,today,log),'available');
  assert.equal(penaltyState('shield',today,today,log),'available');
  assert.equal(penaltyState('dm','2026-12-13',today,log),'invalid');
  assert.equal(penaltyState('dm',today,today,log),'recorded');

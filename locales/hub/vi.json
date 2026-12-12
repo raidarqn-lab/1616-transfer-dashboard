@@ -4902,7 +4902,6 @@
   "Alliance Value Rating measures contribution to NvSP on a 0–100 scale. Overall combines 65% recent performance and 35% lifetime performance.": "Xếp hạng Giá trị Liên minh đo lường sự đóng góp cho NvSP theo thang điểm 0–100. Nhìn chung kết hợp 65% hiệu suất gần đây và 35% hiệu suất trọn đời.",
   "Arrows show the change in overall points since Monday at 00:00 server time. A dash means unchanged. No arrow appears without a previous rating.": "Mũi tên cho thấy sự thay đổi về điểm tổng thể kể từ thứ Hai lúc 00:00 giờ máy chủ. Dấu gạch ngang có nghĩa là không thay đổi. Không có mũi tên nào xuất hiện mà không có đánh giá trước đó.",
   "Decreased by ⟦0⟧": "Giảm bởi ⟦0⟧",
-  "Each scored event earns 4 points plus 14 × the fraction beaten among the eight closest teammates by current hero power and 4 × the fraction beaten on the whole team. Ties count half.": "Mỗi sự kiện ghi được sẽ kiếm được 4 điểm cộng với 14 × tỷ lệ bị đánh bại trong số tám đồng đội gần nhất bởi sức mạnh anh hùng hiện tại và 4 × tỷ lệ bị đánh bại trong toàn đội. Cà vạt tính một nửa.",
   "Earn 40 times the share of recorded Monday–Saturday scores of at least 7.2M. Weekly totals alone cannot establish daily results.": "Kiếm gấp 40 lần tỷ lệ điểm số từ Thứ Hai đến Thứ Bảy được ghi lại ít nhất là 7,2 triệu. Tổng số hàng tuần không thể thiết lập kết quả hàng ngày.",
   "Fewer than three recorded weeks. Missing categories are skipped and the rest share 97 points. Recorded zeros count. Excused dates are skipped. Equal ratings share a rank across the full roster.": "Ít hơn ba tuần được ghi nhận. Các hạng mục còn thiếu sẽ bị bỏ qua và các hạng mục còn lại chia nhau 97 điểm. Số không được ghi lại. Ngày xin phép được bỏ qua. Xếp hạng bằng nhau chia sẻ một thứ hạng trên toàn bộ danh sách.",
   "How it works": "Cách tính",
@@ -4914,7 +4913,6 @@
   "Storm withdrawals cost 2 and no-shows cost 5. Each repeat of the same kind adds 25% up to 2.5×. The combined deduction is capped at 10.": "Trong CS/DS, rút khỏi đội hình bị trừ 2 điểm, vắng mặt không báo bị trừ 5 điểm. Mỗi lần tái phạm cùng loại cộng thêm 25% mức phạt gốc, tối đa 2,5 lần. Tổng điểm trừ không quá 10.",
   "Weekly donations earn up to 13.5 points at 38,500 and another 1.5 at 57,750. Both increases are linear. Weeks overlapping an absence are excluded.": "Các khoản quyên góp hàng tuần kiếm được tới 13,5 điểm ở mức 38.500 và 1,5 điểm khác ở mức 57.750. Cả hai mức tăng đều tuyến tính. Những tuần vắng mặt trùng lặp sẽ bị loại trừ.",
   "Meteorite uses the best NvSP rank per event. The bonus falls evenly from 3 for first to 0.5 for 100th. Recent weights the last three finishes 5, 3 and 2. Lifetime averages all finishes. Missing events have no effect.": "Meteorite sử dụng thứ hạng NvSP tốt nhất cho mỗi sự kiện. Tiền thưởng giảm đều từ 3 cho lần đầu tiên xuống 0,5 cho lần thứ 100. Trọng lượng gần đây của ba lần kết thúc cuối cùng là 5, 3 và 2. Tính trung bình trong suốt cuộc đời của tất cả các lần kết thúc. Sự kiện bị thiếu không có hiệu lực.",
-  "Poor hive positioning costs 1 point, a missed Buster shield 3, leaving a war position 5 and ignoring war orders 8.": "Vị trí tổ ong kém mất 1 điểm, trượt lá chắn Buster 3, để lại vị trí chiến tranh 5 và bỏ qua mệnh lệnh chiến tranh 8.",
   "Deductions decrease gradually to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays. The same rules apply to manual penalties.": "Các khoản khấu trừ giảm dần còn 60%, 30%, 15% và 5% sau 30, 90, 180 và 365 ngày. 5% cuối cùng ở lại. Các quy tắc tương tự áp dụng cho hình phạt thủ công.",
   "Left war position": "Vị trí chiến tranh bên trái",
   "Ignored war orders": "Bỏ qua mệnh lệnh chiến tranh",
@@ -4938,7 +4936,6 @@
   "No response to an R4/R5 announcement": "Không có phản hồi với thông báo R4/R5",
   "No response to an alliance marker": "Không có phản hồi với điểm đánh dấu liên minh",
   "No response to an R4/R5 direct message": "Không có phản hồi cho tin nhắn trực tiếp R4/R5",
-  "Unshielded on Buster Day": "Không được che chắn vào Ngày Buster",
   "Incorrect base placement in the hive": "Vị trí căn cứ không chính xác trong tổ ong",
   "Missed seasonal hive relocation": "Lỡ di dời tổ ong theo mùa",
   "Gap left in the seasonal hive defenses": "Khoảng trống còn lại trong việc phòng thủ tổ ong theo mùa",
@@ -4975,5 +4972,12 @@
   "Occurrence": "Sự xuất hiện",
   "Access denied": "Quyền truy cập bị từ chối",
   "Unable to verify penalty history.": "Không thể xác minh lịch sử hình phạt.",
-  "Missing shields can only be recorded for Saturdays.": "Chỉ có thể ghi nhận việc không bật khiên vào thứ Bảy."
+  "Missing shield": "Thiếu lá chắn",
+  "Missed Desert Storm signup": "Đăng ký Bão sa mạc bị bỏ lỡ",
+  "Missed Canyon Storm signup": "Đăng ký cơn bão Canyon bị bỏ lỡ",
+  "Each scored event earns 4 points plus 14 × the fraction beaten among the eight closest teammates by power and 4 × the fraction beaten on the whole team. Ties count half.": "Mỗi sự kiện ghi được sẽ kiếm được 4 điểm cộng với 14 × tỷ số bị đánh bại trong số tám đồng đội gần nhất về sức mạnh và 4 × tỷ số bị đánh bại trong toàn đội. Cà vạt tính một nửa.",
+  "New drafts compare players by their relative power gaps when planning starts. Squad 1 counts for 75% and total hero power for 25%. Older events and comparisons missing Squad 1 use hero power.": "Bản nháp mới so sánh người chơi theo khoảng cách sức mạnh tương đối của họ khi bắt đầu lập kế hoạch. Đội 1 chiếm 75% và tổng sức mạnh anh hùng chiếm 25%. Các sự kiện và so sánh cũ hơn Thiếu đội 1 sử dụng sức mạnh anh hùng.",
+  "Missing a CS or DS signup starts at one point per event. Trying either team counts, including benching. Only eligible members tracked from planning to completion are assessed. Excused absences are exempt.": "Việc thiếu đăng ký CS hoặc DS bắt đầu tại một thời điểm cho mỗi sự kiện. Việc thử đếm một trong hai đội, bao gồm cả việc ngồi dự bị. Chỉ những thành viên đủ điều kiện được theo dõi từ khi lập kế hoạch đến khi hoàn thành mới được đánh giá. Vắng mặt có lý do được miễn.",
+  "Poor hive positioning costs 1 point, a missing shield 3, leaving a war position 5 and ignoring war orders 8.": "Vị trí tổ ong kém mất 1 điểm, mất lá chắn 3, để lại vị trí chiến tranh 5 và bỏ qua mệnh lệnh chiến tranh 8.",
+  "VS scores and weekly donations count toward both ratings and the penalty timeline starting Monday, December 7, 2026. Earlier records remain in the profile.": "Điểm VS và số tiền quyên góp hàng tuần được tính vào cả xếp hạng và thời hạn phạt bắt đầu từ Thứ Hai, ngày 7 tháng 12 năm 2026. Các hồ sơ trước đó vẫn còn trong hồ sơ."
 }

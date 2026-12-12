@@ -4902,7 +4902,6 @@
   "Alliance Value Rating measures contribution to NvSP on a 0–100 scale. Overall combines 65% recent performance and 35% lifetime performance.": "Alliance Value Rating은 NvSP에 대한 기여도를 0~100 범위로 측정합니다. 전체적으로 최근 성능 65%와 평생 성능 35%를 결합합니다.",
   "Arrows show the change in overall points since Monday at 00:00 server time. A dash means unchanged. No arrow appears without a previous rating.": "화살표는 서버 시간 월요일 00:00 이후 전체 포인트 변화를 보여줍니다. 대시는 변경되지 않음을 의미합니다. 이전 등급이 없으면 화살표가 표시되지 않습니다.",
   "Decreased by ⟦0⟧": "⟦0⟧ 감소",
-  "Each scored event earns 4 points plus 14 × the fraction beaten among the eight closest teammates by current hero power and 4 × the fraction beaten on the whole team. Ties count half.": "득점된 각 이벤트는 4점에 현재 영웅 능력으로 가장 가까운 팀원 8명 중 패배한 비율의 14배와 전체 팀이 패배한 비율의 4배를 더한 점수를 얻습니다. 동점이 절반으로 계산됩니다.",
   "Earn 40 times the share of recorded Monday–Saturday scores of at least 7.2M. Weekly totals alone cannot establish daily results.": "기록된 월요일~토요일 점수 최소 720만점의 40배를 획득하세요. 주간 총계만으로는 일일 결과를 얻을 수 없습니다.",
   "Fewer than three recorded weeks. Missing categories are skipped and the rest share 97 points. Recorded zeros count. Excused dates are skipped. Equal ratings share a rank across the full roster.": "기록된 기간은 3주 미만입니다. 누락된 카테고리는 건너뛰고 나머지 카테고리는 97점을 공유합니다. 기록된 0의 개수입니다. 면제된 날짜는 건너뜁니다. 동일한 등급은 전체 명단에서 순위를 공유합니다.",
   "How it works": "계산 방법",
@@ -4914,7 +4913,6 @@
   "Storm withdrawals cost 2 and no-shows cost 5. Each repeat of the same kind adds 25% up to 2.5×. The combined deduction is capped at 10.": "CS/DS 명단 확정 후 취소하면 2점, 무단 불참하면 5점이 차감됩니다. 같은 유형이 반복될 때마다 기본 감점의 25%씩 최대 2.5배까지 늘어납니다. 총 감점은 최대 10점입니다.",
   "Weekly donations earn up to 13.5 points at 38,500 and another 1.5 at 57,750. Both increases are linear. Weeks overlapping an absence are excluded.": "주간 기부금은 38,500에서 최대 13.5포인트, 57,750에서 추가로 1.5포인트를 적립합니다. 두 증가 모두 선형입니다. 결석과 겹치는 주는 제외됩니다.",
   "Meteorite uses the best NvSP rank per event. The bonus falls evenly from 3 for first to 0.5 for 100th. Recent weights the last three finishes 5, 3 and 2. Lifetime averages all finishes. Missing events have no effect.": "Meteorite는 이벤트당 최고의 NvSP 순위를 사용합니다. 보너스는 1위의 경우 3점부터 100위의 경우 0.5점까지 균등하게 떨어집니다. 최근 가중치는 마지막 세 경기가 5, 3, 2로 끝났습니다. 평생 평균은 모든 경기를 평균합니다. 누락된 이벤트는 아무런 영향을 미치지 않습니다.",
-  "Poor hive positioning costs 1 point, a missed Buster shield 3, leaving a war position 5 and ignoring war orders 8.": "허술한 하이브 위치 지정 비용은 1점, 버스터 쉴드 손실 3, 전쟁 위치 5 남기고 전쟁 명령 무시 8입니다.",
   "Deductions decrease gradually to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays. The same rules apply to manual penalties.": "공제액은 30일, 90일, 180일, 365일 후에 점차적으로 60%, 30%, 15%, 5%로 감소합니다. 마지막 5%는 남습니다. 수동 처벌에도 동일한 규칙이 적용됩니다.",
   "Left war position": "왼쪽 전쟁 위치",
   "Ignored war orders": "무시된 전쟁 명령",
@@ -4938,7 +4936,6 @@
   "No response to an R4/R5 announcement": "R4/R5 발표에 응답이 없습니다.",
   "No response to an alliance marker": "동맹 마커에 대한 응답이 없습니다.",
   "No response to an R4/R5 direct message": "R4/R5 다이렉트 메시지에 응답하지 않음",
-  "Unshielded on Buster Day": "버스터 데이에 무방비",
   "Incorrect base placement in the hive": "벌통의 잘못된 기본 배치",
   "Missed seasonal hive relocation": "계절별 벌통 재배치 누락",
   "Gap left in the seasonal hive defenses": "계절별 하이브 방어에 남은 공백",
@@ -4975,5 +4972,12 @@
   "Occurrence": "발생",
   "Access denied": "액세스가 거부되었습니다.",
   "Unable to verify penalty history.": "제재 내역을 확인할 수 없습니다.",
-  "Missing shields can only be recorded for Saturdays.": "방어막 미사용은 토요일에만 기록할 수 있습니다."
+  "Missing shield": "누락된 방패",
+  "Missed Desert Storm signup": "Desert Storm 등록을 놓쳤습니다.",
+  "Missed Canyon Storm signup": "놓친 Canyon Storm 등록",
+  "Each scored event earns 4 points plus 14 × the fraction beaten among the eight closest teammates by power and 4 × the fraction beaten on the whole team. Ties count half.": "득점된 각 이벤트는 4점에 가장 가까운 8명의 팀원이 패한 비율의 14배와 전체 팀이 패한 비율의 4배를 더한 점수를 얻습니다. 동점이 절반으로 계산됩니다.",
+  "New drafts compare players by their relative power gaps when planning starts. Squad 1 counts for 75% and total hero power for 25%. Older events and comparisons missing Squad 1 use hero power.": "새로운 드래프트는 계획이 시작될 때 플레이어의 상대적인 전력 격차를 비교합니다. 분대 1은 75%로 계산되고 총 영웅 파워는 25%로 계산됩니다. Squad 1이 누락된 이전 이벤트 및 비교에서는 영웅 능력을 사용합니다.",
+  "Missing a CS or DS signup starts at one point per event. Trying either team counts, including benching. Only eligible members tracked from planning to completion are assessed. Excused absences are exempt.": "CS 또는 DS 가입 누락은 이벤트당 한 지점부터 시작됩니다. 벤치를 포함하여 두 팀 중 하나를 시도합니다. 계획부터 완료까지 추적된 적격 회원만 평가됩니다. 양해된 결석은 면제됩니다.",
+  "Poor hive positioning costs 1 point, a missing shield 3, leaving a war position 5 and ignoring war orders 8.": "허술한 하이브 위치 지정 비용은 1점, 방패 누락 3, 전쟁 위치 유지 5, 전쟁 명령 무시 8입니다.",
+  "VS scores and weekly donations count toward both ratings and the penalty timeline starting Monday, December 7, 2026. Earlier records remain in the profile.": "VS 점수와 주간 기부는 2026년 12월 7일 월요일부터 등급과 페널티 타임라인 모두에 반영됩니다. 이전 기록은 프로필에 유지됩니다."
 }

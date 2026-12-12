@@ -1,4 +1,4 @@
-import {preparePenaltyTab} from './player-penalties.mjs?v=1';
+import {preparePenaltyTab} from './player-penalties.mjs?v=2';
 import {createStormPanel} from './player-pvp-loader.mjs?v=1';
 import {startDirectoryRead,prepareDuelHeader,discardDuelHeader,startDuelHeader,clearDirectoryCache,readDirectory,directoryRequest,mondayOf,playerViewKey,readPreferences} from './hub-directory-data.mjs?v=1';
 import {createVsHistoryState} from './vs-history-loading.mjs?v=roster-flag-1';
