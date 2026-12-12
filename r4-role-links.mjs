@@ -24,7 +24,7 @@ const roles={
  'Season preparation — mechanics & training':['season','announcements'],
  'Season preparation — war & SvS strategy':['season','pvp'],
  'Season preparation — map planning':['season','home'],
- 'Hive positioning & alliance movement':['roster','season'],
+ 'Hive positioning & alliance movement':['hive','roster','season'],
  'End-of-season review & transition':['review','contributions'],
  'Alliance performance — data':['records','vs','donations','contributions'],
  'Alliance performance — analysis':['review','records'],
