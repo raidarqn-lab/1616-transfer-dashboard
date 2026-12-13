@@ -9,7 +9,8 @@ create or replace function nova_evidence_private.member_self_absences(action tex
 declare current_row nova_evidence_private.member_absences; saved nova_evidence_private.member_absences; record_id uuid; expected bigint; from_date date; through_date date; result jsonb; note text:=coalesce(args->>'notes','');
 begin
  if action='member-absence-list' then
-  select coalesce(jsonb_agg((nova_evidence_private.member_absence_json(a)-'notes')||jsonb_build_object('notes',case when a.member_reported then a.notes else '' end,'canEdit',a.member_reported and not a.cancelled) order by a.start_date desc,a.created_at desc),'[]') into result from nova_evidence_private.member_absences a where a.player_key=member_key;
+  select coalesce(jsonb_agg((nova_evidence_private.member_absence_json(a)-'notes')||jsonb_build_object('notes',case when a.member_reported then a.notes else '' end,'canEdit',a.member_reported and not a.cancelled
+    and a.end_date >= (statement_timestamp() at time zone 'Etc/GMT+2')::date) order by a.start_date desc,a.created_at desc),'[]') into result from nova_evidence_private.member_absences a where a.player_key=member_key;
   return jsonb_build_object('records',result);
  end if;
  if action not in ('member-absence-save','member-absence-cancel') then return '{"error":"invalid_action"}';end if;
@@ -21,6 +22,9 @@ begin
   record_id:=(args->>'id')::uuid;
   select * into current_row from nova_evidence_private.member_absences where id=record_id and player_key=member_key for update;
   if current_row.id is null or not current_row.member_reported then return '{"error":"absence_unavailable"}';end if;
+  -- The final server day (UTC-2) is inclusive. Check the stored end after locking,
+  -- so submitting a new date or keeping an editor open cannot reopen history.
+  if current_row.end_date < (clock_timestamp() at time zone 'Etc/GMT+2')::date then return '{"error":"absence_unavailable"}';end if;
   if current_row.revision<>expected or current_row.cancelled then return '{"error":"record_changed"}';end if;
  elsif expected<>0 or action='member-absence-cancel' then return '{"error":"absence_unavailable"}';end if;
  if action='member-absence-cancel' then
