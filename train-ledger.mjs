@@ -13,6 +13,7 @@ export function standoutCaption(row){
  if(/^(?:Canyon Storm|CS)$/i.test(first))return 'Canyon Storm performance';
  if(/^(?:Alliance Champion|VS|[\d,]+ VS points)$/i.test(first))return 'VS performance';
  if(/^(?:Alliance Sponsor|[\d,]+ donation points)$/i.test(first))return 'Alliance donations';
+ if(first==='Meteorite'&&/^#\d+$/.test(reason.split(' · ')[1]))return 'Meteorite · '+reason.split(' · ')[1];
  if(first==='Save Week VS')return first;
  if(first==='Last Awards train')return 'Time since last award';
  if(row.selectionSource==='suggested-award')return first;

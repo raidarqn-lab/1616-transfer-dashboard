@@ -279,3 +279,34 @@ test('automatic reasons follow changes of conductor, while manual notes require 
  applyAwardReason(reloaded,'50,000 donation points');
  assert.equal(reloaded.reason,'50,000 donation points');
 });
+
+import {previousStandouts} from '../train-awards-picker.mjs';
+test('only linked NvSP players in the prior server week qualify for Meteorite, once at their best place',async()=>{
+ const dates=['2026-12-19','2026-12-12','2026-12-10','2026-12-05'],read=[];
+ const entry={round:2,rank:13,tag:'NvSP',server:'1616',board:'player',key:'a'};
+ const call=async ({eventDay,operation})=>{
+  if(operation!=='meteorite')return {allowed:false};
+  read.push(eventDay);
+  const results=eventDay===dates[1]?[entry,{...entry,key:'b',rank:10},{...entry,key:'c',rank:101},
+   {...entry,key:'c',board:'alliance'},{...entry,key:'c',tag:'WaE'},{...entry,key:'c',server:'1606'},
+   {...entry,key:'d',rank:100},{...entry,key:'former',rank:1},{...entry,key:null,rank:2}]:
+   eventDay===dates[2]?[{...entry,round:1,rank:5}]:[];
+  return {allowed:true,dates,results:results.map(r=>({...r,date:eventDay}))};
+ };
+ const ceremony=await previousStandouts(call,options.week);
+ assert.deepEqual(read,['2026-12-07','2026-12-12','2026-12-10']);
+ assert.equal(ceremony.meteorite.size,4);
+ const args={...options,ceremony,history:[{slot:1,status:'completed',playerKey:'b',date:'2026-12-12'}]};
+ const items=candidates(args),picks=rankSuggestions(items,args,'meteorite');
+ assert.deepEqual(picks.map(r=>r.player.key),['a','d']);
+ assert.equal(suggestionReason(picks[0]),'Meteorite · #5 · Round 1 · 2026-12-10');
+ assert.equal(rankSuggestions(items,args)[0].metric,'meteorite');
+ assert.equal(rankSuggestions(items,{...args,row:{day:3}}).length,0);
+ assert.equal(rankSuggestions(items,{...args,row:{day:0}})[0].metric,'vs');
+ ceremony.wins.set('a',[{title:'MVP'}]);
+ const mix=rankSuggestions(candidates(args),args);
+ assert.equal(mix.filter(x=>x.player.key==='a').length,1);
+ assert.equal(mix[0].metric,'stars');
+ const none=await previousStandouts(async()=>({allowed:true,events:[],dates:[],results:[]}),options.week);
+ assert.deepEqual(candidates({...options,ceremony:none}),candidates(options));
+});
