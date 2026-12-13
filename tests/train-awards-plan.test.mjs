@@ -219,3 +219,26 @@ test('weekend previews offer only the leadership rotation, in wait order',()=>{
  const ranked=rankSuggestions(candidates(args),args);
  assert.deepEqual(ranked.map(x=>x.player.key),['r3plus','officer']);
 });
+
+test('suggestions show the latest recorded regular Rotation turn before the seat without changing Awards priority',()=>{
+ const ride=(date,overrides={})=>({playerKey:'a',slot:2,date,status:'completed',...overrides});
+ const history=[
+  ride('2026-12-15',{vipPlayerKey:'b',backupKey:'c'}),
+  ride('2026-12-11',{status:'recorded'}),
+  ride('2026-12-16',{playerKey:'b'}),
+  ride('2026-12-17',{playerKey:'c'}),
+  ride('2026-12-14',{playerKey:'b',day:0}),
+  ride('2026-12-07',{playerKey:'b'}),
+  ride('2026-12-13',{playerKey:'b',trainType:'purchased'}),
+  ride('2026-12-13',{playerKey:'c',status:'scheduled'}),
+  ride('2026-12-13',{playerKey:'d',status:'excused'}),
+  ride('2026-12-12',{playerKey:'d',status:'no-show'}),
+  ride('2026-12-08',{playerKey:'d',status:'recorded'})
+ ];
+ const args={...options,history,rows:[{slot:2,day:1,playerKey:'b',status:'scheduled'}]};
+ const list=candidates(args);
+ assert.deepEqual(Object.fromEntries(list.map(x=>[x.player.key,x.lastRotation])),{a:'2026-12-15',b:null,c:null,d:'2026-12-08'});
+ assert.deepEqual(list.map(({lastRotation,...rest})=>rest),candidates(options).map(({lastRotation,...rest})=>rest));
+ assert.equal(rankSuggestions(list,args)[0].lastRotation,'2026-12-08');
+ assert.deepEqual(rankSuggestions(list,args,'wait'),[]);
+});

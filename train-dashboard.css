@@ -211,6 +211,10 @@ body.hub-page [data-section=trains] button.train-candidate:is(:hover,:focus-visi
 .train-picker-list p{padding:0 14px}
 .train-picker-data{font-size:13px;color:var(--portal-muted)}
 .train-picker-data.evidence{color:var(--portal-text)}
+.train-candidate>.train-picker-turns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px}
+.train-picker-turns>span{display:flex;flex-direction:column;justify-content:space-between;gap:2px}
+.train-picker-turns>span+span{border-inline-start:1px solid var(--portal-border);padding-inline-start:10px}
+.train-picker-turns time{color:var(--portal-text);font-variant-numeric:tabular-nums;font-weight:600}
 .train-picker-data span[translate=no]{font-variant-numeric:tabular-nums;font-weight:600;margin-inline-end:6px}
 .train-picker-pill{margin-inline-start:auto;padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--portal-success-surface);color:var(--portal-success)}
 .train-picker-pill.blocked{background:color-mix(in srgb,var(--portal-warning) 12%,var(--portal-surface));color:var(--portal-warning)}

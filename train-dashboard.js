@@ -1,5 +1,5 @@
 import {initialSeat,setDraftVip,vipField} from './train-ledger.mjs?v=1';
-import {awardsPicker,previousStars,suggestedAwards} from './train-awards-picker.mjs?v=choices-1';
+import {awardsPicker,previousStars,suggestedAwards,refreshTurnDates} from './train-awards-picker.mjs?v=turns-1';
 import {saveTrainSetting,settingsAvailable} from './train-settings.mjs?v=1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
 import {inLeadershipRotation,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
@@ -474,5 +474,6 @@ export function setupTrains({call,onTabChange}){
   }
   details.append(e('summary','Default weekly Awards plan'),table);body.append(details);
  }
+ window.addEventListener('nova-language-change',()=>refreshTurnDates(root));
  window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}guide=event.detail?.guide;if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;if(!draft&&!busy)load();else if(draft)paint();});window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 }
