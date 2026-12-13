@@ -5201,5 +5201,14 @@
   "Scores rise at a lower rank. Check both positions and scores.": "낮은 순위의 점수가 더 높습니다. 두 순위와 점수를 확인하세요.",
   "Leaderboard position": "순위표 순위",
   "Ranks seen": "감지된 순위",
-  "Check the score against the image.": "이미지에서 점수를 확인하세요."
+  "Check the score against the image.": "이미지에서 점수를 확인하세요.",
+  "On cooldown": "재배정 대기 중",
+  "No record": "기록 없음",
+  "Suggested": "추천",
+  "Already assigned": "이미 배정됨",
+  "Last Awards train": "최근 보상 열차",
+  "Eligible from": "배정 가능일",
+  "Save Week · 6/6": "절약 주간 · 6/6",
+  "Longest wait": "최장 대기",
+  "Stars unavailable": "스타 기록 없음"
 }

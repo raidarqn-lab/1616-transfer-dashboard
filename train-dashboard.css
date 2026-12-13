@@ -192,3 +192,25 @@ body.hub-page [data-section=trains] .train-vip-edit:focus-visible{outline:2px so
 .train-settings-cards .train-setting-status:not(.train-warning){color:var(--portal-success);font-weight:700}
 .train-operator-rules{overflow-x:auto}
 @media(max-width:920px){.train-settings-cards{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the picker in the top layer so it is not clipped by schedule cards. */
+.train-awards-field{min-width:0;display:grid;align-content:start;gap:5px;font-size:13px;font-weight:600;color:var(--portal-muted)}
+body.hub-page [data-section=trains] .train-awards-trigger{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;width:100%;min-height:38px;padding:8px 10px;text-align:start;background:var(--portal-input);border:1px solid var(--portal-control-border);border-radius:7px;color:var(--portal-text);font-size:14px}
+.train-awards-trigger span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.hub-page [data-section=trains] .train-awards-menu{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(420px,100vw - 16px);height:min(490px,85dvh);max-height:calc(100dvh - 16px);max-width:none;border-radius:14px;border:1px solid var(--portal-control-border);padding:0;background:var(--portal-raised);color:var(--portal-text);box-shadow:0 12px 38px color-mix(in srgb,var(--portal-shadow) 24%,transparent);overflow:hidden}
+.train-awards-menu[open]{display:flex;flex-direction:column}
+.train-awards-menu::backdrop{background:color-mix(in srgb,var(--portal-backdrop) 38%,transparent)}
+.train-picker-head,.train-picker-note,.train-candidate>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.train-picker-head{padding:10px 12px 6px}
+body.hub-page [data-section=trains] .train-picker-head input{flex:1;min-width:95px;width:0;min-height:38px}
+body.hub-page [data-section=trains] .train-picker-head button{padding:8px;min-height:36px}
+.train-picker-note{padding:4px 14px 10px;color:var(--portal-muted);font-size:12px}
+.train-picker-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body.hub-page [data-section=trains] button.train-candidate{width:100%;padding:10px 14px;display:grid;gap:5px;white-space:normal;overflow-wrap:anywhere;text-align:start;border:0;border-top:1px solid var(--portal-border);border-radius:0;color:var(--portal-text);background:var(--portal-surface);box-shadow:none;font-weight:500;font-size:15px}
+body.hub-page [data-section=trains] button.train-candidate:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--portal-selected)}
+.train-picker-list p{padding:0 14px}
+.train-picker-data{font-size:13px;color:var(--portal-muted)}
+.train-picker-data.evidence{color:var(--portal-text)}
+.train-picker-data span[translate=no]{font-variant-numeric:tabular-nums;font-weight:600;margin-inline-end:6px}
+.train-picker-pill{margin-inline-start:auto;padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--portal-success-surface);color:var(--portal-success)}
+.train-picker-pill.blocked{background:color-mix(in srgb,var(--portal-warning) 12%,var(--portal-surface));color:var(--portal-warning)}

@@ -16867,5 +16867,32 @@
   ],
   "Check the score against the image.": [
     "nova-bounty-review.js"
+  ],
+  "On cooldown": [
+    "train-awards-picker.mjs"
+  ],
+  "No record": [
+    "train-awards-picker.mjs"
+  ],
+  "Suggested": [
+    "train-awards-picker.mjs"
+  ],
+  "Already assigned": [
+    "train-awards-picker.mjs"
+  ],
+  "Last Awards train": [
+    "train-awards-picker.mjs"
+  ],
+  "Eligible from": [
+    "train-awards-picker.mjs"
+  ],
+  "Save Week · 6/6": [
+    "train-awards-picker.mjs"
+  ],
+  "Longest wait": [
+    "train-awards-picker.mjs"
+  ],
+  "Stars unavailable": [
+    "train-awards-picker.mjs"
   ]
 }

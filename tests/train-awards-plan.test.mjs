@@ -111,3 +111,53 @@ test('Save Weeks require 7.2M each day, then choose the least overspending after
  const win=fillPerformanceAwards(normalizeTrainRows([]),{...context,mode:'win'});assert.equal(win.rows[0].playerKey,'spender');
  const tie=awardSuggestion([players[3],{...players[3],key:'same'}],0,{mode:'hold',week:'2026-12-14'});assert.equal(tie.tied,true);
 });
+
+import {candidates,previousStars} from '../train-awards-picker.mjs';
+const options={
+ week:'2026-12-14',row:{day:2},rows:[],mode:'win',players:[
+  {key:'a',name:'Aria',vs:80,donations:40},{key:'b',name:'Brook',vs:70,donations:20},
+  {key:'c',name:'Cleo',vs:60,donations:50},{key:'d',name:'Dawn',vs:100,donations:80}
+ ]
+};
+test('Awards picker shows actual turns separately from reservations and sorts cooldown last',()=>{
+ const history=[
+  {playerKey:'a',slot:1,date:'2026-12-07',status:'recorded'},
+  {playerKey:'a',slot:1,date:'2026-12-11',status:'excused'},
+  {playerKey:'b',slot:2,date:'2026-12-12',status:'completed'},
+  {playerKey:'b',slot:1,date:'2026-12-13',status:'completed',trainType:'purchased'},
+  {playerKey:'b',slot:1,date:'2026-12-02',status:'completed'},
+  {playerKey:'c',slot:1,date:'2026-12-09',status:'no-show'},
+  {playerKey:'d',slot:1,date:'2026-12-21',status:'scheduled'}
+ ];
+ const list=candidates({...options,history});
+ assert.deepEqual(list.map(x=>x.player.key),['b','c','d','a']);
+ assert.equal(list[0].last,'2026-12-02');assert.equal(list[2].last,null);
+ assert.equal(list[2].future,'2026-12-21');assert.equal(list[3].last,'2026-12-07');assert.equal(list[3].until,'2026-12-21');
+ assert.equal(candidates({...options,history,cooldownDays:9}).find(x=>x.player.key==='a').until,undefined);
+ const rows=[{day:0,slot:1,playerKey:'b',status:'scheduled'}];
+ const reserved=candidates({...options,rows,cooldownDays:0}).at(-1);
+ assert.equal(reserved.assigned,'2026-12-14');assert.equal(reserved.last,null);assert.ok(!reserved.priority);
+});
+test('Standout uses previous-week wins by player ID, never runners up, wrong weeks or name matches',async()=>{
+ const events=[{event:8,week:'2026-12-14'},{event:7,week:'2026-12-07',inferred:true}];
+ const call=async({event=8})=>({allowed:true,event,events,results:[
+  {event,award:'duel',slot:1,key:'b',name:'Old name',value:1},
+  {event,award:'arena',slot:2,key:'d',value:2},
+  {event:6,award:'arena',slot:1,key:'a',value:1}
+ ]});
+ const ceremony=await previousStars(call,options.week);
+ assert.ok(ceremony.inferred);assert.equal(ceremony.wins.size,1);
+ assert.equal(ceremony.wins.get('b')[0].title,'Alliance Champion');
+ assert.equal(await previousStars(call,'2026-11-30'),null);
+ assert.equal(await previousStars(async()=>({allowed:false}),options.week),null);
+ const list=candidates({...options,ceremony});
+ assert.equal(list[0].metric,'stars');assert.equal(list[0].player.key,'b');
+ assert.equal(list[1].metric,'vs');assert.equal(list[2].metric,'donations');
+ assert.ok(candidates({...options,row:{day:3},ceremony}).every(x=>!x.priority));
+});
+test('Save Week picker requires all six targets and prioritizes the lowest qualifying total',()=>{
+ const players=options.players.map((p,i)=>({...p,vsDays:Object.fromEntries(Array.from({length:6},(_,d)=>['2026-12-'+String(7+d).padStart(2,'0'),i===0&&!d?7199999:8000000-i]))}));
+ const ranked=candidates({...options,players,row:{day:0},mode:'hold'});
+ assert.equal(ranked[0].player.key,'d');assert.equal(ranked.at(-1).vs,null);assert.ok(!ranked.at(-1).priority);
+ assert.equal(candidates({...options,row:{day:1}})[0].donations,80);
+});

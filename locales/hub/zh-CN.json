@@ -5192,5 +5192,14 @@
   "Scores rise at a lower rank. Check both positions and scores.": "排名越低，分数越高。请同时查看排名和分数。",
   "Leaderboard position": "排行榜排名",
   "Ranks seen": "看到的等级",
-  "Check the score against the image.": "请将分数与图片进行比对。"
+  "Check the score against the image.": "请将分数与图片进行比对。",
+  "On cooldown": "冷却中",
+  "No record": "暂无记录",
+  "Suggested": "推荐",
+  "Already assigned": "已排班",
+  "Last Awards train": "上次奖励列车",
+  "Eligible from": "下次可担任",
+  "Save Week · 6/6": "储备周 · 6/6",
+  "Longest wait": "等待最久",
+  "Stars unavailable": "暂无联盟之星数据"
 }
