@@ -102,7 +102,8 @@ await db.exec('rollback');
 console.log('PASS: alt ID matching, ambiguous/name-only matches excluded, planning preservation/history, gift consent, timezone validation, winter/summer/overnight/day-boundary/DST conversion.');
 
 await db.exec('begin');
-const ownArgs={token:'1'.repeat(64),revision:0,start:'2026-12-10',end:'2026-12-12',reason:'Personal',notes:'Private member comment',playerKey:'p2',recorderKey:'p2',staffEmail:'forged'};
+const serverDate=offset=>new Date(Date.now()-2*3600000+offset*86400000).toISOString().slice(0,10);
+const ownArgs={token:'1'.repeat(64),revision:0,start:serverDate(-2),end:serverDate(0),reason:'Personal',notes:'Private member comment',playerKey:'p2',recorderKey:'p2',staffEmail:'forged'};
 const own=await call('member-absence-save',ownArgs);assert.equal(own.ok,true);assert.equal(own.record.playerKey,'p0');assert.equal(own.record.recorderKey,'p0');assert.equal(own.record.memberReported,true);
 assert.equal((await call('member-absence-list',{token:'3'.repeat(64)})).records.length,0);
 assert.equal((await call('member-absence-cancel',{token:'3'.repeat(64),id:own.record.id,revision:1})).error,'absence_unavailable');
@@ -112,7 +113,7 @@ assert.equal((await call('member-absence-save',{...ownArgs,notes:'x'.repeat(2001
 assert.equal((await call('member-absence-save',{...ownArgs,id:own.record.id,revision:0})).error,'record_changed');
 assert.equal((await call('member-absence-save',{...ownArgs,id:own.record.id,revision:1,notes:'Updated'})).record.revision,2);
 const shared=await db.query("select * from nova_evidence_private.member_absences where id=$1",[own.record.id]);assert.equal(shared.rows[0].notes,'Updated');
-await db.query("insert into nova_evidence_private.member_absences(player_key,start_date,end_date,reason,notes,recorder_key,recorder_name,revision,updated_by) values('p0','2026-12-20','2026-12-21','Other','Leadership confidential','p2','Leader',1,'owner@test')");
+await db.query("insert into nova_evidence_private.member_absences(player_key,start_date,end_date,reason,notes,recorder_key,recorder_name,revision,updated_by) values('p0',$1,$2,'Other','Leadership confidential','p2','Leader',1,'owner@test')",[serverDate(8),serverDate(9)]);
 const mine=(await call('member-absence-list',{token:'1'.repeat(64)})).records;assert.equal(mine.find(r=>!r.memberReported).notes,'');assert.equal(mine.find(r=>!r.memberReported).canEdit,false);
 assert.equal((await call('member-absence-cancel',{token:'1'.repeat(64),id:own.record.id,revision:2})).record.cancelled,true);
 assert.equal((await db.query('select count(*)::int n from nova_evidence_private.member_absences_audit where absence_id=$1',[own.record.id])).rows[0].n,3);
