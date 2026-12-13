@@ -5213,5 +5213,11 @@
   "Eligible from": "下次可擔任",
   "Save Week · 6/6": "儲備週 · 6/6",
   "Longest wait": "等待最久",
-  "Stars unavailable": "暫無聯盟之星資料"
+  "Stars unavailable": "暫無聯盟之星資料",
+  "Leadership Rotation": "管理層輪值",
+  "Save rotation": "儲存輪值",
+  "Reset to ranks": "按職級重設",
+  "Saturday & Sunday · Awards Train": "週六和週日 · 獎勵列車",
+  "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "預設包括 R4 和 R3+。選取的成員不參加常規列車排隊。職級和存取權限不變。",
+  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "管理層輪值優先安排符合資格且距離上次擔任獎勵列車長時間最久的成員。"
 }

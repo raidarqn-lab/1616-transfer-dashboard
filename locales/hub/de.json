@@ -5222,5 +5222,11 @@
   "Eligible from": "Verfügbar ab",
   "Save Week · 6/6": "Sparwoche · 6/6",
   "Longest wait": "Längste Wartezeit",
-  "Stars unavailable": "Sterne nicht verfügbar"
+  "Stars unavailable": "Sterne nicht verfügbar",
+  "Leadership Rotation": "Leitungsrotation",
+  "Save rotation": "Rotation speichern",
+  "Reset to ranks": "Nach Rang zurücksetzen",
+  "Saturday & Sunday · Awards Train": "Samstag und Sonntag · Prämienzug",
+  "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "R4 und R3+ sind standardmäßig dabei. Ausgewählte Spieler nehmen nicht an der normalen Zugrotation teil. Rang und Zugriffsrechte bleiben gleich.",
+  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "Bei der Leitungsrotation haben berechtigte Mitglieder Vorrang, deren letzte Fahrt im Prämienzug am längsten zurückliegt."
 }

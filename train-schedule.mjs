@@ -20,5 +20,11 @@ export function normalizeTrainRows(rows = []) {
     award: slot === 1 ? awards[day] : day===0 ? 'Golden Hammer Award' : 'Alliance Rotation',
     playerKey:'', backupKey:'', reason:'', status:'scheduled',
     ...saved.get(`${day}-${slot}`), day, slot,
-  })));
+  }))).map(row=>{
+    if(row.slot===1&&row.day>=5){
+      if(/^R4 rotation$/i.test(row.award))row.award='Leadership Rotation';
+      if(/^R4 (conductor )?rotation[.]?$/i.test(row.reason))row.reason='Leadership Rotation';
+    }
+    return row;
+  });
 }

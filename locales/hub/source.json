@@ -16930,5 +16930,23 @@
   ],
   "Stars unavailable": [
     "train-awards-picker.mjs"
+  ],
+  "Leadership Rotation": [
+    "train-settings.mjs"
+  ],
+  "Save rotation": [
+    "train-settings.mjs"
+  ],
+  "Reset to ranks": [
+    "train-settings.mjs"
+  ],
+  "Saturday & Sunday · Awards Train": [
+    "train-settings.mjs"
+  ],
+  "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": [
+    "train-settings.mjs"
+  ],
+  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": [
+    "train-awards-plan.mjs"
   ]
 }

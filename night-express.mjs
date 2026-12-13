@@ -1,18 +1,18 @@
 // Night Express v1. Same local renderer on the portal and Passport. No network access.
 export const posterLanguages={shared:'Shared',en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',id:'Bahasa Indonesia','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt'};
 const copy={
-shared:['Awards train|Server time|Rotation train|Reset','Radar|Building|Research|Hero|Troops|Enemy Buster|Preparation','Top VS|Top donations|Desert Storm|Dice roll|VS|R4 rotation','TBA|Golden Hammer · Morale & ideas|Rotation'],
-en:['Awards train|Server time|Alliance rotation train|Reset','Radar Day|Building Day|Research Day|Hero Day|Troop Day|Enemy Buster|Preparation Day','Top VS score|Top donations|Desert Storm performance|Dice roll|VS performance|R4 rotation','To be announced|Golden Hammer · Morale and suggestions|Member rotation'],
-fr:['Train des récompenses|Heure du serveur|Train de rotation|Réinitialisation','Jour du radar|Construction|Recherche|Héros|Troupes|Chasse à l’ennemi|Préparation','Meilleur score VS|Meilleurs dons|Performance en Tempête du désert|Lancer de dés|Performance VS|Rotation des R4','À confirmer|Marteau d’or · Moral et suggestions|Rotation des membres'],
-de:['Prämienzug|Serverzeit|Allianz-Rotationszug|Reset','Radartag|Bautag|Forschungstag|Heldentag|Truppentag|Feindjagd|Vorbereitung','Höchste VS-Punktzahl|Meiste Spenden|Leistung im Wüstensturm|Würfelwurf|VS-Leistung|R4-Rotation','Noch offen|Goldener Hammer · Teamgeist und Ideen|Mitgliederrotation'],
-es:['Tren de premios|Hora del servidor|Tren de rotación|Reinicio','Día del radar|Construcción|Investigación|Héroes|Tropas|Caza de enemigos|Preparación','Mejor puntuación de VS|Más donaciones|Rendimiento en Tormenta del Desierto|Tirada de dados|Rendimiento en VS|Rotación de R4','Por anunciar|Martillo de oro · Ánimo y sugerencias|Rotación de miembros'],
-pt:['Trem de prêmios|Hora do servidor|Trem de rodízio|Reinício','Dia do radar|Construção|Pesquisa|Heróis|Tropas|Caça ao inimigo|Preparação','Maior pontuação no VS|Mais doações|Desempenho na Tempestade do Deserto|Sorteio com dados|Desempenho no VS|Rodízio de R4','A definir|Martelo de Ouro · Motivação e sugestões|Rodízio de membros'],
-vi:['Tàu phần thưởng|Giờ máy chủ|Tàu luân phiên|Đặt lại','Ngày radar|Xây dựng|Nghiên cứu|Anh hùng|Quân đội|Diệt địch|Chuẩn bị','Điểm VS cao nhất|Quyên góp nhiều nhất|Thành tích Bão Sa Mạc|Tung xúc xắc|Thành tích VS|Luân phiên R4','Chưa công bố|Búa Vàng · Khích lệ và đóng góp ý kiến|Luân phiên thành viên'],
-ko:['보상 열차|서버 시간|연맹 순번 열차|초기화','레이더의 날|건설의 날|연구의 날|영웅의 날|병력의 날|적군 처치|준비의 날','VS 최고 점수|최다 기부|사막의 폭풍 활약|주사위 추첨|VS 활약|R4 순번','추후 발표|황금 망치 · 사기 진작 및 제안|연맹원 순번'],
-ar:['قطار المكافآت|توقيت الخادم|قطار تناوب التحالف|إعادة الضبط','يوم الرادار|يوم البناء|يوم البحث|يوم الأبطال|يوم القوات|سحق الأعداء|يوم الاستعداد','أعلى نقاط VS|أكثر التبرعات|الأداء في عاصفة الصحراء|رمية النرد|الأداء في VS|تناوب قادة R4','يُعلن لاحقًا|المطرقة الذهبية · رفع المعنويات وتقديم الاقتراحات|تناوب الأعضاء'],
-id:['Kereta penghargaan|Waktu server|Kereta giliran aliansi|Reset','Hari radar|Hari pembangunan|Hari riset|Hari pahlawan|Hari pasukan|Basmi musuh|Hari persiapan','Skor VS tertinggi|Donasi terbanyak|Prestasi di Badai Gurun|Undian dadu|Prestasi VS|Giliran R4','Akan diumumkan|Palu Emas · Semangat dan saran|Giliran anggota'],
-'zh-CN':['奖励列车|服务器时间|联盟轮值列车|重置','雷达日|建设日|科研日|英雄日|部队日|歼敌日|准备日','VS 最高分|捐献第一名|沙漠风暴表现|掷骰子|VS 表现|R4 轮值','待公布|金锤奖 · 鼓舞士气和建言献策|成员轮值'],
-'zh-TW':['獎勵列車|伺服器時間|聯盟輪值列車|重置','雷達日|建設日|科研日|英雄日|部隊日|殲敵日|準備日','VS 最高分|捐獻第一名|沙漠風暴表現|擲骰子|VS 表現|R4 輪值','待公布|金錘獎 · 鼓舞士氣與提供建議|成員輪值']
+shared:['Awards train|Server time|Rotation train|Reset','Radar|Building|Research|Hero|Troops|Enemy Buster|Preparation','Top VS|Top donations|Desert Storm|Dice roll|VS|Leadership Rotation','TBA|Golden Hammer · Morale & ideas|Rotation'],
+en:['Awards train|Server time|Alliance rotation train|Reset','Radar Day|Building Day|Research Day|Hero Day|Troop Day|Enemy Buster|Preparation Day','Top VS score|Top donations|Desert Storm performance|Dice roll|VS performance|Leadership Rotation','To be announced|Golden Hammer · Morale and suggestions|Member rotation'],
+fr:['Train des récompenses|Heure du serveur|Train de rotation|Réinitialisation','Jour du radar|Construction|Recherche|Héros|Troupes|Chasse à l’ennemi|Préparation','Meilleur score VS|Meilleurs dons|Performance en Tempête du désert|Lancer de dés|Performance VS|Rotation des responsables','À confirmer|Marteau d’or · Moral et suggestions|Rotation des membres'],
+de:['Prämienzug|Serverzeit|Allianz-Rotationszug|Reset','Radartag|Bautag|Forschungstag|Heldentag|Truppentag|Feindjagd|Vorbereitung','Höchste VS-Punktzahl|Meiste Spenden|Leistung im Wüstensturm|Würfelwurf|VS-Leistung|Leitungsrotation','Noch offen|Goldener Hammer · Teamgeist und Ideen|Mitgliederrotation'],
+es:['Tren de premios|Hora del servidor|Tren de rotación|Reinicio','Día del radar|Construcción|Investigación|Héroes|Tropas|Caza de enemigos|Preparación','Mejor puntuación de VS|Más donaciones|Rendimiento en Tormenta del Desierto|Tirada de dados|Rendimiento en VS|Rotación de líderes','Por anunciar|Martillo de oro · Ánimo y sugerencias|Rotación de miembros'],
+pt:['Trem de prêmios|Hora do servidor|Trem de rodízio|Reinício','Dia do radar|Construção|Pesquisa|Heróis|Tropas|Caça ao inimigo|Preparação','Maior pontuação no VS|Mais doações|Desempenho na Tempestade do Deserto|Sorteio com dados|Desempenho no VS|Rodízio da liderança','A definir|Martelo de Ouro · Motivação e sugestões|Rodízio de membros'],
+vi:['Tàu phần thưởng|Giờ máy chủ|Tàu luân phiên|Đặt lại','Ngày radar|Xây dựng|Nghiên cứu|Anh hùng|Quân đội|Diệt địch|Chuẩn bị','Điểm VS cao nhất|Quyên góp nhiều nhất|Thành tích Bão Sa Mạc|Tung xúc xắc|Thành tích VS|Luân phiên lãnh đạo','Chưa công bố|Búa Vàng · Khích lệ và đóng góp ý kiến|Luân phiên thành viên'],
+ko:['보상 열차|서버 시간|연맹 순번 열차|초기화','레이더의 날|건설의 날|연구의 날|영웅의 날|병력의 날|적군 처치|준비의 날','VS 최고 점수|최다 기부|사막의 폭풍 활약|주사위 추첨|VS 활약|운영진 순번','추후 발표|황금 망치 · 사기 진작 및 제안|연맹원 순번'],
+ar:['قطار المكافآت|توقيت الخادم|قطار تناوب التحالف|إعادة الضبط','يوم الرادار|يوم البناء|يوم البحث|يوم الأبطال|يوم القوات|سحق الأعداء|يوم الاستعداد','أعلى نقاط VS|أكثر التبرعات|الأداء في عاصفة الصحراء|رمية النرد|الأداء في VS|تناوب القيادة','يُعلن لاحقًا|المطرقة الذهبية · رفع المعنويات وتقديم الاقتراحات|تناوب الأعضاء'],
+id:['Kereta penghargaan|Waktu server|Kereta giliran aliansi|Reset','Hari radar|Hari pembangunan|Hari riset|Hari pahlawan|Hari pasukan|Basmi musuh|Hari persiapan','Skor VS tertinggi|Donasi terbanyak|Prestasi di Badai Gurun|Undian dadu|Prestasi VS|Giliran pimpinan','Akan diumumkan|Palu Emas · Semangat dan saran|Giliran anggota'],
+'zh-CN':['奖励列车|服务器时间|联盟轮值列车|重置','雷达日|建设日|科研日|英雄日|部队日|歼敌日|准备日','VS 最高分|捐献第一名|沙漠风暴表现|掷骰子|VS 表现|管理层轮值','待公布|金锤奖 · 鼓舞士气和建言献策|成员轮值'],
+'zh-TW':['獎勵列車|伺服器時間|聯盟輪值列車|重置','雷達日|建設日|科研日|英雄日|部隊日|殲敵日|準備日','VS 最高分|捐獻第一名|沙漠風暴表現|擲骰子|VS 表現|管理層輪值','待公布|金錘獎 · 鼓舞士氣與提供建議|成員輪值']
 };
 const icons=['trophy','hand-coins','medal','dice-5','chart-no-axes-column','shield','shield'];
 
@@ -103,14 +103,15 @@ export function posterRange(week,lang){
  return df.formatRange?df.formatRange(start,end):df.format(start)+' – '+df.format(end);
 }
 const clean=value=>String(value||'').replace(/\s+/gu,' ').trim();
-const defaultAwards=['Top VS Score','Top Donations','Alliance Standout','Dice Roll','Alliance Standout','R4 Rotation','R4 Rotation'];
+const defaultAwards=['Top VS Score','Top Donations','Alliance Standout','Dice Roll','Alliance Standout','Leadership Rotation','Leadership Rotation'];
+export const leadershipLabel=lang=>(copy[lang]||copy.en)[2].split('|')[5];
 export function posterText(promo){
  const code=Object.hasOwn(copy,promo.language)?promo.language:'en',lang=code==='shared'?'en':code;
  const [head,games,why,labels]=copy[code].map(s=>s.split('|')),ui=posterLabels(lang);
  const dayName=new Intl.DateTimeFormat(lang,{weekday:code==='shared'?'short':'long',timeZone:'UTC'});
  const award=(day,i)=>{
   const reason=clean(day.awardsReason),title=clean(day.awardsTitle),first=reason.split(' · ')[0];
-  if(title&&title!==defaultAwards[i]&&title!=='Save Week VS')return [title,reason!==title?reason:''].filter(Boolean).join(' · ');
+  if(title&&title!==defaultAwards[i]&&!(i>=5&&/^R4 rotation$/i.test(title))&&title!=='Save Week VS')return [title,reason!==title?reason:''].filter(Boolean).join(' · ');
   if(!day.awards)return i===3?why[3]:'';
   if(first==='Meteorite')return reason.replace('Meteorite',ui[0]).replace('Round',ui[1]);
   if(first==='Last Awards train')return reason.replace(first,ui[10]);
@@ -125,7 +126,7 @@ export function posterText(promo){
   if(['Alliance Champion','VS performance','VS'].includes(first))return why[4];
   if(['Alliance Sponsor','Alliance donations'].includes(first))return ui[3];
   if(['Canyon Storm performance','CS'].includes(first))return ui[2];
-  if(!reason||reason===title||reason==='R4 conductor rotation.')return [2,4].includes(i)?ui[5]:why[Math.min(i,5)];
+  if(!reason||reason===title||/^R4 (conductor )?rotation[.]?$/i.test(reason)||reason==='Leadership Rotation')return [2,4].includes(i)?ui[5]:why[Math.min(i,5)];
   return reason;
  };
  return {lang,head,range:posterRange(promo.week,lang),rows:promo.days.map((day,i)=>{

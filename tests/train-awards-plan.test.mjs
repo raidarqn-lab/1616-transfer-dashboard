@@ -9,7 +9,7 @@ const player=(key,extra={})=>({key,name:key,rank:'R3',...extra});
 test('the immutable seven-day Awards plan follows the agreed weekly categories',()=>{
  assert.deepEqual(AWARDS_PLAN.map(({day,award})=>[day,award]),[
   [0,'Top VS Score'],[1,'Top Donations'],[2,'Alliance Standout'],[3,'Dice Roll'],
-  [4,'Alliance Standout'],[5,'R4 Rotation'],[6,'R4 Rotation']
+  [4,'Alliance Standout'],[5,'Leadership Rotation'],[6,'Leadership Rotation']
  ]);
  assert.ok(Object.isFrozen(AWARDS_PLAN));assert.ok(AWARDS_PLAN.every(Object.isFrozen));
  assert.match(AWARDS_PLAN[0].description,/previous.week/);assert.match(AWARDS_PLAN[1].description,/previous week/);
@@ -256,7 +256,7 @@ test('the selected evidence supplies a reason without claiming every suggested m
  assert.equal(reason('donations'),'40 donation points · 2026-12-07 – 2026-12-13');
  assert.equal(suggestionReason(list.find(x=>x.priority===1),args.mode,args.week),reason('stars'));
  assert.equal(suggestionReason({metric:'wait',last:'2026-10-07'}),'Last Awards train · 2026-10-07');
- assert.equal(suggestionReason({metric:'rotation'}),'R4 conductor rotation.');
+ assert.equal(suggestionReason({metric:'rotation'}),'Leadership Rotation');
  assert.equal(suggestionReason({metric:'vs',vs:43200000},'hold',args.week),'Save Week VS · 6/6 · 43,200,000 VS points · 2026-12-07 – 2026-12-13');
  assert.equal(suggestionReason({vs:80000000}),'');
  assert.equal(suggestionReason({metric:'vs',vs:null},'hold',args.week),'');

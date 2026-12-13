@@ -1,13 +1,14 @@
 // R3+ is stored separately from the R3 game rank.
-export const inLeadershipRotation=p=>p?.rank==='R4'||(p?.rank==='R3'&&p.r3Plus===true);
+export const rankDefault=p=>p?.rank==='R4'||(p?.rank==='R3'&&p.r3Plus===true);
+export const inLeadershipRotation=p=>p?.leadershipRotation??rankDefault(p);
 export const AWARDS_PLAN=Object.freeze([
  {day:0,award:'Top VS Score',description:'Win Week: highest eligible previous-week score. Save Week: least overspending after reaching 7.2M on all six days.'},
  {day:1,award:'Top Donations',description:'Highest donation total from the previous week.'},
  {day:2,award:'Alliance Standout',description:'Leadership chooses a standout member for this week.'},
  {day:3,award:'Dice Roll',description:'Leadership enters the dice-roll winner.'},
  {day:4,award:'Alliance Standout',description:'Leadership chooses another standout member for this week.'},
- {day:5,award:'R4 Rotation',description:'R4 and R3+ rotate, starting with whoever has waited longest since their last Awards train.'},
- {day:6,award:'R4 Rotation',description:'R4 and R3+ rotate, starting with whoever has waited longest since their last Awards train.'}
+ {day:5,award:'Leadership Rotation',description:'Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.'},
+ {day:6,award:'Leadership Rotation',description:'Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.'}
 ].map(Object.freeze));
 
 function score(value){

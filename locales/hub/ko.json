@@ -5222,5 +5222,11 @@
   "Eligible from": "배정 가능일",
   "Save Week · 6/6": "절약 주간 · 6/6",
   "Longest wait": "최장 대기",
-  "Stars unavailable": "스타 기록 없음"
+  "Stars unavailable": "스타 기록 없음",
+  "Leadership Rotation": "운영진 순번",
+  "Save rotation": "순번 저장",
+  "Reset to ranks": "직급 기준으로 초기화",
+  "Saturday & Sunday · Awards Train": "토요일 및 일요일 · 보상 열차",
+  "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "기본적으로 R4와 R3+가 포함됩니다. 선택된 멤버는 일반 열차 대기열에서 제외됩니다. 직급과 접근 권한은 바뀌지 않습니다.",
+  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "운영진 순번에서는 자격이 있는 멤버 중 마지막 보상 열차 운행 이후 가장 오래 기다린 사람이 우선입니다."
 }
