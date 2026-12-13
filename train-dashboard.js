@@ -1,5 +1,5 @@
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=meteor-1';
-import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=meteor-1';
+import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=rank-points-1';
 import {saveTrainSetting,settingsAvailable} from './train-settings.mjs?v=1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
 import {inLeadershipRotation,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
@@ -248,7 +248,7 @@ export function setupTrains({call,onTabChange}){
    row.playerKey=key;row.name=lookup(key)?.name||'';changed();paint();
    root.querySelector('[aria-label="'+label+'"]')?.focus({preventScroll:true});
   };
-  const pickerArgs={label,row,week,players:options,rows:draft.rows,mode:draft.mode,
+  const pickerArgs={label,row,week,players:options,rankPlayers:names,rows:draft.rows,mode:draft.mode,
    history:data.history||[],cooldownDays:data.cooldownDays??14,loadStars,select};
   if(row.slot===1)fields.append(awardsPicker(pickerArgs));
   else {
