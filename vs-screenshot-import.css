@@ -3,3 +3,17 @@
 .vs-upload-dialog{box-sizing:border-box;overflow-y:auto}.vs-upload-previews button{width:100%;margin-top:6px;min-height:36px}.vs-upload-dialog input[type=file]{width:100%;font-size:13px}.vs-upload-dialog :focus-visible{outline:3px solid var(--portal-accent,#07565B);outline-offset:3px}@media(max-width:600px){.vs-upload-dialog{max-height:94dvh;width:calc(100vw - 16px)}.vs-upload-dialog :is(button,input,select),.vs-player-picker button{min-height:44px}.vs-upload-fields :is(input,select),.vs-player-picker input{font-size:16px}.vs-import-actions button{flex:1}.vs-upload-dialog footer{position:sticky;bottom:-16px;background:var(--portal-surface,#FFF8E8);padding:10px 0}.vs-upload-dialog footer p{margin:0}.vs-player-picker{min-width:0;padding:12px}}
 
 .vs-upload-fields label{min-width:0}.vs-upload-fields input[type=date],.vs-upload-fields select{width:100%!important;max-width:100%;min-width:0}.vs-upload-dialog>header{padding:0 0 12px;margin-bottom:16px}.vs-upload-dialog>header h2{margin:4px 0 0}
+.vs-upload-dialog [hidden]{display:none!important}
+.vs-video-source{border:1px solid var(--hub-border);border-radius:14px;padding:12px 16px;margin-block:12px;background:var(--portal-raised)}
+.vs-video-source p{margin:0 0 12px}
+.vs-video-source progress{display:block;width:100%;accent-color:var(--portal-accent);height:8px;margin-block:12px}
+.vs-video-source input{min-width:0;width:100%;border:1px solid var(--hub-border);border-radius:8px;padding:8px;background:var(--hub-panel);color:inherit}
+.vs-video-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.vs-upload-dialog .vs-upload-previews .vs-zoom{padding:0;overflow:hidden;cursor:zoom-in}
+.vs-frame-preview{max-width:95vw;max-height:96dvh;box-sizing:border-box;border-radius:16px;border:1px solid var(--hub-border);color:var(--hub-text);background:var(--hub-panel);padding:12px}
+.vs-frame-preview img{display:block;width:auto;max-width:100%;max-height:80dvh;margin:auto}
+.vs-frame-preview button{display:block;margin:0 0 8px auto}
+.vs-frame-preview::backdrop{background:var(--portal-backdrop)}
+.score-coverage{display:grid;gap:4px;font-size:12px;line-height:1.45;max-height:8em;overflow:auto}
+.score-coverage>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.score-coverage b{max-width:60%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:var(--portal-accent)}

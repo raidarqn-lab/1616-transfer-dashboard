@@ -46,7 +46,7 @@ export function planAutomaticRosterMatches(rows,rosters){
  for(const proposal of proposals){if(!proposal.profile)continue;const key=proposal.profile.key;const group=groups.get(key)||[];group.push(proposal);groups.set(key,group);}
  for(const [key,group]of groups){
   const existing=reserved.get(key)||[],all=[...existing,...group.map(p=>p.row)];
-  if(all.length>1&&(!all.every(readableScore)||new Set(all.map(r=>String(r.score))).size!==1))continue;
+  if(all.length>1&&(new Set(all.map(r=>Number(r.rank)).filter(n=>n>0)).size>1||!all.every(readableScore)||new Set(all.map(r=>String(r.score))).size!==1))continue;
   if(existing.length>1)continue;
   const winner=existing[0]||[...group].sort((a,b)=>b.confidence-a.confidence||a.row.page-b.row.page)[0].row;
   for(const proposal of group){const {row,profile,confidence,gap,reason}=proposal;

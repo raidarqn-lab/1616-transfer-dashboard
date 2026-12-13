@@ -16797,5 +16797,75 @@
   ],
   "Performance points": [
     "alliance-stars.mjs"
+  ],
+  "Scan leaderboard": [
+    "score-workspace.mjs",
+    "vs-screenshot-import.mjs"
+  ],
+  "Screenshots or recording": [
+    "vs-screenshot-import.mjs"
+  ],
+  "Scroll slowly through one leaderboard. Up to 3 minutes or 30 images.": [
+    "vs-screenshot-import.mjs"
+  ],
+  "Start (seconds)": [
+    "vs-screenshot-import.mjs"
+  ],
+  "End (seconds)": [
+    "vs-screenshot-import.mjs"
+  ],
+  "Scan video": [
+    "vs-screenshot-import.mjs"
+  ],
+  "Video stays on this device. Only the images you approve below will upload. Check for private notifications.": [
+    "vs-screenshot-import.mjs"
+  ],
+  "Possible gap in the recording. Check the images or scan a shorter section.": [
+    "vs-screenshot-import.mjs"
+  ],
+  "Scanning on this device…": [
+    "vs-screenshot-import.mjs"
+  ],
+  "Choose one recording or a set of screenshots.": [
+    "vs-screenshot-import.mjs"
+  ],
+  "This video could not be read. Try an MP4 or use screenshots.": [
+    "score-video.mjs"
+  ],
+  "Select up to 180 seconds of portrait video.": [
+    "score-video.mjs"
+  ],
+  "No leaderboard found. Try a full-screen recording or screenshots.": [
+    "score-video.mjs"
+  ],
+  "More than 30 images. Shorten the time range or upload in parts.": [
+    "score-video.mjs"
+  ],
+  "Rank gaps": [
+    "nova-bounty-review.js"
+  ],
+  "Unreadable ranks": [
+    "nova-bounty-review.js"
+  ],
+  "Repeated rows": [
+    "nova-bounty-review.js"
+  ],
+  "Unread pages": [
+    "nova-bounty-review.js"
+  ],
+  "Check coverage": [
+    "nova-bounty-review.js"
+  ],
+  "Scores rise at a lower rank. Check both positions and scores.": [
+    "nova-bounty-review.js"
+  ],
+  "Leaderboard position": [
+    "nova-bounty-review.js"
+  ],
+  "Ranks seen": [
+    "nova-bounty-review.js"
+  ],
+  "Check the score against the image.": [
+    "nova-bounty-review.js"
   ]
 }
