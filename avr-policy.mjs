@@ -87,7 +87,7 @@ const explanations=cfg=>[
   'VS rewards the share of recorded Monday–Saturday scores at or above 7.2M. Weekly totals cannot establish daily scores.',
   rules.progressiveWin[cfg.progressiveWin?1:2],
   'Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.',
-  'Weekly donations earn 90% of their weight at 38,500 and full credit at 57,750. Both increases are linear. Weeks overlapping an absence are skipped.'],
+  'Weekly donations earn 90% of their weight at 35,000 and full credit at 52,500. Both increases are linear. Weeks overlapping an absence are skipped.'],
  ['Storm comparisons',rules.neutralStorm[cfg.neutralStorm?1:2],'Storm results use a 22-point scale before weighting. Participation earns 4 points, performance against the eight nearest teammates by power earns up to 14 and comparison with the whole team earns up to 4.',
   'Ties count half. Squad 1 and total hero power determine comparable players. Older events or missing Squad 1 data use hero power. Both averages include two neutral results of 13.',
   'Only eligible players tracked from planning through completion can miss a signup. Signing up for either team counts. Benching and excused absences carry no deduction.'],

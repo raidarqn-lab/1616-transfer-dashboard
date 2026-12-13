@@ -10,7 +10,7 @@ const categories={
 };
 const automatic={
   'siege-miss':'Zombie Siege · below wave 20',
-  vs:'Below the daily VS minimum (7.2M)',donations:'Below the weekly donation minimum (38,500)',
+  vs:'Below the daily VS minimum (7.2M)',donations:'Below the weekly donation minimum (35,000)',
   'desert-signup':'Missed Desert Storm signup','canyon-signup':'Missed Canyon Storm signup',
   'desert-absent':'Desert Storm no-show','canyon-absent':'Canyon Storm no-show',
   'desert-withdrawn':'Late Desert Storm withdrawal','canyon-withdrawn':'Late Canyon Storm withdrawal'

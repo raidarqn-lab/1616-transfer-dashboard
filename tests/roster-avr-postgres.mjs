@@ -421,6 +421,22 @@ try{
  assert.equal((await misses()).filter(x=>x.category==='siege-miss').length,0);
  assert.deepEqual(await one("select jsonb_agg(to_jsonb(w) order by week) v from nova_evidence_private.avr_weekly w"),checkpoint);
  console.log('Siege reports, matching, visibility, optional scoring, excused results, repeats and rollback passed.');
+ const donationChange=read('supabase/migrations/20261213025642_donation_week_35000.sql').split('-- Update only')[0];
+ await db.exec(donationChange);await db.exec(donationChange);
+ const donationMisses=async()=>(await misses()).filter(x=>x.category==='donations');
+ const donationPoints=async total=>{
+  await db.query("update nova_evidence_private.published_scores set score=$1 where player_key='2' and metric='donations' and period_start='2026-12-07'",[total]);
+  return (await calc('2026-12-12'))['2'].parts.recent.donations;
+ };
+ await donationPoints(34999);assert.ok((await donationMisses()).some(x=>Number(x.value)===34999));
+ const met=await donationPoints(35000);
+ assert.ok(!(await donationMisses()).some(x=>Number(x.value)===35000));
+ const extra=await donationPoints(38500),cap=await donationPoints(52500);
+ assert.ok(met>0&&extra>met&&cap>extra);
+ assert.ok(Math.abs(met/cap-0.9)<0.001);
+ assert.equal(await donationPoints(58000),cap);
+ assert.deepEqual(await one("select jsonb_agg(to_jsonb(w) order by week) v from nova_evidence_private.avr_weekly w"),checkpoint);
+ console.log('Donation boundary, proportional credit and unchanged history passed.');
  await db.exec("update nova_evidence_private.hub_staff set status='disabled'");
  assert.deepEqual(await rpc('lead'),{allowed:false});
  assert.deepEqual(await board(),{allowed:false});
