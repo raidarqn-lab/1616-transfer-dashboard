@@ -12,7 +12,7 @@ export const sidebarGroups=[
  ['intel','Player Intel','coupons',['coupons','winwin']],
  ['planning','Planning','events',['hive','events','shop']],
  ['season-data',null,'season-data',seasonViews],
- ['leadership','Leadership','responsibilities',['responsibilities','rankings','penalties','guidelines']],
+ ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines']],
  ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['initiatives','Player Initiatives','season']]]
 ];
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');

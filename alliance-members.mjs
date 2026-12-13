@@ -225,8 +225,8 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
         th.className='avr-heading';
         th.querySelector('button').disabled=sorting||ratingAccess!=='ready';
         const help=el('button','How it works');
-        help.type='button';help.className='avr-help';help.setAttribute('aria-haspopup','dialog');
-        help.onclick=()=>showRatingGuide(el);th.append(help);
+        help.type='button';help.className='avr-help';
+        help.onclick=showRatingGuide;th.append(help);
       }
       head.append(th);
     }
