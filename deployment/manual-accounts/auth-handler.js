@@ -1,3 +1,4 @@
+import {generateTemporaryPassword} from './temporary-password.js';
 export const AUTH_ORIGINS=['https://portal.join1616.com','https://nova.join1616.com','https://raidarqn-lab.github.io'];
 export async function passwordKey(password,salt){
  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
@@ -37,7 +38,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
    }
    const intakeErrors={passport_missing:'This player has not submitted a Passport yet.',access_denied:'Leadership access is required.',invalid_session:'Please sign in again.',not_member:'Member access is available only to current NvSP players on 1616.',invalid_details:'Complete squads 1–3, an optional squad 4, and a whole-number coupon balance.',record_changed:'Your details changed in another window. Reload before saving.',account_changed:'This account changed. Refresh the roster before trying again.',password_unavailable:'Use your leadership account settings or ask the owner to reset your password.',invalid_pair:'Choose a current Engineer with Win Win unlocked and a current War Leader.',invalid_username:'Use 3–32 letters, numbers or underscores.',username_taken:'That username is already in use.',invalid_action:'This action is unavailable.'};
    const intakeReply=result=>result.error?reply(['invalid_session'].includes(result.error)?401:['access_denied','not_member'].includes(result.error)?403:['record_changed','account_changed'].includes(result.error)?409:400,{error:intakeErrors[result.error]||'Unable to complete this request.',code:result.error}):reply(200,result);
-   if(['member-intake-get','member-intake-save','member-password-change','member-username-change','member-win-win-get','member-absence-list','member-absence-save','member-absence-cancel'].includes(action)){
+   if(['member-intake-get','member-intake-save','member-password-change','member-username-change','member-win-win-get','member-win-win-save','member-absence-list','member-absence-save','member-absence-cancel'].includes(action)){
     const token=(req.headers.get('x-nova-session')||'').replace(/^Bearer /,'');
     if(!/^(lm_)?[a-f0-9]{64}$/.test(token))return reply(401,{error:'Please sign in again.'});
     if(action==='member-username-change'){
@@ -59,6 +60,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
      const salt=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
      return intakeReply(await rpc(action,{token,accountId:challenge.accountId,version:challenge.version,salt,hash:await derive(input.newPassword,salt)}));
     }
+    if(action==='member-win-win-save')return intakeReply(await rpc(action,{token,partnerKey:input.partnerKey,revision:input.revision}));
     if(action.startsWith('member-absence-'))return intakeReply(await rpc(action,{token,id:input.id,revision:input.revision,start:input.start,end:input.end,reason:input.reason,notes:input.notes}));
     return intakeReply(await rpc(action,{token,...(action==='member-intake-save'?{data:input.data,revision:input.revision}:{})}));
    }
@@ -75,7 +77,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     if(passwordMode==='generate'&&input.password!==undefined)return reply(400,{error:'Choose manual password to enter your own password.'});
     const username=input.username===undefined?undefined:String(input.username).trim().toLowerCase();
     if(username!==undefined&&!/^[a-z0-9_]{3,32}$/.test(username))return intakeReply({error:'invalid_username'});
-    const temporaryPassword=passwordMode==='manual'?input.password:'Nv!'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const temporaryPassword=passwordMode==='manual'?input.password:generateTemporaryPassword();
     const salt=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
     const result=await rpc(action,{staffEmail,playerKey:input.playerKey,version:input.version??null,reset:input.reset===true,...(username!==undefined?{username}:{}),salt,hash:await derive(temporaryPassword,salt)});
     return result.error?intakeReply(result):reply(200,{...result,temporaryPassword});

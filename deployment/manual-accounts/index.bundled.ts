@@ -1,3 +1,84 @@
+// Four-letter ASCII words keep every invitation at exactly 15 characters.
+export const invitationWords = Object.freeze(`
+able aced aces acre acts adds afar aged ages aide aims airs airy ally aloe also
+alto alum amen amid anew ants apes apex apps aqua arch arcs area aria arid arms
+army arts asks atom aunt aura auto avid away awed awry axes axis axle baby back
+bags bail bait bake bale ball balm band bank barb bard bark barn base bass bath
+bats bays bead beak beam bean bear beat beau beck beef bees beet bell belt bend
+bent best beta bets bide bids bike bill bind bins bird bite bits blob blog blot
+blue blur boar boat boil bold bolt bond bone book boom boon boot born boss both
+bout bowl bows boxy boys brag bran bred brew brie brim brow buck buds buff bugs
+bulb bulk bull bump bunk buns buoy burl burn burr bush busy buys buzz byte cafe
+cage cake calf call calm came camp cane cape caps card care carp cars cart case
+cash cast cats cave cell cent chat chef chew chic chin chip chop chow cine cite
+city clad clam clan clap clay clip clog club clue coal coat cobs code coin cola
+cold colt comb come cone cook cool coop cope copy cord core cork corn cost cove
+cozy crab cram crew crop crow cube cups curb cure curl cusp cute cuts cyan dads
+dais dale dame damp dare dark dart dash data date dawn days deal dean dear deck
+deed deep deer deli dell demo dent desk dial dice diet dill dime dine dips disc
+dish disk dive dock docs does dogs doll dome done door dose dots dove down drag
+draw dray drew drip drop drum dual duck duel duet duke dune dusk dust duty dyed
+each earl earn ears east easy eats echo edge edit eels eggs else emir emit ends
+epic euro even ever exam exit eyes face fact fade fair fall fame fang fans fare
+farm fast fate fawn faze fear feat feed feel fees feet fell felt fend fern fest
+figs file fill film find fine fins fire firm fish fits five flag flap flat flaw
+fled flew flex flip flow flux foam fold folk fond font food foot ford fork form
+fort four free frog from fuel full fund furl fuse fuzz gain gala gale game gaps
+gasp gate gave gaze gear gems gene germ gets gift girl give glad glen glow glue
+glum goal goat goes gold golf gone gong good goof gown grab gray grew grid grin
+grip grit grow gulf gust guys gyms hail hair half hall halt hand hang hard hare
+harp hats have hawk haze head heal hear heat heel held help hens herb herd here
+hero hers hide high hike hill hint hits hold holy home hood hook hoop hope hops
+horn hose host hour huge hugs hull hunt huts hymn hype icon idea idle inch info
+into ions iris iron isle itch item jade jams jars jaws jazz jean jeep jets jobs
+join joke jolt july jump june jury just keel keen keep kelp kept keys kick kids
+kiln kilo kind king kite kits kiwi knee knew knit knot know lace lack lady lake
+lamb lamp land lane lark last late lava lawn lead leaf lean leap left legs lend
+lens less life lift like lily lime line link lion list live load loaf loan lock
+loft logo logs long look loop lore loud love luck lure lush lute lynx mace made
+mail main make mall many maps mark mask mass mast mate math mayo maze meal meat
+meek meet melt menu mere mesh mice mild mile milk mill mind mine mini mint mist
+mode mole mood moon more moss most moth move much mule muse must mute myth nail
+name navy near neat neck need neon nest nets news newt next nice nine node none
+noon norm nose note noun nova oaks oats odds oils okay once ones only opal open
+ours oval oven over owls owns pace pack pads page paid pair palm pans park part
+pass past path paws peak pear peas peel peer pens pets pick pies pile pine pink
+pipe plan play plum plus poem poet pole pond pony pool port post pour pout prep
+puff pull pump pups pure push puts quad quit quiz race rack raft rail rain ramp
+rang rank rare rate rays read real reed reef reel rely rent rest rice rich ride
+ring rink ripe rise road robe rock rode role roll roof room root rope rose rows
+ruby rule runs rush safe sage said sail sale salt same sand sang save scan seal
+seas seat seed seek seem seen self sell send sent shed ship shoe shop show shut
+side sigh sign silk sing sink site size slip slow snap snow soap soft soil sold
+some song soon sort soul soup spin spot star stay stem step stop such suit sure
+surf swan swim tabs taco tags tail take tale talk tall tank tape task taxi teal
+team tear tech tell tent test text than that thaw them then they thin this tide
+tidy tied ties tile time tiny toad told toll tone took tool toss tour town toys
+trap tree trim trip true tuna turn twin type undo unit upon urge used user uses
+vary vase vast veil vent very vest view vine visa void volt vote wait wake walk
+wall want warm wash wave waxy ways wear week well went were west what when wide
+wild will wind wine wing wire wish with wolf wood wool word work worn wrap wren
+yard yarn yawn year yell yoga york your zero zest zinc zone zoom
+`.trim().split(/\s+/));
+
+function randomIndex(size) {
+  const sample = new Uint32Array(1);
+  // Discard the partial range so every word and digit group is equally likely.
+  const limit = 2 ** 32 - (2 ** 32 % size);
+  do {
+    crypto.getRandomValues(sample);
+  } while (sample[0] >= limit);
+  return sample[0] % size;
+}
+
+export function generateTemporaryPassword() {
+  const words = Array.from({length: 3}, () => {
+    const word = invitationWords[randomIndex(invitationWords.length)];
+    return word[0].toUpperCase() + word.slice(1);
+  });
+  return words.join('') + String(randomIndex(1000)).padStart(3, '0');
+}
+
 export const AUTH_ORIGINS=['https://portal.join1616.com','https://nova.join1616.com','https://raidarqn-lab.github.io'];
 export async function passwordKey(password,salt){
  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
@@ -37,7 +118,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
    }
    const intakeErrors={passport_missing:'This player has not submitted a Passport yet.',access_denied:'Leadership access is required.',invalid_session:'Please sign in again.',not_member:'Member access is available only to current NvSP players on 1616.',invalid_details:'Complete squads 1–3, an optional squad 4, and a whole-number coupon balance.',record_changed:'Your details changed in another window. Reload before saving.',account_changed:'This account changed. Refresh the roster before trying again.',password_unavailable:'Use your leadership account settings or ask the owner to reset your password.',invalid_pair:'Choose a current Engineer with Win Win unlocked and a current War Leader.',invalid_username:'Use 3–32 letters, numbers or underscores.',username_taken:'That username is already in use.',invalid_action:'This action is unavailable.'};
    const intakeReply=result=>result.error?reply(['invalid_session'].includes(result.error)?401:['access_denied','not_member'].includes(result.error)?403:['record_changed','account_changed'].includes(result.error)?409:400,{error:intakeErrors[result.error]||'Unable to complete this request.',code:result.error}):reply(200,result);
-   if(['member-intake-get','member-intake-save','member-password-change','member-username-change','member-win-win-get','member-absence-list','member-absence-save','member-absence-cancel'].includes(action)){
+   if(['member-intake-get','member-intake-save','member-password-change','member-username-change','member-win-win-get','member-win-win-save','member-absence-list','member-absence-save','member-absence-cancel'].includes(action)){
     const token=(req.headers.get('x-nova-session')||'').replace(/^Bearer /,'');
     if(!/^(lm_)?[a-f0-9]{64}$/.test(token))return reply(401,{error:'Please sign in again.'});
     if(action==='member-username-change'){
@@ -59,6 +140,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
      const salt=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
      return intakeReply(await rpc(action,{token,accountId:challenge.accountId,version:challenge.version,salt,hash:await derive(input.newPassword,salt)}));
     }
+    if(action==='member-win-win-save')return intakeReply(await rpc(action,{token,partnerKey:input.partnerKey,revision:input.revision}));
     if(action.startsWith('member-absence-'))return intakeReply(await rpc(action,{token,id:input.id,revision:input.revision,start:input.start,end:input.end,reason:input.reason,notes:input.notes}));
     return intakeReply(await rpc(action,{token,...(action==='member-intake-save'?{data:input.data,revision:input.revision}:{})}));
    }
@@ -75,7 +157,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     if(passwordMode==='generate'&&input.password!==undefined)return reply(400,{error:'Choose manual password to enter your own password.'});
     const username=input.username===undefined?undefined:String(input.username).trim().toLowerCase();
     if(username!==undefined&&!/^[a-z0-9_]{3,32}$/.test(username))return intakeReply({error:'invalid_username'});
-    const temporaryPassword=passwordMode==='manual'?input.password:'Nv!'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const temporaryPassword=passwordMode==='manual'?input.password:generateTemporaryPassword();
     const salt=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
     const result=await rpc(action,{staffEmail,playerKey:input.playerKey,version:input.version??null,reset:input.reset===true,...(username!==undefined?{username}:{}),salt,hash:await derive(temporaryPassword,salt)});
     return result.error?intakeReply(result):reply(200,{...result,temporaryPassword});

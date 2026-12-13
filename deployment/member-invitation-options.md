@@ -1,6 +1,6 @@
 # Member invitation password choices
 
-Member Access → Reset / Invite retains generated temporary passwords as the default. Administrators may instead enter and confirm a temporary password, and may edit the username in either mode. Both paths produce an editable invitation using the existing message template. Both mark the password temporary, invalidate prior sessions, and retain account links and permissions. Username changes are recorded in member username history. Duplicate usernames and stale account versions leave existing credentials and sessions intact.
+Member Access → Reset / Invite retains generated temporary passwords as the default. For new invitations and resets, the server selects three random four-letter words, capitalizes each and appends three digits including any leading zeros. This gives exactly 15 characters without spaces or punctuation. Existing passwords stay valid. Administrators may instead enter and confirm a temporary password, and may edit the username in either mode. Both paths produce an editable invitation using the existing message template. Both mark the password temporary, invalidate prior sessions, and retain account links and permissions. Username changes are recorded in member username history. Duplicate usernames and stale account versions leave existing credentials and sessions intact.
 
 Manual member passwords use 10–128 characters. The shared nova-auth service accepts this range for login, owner resets and member password changes. The separate shared alliance Welcome password service is unchanged.
 
