@@ -1,4 +1,4 @@
-import {initialSeat,setDraftVip,vipField} from './train-ledger.mjs?v=1';
+import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=brief-1';
 import {awardsPicker,previousStars,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=reasons-1';
 import {saveTrainSetting,settingsAvailable} from './train-settings.mjs?v=1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
@@ -155,7 +155,9 @@ export function setupTrains({call,onTabChange}){
     badge.setAttribute('role','img');updateStatus(badge,row);
     const info=e('span',null,'tl-award'),icon=awardIcon(row);
     if(icon)info.append(icon);
-    info.append(e('span',row.award));pick.append(name,badge,info);
+    const copy=e('span',null,'tl-award-copy');
+    copy.append(e('span',row.award,'tl-category'));
+    info.append(copy);updateCaption(row,info);pick.append(name,badge,info);
     const vip=button('',()=>openSeat(row,true),'tl-vip');
     vip.disabled=!data.vipSupported;
     vip.append(e('b','VIP'),vipLabel(row));
@@ -173,6 +175,13 @@ export function setupTrains({call,onTabChange}){
   preview.style.setProperty('--tl-row',String(active.day+3));
   preview.append(scheduleCard(active));
   ledger.append(table,preview);body.append(summary,ledger,footer);
+ }
+ function updateCaption(row,info=body.querySelector('[data-seat="'+trainKey(row)+'"] .tl-award')){
+  const caption=standoutCaption(row);
+  info.querySelector('.tl-brief')?.remove();
+  if(!caption)return;
+  const brief=e('span',caption,'tl-brief');
+  info.querySelector('.tl-award-copy').append(brief);
  }
  function openSeat(row,vip=false){
   selectedSeat=trainKey(row);
@@ -258,7 +267,8 @@ export function setupTrains({call,onTabChange}){
   else summary.textContent='Award, reason & attendance';
   details.append(summary);const detailFields=e('div',null,'train-detail-fields');details.append(detailFields);card.append(details);
   const award=e('label'),awardInput=e('input');award.append(e('span',row.slot===1?'Award':'Selection'));awardInput.value=row.award;awardInput.maxLength=80;awardInput.setAttribute('aria-label',trainRowLabel(row)+' award');awardInput.oninput=()=>{row.award=awardInput.value;awardText.textContent=row.award;
-   body.querySelector('[data-seat="'+trainKey(row)+'"] .tl-award span').textContent=row.award;
+   body.querySelector('[data-seat="'+trainKey(row)+'"] .tl-category').textContent=row.award;
+   updateCaption(row);updateShortcuts();
    changed();};award.append(awardInput);detailFields.append(award);
   const reason=e('label'),text=e('textarea');
   reason.append(e('span','Reason · visible to members'),text);
@@ -266,18 +276,30 @@ export function setupTrains({call,onTabChange}){
   if(row.selectionSource==='suggested-award')text.dataset.suggested='true';
   text.placeholder=row.slot===2&&!isGoldenHammer(row)?'Alliance member rotation.':'What is this member being recognized for?';
   text.setAttribute('aria-label',trainRowLabel(row)+' reason');
+  function updateShortcuts(){
+   const existing=card.querySelector('.tl-shortcuts');
+   if(!isStandout(row)||row.reason?.trim()){existing?.remove();return;}
+   if(existing)return;
+   const shortcuts=e('div',null,'tl-shortcuts');
+   for(const label of standoutChoices)shortcuts.append(button(label,()=>{
+    row.reason=label;row.selectionSource='suggested-award';
+    text.value=reasonText(row);text.dataset.suggested='true';
+    shortcuts.remove();updateCaption(row);changed();text.focus();
+   }));
+   card.insertBefore(shortcuts,details);
+  }
   text.oninput=()=>{
    row.reason=text.value;
    delete row.selectionSource;delete text.dataset.suggested;
-   suggestedNotes.delete(row);card.querySelector('.tl-use-reason')?.remove();changed();
+   suggestedNotes.delete(row);card.querySelector('.tl-use-reason')?.remove();updateCaption(row);updateShortcuts();changed();
   };
   if(inlineReason){
-   card.insertBefore(reason,details);
+   card.insertBefore(reason,details);updateShortcuts();
    const alternative=suggestedNotes.get(row);
    if(alternative){
     const use=button('Use suggested reason',()=>{
      row.reason=alternative;row.selectionSource='suggested-award';suggestedNotes.delete(row);
-     text.value=reasonText(row);text.dataset.suggested='true';use.remove();changed();text.focus();
+     text.value=reasonText(row);text.dataset.suggested='true';use.remove();updateCaption(row);changed();text.focus();
     },'tl-use-reason');
     use.append(e('span',alternative));card.insertBefore(use,details);
    }

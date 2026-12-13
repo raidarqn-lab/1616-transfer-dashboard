@@ -93,3 +93,34 @@ test('editing a VIP leaves the imported assignment and all other seats intact',(
  assert.ok(setDraftVip(rows,before[0],'legacy',[]));
  assert.deepEqual(rows,before);
 });
+
+import {standoutCaption,standoutChoices} from '../train-ledger.mjs';
+import {suggestionReason} from '../train-awards-picker.mjs';
+test('Wednesday and Friday show brief Standout reasons while retaining full suggestion evidence',()=>{
+ const cases=[
+  [{metric:'stars',wins:[{title:'Star of Desert Storm',value:123456,unit:'Points'}]},'Desert Storm performance'],
+  [{metric:'vs',vs:181380452},'VS performance'],
+  [{metric:'stars',wins:[{title:'Alliance Champion',value:1,unit:'#'}]},'VS performance'],
+  [{metric:'stars',wins:[{title:'Divine Healer',value:42,unit:'Units'}]},'Divine Healer'],
+  [{metric:'donations',donations:40900},'Alliance donations'],
+  [{metric:'wait',last:'2026-08-03'},'Time since last award']
+ ];
+ for(const day of [2,4])for(const [candidate,expected] of cases){
+  const reason=suggestionReason(candidate,'win','2026-12-14');
+  const row=normalizeTrainRows([{day,slot:1,playerKey:'x',reason,selectionSource:'suggested-award'}])[day*2];
+  assert.equal(standoutCaption(row),expected);
+  assert.equal(row.reason,reason);
+  assert.equal(standoutCaption({...row,playerKey:''}),'');
+  assert.equal(standoutCaption({...row,slot:2}),'');
+  assert.equal(standoutCaption({...row,day:0}),'');
+  assert.equal(standoutCaption({...row,award:'Special award'}),'');
+ }
+});
+test('Standout captions handle personal notes, blank picks and one-tap choices',()=>{
+ const show=reason=>standoutCaption({day:2,slot:1,award:'Alliance Standout',playerKey:'x',reason});
+ assert.equal(show('   '),'');
+ assert.equal(show('DS'),'Desert Storm performance');
+ assert.equal(show('Helping new members'),'Helping new members');
+ for(const label of standoutChoices)assert.equal(show(label),label);
+ assert.equal(show('🌟'.repeat(45)),'🌟'.repeat(37)+'…');
+});
