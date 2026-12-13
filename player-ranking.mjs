@@ -1,9 +1,9 @@
 // History is authorized on each open. Keep it local to the current profile.
 import {incidentName} from './player-penalties.mjs?v=3';
 const periods=['recent','lifetime'];
-export const fields={vs:'Alliance Duel',strategy:'Win / Save strategy',donations:'Alliance Donations',storm:'Canyon/Desert Storm',
+export const fields={vs:'Alliance Duel',strategy:'Win / Save strategy',donations:'Alliance Donations',storm:'Canyon/Desert Storm',siege:'Zombie Siege',
  loyalty:'Loyalty',volunteer:'Leadership service',meteorite:'Meteorite',penalties:'Penalties',balance:'Score limit and rounding'};
-const activities={vs:'Alliance Duel',donations:'Alliance Donations',meteorite:'Meteorite',desert:'Desert Storm',canyon:'Canyon Storm',
+const activities={siege:'Zombie Siege · wave',vs:'Alliance Duel',donations:'Alliance Donations',meteorite:'Meteorite',desert:'Desert Storm',canyon:'Canyon Storm',
  'storm-5':'Storm no-show','storm-2':'Storm withdrawal'};
 const el=(tag,label,cls)=>{
  const n=document.createElement(tag);if(label!=null)n.textContent=label;if(cls)n.className=cls;return n;
@@ -25,7 +25,7 @@ export function componentRows(current,previous){
   return values;
  };
  const now=periods.map(k=>read(current,k)),prior=previous?.parts?periods.map(k=>read(previous,k)):null;
- return Object.keys(fields).filter(k=>[...now,...(prior||[])].some(p=>p[k]!==undefined&&(p[k]!==0||['vs','donations','strategy','storm','loyalty'].includes(k))))
+ return Object.keys(fields).filter(k=>[...now,...(prior||[])].some(p=>p[k]!==undefined&&(p[k]!==0||['vs','donations','strategy','storm','loyalty','siege'].includes(k))))
  .map(k=>({key:k,cells:now.map((p,i)=>({points:p[k]==null?null:p[k]/100,change:prior?((p[k]||0)-(prior[i][k]||0))/100:null}))}));
 }
 function movement(value,digits=1){

@@ -5105,5 +5105,18 @@
   "Scoring rules": "Wertungsregeln",
   "Storm · neutral baseline": "Storm · neutraler Ausgangswert",
   "Available categories share 97 points in proportion to their weights. Recorded zeros count. Excused dates are excluded.": "Die verfügbaren Kategorien teilen sich 97 Punkte gemäß ihrer Gewichtung. Erfasste Nullwerte zählen. Entschuldigte Tage sind ausgenommen.",
-  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "Nur geplante Tage zählen für die Strategie. An Spartagen gibt es von 7,2 bis 7,5 Mio. volle Punkte, danach sinken sie bis 12 Mio. auf null."
+  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "Nur geplante Tage zählen für die Strategie. An Spartagen gibt es von 7,2 bis 7,5 Mio. volle Punkte, danach sinken sie bis 12 Mio. auf null.",
+  "No results yet.": "Noch keine Ergebnisse.",
+  "Could not load the report.": "Bericht konnte nicht geladen werden.",
+  "Stronghold": "Festung",
+  "Waves defended": "Abgewehrte Wellen",
+  "Passed": "Bestanden",
+  "Below wave 20": "Unter Welle 20",
+  "Wave": "Welle",
+  "Zombie Siege · below wave 20": "Zombie-Belagerung · unter Welle 20",
+  "Correct automatic entries at the source.": "Automatische Einträge an der Quelle korrigieren.",
+  "Zombie Siege · wave": "Zombie-Belagerung · Welle",
+  "Maximum pass bonus": "Maximaler Erfolgsbonus",
+  "Deduction below wave 20": "Abzug unter Welle 20",
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "Welle 20 bringt Punkte. Für den aktuellen Bonus zählt die Erfolgsquote der letzten acht erfassten Ereignisse, für den Gesamtbonus die aller Ereignisse. Unter Welle 20 gelten die Regeln für Wiederholung, zeitliche Abnahme und Obergrenze manueller Abzüge. Fehlende und entschuldigte Ergebnisse zählen nicht. Null deaktiviert den jeweiligen Wert."
 }

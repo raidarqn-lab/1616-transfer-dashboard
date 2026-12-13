@@ -354,6 +354,73 @@ try{
  assert.deepEqual(await calc('2026-12-12'),baseScores);
  assert.deepEqual(await one("select jsonb_agg(to_jsonb(w) order by week) v from nova_evidence_private.avr_weekly w"),checkpoint);
  console.log('Pending contribution rules, Win thresholds, Save behavior, history and rollback passed.');
+ const siegeMigration=read('supabase/migrations/20261213022600_zombie_siege.sql');
+ await db.exec(siegeMigration);await db.exec(siegeMigration);
+ const v3=(operation,args={})=>policy(operation,{scoringRules:3,...args});
+ const latest=await policy();
+ assert.equal(latest.scoringRules,3);
+ const suggestions=latest.history.filter(x=>!x.version&&!x.decided&&x.base===3);
+ assert.equal(suggestions.length,1);
+ const z={base:3,settings:suggestions[0].settings,id:suggestions[0].id};
+ assert.equal(z.settings.siegePass,1);
+ assert.equal(z.settings.siegeMiss,2);
+ assert.equal((await api('avr-approve',z)).conflict,true);
+ assert.deepEqual(await v3('avr-approve',{...z,staffEmail:'helper'}),{allowed:false});
+ for(const bad of [0,21,-1,0.5,'2',true,null]){
+  assert.equal((await v3('avr-preview',{...z,settings:{...z.settings,siegePass:bad}})).invalid,true);
+ }
+ assert.deepEqual(await calc('2026-12-12'),baseScores);
+ const siegeImport=read('backend/zombie-siege-import.sql');
+ const insertReport=async(day,waves,rows,hash)=>(await db.query(siegeImport,[
+   JSON.stringify({day,time:'23:00',waves,count:rows.length,stronghold:12,sha256:hash.repeat(64)}),
+   JSON.stringify(rows.map(([id,wave],i)=>[i+1,id,'Test '+id,wave,1234,5]))])).rows[0];
+ await db.exec("update transfer_private.portal_records set payload=payload||jsonb_build_object('name','Test '||key) where kind='players'");
+ const reports=()=>v3('avr-policy',{report:'siege'});
+ assert.equal((await reports()).event,null);
+ assert.equal((await insertReport('2026-12-12',20,[['missing',20]],'b')).saved,0);
+ assert.equal((await insertReport('2026-12-12',20,[['3',19]],'b')).saved,0);
+ await assert.rejects(insertReport('2026-12-12',40,[['3',20],['3',20]],'b'));
+ assert.equal((await insertReport('2026-12-12',35,[['3',20],['4',15],['5',0]],'b')).saved,3);
+ assert.equal(await one("select has_table_privilege('authenticated','nova_evidence_private.siege_results','select') v"),false);
+ assert.deepEqual(await v3('avr-policy',{report:'siege',staffEmail:'unknown'}),{allowed:false});
+ const beforeSiege=await calc('2026-12-12');
+ assert.equal(beforeSiege['3'].overall,baseScores['3'].overall);
+ assert.equal(beforeSiege['4'].deduction,baseScores['4'].deduction);
+ assert.equal((await v3('avr-preview',z)).allowed,true);
+ assert.equal((await v3('avr-approve',z)).version,4);
+ const rated=await calc('2026-12-12');
+ assert.equal(rated['3'].parts.recent.siege,1);
+ assert.equal(rated['4'].parts.lifetime.siege,0);
+ assert.equal(rated['4'].deduction,baseScores['4'].deduction+2);
+ assert.equal(rated['5'].deduction,baseScores['5'].deduction+2);
+ assert.deepEqual(rated['6'],baseScores['6']);
+ assert.equal(rated['4'].entries.filter(x=>x[1]==='siege'&&x[2]===15).length,1);
+ const misses=async()=>one("select nova_evidence_private.avr_result('2026-12-12',null,true) v");
+ assert.deepEqual((await misses()).filter(x=>x.category==='siege-miss').map(x=>x.value).sort(),[0,15]);
+ await db.exec("insert into nova_evidence_private.member_absences values('4','2026-12-12','2026-12-12',false)");
+ assert.equal((await misses()).filter(x=>x.category==='siege-miss').length,1);
+ assert.equal((await calc('2026-12-12'))['4'].deduction,baseScores['4'].deduction);
+ if(today>='2026-12-12'){
+  const event=(await reports()).event;
+  assert.equal(event.time,'23:00');assert.equal(event.rows[1].excused,true);
+ }
+ await insertReport('2026-12-11',15,[['5',15]],'a');
+ assert.equal((await calc('2026-12-12'))['5'].deduction,4.47);
+ await insertReport('2026-12-02',0,[['3',0]],'c');
+ for(let i=0;i<7;i++){
+  const date='2026-12-'+String(i+3).padStart(2,'0');
+  await insertReport(date,20,[['3',20]],String(i));
+ }
+ const mixed=(await calc('2026-12-12'))['3'];
+ assert.equal(mixed.parts.recent.siege,1);
+ assert.equal(mixed.parts.lifetime.siege,0.89);
+ assert.equal(mixed.deduction,1.73);
+ const restoreZ=(await v3('avr-propose',{base:4,restore:3})).history.find(r=>r.restore===3);
+ assert.equal((await v3('avr-approve',{base:4,id:restoreZ.id,settings:restoreZ.settings})).version,5);
+ assert.equal((await calc('2026-12-12'))['5'].deduction,baseScores['5'].deduction);
+ assert.equal((await misses()).filter(x=>x.category==='siege-miss').length,0);
+ assert.deepEqual(await one("select jsonb_agg(to_jsonb(w) order by week) v from nova_evidence_private.avr_weekly w"),checkpoint);
+ console.log('Siege reports, matching, visibility, optional scoring, excused results, repeats and rollback passed.');
  await db.exec("update nova_evidence_private.hub_staff set status='disabled'");
  assert.deepEqual(await rpc('lead'),{allowed:false});
  assert.deepEqual(await board(),{allowed:false});

@@ -1,4 +1,4 @@
-import {shortcuts,incidentName,penaltyState,symbol,formatted,appendAttribution} from './player-penalties.mjs?v=5';
+import {shortcuts,incidentName,penaltyState,symbol,formatted,appendAttribution} from './player-penalties.mjs?v=6';
 
 const normalize=value=>String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const t=label=>window.NovaHubI18n?.t(label)||label;
@@ -65,7 +65,7 @@ export function setupLeadershipPenalties({call,openPlayer}){
     caption.append(el('span','Recent history'),count);
     tools.append(query,filter);
     feed.append(caption,el('small','Current roster · Last 28 server days · Action times are local'),tools,list,
-      el('small','VS, donations and Storm attendance update automatically. Correct automatic entries at the source.'));
+      el('small','Correct automatic entries at the source.'));
     grid.append(quick,feed);desk.append(head,notice);
     function choose(key){
       selected=key;pick.value='';status.replaceChildren();paintQuick();

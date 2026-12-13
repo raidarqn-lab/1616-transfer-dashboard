@@ -1,0 +1,26 @@
+.siege-report {margin-block:12px;min-width:0;color:var(--portal-text);font-variant-numeric:tabular-nums}
+.siege-report summary {cursor:pointer;color:var(--portal-accent);font-size:17px;overflow-wrap:anywhere}
+.siege-report summary span,.siege-report summary small {margin-inline-start:14px;font-size:14px}
+.siege-report small {color:var(--portal-muted)}
+.siege-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,116px),1fr));gap:8px;margin-block:14px}
+.siege-stats div {padding:10px;background:var(--portal-raised);border-radius:10px;overflow-wrap:anywhere}
+.siege-stats bdi {display:block;font-size:20px;font-weight:700}
+.siege-filters {display:flex;flex-wrap:wrap;gap:8px;margin-block:10px}
+.siege-filters :is(input,select,button) {flex:1 1 160px;min-width:0;max-width:100%;min-height:40px;height:auto;white-space:normal}
+body.hub-page .siege-filters button[aria-pressed=true] {background:var(--portal-primary);color:var(--portal-on-primary)}
+.siege-scroll {max-height:46vh;overflow:auto;overscroll-behavior:contain}
+.siege-scroll table {width:100%;border-collapse:collapse;font-size:15px}
+.siege-scroll :is(td,th) {padding:7px 8px;text-align:end;border-bottom:1px solid var(--portal-border)}
+.siege-scroll th {position:sticky;top:0;background:var(--portal-raised);color:var(--portal-text);z-index:1}
+.siege-scroll :is(td,th):nth-child(2) {text-align:start}
+body.hub-page .siege-scroll button {font:inherit;font-weight:650;text-align:start;min-height:30px;padding:0;background:transparent;color:var(--portal-accent);border:0;white-space:normal;overflow-wrap:anywhere}
+.siege-scroll button:hover {text-decoration:underline}
+.siege-scroll td small {display:block}
+.siege-scroll td:last-child {white-space:nowrap;font-weight:700;color:var(--portal-success)}
+.siege-scroll .siege-miss td:last-child {color:var(--portal-danger)}
+@media(max-width:560px){
+ .siege-scroll table {font-size:14px}
+ .siege-scroll :is(td,th) {padding-inline:4px}
+ .siege-scroll :is(td,th):nth-child(3) {display:none}
+ .siege-report summary small {display:block}
+}

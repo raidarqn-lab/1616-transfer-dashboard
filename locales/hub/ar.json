@@ -5105,5 +5105,18 @@
   "Scoring rules": "قواعد احتساب النقاط",
   "Storm · neutral baseline": "العاصفة · خط أساس محايد",
   "Available categories share 97 points in proportion to their weights. Recorded zeros count. Excused dates are excluded.": "تتوزع 97 نقطة على الفئات المتاحة حسب أوزانها. تُحسب الأصفار المسجلة وتُستبعد أيام الغياب بعذر.",
-  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "تُحتسب الأيام المخطط لها فقط للاستراتيجية. في أيام الادخار تُمنح النقاط كاملة من 7.2 إلى 7.5 مليون، ثم تنخفض تدريجيًا إلى صفر عند 12 مليون."
+  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "تُحتسب الأيام المخطط لها فقط للاستراتيجية. في أيام الادخار تُمنح النقاط كاملة من 7.2 إلى 7.5 مليون، ثم تنخفض تدريجيًا إلى صفر عند 12 مليون.",
+  "No results yet.": "لا توجد نتائج بعد.",
+  "Could not load the report.": "تعذر تحميل التقرير.",
+  "Stronghold": "المعقل",
+  "Waves defended": "الموجات التي تم صدها",
+  "Passed": "نجحوا",
+  "Below wave 20": "أقل من الموجة 20",
+  "Wave": "الموجة",
+  "Zombie Siege · below wave 20": "حصار الزومبي · أقل من الموجة 20",
+  "Correct automatic entries at the source.": "صحح الإدخالات التلقائية في مصدرها.",
+  "Zombie Siege · wave": "حصار الزومبي · الموجة",
+  "Maximum pass bonus": "أقصى مكافأة للنجاح",
+  "Deduction below wave 20": "خصم عند عدم بلوغ الموجة 20",
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "تمنح الموجة 20 نقاطًا. تعتمد المكافأة الحديثة على نسبة النجاح في آخر ثمانية أحداث مسجلة والإجمالية على كل الأحداث. عند تسجيل أقل من 20 تسري قواعد التكرار والتناقص والحد الأقصى للعقوبات اليدوية. تُستبعد النتائج المفقودة والأعذار المقبولة. اضبط أي قيمة على صفر لتعطيلها."
 }

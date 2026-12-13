@@ -1,7 +1,7 @@
 import {loadCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {rosterIdentity} from './roster-photo.mjs?v=2';
 import {rankedRatings,weeklyChange,showRatingGuide} from './roster-avr.mjs?v=loyalty-1';
-import {componentLabel,componentRows,comparison} from './player-ranking.mjs?v=3';
+import {componentLabel,componentRows,comparison} from './player-ranking.mjs?v=4';
 
 const periods={overall:'Overall',recent:'Recent',lifetime:'Lifetime'};
 const normalize=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();

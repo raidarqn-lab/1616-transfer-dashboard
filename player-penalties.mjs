@@ -9,6 +9,7 @@ const categories={
   abandon:'Left war position',orders:'Ignored war orders'
 };
 const automatic={
+  'siege-miss':'Zombie Siege · below wave 20',
   vs:'Below the daily VS minimum (7.2M)',donations:'Below the weekly donation minimum (38,500)',
   'desert-signup':'Missed Desert Storm signup','canyon-signup':'Missed Canyon Storm signup',
   'desert-absent':'Desert Storm no-show','canyon-absent':'Canyon Storm no-show',
@@ -147,7 +148,7 @@ export function preparePenaltyTab(call,playerKey){
       for(const [text,value] of [['Current deduction',amount],['Incidents',total],['Repeat types',repeat]]){
         const stat=node('div');stat.append(node('span',text),value);summary.append(stat);
       }
-      const auto=node('small','VS, donations and Storm attendance update automatically. Correct automatic entries at the source.');
+      const auto=node('small','Correct automatic entries at the source.');
       const note=node('small','For example, starting a zombie boss or general you cannot defeat without warning the alliance first.');
       const loss=node('div',null,'penalty-example');loss.append(node('strong','Avoidable alliance troop losses'),note);
       const hint=node('small');hint.className='penalty-date-hint';

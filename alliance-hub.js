@@ -63,12 +63,12 @@ const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recr
 deferSection('recruitment','./recruitment-waitlist.mjs?v=hub-search-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
-deferSection('avr','./avr-policy.mjs?v=2',module=>module.setupAvrPolicy({call:hubCall,back:()=>show('rankings')}));
+deferSection('avr','./avr-policy.mjs?v=3',module=>module.setupAvrPolicy({call:hubCall,back:()=>show('rankings')}));
 window.addEventListener('nova-avr-guide-request',()=>show('avr'));
-deferSection('rankings','./leadership-rankings.mjs?v=3',module=>module.setupRankings({call:hubCall,
+deferSection('rankings','./leadership-rankings.mjs?v=4',module=>module.setupRankings({call:hubCall,
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','rankings')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-rankings-player-open',{detail:{member}}));}
 }));
-deferSection('penalties','./leadership-penalties.mjs?v=2',module=>module.setupLeadershipPenalties({call:hubCall,
+deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLeadershipPenalties({call:hubCall,
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','penalties')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-penalties-player-open',{detail:{member}}));}
 }));
 deferSection('meteorite','./meteorite.mjs?v=1',module=>module.setupMeteorite({call:hubCall,
@@ -256,6 +256,17 @@ async function show(view,options={}){
  if(view==='trains')window.dispatchEvent(new CustomEvent('nova-trains-open',{detail:{tab:options.tab,guide:options.guide}}));
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));
  if(view==='admin'){loadStaff();window.dispatchEvent(new Event('nova-initiatives-open'));}
+ const reports=$('siege-results');
+ reports.replaceChildren();
+ if(view==='events'){
+  void Promise.all([import('./zombie-siege.mjs?v=1'),loadSectionStyles(document,'events')]).then(([module])=>{
+   if(request!==viewRequest)return;
+   module.mountSiege(reports,hubCall,async member=>{
+    if(await ensureExisting('records','events')&&request===viewRequest)
+     window.dispatchEvent(new CustomEvent('nova-rankings-player-open',{detail:{member}}));
+   });
+  }).catch(()=>{if(request===viewRequest)reports.textContent='Could not load the report.';});
+ }
  if(view==='events'||view==='announcements'){
   await loadContent(false);
   if(options.eventId&&request===viewRequest){
