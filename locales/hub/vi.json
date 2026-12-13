@@ -4891,7 +4891,6 @@
   "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "Xem thời gian chờ của tàu thưởng trong Cài đặt. Tàu luân phiên và ghế VIP được miễn.",
   "Favourites": "Yêu thích",
   "Pin": "Ghim",
-  "Players, tools, rules and events": "Người chơi, công cụ, quy tắc và sự kiện",
   "Search the portal": "Tìm kiếm trong cổng thông tin",
   "Tools": "Công cụ",
   "Unpin": "Bỏ ghim",
@@ -5045,5 +5044,6 @@
   "Unable to load the breakdown.": "Không thể tải thông tin chi tiết.",
   "Week": "Tuần",
   "Could not load rankings.": "Không thể tải bảng xếp hạng.",
-  "Select a player to see how their AVR is calculated.": "Chọn một người chơi để xem AVR của họ được tính như thế nào."
+  "Select a player to see how their AVR is calculated.": "Chọn một người chơi để xem AVR của họ được tính như thế nào.",
+  "Tools, rules and events": "Công cụ, quy tắc và sự kiện"
 }

@@ -4891,7 +4891,6 @@
   "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "설정에서 보상 열차 대기 시간을 확인하세요. 순환 열차와 VIP 좌석은 제외됩니다.",
   "Favourites": "즐겨찾기",
   "Pin": "고정",
-  "Players, tools, rules and events": "플레이어, 도구, 규칙 및 이벤트",
   "Search the portal": "포털 검색",
   "Tools": "도구",
   "Unpin": "고정 해제",
@@ -5045,5 +5044,6 @@
   "Unable to load the breakdown.": "분석을 로드할 수 없습니다.",
   "Week": "주",
   "Could not load rankings.": "순위를 로드할 수 없습니다.",
-  "Select a player to see how their AVR is calculated.": "AVR이 어떻게 계산되는지 보려면 플레이어를 선택하세요."
+  "Select a player to see how their AVR is calculated.": "AVR이 어떻게 계산되는지 보려면 플레이어를 선택하세요.",
+  "Tools, rules and events": "도구, 규칙 및 이벤트"
 }

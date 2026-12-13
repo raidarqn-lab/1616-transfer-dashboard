@@ -258,7 +258,7 @@ test('an unclaimed or failed waitlist read never traps a later visit',async t=>{
  assert.equal(await first.take(),3);
 });
 
-import {ranked,readPins,guideItems} from '../hub-search.mjs';
+import {ranked,readPins,guideItems,playerHits} from '../hub-search.mjs';
 test('search prefers an exact title, accepts localized words and preserves source order',()=>{
  const tools=[{name:'Scheduled trains',keywords:'Réglages'},{name:'Trains'},{name:'Trains and awards'}];
  assert.deepEqual(ranked(tools,'TRAINS').map(t=>t.name),['Trains','Trains and awards','Scheduled trains']);
@@ -267,6 +267,15 @@ test('search prefers an exact title, accepts localized words and preserves sourc
  assert.equal(ranked([{name:'기차 일정'}],'기차').length,1);
  assert.equal(tools[0].name,'Scheduled trains');
 });
+test('player search ranks exact and prefix matches ahead of partial and alias matches without mutating results',()=>{
+ const players=[{key:'alias',name:'Renamed'},{key:'part',name:'Team Radar'},
+  {key:'prefix',name:'Radar Day'},{key:'exact',name:'Rádar'},null,{name:'missing key'}];
+ assert.deepEqual(playerHits(players,'RADAR').map(p=>p.key),['exact','prefix','part','alias']);
+ assert.equal(players[0].key,'alias');
+ assert.deepEqual(playerHits([{key:'a',name:'대전팀'},{key:'b',name:'대전'}],'대전').map(p=>p.key),['b','a']);
+ assert.deepEqual(playerHits([],'none'),[]);
+});
+
 test('favourites are limited to distinct available routes even with corrupt or revoked pins',()=>{
  const tools=['home','trains','vs','roster','events'].map(id=>({id}));
  assert.deepEqual(readPins('bad data',tools),[]);
@@ -469,7 +478,9 @@ test('the hub reserves space for its controls before authentication and feature 
   assert.equal(header.split('id="'+id+'"').length,2,id);
  }
  assert.match(header,/role="switch" aria-label="Dark mode"/);
- assert.match(header,/aria-label="Search the portal"/);
+ assert.match(header,/id="hub-search" aria-label="Search players"/);
+ assert.match(html,/id="hub-find-players" aria-pressed="true"/);
+ assert.match(html,/id="hub-find-tools" aria-pressed="false"/);
 });
 
 test('Roster and VS share review flags by player key across renames, filters and redraws',async()=>{

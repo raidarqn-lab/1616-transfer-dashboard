@@ -4891,7 +4891,6 @@
   "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "Die Wartezeit für den Belohnungszug steht in den Einstellungen. Der Rotationszug und VIP-Plätze sind ausgenommen.",
   "Favourites": "Favoriten",
   "Pin": "Anheften",
-  "Players, tools, rules and events": "Spieler, Tools, Regeln und Events",
   "Search the portal": "Portal durchsuchen",
   "Tools": "Tools",
   "Unpin": "Lösen",
@@ -5045,5 +5044,6 @@
   "Unable to load the breakdown.": "Die Aufschlüsselung konnte nicht geladen werden.",
   "Week": "Woche",
   "Could not load rankings.": "Ranglisten konnten nicht geladen werden.",
-  "Select a player to see how their AVR is calculated.": "Wählen Sie einen Spieler aus, um zu sehen, wie sein AVR berechnet wird."
+  "Select a player to see how their AVR is calculated.": "Wählen Sie einen Spieler aus, um zu sehen, wie sein AVR berechnet wird.",
+  "Tools, rules and events": "Tools, Regeln und Events"
 }

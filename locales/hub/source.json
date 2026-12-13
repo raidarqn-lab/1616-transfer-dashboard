@@ -4029,6 +4029,7 @@
     "alliance-hub.js"
   ],
   "Enter at least two characters.": [
+    "hub-search.mjs",
     "nova-bounty-review.js"
   ],
   "Enter squad power in millions. For example, 54.92 means 54,920,000.": [
@@ -8213,6 +8214,7 @@
   ],
   "Player name": [
     "alliance-hub.html",
+    "hub-search.mjs",
     "nova-bounty-review.js",
     "season-availability.js",
     "season-events.js"
@@ -8254,6 +8256,7 @@
     "nova-bounty-review.js"
   ],
   "Player search unavailable.": [
+    "hub-search.mjs",
     "vs-player-picker.mjs"
   ],
   "Player suggestions checked": [
@@ -10719,7 +10722,8 @@
     "site-tutorial.js"
   ],
   "Search players": [
-    "alliance-hub.html"
+    "alliance-hub.html",
+    "hub-search.mjs"
   ],
   "Search recruitment waitlist": [
     "recruitment-waitlist.mjs"
@@ -15875,9 +15879,6 @@
   "Pin": [
     "hub-search.mjs"
   ],
-  "Players, tools, rules and events": [
-    "alliance-hub.html"
-  ],
   "Search the portal": [
     "alliance-hub.html"
   ],
@@ -16248,6 +16249,7 @@
     "leadership-penalties.mjs"
   ],
   "No players found.": [
+    "hub-search.mjs",
     "leadership-penalties.mjs"
   ],
   "No matching entries.": [
@@ -16344,5 +16346,9 @@
   ],
   "Select a player to see how their AVR is calculated.": [
     "leadership-rankings.mjs"
+  ],
+  "Tools, rules and events": [
+    "alliance-hub.html",
+    "hub-search.mjs"
   ]
 }

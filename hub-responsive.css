@@ -300,3 +300,26 @@ html[dir=rtl] #hub-topbar .hub-times{background:linear-gradient(-100deg,var(--po
  #hub-topbar #hub-search{justify-content:center;padding-inline:0}
  #hub-topbar #hub-search span{display:none}
 }
+
+/* Player search is the default. Keep navigation in a separate mode. */
+#hub-finder .hub-find-modes {
+ display:flex;align-items:stretch;gap:5px;padding:12px 12px 0
+}
+#hub-finder .hub-find-modes button {
+ min-height:40px;min-width:0;padding:8px 13px;font-size:14px;font-weight:650;
+ border:1px solid transparent;color:var(--portal-muted);white-space:normal;overflow-wrap:anywhere;text-align:center
+}
+#hub-finder .hub-find-modes button[aria-pressed=true] {
+ color:var(--portal-accent);background:var(--portal-selected);border-color:var(--portal-border)
+}
+#hub-hits button[data-hit]:has(.roster-identity) {
+ flex-direction:row;align-items:center;gap:10px;padding-block:9px;text-align:start
+}
+#hub-hits .roster-identity {display:flex;align-items:center;gap:10px;min-width:0;font-size:16px;font-weight:650}
+#hub-hits .roster-identity-name {overflow-wrap:anywhere;white-space:normal}
+#hub-hits .roster-identity-photo {
+ display:grid;place-items:center;flex:0 0 36px;position:relative;height:36px;overflow:hidden;
+ border-radius:50%;color:var(--portal-accent);background:var(--portal-raised)
+}
+#hub-hits .roster-identity-photo img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#hub-hits .roster-identity+small {margin-inline-start:auto;text-align:end;max-width:38%;flex-shrink:0;font-size:13px}

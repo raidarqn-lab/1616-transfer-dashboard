@@ -4891,7 +4891,6 @@
   "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "راجع مدة انتظار قطار الجوائز في الإعدادات. لا يشمل ذلك قطار التناوب ومقاعد VIP.",
   "Favourites": "المفضلة",
   "Pin": "تثبيت",
-  "Players, tools, rules and events": "اللاعبون والأدوات والقواعد والفعاليات",
   "Search the portal": "البحث في البوابة",
   "Tools": "الأدوات",
   "Unpin": "إلغاء التثبيت",
@@ -5045,5 +5044,6 @@
   "Unable to load the breakdown.": "غير قادر على تحميل الانهيار.",
   "Week": "الأسبوع",
   "Could not load rankings.": "لا يمكن تحميل التصنيفات.",
-  "Select a player to see how their AVR is calculated.": "حدد لاعبًا لترى كيف يتم حساب AVR الخاص به."
+  "Select a player to see how their AVR is calculated.": "حدد لاعبًا لترى كيف يتم حساب AVR الخاص به.",
+  "Tools, rules and events": "الأدوات والقواعد والفعاليات"
 }
