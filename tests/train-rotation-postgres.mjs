@@ -47,6 +47,17 @@ try {
  const settings=await call('train-save',{staffEmail:'owner@test.invalid',settings:{revision:1,cooldownDays:14,defaultVipPlayerKey:'r4'}});
  assert.equal(settings.defaultVipPlayerKey,'r4');assert.equal(settings.settingsRevision,2);
  await assert.rejects(call('train-save',{staffEmail:'owner@test.invalid',settings:{revision:1,cooldownDays:14}}),/Reload settings/);
+ // Suggested reasons survive a private save. A manual edit removes the automatic marker.
+ const reasonWeek='2099-11-02';
+ const suggestion={schemaVersion:2,mode:'win',rows:normalizeTrainRows([{day:2,slot:1,playerKey:'member',reason:'Alliance Champion · #1',selectionSource:'suggested-award'}])};
+ await call('train-save',{week:reasonWeek,revision:0,draft:suggestion});
+ const reopened=(await call('train-load',{week:reasonWeek})).draft;
+ assert.equal(reopened.rows[4].reason,'Alliance Champion · #1');
+ assert.equal(reopened.rows[4].selectionSource,'suggested-award');
+ reopened.rows[4].reason='Welcomed new members';delete reopened.rows[4].selectionSource;
+ await call('train-save',{week:reasonWeek,revision:1,draft:reopened});
+ const edited=(await call('train-load',{week:reasonWeek})).draft.rows[4];
+ assert.equal(edited.reason,'Welcomed new members');assert.ok(!edited.selectionSource);
  let draft={schemaVersion:2,mode:'manual',rows:normalizeTrainRows([{day:0,slot:2,playerKey:'member',reason:'Rotation'}])};
  let saved=await call('train-save',{revision:0,draft});
  assert.ok(saved.draft.rows.every(r=>r.vipPlayerKey==='r4'&&r.vipName==='Leader'));

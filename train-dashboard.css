@@ -327,6 +327,9 @@ body.hub-page [data-section=trains] .tl-vip-field select,.tl-preview .train-pers
 body.hub-page [data-section=trains] .train-view-actions .train-export-week{padding:8px 12px;background:var(--portal-surface);color:var(--portal-text);border:1px solid var(--portal-control-border);border-radius:7px;font:600 14px/1.25 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
 body.hub-page [data-section=trains] .train-view-actions .train-export-week:disabled{opacity:.6;cursor:default}
 body.hub-page [data-section=trains] .tl-cell button:hover{background:var(--portal-selected)!important;color:var(--portal-text)!important}
+.tl-preview .train-schedule-card>label textarea{width:100%;min-width:0;box-sizing:border-box;font-size:14px;line-height:1.4}
+body.hub-page [data-section=trains] button.tl-use-reason{display:grid;text-align:start;gap:3px;white-space:normal;overflow-wrap:anywhere}
+.tl-use-reason span{font-size:13px;font-weight:500}
 .tl-preview .train-detail-fields{grid-template-columns:minmax(0,1fr)}
 .tl-preview .train-detail-fields label{grid-column:1/-1}
 .tl-preview .train-detail-fields :is(input,textarea,select){width:100%;max-width:100%}

@@ -242,3 +242,40 @@ test('suggestions show the latest recorded regular Rotation turn before the seat
  assert.equal(rankSuggestions(list,args)[0].lastRotation,'2026-12-08');
  assert.deepEqual(rankSuggestions(list,args,'wait'),[]);
 });
+
+import {suggestionReason,applyAwardReason} from '../train-awards-picker.mjs';
+
+test('the selected evidence supplies a reason without claiming every suggested member won first place',()=>{
+ const args={...options,ceremony:{wins:new Map([['a',[{title:'Alliance Champion',unit:'#',value:1},{title:'Rush Master',unit:'m',value:15400}]]])}};
+ const list=candidates(args);
+ const reason=view=>suggestionReason(rankSuggestions(list,args,view).find(x=>x.player.key==='a'),args.mode,args.week);
+ assert.equal(reason('suggested'),'Alliance Champion · #1 · Rush Master · 15,400 m');
+ assert.equal(reason('stars'),reason('suggested'));
+ assert.equal(reason('vs'),'80 VS points · 2026-12-07 – 2026-12-13');
+ assert.equal(reason('donations'),'40 donation points · 2026-12-07 – 2026-12-13');
+ assert.equal(suggestionReason(list.find(x=>x.priority===1),args.mode,args.week),reason('stars'));
+ assert.equal(suggestionReason({metric:'wait',last:'2026-10-07'}),'Last Awards train · 2026-10-07');
+ assert.equal(suggestionReason({metric:'rotation'}),'R4 conductor rotation.');
+ assert.equal(suggestionReason({metric:'vs',vs:43200000},'hold',args.week),'Save Week VS · 6/6 · 43,200,000 VS points · 2026-12-07 – 2026-12-13');
+ assert.equal(suggestionReason({vs:80000000}),'');
+ assert.equal(suggestionReason({metric:'vs',vs:null},'hold',args.week),'');
+});
+
+test('automatic reasons follow changes of conductor, while manual notes require an explicit replacement',()=>{
+ const row={day:2,slot:1,playerKey:'a',vipPlayerKey:'vip',reason:'',status:'scheduled'};
+ assert.equal(applyAwardReason(row,'Alliance Champion · #1'),'');
+ assert.equal(row.reason,'Alliance Champion · #1');
+ const reloaded=normalizeTrainRows(JSON.parse(JSON.stringify([row])))[4];
+ applyAwardReason(reloaded,'Rush Master · 450 m');
+ assert.equal(reloaded.reason,'Rush Master · 450 m');
+ assert.equal(reloaded.vipPlayerKey,'vip');
+ applyAwardReason(reloaded);
+ assert.equal(reloaded.reason,'');
+ assert.ok(!reloaded.selectionSource);
+ reloaded.reason='Helped train new members';
+ assert.equal(applyAwardReason(reloaded,'Last Awards train · 2026-09-01'),'Last Awards train · 2026-09-01');
+ assert.equal(reloaded.reason,'Helped train new members');
+ reloaded.selectionSource='previous-week-donations';
+ applyAwardReason(reloaded,'50,000 donation points');
+ assert.equal(reloaded.reason,'50,000 donation points');
+});
