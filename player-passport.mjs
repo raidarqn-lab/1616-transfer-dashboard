@@ -2,7 +2,7 @@ import {squadIcon,squadSummary} from './roster-squads.mjs?v=record-1';
 import {BASE_SKINS,TURKEY_ID} from './player-base-catalog.mjs?v=classic-1';
 import {fullNumber} from './player-record-ui.mjs?v=1';
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;};
-const languages={en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',vi:'Tiếng Việt'};
+const languages={en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',vi:'Tiếng Việt',id:'Bahasa Indonesia'};
 const stamp=t=>t&&!Number.isNaN(Date.parse(t))?new Date(t).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Not submitted';
 export function passportFacts(record){
  const current=record.current,p=current?.planning,b=current?.baseCollection;

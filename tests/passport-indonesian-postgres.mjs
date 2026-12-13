@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite();
+const read=file=>fs.readFile(new URL('../'+file,import.meta.url),'utf8');
+try{
+ await db.exec(`create role anon;create role authenticated;create schema nova_evidence_private;
+ create table nova_evidence_private.hub_staff(email text,status text,role text,alliances jsonb);
+ insert into nova_evidence_private.hub_staff values('owner@test','active','master','[]');
+ create function public.nova_hub_store(action text,args jsonb) returns jsonb language plpgsql as $$begin return '{}';end$$;
+ create function nova_evidence_private.member_intake_action(action text,args jsonb) returns jsonb language sql as $$select to_jsonb(action not in ('en','ar','fr','de','es','pt','ko','vi'))$$;`);
+ const rules=await read('backend/alliance-guidelines.sql');
+ await db.exec(rules.split('-- Extend the existing')[0].replace('begin;', '').replaceAll("'de','id'","'de'").replace("and (lang<>'id' or home='NvSP') ",""));
+ const en={introduction:'Welcome',guidelines:'Public'};
+ const translations=Object.fromEntries(['en','ar','fr','de','es','pt','ko','vi'].map(l=>[l,en]));
+ await db.query("insert into nova_evidence_private.alliance_guidelines(alliance,translations,published,updated_by)values('NvSP',$1,$2,'test')",[{...translations,fr:{...en,guidelines:'PRIVATE'}},{translations}]);
+ const sql=await read('supabase/migrations/20261213044500_passport_indonesian.sql');
+ await assert.rejects(db.exec(sql),/Published English rules changed/);
+ const fixtureSQL=sql.replace(/md5\(\(before_\.published#>'\{translations,en\}'\)::text\) is distinct from '[0-9a-f]+'/,"before_.published#>>'{translations,en,guidelines}' is distinct from 'Public'");
+ await db.exec(fixtureSQL);await db.exec(fixtureSQL);
+ const row=(await db.query("select * from nova_evidence_private.alliance_guidelines where alliance='NvSP'")).rows[0];
+ assert.equal(row.revision,1);
+ assert.equal(row.translations.fr.guidelines,'PRIVATE');
+ assert.equal(row.published.translations.fr.guidelines,'Public');
+ assert.equal(row.translations.id.guidelines,row.published.translations.id.guidelines);
+ assert.match(row.translations.id.guidelines,/35\.000/);
+ assert.ok(row.translations.id.guidelines.length<=12000);
+ assert.equal((await db.query("select nova_evidence_private.member_intake_action('id','{}') as invalid")).rows[0].invalid,false);
+ const publish=(alliance,revision,copy)=>db.query("select nova_evidence_private.alliance_guidelines_store('hub-content-save',$1)",[{...en,staffEmail:'owner@test',publish:true,alliance,revision,translations:copy}]);
+ await assert.rejects(publish('NvSP',1,translations),/Complete all required/);
+ await publish('NvSP',1,row.translations);
+ await publish('WaE',0,translations);
+ console.log('PASS: Passport migration, draft privacy, publication scope, language validation and idempotence.');
+}finally{await db.close();}

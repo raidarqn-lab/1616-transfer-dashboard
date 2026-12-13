@@ -69,9 +69,9 @@ assert.equal((await call('member-win-win-get',{token:'1'.repeat(64)})).pair.budd
 assert.equal((await call('member-intake-get',{token:'3'.repeat(64)})).current,null);
 let current=(await call('member-intake-get',{token:'1'.repeat(64)}));assert.equal(current.history.length,1);
 assert.equal((await save(0,data(),1)).unchanged,true);assert.equal((await save(0,data(),0)).error,'record_changed');
-const updated=data();updated.preferredLanguage='vi';updated.squads[0].power=53000000;assert.equal((await save(0,updated,1)).ok,true);
+const updated=data();updated.preferredLanguage='id';updated.squads[0].power=53000000;assert.equal((await save(0,updated,1)).ok,true);
 assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).history.length,2);
-assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).preferredLanguage,'vi');
+assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).preferredLanguage,'id');
 assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).history[0].data.preferredLanguage,'en');
 assert.equal((await save(0,{...data(),preferredLanguage:'xx'},2)).error,'invalid_details');
 let pairs=await call('hub-win-win-list',{staffEmail:'leader@test'});const pairId=pairs.pairs[0].id;
@@ -139,3 +139,6 @@ console.log('PASS: member-only absence scope, shared roster table, private leade
 
 console.log('PASS: own-record scope, validation, revisions, immutable history, pairing stability/reassignment, profession changes, membership revocation, preserved profile fields, invitation guards, migration idempotence.');
 }finally{await db.close();}
+
+// Exercise the incremental language migration in the Passport integration suite.
+await import('./passport-indonesian-postgres.mjs');

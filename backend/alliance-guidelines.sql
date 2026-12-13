@@ -49,15 +49,15 @@ begin
  if length(intro)>2000 or length(rules)>12000 then raise exception 'Guidelines exceed the character limit';end if;
  if publish and (intro='' or rules='') then raise exception 'Add an introduction and guidelines before publishing';end if;
  if jsonb_typeof(translations)<>'object' or octet_length(translations::text)>500000 then raise exception 'Invalid translations';end if;
- if exists(select 1 from jsonb_object_keys(translations) k where k not in ('en','es','pt','fr','ar','vi','ko','de')) then raise exception 'Unknown translation language';end if;
+ if exists(select 1 from jsonb_object_keys(translations) k where k not in ('en','es','pt','fr','ar','vi','ko','de','id')) then raise exception 'Unknown translation language';end if;
  translations:=translations||jsonb_build_object('en',jsonb_build_object('introduction',intro,'guidelines',rules));
- foreach lang in array array['en','es','pt','fr','ar','vi','ko','de'] loop
+ foreach lang in array array['en','es','pt','fr','ar','vi','ko','de','id'] loop
   translation:=translations->lang;
   if translation is not null then
    if jsonb_typeof(translation)<>'object' or jsonb_typeof(translation->'introduction') is distinct from 'string' or jsonb_typeof(translation->'guidelines') is distinct from 'string' or length(translation->>'introduction')>2000 or length(translation->>'guidelines')>12000 then raise exception 'Invalid translation';end if;
    translations:=jsonb_set(translations,array[lang],jsonb_build_object('introduction',trim(translation->>'introduction'),'guidelines',trim(translation->>'guidelines')));
   end if;
-  if publish and (coalesce(trim(translation->>'introduction'),'')='' or coalesce(trim(translation->>'guidelines'),'')='') then raise exception 'Complete all eight translations before publishing';end if;
+  if publish and (lang<>'id' or home='NvSP') and (coalesce(trim(translation->>'introduction'),'')='' or coalesce(trim(translation->>'guidelines'),'')='') then raise exception 'Complete all required translations before publishing';end if;
  end loop;
  expected:=(args->>'revision')::bigint;
  if expected is null or expected<0 then raise exception 'Refresh the guidelines before saving';end if;
