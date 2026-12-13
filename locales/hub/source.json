@@ -16892,6 +16892,18 @@
   "Time since last award": [
     "train-ledger.mjs"
   ],
+  "Shared poster": [
+    "train-promo-export.mjs"
+  ],
+  "Poster language": [
+    "train-promo-export.mjs"
+  ],
+  "Custom notes stay in their original language.": [
+    "train-promo-export.mjs"
+  ],
+  "Export all languages": [
+    "train-promo-export.mjs"
+  ],
   "Use suggested reason": [
     "train-dashboard.js"
   ],

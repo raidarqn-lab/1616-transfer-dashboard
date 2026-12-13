@@ -1,5 +1,5 @@
-import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=brief-1';
-import {awardsPicker,previousStars,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=reasons-1';
+import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=meteor-1';
+import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=meteor-1';
 import {saveTrainSetting,settingsAvailable} from './train-settings.mjs?v=1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
 import {inLeadershipRotation,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
@@ -10,7 +10,7 @@ import {buildTrainMessage,departureFor} from './train-messages.mjs?v=times-1';
 import {renderTrainHistory} from './train-history.js?v=portal-theme-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=1';
 import {createTrainTour} from './train-tour.mjs?v=ledger-1';
-import {openTrainPromo} from './train-promo-export.mjs?v=zh-1';
+
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 // Decorative icons accompany the visible award names; selection remains text-based.
@@ -39,7 +39,7 @@ export function setupTrains({call,onTabChange}){
  let guide,starRequest,selectedSeat,plannerOpen=false;
  const suggestedNotes=new WeakMap();
  const reasonText=row=>row.selectionSource==='suggested-award'?(window.NovaHubI18n?.t(row.reason)||row.reason):row.reason;
- const loadStars=()=>starRequest??=previousStars(call,week).catch(error=>{starRequest=null;throw error;});
+ const loadStars=()=>starRequest??=previousStandouts(call,week).catch(error=>{starRequest=null;throw error;});
  const root=document.querySelector('[data-section=trains]');if(!root)return;
  const startTab=new URLSearchParams(location.search).get('trainTab');
  let savingSettings=false;
@@ -110,7 +110,7 @@ export function setupTrains({call,onTabChange}){
   const viewAction=button(editing?'Back to schedule':'Edit schedule',()=>{if(editing&&dirty){announce('Save or discard your edits before leaving the planner.',true);return;}editing=!editing;paint();},'train-edit-toggle');
   const viewActions=e('div',null,'train-view-actions'),promo=button('Export week image',async()=>{
    if(promo.disabled)return;promo.disabled=true;promo.setAttribute('aria-busy','true');
-   try{await openTrainPromo({week,published:data.published,players:data.players},{language:window.NovaHubI18n?.language||'en',translate:value=>window.NovaHubI18n?.t(value)||value,opener:promo});}
+   try{const {openTrainPromo}=await import('./train-promo-export.mjs?v=night-1');await openTrainPromo({week,published:data.published,players:data.players},{language:window.NovaHubI18n?.language||'en',opener:promo});}
    catch(error){announce(error.message,true);}finally{promo.disabled=!data.published;promo.removeAttribute('aria-busy');}
   },'train-export-week');promo.disabled=!data.published;promo.title=data.published?'Preview both published trains as a PNG.':'Publish this week’s schedule before exporting.';
   viewActions.append(promo,viewAction);toolbar.append(toolbarCopy,viewActions);body.append(toolbar);

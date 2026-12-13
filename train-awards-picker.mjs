@@ -30,10 +30,37 @@ export async function previousStars(call,week){
  return {wins,inferred:target.inferred};
 }
 
+// The standings endpoint defaults to the latest event. Resolve older weeks by
+// their own server dates and never match a player using a display name.
+export async function previousMeteorite(call,week){
+ const read=eventDay=>call({action:'player-search',operation:'meteorite',eventDay});
+ const start=shift(week,-7),first=await read(start),best=new Map();
+ if(!first?.allowed||!Array.isArray(first.dates))return best;
+ const days=[...new Set(first.dates.filter(day=>day>=start&&day<week))];
+ const boards=await Promise.all(days.map(day=>day===start?first:read(day)));
+ for(const [i,board] of boards.entries()){
+  if(!board?.allowed)continue;
+  for(const r of board.results||[]){
+   if(r.date!==days[i]||r.tag!=='NvSP'||String(r.server)!=='1616'||r.board!=='player'||!r.key||
+    !Number.isInteger(r.rank)||r.rank<1||r.rank>100||![1,2].includes(r.round))continue;
+   const prior=best.get(r.key);
+   if(!prior||r.rank<prior.rank||r.rank===prior.rank&&r.date>prior.date)
+    best.set(r.key,{rank:r.rank,round:r.round,date:r.date});
+  }
+ }
+ return best;
+}
+
+export async function previousStandouts(call,week){
+ const [stars,meteorite]=await Promise.all([previousStars(call,week).catch(()=>null),previousMeteorite(call,week).catch(()=>null)]);
+ if(!stars&&!meteorite?.size)return null;
+ return {...stars,wins:stars?.wins||new Map(),starsUnavailable:!stars,meteorite};
+}
+
 export function candidates({players,row,week,rows,history=[],mode,cooldownDays=14,ceremony}){
  const date=shift(week,row.day),end=shift(week,6);
  const roster=new Map(players.map(player=>[player.key,{player,lastRotation:null,last:player.lastTrain<date?player.lastTrain:null,
-  wins:ceremony?.wins.get(player.key)||[],vs:mode==='hold'?saveWeekScore(player,week):score(player.vs),donations:score(player.donations)}]));
+  meteorite:ceremony?.meteorite?.get(player.key),wins:ceremony?.wins.get(player.key)||[],vs:mode==='hold'?saveWeekScore(player,week):score(player.vs),donations:score(player.donations)}]));
  const track=r=>{
   const item=roster.get(r.playerKey);
   if(!item||!awarded(r)||!(completed(r)||r.status==='scheduled'))return;
@@ -64,7 +91,7 @@ export function candidates({players,row,week,rows,history=[],mode,cooldownDays=1
  return list.sort((a,b)=>group(a)-group(b)||byName(a,b));
 }
 
-const views={suggested:'Suggested',stars:'Alliance Stars',vs:'VS',donations:'Alliance Donations',wait:'Longest wait'};
+const views={suggested:'Suggested',stars:'Alliance Stars',meteorite:'Meteorite',vs:'VS',donations:'Alliance Donations',wait:'Longest wait'};
 const pageSize=3;
 
 // Rank only the options for the viewed seat. This never fills a train or changes the draft.
@@ -83,11 +110,17 @@ export function rankSuggestions(items,{row,mode},view='suggested'){
  const winners=pool.filter(x=>x.wins.length).sort((a,b)=>b.wins.length-a.wins.length||byWait(a,b)).map(x=>tagged(x,'stars'));
  if(view==='stars')return winners;
 
- // Keep actual winners first, then alternate the best remaining VS and
- // donation scores. Advance past duplicates even when both rankings match.
- const seen=new Set(winners.map(x=>x.player.key));
+ const meteor=pool.filter(x=>x.meteorite).sort((a,b)=>a.meteorite.rank-b.meteorite.rank||byWait(a,b)).map(x=>tagged(x,'meteorite'));
+ if(view==='meteorite')return meteor;
+ // Interleave the two recognition groups before the usual score suggestions.
+ // Keep the exact previous order on weeks without an eligible Meteorite result.
+ const ranked=[],seen=new Set();
+ for(let i=0;i<Math.max(winners.length,meteor.length);i++){
+  for(const item of [winners[i],meteor[i]])if(item&&!seen.has(item.player.key)){
+   ranked.push(item);seen.add(item.player.key);
+  }
+ }
  const scores=[best('vs').reverse(),best('donations').reverse()];
- const ranked=[...winners];
  while(scores.some(queue=>queue.length)){
   for(const queue of scores){
    while(queue.length&&seen.has(queue.at(-1).player.key))queue.pop();
@@ -168,7 +201,7 @@ export function awardsPicker(args){
    loadStars().then(result=>{
     if(!panel.open)return;
     status.remove();
-    if(!result){note.append(el('span','Stars unavailable'));return;}
+    if(!result||result.starsUnavailable)note.append(el('span','Stars unavailable'));if(!result)return;
     ceremony=result;
     if(result.inferred)note.append(el('span','Week estimated from Alliance Duel standings.'));
     const focus=list.contains(document.activeElement)?[...list.children].indexOf(document.activeElement):-1;
@@ -186,6 +219,7 @@ export function awardsPicker(args){
 // even when the same member appears on multiple pages or in several filters.
 export function suggestionReason(x,mode,week){
  const format=n=>Number(n).toLocaleString('en-US');
+ if(x.metric==='meteorite'&&x.meteorite)return 'Meteorite · #'+x.meteorite.rank+' · Round '+x.meteorite.round+' · '+x.meteorite.date;
  if(x.metric==='rotation')return 'R4 conductor rotation.';
  if(x.metric==='wait'&&x.last)return 'Last Awards train · '+x.last;
  if(x.metric==='stars')return x.wins.map(({title,unit,value})=>{
@@ -227,6 +261,10 @@ function candidateButton(x,row,mode,week,choose,preview=false){
  }else if(!preview&&x.priority)title.append(el('span','Suggested','train-picker-pill'));
  const info=el('div',null,'train-picker-data evidence');
  if(row.day<5&&row.day!==3){
+  if((!preview||x.metric==='meteorite')&&x.meteorite&&[2,4].includes(row.day)){
+   const m=x.meteorite;
+   info.append(el('span','Meteorite'),literal('span','#'+number(m.rank)),el('span',m.round===1?'Round 1':'Round 2'),literal('span',dateText(m.date)));
+  }
   if(!preview||x.metric==='stars')for(const win of x.wins){
    info.append(el('span',win.title),literal('span',(win.unit==='#'?'#':'')+number(win.value)));
    if(win.unit!=='#')info.append(el('span',win.unit));
@@ -267,12 +305,13 @@ export function suggestedAwards(args){
    for(const control of filters.children)control.setAttribute('aria-pressed',String(control.dataset.metric===view));
    const page=ranked.slice(offset,offset+pageSize);
    cards.replaceChildren(...page.map(x=>candidateButton(x,row,mode,week,select,true)));
-   if(!page.length)cards.append(el('small',view==='stars'&&!ceremony?'Stars unavailable':'No results'));
+   if(!page.length)cards.append(el('small',view==='stars'&&(!ceremony||ceremony.starsUnavailable)?'Stars unavailable':'No results'));
    pager.hidden=ranked.length<=pageSize;
    prev.disabled=!offset;next.disabled=offset+pageSize>=ranked.length;
    range.textContent=page.length?number(offset+1)+'–'+number(offset+page.length)+' / '+number(ranked.length):'';
   }
   if(standout)for(const [metric,title] of Object.entries(views)){
+   if(metric==='meteorite'&&!items.some(item=>item.meteorite))continue;
    const control=el('button',title);
    control.type='button';control.dataset.metric=metric;
    control.onclick=()=>{view=metric;offset=0;render();};

@@ -46,3 +46,31 @@ test('game-day labels follow the selected server week, including Sunday preparat
  assert.deepEqual(promo.days.map(day=>day.gameDay),['Radar Day','Building Day','Research Day','Hero Day','Troop Day','Enemy Buster','Preparation Day']);
  assert.equal(promo.days[0].date,'2026-12-28');assert.equal(promo.days[6].date,'2027-01-03');
 });
+
+import {posterArchive} from '../train-promo-export.mjs';
+import {posterLanguages,posterText,memberPoster} from '../night-express.mjs';
+test('all twelve poster variants use the same public names, dates and reasons, with translated event labels',()=>{
+ const week='2026-12-14',rows=[{day:2,slot:1,playerKey:'c',name:'김 王',reason:'Meteorite · #5 · Round 2 · 2026-12-12',award:'Alliance Standout',backupName:'Secret'},
+  {day:0,slot:2,name:'One',playerKey:'1',reason:'Morale and suggestions'},
+  {day:4,slot:1,playerKey:'z',name:'Z',reason:'Coached new members'}];
+ assert.equal(Object.keys(posterLanguages).length,12);
+ for(const lang of Object.keys(posterLanguages)){
+  const promo=buildTrainPromo({week,published:{rows}},lang),view=posterText(promo);
+  assert.deepEqual(view,posterText(memberPoster(week,rows,lang)));
+  assert.equal(view.rows[2][0][0],'김 王');
+  assert.match(view.rows[2][0][1],/#5/);
+  assert.equal(view.rows[4][0][1],'Coached new members');
+  assert.ok(!JSON.stringify(view).includes('Secret'));
+  if(!['shared','en'].includes(lang))assert.doesNotMatch(view.rows[2][0][1],/Meteorite|Round/);
+ }
+});
+test('archive generates each language exactly once and has a zip central directory',async()=>{
+ const names=[];
+ const zip=await posterArchive('2026-12-14',lang=>{names.push(lang);return new Blob(['sample']);});
+ const data=new DataView(await zip.arrayBuffer());
+ assert.deepEqual(names,Object.keys(posterLanguages));
+ assert.equal(data.getUint32(0,true),0x04034b50);
+ assert.equal(data.getUint32(data.byteLength-22,true),0x06054b50);
+ assert.equal(data.getUint16(data.byteLength-12,true),12);
+ assert.equal(data.getUint32(data.getUint32(data.byteLength-6,true),true),0x02014b50);
+});
