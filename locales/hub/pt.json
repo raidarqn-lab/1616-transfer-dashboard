@@ -5095,5 +5095,15 @@
   "Weekly arrows show the difference in overall points since Monday at 00:00 server time. Completed weekly snapshots keep their original scores.": "As setas semanais mostram a diferença nos pontos gerais desde segunda-feira às 00:00 horário do servidor. Os snapshots semanais concluídos mantêm suas pontuações originais.",
   "Weekly donations earn 90% of their weight at 38,500 and full credit at 57,750. Both increases are linear. Weeks overlapping an absence are skipped.": "As doações semanais ganham 90% do seu peso em 38.500 e o crédito total em 57.750. Ambos os aumentos são lineares. As semanas que se sobrepõem a uma ausência são ignoradas.",
   "Weeks to full loyalty": "Semanas para lealdade total",
-  "Weights are relative. The available categories share 97 points automatically.": "Os pesos são relativos. As categorias disponíveis compartilham 97 pontos automaticamente."
+  "Weights are relative. The available categories share 97 points automatically.": "Os pesos são relativos. As categorias disponíveis compartilham 97 pontos automaticamente.",
+  "Progressive Win scoring": "Pontuação progressiva em semanas de vitória",
+  "Win strategy credit rises from zero at 7.2M to full at 21.6M per day. Higher scores earn no extra credit.": "A pontuação diária de estratégia sobe de zero em 7,2 M até o máximo em 21,6 M. Acima disso não há pontos extras.",
+  "Win days earn full strategy credit from 7.2M.": "Nos dias de vitória, a estratégia recebe a pontuação máxima a partir de 7,2 M.",
+  "Neutral Storm baseline": "Base neutra de Storm",
+  "Without a scored Storm event, the player starts at 13 of 22 before weighting. This adds no event or week to their record.": "Sem resultado de Storm, a base é 13 de 22 antes da ponderação. Nenhum evento ou semana é adicionado ao histórico.",
+  "Without a scored Storm event, the other categories share its weight.": "Sem resultado de Storm, seu peso é dividido entre as outras categorias.",
+  "Scoring rules": "Regras de pontuação",
+  "Storm · neutral baseline": "Storm · base neutra",
+  "Available categories share 97 points in proportion to their weights. Recorded zeros count. Excused dates are excluded.": "As categorias disponíveis dividem 97 pontos conforme seus pesos. Zeros registrados contam. Datas com ausência justificada são excluídas.",
+  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "Só os dias planejados contam para a estratégia. Nos dias de economia, a pontuação é máxima de 7,2 a 7,5 M e depois cai até zero em 12 M."
 }
