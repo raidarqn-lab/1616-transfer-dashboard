@@ -962,6 +962,7 @@ window.addEventListener('score-review-filter',event=>{setScoreReviewFilter(!!eve
 
 
 window.addEventListener('nova-search-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,'all');});
+window.addEventListener('nova-penalties-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile({...event.detail.member},'penalties');});
 window.addEventListener('nova-meteorite-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,'meteorite');});
 window.addEventListener('nova-coupon-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,'squads');});
 

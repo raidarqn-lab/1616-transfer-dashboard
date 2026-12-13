@@ -5007,5 +5007,17 @@
   "No rating recorded yet.": "아직 기록된 평가가 없습니다.",
   "Loyalty start": "로열티 시작",
   "Credited days": "적립된 일수",
-  "Live": "라이브"
+  "Live": "라이브",
+  "Find an NvSP player": "NvSP 플레이어 찾기",
+  "Player, leader or reason": "플레이어, 리더 또는 이유",
+  "Filter history": "필터 기록",
+  "All entries": "모든 항목",
+  "Applied by leadership": "리더십에 의해 적용됨",
+  "Recent history": "최근 역사",
+  "Current roster · Last 28 server days · Action times are local": "현재 명단 · 지난 28일의 서버일 · 작업 시간은 현지 기준입니다.",
+  "No players found.": "플레이어를 찾을 수 없습니다.",
+  "No matching entries.": "일치하는 항목이 없습니다.",
+  "Show more": "더 보기",
+  "Applied by": "신청자",
+  "Reversed by": "취소한 사람"
 }

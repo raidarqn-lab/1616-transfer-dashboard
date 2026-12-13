@@ -18,7 +18,7 @@ const automatic={
 export const incidentName=key=>categories[key]||automatic[key];
 
 // In display order. The initial six stay in the same place for every player.
-const shortcuts=[
+export const shortcuts=[
   ['dm','No DM response','M3 5h18v14H3z M3 6l9 7 9-7'],
   ['marker','Missed marker','M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
   ['announcement','Missed notice','M3 9h5l12-5v16L8 15H3z M8 9v6 M5 15l2 6h4l-2-6'],
@@ -60,16 +60,31 @@ function node(tag,label,cls){
 function button(label,cls,action){
   const b=node('button',label,cls);b.type='button';b.onclick=action;return b;
 }
-function symbol(path){
+export function symbol(path){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),shape=document.createElementNS(ns,'path');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
   shape.setAttribute('d',path);svg.append(shape);return svg;
 }
-function formatted(day,year=false){
+export function formatted(day,year=false){
   const format={month:'short',day:'numeric',timeZone:'UTC'};
   if(year)format.year='numeric';
   const time=node('time',new Date(day+'T00:00:00Z').toLocaleDateString(document.documentElement.lang||'en',format));
   time.dateTime=day;return time;
+}
+
+export function appendAttribution(copy,entry){
+  for(const [label,author,stamp] of [['Applied by',entry.recordedBy,entry.recordedAt],['Reversed by',entry.reversedBy,entry.reversedAt]]){
+    if(!author)continue;
+    const line=node('small'),person=node('bdi',author);
+    person.setAttribute('translate','no');
+    line.append(node('span',label),document.createTextNode(' '),person);
+    if(stamp){
+      const when=node('time',new Date(stamp).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}));
+      when.dateTime=stamp;when.title=new Date(stamp).toISOString();
+      line.append(document.createTextNode(' · '),when);
+    }
+    copy.append(line);
+  }
 }
 
 // Scoped to one signed-in profile. The existing ledger enforces both staff
@@ -178,6 +193,7 @@ export function preparePenaltyTab(call,playerKey){
             if(entry.occurrence>1){
               const n=node('small',null,'penalty-repeat');n.append(node('span','Occurrence'),node('b',entry.occurrence));copy.append(n);
             }
+            appendAttribution(copy,entry);
             row.append(formatted(entry.day),copy);
             if(entry.automatic)row.append(node('span','Automatic','penalty-auto'));
             else if(entry.reversed)row.append(node('span','Reversed','penalty-reversed'));
@@ -214,6 +230,7 @@ export function preparePenaltyTab(call,playerKey){
           const data=await action;
           if(data?.allowed===false){deny();return;}
           if(!data?.allowed||!Array.isArray(data.entries))throw Error();
+          if(data.changed)window.dispatchEvent(new Event('nova-penalty-updated'));
           void refreshRating(true);
           if(!active())return;
           drawLedger(data);

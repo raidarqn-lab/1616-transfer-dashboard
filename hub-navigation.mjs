@@ -5,6 +5,7 @@ export const hubNavigation={
  home:['R4 Announcements','<path d="m3 10 13-5v14L3 14Z"/><path d="m6 15 1 6h3l-1-5M20 9l2-1m-2 5h2m-2 4 2 1"/>'],
  records:['All Players','<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/>'],
  roster:['NvSP Roster','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/>'],
+ penalties:['Penalties','<path d="M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6Z M12 7v5 M12 16h.01"/>'],
  responsibilities:['R4 Responsibilities','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/>'],
  recruitment:['Recruitment Waitlist','<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m3-15v6m-3-3h6"/>'],
  meteorite:['Meteorite','<path d="M3 12 14 2l-2 6 9-5-4 9 5-2-8 10a7 7 0 0 1-11-8Z"/><circle cx="9" cy="15" r="3"/>'],

@@ -655,6 +655,7 @@
     "train-history.js"
   ],
   "All categories": [
+    "leadership-penalties.mjs",
     "nova-bounty-review.js",
     "player-penalties.mjs"
   ],
@@ -1839,6 +1840,7 @@
   ],
   "Change player": [
     "alliance-hub.html",
+    "leadership-penalties.mjs",
     "nova-bounty-review.js"
   ],
   "Change portal rank · saves automatically": [
@@ -5804,6 +5806,7 @@
     "alliance-members.mjs",
     "coupon-data.mjs",
     "coupons-dashboard.mjs",
+    "leadership-penalties.mjs",
     "player-penalties.mjs"
   ],
   "Lock a Core seat for ⟦0⟧ in DS Group ⟦1⟧?": [
@@ -6737,6 +6740,7 @@
     "train-history.js"
   ],
   "No changes": [
+    "leadership-penalties.mjs",
     "passport-editor.mjs",
     "player-penalties.mjs"
   ],
@@ -9083,6 +9087,7 @@
   "Refresh": [
     "coupons-dashboard.mjs",
     "event-schedule.js",
+    "leadership-penalties.mjs",
     "member-intake-admin.js",
     "r4-announcements.mjs",
     "r4-responsibilities.mjs",
@@ -10188,6 +10193,7 @@
   ],
   "Saved": [
     "alliance-members.mjs",
+    "leadership-penalties.mjs",
     "nova-bounty-review.js",
     "player-penalties.mjs",
     "squad-history.js",
@@ -10397,6 +10403,7 @@
   ],
   "Saving…": [
     "alliance-members.mjs",
+    "leadership-penalties.mjs",
     "nova-bounty-review.js",
     "passport-editor.mjs",
     "player-penalties.mjs",
@@ -12399,6 +12406,7 @@
   ],
   "Try Again": [
     "alliance-hub.js",
+    "leadership-penalties.mjs",
     "member-absences.mjs",
     "meteorite.mjs",
     "player-penalties.mjs"
@@ -12642,6 +12650,7 @@
     "train-history.js"
   ],
   "Undo": [
+    "leadership-penalties.mjs",
     "nova-bounty-review.js",
     "player-penalties.mjs"
   ],
@@ -15644,6 +15653,7 @@
   ],
   "Server date": [
     "battle-planner.mjs",
+    "leadership-penalties.mjs",
     "meteorite.mjs",
     "player-penalties.mjs"
   ],
@@ -15927,11 +15937,15 @@
     "player-penalties.mjs"
   ],
   "Penalties": [
+    "alliance-hub.html",
+    "hub-navigation.mjs",
+    "leadership-penalties.mjs",
     "nova-bounty-review.js",
     "player-ranking.mjs",
     "roster-avr.mjs"
   ],
   "Reversed": [
+    "leadership-penalties.mjs",
     "player-penalties.mjs"
   ],
   "Meteorite": [
@@ -16016,6 +16030,7 @@
     "player-penalties.mjs"
   ],
   "Automatic": [
+    "leadership-penalties.mjs",
     "player-penalties.mjs"
   ],
   "No DM response": [
@@ -16049,9 +16064,11 @@
     "player-penalties.mjs"
   ],
   "Quick entry": [
+    "leadership-penalties.mjs",
     "player-penalties.mjs"
   ],
   "Fewer categories": [
+    "leadership-penalties.mjs",
     "player-penalties.mjs"
   ],
   "Current deduction": [
@@ -16064,6 +16081,7 @@
     "player-penalties.mjs"
   ],
   "One tap saves immediately. Use Undo to reverse an entry.": [
+    "leadership-penalties.mjs",
     "player-penalties.mjs"
   ],
   "Weekly history": [
@@ -16071,6 +16089,7 @@
     "player-ranking.mjs"
   ],
   "VS, donations and Storm attendance update automatically. Correct automatic entries at the source.": [
+    "leadership-penalties.mjs",
     "player-penalties.mjs"
   ],
   "Choose a valid server date.": [
@@ -16083,9 +16102,11 @@
     "player-penalties.mjs"
   ],
   "Access denied": [
+    "leadership-penalties.mjs",
     "player-penalties.mjs"
   ],
   "Unable to verify penalty history.": [
+    "leadership-penalties.mjs",
     "player-penalties.mjs"
   ],
   "Missing shield": [
@@ -16198,5 +16219,41 @@
   ],
   "Live": [
     "player-ranking.mjs"
+  ],
+  "Find an NvSP player": [
+    "leadership-penalties.mjs"
+  ],
+  "Player, leader or reason": [
+    "leadership-penalties.mjs"
+  ],
+  "Filter history": [
+    "leadership-penalties.mjs"
+  ],
+  "All entries": [
+    "leadership-penalties.mjs"
+  ],
+  "Applied by leadership": [
+    "leadership-penalties.mjs"
+  ],
+  "Recent history": [
+    "leadership-penalties.mjs"
+  ],
+  "Current roster · Last 28 server days · Action times are local": [
+    "leadership-penalties.mjs"
+  ],
+  "No players found.": [
+    "leadership-penalties.mjs"
+  ],
+  "No matching entries.": [
+    "leadership-penalties.mjs"
+  ],
+  "Show more": [
+    "leadership-penalties.mjs"
+  ],
+  "Applied by": [
+    "player-penalties.mjs"
+  ],
+  "Reversed by": [
+    "player-penalties.mjs"
   ]
 }

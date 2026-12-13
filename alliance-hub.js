@@ -63,6 +63,9 @@ const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recr
 deferSection('recruitment','./recruitment-waitlist.mjs?v=hub-search-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
+deferSection('penalties','./leadership-penalties.mjs?v=1',module=>module.setupLeadershipPenalties({call:hubCall,
+ openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','penalties')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-penalties-player-open',{detail:{member}}));}
+}));
 deferSection('meteorite','./meteorite.mjs?v=1',module=>module.setupMeteorite({call:hubCall,
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','meteorite')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-meteorite-player-open',{detail:{member}}));}
 }));
@@ -88,6 +91,8 @@ async function ensureExisting(feature,view=feature,destination=view){
 }
 startHubClocks();
 const sections=[...document.querySelectorAll('.hub-section')];
+const penaltyLink=document.querySelector('[data-hub-view="penalties"]');
+penaltyLink.hidden=true;
 const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...options,fromSidebar:true}),()=>{
  if(!document.body.classList.contains('hub-collapsed'))return false;
  $('hub-collapse').click();
@@ -170,6 +175,7 @@ async function show(view,options={}){
  measureList(view,request);
  const changed=activeView!==view;
  if(activeView&&changed)positions.set(activeView,window.scrollY);
+ if(changed&&activeView==='penalties')window.dispatchEvent(new Event('nova-penalties-close'));
  activeView=view;
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  sidebar.select(view,options.tab);
@@ -235,6 +241,7 @@ async function show(view,options={}){
  if(view==='contributions')window.dispatchEvent(new Event('nova-contributions-open'));
  if(view==='review')window.dispatchEvent(new Event('nova-review-open'));
  if(view==='winwin')window.dispatchEvent(new CustomEvent('nova-winwin-open',{detail:{pairs}}));
+ if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='meteorite')window.dispatchEvent(new Event('nova-meteorite-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains')window.dispatchEvent(new CustomEvent('nova-trains-open',{detail:{tab:options.tab,guide:options.guide}}));
@@ -331,7 +338,7 @@ async function enableSearch(open=false){
  const trigger=$('hub-search');
  trigger.disabled=true;
  try{
-  const {setupHubSearch}=await import('./hub-search.mjs?v=1');
+  const {setupHubSearch}=await import('./hub-search.mjs?v=penalties-1');
   setupHubSearch({uid:user.uid||user.email,searchPlayers:query=>hubCall({action:'player-search',query}),
   prepareRecord:()=>existingFeatures.get('records')(),
   events:async()=>scheduledEvents(await readContent()).filter(item=>item.status==='published')});
@@ -343,6 +350,12 @@ async function enableSearch(open=false){
  }
 }
 (async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
+ // Only check visibility here. The ledger is loaded on demand and independently authorized.
+ hubCall({action:'player-search',operation:'avr-history',leadership:true,accessOnly:true})
+  .then(data=>{
+   penaltyLink.hidden=data?.allowed!==true;
+   if(!penaltyLink.hidden)window.dispatchEvent(new Event('nova-navigation-updated'));
+  }).catch(()=>{});
  show(location.hash.slice(1)||'home');
  void enableSearch();}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
 
