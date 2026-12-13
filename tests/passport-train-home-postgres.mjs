@@ -39,8 +39,37 @@ try{
  assert.deepEqual(result.donations[0],{name:'User 7',rank:1,score:35000});
  assert.deepEqual(result.meteorite,[{rank:7,score:'1.20M',round:2,date:'2026-12-12',name:'Star'}]);
  assert.deepEqual(await read("passport_weekly('2026-12-21')"),{week:'2026-12-14',vs:[],donations:[],meteorite:[]});
+ const rounds=await readFile(new URL('../supabase/migrations/20261213072346_passport_train_meteorite_rounds.sql',import.meta.url),'utf8');
+ await db.exec(rounds);await db.exec(rounds);
+ const {meteoriteRounds,...compatible}=await read("passport_weekly('2026-12-14')");
+ assert.deepEqual(compatible,result);
+ assert.deepEqual(meteoriteRounds,[
+  {rank:23,score:'875K',round:1,date:'2026-12-12',name:'Star'},
+  {rank:7,score:'1.20M',round:2,date:'2026-12-12',name:'Star'}
+ ]);
+ assert.deepEqual((await read("passport_weekly('2026-12-21')")).meteoriteRounds,[]);
+ await db.exec(`create table nova_evidence_private.pvp_workspace(alliance text,players jsonb,events jsonb)`);
+ const event={mode:'desert',date:'2026-12-18',status:'planning',times:{A:'23:00',B:'09:00'},
+  registrations:{x:'A',y:null,z:'B',removed:'B'},out:['x'],absences:{removed:{kind:'withdrew'}},notes:'private'};
+ const canyon={...event,mode:'canyon',date:'2026-12-10',status:'done'};
+ const players={x:{name:'Jade'},y:{name:'Luna'},z:{name:'Sky'},removed:{name:'Gone'}};
+ const events={event,old:{...event,date:'2026-12-11',status:'done'},invalid:{...event,excluded:true,date:'2026-12-16'},
+  a:{...canyon,teamIds:['A'],registrations:{x:null}},b:{...canyon,teamIds:['B'],registrations:{y:'B'}}};
+ await db.query("insert into nova_evidence_private.pvp_workspace values ('NvSP',$1,$2)",[JSON.stringify(players),JSON.stringify(events)]);
+ const stormMigration=await readFile(new URL('../supabase/migrations/20261213072550_passport_storm_registrations.sql',import.meta.url),'utf8');
+ await db.exec(stormMigration);await db.exec(stormMigration);
+ const {storms,...unchanged}=await read("passport_weekly('2026-12-14')");
+ assert.deepEqual(unchanged,{...result,meteoriteRounds});
+ assert.equal(storms.length,4);
+ assert.deepEqual(storms[0],{mode:'canyon',date:'2026-12-10',finished:true,team:'A',time:'23:00',signups:[{name:'Jade',flexible:false}]});
+ assert.deepEqual(storms[1].signups,[{name:'Luna',flexible:false}]);
+ assert.deepEqual(storms[2].signups,[{name:'Jade',flexible:false},{name:'Luna',flexible:true}]);
+ assert.deepEqual(storms[3].signups,[{name:'Luna',flexible:true},{name:'Sky',flexible:false}]);
+ assert.ok(!JSON.stringify(storms).includes('private'));
+ assert.deepEqual((await read("passport_weekly('2027-01-02')")).storms,[]);
  assert.ok(!JSON.stringify(result).includes('secret'));
  await db.exec('grant usage on schema nova_evidence_private to authenticated; set role authenticated');
  await assert.rejects(read("passport_weekly('2026-12-14')"),/permission denied/);
+ await assert.rejects(read("passport_storms('2026-12-14')"),/permission denied/);
  console.log('PASS weekly member standings, authorization, dates, ties and Meteorite scope');
 }finally{await db.close()}
