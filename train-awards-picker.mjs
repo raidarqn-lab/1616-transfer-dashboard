@@ -1,4 +1,5 @@
 import {saveWeekScore,inLeadershipRotation} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {stars} from './alliance-stars.mjs?v=1';
 
 const shift=(date,n)=>new Date(Date.parse(date+'T00:00Z')+n*86400000).toISOString().slice(0,10);
@@ -31,7 +32,7 @@ export async function previousStars(call,week){
 
 export function candidates({players,row,week,rows,history=[],mode,cooldownDays=14,ceremony}){
  const date=shift(week,row.day),end=shift(week,6);
- const roster=new Map(players.map(player=>[player.key,{player,last:player.lastTrain<date?player.lastTrain:null,
+ const roster=new Map(players.map(player=>[player.key,{player,lastRotation:null,last:player.lastTrain<date?player.lastTrain:null,
   wins:ceremony?.wins.get(player.key)||[],vs:mode==='hold'?saveWeekScore(player,week):score(player.vs),donations:score(player.donations)}]));
  const track=r=>{
   const item=roster.get(r.playerKey);
@@ -41,7 +42,14 @@ export function candidates({players,row,week,rows,history=[],mode,cooldownDays=1
   if(delta>0&&delta<cooldownDays&&(!item.until||item.until<shift(r.date,cooldownDays)))item.until=shift(r.date,cooldownDays);
   if(delta<0&&-delta<cooldownDays&&(!item.future||item.future>r.date))item.future=r.date;
  };
- for(const r of history)if(r.date<week||r.date>end)track(r);
+ for(const r of history){
+  // A published turn earlier in this week counts too. Draft reservations never do.
+  if(Number(r.slot)===2){
+   const item=roster.get(r.playerKey);
+   if(item&&completed(r)&&r.date<date&&r.trainType!=='purchased'&&!isGoldenHammer(r)
+    &&(!item.lastRotation||item.lastRotation<r.date))item.lastRotation=r.date;
+  }else if(r.date<week||r.date>end)track(r);
+ }
  for(const r of rows){
   if(!awarded(r)||r.day===row.day||!roster.has(r.playerKey))continue;
   roster.get(r.playerKey).assigned=shift(week,r.day);
@@ -92,7 +100,24 @@ export function rankSuggestions(items,{row,mode},view='suggested'){
 
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const literal=(tag,text,cls)=>{const n=el(tag,text,cls);n.translate=false;return n;};
-const dateText=d=>new Intl.DateTimeFormat(document.documentElement.lang||'en',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(d+'T00:00Z'));
+let dateFormatter,formatterLanguage;
+function dateText(d){
+ const language=document.documentElement.lang||'en';
+ if(language!==formatterLanguage){
+  dateFormatter=new Intl.DateTimeFormat(language,{dateStyle:'medium',timeZone:'UTC'});
+  formatterLanguage=language;
+ }
+ return dateFormatter.format(new Date(d+'T00:00Z'));
+}
+function turnDate(date){
+ if(!date)return el('span','No record');
+ const time=literal('time',dateText(date));
+ time.dateTime=date;
+ return time;
+}
+export function refreshTurnDates(root){
+ for(const time of root.querySelectorAll('.train-picker-turns time'))time.textContent=dateText(time.dateTime);
+}
 const number=n=>Number(n).toLocaleString(document.documentElement.lang||'en');
 
 export function awardsPicker(args){
@@ -160,13 +185,19 @@ export function awardsPicker(args){
 function candidateButton(x,row,mode,choose,preview=false){
  const b=el('button',null,'train-candidate');b.dataset.key=x.player.key;b.type='button';b.onclick=()=>choose(x.player.key);
  b.setAttribute('aria-pressed',String(x.player.key===row.playerKey));
- const title=el('div'),last=el('div',null,'train-picker-data');
+ const title=el('div'),turns=el('div',null,'train-picker-data train-picker-turns');
  title.append(literal('strong',x.player.name));
- last.append(el('span','Last Awards train'),x.last?literal('span',dateText(x.last)):el('span','No record'));
- b.append(title,last);
+ for(const [label,date] of [['Last Awards train',x.last],['Last Rotation train',x.lastRotation]]){
+  const turn=el('span');
+  turn.append(el('span',label),turnDate(date));
+  turns.append(turn);
+ }
+ b.append(title,turns);
  if(x.until||x.assigned||x.future){
   title.append(el('span',x.until?'On cooldown':'Already assigned','train-picker-pill blocked'));
-  last.append(el('span',x.until?'Eligible from':'Scheduled'),literal('span',dateText(x.until||x.assigned||x.future)));
+  const availability=el('div',null,'train-picker-data');
+  b.append(availability);
+  availability.append(el('span',x.until?'Eligible from':'Scheduled'),literal('span',dateText(x.until||x.assigned||x.future)));
  }else if(!preview&&x.priority)title.append(el('span','Suggested','train-picker-pill'));
  const info=el('div',null,'train-picker-data evidence');
  if(row.day<5&&row.day!==3){
