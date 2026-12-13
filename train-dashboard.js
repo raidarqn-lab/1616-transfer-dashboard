@@ -324,8 +324,9 @@ export function setupTrains({call,onTabChange}){
     for(const row of draft.rows.filter(r=>r.day===day)){
      const cell=e('td'),name=e('strong',playerName(row.playerKey,row.name));
      if(row.playerKey)name.translate=false;
-     cell.append(name,vipField(row,data.players||[],key=>{
-      if(setDraftVip(draft.rows,row,key,data.players||[])){
+     const originalSeat={...row};
+     cell.append(name,vipField(originalSeat,data.players||[],key=>{
+      if(setDraftVip(draft.rows,originalSeat,key,data.players||[])){
        lastEdited=trainKey(row);changed();
       }
      }));

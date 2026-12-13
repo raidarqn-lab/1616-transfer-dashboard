@@ -5,10 +5,11 @@ export function setDraftVip(rows,seat,key,players){
  const row=rows.find(item=>trainKey(item)===trainKey(seat));
  if(!row)throw Error('Unknown train assignment');
  const player=players.find(item=>item.key===key);
- if(key&&!player&&key!==row.vipPlayerKey)throw Error('Choose a valid VIP');
+ // A historical VIP can be restored while the review dialog is still open.
+ if(key&&!player&&key!==seat.vipPlayerKey)throw Error('Choose a valid VIP');
  if(key===(row.vipPlayerKey??''))return false;
  row.vipPlayerKey=key;
- row.vipName=player?.name??null;
+ row.vipName=key?(player?.name??seat.vipName??null):null;
  return true;
 }
 

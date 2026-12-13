@@ -85,9 +85,11 @@ test('preview and review change only the requested day and VIP slot in the priva
 test('editing a VIP leaves the imported assignment and all other seats intact',()=>{
  const rows=normalizeTrainRows([{day:0,playerKey:'conductor',vipPlayerKey:'legacy',vipName:'Former member',reason:'Imported'}]);
  const before=structuredClone(rows);
- assert.equal(setDraftVip(rows,{day:0},'legacy',[]),false);
+ assert.equal(setDraftVip(rows,before[0],'legacy',[]),false);
  assert.deepEqual(rows,before);
  assert.ok(setDraftVip(rows,{day:0},'current',[{key:'current',name:'Member'}]));
  assert.deepEqual(rows.slice(1),before.slice(1));
  assert.equal(rows[0].reason,'Imported');assert.equal(rows[0].playerKey,'conductor');
+ assert.ok(setDraftVip(rows,before[0],'legacy',[]));
+ assert.deepEqual(rows,before);
 });
