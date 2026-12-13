@@ -93,13 +93,13 @@ export function setupRankings({call,openPlayer}){
     const refresh=button('Refresh',()=>load(true));
     const status=el('div',null,'av-status');status.setAttribute('role','status');
     title.append(el('small','NvSP · R4 / R5'),el('h2','AVR Rankings'));
-    head.append(title,button('How AVR works',()=>showRatingGuide(el)),refresh);
+    head.append(title,button('How AVR works',showRatingGuide),refresh);
     search.type='search';search.placeholder='Find an NvSP player';search.autocomplete='off';search.setAttribute('aria-label',search.placeholder);
     tools.append(search,order,filter);
     column.append(tools,list,el('small','* Fewer than three recorded weeks. Weekly change is for overall AVR.'));
     const prompt=el('div','Select a player to see how their AVR is calculated.','av-placeholder');
     content.append(column,side,prompt);panel.append(head,stats,status,content);root.append(panel);
-    let rows=[],totals,chosen,anchor,request=0,detailRequest=0,compact=panel.clientWidth<900;
+    let rows=[],recentWeight,totals,chosen,anchor,request=0,detailRequest=0,compact=panel.clientWidth<900;
     const active=()=>session?.panel===panel&&!root.hidden;
     const observer=new ResizeObserver(()=>{
       if(!active()||compact===(panel.clientWidth<900))return;
@@ -148,7 +148,9 @@ export function setupRankings({call,openPlayer}){
         const compare=el('div',null,'av-compare');
         const difference=Math.round((rating.overall-totals.average)*10)/10;
         compare.append(el('span','Vs. alliance average'),el('bdi',(difference>0?'+':'')+fmt(difference)));
-        side.append(metrics,compare,el('small','Overall AVR combines 65% recent and 35% lifetime performance.'));
+        const split=el('small');
+        split.append(el('span','Recent'),' '+recentWeight+'% · ',el('span','Lifetime'),' '+(100-recentWeight)+'%');
+        side.append(metrics,compare,split);
         if(rating.weeks<3)side.append(el('small','Fewer than three recorded weeks.'));
       }
       side.append(body,button('Open weekly history',()=>openPlayer(member),'av-history'));
@@ -214,6 +216,7 @@ export function setupRankings({call,openPlayer}){
           if(!force)return load(true);
           throw Error();
         }
+        recentWeight=data.recentWeight??65;
         rows=standings(members,data.ratings);totals=summary(rows);
         stats.hidden=content.hidden=false;drawStats();draw(true);
       }catch{

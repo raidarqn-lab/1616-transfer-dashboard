@@ -63,7 +63,9 @@ const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recr
 deferSection('recruitment','./recruitment-waitlist.mjs?v=hub-search-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
-deferSection('rankings','./leadership-rankings.mjs?v=1',module=>module.setupRankings({call:hubCall,
+deferSection('avr','./avr-policy.mjs?v=1',module=>module.setupAvrPolicy({call:hubCall,back:()=>show('rankings')}));
+window.addEventListener('nova-avr-guide-request',()=>show('avr'));
+deferSection('rankings','./leadership-rankings.mjs?v=2',module=>module.setupRankings({call:hubCall,
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','rankings')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-rankings-player-open',{detail:{member}}));}
 }));
 deferSection('penalties','./leadership-penalties.mjs?v=2',module=>module.setupLeadershipPenalties({call:hubCall,
@@ -94,7 +96,7 @@ async function ensureExisting(feature,view=feature,destination=view){
 }
 startHubClocks();
 const sections=[...document.querySelectorAll('.hub-section')];
-const privateLinks=document.querySelectorAll('[data-hub-view="penalties"],[data-hub-view="rankings"]');
+const privateLinks=document.querySelectorAll('[data-hub-view="penalties"],[data-hub-view="rankings"],[data-hub-view="avr"]');
 for(const link of privateLinks)link.hidden=true;
 const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...options,fromSidebar:true}),()=>{
  if(!document.body.classList.contains('hub-collapsed'))return false;
@@ -178,6 +180,7 @@ async function show(view,options={}){
  measureList(view,request);
  const changed=activeView!==view;
  if(activeView&&changed)positions.set(activeView,window.scrollY);
+ if(changed&&activeView==='avr')window.dispatchEvent(new Event('nova-avr-close'));
  if(changed&&activeView==='rankings')window.dispatchEvent(new Event('nova-rankings-close'));
  if(changed&&activeView==='penalties')window.dispatchEvent(new Event('nova-penalties-close'));
  activeView=view;
@@ -245,6 +248,7 @@ async function show(view,options={}){
  if(view==='contributions')window.dispatchEvent(new Event('nova-contributions-open'));
  if(view==='review')window.dispatchEvent(new Event('nova-review-open'));
  if(view==='winwin')window.dispatchEvent(new CustomEvent('nova-winwin-open',{detail:{pairs}}));
+ if(view==='avr')window.dispatchEvent(new Event('nova-avr-open'));
  if(view==='rankings')window.dispatchEvent(new Event('nova-rankings-open'));
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='meteorite')window.dispatchEvent(new Event('nova-meteorite-open'));

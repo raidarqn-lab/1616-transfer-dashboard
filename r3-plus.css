@@ -64,29 +64,3 @@ body.hub-page #directory-results .member-list-table .avr-score strong{font-size:
 body.hub-page .avr-change{font-size:12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 body.hub-page .avr-change[data-direction=up]{color:var(--portal-success,var(--portal-accent))!important}
 body.hub-page .avr-change[data-direction=down]{color:var(--portal-danger)!important}
-body.hub-page dialog.avr-guide{
- box-sizing:border-box;padding:0 22px 16px;width:min(600px,94vw);max-height:85dvh;overflow:auto;
- border-radius:16px;border:1px solid var(--portal-border);color:var(--portal-text);background:var(--portal-surface);
- box-shadow:0 20px 65px color-mix(in srgb,var(--portal-shadow) 27%,transparent);overscroll-behavior:contain;
-}
-body.hub-page .avr-guide::backdrop{background:var(--portal-backdrop)}
-body.hub-page .avr-guide header{
- display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;
- padding:14px 0;margin-bottom:6px;background:var(--portal-surface);border-bottom:1px solid var(--portal-border)
-}
-body.hub-page .avr-guide h2{font-size:21px;line-height:1.2;margin:0;letter-spacing:normal;color:var(--portal-text)}
-body.hub-page .avr-guide header button{min-width:40px;min-height:40px;font-size:22px}
-body.hub-page .avr-guide dl{display:grid;grid-template-columns:max-content minmax(0,1fr);font-size:14px;line-height:1.5;margin:0}
-body.hub-page .avr-guide :is(dd,dt){margin:0;padding-block:12px;border-bottom:1px solid var(--portal-border);overflow-wrap:anywhere}
-body.hub-page .avr-guide dt{font-weight:700;color:var(--portal-accent);padding-inline-end:16px;direction:ltr;font-size:13px}
-body.hub-page .avr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
-body.hub-page .avr-stats>div{font-size:12px;overflow-wrap:anywhere;background:var(--portal-raised);border-radius:8px;padding:9px}
-body.hub-page .avr-stats b{display:block;font-size:20px}
-@media(max-width:480px){
- body.hub-page dialog.avr-guide{padding-inline:14px}
- body.hub-page .avr-guide dl{display:block}
- body.hub-page .avr-guide dt{border:0;padding-bottom:0}
- body.hub-page .avr-guide dd{padding-top:4px}
-}
-body.hub-page .avr-adjustments{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
-body.hub-page .avr-adjustments b{margin-inline-end:12px;direction:ltr}

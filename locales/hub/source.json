@@ -1578,6 +1578,7 @@
     "alliance-names.mjs"
   ],
   "Back": [
+    "avr-policy.mjs",
     "nova-bounty-review.js",
     "nvsp-roster-refresh.mjs",
     "season-availability.js",
@@ -5805,6 +5806,7 @@
   ],
   "Loading…": [
     "alliance-members.mjs",
+    "avr-policy.mjs",
     "coupon-data.mjs",
     "coupons-dashboard.mjs",
     "leadership-penalties.mjs",
@@ -6742,6 +6744,7 @@
     "train-history.js"
   ],
   "No changes": [
+    "avr-policy.mjs",
     "leadership-penalties.mjs",
     "passport-editor.mjs",
     "player-penalties.mjs"
@@ -8129,6 +8132,7 @@
   ],
   "Player": [
     "alliance-members.mjs",
+    "avr-policy.mjs",
     "coupons-dashboard.mjs",
     "leadership-rankings.mjs",
     "meteorite.mjs",
@@ -8420,6 +8424,7 @@
   ],
   "Previous": [
     "alliance-hub.html",
+    "avr-policy.mjs",
     "event-schedule.js",
     "nova-bounty-review.js",
     "score-week-navigation.mjs",
@@ -8746,6 +8751,7 @@
   ],
   "Rank": [
     "alliance-members.mjs",
+    "avr-policy.mjs",
     "meteorite.mjs",
     "nova-bounty-review.js",
     "nvsp-roster-refresh.mjs",
@@ -9173,6 +9179,7 @@
     "r4-role-links.mjs"
   ],
   "Reload": [
+    "avr-policy.mjs",
     "train-dashboard.js"
   ],
   "Reload Latest Pairings": [
@@ -10410,6 +10417,7 @@
   ],
   "Saving…": [
     "alliance-members.mjs",
+    "avr-policy.mjs",
     "leadership-penalties.mjs",
     "nova-bounty-review.js",
     "passport-editor.mjs",
@@ -12293,6 +12301,7 @@
     "event-schedule.js"
   ],
   "Total hero power": [
+    "avr-policy.mjs",
     "passport-edit-core.mjs",
     "passport-editor.mjs",
     "season-availability.js",
@@ -12414,6 +12423,7 @@
   ],
   "Try Again": [
     "alliance-hub.js",
+    "avr-policy.mjs",
     "leadership-penalties.mjs",
     "leadership-rankings.mjs",
     "member-absences.mjs",
@@ -13331,6 +13341,7 @@
     "player-vs-dashboard.mjs"
   ],
   "Weekly donations": [
+    "avr-policy.mjs",
     "player-reports.js"
   ],
   "Weekly register · Attendance and battle planning": [
@@ -15836,6 +15847,7 @@
   ],
   "Canyon/Desert Storm": [
     "alliance-hub.html",
+    "avr-policy.mjs",
     "hub-navigation.mjs",
     "player-ranking.mjs"
   ],
@@ -15898,43 +15910,10 @@
     "roster-avr.mjs"
   ],
   "Alliance Value Rating": [
-    "roster-avr.mjs"
-  ],
-  "Alliance Value Rating measures contribution to NvSP on a 0–100 scale. Overall combines 65% recent performance and 35% lifetime performance.": [
-    "roster-avr.mjs"
-  ],
-  "Arrows show the change in overall points since Monday at 00:00 server time. A dash means unchanged. No arrow appears without a previous rating.": [
-    "roster-avr.mjs"
-  ],
-  "Earn 40 times the share of recorded Monday–Saturday scores of at least 7.2M. Weekly totals alone cannot establish daily results.": [
-    "roster-avr.mjs"
-  ],
-  "Fewer than three recorded weeks. Missing categories are skipped and the rest share 97 points. Recorded zeros count. Excused dates are skipped. Equal ratings share a rank across the full roster.": [
-    "roster-avr.mjs"
+    "avr-policy.mjs"
   ],
   "How it works": [
     "alliance-members.mjs"
-  ],
-  "Only planned days count. Below 7.2M earns zero. Win earns full credit from 7.2M. Save earns full credit from 7.2M to 7.5M, then declines evenly to zero at 12M.": [
-    "roster-avr.mjs"
-  ],
-  "Recent VS and donations use up to eight recorded weeks each. Weights from newest to oldest are 25, 20, 16, 13, 10, 7, 5 and 4. VS also weights by recorded days. Lifetime includes all eligible records.": [
-    "roster-avr.mjs"
-  ],
-  "Recent uses the last six scored events of each type. Both averages include two neutral results of 13. Missing comparisons get half credit. Benching has no cost.": [
-    "roster-avr.mjs"
-  ],
-  "Storm withdrawals cost 2 and no-shows cost 5. Each repeat of the same kind adds 25% up to 2.5×. The combined deduction is capped at 10.": [
-    "roster-avr.mjs"
-  ],
-  "Weekly donations earn up to 13.5 points at 38,500 and another 1.5 at 57,750. Both increases are linear. Weeks overlapping an absence are excluded.": [
-    "roster-avr.mjs"
-  ],
-  "Meteorite uses the best NvSP rank per event. The bonus falls evenly from 3 for first to 0.5 for 100th. Recent weights the last three finishes 5, 3 and 2. Lifetime averages all finishes. Missing events have no effect.": [
-    "roster-avr.mjs"
-  ],
-  "Deductions decrease gradually to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays. The same rules apply to manual penalties.": [
-    "roster-avr.mjs"
   ],
   "Left war position": [
     "player-penalties.mjs"
@@ -16029,9 +16008,6 @@
   "Late Canyon Storm withdrawal": [
     "player-penalties.mjs"
   ],
-  "Manual penalties start at 2 points each unless listed below. Repeats are counted separately for each category.": [
-    "roster-avr.mjs"
-  ],
   "For example, starting a zombie boss or general you cannot defeat without warning the alliance first.": [
     "player-penalties.mjs"
   ],
@@ -16104,6 +16080,7 @@
     "player-penalties.mjs"
   ],
   "Access denied": [
+    "avr-policy.mjs",
     "leadership-penalties.mjs",
     "leadership-rankings.mjs",
     "player-penalties.mjs"
@@ -16120,21 +16097,6 @@
   ],
   "Missed Canyon Storm signup": [
     "player-penalties.mjs"
-  ],
-  "Each scored event earns 4 points plus 14 × the fraction beaten among the eight closest teammates by power and 4 × the fraction beaten on the whole team. Ties count half.": [
-    "roster-avr.mjs"
-  ],
-  "New drafts compare players by their relative power gaps when planning starts. Squad 1 counts for 75% and total hero power for 25%. Older events and comparisons missing Squad 1 use hero power.": [
-    "roster-avr.mjs"
-  ],
-  "Missing a CS or DS signup starts at one point per event. Trying either team counts, including benching. Only eligible members tracked from planning to completion are assessed. Excused absences are exempt.": [
-    "roster-avr.mjs"
-  ],
-  "Poor hive positioning costs 1 point, a missing shield 3, leaving a war position 5 and ignoring war orders 8.": [
-    "roster-avr.mjs"
-  ],
-  "VS scores and weekly donations count toward both ratings and the penalty timeline starting Monday, December 7, 2026. Earlier records remain in the profile.": [
-    "roster-avr.mjs"
   ],
   "R4 and R3+ can keep a past published turn. Choose another member for a new Rotation train.": [
     "train-dashboard.js"
@@ -16167,43 +16129,43 @@
     "train-promo-export.mjs"
   ],
   "CS and DS deductions fall to 50% after 7 days, 25% after 14, 10% after 30, 5% after 90 and 2% after 180. The last 2% stays.": [
-    "roster-avr.mjs"
+    "avr-policy.mjs"
   ],
   "Manual deductions fall to 60%, 30%, 15% and 5% after 30, 90, 180 and 365 days. The last 5% stays.": [
-    "roster-avr.mjs"
-  ],
-  "Loyalty starts December 12, 2026 for existing members and on the first roster day for later arrivals. Earn up to 3 points over 26 weeks. Time outside NvSP pauses the count.": [
-    "roster-avr.mjs"
-  ],
-  "Current R3+, R4 and R5 members earn 2 points for volunteering. This bonus ends when the role ends. The maximum rating stays at 100.": [
-    "roster-avr.mjs"
+    "avr-policy.mjs"
   ],
   "Ranking": [
     "nova-bounty-review.js"
   ],
   "Win / Save strategy": [
+    "avr-policy.mjs",
     "player-ranking.mjs"
   ],
   "Loyalty": [
     "player-ranking.mjs"
   ],
   "Leadership service": [
+    "avr-policy.mjs",
     "player-ranking.mjs"
   ],
   "Score limit and rounding": [
     "player-ranking.mjs"
   ],
   "Storm no-show": [
+    "avr-policy.mjs",
     "player-ranking.mjs"
   ],
   "Storm withdrawal": [
+    "avr-policy.mjs",
     "player-ranking.mjs"
   ],
   "Recent": [
+    "avr-policy.mjs",
     "leadership-rankings.mjs",
     "player-ranking.mjs"
   ],
   "Lifetime": [
+    "avr-policy.mjs",
     "leadership-rankings.mjs",
     "player-ranking.mjs"
   ],
@@ -16224,6 +16186,7 @@
     "player-ranking.mjs"
   ],
   "Live": [
+    "avr-policy.mjs",
     "player-ranking.mjs"
   ],
   "Find an NvSP player": [
@@ -16266,10 +16229,12 @@
   ],
   "AVR Rankings": [
     "alliance-hub.html",
+    "avr-policy.mjs",
     "hub-navigation.mjs",
     "leadership-rankings.mjs"
   ],
   "Overall": [
+    "avr-policy.mjs",
     "leadership-rankings.mjs"
   ],
   "No previous week": [
@@ -16294,9 +16259,11 @@
     "leadership-rankings.mjs"
   ],
   "Improving": [
+    "avr-policy.mjs",
     "leadership-rankings.mjs"
   ],
   "Declining": [
+    "avr-policy.mjs",
     "leadership-rankings.mjs"
   ],
   "Under three weeks": [
@@ -16306,6 +16273,9 @@
     "leadership-rankings.mjs"
   ],
   "How AVR works": [
+    "alliance-hub.html",
+    "avr-policy.mjs",
+    "hub-navigation.mjs",
     "leadership-rankings.mjs"
   ],
   "* Fewer than three recorded weeks. Weekly change is for overall AVR.": [
@@ -16321,9 +16291,6 @@
     "leadership-rankings.mjs"
   ],
   "Vs. alliance average": [
-    "leadership-rankings.mjs"
-  ],
-  "Overall AVR combines 65% recent and 35% lifetime performance.": [
     "leadership-rankings.mjs"
   ],
   "Fewer than three recorded weeks.": [
@@ -16350,5 +16317,215 @@
   "Tools, rules and events": [
     "alliance-hub.html",
     "hub-search.mjs"
+  ],
+  "AVR combines recent and lifetime performance on a 0–100 scale. Equal scores share a rank. An asterisk means fewer than three recorded weeks.": [
+    "avr-policy.mjs"
+  ],
+  "Approve and publish": [
+    "avr-policy.mjs"
+  ],
+  "Approved by": [
+    "avr-policy.mjs"
+  ],
+  "Approved. Live rankings now use this version.": [
+    "avr-policy.mjs"
+  ],
+  "Available categories share 97 points in proportion to their weights. Missing categories are skipped. Recorded zeros count. Excused dates are excluded.": [
+    "avr-policy.mjs"
+  ],
+  "Bonuses": [
+    "avr-policy.mjs"
+  ],
+  "Could not load AVR settings.": [
+    "avr-policy.mjs"
+  ],
+  "Could not load the preview.": [
+    "avr-policy.mjs"
+  ],
+  "Could not verify the change. Reload to check its status.": [
+    "avr-policy.mjs"
+  ],
+  "Decline proposal": [
+    "avr-policy.mjs"
+  ],
+  "Declined": [
+    "avr-policy.mjs"
+  ],
+  "Declined by": [
+    "avr-policy.mjs"
+  ],
+  "Deductions": [
+    "avr-policy.mjs"
+  ],
+  "Each repeat of the same reason raises its starting cost, up to 2.5 times the original. The total deduction is capped. Reversed penalties do not count.": [
+    "avr-policy.mjs"
+  ],
+  "Edit a value to preview its effect. Only the portal owner can approve a proposal. Leaving this page clears unsent edits.": [
+    "avr-policy.mjs"
+  ],
+  "Extra cost per repeat": [
+    "avr-policy.mjs"
+  ],
+  "I reviewed the impact and approve applying these settings to all current rankings.": [
+    "avr-policy.mjs"
+  ],
+  "Live version": [
+    "avr-policy.mjs"
+  ],
+  "Loyalty starts on December 12, 2026 for existing members and on the first roster day for later arrivals. Time away from NvSP pauses credit. Active R3+, R4 and R5 players receive the leadership bonus.": [
+    "avr-policy.mjs"
+  ],
+  "Manual penalties": [
+    "avr-policy.mjs"
+  ],
+  "Maximum Meteorite bonus": [
+    "avr-policy.mjs"
+  ],
+  "Maximum loyalty bonus": [
+    "avr-policy.mjs"
+  ],
+  "Maximum total deduction": [
+    "avr-policy.mjs"
+  ],
+  "Meteorite counts the best NvSP finish per event in the top 100. First earns the maximum and 100th earns one sixth. Recent finishes use weights of 5, 3 and 2. Missing events have no effect.": [
+    "avr-policy.mjs"
+  ],
+  "Missed Storm signup": [
+    "avr-policy.mjs"
+  ],
+  "No proposals yet.": [
+    "avr-policy.mjs"
+  ],
+  "Only eligible players tracked from planning through completion can miss a signup. Signing up for either team counts. Benching and excused absences carry no deduction.": [
+    "avr-policy.mjs"
+  ],
+  "Only planned days count for strategy. Win days earn full credit from 7.2M. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": [
+    "avr-policy.mjs"
+  ],
+  "Original settings": [
+    "avr-policy.mjs"
+  ],
+  "Overall AVR": [
+    "avr-policy.mjs"
+  ],
+  "Pending approval": [
+    "avr-policy.mjs"
+  ],
+  "Performance weights": [
+    "avr-policy.mjs"
+  ],
+  "Points at full participation": [
+    "avr-policy.mjs"
+  ],
+  "Preview restore": [
+    "avr-policy.mjs"
+  ],
+  "Projected scores and ranks. Changes are relative to the live settings. Positive rank changes mean moving up.": [
+    "avr-policy.mjs"
+  ],
+  "Proposal declined.": [
+    "avr-policy.mjs"
+  ],
+  "Proposals": [
+    "avr-policy.mjs"
+  ],
+  "Propose restore": [
+    "avr-policy.mjs"
+  ],
+  "Proposed changes": [
+    "avr-policy.mjs"
+  ],
+  "Rank changes": [
+    "avr-policy.mjs"
+  ],
+  "Ranking preview": [
+    "avr-policy.mjs"
+  ],
+  "Recent events per mode": [
+    "avr-policy.mjs"
+  ],
+  "Recent share": [
+    "avr-policy.mjs"
+  ],
+  "Reset draft": [
+    "avr-policy.mjs"
+  ],
+  "Restore version": [
+    "avr-policy.mjs"
+  ],
+  "Restoring creates a proposal. Approval saves a new version without deleting history.": [
+    "avr-policy.mjs"
+  ],
+  "Review impact": [
+    "avr-policy.mjs"
+  ],
+  "Review proposal": [
+    "avr-policy.mjs"
+  ],
+  "Scoring guide": [
+    "avr-policy.mjs"
+  ],
+  "Squad 1 share": [
+    "avr-policy.mjs"
+  ],
+  "Storm comparisons": [
+    "avr-policy.mjs"
+  ],
+  "Storm results use a 22-point scale before weighting. Participation earns 4 points, performance against the eight nearest teammates by power earns up to 14 and comparison with the whole team earns up to 4.": [
+    "avr-policy.mjs"
+  ],
+  "Submit for approval": [
+    "avr-policy.mjs"
+  ],
+  "Submitted by": [
+    "avr-policy.mjs"
+  ],
+  "Submitted for approval. Live rankings have not changed.": [
+    "avr-policy.mjs"
+  ],
+  "Superseded": [
+    "avr-policy.mjs"
+  ],
+  "The active version or proposal changed. Reload before continuing.": [
+    "avr-policy.mjs"
+  ],
+  "These maximums assume every category has data. Only available categories share the 97 points.": [
+    "avr-policy.mjs"
+  ],
+  "Ties count half. Squad 1 and total hero power determine comparable players. Older events or missing Squad 1 data use hero power. Both averages include two neutral results of 13.": [
+    "avr-policy.mjs"
+  ],
+  "Try changes": [
+    "avr-policy.mjs"
+  ],
+  "Use whole numbers within the displayed limits.": [
+    "avr-policy.mjs"
+  ],
+  "VS and donations count from December 7, 2026. Recent results use up to eight recorded weeks with weights of 25, 20, 16, 13, 10, 7, 5 and 4. VS also accounts for the number of recorded days.": [
+    "avr-policy.mjs"
+  ],
+  "VS daily minimum": [
+    "avr-policy.mjs"
+  ],
+  "VS rewards the share of recorded Monday–Saturday scores at or above 7.2M. Weekly totals cannot establish daily scores.": [
+    "avr-policy.mjs"
+  ],
+  "Version": [
+    "avr-policy.mjs"
+  ],
+  "Version history": [
+    "avr-policy.mjs"
+  ],
+  "Weekly arrows show the difference in overall points since Monday at 00:00 server time. Completed weekly snapshots keep their original scores.": [
+    "avr-policy.mjs"
+  ],
+  "Weekly donations earn 90% of their weight at 38,500 and full credit at 57,750. Both increases are linear. Weeks overlapping an absence are skipped.": [
+    "avr-policy.mjs"
+  ],
+  "Weeks to full loyalty": [
+    "avr-policy.mjs"
+  ],
+  "Weights are relative. The available categories share 97 points automatically.": [
+    "avr-policy.mjs"
   ]
 }
