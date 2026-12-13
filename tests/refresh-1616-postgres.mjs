@@ -58,5 +58,26 @@ export async function checkRefresh(db){
  assert.equal((await get('101')).mergedInto,301);assert.equal((await get('303')).sourceUid,'103');
  assert.equal((await get('102')).name,"O'Brian");assert.equal((await get('104')).name,'Recent');
  assert.equal((await get('104')).kills,30);assert.equal((await get('104')).alliance,'New');
+ const avatar='https://lastwar-cdn.akamaized.net/img/test.jpg';
+ const single=[{...player('106','Live'),avatarUrl:avatar}];
+ await db.exec(`insert into transfer_private.portal_records values
+ ('players','106',1,'{"id":106,"name":"Live","server":"1616","alliance":"WaE","sourceUid":"106","avatarUrl":"${avatar}","source":"LWServers directory import","aliases":[],"history":[{"text":"source"}]}'),
+ ('players','306',1,'{"id":306,"name":"Older","server":"1616","alliance":"WaE","source":"Transfer team","aliases":["Original"],"notes":"protected","history":[],"transferHistory":[{"fromServer":"1607"}]}');`);
+ const confirmed={key:'306',confirmedName:'Older'};
+ const check=async(link,approval,items=single)=>(await db.exec(prepareSql(items,{'106':link},approval))).at(-1).rows[0].result;
+ assert.throws(()=>normalizeSnapshot([...single,player('108','Other')],{'106':confirmed}));
+ await assert.rejects(check('306'),/Unconfirmed transfer/);
+ await assert.rejects(check({...confirmed,confirmedName:'Another'}),/Review same-server/);
+ await assert.rejects(check(confirmed,'',[{...single[0],alliance:'Other'}]),/Review same-server/);
+ await assert.rejects(check(confirmed,'',[{...single[0],avatarUrl:avatar+'2'}]),/Review same-server/);
+ const onePlan=await check(confirmed);
+ assert.equal(onePlan.duplicatePairs,1);assert.equal(onePlan.photos,1);
+ assert.equal((await get('306')).name,'Older');
+ await check(confirmed,onePlan.digest);
+ const merged=await get('306');
+ assert.equal(merged.avatarUrl,avatar);assert.equal(merged.name,'Live');assert.equal(merged.sourceUid,'106');
+ assert.deepEqual(merged.aliases,['Original','Older']);assert.equal(merged.notes,'protected');
+ assert.equal(merged.previousGameNames[0].name,'Older');assert.equal(merged.transferHistory[0].fromServer,'1607');
+ assert.equal((await get('106')).mergedInto,306);
  console.log('1616 preview, UID merge, transfer evidence, protected links, rollback, score continuity, stale and missing fields passed.');
 }

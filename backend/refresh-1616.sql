@@ -31,7 +31,23 @@ begin
   uid_:=m->>'uid';seen:=to_timestamp((m->>'seen')::bigint);
   select array_agg(key order by key) into ids from lw_records where uid=uid_;
   old_:=null; p:=null;
-  if m ? 'link' then
+  if m ? 'confirmedName' then
+   -- Explicit one-person alias confirmation. Never infer identity from the
+   -- alliance, photos or partial name matches. Keep the transfer record key.
+   target:=m->>'link';
+   select payload into strict p from lw_records where key=target;
+   select payload into strict old_ from lw_records where key=uid_ and uid=uid_;
+   if jsonb_array_length(doc->'batch')<>1 or cardinality(ids)<>1
+    or p->>'source' is distinct from 'Transfer team' or nullif(p->>'sourceUid','') is not null
+    or p->>'server' is distinct from '1616' or old_->>'server' is distinct from '1616'
+    or p->>'name' is distinct from m->>'confirmedName' or old_->>'name' is distinct from m->>'name'
+    or nullif(m->>'tag','') is null or p->>'alliance' is distinct from m->>'tag' or old_->>'alliance' is distinct from m->>'tag'
+    or nullif(m->>'avatarUrl','') is null or old_->>'avatarUrl' is distinct from m->>'avatarUrl'
+    or nullif(p->>'avatarUrl','') is not null or p ? 'memberIntake' or nova_evidence_private.is_current_nvsp(p)
+    or coalesce(old_->'aliases','[]')<>'[]' or old_ ?| array['notes','contact','transferHistory','nickname']
+    then raise exception 'Review same-server identities'; end if;
+   linked:=linked+1;
+  elsif m ? 'link' then
    target:=m->>'link';
    select payload into strict p from lw_records where key=target;
    if nullif(p->>'sourceUid','') is not null or p->>'server' is distinct from '1616'
@@ -62,7 +78,7 @@ begin
     'source','LWServers directory import','name',m->>'name','server','1616','alliance',coalesce(m->>'tag','')));
   if old_ is not null then
    if old_->>'id' is distinct from uid_ or old_->>'sourceUid' is distinct from uid_
-     or old_->>'server'='1616' or old_->>'source' is distinct from 'LWServers directory import'
+     or (old_->>'server'='1616' and not (m ? 'confirmedName')) or old_->>'source' is distinct from 'LWServers directory import'
      or target=uid_ or old_ ? 'memberIntake' or p->>'id' is distinct from target
      then raise exception 'Review duplicate %',uid_;end if;
    merges:=array_append(merges,uid_);
@@ -104,6 +120,19 @@ begin
    end if;
    if nullif(m->>'tag','') is not null and lower(m->>'tag') is distinct from lower(q->>'alliance') then
     patch:=patch||jsonb_build_object('alliance',m->>'tag');moved:=moved+1;
+   end if;
+  end if;
+  if m ? 'confirmedName' then
+   -- The current directory identity was independently verified. Preserve
+   -- existing transfer details, historic names and aliases, including the old spelling.
+   patch:=jsonb_build_object('name',m->>'name','avatarUrl',m->>'avatarUrl');
+   foreach f in array array['gamePower','power','heroPowerRaw','kills','hqLevel','profession','sourceFetchedAt'] loop
+    if (q->f is null or q->f in ('null','""','0')) and nullif(old_->f,'null') is not null then
+     patch:=patch||jsonb_build_object(f,old_->f);
+    end if;
+   end loop;
+   if not (coalesce(q->'aliases','[]') ? (m->>'confirmedName')) then
+    patch:=patch||jsonb_build_object('aliases',coalesce(q->'aliases','[]')||jsonb_build_array(m->>'confirmedName'));
    end if;
   end if;
   if m ? 'link' or p is null then patch:=patch||jsonb_build_object('sourceUid',uid_);end if;
@@ -162,7 +191,11 @@ begin
   if exists(
    select from lw_records t join transfer_private.portal_records r on r.kind='players' and r.key=t.key
    where not (t.key=any(merges)) and (
-    (t.payload->'allianceRank',t.payload->'notes',t.payload->'aliases')
+    (t.payload->'allianceRank',t.payload->'notes',
+     case when doc#>>'{batch,0,link}'=t.key and (doc#>'{batch,0}') ? 'confirmedName'
+       and not (coalesce(t.payload->'aliases','[]') ? (t.payload->>'name'))
+      then coalesce(t.payload->'aliases','[]')||jsonb_build_array(t.payload->>'name')
+      else t.payload->'aliases' end)
     is distinct from (r.payload->'allianceRank',r.payload->'notes',r.payload->'aliases')
     or (t.payload->'memberIntake' is distinct from r.payload->'memberIntake' and not exists(
      -- The existing shared-stat trigger mirrors only the four game stats
