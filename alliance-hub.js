@@ -63,7 +63,7 @@ const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recr
 deferSection('recruitment','./recruitment-waitlist.mjs?v=privacy-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
-deferSection('avr','./avr-policy.mjs?v=3',module=>module.setupAvrPolicy({call:hubCall,back:()=>show('rankings')}));
+deferSection('avr','./avr-policy.mjs?v=4',module=>module.setupAvrPolicy({call:hubCall,back:()=>show('rankings')}));
 window.addEventListener('nova-avr-guide-request',()=>show('avr'));
 deferSection('rankings','./leadership-rankings.mjs?v=4',module=>module.setupRankings({call:hubCall,
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','rankings')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-rankings-player-open',{detail:{member}}));}

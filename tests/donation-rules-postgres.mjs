@@ -12,17 +12,23 @@ try{
  await db.query('insert into nova_evidence_private.alliance_guidelines select * from jsonb_populate_record(null::nova_evidence_private.alliance_guidelines,$1)',[fixture]);
  const migration=await fs.readFile(new URL('../backend/weekly-donation-rules.sql',import.meta.url),'utf8');
  await db.exec(migration);await db.exec(migration);
+ const weekly=(await fs.readFile(new URL('../supabase/migrations/20261213025642_donation_week_35000.sql',import.meta.url),'utf8')).split('end $avr$;')[1];
+ await db.exec(weekly);await db.exec(weekly);
  const next=(await db.query("select * from nova_evidence_private.alliance_guidelines where alliance='NvSP'")).rows[0];
- assert.equal(next.revision,fixture.revision+1);assert.equal(next.introduction,fixture.introduction);
+ assert.equal(next.revision,fixture.revision+2);assert.equal(next.introduction,fixture.introduction);
  assert.equal(next.published.introduction,fixture.published.introduction);
  for(const [lang,translation]of Object.entries(next.translations)){
-  assert.match(translation.guidelines,/38[,. ]500/);
+  assert.match(translation.guidelines,/35[,. ]000/);
+  for(const body of [translation.guidelines,next.published.translations[lang].guidelines]){
+   assert.match(body,/5[,. ]000 × 7/);
+   assert.doesNotMatch(body,/38[,. ]500|5[,. ]500/);
+  }
   assert.equal(translation.introduction,fixture.translations[lang].introduction);
-  assert.match(next.published.translations[lang].guidelines,/38[,. ]500/);
-  const unrelated=text=>text.split('\n').filter(line=>!/(?:5|38)[,. ]500/.test(line));
+  assert.match(next.published.translations[lang].guidelines,/35[,. ]000/);
+  const unrelated=text=>text.split('\n').filter(line=>!/(?:5[,. ]500|35[,. ]000)/.test(line));
   assert.deepEqual(unrelated(translation.guidelines),unrelated(fixture.translations[lang].guidelines));
  }
- assert.equal((await db.query('select count(*) n from nova_evidence_private.alliance_guidelines_audit')).rows[0].n,1);
+ assert.equal((await db.query('select count(*) n from nova_evidence_private.alliance_guidelines_audit')).rows[0].n,2);
  assert.equal((await db.query('select operation from nova_evidence_private.alliance_guidelines_audit')).rows[0].operation,'publish');
- console.log('PASS: all eight draft and published languages updated; unrelated rules/introductions preserved; one revision and audit on repeat application.');
+ console.log('PASS: all eight draft and published languages updated; unrelated rules/introductions preserved; one revision and audit per policy.');
 }finally{await db.close()}
