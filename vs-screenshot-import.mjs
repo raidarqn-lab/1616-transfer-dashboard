@@ -26,7 +26,7 @@ export function openVsUpload({week,metric="vs",call,upload,onReady}){
  const meter=el('progress');meter.setAttribute('aria-label','Scan video');meter.max=1;meter.hidden=cancel.hidden=true;
  const privacy=el('p','Video stays on this device. Only the images you approve below will upload. Check for private notifications.');
  source.append(privacy,range,actions,meter);
- const warning=el('p','Possible gap in the recording. Check the images or scan a shorter section.');warning.hidden=true;
+ const warning=el('p');warning.hidden=true;warning.setAttribute('role','alert');
  const previews=el('div');previews.className='vs-upload-previews';const feedback=el('p');feedback.setAttribute('role','status');const save=el('button','Upload & Match Players');save.type='submit';save.className='primary';save.disabled=true;
  const foot=el('footer');foot.append(el('p',(metric==='donations'?'NvSP members only.':'Match against NvSP and this week’s imported opponent roster.')+' Clear matches save automatically; only uncertain names or readings need your review. Approved screenshots are filed in your private Google Drive archive.'),save);
  form.append(fields,hint,drop,source,warning,previews,feedback,foot);dialog.append(head,form);let files=[],urls=[],busy=false,reservation=null,done=new Set(),requestId=crypto.randomUUID();
@@ -63,9 +63,13 @@ export function openVsUpload({week,metric="vs",call,upload,onReady}){
   resetFrames();controller=new AbortController();scanning(true);meter.value=0;
   feedback.textContent='Scanning on this device…';
   try{
-   const {scanVideo}=await import('./score-video.mjs?v=scan-1');
+   const {scanVideo}=await import('./score-video.mjs?v=frames-2');
    const result=await scanVideo(clip,{limit:30,start:from.valueAsNumber||0,end:until.value===''?Infinity:until.valueAsNumber,signal:controller.signal,onProgress:p=>meter.value=p});
-   validateScreenshots(result.files);files=result.files;warning.hidden=!result.disconnected;paint();
+   validateScreenshots(result.files);files=result.files;
+   warning.textContent=result.limited?'The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.':
+    result.recovered?'Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.':
+    'Possible gap in the recording. Check the images or scan a shorter section.';
+   warning.hidden=!result.disconnected&&!result.recovered;paint();
   }catch(error){feedback.textContent=controller.signal.aborted?'':error.message;}
   finally{controller=null;scanning(false);}
  };

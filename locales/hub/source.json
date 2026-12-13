@@ -16948,5 +16948,11 @@
   ],
   "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": [
     "train-awards-plan.mjs"
+  ],
+  "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": [
+    "vs-screenshot-import.mjs"
+  ],
+  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": [
+    "vs-screenshot-import.mjs"
   ]
 }

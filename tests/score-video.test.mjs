@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {shiftRows,pickFrames,observeFrame} from '../score-video.mjs';
+import {shiftRows,pickFrames,observeFrame,recoverScreens,screenSample} from '../score-video.mjs';
 import {coverage,checkScoreOrder} from '../score-coverage.mjs';
 import {completeSlots,detectLeaderboardBands,reconcileCells,parseLeaderboardTsv} from '../nova-bounty-ocr.js';
 import {portalRoster} from '../vs-import-core.mjs';
@@ -78,4 +78,50 @@ test('an OCR fragment or weak medal reading cannot claim a numeric position',()=
  const tsv=['level page_num block_num par_num line_num word_num left top width height conf text','5 1 1 1 1 1 50 2 20 10 91 R4','5 1 1 1 2 1 50 12 20 10 36 1','5 1 1 1 3 1 50 22 20 10 90 6'].join('\n').replaceAll(' ','\t');
  const rows=parseLeaderboardTsv(tsv,{width:1000,height:30,bands:[0,10,20].map(top=>({top,bottom:top+10})),strictRanks:true});
  assert.deepEqual(rows.map(r=>r.rank),[0,0,6]);
+});
+
+const screen=(time,value,detected=false,sharpness=100)=>({
+ time,pixels:new Uint8Array(100).fill(value),detected,sharpness
+});
+test('recover a missed page between recognized pages and prefer the sharpest pause',()=>{
+ const frames=[{time:0},{time:4}];
+ const result=recoverScreens([screen(0,10,true),screen(1,12,true),screen(2,70),
+  screen(3,72,false,300),screen(4,160,true),screen(5,10)],frames);
+ assert.deepEqual(result.frames.map(f=>f.time),[0,3,4]);
+ assert.ok(result.recovered);assert.equal(result.limited,false);
+});
+test('recover unrecognized layouts without repeats or empty frames',()=>{
+ const screens=[screen(0,0,false,0),screen(1,50),screen(2,51),screen(3,180),screen(4,50)];
+ assert.deepEqual(recoverScreens(screens,[]).frames,[{time:1},{time:3}]);
+ assert.deepEqual(recoverScreens([],[]),{frames:[],recovered:false});
+ const frame={width:360,height:800,data:new Uint8ClampedArray(360*800*4)};
+ const sample=screenSample(frame,0);
+ assert.equal(sample.sharpness,0);assert.equal(recoverScreens([sample],[]).frames.length,0);
+});
+test('a missed row in an otherwise recognized pause is included without flooding normal scrolls',()=>{
+ const result=recoverScreens([screen(0,30,true),screen(1,70,true),screen(2,120,true),
+  screen(3,121,true),screen(4,175,true)],[{time:0},{time:4}]);
+ assert.deepEqual(result.frames.map(f=>f.time),[0,2,4]);
+});
+test('keep selected evidence at capacity and flag any incomplete coverage',()=>{
+ const frames=[{time:0},{time:2}],screens=[screen(0,20,true),screen(1,90),screen(2,180,true)];
+ const result=recoverScreens(screens,frames,2);
+ assert.ok(result.limited);assert.deepEqual(result.frames,frames);
+});
+test('an overfull recording still offers 30 previews including both ends',()=>{
+ const screens=Array.from({length:100},(_,time)=>({
+  time,sharpness:100,pixels:Uint8Array.from({length:100},(_,i)=>(time>>(i%7)&1)*255)
+ }));
+ for(const frames of [[],screens.map(({time})=>({time}))]){
+  const result=recoverScreens(screens,frames);
+  assert.ok(result.limited);
+  assert.equal(result.frames.length,30);assert.equal(result.frames[0].time,0);
+  assert.equal(result.frames.at(-1).time,99);
+ }
+});
+
+test('a partially recognized screen is retained when multiple rows disappear',()=>{
+ const screens=[7,4,7].map((rowCount,i)=>({...screen(i,10+i*60,true),rowCount}));
+ const result=recoverScreens(screens,[{time:0},{time:2}]);
+ assert.deepEqual(result.frames.map(f=>f.time),[0,1,2]);
 });

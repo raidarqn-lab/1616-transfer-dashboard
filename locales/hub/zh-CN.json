@@ -5219,5 +5219,7 @@
   "Reset to ranks": "按职级重置",
   "Saturday & Sunday · Awards Train": "周六和周日 · 奖励列车",
   "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "默认包括 R4 和 R3+。选中的成员不参加常规列车排队。职级和访问权限不变。",
-  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "管理层轮值优先安排符合条件且距离上次担任奖励列车长时间最久的成员。"
+  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "管理层轮值优先安排符合条件且距离上次担任奖励列车长时间最久的成员。",
+  "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "部分截图是根据屏幕变化选出的。上传前请检查是否有遗漏的行，并移除无关图片。",
+  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "受 30 张图片上限影响，可能会有遗漏。请检查截图或扫描较短的片段。"
 }

@@ -5228,5 +5228,7 @@
   "Reset to ranks": "Đặt lại theo cấp bậc",
   "Saturday & Sunday · Awards Train": "Thứ Bảy và Chủ nhật · Tàu thưởng",
   "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "Mặc định gồm R4 và R3+. Người được chọn rời hàng đợi tàu thường. Cấp bậc và quyền truy cập không đổi.",
-  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "Trong lượt luân phiên lãnh đạo, ưu tiên người đủ điều kiện đã chờ lâu nhất kể từ lần lái tàu thưởng gần nhất."
+  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "Trong lượt luân phiên lãnh đạo, ưu tiên người đủ điều kiện đã chờ lâu nhất kể từ lần lái tàu thưởng gần nhất.",
+  "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "Một số ảnh được chọn dựa trên thay đổi trên màn hình. Hãy kiểm tra các hàng bị thiếu và xóa ảnh không liên quan trước khi tải lên.",
+  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "Giới hạn 30 ảnh có thể khiến một số hàng bị bỏ sót. Kiểm tra ảnh hoặc quét đoạn ngắn hơn."
 }
