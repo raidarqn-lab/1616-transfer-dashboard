@@ -345,7 +345,7 @@ revoke all on function nova_evidence_private.avr_settings(jsonb) from public,ano
 
 -- A one-time suggestion only. Never publish on deployment or resubmit on replay.
 insert into nova_evidence_private.avr_policy(base,settings,proposed_by,proposer)
- select version,settings || '{"siegePass":1,"siegeMiss":1}'::jsonb,'system:zombie-siege','Nova'
+ select version,settings || '{"siegePass":1,"siegeMiss":2}'::jsonb,'system:zombie-siege','Nova'
  from nova_evidence_private.avr_policy where version is not null
  and not (settings ?| array['siegePass','siegeMiss'])
  and not exists(select from nova_evidence_private.avr_policy where proposed_by='system:zombie-siege')

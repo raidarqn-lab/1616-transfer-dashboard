@@ -363,7 +363,7 @@ try{
  assert.equal(suggestions.length,1);
  const z={base:3,settings:suggestions[0].settings,id:suggestions[0].id};
  assert.equal(z.settings.siegePass,1);
- assert.equal(z.settings.siegeMiss,1);
+ assert.equal(z.settings.siegeMiss,2);
  assert.equal((await api('avr-approve',z)).conflict,true);
  assert.deepEqual(await v3('avr-approve',{...z,staffEmail:'helper'}),{allowed:false});
  for(const bad of [0,21,-1,0.5,'2',true,null]){
@@ -391,8 +391,8 @@ try{
  const rated=await calc('2026-12-12');
  assert.equal(rated['3'].parts.recent.siege,1);
  assert.equal(rated['4'].parts.lifetime.siege,0);
- assert.equal(rated['4'].deduction,baseScores['4'].deduction+1);
- assert.equal(rated['5'].deduction,baseScores['5'].deduction+1);
+ assert.equal(rated['4'].deduction,baseScores['4'].deduction+2);
+ assert.equal(rated['5'].deduction,baseScores['5'].deduction+2);
  assert.deepEqual(rated['6'],baseScores['6']);
  assert.equal(rated['4'].entries.filter(x=>x[1]==='siege'&&x[2]===15).length,1);
  const misses=async()=>one("select nova_evidence_private.avr_result('2026-12-12',null,true) v");
@@ -405,7 +405,16 @@ try{
   assert.equal(event.time,'23:00');assert.equal(event.rows[1].excused,true);
  }
  await insertReport('2026-12-11',15,[['5',15]],'a');
- assert.ok((await calc('2026-12-12'))['5'].deduction>2);
+ assert.equal((await calc('2026-12-12'))['5'].deduction,4.47);
+ await insertReport('2026-12-02',0,[['3',0]],'c');
+ for(let i=0;i<7;i++){
+  const date='2026-12-'+String(i+3).padStart(2,'0');
+  await insertReport(date,20,[['3',20]],String(i));
+ }
+ const mixed=(await calc('2026-12-12'))['3'];
+ assert.equal(mixed.parts.recent.siege,1);
+ assert.equal(mixed.parts.lifetime.siege,0.89);
+ assert.equal(mixed.deduction,1.73);
  const restoreZ=(await v3('avr-propose',{base:4,restore:3})).history.find(r=>r.restore===3);
  assert.equal((await v3('avr-approve',{base:4,id:restoreZ.id,settings:restoreZ.settings})).version,5);
  assert.equal((await calc('2026-12-12'))['5'].deduction,baseScores['5'].deduction);
