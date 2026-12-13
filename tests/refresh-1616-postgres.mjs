@@ -3,6 +3,9 @@ import {readFileSync} from 'node:fs';
 import {prepareSql,normalizeSnapshot} from '../backend/refresh-1616.mjs';
 const read=f=>readFileSync(new URL('../backend/'+f,import.meta.url),'utf8');
 export async function checkRefresh(db){
+ const sync=read('../supabase/migrations/20261210233050_passport_shared_player_stats.sql');
+ await db.exec(`create table nova_evidence_private.member_intake_history(player_key text,revision bigint,actor text,data jsonb);
+ ${sync.slice(sync.indexOf('create or replace function nova_evidence_private.shared_passport_stats'),sync.indexOf('-- Extend the deployed validator'))}`);
  const now=Math.floor(Date.now()/1000)-20;
  const player=(uid,name)=>({uid,name,warzone:1616,alliance:'WaE',snapshotStatus:'present',lastConfirmedAt:{seconds:now},level:35,kills:10});
  const rows=[player('101','Updated'),player('102',"O'Brian"),player('103','Transfer'),player('104','Old'),player('105','New')];
@@ -26,6 +29,7 @@ export async function checkRefresh(db){
  ${read('member-intake.sql').match(/create or replace function nova_evidence_private\.is_current_nvsp\(p jsonb\)[\s\S]*?\$\$;/)[0]}
  `);
  await db.exec(read('consolidate-nvsp-duplicates.sql').split('do $$')[0]+'commit;');
+ await db.exec(sync.slice(sync.indexOf('create or replace function nova_evidence_private.sync_passport_player_stats'),sync.indexOf('-- Existing writers')));
  const run=async approval=>(await db.exec(prepareSql(rows,links,approval))).at(-1).rows[0].result;
  const get=async key=>(await db.query("select payload from transfer_private.portal_records where kind='players' and key=$1",[key])).rows[0].payload;
  const plan=await run();
@@ -36,10 +40,19 @@ export async function checkRefresh(db){
  await db.exec('delete from nova_evidence_private.other_links');
  await assert.rejects(run('0'.repeat(32)),/Preview changed/);
  assert.equal((await db.query('select player_key from nova_evidence_private.published_scores')).rows[0].player_key,'101');
+ // An unrelated change to a passport must still abort the whole operation.
+ await db.exec(`create function public.unrelated_edit() returns trigger language plpgsql as $$
+ begin if new.key='301' then new.payload:=jsonb_set(new.payload,'{memberIntake,test}','2');end if;return new;end $$;
+ create trigger unrelated_edit before update on transfer_private.portal_records for each row execute function public.unrelated_edit();`);
+ await assert.rejects(run(plan.digest),/Protected profile/);
+ assert.equal((await get('301')).memberIntake.test,1);
+ await db.exec('drop trigger unrelated_edit on transfer_private.portal_records');
  const result=await run(plan.digest);
  assert.equal(result.applied,true);assert.equal(result.scoresRelinked,1);
  assert.deepEqual((await db.query('select * from nova_evidence_private.published_scores')).rows,[{player_key:'301',score:135}]);
  const kept=await get('301');
+ assert.equal(kept.memberIntake.hqLevel,35);assert.equal(kept.memberIntake.revision,1);
+ assert.equal(kept.memberIntake.kills,10);assert.equal(kept.memberIntake.updatedByRole,'player_record');
  assert.equal(kept.history.length,3);assert.equal(kept.name,'Updated');assert.equal(kept.memberIntake.test,1);
  assert.equal(kept.allianceRank,'R3');assert.equal(kept.alliance,'NvSP');
  assert.equal((await get('101')).mergedInto,301);assert.equal((await get('303')).sourceUid,'103');

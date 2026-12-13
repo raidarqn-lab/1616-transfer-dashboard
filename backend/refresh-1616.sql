@@ -161,9 +161,20 @@ begin
   ) then raise exception 'Expected one active record per UID';end if;
   if exists(
    select from lw_records t join transfer_private.portal_records r on r.kind='players' and r.key=t.key
-   where not (t.key=any(merges)) and
-    (t.payload->'memberIntake',t.payload->'allianceRank',t.payload->'notes',t.payload->'aliases')
-    is distinct from (r.payload->'memberIntake',r.payload->'allianceRank',r.payload->'notes',r.payload->'aliases')
+   where not (t.key=any(merges)) and (
+    (t.payload->'allianceRank',t.payload->'notes',t.payload->'aliases')
+    is distinct from (r.payload->'allianceRank',r.payload->'notes',r.payload->'aliases')
+    or (t.payload->'memberIntake' is distinct from r.payload->'memberIntake' and not exists(
+     -- The existing shared-stat trigger mirrors only the four game stats
+     -- and records a new revision. Require an exact match and its audit row.
+     select from nova_evidence_private.member_intake_history h
+     where h.player_key=t.key and h.actor='player-record'
+      and h.revision=coalesce((t.payload#>>'{memberIntake,revision}')::bigint,0)+1
+      and h.data=r.payload->'memberIntake'
+      and h.data=(t.payload->'memberIntake')||nova_evidence_private.shared_passport_stats(r.payload)||
+       jsonb_build_object('revision',h.revision,'updatedByRole','player_record','updatedAt',h.data->'updatedAt')
+    ))
+   )
   ) then raise exception 'Protected profile fields changed';end if;
  end if;
  summary:=jsonb_build_object('applied',applying,'digest',md5(plan),'batch',tx,'written',count_,'created',added,'linked',linked,
