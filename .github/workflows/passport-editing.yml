@@ -47,6 +47,7 @@ jobs:
           node tests/hub-current-roster-index-postgres.mjs
           node tests/member-bases-postgres.mjs
           node tests/member-intake-postgres.mjs
+          node tests/passport-indonesian-postgres.mjs
           node tests/nvsp-roster-refresh-postgres.mjs
           node tests/r4-responsibilities-postgres.mjs
       - name: Check generated runtime and whitespace

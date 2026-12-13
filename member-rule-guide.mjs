@@ -1,5 +1,5 @@
 // The same published document is read by the portal and the member Passport.
-const languages={en:'English',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',vi:'Tiếng Việt',ko:'한국어',ar:'العربية'};
+const languages={en:'English',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어',ar:'العربية'};
 const element=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 function inline(node,text){text.split('**').forEach((part,i)=>node.append(element(i%2?'strong':'span',part)));}
 export function renderMemberGuide(root,text){
@@ -15,7 +15,7 @@ export function renderMemberGuide(root,text){
 export function mountMemberRuleGuide(root,{cooldownDays,guide}){
  const section=element('section'),controls=element('div'),language=element('select'),topic=element('select'),content=element('div'),status=element('p');
  section.className='train-member-guide';controls.className='train-message-controls';
- section.append(element('h2','Member rules'),element('p','This published guide is shared with the Passport. Updates appear for members automatically in all eight languages.'),controls,status,content);root.append(section);
+ section.append(element('h2','Member rules'),element('p','This guide is shared with the Passport. Members receive updates automatically.'),controls,status,content);root.append(section);
  for(const [value,label] of Object.entries(languages)){const option=element('option',label);option.value=value;language.append(option);}
  for(const [value,label] of [['train','Train rules'],['pvp','DS / CS rules']]){const option=element('option',label);option.value=value;topic.append(option);}
  language.setAttribute('aria-label','Guide language');topic.setAttribute('aria-label','Member guide');controls.append(topic,language);status.setAttribute('role','status');

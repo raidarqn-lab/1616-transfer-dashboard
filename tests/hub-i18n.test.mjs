@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {HUB_LANGUAGES,preferredLanguage,createTranslator,validateCatalog} from '../hub-i18n-core.mjs';
 import {PASSPORT_LANGUAGES} from '../passport-edit-core.mjs';
 import {filterResponsibilities} from '../r4-activities.mjs';
-test('hub offers every application and passport language',()=>{
+test('Passport preferences include every hub language plus Indonesian',()=>{
  assert.deepEqual(Object.keys(HUB_LANGUAGES).sort(),['ar','de','en','es','fr','ko','pt','vi']);
- assert.deepEqual(Object.keys(HUB_LANGUAGES).sort(),Object.keys(PASSPORT_LANGUAGES).sort());
+ assert.deepEqual([...Object.keys(HUB_LANGUAGES),'id'].sort(),Object.keys(PASSPORT_LANGUAGES).sort());
+ assert.equal(PASSPORT_LANGUAGES.id,'Bahasa Indonesia');
 });
 test('explicit selection wins, browser variants resolve, unsupported values fall back safely',()=>{
  assert.equal(preferredLanguage('ar',['fr-FR']),'ar');assert.equal(preferredLanguage(null,['zh','pt_BR']),'pt');assert.equal(preferredLanguage('unknown',['de-DE']),'de');assert.equal(preferredLanguage(null,['zh']),'en');

@@ -670,7 +670,7 @@
   "All detected rows are matched. Clear roster matches are accepted automatically; use All Rows to inspect them.": [
     "nova-bounty-review.js"
   ],
-  "All eight languages are ready to publish.": [
+  "All required languages are ready to publish.": [
     "alliance-guidelines.js"
   ],
   "All event types": [
@@ -2534,7 +2534,7 @@
   "Comparison uses both full rosters. Switch to a roster tab to see your player search.": [
     "vs-comparison.mjs"
   ],
-  "Complete all eight translations before publishing. You can save a draft now.": [
+  "Complete the required translations before publishing. You can save a draft now.": [
     "alliance-guidelines.js"
   ],
   "Complete before publishing:": [
@@ -3640,7 +3640,7 @@
   "Draft for leadership review": [
     "r4-responsibilities.mjs"
   ],
-  "Draft only. Complete all eight languages before publishing.": [
+  "Draft only. Complete the required translations before publishing.": [
     "alliance-guidelines.js"
   ],
   "Draft responsibilities · Review duties and assign leads before saving.": [
@@ -5120,7 +5120,7 @@
   "Introduce communication channels and event contacts.": [
     "deployment/r4-point-form.json"
   ],
-  "Introduce your alliance and explain the rules incoming players must follow. Published rules automatically appear in the member Passport and on the shareable rules page, in all eight languages. Drafts remain private.": [
+  "Introduce your alliance and explain the rules for new players. Published rules appear automatically in the Passport and on the shareable rules page. Drafts stay private.": [
     "alliance-guidelines.js"
   ],
   "Invalid aliases.": [
@@ -8623,7 +8623,7 @@
   "Published content is available on the shareable rules page. Draft edits remain private until you publish.": [
     "alliance-guidelines.js"
   ],
-  "Published in all eight languages. Applicants and Passport members automatically see their selected language.": [
+  "Rules published. Members can read them in their selected language.": [
     "alliance-guidelines.js"
   ],
   "Published schedule": [
@@ -12148,7 +12148,7 @@
   "This player’s submissions only. Scores recorded in someone else’s screenshots appear under the relevant activity tab.": [
     "nova-bounty-review.js"
   ],
-  "This published guide is shared with the Passport. Updates appear for members automatically in all eight languages.": [
+  "This guide is shared with the Passport. Members receive updates automatically.": [
     "member-rule-guide.mjs"
   ],
   "This record is archived or merged. Open the records below to locate its active record; this import will not reactivate an archived copy.": [

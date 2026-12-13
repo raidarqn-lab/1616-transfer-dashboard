@@ -146,7 +146,7 @@ begin
   return '{"ok":true}';
  elsif action<>'member-intake-save' then return '{"error":"invalid_action"}';end if;
  d:=args->'data';squads:=d->'squads';
- if d ? 'preferredLanguage' and coalesce(d->>'preferredLanguage','') not in ('en','ar','fr','de','es','pt','ko','vi') then return '{"error":"invalid_details"}';end if;
+ if d ? 'preferredLanguage' and coalesce(d->>'preferredLanguage','') not in ('en','ar','fr','de','es','pt','ko','vi','id') then return '{"error":"invalid_details"}';end if;
  if jsonb_typeof(d) is distinct from 'object' or jsonb_typeof(squads) is distinct from 'array' or jsonb_array_length(squads)<>4
   or jsonb_typeof(d->'totalHeroPower') is distinct from 'number' or (d->>'totalHeroPower') !~ '^[0-9]{1,12}$' or (d->>'totalHeroPower')::numeric<=0 or jsonb_typeof(d->'winWinUnlocked') is distinct from 'boolean' or coalesce(d->>'profession','') not in ('Engineer','War Leader') or jsonb_typeof(d->'coupons') is distinct from 'number' or (d->>'coupons') !~ '^[0-9]{1,9}$' then return '{"error":"invalid_details"}';end if;
  for i in 0..3 loop
