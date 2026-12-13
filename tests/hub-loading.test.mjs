@@ -466,7 +466,7 @@ test('top bar shows each clock’s own date, including a server midnight and fra
  assert.deepEqual([-210,0,345].map(utcOffset),['UTC−3:30','UTC+0','UTC+5:45']);
  for(const language of Object.keys(HUB_LANGUAGES)){
   const {date,time}=clockFormats(language,'Etc/GMT+2');
-  assert.equal(date.resolvedOptions().locale.split('-')[0],language);
+  assert.equal(date.resolvedOptions().locale,new Intl.DateTimeFormat(language).resolvedOptions().locale);
   assert.equal(time.resolvedOptions().hourCycle,'h23');
  }
 });

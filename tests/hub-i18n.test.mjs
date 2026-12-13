@@ -1,15 +1,19 @@
+import {validateCatalog} from '../deployment/catalog-validation.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {HUB_LANGUAGES,preferredLanguage,createTranslator,validateCatalog} from '../hub-i18n-core.mjs';
+import {HUB_LANGUAGES,preferredLanguage,createTranslator} from '../hub-i18n-core.mjs';
 import {PASSPORT_LANGUAGES} from '../passport-edit-core.mjs';
 import {filterResponsibilities} from '../r4-activities.mjs';
 test('Passport preferences include every hub language plus Indonesian',()=>{
- assert.deepEqual(Object.keys(HUB_LANGUAGES).sort(),['ar','de','en','es','fr','ko','pt','vi']);
+ assert.deepEqual(Object.keys(HUB_LANGUAGES).sort(),['ar','de','en','es','fr','ko','pt','vi','zh-CN','zh-TW']);
  assert.deepEqual([...Object.keys(HUB_LANGUAGES),'id'].sort(),Object.keys(PASSPORT_LANGUAGES).sort());
  assert.equal(PASSPORT_LANGUAGES.id,'Bahasa Indonesia');
 });
 test('explicit selection wins, browser variants resolve, unsupported values fall back safely',()=>{
- assert.equal(preferredLanguage('ar',['fr-FR']),'ar');assert.equal(preferredLanguage(null,['zh','pt_BR']),'pt');assert.equal(preferredLanguage('unknown',['de-DE']),'de');assert.equal(preferredLanguage(null,['zh']),'en');
+ assert.equal(preferredLanguage('ar',['fr-FR']),'ar');assert.equal(preferredLanguage(null,['ja','pt_BR']),'pt');assert.equal(preferredLanguage('unknown',['de-DE']),'de');assert.equal(preferredLanguage(null,['zh']),'zh-CN');
+ for(const tag of ['zh-Hant','zh_HK','zh-TW','zh-Hant-MO'])assert.equal(preferredLanguage(null,[tag]),'zh-TW');
+ assert.equal(preferredLanguage('zh-TW',['zh-Hans']),'zh-TW');
+ assert.equal(preferredLanguage(null,['zh-Hans-CN']),'zh-CN');
 });
 test('translations retain whitespace, counts, names, and punctuation without interpreting markup',()=>{
  const t=createTranslator({'Save':'Guardar','Assigned to ⟦0⟧':'Asignado a ⟦0⟧','⟦0⟧ players':'⟦0⟧ jugadores','Published':'Publicado','Completed':'Completado'});
@@ -36,4 +40,17 @@ test('separated labels translate while full dynamic messages retain their templa
  const t=createTranslator({'⟦0⟧-day cooldown · performance & R4 rotation':'Espera de ⟦0⟧ días · rendimiento y rotación R4','Edit VIP':'Editar VIP','Monday':'Lunes','Awards Train':'Tren de premios'});
  assert.equal(t('14-day cooldown · performance & R4 rotation'),'Espera de 14 días · rendimiento y rotación R4');
  assert.equal(t('Edit VIP · Monday · Awards Train'),'Editar VIP · Lunes · Tren de premios');
+});
+
+test('both Chinese planner catalogs include matching interpolation tokens',async()=>{
+ const {default:cn}=await import('../vendor/nvsp/zh-CN.mjs');
+ const {default:tw}=await import('../vendor/nvsp/zh-TW.mjs');
+ assert.deepEqual(Object.keys(cn),Object.keys(tw));
+ assert.equal(cn['nav.board'],'分组看板');
+ assert.equal(tw['nav.board'],'分組看板');
+ for(const [key,value] of Object.entries(cn)){
+  assert.ok(value.trim()&&tw[key].trim(),key);
+  const tokens=s=>s.match(/\{[\w.-]+\}/g)?.sort()||[];
+  assert.deepEqual(tokens(value),tokens(tw[key]),key);
+ }
 });

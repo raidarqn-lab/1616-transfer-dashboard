@@ -1,4 +1,89 @@
 const copy={
+"zh-CN":{
+  "ui": [
+    "教程",
+    "探索你的中心",
+    "选择一个主题或参加导览。",
+    "返回",
+    "下一步",
+    "结束",
+    "关闭",
+    "带我四处看看。"
+  ],
+  "titles": [
+    "公告",
+    "活动",
+    "联盟列车",
+    "赏金",
+    "商店日历",
+    "沙漠风暴",
+    "玩家",
+    "报告"
+  ],
+  "text": [
+    "请在首页阅读最新的联盟公告，并在“公告”中浏览旧帖子。",
+    "查找即将举行的活动。服务器时间为共享参考时间，您看到的时间显示的是您所在时区的同一活动时间。",
+    "查看本周的列车长名单以及每列列车获奖的原因。",
+    "打开赏金任务，查看其报告截止日期和上传要求。请在提交开放期间提交屏幕截图。",
+    "查看即将举行的促销活动、活动日期和活动图标。",
+    "打开已发布的作战计划，查找你的团队、建筑任务、预备队和指令。",
+    "搜索玩家记录，查看个人资料、曾用名和比赛历史记录。",
+    "选择玩家、报告类型和日期范围，以查看实际得分和参赛情况。"
+  ],
+  "lead": [
+    "为成员网站创建并发布公告。",
+    "安排活动、设置重复次数并管理现有活动。已发布的活动将显示在成员网站上。",
+    "安排列车长，检查冷却时间，并记录每次奖励的原因。",
+    "审核提交内容并管理赏金。在批准数据前，请确认报告周期。",
+    "创建和编辑店铺活动，然后将其发布到成员网站。",
+    "组建队伍，为每个阶段将队员分配到各个建筑物，并向队员发布作战计划。",
+    "搜索玩家名单或所有玩家，然后打开个人资料查看历史记录并编辑允许的字段。保存前请确认更改。",
+    "选择玩家、指标和日期。使用图表查看实际记录的表现，缺失数据不代表零值。"
+  ]
+},
+"zh-TW":{
+  "ui": [
+    "教程",
+    "探索你的中心",
+    "選擇一個主題或參加導覽。",
+    "返回",
+    "下一步",
+    "結束",
+    "關閉",
+    "帶我四處看看。"
+  ],
+  "titles": [
+    "公告",
+    "活動",
+    "聯盟列車",
+    "賞金",
+    "商店日曆",
+    "沙漠風暴",
+    "玩家",
+    "報告"
+  ],
+  "text": [
+    "請在首頁閱讀最新的聯盟公告，並在“公告”中瀏覽舊帖子。",
+    "查詢即將舉行的活動。伺服器時間為共享參考時間，您看到的時間顯示的是您所在時區的同一活動時間。",
+    "檢視本週的列車長名單以及每列列車獲獎的原因。",
+    "開啟賞金任務，檢視其報告截止日期和上傳要求。請在提交開放期間提交螢幕截圖。",
+    "檢視即將舉行的促銷活動、活動日期和活動圖示。",
+    "開啟已釋出的作戰計劃，查詢你的團隊、建築任務、預備隊和指令。",
+    "搜尋玩家記錄，檢視個人資料、曾用名和比賽歷史記錄。",
+    "選擇玩家、報告型別和日期範圍，以檢視實際得分和參賽情況。"
+  ],
+  "lead": [
+    "為成員網站建立併發布公告。",
+    "安排活動、設定重複次數並管理現有活動。已釋出的活動將顯示在成員網站上。",
+    "安排列車長，檢查冷卻時間，並記錄每次獎勵的原因。",
+    "稽核提交內容並管理賞金。在批准資料前，請確認報告週期。",
+    "建立和編輯店鋪活動，然後將其釋出到成員網站。",
+    "組建隊伍，為每個階段將隊員分配到各個建築物，並向隊員釋出作戰計劃。",
+    "搜尋玩家名單或所有玩家，然後開啟個人資料檢視歷史記錄並編輯允許的欄位。儲存前請確認更改。",
+    "選擇玩家、指標和日期。使用圖表檢視實際記錄的表現，缺失資料不代表零值。"
+  ]
+},
+
 en:{ui:['Tutorial','Explore your hub','Choose a topic or take the tour.','Back','Next','Finish','Close','Show me around'],titles:['Announcements','Events','Trains','Bounties','Shop Calendar','Desert Storm','Players','Reports'],text:['Read the latest alliance announcements on the homepage and browse older posts in Announcements.','Find upcoming events. Server time is the shared reference; your time shows the same event in your local timezone.','See this week’s conductors and the reason for each train award.','Open a bounty to check its reporting dates and upload requirements. Submit screenshots while submissions are open.','See upcoming purchase events, their dates and event icons.','Open the published battle plan to find your team, building assignments, reserves and instructions.','Search player records to view profiles, previous names and recorded history.','Choose the player, report type and date range to review actual scores and participation.'],lead:['Create and publish announcements for the member site.','Schedule events, set recurrence and manage existing events. Published events appear on the member site.','Schedule conductors, check cooldowns and record the reason for each award.','Review submissions and manage bounties. Confirm the reporting period before approving data.','Create and edit shop events, then publish them to the member site.','Build teams, assign players to buildings for each phase and publish the battle plan for members.','Search the roster or All Players, then open a profile to review history and edit permitted fields. Confirm changes before saving.','Choose players, metrics and dates. Use the charts to review actual recorded performance; missing data is not a zero.']},
 fr:{ui:['Tutoriel','Découvrez votre espace','Choisissez un sujet ou suivez la visite.','Retour','Suivant','Terminer','Fermer','Visite guidée'],titles:['Annonces','Événements','Trains','Primes','Calendrier des boutiques','Tempête du désert','Joueurs','Rapports'],text:['Lisez les annonces sur la page d’accueil et retrouvez les publications précédentes dans Annonces.','Consultez les événements à venir. L’heure du serveur est la référence commune ; votre heure correspond à votre fuseau horaire.','Consultez les conducteurs de la semaine et le motif de chaque récompense.','Vérifiez les dates et les captures demandées avant de soumettre une prime ouverte.','Consultez les événements d’achat, leurs dates et leurs icônes.','Ouvrez le plan publié pour voir votre équipe, vos bâtiments, les réservistes et les consignes.','Recherchez un joueur pour consulter son profil, ses anciens noms et son historique.','Choisissez le joueur, le rapport et les dates pour consulter ses résultats réels.'],lead:['Créez et publiez des annonces pour les membres.','Planifiez les événements, définissez leur récurrence et modifiez les événements existants.','Attribuez les trains, vérifiez les délais et indiquez le motif.','Examinez les soumissions et gérez les primes. Vérifiez la période avant de valider les données.','Créez et modifiez les événements de boutique, puis publiez-les.','Formez les équipes, attribuez les bâtiments par phase et publiez le plan.','Ouvrez un profil depuis les listes de joueurs. Confirmez les modifications avant de les enregistrer.','Sélectionnez joueurs, indicateurs et dates. Une donnée manquante ne vaut pas zéro.']},
 es:{ui:['Tutorial','Explora tu portal','Elige un tema o inicia el recorrido.','Atrás','Siguiente','Finalizar','Cerrar','Recorrido guiado'],titles:['Anuncios','Eventos','Trenes','Recompensas','Calendario de tiendas','Tormenta del Desierto','Jugadores','Informes'],text:['Lee los anuncios en el inicio y consulta publicaciones anteriores en Anuncios.','Consulta próximos eventos. La hora del servidor es la referencia común; tu hora corresponde a tu zona horaria.','Consulta los conductores de la semana y el motivo de cada premio.','Revisa las fechas y capturas requeridas antes de enviar una recompensa abierta.','Consulta eventos de compra, fechas e iconos.','Abre el plan publicado para ver tu equipo, edificios, reservas e instrucciones.','Busca jugadores para ver perfiles, nombres anteriores e historial.','Elige jugador, informe y fechas para revisar resultados reales.'],lead:['Crea y publica anuncios para los miembros.','Programa eventos, configura repeticiones y edita eventos existentes.','Asigna conductores, revisa los plazos de espera y registra el motivo.','Revisa envíos y administra recompensas. Comprueba el período antes de aprobar los datos.','Crea y edita eventos de tienda y publícalos.','Forma equipos, asigna edificios por fase y publica el plan.','Abre perfiles desde la plantilla o Todos los jugadores. Confirma los cambios antes de guardarlos.','Selecciona jugadores, métricas y fechas. Los datos ausentes no equivalen a cero.']},
@@ -11,6 +96,15 @@ copy.ar={ui:['الدليل','استكشف مركز التحالف','اختر م�
 const leadership=location.pathname.includes('alliance-hub');
 const language=()=>{if(leadership&&window.NovaHubI18n)return window.NovaHubI18n.language;let value;try{value=localStorage.getItem('nova-language')}catch{}return document.querySelector('#language')?.value||value||'en'};
 const duelTutorial={
+"zh-CN":[
+  "VS 和捐献",
+  "为每周的VS比赛设定对手。上传截图，检查阵容匹配情况和比分，然后发布。使用历史记录查看Google云端硬盘的归档状态。"
+],
+"zh-TW":[
+  "VS 和捐獻",
+  "為每週的VS比賽設定對手。上傳截圖，檢查陣容匹配情況和比分，然後釋出。使用歷史記錄檢視Google雲端硬碟的歸檔狀態。"
+],
+
 en:["VS & Donations","Set the opponent for each VS week. Upload screenshots, check roster matches and scores, then publish. Use History to see Google Drive filing status."],
 es:["VS y donaciones","Elige el rival de cada semana de VS. Sube capturas, comprueba los jugadores y las puntuaciones, y publica. Consulta el estado del archivo en Google Drive en Historial."],
 pt:["VS e doações","Defina o adversário de cada semana de VS. Envie capturas, confira jogadores e pontuações e publique. Consulte o status do arquivamento no Google Drive em Histórico."],
@@ -22,7 +116,7 @@ ar:["VS والتبرعات","حدّد الخصم لكل أسبوع VS. ارفع 
 };
 const getCopy=()=>{const lang=chosenLanguage||language(),c=copy[lang]||copy.en;if(!leadership)return c;const titles=[...c.titles],lead=[...c.lead],duel=duelTutorial[lang]||duelTutorial.en;titles[3]=duel[0];lead[3]=duel[1];return {...c,titles,lead};};
 let dialog,step=-1,opener,chosenLanguage;
-const languageNames={en:'English',fr:'Français',es:'Español',pt:'Português',vi:'Tiếng Việt',ko:'한국어',de:'Deutsch',ar:'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'};
+const languageNames={en:'English',fr:'Français',es:'Español',pt:'Português','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',ko:'한국어',de:'Deutsch',ar:'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'};
 function open(){chosenLanguage=undefined;opener=document.activeElement;step=-1;dialog=document.createElement('dialog');dialog.className='nova-tutorial';dialog.setAttribute('translate','no');dialog.setAttribute('aria-labelledby','nova-tutorial-title');document.body.append(dialog);dialog.addEventListener('change',e=>{if(e.target.id==='nt-language'){chosenLanguage=e.target.value;render()}});dialog.addEventListener('close',()=>{dialog.remove();opener?.focus()});dialog.addEventListener('click',e=>{const b=e.target.closest('[data-tutorial]');if(!b)return;const action=b.dataset.tutorial;if(action==='close')return dialog.close();if(action==='next'){if(step===(leadership?7:5))return dialog.close();step++}else if(action==='back')step--;else step=Number(action);render()});render();dialog.showModal()}
 function render(){dialog.lang=chosenLanguage||language();dialog.dir=dialog.lang==='ar'?'rtl':'ltr';const c=getCopy(),count=leadership?8:6;dialog.innerHTML=`<div class="nt-top"><span>NOVA SAPPHIRE</span><select id="nt-language" aria-label="Language">${Object.entries(languageNames).map(([k,v])=>`<option value="${k}" ${k===(chosenLanguage||language())?'selected':''}>${v}</option>`).join('')}</select><button data-tutorial="close" aria-label="${c.ui[6]}">×</button></div><h2 id="nova-tutorial-title">${step<0?c.ui[1]:c.titles[step]}</h2>${step<0?`<p>${c.ui[2]}</p><div class="nt-topics">${c.titles.slice(0,count).map((s,i)=>`<button data-tutorial="${i}">${s}<span aria-hidden="true">↗</span></button>`).join('')}</div>`:`<p class="nt-description">${(leadership?c.lead:c.text)[step]}</p><progress value="${step+1}" max="${count}" aria-label="${c.ui[0]}"></progress><p class="nt-count">${step+1} / ${count}</p>`}<footer>${step>=0?`<button data-tutorial="back">${c.ui[3]}</button>`:'<span></span>'}<button class="nt-primary" data-tutorial="next">${step<0?c.ui[7]:step===count-1?c.ui[5]:c.ui[4]}</button></footer>`;dialog.querySelector('[data-tutorial="next"]').focus()}
 const style=document.createElement('style');style.textContent=`.nova-tutorial{box-sizing:border-box;width:min(620px,calc(100vw - 28px));max-height:85dvh;overflow:auto;border:1px solid var(--portal-border,#4a8995);border-radius:24px;padding:28px;background:var(--portal-surface,#0b2935);color:var(--portal-accent,#edf8fb);box-shadow:0 24px 90px color-mix(in srgb,var(--portal-shadow,black) 53%,transparent);font:16px/1.6 system-ui}.nova-tutorial::backdrop{background:var(--portal-backdrop,#03121bc9);backdrop-filter:blur(4px)}.nova-tutorial h2{font-size:28px;line-height:1.25;color:var(--portal-text,#fff);margin:20px 0}.nova-tutorial p{color:var(--portal-text,#c3dce3)}.nova-tutorial button,.nova-tutorial-trigger{cursor:pointer;font:inherit;border:1px solid var(--portal-border,#477583);border-radius:12px;background:var(--portal-surface,#123a49);color:var(--portal-text,#fff);padding:10px 16px}.nova-tutorial-trigger{white-space:nowrap;font:600 14px system-ui;margin:4px}.nt-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.nt-top>span{font-size:12px;letter-spacing:2px;color:var(--portal-accent,#70d9d0)}.nt-top select{max-width:140px;background:var(--portal-input,#123a49);color:var(--portal-text,white);border:1px solid var(--portal-border,#477583);border-radius:8px;padding:8px}.nt-topics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nt-topics button{display:flex;justify-content:space-between;text-align:left;gap:10px}.nova-tutorial footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px}.nova-tutorial .nt-primary{background:var(--portal-surface,#77dfd2);color:var(--portal-accent,#08252e);font-weight:700}.nt-description{min-height:100px}.nova-tutorial progress{width:100%;accent-color:var(--portal-accent,#77dfd2)}.nt-count{text-align:right;font-size:13px}.nova-tutorial button:focus-visible,.nova-tutorial-trigger:focus-visible{outline:3px solid var(--portal-accent,#f2d279);outline-offset:3px}@media(max-width:450px){.nt-topics{grid-template-columns:1fr}.nova-tutorial{padding:20px}}`;document.head.append(style);

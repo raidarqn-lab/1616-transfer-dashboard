@@ -1,6 +1,19 @@
 import {delta,notifications,polledSnapshot} from './changes.mjs';
 import {m as setLanguage,u as locale} from './dates-BUquLauv.js';
 const labels={
+"zh-CN":[
+  "下载副本",
+  "重新加载",
+  "放弃未保存的更改？",
+  "保存失败。请先下载更改再重新加载。"
+],
+"zh-TW":[
+  "下載副本",
+  "重新載入",
+  "放棄未儲存的更改？",
+  "儲存失敗。請先下載更改再重新載入。"
+],
+
  en:['Download copy','Reload','Discard unsaved changes?','Could not save. Download your changes before reloading.'],
  de:['Kopie herunterladen','Neu laden','Änderungen verwerfen?','Speichern fehlgeschlagen. Vor dem Neuladen Änderungen herunterladen.'],
  fr:['Télécharger une copie','Recharger','Ignorer les modifications ?','Échec de l’enregistrement. Téléchargez vos modifications avant de recharger.'],

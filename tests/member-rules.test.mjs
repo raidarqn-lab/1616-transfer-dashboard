@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 const bundle=JSON.parse(await read('member-guides.json'));
-const languages=['ar','de','en','es','fr','id','ko','pt','vi'];
+const languages=['ar','de','en','es','fr','id','ko','pt','vi','zh-CN','zh-TW'];
 test('published member guides cover every language with aligned anchors and live cooldown',()=>{
  assert.equal(bundle.schemaVersion,1);assert.deepEqual(Object.keys(bundle.translations).sort(),languages);
  for(const lang of languages){assert.match(bundle.translations[lang].train,/00:00.*06:00/);for(const topic of ['train','pvp']){const text=bundle.translations[lang][topic];assert.equal((text.match(/^## /gm)||[]).length,6,lang+topic);assert.ok(text.length>500);if(lang!=='en')assert.notEqual(text,bundle.translations.en[topic]);}assert.equal((bundle.translations[lang].train.match(/\{cooldownDays\}/g)||[]).length,1);}

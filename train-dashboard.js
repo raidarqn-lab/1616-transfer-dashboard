@@ -1,5 +1,5 @@
 import {saveTrainSetting,settingsAvailable} from './train-settings.mjs?v=1';
-import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=hub-search-1';
+import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
 import {inLeadershipRotation,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
@@ -8,7 +8,7 @@ import {buildTrainMessage,departureFor} from './train-messages.mjs?v=times-1';
 import {renderTrainHistory} from './train-history.js?v=portal-theme-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=1';
 import {createTrainTour} from './train-tour.mjs?v=rank-1';
-import {openTrainPromo} from './train-promo-export.mjs?v=times-1';
+import {openTrainPromo} from './train-promo-export.mjs?v=zh-1';
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 // Decorative icons accompany the visible award names; selection remains text-based.

@@ -1,8 +1,9 @@
+import {validateCatalog} from './catalog-validation.mjs';
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {portalSources} from './portal-theme-audit.mjs';
-import {HUB_LANGUAGES,validateCatalog} from '../hub-i18n-core.mjs';
+import {HUB_LANGUAGES} from '../hub-i18n-core.mjs';
 const root=new URL('../',import.meta.url),read=file=>fs.readFile(new URL(file,root),'utf8');
 export async function languageInventory(){
  const files=['alliance-hub.html',...(await portalSources()).scripts,'deployment/r4-point-form.json','backend/r4-responsibilities-selected-nvsp.sql'];
@@ -20,5 +21,5 @@ export async function auditPortalLanguages(){
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  if(process.argv.includes('--record-review')){await fs.writeFile(new URL('locales/hub/reviewed-sources.json',root),JSON.stringify(await languageInventory(),null,2)+'\n');console.log('Recorded reviewed portal source inventory.');}
- else {const errors=await auditPortalLanguages();if(errors.length){console.error(errors.slice(0,12).join('\n')+(errors.length>12?'\n... '+(errors.length-12)+' more translation gaps.':''));process.exitCode=1;}else console.log('All eight portal languages have complete catalogs, valid placeholders, and reviewed source coverage.');}
+ else {const errors=await auditPortalLanguages();if(errors.length){console.error(errors.slice(0,12).join('\n')+(errors.length>12?'\n... '+(errors.length-12)+' more translation gaps.':''));process.exitCode=1;}else console.log('All portal languages have complete catalogs, valid placeholders, and reviewed source coverage.');}
 }

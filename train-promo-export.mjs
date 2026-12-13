@@ -1,5 +1,5 @@
 import {normalizeTrainRows} from './train-schedule.mjs?v=golden-hammer-1';
-import {HUB_LANGUAGES} from './hub-i18n-core.mjs?v=2';
+import {HUB_LANGUAGES} from './hub-i18n-core.mjs?v=3';
 
 import {trainTimes} from './train-messages.mjs?v=times-1';
 const GAME_DAYS=['Radar Day','Building Day','Research Day','Hero Day','Troop Day','Enemy Buster','Preparation Day'];

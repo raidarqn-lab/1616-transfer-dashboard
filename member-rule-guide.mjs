@@ -1,5 +1,5 @@
 // The same published document is read by the portal and the member Passport.
-const languages={en:'English',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어',ar:'العربية'};
+const languages={en:'English',fr:'Français',de:'Deutsch',es:'Español',pt:'Português','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어',ar:'العربية'};
 const element=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 function inline(node,text){text.split('**').forEach((part,i)=>node.append(element(i%2?'strong':'span',part)));}
 export function renderMemberGuide(root,text){

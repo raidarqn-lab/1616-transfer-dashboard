@@ -1,4 +1,4 @@
-import {faqItems,faqLabels,faqLanguage,faqCopy,matchingFaqs,languageNames,preferredLanguage} from './transfer-faq-data.js?v=2';
+import {faqItems,faqLabels,faqLanguage,faqCopy,matchingFaqs,languageNames,preferredLanguage} from './transfer-faq-data.js?v=zh-1';
 
 export async function copyFaqAnswer(id,language,{writeText,manual}){
  const answer=faqCopy(id,language);if(!answer)return false;

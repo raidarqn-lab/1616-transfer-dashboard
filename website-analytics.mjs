@@ -2,7 +2,7 @@ import {bountyConnection} from './nova-bounty-config.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const count=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
 const number=v=>count(v).toLocaleString();
-const languages={en:'English',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',vi:'Tiếng Việt',ar:'العربية'};
+const languages={en:'English',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',ar:'العربية'};
 const serverClock=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 export function analyticsServerDate(value){const p=Object.fromEntries(serverClock.formatToParts(new Date(value)).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));return new Date(Date.UTC(p.year,p.month-1,p.day,p.hour+5,p.minute,p.second));}
 const sources={direct:'Direct / unavailable',discord:'Discord',facebook:'Facebook',google:'Google',other:'Other websites'};

@@ -1,5 +1,5 @@
 import {allianceTag} from './alliance-names.mjs?v=1';
-const languages={en:'English',es:'Español',pt:'Português',fr:'Français',ar:'العربية',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어',de:'Deutsch'};
+const languages={en:'English',es:'Español',pt:'Português',fr:'Français',ar:'العربية','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어',de:'Deutsch'};
 export function setupAllianceGuidelines({call}) {
  const nav=document.createElement('button');nav.type='button';nav.dataset.hubView='guidelines';nav.textContent='Alliance guidelines';document.querySelector('[data-hub-view="announcements"]').after(nav);
  const section=document.createElement('section');section.className='hub-section';section.dataset.section='guidelines';section.hidden=true;
@@ -9,14 +9,16 @@ export function setupAllianceGuidelines({call}) {
  for(const [code,name]of Object.entries(languages)){const o=document.createElement('option');o.value=code;o.textContent=name;langSelect.append(o);}
  let records=[],current=null,translations={},editingLang='en',dirty=false,saving=false;
  const message=(text,error=false)=>{feedback.textContent=text;feedback.classList.toggle('error',error);};
- const missing=()=>Object.keys(languages).filter(lang=>lang!=='id'||current?.alliance==='NvSP').filter(lang=>!translations[lang]?.introduction?.trim()||!translations[lang]?.guidelines?.trim());
+ const missing=()=>Object.keys(languages).filter(lang=>!['id','zh-CN','zh-TW'].includes(lang)||current?.alliance==='NvSP').filter(lang=>!translations[lang]?.introduction?.trim()||!translations[lang]?.guidelines?.trim());
  const coverage=()=>{const absent=missing();section.querySelector('[data-coverage]').textContent=absent.length?'Complete before publishing: '+absent.map(l=>languages[l]).join(', ')+'. Drafts can be saved at any time.':'All required languages are ready to publish.';};
  function capture(){translations[editingLang]={introduction:form.elements.introduction.value,guidelines:form.elements.guidelines.value};coverage();}
  function showLanguage(){editingLang=langSelect.value;const copy=translations[editingLang]||{};for(const key of ['introduction','guidelines']){const field=form.elements[key];field.value=copy[key]||'';field.lang=editingLang;field.dir=editingLang==='ar'?'rtl':'ltr';}preview.replaceChildren();preview.lang=editingLang;preview.dir=editingLang==='ar'?'rtl':'ltr';const published=current?.published?.translations?.[editingLang];if(published){for(const [heading,text]of [['About this alliance',published.introduction],['Rules & guidelines',published.guidelines]]){const h=document.createElement('h3'),p=document.createElement('p');h.textContent=heading;p.textContent=text;p.style.whiteSpace='pre-wrap';preview.append(h,p);}}else preview.textContent='Nothing published in this language yet.';coverage();}
  function fill(record){section.querySelector('[data-public-link]').href='https://join1616.com/'+(record.alliance==='NvSP'?'alliances/nvsp/':'alliance-rules.html?alliance='+encodeURIComponent(record.alliance));current=record;
- const idOption=langSelect.querySelector('option[value="id"]');
- idOption.disabled=idOption.hidden=record.alliance!=='NvSP';
- if(idOption.disabled&&langSelect.value==='id')langSelect.value='en';
+ for(const code of ['id','zh-CN','zh-TW']){
+  const option=langSelect.querySelector('option[value="'+code+'"]');
+  option.disabled=option.hidden=record.alliance!=='NvSP';
+  if(option.disabled&&langSelect.value===code)langSelect.value='en';
+ }
  dirty=false;select.value=record.alliance;translations=structuredClone(record.translations||{});if(!translations.en)translations.en={introduction:record.introduction||'',guidelines:record.guidelines||''};showLanguage();message(record.published?'Published content is available on the shareable rules page. Draft edits remain private until you publish.':'Draft only. Complete the required translations before publishing.');}
  async function load(){if(dirty||saving)return;message('Loading alliance guidelines…');try{records=await call({action:'hub-content-list',kind:'alliance-guidelines'});select.replaceChildren();records.forEach(record=>{const option=document.createElement('option');option.value=record.alliance;option.textContent=allianceTag(record.alliance);select.append(option);});form.querySelectorAll('button,textarea,select').forEach(el=>el.disabled=!records.length);if(records.length)fill(records.find(r=>r.alliance===current?.alliance)||records[0]);else message('No destination alliance is assigned to your leadership account.');}catch(error){message(error.message,true);}}
  form.addEventListener('input',event=>{if(event.target.tagName==='TEXTAREA'){dirty=true;capture();}});
