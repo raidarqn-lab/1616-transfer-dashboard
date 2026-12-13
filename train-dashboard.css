@@ -266,6 +266,11 @@ body.hub-page [data-section=trains] button.tl-pick{display:grid;grid-template-co
 .tl-mark:is([data-status=completed],[data-status=excused],[data-status=no-show]){width:18px;height:18px;color:var(--portal-success);background:var(--portal-success-surface)}
 .tl-mark:is([data-status=excused],[data-status=no-show]){color:var(--portal-warning);background:var(--portal-warning-surface)}
 .tl-award{grid-column:1/-1;display:flex;align-items:center;gap:5px;font-size:13px;color:var(--portal-muted);font-weight:500}
+.tl-award-copy{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;overflow-wrap:anywhere}
+.tl-brief{font-weight:650;color:var(--portal-accent);border-inline-start:1px solid var(--portal-control-border);padding-inline-start:6px}
+.tl-award:has(.tl-brief){align-items:flex-start}
+.tl-shortcuts{display:flex;gap:5px;flex-wrap:wrap}
+body.hub-page [data-section=trains] .tl-shortcuts button{white-space:normal;overflow-wrap:anywhere;text-align:start;font-size:13px;font-weight:600;min-height:32px;padding:5px 9px;border-radius:7px}
 .tl-award .train-award-icon{display:block;width:16px;height:16px;flex:none;min-width:16px;border:0;background:none;padding:0;color:var(--portal-warning)}
 body.hub-page [data-section=trains] button.tl-vip{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;font-size:13px;font-weight:600;color:var(--portal-text);padding-block:4px 6px}
 .tl-vip b{font-size:11px;letter-spacing:.4px;color:var(--portal-muted)}

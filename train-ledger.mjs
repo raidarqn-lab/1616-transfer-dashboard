@@ -1,5 +1,26 @@
 import {trainKey,trainRowLabel} from './train-schedule.mjs?v=golden-hammer-1';
 
+export const standoutChoices=['Desert Storm performance','VS performance','Canyon Storm performance','Alliance donations'];
+export const isStandout=row=>row.slot===1&&[2,4].includes(row.day)&&row.award==='Alliance Standout'&&!!row.playerKey;
+
+// The ledger gets a short caption. The detailed reason remains intact for members and exports.
+export function standoutCaption(row){
+ if(!isStandout(row))return '';
+ const reason=(row.reason||'').trim().replace(/\s+/gu,' ');
+ if(!reason)return '';
+ const first=reason.split(' · ')[0];
+ if(/^(?:Star of Desert Storm|Desert Storm|DS)$/i.test(first))return 'Desert Storm performance';
+ if(/^(?:Canyon Storm|CS)$/i.test(first))return 'Canyon Storm performance';
+ if(/^(?:Alliance Champion|VS|[\d,]+ VS points)$/i.test(first))return 'VS performance';
+ if(/^(?:Alliance Sponsor|[\d,]+ donation points)$/i.test(first))return 'Alliance donations';
+ if(first==='Save Week VS')return first;
+ if(first==='Last Awards train')return 'Time since last award';
+ if(row.selectionSource==='suggested-award')return first;
+ // Preserve short personal notes. Bound long notes without splitting surrogate pairs.
+ const chars=Array.from(reason);
+ return chars.length<=38?reason:chars.slice(0,37).join('').trimEnd()+'…';
+}
+
 // Resolve by both keys every time. A published row is a snapshot, not the edit target.
 export function setDraftVip(rows,seat,key,players){
  const row=rows.find(item=>trainKey(item)===trainKey(seat));
