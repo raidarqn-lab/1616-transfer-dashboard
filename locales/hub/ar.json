@@ -5222,5 +5222,11 @@
   "Eligible from": "مؤهل من",
   "Save Week · 6/6": "أسبوع التوفير · 6/6",
   "Longest wait": "الأطول انتظارًا",
-  "Stars unavailable": "النجوم غير متاحة"
+  "Stars unavailable": "النجوم غير متاحة",
+  "Leadership Rotation": "تناوب القيادة",
+  "Save rotation": "حفظ التناوب",
+  "Reset to ranks": "إعادة الضبط حسب الرتبة",
+  "Saturday & Sunday · Awards Train": "السبت والأحد · قطار المكافآت",
+  "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "تُدرج رتبتا R4 وR3+ تلقائيًا. يخرج المحددون من قائمة الانتظار العادية. لا تتغير الرتبة أو صلاحيات الوصول.",
+  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "في تناوب القيادة تكون الأولوية للمؤهلين الذين انتظروا أطول مدة منذ آخر مرة قادوا فيها قطار المكافآت."
 }

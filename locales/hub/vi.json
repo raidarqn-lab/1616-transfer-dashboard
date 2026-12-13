@@ -5222,5 +5222,11 @@
   "Eligible from": "Đủ điều kiện từ",
   "Save Week · 6/6": "Tuần tích trữ · 6/6",
   "Longest wait": "Chờ lâu nhất",
-  "Stars unavailable": "Không có dữ liệu ngôi sao"
+  "Stars unavailable": "Không có dữ liệu ngôi sao",
+  "Leadership Rotation": "Luân phiên lãnh đạo",
+  "Save rotation": "Lưu danh sách",
+  "Reset to ranks": "Đặt lại theo cấp bậc",
+  "Saturday & Sunday · Awards Train": "Thứ Bảy và Chủ nhật · Tàu thưởng",
+  "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "Mặc định gồm R4 và R3+. Người được chọn rời hàng đợi tàu thường. Cấp bậc và quyền truy cập không đổi.",
+  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "Trong lượt luân phiên lãnh đạo, ưu tiên người đủ điều kiện đã chờ lâu nhất kể từ lần lái tàu thưởng gần nhất."
 }

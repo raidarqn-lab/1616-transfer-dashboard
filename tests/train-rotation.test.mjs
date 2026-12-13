@@ -60,3 +60,24 @@ test('Monday Golden Hammer is manual and keeps the recipient’s regular queue p
  for(const status of ['scheduled','completed','recorded'])assert.deepEqual(keys(rotationQueue({...context,history:[{date:'2026-12-28',slot:2,playerKey:'b',status}],asOf:'2027-01-04'})),['a','b','c']);
  const empty=fillRotation(normalizeTrainRows([]),context);assert.equal(empty[1].playerKey,'');assert.equal(empty[1].award,'Golden Hammer Award');assert.equal(empty[3].playerKey,'a');
 });
+
+import {leadershipRoster,saveTrainSetting} from '../train-settings.mjs';
+import {awardSuggestion} from '../train-awards-plan.mjs';
+test('train-only members switch queues without changing any rank or R3+ flag',async()=>{
+ const original=[...players,{key:'plus',name:'Plus',rank:'R3',r3Plus:true}];
+ const overrides={a:true,vip:false};
+ const assigned=leadershipRoster(original,overrides);
+ assert.deepEqual(keys(rotationQueue({...context,players:assigned})),['b','c','vip']);
+ for(const day of [5,6])assert.equal(awardSuggestion(assigned.filter(x=>x.key!=='plus'),day).player.key,'a');
+ assert.deepEqual(assigned.map(({leadershipRotation,...p})=>p),original);
+ assert.deepEqual(keys(leadershipRoster(original).filter(p=>p.leadershipRotation)),['vip','plus']);
+ const data={settingsRevision:6,canConfigure:true,cooldownDays:14,leadershipOverrides:{},defaultVipPlayerKey:'vip'};
+ const saved=await saveTrainSetting(async request=>{
+  assert.deepEqual(request,{action:'train-save',settings:{revision:6,cooldownDays:14,leadershipOverrides:overrides}});
+  return {settingsRevision:7,cooldownDays:14,leadershipOverrides:overrides};
+ },data,'leadershipOverrides',overrides);
+ assert.deepEqual(saved.leadershipOverrides,overrides);
+ await assert.rejects(saveTrainSetting(async()=>({settingsRevision:7,cooldownDays:14}),data,'leadershipOverrides',overrides),/Reload/);
+ const rows=normalizeTrainRows([{day:5,slot:1,award:'R4 Rotation',reason:'R4 conductor rotation.'},{day:6,slot:1,reason:'Individual recognition'}]);
+ assert.equal(rows[10].award,'Leadership Rotation');assert.equal(rows[10].reason,'Leadership Rotation');assert.equal(rows[12].reason,'Individual recognition');
+});

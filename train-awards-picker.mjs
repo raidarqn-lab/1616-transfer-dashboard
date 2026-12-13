@@ -240,7 +240,7 @@ export function awardsPicker(args){
 export function suggestionReason(x,mode,week){
  const format=n=>Number(n).toLocaleString('en-US');
  if(x.metric==='meteorite'&&x.meteorite)return 'Meteorite · #'+x.meteorite.rank+' · Round '+x.meteorite.round+' · '+x.meteorite.date;
- if(x.metric==='rotation')return 'R4 conductor rotation.';
+ if(x.metric==='rotation')return 'Leadership Rotation';
  if(x.metric==='wait'&&x.last)return 'Last Awards train · '+x.last;
  if(x.metric==='stars')return x.wins.map(({title,unit,value})=>{
   if(value==null||!Number.isFinite(+value))return title;
@@ -305,7 +305,7 @@ function candidateButton(x,row,mode,week,choose,preview=false){
   if((!preview||x.metric==='vs')&&row.day!==1&&x.vs!=null)result(mode==='hold'?'Save Week · 6/6':'VS',x.vsRank,number(x.vs));
   if((!preview||x.metric==='donations')&&row.day!==0&&x.donations!=null)result('Alliance Donations',x.donationsRank,number(x.donations));
  }
- if(x.metric==='rotation'&&!preview)info.append(el('span','R4 Rotation'),el('span','Longest wait'));
+ if(x.metric==='rotation'&&!preview)info.append(el('span','Leadership Rotation'),el('span','Longest wait'));
  if(info.childNodes.length)b.append(info);
  return b;
 }

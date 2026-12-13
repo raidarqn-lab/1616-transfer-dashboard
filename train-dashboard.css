@@ -373,3 +373,16 @@ body.hub-page [data-section=trains] :is(.tl-suggestion-pages,.tl-suggestion-filt
 @media(pointer:coarse){
  body.hub-page [data-section=trains] :is(.tl-suggestion-pages,.tl-suggestion-filters) button{min-height:42px}
 }
+
+/* Train-only leadership pool. Keep the full roster searchable in a bounded grid. */
+.train-settings-cards .train-leaders{grid-column:1/-1;border-block-start:3px solid var(--portal-accent)}
+.train-leaders .train-leader-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:6px;max-height:234px;overflow:auto;padding:3px;overscroll-behavior:contain}
+.train-settings-cards .train-leader-grid label{display:flex;gap:9px;align-items:center;box-sizing:border-box;min-height:44px;margin:0;padding:6px 10px;border-radius:9px;border:1px solid var(--portal-border);background:var(--portal-surface);color:var(--portal-text);cursor:pointer}
+.train-leader-grid label:has(:checked){background:var(--portal-selected);border-color:var(--portal-accent)}
+.train-leader-grid label:focus-within{outline:2px solid var(--portal-accent)}
+.train-settings-cards .train-leader-grid input[type=checkbox]{margin:0;min-height:0;width:18px;height:18px;accent-color:var(--portal-primary);flex:none}
+.train-leader-grid span{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.train-leader-grid small{margin-inline-start:auto;color:var(--portal-muted)}
+.train-leader-footer:not([hidden]){display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.train-settings-cards .train-leader-footer button{min-height:42px;width:auto}
+.train-leaders .train-settings-head{align-items:center}

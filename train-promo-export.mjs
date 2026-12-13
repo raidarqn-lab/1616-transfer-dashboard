@@ -1,5 +1,5 @@
 import {normalizeTrainRows} from './train-schedule.mjs?v=golden-hammer-1';
-import {posterLanguages,renderNightExpress} from './night-express.mjs?v=1';
+import {posterLanguages,renderNightExpress} from './night-express.mjs?v=leadership-1';
 
 
 const GAME_DAYS=['Radar Day','Building Day','Research Day','Hero Day','Troop Day','Enemy Buster','Preparation Day'];
