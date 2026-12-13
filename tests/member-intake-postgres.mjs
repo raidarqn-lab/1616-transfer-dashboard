@@ -139,3 +139,6 @@ console.log('PASS: member-only absence scope, shared roster table, private leade
 
 console.log('PASS: own-record scope, validation, revisions, immutable history, pairing stability/reassignment, profession changes, membership revocation, preserved profile fields, invitation guards, migration idempotence.');
 }finally{await db.close();}
+
+// Exercise the incremental language migration in the Passport integration suite.
+await import('./passport-indonesian-postgres.mjs');
