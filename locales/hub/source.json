@@ -16612,5 +16612,29 @@
   ],
   "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": [
     "avr-policy.mjs"
+  ],
+  "Keep name private": [
+    "recruitment-waitlist.mjs"
+  ],
+  "Private through another request for this contact.": [
+    "recruitment-waitlist.mjs"
+  ],
+  "Only you see the identity and notes. Other leaders see a placeholder on the waitlist.": [
+    "recruitment-waitlist.mjs"
+  ],
+  "Show this player’s identity and notes to NvSP leadership?": [
+    "recruitment-waitlist.mjs"
+  ],
+  "Privacy updated.": [
+    "recruitment-waitlist.mjs"
+  ],
+  "Only the owner can view or edit this request.": [
+    "recruitment-waitlist.mjs"
+  ],
+  "Private": [
+    "recruitment-waitlist.mjs"
+  ],
+  "This request is unavailable.": [
+    "recruitment-waitlist.mjs"
   ]
 }

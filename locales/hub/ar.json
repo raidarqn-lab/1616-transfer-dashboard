@@ -5118,5 +5118,13 @@
   "Zombie Siege · wave": "حصار الزومبي · الموجة",
   "Maximum pass bonus": "أقصى مكافأة للنجاح",
   "Deduction below wave 20": "خصم عند عدم بلوغ الموجة 20",
-  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "تمنح الموجة 20 نقاطًا. تعتمد المكافأة الحديثة على نسبة النجاح في آخر ثمانية أحداث مسجلة والإجمالية على كل الأحداث. عند تسجيل أقل من 20 تسري قواعد التكرار والتناقص والحد الأقصى للعقوبات اليدوية. تُستبعد النتائج المفقودة والأعذار المقبولة. اضبط أي قيمة على صفر لتعطيلها."
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "تمنح الموجة 20 نقاطًا. تعتمد المكافأة الحديثة على نسبة النجاح في آخر ثمانية أحداث مسجلة والإجمالية على كل الأحداث. عند تسجيل أقل من 20 تسري قواعد التكرار والتناقص والحد الأقصى للعقوبات اليدوية. تُستبعد النتائج المفقودة والأعذار المقبولة. اضبط أي قيمة على صفر لتعطيلها.",
+  "Keep name private": "إبقاء الاسم سريًا",
+  "Private through another request for this contact.": "الاسم مخفي بسبب طلب آخر لجهة الاتصال هذه.",
+  "Only you see the identity and notes. Other leaders see a placeholder on the waitlist.": "أنت وحدك ترى الهوية والملاحظات. يرى القادة الآخرون اسمًا مستعارًا في قائمة الانتظار.",
+  "Show this player’s identity and notes to NvSP leadership?": "هل تريد إظهار هوية هذا اللاعب وملاحظاته لقيادة NvSP؟",
+  "Privacy updated.": "تم تحديث الخصوصية.",
+  "Only the owner can view or edit this request.": "يمكن للمالك وحده عرض هذا الطلب أو تعديله.",
+  "Private": "خاص",
+  "This request is unavailable.": "هذا الطلب غير متاح."
 }

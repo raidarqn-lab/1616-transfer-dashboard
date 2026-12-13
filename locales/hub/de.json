@@ -5118,5 +5118,13 @@
   "Zombie Siege · wave": "Zombie-Belagerung · Welle",
   "Maximum pass bonus": "Maximaler Erfolgsbonus",
   "Deduction below wave 20": "Abzug unter Welle 20",
-  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "Welle 20 bringt Punkte. Für den aktuellen Bonus zählt die Erfolgsquote der letzten acht erfassten Ereignisse, für den Gesamtbonus die aller Ereignisse. Unter Welle 20 gelten die Regeln für Wiederholung, zeitliche Abnahme und Obergrenze manueller Abzüge. Fehlende und entschuldigte Ergebnisse zählen nicht. Null deaktiviert den jeweiligen Wert."
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "Welle 20 bringt Punkte. Für den aktuellen Bonus zählt die Erfolgsquote der letzten acht erfassten Ereignisse, für den Gesamtbonus die aller Ereignisse. Unter Welle 20 gelten die Regeln für Wiederholung, zeitliche Abnahme und Obergrenze manueller Abzüge. Fehlende und entschuldigte Ergebnisse zählen nicht. Null deaktiviert den jeweiligen Wert.",
+  "Keep name private": "Namen geheim halten",
+  "Private through another request for this contact.": "Privat aufgrund einer anderen Anfrage dieses Kontakts.",
+  "Only you see the identity and notes. Other leaders see a placeholder on the waitlist.": "Nur du siehst die Identität und Notizen. Andere Führungskräfte sehen auf der Warteliste ein Pseudonym.",
+  "Show this player’s identity and notes to NvSP leadership?": "Identität und Notizen dieses Spielers der NvSP-Leitung zeigen?",
+  "Privacy updated.": "Datenschutz aktualisiert.",
+  "Only the owner can view or edit this request.": "Nur der Inhaber kann diese Anfrage einsehen oder bearbeiten.",
+  "Private": "Privat",
+  "This request is unavailable.": "Diese Anfrage ist nicht verfügbar."
 }

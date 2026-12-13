@@ -5118,5 +5118,13 @@
   "Zombie Siege · wave": "좀비 공성전 · 웨이브",
   "Maximum pass bonus": "최대 성공 보너스",
   "Deduction below wave 20": "20웨이브 미만 감점",
-  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "20웨이브에 성공하면 점수를 받습니다. 최근 보너스에는 기록된 최근 8회, 누적 보너스에는 전체 이벤트의 성공률을 적용합니다. 20웨이브 미만이면 수동 벌점과 같은 반복, 시간 경과에 따른 감소 및 상한 규칙을 적용합니다. 기록이 없거나 승인된 결석은 제외합니다. 각 항목을 0으로 설정하면 비활성화됩니다."
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "20웨이브에 성공하면 점수를 받습니다. 최근 보너스에는 기록된 최근 8회, 누적 보너스에는 전체 이벤트의 성공률을 적용합니다. 20웨이브 미만이면 수동 벌점과 같은 반복, 시간 경과에 따른 감소 및 상한 규칙을 적용합니다. 기록이 없거나 승인된 결석은 제외합니다. 각 항목을 0으로 설정하면 비활성화됩니다.",
+  "Keep name private": "이름 비공개",
+  "Private through another request for this contact.": "이 연락처의 다른 요청으로 인해 비공개입니다.",
+  "Only you see the identity and notes. Other leaders see a placeholder on the waitlist.": "본인만 신원과 메모를 볼 수 있습니다. 다른 운영진에게는 대기 명단에 가명이 표시됩니다.",
+  "Show this player’s identity and notes to NvSP leadership?": "이 플레이어의 신원과 메모를 NvSP 운영진에게 공개할까요?",
+  "Privacy updated.": "공개 설정을 변경했습니다.",
+  "Only the owner can view or edit this request.": "소유자만 이 요청을 보거나 수정할 수 있습니다.",
+  "Private": "비공개",
+  "This request is unavailable.": "이 요청을 사용할 수 없습니다."
 }

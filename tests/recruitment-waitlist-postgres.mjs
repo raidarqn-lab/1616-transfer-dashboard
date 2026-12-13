@@ -290,5 +290,59 @@ try {
  assert.deepEqual((await db.query('select * from transfer_private.portal_records order by kind,key')).rows,beforeManualDirectory);
  // Reapplying the migration must preserve saved requests, custom order and notes.
  const final=await call('hub-content-list');await db.exec(sql);assert.deepEqual(await call('hub-content-list'),final);
+ await db.exec(`create table nova_evidence_private.avr_policy(version integer, decided_by text);
+  insert into nova_evidence_private.avr_policy values(1,'owner@test.invalid');
+  insert into nova_evidence_private.hub_staff values('second@test.invalid','master','[]','active');`);
+ const migration=await readFile(new URL('../supabase/migrations/20261213024842_private_waitlist.sql',import.meta.url),'utf8');
+ await db.exec(migration);
+ const other={staffEmail:'leader@test.invalid',isOwner:true,canManagePrivacy:true};
+ const view=()=>call('hub-content-list',other);
+ assert.equal((await view()).canManagePrivacy,false);
+ assert.deepEqual((await view()).entries,final.entries);
+ const privateId=randomUUID(),secret={id:privateId,entryMode:'manual',operation:'save',revision:0,
+  mutationId:randomUUID(),name:'Never visible',currentAlliance:'Secret tag',requestDate:'2026-12-12',privateName:true};
+ await error(write({...secret,...other}),/unavailable/);
+ const ownerView=await write(secret);
+ assert.equal(ownerView.canManagePrivacy,true);
+ const full=first(ownerView,privateId);
+ assert.equal(full.name,secret.name);assert.equal(full.privateName,true);
+ assert.match(full.placeholder,/^Nova-[A-F0-9]{10}$/);
+ assert.equal((await write(secret)).replayed,true);
+ await error(write({...secret,privateName:false}),/identifier/);
+ await write({operation:'note',id:privateId,revision:1,body:'Never share this note'});
+ const masked=first(await view(),privateId);
+ assert.deepEqual(masked,{name:full.placeholder,id:privateId,requestDate:secret.requestDate,
+   createdAt:full.createdAt,masked:true,status:'waiting',notes:[]});
+ assert.deepEqual(first(await call('hub-content-list',{staffEmail:'second@test.invalid'}),privateId),masked);
+ for(const operation of ['save','note','archive','restore','privacy']){
+  await error(write({...other,operation,id:privateId,revision:2,body:'test',status:'joined',
+   ...(operation==='privacy'?{privateName:false}:{})}),/unavailable/);
+ }
+ const toggle={operation:'privacy',id:manualId,revision:6,privateName:true,mutationId:randomUUID()};
+ const concealed=await write(toggle);
+ assert.equal(first(concealed,manualId).name,'Pagination 00');
+ assert.equal((await write(toggle)).replayed,true);
+ assert.equal((await contacts('Pagination 00')).contacts[0].waitingEntryId,manualId);
+ assert.deepEqual((await contacts('Pagination 00',other)).contacts,[]);
+ await error(create({...other,playerKey:'page-0'}),/unavailable/);
+ const afterHide=await view();
+ const move={...other,operation:'reorder',mutationId:randomUUID(),priorityOrder:[...afterHide.priorityOrder].reverse(),orderRevision:afterHide.orderRevision};
+ for(const response of [afterHide,await write(move),await write(move)]){
+  assert.doesNotMatch(JSON.stringify(response),/Pagination 00|page-0"|Never visible|Secret tag|Never share|Keep this identity/);
+  assert.equal(first(response,manualId).masked,true);
+ }
+ await write({operation:'archive',id:manualId,revision:7,status:'withdrawn'});
+ assert.equal(first(await view(),manualId).masked,true);
+ await write({operation:'restore',id:manualId,revision:8});
+ await db.exec(migration);
+ assert.deepEqual(first(await view(),privateId),masked);
+ assert.equal(first(await view(),manualId).name,first(afterHide,manualId).name);
+ await error(write({...toggle,mutationId:randomUUID(),privateName:false}),/changed/);
+ await write({operation:'privacy',id:manualId,revision:9,privateName:false});
+ assert.equal(first(await view(),manualId).name,'Pagination 00');
+ assert.equal(first(await view(),manualId).notes.length,1);
+ assert.equal((await db.query(`select count(*)::int n from pg_proc where proname like 'recruitment_waitlist_%' and
+   (has_function_privilege('anon',oid,'execute') or has_function_privilege('authenticated',oid,'execute'))`)).rows[0].n,0);
+ console.log('PASS: owner-only privacy, placeholders, contact lookup, duplicate prevention, archive, retries, stale edits and unmasking.');
  console.log('PASS: manual/confidential creation, edits and validation; no automatic contact links or profile leakage; explicit later linking; contact search and current-1616 access; immutable links and duplicates; legacy migration and receipts; revisions/retries, priority, notes, archive/restore, audit, private privileges and unchanged roster/train data.');
 } finally {await db.close();}
