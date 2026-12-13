@@ -1,22 +1,17 @@
-// The same eight languages offered by the 1616 application form.
-export const HUB_LANGUAGES=Object.freeze({en:'English',es:'Español',pt:'Português',fr:'Français',ar:'العربية',vi:'Tiếng Việt',ko:'한국어',de:'Deutsch'});
+export function languageCode(value){
+ const tag=String(value||'').trim().toLowerCase().replaceAll('_','-');
+ if(/^zh(?:-|$)/.test(tag))return /^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(tag)?'zh-TW':'zh-CN';
+ return tag.split('-')[0];
+}
+export const HUB_LANGUAGES=Object.freeze({en:'English',es:'Español',pt:'Português',fr:'Français',ar:'العربية','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',ko:'한국어',de:'Deutsch'});
 export const HUB_LANGUAGE_KEY='nova-portal-language';
 export const normalizeCopy=value=>String(value??'').replace(/\s+/g,' ').trim();
 export function preferredLanguage(saved,preferences=[]){
  if(Object.hasOwn(HUB_LANGUAGES,saved))return saved;
- for(const tag of preferences){const language=String(tag||'').toLowerCase().replaceAll('_','-').split('-')[0];if(Object.hasOwn(HUB_LANGUAGES,language))return language;}
+ for(const tag of preferences){const language=languageCode(tag);if(Object.hasOwn(HUB_LANGUAGES,language))return language;}
  return 'en';
 }
 const escapeRegex=text=>text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-export function placeholders(value){return [...value.matchAll(/⟦(\d+)⟧/g)].map(match=>match[1]).sort();}
-export function validateCatalog(source,catalog){
- const errors=[];
- for(const key of Object.keys(source)){
-  if(typeof catalog[key]!=='string'||!catalog[key].trim())errors.push('Missing: '+key);
-  else if(JSON.stringify(placeholders(key))!==JSON.stringify(placeholders(catalog[key])))errors.push('Placeholders: '+key);
- }
- return errors;
-}
 export function createTranslator(catalog={}, {language='en'}={}){
  const patterns=Object.entries(catalog).filter(([key])=>key.includes('⟦')&&key.replace(/⟦\d+⟧/g,'').trim().length>=4).map(([source,target])=>{
   const ids=[];let previous=0,pattern='';

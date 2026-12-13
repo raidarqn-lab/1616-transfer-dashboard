@@ -7,6 +7,8 @@ export const posterLanguages=Object.freeze([
 {code:'pt',name:'Português',engineer:'Engenheiro',leader:'Líder de guerra',duty:'Engenheiros: deem Win Win regularmente ao seu líder de guerra parceiro.'},
 {code:'ar',name:'العربية',engineer:'مهندس',leader:'قائد حرب',dir:'rtl',duty:'أيها المهندسون، امنحوا قائد الحرب المقترن بكم تعزيز Win Win بانتظام.'},
 {code:'ko',name:'한국어',engineer:'엔지니어',leader:'전쟁 지도자',duty:'엔지니어는 짝을 이룬 전쟁 지도자에게 정기적으로 Win Win을 제공하세요.'},
+{code:'zh-CN',name:'简体中文',engineer:'工程师',leader:'战争统领',duty:'工程师请定期为配对的战争统领施放 Win Win。'},
+{code:'zh-TW',name:'繁體中文',engineer:'工程師',leader:'戰爭統領',duty:'工程師請定期為配對的戰爭統領施放 Win Win。'},
 {code:'vi',name:'Tiếng Việt',engineer:'Kỹ sư',leader:'Thủ lĩnh chiến tranh',duty:'Kỹ sư: thường xuyên cấp Win Win cho thủ lĩnh chiến tranh được ghép cặp.'}
 ]);
 export function exportPages(pairs,format){
@@ -30,7 +32,7 @@ export function renderPairingCanvas(pairs,{photos=new Map(),generated=new Date()
  const legendTop=tableBottom+34,legendGap=20,legendW=(bodyW-3*legendGap)/4;
  c.font=font(21);const legends=posterLanguages.map(l=>({l,e:wrapText(c,l.engineer,legendW-50),w:wrapText(c,l.leader,legendW-50),d:wrapText(c,l.duty,legendW-24)}));
  const legendH=Math.max(...legends.map(x=>43+(x.e.length+x.w.length)*25+16+x.d.length*27+20));
- const H=Math.max(1180,legendTop+legendH*2+22+66),scale=Math.min(2,Math.sqrt(26000000/(W*H)));
+ const H=Math.max(1180,legendTop+(legendH+14)*Math.ceil(legends.length/4)+58),scale=Math.min(2,Math.sqrt(26000000/(W*H)));
  if(scale<1)throw Error('This roster is too large for one poster. Please contact support.');
  canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.scale(scale,scale);
  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
@@ -43,7 +45,7 @@ export function renderPairingCanvas(pairs,{photos=new Map(),generated=new Date()
  c.font='67px Bevan, Georgia, serif';c.fillStyle=P.ivory;c.fillText('Win',38,217);c.fillText('Win',38,294);
  box(40,345,256,260,P.paper);artFit(artwork.winwin,55,360,226,230);
  text('E  →  W',168,653,34,P.ivory,600,'ltr','center');text(String(pairs.length).padStart(2,'0'),168,727,53,P.ivory,600,'ltr','center');
- text('EN · FR · DE · ES',168,H-122,19,P.ivory,600,'ltr','center');text('PT · AR · KO · VI',168,H-91,19,P.ivory,600,'ltr','center');text('JOIN1616.COM',168,H-51,17,P.ivory,600,'ltr','center');
+ text('EN · FR · DE · ES',168,H-122,19,P.ivory,600,'ltr','center');text('PT · AR · KO · VI · 简 · 繁',168,H-91,19,P.ivory,600,'ltr','center');text('JOIN1616.COM',168,H-51,17,P.ivory,600,'ltr','center');
  text('WIN WIN  /  NVSP',left,65,24,P.teal,600);text(generated.toISOString().slice(0,16).replace('T',' ')+' UTC',right,65,18,P.muted,400,'ltr','right');rule(left,88,right,88);
  const avatar=(key,label,x,y)=>{box(x,y,photo,photo,'#E2E8D7');const img=photos.get(String(key));if(img){c.save();c.beginPath();c.rect(x,y,photo,photo);c.clip();const s=Math.min(img.naturalWidth,img.naturalHeight);c.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,x,y,photo,photo);c.restore();}else text(graphemes(String(label||'?'))[0],x+photo/2,y+25,24,P.teal,600,'ltr','center');};
  for(let col=0;col<columns;col++){

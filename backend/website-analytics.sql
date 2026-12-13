@@ -12,7 +12,7 @@ create table if not exists transfer_private.website_events (
  session_id uuid not null,
  event text not null check(event in ('page_view','language_selected','application_start','application_submitted','application_lookup','application_edit')),
  page text not null check(page in ('home','application')),
- language text not null check(language in ('unknown','en','fr','de','es','pt','ko','vi','ar')),
+ language text not null check(language in ('unknown','en','fr','de','es','pt','ko','vi','ar','zh-CN','zh-TW')),
  source text not null check(source in ('direct','discord','facebook','google','other'))
 );
 create index if not exists website_events_time on transfer_private.website_events(occurred_at);
@@ -33,7 +33,7 @@ begin
  exists(select 1 from jsonb_object_keys(event_data) k where k not in ('id','visitor','session','event','page','language','source')) then return '{"ok":false}';end if;
  if coalesce(event_data->>'event','') not in ('page_view','language_selected','application_start','application_submitted','application_lookup','application_edit') or
  coalesce(event_data->>'page','') not in ('home','application') or
- coalesce(event_data->>'language','') not in ('unknown','en','fr','de','es','pt','ko','vi','ar') or
+ coalesce(event_data->>'language','') not in ('unknown','en','fr','de','es','pt','ko','vi','ar','zh-CN','zh-TW') or
  coalesce(event_data->>'source','') not in ('direct','discord','facebook','google','other') then return '{"ok":false}';end if;
  begin sid:=(event_data->>'session')::uuid;vid:=(event_data->>'visitor')::uuid;eid:=(event_data->>'id')::uuid;
  exception when invalid_text_representation then return '{"ok":false}';end;

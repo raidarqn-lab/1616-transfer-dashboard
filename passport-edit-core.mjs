@@ -1,4 +1,4 @@
-export const PASSPORT_LANGUAGES={en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',vi:'Tiếng Việt',id:'Bahasa Indonesia'};
+export const PASSPORT_LANGUAGES={en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',id:'Bahasa Indonesia'};
 export const SQUAD_TYPES=['Tank','Aircraft','Missile','Mixed'];
 export function wholeNumber(value,label,{min=0,max=999999999}={}){
  const text=String(value??'').trim();

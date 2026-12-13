@@ -4,7 +4,7 @@ import {faqItems,faqLabels,languageNames,faqCopy,matchingFaqs} from '../transfer
 import {copyFaqAnswer,faqReturnLinks} from '../transfer-faq.js';
 
 test('every question and control has a complete translation in every offered language',()=>{
- const langs=Object.keys(languageNames);assert.equal(langs.length,8);assert.equal(faqItems.length,6);assert.equal(new Set(faqItems.map(item=>item.id)).size,6);
+ const langs=Object.keys(languageNames);assert.equal(langs.length,10);assert.equal(faqItems.length,6);assert.equal(new Set(faqItems.map(item=>item.id)).size,6);
  for(const lang of langs){assert.deepEqual(Object.keys(faqLabels[lang]),Object.keys(faqLabels.en));for(const text of Object.values(faqLabels[lang]))assert.ok(text.trim());for(const item of faqItems){assert.ok(item.translations[lang].question.trim());assert.ok(item.translations[lang].answer.trim());if(lang!=='en')assert.notEqual(item.translations[lang].answer,item.translations.en.answer);}}
 });
 test('copy takes the selected answer language and only copies the answer as plain text',async()=>{

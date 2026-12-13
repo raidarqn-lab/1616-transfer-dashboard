@@ -7,7 +7,7 @@ import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
 import {setupR4Announcements} from './r4-announcements.mjs?v=menu-1';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=leader-avatar-1';
-import './site-tutorial.js?v=topbar-1';
+import './site-tutorial.js?v=zh-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupLeaderInvitations} from './leader-invitations.js?v=portal-theme-1';
 import {setupManualAccounts} from './manual-accounts-ui.js?v=loading-1';
@@ -46,7 +46,7 @@ registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=portal-theme-1'
 registerFeature('pvp','setupPvpEvents','./pvp-events-beta.mjs?v=accordion-1');
 registerFeature('hive','setupHive','./hive-planner.mjs?v=1');
 registerFeature('season','setupSeasonEvents','./season-events.js?v=season-badges-1');
-registerFeature('guidelines','setupAllianceGuidelines','./alliance-guidelines.js?v=bada-2');
+registerFeature('guidelines','setupAllianceGuidelines','./alliance-guidelines.js?v=zh-1');
 registerFeature('contributions','setupSeasonContributions','./season-contributions.js?v=season-tabs-20261206');
 registerFeature('review','setupSeasonReview','./season-review.js?v=season-badges-1');
 registerFeature('responsibilities','setupResponsibilities','./r4-responsibilities.mjs?v=portal-i18n-1');
@@ -81,7 +81,7 @@ deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.s
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
 }));
-deferSection('records','./nova-bounty-review.js?v=response-1',()=>{});
+deferSection('records','./nova-bounty-review.js?v=zh-1',()=>{});
 async function ensureExisting(feature,view=feature,destination=view){
  if(existingFeatures.get(feature).ready())return true;
  const root=document.querySelector('[data-section="'+view+'"]');

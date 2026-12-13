@@ -1,4 +1,4 @@
-import {PASSPORT_LANGUAGES,SQUAD_TYPES,snapshotChanges,planningInput,wholeNumber} from './passport-edit-core.mjs?v=shared-stats-1';
+import {PASSPORT_LANGUAGES,SQUAD_TYPES,snapshotChanges,planningInput,wholeNumber} from './passport-edit-core.mjs?v=zh-1';
 import {BASE_SKINS,TURKEY_ID} from './player-base-catalog.mjs?v=classic-1';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn)=>{const n=el('button',text);n.type='button';n.onclick=fn;return n;};

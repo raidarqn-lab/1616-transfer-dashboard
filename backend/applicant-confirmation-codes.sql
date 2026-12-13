@@ -19,7 +19,7 @@ begin
   'professionLevel',p->'profession','killCount',p->'kills',
   'heroPower',case when jsonb_typeof(p->'power')='number' then to_jsonb((p->>'power')::numeric*1000000) end,
   'seatColour',case when p->>'seat' in ('Gold','Purple','Blue','White') then p->>'seat' end,
-  'language',case when p->>'language' in ('en','de','pt','fr','es','ko','vi','ar') then p->>'language' else 'en' end,
+  'language',case when p->>'language' in ('en','de','pt','fr','es','ko','vi','ar','zh-CN','zh-TW') then p->>'language' else 'en' end,
   'transferGroupName',coalesce(p->>'group',''),'preferred1616Alliance',coalesce(p->>'preference',''),
   'transferWithGroup',case when nullif(p->>'group','') is not null then 'yes' else 'no' end,'groupMembers','[]'::jsonb));
  -- Pre-link the current player so the intake trigger cannot create a duplicate or overwrite stats.

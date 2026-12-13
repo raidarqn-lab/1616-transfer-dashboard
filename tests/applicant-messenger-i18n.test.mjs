@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {languageNames,messengerCopy,preferredLanguage,formatCopy,localizedApplicantMessage} from '../applicant-messenger-i18n.js';
 import {rejectionMessage} from '../applicant-messenger-status-i18n.js';
 test('all eight messenger languages cover guidance, controls and applicant-facing states',()=>{
- assert.equal(Object.keys(languageNames).length,8);
+ assert.equal(Object.keys(languageNames).length,10);
  for(const lang of Object.keys(languageNames)){
   const t=messengerCopy(lang);for(const [key,value] of Object.entries(t))if(key!=='application')assert.ok(typeof value==='string'&&value.length,lang+': '+key);
   assert.ok(t.guidance.includes('join1616.com'));

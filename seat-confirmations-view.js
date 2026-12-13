@@ -1,12 +1,12 @@
 import {altBadge} from './player-alt.mjs?v=1';
 import {allianceTag} from './alliance-names.mjs?v=1';
-import {faqLabels} from './transfer-faq-data.js?v=2';
+import {faqLabels} from './transfer-faq-data.js?v=zh-1';
 import {supportCopy} from './support-applicant-actions.js?v=1';
 import {messengerFilterCopy,applicantMatchesFilters} from './applicant-messenger-filters.js?v=2';
 import {prepareSeatImage} from './seat-confirmations-image.js?v=1';
 import {seatFollowupMessage,freshSeatFollowup} from './seat-confirmations-message.js?v=5';
-import {languageNames,messengerCopy,preferredLanguage,formatCopy,applicantLanguageLabel} from './applicant-messenger-i18n.js?v=3';
-import {seatCopy,seatErrorKey} from './seat-confirmations-i18n.js?v=4';
+import {languageNames,messengerCopy,preferredLanguage,formatCopy,applicantLanguageLabel} from './applicant-messenger-i18n.js?v=zh-1';
+import {seatCopy,seatErrorKey} from './seat-confirmations-i18n.js?v=zh-1';
 export const seatColours=['Gold','Purple','Blue','White'];
 const text=value=>typeof value==='string'?value:'';
 const normalize=value=>text(value).normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase().trim();

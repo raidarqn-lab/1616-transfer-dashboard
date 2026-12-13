@@ -1,5 +1,5 @@
 import {createPassportReader} from './coupon-data.mjs?v=1';
-const renderPassport=async(...args)=>(await import('./player-passport.mjs?v=shared-stats-1')).renderPassport(...args);
+const renderPassport=async(...args)=>(await import('./player-passport.mjs?v=zh-1')).renderPassport(...args);
 import {user} from './live-session.js?v=shared-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 async function passportCall(body){

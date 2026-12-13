@@ -1,7 +1,75 @@
 import {statusCopy} from './applicant-messenger-status-i18n.js';
-export const languageNames={en:'English',ko:'한국어',vi:'Tiếng Việt',de:'Deutsch',fr:'Français',pt:'Português',es:'Español',ar:'العربية'};
+import {languageCode} from './hub-i18n-core.mjs?v=3';
+export const languageNames={en:'English',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',de:'Deutsch',fr:'Français',pt:'Português',es:'Español',ar:'العربية'};
 const keys=['title','heading','guidance','language','signOut','back','name','search','refresh','loading','copy','unavailable','server','group','noServer','noGroup','preparing','copied','copyHelp','copyTitle','messageLabel','close','signingOut','loadError','accessError','missingMessage','empty','noMatch','count','matching','copyFor'];
 const rows={
+"zh-CN":[
+  "申请人信使",
+  "找到申请人。告知他们下一步操作步骤。",
+  "请使用以下信息回答申请人的问题。选择“复制消息”即可复制包含申请访问码的回复邮件。申请人需要使用此访问码在 join1616.com 打开申请并查看申请状态。对于被拒的申请，下方会显示已保存的拒签原因。如果未显示拒签原因，请联系转服团队。",
+  "语言",
+  "登出",
+  "← 转服中心",
+  "申请人姓名",
+  "搜索申请人姓名……",
+  "刷新列表",
+  "正在加载申请人信息…",
+  "复制消息",
+  "消息不可用 · 询问转接负责人",
+  "服务器",
+  "转服组",
+  "未提供",
+  "未分配组别",
+  "正在准备信息……",
+  "已复制发送给 {name} 的消息，准备粘贴。",
+  "选中并复制此消息，将其粘贴到您的对话中。",
+  "复制申请人信息",
+  "申请人留言",
+  "关闭",
+  "正在退出登录……",
+  "申请人名单加载失败，请重试。",
+  "访问权限验证失败。请退出并重新登录。",
+  "该申请人的信息暂不可用。请刷新列表或联系转介人员。",
+  "目前尚无人申请。",
+  "没有申请人与此姓名匹配。",
+  "申请人：{count}",
+  "申请人：{count} · “{query}”",
+  "复制给{name}的消息"
+],
+"zh-TW":[
+  "申請人信使",
+  "找到申請人。告知他們下一步操作步驟。",
+  "請使用以下資訊回答申請人的問題。選擇“複製訊息”即可複製包含申請訪問碼的回覆郵件。申請人需要使用此訪問碼在 join1616.com 開啟申請並檢視申請狀態。對於被拒的申請，下方會顯示已儲存的拒籤原因。如果未顯示拒籤原因，請聯絡轉服團隊。",
+  "語言",
+  "登出",
+  "← 轉服中心",
+  "申請人姓名",
+  "搜尋申請人姓名……",
+  "重新整理列表",
+  "正在載入申請人資訊…",
+  "複製訊息",
+  "訊息不可用 · 詢問轉接負責人",
+  "伺服器",
+  "轉服組",
+  "未提供",
+  "未分配組別",
+  "正在準備資訊……",
+  "已複製傳送給 {name} 的訊息，準備貼上。",
+  "選中並複製此訊息，將其貼上到您的對話中。",
+  "複製申請人資訊",
+  "申請人留言",
+  "關閉",
+  "正在退出登入……",
+  "申請人名單載入失敗，請重試。",
+  "訪問許可權驗證失敗。請退出並重新登入。",
+  "該申請人的資訊暫不可用。請重新整理列表或聯絡轉介人員。",
+  "目前尚無人申請。",
+  "沒有申請人與此姓名匹配。",
+  "申請人：{count}",
+  "申請人：{count} · “{query}”",
+  "複製給{name}的訊息"
+],
+
  en:['Applicant Messenger','Find an applicant. Share their next step.','Use the information below to answer applicants’ questions. Select “Copy message” to copy a ready-to-send reply containing their application access code. Applicants need this code at join1616.com to open their application and check its status. For rejected applications, the saved reason appears below. If no reason is listed, contact the transfer team.','Language','Sign out','← Transfer Hub','Applicant name','Search applicant names…','Refresh list','Loading applicants…','Copy message','Message unavailable · ask a transfer lead','Server','Transfer group','Not provided','No group assigned','Preparing message…','Message for {name} copied. Ready to paste.','Select and copy this message to paste it into your conversation.','Copy applicant message','Applicant message','Close','Signing out…','Unable to load the applicant list. Please try again.','Access could not be verified. Please sign out and sign in again.','This applicant’s message is unavailable. Refresh the list or ask a transfer lead.','No applicants yet.','No applicants match this name.','Applicants: {count}','Applicants: {count} · “{query}”','Copy message for {name}'],
  de:['Bewerber-Nachrichten','Finde eine Bewerbung. Teile den nächsten Schritt.','Nutze die Informationen unten, um Fragen von Bewerbern zu beantworten. Wähle „Nachricht kopieren“, um eine fertige Antwort mit dem Zugangscode zur Bewerbung zu kopieren. Mit diesem Code können Bewerber ihre Bewerbung auf join1616.com öffnen und den Status prüfen. Bei abgelehnten Bewerbungen wird unten der gespeicherte Grund angezeigt. Ist kein Grund angegeben, frage das Transferteam.','Sprache','Abmelden','← Transfer-Hub','Spielername','Nach Spielernamen suchen…','Liste aktualisieren','Bewerbungen werden geladen…','Nachricht kopieren','Nachricht nicht verfügbar · Transferleitung fragen','Server','Transfergruppe','Nicht angegeben','Keine Gruppe zugewiesen','Nachricht wird vorbereitet…','Nachricht für {name} kopiert. Bereit zum Einfügen.','Markiere und kopiere diese Nachricht, um sie in dein Gespräch einzufügen.','Bewerbernachricht kopieren','Bewerbernachricht','Schließen','Abmeldung läuft…','Die Bewerbungsliste konnte nicht geladen werden. Bitte erneut versuchen.','Der Zugriff konnte nicht bestätigt werden. Bitte abmelden und erneut anmelden.','Die Nachricht ist nicht verfügbar. Aktualisiere die Liste oder frage die Transferleitung.','Noch keine Bewerbungen.','Kein passender Spielername gefunden.','Bewerbungen: {count}','Bewerbungen: {count} · „{query}“','Nachricht für {name} kopieren'],
  fr:['Messagerie des candidats','Trouvez un candidat. Partagez la prochaine étape.','Utilisez les informations ci-dessous pour répondre aux questions des candidats. Sélectionnez « Copier le message » pour copier une réponse prête à envoyer contenant le code d’accès à leur candidature. Les candidats ont besoin de ce code sur join1616.com pour ouvrir leur candidature et consulter son statut. Pour les candidatures refusées, le motif enregistré apparaît ci-dessous. Si aucun motif n’est indiqué, contactez l’équipe de transfert.','Langue','Se déconnecter','← Portail de transfert','Nom du candidat','Rechercher un candidat…','Actualiser la liste','Chargement des candidatures…','Copier le message','Message indisponible · contactez un responsable','Serveur','Groupe de transfert','Non renseigné','Aucun groupe attribué','Préparation du message…','Message pour {name} copié. Prêt à coller.','Sélectionnez et copiez ce message pour le coller dans votre conversation.','Copier le message du candidat','Message du candidat','Fermer','Déconnexion…','Impossible de charger les candidatures. Veuillez réessayer.','L’accès n’a pas pu être vérifié. Déconnectez-vous puis reconnectez-vous.','Ce message est indisponible. Actualisez la liste ou contactez un responsable.','Aucune candidature pour le moment.','Aucun candidat ne correspond à ce nom.','Candidatures : {count}','Candidatures : {count} · « {query} »','Copier le message pour {name}'],
@@ -12,6 +80,15 @@ const rows={
  ar:['مراسلة المتقدمين','ابحث عن المتقدم وشاركه الخطوة التالية.','استخدم المعلومات أدناه للإجابة عن أسئلة المتقدمين. اختر «نسخ الرسالة» لنسخ رد جاهز للإرسال يتضمن رمز الوصول إلى الطلب. يحتاج المتقدم إلى هذا الرمز على join1616.com لفتح طلبه والتحقق من حالته. إذا رُفض الطلب، فسيظهر السبب المحفوظ أدناه. إذا لم يُذكر سبب، فتواصل مع فريق النقل.','اللغة','تسجيل الخروج','العودة إلى بوابة النقل','اسم المتقدم','ابحث عن اسم المتقدم…','تحديث القائمة','جارٍ تحميل الطلبات…','نسخ الرسالة','الرسالة غير متاحة · اسأل مسؤول النقل','الخادم','مجموعة النقل','غير مذكور','لم تُحدَّد مجموعة','جارٍ إعداد الرسالة…','نُسخت الرسالة الخاصة بـ {name}. جاهزة للصق.','حدد هذه الرسالة وانسخها للصقها في المحادثة.','نسخ رسالة المتقدم','رسالة المتقدم','إغلاق','جارٍ تسجيل الخروج…','تعذر تحميل القائمة. حاول مرة أخرى.','تعذر التحقق من صلاحية الوصول. سجّل الخروج ثم سجّل الدخول مجددًا.','رسالة هذا المتقدم غير متاحة. حدّث القائمة أو اسأل مسؤول النقل.','لا توجد طلبات بعد.','لا يوجد متقدم بهذا الاسم.','الطلبات: {count}','الطلبات: {count} · «{query}»','نسخ رسالة {name}']
 };
 const extraFields={
+"zh-CN":[
+  "当前/原始联盟",
+  "预期席位颜色"
+],
+"zh-TW":[
+  "當前/原始聯盟",
+  "預期席位顏色"
+],
+
  en:['Current / original alliance','Anticipated seat colour'],
  de:['Aktuelle / ursprüngliche Allianz','Voraussichtliche Sitzfarbe'],
  fr:['Alliance actuelle / d’origine','Couleur de place estimée'],
@@ -26,8 +103,11 @@ export function messengerCopy(language='en'){
  return {...Object.fromEntries(keys.map((key,i)=>[key,rows[lang][i]])),currentAlliance:extraFields[lang][0],anticipatedSeat:extraFields[lang][1],application:statusCopy(lang)};
 }
 export function formatCopy(template,values){return template.replace(/\{(\w+)\}/g,(_,key)=>String(values[key]??''));}
-export function preferredLanguage(preferences=[]){return preferences.map(tag=>String(tag||'').toLowerCase().replace(/_/g,'-').split('-')[0]).find(lang=>Object.hasOwn(languageNames,lang))||'en';}
+export function preferredLanguage(preferences=[]){return preferences.map(languageCode).find(lang=>Object.hasOwn(languageNames,lang))||'en';}
 const replies={
+"zh-CN":"您好 {name}，您可以在 join1616.com 编辑您的申请或查看申请状态。请使用您的申请访问码：{code}",
+"zh-TW":"您好 {name}，您可以在 join1616.com 編輯您的申請或檢視申請狀態。請使用您的申請訪問碼：{code}",
+
  en:'Hi {name}, you can edit your application or check its status at join1616.com. Use your application access code: {code}',
  de:'Hallo {name}, du kannst deine Bewerbung auf join1616.com bearbeiten oder ihren Status prüfen. Dein Zugangscode lautet: {code}',
  fr:'Bonjour {name}, vous pouvez modifier votre candidature ou consulter son statut sur join1616.com. Utilisez votre code d’accès : {code}',
