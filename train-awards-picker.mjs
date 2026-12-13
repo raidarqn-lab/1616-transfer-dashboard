@@ -103,28 +103,7 @@ export function awardsPicker(args){
    const q=search.value.trim().toLowerCase();
    for(const x of items){
     if(!x.player.name.toLowerCase().includes(q))continue;
-    const b=el('button',null,'train-candidate');b.dataset.key=x.player.key;b.type='button';b.onclick=()=>choose(x.player.key);
-    b.setAttribute('aria-pressed',String(x.player.key===row.playerKey));
-    const title=el('div'),last=el('div',null,'train-picker-data');
-    title.append(literal('strong',x.player.name));
-    last.append(el('span','Last Awards train'),x.last?literal('span',dateText(x.last)):el('span','No record'));
-    b.append(title,last);
-    if(x.until||x.assigned||x.future){
-     title.append(el('span',x.until?'On cooldown':'Already assigned','train-picker-pill blocked'));
-     last.append(el('span',x.until?'Eligible from':'Scheduled'),literal('span',dateText(x.until||x.assigned||x.future)));
-    }else if(x.priority)title.append(el('span','Suggested','train-picker-pill'));
-    const info=el('div',null,'train-picker-data evidence');
-    if(row.day<5&&row.day!==3){
-     for(const win of x.wins){
-      info.append(el('span',win.title),literal('span',(win.unit==='#'?'#':'')+number(win.value)));
-      if(win.unit!=='#')info.append(el('span',win.unit));
-     }
-     if(row.day!==1&&x.vs!=null)info.append(el('span',mode==='hold'?'Save Week · 6/6':'VS'),literal('span',number(x.vs)));
-     if(row.day!==0&&x.donations!=null)info.append(el('span','Alliance Donations'),literal('span',number(x.donations)));
-    }
-    if(x.metric==='rotation')info.append(el('span','R4 Rotation'),el('span','Longest wait'));
-    if(info.childNodes.length)b.append(info);
-    list.append(b);
+    list.append(candidateButton(x,row,mode,choose));
    }
    if(!list.childNodes.length)list.append(el('p','No results'));
   }
@@ -155,5 +134,59 @@ export function awardsPicker(args){
    }).catch(()=>{status.textContent='Could not load awards.';});
   }
  };
+ return wrap;
+}
+
+
+function candidateButton(x,row,mode,choose){
+ const b=el('button',null,'train-candidate');b.dataset.key=x.player.key;b.type='button';b.onclick=()=>choose(x.player.key);
+ b.setAttribute('aria-pressed',String(x.player.key===row.playerKey));
+ const title=el('div'),last=el('div',null,'train-picker-data');
+ title.append(literal('strong',x.player.name));
+ last.append(el('span','Last Awards train'),x.last?literal('span',dateText(x.last)):el('span','No record'));
+ b.append(title,last);
+ if(x.until||x.assigned||x.future){
+  title.append(el('span',x.until?'On cooldown':'Already assigned','train-picker-pill blocked'));
+  last.append(el('span',x.until?'Eligible from':'Scheduled'),literal('span',dateText(x.until||x.assigned||x.future)));
+ }else if(x.priority)title.append(el('span','Suggested','train-picker-pill'));
+ const info=el('div',null,'train-picker-data evidence');
+ if(row.day<5&&row.day!==3){
+  for(const win of x.wins){
+   info.append(el('span',win.title),literal('span',(win.unit==='#'?'#':'')+number(win.value)));
+   if(win.unit!=='#')info.append(el('span',win.unit));
+  }
+  if(row.day!==1&&x.vs!=null)info.append(el('span',mode==='hold'?'Save Week · 6/6':'VS'),literal('span',number(x.vs)));
+  if(row.day!==0&&x.donations!=null)info.append(el('span','Alliance Donations'),literal('span',number(x.donations)));
+ }
+ if(x.metric==='rotation')info.append(el('span','R4 Rotation'),el('span','Longest wait'));
+ if(info.childNodes.length)b.append(info);
+ return b;
+}
+
+// Preview and full picker share the same ranking, cooldown checks and evidence.
+export function suggestedAwards(args){
+ const wrap=el('div',null,'tl-recommendations');
+ const {row,mode,select,loadStars,week}=args;
+ function show(ceremony){
+  const top=candidates({...args,ceremony}).filter(x=>x.priority&&x.player.key!==row.playerKey);
+  wrap.replaceChildren();
+  if(!top.length)return;
+  const caption=el('div',null,'tl-source');
+  caption.append(el('strong','Suggested'));
+  if(row.day<5){
+   caption.append(el('span','Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,-1))));
+   if(ceremony?.inferred)caption.append(el('small','Week estimated from Alliance Duel standings.'));
+  }
+  wrap.append(caption);
+  for(const item of top){
+   const b=candidateButton(item,row,mode,select);
+   b.querySelector('.train-picker-pill')?.remove();
+   wrap.append(b);
+  }
+ }
+ if([2,4].includes(row.day)){
+  wrap.append(el('small','Loading…'));
+  loadStars().then(show,()=>show(null));
+ }else show(null);
  return wrap;
 }
