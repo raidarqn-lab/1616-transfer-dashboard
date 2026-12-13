@@ -63,7 +63,7 @@ const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recr
 deferSection('recruitment','./recruitment-waitlist.mjs?v=hub-search-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
-deferSection('penalties','./leadership-penalties.mjs?v=1',module=>module.setupLeadershipPenalties({call:hubCall,
+deferSection('penalties','./leadership-penalties.mjs?v=2',module=>module.setupLeadershipPenalties({call:hubCall,
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','penalties')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-penalties-player-open',{detail:{member}}));}
 }));
 deferSection('meteorite','./meteorite.mjs?v=1',module=>module.setupMeteorite({call:hubCall,

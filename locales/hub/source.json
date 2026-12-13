@@ -655,9 +655,7 @@
     "train-history.js"
   ],
   "All categories": [
-    "leadership-penalties.mjs",
-    "nova-bounty-review.js",
-    "player-penalties.mjs"
+    "nova-bounty-review.js"
   ],
   "All changes saved": [
     "nova-bounty-review.js",
@@ -16064,10 +16062,6 @@
     "player-penalties.mjs"
   ],
   "Quick entry": [
-    "leadership-penalties.mjs",
-    "player-penalties.mjs"
-  ],
-  "Fewer categories": [
     "leadership-penalties.mjs",
     "player-penalties.mjs"
   ],

@@ -1,4 +1,4 @@
-import {shortcuts,incidentName,penaltyState,symbol,formatted,appendAttribution} from './player-penalties.mjs?v=4';
+import {shortcuts,incidentName,penaltyState,symbol,formatted,appendAttribution} from './player-penalties.mjs?v=5';
 
 const normalize=value=>String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const t=label=>window.NovaHubI18n?.t(label)||label;
@@ -38,7 +38,7 @@ export function setupLeadershipPenalties({call,openPlayer}){
   function open(){
     close();
     const desk=el('div',null,'pen-desk');root.append(desk);session=desk;
-    let data,selected,expanded=false,limit=20,busy=false;
+    let data,selected,limit=20,busy=false;
     const active=()=>session===desk&&!root.hidden;
     const head=el('header'),title=el('div'),refresh=button('Refresh',()=>load());
     title.append(el('small','NvSP · R4 / R5'),el('h2','Penalties'));head.append(title,refresh);
@@ -47,10 +47,9 @@ export function setupLeadershipPenalties({call,openPlayer}){
     const pick=search('Find an NvSP player'),matches=el('div',null,'pen-matches'),picked=el('div',null,'pen-pick');
     const day=el('input'),dateLabel=el('label'),tiles=el('div',null,'pen-grid-tiles');
     day.type='date';day.required=true;dateLabel.append(el('span','Server date'),day);
-    const more=button('All categories',()=>{expanded=!expanded;paintQuick();});
     const status=el('div',null,'pen-status');status.setAttribute('role','status');
     quick.append(el('h3','Quick entry'),pick,matches,picked,dateLabel,
-      el('small','One tap saves immediately. Use Undo to reverse an entry.'),tiles,more,status);
+      el('small','One tap saves immediately. Use Undo to reverse an entry.'),tiles,status);
     const buttons=shortcuts.map(([key,label,path])=>{
       const tile=button(null,()=>save('avr-add',{playerKey:selected,day:day.value,category:key}));
       tile.title=incidentName(key);tile.setAttribute('aria-label',incidentName(key));
@@ -87,11 +86,10 @@ export function setupLeadershipPenalties({call,openPlayer}){
       picked.replaceChildren();
       if(player)picked.append(identity(player.name),button('Change player',()=>choose(null)));
       else results();
-      more.textContent=expanded?'Fewer categories':'All categories';more.setAttribute('aria-expanded',String(expanded));
       const entries=data.entries.filter(r=>r.playerKey===selected);
-      buttons.forEach(({key,tile,mark},i)=>{
+      buttons.forEach(({key,tile,mark})=>{
         const state=penaltyState(key,day.value,data.today,entries);
-        tile.hidden=i>5&&!expanded;tile.disabled=!player||state!=='available'||!day.validity.valid;
+        tile.disabled=!player||state!=='available'||!day.validity.valid;
         mark.textContent=state==='recorded'?'✓':'+';
       });
     }

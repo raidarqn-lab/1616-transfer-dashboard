@@ -123,3 +123,43 @@ test('weekly ranking opens the current week and lazily expands an older one',()=
   assert.ok(panel.all().some(e=>e.textContent==='↑ 1'));
  }finally{globalThis.document=prior}
 });
+
+import {setupLeadershipPenalties} from '../leadership-penalties.mjs';
+test('both quick-entry views show all 12 reasons on arrival and after player and date changes',async()=>{
+ const previous={document:globalThis.document,window:globalThis.window};
+ class Element{
+  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.validity={valid:true};this.isConnected=false;}
+  append(...nodes){for(const n of nodes)n.isConnected=true;this.children.push(...nodes);}
+  replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+  setAttribute(){}
+  all(){return [this,...this.children.flatMap(n=>n.all())];}
+  querySelectorAll(cls){return this.all().filter(n=>n.className===cls.slice(1));}
+ }
+ try{
+  const profile=new Element('section'),desk=new Element('section');
+  profile.isConnected=desk.isConnected=true;
+  globalThis.window=new EventTarget();
+  globalThis.document={createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),documentElement:{lang:'en'},
+   querySelector:s=>s.includes('data-section')?desk:null};
+  const call=async()=>({allowed:true,today:'2026-12-12',players:[{key:'1',name:'A'}],entries:[]});
+  setupLeadershipPenalties({call});
+  window.dispatchEvent(new Event('nova-penalties-open'));
+  await preparePenaltyTab(call,'1').mount(profile);
+  const check=(root,cls)=>{
+   const [grid]=root.querySelectorAll(cls);
+   const visible=grid.children.filter(n=>!n.hidden);
+   assert.equal(visible.length,12);
+   assert.equal(new Set(visible.map(n=>n.title)).size,12);
+   assert.ok(!root.all().some(n=>n.textContent==='All categories'||n.textContent==='Fewer categories'));
+   return visible;
+  };
+  assert.ok(check(desk,'.pen-grid-tiles').every(n=>n.disabled));
+  desk.querySelectorAll('.pen-matches')[0].children[0].onclick();
+  for(const [root,cls] of [[desk,'.pen-grid-tiles'],[profile,'.penalty-tiles']]){
+   assert.ok(check(root,cls).every(n=>!n.disabled));
+   const day=root.all().find(n=>n.type==='date');
+   day.value='2026-12-11';(day.oninput||day.onchange)();
+   assert.ok(check(root,cls).every(n=>!n.disabled));
+  }
+ }finally{Object.assign(globalThis,previous);}
+});
