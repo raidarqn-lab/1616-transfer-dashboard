@@ -68,6 +68,23 @@ try{
  assert.ok(!JSON.stringify(storms).includes('private'));
  assert.deepEqual((await read("passport_weekly('2027-01-02')")).storms,[]);
  assert.ok(!JSON.stringify(result).includes('secret'));
+ const seats=await readFile(new URL('../supabase/migrations/20261213073345_passport_storm_seats.sql',import.meta.url),'utf8');
+ await db.exec(seats);await db.exec(seats);
+ const byTeam=async()=> (await read("passport_weekly('2026-12-14')")).storms;
+ assert.ok((await byTeam()).every(slot=>slot.signups.every(p=>p.seat==='registered')));
+ events.a.teams={A:{start:['x'],sub:[]}};
+ events.b.teams={B:{start:[],sub:['y']}};
+ events.event.teams={A:{start:['y'],sub:[]},B:{start:['removed'],sub:['z']}};
+ await db.query('update nova_evidence_private.pvp_workspace set events=$1',[JSON.stringify(events)]);
+ const assigned=await byTeam();
+ assert.deepEqual(assigned.map(slot=>slot.provisional),[false,false,true,true]);
+ assert.deepEqual(assigned.map(slot=>slot.signups.map(p=>p.seat)),[
+   ['starter'],['sub'],['registered','starter'],['registered','sub']
+ ]);
+ for(const slot of assigned)for(const p of slot.signups)assert.deepEqual(Object.keys(p).sort(),['flexible','name','seat']);
+ events.event.teams.A.sub=['y']; // ambiguous seat must not invent a role
+ await db.query('update nova_evidence_private.pvp_workspace set events=$1',[JSON.stringify(events)]);
+ assert.equal((await byTeam())[2].signups[1].seat,'registered');
  await db.exec('grant usage on schema nova_evidence_private to authenticated; set role authenticated');
  await assert.rejects(read("passport_weekly('2026-12-14')"),/permission denied/);
  await assert.rejects(read("passport_storms('2026-12-14')"),/permission denied/);
