@@ -1,4 +1,4 @@
-import {saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {saveWeekScore,inLeadershipRotation} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {stars} from './alliance-stars.mjs?v=1';
 
 const shift=(date,n)=>new Date(Date.parse(date+'T00:00Z')+n*86400000).toISOString().slice(0,10);
@@ -48,27 +48,46 @@ export function candidates({players,row,week,rows,history=[],mode,cooldownDays=1
   track({...r,date:shift(week,r.day),status:r.status||'scheduled'});
  }
  const list=[...roster.values()];
- const free=list.filter(x=>!x.until&&!x.assigned&&!x.future&&x.player.active!==false);
- const standout=[2,4].includes(row.day);
- // For standouts prefer actual winners, then the best VS and donation results.
- // These are suggestions only. Dice rolls are never predicted.
- let n=0;
- function suggest(item,metric){
-  if(!item||item.priority||n>=3)return;
-  item.priority=++n;item.metric=metric;
- }
- if(standout){
-  free.filter(x=>x.wins.length).sort((a,b)=>b.wins.length-a.wins.length||byWait(a,b)).forEach(x=>suggest(x,'stars'));
- }
- if(row.day<2||standout){
-  const best=field=>free.filter(x=>x[field]!=null&&!x.priority).sort((a,b)=>
-    (field==='vs'&&mode==='hold'?a[field]-b[field]:b[field]-a[field])||byWait(a,b));
-  if(standout){suggest(best('vs')[0],'vs');suggest(best('donations')[0],'donations');}
-  else {const field=row.day===0?'vs':'donations';best(field).forEach(x=>suggest(x,field));}
- }
- if(row.day>=5)suggest(free.sort(byWait)[0],'rotation');
+ // Only flag the leading choices in the searchable roster. A low score
+ // should not turn every eligible player into a highlighted recommendation.
+ const top=rankSuggestions(list,{row,mode}).slice(0,row.day>=5?1:3);
+ top.forEach(({player,metric},i)=>Object.assign(roster.get(player.key),{priority:i+1,metric}));
  const group=x=>x.until?6:x.assigned||x.future?5:x.priority||4;
  return list.sort((a,b)=>group(a)-group(b)||byName(a,b));
+}
+
+const views={suggested:'Suggested',stars:'Alliance Stars',vs:'VS',donations:'Alliance Donations',wait:'Longest wait'};
+const pageSize=3;
+
+// Rank only the options for the viewed seat. This never fills a train or changes the draft.
+export function rankSuggestions(items,{row,mode},view='suggested'){
+ if(row.day===3||Number(row.slot??1)!==1)return [];
+ const pool=items.filter(x=>x.player.key!==row.playerKey&&x.player.active!==false&&!x.until&&!x.assigned&&!x.future);
+ const tagged=(item,metric)=>({...item,metric});
+ if(row.day>=5)return pool.filter(x=>inLeadershipRotation(x.player)).sort(byWait).map(x=>tagged(x,'rotation'));
+ const best=field=>pool.filter(x=>x[field]!=null).sort((a,b)=>
+  (field==='vs'&&mode==='hold'?a[field]-b[field]:b[field]-a[field])||byWait(a,b)
+ ).map(x=>tagged(x,field));
+ if(row.day===0)return best('vs');
+ if(row.day===1)return best('donations');
+ if(view==='wait')return pool.filter(x=>x.last).sort(byWait).map(x=>tagged(x,'wait'));
+ if(view==='vs'||view==='donations')return best(view);
+ const winners=pool.filter(x=>x.wins.length).sort((a,b)=>b.wins.length-a.wins.length||byWait(a,b)).map(x=>tagged(x,'stars'));
+ if(view==='stars')return winners;
+
+ // Keep actual winners first, then alternate the best remaining VS and
+ // donation scores. Advance past duplicates even when both rankings match.
+ const seen=new Set(winners.map(x=>x.player.key));
+ const scores=[best('vs').reverse(),best('donations').reverse()];
+ const ranked=[...winners];
+ while(scores.some(queue=>queue.length)){
+  for(const queue of scores){
+   while(queue.length&&seen.has(queue.at(-1).player.key))queue.pop();
+   if(!queue.length)continue;
+   const next=queue.pop();seen.add(next.player.key);ranked.push(next);
+  }
+ }
+ return ranked;
 }
 
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -138,7 +157,7 @@ export function awardsPicker(args){
 }
 
 
-function candidateButton(x,row,mode,choose){
+function candidateButton(x,row,mode,choose,preview=false){
  const b=el('button',null,'train-candidate');b.dataset.key=x.player.key;b.type='button';b.onclick=()=>choose(x.player.key);
  b.setAttribute('aria-pressed',String(x.player.key===row.playerKey));
  const title=el('div'),last=el('div',null,'train-picker-data');
@@ -148,17 +167,17 @@ function candidateButton(x,row,mode,choose){
  if(x.until||x.assigned||x.future){
   title.append(el('span',x.until?'On cooldown':'Already assigned','train-picker-pill blocked'));
   last.append(el('span',x.until?'Eligible from':'Scheduled'),literal('span',dateText(x.until||x.assigned||x.future)));
- }else if(x.priority)title.append(el('span','Suggested','train-picker-pill'));
+ }else if(!preview&&x.priority)title.append(el('span','Suggested','train-picker-pill'));
  const info=el('div',null,'train-picker-data evidence');
  if(row.day<5&&row.day!==3){
-  for(const win of x.wins){
+  if(!preview||x.metric==='stars')for(const win of x.wins){
    info.append(el('span',win.title),literal('span',(win.unit==='#'?'#':'')+number(win.value)));
    if(win.unit!=='#')info.append(el('span',win.unit));
   }
-  if(row.day!==1&&x.vs!=null)info.append(el('span',mode==='hold'?'Save Week · 6/6':'VS'),literal('span',number(x.vs)));
-  if(row.day!==0&&x.donations!=null)info.append(el('span','Alliance Donations'),literal('span',number(x.donations)));
+  if((!preview||x.metric==='vs')&&row.day!==1&&x.vs!=null)info.append(el('span',mode==='hold'?'Save Week · 6/6':'VS'),literal('span',number(x.vs)));
+  if((!preview||x.metric==='donations')&&row.day!==0&&x.donations!=null)info.append(el('span','Alliance Donations'),literal('span',number(x.donations)));
  }
- if(x.metric==='rotation')info.append(el('span','R4 Rotation'),el('span','Longest wait'));
+ if(x.metric==='rotation'&&!preview)info.append(el('span','R4 Rotation'),el('span','Longest wait'));
  if(info.childNodes.length)b.append(info);
  return b;
 }
@@ -168,21 +187,43 @@ export function suggestedAwards(args){
  const wrap=el('div',null,'tl-recommendations');
  const {row,mode,select,loadStars,week}=args;
  function show(ceremony){
-  const top=candidates({...args,ceremony}).filter(x=>x.priority&&x.player.key!==row.playerKey);
-  wrap.replaceChildren();
-  if(!top.length)return;
-  const caption=el('div',null,'tl-source');
-  caption.append(el('strong','Suggested'));
-  if(row.day<5){
-   caption.append(el('span','Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,-1))));
-   if(ceremony?.inferred)caption.append(el('small','Week estimated from Alliance Duel standings.'));
+  const items=candidates({...args,ceremony});
+  const standout=[2,4].includes(row.day);
+  let view='suggested',offset=0;
+  const rankings=new Map();
+  const caption=el('div',null,'tl-source'),filters=el('div',null,'tl-suggestion-filters');
+  const cards=el('div',null,'tl-suggestion-list'),pager=el('div',null,'tl-suggestion-pages');
+  const prev=el('button','Previous'),next=el('button','Next'),range=literal('span','');
+  prev.type=next.type='button';
+  range.setAttribute('role','status');range.dir='ltr';
+  pager.append(prev,range,next);
+  wrap.replaceChildren(caption,filters,pager,cards);
+  function render(){
+   if(!rankings.has(view))rankings.set(view,rankSuggestions(items,args,view));
+   const ranked=rankings.get(view);
+   caption.replaceChildren();
+   if(!standout)caption.append(el('strong','Suggested'));
+   if(row.day<5&&view!=='wait'){
+    caption.append(el('span','Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,-1))));
+    if(ceremony?.inferred&&['stars','suggested'].includes(view))caption.append(el('small','Week estimated from Alliance Duel standings.'));
+   }
+   for(const control of filters.children)control.setAttribute('aria-pressed',String(control.dataset.metric===view));
+   const page=ranked.slice(offset,offset+pageSize);
+   cards.replaceChildren(...page.map(x=>candidateButton(x,row,mode,select,true)));
+   if(!page.length)cards.append(el('small',view==='stars'&&!ceremony?'Stars unavailable':'No results'));
+   pager.hidden=ranked.length<=pageSize;
+   prev.disabled=!offset;next.disabled=offset+pageSize>=ranked.length;
+   range.textContent=page.length?number(offset+1)+'–'+number(offset+page.length)+' / '+number(ranked.length):'';
   }
-  wrap.append(caption);
-  for(const item of top){
-   const b=candidateButton(item,row,mode,select);
-   b.querySelector('.train-picker-pill')?.remove();
-   wrap.append(b);
+  if(standout)for(const [metric,title] of Object.entries(views)){
+   const control=el('button',title);
+   control.type='button';control.dataset.metric=metric;
+   control.onclick=()=>{view=metric;offset=0;render();};
+   filters.append(control);
   }
+  prev.onclick=()=>{offset-=pageSize;render();if(prev.disabled)next.focus({preventScroll:true});};
+  next.onclick=()=>{offset+=pageSize;render();if(next.disabled)prev.focus({preventScroll:true});};
+  render();
  }
  if([2,4].includes(row.day)){
   wrap.append(el('small','Loading…'));

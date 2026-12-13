@@ -1,5 +1,5 @@
 import {initialSeat,setDraftVip,vipField} from './train-ledger.mjs?v=1';
-import {awardsPicker,previousStars,suggestedAwards} from './train-awards-picker.mjs?v=ledger-1';
+import {awardsPicker,previousStars,suggestedAwards} from './train-awards-picker.mjs?v=choices-1';
 import {saveTrainSetting,settingsAvailable} from './train-settings.mjs?v=1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
 import {inLeadershipRotation,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
