@@ -132,7 +132,7 @@ export function awardsPicker(args){
   panel.setAttribute('aria-label',label);
   const head=el('div',null,'train-picker-head'),close=el('button','Close'),clear=el('button','Clear');
   close.type=clear.type='button';close.onclick=()=>panel.close();
-  const choose=key=>{panel.close();if(key!==row.playerKey)select(key);};
+  const choose=(key,reason)=>{panel.close();if(key!==row.playerKey)select(key,reason);};
   clear.onclick=()=>choose('');
   const search=el('input');search.type='search';search.placeholder='Search players';search.setAttribute('aria-label','Search players');
   head.append(search);if(row.playerKey)head.append(clear);head.append(close);
@@ -147,7 +147,7 @@ export function awardsPicker(args){
    const q=search.value.trim().toLowerCase();
    for(const x of items){
     if(!x.player.name.toLowerCase().includes(q))continue;
-    list.append(candidateButton(x,row,mode,choose));
+    list.append(candidateButton(x,row,mode,week,choose));
    }
    if(!list.childNodes.length)list.append(el('p','No results'));
   }
@@ -182,8 +182,34 @@ export function awardsPicker(args){
 }
 
 
-function candidateButton(x,row,mode,choose,preview=false){
- const b=el('button',null,'train-candidate');b.dataset.key=x.player.key;b.type='button';b.onclick=()=>choose(x.player.key);
+// Keep a single shareable reason in the draft. Only the selected metric is evidence,
+// even when the same member appears on multiple pages or in several filters.
+export function suggestionReason(x,mode,week){
+ const format=n=>Number(n).toLocaleString('en-US');
+ if(x.metric==='rotation')return 'R4 conductor rotation.';
+ if(x.metric==='wait'&&x.last)return 'Last Awards train · '+x.last;
+ if(x.metric==='stars')return x.wins.map(({title,unit,value})=>{
+  if(value==null||!Number.isFinite(+value))return title;
+  return title+' · '+(unit==='#'?'#'+format(value):format(value)+' '+unit);
+ }).join(' · ');
+ if(!['vs','donations'].includes(x.metric)||x[x.metric]==null)return '';
+ const vs=x.metric==='vs',saving=vs&&mode==='hold';
+ return (saving?'Save Week VS · 6/6 · ':'')+format(x[x.metric])+(vs?' VS points':' donation points')
+  +' · '+shift(week,-7)+' – '+shift(week,-1);
+}
+
+// Return the alternative for an explicit opt-in when the leader already wrote a note.
+export function applyAwardReason(row,reason=''){
+ const automatic=row.selectionSource==='suggested-award'||row.selectionSource?.startsWith('previous-week-');
+ delete row.selectionSource;
+ if(!automatic&&row.reason?.trim())return reason===row.reason?'':reason;
+ row.reason=reason;
+ if(reason)row.selectionSource='suggested-award';
+ return '';
+}
+
+function candidateButton(x,row,mode,week,choose,preview=false){
+ const b=el('button',null,'train-candidate');b.dataset.key=x.player.key;b.type='button';b.onclick=()=>choose(x.player.key,suggestionReason(x,mode,week));
  b.setAttribute('aria-pressed',String(x.player.key===row.playerKey));
  const title=el('div'),turns=el('div',null,'train-picker-data train-picker-turns');
  title.append(literal('strong',x.player.name));
@@ -240,7 +266,7 @@ export function suggestedAwards(args){
    }
    for(const control of filters.children)control.setAttribute('aria-pressed',String(control.dataset.metric===view));
    const page=ranked.slice(offset,offset+pageSize);
-   cards.replaceChildren(...page.map(x=>candidateButton(x,row,mode,select,true)));
+   cards.replaceChildren(...page.map(x=>candidateButton(x,row,mode,week,select,true)));
    if(!page.length)cards.append(el('small',view==='stars'&&!ceremony?'Stars unavailable':'No results'));
    pager.hidden=ranked.length<=pageSize;
    prev.disabled=!offset;next.disabled=offset+pageSize>=ranked.length;
