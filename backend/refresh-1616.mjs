@@ -14,8 +14,16 @@ export function normalizeSnapshot(rows,links={},now=Date.now()){
   ids.add(uid);
   const row={uid,name:p.name.trim(),seen,tag:p.alliance?.trim()||null};
   if(links[uid]){
-   if(targets.has(links[uid])||!/^\d+$/.test(links[uid]))throw Error('Invalid reviewed link');
-   row.link=links[uid];targets.add(row.link);
+   const link=links[uid],confirmed=typeof link==='object';
+   const key=confirmed?link.key:link;
+   if(targets.has(String(key))||!/^\d+$/.test(key))throw Error('Invalid reviewed link');
+   row.link=String(key);targets.add(row.link);
+   // A confirmed name is supplied only by the private operator map, never the snapshot.
+   if(confirmed){
+    if(rows.length!==1||typeof link.confirmedName!=='string'||!link.confirmedName.trim()||
+       link.confirmedName.length>160||!row.tag||row.link===uid)throw Error('Invalid single-player confirmation');
+    row.confirmedName=link.confirmedName;
+   }
   }
   for(const [key,n,limit] of [['level',p.level,100],['power',p.gamePower,1e15],['kills',p.kills,1e15],['professionLevel',p.pf?.[0],500]]){
    if(Number.isSafeInteger(n)&&n>0&&n<=limit)row[key]=n;
