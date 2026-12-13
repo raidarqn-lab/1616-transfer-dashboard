@@ -88,7 +88,11 @@ test('private tab waits for the per-player leadership check and stays hidden on 
  }
 });
 
-import {componentRows,renderRanking} from '../player-ranking.mjs';
+import {componentRows,renderRanking,componentLabel} from '../player-ranking.mjs';
+test('AVR distinguishes a neutral baseline from measured Storm credit',()=>{
+ assert.equal(componentLabel('storm',{parts:{recent:{stormBaseline:true}}}),'Storm · neutral baseline');
+ assert.equal(componentLabel('storm',{parts:{recent:{storm:13}}}),'Canyon/Desert Storm');
+});
 test('weekly point changes reconcile with both scores, including missing categories and the ceiling',()=>{
  const before={recent:80,lifetime:71.1,parts:{recent:{vs:77,loyalty:3},lifetime:{vs:71.06}}};
  const now={recent:100,lifetime:69.2,parts:{recent:{vs:95,storm:6,volunteer:2},lifetime:{storm:67.22,volunteer:2}}};

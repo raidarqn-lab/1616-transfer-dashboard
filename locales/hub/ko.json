@@ -5095,5 +5095,15 @@
   "Weekly arrows show the difference in overall points since Monday at 00:00 server time. Completed weekly snapshots keep their original scores.": "주간 화살표는 서버 시간 월요일 00:00 이후의 전체 포인트 차이를 보여줍니다. 완료된 주간 스냅샷은 원래 점수를 유지합니다.",
   "Weekly donations earn 90% of their weight at 38,500 and full credit at 57,750. Both increases are linear. Weeks overlapping an absence are skipped.": "주간 기부금은 가중치의 90%인 38,500을 획득하고 전체 크레딧은 57,750을 얻습니다. 두 증가 모두 선형입니다. 부재 기간이 겹치는 주는 건너뜁니다.",
   "Weeks to full loyalty": "완전한 충성심까지 몇 주",
-  "Weights are relative. The available categories share 97 points automatically.": "가중치는 상대적입니다. 사용 가능한 카테고리는 자동으로 97포인트를 공유합니다."
+  "Weights are relative. The available categories share 97 points automatically.": "가중치는 상대적입니다. 사용 가능한 카테고리는 자동으로 97포인트를 공유합니다.",
+  "Progressive Win scoring": "승리 주간 누진 점수",
+  "Win strategy credit rises from zero at 7.2M to full at 21.6M per day. Higher scores earn no extra credit.": "하루 720만 점부터 전략 점수가 0에서 점차 올라 2,160만 점에 만점이 됩니다. 그 이상은 추가 점수가 없습니다.",
+  "Win days earn full strategy credit from 7.2M.": "승리일에는 720만 점부터 전략 점수가 만점입니다.",
+  "Neutral Storm baseline": "스톰 중립 기준점",
+  "Without a scored Storm event, the player starts at 13 of 22 before weighting. This adds no event or week to their record.": "스톰 점수 기록이 없으면 가중치 적용 전 22점 중 13점으로 시작합니다. 이벤트나 주간 기록은 추가되지 않습니다.",
+  "Without a scored Storm event, the other categories share its weight.": "스톰 점수 기록이 없으면 다른 항목이 해당 가중치를 나눠 갖습니다.",
+  "Scoring rules": "점수 계산 규칙",
+  "Storm · neutral baseline": "스톰 · 중립 기준점",
+  "Available categories share 97 points in proportion to their weights. Recorded zeros count. Excused dates are excluded.": "해당 항목에 가중치에 따라 97점을 배분합니다. 기록된 0점은 포함하고 승인된 결석일은 제외합니다.",
+  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "전략 점수에는 계획된 날만 반영합니다. 절약일에는 720만~750만 점이 만점이며 이후 점차 줄어 1,200만 점에서 0점이 됩니다."
 }

@@ -570,6 +570,10 @@ test('AVR editor covers every approved field, keeps the 97 point pool and distin
  assert.deepEqual([...keys].sort(),Object.keys(config).sort());
  for(const k of keys){const [lo,hi]=limits(k);assert.ok(config[k]>=lo&&config[k]<=hi);}
  assert.deepEqual(shares(config).map(r=>r.points),[40,20,15,22]);
+ const rules={...config,neutralStorm:1,progressiveWin:1};
+ assert.deepEqual(differences(config,rules),['progressiveWin','neutralStorm']);
+ assert.deepEqual(differences(rules,config),['progressiveWin','neutralStorm']);
+ assert.deepEqual(shares(config),shares(rules));
  const draft={...config,vs:70};
  assert.deepEqual(differences(config,draft),['vs']);
  assert.ok(Math.abs(shares(draft).reduce((s,r)=>s+r.points,0)-97)<1e-8);

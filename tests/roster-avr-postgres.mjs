@@ -272,6 +272,7 @@ try{
  for(const bad of [{recent:105},{vs:0},{stormEvents:0},{dm:-1},{loss:0.2},{other:1},{shield:null}]){
   assert.equal((await policy('avr-propose',{...proposal,settings:{...proposal.settings,...bad}})).invalid,true);
  }
+ await db.exec('begin');
  const request=await policy('avr-propose',proposal);
  const pending=request.history.find(p=>!p.version);
  assert.ok(pending.id);assert.equal(request.version,1);
@@ -296,6 +297,63 @@ try{
  const rejected=await policy('avr-reject',{base:3,id:another.id,settings:another.settings});
  assert.equal(rejected.version,3);assert.ok(rejected.history.find(p=>p.id===another.id).decided);
  console.log('AVR settings baseline, private preview, signed-in owner gate, validation, stale writes, approval, rejection and rollback passed.');
+ await db.exec('rollback');
+ // Contribution rules stay in a pending proposal until owner approval.
+ const historyCount=(await policy()).history.length;
+ const migration228=read('supabase/migrations/20261213013800_avr_contribution_rules.sql');
+ await db.exec(migration228);await db.exec(migration228);
+ const api=(operation,args={})=>policy(operation,{scoringRules:2,...args});
+ const staged=await policy();
+ assert.equal(staged.scoringRules,2);
+ assert.equal(staged.history.length,historyCount+1);
+ const suggestion=staged.history.find(r=>r.proposer==='Nova');
+ const candidate={base:1,id:suggestion.id,settings:suggestion.settings};
+ assert.deepEqual(candidate.settings,{...start.settings,progressiveWin:1,neutralStorm:1});
+ assert.deepEqual(await calc('2026-12-12'),original);
+ assert.deepEqual(await policy('avr-approve',candidate),{conflict:true});
+ assert.deepEqual(await api('avr-approve',{...candidate,staffEmail:'helper'}),{allowed:false});
+ assert.equal((await api('avr-preview',candidate)).allowed,true);
+ for(const bad of [{neutralStorm:true},{progressiveWin:2},{neutralStorm:0},{unknown:1}]){
+  assert.equal((await api('avr-propose',{base:1,settings:{...candidate.settings,...bad}})).invalid,true);
+ }
+ await db.exec(`insert into nova_evidence_private.duel_week_strategy values('2026-12-07','win');
+ insert into nova_evidence_private.published_scores(batch_id,player_key,alliance,server,metric,period_type,period_start,score)
+ select 'ok',key,'NvSP','1616','vs','day','2026-12-07',score from
+ (values ('3',7200000),('4',14400000),('5',21600000),('6',31000000),('7',7199999)) x(key,score)`);
+ const measured=(await calc(future))['1'].parts.recent.storm;
+ const baseScores=await calc('2026-12-12');
+ assert.equal((await api('avr-approve',candidate)).version,2);
+ const afterEvent=(await calc(future))['1'].parts.recent;
+ assert.ok(measured>0);
+ assert.equal(afterEvent.storm,measured);
+ assert.equal(afterEvent.stormBaseline,undefined);
+ const updated=await calc('2026-12-12');
+ assert.deepEqual(Object.keys(updated),Object.keys(baseScores));
+ for(const k of Object.keys(updated)){
+  for(const prop of ['weeks','entries','deduction','meteorite'])assert.deepEqual(updated[k][prop],baseScores[k][prop]);
+ }
+ for(const period of ['recent','lifetime']){
+  const parts=k=>updated[k].parts[period];
+  assert.equal(parts('3').stormBaseline,true);
+  assert.equal(parts('3').storm,15.38);
+  assert.equal(parts('3').vs,47.32);
+  assert.equal(parts('3').strategy,0);
+  assert.equal(parts('4').strategy,11.83);
+  assert.equal(parts('5').strategy,23.66);
+  assert.equal(parts('6').strategy,23.66);
+  assert.equal(parts('7').vs,0);
+  assert.equal(parts('7').strategy,0);
+ }
+ await db.exec("update nova_evidence_private.duel_week_strategy set mode='hold' where week='2026-12-07'");
+ const held=await calc('2026-12-12');
+ assert.equal(held['3'].parts.recent.strategy,23.66);
+ assert.equal(held['4'].parts.recent.strategy,0);
+ await db.exec("update nova_evidence_private.duel_week_strategy set mode='win' where week='2026-12-07'");
+ const old=(await api('avr-propose',{base:2,restore:1})).history.find(r=>r.restore===1&&r.base===2);
+ assert.equal((await api('avr-approve',{id:old.id,base:2,settings:old.settings})).version,3);
+ assert.deepEqual(await calc('2026-12-12'),baseScores);
+ assert.deepEqual(await one("select jsonb_agg(to_jsonb(w) order by week) v from nova_evidence_private.avr_weekly w"),checkpoint);
+ console.log('Pending contribution rules, Win thresholds, Save behavior, history and rollback passed.');
  await db.exec("update nova_evidence_private.hub_staff set status='disabled'");
  assert.deepEqual(await rpc('lead'),{allowed:false});
  assert.deepEqual(await board(),{allowed:false});

@@ -14,6 +14,9 @@ function stamp(date,year=true){
   {month:'short',day:'numeric',year:year?'numeric':undefined,timeZone:'UTC'}));n.dateTime=date;return n;
 }
 const cents=x=>Math.round(x*100);
+export function componentLabel(key,row){
+ return key==='storm'&&row.parts?.recent?.stormBaseline?'Storm · neutral baseline':fields[key];
+}
 export function componentRows(current,previous){
  const read=(row,key)=>{
   const p=row.parts[key],values={};
@@ -49,7 +52,7 @@ function detail(row,previous){
  if(row.parts){
   for(const item of componentRows(row,previous)){
    const line=el('div',null,'rank-line');
-   line.append(el('span',fields[item.key]));
+   line.append(el('span',componentLabel(item.key,row)));
    for(const cell of item.cells){
     const n=el('div');n.append(el('b',cell.points===null?'—':fmt(cell.points,2)));
     if(cell.change)n.append(movement(cell.change,2));

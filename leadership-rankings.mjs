@@ -1,7 +1,7 @@
 import {loadCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {rosterIdentity} from './roster-photo.mjs?v=2';
 import {rankedRatings,weeklyChange,showRatingGuide} from './roster-avr.mjs?v=loyalty-1';
-import {fields,componentRows,comparison} from './player-ranking.mjs?v=2';
+import {componentLabel,componentRows,comparison} from './player-ranking.mjs?v=3';
 
 const periods={overall:'Overall',recent:'Recent',lifetime:'Lifetime'};
 const normalize=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
@@ -65,7 +65,7 @@ function renderParts(body,current,prior){
   }
   head.append(heading);
   for(const {key,cells} of componentRows(current,prior)){
-    const tr=el('tr'),label=el('th',fields[key]);label.scope='row';tr.append(label);
+    const tr=el('tr'),label=el('th',componentLabel(key,current));label.scope='row';tr.append(label);
     for(const {points,change} of cells){
       const cell=el('td'),number=el('bdi',fmt(points,2));number.dir='ltr';
       cell.append(number);

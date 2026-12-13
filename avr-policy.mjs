@@ -23,7 +23,13 @@ export function limits(k){
  if(k==='stormEvents')return [1,52];
  return [0,k==='cap'?50:20];
 }
-export const differences=(a,b)=>keys.filter(k=>a[k]!==b[k]);
+const rules={
+ progressiveWin:['Progressive Win scoring','Win strategy credit rises from zero at 7.2M to full at 21.6M per day. Higher scores earn no extra credit.',
+  'Win days earn full strategy credit from 7.2M.'],
+ neutralStorm:['Neutral Storm baseline','Without a scored Storm event, the player starts at 13 of 22 before weighting. This adds no event or week to their record.',
+  'Without a scored Storm event, the other categories share its weight.']
+};
+export const differences=(a,b)=>[...keys,...Object.keys(rules)].filter(k=>a[k]!==b[k]);
 export function shares(cfg){
  const total=weights.reduce((sum,k)=>sum+cfg[k],0);
  return weights.map(k=>({key:k,points:97*cfg[k]/total}));
@@ -55,7 +61,12 @@ function pair(name,text){
 }
 function changes(a,b){
  const n=el('div',null,'ap-changes');
- for(const k of differences(a,b))n.append(pair(label(k),value(k,a[k])+' → '+value(k,b[k])));
+ for(const k of differences(a,b)){
+  if(rules[k]){
+   const [title,on,off]=rules[k];
+   n.append(el('strong',title),el('p',b[k]?on:off));
+  }else n.append(pair(label(k),value(k,a[k])+' → '+value(k,b[k])));
+ }
  return n;
 }
 function allocation(cfg){
@@ -66,13 +77,14 @@ function allocation(cfg){
  }
  return box;
 }
-const explanations=[
- ['Performance weights','Available categories share 97 points in proportion to their weights. Missing categories are skipped. Recorded zeros count. Excused dates are excluded.',
+const explanations=cfg=>[
+ ['Performance weights','Available categories share 97 points in proportion to their weights. Recorded zeros count. Excused dates are excluded.',
   'VS and donations count from December 7, 2026. Recent results use up to eight recorded weeks with weights of 25, 20, 16, 13, 10, 7, 5 and 4. VS also accounts for the number of recorded days.',
   'VS rewards the share of recorded Monday–Saturday scores at or above 7.2M. Weekly totals cannot establish daily scores.',
-  'Only planned days count for strategy. Win days earn full credit from 7.2M. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.',
+  rules.progressiveWin[cfg.progressiveWin?1:2],
+  'Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.',
   'Weekly donations earn 90% of their weight at 38,500 and full credit at 57,750. Both increases are linear. Weeks overlapping an absence are skipped.'],
- ['Storm comparisons','Storm results use a 22-point scale before weighting. Participation earns 4 points, performance against the eight nearest teammates by power earns up to 14 and comparison with the whole team earns up to 4.',
+ ['Storm comparisons',rules.neutralStorm[cfg.neutralStorm?1:2],'Storm results use a 22-point scale before weighting. Participation earns 4 points, performance against the eight nearest teammates by power earns up to 14 and comparison with the whole team earns up to 4.',
   'Ties count half. Squad 1 and total hero power determine comparable players. Older events or missing Squad 1 data use hero power. Both averages include two neutral results of 13.',
   'Only eligible players tracked from planning through completion can miss a signup. Signing up for either team counts. Benching and excused absences carry no deduction.'],
  ['Bonuses','Loyalty starts on December 12, 2026 for existing members and on the first roster day for later arrivals. Time away from NvSP pauses credit. Active R3+, R4 and R5 players receive the leadership bonus.',
@@ -91,7 +103,7 @@ function guide(cfg){
  const performance=card('Points at full participation');
  performance.append(allocation(cfg),el('small','These maximums assume every category has data. Only available categories share the 97 points.'));
  left.append(performance);
- for(const [title,...copy] of explanations){
+ for(const [title,...copy] of explanations(cfg)){
   const box=card(title);for(const line of copy)box.append(el('p',line));left.append(box);
  }
  for(const [title,list] of groups.slice(2)){
@@ -165,7 +177,7 @@ export function setupAvrPolicy({call,back}){
    if(!active()||writing)return;
    cancel();panel.inert=true;notice.textContent='Saving…';
    try{
-    writing=call({action:'save-review',operation,base:data.version,...args});
+    writing=call({action:'save-review',operation,scoringRules:2,base:data.version,...args});
     const result=await writing;
     if(operation==='avr-approve'&&result?.allowed){
      document.querySelector('.member-directory-card')?.dispatchEvent(new CustomEvent('nova-penalty-saved'));
@@ -245,7 +257,7 @@ export function setupAvrPolicy({call,back}){
    const version=++epoch;
    preview.replaceChildren(el('h3','Ranking preview'),el('small','Loading…'));
    try{
-    const response=await call({action:'player-search',operation:'avr-preview',base:data.version,...args});
+    const response=await call({action:'player-search',operation:'avr-preview',scoringRules:2,base:data.version,...args});
     if(!active()||version!==epoch)return;
     if(response?.allowed===false){close();root.append(el('p','Access denied'));return;}
     if(response?.conflict){failure('The active version or proposal changed. Reload before continuing.');return;}
@@ -262,6 +274,16 @@ export function setupAvrPolicy({call,back}){
     if(!submit.disabled)void save('avr-propose',{settings:{...draft}});
    },'primary');
    left.append(el('small','Edit a value to preview its effect. Only the portal owner can approve a proposal. Leaving this page clears unsent edits.'));
+   const switches=new Map();
+   if(data.scoringRules===2){
+    const box=card('Scoring rules');
+    for(const [key,[title,on]] of Object.entries(rules)){
+     const field=el('label',null,'ap-confirm'),input=el('input'),copy=el('span',null,'ap-stack');
+     input.type='checkbox';input.checked=draft[key]===1;input.onchange=update;
+     copy.append(el('strong',title),el('small',on));field.append(input,copy);box.append(field);switches.set(key,input);
+    }
+    left.append(box);
+   }
    for(const [title,list] of groups){
     const box=card(title);
     if(list===weights)box.append(el('small','Weights are relative. The available categories share 97 points automatically.'));
@@ -282,6 +304,7 @@ export function setupAvrPolicy({call,back}){
      summary.append(el('p','Use whole numbers within the displayed limits.'));return;
     }
     draft=Object.fromEntries([...inputs].map(([k,input])=>[k,input.valueAsNumber]));
+    for(const [key,input] of switches)if(input.checked)draft[key]=1;
     if(!differences(data.settings,draft).length){
      summary.append(el('small','No changes'));return;
     }
