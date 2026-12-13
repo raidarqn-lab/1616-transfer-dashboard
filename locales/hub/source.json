@@ -8303,6 +8303,7 @@
     "train-dashboard.js"
   ],
   "Points": [
+    "alliance-stars.mjs",
     "player-ranking.mjs",
     "player-reports.js"
   ],
@@ -16645,5 +16646,156 @@
   ],
   "06:00 server time": [
     "train-messages.mjs"
+  ],
+  "Rush Master": [
+    "alliance-stars.mjs"
+  ],
+  "Alliance Champion": [
+    "alliance-stars.mjs"
+  ],
+  "Storm Arena Victor": [
+    "alliance-stars.mjs"
+  ],
+  "Star of Desert Storm": [
+    "alliance-stars.mjs"
+  ],
+  "Soldier Crusher": [
+    "alliance-stars.mjs"
+  ],
+  "Divine Healer": [
+    "alliance-stars.mjs"
+  ],
+  "Great Destroyer": [
+    "alliance-stars.mjs"
+  ],
+  "Grind King": [
+    "alliance-stars.mjs"
+  ],
+  "Alliance Exercise MVP": [
+    "alliance-stars.mjs"
+  ],
+  "Trial Assist King": [
+    "alliance-stars.mjs"
+  ],
+  "Alliance Sponsor": [
+    "alliance-stars.mjs"
+  ],
+  "Firefighting Leader": [
+    "alliance-stars.mjs"
+  ],
+  "Shining Star": [
+    "alliance-stars.mjs"
+  ],
+  "MVP": [
+    "alliance-stars.mjs"
+  ],
+  "Longest distance in Street Rush last week.": [
+    "alliance-stars.mjs"
+  ],
+  "Highest rank in the weekly Alliance Duel.": [
+    "alliance-stars.mjs"
+  ],
+  "Best Storm Arena rank this week.": [
+    "alliance-stars.mjs"
+  ],
+  "Most points on the Desert Storm battlefield.": [
+    "alliance-stars.mjs"
+  ],
+  "Most enemy units defeated this week.": [
+    "alliance-stars.mjs"
+  ],
+  "Most units healed this week.": [
+    "alliance-stars.mjs"
+  ],
+  "Most durability damage dealt this week.": [
+    "alliance-stars.mjs"
+  ],
+  "Most stamina spent this week.": [
+    "alliance-stars.mjs"
+  ],
+  "Most damage dealt in Alliance Exercise.": [
+    "alliance-stars.mjs"
+  ],
+  "Most assists helping allies complete the General’s Trial.": [
+    "alliance-stars.mjs"
+  ],
+  "Most alliance donation points recorded by the ceremony.": [
+    "alliance-stars.mjs"
+  ],
+  "Most times helping allies put out fires.": [
+    "alliance-stars.mjs"
+  ],
+  "Largest increase in enemy units defeated compared with last week.": [
+    "alliance-stars.mjs"
+  ],
+  "Most performance points in the Alliance Star Ceremony.": [
+    "alliance-stars.mjs"
+  ],
+  "Alliance Stars": [
+    "alliance-hub.html",
+    "alliance-stars.mjs",
+    "hub-navigation.mjs",
+    "nova-bounty-review.js"
+  ],
+  "Stars awarded": [
+    "alliance-stars.mjs"
+  ],
+  "Winners": [
+    "alliance-stars.mjs"
+  ],
+  "Multiple wins": [
+    "alliance-stars.mjs"
+  ],
+  "Ceremony": [
+    "alliance-stars.mjs"
+  ],
+  "Find a player or award": [
+    "alliance-stars.mjs"
+  ],
+  "Week estimated from Alliance Duel standings.": [
+    "alliance-stars.mjs"
+  ],
+  "Lifetime stars": [
+    "alliance-stars.mjs"
+  ],
+  "MVP wins": [
+    "alliance-stars.mjs"
+  ],
+  "Most won": [
+    "alliance-stars.mjs"
+  ],
+  "Winner": [
+    "alliance-stars.mjs"
+  ],
+  "Also featured": [
+    "alliance-stars.mjs"
+  ],
+  "Could not load awards.": [
+    "alliance-stars.mjs",
+    "nova-bounty-review.js"
+  ],
+  "m": [
+    "alliance-stars.mjs"
+  ],
+  "Units": [
+    "alliance-stars.mjs"
+  ],
+  "Damage": [
+    "alliance-stars.mjs"
+  ],
+  "Stamina": [
+    "alliance-stars.mjs"
+  ],
+  "Assists": [
+    "alliance-stars.mjs"
+  ],
+  "Fires": [
+    "alliance-stars.mjs"
+  ],
+  "Increase": [
+    "alliance-stars.mjs"
+  ],
+  "Performance points": [
+    "alliance-stars.mjs"
   ]
 }
