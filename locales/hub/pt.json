@@ -4891,7 +4891,6 @@
   "Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.": "Confira o intervalo do trem de prêmios nas configurações. O trem de rodízio e os assentos VIP são isentos.",
   "Favourites": "Favoritos",
   "Pin": "Fixar",
-  "Players, tools, rules and events": "Jogadores, ferramentas, regras e eventos",
   "Search the portal": "Pesquisar no portal",
   "Tools": "Ferramentas",
   "Unpin": "Desafixar",
@@ -5045,5 +5044,6 @@
   "Unable to load the breakdown.": "Não foi possível carregar o detalhamento.",
   "Week": "Semana",
   "Could not load rankings.": "Não foi possível carregar as classificações.",
-  "Select a player to see how their AVR is calculated.": "Selecione um jogador para ver como seu AVR é ​​calculado."
+  "Select a player to see how their AVR is calculated.": "Selecione um jogador para ver como seu AVR é ​​calculado.",
+  "Tools, rules and events": "Ferramentas, regras e eventos"
 }

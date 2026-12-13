@@ -343,7 +343,7 @@ async function enableSearch(open=false){
  const trigger=$('hub-search');
  trigger.disabled=true;
  try{
-  const {setupHubSearch}=await import('./hub-search.mjs?v=penalties-1');
+  const {setupHubSearch}=await import('./hub-search.mjs?v=players-1');
   setupHubSearch({uid:user.uid||user.email,searchPlayers:query=>hubCall({action:'player-search',query}),
   prepareRecord:()=>existingFeatures.get('records')(),
   events:async()=>scheduledEvents(await readContent()).filter(item=>item.status==='published')});

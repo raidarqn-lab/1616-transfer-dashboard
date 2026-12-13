@@ -1,3 +1,5 @@
+import {rosterIdentity} from './roster-photo.mjs?v=2';
+
 // Navigation comes from the authorized sidebar, including its translated tab labels.
 const normalize=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 export function ranked(items,query){
@@ -8,6 +10,16 @@ export function ranked(items,query){
   const score=name===q?0:name.startsWith(q)?1:name.includes(q)?2:all.includes(q)?3:q.split(' ').every(word=>all.includes(word))?4:5;
   return {item,score};
  }).filter(hit=>hit.score<5).sort((a,b)=>a.score-b.score).map(hit=>hit.item);
+}
+// Keep authorized alias and former-name matches even if the current name differs.
+export function playerHits(players,query){
+ const q=normalize(query);
+ const score=({name})=>{
+  const current=normalize(name);
+  if(!q)return 0;
+  return current===q?0:current.startsWith(q)?1:current.includes(q)?2:3;
+ };
+ return players.filter(player=>player?.key&&player.name).sort((a,b)=>score(a)-score(b));
 }
 export function readPins(raw,tools){
  try{
@@ -47,13 +59,14 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
  });
  let tools=availableTools();
  const rules=tools.find(tool=>tool.id==='trains/Rules');
- let pins=[],timer,version=0,book;
+ const people=byId('hub-find-players'),toolsButton=byId('hub-find-tools');
+ let pins=[],timer,version=0,book,playerMode=true;
  try{pins=readPins(localStorage.getItem(key),tools);}catch{}
  window.addEventListener('nova-navigation-updated',()=>{
   tools=availableTools();
   try{pins=readPins(localStorage.getItem(key),tools);}catch{}
   paintPins();
-  if(dialog.open)update();
+  if(dialog.open&&!playerMode)search();
  });
  function navigate(tool,guide,eventId){
   if(dialog.open)dialog.close();
@@ -80,7 +93,7 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
  function addHit(list,name,hint,action,tool){
   const row=node('div'),button=node('button');
   button.dataset.hit='';
-  button.append(node('span',name));
+  button.append(typeof name==='string'?node('span',name):name);
   if(hint)button.append(node('small',hint));
   button.onclick=action;
   row.append(button);
@@ -114,12 +127,41 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
   const status=byId('hub-hit-status');
   const list=node('section');
   results.append(list);
+  if(playerMode){
+   if(Array.from(q).length<2){status.textContent=tr('Enter at least two characters.');return;}
+   status.textContent=tr('Loading…');
+   timer=setTimeout(async()=>{
+    try{
+     const data=await searchPlayers(q);
+     if(!current())return;
+     const hits=playerHits(data,q);
+     status.textContent=hits.length?'':tr('No players found.');
+     for(const person of hits){
+      const hint=[person.alliance,person.server].filter(Boolean).join(' · ');
+      addHit(list,rosterIdentity(person),hint,async event=>{
+       const button=event.currentTarget;
+       if(!current()||button.disabled||opening)return;
+       opening=true;button.disabled=true;status.textContent=tr('Loading…');
+       try{
+        await prepareRecord();
+        if(!current())return;
+        dialog.close();
+        window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member:person}}));
+       }catch{if(current()){opening=false;button.disabled=false;status.textContent=tr('Try again');}}
+      });
+     }
+    }catch{
+     if(current()){status.textContent=tr('Player search unavailable.');addHit(list,tr('Try again'),'',search);}
+    }
+   },160);
+   return;
+  }
   const matches=ranked(toolsList(),q);
   if(!q)matches.sort((a,b)=>Number(pins.includes(b.id))-Number(pins.includes(a.id)));
   if(matches.length)list.append(node('h3',tr('Tools')));
   for(const tool of matches)addHit(list,tool.name,tr(tool.group),()=>navigate(tool),tool);
   let pending=0;
-  const refresh=()=>{status.textContent=pending||opening?tr('Loading…'):results.querySelector('[data-hit]')?'':tr('No results');};
+  const refresh=()=>{status.textContent=pending?tr('Loading…'):results.querySelector('[data-hit]')?'':tr('No results');};
   if(q.length<2){refresh();return;}
   function group(title,load){
    const section=node('section');
@@ -135,21 +177,6 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
     finally{pending--;if(current())refresh();}
    };
   }
-  const players=group('Players',async()=>{
-   const data=await searchPlayers(q);
-   return add=>data.slice(0,8).forEach(person=>add(person.name,[person.alliance,person.server].filter(Boolean).join(' · '),async event=>{
-    const button=event.currentTarget;
-    if(button.disabled||opening)return;
-    opening=true;
-    button.disabled=true;status.textContent=tr('Loading…');
-    try{
-     await prepareRecord();
-     if(!current())return;
-     dialog.close();
-     window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member:person}}));
-    }catch{if(current()){opening=false;button.disabled=false;status.textContent=tr('Try again');}}
-   }));
-  });
   const guides=group('Rules',async()=>{
    if(!book){
     const response=await fetch('./member-guides.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)});
@@ -169,15 +196,24 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
    return add=>ranked(rows,q).slice(0,8).forEach(({name,item})=>add(name,item.startsAt?item.startsAt.slice(0,16).replace('T',' ')+' UTC':'',()=>navigate(tool,null,String(item.id))));
   });
   refresh();
-  timer=setTimeout(()=>{players();guides();schedule();},230);
+  timer=setTimeout(()=>{guides();schedule();},230);
  }
  if(!/Mac|iPhone|iPad/.test(navigator.platform))trigger.querySelector('kbd').textContent='Ctrl K';
- trigger.title=tr('Search the portal');
+ function chooseMode(players){
+  playerMode=players;
+  people.setAttribute('aria-pressed',String(players));
+  toolsButton.setAttribute('aria-pressed',String(!players));
+  input.placeholder=players?'Player name':'Tools, rules and events';
+  input.setAttribute('aria-label',players?'Search players':'Tools, rules and events');
+  input.value='';input.focus();search();
+ }
+ people.onclick=()=>playerMode?input.focus():chooseMode(true);
+ toolsButton.onclick=()=>playerMode?chooseMode(false):input.focus();
  trigger.disabled=false;
  trigger.onclick=()=>{
   if(document.querySelector('dialog[open]'))return;
   if(!byId('hub-shade').hidden)byId('hub-dismiss').click();
-  input.value='';dialog.showModal();input.focus();search();
+  dialog.showModal();chooseMode(true);
  };
  dialog.onclose=()=>{version++;clearTimeout(timer);results.replaceChildren();input.value='';};
  byId('hub-search-close').onclick=()=>dialog.close();
