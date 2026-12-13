@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {prepareSql,normalizeSnapshot} from '../backend/refresh-1616.mjs';
+const read=f=>readFileSync(new URL('../backend/'+f,import.meta.url),'utf8');
+export async function checkRefresh(db){
+ const now=Math.floor(Date.now()/1000)-20;
+ const player=(uid,name)=>({uid,name,warzone:1616,alliance:'WaE',snapshotStatus:'present',lastConfirmedAt:{seconds:now},level:35,kills:10});
+ const rows=[player('101','Updated'),player('102',"O'Brian"),player('103','Transfer'),player('104','Old'),player('105','New')];
+ const links={'103':'303'};
+ assert.throws(()=>normalizeSnapshot([rows[0],rows[0]]));
+ assert.throws(()=>normalizeSnapshot([{...rows[0],warzone:1607}]));
+ assert.throws(()=>normalizeSnapshot([rows[0]],{},0));
+ const filtered=normalizeSnapshot([{...rows[0],heroPower:500,gamePower:500,thpSeenAt:new Date().toISOString(),thpIsLegacy:false,thpBoardServer:1616,avatarUrl:'https://wrong.test/new'}])[0];
+ assert.equal(filtered.heroPower,undefined);assert.equal(filtered.avatarUrl,undefined);
+ await db.exec(`
+ create table transfer_private.portal_transactions(id text);
+ create table nova_evidence_private.published_scores(player_key text,score int);
+ create table nova_evidence_private.other_links(player_key text);
+ insert into nova_evidence_private.published_scores values('101',135);
+ insert into transfer_private.portal_records values
+ ('players','101',1,'{"id":101,"name":"Legacy","sourceUid":"101","source":"LWServers directory import","server":"1607","history":[{"text":"old"}]}'),
+ ('players','301',1,'{"id":301,"name":"Current","alliance":"NvSP","allianceRank":"R3","sourceUid":"101","server":"1616","history":[{"text":"kept"}],"memberIntake":{"test":1}}'),
+ ('players','103',1,'{"id":103,"name":"Transfer","sourceUid":"103","source":"LWServers directory import","server":"1620"}'),
+ ('players','303',1,'{"id":303,"name":"Transfer","server":"1616","transferHistory":[{"fromServer":"1620","toServer":"1616"}]}'),
+ ('players','104',1,'{"id":104,"name":"Recent","sourceUid":"104","alliance":"New","kills":30,"updatedAt":"2099-01-01","server":"1616"}');
+ ${read('member-intake.sql').match(/create or replace function nova_evidence_private\.is_current_nvsp\(p jsonb\)[\s\S]*?\$\$;/)[0]}
+ `);
+ await db.exec(read('consolidate-nvsp-duplicates.sql').split('do $$')[0]+'commit;');
+ const run=async approval=>(await db.exec(prepareSql(rows,links,approval))).at(-1).rows[0].result;
+ const get=async key=>(await db.query("select payload from transfer_private.portal_records where kind='players' and key=$1",[key])).rows[0].payload;
+ const plan=await run();
+ assert.equal(plan.applied,false);assert.equal(plan.duplicatePairs,2);assert.equal(plan.created,2);
+ assert.equal((await get('301')).name,'Current');
+ await db.exec("insert into nova_evidence_private.other_links values('101')");
+ await assert.rejects(run(plan.digest),/Review/);
+ await db.exec('delete from nova_evidence_private.other_links');
+ await assert.rejects(run('0'.repeat(32)),/Preview changed/);
+ assert.equal((await db.query('select player_key from nova_evidence_private.published_scores')).rows[0].player_key,'101');
+ const result=await run(plan.digest);
+ assert.equal(result.applied,true);assert.equal(result.scoresRelinked,1);
+ assert.deepEqual((await db.query('select * from nova_evidence_private.published_scores')).rows,[{player_key:'301',score:135}]);
+ const kept=await get('301');
+ assert.equal(kept.history.length,3);assert.equal(kept.name,'Updated');assert.equal(kept.memberIntake.test,1);
+ assert.equal(kept.allianceRank,'R3');assert.equal(kept.alliance,'NvSP');
+ assert.equal((await get('101')).mergedInto,301);assert.equal((await get('303')).sourceUid,'103');
+ assert.equal((await get('102')).name,"O'Brian");assert.equal((await get('104')).name,'Recent');
+ assert.equal((await get('104')).kills,30);assert.equal((await get('104')).alliance,'New');
+ console.log('1616 preview, UID merge, transfer evidence, protected links, rollback, score continuity, stale and missing fields passed.');
+}
