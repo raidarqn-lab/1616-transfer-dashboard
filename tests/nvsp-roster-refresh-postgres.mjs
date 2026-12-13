@@ -67,4 +67,5 @@ assert.notEqual(mergedAliasPreview.rows[0].state,'blocked','Merged aliases do no
 assert.equal(mergedAliasPreview.rows[0].key,'arbitrary');
 for(const role of ['anon','authenticated'])assert.equal((await db.query("select has_function_privilege($1,'nova_evidence_private.nvsp_roster_refresh_store(text,jsonb)','execute') allowed",[role])).rows[0].allowed,false);
 assert.deepEqual(await call('hub-content-list',{kind:'other'}),{existing:true});console.log('PASS: preview, protected fields, exact IDs, new-member opt-in, missing-member preservation, rename history, authorization, stale preview, idempotence, validation and migration repeatability.');
+await (await import('./refresh-1616-postgres.mjs')).checkRefresh(db);
 }finally{await db.close();}
