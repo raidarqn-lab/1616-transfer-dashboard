@@ -583,3 +583,14 @@ test('AVR editor covers every approved field, keeps the 97 point pool and distin
  assert.equal(stateOf({version:1},2),'Previous');
  assert.equal(stateOf({version:2},2),'Live');
 });
+
+import {filterSiege} from '../zombie-siege.mjs';
+test('Siege filters include a recorded zero, preserve rank and normalize names',()=>{
+ const rows=[{name:'One',wave:20},{name:'Thúy',wave:15},{name:'Three',wave:0}];
+ assert.deepEqual(filterSiege(rows,'',true),rows.slice(1));
+ assert.deepEqual(filterSiege(rows,'thuy',true),[rows[1]]);
+ assert.deepEqual(filterSiege(rows,'one',false),[rows[0]]);
+ const z={siegePass:1,siegeMiss:1};
+ assert.deepEqual(differences({},z),['siegePass','siegeMiss']);
+ assert.deepEqual(differences(z,{}),['siegePass','siegeMiss']);
+});

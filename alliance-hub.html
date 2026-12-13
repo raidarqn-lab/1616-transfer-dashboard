@@ -27,8 +27,8 @@
     "./player-record-ui.mjs?v=1": "./player-record-ui.mjs?v=loyalty-1",
     "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=avr-1",
     "./roster-avr.mjs?v=loyalty-1": "./roster-avr.mjs?v=policy-1",
-    "./player-ranking.mjs?v=1": "./player-ranking.mjs?v=3",
-    "./player-penalties.mjs?v=3": "./player-penalties.mjs?v=5",
+    "./player-ranking.mjs?v=1": "./player-ranking.mjs?v=4",
+    "./player-penalties.mjs?v=3": "./player-penalties.mjs?v=6",
     "./vs-comparison.mjs?v=weekly-podium-1": "./vs-comparison.mjs?v=duel-fast-1",
     "./vs-membership.mjs?v=3": "./vs-membership.mjs?v=duel-fast-1",
     "./hub-directory-data.mjs?v=1": "./hub-directory-data.mjs?v=duel-banner-1",
@@ -62,12 +62,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=policy-2"></script>
+  <script type="module" src="./hub-i18n.js?v=siege-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=vs-impact-2">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=policy-2">
+  <link rel="modulepreload" href="./alliance-hub.js?v=siege-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -88,6 +88,7 @@
 <link rel="stylesheet" data-hub-style="recruitment" data-href="./recruitment-waitlist.css?v=portal-theme-2">
 <link rel="stylesheet" href="./player-squads.css?v=portal-theme-1"><link rel="stylesheet" href="./passport-editor.css?v=portal-theme-1" data-passport-editor><link rel="stylesheet" href="./admin-clean.css?v=portal-theme-1"><link rel="stylesheet" href="./roster-squads.css?v=rank-1"><link rel="stylesheet" data-hub-style="records" data-href="./vs-screenshot-import.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="records" data-href="./score-workspace.css?v=player-names-11b2673">
+<link rel="stylesheet" data-hub-style="events" data-href="./zombie-siege.css?v=1">
 <link rel="stylesheet" data-hub-style="avr" data-href="./avr-policy.css?v=1">
 <link rel="stylesheet" data-hub-style="rankings" data-href="./leadership-rankings.css?v=1">
 <link rel="stylesheet" data-hub-style="penalties" data-href="./leadership-penalties.css?v=2">
@@ -356,6 +357,7 @@
       <section class="hub-section" data-section="meteorite" hidden></section><section class="hub-section coupons-section" data-section="coupons" hidden></section><section class="hub-section" data-section="trains" hidden></section>
       <section class="hub-section" data-section="events" hidden>
         <div class="hub-overview"><div><div class="eyebrow">ALLIANCE CONTENT / MEMBER SITE</div><h1>Events</h1><p>Create, schedule and publish the events shown to signed-in members on nova.join1616.com.</p></div><div class="hub-stat"><strong id="event-count">0</strong><span>PUBLISHED EVENTS</span></div></div>
+        <div id="siege-results"></div>
         <div class="hub-content-grid"><aside class="hub-card"><h2>Event types</h2><nav class="event-type-menu" aria-label="Event types"><button type="button" data-event-type="Desert Storm"><img class="event-art event-art-illustrated" src="./event-desert-storm-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Desert Storm</span></button><button type="button" data-event-type="Canyon Storm"><img class="event-art event-art-illustrated" src="./event-canyon-storm-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Canyon Storm</span></button><button type="button" data-event-type="Zombies"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/zombies-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Zombies</span></button><button type="button" data-event-type="Gold Zombies"><img class="event-art event-art-gold" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/zombies-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Gold Zombies</span></button><button type="button" data-event-type="Marshall's Guard (MG)"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/mg-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Marshall's Guard (MG)</span></button><button type="button" data-event-type="Blood Night"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/wolf-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Blood Night</span></button><button type="button" data-event-type="City Capture"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/city-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>City Capture</span></button><button type="button" data-event-type="Trading Post Capture"><img class="event-art event-art-illustrated" src="./event-trading-post-capture-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Trading Post Capture</span></button><button type="button" data-event-type="Stronghold Capture"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/stronghold-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Stronghold Capture</span></button><button type="button" data-event-type="Trading Post Opens"><img class="event-art event-art-illustrated" src="./event-trading-post-opens-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Trading Post Opens</span></button></nav><h2>Event schedule</h2><div id="event-list" class="hub-empty">Published and draft events will appear here.</div></aside><section class="hub-card"><h2>Event editor</h2><form id="event-editor" class="hub-form-grid"><label>Event name<input name="title" readonly required maxlength="120" placeholder="Choose an event type"></label><label>Event type<select name="category" required><option value="" disabled selected>Select an event type</option><option>Desert Storm</option><option>Canyon Storm</option><option>Zombies</option><option>Gold Zombies</option><option>Marshall's Guard (MG)</option><option>Blood Night</option><option>City Capture</option><option>Trading Post Capture</option><option>Stronghold Capture</option><option>Trading Post Opens</option></select></label><fieldset id="event-location" class="wide event-location" hidden disabled><legend>Event location · required for this event type</legend><div class="event-location-fields"><label>X coordinate<input name="x" type="number" min="0" step="1" inputmode="numeric" placeholder="X"></label><label>Y coordinate<input name="y" type="number" min="0" step="1" inputmode="numeric" placeholder="Y"></label><label>Level<input name="level" type="number" min="1" step="1" inputmode="numeric" placeholder="Level"></label></div></fieldset><label>Starts · UTC<input name="startsAt" type="datetime-local" required></label><label>Ends · UTC<input name="endsAt" type="datetime-local"></label><label class="wide">Member instructions<textarea name="body" rows="8" maxlength="4000"></textarea></label><label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><div class="hub-actions"><button class="primary" type="submit">Save event</button></div></form></section></div>
       </section>
 
@@ -382,7 +384,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=policy-2"></script>
+  <script type="module" src="./alliance-hub.js?v=siege-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

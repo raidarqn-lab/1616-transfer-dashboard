@@ -5105,5 +5105,18 @@
   "Scoring rules": "점수 계산 규칙",
   "Storm · neutral baseline": "스톰 · 중립 기준점",
   "Available categories share 97 points in proportion to their weights. Recorded zeros count. Excused dates are excluded.": "해당 항목에 가중치에 따라 97점을 배분합니다. 기록된 0점은 포함하고 승인된 결석일은 제외합니다.",
-  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "전략 점수에는 계획된 날만 반영합니다. 절약일에는 720만~750만 점이 만점이며 이후 점차 줄어 1,200만 점에서 0점이 됩니다."
+  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "전략 점수에는 계획된 날만 반영합니다. 절약일에는 720만~750만 점이 만점이며 이후 점차 줄어 1,200만 점에서 0점이 됩니다.",
+  "No results yet.": "아직 결과가 없습니다.",
+  "Could not load the report.": "보고서를 불러올 수 없습니다.",
+  "Stronghold": "요새",
+  "Waves defended": "방어한 웨이브",
+  "Passed": "성공",
+  "Below wave 20": "20웨이브 미만",
+  "Wave": "웨이브",
+  "Zombie Siege · below wave 20": "좀비 공성전 · 20웨이브 미만",
+  "Correct automatic entries at the source.": "자동 기록은 원본에서 수정하세요.",
+  "Zombie Siege · wave": "좀비 공성전 · 웨이브",
+  "Maximum pass bonus": "최대 성공 보너스",
+  "Deduction below wave 20": "20웨이브 미만 감점",
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "20웨이브에 성공하면 점수를 받습니다. 최근 보너스에는 기록된 최근 8회, 누적 보너스에는 전체 이벤트의 성공률을 적용합니다. 20웨이브 미만이면 수동 벌점과 같은 반복, 시간 경과에 따른 감소 및 상한 규칙을 적용합니다. 기록이 없거나 승인된 결석은 제외합니다. 각 항목을 0으로 설정하면 비활성화됩니다."
 }

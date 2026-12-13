@@ -5105,5 +5105,18 @@
   "Scoring rules": "Regras de pontuação",
   "Storm · neutral baseline": "Storm · base neutra",
   "Available categories share 97 points in proportion to their weights. Recorded zeros count. Excused dates are excluded.": "As categorias disponíveis dividem 97 pontos conforme seus pesos. Zeros registrados contam. Datas com ausência justificada são excluídas.",
-  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "Só os dias planejados contam para a estratégia. Nos dias de economia, a pontuação é máxima de 7,2 a 7,5 M e depois cai até zero em 12 M."
+  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "Só os dias planejados contam para a estratégia. Nos dias de economia, a pontuação é máxima de 7,2 a 7,5 M e depois cai até zero em 12 M.",
+  "No results yet.": "Ainda não há resultados.",
+  "Could not load the report.": "Não foi possível carregar o relatório.",
+  "Stronghold": "Fortaleza",
+  "Waves defended": "Ondas defendidas",
+  "Passed": "Aprovados",
+  "Below wave 20": "Abaixo da onda 20",
+  "Wave": "Onda",
+  "Zombie Siege · below wave 20": "Cerco Zumbi · abaixo da onda 20",
+  "Correct automatic entries at the source.": "Corrija as entradas automáticas na origem.",
+  "Zombie Siege · wave": "Cerco Zumbi · onda",
+  "Maximum pass bonus": "Bônus máximo por sucesso",
+  "Deduction below wave 20": "Desconto abaixo da onda 20",
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "A onda 20 dá crédito. O bônus usa a taxa de sucesso nos últimos oito eventos registrados para a classificação recente e em todos para a histórica. Abaixo de 20, aplicam-se as regras de repetição, redução e limite das penalidades manuais. Resultados ausentes e faltas justificadas são ignorados. Defina um valor como zero para desativá-lo."
 }

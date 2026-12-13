@@ -1,21 +1,24 @@
-import {incidentName} from './player-penalties.mjs?v=5';
+import {incidentName} from './player-penalties.mjs?v=6';
 
+const siegeKeys=['siegePass','siegeMiss'];
+const siegeCopy='Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.';
 const groups=[
  ['Overall AVR',['recent']],
  ['Performance weights',['vs','strategy','donations','storm']],
  ['Storm comparisons',['squad','stormEvents']],
+ ['Zombie Siege',siegeKeys],
  ['Bonuses',['loyalty','loyaltyWeeks','volunteer','meteorite']],
  ['Deductions',['cap','repeat','signup','absent','withdrawn']],
  ['Manual penalties',['shield','position','abandon','orders','dm','announcement','marker','loss','nap','event','gap','relocation']]
 ];
-const labels={recent:'Recent share',vs:'VS daily minimum',strategy:'Win / Save strategy',donations:'Weekly donations',
+const labels={siegePass:'Maximum pass bonus',siegeMiss:'Deduction below wave 20',recent:'Recent share',vs:'VS daily minimum',strategy:'Win / Save strategy',donations:'Weekly donations',
  storm:'Canyon/Desert Storm',squad:'Squad 1 share',stormEvents:'Recent events per mode',loyalty:'Maximum loyalty bonus',
  loyaltyWeeks:'Weeks to full loyalty',volunteer:'Leadership service',meteorite:'Maximum Meteorite bonus',cap:'Maximum total deduction',
  repeat:'Extra cost per repeat',signup:'Missed Storm signup',absent:'Storm no-show',withdrawn:'Storm withdrawal'};
 const label=k=>labels[k]||incidentName(k);
 const percent=['recent','squad','repeat'];
 const weights=groups[1][1];
-export const keys=groups.flatMap(([,items])=>items);
+export const keys=groups.flatMap(([,items])=>items).filter(k=>!siegeKeys.includes(k));
 export function limits(k){
  if(weights.includes(k))return [1,100];
  if(percent.includes(k))return [0,100];
@@ -29,7 +32,7 @@ const rules={
  neutralStorm:['Neutral Storm baseline','Without a scored Storm event, the player starts at 13 of 22 before weighting. This adds no event or week to their record.',
   'Without a scored Storm event, the other categories share its weight.']
 };
-export const differences=(a,b)=>[...keys,...Object.keys(rules)].filter(k=>a[k]!==b[k]);
+export const differences=(a,b)=>[...keys,...siegeKeys,...Object.keys(rules)].filter(k=>a[k]!==b[k]);
 export function shares(cfg){
  const total=weights.reduce((sum,k)=>sum+cfg[k],0);
  return weights.map(k=>({key:k,points:97*cfg[k]/total}));
@@ -40,7 +43,7 @@ export function stateOf(row,version){
 }
 const fmt=(v,places=1)=>Number(v).toLocaleString(document.documentElement.lang||'en',{maximumFractionDigits:places});
 const signed=n=>(n>0?'+':'')+fmt(n);
-const value=(k,v)=>String(v)+(percent.includes(k)?'%':'');
+const value=(k,v)=>String(v??0)+(percent.includes(k)?'%':'');
 function el(tag,text,cls){
  const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;
 }
@@ -67,6 +70,7 @@ function changes(a,b){
    n.append(el('strong',title),el('p',b[k]?on:off));
   }else n.append(pair(label(k),value(k,a[k])+' → '+value(k,b[k])));
  }
+ if(siegeKeys.some(k=>a[k]!==b[k]))n.append(el('p',siegeCopy));
  return n;
 }
 function allocation(cfg){
@@ -108,6 +112,7 @@ function guide(cfg){
  }
  for(const [title,list] of groups.slice(2)){
   const box=card(title);
+  if(list===siegeKeys)box.append(el('small',siegeCopy));
   for(const k of list)box.append(pair(label(k),value(k,cfg[k])));
   if(title==='Storm comparisons')box.append(pair('Total hero power',(100-cfg.squad)+'%'));
   right.append(box);
@@ -177,7 +182,7 @@ export function setupAvrPolicy({call,back}){
    if(!active()||writing)return;
    cancel();panel.inert=true;notice.textContent='Saving…';
    try{
-    writing=call({action:'save-review',operation,scoringRules:2,base:data.version,...args});
+    writing=call({action:'save-review',operation,scoringRules:data.scoringRules??2,base:data.version,...args});
     const result=await writing;
     if(operation==='avr-approve'&&result?.allowed){
      document.querySelector('.member-directory-card')?.dispatchEvent(new CustomEvent('nova-penalty-saved'));
@@ -257,7 +262,7 @@ export function setupAvrPolicy({call,back}){
    const version=++epoch;
    preview.replaceChildren(el('h3','Ranking preview'),el('small','Loading…'));
    try{
-    const response=await call({action:'player-search',operation:'avr-preview',scoringRules:2,base:data.version,...args});
+    const response=await call({action:'player-search',operation:'avr-preview',scoringRules:data.scoringRules??2,base:data.version,...args});
     if(!active()||version!==epoch)return;
     if(response?.allowed===false){close();root.append(el('p','Access denied'));return;}
     if(response?.conflict){failure('The active version or proposal changed. Reload before continuing.');return;}
@@ -275,7 +280,7 @@ export function setupAvrPolicy({call,back}){
    },'primary');
    left.append(el('small','Edit a value to preview its effect. Only the portal owner can approve a proposal. Leaving this page clears unsent edits.'));
    const switches=new Map();
-   if(data.scoringRules===2){
+   if(data.scoringRules>=2){
     const box=card('Scoring rules');
     for(const [key,[title,on]] of Object.entries(rules)){
      const field=el('label',null,'ap-confirm'),input=el('input'),copy=el('span',null,'ap-stack');
@@ -285,11 +290,13 @@ export function setupAvrPolicy({call,back}){
     left.append(box);
    }
    for(const [title,list] of groups){
+    if(list===siegeKeys&&data.scoringRules!==3)continue;
     const box=card(title);
+    if(list===siegeKeys)box.append(el('small',siegeCopy));
     if(list===weights)box.append(el('small','Weights are relative. The available categories share 97 points automatically.'));
     for(const k of list){
      const field=el('label',null,'ap-field'),input=el('input'),[min,max]=limits(k);
-     input.type='number';input.required=true;input.min=min;input.max=max;input.step=1;input.value=draft[k];
+     input.type='number';input.required=true;input.min=min;input.max=max;input.step=1;input.value=draft[k]??0;
      const caption=el('span');caption.append(el('span',label(k)),el('small',min+'–'+max+(percent.includes(k)?'%':'')));
      field.append(caption,input);box.append(field);inputs.set(k,input);input.oninput=update;
     }
@@ -304,6 +311,7 @@ export function setupAvrPolicy({call,back}){
      summary.append(el('p','Use whole numbers within the displayed limits.'));return;
     }
     draft=Object.fromEntries([...inputs].map(([k,input])=>[k,input.valueAsNumber]));
+    for(const key of siegeKeys)if(!draft[key])delete draft[key];
     for(const [key,input] of switches)if(input.checked)draft[key]=1;
     if(!differences(data.settings,draft).length){
      summary.append(el('small','No changes'));return;

@@ -5105,5 +5105,18 @@
   "Scoring rules": "Quy tắc tính điểm",
   "Storm · neutral baseline": "Storm · mốc trung lập",
   "Available categories share 97 points in proportion to their weights. Recorded zeros count. Excused dates are excluded.": "Các mục hiện có chia nhau 97 điểm theo trọng số. Điểm 0 đã ghi vẫn được tính. Ngày vắng có phép được loại trừ.",
-  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "Chỉ ngày đã lên kế hoạch mới tính điểm chiến thuật. Ngày tiết kiệm nhận đủ điểm từ 7,2 đến 7,5 triệu, sau đó giảm dần về 0 ở mức 12 triệu."
+  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "Chỉ ngày đã lên kế hoạch mới tính điểm chiến thuật. Ngày tiết kiệm nhận đủ điểm từ 7,2 đến 7,5 triệu, sau đó giảm dần về 0 ở mức 12 triệu.",
+  "No results yet.": "Chưa có kết quả.",
+  "Could not load the report.": "Không thể tải báo cáo.",
+  "Stronghold": "Cứ điểm",
+  "Waves defended": "Đợt đã phòng thủ",
+  "Passed": "Đạt",
+  "Below wave 20": "Dưới đợt 20",
+  "Wave": "Đợt",
+  "Zombie Siege · below wave 20": "Cuộc vây hãm của thây ma · dưới đợt 20",
+  "Correct automatic entries at the source.": "Sửa mục tự động tại nguồn.",
+  "Zombie Siege · wave": "Cuộc vây hãm của thây ma · đợt",
+  "Maximum pass bonus": "Thưởng tối đa khi đạt",
+  "Deduction below wave 20": "Trừ điểm dưới đợt 20",
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "Vượt đợt 20 được cộng điểm. Thưởng gần đây dựa trên tỷ lệ đạt của tám sự kiện đã ghi gần nhất, thưởng toàn thời gian dựa trên tất cả sự kiện. Dưới đợt 20 áp dụng quy tắc tái phạm, giảm dần và mức trần của phạt thủ công. Bỏ qua kết quả bị thiếu và vắng có phép. Đặt từng giá trị về 0 để tắt."
 }

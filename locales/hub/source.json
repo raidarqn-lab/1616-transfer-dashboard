@@ -4078,7 +4078,8 @@
     "season-events.js"
   ],
   "Event date": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "zombie-siege.mjs"
   ],
   "Event deleted. It can be restored from the Deleted view.": [
     "event-schedule.js"
@@ -4192,7 +4193,8 @@
   ],
   "Excused": [
     "train-dashboard.js",
-    "train-history.js"
+    "train-history.js",
+    "zombie-siege.mjs"
   ],
   "Existing Member": [
     "nvsp-roster-refresh.mjs"
@@ -4464,7 +4466,8 @@
   ],
   "Find a player": [
     "recruitment-waitlist.mjs",
-    "storm-teams.js"
+    "storm-teams.js",
+    "zombie-siege.mjs"
   ],
   "Find a player in Contacts": [
     "recruitment-waitlist.mjs"
@@ -5503,7 +5506,8 @@
     "recruitment-waitlist.mjs"
   ],
   "Leadership only": [
-    "member-absences.mjs"
+    "member-absences.mjs",
+    "zombie-siege.mjs"
   ],
   "Leadership only · Active benches override Core seats.": [
     "storm-penalties.js"
@@ -5811,7 +5815,8 @@
     "coupons-dashboard.mjs",
     "leadership-penalties.mjs",
     "leadership-rankings.mjs",
-    "player-penalties.mjs"
+    "player-penalties.mjs",
+    "zombie-siege.mjs"
   ],
   "Lock a Core seat for ⟦0⟧ in DS Group ⟦1⟧?": [
     "storm-core-roster.js"
@@ -8147,7 +8152,8 @@
     "storm-planner.js",
     "storm-roster-table.js",
     "vs-comparison.mjs",
-    "vs-performance.mjs"
+    "vs-performance.mjs",
+    "zombie-siege.mjs"
   ],
   "Player / Score": [
     "score-workspace.mjs"
@@ -8330,7 +8336,8 @@
     "r4-announcements.mjs"
   ],
   "Power": [
-    "season-review.js"
+    "season-review.js",
+    "zombie-siege.mjs"
   ],
   "Power class": [
     "season-availability.js",
@@ -8756,7 +8763,8 @@
     "nova-bounty-review.js",
     "nvsp-roster-refresh.mjs",
     "player-ranking.mjs",
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "zombie-siege.mjs"
   ],
   "Rank Not Recorded": [
     "coupons-dashboard.mjs"
@@ -11066,7 +11074,8 @@
     "season-availability.js"
   ],
   "Server time": [
-    "storm-week-ui.js"
+    "storm-week-ui.js",
+    "zombie-siege.mjs"
   ],
   "Server time · ⟦0⟧ → ⟦1⟧": [
     "shop-calendar-core.js"
@@ -12428,7 +12437,8 @@
     "leadership-rankings.mjs",
     "member-absences.mjs",
     "meteorite.mjs",
-    "player-penalties.mjs"
+    "player-penalties.mjs",
+    "zombie-siege.mjs"
   ],
   "Try a different date, theme or filter.": [
     "player-vs-dashboard.mjs"
@@ -13598,8 +13608,11 @@
     "website-profile.js"
   ],
   "Zombie Siege": [
+    "avr-policy.mjs",
     "deployment/r4-point-form.json",
-    "r4-role-links.mjs"
+    "player-ranking.mjs",
+    "r4-role-links.mjs",
+    "zombie-siege.mjs"
   ],
   "Zombies": [
     "alliance-hub.html"
@@ -16216,7 +16229,8 @@
     "leadership-penalties.mjs"
   ],
   "No matching entries.": [
-    "leadership-penalties.mjs"
+    "leadership-penalties.mjs",
+    "zombie-siege.mjs"
   ],
   "Show more": [
     "leadership-penalties.mjs"
@@ -16556,6 +16570,47 @@
     "avr-policy.mjs"
   ],
   "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": [
+    "avr-policy.mjs"
+  ],
+  "No results yet.": [
+    "zombie-siege.mjs"
+  ],
+  "Could not load the report.": [
+    "alliance-hub.js",
+    "zombie-siege.mjs"
+  ],
+  "Stronghold": [
+    "zombie-siege.mjs"
+  ],
+  "Waves defended": [
+    "zombie-siege.mjs"
+  ],
+  "Passed": [
+    "zombie-siege.mjs"
+  ],
+  "Below wave 20": [
+    "zombie-siege.mjs"
+  ],
+  "Wave": [
+    "zombie-siege.mjs"
+  ],
+  "Zombie Siege · below wave 20": [
+    "player-penalties.mjs"
+  ],
+  "Correct automatic entries at the source.": [
+    "leadership-penalties.mjs",
+    "player-penalties.mjs"
+  ],
+  "Zombie Siege · wave": [
+    "player-ranking.mjs"
+  ],
+  "Maximum pass bonus": [
+    "avr-policy.mjs"
+  ],
+  "Deduction below wave 20": [
+    "avr-policy.mjs"
+  ],
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": [
     "avr-policy.mjs"
   ]
 }

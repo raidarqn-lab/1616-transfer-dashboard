@@ -5105,5 +5105,18 @@
   "Scoring rules": "Reglas de puntuación",
   "Storm · neutral baseline": "Storm · base neutral",
   "Available categories share 97 points in proportion to their weights. Recorded zeros count. Excused dates are excluded.": "Las categorías disponibles se reparten 97 puntos según su peso. Los ceros registrados cuentan. Se excluyen las fechas justificadas.",
-  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "Solo cuentan los días planificados para la estrategia. En días de ahorro se obtiene el máximo entre 7,2 y 7,5 M, y luego baja hasta cero en 12 M."
+  "Only planned days count for strategy. Save days earn full credit from 7.2M to 7.5M, then decline to zero at 12M.": "Solo cuentan los días planificados para la estrategia. En días de ahorro se obtiene el máximo entre 7,2 y 7,5 M, y luego baja hasta cero en 12 M.",
+  "No results yet.": "Aún no hay resultados.",
+  "Could not load the report.": "No se pudo cargar el informe.",
+  "Stronghold": "Fortaleza",
+  "Waves defended": "Oleadas defendidas",
+  "Passed": "Superaron la prueba",
+  "Below wave 20": "Menos de 20 oleadas",
+  "Wave": "Oleada",
+  "Zombie Siege · below wave 20": "Asedio zombi · menos de 20 oleadas",
+  "Correct automatic entries at the source.": "Corrige las entradas automáticas en el registro original.",
+  "Zombie Siege · wave": "Asedio zombi · oleada",
+  "Maximum pass bonus": "Bonificación máxima por éxito",
+  "Deduction below wave 20": "Deducción por menos de 20 oleadas",
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "Superar la oleada 20 da crédito. La bonificación usa la tasa de éxito de los últimos ocho eventos registrados para la puntuación reciente y de todos para la histórica. Una oleada inferior aplica las reglas de repetición, reducción y límite de las penalizaciones manuales. Se omiten los resultados ausentes o justificados. Usa cero para desactivar cada valor."
 }
