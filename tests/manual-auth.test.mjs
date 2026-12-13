@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {pbkdf2Sync} from 'node:crypto';
 import {createManualAuthHandler,passwordKey,equalKey} from '../deployment/manual-accounts/auth-handler.js';
+import {generateTemporaryPassword,invitationWords} from '../deployment/manual-accounts/temporary-password.js';
 const make=(body,headers={})=>new Request('https://example.test',{method:'POST',headers:{Origin:'https://portal.join1616.com','Content-Type':'application/json',...headers},body:JSON.stringify(body)});
 const hash='a'.repeat(64),salt='b'.repeat(64);
 test('PBKDF2 uses 600,000 SHA256 iterations and handles Unicode without truncation',async()=>{
@@ -45,7 +46,7 @@ test('report account setup uses owner verification and salted hashes',async()=>{
 });
 test('member intake ignores client-supplied player and staff identities',async()=>{const calls=[];const handler=createManualAuthHandler({rpc:async(a,b)=>{calls.push([a,b]);return {current:null};}});const response=await handler(make({action:'member-intake-save',data:{coupons:2},revision:0,playerKey:'victim',staffEmail:'owner'},{'X-Nova-Session':'Bearer '+hash}));assert.equal(response.status,200);assert.deepEqual(calls,[['member-intake-save',{token:hash,data:{coupons:2},revision:0}]]);});
 test('member password change requires the current password and never forwards plaintext',async()=>{const calls=[];const handler=createManualAuthHandler({derive:async()=>hash,rpc:async(a,b)=>{calls.push([a,b]);return a==='member-password-begin'?{hash,salt,accountId:'id',version:3}:{ok:true};}});assert.equal((await handler(make({action:'member-password-change',currentPassword:'current-secret',newPassword:'new-test-secret'},{'X-Nova-Session':'Bearer '+hash}))).status,200);assert.equal(calls[1][1].currentPassword,undefined);assert.equal(calls[1][1].newPassword,undefined);assert.equal(calls[1][1].version,3);});
-test('invitation checks owner access before creating secrets and returns a unique temporary password only on success',async()=>{let derived=0;const denied=createManualAuthHandler({verifyGoogle:async()=>({email:'r4'}),derive:()=>{derived++;},rpc:async()=>({error:'access_denied'})});assert.equal((await denied(make({action:'hub-login-invite',playerKey:'p'},{'X-Portal-Token':'google'}))).status,403);assert.equal(derived,0);const calls=[];const handler=createManualAuthHandler({verifyGoogle:async()=>({email:'owner'}),derive:async()=>hash,rpc:async(a,b)=>{calls.push([a,b]);return a==='hub-login-roster'?{accounts:[]}:{ok:true,username:'player'};}});const r=await (await handler(make({action:'hub-login-invite',playerKey:'p'},{'X-Portal-Token':'google'}))).json();assert.match(r.temporaryPassword,/^Nv![a-f0-9]{32}$/);assert.equal(calls[1][1].temporaryPassword,undefined);assert.equal(calls[1][1].password,undefined);assert.equal(calls[1][1].hash,hash);});
+test('invitation checks owner access before creating secrets and returns a unique temporary password only on success',async()=>{let derived=0;const denied=createManualAuthHandler({verifyGoogle:async()=>({email:'r4'}),derive:()=>{derived++;},rpc:async()=>({error:'access_denied'})});assert.equal((await denied(make({action:'hub-login-invite',playerKey:'p'},{'X-Portal-Token':'google'}))).status,403);assert.equal(derived,0);const calls=[];const handler=createManualAuthHandler({verifyGoogle:async()=>({email:'owner'}),derive:async()=>hash,rpc:async(a,b)=>{calls.push([a,b]);return a==='hub-login-roster'?{accounts:[]}:{ok:true,username:'player'};}});const r=await (await handler(make({action:'hub-login-invite',playerKey:'p'},{'X-Portal-Token':'google'}))).json();assert.match(r.temporaryPassword,/^(?:[A-Z][a-z]{3}){3}[0-9]{3}$/);assert.equal(calls[1][1].temporaryPassword,undefined);assert.equal(calls[1][1].password,undefined);assert.equal(calls[1][1].hash,hash);});
 
 test('username change verifies password and sends only authenticated account identity',async()=>{
  const calls=[];const handler=createManualAuthHandler({verifyGoogle:async()=>{throw Error('not used')},derive:async()=>hash,rpc:async(action,args)=>{calls.push([action,args]);return action==='member-password-begin'?{salt,hash,accountId:'account-1',version:3}:{ok:true,username:'new_name'};}});
@@ -77,4 +78,36 @@ test('10-character passwords work for manual invites, owner resets, login and me
   [n=>({action:'member-password-change',currentPassword:'old-synthetic',newPassword:'x'.repeat(n)}),{'X-Nova-Session':'c'.repeat(64)}]
  ];
  for(const [body,headers] of cases){const before=derives;assert.ok((await handler(make(body(9),headers))).status>=400);assert.equal(derives,before);assert.equal((await handler(make(body(10),headers))).status,200);assert.equal((await handler(make(body(128),headers))).status,200);assert.ok((await handler(make(body(129),headers))).status>=400);}
+});
+
+test('temporary passwords use three independently selected words and three digits',()=>{
+ assert.ok(invitationWords.length>=900);
+ assert.equal(new Set(invitationWords).size,invitationWords.length);
+ assert.ok(invitationWords.every(word=>/^[a-z]{4}$/.test(word)));
+ const samples=new Set(Array.from({length:64},generateTemporaryPassword));
+ assert.ok(samples.size>1);
+ for(const value of samples){
+  assert.equal(value.length,15);
+  assert.match(value,/^(?:[A-Z][a-z]{3}){3}[0-9]{3}$/);
+  for(const i of [0,4,8])assert.ok(invitationWords.includes(value.slice(i,i+4).toLowerCase()));
+ }
+});
+test('generated resets hash the exact password including leading zeros',async t=>{
+ const draws=[0xffffffff,0,1,2,7];
+ t.mock.method(crypto,'getRandomValues',a=>{a[0]=a instanceof Uint32Array?draws.shift():1;return a;});
+ let derived;
+ const handler=createManualAuthHandler({verifyGoogle:async()=>({email:'owner'}),derive:async password=>{derived=password;return hash;},rpc:async a=>a==='hub-login-roster'?{accounts:[]}:{ok:true}});
+ const response=await handler(make({action:'hub-login-invite',playerKey:'p',version:2,reset:true},{'X-Portal-Token':'google'}));
+ assert.equal(response.status,200);
+ const result=await response.json();
+ assert.equal(result.temporaryPassword,derived);
+ assert.match(derived,/^(?:[A-Z][a-z]{3}){3}007$/);
+ assert.equal(draws.length,0);
+});
+test('member partner choice uses the session and forwards only the choice and revision',async()=>{
+ const calls=[];
+ const handler=createManualAuthHandler({rpc:async(action,args)=>{calls.push([action,args]);return {ok:true};}});
+ const r=await handler(make({action:'member-win-win-save',partnerKey:'test-partner',revision:3,playerKey:'forged'},{'X-Nova-Session':hash}));
+ assert.equal(r.status,200);
+ assert.deepEqual(calls,[['member-win-win-save',{token:hash,partnerKey:'test-partner',revision:3}]]);
 });
