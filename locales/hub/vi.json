@@ -5118,5 +5118,13 @@
   "Zombie Siege · wave": "Cuộc vây hãm của thây ma · đợt",
   "Maximum pass bonus": "Thưởng tối đa khi đạt",
   "Deduction below wave 20": "Trừ điểm dưới đợt 20",
-  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "Vượt đợt 20 được cộng điểm. Thưởng gần đây dựa trên tỷ lệ đạt của tám sự kiện đã ghi gần nhất, thưởng toàn thời gian dựa trên tất cả sự kiện. Dưới đợt 20 áp dụng quy tắc tái phạm, giảm dần và mức trần của phạt thủ công. Bỏ qua kết quả bị thiếu và vắng có phép. Đặt từng giá trị về 0 để tắt."
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "Vượt đợt 20 được cộng điểm. Thưởng gần đây dựa trên tỷ lệ đạt của tám sự kiện đã ghi gần nhất, thưởng toàn thời gian dựa trên tất cả sự kiện. Dưới đợt 20 áp dụng quy tắc tái phạm, giảm dần và mức trần của phạt thủ công. Bỏ qua kết quả bị thiếu và vắng có phép. Đặt từng giá trị về 0 để tắt.",
+  "Keep name private": "Giữ bí mật tên",
+  "Private through another request for this contact.": "Được giữ kín do một yêu cầu khác của liên hệ này.",
+  "Only you see the identity and notes. Other leaders see a placeholder on the waitlist.": "Chỉ bạn thấy danh tính và ghi chú. Các lãnh đạo khác thấy bí danh trong danh sách chờ.",
+  "Show this player’s identity and notes to NvSP leadership?": "Hiển thị danh tính và ghi chú của người chơi này cho ban lãnh đạo NvSP?",
+  "Privacy updated.": "Đã cập nhật quyền riêng tư.",
+  "Only the owner can view or edit this request.": "Chỉ chủ sở hữu mới có thể xem hoặc sửa yêu cầu này.",
+  "Private": "Riêng tư",
+  "This request is unavailable.": "Yêu cầu này không khả dụng."
 }

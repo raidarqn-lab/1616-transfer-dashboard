@@ -1,4 +1,12 @@
 begin;
+-- Never reinstall the pre-privacy dispatcher on an upgraded queue.
+do $$
+begin
+ if to_regprocedure('nova_evidence_private.recruitment_waitlist_snapshot(boolean)') is not null then
+  raise exception 'Private waitlist installed. Use the versioned migrations.';
+ end if;
+end;
+$$;
 -- NvSP leadership queue. This is separate from the player roster and does not
 -- assign ranks, alliance membership, transfer seats, or member-site content.
 create table if not exists nova_evidence_private.recruitment_waitlist (

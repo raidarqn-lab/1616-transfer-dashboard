@@ -5118,5 +5118,13 @@
   "Zombie Siege · wave": "Cerco Zumbi · onda",
   "Maximum pass bonus": "Bônus máximo por sucesso",
   "Deduction below wave 20": "Desconto abaixo da onda 20",
-  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "A onda 20 dá crédito. O bônus usa a taxa de sucesso nos últimos oito eventos registrados para a classificação recente e em todos para a histórica. Abaixo de 20, aplicam-se as regras de repetição, redução e limite das penalidades manuais. Resultados ausentes e faltas justificadas são ignorados. Defina um valor como zero para desativá-lo."
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "A onda 20 dá crédito. O bônus usa a taxa de sucesso nos últimos oito eventos registrados para a classificação recente e em todos para a histórica. Abaixo de 20, aplicam-se as regras de repetição, redução e limite das penalidades manuais. Resultados ausentes e faltas justificadas são ignorados. Defina um valor como zero para desativá-lo.",
+  "Keep name private": "Manter o nome privado",
+  "Private through another request for this contact.": "Privado devido a outra solicitação deste contato.",
+  "Only you see the identity and notes. Other leaders see a placeholder on the waitlist.": "Só você vê a identidade e as notas. Os outros líderes veem um pseudônimo na lista de espera.",
+  "Show this player’s identity and notes to NvSP leadership?": "Mostrar a identidade e as notas deste jogador à liderança da NvSP?",
+  "Privacy updated.": "Privacidade atualizada.",
+  "Only the owner can view or edit this request.": "Somente o proprietário pode ver ou editar esta solicitação.",
+  "Private": "Privado",
+  "This request is unavailable.": "Esta solicitação está indisponível."
 }

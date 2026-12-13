@@ -60,7 +60,7 @@ function deferSection(view,source,initialize){
  },initialize));
 }
 const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
-deferSection('recruitment','./recruitment-waitlist.mjs?v=hub-search-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
+deferSection('recruitment','./recruitment-waitlist.mjs?v=privacy-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
 deferSection('avr','./avr-policy.mjs?v=3',module=>module.setupAvrPolicy({call:hubCall,back:()=>show('rankings')}));

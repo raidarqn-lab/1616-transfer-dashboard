@@ -5118,5 +5118,13 @@
   "Zombie Siege · wave": "Siège des zombies · vague",
   "Maximum pass bonus": "Bonus maximal de réussite",
   "Deduction below wave 20": "Retrait sous 20 vagues",
-  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "La vague 20 donne des points. Le bonus dépend du taux de réussite sur les huit derniers événements enregistrés pour le classement récent et sur tous pour le classement global. En dessous de 20, les règles de répétition, de dégressivité et de plafond des pénalités manuelles s’appliquent. Les résultats manquants et les absences justifiées sont ignorés. Réglez une valeur sur zéro pour la désactiver."
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "La vague 20 donne des points. Le bonus dépend du taux de réussite sur les huit derniers événements enregistrés pour le classement récent et sur tous pour le classement global. En dessous de 20, les règles de répétition, de dégressivité et de plafond des pénalités manuelles s’appliquent. Les résultats manquants et les absences justifiées sont ignorés. Réglez une valeur sur zéro pour la désactiver.",
+  "Keep name private": "Garder le nom privé",
+  "Private through another request for this contact.": "Confidentiel en raison d’une autre demande de ce contact.",
+  "Only you see the identity and notes. Other leaders see a placeholder on the waitlist.": "Vous seul voyez l’identité et les notes. Les autres responsables voient un pseudonyme sur la liste d’attente.",
+  "Show this player’s identity and notes to NvSP leadership?": "Montrer l’identité et les notes de ce joueur aux responsables de NvSP ?",
+  "Privacy updated.": "Confidentialité mise à jour.",
+  "Only the owner can view or edit this request.": "Seul le propriétaire peut consulter ou modifier cette demande.",
+  "Private": "Privé",
+  "This request is unavailable.": "Cette demande est indisponible."
 }

@@ -10,7 +10,7 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
   const root=document.getElementById('recruitment-waitlist');
   if(!root || root.dataset.initialized)return;
   root.removeAttribute('role');root.dataset.initialized='true';root.classList.add('recruitment-waitlist');
-  let entries=[],priorityOrder=[],orderRevision=0,canEdit=false,loaded=false,loading=false,busy=false,mode='request',archived=false,query='',selected=null,adding=null,dragged=null,focusAfterDraw=null;
+  let entries=[],priorityOrder=[],orderRevision=0,canEdit=false,canManagePrivacy=false,loaded=false,loading=false,busy=false,mode='request',archived=false,query='',selected=null,adding=null,dragged=null,focusAfterDraw=null;
   const drafts=new Map(),noteDrafts=new Map(),tickets=new Map(),allNotes=new Set();
   const toolbar=node('div',null,'rw-toolbar'),switches=node('div',null,'rw-switch');switches.setAttribute('role','group');switches.setAttribute('aria-label','Waitlist order');
   const requestButton=button('Request Order',()=>setMode('request')),priorityButton=button('Priority Order',()=>setMode('priority'));
@@ -34,9 +34,26 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
   function checked(result){if(result?.error){const error=Error(result.error);error.confirmed=true;throw error;}return result;}
   async function invoke(body){return checked(await call(body));}
   let updated=0,readVersion=0,checking=false;
+  const hasNewMask=result=>result.entries.some(e=>e.masked&&!entries.some(old=>old.id===e.id&&old.masked));
   function accept(result){
     if(!snapshotIsValid(result))throw Error('The saved waitlist could not be verified. Retry the same action.');
     updated=Date.now();readVersion++;
+    canManagePrivacy=result.canManagePrivacy===true;
+    if(hasNewMask(result)){
+      report('');query='';search.value='';focusAfterDraw=null;
+      // Clear contact picker state too, including in-flight selections.
+      for(const draft of [...drafts.values(),adding]){
+        if(!draft||draft.entryMode!=='contact')continue;
+        delete draft.contactQuery;
+        if(draft.contact){delete draft.contact;draft.playerKey='';}
+      }
+      if(adding)drawNew();
+    }
+    for(const entry of result.entries){
+      if(!entry.masked)continue;
+      drafts.delete(entry.id);noteDrafts.delete(entry.id);allNotes.delete(entry.id);
+      for(const operation of ['save','note','restore','archive'])tickets.delete(operation+':'+entry.id);
+    }
     entries=result.entries;priorityOrder=result.priorityOrder;orderRevision=Number(result.orderRevision);canEdit=result.canEdit===true;loaded=true;
     for(const [id,draft] of drafts){const entry=entries.find(item=>item.id===id);if(!draft.dirty){drafts.delete(id);continue;}draft.stale=!!entry&&Number(entry.revision)!==Number(draft.revision);}
   }
@@ -178,13 +195,38 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
     if(duplicateWaitingEntry(entries,values.playerKey,entry?.id)&&(!entry||entry.status==='waiting'))throw Error('This player already has a waiting request. Open their existing request instead.');
     return values;
   }
+  function privacyControl(draft,entry=null){
+    const label=node('label',null,'rw-privacy'),box=node('input'),copy=node('span');
+    box.type='checkbox';box.name='privateName';box.dataset.edit='true';
+    box.checked=!!(entry?.privateName||entry?.protectedByLink||draft.privateName);
+    box.dataset.unavailable=String(!!entry?.protectedByLink);
+    copy.append(node('strong','Keep name private'),node('small',entry?.protectedByLink?
+      'Private through another request for this contact.':
+      'Only you see the identity and notes. Other leaders see a placeholder on the waitlist.'));
+    if(entry)copy.append(node('bdi',entry.placeholder,'rw-alias'));
+    label.append(box,copy);
+    box.onchange=()=>{
+      if(!entry){draft.privateName=box.checked;return;}
+      const privateName=box.checked;
+      // Render the last confirmed state until the server returns a fresh snapshot.
+      box.checked=entry.privateName;
+      if(!privateName&&!confirm('Show this player’s identity and notes to NvSP leadership?'))return;
+      mutate('privacy:'+entry.id,{operation:'privacy',id:entry.id,revision:entry.revision,privateName},()=>{
+        if(draft.dirty&&draft.revision===entry.revision){
+          draft.revision=entries.find(item=>item.id===entry.id).revision;draft.stale=false;
+        }
+      },'Privacy updated.');
+    };
+    return label;
+  }
   function drawNew(){
     newSlot.replaceChildren();if(!adding)return;
     const form=node('form',null,'rw-new'),head=node('div',null,'rw-new-heading'),title=node('h2','Add To Recruitment Waitlist'),cancel=button('Cancel',()=>{tickets.delete(`save:${adding.id}`);adding=null;drawNew();add.focus();});
     const actions=node('div',null,'rw-actions'),save=button('Add Request',null,'rw-button rw-primary');save.type='submit';save.dataset.edit='true';
     const syncSave=()=>{save.dataset.unavailable=String(!adding||!draftHasIdentity(adding));updateControls();};
     head.append(title,cancel);const fields=node('div',null,'rw-request-fields');fields.append(identityFields(adding,{onChange:syncSave,showChoice:false}),requestDateField(adding));actions.append(save);form.append(head,entryModeChoice(adding,()=>{drawNew();newSlot.querySelector('input')?.focus();}),fields,actions);
-    form.onsubmit=event=>{event.preventDefault();let values;try{values=validateDraft(adding);}catch(error){report(error.message,true);return;}const name=values.entryMode==='manual'?values.name:adding.contact?.name||'Player';mutate(`save:${adding.id}`,{operation:'save',...values},()=>{selected=values.id;focusAfterDraw={id:values.id,name:'requestDate'};archived=false;query='';search.value='';adding=null;drawNew();},`${name} added to the waitlist.`);};
+    if(canManagePrivacy)form.insertBefore(privacyControl(adding),actions);
+    form.onsubmit=event=>{event.preventDefault();let values;try{values=validateDraft(adding);if(adding.privateName)values.privateName=true;}catch(error){report(error.message,true);return;}const name=values.entryMode==='manual'?values.name:adding.contact?.name||'Player';mutate(`save:${adding.id}`,{operation:'save',...values},()=>{selected=values.id;focusAfterDraw={id:values.id,name:'requestDate'};archived=false;query='';search.value='';adding=null;drawNew();},`${name} added to the waitlist.`);};
     newSlot.append(form);syncSave();updateControls();
   }
   function moveControls(entry){
@@ -211,11 +253,13 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
     expansion.inert=false;expansion.setAttribute('aria-hidden','false');
   }
   function details(entry){
+    if(entry.masked)return node('p','Only the owner can view or edit this request.','rw-masked');
     const container=node('div',null,'rw-detail'),identity=node('div',null,'rw-identity-detail'),draft=draftFor(entry),form=node('form',null,'rw-edit-form'),heading=node('div',null,'rw-detail-heading');
     heading.append(node('h3','Request Details'));
     if(entry.status==='waiting')heading.append(node('span',`Priority #${priorityOrder.indexOf(entry.id)+1}`,'rw-priority'));
     else heading.append(node('span',statusLabel[entry.status],'rw-priority'));
     form.append(heading);
+    if(canManagePrivacy)form.append(privacyControl(draft,entry));
     if(draft.stale){
       const conflict=node('div',null,'rw-conflict');conflict.append(node('p','This request changed while you were editing. Compare the latest saved details before choosing what to keep.'));
       const comparison=node('details'),summary=node('summary','Compare Saved Details'),saved=entryDraft(entry),rows=node('dl');comparison.append(summary,rows);
@@ -255,8 +299,13 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
     const row=node('div',null,'rw-row'),toggleButton=button(null,null,'rw-player-toggle'),position=node('span',String(mode==='priority'&&!archived?priorityOrder.indexOf(entry.id)+1:asked.get(entry.id)||'—'),'rw-position');
     position.setAttribute('aria-label',`${mode==='priority'&&!archived?'Priority':'Request'} position ${position.textContent}`);
     const avatar=avatarFor(entry);
-    const who=node('span',null,'rw-who'),nameLine=node('span',null,'rw-name-line');nameLine.append(node('strong',entry.name,'rw-name'));if(!entry.playerKey)nameLine.append(node('span','Manual Entry','rw-manual-label'));who.append(nameLine,node('span',playerSummary(entry),'rw-player-meta'));
-    const end=node('span',null,'rw-date-rail');end.append(node('time',formatRequestDate(entry.requestDate)),node('span',`${entry.notes.length} ${entry.notes.length===1?'Note':'Notes'}${archived ? ` · ${statusLabel[entry.status]}`:''}`));end.querySelector('time').dateTime=entry.requestDate;
+    if(entry.masked)avatar.textContent='•';
+    const who=node('span',null,'rw-who'),nameLine=node('span',null,'rw-name-line');nameLine.append(node('strong',entry.name,'rw-name'));if(entry.masked||entry.privateName||entry.protectedByLink)nameLine.append(node('span','Private','rw-private-label'));
+    else if(!entry.playerKey)nameLine.append(node('span','Manual Entry','rw-manual-label'));
+    who.append(nameLine);
+    if(!entry.masked)who.append(node('span',playerSummary(entry),'rw-player-meta'));
+    if(entry.privateName||entry.protectedByLink)who.append(node('bdi',entry.placeholder,'rw-alias'));
+    const end=node('span',null,'rw-date-rail');end.append(node('time',formatRequestDate(entry.requestDate)),node('span',entry.masked?statusLabel[entry.status]:`${entry.notes.length} ${entry.notes.length===1?'Note':'Notes'}${archived ? ` · ${statusLabel[entry.status]}`:''}`));end.querySelector('time').dateTime=entry.requestDate;
     const chevron=node('span',null,'rw-chevron');chevron.setAttribute('aria-hidden','true');toggleButton.append(position,avatar,who,end,chevron);toggleButton.setAttribute('aria-expanded',String(selected===entry.id));toggleButton.setAttribute('aria-controls',`rw-details-${entry.id}`);row.append(toggleButton);
     if(mode==='priority'&&!archived){row.append(moveControls(entry));row.draggable=canEdit;row.addEventListener('dragstart',event=>{if(!editable()||event.target.closest('input,select,textarea')){event.preventDefault();return;}dragged=entry.id;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',entry.id);article.classList.add('is-dragging');});row.addEventListener('dragend',()=>{dragged=null;list.querySelectorAll('.is-drop-target,.is-dragging').forEach(item=>item.classList.remove('is-drop-target','is-dragging'));});article.addEventListener('dragover',event=>{if(!dragged||dragged===entry.id||!editable())return;event.preventDefault();event.dataTransfer.dropEffect='move';article.classList.add('is-drop-target');});article.addEventListener('dragleave',event=>{if(!article.contains(event.relatedTarget))article.classList.remove('is-drop-target');});article.addEventListener('drop',event=>{event.preventDefault();const id=dragged;dragged=null;article.classList.remove('is-drop-target');if(id&&priorityOrder.includes(id))reorder(id,priorityOrder.indexOf(entry.id));});}
     const expansion=node('div',null,'rw-expansion');expansion.id=`rw-details-${entry.id}`;expansion.inert=selected!==entry.id;expansion.setAttribute('aria-hidden',String(selected!==entry.id));const clip=node('div',null,'rw-expansion-inner');if(selected===entry.id)clip.append(details(entry));expansion.append(clip);toggleButton.onclick=()=>toggle(entry,article,toggleButton,expansion,clip);article.append(row,expansion);return article;
@@ -274,18 +323,27 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
     if(oldPositions?.size){list.querySelectorAll('.rw-card').forEach(item=>{const old=oldPositions.get(item.dataset.id),delta=old==null?0:old-item.getBoundingClientRect().top;if(Math.abs(delta)>1&&Math.abs(delta)<800)item.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});});}
     updateControls();
   }
+  // Refresh shared views even when another leader has a card open. A newly
+  // concealed entry must replace any previous editor, search results and toast.
+  const visible=()=>!document.hidden&&root.getClientRects().length>0;
+  function refreshShared(){
+    if(loaded&&!canManagePrivacy&&visible())void revalidate();
+  }
+  document.addEventListener('visibilitychange',refreshShared);
+  window.setInterval(refreshShared,30000);
   // Never replace a draft or a newer action while this read is in flight.
   const idle=()=>!busy&&!loading&&!adding&&!selected&&!dragged&&!tickets.size&&!noteDrafts.size&&
     ![...drafts.values()].some(d=>d.dirty)&&!list.contains(document.activeElement);
   async function revalidate(){
-    if(checking||Date.now()-updated<30000||!idle())return;
+    if(checking||busy||loading||Date.now()-updated<20000||(canManagePrivacy&&!idle()))return;
     checking=true;
     const version=readVersion;
     try{
       const next=await invoke({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'});
-      if(version!==readVersion||!idle()||!snapshotIsValid(next))return;
-      const unchanged=JSON.stringify([entries,priorityOrder,orderRevision,canEdit])===
-        JSON.stringify([next.entries,next.priorityOrder,Number(next.orderRevision),next.canEdit===true]);
+      if(version!==readVersion||busy||loading||!snapshotIsValid(next))return;
+      if(!hasNewMask(next)&&!idle())return;
+      const unchanged=JSON.stringify([entries,priorityOrder,orderRevision,canEdit,canManagePrivacy])===
+        JSON.stringify([next.entries,next.priorityOrder,Number(next.orderRevision),next.canEdit===true,next.canManagePrivacy===true]);
       accept(next);
       if(!unchanged)draw();
     }catch(error){if(version===readVersion&&idle())report(error.message,true);}

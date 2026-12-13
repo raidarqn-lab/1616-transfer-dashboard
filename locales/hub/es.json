@@ -5118,5 +5118,13 @@
   "Zombie Siege · wave": "Asedio zombi · oleada",
   "Maximum pass bonus": "Bonificación máxima por éxito",
   "Deduction below wave 20": "Deducción por menos de 20 oleadas",
-  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "Superar la oleada 20 da crédito. La bonificación usa la tasa de éxito de los últimos ocho eventos registrados para la puntuación reciente y de todos para la histórica. Una oleada inferior aplica las reglas de repetición, reducción y límite de las penalizaciones manuales. Se omiten los resultados ausentes o justificados. Usa cero para desactivar cada valor."
+  "Wave 20 earns credit. The bonus uses the pass rate across the last eight recorded events for Recent and all events for Lifetime. A lower wave triggers a deduction with the same repeat, decay and cap rules as manual penalties. Missing and excused results are skipped. Set either value to zero to disable it.": "Superar la oleada 20 da crédito. La bonificación usa la tasa de éxito de los últimos ocho eventos registrados para la puntuación reciente y de todos para la histórica. Una oleada inferior aplica las reglas de repetición, reducción y límite de las penalizaciones manuales. Se omiten los resultados ausentes o justificados. Usa cero para desactivar cada valor.",
+  "Keep name private": "Mantener el nombre en privado",
+  "Private through another request for this contact.": "Privado por otra solicitud de este contacto.",
+  "Only you see the identity and notes. Other leaders see a placeholder on the waitlist.": "Solo tú ves la identidad y las notas. Los demás líderes ven un seudónimo en la lista de espera.",
+  "Show this player’s identity and notes to NvSP leadership?": "¿Mostrar la identidad y las notas de este jugador a los líderes de NvSP?",
+  "Privacy updated.": "Privacidad actualizada.",
+  "Only the owner can view or edit this request.": "Solo el propietario puede ver o editar esta solicitud.",
+  "Private": "Privado",
+  "This request is unavailable.": "Esta solicitud no está disponible."
 }
