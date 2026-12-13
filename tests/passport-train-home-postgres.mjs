@@ -85,6 +85,19 @@ try{
  events.event.teams.A.sub=['y']; // ambiguous seat must not invent a role
  await db.query('update nova_evidence_private.pvp_workspace set events=$1',[JSON.stringify(events)]);
  assert.equal((await byTeam())[2].signups[1].seat,'registered');
+ const lineups=await readFile(new URL('../supabase/migrations/20261213074650_passport_storm_lineups.sql',import.meta.url),'utf8');
+ await db.exec(lineups);await db.exec(lineups);
+ const visible=await byTeam();
+ assert.deepEqual(visible.map(slot=>slot.signups),[
+  [{name:'Jade',seat:'starter'}],[{name:'Luna',seat:'sub'}],
+  [], // conflicting seat and a signup without an assignment
+  [{name:'Sky',seat:'sub'}] // no withdrawn player or unseated flexible signup
+ ]);
+ assert.deepEqual(visible.map(slot=>slot.provisional),[false,false,true,true]);
+ events.event.teams.A.sub=[];
+ await db.query('update nova_evidence_private.pvp_workspace set events=$1',[JSON.stringify(events)]);
+ assert.deepEqual((await byTeam())[2].signups,[{name:'Luna',seat:'starter'}]);
+ assert.deepEqual((await db.query('select events from nova_evidence_private.pvp_workspace')).rows[0].events,events);
  await db.exec('grant usage on schema nova_evidence_private to authenticated; set role authenticated');
  await assert.rejects(read("passport_weekly('2026-12-14')"),/permission denied/);
  await assert.rejects(read("passport_storms('2026-12-14')"),/permission denied/);
