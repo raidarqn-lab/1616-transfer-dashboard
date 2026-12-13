@@ -70,6 +70,88 @@ export function pickFrames(samples,limit=30){
  return {frames,runs:runs.length};
 }
 
+// Compare the moving part of the list independently of its card colours.
+// Keep small greyscale samples, never full-resolution frames, during scanning.
+export function screenSample({width,height,data},time){
+ const pixels=new Uint8Array(80*96);
+ let sharpness=0,k=0;
+ for(let y=0;y<96;y++){
+  const line=Math.floor(height*(.21+y*.00625));
+  for(let x=0;x<80;x++){
+   const col=Math.floor(width*(.06+x*.011));
+   const i=4*(line*width+col);
+   pixels[k++]=(data[i]+2*data[i+1]+data[i+2])>>2;
+   sharpness+=Math.abs(data[i+1]-data[i+5]);
+  }
+ }
+ return {pixels,time,sharpness};
+}
+function sameScreen(a,b){
+ let changed=0;
+ for(let i=0;i<a.pixels.length;i++){
+  if(Math.abs(a.pixels[i]-b.pixels[i])>32&&++changed>a.pixels.length*.018)return false;
+ }
+ return true;
+}
+
+// Supplement missed screens without displacing frames with known row coverage.
+// Favour pauses and sharp text. If necessary sample across the entire range,
+// including its end, and always warn when coverage is uncertain.
+export function recoverScreens(screens,frames,limit=30){
+ const groups=[];
+ // Allow a clipped edge row, but recover larger dips in row detection.
+ const counts=screens.filter(s=>s.rowCount).map(s=>s.rowCount).sort((a,b)=>a-b);
+ const typical=counts[Math.floor(counts.length/2)]||0;
+ for(const s of screens){
+  const covered=s.detected&&(s.rowCount??typical)>=typical-1;
+  const prev=groups.at(-1);
+  if(!prev||!sameScreen(prev.first,s))groups.push({first:s,best:s,count:1,seen:covered});
+  else{
+   prev.count++;prev.seen||=covered;
+   if(s.sharpness>prev.best.sharpness)prev.best=s;
+  }
+ }
+ const overflow=frames.length>limit;
+ const keep=overflow?[]:frames;
+ const room=limit-keep.length;
+ const chosen=new Set(keep.map(f=>f.time));
+ const references=screens.filter(s=>chosen.has(s.time));
+ const extra=[];
+ let skipped=false;
+ for(const g of groups){
+  const s=g.best;
+  if(references.some(ref=>sameScreen(ref,s)))continue;
+  // A moving screen with a valid row observation is already covered by
+  // pickFrames. A pause can reveal a missed row even if other rows matched.
+  if(keep.length&&g.seen&&g.count<2)continue;
+  if(s.sharpness===0)continue;
+  if(extra.length<limit*2&&extra.some(e=>sameScreen(e.best,s)))continue;
+  extra.push(g);
+ }
+ if(!extra.length)return {frames,recovered:false};
+ const pauses=extra.filter(g=>g.count>=2);
+ let candidates=extra;
+ if(extra.length>room){
+  // Preserve the ends and pauses. Spread remaining slots over moving spans.
+  const priority=new Set([extra[0],extra.at(-1),...pauses]);
+  if(priority.size>=room)candidates=extra.filter(g=>priority.has(g));
+  else{
+   const moving=extra.filter(g=>!priority.has(g));
+   const count=room-priority.size;
+   for(let i=0;i<count;i++)priority.add(moving[Math.floor((i+.5)*moving.length/count)]);
+   candidates=extra.filter(g=>priority.has(g));
+  }
+  skipped=true;
+ }
+ const added=[];
+ const count=Math.min(room,candidates.length);
+ for(let i=0;i<count;i++){
+  const index=count===1?0:Math.round(i*(candidates.length-1)/(count-1));
+  added.push({time:candidates[index].best.time});
+ }
+ return {frames:[...keep,...added].sort((a,b)=>a.time-b.time),recovered:true,limited:overflow||skipped};
+}
+
 const decodeError='This video could not be read. Try an MP4 or use screenshots.';
 function waitFor(video,event,signal,action){
  return new Promise((resolve,reject)=>{
@@ -106,11 +188,13 @@ export async function scanVideo(file,{signal,onProgress,limit=30,start=0,end=Inf
    ctx.drawImage(video,0,0,canvas.width,canvas.height);
   }
   canvas.width=360;canvas.height=Math.round(360*h/w);
-  const samples=[],steps=Math.ceil((end-start)*4);
+  const screens=[],samples=[],steps=Math.ceil((end-start)*4);
   for(let i=0;i<=steps;i++){
    const time=start+(end-start-.04)*i/steps;
    await draw(time);
-   const frame=observeFrame(ctx.getImageData(0,0,canvas.width,canvas.height),time);
+   const image=ctx.getImageData(0,0,canvas.width,canvas.height);
+   const frame=observeFrame(image,time);
+   screens.push({...screenSample(image,time),detected:!!frame,rowCount:frame?.count});
    if(frame)samples.push(frame);
    onProgress(i/steps*.6);
   }
@@ -121,12 +205,15 @@ export async function scanVideo(file,{signal,onProgress,limit=30,start=0,end=Inf
    for(let i=0;i<steps;i++){
     const time=start+(end-start-.04)*(i+.5)/steps;
     await draw(time);
-    const frame=observeFrame(ctx.getImageData(0,0,canvas.width,canvas.height),time);
-    if(frame)samples.push(frame);
+    const image=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const frame=observeFrame(image,time);
+    if(frame){samples.push(frame);screens.push({...screenSample(image,time),detected:true,rowCount:frame.count});}
     onProgress(.6+.2*(i+1)/steps);
    }
    ({frames,runs}=pickFrames(samples.sort((a,b)=>a.time-b.time),limit));
   }
+  const recovery=recoverScreens(screens.sort((a,b)=>a.time-b.time),frames,limit);
+  frames=recovery.frames;
   if(!frames.length)throw Error('No leaderboard found. Try a full-screen recording or screenshots.');
   if(frames.length>limit)throw Error('More than 30 images. Shorten the time range or upload in parts.');
   canvas.width=Math.min(w,1440);canvas.height=Math.round(canvas.width*h/w);
@@ -139,7 +226,7 @@ export async function scanVideo(file,{signal,onProgress,limit=30,start=0,end=Inf
    files.push(new File([blob],'frame-'+String(i+1).padStart(2,'0')+'-'+time.toFixed(2)+'s.jpg',{type:blob.type}));
    onProgress(.8+.2*(i+1)/frames.length);
   }
-  return {files,disconnected:runs>1};
+  return {files,disconnected:runs>1,recovered:recovery.recovered,limited:!!recovery.limited};
  }finally{
   video.removeAttribute('src');video.load();URL.revokeObjectURL(url);canvas.width=canvas.height=0;
  }

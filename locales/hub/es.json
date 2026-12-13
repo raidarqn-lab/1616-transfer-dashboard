@@ -5228,5 +5228,7 @@
   "Reset to ranks": "Restablecer según rango",
   "Saturday & Sunday · Awards Train": "Sábado y domingo · Tren de premios",
   "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "R4 y R3+ se incluyen por defecto. Los jugadores elegidos salen de la cola normal. Su rango y acceso no cambian.",
-  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "En la rotación de líderes tienen prioridad los miembros elegibles que más tiempo llevan sin conducir el tren de premios."
+  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "En la rotación de líderes tienen prioridad los miembros elegibles que más tiempo llevan sin conducir el tren de premios.",
+  "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "Algunas capturas se eligieron por cambios en la pantalla. Comprueba si faltan filas y elimina las imágenes que no correspondan antes de subirlas.",
+  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "El límite de 30 imágenes puede dejar huecos. Revisa las capturas o escanea un tramo más corto."
 }

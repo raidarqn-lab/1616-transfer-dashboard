@@ -5228,5 +5228,7 @@
   "Reset to ranks": "إعادة الضبط حسب الرتبة",
   "Saturday & Sunday · Awards Train": "السبت والأحد · قطار المكافآت",
   "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "تُدرج رتبتا R4 وR3+ تلقائيًا. يخرج المحددون من قائمة الانتظار العادية. لا تتغير الرتبة أو صلاحيات الوصول.",
-  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "في تناوب القيادة تكون الأولوية للمؤهلين الذين انتظروا أطول مدة منذ آخر مرة قادوا فيها قطار المكافآت."
+  "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "في تناوب القيادة تكون الأولوية للمؤهلين الذين انتظروا أطول مدة منذ آخر مرة قادوا فيها قطار المكافآت.",
+  "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "اختيرت بعض اللقطات حسب تغيّر الشاشة. تحقّق من الصفوف المفقودة واحذف الصور غير ذات الصلة قبل الرفع.",
+  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "قد يؤدي الحد الأقصى البالغ 30 صورة إلى فقدان بعض الصفوف. راجع اللقطات أو افحص مقطعًا أقصر."
 }
