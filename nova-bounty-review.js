@@ -1,3 +1,4 @@
+import {coverage,checkScoreOrder} from './score-coverage.mjs?v=scan-1';
 import {preparePenaltyTab} from './player-penalties.mjs?v=3';
 import {createStormPanel} from './player-pvp-loader.mjs?v=1';
 import {startDirectoryRead,prepareDuelHeader,discardDuelHeader,startDuelHeader,clearDirectoryCache,readDirectory,directoryRequest,mondayOf,playerViewKey,readPreferences} from './hub-directory-data.mjs?v=1';
@@ -68,6 +69,7 @@ function normalizeRow(row){
  const migrated=!!row.checked;
  return {...row,rank:Number(row.rank)||0,page:Number(row.page)||1,score:clean(row.score),name:clean(row.name),alliance:clean(row.alliance),playerAlliance:clean(row.playerAlliance),playerName:clean(row.playerName),playerKey:clean(row.playerKey),playerChecked:row.playerChecked??migrated,allianceChecked:row.allianceChecked??false,scoreChecked:row.scoreChecked??migrated,excluded:!!row.excluded};
 }
+const scoreMetric=()=>isDonationReview()?'donations':isVsReview()?'vs':null;
 function rowConfirmed(row){if(isVsReview())return scoreRowConfirmed(row)&&!conflictingScoreRows(draft?.rows||[]).has(row);return !!(!unresolvedEvidence(row)&&/^\d{1,12}$/.test(row.score)&&clean(row.alliance)&&row.playerKey&&row.playerChecked&&row.allianceChecked&&row.scoreChecked);}
 function pageRows(page=currentPage){return (draft?.rows||[]).filter(row=>row.page===page);}
 function pageConfirmed(page){const rows=pageRows(page);return rows.length>0&&rows.every(row=>row.excluded||rowConfirmed(row));}
@@ -131,7 +133,15 @@ function renderSummary(){
   const counts=$('counts');counts.replaceChildren();counts.className='r4-wide score-review-metrics score-simple-progress';
   const badge=el('strong',draft.rows.length?(report.pending+' Left'):'Ready to Read');counts.append(badge);
   const progress=el('progress');progress.max=Math.max(report.included.length,1);progress.value=report.included.length-report.pending;progress.setAttribute('aria-label',(report.included.length-report.pending)+' of '+report.included.length+' rows ready');counts.append(progress);
-  $('batch-title').textContent=report.pending?'Match the Players':draft.rows.length?(isDonationReview()?'Donations Up to Date':'Scores Up to Date'):'Review Screenshots';
+  const audit=coverage(draft.rows,active.fileCount);
+  if(draft.rows.length){
+   const list=el('div');list.className='score-coverage';
+   for(const [label,value] of [['Ranks seen',audit.range],['Rank gaps',audit.gaps.join(', ')],['Unreadable ranks',audit.unknown],['Repeated rows',audit.repeats],['Unread pages',audit.empty.join(', ')]])if(value){
+    const line=el('div');line.append(el('span',label),el('b',String(value)));list.append(line);
+   }
+   if(list.childElementCount)counts.append(list);
+  }
+  $('batch-title').textContent=draft.rows.length&&(audit.empty.length||audit.gaps.length||audit.unknown)&&!report.pending?'Check coverage':report.pending?'Match the Players':draft.rows.length?(isDonationReview()?'Donations Up to Date':'Scores Up to Date'):'Review Screenshots';
   $('batch-meta').textContent=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(active.gameDate+'T12:00:00Z'))+' · '+active.fileCount+' screenshots';
   $('extract').hidden=!!draft.rows.length;
   $('extract-status').hidden=!!draft.rows.length&&!extracting;
@@ -277,12 +287,22 @@ function renderRows(){
  if(row.publicationError){const warning=el('p',row.publicationError);warning.className='score-publication-error';score.append(warning);}
  details.append(el('p',issue||'Player, alliance and score are ready to confirm.'));
  if(!isVsReview()&&unresolvedEvidence(row)){details.hidden=false;more.setAttribute('aria-expanded','true');}
- if(row.ocrScoreConflict&&!row.scoreResolved){details.append(el('p','The readers disagree about the score. Compare the original and choose a value, or type a correction above.'));for(const value of [...new Set([row.score,...(row.ocrScoreAlternatives||[])])]){const use=el('button','Use '+formatScore(value));use.onclick=()=>{row.score=value;row.scoreResolved=true;row.scoreChecked=false;if(isVsReview())acceptReviewedReading(row);markChanged();renderRows();};details.append(use);}}
+ if(row.ocrScoreConflict&&!row.scoreResolved){details.append(el('p',row.singleReading?'Check the score against the image.':row.orderWarning?'Scores rise at a lower rank. Check both positions and scores.':'The readers disagree about the score. Compare the original and choose a value, or type a correction above.'));for(const value of [...new Set([row.score,...(row.ocrScoreAlternatives||[])])]){const use=el('button','Use '+formatScore(value));use.onclick=()=>{row.score=value;row.scoreResolved=true;row.scoreChecked=false;if(isVsReview())acceptReviewedReading(row);markChanged();renderRows();};details.append(use);}}
  if(row.ocrRankConflict&&!row.rankResolved){details.append(el('p','The readers disagree about leaderboard position.'));for(const value of [...new Set([row.rank,...(row.ocrRankAlternatives||[])])]){const use=el('button',value?'Position '+value:'Position unreadable');use.onclick=()=>{row.rank=value;row.rankResolved=true;if(isVsReview())acceptReviewedReading(row);markChanged();renderRows();};details.append(use);}}
  if(row.layoutUncertain&&!row.layoutChecked){const checked=el('button','I checked this row against the screenshot');checked.onclick=()=>{row.layoutChecked=true;if(isVsReview())acceptReviewedReading(row);markChanged();renderRows();};details.append(el('p','Screenshot layout could not be detected reliably.'),checked);}
  if(row.rereadScore&&String(row.rereadScore)!==String(row.score)){const alternate=el('button','Use reread score '+formatScore(row.rereadScore));alternate.onclick=()=>{row.score=String(row.rereadScore);row.scoreResolved=true;row.scoreChecked=false;if(isVsReview())acceptReviewedReading(row);markChanged();renderRows();};details.append(el('p','A reread found a different score. Your saved value is kept until you choose.'),alternate);}
  details.append(el('p','Screenshot name: '+row.name+(row.playerKey?' · Linked to '+row.playerName+' · Current alliance: '+row.playerAlliance:'')));
- details.append(el('p',row.rank>0?'Leaderboard position: '+row.rank+' · read from screenshot':'Leaderboard position unreadable · optional; player and score can still be confirmed.'));
+ if(isVsReview()&&!row.excluded){
+  const label=el('label','Leaderboard position'),field=el('input'),apply=el('button','Apply');
+  field.type='number';field.min=1;field.max=9999;field.value=row.rank||'';label.append(field);apply.type='button';
+  apply.onclick=()=>{
+   if(!field.reportValidity())return;
+   row.rank=Number(field.value)||0;row.rankResolved=true;
+   delete row.publicationError;
+   acceptReviewedReading(row);markChanged();renderRows();
+  };
+  details.append(label,apply);
+ }else details.append(el('p',row.rank>0?'Leaderboard position: '+row.rank+' · read from screenshot':'Leaderboard position unreadable · optional; player and score can still be confirmed.'));
  const editName=editable('Screenshot name',row.name,value=>{row.name=value;row.autoMatchBlocked=true;resetConfirmations(row,'playerChecked');});details.append(editName);
 
  const exclude=el('button',row.excluded?'Include row':'Exclude duplicate / pinned row');exclude.type='button';exclude.onclick=()=>{row.excluded=!row.excluded;markChanged();renderRows();};details.append(exclude);
@@ -294,7 +314,7 @@ function renderRows(){
  if(isVsReview()){
   const picker=playerCell.querySelector('.score-row-player');
   for(const child of [...playerCell.children])if(child!==picker){if(child===player||child.classList.contains('r4-suggested-player')||child.classList.contains('score-closest'))child.remove();else details.append(child);}
-  const identity=el('small',(row.playerKey?row.alliance+' · ':'')+(row.playerKey?(row.matchSource==='automatic-roster'?'Auto-matched':'Selected match'):'Read: '+(row.name||'Unreadable name')));identity.className='score-match-context';identity.title=row.name||'';playerCell.append(identity);
+  const identity=el('small',(row.playerKey?row.alliance+' · ':'')+(row.playerKey?(row.matchSource==='automatic-roster'?'Auto-matched':'Selected match'):'Read: '+(row.name||'Unreadable name')));identity.className='score-match-context';identity.title=row.name||'';if(row.rank)identity.prepend('#'+row.rank+' · ');playerCell.append(identity);
 
   state.textContent=row.excluded?'Excluded':rowConfirmed(row)?'✓ Ready':!row.playerKey?'Choose Player':!readableScore(row)?'Check Reading':conflictingScoreRows(draft.rows).has(row)?'Duplicate':'Check Score';
   details.prepend(el('p',row.matchReviewReason||row.exclusionReason||issue||'Match details'));
@@ -829,7 +849,7 @@ $('extract').onclick=async()=>{
  if(extracting||!active)return;if(reviewBusy)return;
  extracting=true;$('extract').disabled=true;renderSummary();const suggestions=[];let ocr,readingPage=0;const batch=active,reviewDraft=draft,emptyPages=[];$('extract-status').textContent='Loading OCR engine and language files. The first run may take longer…';
  try{
-  ocr=await createLeaderboardOcr((stage,percent)=>{$('extract-status').textContent=readingPage?`Reading screenshot ${readingPage} of ${batch.fileCount} · ${stage} ${percent}% · ${suggestions.length} rows found`:`Preparing OCR · ${stage} ${percent}%`;},{needsNameReview:row=>!assessRosterMatch(scoreRosterCandidates(matchingRosterState.rosters,row,{browse:true})).profile});
+  ocr=await createLeaderboardOcr((stage,percent)=>{$('extract-status').textContent=readingPage?`Reading screenshot ${readingPage} of ${batch.fileCount} · ${stage} ${percent}% · ${suggestions.length} rows found`:`Preparing OCR · ${stage} ${percent}%`;},{metric:scoreMetric(),needsNameReview:row=>!assessRosterMatch(scoreRosterCandidates(matchingRosterState.rosters,row,{browse:true})).profile});
   const opponent=/^VS/.test(batch.bounty)?(await getWeekOpponent(call,mondayOf(batch.gameDate+'T00:00:00Z'))).opponent:null;
   for(let page=1;page<=batch.fileCount;page++){
    if(active!==batch||draft!==reviewDraft)throw Error('The selected submission changed. Return to this submission to continue.');
@@ -839,6 +859,7 @@ $('extract').onclick=async()=>{
    // Reread results stay separate until every requested page has finished.
   }
   if(active!==batch||draft!==reviewDraft)throw Error('The selected submission changed; its draft was not replaced.');
+  if(isVsReview())checkScoreOrder(suggestions);
   if(suggestions.length){reviewDraft.rows=mergeReread(reviewDraft.rows,suggestions);markChanged();selected=-1;candidateCache.clear();renderRows();}
   $('extract-status').textContent=suggestions.length?`OCR complete: ${suggestions.length} unconfirmed rows from ${batch.fileCount} screenshots.${emptyPages.length?' No rows detected on pages '+emptyPages.join(', ')+'. Check those originals manually.':''} Matching names against ${isDonationReview()?'the NvSP roster':'both full rosters'}…`:'OCR finished but could not detect leaderboard rows. Your existing draft has been kept. Check the screenshot layout or add rows manually.';
   if(suggestions.length)await suggestPageMatches({jump:true});if(dirty)await saveDraft();
@@ -924,7 +945,7 @@ async function recoverNativeNames(){
  const batch=active,review=draft,pending=review.rows.filter(r=>!r.playerKey&&!r.excluded&&!r.autoMatchBlocked&&r.nativeNameVersion!==1);
  if(!pending.length)return;extracting=true;let reader;
  try{
-  reader=await createLeaderboardOcr((stage,percent)=>{$('extract-status').hidden=false;$('extract-status').textContent=stage+' · '+percent+'%';},{namesOnly:true,needsNameReview:row=>!assessRosterMatch(scoreRosterCandidates(matchingRosterState.rosters,row,{browse:true})).profile});
+  reader=await createLeaderboardOcr((stage,percent)=>{$('extract-status').hidden=false;$('extract-status').textContent=stage+' · '+percent+'%';},{metric:scoreMetric(),namesOnly:true,needsNameReview:row=>!assessRosterMatch(scoreRosterCandidates(matchingRosterState.rosters,row,{browse:true})).profile});
   for(const page of [...new Set(pending.map(r=>r.page))]){
    if(active!==batch||draft!==review)return;
    const originals=pending.filter(r=>r.page===page),readings=await reader.readNames(await evidenceUrl(page,batch.id),page,originals);
@@ -937,7 +958,7 @@ async function recoverNativeNames(){
 }
 async function readNamesLocally(context,careful=false){
  if(extracting)throw Error('Screenshot reading is already running.');extracting=true;$('extract').disabled=true;let reader;
- try{reader=await createLeaderboardOcr((stage,percent)=>{$('extract-status').textContent='Reading on this device · '+stage+' '+percent+'%';},{careful});return {rows:await reader.read(await evidenceUrl(context.page,context.batchId),context.page)};}
+ try{reader=await createLeaderboardOcr((stage,percent)=>{$('extract-status').textContent='Reading on this device · '+stage+' '+percent+'%';},{metric:scoreMetric(),careful});return {rows:await reader.read(await evidenceUrl(context.page,context.batchId),context.page)};}
  finally{try{await reader?.terminate();}catch{}extracting=false;$('extract').disabled=false;}
 }
 const nameReadContext=()=>active&&draft&&!extracting?{batchId:active.id,page:currentPage,draft,rows:pageRows()}:null;
