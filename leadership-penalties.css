@@ -31,10 +31,10 @@ body.hub-page .pen-desk button:enabled:hover {background:var(--portal-selected);
 .pen-pick,.pen-status:not(:empty) {background:var(--portal-selected);border-radius:10px;padding:10px}
 .pen-pick bdi {font-size:18px;font-weight:700}
 .pen-grid-tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-body.hub-page .pen-grid-tiles button {position:relative;display:grid;gap:5px;justify-items:center;align-content:center;padding:12px 6px}
+body.hub-page .pen-grid-tiles button {display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;text-align:start;min-height:48px;padding:8px}
 .pen-grid-tiles button:disabled {color:var(--portal-muted)!important;cursor:default;opacity:1}
-.pen-grid-tiles svg {width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.pen-grid-tiles b {position:absolute;inset-block-start:5px;inset-inline-end:8px}
+.pen-grid-tiles svg {width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pen-grid-tiles b {font-size:16px}
 .pen-desk .pen-tools>* {flex:1 1 165px}
 .pen-desk .pen-tools input {flex-grow:2}
 .pen-desk article {
@@ -53,6 +53,10 @@ body.hub-page .pen-desk button.pen-person {padding:0;min-height:26px;font-weight
 @container (max-width:820px) {
   .pen-grid {grid-template-columns:1fr}
   .pen-grid-tiles {grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+}
+@container (max-width:380px) {
+  body.hub-page .pen-grid-tiles button {grid-template-columns:minmax(0,1fr) auto}
+  .pen-grid-tiles svg {display:none}
 }
 @container (max-width:530px) {
   .pen-desk article {grid-template-columns:1fr auto;align-items:center;gap:6px}

@@ -17,7 +17,7 @@ const automatic={
 
 export const incidentName=key=>categories[key]||automatic[key];
 
-// In display order. The initial six stay in the same place for every player.
+// Keep all reasons in the same order in both quick-entry views.
 export const shortcuts=[
   ['dm','No DM response','M3 5h18v14H3z M3 6l9 7 9-7'],
   ['marker','Missed marker','M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
@@ -126,13 +126,10 @@ export function preparePenaltyTab(call,playerKey){
         for(const tab of tabs)tab.hidden=true;
         if(active())panel.replaceChildren(node('p','Access denied'));
       };
-      let epoch=0,expanded=false,ledger,selected,custom=false;
+      let epoch=0,ledger,selected,custom=false;
       const date=node('input'),tiles=node('div',null,'penalty-tiles'),status=node('div',null,'penalty-status');
       const timeline=node('div',null,'penalty-timeline'),summary=node('div',null,'penalty-stats');
       const amount=node('b','…'),total=node('b'),repeat=node('b'),detailsOpen=new Map();
-      const more=button('All categories','penalty-link',()=>{
-        expanded=!expanded;paintAvailability();
-      });
       date.type='date';date.required=true;date.setAttribute('aria-label','Server date');
       status.setAttribute('role','status');status.setAttribute('aria-live','polite');
       const controls=node('div',null,'penalty-controls'),label=node('label');
@@ -144,7 +141,7 @@ export function preparePenaltyTab(call,playerKey){
         return {key,item,mark};
       });
       const info=node('div',null,'penalty-options');
-      info.append(more,node('small','One tap saves immediately. Use Undo to reverse an entry.'));
+      info.append(node('small','One tap saves immediately. Use Undo to reverse an entry.'));
       const history=node('div',null,'penalty-history-head');
       history.append(node('h3','Weekly history'));
       for(const [text,value] of [['Current deduction',amount],['Incidents',total],['Repeat types',repeat]]){
@@ -156,14 +153,12 @@ export function preparePenaltyTab(call,playerKey){
       const hint=node('small');hint.className='penalty-date-hint';
       function paintAvailability(){
         const busy=!!writing;
-        date.disabled=busy;more.disabled=busy;
-        more.textContent=expanded?'Fewer categories':'All categories';
-        more.setAttribute('aria-expanded',String(expanded));loss.hidden=!expanded;
+        date.disabled=busy;
         hint.textContent=!selected||selected>ledger.today?'Choose a valid server date.':'';
-        quick.forEach(({key,item,mark},index)=>{
+        quick.forEach(({key,item,mark})=>{
           const state=penaltyState(key,selected,ledger.today,ledger.entries);
           const recorded=state==='recorded';
-          item.hidden=index>5&&!expanded;item.disabled=busy||state!=='available';
+          item.disabled=busy||state!=='available';
           item.dataset.state=state;item.title=categories[key];
           item.setAttribute('aria-label',categories[key]);mark.textContent=recorded?'✓':state==='available'?'+':'–';
         });
@@ -260,7 +255,7 @@ export function preparePenaltyTab(call,playerKey){
           if(data?.allowed===false){deny();return;}
           if(!data?.allowed||!Array.isArray(data.entries))throw Error();
           status.replaceChildren();
-          panel.replaceChildren(controls,tiles,hint,info,loss,status,summary,history,auto,timeline);
+          panel.replaceChildren(controls,hint,info,tiles,status,loss,summary,history,auto,timeline);
           drawLedger(data);void refreshRating(retry);
         }catch{if(active())showRetry();}
       }
