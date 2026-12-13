@@ -4,11 +4,11 @@ import {inLeadershipRotation,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,s
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {withDefaultVips,rotationQueue,fillRotation} from './train-rotation.mjs?v=rank-1';
-import {buildTrainMessage} from './train-messages.mjs?v=golden-hammer-1';
+import {buildTrainMessage,departureFor} from './train-messages.mjs?v=times-1';
 import {renderTrainHistory} from './train-history.js?v=portal-theme-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=1';
 import {createTrainTour} from './train-tour.mjs?v=rank-1';
-import {openTrainPromo} from './train-promo-export.mjs?v=rank-1';
+import {openTrainPromo} from './train-promo-export.mjs?v=times-1';
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 // Decorative icons accompany the visible award names; selection remains text-based.
@@ -72,7 +72,7 @@ export function setupTrains({call,onTabChange}){
   const cards=e('div',null,'train-today-seats');
   for(const [slot,label] of [[1,'Awards Train'],[2,'Alliance Rotation Train']]){
    const row=rows.find(r=>Number(r.slot??1)===slot&&r.trainType!=='purchased'),card=e('div',null,'train-today-seat');card.dataset.slot=slot;
-   card.append(e('span',label+(isGoldenHammer(row||{slot,date:data.trainToday})?' · Golden Hammer Award':''),'train-today-type'),e('strong',row?.playerKey?playerName(row.playerKey,row.currentName||row.name):'To be announced','train-today-name'));cards.append(card);
+   card.append(e('span',label+(isGoldenHammer(row||{slot,date:data.trainToday})?' · Golden Hammer Award':''),'train-today-type'),e('small',departureFor(slot),'train-today-type'),e('strong',row?.playerKey?playerName(row.playerKey,row.currentName||row.name):'To be announced','train-today-name'));cards.append(card);
   }
   todaySpotlight.append(header,cards);
  }
@@ -101,8 +101,8 @@ export function setupTrains({call,onTabChange}){
   stat('THIS WEEK',completed+' / '+assigned.length+' completed',(14-assigned.length)+' conductor '+(14-assigned.length===1?'seat':'seats')+' still open');
   stat('DEFAULT VIP',playerName(data.defaultVipPlayerKey),'Use [Edit] beside a train’s VIP to change it');body.append(summary);
   const board=e('div',null,'train-schedule-board');board.setAttribute('aria-label','Weekly train schedule');
-  const awardsHeader=e('div',null,'train-column-heading'),rotationHeader=e('div',null,'train-column-heading rotation');awardsHeader.append(e('span','01 · PERFORMANCE & LEADERSHIP'),e('h2','Awards Train'),e('p','Recognizing the week’s achievements.'),e('small',(data.cooldownDays??14)+'-day cooldown · performance & R4 / R3+ rotation'));
-  rotationHeader.append(e('span','02 · EVERY MEMBER’S TURN'),e('h2','Alliance Rotation Train'),e('p','Monday: Golden Hammer Award, selected by leadership. Tuesday–Sunday: member rotation. No Awards cooldown.'));
+  const awardsHeader=e('div',null,'train-column-heading'),rotationHeader=e('div',null,'train-column-heading rotation');awardsHeader.append(e('span',departureFor(1)),e('h2','Awards Train'),e('p','Recognizing the week’s achievements.'),e('small',(data.cooldownDays??14)+'-day cooldown · performance & R4 / R3+ rotation'));
+  rotationHeader.append(e('span',departureFor(2)),e('h2','Alliance Rotation Train'),e('p','Monday: Golden Hammer Award, selected by leadership. Tuesday–Sunday: member rotation. No Awards cooldown.'));
   if(!editing){const due=rotationCompletionCandidates(rows,{week,today:data.trainToday,published:data.published,supported:data.quickCompletionSupported,dirty}),bulkAction=e('div',null,'train-completion');bulkAction.dataset.tour='attendance';const bulkButton=button('Confirm all completed'+(due.length?' ('+due.length+')':''),()=>confirmRotationCompletion(),'train-completion-action');bulkButton.dataset.rotationComplete='true';bulkButton.disabled=!due.length;bulkAction.append(bulkButton,e('small',due.length?due.length+' scheduled through today · review before saving':'No scheduled Rotation trains to confirm through today'));rotationHeader.append(bulkAction);}
   board.append(awardsHeader,rotationHeader);
   for(let day=0;day<7;day++){const trainDate=shift(week,day),rowLabel=e('h3',null,'train-day-heading');rowLabel.dataset.trainDate=trainDate;rowLabel.append(e('span',days[day]),e('small',new Date(trainDate+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})));if(trainDate===data.trainToday){rowLabel.classList.add('is-today');rowLabel.append(e('b','Today'));}board.append(rowLabel);for(const row of rows.filter(r=>r.day===day))board.append(scheduleCard(row));}body.append(board);
@@ -115,7 +115,7 @@ export function setupTrains({call,onTabChange}){
  }
 
  function scheduleCard(row){
-  const card=e('section',null,'train-schedule-card');card.dataset.slot=row.slot;card.setAttribute('aria-label',trainRowLabel(row));card.append(e('h4',trainLabel(row),'train-card-type'));if(editing&&isGoldenHammer(row))card.append(e('p','Golden Hammer Award · chosen by leadership · no Awards cooldown','train-card-note'));const caption=e('div',null,'train-assignment-caption'),awardText=e('strong',row.award),attendanceText=e('span',row.status==='scheduled'?(row.playerKey?'Scheduled':'Unassigned'):row.status);attendanceText.dataset.status=row.status;const awardTitle=e('span',null,'train-award-title'),icon=awardIcon(row);if(icon)awardTitle.append(icon);awardTitle.append(awardText);caption.append(awardTitle,attendanceText);card.append(caption);
+  const card=e('section',null,'train-schedule-card');card.dataset.slot=row.slot;card.setAttribute('aria-label',trainRowLabel(row));const mobileTitle=e('h4',null,'train-card-type');mobileTitle.append(e('span',trainLabel(row)),' · ',e('small',departureFor(row.slot)));card.append(mobileTitle);if(editing&&isGoldenHammer(row))card.append(e('p','Golden Hammer Award · chosen by leadership · no Awards cooldown','train-card-note'));const caption=e('div',null,'train-assignment-caption'),awardText=e('strong',row.award),attendanceText=e('span',row.status==='scheduled'?(row.playerKey?'Scheduled':'Unassigned'):row.status);attendanceText.dataset.status=row.status;const awardTitle=e('span',null,'train-award-title'),icon=awardIcon(row);if(icon)awardTitle.append(icon);awardTitle.append(awardText);caption.append(awardTitle,attendanceText);card.append(caption);
   if(!editing){
    card.classList.add('is-reading');if(!row.playerKey)card.classList.add('is-unassigned');
    card.append(e('h3',playerName(row.playerKey,row.name),'train-conductor-name'));
@@ -216,6 +216,7 @@ export function setupTrains({call,onTabChange}){
   const grid=e('div',null,'train-rules-grid');
   const ruleCard=(title,items)=>{const card=e('section',null,'train-rule-card'),list=e('ul');card.append(e('h3',title));items.forEach(item=>list.append(e('li',item)));card.append(list);grid.append(card);};
   ruleCard('Awards Train',[
+   departureFor(1),
    'Recognizes performance and leadership. One Awards conductor assignment per member in a week.',
    'Win Weeks: the highest eligible previous-week VS total wins. Save Weeks: reach at least 7.2M on each of the six VS days, then the lowest eligible six-day total wins. A higher score on one day cannot make up for a day below 7.2M.',
    'Set the previous week’s strategy before calculating the VS award. Save Weeks require six daily records; a weekly total alone cannot prove eligibility.',
@@ -224,6 +225,7 @@ export function setupTrains({call,onTabChange}){
    'New weeks automatically fill Monday’s Top VS and Tuesday’s Top Donations from the previous week’s published scores, skipping anyone still in the Awards cooldown and taking the next highest eligible score. Existing assignments stay intact. Ties and missing scores need review; Dice and standout selections remain manual.'
   ]);
   ruleCard('Alliance Rotation Train',[
+   departureFor(2),
    'Monday is the Golden Hammer Award. Leadership selects its recipient manually; autofill never chooses this seat.',
    'From Tuesday through Sunday, members take turns. R4 and R3+ conduct on the Awards train instead.',
    'This train, including Monday’s Golden Hammer Award, never starts or blocks the Awards cooldown.',

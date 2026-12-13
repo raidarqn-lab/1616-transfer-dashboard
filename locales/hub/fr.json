@@ -5126,5 +5126,8 @@
   "Privacy updated.": "Confidentialité mise à jour.",
   "Only the owner can view or edit this request.": "Seul le propriétaire peut consulter ou modifier cette demande.",
   "Private": "Privé",
-  "This request is unavailable.": "Cette demande est indisponible."
+  "This request is unavailable.": "Cette demande est indisponible.",
+  "Server time · Awards 00:00 (reset) · Rotation 06:00": "Heure du serveur · Récompenses 00:00 (réinitialisation) · Rotation 06:00",
+  "00:00 server time (reset)": "00:00 heure du serveur (réinitialisation)",
+  "06:00 server time": "06:00 heure du serveur"
 }

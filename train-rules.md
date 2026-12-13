@@ -3,6 +3,7 @@
 Member rules are published in the Player Passport → Alliance Rules → Train rules, in all eight Passport languages. Leadership sees the same policy in Alliance Hub → Trains → Rules.
 
 ## Two trains, two purposes
+- **Server time · Awards 00:00 (reset) · Rotation 06:00**
 - **Awards Train:** rewards performance and contribution. R4 and R3+ conductor turns take place here.
 - **Alliance Rotation Train:** Monday is the Golden Hammer Award; Tuesday–Sunday follow the regular queue for members outside R4 and R3+.
 - Each train has a separate VIP seat. Purchased trains are arranged separately and do not use a Rotation turn.

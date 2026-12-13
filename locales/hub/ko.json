@@ -5126,5 +5126,8 @@
   "Privacy updated.": "공개 설정을 변경했습니다.",
   "Only the owner can view or edit this request.": "소유자만 이 요청을 보거나 수정할 수 있습니다.",
   "Private": "비공개",
-  "This request is unavailable.": "이 요청을 사용할 수 없습니다."
+  "This request is unavailable.": "이 요청을 사용할 수 없습니다.",
+  "Server time · Awards 00:00 (reset) · Rotation 06:00": "서버 시간 · 보상 열차 00:00 (초기화) · 순환 열차 06:00",
+  "00:00 server time (reset)": "서버 시간 00:00 (초기화)",
+  "06:00 server time": "서버 시간 06:00"
 }

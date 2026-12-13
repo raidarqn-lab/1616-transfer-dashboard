@@ -7,10 +7,10 @@ const row = {day:0,playerKey:'a',name:'Old Name',backupKey:'b',award:'VS Perform
 test('weekly messages use only day headings and two compact train lines without mutating assignments',()=>{
   const rows=[{...row,day:6},row];const before=structuredClone(rows);
   const result=buildTrainMessage({week:'2026-12-28',rows,players});
-  const entries=result.split('\n\n');assert.equal(entries.length,7);
+  const [times,...entries]=result.split('\n\n');assert.match(times,/Awards 00:00 .*Rotation 06:00/);assert.equal(entries.length,7);
   assert.equal(entries[0],'Monday\nAlliance Awards Train - Current Name (Excellent teamwork.)\nAlliance Rotation Train - To be announced (Golden Hammer Award)');
   assert.equal(entries[6],'Sunday\nAlliance Awards Train - Current Name (Excellent teamwork.)\nAlliance Rotation Train - To be announced');
-  assert.equal(result.split('\n').filter(Boolean).length,21);
+  assert.equal(result.split('\n').filter(Boolean).length,22);
   assert.doesNotMatch(result,/VIP:|Award:|Reason:|Conductor:|Purchased|NvSP train schedule|2026-/);
   assert.deepEqual(rows,before);
 });
@@ -47,7 +47,13 @@ test('all message types omit historical backup assignments',()=>{
 test('compact messages keep Awards reasons inline, omit rotation reasons, and use the award when no reason is saved',()=>{
  const rows=[{...row,reason:'  Teamwork\n and support  '},{day:0,slot:2,playerKey:'b',reason:'Long rotation explanation',vipName:'VIP name'}];
  const message=buildTrainMessage({week:'2026-12-07',rows,players,kind:'daily'});
- assert.equal(message,'Monday\nAlliance Awards Train - Current Name (Teamwork and support)\nAlliance Rotation Train - Backup Player (Golden Hammer Award)');
+ assert.equal(message,'Server time · Awards 00:00 (reset) · Rotation 06:00\n\nMonday\nAlliance Awards Train - Current Name (Teamwork and support)\nAlliance Rotation Train - Backup Player (Golden Hammer Award)');
  const fallback=buildTrainMessage({week:'2026-12-07',rows:[{...row,reason:''}],players,kind:'daily'});
  assert.match(fallback,/Current Name \(VS Performance\)/);
+});
+
+test('conductor reminders use the assigned slot in server time',()=>{
+ const args={week:'2026-12-07',rows:[row,{...row,slot:2,playerKey:'b'}],players,kind:'conductor'};
+ assert.match(buildTrainMessage(args),/00:00 server time .reset/);
+ assert.match(buildTrainMessage({...args,slot:2}),/06:00 server time/);
 });

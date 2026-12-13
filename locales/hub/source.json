@@ -16636,5 +16636,14 @@
   ],
   "This request is unavailable.": [
     "recruitment-waitlist.mjs"
+  ],
+  "Server time · Awards 00:00 (reset) · Rotation 06:00": [
+    "train-messages.mjs"
+  ],
+  "00:00 server time (reset)": [
+    "train-messages.mjs"
+  ],
+  "06:00 server time": [
+    "train-messages.mjs"
   ]
 }

@@ -1,6 +1,7 @@
 import {normalizeTrainRows} from './train-schedule.mjs?v=golden-hammer-1';
 import {HUB_LANGUAGES} from './hub-i18n-core.mjs?v=2';
 
+import {trainTimes} from './train-messages.mjs?v=times-1';
 const GAME_DAYS=['Radar Day','Building Day','Research Day','Hero Day','Troop Day','Enemy Buster','Preparation Day'];
 
 // A member-facing snapshot always comes from the published week, never private edits.
@@ -43,7 +44,7 @@ export function renderTrainPromo(promo,{translate=value=>value,createCanvas=()=>
  const name=value=>{let b=block(value||translate('To be announced'),34,columnWidth,700);while(b.lines.length>2&&b.size>28)b=block(b.value,b.size-2,columnWidth,700);return b;};
  const directions=value=>/^[^A-Za-z\p{Script=Hangul}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(value)?'rtl':'ltr';
  const columns=[{key:'awards',label:'Alliance Awards Train',description:'Performance awards, recognition and R4 or R3+ turns.'},{key:'rotation',label:'Alliance Rotation Train',description:'Monday: Golden Hammer, chosen by leadership. Tuesday–Sunday: regular member turns.'}];
- const title=block(translate('Your week on the rails.'),64,contentWidth,700),resetNote=block(translate('Days follow the game’s server reset.'),23,contentWidth),heroHeight=150+height(title)+70+height(resetNote)+10;
+ const title=block(translate('Your week on the rails.'),64,contentWidth,700),resetNote=block(translate(trainTimes),23,contentWidth),heroHeight=150+height(title)+70+height(resetNote)+10;
  const introWidth=(contentWidth-gap)/2,intros=columns.map(c=>({title:block(translate(c.label),29,introWidth,700),description:block(translate(c.description),23,introWidth)}));
  const introHeight=56+Math.max(...intros.map(i=>height(i.title)+12+height(i.description)))+32;
  const headings=[block(translate('Day / date'),24,dayWidth,700),...columns.map(c=>block(translate(c.label),24,columnWidth,700))];
