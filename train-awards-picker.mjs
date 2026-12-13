@@ -44,8 +44,10 @@ export async function previousMeteorite(call,week){
    if(r.date!==days[i]||r.tag!=='NvSP'||String(r.server)!=='1616'||r.board!=='player'||!r.key||
     !Number.isInteger(r.rank)||r.rank<1||r.rank>100||![1,2].includes(r.round))continue;
    const prior=best.get(r.key);
-   if(!prior||r.rank<prior.rank||r.rank===prior.rank&&r.date>prior.date)
-    best.set(r.key,{rank:r.rank,round:r.round,date:r.date});
+   if(!prior||r.rank<prior.rank||r.rank===prior.rank&&r.date>prior.date){
+    // Keep the game's displayed precision (e.g. 1.20M) from this exact result.
+    best.set(r.key,{rank:r.rank,round:r.round,date:r.date,score:String(r.score??'').trim()||null});
+   }
   }
  }
  return best;
@@ -57,10 +59,28 @@ export async function previousStandouts(call,week){
  return {...stars,wins:stars?.wins||new Map(),starsUnavailable:!stars,meteorite};
 }
 
-export function candidates({players,row,week,rows,history=[],mode,cooldownDays=14,ceremony}){
- const date=shift(week,row.day),end=shift(week,6);
+// Rank the full active roster before filtering train seats. Equal scores share
+// a place. Save Week rewards the smallest qualifying six-day total.
+function weeklyResults(players,mode,week){
+ const results=new Map(players.filter(p=>p.active!==false).map(p=>[p.key,{
+  vs:mode==='hold'?saveWeekScore(p,week):score(p.vs),donations:score(p.donations)
+ }]));
+ for(const metric of ['vs','donations']){
+  const direction=metric==='vs'&&mode==='hold'?1:-1;
+  const sorted=[...results.values()].filter(r=>r[metric]!=null).sort((a,b)=>direction*(a[metric]-b[metric]));
+  let rank;
+  sorted.forEach((r,i)=>{
+   if(!i||r[metric]!==sorted[i-1][metric])rank=i+1;
+   r[metric+'Rank']=rank;
+  });
+ }
+ return results;
+}
+
+export function candidates({players,rankPlayers=players,row,week,rows,history=[],mode,cooldownDays=14,ceremony}){
+ const date=shift(week,row.day),end=shift(week,6),results=weeklyResults(rankPlayers,mode,week);
  const roster=new Map(players.map(player=>[player.key,{player,lastRotation:null,last:player.lastTrain<date?player.lastTrain:null,
-  meteorite:ceremony?.meteorite?.get(player.key),wins:ceremony?.wins.get(player.key)||[],vs:mode==='hold'?saveWeekScore(player,week):score(player.vs),donations:score(player.donations)}]));
+  meteorite:ceremony?.meteorite?.get(player.key),wins:ceremony?.wins.get(player.key)||[],...results.get(player.key)}]));
  const track=r=>{
   const item=roster.get(r.playerKey);
   if(!item||!awarded(r)||!(completed(r)||r.status==='scheduled'))return;
@@ -260,17 +280,30 @@ function candidateButton(x,row,mode,week,choose,preview=false){
   availability.append(el('span',x.until?'Eligible from':'Scheduled'),literal('span',dateText(x.until||x.assigned||x.future)));
  }else if(!preview&&x.priority)title.append(el('span','Suggested','train-picker-pill'));
  const info=el('div',null,'train-picker-data evidence');
+ function result(label,rank,value,unit='Points'){
+  const line=el('div',null,'train-result');
+  line.append(el('span',label));
+  if(rank!=null)line.append(literal('bdi','#'+number(rank)));
+  if(value!=null){
+   line.append(literal('bdi',value),el('span',unit));
+  }else if(unit!=='#')line.append(el('span','No record'));
+  info.append(line);
+  return line;
+ }
  if(row.day<5&&row.day!==3){
   if((!preview||x.metric==='meteorite')&&x.meteorite&&[2,4].includes(row.day)){
    const m=x.meteorite;
-   info.append(el('span','Meteorite'),literal('span','#'+number(m.rank)),el('span',m.round===1?'Round 1':'Round 2'),literal('span',dateText(m.date)));
+   const line=result('Meteorite',m.rank,m.score);
+   line.append(el('span',m.round===1?'Round 1':'Round 2'),literal('span',dateText(m.date)));
   }
   if(!preview||x.metric==='stars')for(const win of x.wins){
-   info.append(el('span',win.title),literal('span',(win.unit==='#'?'#':'')+number(win.value)));
-   if(win.unit!=='#')info.append(el('span',win.unit));
+   // Rank-only ceremonies report the actual place. Other Stars are category winners.
+   if(win.unit==='#'){
+    result(win.title,win.value,null,'#');
+   }else result(win.title,1,win.value==null?null:number(win.value),win.unit);
   }
-  if((!preview||x.metric==='vs')&&row.day!==1&&x.vs!=null)info.append(el('span',mode==='hold'?'Save Week · 6/6':'VS'),literal('span',number(x.vs)));
-  if((!preview||x.metric==='donations')&&row.day!==0&&x.donations!=null)info.append(el('span','Alliance Donations'),literal('span',number(x.donations)));
+  if((!preview||x.metric==='vs')&&row.day!==1&&x.vs!=null)result(mode==='hold'?'Save Week · 6/6':'VS',x.vsRank,number(x.vs));
+  if((!preview||x.metric==='donations')&&row.day!==0&&x.donations!=null)result('Alliance Donations',x.donationsRank,number(x.donations));
  }
  if(x.metric==='rotation'&&!preview)info.append(el('span','R4 Rotation'),el('span','Longest wait'));
  if(info.childNodes.length)b.append(info);

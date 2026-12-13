@@ -158,6 +158,7 @@ test('Standout uses previous-week wins by player ID, never runners up, wrong wee
 test('Save Week picker requires all six targets and prioritizes the lowest qualifying total',()=>{
  const players=options.players.map((p,i)=>({...p,vsDays:Object.fromEntries(Array.from({length:6},(_,d)=>['2026-12-'+String(7+d).padStart(2,'0'),i===0&&!d?7199999:8000000-i]))}));
  const ranked=candidates({...options,players,row:{day:0},mode:'hold'});
+ assert.deepEqual(ranked.map(x=>x.vsRank),[1,2,3,undefined]);
  assert.equal(ranked[0].player.key,'d');assert.equal(ranked.at(-1).vs,null);assert.ok(!ranked.at(-1).priority);
  assert.equal(candidates({...options,row:{day:1}})[0].donations,80);
 });
@@ -283,14 +284,14 @@ test('automatic reasons follow changes of conductor, while manual notes require 
 import {previousStandouts} from '../train-awards-picker.mjs';
 test('only linked NvSP players in the prior server week qualify for Meteorite, once at their best place',async()=>{
  const dates=['2026-12-19','2026-12-12','2026-12-10','2026-12-05'],read=[];
- const entry={round:2,rank:13,tag:'NvSP',server:'1616',board:'player',key:'a'};
+ const entry={round:2,rank:13,score:'1.70M',tag:'NvSP',server:'1616',board:'player',key:'a'};
  const call=async ({eventDay,operation})=>{
   if(operation!=='meteorite')return {allowed:false};
   read.push(eventDay);
   const results=eventDay===dates[1]?[entry,{...entry,key:'b',rank:10},{...entry,key:'c',rank:101},
    {...entry,key:'c',board:'alliance'},{...entry,key:'c',tag:'WaE'},{...entry,key:'c',server:'1606'},
-   {...entry,key:'d',rank:100},{...entry,key:'former',rank:1},{...entry,key:null,rank:2}]:
-   eventDay===dates[2]?[{...entry,round:1,rank:5}]:[];
+   {...entry,key:'d',rank:100,score:null},{...entry,key:'former',rank:1},{...entry,key:null,rank:2}]:
+   eventDay===dates[2]?[{...entry,round:1,rank:5,score:'908.20K'}]:[];
   return {allowed:true,dates,results:results.map(r=>({...r,date:eventDay}))};
  };
  const ceremony=await previousStandouts(call,options.week);
@@ -299,6 +300,8 @@ test('only linked NvSP players in the prior server week qualify for Meteorite, o
  const args={...options,ceremony,history:[{slot:1,status:'completed',playerKey:'b',date:'2026-12-12'}]};
  const items=candidates(args),picks=rankSuggestions(items,args,'meteorite');
  assert.deepEqual(picks.map(r=>r.player.key),['a','d']);
+ assert.deepEqual(picks[0].meteorite,{rank:5,score:'908.20K',date:'2026-12-10',round:1});
+ assert.equal(picks[1].meteorite.score,null);
  assert.equal(suggestionReason(picks[0]),'Meteorite · #5 · Round 1 · 2026-12-10');
  assert.equal(rankSuggestions(items,args)[0].metric,'meteorite');
  assert.equal(rankSuggestions(items,{...args,row:{day:3}}).length,0);
@@ -309,4 +312,21 @@ test('only linked NvSP players in the prior server week qualify for Meteorite, o
  assert.equal(mix[0].metric,'stars');
  const none=await previousStandouts(async()=>({allowed:true,events:[],dates:[],results:[]}),options.week);
  assert.deepEqual(candidates({...options,ceremony:none}),candidates(options));
+});
+
+test('weekly places include excluded leaders, assigned and cooling members and use competition ties',()=>{
+ const players=[player('a',{vs:80,donations:60}),player('b',{vs:'80',donations:50}),
+  player('c',{vs:60,donations:50}),player('d',{vs:40,donations:20}),player('missing')];
+ const args={...options,players,rankPlayers:[...players,player('leader',{rank:'R4',vs:90,donations:10}),
+  player('former',{active:false,vs:200,donations:200})],rows:[{day:0,slot:1,playerKey:'a'}],
+  history:[{slot:1,status:'recorded',playerKey:'b',date:'2026-12-12'}]};
+ const list=candidates(args);
+ const places=key=>list.find(x=>x.player.key===key);
+ assert.equal(places('a').vsRank,2);
+ assert.equal(places('b').vsRank,2);
+ assert.equal(places('missing').vsRank,undefined);
+ assert.equal(places('missing').donationsRank,undefined);
+ assert.equal(rankSuggestions(list,args,'vs')[0].vsRank,4);
+ assert.equal(rankSuggestions(list,args,'donations')[0].donationsRank,2);
+ assert.equal(places('d').donationsRank,4);
 });
