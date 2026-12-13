@@ -336,3 +336,25 @@ body.hub-page [data-section=trains] .tl-cell button:hover{background:var(--porta
  body.hub-page [data-section=trains].tl-schedule .train-workspace-heading{padding:4px 10px}
  body.hub-page [data-section=trains].tl-schedule .train-workspace-heading h1{font-size:22px!important}
 }
+
+/* Keep suggestion navigation above the moving page of candidates. */
+.tl-suggestion-filters:not(:empty),.tl-suggestion-pages:not([hidden]){
+ display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-block-end:8px;
+}
+.tl-suggestion-pages[hidden],.tl-recommendations .tl-source:empty{display:none}
+.tl-suggestion-pages{justify-content:space-between;font-size:13px;color:var(--portal-muted);font-variant-numeric:tabular-nums}
+body.hub-page [data-section=trains] :is(.tl-suggestion-pages,.tl-suggestion-filters) button{
+ font:600 13px/1.3 'Source Sans 3',system-ui,sans-serif;
+ color:var(--portal-text);background:var(--portal-surface);border:1px solid var(--portal-border);
+ border-radius:7px;min-height:32px;padding:5px 9px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+}
+body.hub-page [data-section=trains] .tl-suggestion-filters button[aria-pressed=true]{
+ background:var(--portal-primary)!important;color:var(--portal-on-primary)!important;border-color:var(--portal-primary)
+}
+body.hub-page [data-section=trains] .tl-suggestion-pages button:disabled{opacity:.55;cursor:default}
+body.hub-page [data-section=trains] :is(.tl-suggestion-pages,.tl-suggestion-filters) button:not(:disabled):hover{border-color:var(--portal-accent)}
+.tl-suggestion-list>small{display:block;color:var(--portal-muted);padding:8px 0}
+.tl-suggestion-list .train-picker-data.evidence{color:var(--portal-accent)}
+@media(pointer:coarse){
+ body.hub-page [data-section=trains] :is(.tl-suggestion-pages,.tl-suggestion-filters) button{min-height:42px}
+}

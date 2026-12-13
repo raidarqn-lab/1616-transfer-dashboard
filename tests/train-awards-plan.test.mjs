@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {AWARDS_PLAN,awardSuggestion,fillPerformanceAwards} from '../train-awards-plan.mjs';
 import {normalizeTrainRows} from '../train-schedule.mjs';
 
+const days=values=>Object.fromEntries(values.map((value,i)=>['2026-12-'+String(7+i).padStart(2,'0'),value]));
 const player=(key,extra={})=>({key,name:key,rank:'R3',...extra});
 
 test('the immutable seven-day Awards plan follows the agreed weekly categories',()=>{
@@ -97,7 +98,6 @@ test('autofill respects existing assignments, restricted R4 turns and tied or mi
 });
 
 test('Save Weeks require 7.2M each day, then choose the least overspending after cooldowns',()=>{
- const days=values=>Object.fromEntries(values.map((value,i)=>['2026-12-'+String(7+i).padStart(2,'0'),value]));
  const players=[
   player('below',{vs:43200000,vsDays:days([7100000,7300000,7200000,7200000,7200000,7200000])}),
   player('weekly-only',{vs:43200000}),
@@ -112,7 +112,7 @@ test('Save Weeks require 7.2M each day, then choose the least overspending after
  const tie=awardSuggestion([players[3],{...players[3],key:'same'}],0,{mode:'hold',week:'2026-12-14'});assert.equal(tie.tied,true);
 });
 
-import {candidates,previousStars} from '../train-awards-picker.mjs';
+import {candidates,previousStars,rankSuggestions} from '../train-awards-picker.mjs';
 const options={
  week:'2026-12-14',row:{day:2},rows:[],mode:'win',players:[
   {key:'a',name:'Aria',vs:80,donations:40},{key:'b',name:'Brook',vs:70,donations:20},
@@ -160,4 +160,62 @@ test('Save Week picker requires all six targets and prioritizes the lowest quali
  const ranked=candidates({...options,players,row:{day:0},mode:'hold'});
  assert.equal(ranked[0].player.key,'d');assert.equal(ranked.at(-1).vs,null);assert.ok(!ranked.at(-1).priority);
  assert.equal(candidates({...options,row:{day:1}})[0].donations,80);
+});
+
+test('Standout options go past three, with distinct names and independent evidence rankings',()=>{
+ const players=Array.from({length:11},(_,i)=>player('p'+i,{vs:90-i,donations:40+i}));
+ const wins=new Map(players.slice(0,5).map(p=>[p.key,[{title:'MVP',value:14}]]));
+ wins.get('p4').push({title:'Rush Master',value:80});
+ const args={...options,players,ceremony:{wins}};
+ const input=candidates(args),before=structuredClone(input);
+ const ranked=rankSuggestions(input,args);
+ const keys=choices=>choices.map(x=>x.player.key);
+ assert.equal(input.filter(x=>x.priority).length,3);
+ assert.deepEqual(keys(ranked),['p4','p0','p1','p2','p3','p5','p10','p6','p9','p7','p8']);
+ assert.deepEqual(keys(rankSuggestions(input,args,'stars')),['p4','p0','p1','p2','p3']);
+ assert.deepEqual(keys(rankSuggestions(input,args,'vs')),players.map(p=>p.key));
+ assert.deepEqual(keys(rankSuggestions(input,args,'donations')),players.map(p=>p.key).reverse());
+ assert.deepEqual(rankSuggestions(input,args,'wait'),[]);
+ assert.deepEqual(input,before);
+});
+test('every view excludes the current selection, cooldowns, inactive members, reservations and future conflicts',()=>{
+ const players=Array.from({length:8},(_,i)=>player('p'+i,{active:i!==1,vs:80-i,donations:45+i}));
+ const history=['2026-12-09','2026-12-21','2026-11-25','2026-10-21'].map((date,i)=>({
+  slot:1,date,playerKey:'p'+(i+2),status:i===1?'scheduled':'completed'
+ }));
+ const args={...options,row:{day:4,slot:1,playerKey:'p0'},players,history,
+  rows:[{day:1,slot:1,playerKey:'p6'},{day:4,slot:2,playerKey:'p7'}],
+  ceremony:{wins:new Map(players.map(p=>[p.key,[{title:'Winner'}]]))}};
+ const input=candidates(args);
+ for(const view of ['suggested','stars','vs','donations']){
+  assert.deepEqual(rankSuggestions(input,args,view).map(x=>x.player.key).sort(),['p4','p5','p7']);
+ }
+ assert.deepEqual(rankSuggestions(input,args,'wait').map(x=>x.player.key),['p5','p4']);
+});
+test('more choices follow the award day and cannot promote an incomplete Save Week as a VS result',()=>{
+ const players=Array.from({length:8},(_,i)=>player('p'+i,{vs:70000000,donations:40000+i,
+  vsDays:days(Array(i===7?5:6).fill(8100000-i*100000))}));
+ const args={...options,players,mode:'hold'};
+ const input=candidates(args);
+ const forDay=day=>rankSuggestions(input,{...args,row:{day}});
+ assert.deepEqual(forDay(0).map(x=>x.player.key),['p6','p5','p4','p3','p2','p1','p0']);
+ assert.deepEqual(rankSuggestions(input,args,'vs'),forDay(0));
+ assert.equal(forDay(1)[0].player.key,'p7');
+ assert.deepEqual(forDay(3),[]);
+ assert.deepEqual(rankSuggestions(input,{...args,row:{day:2,slot:2}}),[]);
+ assert.equal(rankSuggestions(input,args,'stars').length,0);
+ assert.equal(rankSuggestions(input,args).find(x=>x.player.key==='p7').metric,'donations');
+});
+test('no double counting when donation and VS order match, or when a member has no data',()=>{
+ const players=[...Array.from({length:10},(_,i)=>player('p'+i,{vs:99-i,donations:40000-i})),player('absent')];
+ const args={...options,players},ranked=rankSuggestions(candidates(args),args);
+ assert.deepEqual(ranked.map(x=>x.player.key),players.slice(0,10).map(p=>p.key));
+});
+
+test('weekend previews offer only the leadership rotation, in wait order',()=>{
+ const players=[player('regular'),player('r3plus',{r3Plus:true,lastTrain:'2026-11-04'}),
+  player('officer',{rank:'R4',lastTrain:'2026-11-10'}),player('on-hold',{rank:'R4'})];
+ const args={...options,players,row:{day:5,slot:1},history:[{playerKey:'on-hold',status:'completed',slot:1,date:'2026-12-12'}]};
+ const ranked=rankSuggestions(candidates(args),args);
+ assert.deepEqual(ranked.map(x=>x.player.key),['r3plus','officer']);
 });
