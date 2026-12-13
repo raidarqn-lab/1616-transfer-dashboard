@@ -5126,5 +5126,8 @@
   "Privacy updated.": "تم تحديث الخصوصية.",
   "Only the owner can view or edit this request.": "يمكن للمالك وحده عرض هذا الطلب أو تعديله.",
   "Private": "خاص",
-  "This request is unavailable.": "هذا الطلب غير متاح."
+  "This request is unavailable.": "هذا الطلب غير متاح.",
+  "Server time · Awards 00:00 (reset) · Rotation 06:00": "بتوقيت الخادم · الجوائز 00:00 (إعادة الضبط) · التناوب 06:00",
+  "00:00 server time (reset)": "00:00 بتوقيت الخادم (إعادة الضبط)",
+  "06:00 server time": "06:00 بتوقيت الخادم"
 }

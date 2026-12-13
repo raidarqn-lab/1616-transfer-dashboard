@@ -5126,5 +5126,8 @@
   "Privacy updated.": "Đã cập nhật quyền riêng tư.",
   "Only the owner can view or edit this request.": "Chỉ chủ sở hữu mới có thể xem hoặc sửa yêu cầu này.",
   "Private": "Riêng tư",
-  "This request is unavailable.": "Yêu cầu này không khả dụng."
+  "This request is unavailable.": "Yêu cầu này không khả dụng.",
+  "Server time · Awards 00:00 (reset) · Rotation 06:00": "Giờ máy chủ · Tàu thưởng 00:00 (đặt lại) · Tàu luân phiên 06:00",
+  "00:00 server time (reset)": "00:00 giờ máy chủ (đặt lại)",
+  "06:00 server time": "06:00 giờ máy chủ"
 }

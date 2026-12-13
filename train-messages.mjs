@@ -1,4 +1,6 @@
 import {normalizeTrainRows, trainLabel, isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
+export const trainTimes='Server time · Awards 00:00 (reset) · Rotation 06:00';
+export const departureFor=slot=>Number(slot)===2?'06:00 server time':'00:00 server time (reset)';
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const clean = value => String(value ?? '').trim();
 const dateFor = (week, day) => {
@@ -18,7 +20,7 @@ export function buildTrainMessage({week, rows = [], players = [], kind = 'weekly
     clean(row.award) ? `Award: ${clean(row.award)}` : '',
     clean(row.reason) ? `Reason: ${clean(row.reason)}` : '',
   ].filter(Boolean).join('\n');
-  const timing = clean(departure) ? `Departure: ${clean(departure)}` : '';
+  const timing = clean(departure) ? `Departure: ${clean(departure)}` : kind==='conductor'?departureFor(slot):trainTimes;
   const inline = value => clean(value).replace(/\s+/g, ' ');
   const daily = index => assignments.filter(row => row.day === index).map(row => {
     const name=inline(conductor(row));
