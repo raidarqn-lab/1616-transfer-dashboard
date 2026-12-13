@@ -5007,5 +5007,17 @@
   "No rating recorded yet.": "Aucune note enregistrée pour l'instant.",
   "Loyalty start": "Début de la fidélité",
   "Credited days": "Jours crédités",
-  "Live": "En direct"
+  "Live": "En direct",
+  "Find an NvSP player": "Trouver un joueur NvSP",
+  "Player, leader or reason": "Joueur, leader ou raison",
+  "Filter history": "Filtrer l'historique",
+  "All entries": "Toutes les entrées",
+  "Applied by leadership": "Appliqué par la direction",
+  "Recent history": "Histoire récente",
+  "Current roster · Last 28 server days · Action times are local": "Liste actuelle · 28 derniers jours de serveur · Les horaires d'action sont locaux",
+  "No players found.": "Aucun joueur trouvé.",
+  "No matching entries.": "Aucune entrée correspondante.",
+  "Show more": "Afficher plus",
+  "Applied by": "Appliqué par",
+  "Reversed by": "Inversé par"
 }

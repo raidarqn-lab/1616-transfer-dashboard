@@ -506,3 +506,20 @@ test('roster flags stay off on failed history and recover with a retry',async()=
  assert.equal(history.flagFor(doc,player).className,'vs-rank-review-flag');
  assert.equal(attempts,2);
 });
+
+import {recentPenalties} from '../leadership-penalties.mjs';
+test('Leadership history separates automatic, active and reversed penalties and searches translated reasons and both leaders',()=>{
+ const data={players:[{key:'1',name:'Álice'},{key:'2',name:'Bob'}],entries:[
+  {day:'2026-12-09',playerKey:'1',category:'vs',automatic:true},
+  {day:'2026-12-01',playerKey:'2',category:'dm',recordedBy:'Eli',recordedAt:'2026-12-02T00:00Z',reversed:true,reversedBy:'Ray',reversedAt:'2026-12-11T00:00Z'},
+  {day:'2026-12-10',playerKey:'1',category:'shield',recordedBy:'Eli',recordedAt:'2026-12-10T01:00Z'},
+  {day:'2026-12-11',playerKey:'3',category:'vs',automatic:true}
+ ]};
+ const find=(filter,query,translate)=>recentPenalties(data,filter,query,translate).map(e=>e.category);
+ assert.deepEqual(find('all'),['dm','shield','vs']);
+ assert.deepEqual(find('all','eli'),['dm','shield']);
+ assert.deepEqual(find('manual','alice'),['shield']);
+ assert.deepEqual(find('automatic'),['vs']);
+ assert.deepEqual(find('reversed','ray'),['dm']);
+ assert.deepEqual(find('all','bouclier',s=>s==='Missing shield'?'Bouclier manquant':s),['shield']);
+});

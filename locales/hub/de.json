@@ -5007,5 +5007,17 @@
   "No rating recorded yet.": "Noch keine Bewertung erfasst.",
   "Loyalty start": "Loyalität beginnt",
   "Credited days": "Angerechnete Tage",
-  "Live": "Lebe"
+  "Live": "Lebe",
+  "Find an NvSP player": "Finden Sie einen NvSP-Spieler",
+  "Player, leader or reason": "Spieler, Anführer oder Grund",
+  "Filter history": "Filterverlauf",
+  "All entries": "Alle Einträge",
+  "Applied by leadership": "Von der Führung angewendet",
+  "Recent history": "Jüngste Geschichte",
+  "Current roster · Last 28 server days · Action times are local": "Aktueller Kader · Letzte 28 Servertage · Aktionszeiten sind lokal",
+  "No players found.": "Keine Spieler gefunden.",
+  "No matching entries.": "Keine passenden Einträge.",
+  "Show more": "Mehr anzeigen",
+  "Applied by": "Angewendet von",
+  "Reversed by": "Umgekehrt von"
 }

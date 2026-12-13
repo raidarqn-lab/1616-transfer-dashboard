@@ -222,7 +222,35 @@ try{
  insert into nova_evidence_private.avr_service values('2','2026-12-26',null);`);
  assert.equal((await calc('2026-12-30'))['2'].loyaltyDays,11);
  assert.equal((await op('player-search','avr-history',{includeRanking:true})).allowed,true);
+ const migration222=read('supabase/migrations/20261213001241_leadership_penalties.sql');
+ await db.exec("alter table nova_evidence_private.admin_identities add column display_name text; update nova_evidence_private.admin_identities set display_name=case when email='lead' then 'Captain' else 'Deputy' end");
+ const baseline=await calc('2026-12-12');
+ await db.exec(migration222);await db.exec(migration222);
+ assert.deepEqual(await calc('2026-12-12'),baseline);
+ const board=(extra={})=>op('player-search','avr-history',{leadership:true,playerKey:undefined,...extra});
+ assert.deepEqual(await board({staffEmail:'unknown'}),{allowed:false});
+ assert.deepEqual(await board({accessOnly:true}),{allowed:true});
+ assert.deepEqual(await add('shield',today,{leadership:true,playerKey:'missing'}),{allowed:false});
+ const saved=await add('shield',today,{leadership:true,recordedBy:'Fake'});
+ assert.equal(saved.changed,true);assert.ok(saved.players.some(p=>p.key==='1'));
+ const incident=saved.entries.find(e=>e.playerKey==='1'&&e.category==='shield'&&!e.reversed);
+ assert.equal(incident.recordedBy,'Captain');assert.ok(incident.recordedAt);
+ assert.equal((await add('shield',today,{leadership:true})).changed,false);
+ assert.equal((await op('save-review','avr-undo',{leadership:true,playerKey:'2',id:incident.id})).changed,false);
+ await db.exec("update nova_evidence_private.admin_identities set display_name='New' where email='lead'");
+ const undone=await op('save-review','avr-undo',{leadership:true,staffEmail:'helper',id:incident.id});
+ const audit=undone.entries.find(e=>e.id===incident.id);
+ assert.equal(audit.recordedBy,'Captain');assert.equal(audit.reversedBy,'Deputy');assert.ok(audit.reversedAt);
+ assert.equal((await op('player-search','avr-history')).entries.find(e=>e.id===incident.id).reversedBy,'Deputy');
+ const auto=await one("select nova_evidence_private.avr_result('2026-12-12',null,true) v");
+ assert.ok(auto.length);
+ for(const {playerKey,...row} of auto){
+  assert.ok(playerKey);
+  assert.ok((await one("select nova_evidence_private.calculate_avr('2026-12-12','"+playerKey+"') v")).some(r=>JSON.stringify(r)===JSON.stringify(row)));
+ }
+ assert.equal(await one("select has_function_privilege('authenticated','nova_evidence_private.avr_result(date,text,boolean)','execute') v"),false);
  await db.exec("update nova_evidence_private.hub_staff set status='disabled'");
  assert.deepEqual(await rpc('lead'),{allowed:false});
+ assert.deepEqual(await board(),{allowed:false});
  console.log('Roster ratings: private access, historical weighting, zero, absence, Save, donations, Storm, cards and weekly rollover passed.');
 }finally{await db.close();}

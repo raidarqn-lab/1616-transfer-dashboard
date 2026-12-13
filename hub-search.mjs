@@ -39,15 +39,22 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
  const trigger=byId('hub-search'),dialog=byId('hub-finder'),input=byId('hub-query');
  const rail=byId('hub-sidebar'),favourites=byId('hub-favourites'),results=byId('hub-hits');
  const key='nova-hub-pins:'+uid;
- const tools=[...rail.querySelectorAll('.hub-nav-group [data-hub-view],.hub-nav-group [data-hub-shortcut]')].filter(link=>!link.hidden&&!link.closest('.hub-nav-group').hidden).map(link=>{
+ const availableTools=()=>[...rail.querySelectorAll('.hub-nav-group [data-hub-view],.hub-nav-group [data-hub-shortcut]')].filter(link=>!link.hidden&&!link.closest('.hub-nav-group').hidden).map(link=>{
   const {hubView,hubShortcut,hubTab}=link.dataset,view=hubView||hubShortcut;
   const group=link.closest('.hub-nav-group').querySelector('[data-hub-group]');
   const label=el=>window.NovaHubI18n?.attributeSource(el,'aria-label')||el.getAttribute('aria-label');
   return {id:view+'/'+(hubTab||''),link,group:label(group),title:label(link),view};
  });
+ let tools=availableTools();
  const rules=tools.find(tool=>tool.id==='trains/Rules');
  let pins=[],timer,version=0,book;
  try{pins=readPins(localStorage.getItem(key),tools);}catch{}
+ window.addEventListener('nova-navigation-updated',()=>{
+  tools=availableTools();
+  try{pins=readPins(localStorage.getItem(key),tools);}catch{}
+  paintPins();
+  if(dialog.open)update();
+ });
  function navigate(tool,guide,eventId){
   if(dialog.open)dialog.close();
   if(guide)tool.link.dataset.guide=guide;

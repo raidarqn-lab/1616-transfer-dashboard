@@ -5007,5 +5007,17 @@
   "No rating recorded yet.": "لم يتم تسجيل أي تقييم حتى الآن.",
   "Loyalty start": "بداية الولاء",
   "Credited days": "الأيام المعتمدة",
-  "Live": "مباشر"
+  "Live": "مباشر",
+  "Find an NvSP player": "ابحث عن مشغل NvSP",
+  "Player, leader or reason": "لاعب أو قائد أو سبب",
+  "Filter history": "تاريخ التصفية",
+  "All entries": "جميع الإدخالات",
+  "Applied by leadership": "تطبق من قبل القيادة",
+  "Recent history": "التاريخ الحديث",
+  "Current roster · Last 28 server days · Action times are local": "القائمة الحالية · آخر 28 يومًا للخادم · أوقات العمل محلية",
+  "No players found.": "لم يتم العثور على لاعبين.",
+  "No matching entries.": "لا توجد إدخالات مطابقة.",
+  "Show more": "عرض المزيد",
+  "Applied by": "تطبق من قبل",
+  "Reversed by": "عكسها"
 }

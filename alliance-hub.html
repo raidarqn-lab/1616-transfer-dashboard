@@ -7,6 +7,7 @@
       .hub-page .rail .hub-nav-reveal>.hub-nav-group{animation:hub-nav-enter 140ms ease-out backwards;animation-delay:calc(var(--hub-nav-order,0)*9ms)}
       .hub-page .rail .hub-nav-reveal:focus-within>.hub-nav-group{animation-duration:0s;animation-delay:0s}
     }
+    #hub-sidebar [data-hub-view][hidden]{display:none!important}
     @keyframes hub-nav-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
   </style>
   <!-- One browser module instance per shared dependency, including legacy import URLs. -->
@@ -17,14 +18,15 @@
     "./season-contributions.js?v=season-tabs-20261206": "./season-contributions.js?v=season-badges-1",
     "./season-events.js?v=portal-theme-1": "./season-events.js?v=season-badges-1",
     "./hub-clocks.mjs?v=2": "./hub-clocks.mjs?v=topbar-1",
-    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=meteor-1",
+    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=penalties-1",
     "./player-reports.js?v=away-dropdowns-20261206": "./player-reports.js?v=donations-weekly-1",
     "./score-workspace.mjs?v=portal-i18n-1": "./score-workspace.mjs?v=donations-weekly-1",
     "./vs-screenshot-import.mjs?v=donations-daily-1": "./vs-screenshot-import.mjs?v=donations-weekly-1",
     "./vs-score-editor.mjs?v=donations-daily-1": "./vs-score-editor.mjs?v=donations-weekly-1",
     "./donations-performance.mjs?v=1": "./donations-performance.mjs?v=donations-weekly-1",
     "./player-record-ui.mjs?v=1": "./player-record-ui.mjs?v=loyalty-1",
-    "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=loyalty-1",
+    "./nova-bounty-review.js?v=response-1": "./nova-bounty-review.js?v=penalties-1",
+    "./player-penalties.mjs?v=3": "./player-penalties.mjs?v=4",
     "./vs-comparison.mjs?v=weekly-podium-1": "./vs-comparison.mjs?v=duel-fast-1",
     "./vs-membership.mjs?v=3": "./vs-membership.mjs?v=duel-fast-1",
     "./hub-directory-data.mjs?v=1": "./hub-directory-data.mjs?v=duel-banner-1",
@@ -58,12 +60,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=loyalty-1"></script>
+  <script type="module" src="./hub-i18n.js?v=penalties-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=vs-impact-2">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=meteor-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=penalties-1">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alliance Hub · Leadership</title>
@@ -84,6 +86,7 @@
 <link rel="stylesheet" data-hub-style="recruitment" data-href="./recruitment-waitlist.css?v=portal-theme-2">
 <link rel="stylesheet" href="./player-squads.css?v=portal-theme-1"><link rel="stylesheet" href="./passport-editor.css?v=portal-theme-1" data-passport-editor><link rel="stylesheet" href="./admin-clean.css?v=portal-theme-1"><link rel="stylesheet" href="./roster-squads.css?v=rank-1"><link rel="stylesheet" data-hub-style="records" data-href="./vs-screenshot-import.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="records" data-href="./score-workspace.css?v=player-names-11b2673">
+<link rel="stylesheet" data-hub-style="penalties" data-href="./leadership-penalties.css?v=1">
 <link rel="stylesheet" data-hub-style="meteorite" data-href="./meteorite.css?v=1">
 <link rel="stylesheet" data-hub-style="coupons" data-href="./coupons-dashboard.css?v=portal-theme-2">
 <link rel="stylesheet" data-hub-style="records" data-href="./player-record.css?v=loyalty-1">
@@ -195,6 +198,7 @@
         <button data-hub-group="leadership" aria-controls="hub-sub-leadership" aria-expanded="false" type="button" aria-label="Leadership" title="Leadership"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg><span>Leadership</span></button>
         <div class="hub-submenu" id="hub-sub-leadership" hidden>
           <button data-hub-view="responsibilities" type="button" aria-label="R4 Responsibilities" title="R4 Responsibilities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg><span>R4 Responsibilities</span></button>
+          <button data-hub-view="penalties" type="button" aria-label="Penalties" title="Penalties"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6Z M12 7v5 M12 16h.01"/></svg><span>Penalties</span></button>
           <button data-hub-view="guidelines" type="button" aria-label="Alliance Guidelines" title="Alliance Guidelines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 1Z"/><path d="M5 8h4m6 0h4M5 12h4m6 0h4"/></svg><span>Alliance Guidelines</span></button>
         </div>
       </div>
@@ -336,7 +340,8 @@
       </div>
       </section>
 
-      <section class="hub-section" data-section="winwin" hidden></section><section class="hub-section" data-section="meteorite" hidden></section><section class="hub-section coupons-section" data-section="coupons" hidden></section><section class="hub-section" data-section="trains" hidden></section>
+      <section class="hub-section" data-section="winwin" hidden></section><section class="hub-section" data-section="penalties" hidden></section>
+      <section class="hub-section" data-section="meteorite" hidden></section><section class="hub-section coupons-section" data-section="coupons" hidden></section><section class="hub-section" data-section="trains" hidden></section>
       <section class="hub-section" data-section="events" hidden>
         <div class="hub-overview"><div><div class="eyebrow">ALLIANCE CONTENT / MEMBER SITE</div><h1>Events</h1><p>Create, schedule and publish the events shown to signed-in members on nova.join1616.com.</p></div><div class="hub-stat"><strong id="event-count">0</strong><span>PUBLISHED EVENTS</span></div></div>
         <div class="hub-content-grid"><aside class="hub-card"><h2>Event types</h2><nav class="event-type-menu" aria-label="Event types"><button type="button" data-event-type="Desert Storm"><img class="event-art event-art-illustrated" src="./event-desert-storm-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Desert Storm</span></button><button type="button" data-event-type="Canyon Storm"><img class="event-art event-art-illustrated" src="./event-canyon-storm-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Canyon Storm</span></button><button type="button" data-event-type="Zombies"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/zombies-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Zombies</span></button><button type="button" data-event-type="Gold Zombies"><img class="event-art event-art-gold" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/zombies-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Gold Zombies</span></button><button type="button" data-event-type="Marshall's Guard (MG)"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/mg-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Marshall's Guard (MG)</span></button><button type="button" data-event-type="Blood Night"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/wolf-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Blood Night</span></button><button type="button" data-event-type="City Capture"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/city-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>City Capture</span></button><button type="button" data-event-type="Trading Post Capture"><img class="event-art event-art-illustrated" src="./event-trading-post-capture-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Trading Post Capture</span></button><button type="button" data-event-type="Stronghold Capture"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/stronghold-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Stronghold Capture</span></button><button type="button" data-event-type="Trading Post Opens"><img class="event-art event-art-illustrated" src="./event-trading-post-opens-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Trading Post Opens</span></button></nav><h2>Event schedule</h2><div id="event-list" class="hub-empty">Published and draft events will appear here.</div></aside><section class="hub-card"><h2>Event editor</h2><form id="event-editor" class="hub-form-grid"><label>Event name<input name="title" readonly required maxlength="120" placeholder="Choose an event type"></label><label>Event type<select name="category" required><option value="" disabled selected>Select an event type</option><option>Desert Storm</option><option>Canyon Storm</option><option>Zombies</option><option>Gold Zombies</option><option>Marshall's Guard (MG)</option><option>Blood Night</option><option>City Capture</option><option>Trading Post Capture</option><option>Stronghold Capture</option><option>Trading Post Opens</option></select></label><fieldset id="event-location" class="wide event-location" hidden disabled><legend>Event location · required for this event type</legend><div class="event-location-fields"><label>X coordinate<input name="x" type="number" min="0" step="1" inputmode="numeric" placeholder="X"></label><label>Y coordinate<input name="y" type="number" min="0" step="1" inputmode="numeric" placeholder="Y"></label><label>Level<input name="level" type="number" min="1" step="1" inputmode="numeric" placeholder="Level"></label></div></fieldset><label>Starts · UTC<input name="startsAt" type="datetime-local" required></label><label>Ends · UTC<input name="endsAt" type="datetime-local"></label><label class="wide">Member instructions<textarea name="body" rows="8" maxlength="4000"></textarea></label><label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><div class="hub-actions"><button class="primary" type="submit">Save event</button></div></form></section></div>
@@ -365,7 +370,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=meteor-1"></script>
+  <script type="module" src="./alliance-hub.js?v=penalties-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>
