@@ -39,6 +39,15 @@ try{
  assert.deepEqual(result.donations[0],{name:'User 7',rank:1,score:35000});
  assert.deepEqual(result.meteorite,[{rank:7,score:'1.20M',round:2,date:'2026-12-12',name:'Star'}]);
  assert.deepEqual(await read("passport_weekly('2026-12-21')"),{week:'2026-12-14',vs:[],donations:[],meteorite:[]});
+ const rounds=await readFile(new URL('../supabase/migrations/20261213072346_passport_train_meteorite_rounds.sql',import.meta.url),'utf8');
+ await db.exec(rounds);await db.exec(rounds);
+ const {meteoriteRounds,...compatible}=await read("passport_weekly('2026-12-14')");
+ assert.deepEqual(compatible,result);
+ assert.deepEqual(meteoriteRounds,[
+  {rank:23,score:'875K',round:1,date:'2026-12-12',name:'Star'},
+  {rank:7,score:'1.20M',round:2,date:'2026-12-12',name:'Star'}
+ ]);
+ assert.deepEqual((await read("passport_weekly('2026-12-21')")).meteoriteRounds,[]);
  assert.ok(!JSON.stringify(result).includes('secret'));
  await db.exec('grant usage on schema nova_evidence_private to authenticated; set role authenticated');
  await assert.rejects(read("passport_weekly('2026-12-14')"),/permission denied/);
