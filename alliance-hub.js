@@ -74,6 +74,9 @@ deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLe
 deferSection('meteorite','./meteorite.mjs?v=1',module=>module.setupMeteorite({call:hubCall,
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','meteorite')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-meteorite-player-open',{detail:{member}}));}
 }));
+deferSection('stars','./alliance-stars.mjs?v=1',module=>module.setupStars({call:hubCall,
+ openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','stars')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-stars-player-open',{detail:{member}}));}
+}));
 deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.setupCoupons({call:hubCall,
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
@@ -96,7 +99,7 @@ async function ensureExisting(feature,view=feature,destination=view){
 }
 startHubClocks();
 const sections=[...document.querySelectorAll('.hub-section')];
-const privateLinks=document.querySelectorAll('[data-hub-view="penalties"],[data-hub-view="rankings"],[data-hub-view="avr"]');
+const privateLinks=document.querySelectorAll('[data-hub-view="stars"],[data-hub-view="penalties"],[data-hub-view="rankings"],[data-hub-view="avr"]');
 for(const link of privateLinks)link.hidden=true;
 const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...options,fromSidebar:true}),()=>{
  if(!document.body.classList.contains('hub-collapsed'))return false;
@@ -251,6 +254,7 @@ async function show(view,options={}){
  if(view==='avr')window.dispatchEvent(new Event('nova-avr-open'));
  if(view==='rankings')window.dispatchEvent(new Event('nova-rankings-open'));
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
+ if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
  if(view==='meteorite')window.dispatchEvent(new Event('nova-meteorite-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains')window.dispatchEvent(new CustomEvent('nova-trains-open',{detail:{tab:options.tab,guide:options.guide}}));

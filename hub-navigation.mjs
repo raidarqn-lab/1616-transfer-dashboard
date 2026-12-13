@@ -10,6 +10,7 @@ export const hubNavigation={
  penalties:['Penalties','<path d="M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6Z M12 7v5 M12 16h.01"/>'],
  responsibilities:['R4 Responsibilities','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/>'],
  recruitment:['Recruitment Waitlist','<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m3-15v6m-3-3h6"/>'],
+ stars:['Alliance Stars','<path d="M12 2l3 6.3 7 .9-5 4.9 1.2 7L12 18l-6.2 3.1 1.2-7-5-4.9 7-.9Z"/>'],
  meteorite:['Meteorite','<path d="M3 12 14 2l-2 6 9-5-4 9 5-2-8 10a7 7 0 0 1-11-8Z"/><circle cx="9" cy="15" r="3"/>'],
  donations:['Alliance Donations','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 4 16 4 16 0V5M4 11v6c0 4 16 4 16 0v-6M8 9v3m8-3v3M8 15v3m8-3v3"/>'],
  vs:['Alliance Duel / VS','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5m-5 0 5-1-1 5M3 16l5 5m8-18 5 5"/>'],
