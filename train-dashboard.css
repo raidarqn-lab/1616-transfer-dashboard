@@ -214,3 +214,125 @@ body.hub-page [data-section=trains] button.train-candidate:is(:hover,:focus-visi
 .train-picker-data span[translate=no]{font-variant-numeric:tabular-nums;font-weight:600;margin-inline-end:6px}
 .train-picker-pill{margin-inline-start:auto;padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--portal-success-surface);color:var(--portal-success)}
 .train-picker-pill.blocked{background:color-mix(in srgb,var(--portal-warning) 12%,var(--portal-surface));color:var(--portal-warning)}
+
+/* Weekly ledger. The preview shares the same selected seat on narrow and wide screens. */
+body.hub-page [data-section=trains].tl-schedule{container:train-space / inline-size}
+body.hub-page [data-section=trains].tl-schedule .train-workspace-heading{padding:10px 16px;gap:12px;align-items:center}
+.tl-schedule .train-hero-art,.tl-schedule .train-hero-description,.tl-schedule .train-eyebrow,.tl-schedule .train-today-eyebrow{display:none}
+.tl-schedule .train-hero-copy{max-width:none;display:flex;flex:1;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.tl-schedule .train-hero-actions{margin:0;gap:6px}
+body.hub-page [data-section=trains].tl-schedule .train-today-spotlight:not([hidden]){display:grid;grid-template-columns:minmax(140px,auto) 1fr;align-items:center;gap:12px;margin:10px 0;padding:8px 14px}
+.tl-schedule .train-today-heading{margin:0;gap:2px;display:grid;justify-items:start}
+.tl-schedule .train-today-date{padding:0;border:none;background:none}
+.tl-schedule .train-today-seats{gap:8px}
+body.hub-page [data-section=trains].tl-schedule .train-today-seat{display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;padding:7px 10px}
+body.hub-page [data-section=trains].tl-schedule .train-today-name{font-size:19px!important;overflow-wrap:anywhere}
+body.hub-page [data-section=trains].tl-schedule .train-today-heading h2{font-size:19px!important}
+.tl-schedule .train-view-toolbar,.tl-schedule .train-week-controls,.tl-schedule .train-workspace-tabs{margin-block:8px;gap:6px}
+.tl-schedule .train-view-toolbar h2,.tl-schedule .train-view-toolbar p{margin-block:0}
+.tl-schedule .train-workspace-status:not(:empty){margin-block:6px;padding:7px 10px}
+.tl-tools{border-block:1px solid var(--portal-border);margin:6px 0}
+.tl-tools summary{font-weight:650;color:var(--portal-accent);cursor:pointer;padding:9px 2px}
+.tl-schedule .train-schedule-actions{margin:6px 0;padding:6px 10px;background:var(--portal-surface);flex-wrap:wrap}
+.tl-summary,.tl-footer{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;color:var(--portal-muted);font-size:13px;padding:6px 2px}
+.tl-summary strong{color:var(--portal-accent)}
+.tl-footer .train-completion{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0}
+.tl-ledger{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);border:1px solid var(--portal-border);border-radius:14px;background:var(--portal-surface);color:var(--portal-text);overflow:clip;isolation:isolate}
+.tl-ledger *{min-width:0;box-sizing:border-box}
+.tl-week,.tl-preview{min-width:0}
+.tl-row{display:grid;grid-template-columns:minmax(85px,.62fr) repeat(2,minmax(0,1.22fr));align-items:stretch;border-block-end:1px solid var(--portal-border);padding:4px 8px;gap:4px;scroll-margin-top:130px}
+.tl-row:last-child{border:0}
+.tl-head{background:var(--portal-raised);align-items:center;font-size:14px;font-weight:700;color:var(--portal-accent);padding-block:10px;overflow-wrap:anywhere}
+.tl-head>*{padding-inline:8px}
+.tl-head small{display:block;font-weight:500;font-size:12px;color:var(--portal-muted)}
+.tl-head .tl-awards{color:var(--portal-warning)}
+.tl-day{display:grid;align-content:center;justify-items:start;padding-inline:8px;font-size:14px;overflow-wrap:anywhere}
+.tl-day time{color:var(--portal-muted);font-size:13px}
+.tl-day b{margin-top:3px;background:var(--portal-primary);color:var(--portal-on-primary);border-radius:30px;padding:2px 8px;font-size:11px}
+.tl-today .tl-day{border-inline-start:3px solid var(--portal-accent);color:var(--portal-accent)}
+.tl-cell{display:grid;align-content:space-between;border-radius:9px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.tl-cell:hover,.tl-cell:focus-within{background:var(--portal-raised)}
+.tl-cell:has([aria-pressed=true]){background:var(--portal-selected);border-color:var(--portal-accent)}
+body.hub-page [data-section=trains] .tl-cell button{font-family:inherit;letter-spacing:normal;text-transform:none;text-align:start;line-height:1.25;background:none;border:0;box-shadow:none;min-height:0;padding:5px 8px;white-space:normal;border-radius:7px;width:100%;margin:0;cursor:pointer;color:var(--portal-text);overflow-wrap:anywhere}
+body.hub-page [data-section=trains] .tl-cell button:focus-visible{outline:2px solid var(--portal-accent);outline-offset:-2px}
+body.hub-page [data-section=trains] button.tl-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 4px;padding-block-end:0;font-size:16px;font-weight:700}
+.tl-pick[aria-pressed=true] .tl-name{color:var(--portal-accent)}
+.tl-mark{width:8px;height:8px;border-radius:50%;background:var(--portal-control-border);font-size:12px;display:grid;place-content:center}
+.tl-mark[data-status=unassigned]{background:transparent;border:1px dashed var(--portal-warning)}
+.tl-mark:is([data-status=completed],[data-status=excused],[data-status=no-show]){width:18px;height:18px;color:var(--portal-success);background:var(--portal-success-surface)}
+.tl-mark:is([data-status=excused],[data-status=no-show]){color:var(--portal-warning);background:var(--portal-warning-surface)}
+.tl-award{grid-column:1/-1;display:flex;align-items:center;gap:5px;font-size:13px;color:var(--portal-muted);font-weight:500}
+.tl-award .train-award-icon{display:block;width:16px;height:16px;flex:none;min-width:16px;border:0;background:none;padding:0;color:var(--portal-warning)}
+body.hub-page [data-section=trains] button.tl-vip{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;font-size:13px;font-weight:600;color:var(--portal-text);padding-block:4px 6px}
+.tl-vip b{font-size:11px;letter-spacing:.4px;color:var(--portal-muted)}
+.tl-edit{margin-inline-start:auto;font-size:12px;color:var(--portal-accent)}
+.tl-vip:hover .tl-edit{text-decoration:underline}
+.tl-preview{background:var(--portal-raised);border-inline-start:1px solid var(--portal-border);scroll-margin-block:100px 40px}
+body.hub-page [data-section=trains] .tl-preview .train-schedule-card{background:none;box-shadow:none;border:none;padding:15px;display:grid;align-content:start;gap:10px;margin:0;border-radius:0;overflow-wrap:anywhere}
+.tl-title{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;align-items:center;color:var(--portal-accent);font-size:13px}
+.tl-title strong{font-size:16px}
+.tl-section-name{font-weight:700;font-size:18px;letter-spacing:-.02em}
+.tl-preview .train-person-fields{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px}
+body.hub-page [data-section=trains] .tl-vip-field{display:grid;align-content:start;gap:4px;font-size:13px;font-weight:650;color:var(--portal-muted);min-width:0;margin:0}
+body.hub-page [data-section=trains] .tl-vip-field select,.tl-preview .train-person-fields select{display:block;font:inherit;font-size:14px;box-sizing:border-box;min-width:0;width:100%;max-width:100%;min-height:40px;border-radius:7px;color:var(--portal-text);background-color:var(--portal-input);border:1px solid var(--portal-control-border);padding:6px 8px;text-overflow:ellipsis}
+.tl-source{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:12px;color:var(--portal-muted);padding-block:4px 8px}
+.tl-source strong{font-size:14px;color:var(--portal-accent)}
+.tl-recommendations:empty{display:none}
+.tl-recommendations .train-candidate:first-of-type{border-radius:9px 9px 0 0!important}
+.tl-recommendations .train-candidate:last-child{border-radius:0 0 9px 9px!important}
+.tl-recommendations strong{overflow-wrap:anywhere}
+.train-publish-review .tl-review{table-layout:fixed;width:100%;min-width:0}
+.tl-review tr>*:first-child{width:17%}
+.tl-review tr>*{overflow-wrap:anywhere;white-space:normal}
+.tl-review td>strong{display:block;margin-bottom:3px}
+.tl-review .tl-vip-field{grid-template-columns:auto minmax(0,1fr);align-items:center}
+@container train-space (max-width:840px){
+ .tl-ledger{grid-template-columns:minmax(0,1fr)}
+ .tl-week{display:contents}
+ .tl-preview{grid-row:var(--tl-row);border-inline-start:0;border-block:1px solid var(--portal-border)}
+ .tl-day{padding:3px}
+ .tl-schedule .train-today-heading{display:flex;justify-content:space-between;flex-wrap:wrap}
+ body.hub-page [data-section=trains].tl-schedule .train-today-spotlight:not([hidden]){grid-template-columns:1fr;gap:5px}
+}
+@container train-space (max-width:535px){
+ .tl-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding-inline:5px}
+ .tl-day{display:flex;align-items:center;gap:7px;flex-wrap:wrap;grid-column:1/-1}
+ .tl-head>span{display:none}
+ .tl-head{font-size:13px}
+ .tl-head>*{padding-inline:4px}
+ .tl-day b{margin:0}
+ body.hub-page [data-section=trains] .tl-cell button{padding-inline:5px}
+ body.hub-page [data-section=trains] .tl-cell button.tl-vip{min-height:40px}
+ .tl-schedule .train-today-seats{grid-template-columns:1fr 1fr}
+ .tl-schedule .train-schedule-actions{position:static;gap:6px}
+ .tl-schedule .train-schedule-actions .train-primary{margin-inline-start:0}
+ .tl-schedule .train-week-controls>*{max-width:100%;min-width:0;box-sizing:border-box}
+}
+@media(max-width:620px){
+ body.hub-page [data-section=trains] .train-publish-review:has(.tl-review){padding:12px}
+ .tl-review tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--portal-border)}
+ .tl-review tr>*:first-child{width:auto;grid-column:1/-1}
+ .tl-review :is(th,td){padding:5px;min-width:0}
+ .tl-review .tl-vip-field{grid-template-columns:1fr}
+ .tl-review,.tl-review tbody{display:block;width:100%;min-width:0}
+ .train-publish-review:has(.tl-review) footer{bottom:-12px;padding-block:8px;gap:6px}
+ .train-publish-review:has(.tl-review) footer button{padding:9px 6px;font-size:14px}
+}
+.tl-default{display:flex;gap:6px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}
+.tl-default span{font-size:11px;letter-spacing:.04em}
+body.hub-page [data-section=trains] .train-view-actions .train-export-week{padding:8px 12px;background:var(--portal-surface);color:var(--portal-text);border:1px solid var(--portal-control-border);border-radius:7px;font:600 14px/1.25 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
+body.hub-page [data-section=trains] .train-view-actions .train-export-week:disabled{opacity:.6;cursor:default}
+body.hub-page [data-section=trains] .tl-cell button:hover{background:var(--portal-selected)!important;color:var(--portal-text)!important}
+.tl-preview .train-detail-fields{grid-template-columns:minmax(0,1fr)}
+.tl-preview .train-detail-fields label{grid-column:1/-1}
+.tl-preview .train-detail-fields :is(input,textarea,select){width:100%;max-width:100%}
+.tl-preview .train-assignment-caption{flex-wrap:wrap;gap:6px}
+.tl-preview .train-schedule-card{position:sticky;top:72px}
+@container train-space (max-width:840px){
+ .tl-preview .train-schedule-card{position:static}
+ .tl-schedule .train-view-toolbar .train-help,.tl-schedule .train-planner-state{display:none}
+ .tl-schedule .train-week-controls,.tl-schedule .train-workspace-tabs{padding-block-end:4px;margin-block:5px}
+ .tl-schedule .train-view-toolbar{gap:5px}
+ body.hub-page [data-section=trains].tl-schedule .train-workspace-heading{padding:4px 10px}
+ body.hub-page [data-section=trains].tl-schedule .train-workspace-heading h1{font-size:22px!important}
+}

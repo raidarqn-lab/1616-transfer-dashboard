@@ -56,3 +56,40 @@ test('a cooldown save omits VIP and draft data and requires a confirmed revision
  await assert.rejects(saveTrainSetting(async()=>initial,initial,'cooldownDays',7),/Reload/);
  assert.equal(initial.cooldownDays,14);
 });
+
+import {initialSeat,setDraftVip} from '../train-ledger.mjs';
+import {withDefaultVips} from '../train-rotation.mjs';
+
+test('preview and review change only the requested day and VIP slot in the private draft',()=>{
+ const published=normalizeTrainRows([{day:2,slot:1,playerKey:'a',name:'A',status:'completed',reason:'Top score'},
+  {day:2,slot:2,playerKey:'b',name:'B',status:'scheduled'}]);
+ const before=structuredClone(published);
+ const rows=withDefaultVips(published,'default',true);
+ const members=[{key:'one',name:'North'},{key:'two',name:'星星'}];
+ assert.equal(initialSeat(published,'2026-12-07','2026-12-09'),'2-1');
+ assert.ok(setDraftVip(rows,published[4],'one',members));
+ assert.ok(setDraftVip(rows,published[5],'two',members));
+ assert.equal(setDraftVip(rows,published[5],'two',members),false);
+ assert.deepEqual(published,before);
+ assert.deepEqual(rows[4],{...before[4],vipPlayerKey:'one',vipName:'North'});
+ assert.deepEqual(rows[5],{...before[5],vipPlayerKey:'two',vipName:'星星'});
+ assert.ok(rows.filter(r=>r.day!==2).every(r=>r.vipPlayerKey==='default'));
+ assert.ok(setDraftVip(rows,published[4],'',members));
+ const reloaded=withDefaultVips(normalizeTrainRows(rows),'another-default',true);
+ assert.equal(reloaded[4].vipPlayerKey,'');assert.equal(reloaded[4].vipName,null);
+ assert.equal(reloaded[5].vipPlayerKey,'two');
+ assert.throws(()=>setDraftVip(rows,published[5],'unknown',members));
+ assert.throws(()=>setDraftVip(rows,{day:7,slot:2},'one',members));
+});
+
+test('editing a VIP leaves the imported assignment and all other seats intact',()=>{
+ const rows=normalizeTrainRows([{day:0,playerKey:'conductor',vipPlayerKey:'legacy',vipName:'Former member',reason:'Imported'}]);
+ const before=structuredClone(rows);
+ assert.equal(setDraftVip(rows,before[0],'legacy',[]),false);
+ assert.deepEqual(rows,before);
+ assert.ok(setDraftVip(rows,{day:0},'current',[{key:'current',name:'Member'}]));
+ assert.deepEqual(rows.slice(1),before.slice(1));
+ assert.equal(rows[0].reason,'Imported');assert.equal(rows[0].playerKey,'conductor');
+ assert.ok(setDraftVip(rows,before[0],'legacy',[]));
+ assert.deepEqual(rows,before);
+});
