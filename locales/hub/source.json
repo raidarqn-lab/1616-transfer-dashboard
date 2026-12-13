@@ -694,6 +694,7 @@
     "storm-planner.js"
   ],
   "All players": [
+    "leadership-rankings.mjs",
     "storm-planner.js"
   ],
   "All ranks": [
@@ -2377,6 +2378,7 @@
     "alliance-hub.html",
     "alliance-hub.js",
     "enhanced-name-review.js",
+    "leadership-rankings.mjs",
     "score-review-evidence.mjs",
     "season-availability.js",
     "season-contributions.js",
@@ -5805,6 +5807,7 @@
     "coupon-data.mjs",
     "coupons-dashboard.mjs",
     "leadership-penalties.mjs",
+    "leadership-rankings.mjs",
     "player-penalties.mjs"
   ],
   "Lock a Core seat for ⟦0⟧ in DS Group ⟦1⟧?": [
@@ -6862,6 +6865,7 @@
     "win-win.js"
   ],
   "No matching players.": [
+    "leadership-rankings.mjs",
     "nova-bounty-review.js"
   ],
   "No matching records": [
@@ -8125,6 +8129,7 @@
   "Player": [
     "alliance-members.mjs",
     "coupons-dashboard.mjs",
+    "leadership-rankings.mjs",
     "meteorite.mjs",
     "nova-bounty-review.js",
     "player-reports.js",
@@ -9086,6 +9091,7 @@
     "coupons-dashboard.mjs",
     "event-schedule.js",
     "leadership-penalties.mjs",
+    "leadership-rankings.mjs",
     "member-intake-admin.js",
     "r4-announcements.mjs",
     "r4-responsibilities.mjs",
@@ -12405,6 +12411,7 @@
   "Try Again": [
     "alliance-hub.js",
     "leadership-penalties.mjs",
+    "leadership-rankings.mjs",
     "member-absences.mjs",
     "meteorite.mjs",
     "player-penalties.mjs"
@@ -16097,6 +16104,7 @@
   ],
   "Access denied": [
     "leadership-penalties.mjs",
+    "leadership-rankings.mjs",
     "player-penalties.mjs"
   ],
   "Unable to verify penalty history.": [
@@ -16191,9 +16199,11 @@
     "player-ranking.mjs"
   ],
   "Recent": [
+    "leadership-rankings.mjs",
     "player-ranking.mjs"
   ],
   "Lifetime": [
+    "leadership-rankings.mjs",
     "player-ranking.mjs"
   ],
   "First recorded week": [
@@ -16203,6 +16213,7 @@
     "player-ranking.mjs"
   ],
   "No rating recorded yet.": [
+    "leadership-rankings.mjs",
     "player-ranking.mjs"
   ],
   "Loyalty start": [
@@ -16215,7 +16226,8 @@
     "player-ranking.mjs"
   ],
   "Find an NvSP player": [
-    "leadership-penalties.mjs"
+    "leadership-penalties.mjs",
+    "leadership-rankings.mjs"
   ],
   "Player, leader or reason": [
     "leadership-penalties.mjs"
@@ -16249,5 +16261,88 @@
   ],
   "Reversed by": [
     "player-penalties.mjs"
+  ],
+  "AVR Rankings": [
+    "alliance-hub.html",
+    "hub-navigation.mjs",
+    "leadership-rankings.mjs"
+  ],
+  "Overall": [
+    "leadership-rankings.mjs"
+  ],
+  "No previous week": [
+    "leadership-rankings.mjs"
+  ],
+  "Points breakdown": [
+    "leadership-rankings.mjs"
+  ],
+  "Arrows compare points with the previous week.": [
+    "leadership-rankings.mjs"
+  ],
+  "Rank by": [
+    "leadership-rankings.mjs"
+  ],
+  "Biggest gains": [
+    "leadership-rankings.mjs"
+  ],
+  "Biggest drops": [
+    "leadership-rankings.mjs"
+  ],
+  "Filter rankings": [
+    "leadership-rankings.mjs"
+  ],
+  "Improving": [
+    "leadership-rankings.mjs"
+  ],
+  "Declining": [
+    "leadership-rankings.mjs"
+  ],
+  "Under three weeks": [
+    "leadership-rankings.mjs"
+  ],
+  "Unrated": [
+    "leadership-rankings.mjs"
+  ],
+  "How AVR works": [
+    "leadership-rankings.mjs"
+  ],
+  "* Fewer than three recorded weeks. Weekly change is for overall AVR.": [
+    "leadership-rankings.mjs"
+  ],
+  "Rated players": [
+    "leadership-rankings.mjs"
+  ],
+  "Average AVR": [
+    "leadership-rankings.mjs"
+  ],
+  "Weekly changes appear after the first Monday snapshot.": [
+    "leadership-rankings.mjs"
+  ],
+  "Vs. alliance average": [
+    "leadership-rankings.mjs"
+  ],
+  "Overall AVR combines 65% recent and 35% lifetime performance.": [
+    "leadership-rankings.mjs"
+  ],
+  "Fewer than three recorded weeks.": [
+    "leadership-rankings.mjs"
+  ],
+  "Open weekly history": [
+    "leadership-rankings.mjs"
+  ],
+  "Scores have changed. Refresh the rankings.": [
+    "leadership-rankings.mjs"
+  ],
+  "Unable to load the breakdown.": [
+    "leadership-rankings.mjs"
+  ],
+  "Week": [
+    "leadership-rankings.mjs"
+  ],
+  "Could not load rankings.": [
+    "leadership-rankings.mjs"
+  ],
+  "Select a player to see how their AVR is calculated.": [
+    "leadership-rankings.mjs"
   ]
 }

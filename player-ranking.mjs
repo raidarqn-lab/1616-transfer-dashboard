@@ -1,7 +1,7 @@
 // History is authorized on each open. Keep it local to the current profile.
 import {incidentName} from './player-penalties.mjs?v=3';
 const periods=['recent','lifetime'];
-const fields={vs:'Alliance Duel',strategy:'Win / Save strategy',donations:'Alliance Donations',storm:'Canyon/Desert Storm',
+export const fields={vs:'Alliance Duel',strategy:'Win / Save strategy',donations:'Alliance Donations',storm:'Canyon/Desert Storm',
  loyalty:'Loyalty',volunteer:'Leadership service',meteorite:'Meteorite',penalties:'Penalties',balance:'Score limit and rounding'};
 const activities={vs:'Alliance Duel',donations:'Alliance Donations',meteorite:'Meteorite',desert:'Desert Storm',canyon:'Canyon Storm',
  'storm-5':'Storm no-show','storm-2':'Storm withdrawal'};
@@ -29,7 +29,7 @@ function movement(value,digits=1){
  const n=el('span',value===0?'—':(value>0?'↑ ':'↓ ')+fmt(Math.abs(value),digits),'rank-delta');
  n.dataset.direction=value>0?'up':value<0?'down':'flat';n.dir='ltr';return n;
 }
-function comparison(rows,i){
+export function comparison(rows,i){
  const next=rows[i+1];
  return next&&Date.parse(rows[i].week)-Date.parse(next.week)===604800000?next:null;
 }

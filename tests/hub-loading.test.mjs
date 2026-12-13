@@ -523,3 +523,31 @@ test('Leadership history separates automatic, active and reversed penalties and 
  assert.deepEqual(find('reversed','ray'),['dm']);
  assert.deepEqual(find('all','bouclier',s=>s==='Missing shield'?'Bouclier manquant':s),['shield']);
 });
+
+import {standings,summary,selectStandings} from '../leadership-rankings.mjs';
+test('AVR search and filters retain alliance ranks and ties, and never count missing scores as zero',()=>{
+ const members=['Ána','Bea','Cam','Dee','Eli'].map((name,key)=>({key,name,passportSummary:{},server:'1616',alliance:'NvSP'}));
+ const records={
+  0:{overall:80,recent:80,lifetime:80,weeks:3,previous:78.6},
+  1:{overall:80,recent:90,lifetime:61.4,weeks:2,previous:88},
+  2:{overall:0,recent:0,lifetime:0,weeks:1,previous:0},
+  3:{overall:50,recent:30,lifetime:87.1,weeks:6,previous:null}
+ };
+ const rows=standings(members,records);
+ assert.equal(rows[0].member.passportSummary,undefined);
+ assert.equal(members[0].rating,undefined);
+ assert.deepEqual(summary(rows),{rated:4,average:52.5,up:1,down:1,compared:3});
+ assert.equal(summary(standings(members,{})).average,null);
+ const select=(field,group='all',q='')=>selectStandings(rows,q,field,group);
+ assert.deepEqual(select('overall').map(r=>r.rating?.places.overall),[1,1,3,4,undefined]);
+ assert.equal(select('overall','all','dee')[0].rating.places.overall,3);
+ assert.equal(select('lifetime')[0].member.name,'Dee');
+ assert.equal(select('recent')[0].member.name,'Bea');
+ assert.equal(select('gain')[0].delta,1.4);
+ assert.equal(select('loss')[0].delta,-8);
+ assert.equal(select('recent','up','ana')[0].member.name,'Ána');
+ assert.equal(select('gain','down').length,1);
+ assert.equal(select('overall','new').length,2);
+ assert.equal(select('overall','unrated')[0].member.name,'Eli');
+ assert.equal(select('overall','all','not present').length,0);
+});
