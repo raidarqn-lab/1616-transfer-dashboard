@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   for(const scenario of ['normal','error','deep','slow']){
    const page=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844},reducedMotion:scenario==='deep'?'reduce':'no-preference'});
    page.setDefaultTimeout(5000);
-   const documents=[],calls=[],errors=[];
+   const documents=[],calls=[],errors=[],illustrations=[];
    page.on('pageerror',e=>errors.push(e.message));
    const scripts=Promise.withResolvers(),access=Promise.withResolvers(),content=Promise.withResolvers();
    const requested=Promise.withResolvers(),loading=Promise.withResolvers();
@@ -15,6 +15,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const root=path.resolve('.');
    await page.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());
+    if(url.pathname.endsWith('-illustrated.png'))illustrations.push(url.pathname);
     if(req.isNavigationRequest())documents.push(url.pathname);
     if(url.hostname==='portal.test'){
      const file=path.resolve(root,'.'+url.pathname);
@@ -31,6 +32,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      if(scenario==='error')return route.fulfill({status:403,json:{error:'Access denied'}});
      return route.fulfill({json:{displayName:'Fixture',role:'r4',alliances:['NvSP']}});
     }
+    if(action==='hub-content-list'&&!kind)return route.fulfill({json:[]});
     if(action==='train-load'||kind==='r4-announcements'){
      loading.resolve();
      await content.promise;
@@ -67,6 +69,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.equal(await page.locator('#nova-entry a').isVisible(),false);
    await page.locator(scenario==='error'?'#hub-access-status:not(:empty)':scenario==='deep'?'.tl-ledger':'.leadership-home').waitFor();
    assert.equal(await hidden.isVisible(),false);
+   assert.deepEqual(illustrations,[]);
+   if(scenario==='normal'){
+    await page.evaluate(()=>document.querySelector('[data-hub-view="events"]').click());
+    await page.locator('#event-add').click();
+    await page.locator('#event-dialog[open] select[name=category]').waitFor();
+    assert.deepEqual(illustrations,[]);
+   }
    assert.deepEqual(documents,[target]);
    assert.equal(calls.filter(c=>c==='hub-access').length,1);
    assert.deepEqual(errors,[]);
