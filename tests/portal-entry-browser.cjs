@@ -47,6 +47,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert(await label.isVisible());
    assert.equal(await label.innerText(),'Loading…');
    await page.waitForSelector('#hub-sidebar',{state:'attached'});
+   const orbit=screen.locator('.nova-orbit');
+   assert.equal(await orbit.getAttribute('aria-hidden'),'true');
+   assert.equal(await orbit.isVisible(),scenario!=='deep');
+   assert.deepEqual(await orbit.evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.animationName).sort()),
+    scenario==='deep'?[]:['nova-comet','nova-tail']);
+   assert.equal(await screen.locator('.nova-track').count(),0);
    assert.equal(await hidden.isVisible(),false);
    assert.equal(await page.locator('#nova-entry a').isVisible(),false);
    if(scenario==='slow'){
@@ -65,6 +71,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    }
    if(scenario!=='slow')content.resolve();
    await screen.waitFor({state:'hidden'});
+   assert.equal(await orbit.evaluate(el=>el.getAnimations({subtree:true}).length),0);
    if(scenario==='slow')content.resolve();
    assert.equal(await page.locator('#nova-entry a').isVisible(),false);
    await page.locator(scenario==='error'?'#hub-access-status:not(:empty)':scenario==='deep'?'.tl-ledger':'.leadership-home').waitFor();
