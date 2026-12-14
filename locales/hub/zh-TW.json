@@ -5277,5 +5277,21 @@
   "Swapped! Try Undo or continue.": "已交換！可復原或繼續。",
   "Drag Sage to Ivy or tap Ivy. Times below names now follow Sage’s time zone.": "將 Sage 拖曳至 Ivy，或點選 Ivy。姓名下方顯示 Sage 的當地時間。",
   "Tap Sage to start. The column headings use server time.": "點選 Sage 開始。欄位標題為伺服器時間。",
-  "Continue": "繼續"
+  "Continue": "繼續",
+  "Discord": "Discord",
+  "Discord username": "Discord 使用者名稱",
+  "Dig alerts": "挖掘提醒",
+  "One @dig group for regular digs and drone digs.": "一般挖掘和無人機挖掘共用 @dig 群組。",
+  "Only change this when the member asks. Changes are logged.": "僅應成員要求變更。系統會記錄變更。",
+  "Request saved. The member must verify Discord in Passport under My Details → Dig alerts.": "已儲存請求。成員需在護照 → 我的資料 → 挖掘提醒中驗證 Discord。",
+  "Discord setup is pending.": "等待設定 Discord。",
+  "Syncing with Discord…": "正在同步 Discord…",
+  "Dig alerts are on.": "已開啟挖掘提醒。",
+  "Dig alerts are off.": "已關閉挖掘提醒。",
+  "Only Sapphire leadership can view Discord details.": "僅 Sapphire 管理層可查看 Discord 資料。",
+  "The preference changed. Reload before editing.": "偏好設定已變更，請重新載入後再編輯。",
+  "Could not load or save Discord details.": "無法載入或儲存 Discord 資料。",
+  "Dig activity": "挖掘活動",
+  "No dig alerts sent yet.": "尚未傳送挖掘提醒。",
+  "Last five alerts in your local time": "最近五則提醒，依當地時間顯示"
 }

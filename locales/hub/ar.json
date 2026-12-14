@@ -5286,5 +5286,21 @@
   "Swapped! Try Undo or continue.": "تم التبديل. تراجع أو تابع.",
   "Drag Sage to Ivy or tap Ivy. Times below names now follow Sage’s time zone.": "اسحب Sage إلى Ivy أو اضغط Ivy. الأوقات أسفل الأسماء بتوقيت Sage.",
   "Tap Sage to start. The column headings use server time.": "اضغط Sage. عناوين الأعمدة بتوقيت الخادم.",
-  "Continue": "متابعة"
+  "Continue": "متابعة",
+  "Discord": "Discord",
+  "Discord username": "اسم مستخدم Discord",
+  "Dig alerts": "تنبيهات الحفر",
+  "One @dig group for regular digs and drone digs.": "مجموعة @dig واحدة للحفر العادي وحفر الطائرات المسيّرة.",
+  "Only change this when the member asks. Changes are logged.": "غيّر الإعداد بطلب العضو فقط. تُسجّل التغييرات.",
+  "Request saved. The member must verify Discord in Passport under My Details → Dig alerts.": "تم حفظ الطلب. على العضو التحقق من Discord في جواز السفر ← بياناتي ← تنبيهات الحفر.",
+  "Discord setup is pending.": "إعداد Discord قيد الانتظار.",
+  "Syncing with Discord…": "جارٍ المزامنة مع Discord…",
+  "Dig alerts are on.": "تنبيهات الحفر مفعّلة.",
+  "Dig alerts are off.": "تنبيهات الحفر متوقفة.",
+  "Only Sapphire leadership can view Discord details.": "يمكن لقيادة Sapphire فقط عرض بيانات Discord.",
+  "The preference changed. Reload before editing.": "تغيّر التفضيل. أعد التحميل قبل التعديل.",
+  "Could not load or save Discord details.": "تعذر تحميل بيانات Discord أو حفظها.",
+  "Dig activity": "نشاط الحفر",
+  "No dig alerts sent yet.": "لم تُرسل تنبيهات بعد.",
+  "Last five alerts in your local time": "آخر خمسة تنبيهات بتوقيتك المحلي"
 }

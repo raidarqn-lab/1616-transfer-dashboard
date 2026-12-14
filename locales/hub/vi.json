@@ -5286,5 +5286,21 @@
   "Swapped! Try Undo or continue.": "Đã đổi! Hoàn tác hoặc tiếp tục.",
   "Drag Sage to Ivy or tap Ivy. Times below names now follow Sage’s time zone.": "Kéo Sage đến Ivy hoặc nhấn Ivy. Giờ bên dưới tên theo múi giờ của Sage.",
   "Tap Sage to start. The column headings use server time.": "Nhấn Sage. Các cột dùng giờ máy chủ.",
-  "Continue": "Tiếp tục"
+  "Continue": "Tiếp tục",
+  "Discord": "Discord",
+  "Discord username": "Tên người dùng Discord",
+  "Dig alerts": "Báo đào kho báu",
+  "One @dig group for regular digs and drone digs.": "Một nhóm @dig cho cả đào thường và đào drone.",
+  "Only change this when the member asks. Changes are logged.": "Chỉ đổi khi thành viên yêu cầu. Thay đổi được ghi lại.",
+  "Request saved. The member must verify Discord in Passport under My Details → Dig alerts.": "Đã lưu yêu cầu. Thành viên cần xác minh Discord trong Hộ chiếu → Thông tin của tôi → Báo đào kho báu.",
+  "Discord setup is pending.": "Đang chờ thiết lập Discord.",
+  "Syncing with Discord…": "Đang đồng bộ Discord…",
+  "Dig alerts are on.": "Đã bật thông báo.",
+  "Dig alerts are off.": "Đã tắt thông báo.",
+  "Only Sapphire leadership can view Discord details.": "Chỉ lãnh đạo Sapphire được xem thông tin Discord.",
+  "The preference changed. Reload before editing.": "Tùy chọn đã thay đổi. Tải lại trước khi sửa.",
+  "Could not load or save Discord details.": "Không thể tải hoặc lưu thông tin Discord.",
+  "Dig activity": "Hoạt động đào",
+  "No dig alerts sent yet.": "Chưa gửi thông báo đào nào.",
+  "Last five alerts in your local time": "Năm thông báo gần nhất theo giờ địa phương"
 }

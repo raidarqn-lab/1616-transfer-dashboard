@@ -5286,5 +5286,21 @@
   "Swapped! Try Undo or continue.": "Échange fait ! Annule ou continue.",
   "Drag Sage to Ivy or tap Ivy. Times below names now follow Sage’s time zone.": "Glisse Sage sur Ivy ou touche Ivy. Les heures sous les noms suivent le fuseau de Sage.",
   "Tap Sage to start. The column headings use server time.": "Touche Sage. Les colonnes indiquent l’heure du serveur.",
-  "Continue": "Continuer"
+  "Continue": "Continuer",
+  "Discord": "Discord",
+  "Discord username": "Nom d’utilisateur Discord",
+  "Dig alerts": "Alertes de fouilles",
+  "One @dig group for regular digs and drone digs.": "Un groupe @dig pour les fouilles classiques et de drones.",
+  "Only change this when the member asks. Changes are logged.": "Modifiez uniquement à la demande du membre. Les changements sont enregistrés.",
+  "Request saved. The member must verify Discord in Passport under My Details → Dig alerts.": "Demande enregistrée. Le membre doit vérifier Discord dans Passeport → Mes informations → Alertes de fouilles.",
+  "Discord setup is pending.": "Configuration Discord en attente.",
+  "Syncing with Discord…": "Synchronisation avec Discord…",
+  "Dig alerts are on.": "Alertes activées.",
+  "Dig alerts are off.": "Alertes désactivées.",
+  "Only Sapphire leadership can view Discord details.": "Seuls les responsables de Sapphire peuvent voir ces données.",
+  "The preference changed. Reload before editing.": "La préférence a changé. Rechargez avant de modifier.",
+  "Could not load or save Discord details.": "Impossible de charger ou d’enregistrer les données Discord.",
+  "Dig activity": "Activité des fouilles",
+  "No dig alerts sent yet.": "Aucune alerte envoyée.",
+  "Last five alerts in your local time": "Cinq dernières alertes en heure locale"
 }
