@@ -437,6 +437,37 @@ try{
  assert.equal(await donationPoints(58000),cap);
  assert.deepEqual(await one("select jsonb_agg(to_jsonb(w) order by week) v from nova_evidence_private.avr_weekly w"),checkpoint);
  console.log('Donation boundary, proportional credit and unchanged history passed.');
+ await db.exec(`create function nova_evidence_private.nova_matching_store_before_hardsave(action text,args jsonb) returns jsonb language plpgsql as $$
+ declare result jsonb;
+ begin
+ select coalesce(jsonb_agg(item),'[]'::jsonb) into result from(select jsonb_build_object('totalCount',count(*) over(),'membershipEvents','[]'::jsonb,'key',key) item from transfer_private.portal_records where kind='players') x;
+ return result;
+ end $$`);
+ await db.exec(`create function nova_evidence_private.bounty_before_overview(action text,args jsonb) returns jsonb language plpgsql as $$
+ declare result jsonb:='{}';history jsonb:='[]';
+ begin
+ return result||jsonb_build_object('hr',history);
+ end $$`);
+ const serviceChange=read('supabase/migrations/20261214025900_score_membership.sql');
+ await db.exec(serviceChange);await db.exec(serviceChange);
+ assert.equal(await donationPoints(34999)>0,true);
+ assert.ok((await donationMisses()).some(x=>Number(x.value)===34999),'launch roster keeps full prior history');
+ await db.exec(`insert into transfer_private.portal_records values('players','new','{"alliance":"NvSP","server":"1616","allianceRank":"R3"}');
+ update nova_evidence_private.avr_service set started='2026-12-16' where player_key='new';
+ insert into nova_evidence_private.published_scores(batch_id,player_key,alliance,server,metric,period_type,period_start,score)
+ values ('ok','new','NvSP','1616','donations','week','2026-12-14',800),
+ ('ok','new','NvSP','1616','vs','day','2026-12-14',0),
+ ('ok','new','NvSP','1616','vs','day','2026-12-16',0),
+ ('ok','new','NvSP','1616','vs','day','2026-12-17',0),
+ ('ok','new','NvSP','1616','donations','week','2026-12-21',800)`);
+ const matching=await one(`select nova_evidence_private.nova_matching_store_before_hardsave('player-search','{"alliance":"NvSP"}') v`);
+ assert.deepEqual(matching.find(x=>x.key==='new').scoreService,[{start:'2026-12-16',end:null}]);
+ assert.deepEqual(await one(`select nova_evidence_private.bounty_before_overview('profile','{"playerKey":"new"}')->'scoreService' v`),[{start:'2026-12-16',end:null}]);
+ const flags=async date=>(await one("select nova_evidence_private.avr_result('"+date+"',null,true) v")).filter(r=>r.playerKey==='new');
+ assert.deepEqual((await flags('2026-12-20')).map(x=>x.category),['vs']);
+ assert.deepEqual((await flags('2026-12-27')).map(x=>x.category).sort(),['donations','vs']);
+ assert.equal(await one("select count(*)::int v from nova_evidence_private.published_scores where player_key='new'"),5);
+ console.log('PASS: membership-aware daily VS, weekly donations, penalty board, roster and prior history');
  await db.exec("update nova_evidence_private.hub_staff set status='disabled'");
  assert.deepEqual(await rpc('lead'),{allowed:false});
  assert.deepEqual(await board(),{allowed:false});

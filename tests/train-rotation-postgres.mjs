@@ -234,6 +234,66 @@ try {
  await saveTurns('2100-03-08',[[6,'r4']],'train-publish');
  await saveTurns('2100-03-01',[[4,'r4']]);
  console.log('PASS: independent weekday and weekend limits, legacy R4/R3+ flags, adjacent weeks and future reservations.');
+ await db.exec('create table nova_evidence_private.duel_week_strategy(week date primary key, mode text)');
+ await db.exec(`create table nova_evidence_private.player_hr(id uuid primary key default gen_random_uuid(),player_key text,category text,title text,details text,event_date date,status text,author_name text,author_email text,updated_by text,updated_at timestamptz,revision integer default 1)`);
+ await db.exec('create table nova_evidence_private.avr_service(player_key text,started date,ended date)');
+ await db.exec((await fs.readFile(new URL('../supabase/migrations/20261214025900_score_membership.sql',import.meta.url),'utf8')).split('-- Apply eligibility')[0]);
+ const holdMigration=await fs.readFile(new URL('../supabase/migrations/20261214030000_train_hold_over.sql',import.meta.url),'utf8');
+ await db.exec(holdMigration);await db.exec(holdMigration);
+ await db.exec(`insert into nova_evidence_private.duel_week_strategy values ('2026-12-07','hold'),('2026-12-14','hold'),('2026-12-21','win');
+ insert into nova_evidence_private.batches values(557,'pending_review','{}');
+ insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id) values
+ ('old','vs','day','2026-12-07',17000000,now(),1),
+ ('member','vs','day','2026-12-14',14000000,now(),1),
+ ('member','vs','day','2026-12-15',14000001,now(),1),
+ ('member','vs','day','2026-12-17',18000000,now(),1),
+ ('other','vs','day','2026-12-18',17000000,now(),1),
+ ('other','vs','day','2026-12-21',17000000,now(),1),
+ ('other','vs','week','2026-12-14',90000000,now(),1),
+ ('other','donations','day','2026-12-17',17000000,now(),1),
+ ('other','vs','day','2026-12-17',17000000,now(),557)`);
+ const events=async date=>(await db.query('select nova_evidence_private.train_hold_over($1) e',[date])).rows[0].e;
+ assert.deepEqual(await events('2026-12-14'),[]);
+ assert.deepEqual(await events('2026-12-27'),[{playerKey:'member',week:'2026-12-14',date:'2026-12-15',score:14000001,booked:null,active:true}]);
+ const notes=async()=> (await db.query("select title,details,revision,rotation_hold,id from nova_evidence_private.player_hr where player_key='member' and rotation_hold is not null")).rows;
+ const [note]=await notes();
+ assert.match(note.details,/14,000,001.*2026-12-15.*back/);
+ await db.exec(`insert into nova_evidence_private.player_hr(player_key,details) values('member','separate manual record');
+ update nova_evidence_private.published_scores set score=score where period_start='2026-12-15';
+ insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id)
+ values('r4','vs','day','2026-12-14',15000001,now(),1),('other','vs','day','2026-12-16',15000002,now(),1)`);
+ assert.deepEqual(await notes(),[note]);
+ assert.equal((await events('2026-12-27')).length,1);
+ await db.exec(`insert into nova_evidence_private.train_weeks(week,revision,published)
+ values('2026-12-14',1,'{"rows":[{"playerKey":"member","day":5,"slot":2,"status":"scheduled"}]}')`);
+ assert.match((await notes())[0].details,/Keep.*2026-12-19.*skip once/);
+ assert.equal((await events('2026-12-27'))[0].booked,'2026-12-19');
+ await db.exec(`update nova_evidence_private.train_weeks set published=jsonb_set(published,'{rows,0,status}','"completed"') where week='2026-12-14'`);
+ assert.equal((await notes())[0].revision,2);
+ await db.exec(`update nova_evidence_private.train_weeks set published=jsonb_set(published,'{rows,0,status}','"excused"') where week='2026-12-14'`);
+ assert.equal((await events('2026-12-27'))[0].booked,null);
+ await db.exec(`insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id) values
+ ('member','vs','day','2026-12-15',13000000,now()+interval '1 day',1)`);
+ assert.equal((await events('2026-12-27'))[0].date,'2026-12-17');
+ await db.exec("update nova_evidence_private.duel_week_strategy set mode='win' where week='2026-12-14'");
+ assert.deepEqual(await events('2026-12-27'),[]);
+ assert.equal((await notes()).length,1);
+ assert.equal((await notes())[0].id,note.id);
+ assert.match((await notes())[0].title,/reversed/);
+ assert.equal((await db.query("select count(*)::int n from nova_evidence_private.player_hr where details='separate manual record'")).rows[0].n,1);
+ await db.exec("update nova_evidence_private.duel_week_strategy set mode='hold' where week='2026-12-14'");
+ await db.exec("update nova_evidence_private.batches set state='rejected' where id=1");
+ assert.deepEqual(await events('2026-12-27'),[]);
+ await db.exec("update nova_evidence_private.batches set state='approved' where id=1");
+ assert.equal((await events('2026-12-27')).length,1);
+ await db.exec("delete from nova_evidence_private.published_scores where player_key='member' and period_start='2026-12-17'");
+ assert.deepEqual(await events('2026-12-27'),[]);
+ assert.equal((await notes())[0].id,note.id);
+ assert.equal((await db.query("select count(*)::int n from nova_evidence_private.train_audit where operation='vs-hold-rotation'")).rows[0].n,(await notes())[0].revision);
+ assert.deepEqual((await call('train-load')).holdOver,[]);
+ assert(!JSON.stringify(await call('member-trains')).includes('holdOver'));
+ assert.equal((await db.query("select has_function_privilege('authenticated','nova_evidence_private.train_hold_over(date)','execute') h")).rows[0].h,false);
+ console.log('PASS: Hold penalties use first qualifying daily score, current corrections and staff-only visibility.');
  const acl=(await db.query("select has_function_privilege('anon','public.nova_train_store(text,jsonb)','execute') a,has_function_privilege('service_role','public.nova_train_store(text,jsonb)','execute') s,has_function_privilege('authenticated','nova_evidence_private.train_with_vips(jsonb,jsonb,boolean)','execute') h")).rows[0];
  assert.deepEqual(acl,{a:false,s:true,h:false});
  console.log('PASS: idempotent migration, permissions, current roster, R4 exclusion/re-entry, past assignment preservation, VIP defaults/overrides/legacy saves, draft privacy, publishing, revisions, future attendance, single completion/Undo and atomic Rotation batches.');

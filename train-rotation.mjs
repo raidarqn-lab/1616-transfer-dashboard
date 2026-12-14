@@ -4,21 +4,74 @@ const dayAfter=(week,day)=>new Date(Date.parse(week+'T00:00:00Z')+day*86400000).
 export function withDefaultVips(rows,defaultVip,enabled=true){
  return rows.map(row=>enabled&&!Object.hasOwn(row,'vipPlayerKey')?{...row,vipPlayerKey:defaultVip||'',vipName:null}:{...row});
 }
-// Stable player IDs keep renames from creating extra turns. Only conductors move the queue.
-export function rotationQueue({players=[],order=[],history=[],startDate='2026-12-07',asOf='9999-12-31',rows,week}={}){
+// A penalty is a queue event, never a ride or an attendance record.
+export function isHoldOver(mode,week,day,score){
+ return mode==='hold'&&week>='2026-12-14'&&day>=0&&day<4&&Number(score)>14_000_000;
+}
+const regular=r=>Number(r.slot)===2&&!isGoldenHammer(r)&&r.trainType!=='purchased'&&r.playerKey&&['scheduled','completed','recorded'].includes(r.status);
+const sameMember=(a,b)=>String(a.playerKey)===String(b.playerKey);
+const qualified=over=>isHoldOver('hold',over.week,(Date.parse(over.date)-Date.parse(over.week))/86400000,over.score);
+
+export function rotationWarning(row,context){
+ if(!regular(row)||!context.holdOver?.length)return;
+ const current=context.holdOver.find(over=>qualified(over)&&over.week===context.week&&sameMember(row,over));
+ const date=dayAfter(context.week,row.day);
+ if(current&&context.history?.some(r=>regular(r)&&sameMember(row,r)&&r.date===date))return {...current,protected:true};
+ if(date<context.today||row.status!=='scheduled')return;
+ const queue=rotationQueue({...context,asOf:date});
+ const index=queue.findIndex(p=>String(p.key)===String(row.playerKey));
+ if(index>0)return queue[index].holdOver;
+}
+// Replay regular rides and penalties together. No phantom attendance entries,
+// and a corrected score automatically restores the original order.
+export function rotationQueue({players=[],order=[],history=[],holdOver=[],startDate='2026-12-07',asOf='9999-12-31',rows,week}={}){
  const eligible=new Map(players.filter(p=>!inLeadershipRotation(p)).map(p=>[String(p.key),p]));
  const queue=[...new Set(order.map(String))].filter(key=>eligible.has(key));
  const additions=[...eligible.values()].filter(p=>!queue.includes(String(p.key))).sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
  queue.push(...additions.map(p=>String(p.key)));
  const rides=history.filter(r=>!(rows&&week&&(r.week===week||(r.date>=week&&r.date<=dayAfter(week,6)))));
  if(rows&&week)rides.push(...rows.map(r=>({...r,date:dayAfter(week,r.day)})));
- const seen=new Set();
- for(const ride of rides.filter(r=>Number(r.slot)===2&&!isGoldenHammer(r)&&r.trainType!=='purchased'&&r.date>=startDate&&r.date<asOf&&['scheduled','completed','recorded'].includes(r.status)).sort((a,b)=>a.date.localeCompare(b.date))){
-  const key=String(ride.playerKey||''),identity=ride.date+':'+key;
-  if(seen.has(identity))continue;seen.add(identity);
-  const i=queue.indexOf(key);if(i>=0){queue.splice(i,1);queue.push(key);}
+ const events=rides.filter(r=>regular(r)&&r.date>=startDate&&r.date<asOf).map(ride=>({date:ride.date,ride}));
+ const seen=new Set(),deferred=new Map(),active=new Map();
+ for(const over of holdOver){
+  if(!qualified(over)||over.date<startDate||over.date>asOf)continue;
+  // Only an actual reservation can protect a turn. Newly autofilled seats
+  // must not retroactively change whether a member already had a booking.
+  const booking=history.find(r=>regular(r)&&sameMember(r,over)&&r.date>=over.week&&r.date<=dayAfter(over.week,6)
+   &&rides.some(x=>regular(x)&&sameMember(x,r)&&x.date===r.date));
+  events.push({date:booking&&booking.date>over.date?booking.date:over.date,over,defer:!!booking});
  }
- return queue.map(key=>eligible.get(key));
+ const moveBack=key=>queue.push(...queue.splice(queue.indexOf(key),1));
+ function skipDue(){
+  // Each deferred week costs exactly one future turn, even across month
+  // boundaries. Consume it only when this member reaches the front.
+  while(deferred.get(queue[0])?.length){
+   const key=queue[0];
+   active.set(key,deferred.get(key).shift());
+   moveBack(key);
+  }
+ }
+ // Rides are inserted first, so on equal dates the protected ride runs first.
+ for(const {date,ride,over,defer} of events.sort((a,b)=>a.date.localeCompare(b.date))){
+  if(date>asOf||(defer&&date===asOf))continue;
+  const key=String((ride||over).playerKey);
+  const identity=(over?'over:'+over.week:'ride:'+date)+':'+key;
+  if(seen.has(identity)||!eligible.has(key))continue;
+  seen.add(identity);
+  if(defer){
+   if(!deferred.has(key))deferred.set(key,[]);
+   deferred.get(key).push(over);
+  }else{
+   if(over)active.set(key,over);
+   else active.delete(key);
+   moveBack(key);
+  }
+  skipDue();
+ }
+ return queue.map(key=>{
+  const pending=deferred.get(key),over=pending?.[0]||active.get(key);
+  return over?{...eligible.get(key),holdOver:over,pendingSkips:pending?.length||0}:eligible.get(key);
+ });
 }
 export function fillRotation(rows,context){
  const result=rows.map(r=>({...r}));

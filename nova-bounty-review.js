@@ -1,17 +1,18 @@
+import {inScoreService} from './score-service.mjs?v=1';
 import {coverage,checkScoreOrder} from './score-coverage.mjs?v=scan-1';
 import {preparePenaltyTab} from './player-penalties.mjs?v=3';
 import {createStormPanel} from './player-pvp-loader.mjs?v=1';
 import {startDirectoryRead,prepareDuelHeader,discardDuelHeader,startDuelHeader,clearDirectoryCache,readDirectory,directoryRequest,mondayOf,playerViewKey,readPreferences} from './hub-directory-data.mjs?v=1';
-import {createVsHistoryState} from './vs-history-loading.mjs?v=roster-flag-1';
-import {renderPlayerVs} from './player-vs-dashboard.mjs?v=1';
+import {createVsHistoryState} from './vs-history-loading.mjs?v=service-1';
+import {renderPlayerVs} from './player-vs-dashboard.mjs?v=service-1';
 import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=3';
 import {rosterIdentity,rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=2';
 import {profileStatsFromPassport} from './passport-edit-core.mjs?v=zh-1';
-import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview} from './donations-performance.mjs?v=1';
+import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview} from './donations-performance.mjs?v=service-1';
 import {recordIcon,recordMetrics,refineRecordOverview,canLeaveRecord} from './player-record-ui.mjs?v=1';
 import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {openPlayerScoreEditor,openDailyTotalEditor} from './vs-score-editor.mjs?v=donations-daily-1';
-import {VS_DAILY_MINIMUM} from './vs-performance.mjs?v=donations-1';
+import {VS_DAILY_MINIMUM} from './vs-performance.mjs?v=service-1';
 import {visibleReviewRows,reviewOverview,acceptReviewedReading} from './score-review-core.mjs?v=auto-scores-1';
 import {createScoreEvidenceDeck} from './score-review-evidence.mjs?v=continuous-2';
 import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore,assessRosterMatch} from './vs-auto-match.mjs?v=auto-scores-1';
@@ -38,7 +39,7 @@ import {loadTiers,tierOf,powerOf} from './season-events-core.js?v=20260930';
 import {allianceGroup,allianceGroups,correctAlliance} from './nova-review-alliances.js?v=set-20260929';
 const loadStormHistory=async(...args)=>(await import('./storm-profile.js?v=portal-i18n-1')).loadStormHistory(...args);
 const loadTrainHistory=async(...args)=>(await import('./train-history.js?v=portal-theme-1')).loadTrainHistory(...args);
-const renderReports=async(...args)=>(await import('./player-reports.js?v=away-dropdowns-20261206')).renderReports(...args);
+const renderReports=async(...args)=>(await import('./player-reports.js?v=service-1')).renderReports(...args);
 import {user} from './live-session.js?v=shared-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 import {createLeaderboardOcr,mergeNativeNameReadings} from './nova-bounty-ocr.js?v=native-names-1';
@@ -498,7 +499,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null){
  if(key==='season'){const panel=el('section');body.append(panel);renderSeasonHistory(panel,call,profile.key,profile.power);return;}
  if(key==='contributions'){const panel=el('section');body.append(panel);renderPlayerContributions(panel,call,profile.key);return;}
  if(key==='trains'){const panel=el('section');body.append(panel);loadTrainHistory(panel,call,profile.key);return;}
- if(key==='reports'){const panel=el('section');body.append(panel);renderReports(panel,{...full,key:profile.key});return;}
+ if(key==='reports'){const panel=el('section');body.append(panel);renderReports(panel,{...full,key:profile.key,scoreService:full.scoreService||profile.scoreService});return;}
  if(key==='ranking'||key==='penalties'){
   const panel=el('section');body.append(panel);
   if(key==='ranking')penalties.ranking(panel);else penalties.mount(panel);return;
@@ -514,7 +515,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null){
    if(body.isConnected&&body.dataset.section===key)return renderMeteoriteHistory(body,call,profile.key);
   }).catch(()=>{if(body.dataset.section===key)empty('Meteorite','Try Again');});return;
  }
- if(key==='vs'){renderPlayerVs(body,full);return;}
+ if(key==='vs'){renderPlayerVs(body,{...full,scoreService:full.scoreService||profile.scoreService});return;}
  if(key==='server_plans'){drawServerPlans(body,profile,full);return;}
  if(key==='hr'){drawPlayerHR(body,profile,full);return;}
  if(key==='bounties'){drawPlayerBounties(body,full);return;}
@@ -546,6 +547,7 @@ window.addEventListener('nova-vs-prepare',()=>{
  if(!renderedDuel||Date.now()-renderedDuel.opened>=30000)prepareDuelHeader(call,rosterWeek);
  void startDirectoryRead(call,'vs',user,rosterWeek).catch(()=>{});
 });
+import {isHoldOver} from './train-rotation.mjs?v=hold-1';
 function drawDuelStrategy(results,week,header){
  const box=el('section');box.className='duel-strategy';box.setAttribute('aria-label','Weekly Alliance Duel strategy');box.append(el('span','Loading weekly strategy…'));results.append(box);
  let strategy;
@@ -554,10 +556,13 @@ function drawDuelStrategy(results,week,header){
  const weekLabel=new Date(week+'T00:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
  const render=()=>{
   box.replaceChildren();box.dataset.mode=strategy.mode;
+  header.holdMode=strategy.mode;
+  header.updateOver?.();
   const top=el('div'),identity=el('div'),pennant=el('div'),title=el('div'),badge=el('strong',labels[strategy.mode]),copy=el('span',descriptions[strategy.mode]),actions=el('div'),edit=el('button',strategy.mode==='unset'?'Set strategy':'Change');
   top.className='strategy-strip';identity.className='strategy-identity';pennant.className='strategy-pennant';badge.className='strategy-badge';copy.className='strategy-description';actions.className='strategy-actions';
   const flag=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');flag.setAttribute('viewBox','0 0 24 24');flag.setAttribute('aria-hidden','true');path.setAttribute('d','M4 22V3m0 0c4-4 8 4 12 0v10c-4 4-8-4-12 0');flag.append(path);
   title.append(el('span','WEEKLY PLAN'),badge);pennant.append(flag,title);identity.append(pennant,copy);edit.type='button';edit.setAttribute('aria-label','Change weekly strategy');edit.onclick=editStrategy;actions.append(edit);top.append(identity,actions);box.append(top);
+  if(strategy.mode==='hold'&&week>='2026-12-14')box.append(el('p','On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.'));
   if(strategy.note){const note=el('p',strategy.note);note.className='strategy-leadership-note';box.append(note);}
  };
  const editStrategy=()=>{
@@ -608,7 +613,7 @@ function drawWeeklyDonations(allPlayers,players,results,prefs){
  for(const player of players){const stats=donationWeekPerformance(player,rosterWeek),row=el('tr'),name=el('td'),score=el('td'),status=el('td');
  name.append(rosterIdentity(player,{onOpen:()=>showDirectoryProfile(player,'donations')}));
  const edit=el('button',stats.recorded?formatScore(stats.total):'Add total');edit.type='button';edit.className='vs-score-cell-button';edit.setAttribute('aria-label','Edit weekly donations for '+player.name);edit.onclick=()=>openPlayerScoreEditor({call,player,date:rosterWeek,alliance:'NvSP',server:'1616',metric:'donations',period:'week',onSaved:refreshEditedVsScores});score.append(edit);score.className=stats.status==='met'?'score-good':stats.status==='below'?'score-low':'score-missing';
- const badge=el('span',stats.status==='met'?'Target met':stats.status==='below'?'Below weekly target':'Not recorded');badge.className='donation-status';badge.dataset.status=stats.status;status.append(badge);
+ const badge=el('span',stats.status==='excused'?'Partial week · Excused':stats.status==='met'?'Target met':stats.status==='below'?'Below weekly target':'Not recorded');badge.className='donation-status';badge.dataset.status=stats.status;status.append(badge);
  row.append(name,el('td',player.allianceRank||'—'),score,status);tbody.append(row);}
  table.append(tbody);finishRosterTable(table,players,results,prefs,[]);results.querySelector('.score-table-scroll').setAttribute('aria-label','Weekly alliance donations');
 }
@@ -638,7 +643,8 @@ function drawRoster(players,results,performanceHistory={ready:true}){
  players=allPlayers.filter(p=>rosterMatches(p,prefs.filter)&&(!(duelOnly||donationsOnly)||matchesScoreSearch(p,recordsQuery)));
  if(donationsOnly){drawWeeklyDonations(allPlayers,players,results,prefs);return;}
  if(duelOnly){const ownPanel=el('div');comparisonView=mountVsComparison(results,{ownPlayers:allPlayers,ownPanel,week:rosterWeek,query:recordsQuery,activeView:vsRosterView,onRosterPaint:()=>movementView?.paint(),onSelect:view=>{vsRosterView=view;},onStatus:text=>{performanceHistory.status=text;$('directory-status').textContent=text;},onOpenPlayer:profile=>showDirectoryProfile(profile,'vs'),call,onOpenScore:(player,date)=>editVsPlayerScore(player,date,player.alliance,player.server),onEditTotal:args=>openDailyTotalEditor({call,...args,onSaved:refreshEditedVsScores})});results=ownPanel;}
- const flagUpdates=[];
+ const flagUpdates=[],overUpdates=[];
+ if(duelOnly)performanceHistory.header.updateOver=()=>{for(const update of overUpdates)update();};
  const warning=el('div');warning.className='vs-rank-history-warning';warning.setAttribute('role','status');results.append(warning);
  performanceHistory.update=()=>{
   warning.replaceChildren();warning.hidden=performanceHistory.ready;
@@ -651,7 +657,29 @@ function drawRoster(players,results,performanceHistory={ready:true}){
  for(const profile of players){const row=el('tr'),name=el('td'),open=rosterIdentity(profile,{weeklyRank:weeklyRanks.get(profile),onOpen:()=>showDirectoryProfile(profile,donationsOnly?'donations':'vs')});name.append(open);const rankSlot=el('span');name.append(rankSlot);const updateFlag=()=>{
    const flag=performanceHistory.flagFor(document,profile);
    rankSlot.replaceChildren(...(flag?[flag]:[]));
-  };flagUpdates.push(updateFlag);updateFlag();const membershipChanges=membershipLabels(profile.membershipEvents,rosterWeek);for(const text of membershipChanges){const change=el('small',text);change.className='membership-change';change.style.display='block';name.append(change);}if(duelOnly&&!membershipChanges.length&&!['nvsp','novasapphire','nvspnovasapphire'].includes(String(profile.alliance||'').toLowerCase().replace(/[^a-z0-9]/g,''))){const membership=el('small',`Now ${profile.alliance||'tagless'} · Retained for this VS week`);membership.style.display='block';name.append(membership);}row.append(name,el('td',profile.allianceRank||'—'),hardSaveCell(profile),exitCell(profile));const summary=profile.daily?.[rosterMetric];let total=0,confirmed=0;for(let i=0;i<count;i++){const d=new Date(rosterWeek+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const key=d.toISOString().slice(0,10),score=summary?.days?.[key],cell=el('td');if(score===undefined||score===null){cell.textContent='—';cell.className='score-missing';cell.title='Not confirmed';}else{const n=Number(score);total+=n;confirmed++;cell.textContent=formatScore(n);cell.className=n>=minimum?'score-good':'score-low';cell.title=n>=minimum?'At or above daily target':'Below daily target';}const edit=el('button',cell.textContent);edit.type='button';edit.className='vs-score-cell-button';edit.setAttribute('aria-label','Edit '+profile.name+' score for '+key);edit.onclick=()=>editVsPlayerScore(profile,key);cell.replaceChildren(edit);if(duelOnly)markMovementCell(cell,profile,'NvSP',key);row.append(cell);}const weekly=summary?.weeklyTotal,hasWeekly=weekly!==undefined&&weekly!==null,shownTotal=hasWeekly?Number(weekly):total;const totalCell=el('td',hasWeekly||confirmed?formatScore(shownTotal):'—');totalCell.className='weekly-score '+(hasWeekly||confirmed===count?(shownTotal>=minimum*count?'score-good':'score-low'):'score-missing');totalCell.title=hasWeekly?'Confirmed weekly score · Weekly target '+formatScore(minimum*count):`${confirmed}/${count} days confirmed · Weekly target ${formatScore(minimum*count)}`;if(hasWeekly)totalCell.append(el('small','Confirmed weekly'));else if(confirmed<count&&confirmed)totalCell.append(el('small',`Partial · ${confirmed}/${count} days`));row.append(totalCell);tbody.append(row);}table.append(tbody);finishRosterTable(table,players,results,prefs);if(duelOnly){
+  };flagUpdates.push(updateFlag);updateFlag();const membershipChanges=membershipLabels(profile.membershipEvents,rosterWeek);for(const text of membershipChanges){const change=el('small',text);change.className='membership-change';change.style.display='block';name.append(change);}if(duelOnly&&!membershipChanges.length&&!['nvsp','novasapphire','nvspnovasapphire'].includes(String(profile.alliance||'').toLowerCase().replace(/[^a-z0-9]/g,''))){const membership=el('small',`Now ${profile.alliance||'tagless'} · Retained for this VS week`);membership.style.display='block';name.append(membership);}row.append(name,el('td',profile.allianceRank||'—'),hardSaveCell(profile),exitCell(profile));const summary=profile.daily?.[rosterMetric];let total=0,confirmed=0;for(let i=0;i<count;i++){const d=new Date(rosterWeek+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const key=d.toISOString().slice(0,10),score=summary?.days?.[key],cell=el('td');if(score===undefined||score===null){cell.textContent='—';cell.className='score-missing';cell.title='Not confirmed';}else{const n=Number(score);total+=n;confirmed++;cell.textContent=formatScore(n);cell.className=n>=minimum?'score-good':'score-low';cell.title=n>=minimum?'At or above daily target':'Below daily target';}const edit=el('button',cell.textContent);edit.type='button';edit.className='vs-score-cell-button';edit.setAttribute('aria-label','Edit '+profile.name+' score for '+key);edit.onclick=()=>editVsPlayerScore(profile,key);cell.replaceChildren(edit);
+ if(duelOnly){
+  markMovementCell(cell,profile,'NvSP',key);
+  if(!inScoreService(profile,key,{score})){
+   cell.classList.remove('score-good','score-low');cell.classList.add('score-missing');
+   edit.append(' · ',el('small','Excused'));cell.title='Excused';
+  }else if(i<4&&Number(score)>0){
+   const badge=el('span','OVER');badge.className='vs-over-badge';badge.translate=false;
+   const update=()=>{
+    const over=isHoldOver(performanceHistory.header.holdMode,performanceHistory.week,i,score);
+    cell.classList.toggle('vs-over-cell',over);
+    cell.classList.toggle('score-good',!over&&Number(score)>=minimum);
+    if(over){edit.append(badge);edit.setAttribute('aria-label','OVER · '+profile.name+' · '+key+' · '+formatScore(Number(score)));}
+    else{badge.remove();edit.setAttribute('aria-label','Edit '+profile.name+' score for '+key);}
+   };
+   overUpdates.push(update);update();
+  }
+ }
+ row.append(cell);}const weekly=summary?.weeklyTotal,hasWeekly=weekly!==undefined&&weekly!==null,shownTotal=hasWeekly?Number(weekly):total;const totalCell=el('td',hasWeekly||confirmed?formatScore(shownTotal):'—');totalCell.className='weekly-score '+(hasWeekly||confirmed===count?(shownTotal>=minimum*count?'score-good':'score-low'):'score-missing');totalCell.title=hasWeekly?'Confirmed weekly score · Weekly target '+formatScore(minimum*count):`${confirmed}/${count} days confirmed · Weekly target ${formatScore(minimum*count)}`;if(hasWeekly)totalCell.append(el('small','Confirmed weekly'));else if(confirmed<count&&confirmed)totalCell.append(el('small',`Partial · ${confirmed}/${count} days`));if(!inScoreService(profile,rosterWeek,{days:6})){
+  totalCell.className='weekly-score score-missing';totalCell.title='Partial week · Excused';
+  totalCell.append(el('small','Partial week · Excused'));
+ }
+ row.append(totalCell);tbody.append(row);}table.append(tbody);finishRosterTable(table,players,results,prefs);if(duelOnly){
   movementView=mountVsMembership(context,{scopeRoot:movementRoot,week:rosterWeek,call,ownPlayers:allPlayers,onOpenPlayer:p=>showDirectoryProfile(p,'vs')});
   // Either request can finish first. Connect the roster once, then forward edits.
   const header=performanceHistory.header;

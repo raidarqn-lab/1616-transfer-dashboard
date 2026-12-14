@@ -1309,7 +1309,7 @@
   "Exclude duplicate / pinned row": "排除重复/置顶行",
   "Excluded": "已排除",
   "Excluded row": "排除行",
-  "Excused": "已获准",
+  "Excused": "豁免",
   "Existing Member": "现有成员",
   "Existing NvSP members outside this roster": "名单之外的现有 NvSP 成员",
   "Existing accounts": "现有账户",
@@ -5226,5 +5226,12 @@
   "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "周末管理层轮值不受冷却限制，也不会触发冷却。同一周仍可获得工作日奖励。",
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "工作日奖励间隔 ⟦0⟧ 天，每人每周最多一次。",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "工作日奖励间隔可设为 0–365 天。周末管理层轮值除外。",
-  "Weekday Awards cooldown in days": "工作日奖励冷却天数"
+  "Weekday Awards cooldown in days": "工作日奖励冷却天数",
+  "On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.": "节省周的周一至周四，任一天 VS 积分超过 1400 万就会移至 06:00 队尾，每周仅一次。若当周已有排班，则保留本次并跳过下一次常规轮值。",
+  "Keep this week’s booking. Skip the next regular turn.": "保留本周排班，跳过下一次常规轮值。",
+  "Skip next turn": "跳过下次轮值",
+  "Check this turn and reassign it to the next member in the queue.": "请核对并改派给下一位排队成员。",
+  "Partial week · Excused": "未满一周 · 豁免",
+  "Moved to the back": "已移至队尾",
+  "VS Hold · Rotation history": "VS 节省周 · 轮值记录"
 }

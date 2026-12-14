@@ -64,3 +64,11 @@ test('adding the month preserves previous-week evidence without changing the dis
  const result=vsWeekPerformance(recent[0],'2026-12-07',7200000,'2026-12-08');
  assert.equal(result.needsRankReview,true);assert.equal(result.recentEntries.length,3);assert.deepEqual(recent[0].daily,p.daily);
 });
+
+test('excuse pre-join and midweek arrival zeros, including gaps before rejoining',()=>{
+ const days={'2026-12-14':0,'2026-12-15':0,'2026-12-16':0,'2026-12-17':0,'2026-12-18':0};
+ const p=player(days,{scoreService:[{start:null,end:'2026-12-14'},{start:'2026-12-16',end:null}]});
+ const result=vsWeekPerformance(p,'2026-12-14',7200000,'2026-12-17');
+ assert.deepEqual(result.triggerDays,['2026-12-17']);assert.equal(result.needsRankReview,false);
+ assert.equal(result.recorded,1);assert.equal(vsWeekPerformance(p,'2026-12-14',7200000,'2026-12-18').needsRankReview,true);
+});

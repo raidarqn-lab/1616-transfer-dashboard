@@ -1,3 +1,4 @@
+import {inScoreService} from './score-service.mjs?v=1';
 const DAY=86400000;
 export const DAILY_TARGET=7200000;
 const days=['Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -11,7 +12,7 @@ const exact=value=>value===null?'Not recorded':Math.round(value).toLocaleString(
 const compact=value=>value===null?'—':value>=1e6?(value/1e6).toLocaleString('en-US',{maximumFractionDigits:2})+'M':exact(value);
 // The profile API returns current records newest first. Deduplicate each period
 // before calculating: a weekly total must never be added to its daily scores.
-export function buildVsWeeks(activity=[]){
+export function buildVsWeeks(activity=[],player={}){
  const periods=new Map(),weeks=new Map();
  for(const item of activity){if(item.metric!=='vs'||!['day','week'].includes(item.period)||!validDate(item.date))continue;
   if(item.period==='day'&&new Date(item.date+'T00:00:00Z').getUTCDay()===0)continue;
@@ -22,12 +23,13 @@ export function buildVsWeeks(activity=[]){
   const week=weeks.get(start);if(record.period==='week')week.weekly=record;else Object.assign(week.days[Math.round((Date.parse(record.date)-Date.parse(start))/DAY)],{score:record.score,record});
  }
  return [...weeks.values()].sort((a,b)=>b.start.localeCompare(a.start)).map(week=>{
+  for(const day of week.days)day.excused=!inScoreService(player,day.date,{score:day.score});
   const recorded=week.days.filter(d=>d.score!==null),dailyTotal=recorded.reduce((sum,d)=>sum+d.score,0),reported=week.weekly?.score??null;
-  return {...week,recorded:recorded.length,dailyTotal:recorded.length?dailyTotal:null,total:reported??(recorded.length?dailyTotal:null),complete:reported!==null||recorded.length===6,totalSource:reported!==null?'reported':recorded.length===6?'daily':'partial',below:recorded.filter(d=>d.score<DAILY_TARGET).length};
+  return {...week,recorded:recorded.length,dailyTotal:recorded.length?dailyTotal:null,total:reported??(recorded.length?dailyTotal:null),complete:reported!==null||recorded.length===6,totalSource:reported!==null?'reported':recorded.length===6?'daily':'partial',partialService:!inScoreService(player,week.start,{days:6}),below:recorded.filter(d=>!d.excused&&d.score<DAILY_TARGET).length};
  });
 }
 export function summarizeVsWeeks(weeks){
- const daily=weeks.flatMap(w=>w.days).filter(d=>d.score!==null),complete=weeks.filter(w=>w.complete&&w.total!==null),met=daily.filter(d=>d.score>=DAILY_TARGET).length;
+ const daily=weeks.flatMap(w=>w.days).filter(d=>!d.excused&&d.score!==null),complete=weeks.filter(w=>!w.partialService&&w.complete&&w.total!==null),met=daily.filter(d=>d.score>=DAILY_TARGET).length;
  return {days:daily.length,average:daily.length?daily.reduce((sum,d)=>sum+d.score,0)/daily.length:null,best:daily.length?Math.max(...daily.map(d=>d.score)):null,met,rate:daily.length?Math.round(met/daily.length*100):null,weeklyAverage:complete.length?complete.reduce((sum,w)=>sum+w.total,0)/complete.length:null,completeWeeks:complete.length};
 }
 export function filterVsWeeks(weeks,{range='all',query='',status='all',today=new Date().toISOString().slice(0,10)}={}){
@@ -40,7 +42,7 @@ export function filterVsWeeks(weeks,{range='all',query='',status='all',today=new
 }
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node;};
 export function renderPlayerVs(root,full,{today=new Date().toISOString().slice(0,10)}={}){
- const weeks=buildVsWeeks(full.activity),shell=el('section',null,'player-vs-dashboard');shell.setAttribute('aria-label','Alliance Duel performance');root.append(shell);
+ const weeks=buildVsWeeks(full.activity,full),shell=el('section',null,'player-vs-dashboard');shell.setAttribute('aria-label','Alliance Duel performance');root.append(shell);
  const intro=el('div',null,'pvs-intro');intro.append(el('p','PERFORMANCE HISTORY','pvs-eyebrow'),el('p','Daily scores, weekly totals and consistency in one view.'));shell.append(intro);
  const tools=el('div',null,'pvs-tools'),search=el('input'),range=el('select'),status=el('select');search.type='search';search.placeholder='Search date, theme or source…';search.setAttribute('aria-label','Search VS history');
  const select=(input,label,options)=>{input.setAttribute('aria-label',label);for(const [value,text] of options){const option=el('option',text);option.value=value;input.append(option);}const wrap=el('label',label);wrap.append(input);return wrap;};
@@ -52,7 +54,7 @@ export function renderPlayerVs(root,full,{today=new Date().toISOString().slice(0
   const record=day?.record||week.weekly,value=day?day.score:week.total;panel.replaceChildren();panel.hidden=false;
   const top=el('div',null,'pvs-panel-heading'),title=el('h3',day?day.theme+' · '+dateLabel(day.date):'Week of '+dateLabel(week.start)),close=el('button','Close details');close.type='button';close.onclick=()=>{panel.hidden=true;opener.focus();};top.append(title,close);panel.append(top);
   const facts=el('dl');for(const [label,valueText] of [['Score',exact(value)],['Period',day?'Daily score':week.totalSource==='reported'?'Reported weekly total':week.complete?'Total of six daily scores':'Partial total · '+week.recorded+'/6 days'],['Source',record?.bounty||(day?'Not recorded':'Calculated from recorded daily scores')]]){const pair=el('div');pair.append(el('dt',label),el('dd',valueText));facts.append(pair);}panel.append(facts);
-  if(day)panel.append(el('p',day.score>=DAILY_TARGET?'Meets the 7.2M daily target.':day.score===null?'No recorded score for this day.':'Below the 7.2M daily target.'));
+  if(day)panel.append(el('p',day.excused?'Excused':day.score>=DAILY_TARGET?'Meets the 7.2M daily target.':day.score===null?'No recorded score for this day.':'Below the 7.2M daily target.'));
   const evidence=(full.bounties||[]).find(b=>record&&b.bounty===record.bounty&&b.gameDate===record.date);if(evidence){panel.append(el('p',[evidence.state?('Review: '+evidence.state):'',evidence.fileCount!=null?(evidence.fileCount+' screenshots'):'',evidence.reviewedAt?('Reviewed '+new Date(evidence.reviewedAt).toLocaleString()):''].filter(Boolean).join(' · ')));if(evidence.reviewNote)panel.append(el('p',evidence.reviewNote));}
   panel.focus();
  };
@@ -65,7 +67,7 @@ export function renderPlayerVs(root,full,{today=new Date().toISOString().slice(0
   for(const week of filtered.slice(0,visible)){
    const card=el('article',null,'pvs-week'),top=el('div',null,'pvs-week-heading'),label=el('div'),total=el('button',null,'pvs-week-total');label.append(el('h4',dateLabel(week.start)+' – '+dateLabel(shift(week.start,5)).replace(/, \d{4}$/,'')),el('span',week.recorded+'/6 daily scores'+(week.below?' · '+week.below+' below target':''),'pvs-coverage'));
    total.type='button';total.append(el('strong',compact(week.total)),el('small',week.totalSource==='reported'?'Reported weekly total':week.complete?'Complete daily total':'Partial total'));total.setAttribute('aria-label','View total for week of '+dateLabel(week.start)+': '+exact(week.total));total.onclick=()=>recordDetails(week,null,total);top.append(label,total);card.append(top);
-   const grid=el('div',null,'pvs-day-grid');for(const day of week.days){const recorded=day.score!==null,cell=el(recorded?'button':'div',null,'pvs-day');cell.dataset.state=recorded?(day.score>=DAILY_TARGET?'met':'below'):'missing';const description=recorded?(day.score>=DAILY_TARGET?'Target met':'Below target'):(day.date>today?'Upcoming':'Not recorded');cell.append(el('span',day.label),el('strong',recorded?compact(day.score):'—'),el('small',description));cell.title=day.theme+' · '+dateLabel(day.date)+' · '+exact(day.score);if(recorded){cell.type='button';cell.setAttribute('aria-label',day.label+' '+dateLabel(day.date)+': '+exact(day.score)+' points · '+description);cell.onclick=()=>recordDetails(week,day,cell);}grid.append(cell);}card.append(grid);list.append(card);
+   const grid=el('div',null,'pvs-day-grid');for(const day of week.days){const recorded=day.score!==null,cell=el(recorded?'button':'div',null,'pvs-day');cell.dataset.state=day.excused?'missing':recorded?(day.score>=DAILY_TARGET?'met':'below'):'missing';const description=day.excused?'Excused':recorded?(day.score>=DAILY_TARGET?'Target met':'Below target'):(day.date>today?'Upcoming':'Not recorded');cell.append(el('span',day.label),el('strong',recorded?compact(day.score):'—'),el('small',description));cell.title=day.theme+' · '+dateLabel(day.date)+' · '+exact(day.score);if(recorded){cell.type='button';cell.setAttribute('aria-label',day.label+' '+dateLabel(day.date)+': '+exact(day.score)+' points · '+description);cell.onclick=()=>recordDetails(week,day,cell);}grid.append(cell);}card.append(grid);list.append(card);
   }
   more.hidden=filtered.length<=visible;more.textContent='Show more weeks ('+Math.max(0,filtered.length-visible)+' remaining)';
  }
