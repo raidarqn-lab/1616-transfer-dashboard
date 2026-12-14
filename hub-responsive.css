@@ -206,7 +206,12 @@ html[dir=rtl] .hub-page [data-list-pending]::after{scale:-1 1}
 html[dir=rtl] #hub-panel[aria-expanded=false] .rail-symbol{transform:none}
 @media(max-width:620px){
  #hub-topbar .rail-symbol{display:none}
- #hub-topbar .menu-symbol{display:block}
+ #hub-topbar .menu-symbol{display:block;width:22px;height:22px;stroke-width:2.3}
+ #hub-topbar button#hub-panel[aria-expanded=false]{
+  background:var(--portal-primary);color:var(--portal-on-primary);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--portal-primary) 15%,transparent),
+             0 0 10px color-mix(in srgb,var(--portal-primary) 38%,transparent);
+ }
 }
 #hub-topbar #hub-search{
  justify-content:start;padding-inline:12px 8px;max-width:420px;gap:9px;
