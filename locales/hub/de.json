@@ -5286,5 +5286,21 @@
   "Swapped! Try Undo or continue.": "Getauscht! Rückgängig machen oder weiter.",
   "Drag Sage to Ivy or tap Ivy. Times below names now follow Sage’s time zone.": "Ziehe Sage auf Ivy oder tippe auf Ivy. Unter den Namen steht die Ortszeit von Sage.",
   "Tap Sage to start. The column headings use server time.": "Tippe auf Sage. Die Spalten zeigen die Serverzeit.",
-  "Continue": "Weiter"
+  "Continue": "Weiter",
+  "Discord": "Discord",
+  "Discord username": "Discord-Benutzername",
+  "Dig alerts": "Grabungsalarme",
+  "One @dig group for regular digs and drone digs.": "Eine @dig-Gruppe für normale und Drohnengrabungen.",
+  "Only change this when the member asks. Changes are logged.": "Nur auf Wunsch des Mitglieds ändern. Änderungen werden protokolliert.",
+  "Request saved. The member must verify Discord in Passport under My Details → Dig alerts.": "Anfrage gespeichert. Das Mitglied muss Discord unter Pass → Meine Angaben → Grabungsalarme bestätigen.",
+  "Discord setup is pending.": "Discord-Einrichtung steht aus.",
+  "Syncing with Discord…": "Abgleich mit Discord…",
+  "Dig alerts are on.": "Grabungsalarme sind aktiv.",
+  "Dig alerts are off.": "Grabungsalarme sind aus.",
+  "Only Sapphire leadership can view Discord details.": "Nur die Sapphire-Leitung kann Discord-Daten sehen.",
+  "The preference changed. Reload before editing.": "Die Einstellung wurde geändert. Bitte vor der Bearbeitung neu laden.",
+  "Could not load or save Discord details.": "Discord-Daten konnten nicht geladen oder gespeichert werden.",
+  "Dig activity": "Grabungsaktivität",
+  "No dig alerts sent yet.": "Noch keine Alarme gesendet.",
+  "Last five alerts in your local time": "Letzte fünf Alarme in deiner Ortszeit"
 }

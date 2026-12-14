@@ -17130,5 +17130,53 @@
   ],
   "Continue": [
     "train-departures.mjs"
+  ],
+  "Discord": [
+    "nova-bounty-review.js"
+  ],
+  "Discord username": [
+    "player-discord.mjs"
+  ],
+  "Dig alerts": [
+    "player-discord.mjs"
+  ],
+  "One @dig group for regular digs and drone digs.": [
+    "player-discord.mjs"
+  ],
+  "Only change this when the member asks. Changes are logged.": [
+    "player-discord.mjs"
+  ],
+  "Request saved. The member must verify Discord in Passport under My Details → Dig alerts.": [
+    "player-discord.mjs"
+  ],
+  "Discord setup is pending.": [
+    "player-discord.mjs"
+  ],
+  "Syncing with Discord…": [
+    "player-discord.mjs"
+  ],
+  "Dig alerts are on.": [
+    "player-discord.mjs"
+  ],
+  "Dig alerts are off.": [
+    "player-discord.mjs"
+  ],
+  "Only Sapphire leadership can view Discord details.": [
+    "player-discord.mjs"
+  ],
+  "The preference changed. Reload before editing.": [
+    "player-discord.mjs"
+  ],
+  "Could not load or save Discord details.": [
+    "player-discord.mjs"
+  ],
+  "Dig activity": [
+    "player-discord.mjs"
+  ],
+  "No dig alerts sent yet.": [
+    "player-discord.mjs"
+  ],
+  "Last five alerts in your local time": [
+    "player-discord.mjs"
   ]
 }

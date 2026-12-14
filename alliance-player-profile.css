@@ -131,3 +131,16 @@ body.hub-page #directory-profile .report-exports button:first-child {background:
   body.hub-page #directory-profile .player-body {padding: 12px; overflow-x: auto;}
   body.hub-page #directory-profile .player-info-grid {grid-template-columns: 1fr;}
 }
+
+#directory-profile .player-discord{max-width:620px}
+#directory-profile .player-discord section{border:1px solid var(--player-line);background:var(--player-panel);padding:16px;border-radius:14px}
+#directory-profile .player-discord bdi{display:block;overflow-wrap:anywhere;color:var(--player-cyan);font-size:18px;font-weight:700;margin-block:4px 16px}
+#directory-profile .player-discord .pd-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--player-line);padding-block:16px 8px}
+#directory-profile .player-discord p{font-size:14px;line-height:1.45;margin:6px 0}
+#directory-profile .player-discord button{min-height:44px;border-radius:12px;padding:8px 14px}
+#directory-profile .player-discord [role=switch]{display:flex;align-items:center;gap:8px;justify-content:center;min-width:82px;color:var(--player-text);background:var(--player-raised);border:1px solid var(--player-line)}
+#directory-profile .player-discord [role=switch]::before{content:'';height:12px;width:12px;border:2px solid currentColor;border-radius:50%}
+#directory-profile .player-discord [aria-checked=true]{background:var(--portal-primary);color:var(--portal-on-primary)}
+#directory-profile .player-discord [aria-checked=true]::before{background:currentColor}
+#directory-profile .player-discord [role=status]{color:var(--player-cyan);padding:10px 4px;font-weight:600}
+#directory-profile .player-discord a{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--player-line);color:var(--player-cyan);font-size:14px;font-variant-numeric:tabular-nums}

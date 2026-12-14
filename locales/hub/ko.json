@@ -5286,5 +5286,21 @@
   "Swapped! Try Undo or continue.": "교환했습니다. 되돌리거나 계속하세요.",
   "Drag Sage to Ivy or tap Ivy. Times below names now follow Sage’s time zone.": "Sage를 Ivy로 끌거나 Ivy를 누르세요. 이름 아래는 Sage의 현지 시간입니다.",
   "Tap Sage to start. The column headings use server time.": "Sage를 누르세요. 열 제목은 서버 시간입니다.",
-  "Continue": "계속"
+  "Continue": "계속",
+  "Discord": "Discord",
+  "Discord username": "Discord 사용자 이름",
+  "Dig alerts": "발굴 알림",
+  "One @dig group for regular digs and drone digs.": "일반 발굴과 드론 발굴에 같은 @dig 그룹을 사용합니다.",
+  "Only change this when the member asks. Changes are logged.": "멤버가 요청할 때만 변경하세요. 변경 사항이 기록됩니다.",
+  "Request saved. The member must verify Discord in Passport under My Details → Dig alerts.": "요청을 저장했습니다. 멤버가 여권 → 내 정보 → 발굴 알림에서 Discord를 인증해야 합니다.",
+  "Discord setup is pending.": "Discord 설정 대기 중입니다.",
+  "Syncing with Discord…": "Discord 동기화 중…",
+  "Dig alerts are on.": "발굴 알림이 켜졌습니다.",
+  "Dig alerts are off.": "발굴 알림이 꺼졌습니다.",
+  "Only Sapphire leadership can view Discord details.": "Sapphire 지도부만 Discord 정보를 볼 수 있습니다.",
+  "The preference changed. Reload before editing.": "설정이 바뀌었습니다. 편집 전 새로고침하세요.",
+  "Could not load or save Discord details.": "Discord 정보를 불러오거나 저장하지 못했습니다.",
+  "Dig activity": "발굴 활동",
+  "No dig alerts sent yet.": "아직 보낸 알림이 없습니다.",
+  "Last five alerts in your local time": "최근 알림 5개, 현지 시간 기준"
 }
