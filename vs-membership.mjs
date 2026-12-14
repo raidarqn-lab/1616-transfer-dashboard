@@ -1,3 +1,4 @@
+import {nvspVsRoster} from './vs-week-roster.mjs?v=1';
 import {opponentSnapshotUrl} from './vs-opponents.mjs?v=roster-photos-2';
 const normalized=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const same=(a,b)=>normalized(a)===normalized(b)||(normalized(b)==='nvsp'&&['novasapphire','nvspnovasapphire'].includes(normalized(a)));
@@ -23,7 +24,7 @@ export function detectAllianceMoves(players,snapshot,team,server,notes=[],now=Da
   return missing?[{uid,key,destination:null,destinationServer:null}]:[];
  });
 }
-export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPlayer}){
+export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPlayer,initialMoves,onOwnRoster}){
  const doc=root.ownerDocument,node=(tag,text)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
  const panel=node('section');panel.className='vs-movement-panel';panel.setAttribute('aria-label','Alliance moves and leader follow-up');
  const heading=node('div'),title=node('strong','Alliance moves'),check=node('button','Check alliance moves');check.type='button';heading.append(title,check);
@@ -31,8 +32,16 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
  const teams=new Map(),checking=new Set();
  const current=team=>panel.isConnected&&teams.get(team.tag)===team;
  const request=(team,extra={})=>call({action:'hub-content-list',kind:'vs-membership',week,alliance:team.tag,server:team.server,...extra});
+ let roster;
  function paint(){
-  if(!panel.isConnected)return;
+  const home=teams.get('NvSP');
+  if(!panel.isConnected||!home?.loaded)return;
+  const next=nvspVsRoster(ownPlayers,week,home.notes);
+  if(!roster||roster.length!==next.length||next.some((p,i)=>p!==roster[i])){
+   roster=next;
+   onOwnRoster?.(roster);
+  }
+  const included=new Set(roster.map(p=>p.key));
   const byTeam=new Map([...teams].map(([tag,team])=>[tag,new Map(team.notes.map(note=>[note.uid,note]))]));
   for(const cell of scopeRoot.querySelectorAll('[data-vs-move-uid]')){
    const {vsMoveTeam:tag,vsMoveUid:uid,vsMoveDay:day}=cell.dataset;
@@ -44,19 +53,22 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
    count++;const latest=note.events.at(-1),needsReview=!latest?.confirmed||!latest?.destination;if(needsReview)pending++;
    const row=node('div');row.className='vs-movement-item';const identity=node('button',note.name);identity.type='button';identity.onclick=()=>onOpenPlayer?.(team.players.find(p=>String(p.sourceUid||p.uid)===note.uid)||{key:note.key,name:note.name});
    const detail=node('span',movementLabel(latest,team.tag)+' · '+(latest.confirmed?'From '+latest.date:'First observed '+latest.observedOn+' · confirm move date'));
+   if(team===home&&!included.has(note.key)&&ownPlayers.some(p=>p.key===note.key)){
+    detail.append(node('br'),node('strong','Excluded from this VS week'));
+   }
    const review=node('button',needsReview?'Review move':'Edit move');review.type='button';review.onclick=()=>edit(team,note);row.append(identity,detail,review);list.append(row);
   }
-  if(!checking.size){const failed=[...teams.values()].some(t=>t.error);status.textContent=(pending?pending+' move'+(pending===1?' needs':'s need')+' R4 / leader review. ':count?count+' alliance move'+(count===1?'':'s')+' recorded. ':'No alliance changes found. ')+(failed?'Some live lookups were unavailable. Review known departures and retry the check.':'Players stay in this week’s rosters, matching queue, and totals.');}
+  if(!checking.size){const failed=[...teams.values()].some(t=>t.error);status.textContent=(pending?pending+' move'+(pending===1?' needs':'s need')+' R4 / leader review. ':count?count+' alliance move'+(count===1?'':'s')+' recorded. ':'No alliance changes found. ')+(failed?'Some live lookups were unavailable. Review known departures and retry the check.':'');}
  }
- async function refresh(team){
+ async function refresh(team,initial){
   if(!current(team)||checking.has(team))return;
   checking.add(team);check.disabled=true;
   status.textContent='Checking player IDs against current LWServers snapshots…';
   try{
-   let result=await request(team);
+   let result=await (initial||request(team));
    if(!current(team))return;
    if(result.error)throw Error(result.error);
-   team.notes=result.notes||[];team.error='';paint();
+   team.notes=result.notes||[];team.error='';team.loaded=true;paint();
    if(result.today<week||result.today>new Date(Date.parse(week+'T00:00:00Z')+6*86400000).toISOString().slice(0,10))return;
    let snapshot=[];
    try{
@@ -72,17 +84,18 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
     team.notes=result.notes||team.notes;
    }
   }catch(error){team.error=error.message||'lookup';}
-  finally{checking.delete(team);check.disabled=checking.size>0;paint();}
+  finally{team.loaded=true;checking.delete(team);check.disabled=checking.size>0;paint();}
  }
  function refreshAll(){for(const team of teams.values())void refresh(team);}
  // An opponent arriving during the home check must not restart that check.
  function setTeam(tag,server,players){
   const team={tag,server,players,notes:[],error:''};
-  teams.set(tag,team);void refresh(team);
+  teams.set(tag,team);void refresh(team,tag==='NvSP'?initialMoves:null);
  }
  function edit(team,note){
   const latest=note.events.at(-1),dialog=node('dialog');dialog.className='opponent-dialog';dialog.setAttribute('aria-label','Review alliance move');const form=node('form'),h=node('h2',note.name+' · Alliance move');
   const description=node('p','Confirm the destination and the first game day outside '+team.tag+', including a move before this week. The note will appear on each affected day. Scores and weekly totals are preserved. If the date is uncertain, close this and keep it flagged.');
+  if(team.tag==='NvSP')description.append(node('br'),node('strong','Players who left NvSP by Monday are excluded from this VS week if they have no points and have not returned.'));
   const allianceLabel=node('label','Destination alliance'),alliance=node('input');alliance.required=true;alliance.maxLength=40;alliance.value=latest.destination||'';alliance.placeholder='Alliance tag, or Unaffiliated';allianceLabel.append(alliance);
   const serverLabel=node('label','Destination server'),server=node('input');server.type='number';server.min=1;server.max=999999;server.required=true;server.value=latest.destinationServer||team.server;serverLabel.append(server);
   const dateLabel=node('label','First affected game day'),date=node('input');date.type='date';date.required=true;date.min='2020-01-01';date.max=new Date(Math.min(Date.now(),Date.parse(week+'T00:00:00Z')+6*86400000)).toISOString().slice(0,10);date.value=latest.confirmed?latest.date:'';dateLabel.append(date);

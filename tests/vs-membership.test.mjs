@@ -49,3 +49,35 @@ test('movement wording replaces only missing scores, preserves editing, and rest
   paintMovementCell(cell,null,'NvSP');assert.equal(cell.textContent,score);
  }
 });
+
+import {nvspVsRoster} from '../vs-week-roster.mjs';
+const monday='2026-12-14',move={date:'2026-12-13',confirmed:true,destination:'OTHER',destinationServer:'1616'};
+const noteFor=(...events)=>({key:player.key,uid:player.sourceUid,events});
+test('only verified NvSP departures by Monday with no VS points leave the selected roster',()=>{
+ const p={...player,daily:{vs:{week:monday,weeklyTotal:0,days:{'2026-12-12':100,[monday]:0}}}};
+ for(const date of ['2026-12-13',monday]){
+  const notes=[noteFor({...move,date})];
+  assert.deepEqual(nvspVsRoster([p],monday,notes),[]);
+  assert.deepEqual(nvspVsRoster([player],monday,notes),[]);
+  assert.deepEqual(nvspVsRoster([player],'2026-12-07',notes),[player]);
+ }
+ for(const patch of [{date:'2026-12-15'},{confirmed:false},{destination:null},{destination:'Nova Sapphire'}]){
+  assert.deepEqual(nvspVsRoster([p],monday,[noteFor({...move,...patch})]),[p]);
+ }
+ for(const notes of [[],[{...noteFor(move),uid:'456'}],[{...noteFor(move),key:'different'}]]){
+  assert.deepEqual(nvspVsRoster([p],monday,notes),[p]);
+ }
+ assert.equal(p.daily.vs.days[monday],0);
+});
+test('a positive daily or weekly result, a return or readmission preserves the member',()=>{
+ for(const vs of [{weeklyTotal:'1'},{weeklyTotal:0,days:{'2026-12-19':500}},{week:'2026-12-07'}]){
+  const p={...player,daily:{vs}};
+  assert.deepEqual(nvspVsRoster([p],monday,[noteFor(move)]),[p]);
+ }
+ const back={date:'2026-12-16',confirmed:false,destination:'NvSP'};
+ assert.deepEqual(nvspVsRoster([player],monday,[noteFor(move,back,{...move,date:'2026-12-18'})]),[player]);
+ for(const record of [{membershipEvents:[{alliance:'NvSP',date:monday,type:'readmitted'}]},{scoreService:[{start:'2026-12-15'}]}]){
+  const p={...player,...record};
+  assert.deepEqual(nvspVsRoster([p],monday,[noteFor(move)]),[p]);
+ }
+});

@@ -1,3 +1,4 @@
+import {nvspVsRoster,readNvSPMoves} from './vs-week-roster.mjs?v=1';
 import {rosterCandidates} from './toolkit-roster-matches.js';
 const text=v=>typeof v==='string'?v:v?.name||'';
 export function vsReference(kind,date,metric='vs'){
@@ -79,6 +80,11 @@ export function vsRowCandidates(roster,row,browse=false){
 // Donations deliberately continue to use loadFullPortalRoster (current NvSP only).
 export async function loadWeeklyPortalRoster(call,week){
  vsReference('weekly',week);
+ const [members,moves]=await Promise.all([readWeeklyMembers(call,week),readNvSPMoves(call,week)]);
+ if(!Array.isArray(moves?.notes)||moves.error)throw Error('The weekly NvSP roster could not be loaded. Retry before matching.');
+ return portalRoster(nvspVsRoster(members,week,moves.notes),{weekly:true});
+}
+async function readWeeklyMembers(call,week){
  const members=[];let total=0;
  for(let page=0;page<100;page++){
   const result=await call({action:'player-search',query:'',browse:true,alliance:'NvSP',server:'',sort:'name',week,duelView:true,page});
@@ -86,7 +92,7 @@ export async function loadWeeklyPortalRoster(call,week){
   total=Number(result[0]?.totalCount??total);
   if(!Number.isInteger(total)||total<0)throw Error('The weekly roster response was incomplete.');
   members.push(...result);
-  if(members.length>=total)return portalRoster(members,{weekly:true});
+  if(members.length>=total)return members;
   if(!result.length)break;
  }
  throw Error('The weekly roster response was incomplete. Retry before matching.');

@@ -594,3 +594,32 @@ test('Siege filters include a recorded zero, preserve rank and normalize names',
  assert.deepEqual(differences({},z),['siegePass','siegeMiss']);
  assert.deepEqual(differences(z,{}),['siegePass','siegeMiss']);
 });
+
+test('VS move confirmation updates the home roster and a corrected date restores it without reloading',async()=>{
+ const doc=duelFixture(),root=doc.createElement('div'),make=doc.createElement;
+ doc.body=make('body');
+ doc.createElement=tag=>Object.assign(make(tag),{showModal(){},close(){this.isConnected=false;}});
+ const week='2026-12-14',player={key:'test',sourceUid:'3',name:'Member'},rows=[],requests=[];
+ const response=(date,confirmed)=>({today:'2026-12-22',notes:[{
+  key:'test',uid:'3',name:'Member',revision:2,events:[{date,confirmed,destination:'OTHER',destinationServer:'1616'}]
+ }]});
+ const view=mountVsMembership(root,{week,ownPlayers:[player],scopeRoot:root,
+  initialMoves:Promise.resolve(response(week,false)),onOwnRoster:players=>rows.push(players),
+  call:async r=>{requests.push(r);return response(r.players[0].date,true);}
+ });
+ await new Promise(resolve=>setImmediate(resolve));
+ const row=()=>root.children[0].children[2].children[0];
+ async function edit(date){
+  row().children[2].onclick();
+  const form=doc.body.children.at(-1).children[0];
+  form.children.find(n=>n.textContent==='First affected game day').children[0].value=date;
+  await form.onsubmit({preventDefault(){}});
+ }
+ await edit('2026-12-13');
+ assert.equal(row().children[1].children.at(-1).textContent,'Excluded from this VS week');
+ assert.equal(row().children[2].textContent,'Edit move');
+ view.paint();
+ await edit('2026-12-15');
+ assert.deepEqual(rows,[[player],[],[player]]);
+ assert.deepEqual(requests.map(r=>[r.operation,r.week,r.alliance]),[['confirm',week,'NvSP'],['confirm',week,'NvSP']]);
+});

@@ -92,5 +92,11 @@ export function mountVsComparison(root,{ownPlayers,ownPanel,week,query='',active
   else comparisonDirty=true;
  }
  buttons.nvsp.textContent='NvSP · '+ownPlayers.length;
- select(selected);return{setOpponent};
+ function setOwnPlayers(players){
+  ownPlayers=players;
+  buttons.nvsp.textContent='NvSP · '+players.length;
+  comparisonDirty=true;
+  select(selected);
+ }
+ select(selected);return{setOpponent,setOwnPlayers};
 }

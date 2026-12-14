@@ -5,7 +5,8 @@ import {createStormPanel} from './player-pvp-loader.mjs?v=1';
 import {startDirectoryRead,prepareDuelHeader,discardDuelHeader,startDuelHeader,clearDirectoryCache,readDirectory,directoryRequest,mondayOf,playerViewKey,readPreferences} from './hub-directory-data.mjs?v=1';
 import {createVsHistoryState} from './vs-history-loading.mjs?v=service-1';
 import {renderPlayerVs} from './player-vs-dashboard.mjs?v=service-1';
-import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=3';
+import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=week-start-1';
+import {readNvSPMoves} from './vs-week-roster.mjs?v=1';
 import {rosterIdentity,rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=2';
 import {profileStatsFromPassport} from './passport-edit-core.mjs?v=zh-1';
 import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview} from './donations-performance.mjs?v=service-1';
@@ -16,9 +17,9 @@ import {VS_DAILY_MINIMUM} from './vs-performance.mjs?v=service-1';
 import {visibleReviewRows,reviewOverview,acceptReviewedReading} from './score-review-core.mjs?v=auto-scores-1';
 import {createScoreEvidenceDeck} from './score-review-evidence.mjs?v=continuous-2';
 import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore,assessRosterMatch} from './vs-auto-match.mjs?v=auto-scores-1';
-import {mountVsComparison,matchesScoreSearch,weeklyPodium} from './vs-comparison.mjs?v=weekly-podium-1';
+import {mountVsComparison,matchesScoreSearch,weeklyPodium} from './vs-comparison.mjs?v=week-start-1';
 import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=roster-photos-2';
-import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeeklyPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=weekly-retention-1';
+import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeeklyPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=week-start-1';
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-daily-1';
 import {isNvSPMember,searchDonationPlayers,scopeDonationRows} from './donation-review.mjs?v=1';
 import {openVsPlayerPicker} from './vs-player-picker.mjs?v=weekly-retention-1';
@@ -636,15 +637,45 @@ function mountDuelHeader(results,header){
 function drawRoster(players,results,performanceHistory={ready:true}){
  rosterMetric=donationsOnly?'donations':duelOnly?'vs':'members';
  const allPlayers=rosterMetric==='donations'?players.filter(isNvSPMember):players,prefs=rosterPreferences();
- if(duelOnly||donationsOnly)scoreWorkspace.updateWeek(rosterWeek,allPlayers);
+ if(donationsOnly)scoreWorkspace.updateWeek(rosterWeek,allPlayers);
  document.querySelector('.directory-panel')?.classList.toggle('roster-members-panel',rosterMetric==='members');
- let comparisonView,movementView;
- const movementRoot=results,context=performanceHistory.header?.context;
  if(rosterMetric==='members'){$('directory-status').textContent='';drawMembers(allPlayers,results,{workspace:rosterWorkspace,element:el,openProfile:showDirectoryProfile,fetchPlayerPassport:fetchRosterPassport,designationCall:call,designationRead:performanceHistory.designationRead,onRosterSaved:async()=>{window.dispatchEvent(new Event('nova-roster-photos-refreshed'));clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();renderedDirectoryKey='';await searchDirectory();},vsHistory:performanceHistory.memberHistory,saveRank:async(member,rank)=>{const saved=await saveMemberRank(member,rank,call);clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();matchingRequest++;return saved;}});return;}
- const weeklyRanks=duelOnly?weeklyPodium(allPlayers,rosterWeek):new Map();
- players=allPlayers.filter(p=>rosterMatches(p,prefs.filter)&&(!(duelOnly||donationsOnly)||matchesScoreSearch(p,recordsQuery)));
- if(donationsOnly){drawWeeklyDonations(allPlayers,players,results,prefs);return;}
- if(duelOnly){const ownPanel=el('div');comparisonView=mountVsComparison(results,{ownPlayers:allPlayers,ownPanel,week:rosterWeek,query:recordsQuery,activeView:vsRosterView,onRosterPaint:()=>movementView?.paint(),onSelect:view=>{vsRosterView=view;},onStatus:text=>{performanceHistory.status=text;$('directory-status').textContent=text;},onOpenPlayer:profile=>showDirectoryProfile(profile,'vs'),call,onOpenScore:(player,date)=>editVsPlayerScore(player,date,player.alliance,player.server),onEditTotal:args=>openDailyTotalEditor({call,...args,onSaved:refreshEditedVsScores})});results=ownPanel;}
+ if(donationsOnly){
+  const visible=allPlayers.filter(p=>rosterMatches(p,prefs.filter)&&matchesScoreSearch(p,recordsQuery));
+  drawWeeklyDonations(allPlayers,visible,results,prefs);return;
+ }
+ const header=performanceHistory.header,week=header.week,ownPanel=el('div');
+ let comparisonView;
+ // Keep the full list in Alliance moves. Only the eligible list feeds the
+ // score grid, reports, podium, counts and comparison.
+ const movementView=mountVsMembership(header.context,{
+  scopeRoot:results,week,call,ownPlayers:allPlayers,initialMoves:header.homeMoves,
+  onOpenPlayer:p=>showDirectoryProfile(p,'vs'),
+  onOwnRoster:eligible=>{
+   if(!duelOnly||rosterWeek!==week||renderedDuel?.history!==performanceHistory)return;
+   if(!comparisonView){
+    comparisonView=mountVsComparison(results,{ownPlayers:eligible,ownPanel,week,query:recordsQuery,activeView:vsRosterView,
+     onRosterPaint:()=>movementView.paint(),onSelect:view=>{vsRosterView=view;},
+     onStatus:text=>{performanceHistory.status=text;$('directory-status').textContent=text;},
+     onOpenPlayer:profile=>showDirectoryProfile(profile,'vs'),call,
+     onOpenScore:(player,date)=>editVsPlayerScore(player,date,player.alliance,player.server),
+     onEditTotal:args=>openDailyTotalEditor({call,...args,onSaved:refreshEditedVsScores})});
+    if(header.opponentReady)comparisonView.setOpponent(header.matchup);
+   }else{
+    comparisonView.setOwnPlayers(eligible);
+    matchingRequest++;matchingRosterState.key='';candidateCache.clear();
+   }
+   scoreWorkspace.updateWeek(week,eligible);
+   ownPanel.replaceChildren();
+   drawVsTable(eligible,ownPanel,performanceHistory,prefs);
+  }
+ });
+ header.updateTeams=data=>{comparisonView?.setOpponent(data);movementView.setOpponent(data);};
+ if(header.opponentReady)header.updateTeams(header.matchup);
+}
+function drawVsTable(allPlayers,results,performanceHistory,prefs){
+ const weeklyRanks=weeklyPodium(allPlayers,rosterWeek);
+ const players=allPlayers.filter(p=>rosterMatches(p,prefs.filter)&&matchesScoreSearch(p,recordsQuery));
  const flagUpdates=[],overUpdates=[];
  if(duelOnly)performanceHistory.header.updateOver=()=>{for(const update of overUpdates)update();};
  const warning=el('div');warning.className='vs-rank-history-warning';warning.setAttribute('role','status');results.append(warning);
@@ -681,13 +712,7 @@ function drawRoster(players,results,performanceHistory={ready:true}){
   totalCell.className='weekly-score score-missing';totalCell.title='Partial week · Excused';
   totalCell.append(el('small','Partial week · Excused'));
  }
- row.append(totalCell);tbody.append(row);}table.append(tbody);finishRosterTable(table,players,results,prefs);if(duelOnly){
-  movementView=mountVsMembership(context,{scopeRoot:movementRoot,week:rosterWeek,call,ownPlayers:allPlayers,onOpenPlayer:p=>showDirectoryProfile(p,'vs')});
-  // Either request can finish first. Connect the roster once, then forward edits.
-  const header=performanceHistory.header;
-  header.updateTeams=data=>{comparisonView.setOpponent(data);movementView.setOpponent(data);};
-  if(header.opponentReady)header.updateTeams(header.matchup);
- }
+ row.append(totalCell);tbody.append(row);}table.append(tbody);finishRosterTable(table,players,results,prefs);
 }
 const recordColumns=['Player name','Rank','Alliance','Server','Hero power','Kills','Profession level','Hard save','Anticipated leaving 1616'];
 const recordFields=()=>[['name','Player name','text'],['allianceRank','Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number'],['hardSave','Hard save','boolean'],['anticipatedExit','Anticipated leaving 1616','boolean']];
@@ -737,6 +762,7 @@ async function searchDirectory(event,returning=false){
   renderedDuel.history.header.opponentReady&&renderedDuel.history.header.strategyReady&&
   (renderedDuel.history.ready||renderedDuel.history.pending)&&results.querySelector('.vs-matchup');
  const header=duelOnly&&!reusable?startDuelHeader(call,request.week,!!event):null;
+ if(header)header.homeMoves=readNvSPMoves(call,request.week).catch(error=>({error:error.message||'lookup'}));
  if(header&&!results.childElementCount){
   // Show the selected week immediately. Score pagination must not hold the
   // banner behind the whole-directory loading state.
@@ -790,7 +816,7 @@ async function searchDirectory(event,returning=false){
   results.replaceChildren();
   if(duelOnly)mountDuelHeader(results,performanceHistory.header);
  }
- renderedDirectoryKey=key;document.querySelector('.records-toolbar')?.setAttribute('hidden','');if(rosterOnly){results.classList.add('roster-results');results.classList.remove('all-players-results');$('directory-status').textContent=duelOnly?`${data.length} players · Current NvSP roster and this week’s recorded NvSP participants`:`${data.length} NvSP players`;drawRoster(data,results,performanceHistory);renderedRoster=memberList?data:null;if($('records-page'))$('records-page').parentElement.hidden=true;return;}results.classList.remove('roster-results');results.classList.add('all-players-results');if(!Array.isArray(data.players))throw new Error('Directory update is not available yet. Please refresh shortly.');const total=Number(data.totalCount)||0,pages=Math.max(1,Math.ceil(total/prefs.pageSize));if(recordsPage>=pages){recordsPage=pages-1;return searchDirectory();}$('directory-status').textContent=`${total.toLocaleString()} matching players`;drawRecords(data.players,total,results,prefs);renderedPlayers=data;
+ renderedDirectoryKey=key;document.querySelector('.records-toolbar')?.setAttribute('hidden','');if(rosterOnly){results.classList.add('roster-results');results.classList.remove('all-players-results');$('directory-status').textContent=duelOnly?'Checking this week’s alliance moves…':`${data.length} NvSP players`;drawRoster(data,results,performanceHistory);renderedRoster=memberList?data:null;if($('records-page'))$('records-page').parentElement.hidden=true;return;}results.classList.remove('roster-results');results.classList.add('all-players-results');if(!Array.isArray(data.players))throw new Error('Directory update is not available yet. Please refresh shortly.');const total=Number(data.totalCount)||0,pages=Math.max(1,Math.ceil(total/prefs.pageSize));if(recordsPage>=pages){recordsPage=pages-1;return searchDirectory();}$('directory-status').textContent=`${total.toLocaleString()} matching players`;drawRecords(data.players,total,results,prefs);renderedPlayers=data;
  }catch(error){if(requestId===directoryRequestId)$('directory-status').textContent=error.message;}finally{if(requestId===directoryRequestId){button.disabled=false;results.removeAttribute('aria-busy');results.closest('[data-section]')?.removeAttribute('data-list-pending');}}
 }
 if($('records-next')){window.addEventListener('nova-records-open',event=>{
