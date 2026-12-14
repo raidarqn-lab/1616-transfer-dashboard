@@ -10,18 +10,39 @@
     html[data-nova-pending] body>:not(#nova-entry){visibility:hidden!important}
     #nova-entry{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--portal-surface,#fffdf7);color:var(--portal-accent,#07565b);visibility:hidden;opacity:0;pointer-events:none}
     html[data-nova-pending] #nova-entry{visibility:visible;opacity:1;pointer-events:auto}
-    #nova-entry img{width:128px;height:128px;object-fit:contain}
+    #nova-entry .nova-logo{position:relative;transform-style:preserve-3d;margin-bottom:-15px}
+    #nova-entry img{display:block;width:176px;height:176px;object-fit:contain}
     #nova-entry [role=status]{font:600 15px/1.4 system-ui,sans-serif;letter-spacing:.02em}
-    #nova-entry .nova-track{width:104px;height:3px;border-radius:3px;background:var(--portal-border,#dedbca);overflow:hidden}
-    #nova-entry .nova-track::before{content:'';display:block;width:40%;height:100%;border-radius:inherit;background:currentColor}
+    #nova-entry .nova-orbit{display:none}
     #nova-entry a{color:inherit;display:grid;place-items:center;min-width:72px;min-height:44px;font:600 14px system-ui,sans-serif;animation:nova-retry 10s step-end}
     @keyframes nova-retry{from{visibility:hidden}to{visibility:visible}}
     @media(prefers-reduced-motion:no-preference){
       #nova-entry{transition:opacity 180ms ease-out,visibility 0s 180ms}
-      html[data-nova-pending] #nova-entry .nova-track::before{animation:nova-progress 950ms ease-in-out infinite alternate}
-      @keyframes nova-progress{from{transform:translateX(0)}to{transform:translateX(150%)}}
+      /* Center the tilted orbit on the star above the wordmark. */
+      html[data-nova-pending] #nova-entry .nova-orbit{
+        display:block;position:absolute;left:50%;top:44%;width:216px;height:216px;
+        transform:translate(-50%,-50%) rotate(-16deg) rotateX(73deg);transform-style:preserve-3d;
+        color:var(--portal-comet,#2485f5);border-radius:50%;pointer-events:none;
+        box-shadow:inset 0 0 0 1.6px color-mix(in srgb,currentColor 24%,transparent)
+      }
+      #nova-entry .nova-orbit::before,#nova-entry .nova-orbit::after{
+        content:'';position:absolute;border-radius:50%;animation:nova-tail 2.35s linear -.87s infinite
+      }
+      #nova-entry .nova-orbit::before{
+        inset:-4px;background:conic-gradient(transparent 30deg,currentColor 90deg,transparent 90deg);
+        mask-image:radial-gradient(closest-side,transparent 92%,black 96%,transparent)
+      }
+      #nova-entry .nova-orbit::after{
+        top:50%;left:50%;width:6px;height:6px;margin:-3px;background:var(--portal-comet-core,#fff);
+        box-shadow:0 0 3px 2px currentColor,0 0 10px 4px currentColor;animation-name:nova-comet
+      }
+      @keyframes nova-tail{to{transform:rotate(1turn)}}
+      /* Face the viewer and lift the core clear of the tilted tail. */
+      @keyframes nova-comet{
+        from{transform:rotate(0turn) translateX(108px) rotate(0turn) rotateX(-73deg) translateZ(12px)}
+        to{transform:rotate(1turn) translateX(108px) rotate(-1turn) rotateX(-73deg) translateZ(12px)}
+      }
     }
-    @media(prefers-reduced-motion:reduce){#nova-entry .nova-track::before{width:100%}}
   </style>
   <style>
     /* All entries exist in the first document; reveal once without waiting for feature downloads. */
@@ -91,7 +112,7 @@
   <script type="module" src="./hub-i18n.js?v=discord-3"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
-  <link rel="stylesheet" href="./hub-theme.css?v=hold-1">
+  <link rel="stylesheet" href="./hub-theme.css?v=comet-1">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
   <link rel="modulepreload" href="./alliance-hub.js?v=entry-1">
   <title>Alliance Hub · Leadership</title>
@@ -131,9 +152,11 @@
 </head>
 <body class="hub-page">
   <div id="nova-entry">
-    <img src="./vendor/nvsp/nova-blue.png" width="128" height="128" alt="Nova" fetchpriority="high">
+    <div class="nova-logo">
+      <img src="./vendor/nvsp/nova-blue.png" width="176" height="176" alt="Nova" fetchpriority="high">
+      <span class="nova-orbit" aria-hidden="true"></span>
+    </div>
     <div role="status">Loading…</div>
-    <div class="nova-track" aria-hidden="true"></div>
     <a href="">Retry</a>
   </div>
 
