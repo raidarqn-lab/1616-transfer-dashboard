@@ -5302,5 +5302,8 @@
   "Could not load or save Discord details.": "Discord-Daten konnten nicht geladen oder gespeichert werden.",
   "Dig activity": "Grabungsaktivität",
   "No dig alerts sent yet.": "Noch keine Alarme gesendet.",
-  "Last five alerts in your local time": "Letzte fünf Alarme in deiner Ortszeit"
+  "Last five alerts in your local time": "Letzte fünf Alarme in deiner Ortszeit",
+  "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "Der Name wird im Pass des Mitglieds gespeichert. Discord-Verifizierung und Grabungsalarme bleiben unverändert.",
+  "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "Verwende 2–32 Zeichen aus Buchstaben (a–z), Zahlen, Unterstrichen oder Punkten. Keine zwei Punkte hintereinander.",
+  "Discord username saved.": "Discord-Benutzername gespeichert."
 }

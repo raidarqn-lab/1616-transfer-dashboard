@@ -8,8 +8,19 @@ export function showPlayerDiscord(panel,playerKey,request){
  panel.className='player-discord';
  const status=el('p','Loading…');
  status.setAttribute('role','status');
- const name=el('bdi'),card=el('section'),label=el('strong','Dig alerts');
+ const name=el('input'),card=el('section'),label=el('strong','Dig alerts');
+ const field=el('label'),editor=el('div',null,'pd-editor'),save=el('button','Save');
+ field.append(el('strong','Discord username'),name);
+ name.type='text';
+ name.placeholder='@nova.sage';
+ name.autocomplete='off';
+ name.autocapitalize='none';
+ name.spellcheck=false;
  name.translate=false;
+ save.type='button';
+ editor.append(field,save);
+ const hint=el('p','This updates the member’s Passport. It does not verify Discord or change dig alerts.');
+ const invalid='Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.';
  name.dir='ltr';
  const toggle=el('button'),copy=el('div'),bar=el('div',null,'pd-bar');
  toggle.type='button';
@@ -21,7 +32,7 @@ export function showPlayerDiscord(panel,playerKey,request){
  const retry=el('button','Reload');
  retry.type='button';
  retry.onclick=()=>run('read');
- card.append(el('strong','Discord username'),name,bar,help);
+ card.append(editor,hint,bar,help);
  card.hidden=retry.hidden=true;
  const activity=el('section');
  activity.hidden=true;
@@ -45,35 +56,69 @@ export function showPlayerDiscord(panel,playerKey,request){
    activity.append(link);
   }
  }
- let value,busy=false;
+ let value,busy=false,locked=true;
+ function controls(){
+  const dirty=name.value!==(value?.username||'');
+  name.disabled=busy||locked||!Number.isSafeInteger(value?.usernameRevision);
+  save.disabled=name.disabled||!dirty;
+  toggle.disabled=busy||locked||dirty;
+  retry.disabled=busy||(!locked&&dirty);
+ }
+ name.oninput=()=>{
+  name.removeAttribute('aria-invalid');
+  status.textContent='';
+  controls();
+ };
+ name.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();save.click();}
+ };
+ save.onclick=()=>{
+  const username=name.value.trim();
+  if(username&&(!/^@?[a-z0-9_.]{2,32}$/i.test(username)||username.includes('..'))){
+   name.setAttribute('aria-invalid','true');
+   status.textContent=invalid;
+   name.focus();
+   return;
+  }
+  run('username');
+ };
  toggle.onclick=()=>run(value.requested?'disable':'enable');
  async function run(discordAction){
   if(busy)return;
-  busy=toggle.disabled=true;
+  busy=true;
+  controls();
   retry.hidden=true;
   status.textContent=discordAction==='read'?'Loading…':'Saving…';
   try{
-   const data=discordAction==='read'?{discordAction}:{discordAction,version:value.version};
+   const data={discordAction};
+   if(discordAction==='username'){
+    data.username=name.value.trim();
+    data.usernameRevision=value.usernameRevision;
+   }else if(discordAction!=='read')data.version=value.version;
    const result=await request(playerKey,data,0);
    if(!result?.discordProfile)throw Error();
    value=result.discordProfile;
    card.hidden=false;
    showActivity(value);
-   name.translate=!value.username;
-   name.textContent=value.username?'@'+value.username:'Not provided';
+   locked=false;
+   name.value=value.username||'';
+   name.removeAttribute('aria-invalid');
    toggle.setAttribute('aria-checked',String(value.requested));
    toggle.textContent=value.requested?'On':'Off';
-   status.textContent=value.requested&&!value.verified?'Request saved. The member must verify Discord in Passport under My Details → Dig alerts.':
+   status.textContent=discordAction==='username'?'Discord username saved.':
+    value.requested&&!value.verified?'Request saved. The member must verify Discord in Passport under My Details → Dig alerts.':
     !value.configured?'Discord setup is pending.':value.pending?'Syncing with Discord…':
     value.requested?'Dig alerts are on.':'Dig alerts are off.';
    retry.hidden=!value.pending;
-   toggle.disabled=false;
+
   }catch(error){
-   status.textContent=error.code==='access_denied'?'Only Sapphire leadership can view Discord details.':
+   locked=error.code!=='invalid_details'||!value;
+   status.textContent=error.code==='invalid_details'?invalid:
+    error.code==='access_denied'?'Only Sapphire leadership can view Discord details.':
     error.code==='record_changed'?'The preference changed. Reload before editing.':'Could not load or save Discord details.';
    retry.hidden=error.code==='access_denied';
    activity.hidden=card.hidden=error.code==='access_denied';
-  }finally{busy=false;}
+  }finally{busy=false;controls();}
  }
  return run('read');
 }

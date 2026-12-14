@@ -10002,7 +10002,8 @@
   "Save": [
     "event-schedule.js",
     "r4-excel.mjs",
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "player-discord.mjs"
   ],
   "Save & open DS A map": [
     "storm-week-ui.js"
@@ -17177,6 +17178,15 @@
     "player-discord.mjs"
   ],
   "Last five alerts in your local time": [
+    "player-discord.mjs"
+  ],
+  "This updates the member’s Passport. It does not verify Discord or change dig alerts.": [
+    "player-discord.mjs"
+  ],
+  "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": [
+    "player-discord.mjs"
+  ],
+  "Discord username saved.": [
     "player-discord.mjs"
   ]
 }

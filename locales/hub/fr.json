@@ -5302,5 +5302,8 @@
   "Could not load or save Discord details.": "Impossible de charger ou d’enregistrer les données Discord.",
   "Dig activity": "Activité des fouilles",
   "No dig alerts sent yet.": "Aucune alerte envoyée.",
-  "Last five alerts in your local time": "Cinq dernières alertes en heure locale"
+  "Last five alerts in your local time": "Cinq dernières alertes en heure locale",
+  "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "Le passeport du membre sera mis à jour sans valider le compte Discord ni modifier les alertes de fouille.",
+  "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "Utilisez 2 à 32 caractères parmi les lettres (a–z), chiffres, tirets bas et points. Évitez deux points consécutifs.",
+  "Discord username saved.": "Nom d’utilisateur Discord enregistré."
 }
