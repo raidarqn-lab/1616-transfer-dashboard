@@ -386,3 +386,17 @@ body.hub-page [data-section=trains] :is(.tl-suggestion-pages,.tl-suggestion-filt
 .train-leader-footer:not([hidden]){display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .train-settings-cards .train-leader-footer button{min-height:42px;width:auto}
 .train-leaders .train-settings-head{align-items:center}
+
+/* Distinguish weekend leadership seats from the adjacent 06:00 queue. */
+.tl-week .tl-row{gap:6px}
+.tl-week .tl-row:not(.tl-head){padding-block:6px}
+.tl-week .tl-cell{border-color:var(--portal-border)}
+.tl-week .tl-cell.tl-leadership{border-inline-start:3px solid var(--portal-accent)}
+.tl-exempt{display:inline-block;background:var(--portal-success-surface);color:var(--portal-success);padding:2px 6px;border-radius:5px;font-size:12px;font-weight:650}
+body.hub-page [data-section=trains] .tl-week .tl-cell button.tl-pick{padding:8px 10px 4px;gap:4px 6px;font-size:15px}
+body.hub-page [data-section=trains] .tl-week .tl-cell button.tl-vip{padding:5px 10px 8px}
+@container train-space (max-width:620px){
+ .tl-week .tl-row{padding-inline:5px;gap:5px}
+ .tl-week .tl-row:not(.tl-head){padding-block:5px}
+ body.hub-page [data-section=trains] .tl-week .tl-cell button:is(.tl-pick,.tl-vip){padding-inline:7px;min-height:44px}
+}

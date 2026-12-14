@@ -5221,5 +5221,10 @@
   "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "預設包括 R4 和 R3+。選取的成員不參加常規列車排隊。職級和存取權限不變。",
   "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "管理層輪值優先安排符合資格且距離上次擔任獎勵列車長時間最久的成員。",
   "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "部分截圖是根據畫面變化選出的。上傳前請檢查是否有遺漏的列，並移除無關圖片。",
-  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "受 30 張圖片上限影響，可能會有遺漏。請檢查截圖或掃描較短的片段。"
+  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "受 30 張圖片上限影響，可能會有遺漏。請檢查截圖或掃描較短的片段。",
+  "No cooldown": "無冷卻",
+  "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "週末管理層輪值不受冷卻限制，也不會觸發冷卻。同一週仍可獲得平日獎勵。",
+  "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "平日獎勵間隔 ⟦0⟧ 天，每人每週最多一次。",
+  "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "平日獎勵間隔可設為 0–365 天。週末管理層輪值除外。",
+  "Weekday Awards cooldown in days": "平日獎勵冷卻天數"
 }

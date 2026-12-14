@@ -89,11 +89,13 @@ test('exactly 14 days is eligible, and Rotation or VIP appearances do not start 
   assert.equal(result.rows[0].playerKey,'winner');assert.equal(result.rows[2].playerKey,'second');
  }
 });
-test('autofill respects existing assignments, restricted R4 turns and tied or missing data',()=>{
+test('weekday autofill includes previously restricted R4s and respects manual assignments and ties',()=>{
  const rows=normalizeTrainRows([{day:0,slot:1,playerKey:'manual',reason:'Keep this choice'}]);
  const players=[player('vip',{rank:'R4',donations:1000}),player('one',{donations:100}),player('two',{donations:100})];
  const result=fillPerformanceAwards(rows,{players,week:'2026-12-14',r4AwardsOnlyKeys:['vip']});
- assert.equal(result.rows[0].playerKey,'manual');assert.equal(result.rows[0].reason,'Keep this choice');assert.equal(result.rows[2].playerKey,'');assert.match(result.notes[0],/tied/);
+ assert.equal(result.rows[0].playerKey,'manual');assert.equal(result.rows[0].reason,'Keep this choice');assert.equal(result.rows[2].playerKey,'vip');
+ const tie=fillPerformanceAwards(rows,{players:players.slice(1),week:'2026-12-14'});
+ assert.equal(tie.rows[2].playerKey,'');assert.match(tie.notes[0],/tied/);
  const empty=fillPerformanceAwards(normalizeTrainRows([]),{players:[],week:'2026-12-14'});assert.equal(empty.filled,0);assert.equal(empty.notes.length,2);
 });
 
@@ -218,7 +220,7 @@ test('weekend previews offer only the leadership rotation, in wait order',()=>{
   player('officer',{rank:'R4',lastTrain:'2026-11-10'}),player('on-hold',{rank:'R4'})];
  const args={...options,players,row:{day:5,slot:1},history:[{playerKey:'on-hold',status:'completed',slot:1,date:'2026-12-12'}]};
  const ranked=rankSuggestions(candidates(args),args);
- assert.deepEqual(ranked.map(x=>x.player.key),['r3plus','officer']);
+ assert.deepEqual(ranked.map(x=>x.player.key),['r3plus','officer','on-hold']);
 });
 
 test('suggestions show the latest recorded regular Rotation turn before the seat without changing Awards priority',()=>{
@@ -297,7 +299,7 @@ test('only linked NvSP players in the prior server week qualify for Meteorite, o
  const ceremony=await previousStandouts(call,options.week);
  assert.deepEqual(read,['2026-12-07','2026-12-12','2026-12-10']);
  assert.equal(ceremony.meteorite.size,4);
- const args={...options,ceremony,history:[{slot:1,status:'completed',playerKey:'b',date:'2026-12-12'}]};
+ const args={...options,ceremony,history:[{slot:1,status:'completed',playerKey:'b',date:'2026-12-11'}]};
  const items=candidates(args),picks=rankSuggestions(items,args,'meteorite');
  assert.deepEqual(picks.map(r=>r.player.key),['a','d']);
  assert.deepEqual(picks[0].meteorite,{rank:5,score:'908.20K',date:'2026-12-10',round:1});
@@ -319,7 +321,7 @@ test('weekly places include excluded leaders, assigned and cooling members and u
   player('c',{vs:60,donations:50}),player('d',{vs:40,donations:20}),player('missing')];
  const args={...options,players,rankPlayers:[...players,player('leader',{rank:'R4',vs:90,donations:10}),
   player('former',{active:false,vs:200,donations:200})],rows:[{day:0,slot:1,playerKey:'a'}],
-  history:[{slot:1,status:'recorded',playerKey:'b',date:'2026-12-12'}]};
+  history:[{slot:1,status:'recorded',playerKey:'b',date:'2026-12-11'}]};
  const list=candidates(args);
  const places=key=>list.find(x=>x.player.key===key);
  assert.equal(places('a').vsRank,2);
@@ -329,4 +331,23 @@ test('weekly places include excluded leaders, assigned and cooling members and u
  assert.equal(rankSuggestions(list,args,'vs')[0].vsRank,4);
  assert.equal(rankSuggestions(list,args,'donations')[0].donationsRank,2);
  assert.equal(places('d').donationsRank,4);
+});
+
+test('R4 and R3+ can win a weekday award alongside a weekend turn, in either order',()=>{
+ const players=[player('a',{rank:'R4',vs:100}),player('b',{r3Plus:true,donations:200})];
+ const rows=normalizeTrainRows([{day:5,slot:1,playerKey:'a'},{day:6,slot:1,playerKey:'b'}]);
+ const history=[{date:'2026-12-13',playerKey:'a',slot:1,status:'completed'},{date:'2026-12-26',playerKey:'b',slot:1,status:'scheduled'}];
+ const args={...options,players,rows,history,week:'2026-12-14',r4AwardsOnlyKeys:['a','b']};
+ const result=fillPerformanceAwards(rows,args);
+ assert.deepEqual([result.rows[0].playerKey,result.rows[2].playerKey],['a','b']);
+ for(const item of candidates({...args,row:rows[0]})){
+  assert.ok(!item.until&&!item.future&&!item.assigned);
+ }
+ const monday={playerKey:'a',day:0,slot:1};
+ const weekend=candidates({...args,rows:[monday,rows[12]],row:{day:5,slot:1},
+  history:[{date:'2026-12-10',slot:1,status:'completed',playerKey:'a'}]});
+ assert.equal(weekend.find(x=>x.player.key==='b').assigned,'2026-12-20');
+ const leader=weekend.find(x=>x.player.key==='a');
+ assert.ok(!leader.until&&!leader.future&&!leader.assigned);
+ assert.equal(leader.priority,1);
 });

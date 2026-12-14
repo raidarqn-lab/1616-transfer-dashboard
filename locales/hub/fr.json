@@ -5230,5 +5230,10 @@
   "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "Les R4 et R3+ sont inclus par défaut. Les membres sélectionnés quittent la file normale. Leur rang et leurs accès restent inchangés.",
   "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "Les membres admissibles de la rotation des responsables qui attendent depuis le plus longtemps depuis leur dernier train des récompenses passent en premier.",
   "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "Certaines captures ont été sélectionnées selon les changements à l’écran. Vérifiez les lignes manquantes et retirez les images sans rapport avant l’envoi.",
-  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "La limite de 30 images peut laisser des lacunes. Vérifiez les captures ou analysez un extrait plus court."
+  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "La limite de 30 images peut laisser des lacunes. Vérifiez les captures ou analysez un extrait plus court.",
+  "No cooldown": "Sans délai",
+  "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "Les tours de la direction le week-end sont sans délai. Vous pouvez aussi gagner une récompense en semaine la même semaine.",
+  "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "⟦0⟧ jours entre les récompenses du lundi au vendredi. Une par membre et par semaine.",
+  "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Fixez un délai de 0 à 365 jours entre les récompenses du lundi au vendredi. Les tours de la direction le week-end en sont exemptés.",
+  "Weekday Awards cooldown in days": "Délai en jours entre les récompenses du lundi au vendredi"
 }
