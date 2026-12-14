@@ -21,8 +21,8 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 - **Save Week:** reach at least **7.2M on each of all six VS days**; the lowest eligible six-day total wins. A high score on one day cannot compensate for a day below 7.2M.
 - Save Week eligibility requires six daily scores. A weekly total alone is not enough. Leadership reviews ties and missing scores.
 ## Awards eligibility
-- Leave **{cooldownDays} days between Awards conductor turns**. This is the current interval set by leadership.
-- A member receives at most **one Awards conductor assignment per week**. Ineligible members are skipped for the next eligible member.
+- {cooldownDays} days between weekday Awards. One weekday award per member per week.
+- Weekend leadership turns have no cooldown. You can also win a weekday award that week. Saturday and Sunday have different conductors.
 - Rotation turns, including Monday’s Golden Hammer Award, never start or block the Awards cooldown. VIP seats do not start it either.
 ## How the Rotation queue works
 - **Monday · Golden Hammer Award:** leadership chooses the recipient manually. Automatic rotation filling never selects this seat.

@@ -16954,5 +16954,20 @@
   ],
   "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": [
     "vs-screenshot-import.mjs"
+  ],
+  "No cooldown": [
+    "train-dashboard.js"
+  ],
+  "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": [
+    "train-dashboard.js"
+  ],
+  "⟦0⟧ days between weekday Awards. One weekday award per member per week.": [
+    "train-dashboard.js"
+  ],
+  "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": [
+    "train-dashboard.js"
+  ],
+  "Weekday Awards cooldown in days": [
+    "train-dashboard.js"
   ]
 }

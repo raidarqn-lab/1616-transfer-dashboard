@@ -5230,5 +5230,10 @@
   "R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.": "تُدرج رتبتا R4 وR3+ تلقائيًا. يخرج المحددون من قائمة الانتظار العادية. لا تتغير الرتبة أو صلاحيات الوصول.",
   "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "في تناوب القيادة تكون الأولوية للمؤهلين الذين انتظروا أطول مدة منذ آخر مرة قادوا فيها قطار المكافآت.",
   "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "اختيرت بعض اللقطات حسب تغيّر الشاشة. تحقّق من الصفوف المفقودة واحذف الصور غير ذات الصلة قبل الرفع.",
-  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "قد يؤدي الحد الأقصى البالغ 30 صورة إلى فقدان بعض الصفوف. راجع اللقطات أو افحص مقطعًا أقصر."
+  "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "قد يؤدي الحد الأقصى البالغ 30 صورة إلى فقدان بعض الصفوف. راجع اللقطات أو افحص مقطعًا أقصر.",
+  "No cooldown": "بلا انتظار",
+  "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "لا تخضع أدوار القيادة في عطلة نهاية الأسبوع لفترة انتظار. يمكنك أيضًا الفوز بمكافأة من الاثنين إلى الجمعة في الأسبوع نفسه.",
+  "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "الفاصل بين مكافآت الاثنين إلى الجمعة هو ⟦0⟧ يومًا. مكافأة واحدة لكل عضو في الأسبوع.",
+  "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "حدّد فاصلًا من 0 إلى 365 يومًا بين مكافآت الاثنين إلى الجمعة. أدوار القيادة في عطلة نهاية الأسبوع مستثناة.",
+  "Weekday Awards cooldown in days": "مدة الانتظار بالأيام لمكافآت الاثنين إلى الجمعة"
 }

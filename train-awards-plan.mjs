@@ -1,6 +1,12 @@
 // R3+ is stored separately from the R3 game rank.
 export const rankDefault=p=>p?.rank==='R4'||(p?.rank==='R3'&&p.r3Plus===true);
 export const inLeadershipRotation=p=>p?.leadershipRotation??rankDefault(p);
+// Schedules use Monday = 0. Imported history can carry just the ISO date.
+export function weekendTurn(row){
+ if(row.date)return [0,6].includes(new Date(row.date+'T00:00Z').getUTCDay());
+ return row.day===5||row.day===6;
+}
+export const weekdayAward=row=>Number(row.slot??1)===1&&!weekendTurn(row);
 export const AWARDS_PLAN=Object.freeze([
  {day:0,award:'Top VS Score',description:'Win Week: highest eligible previous-week score. Save Week: least overspending after reaching 7.2M on all six days.'},
  {day:1,award:'Top Donations',description:'Highest donation total from the previous week.'},
@@ -43,14 +49,16 @@ export function awardSuggestion(players,day,{mode='win',week}={}){
 }
 
 // Fill only empty performance awards; keep manual choices and the two train types independent.
-export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownDays=14,r4AwardsOnlyKeys=[],mode='win'}={}){
+export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownDays=14,mode='win'}={}){
  const result=rows.map(row=>({...row})),notes=[];let filled=0;
  const dateFor=day=>new Date(Date.parse(week+'T00:00:00Z')+day*86400000).toISOString().slice(0,10);
  const priorWeek=dateFor(-7),priorEnd=dateFor(-1);
  for(const day of [0,1]){
   const row=result.find(r=>r.day===day&&Number(r.slot??1)===1);if(!row||row.playerKey)continue;
   const date=dateFor(day),metric=day===0?'vs':'donations',label=day===0?'Top VS':'Top Donations';
-  const pool=players.filter(p=>!(inLeadershipRotation(p)&&r4AwardsOnlyKeys.includes(p.key))&&!result.some(r=>Number(r.slot??1)===1&&r.playerKey===p.key)&&!history.some(h=>Number(h.slot??1)===1&&h.playerKey===p.key&&['completed','scheduled','recorded'].includes(h.status)&&(h.date<week||h.date>dateFor(6))&&Math.abs((Date.parse(date)-Date.parse(h.date))/86400000)<cooldownDays));
+  const pool=players.filter(p=>!result.some(r=>weekdayAward(r)&&r.playerKey===p.key)
+   &&!history.some(h=>weekdayAward(h)&&h.playerKey===p.key&&['completed','scheduled','recorded'].includes(h.status)
+    &&(h.date<week||h.date>dateFor(6))&&Math.abs((Date.parse(date)-Date.parse(h.date))/86400000)<cooldownDays));
   const suggestion=awardSuggestion(pool,day,{mode,week});
   if(suggestion.tied){notes.push(label+': tied previous-week scores; choose the conductor.');continue;}
   if(!suggestion.player){notes.push(label+(day===0&&mode==='hold'?': no eligible member with 7.2M+ on all six previous-week days.':': no eligible previous-week score available.'));continue;}

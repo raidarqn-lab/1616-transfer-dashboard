@@ -1,5 +1,5 @@
 {
-  "train-awards-plan.mjs": "877d2d23cca59a6b7ec394db502aec7c7bc5b636151a48ce3dd0147fa706f89d",
+  "train-awards-plan.mjs": "c59e1d4052841644212464584adeeec45c8c976cba506883ba2857d98c4924f5",
   "train-rotation.mjs": "020472a8a9693691a576450498343ce0f40deadf990aa1363dea3892ea056bb1",
   "train-schedule.mjs": "c300ae0734f0c91fe14964a338c9a53cc5a7edef9ceb0788c51ed049109963ca",
   "storm-teams-core.js": "0374b1b082bd8f9704399a753a595ad67e979e7d226db41f4c7f16668b720992",
@@ -10,5 +10,7 @@
   "supabase/migrations/20261211010030_train_quick_completion.sql": "a6ff36b3a022c3658594a9b2311d5195a5b8ba9f4f13e976c7032caf125f6e54",
   "supabase/migrations/20261212234152_r3_plus_rank.sql": "4df801f238a7f267a2bf4f085104960c7c4aee5d8bab110602d129f6be8d5b3f",
   "train-settings.mjs": "088f63311aff00c140d3b417886ad597e556af3aeb1c884636f25027756537ca",
-  "supabase/migrations/20261213201336_train_leadership_rotation.sql": "5db3aff37b788025b313ab834ff639db7c361643e69dd6b04b0de84d120ef67c"
+  "supabase/migrations/20261213201336_train_leadership_rotation.sql": "5db3aff37b788025b313ab834ff639db7c361643e69dd6b04b0de84d120ef67c",
+  "train-awards-picker.mjs": "cfc56cf01e19a1bd942e57a0a718b07b201527ecda7b22c13ddd498c1027069b",
+  "supabase/migrations/20261214013325_independent_weekend_train.sql": "058c0e5141de1e86a404b587a6b1d11b26088c7f2f989ebffd3b016f6cf1e8cd"
 }

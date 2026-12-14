@@ -1,8 +1,8 @@
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=meteor-1';
-import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=leadership-1';
+import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=weekend-1';
 import {saveTrainSetting,settingsAvailable,leadershipRoster,leadershipEditor} from './train-settings.mjs?v=leadership-1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
-import {inLeadershipRotation,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainKey,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {withDefaultVips,rotationQueue,fillRotation} from './train-rotation.mjs?v=rank-1';
@@ -30,8 +30,17 @@ function awardIcon(row){
  for(const [tag,attributes] of shapes[kind]){const shape=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attributes))shape.setAttribute(key,String(value));svg.append(shape);}return svg;
 }
 export const shift=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
-export function eligible(player,date,rows=[],history=[],cooldownDays=14){return !history.some(r=>(r.slot??1)===1&&r.playerKey===player.key&&['completed','scheduled','recorded'].includes(r.status)&&Math.abs((new Date(date)-new Date(r.date))/86400000)<cooldownDays)&&!rows.some(r=>(r.slot??1)===1&&r.playerKey===player.key);}
-export function cooldownInfo(key,date,history=[],cooldownDays=14){const r=history.filter(r=>(r.slot??1)===1&&r.playerKey===key&&['scheduled','completed','recorded'].includes(r.status)&&Math.abs((new Date(date)-new Date(r.date))/86400000)<cooldownDays).sort((a,b)=>b.date.localeCompare(a.date))[0];return r?{date:r.date,until:shift(r.date,cooldownDays),future:r.date>date}:null;}
+export function eligible(player,date,rows=[],history=[],cooldownDays=14){
+ const weekend=weekendTurn({date});
+ return !rows.some(r=>Number(r.slot??1)===1&&r.playerKey===player.key&&weekendTurn(r)===weekend)
+  &&!cooldownInfo(player.key,date,history,cooldownDays);
+}
+export function cooldownInfo(key,date,history=[],cooldownDays=14){
+ if(weekendTurn({date}))return null;
+ const r=history.filter(r=>weekdayAward(r)&&r.playerKey===key&&['scheduled','completed','recorded'].includes(r.status)
+  &&Math.abs((new Date(date)-new Date(r.date))/86400000)<cooldownDays).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ return r?{date:r.date,until:shift(r.date,cooldownDays),future:r.date>date}:null;
+}
 export function rankCandidates(players,metric,mode){return players.filter(p=>p[metric]!=null&&(metric!=='vs'||mode!=='hold'||Number(p.vs)>=43200000)).sort((a,b)=>metric==='vs'&&mode==='hold'?a.vs-b.vs:b[metric]-a[metric]);}
 const dateLabel=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 function monday(value){let d;if(value)d=new Date(value+'T00:00:00Z');else{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));d=new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour+5));}d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);}
@@ -82,7 +91,7 @@ export function setupTrains({call,onTabChange}){
  const tour=createTrainTour({root,getView:()=>({tab,editing}),setView:view=>{tab=view.tab;editing=view.editing;paint();},canStart:()=>{if(savingSettings)return false;if(dirty){announce('Save or discard your edits before starting the tour.',true);return false;}return !!draft;},restore:view=>{tab=view.tab;editing=dirty||view.editing;paint();}});
  async function navigate(next){if(busy||savingSettings)return;if(dirty&&!confirm('Discard unsaved train changes?')){date.value=week;return;}if(next!==week)selectedSeat=null;week=next;date.value=week;await load();}
  function acceptResult(result){data=result;data.players=leadershipRoster(data.players||[],data.leadershipOverrides);draft={...(data.draft||data.published||{mode:'win'}),schemaVersion:2,rows:withDefaultVips(normalizeTrainRows(data.draft?.rows||data.published?.rows||[]),data.defaultVipPlayerKey,data.vipSupported&&week>=data.rotationStart)};savedDraft=data.draft?structuredClone(draft):null;dirty=false;}
- async function load(){starRequest=null;const ticket=++loading;busy=true;announce('Loading train schedule…');todaySpotlight.hidden=true;body.replaceChildren();try{const result=await call({action:'train-load',week});if(ticket!==loading)return;acceptResult(result);if(!data.published)editing=true;let note='';if(!data.draft&&!data.published&&data.vipSupported){const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,r4AwardsOnlyKeys:data.r4AwardsOnlyKeys||[],mode:draft.mode});draft.rows=auto.rows;dirty=auto.filled>0;note=(auto.filled?'Previous-week performance awards filled. Review and save the draft. ':'')+auto.notes.join(' ');}announce(note);paint();}catch(error){announce(error.message,true);body.append(button('Retry loading',load));}finally{busy=false;}}
+ async function load(){starRequest=null;const ticket=++loading;busy=true;announce('Loading train schedule…');todaySpotlight.hidden=true;body.replaceChildren();try{const result=await call({action:'train-load',week});if(ticket!==loading)return;acceptResult(result);if(!data.published)editing=true;let note='';if(!data.draft&&!data.published&&data.vipSupported){const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});draft.rows=auto.rows;dirty=auto.filled>0;note=(auto.filled?'Previous-week performance awards filled. Review and save the draft. ':'')+auto.notes.join(' ');}announce(note);paint();}catch(error){announce(error.message,true);body.append(button('Retry loading',load));}finally{busy=false;}}
  function paintToday(){
   todaySpotlight.replaceChildren();todaySpotlight.hidden=!data.trainToday;if(!data.trainToday)return;
   const rows=data.trainToday>=week&&data.trainToday<=shift(week,6)?normalizeTrainRows(data.published?.rows||[]).filter(r=>shift(week,r.day)===data.trainToday):(data.history||[]).filter(r=>r.date===data.trainToday);
@@ -147,6 +156,8 @@ export function setupTrains({call,onTabChange}){
    for(const row of rows.filter(r=>r.day===day)){
     const key=trainKey(row),cell=e('div',null,'tl-cell');
     cell.dataset.seat=key;
+    const weekend=row.slot===1&&weekendTurn(row);
+    if(weekend)cell.classList.add('tl-leadership');
     const pick=button('',()=>openSeat(row),'tl-pick');
     pick.setAttribute('aria-pressed',String(key===selectedSeat));
     const name=e('strong',row.playerKey?playerName(row.playerKey,row.name):'Choose conductor','tl-name');
@@ -157,6 +168,7 @@ export function setupTrains({call,onTabChange}){
     if(icon)info.append(icon);
     const copy=e('span',null,'tl-award-copy');
     copy.append(e('span',row.award,'tl-category'));
+    if(weekend)copy.append(e('span','No cooldown','tl-exempt'));
     info.append(copy);updateCaption(row,info);pick.append(name,badge,info);
     const vip=button('',()=>openSeat(row,true),'tl-vip');
     vip.disabled=!data.vipSupported;
@@ -215,6 +227,7 @@ export function setupTrains({call,onTabChange}){
   const title=e('div',null,'tl-title');title.append(e('strong',days[row.day]),e('span',departureFor(row.slot)));
   card.append(title,e('div',trainLabel(row),'tl-section-name'));
   card.dataset.slot=row.slot;card.setAttribute('aria-label',trainRowLabel(row));if(editing&&isGoldenHammer(row))card.append(e('p','Golden Hammer Award · chosen by leadership · no Awards cooldown','train-card-note'));const caption=e('div',null,'train-assignment-caption'),awardText=e('strong',row.award),attendanceText=e('span',row.status==='scheduled'?(row.playerKey?'Scheduled':'Unassigned'):row.status);attendanceText.dataset.status=row.status;const awardTitle=e('span',null,'train-award-title'),icon=awardIcon(row);if(icon)awardTitle.append(icon);awardTitle.append(awardText);caption.append(awardTitle,attendanceText);card.append(caption);
+  if(row.slot===1&&weekendTurn(row))card.append(e('p','Weekend leadership turns have no cooldown. You can also win a weekday award that week.','train-card-note'));
   if(!editing){
    card.classList.add('is-reading');if(!row.playerKey)card.classList.add('is-unassigned');
    const conductor=e('h3',row.playerKey?playerName(row.playerKey,row.name):'To be announced','train-conductor-name');
@@ -236,7 +249,7 @@ export function setupTrains({call,onTabChange}){
    if(row.reason&&(row.slot===1||isGoldenHammer(row))){const reason=e('details',null,'train-read-reason');reason.append(e('summary','Why this member?'),e('p',row.reason));card.append(reason);}
    return card;
   }
-  const names=data.players||[],options=names.filter(p=>row.slot===2?!inLeadershipRotation(p)||p.key===row.playerKey:(row.day<5?!(inLeadershipRotation(p)&&(data.r4AwardsOnlyKeys||[]).includes(p.key)):inLeadershipRotation(p))||p.key===row.playerKey);
+  const names=data.players||[],options=names.filter(p=>row.slot===2?!inLeadershipRotation(p)||p.key===row.playerKey:(row.day<5||inLeadershipRotation(p))||p.key===row.playerKey);
   if(row.playerKey&&!options.some(p=>p.key===row.playerKey))options.push({active:false,key:row.playerKey,name:(row.name||'Former member')+' · no longer on roster'});
   const fields=e('div',null,'train-person-fields');
   const label=trainRowLabel(row)+' conductor';
@@ -345,11 +358,11 @@ export function setupTrains({call,onTabChange}){
  }
  function recalculateVs(){
   const row=draft.rows.find(r=>r.day===0&&r.slot===1);suggestedNotes.delete(row);row.playerKey='';row.name='';row.reason='';row.status='scheduled';delete row.selectionSource;
-  const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,r4AwardsOnlyKeys:data.r4AwardsOnlyKeys||[],mode:draft.mode});
+  const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});
   const calculated=auto.rows.find(r=>r.day===0&&r.slot===1);Object.assign(row,calculated);changed();paint();announce((calculated.playerKey?'VS conductor recalculated using '+(draft.mode==='hold'?'Save':'Win')+' Week rules. ':'')+auto.notes.filter(note=>note.startsWith('Top VS')).join(' '));
  }
  function suggestAwards(){
-  const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,r4AwardsOnlyKeys:data.r4AwardsOnlyKeys||[],mode:draft.mode});draft.rows=auto.rows;
+  const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});draft.rows=auto.rows;
   const used=draft.rows.filter(r=>r.slot===1&&r.playerKey);
   for(const row of draft.rows){if(row.slot!==1||row.day<5||row.playerKey)continue;const pool=data.players.filter(p=>eligible(p,shift(week,row.day),used,(data.history||[]).filter(h=>h.date<week||h.date>shift(week,6)),data.cooldownDays??14));const {player}=awardSuggestion(pool,row.day);if(!player)continue;Object.assign(row,{playerKey:player.key,name:player.name,reason:'Leadership Rotation'});used.push(row);}
   changed();paint();announce('Eligible performance and Leadership Rotation slots filled. '+auto.notes.join(' '));
@@ -413,10 +426,10 @@ export function setupTrains({call,onTabChange}){
   const ruleCard=(title,items)=>{const card=e('section',null,'train-rule-card'),list=e('ul');card.append(e('h3',title));items.forEach(item=>list.append(e('li',item)));card.append(list);grid.append(card);};
   ruleCard('Awards Train',[
    departureFor(1),
-   'Recognizes performance and leadership. One Awards conductor assignment per member in a week.',
+   'Weekend leadership turns have no cooldown. You can also win a weekday award that week.',
    'Win Weeks: the highest eligible previous-week VS total wins. Save Weeks: reach at least 7.2M on each of the six VS days, then the lowest eligible six-day total wins. A higher score on one day cannot make up for a day below 7.2M.',
    'Set the previous week’s strategy before calculating the VS award. Save Weeks require six daily records; a weekly total alone cannot prove eligibility.',
-   (data.cooldownDays??14)+' days must separate a member’s Awards conductor turns. Rotation trains and VIP seats do not start this cooldown.',
+   (data.cooldownDays??14)+' days between weekday Awards. One weekday award per member per week.',
    'Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.',
    'New weeks automatically fill Monday’s Top VS and Tuesday’s Top Donations from the previous week’s published scores, skipping anyone still in the Awards cooldown and taking the next highest eligible score. Existing assignments stay intact. Ties and missing scores need review; Dice and standout selections remain manual.'
   ]);
@@ -470,7 +483,7 @@ export function setupTrains({call,onTabChange}){
   const cooldown=e('input');
   cooldown.type='number';cooldown.min=0;cooldown.max=365;cooldown.step=1;cooldown.required=true;
   cooldown.inputMode='numeric';cooldown.value=data.cooldownDays;
-  const label=e('label');label.append(e('span','Awards cooldown in days'),cooldown);
+  const label=e('label');label.append(e('span','Weekday Awards cooldown in days'),cooldown);
   const savedDays=e('strong',null,'train-cooldown-value');savedDays.setAttribute('aria-live','polite');
   function showDays(){
    savedDays.replaceChildren();
@@ -515,7 +528,7 @@ export function setupTrains({call,onTabChange}){
    };
   }
   card('Alliance Awards Train','cooldownDays',cooldown,label,'Save cooldown',
-   'Set 0–365 days between Awards turns. Use 0 to turn off the cooldown. One Awards turn per member per week still applies.',savedDays);
+   'Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.',savedDays);
   card('VIP','defaultVipPlayerKey',vip.input,vip.wrap,'Save default VIP',
    'The VIP default applies to new assignments. It never replaces a manually selected VIP.');
   if(data.leadershipOverrides){

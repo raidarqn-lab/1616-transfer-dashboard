@@ -1,4 +1,4 @@
-import {saveWeekScore,inLeadershipRotation} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {saveWeekScore,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {stars} from './alliance-stars.mjs?v=1';
 
@@ -86,6 +86,8 @@ export function candidates({players,rankPlayers=players,row,week,rows,history=[]
   if(!item||!awarded(r)||!(completed(r)||r.status==='scheduled'))return;
   const delta=(Date.parse(date)-Date.parse(r.date))/86400000;
   if(delta>0&&completed(r)&&(!item.last||item.last<r.date))item.last=r.date;
+  // Keep the last turn for wait ordering, regardless of cooldown eligibility.
+  if(weekendTurn(row)||weekendTurn(r))return;
   if(delta>0&&delta<cooldownDays&&(!item.until||item.until<shift(r.date,cooldownDays)))item.until=shift(r.date,cooldownDays);
   if(delta<0&&-delta<cooldownDays&&(!item.future||item.future>r.date))item.future=r.date;
  };
@@ -99,7 +101,7 @@ export function candidates({players,rankPlayers=players,row,week,rows,history=[]
  }
  for(const r of rows){
   if(!awarded(r)||r.day===row.day||!roster.has(r.playerKey))continue;
-  roster.get(r.playerKey).assigned=shift(week,r.day);
+  if(weekendTurn(row)===weekendTurn(r))roster.get(r.playerKey).assigned=shift(week,r.day);
   track({...r,date:shift(week,r.day),status:r.status||'scheduled'});
  }
  const list=[...roster.values()];

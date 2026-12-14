@@ -210,6 +210,30 @@ try {
  await assert.rejects(attempt(6,1,'member',3),/Leadership Rotation/);
  await attempt(5,1,'r4',3);
  assert.deepEqual(await call('member-trains'),beforeChange);
+ const weekendRules=await fs.readFile(new URL('../supabase/migrations/20261214013325_independent_weekend_train.sql',import.meta.url),'utf8');
+ await db.exec(weekendRules);await db.exec(weekendRules);
+ assert.deepEqual(await call('member-trains'),beforeChange);
+ await setDays(7,14);
+ const saveTurns=(week,assignments,action='train-save',revision=0)=>call(action,{week,revision,draft:{schemaVersion:2,mode:'win',
+  rows:normalizeTrainRows(assignments.map(([day,playerKey,slot=1])=>({day,slot,playerKey,reason:'Test'})))}});
+ // Keep both weekly limits independent even with the legacy restriction list.
+ await db.exec(`update nova_evidence_private.train_settings set r4_awards_only_keys='["r4","other"]'`);
+ const sameWeek=[[0,'r4'],[1,'other'],[5,'other'],[6,'r4']];
+ await saveTurns('2100-02-01',sameWeek);
+ await saveTurns('2100-02-01',sameWeek,'train-publish',1);
+ await assert.rejects(saveTurns('2100-02-08',[[0,'r4']]),/cooldown/);
+ await assert.rejects(saveTurns('2100-02-08',[[5,'member']]),/Leadership Rotation/);
+ await assert.rejects(saveTurns('2100-02-08',[[0,'other',2]]),/Leadership Rotation/);
+ await assert.rejects(saveTurns('2100-02-08',[[2,'r4',2]]),/Leadership Rotation/);
+ await assert.rejects(saveTurns('2100-02-08',[[5,'other'],[6,'other']]),/different leaders/);
+ await saveTurns('2100-02-08',[[5,'r4'],[6,'other']],'train-publish');
+ // Previous weekday exactly 14 days ago. Intervening weekend is exempt.
+ await assert.rejects(saveTurns('2100-02-15',[[0,'r4'],[1,'r4']]),/one weekday/);
+ await saveTurns('2100-02-15',[[0,'r4'],[1,'other']],'train-publish');
+ // A future scheduled weekend must not block a weekday saved afterwards.
+ await saveTurns('2100-03-08',[[6,'r4']],'train-publish');
+ await saveTurns('2100-03-01',[[4,'r4']]);
+ console.log('PASS: independent weekday and weekend limits, legacy R4/R3+ flags, adjacent weeks and future reservations.');
  const acl=(await db.query("select has_function_privilege('anon','public.nova_train_store(text,jsonb)','execute') a,has_function_privilege('service_role','public.nova_train_store(text,jsonb)','execute') s,has_function_privilege('authenticated','nova_evidence_private.train_with_vips(jsonb,jsonb,boolean)','execute') h")).rows[0];
  assert.deepEqual(acl,{a:false,s:true,h:false});
  console.log('PASS: idempotent migration, permissions, current roster, R4 exclusion/re-entry, past assignment preservation, VIP defaults/overrides/legacy saves, draft privacy, publishing, revisions, future attendance, single completion/Undo and atomic Rotation batches.');
