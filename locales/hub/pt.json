@@ -5245,10 +5245,10 @@
   "Edit departure times": "Editar partidas",
   "Apply to draft": "Aplicar ao rascunho",
   "Publish changes": "Publicar alterações",
-  "Tap two names to swap departures.": "Toque em dois nomes para trocar as partidas.",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "Hora local do condutor selecionado. Cada pessoa mantém o tipo de trem, o motivo e o VIP.",
   "Departure times published.": "Horários publicados.",
   "Weekend turns follow the leadership rotation order.": "Os turnos do fim de semana seguem a ordem do rodízio da liderança.",
   "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "Use Marca concluída em um trem publicado para salvar a frequência imediatamente. Desfazer a conclusão reverte-a. Os trens futuros não podem ser marcados como concluídos. Use Editar condutores para outras opções de atendimento.",
-  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“Editar condutores” abre o planejador. Escolha Ganhar ou Salvar Semana, preencher tarefas vazias e editar regentes ou VIPs. Salvar rascunho mantém as alterações privadas. Revise e publique programas na semana exata antes de torná-los visíveis para os membros."
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“Editar condutores” abre o planejador. Escolha Ganhar ou Salvar Semana, preencher tarefas vazias e editar regentes ou VIPs. Salvar rascunho mantém as alterações privadas. Revise e publique programas na semana exata antes de torná-los visíveis para os membros.",
+  "Tap a name, then drag it to a new time.": "Toque no nome e arraste para outro horário."
 }

@@ -17002,10 +17002,6 @@
   "Publish changes": [
     "train-departures.mjs"
   ],
-  "Tap two names to swap departures.": [
-    "train-departures.mjs",
-    "train-tour.mjs"
-  ],
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": [
     "train-departures.mjs"
   ],
@@ -17020,6 +17016,10 @@
     "train-dashboard.js"
   ],
   "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": [
+    "train-tour.mjs"
+  ],
+  "Tap a name, then drag it to a new time.": [
+    "train-departures.mjs",
     "train-tour.mjs"
   ]
 }

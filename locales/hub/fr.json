@@ -5245,10 +5245,10 @@
   "Edit departure times": "Modifier les départs",
   "Apply to draft": "Appliquer au brouillon",
   "Publish changes": "Publier les modifications",
-  "Tap two names to swap departures.": "Touchez deux noms pour échanger les départs.",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "Heures locales du conducteur sélectionné. Chacun garde son type de train, son motif et son VIP.",
   "Departure times published.": "Horaires publiés.",
   "Weekend turns follow the leadership rotation order.": "Les tours du week-end suivent l’ordre de rotation des responsables.",
   "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "Utilisez Marque terminée sur un train publié pour enregistrer immédiatement la fréquentation. L'annulation de l'achèvement l'inverse. Les futurs trains ne pourront pas être marqués comme terminés. Utilisez Modifier les conducteurs pour d’autres options de participation.",
-  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "« Modifier les conducteurs » ouvre le planificateur. Choisissez Gagner ou Enregistrer la semaine, remplissez les missions vides et modifiez les conducteurs ou les VIP. Enregistrer le brouillon conserve les modifications privées. Examinez et publiez les émissions la semaine exacte avant de les rendre visibles aux membres."
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "« Modifier les conducteurs » ouvre le planificateur. Choisissez Gagner ou Enregistrer la semaine, remplissez les missions vides et modifiez les conducteurs ou les VIP. Enregistrer le brouillon conserve les modifications privées. Examinez et publiez les émissions la semaine exacte avant de les rendre visibles aux membres.",
+  "Tap a name, then drag it to a new time.": "Touchez un nom, puis faites-le glisser vers un autre horaire."
 }

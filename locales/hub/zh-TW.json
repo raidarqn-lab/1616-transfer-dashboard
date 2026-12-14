@@ -5236,10 +5236,10 @@
   "Edit departure times": "編輯發車時間",
   "Apply to draft": "套用到草稿",
   "Publish changes": "發布變更",
-  "Tap two names to swap departures.": "點選兩個名字互換發車時間。",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "顯示所選列車長的當地時間。各自的列車類型、獎勵原因和 VIP 維持不變。",
   "Departure times published.": "已發布發車時間。",
   "Weekend turns follow the leadership rotation order.": "週末按管理層輪值順序安排。",
   "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "在已釋出的列車上標記“已完成”可立即儲存考勤記錄。撤銷標記則會撤銷該操作。未來的列車無法標記為“已完成”。如需其他考勤選項，請使用“編輯時刻表”。",
-  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“編輯列車長”會開啟日程安排器。選擇“贏得”或“儲存”本週日程，填寫空缺的任務，並編輯指揮或重要人物。“儲存草稿”會將更改設為私密。“稽核併發布”會在對成員可見之前顯示整週的日程安排。"
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“編輯列車長”會開啟日程安排器。選擇“贏得”或“儲存”本週日程，填寫空缺的任務，並編輯指揮或重要人物。“儲存草稿”會將更改設為私密。“稽核併發布”會在對成員可見之前顯示整週的日程安排。",
+  "Tap a name, then drag it to a new time.": "點選名字，再拖曳到新時間。"
 }

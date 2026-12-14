@@ -5245,10 +5245,10 @@
   "Edit departure times": "Editar salidas",
   "Apply to draft": "Aplicar al borrador",
   "Publish changes": "Publicar cambios",
-  "Tap two names to swap departures.": "Toca dos nombres para intercambiar salidas.",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "Hora local de la persona elegida. Cada persona conserva el tipo de tren, el motivo y el VIP.",
   "Departure times published.": "Horarios publicados.",
   "Weekend turns follow the leadership rotation order.": "Los turnos del fin de semana siguen el orden de rotación de líderes.",
   "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "Utilice Marcar completado en un tren publicado para guardar la asistencia inmediatamente. Deshacer la finalización lo revierte. Los trenes futuros no se pueden marcar como completados. Utilice Editar conductores para otras opciones de asistencia.",
-  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“Editar conductores” abre el planificador. Elija Ganar o Ahorrar Semana, completar tareas vacías y editar directores o VIP. Guardar borrador mantiene los cambios privados. Revisar y publicar muestra la semana exacta antes de hacerlo visible para los miembros."
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“Editar conductores” abre el planificador. Elija Ganar o Ahorrar Semana, completar tareas vacías y editar directores o VIP. Guardar borrador mantiene los cambios privados. Revisar y publicar muestra la semana exacta antes de hacerlo visible para los miembros.",
+  "Tap a name, then drag it to a new time.": "Toca un nombre y arrástralo a otro horario."
 }

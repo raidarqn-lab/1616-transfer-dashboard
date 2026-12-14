@@ -5245,10 +5245,10 @@
   "Edit departure times": "تعديل مواعيد المغادرة",
   "Apply to draft": "تطبيق على المسودة",
   "Publish changes": "نشر التغييرات",
-  "Tap two names to swap departures.": "اضغط على اسمين لتبادل الموعدين.",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "الوقت المحلي للقائد المحدد. يحتفظ كل شخص بنوع القطار والسبب ومقعد VIP.",
   "Departure times published.": "نُشرت مواعيد المغادرة.",
   "Weekend turns follow the leadership rotation order.": "تتبع نوبات نهاية الأسبوع ترتيب تناوب القيادة.",
   "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "استخدم خاصية \"وضع علامة مكتمل\" على قطار مُعلن لحفظ الحضور فورًا. يؤدي التراجع عن الإكمال إلى إلغائه. لا يمكن وضع علامة \"مكتمل\" على القطارات اللاحقة. استخدم \"تعديل الجدول\" للاطلاع على خيارات الحضور الأخرى.",
-  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "يفتح خيار \"تعديل الجدول\" المخطط. اختر \"أسبوع الفوز\" أو \"حفظ الأسبوع\"، واملأ المهام الفارغة، وعدّل أسماء القادة أو الشخصيات المهمة. يحافظ خيار \"حفظ المسودة\" على سرية التغييرات. يعرض خيار \"المراجعة والنشر\" الأسبوع المحدد قبل إتاحته للأعضاء."
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "يفتح خيار \"تعديل الجدول\" المخطط. اختر \"أسبوع الفوز\" أو \"حفظ الأسبوع\"، واملأ المهام الفارغة، وعدّل أسماء القادة أو الشخصيات المهمة. يحافظ خيار \"حفظ المسودة\" على سرية التغييرات. يعرض خيار \"المراجعة والنشر\" الأسبوع المحدد قبل إتاحته للأعضاء.",
+  "Tap a name, then drag it to a new time.": "اضغط على الاسم ثم اسحبه إلى موعد جديد."
 }

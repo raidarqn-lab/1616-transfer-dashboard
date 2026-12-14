@@ -5245,10 +5245,10 @@
   "Edit departure times": "Sửa giờ khởi hành",
   "Apply to draft": "Áp dụng vào bản nháp",
   "Publish changes": "Công bố thay đổi",
-  "Tap two names to swap departures.": "Chạm hai tên để đổi giờ khởi hành.",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "Giờ địa phương của người được chọn. Mỗi người giữ nguyên loại tàu, lý do và VIP.",
   "Departure times published.": "Đã công bố giờ khởi hành.",
   "Weekend turns follow the leadership rotation order.": "Ca cuối tuần theo thứ tự luân phiên lãnh đạo.",
   "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "Sử dụng chức năng \"Đánh dấu đã hoàn thành\" trên chuyến tàu đã xuất bản để lưu điểm danh ngay lập tức. \"Hủy bỏ hoàn thành\" sẽ khôi phục lại trạng thái ban đầu. Không thể đánh dấu các chuyến tàu trong tương lai là đã hoàn thành. Sử dụng chức năng \"Sửa người lái tàu\" để biết thêm các tùy chọn điểm danh khác.",
-  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“Sửa người lái tàu” sẽ mở công cụ lập kế hoạch. Chọn Tuần Thắng hoặc Tuần Tiết kiệm, điền các nhiệm vụ còn trống và chỉnh sửa người điều khiển hoặc khách VIP. Lưu bản nháp sẽ giữ các thay đổi ở chế độ riêng tư. Xem lại & xuất bản sẽ hiển thị tuần chính xác trước khi hiển thị cho các thành viên."
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“Sửa người lái tàu” sẽ mở công cụ lập kế hoạch. Chọn Tuần Thắng hoặc Tuần Tiết kiệm, điền các nhiệm vụ còn trống và chỉnh sửa người điều khiển hoặc khách VIP. Lưu bản nháp sẽ giữ các thay đổi ở chế độ riêng tư. Xem lại & xuất bản sẽ hiển thị tuần chính xác trước khi hiển thị cho các thành viên.",
+  "Tap a name, then drag it to a new time.": "Chạm vào tên rồi kéo sang giờ mới."
 }

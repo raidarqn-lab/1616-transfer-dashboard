@@ -5245,10 +5245,10 @@
   "Edit departure times": "Abfahrten bearbeiten",
   "Apply to draft": "In Entwurf übernehmen",
   "Publish changes": "Änderungen veröffentlichen",
-  "Tap two names to swap departures.": "Zum Tauschen zwei Namen antippen.",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "Ortszeit der ausgewählten Person. Zugtyp, Grund und VIP bleiben bei der jeweiligen Person.",
   "Departure times published.": "Abfahrten veröffentlicht.",
   "Weekend turns follow the leadership rotation order.": "Am Wochenende gilt die Reihenfolge der Leitungsrotation.",
   "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "Verwenden Sie Mark abgeschlossen in einem veröffentlichten Zug, um die Anwesenheit sofort zu speichern. Wenn Sie den Abschluss rückgängig machen, wird dies rückgängig gemacht. Zukünftige Züge können nicht als abgeschlossen markiert werden. Für andere Anwesenheitsoptionen verwenden Sie Zugführer bearbeiten.",
-  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "„Zugführer bearbeiten“ öffnet den Planer. Wählen Sie „Woche gewinnen“ oder „Woche speichern“, füllen Sie leere Aufgaben aus und bearbeiten Sie Dirigenten oder VIPs. „Entwurf speichern“ hält Änderungen privat. „Überprüfen und veröffentlichen“ zeigt die genaue Woche an, bevor es für Mitglieder sichtbar wird."
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "„Zugführer bearbeiten“ öffnet den Planer. Wählen Sie „Woche gewinnen“ oder „Woche speichern“, füllen Sie leere Aufgaben aus und bearbeiten Sie Dirigenten oder VIPs. „Entwurf speichern“ hält Änderungen privat. „Überprüfen und veröffentlichen“ zeigt die genaue Woche an, bevor es für Mitglieder sichtbar wird.",
+  "Tap a name, then drag it to a new time.": "Namen antippen und zur neuen Zeit ziehen."
 }

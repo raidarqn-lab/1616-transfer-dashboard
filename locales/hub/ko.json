@@ -5245,10 +5245,10 @@
   "Edit departure times": "출발 시간 수정",
   "Apply to draft": "초안에 적용",
   "Publish changes": "변경 사항 게시",
-  "Tap two names to swap departures.": "두 이름을 눌러 출발 시간을 교환하세요.",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "선택한 기관사의 현지 시간입니다. 각자의 열차 유형, 사유와 VIP는 유지됩니다.",
   "Departure times published.": "출발 시간을 게시했습니다.",
   "Weekend turns follow the leadership rotation order.": "주말에는 운영진 순번을 따릅니다.",
   "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "게시된 열차에서 '완료로 표시'를 사용하면 출석 정보를 즉시 저장할 수 있습니다. '완료 취소'를 사용하면 저장을 취소할 수 있습니다. 이후 열차는 '완료로 표시'할 수 없습니다. 다른 출석 관련 옵션은 '기관사 수정'을 사용하세요.",
-  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "\"기관사 수정\"을 클릭하면 계획표가 열립니다. \"이번 주 우승 또는 우승 유지\"를 선택하고, 빈 담당자를 채우고, 지휘자 또는 VIP를 편집하세요. \"임시 저장\"을 클릭하면 변경 사항이 비공개로 저장됩니다. \"검토 및 게시\"를 클릭하면 구성원에게 공개하기 전 정확한 주를 확인할 수 있습니다."
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "\"기관사 수정\"을 클릭하면 계획표가 열립니다. \"이번 주 우승 또는 우승 유지\"를 선택하고, 빈 담당자를 채우고, 지휘자 또는 VIP를 편집하세요. \"임시 저장\"을 클릭하면 변경 사항이 비공개로 저장됩니다. \"검토 및 게시\"를 클릭하면 구성원에게 공개하기 전 정확한 주를 확인할 수 있습니다.",
+  "Tap a name, then drag it to a new time.": "이름을 누른 후 새 시간으로 끌어 놓으세요."
 }
