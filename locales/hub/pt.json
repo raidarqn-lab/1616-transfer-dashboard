@@ -5305,5 +5305,17 @@
   "Last five alerts in your local time": "Últimos cinco alertas no seu horário local",
   "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "O passaporte do membro será atualizado sem verificar o Discord ou alterar os alertas de escavação.",
   "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "Use de 2 a 32 caracteres entre letras (a–z), números, sublinhados e pontos. Não use pontos consecutivos.",
-  "Discord username saved.": "Nome de usuário do Discord salvo."
+  "Discord username saved.": "Nome de usuário do Discord salvo.",
+  "Enter the username the member shared, with or without @. This only updates their Passport.": "Digite o nome de usuário informado pelo membro, com ou sem @. Apenas o passaporte será atualizado.",
+  "One @dig group in Nova Family for regular digs and drone digs.": "Um grupo @dig no Nova Family para escavações normais e de drones.",
+  "Adds the linked account to @dig so the member can receive and send alerts in #dig-alerts.": "Adiciona a conta vinculada a @dig para o membro receber e enviar alertas em #dig-alerts.",
+  "Removes the @dig role and stops group mentions.": "Remove o cargo @dig e interrompe as notificações de menções do grupo.",
+  "Switch only at the member’s request. Changes save immediately and are logged.": "Altere apenas a pedido do membro. As mudanças são salvas e registradas na hora.",
+  "Discord linked": "Discord vinculado",
+  "Discord not linked": "Discord não vinculado",
+  "Syncing with Discord. Allow about a minute.": "Sincronizando com o Discord. Aguarde cerca de um minuto.",
+  "To link Discord, the member must turn on Dig alerts in Passport under My Details. A username alone cannot grant access.": "Para vincular o Discord, o membro deve ativar os alertas de escavação em “Meus dados” no passaporte. Só o nome de usuário não dá acesso.",
+  "Found a dig in the game? In #dig-alerts, type @dig, select the dig app and send just the mention. The bot alerts the group once in 11 languages.": "Achou uma escavação no jogo? Em #dig-alerts, digite @dig, escolha o aplicativo dig e envie só a menção. O bot avisa o grupo uma vez em 11 idiomas.",
+  "Request saved. The member must verify Discord in Passport under Player Details → Dig alerts.": "Solicitação salva. O membro deve verificar o Discord no Passaporte → Dados do jogador → Alertas de escavação.",
+  "To link Discord, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "Para vincular o Discord, o membro deve ativar os alertas de escavação em “Dados do jogador” no passaporte. Só o nome de usuário não dá acesso."
 }

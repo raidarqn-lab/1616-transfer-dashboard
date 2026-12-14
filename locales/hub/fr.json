@@ -5305,5 +5305,17 @@
   "Last five alerts in your local time": "Cinq dernières alertes en heure locale",
   "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "Le passeport du membre sera mis à jour sans valider le compte Discord ni modifier les alertes de fouille.",
   "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "Utilisez 2 à 32 caractères parmi les lettres (a–z), chiffres, tirets bas et points. Évitez deux points consécutifs.",
-  "Discord username saved.": "Nom d’utilisateur Discord enregistré."
+  "Discord username saved.": "Nom d’utilisateur Discord enregistré.",
+  "Enter the username the member shared, with or without @. This only updates their Passport.": "Saisissez le nom d’utilisateur communiqué par le membre, avec ou sans @. Seul son passeport sera mis à jour.",
+  "One @dig group in Nova Family for regular digs and drone digs.": "Un seul groupe @dig dans Nova Family pour les fouilles classiques et par drone.",
+  "Adds the linked account to @dig so the member can receive and send alerts in #dig-alerts.": "Ajoute le compte lié à @dig pour que le membre puisse recevoir et envoyer des alertes dans #dig-alerts.",
+  "Removes the @dig role and stops group mentions.": "Retire le rôle @dig et coupe les notifications de mention du groupe.",
+  "Switch only at the member’s request. Changes save immediately and are logged.": "Modifiez ce réglage uniquement à la demande du membre. Les changements sont immédiatement enregistrés et consignés.",
+  "Discord linked": "Discord lié",
+  "Discord not linked": "Discord non lié",
+  "Syncing with Discord. Allow about a minute.": "Synchronisation avec Discord en cours. Comptez environ une minute.",
+  "To link Discord, the member must turn on Dig alerts in Passport under My Details. A username alone cannot grant access.": "Pour lier Discord, le membre doit activer les alertes de fouille dans « Mes infos » du passeport. Le nom seul ne donne pas accès.",
+  "Found a dig in the game? In #dig-alerts, type @dig, select the dig app and send just the mention. The bot alerts the group once in 11 languages.": "Une fouille dans le jeu ? Dans #dig-alerts, tape @dig, choisis l’application dig et envoie uniquement la mention. Le bot prévient le groupe une seule fois en 11 langues.",
+  "Request saved. The member must verify Discord in Passport under Player Details → Dig alerts.": "Demande enregistrée. Le membre doit vérifier Discord dans Passeport → Mes informations → Alertes de fouilles.",
+  "To link Discord, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "Pour lier Discord, le membre doit activer les alertes de fouille dans « Profil du joueur » du passeport. Le nom seul ne donne pas accès."
 }

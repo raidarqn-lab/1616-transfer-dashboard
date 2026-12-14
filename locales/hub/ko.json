@@ -5305,5 +5305,17 @@
   "Last five alerts in your local time": "최근 알림 5개, 현지 시간 기준",
   "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "멤버의 여권만 업데이트됩니다. Discord 인증 및 발굴 알림 설정은 변경되지 않습니다.",
   "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "영문자(a–z), 숫자, 밑줄 또는 마침표로 2~32자를 입력하세요. 마침표를 연속으로 사용할 수 없습니다.",
-  "Discord username saved.": "Discord 사용자 이름을 저장했습니다."
+  "Discord username saved.": "Discord 사용자 이름을 저장했습니다.",
+  "Enter the username the member shared, with or without @. This only updates their Passport.": "멤버가 알려 준 사용자 이름을 입력하세요. @는 생략할 수 있으며 여권만 업데이트됩니다.",
+  "One @dig group in Nova Family for regular digs and drone digs.": "Nova Family의 @dig 그룹에서 일반 발굴과 드론 발굴 알림을 함께 받습니다.",
+  "Adds the linked account to @dig so the member can receive and send alerts in #dig-alerts.": "연결된 계정을 @dig에 추가하여 멤버가 #dig-alerts에서 알림을 주고받을 수 있습니다.",
+  "Removes the @dig role and stops group mentions.": "@dig 역할을 제거하고 그룹 멘션 알림을 중단합니다.",
+  "Switch only at the member’s request. Changes save immediately and are logged.": "멤버의 요청이 있을 때만 변경하세요. 변경 사항은 즉시 저장되고 기록됩니다.",
+  "Discord linked": "Discord 연결됨",
+  "Discord not linked": "Discord 연결 안 됨",
+  "Syncing with Discord. Allow about a minute.": "Discord와 동기화 중입니다. 약 1분 정도 걸립니다.",
+  "To link Discord, the member must turn on Dig alerts in Passport under My Details. A username alone cannot grant access.": "Discord를 연결하려면 멤버가 여권의 내 정보에서 발굴 알림을 켜야 합니다. 사용자 이름만으로는 권한이 부여되지 않습니다.",
+  "Found a dig in the game? In #dig-alerts, type @dig, select the dig app and send just the mention. The bot alerts the group once in 11 languages.": "게임에서 발굴을 발견했나요? #dig-alerts에서 @dig를 입력하고 dig 앱을 선택한 뒤 멘션만 보내세요. 봇이 11개 언어로 그룹에 한 번 알립니다.",
+  "Request saved. The member must verify Discord in Passport under Player Details → Dig alerts.": "요청을 저장했습니다. 멤버가 여권 → 플레이어 정보 → 발굴 알림에서 Discord를 인증해야 합니다.",
+  "To link Discord, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "Discord를 연결하려면 멤버가 여권의 플레이어 정보에서 발굴 알림을 켜야 합니다. 사용자 이름만으로는 권한이 부여되지 않습니다."
 }
