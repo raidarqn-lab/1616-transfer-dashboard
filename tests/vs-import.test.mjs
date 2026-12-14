@@ -16,7 +16,7 @@ test('weekly donation references never collide with VS',()=>{
 
 test('weekly matching retains former members and zero scores under the week’s NvSP identity',async()=>{
  const weekly=[{key:'left',name:'Former member',alliance:'WaE',server:'1627',sourceUid:'12',daily:{vs:{days:{'2026-12-07':0}}},totalCount:31},...Array.from({length:30},(_,i)=>({key:'p'+i,name:'Member '+i,alliance:'NvSP',server:'1616',totalCount:31}))];
- const requests=[];const roster=await loadWeeklyPortalRoster(async args=>{requests.push(args);return weekly.slice(args.page*30,(args.page+1)*30)},'2026-12-07');
+ const requests=[];const roster=await loadWeeklyPortalRoster(async args=>{if(args.kind==='vs-membership')return {notes:[]};requests.push(args);return weekly.slice(args.page*30,(args.page+1)*30)},'2026-12-07');
  assert.equal(requests.length,2);assert.ok(requests.every(r=>r.duelView&&r.server===''&&r.week==='2026-12-07'));
  assert.equal(roster.members.length,31);const left=roster.members[0];assert.equal(left.contactKey,'left');assert.equal(left.alliance,'NvSP');assert.equal(left.server,'1616');assert.equal(left.currentAlliance,'WaE');assert.equal(left.daily.vs.days['2026-12-07'],0);
  assert.equal(portalRoster(weekly).members.length,30); // Current-roster donation matching stays scoped.
@@ -24,3 +24,17 @@ test('weekly matching retains former members and zero scores under the week’s 
  await assert.rejects(loadWeeklyPortalRoster(async()=>[], '2026-12-08'),/Monday/);
 });
 
+test('VS screenshot matching uses the same confirmed departures after pagination',async()=>{
+ const week='2026-12-14',members=Array.from({length:31},(_,i)=>({key:'p'+i,sourceUid:String(i),name:'Player '+i,totalCount:31}));
+ const notes=[0,29,30].map(i=>({uid:String(i),key:'p'+i,events:[{destination:'OTHER',date:week,confirmed:true}]}));
+ members[29].daily={vs:{weeklyTotal:7}};
+ const roster=await loadWeeklyPortalRoster(async args=>{
+  if(args.kind==='vs-membership'){
+   assert.deepEqual(args,{action:'hub-content-list',kind:'vs-membership',week,alliance:'NvSP',server:1616});
+   return {notes};
+  }
+  return members.slice(args.page*30,(args.page+1)*30);
+ },week);
+ assert.deepEqual(roster.members.map(p=>p.contactKey),members.slice(1,30).map(p=>p.key));
+ await assert.rejects(loadWeeklyPortalRoster(async args=>args.kind?{error:'offline'}:members,week),/Retry before matching/);
+});
