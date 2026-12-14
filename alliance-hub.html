@@ -1,6 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-nova-pending>
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preload" as="image" href="./vendor/nvsp/nova-blue.png" fetchpriority="high">
+  <style>
+    /* The first paint happens before session checks and mobile navigation setup. */
+    html[data-nova-pending]{overflow:hidden}
+    html[data-nova-pending] body>:not(#nova-entry){visibility:hidden!important}
+    #nova-entry{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--portal-surface,#fffdf7);color:var(--portal-accent,#07565b);visibility:hidden;opacity:0;pointer-events:none}
+    html[data-nova-pending] #nova-entry{visibility:visible;opacity:1;pointer-events:auto}
+    #nova-entry img{width:128px;height:128px;object-fit:contain}
+    #nova-entry [role=status]{font:600 15px/1.4 system-ui,sans-serif;letter-spacing:.02em}
+    #nova-entry .nova-track{width:104px;height:3px;border-radius:3px;background:var(--portal-border,#dedbca);overflow:hidden}
+    #nova-entry .nova-track::before{content:'';display:block;width:40%;height:100%;border-radius:inherit;background:currentColor}
+    #nova-entry a{color:inherit;display:grid;place-items:center;min-width:72px;min-height:44px;font:600 14px system-ui,sans-serif;animation:nova-retry 10s step-end}
+    @keyframes nova-retry{from{visibility:hidden}to{visibility:visible}}
+    @media(prefers-reduced-motion:no-preference){
+      #nova-entry{transition:opacity 180ms ease-out,visibility 0s 180ms}
+      html[data-nova-pending] #nova-entry .nova-track::before{animation:nova-progress 950ms ease-in-out infinite alternate}
+      @keyframes nova-progress{from{transform:translateX(0)}to{transform:translateX(150%)}}
+    }
+    @media(prefers-reduced-motion:reduce){#nova-entry .nova-track::before{width:100%}}
+  </style>
   <style>
     /* All entries exist in the first document; reveal once without waiting for feature downloads. */
     @media(prefers-reduced-motion:no-preference){
@@ -54,7 +76,7 @@
     "./train-schedule.mjs?v=rotation-vip-1": "./train-schedule.mjs?v=swaps-1",
     "./train-schedule.mjs?v=golden-hammer-1": "./train-schedule.mjs?v=swaps-1",
     "./train-history.js?v=portal-theme-1": "./train-history.js?v=swaps-1",
-    "./train-dashboard.js?v=hub-search-1": "./train-dashboard.js?v=swaps-1",
+    "./train-dashboard.js?v=hub-search-1": "./train-dashboard.js?v=entry-1",
     "./train-awards-plan.mjs?v=20261207": "./train-awards-plan.mjs?v=swaps-1",
     "./train-awards-plan.mjs?v=rotation-vip-1": "./train-awards-plan.mjs?v=swaps-1",
     "./roster-squads.mjs?v=1": "./roster-squads.mjs?v=players-fast-1",
@@ -70,9 +92,7 @@
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=hold-1">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=stars-3fa35d3">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=entry-1">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=hold-1">
   <link rel="stylesheet" href="./alliance-hub.css?v=portal-theme-1">
@@ -109,6 +129,13 @@
 <link rel="stylesheet" href="./hub-responsive.css?v=players-1">
 </head>
 <body class="hub-page">
+  <div id="nova-entry">
+    <img src="./vendor/nvsp/nova-blue.png" width="128" height="128" alt="Nova" fetchpriority="high">
+    <div role="status">Loading…</div>
+    <div class="nova-track" aria-hidden="true"></div>
+    <a href="">Retry</a>
+  </div>
+
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 1v5m0 12v5M1 12h5m12 0h5"></path></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"></path></symbol>
@@ -134,7 +161,7 @@
   <aside class="rail" id="hub-sidebar">
     <button id="hub-dismiss" type="button" aria-label="Hide sidebar">×</button>
     <a class="brand" href="./alliance-hub.html" aria-label="Alliance Hub for Leaders">
-      <img src="https://raidarqn-lab.github.io/nova-sapphire/assets/nova-transparent.png" alt="Nova alliance">
+      <img loading="lazy" decoding="async" src="https://raidarqn-lab.github.io/nova-sapphire/assets/nova-transparent.png" alt="Nova alliance">
       <strong>ALLIANCE<span>HUB</span></strong>
     </a>
     <div class="rail-label">LEADERSHIP · SERVER 1616</div>
@@ -364,7 +391,7 @@
       <section class="hub-section" data-section="events" hidden>
         <div class="hub-overview"><div><div class="eyebrow">ALLIANCE CONTENT / MEMBER SITE</div><h1>Events</h1><p>Create, schedule and publish the events shown to signed-in members on nova.join1616.com.</p></div><div class="hub-stat"><strong id="event-count">0</strong><span>PUBLISHED EVENTS</span></div></div>
         <div id="siege-results"></div>
-        <div class="hub-content-grid"><aside class="hub-card"><h2>Event types</h2><nav class="event-type-menu" aria-label="Event types"><button type="button" data-event-type="Desert Storm"><img class="event-art event-art-illustrated" src="./event-desert-storm-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Desert Storm</span></button><button type="button" data-event-type="Canyon Storm"><img class="event-art event-art-illustrated" src="./event-canyon-storm-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Canyon Storm</span></button><button type="button" data-event-type="Zombies"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/zombies-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Zombies</span></button><button type="button" data-event-type="Gold Zombies"><img class="event-art event-art-gold" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/zombies-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Gold Zombies</span></button><button type="button" data-event-type="Marshall's Guard (MG)"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/mg-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Marshall's Guard (MG)</span></button><button type="button" data-event-type="Blood Night"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/wolf-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Blood Night</span></button><button type="button" data-event-type="City Capture"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/city-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>City Capture</span></button><button type="button" data-event-type="Trading Post Capture"><img class="event-art event-art-illustrated" src="./event-trading-post-capture-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Trading Post Capture</span></button><button type="button" data-event-type="Stronghold Capture"><img class="event-art" src="https://raidarqn-lab.github.io/nova-sapphire/event-icons/stronghold-lineart.png" alt="" aria-hidden="true" width="56" height="56"><span>Stronghold Capture</span></button><button type="button" data-event-type="Trading Post Opens"><img class="event-art event-art-illustrated" src="./event-trading-post-opens-illustrated.png" alt="" aria-hidden="true" width="56" height="56"><span>Trading Post Opens</span></button></nav><h2>Event schedule</h2><div id="event-list" class="hub-empty">Published and draft events will appear here.</div></aside><section class="hub-card"><h2>Event editor</h2><form id="event-editor" class="hub-form-grid"><label>Event name<input name="title" readonly required maxlength="120" placeholder="Choose an event type"></label><label>Event type<select name="category" required><option value="" disabled selected>Select an event type</option><option>Desert Storm</option><option>Canyon Storm</option><option>Zombies</option><option>Gold Zombies</option><option>Marshall's Guard (MG)</option><option>Blood Night</option><option>City Capture</option><option>Trading Post Capture</option><option>Stronghold Capture</option><option>Trading Post Opens</option></select></label><fieldset id="event-location" class="wide event-location" hidden disabled><legend>Event location · required for this event type</legend><div class="event-location-fields"><label>X coordinate<input name="x" type="number" min="0" step="1" inputmode="numeric" placeholder="X"></label><label>Y coordinate<input name="y" type="number" min="0" step="1" inputmode="numeric" placeholder="Y"></label><label>Level<input name="level" type="number" min="1" step="1" inputmode="numeric" placeholder="Level"></label></div></fieldset><label>Starts · UTC<input name="startsAt" type="datetime-local" required></label><label>Ends · UTC<input name="endsAt" type="datetime-local"></label><label class="wide">Member instructions<textarea name="body" rows="8" maxlength="4000"></textarea></label><label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><div class="hub-actions"><button class="primary" type="submit">Save event</button></div></form></section></div>
+        <div class="hub-content-grid"><section class="hub-card"><h2>Event editor</h2><form id="event-editor" class="hub-form-grid"><label>Event name<input name="title" readonly required maxlength="120" placeholder="Choose an event type"></label><label>Event type<select name="category" required><option value="" disabled selected>Select an event type</option><option>Desert Storm</option><option>Canyon Storm</option><option>Zombies</option><option>Gold Zombies</option><option>Marshall's Guard (MG)</option><option>Blood Night</option><option>City Capture</option><option>Trading Post Capture</option><option>Stronghold Capture</option><option>Trading Post Opens</option></select></label><fieldset id="event-location" class="wide event-location" hidden disabled><legend>Event location · required for this event type</legend><div class="event-location-fields"><label>X coordinate<input name="x" type="number" min="0" step="1" inputmode="numeric" placeholder="X"></label><label>Y coordinate<input name="y" type="number" min="0" step="1" inputmode="numeric" placeholder="Y"></label><label>Level<input name="level" type="number" min="1" step="1" inputmode="numeric" placeholder="Level"></label></div></fieldset><label>Starts · UTC<input name="startsAt" type="datetime-local" required></label><label>Ends · UTC<input name="endsAt" type="datetime-local"></label><label class="wide">Member instructions<textarea name="body" rows="8" maxlength="4000"></textarea></label><label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><div class="hub-actions"><button class="primary" type="submit">Save event</button></div></form></section></div>
       </section>
 
       <section class="hub-section" data-section="announcements" hidden>
@@ -390,7 +417,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=stars-3fa35d3"></script>
+  <script type="module" src="./alliance-hub.js?v=entry-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

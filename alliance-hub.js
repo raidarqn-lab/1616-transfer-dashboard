@@ -4,7 +4,7 @@ import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor,createF
 import {startHubClocks} from './hub-clocks.mjs?v=2';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
-import {setupR4Announcements} from './r4-announcements.mjs?v=menu-1';
+import {setupR4Announcements} from './r4-announcements.mjs?v=entry-1';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=leader-avatar-1';
 import './site-tutorial.js?v=zh-1';
@@ -50,7 +50,7 @@ registerFeature('guidelines','setupAllianceGuidelines','./alliance-guidelines.js
 registerFeature('contributions','setupSeasonContributions','./season-contributions.js?v=season-tabs-20261206');
 registerFeature('review','setupSeasonReview','./season-review.js?v=season-badges-1');
 registerFeature('responsibilities','setupResponsibilities','./r4-responsibilities.mjs?v=portal-i18n-1');
-setupR4Announcements({call:hubCall});
+const loadAnnouncements=setupR4Announcements({call:hubCall});
 // Keep each feature's shell and navigation available without downloading its tools.
 const existingFeatures=new Map();
 function deferSection(view,source,initialize){
@@ -216,8 +216,7 @@ async function show(view,options={}){
   waitlistRoot.setAttribute('role','status');
   waitlistRoot.textContent='Loading the NvSP waitlist…';
  }
- // Start data only after navigation, alongside the first download. The
- // feature consumes the same pending read and handles retry and errors.
+ // Fetch after navigation. Features reuse the pending read and own retries.
  if(cold&&view==='recruitment')waitlist.prepare();
  if(cold&&['coupons','roster','winwin','hive'].includes(view)){
   void import('./hub-roster-data.mjs?v=batch-1').then(({loadCurrentRoster})=>{
@@ -243,7 +242,7 @@ async function show(view,options={}){
   if(!await ensureExisting(feature,view==='admin'?view:feature,view)||request!==viewRequest)return;
  }
  if(['records','roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
- if(view==='home')window.dispatchEvent(new Event('nova-home-open'));
+ if(view==='home')return loadAnnouncements();
  if(view==='responsibilities')window.dispatchEvent(new Event('nova-responsibilities-open'));
  if(view==='recruitment')window.dispatchEvent(new Event('nova-recruitment-open'));
  if(view==='guidelines')window.dispatchEvent(new Event('nova-guidelines-open'));
@@ -257,7 +256,11 @@ async function show(view,options={}){
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
  if(view==='meteorite')window.dispatchEvent(new Event('nova-meteorite-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
- if(view==='trains')window.dispatchEvent(new CustomEvent('nova-trains-open',{detail:{tab:options.tab,guide:options.guide}}));
+ if(view==='trains'){
+  const detail={tab:options.tab,guide:options.guide};
+  window.dispatchEvent(new CustomEvent('nova-trains-open',{detail}));
+  return detail.ready;
+ }
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));
  if(view==='admin'){loadStaff();window.dispatchEvent(new Event('nova-initiatives-open'));}
  const reports=$('siege-results');
@@ -356,8 +359,7 @@ async function saveContent(event){event.preventDefault();const form=event.curren
 $('announcement-view').onchange=event=>{announcementView=event.target.value;paintContent();};$('announcement-new').onclick=()=>{const form=$('announcement-editor');form.reset();delete form.dataset.id;delete form.dataset.revision;form.elements.title.focus();};
 $('event-editor').onsubmit=saveContent;$('announcement-editor').onsubmit=saveContent;
 
-// Search is independent of the current page. A failed download can be retried
-// without hiding the leadership workspace or repeating the access check.
+// Retry search independently of workspace access.
 async function enableSearch(open=false){
  const trigger=$('hub-search');
  trigger.disabled=true;
@@ -380,14 +382,22 @@ async function enableSearch(open=false){
    for(const link of privateLinks)link.hidden=data?.allowed!==true;
    if(data?.allowed===true)window.dispatchEvent(new Event('nova-navigation-updated'));
   }).catch(()=>{});
- show(location.hash.slice(1)||'home');
- void enableSearch();}catch(error){$('hub-access-status').textContent=error.message;sections.forEach(section=>section.hidden=true);if(!user)showSignIn();}})();
+ const opening=show(location.hash.slice(1)||'home');
+ void enableSearch();
+ await Promise.race([opening,new Promise(resolve=>setTimeout(resolve,2200))]);
+ }catch(error){
+  $('hub-access-status').textContent=error.message;
+  sections.forEach(section=>section.hidden=true);
+  if(!user)showSignIn();
+ }finally{
+  document.documentElement.removeAttribute('data-nova-pending');
+ }
+})();
 
 const eventTypeSelect=document.querySelector('#event-editor [name="category"]');
 const locationEventTypes=new Set(["Marshall's Guard (MG)",'City Capture','Trading Post','Trading Post Capture','Stronghold Capture','Trading Post Opens']);
 function eventLocationPayload(values){if(!locationEventTypes.has(values.category))return {x:null,y:null,level:null};return Object.fromEntries(['x','y','level'].map(key=>[key,values[key]===''||values[key]==null?null:Number(values[key])]));}
 function paintEventType(){document.querySelector('#event-editor [name="title"]').value=eventTypeSelect.value;const location=$('event-location');location.hidden=!locationEventTypes.has(eventTypeSelect.value);location.disabled=location.hidden;location.querySelectorAll('input').forEach(input=>input.required=!location.hidden);document.querySelectorAll('[data-event-type]').forEach(button=>{const selected=button.dataset.eventType===eventTypeSelect.value;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));});}
-document.querySelectorAll('[data-event-type]').forEach(button=>button.onclick=()=>{eventTypeSelect.value=button.dataset.eventType;paintEventType();eventTypeSelect.focus();});
 eventTypeSelect.addEventListener('change',paintEventType);
 document.getElementById('event-editor').addEventListener('reset',()=>setTimeout(paintEventType,0));
 paintEventType();

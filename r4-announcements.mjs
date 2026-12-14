@@ -90,5 +90,5 @@ export function setupR4Announcements({call}) {
   create.onclick = () => editor(); refresh.onclick = ()=>load(true); search.oninput = draw;
   section.querySelectorAll('[data-view]').forEach(button => button.onclick = () => {archived = button.dataset.view === 'archived'; section.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed',String(b === button))); draw();});
   section.querySelectorAll('[data-go]').forEach(button => button.onclick = () => document.querySelector(`[data-hub-view="${button.dataset.go}"]`).click());
-  window.addEventListener('nova-home-open',()=>load());
+  return load;
 }
