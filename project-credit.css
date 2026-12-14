@@ -1,0 +1,32 @@
+.project-credit {
+  display: block;
+  box-sizing: border-box;
+  flex: none;
+  padding: 8px 12px 16px;
+  color: inherit;
+  font: 400 10px/1.5 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-align: center;
+  text-transform: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+footer > .project-credit {
+  padding: 6px 0 0;
+}
+
+/* Let short pages fill the screen while long pages grow with their content. */
+.credit-layout {
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.credit-layout > :first-child {
+  width: 100%;
+  box-sizing: border-box;
+  margin-block: 0;
+}
