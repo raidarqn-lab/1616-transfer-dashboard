@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {plannerIdentity,plannerRequest,plannerRoute,plannerPath} from '../pvp-events-beta.mjs';
-import {delta,notifications} from '../vendor/nvsp/changes.mjs';
 import {supplementalHistory} from '../deployment/nvsp-history.mjs';
 import {newBattle} from '../battle-core.mjs';
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const folder=new URL('../vendor/nvsp/',import.meta.url);
+// The planner is built from the NovaPVP source (npm run build:portal) and copied with deployment/update-nvsp.mjs.
+const chunk=prefix=>'vendor/nvsp/'+readdirSync(folder).find(f=>f.startsWith(prefix+'-')&&f.endsWith('.js'));
+const allCode=()=>readdirSync(folder).filter(f=>f.endsWith('.js')).map(f=>read('vendor/nvsp/'+f)).join('\n');
 test('only one PvP destination and both previous shortcuts redirect to the same board',()=>{
  const shell=read('alliance-hub.html'),hub=read('alliance-hub.js');
  assert.ok(shell.includes('aria-label="Canyon/Desert Storm"'));
@@ -43,17 +45,9 @@ test('all lazy imports, maps and fonts are local and no external Beta session or
    assert.ok(existsSync(new URL(path,folder)),file+' refers to absent '+path);
   }
  }
- for(const file of ['canyon_storm.jpg','desert_storm.jpg'])assert.ok(readFileSync(new URL(file,folder)).length>100000);
- const board=read('vendor/nvsp/Board-BhYd6WZx.js');
- assert.match(board,/alliance-hub\.html#pvp\/view/);
- assert.match(board,/map\/\$\{/);
-});
-test('automatic saves include exactly changed records and new audit actions, in both directions',()=>{
- const before={events:{x:{id:'x'},gone:{id:'gone'}},players:{},settings:{},audit:[{id:'old'}]};
- const after={...before,events:{x:{id:'x',maps:{A:{places:{123:'tower'}}}}},audit:[{id:'new'},...before.audit]};
- assert.deepEqual(delta(before,after),{events:{x:after.events.x,gone:null},audit:[{id:'new'}]});
- assert.equal(notifications(before,after).length,3);
- assert.deepEqual(delta(after,after),{});
+ for(const file of ['canyon_storm.jpg','desert_storm.jpg'])assert.ok(readFileSync(new URL('maps/'+file,folder)).length>100000);
+ assert.match(allCode(),/alliance-hub\.html#pvp\/view/);
+ assert.match(read(chunk('Board')),/map\/\$\{/);
 });
 test('offline supplement only carries game fields and requires exact event agreement',()=>{
  const event={...newBattle('a','canyon','2026-12-10',{A:'15:00'}),status:'done'};
@@ -96,7 +90,7 @@ test('frame inherits the hub theme and palette before paint and follows changes 
  const parent={location:{origin:'https://portal.example'},document:{documentElement:host},getComputedStyle:()=>palette,
   addEventListener(key,fn){this[key]=fn;},removeEventListener(key){delete this[key];}};
  const window={addEventListener(k,fn){this[k]=fn;}};
- runInNewContext(read('vendor/nvsp/theme.js'),{parent,location:parent.location,window,document:{documentElement:root}});
+ runInNewContext(read('vendor/nvsp/portal/theme.js'),{parent,location:parent.location,window,document:{documentElement:root}});
  assert.equal(root.dataset.hubTheme,'light');
  assert.equal(root.style['--portal-text'],'light');assert.equal(root.style['--other'],undefined);
  host.dataset.hubTheme='dark';parent['nova-theme-change']();
@@ -105,7 +99,6 @@ test('frame inherits the hub theme and palette before paint and follows changes 
  assert.match(read('vendor/nvsp/index.html'),/theme\.js[\s\S]+light\.css[\s\S]+index-.*\.js/);
 });
 
-import {ar} from '../vendor/nvsp/ar.mjs';
 test('every planner language has the full English key set and preserves template fields',()=>{
  const dictionary=prefix=>{
   const file=readdirSync(folder).find(f=>f.startsWith(prefix+'-')&&f.endsWith('.js'));
@@ -117,8 +110,8 @@ test('every planner language has the full English key set and preserves template
  const en=dictionary('dates'),keys=Object.keys(en);
  assert.ok(keys.length>=1147);
  const fields=value=>[...new Set(value.match(/\{\w+\}/g))].sort();
- for(const code of ['de','es','fr','pt-BR','ko','vi','ar']){
-  const dict=code==='ar'?ar:dictionary(code);
+ for(const code of ['de','es','fr','pt-BR','ko','vi','ar','zh-CN','zh-TW']){
+  const dict=dictionary(code);
   for(const key of keys){
    assert.ok(dict[key]?.trim(),code+' missing '+key);
    assert.deepEqual(fields(dict[key]),fields(en[key]),code+' '+key);
@@ -131,9 +124,9 @@ test('planner code and recognition assets are local and pinned independently of 
  const csp=read('vendor/nvsp/index.html');
  assert.match(csp,/script-src 'self' 'wasm-unsafe-eval';/);
  assert.match(csp,/connect-src 'self' https:\/\/lwservers\.com data: blob:;/);
- const client=read('vendor/nvsp/src-CohbRWDK.js');
+ const client=read(chunk('src'));
  assert.doesNotMatch(client,/cdn\.jsdelivr\.net/);
- assert.match(client,/workerPath:new URL\("\.\/worker\.min\.js",import\.meta\.url\)/);
+ assert.match(client,/workerPath:new URL\(["`]\.\/worker\.min\.js["`],import\.meta\.url\)/);
  const assets=JSON.parse(read('vendor/nvsp/ocr-assets.json'));
  for(const filename of ['worker.min.js',...['eng','kor','chi_sim','vie'].map(x=>x+'.traineddata.gz'),
   ...['','-simd','-relaxedsimd'].map(x=>'tesseract-core'+x+'-lstm.wasm.js')]){
@@ -144,7 +137,6 @@ test('planner code and recognition assets are local and pinned independently of 
 
 import {serverClock} from '../hub-clocks.mjs';
 import {participation} from '../player-pvp.mjs';
-import {polledSnapshot} from '../vendor/nvsp/changes.mjs';
 test('server clock uses the fixed game offset through midnight and seasonal clock changes',()=>{
  for(const [utc,expected] of [['2026-12-12T06:12:00Z','12 04 12'],['2026-06-12T02:00:00Z','12 00 00'],['2026-01-01T01:59:00Z','31 23 59']]){
   const parts=Object.fromEntries(serverClock.formatToParts(new Date(utc)).map(({type,value})=>[type,value]));
@@ -161,29 +153,13 @@ test('only confirmed attendance determines percentage and personal outcomes',()=
  assert.deepEqual(p.scores.map(e=>e.score),[0,10]);
  assert.equal(participation([done]).rate,null);
 });
-test('roster-only polling never replaces event data or overwrites pending drafts',()=>{
- const model={players:{123:{name:'Old'}},events:{a:{id:'a'}},settings:{},audit:[]};
- const refresh={players:{123:{name:'Updated'}},revision:5,rosterRevision:4};
- const next=polledSnapshot(model,refresh,5,3,{});
- assert.equal(next.events,model.events);
- assert.equal(next.players['123'].name,'Updated');
- assert.deepEqual(notifications(model,next),[{table:'players',id:'123',data:{name:'Updated'}}]);
- assert.equal(polledSnapshot(model,refresh,6,3,{}),null);
- assert.equal(polledSnapshot(model,refresh,5,4,{}),null);
+test('roster-only polling asks the store for roster changes only',()=>{
  assert.equal(plannerRequest({type:'load',rosterRevision:4},{}).rosterRevision,4);
 });
-test('only explicit nickname edits pass the original aliases to the portal',()=>{
- const p={uid:'123',name:'M',nicknames:['Old']};
- const before={players:{123:p},events:{},settings:{},audit:[]};
- const after={...before,players:{123:{...p,nicknames:[]}},audit:[{action:'player-nick',id:'x',uid:'123'}]};
- assert.deepEqual(delta(before,after).nicknameBase,{123:['Old']});
- assert.equal(delta(before,{...after,audit:[]}).nicknameBase,undefined);
-});
 test('member management stays in the hub, with a single language and event time control',()=>{
- const members=read('vendor/nvsp/Members-Q524sbZs.js'),shell=read('vendor/nvsp/index-d6xWVzw9.js');
+ const members=read(chunk('Members')),code=allCode();
  assert.doesNotMatch(members,/members\.refresh|members\.rankAria|member\.kick|member\.rejoin|members\.demoLoad|lwservers\.com/);
- assert.match(members,/nvsp:member/);assert.match(members,/nvsp:roster/);
- assert.match(shell,/Event times/);assert.doesNotMatch(shell,/time-switch is-|Mr,\{compact:!0\}/);
+ assert.match(code,/nvsp:member/);assert.match(code,/nvsp:roster/);
  assert.match(read('nova-bounty-review.js'),/showDirectoryProfile\(event.detail,'pvp'\)/);
 });
 

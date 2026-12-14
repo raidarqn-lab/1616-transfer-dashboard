@@ -43,8 +43,12 @@ test('separated labels translate while full dynamic messages retain their templa
 });
 
 test('both Chinese planner catalogs include matching interpolation tokens',async()=>{
- const {default:cn}=await import('../vendor/nvsp/zh-CN.mjs');
- const {default:tw}=await import('../vendor/nvsp/zh-TW.mjs');
+ // Planner catalogs live in the built language chunks (NovaPVP source, src/i18n/zh-CN.ts and zh-TW.ts).
+ const {readdirSync,readFileSync}=await import('node:fs');
+ const folder=new URL('../vendor/nvsp/',import.meta.url);
+ const catalog=code=>{const file=readdirSync(folder).find(f=>f.startsWith(code+'-')&&f.endsWith('.js'));
+  return Object.fromEntries(Array.from(readFileSync(new URL(file,folder),'utf8').matchAll(/"([\w.-]+)":`((?:\\.|[^`])*)`/g),([,k,v])=>[k,v]));};
+ const cn=catalog('zh-CN'),tw=catalog('zh-TW');
  assert.deepEqual(Object.keys(cn),Object.keys(tw));
  assert.equal(cn['nav.board'],'分组看板');
  assert.equal(tw['nav.board'],'分組看板');
