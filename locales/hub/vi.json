@@ -5302,5 +5302,8 @@
   "Could not load or save Discord details.": "Không thể tải hoặc lưu thông tin Discord.",
   "Dig activity": "Hoạt động đào",
   "No dig alerts sent yet.": "Chưa gửi thông báo đào nào.",
-  "Last five alerts in your local time": "Năm thông báo gần nhất theo giờ địa phương"
+  "Last five alerts in your local time": "Năm thông báo gần nhất theo giờ địa phương",
+  "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "Cập nhật hộ chiếu của thành viên mà không xác minh Discord hay thay đổi thông báo đào.",
+  "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "Dùng 2–32 ký tự gồm chữ cái (a–z), số, dấu gạch dưới hoặc dấu chấm. Không dùng hai dấu chấm liên tiếp.",
+  "Discord username saved.": "Đã lưu tên người dùng Discord."
 }

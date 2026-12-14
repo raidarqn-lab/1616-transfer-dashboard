@@ -18,23 +18,43 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),fs=require
   await page.evaluate(async()=>{
    const {showPlayerDiscord}=await import('/player-discord.mjs');
    window.calls=[];
+   let username=null,usernameRevision=0;
    await showPlayerDiscord(document.querySelector('.player-body>div'),'key',async(k,data)=>{
     window.calls.push([k,data]);
     if(data.discordAction==='disable')throw Object.assign(Error(),{code:'record_changed'});
-    return {discordProfile:{username:'long.username_example_for_test_1',version:'v',verified:true,configured:true,requested:data.discordAction==='enable',total:1,recent:[{sentAt:'2026-12-14T08:00:00Z',posted:'123456789123456789'}]}};
+    if(data.discordAction==='username'){
+     username=data.username.replace(/^@/,'').toLowerCase()||null;
+     usernameRevision++;
+    }
+    return {discordProfile:{username,usernameRevision,version:'v',verified:true,configured:true,requested:data.discordAction==='enable',total:1,recent:[{sentAt:'2026-12-14T08:00:00Z',posted:'123456789123456789'}]}};
    });
   });
   const toggle=page.getByRole('switch');
   assert.equal(await toggle.getAttribute('aria-checked'),'false');
   assert.equal(await page.locator('a').getAttribute('href'),'https://discord.com/channels/1459979477693239328/1581894205918285894/123456789123456789');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const field=page.getByRole('textbox',{name:'Discord username'}),save=page.getByRole('button',{name:'Save',exact:true});
+  assert(await save.isDisabled());
+  await field.fill('bad..name');
+  await save.click();
+  assert.equal(await field.getAttribute('aria-invalid'),'true');
+  assert(await toggle.isDisabled());
+  await field.fill('@Nova.Sage');
+  await field.press('Enter');
+  assert.equal(await field.inputValue(),'nova.sage');
+  assert.deepEqual(await page.evaluate(()=>window.calls[1]),['key',{discordAction:'username',username:'@Nova.Sage',usernameRevision:0}]);
+  assert.equal(await toggle.getAttribute('aria-checked'),'false');
+  await field.fill('');
+  await save.click();
+  assert.equal(await field.inputValue(),'');
+  assert.equal(await page.evaluate(()=>window.calls[2][1].usernameRevision),1);
   await toggle.click();
   assert.equal(await toggle.getAttribute('aria-checked'),'true');
   await toggle.click();
   assert(await toggle.isDisabled());
   assert.match(await page.getByRole('status').innerText(),/Reload/);
   await page.getByText('Reload',{exact:true}).click();
-  assert.deepEqual(await page.evaluate(()=>window.calls.map(x=>x[1].discordAction)),['read','enable','disable','read']);
+  assert.deepEqual(await page.evaluate(()=>window.calls.map(x=>x[1].discordAction)),['read','username','username','enable','disable','read']);
   assert.deepEqual(errors,[]);
   console.log(width+'px leadership switch and activity passed');
   await page.close();

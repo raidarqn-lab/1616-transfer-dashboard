@@ -5302,5 +5302,8 @@
   "Could not load or save Discord details.": "Discord 정보를 불러오거나 저장하지 못했습니다.",
   "Dig activity": "발굴 활동",
   "No dig alerts sent yet.": "아직 보낸 알림이 없습니다.",
-  "Last five alerts in your local time": "최근 알림 5개, 현지 시간 기준"
+  "Last five alerts in your local time": "최근 알림 5개, 현지 시간 기준",
+  "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "멤버의 여권만 업데이트됩니다. Discord 인증 및 발굴 알림 설정은 변경되지 않습니다.",
+  "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "영문자(a–z), 숫자, 밑줄 또는 마침표로 2~32자를 입력하세요. 마침표를 연속으로 사용할 수 없습니다.",
+  "Discord username saved.": "Discord 사용자 이름을 저장했습니다."
 }

@@ -15,8 +15,6 @@ try{
  create table nova_evidence_private.dig_config(client_id text);
  insert into nova_evidence_private.dig_config values('1581889073814044714');
  create table nova_evidence_private.dig_subscriptions(player_key text primary key,discord_id text unique,wanted boolean,pending boolean,nonce uuid,expires_at timestamptz);
- create table nova_evidence_private.passport_discord(player_key text primary key,username text);
- insert into nova_evidence_private.passport_discord values('a','nova.sage');
  create function nova_evidence_private.dig_status(text) returns jsonb language sql as $$select '{}'::jsonb$$;
  create function nova_evidence_private.is_current_nvsp(p jsonb) returns boolean language sql as $$select coalesce(p->>'alliance'='NvSP',false)$$;
  create function nova_evidence_private.can_edit_passport(actor text,p jsonb) returns boolean language sql as $$select actor='leader' and nova_evidence_private.is_current_nvsp(p)$$;
@@ -30,7 +28,9 @@ try{
  return '{}'::jsonb;
  end $$;
  `);
+ await db.exec(await readFile(new URL('./fixtures/passport-discord-contact.sql',import.meta.url),'utf8'));
  await db.exec(sql);
+ await db.exec(await readFile(new URL('../supabase/migrations/20261214061000_passport_leader_discord_username.sql',import.meta.url),'utf8'));
  const query=async(sql,...params)=>(await db.query(sql,params)).rows[0].result;
  const call=(discordAction='read',version,staffEmail='leader',playerKey='a')=>query("select nova_evidence_private.member_intake_action('hub-passport-save',$1) as result",
   JSON.stringify({playerKey,staffEmail,data:{discordAction,version}}));
@@ -38,7 +38,25 @@ try{
  const api=(op,args)=>query('select public.sapphire_dig_alert($1,$2) as result',op,JSON.stringify(args));
  assert.equal((await call('read',undefined,'other')).error,'access_denied');
  assert.equal((await call('read',undefined,'leader','b')).error,'access_denied');
- const before=await read();assert.equal(before.username,'nova.sage');
+ const edit=(username,usernameRevision,staffEmail='leader',playerKey='a',extra={})=>query(
+  "select nova_evidence_private.member_intake_action('hub-passport-save',$1) as result",
+  JSON.stringify({playerKey,staffEmail,data:{discordAction:'username',username,usernameRevision,...extra}}));
+ assert.equal((await read()).usernameRevision,0);
+ assert.equal((await edit('nova.sage',0,'other')).error,'access_denied');
+ assert.equal((await edit('nova.sage',0,'leader','b')).error,'access_denied');
+ for(const invalid of ['bad..name','a','a'.repeat(33),'@','name#312',false,null]){
+  assert.equal((await edit(invalid,0)).error,'invalid_details');
+ }
+ assert.equal((await edit('nova.sage',0,'leader','a',{requested:true})).error,'invalid_details');
+ assert.equal((await edit('nova.sage',undefined)).error,'invalid_details');
+ const before=(await edit(' @Nova.Sage ',0)).discordProfile;
+ assert.equal(before.username,'nova.sage');
+ assert.equal(before.usernameRevision,1);
+ assert(!before.verified&&!before.requested);
+ assert.equal((await edit('overwrite',0)).error,'record_changed');
+ await db.exec(`select nova_evidence_private.save_passport_discord('a','{"discordUsername":"member.edit"}',1)`);
+ assert.equal((await edit('overwrite',1)).error,'record_changed');
+ assert.equal((await read()).username,'member.edit');
  const asked=(await call('enable',before.version)).discordProfile;
  assert(asked.requested&&!asked.verified);
  assert.equal((await call('disable',before.version)).error,'record_changed');
@@ -60,7 +78,14 @@ try{
  await db.exec("delete from nova_evidence_private.dig_subscriptions");
  const on=(await call('enable',off.version)).discordProfile;
  assert(on.requested&&on.pending&&on.verified);
- assert.equal(await query('select count(*)::int as result from nova_evidence_private.hub_audit'),3);
+ const renamed=(await edit('nova.sage',2)).discordProfile;
+ assert(renamed.verified&&renamed.requested&&renamed.version===on.version);
+ const cleared=(await edit('',3)).discordProfile;
+ assert.equal(cleared.username,null);
+ assert(cleared.verified&&cleared.requested&&cleared.total===1);
+ assert.equal(await query('select count(*)::int as result from nova_evidence_private.hub_audit'),6);
+ assert.equal(await query("select count(*)::int as result from nova_evidence_private.hub_audit where action='leader-discord-username' and detail->>'cleared'='true'"),1);
+ assert.equal(await query("select has_function_privilege('authenticated','nova_evidence_private.leader_discord(text,text,jsonb)','execute') as result"),false);
  await db.exec("update transfer_private.portal_records set payload='{}' where key='a'");
  assert.equal(await query('select count(*)::int as result from nova_evidence_private.dig_preferences'),0);
  assert.equal((await call()).error,'access_denied');

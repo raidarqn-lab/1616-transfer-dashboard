@@ -5293,5 +5293,8 @@
   "Could not load or save Discord details.": "无法加载或保存 Discord 资料。",
   "Dig activity": "挖掘活动",
   "No dig alerts sent yet.": "尚未发送挖掘提醒。",
-  "Last five alerts in your local time": "最近五条提醒，按当地时间显示"
+  "Last five alerts in your local time": "最近五条提醒，按当地时间显示",
+  "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "这会更新成员的护照，不会验证 Discord 账号或更改挖掘提醒。",
+  "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "请输入 2–32 个字符，可使用字母 (a–z)、数字、下划线或英文句点。不能连续使用句点。",
+  "Discord username saved.": "已保存 Discord 用户名。"
 }

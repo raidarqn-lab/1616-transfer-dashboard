@@ -22,7 +22,7 @@ import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeekl
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-daily-1';
 import {isNvSPMember,searchDonationPlayers,scopeDonationRows} from './donation-review.mjs?v=1';
 import {openVsPlayerPicker} from './vs-player-picker.mjs?v=weekly-retention-1';
-import {showPlayerDiscord} from './player-discord.mjs?v=1';
+import {showPlayerDiscord} from './player-discord.mjs?v=2';
 import {loadPlayerSquads,fetchPlayerPassport,fetchRosterPassport,savePlayerPassport} from './player-squads.js?v=portal-theme-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {drawMembers,saveMemberRank,currentMembers,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=response-1';

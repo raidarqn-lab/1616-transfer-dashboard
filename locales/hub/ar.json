@@ -5302,5 +5302,8 @@
   "Could not load or save Discord details.": "تعذر تحميل بيانات Discord أو حفظها.",
   "Dig activity": "نشاط الحفر",
   "No dig alerts sent yet.": "لم تُرسل تنبيهات بعد.",
-  "Last five alerts in your local time": "آخر خمسة تنبيهات بتوقيتك المحلي"
+  "Last five alerts in your local time": "آخر خمسة تنبيهات بتوقيتك المحلي",
+  "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "يُحدّث هذا الاسم جواز العضو دون تأكيد حساب Discord أو تغيير تنبيهات الحفر.",
+  "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "استخدم من 2 إلى 32 حرفًا لاتينيًا (a–z) أو رقمًا أو شرطة سفلية أو نقطة. لا تضع نقطتين متتاليتين.",
+  "Discord username saved.": "تم حفظ اسم المستخدم في Discord."
 }

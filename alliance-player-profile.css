@@ -144,3 +144,9 @@ body.hub-page #directory-profile .report-exports button:first-child {background:
 #directory-profile .player-discord [aria-checked=true]::before{background:currentColor}
 #directory-profile .player-discord [role=status]{color:var(--player-cyan);padding:10px 4px;font-weight:600}
 #directory-profile .player-discord a{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--player-line);color:var(--player-cyan);font-size:14px;font-variant-numeric:tabular-nums}
+#directory-profile .player-discord .pd-editor{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+#directory-profile .pd-editor label{display:grid;gap:6px;flex:1 1 160px;min-width:0}
+#directory-profile .pd-editor input{box-sizing:border-box;min-width:0;width:100%;font-size:16px;padding:10px 12px;min-height:44px;border-radius:10px;border:1px solid var(--player-line);color:var(--player-text);background:var(--player-raised)}
+#directory-profile .pd-editor button{background:var(--portal-primary);color:var(--portal-on-primary);border:0}
+#directory-profile .pd-editor button:disabled{opacity:.55}
+#directory-profile .pd-editor+p{margin-bottom:14px}
