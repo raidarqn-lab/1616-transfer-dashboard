@@ -46,7 +46,7 @@ test('all lazy imports, maps and fonts are local and no external Beta session or
   }
  }
  for(const file of ['canyon_storm.jpg','desert_storm.jpg'])assert.ok(readFileSync(new URL('maps/'+file,folder)).length>100000);
- assert.match(allCode(),/alliance-hub\.html#pvp\/view/);
+ assert.match(allCode(),/pvp-share\.html#/);
  assert.match(read(chunk('Board')),/map\/\$\{/);
 });
 test('offline supplement only carries game fields and requires exact event agreement',()=>{
