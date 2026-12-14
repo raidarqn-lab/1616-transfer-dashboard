@@ -5305,5 +5305,17 @@
   "Last five alerts in your local time": "آخر خمسة تنبيهات بتوقيتك المحلي",
   "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "يُحدّث هذا الاسم جواز العضو دون تأكيد حساب Discord أو تغيير تنبيهات الحفر.",
   "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "استخدم من 2 إلى 32 حرفًا لاتينيًا (a–z) أو رقمًا أو شرطة سفلية أو نقطة. لا تضع نقطتين متتاليتين.",
-  "Discord username saved.": "تم حفظ اسم المستخدم في Discord."
+  "Discord username saved.": "تم حفظ اسم المستخدم في Discord.",
+  "Enter the username the member shared, with or without @. This only updates their Passport.": "أدخل اسم المستخدم الذي شاركه العضو مع @ أو بدونها. يحدّث هذا جوازه فقط.",
+  "One @dig group in Nova Family for regular digs and drone digs.": "مجموعة @dig واحدة في Nova Family للحفر العادي وحفر الطائرات المسيّرة.",
+  "Adds the linked account to @dig so the member can receive and send alerts in #dig-alerts.": "يضيف الحساب المرتبط إلى @dig ليتلقى العضو التنبيهات ويرسلها في #dig-alerts.",
+  "Removes the @dig role and stops group mentions.": "يزيل دور @dig ويوقف إشعارات المجموعة.",
+  "Switch only at the member’s request. Changes save immediately and are logged.": "غيّر الإعداد بطلب العضو فقط. تُحفظ التغييرات فورًا وتُسجَّل.",
+  "Discord linked": "تم ربط Discord",
+  "Discord not linked": "Discord غير مرتبط",
+  "Syncing with Discord. Allow about a minute.": "جارٍ التزامن مع Discord. قد يستغرق ذلك دقيقة تقريبًا.",
+  "To link Discord, the member must turn on Dig alerts in Passport under My Details. A username alone cannot grant access.": "لربط Discord، على العضو تفعيل تنبيهات الحفر في جوازه ضمن «بياناتي». اسم المستخدم وحده لا يمنح الوصول.",
+  "Found a dig in the game? In #dig-alerts, type @dig, select the dig app and send just the mention. The bot alerts the group once in 11 languages.": "وجدت موقع حفر في اللعبة؟ في #dig-alerts اكتب @dig واختر تطبيق dig وأرسل الإشارة وحدها. ينبّه البوت المجموعة مرة واحدة بـ 11 لغة.",
+  "Request saved. The member must verify Discord in Passport under Player Details → Dig alerts.": "تم حفظ الطلب. على العضو التحقق من Discord في جواز السفر ← بيانات اللاعب ← تنبيهات الحفر.",
+  "To link Discord, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "لربط Discord، على العضو تفعيل تنبيهات الحفر في جوازه ضمن «بيانات اللاعب». اسم المستخدم وحده لا يمنح الوصول."
 }

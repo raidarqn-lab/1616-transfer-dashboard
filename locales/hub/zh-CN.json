@@ -5296,5 +5296,17 @@
   "Last five alerts in your local time": "最近五条提醒，按当地时间显示",
   "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "这会更新成员的护照，不会验证 Discord 账号或更改挖掘提醒。",
   "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "请输入 2–32 个字符，可使用字母 (a–z)、数字、下划线或英文句点。不能连续使用句点。",
-  "Discord username saved.": "已保存 Discord 用户名。"
+  "Discord username saved.": "已保存 Discord 用户名。",
+  "Enter the username the member shared, with or without @. This only updates their Passport.": "输入成员提供的用户名，可带或不带 @。这只会更新成员的护照。",
+  "One @dig group in Nova Family for regular digs and drone digs.": "Nova Family 的 @dig 组同时用于普通挖掘和无人机挖掘。",
+  "Adds the linked account to @dig so the member can receive and send alerts in #dig-alerts.": "将关联的账号加入 @dig，成员即可在 #dig-alerts 收发提醒。",
+  "Removes the @dig role and stops group mentions.": "移除 @dig 身份组，停止接收群组提及通知。",
+  "Switch only at the member’s request. Changes save immediately and are logged.": "请仅按成员要求切换。更改会立即保存并记录。",
+  "Discord linked": "已关联 Discord",
+  "Discord not linked": "未关联 Discord",
+  "Syncing with Discord. Allow about a minute.": "正在与 Discord 同步，请等待约一分钟。",
+  "To link Discord, the member must turn on Dig alerts in Passport under My Details. A username alone cannot grant access.": "成员须在护照的“我的资料”中开启挖掘提醒才能关联 Discord。仅输入用户名无法获得权限。",
+  "Found a dig in the game? In #dig-alerts, type @dig, select the dig app and send just the mention. The bot alerts the group once in 11 languages.": "在游戏中发现挖掘点？在 #dig-alerts 输入 @dig，选择 dig 应用，只发送这条提及。机器人会用 11 种语言向群组发送一次提醒。",
+  "Request saved. The member must verify Discord in Passport under Player Details → Dig alerts.": "已保存请求。成员需在护照 → 玩家资料 → 挖掘提醒中验证 Discord。",
+  "To link Discord, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "成员须在护照的“玩家资料”中开启挖掘提醒才能关联 Discord。仅输入用户名无法获得权限。"
 }

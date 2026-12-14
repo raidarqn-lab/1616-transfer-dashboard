@@ -5305,5 +5305,17 @@
   "Last five alerts in your local time": "Letzte fünf Alarme in deiner Ortszeit",
   "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "Der Name wird im Pass des Mitglieds gespeichert. Discord-Verifizierung und Grabungsalarme bleiben unverändert.",
   "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "Verwende 2–32 Zeichen aus Buchstaben (a–z), Zahlen, Unterstrichen oder Punkten. Keine zwei Punkte hintereinander.",
-  "Discord username saved.": "Discord-Benutzername gespeichert."
+  "Discord username saved.": "Discord-Benutzername gespeichert.",
+  "Enter the username the member shared, with or without @. This only updates their Passport.": "Gib den mitgeteilten Benutzernamen mit oder ohne @ ein. Nur der Pass wird aktualisiert.",
+  "One @dig group in Nova Family for regular digs and drone digs.": "Eine @dig-Gruppe in Nova Family für normale Grabungen und Drohnengrabungen.",
+  "Adds the linked account to @dig so the member can receive and send alerts in #dig-alerts.": "Fügt das verknüpfte Konto zu @dig hinzu. Das Mitglied kann in #dig-alerts Alarme empfangen und senden.",
+  "Removes the @dig role and stops group mentions.": "Entfernt die Rolle @dig und beendet die Benachrichtigungen der Gruppe.",
+  "Switch only at the member’s request. Changes save immediately and are logged.": "Nur auf Wunsch des Mitglieds umschalten. Änderungen werden sofort gespeichert und protokolliert.",
+  "Discord linked": "Discord verknüpft",
+  "Discord not linked": "Discord nicht verknüpft",
+  "Syncing with Discord. Allow about a minute.": "Abgleich mit Discord läuft. Das dauert etwa eine Minute.",
+  "To link Discord, the member must turn on Dig alerts in Passport under My Details. A username alone cannot grant access.": "Zum Verknüpfen muss das Mitglied im Pass unter „Meine Angaben“ die Grabungsalarme aktivieren. Der Benutzername allein gewährt keinen Zugriff.",
+  "Found a dig in the game? In #dig-alerts, type @dig, select the dig app and send just the mention. The bot alerts the group once in 11 languages.": "Grabung im Spiel entdeckt? Tippe in #dig-alerts @dig ein, wähle die App dig und sende nur die Erwähnung. Der Bot benachrichtigt die Gruppe einmal in 11 Sprachen.",
+  "Request saved. The member must verify Discord in Passport under Player Details → Dig alerts.": "Anfrage gespeichert. Das Mitglied muss Discord unter Pass → Spielerdaten → Grabungsalarme bestätigen.",
+  "To link Discord, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "Zum Verknüpfen muss das Mitglied im Pass unter „Spielerdaten“ die Grabungsalarme aktivieren. Der Benutzername allein gewährt keinen Zugriff."
 }

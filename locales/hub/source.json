@@ -7528,7 +7528,8 @@
   ],
   "Off": [
     "alliance-members.mjs",
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "player-discord.mjs"
   ],
   "Offered for distribution": [
     "player-passport.mjs"
@@ -7550,7 +7551,8 @@
     "recruitment-waitlist.mjs"
   ],
   "On": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "player-discord.mjs"
   ],
   "On a date": [
     "event-schedule.js"
@@ -10202,7 +10204,8 @@
     "vs-opponents.mjs"
   ],
   "Save username": [
-    "alliance-hub.html"
+    "alliance-hub.html",
+    "player-discord.mjs"
   ],
   "Save your attendance first, or confirm to discard these changes.": [
     "season-events.js"
@@ -12781,7 +12784,8 @@
   "Unsaved changes": [
     "member-intake-admin.js",
     "storm-planner.js",
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "player-discord.mjs"
   ],
   "Unsaved changes · Click a player → choose Anchor or Support → click their building. Repeat for each player.": [
     "storm-planner.js"
@@ -17187,6 +17191,42 @@
     "player-discord.mjs"
   ],
   "Discord username saved.": [
+    "player-discord.mjs"
+  ],
+  "Enter the username the member shared, with or without @. This only updates their Passport.": [
+    "player-discord.mjs"
+  ],
+  "One @dig group in Nova Family for regular digs and drone digs.": [
+    "player-discord.mjs"
+  ],
+  "Adds the linked account to @dig so the member can receive and send alerts in #dig-alerts.": [
+    "player-discord.mjs"
+  ],
+  "Removes the @dig role and stops group mentions.": [
+    "player-discord.mjs"
+  ],
+  "Switch only at the member’s request. Changes save immediately and are logged.": [
+    "player-discord.mjs"
+  ],
+  "Discord linked": [
+    "player-discord.mjs"
+  ],
+  "Discord not linked": [
+    "player-discord.mjs"
+  ],
+  "Syncing with Discord. Allow about a minute.": [
+    "player-discord.mjs"
+  ],
+  "To link Discord, the member must turn on Dig alerts in Passport under My Details. A username alone cannot grant access.": [
+    "player-discord.mjs"
+  ],
+  "Found a dig in the game? In #dig-alerts, type @dig, select the dig app and send just the mention. The bot alerts the group once in 11 languages.": [
+    "player-discord.mjs"
+  ],
+  "Request saved. The member must verify Discord in Passport under Player Details → Dig alerts.": [
+    "player-discord.mjs"
+  ],
+  "To link Discord, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": [
     "player-discord.mjs"
   ]
 }

@@ -5305,5 +5305,17 @@
   "Last five alerts in your local time": "Năm thông báo gần nhất theo giờ địa phương",
   "This updates the member’s Passport. It does not verify Discord or change dig alerts.": "Cập nhật hộ chiếu của thành viên mà không xác minh Discord hay thay đổi thông báo đào.",
   "Use 2–32 letters (a–z), numbers, underscores or periods. No consecutive periods.": "Dùng 2–32 ký tự gồm chữ cái (a–z), số, dấu gạch dưới hoặc dấu chấm. Không dùng hai dấu chấm liên tiếp.",
-  "Discord username saved.": "Đã lưu tên người dùng Discord."
+  "Discord username saved.": "Đã lưu tên người dùng Discord.",
+  "Enter the username the member shared, with or without @. This only updates their Passport.": "Nhập tên người dùng thành viên cung cấp, có hoặc không có @. Thao tác này chỉ cập nhật hộ chiếu.",
+  "One @dig group in Nova Family for regular digs and drone digs.": "Một nhóm @dig trong Nova Family cho cả đào thường và đào drone.",
+  "Adds the linked account to @dig so the member can receive and send alerts in #dig-alerts.": "Thêm tài khoản đã liên kết vào @dig để thành viên nhận và gửi thông báo trong #dig-alerts.",
+  "Removes the @dig role and stops group mentions.": "Gỡ vai trò @dig và ngừng báo khi nhóm được nhắc đến.",
+  "Switch only at the member’s request. Changes save immediately and are logged.": "Chỉ thay đổi khi thành viên yêu cầu. Thay đổi được lưu và ghi nhật ký ngay.",
+  "Discord linked": "Đã liên kết Discord",
+  "Discord not linked": "Chưa liên kết Discord",
+  "Syncing with Discord. Allow about a minute.": "Đang đồng bộ với Discord. Vui lòng đợi khoảng một phút.",
+  "To link Discord, the member must turn on Dig alerts in Passport under My Details. A username alone cannot grant access.": "Để liên kết Discord, thành viên cần bật thông báo đào trong phần Thông tin của tôi trên hộ chiếu. Chỉ nhập tên người dùng sẽ không cấp quyền.",
+  "Found a dig in the game? In #dig-alerts, type @dig, select the dig app and send just the mention. The bot alerts the group once in 11 languages.": "Thấy điểm đào trong game? Trong #dig-alerts, nhập @dig, chọn ứng dụng dig và chỉ gửi lượt nhắc đó. Bot sẽ báo cho nhóm một lần bằng 11 ngôn ngữ.",
+  "Request saved. The member must verify Discord in Passport under Player Details → Dig alerts.": "Đã lưu yêu cầu. Thành viên cần xác minh Discord trong Hộ chiếu → Thông tin người chơi → Báo đào kho báu.",
+  "To link Discord, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "Để liên kết Discord, thành viên cần bật thông báo đào trong phần Thông tin người chơi trên hộ chiếu. Chỉ nhập tên người dùng sẽ không cấp quyền."
 }
