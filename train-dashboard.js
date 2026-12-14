@@ -612,5 +612,8 @@ export function setupTrains({call,onTabChange}){
   const row=input&&draft?.rows.find(r=>trainKey(r)===selectedSeat);
   if(row)input.value=reasonText(row);
  });
- window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}guide=event.detail?.guide;if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;if(!dirty&&!busy)load();else if(draft)paint();});window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
+ window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}guide=event.detail?.guide;if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;if(!dirty&&!busy){
+   const opening=load();
+   if(event.detail)event.detail.ready=opening;
+  }else if(draft)paint();});window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 }
