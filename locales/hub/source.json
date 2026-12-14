@@ -4530,7 +4530,8 @@
     "nova-bounty-review.js"
   ],
   "Finish": [
-    "site-tutorial.js"
+    "site-tutorial.js",
+    "train-tour.mjs"
   ],
   "Finish Request": [
     "recruitment-waitlist.mjs"
@@ -17021,5 +17022,113 @@
   "Tap a name, then drag it to a new time.": [
     "train-departures.mjs",
     "train-tour.mjs"
+  ],
+  "Train tutorial": [
+    "train-dashboard.js"
+  ],
+  "Practice only": [
+    "train-tour.mjs"
+  ],
+  "Swap times": [
+    "train-tour.mjs"
+  ],
+  "Conductors": [
+    "train-tour.mjs"
+  ],
+  "Find tools": [
+    "train-tour.mjs"
+  ],
+  "Practise swap": [
+    "train-tour.mjs"
+  ],
+  "Try again. Choose Willow from the Conductor list.": [
+    "train-tour.mjs"
+  ],
+  "Move a departure": [
+    "train-tour.mjs"
+  ],
+  "Choose the week, then open Edit departure times. Try the glowing button to practise a swap with sample names.": [
+    "train-tour.mjs"
+  ],
+  "Check before publishing": [
+    "train-tour.mjs"
+  ],
+  "On a published schedule, Publish changes goes live immediately. In the planner, Apply to draft only updates your edits. Save the draft or review and publish it.": [
+    "train-tour.mjs"
+  ],
+  "Change who gets a train": [
+    "train-tour.mjs"
+  ],
+  "Choose Edit train conductors to assign someone new. To keep the same winners and change only their times, use Edit departure times.": [
+    "train-tour.mjs"
+  ],
+  "Pick a seat": [
+    "train-tour.mjs"
+  ],
+  "Select Choose conductor on Wednesday’s Rotation train. For a replacement, select the current name. The VIP line edits a different seat.": [
+    "train-tour.mjs"
+  ],
+  "Choose a member": [
+    "train-tour.mjs"
+  ],
+  "Open Conductor and choose Willow. For an Awards train, open Conductor, search for a name and select the member. Check the award and reason.": [
+    "train-tour.mjs"
+  ],
+  "Save a private draft": [
+    "train-tour.mjs"
+  ],
+  "Save draft keeps your work private. You can return to it later. Members still see the last published schedule.": [
+    "train-tour.mjs"
+  ],
+  "Make it visible to members": [
+    "train-tour.mjs"
+  ],
+  "Select Review & publish, check names, VIPs, times and warnings, then confirm with Publish this week. This practice screen cannot publish.": [
+    "train-tour.mjs"
+  ],
+  "Find the train rules": [
+    "train-tour.mjs"
+  ],
+  "Open Rules for eligibility and attendance. Expand Scheduler controls & leadership notes for the detailed scheduling rules.": [
+    "train-tour.mjs"
+  ],
+  "Find train settings": [
+    "train-tour.mjs"
+  ],
+  "Settings shows the weekday Awards cooldown, default VIP and leadership rotation. Only the portal owner can change these settings.": [
+    "train-tour.mjs"
+  ],
+  "See who’s next": [
+    "train-tour.mjs"
+  ],
+  "In Rotation queue, search by name to see a member’s place and last completed Rotation turn.": [
+    "train-tour.mjs"
+  ],
+  "Look up past trains": [
+    "train-tour.mjs"
+  ],
+  "Open History to check past assignments. You can search by member, dates and attendance.": [
+    "train-tour.mjs"
+  ],
+  "Show just the rotation": [
+    "train-tour.mjs"
+  ],
+  "Select Alliance Rotation Train above the search box. Expand an entry to see its details. Finish to return to your schedule.": [
+    "train-tour.mjs"
+  ],
+  "Practice swap": [
+    "train-departures.mjs"
+  ],
+  "Swapped! Try Undo or continue.": [
+    "train-departures.mjs"
+  ],
+  "Drag Sage to Ivy or tap Ivy. Times below names now follow Sage’s time zone.": [
+    "train-departures.mjs"
+  ],
+  "Tap Sage to start. The column headings use server time.": [
+    "train-departures.mjs"
+  ],
+  "Continue": [
+    "train-departures.mjs"
   ]
 }

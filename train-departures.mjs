@@ -72,7 +72,7 @@ function icon(path){
  line.setAttribute('d',path);svg.append(line);return svg;
 }
 
-export function editDepartures({rows,week,today,players,editing,save,e,button,trainLabel}){
+export function editDepartures({rows,week,today,players,editing,save,e,button,trainLabel,practice}){
  const dialog=e('dialog',null,'td-board'),lang=document.documentElement.lang||'en';
  const nameOf=r=>players.find(p=>p.key===r.playerKey)?.name||r.name||'To be announced';
  const zoneOf=r=>players.find(p=>p.key===r.playerKey)?.trainTimezone;
@@ -80,18 +80,19 @@ export function editDepartures({rows,week,today,players,editing,save,e,button,tr
  const fmt=options=>new Intl.DateTimeFormat(lang,{...options,timeZone:'UTC'});
  const dateTitle=fmt({month:'short',day:'numeric'}).formatRange(date(0),date(6));
  const header=e('header'),title=e('div');
- title.append(e('strong','Edit departure times'),e('small','NvSP · '+dateTitle));
+ title.append(e('strong',practice?'Practice swap':'Edit departure times'),e('small','NvSP · '+dateTitle));
  const status=e('p',null,'td-hint'),grid=e('div',null,'td-grid'),footer=e('footer');
  const cancel=button('×',()=>dialog.close()),undo=button('Undo',()=>{positions=history.pop();selected=null;draw();});
  cancel.setAttribute('aria-label','Close');
  header.append(icon('M5 15V6Q5 3 8 3H16Q19 3 19 6V15Q19 18 16 18H8Q5 18 5 15ZM5 11H19M12 3V11M8 14H9M15 14H16M8 18L5 21M16 18L19 21M7 20H17'),title,cancel);
  status.setAttribute('role','status');
- dialog.setAttribute('aria-label','Edit departure times');
+ dialog.setAttribute('aria-label',practice?'Practice swap':'Edit departure times');
  let selected=null,pending=false;
  const original=rows.map(departureIndex),history=[];
  let positions=original;
- const submit=button(editing?'Apply to draft':'Publish changes',async()=>{
+ const submit=button(practice?'Continue':editing?'Apply to draft':'Publish changes',async()=>{
   if(pending||submit.disabled)return;
+  if(practice){dialog.close();practice();return;}
   pending=true;draw();
   try{await save(positions);dialog.close();}
   catch(error){pending=false;draw();status.textContent=error.message;status.classList.add('td-error');}
@@ -147,6 +148,19 @@ export function editDepartures({rows,week,today,players,editing,save,e,button,tr
    pick.title=[trainLabel(r),r.award,r.reason,zone].filter(Boolean).join(' · ');
    pick.replaceChildren(name,e('small',local));
   });
+  if(practice){
+   // The first tap arms the same drag interaction used in the live board.
+   const done=history.length>0;
+   const hint=done?'Swapped! Try Undo or continue.':active?
+    'Drag Sage to Ivy or tap Ivy. Times below names now follow Sage’s time zone.':
+    'Tap Sage to start. The column headings use server time.';
+   status.replaceChildren(e('span',hint));
+   buttons.forEach((pick,i)=>{
+    pick.disabled=done||(i!==0&&!(active&&i===3));
+    pick.classList.toggle('tg-glow',!done&&i===(active?3:0));
+   });
+   submit.classList.toggle('tg-glow',done);
+  }
   cancel.disabled=pending;
   undo.disabled=pending||!history.length;
   submit.disabled=pending||!!active||positions.every((value,i)=>value===original[i]);

@@ -1,26 +1,127 @@
+// Exercises use the same controls as the station, with an isolated example week.
+function example(week){
+ const players=['Sage','Rio','Cedar','Ivy','Juniper','Oak','Sky','Ash','Lake','Pine','Birch','Rose','Hazel','Reed','Willow'].map((name,i)=>({
+  name,key:'demo-'+i,rank:i===10||i===12?'R4':'R3',active:true,
+  trainTimezone:i%2?'Asia/Seoul':'America/Vancouver'
+ }));
+ const rows=players.slice(0,14).map(({name,key},i)=>({
+  day:i>>1,slot:i%2+1,playerKey:i===5?'':key,name:i===5?'':name,status:'scheduled'
+ }));
+ return {week,players,trainToday:week,departuresSupported:true,vipSupported:true,rotationStart:week,
+  published:{mode:'win',rows},history:[{slot:2,date:week,playerKey:'demo-1',name:'Rio',status:'completed'}]};
+}
+const topics=['Swap times','Conductors','Find tools'];
 const steps=[
- {title:'Welcome to your train station',text:'Start here to see this week’s progress, today’s conductors and the default VIP. This tour shows you around without saving or publishing changes.',tab:'Schedule',target:'[data-tour="overview"]'},
- {title:'Choose the week',text:'Use the date or week arrows to look ahead or check an earlier schedule. “This week” brings you back. The published badge tells you what members can see.',tab:'Schedule',target:'[data-tour="week"]'},
- {title:'Two trains, side by side',text:'Tap a name, then drag it to a new time.',tab:'Schedule',target:'.train-view-actions'},
- {title:'Confirm completed journeys',text:'Use “Mark completed” on an individual train. “Confirm all completed” reviews the Rotation trains through today in this week. Attendance saves immediately; each completed card has Undo.',tab:'Schedule',target:'.tl-footer'},
- {title:'Plan privately, then publish',text:'“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.',tab:'Schedule',editing:true,target:'[data-tour="planning"]'},
- {title:'Know whose turn is next',text:'The queue continues across months. Members rejoin the queue when they leave the Leadership Rotation. Search for a member to find their place and last completed Rotation turn.',tab:'Rotation queue',target:'.train-queue-toolbar'},
- {title:'Look back with confidence',text:'Filter history by train type, member, dates or attendance. Expand an entry for more detail, including whether completion was recorded or assumed at week end.',tab:'History',target:'.th-type-tabs'},
- {title:'The rules are always here',text:'Check the Awards cooldown in Settings. Rotation trains and VIP seats are exempt.',tab:'Rules',target:'[data-tour="rules"]>h2'}
+ {title:'Move a departure',target:'[data-tour=times]',swap:true,
+  text:'Choose the week, then open Edit departure times. Try the glowing button to practise a swap with sample names.'},
+ {title:'Check before publishing',target:'[data-tour=times]',
+  text:'On a published schedule, Publish changes goes live immediately. In the planner, Apply to draft only updates your edits. Save the draft or review and publish it.'},
+ {title:'Change who gets a train',topic:1,target:'[data-tour=conductors]',
+  text:'Choose Edit train conductors to assign someone new. To keep the same winners and change only their times, use Edit departure times.'},
+ {title:'Pick a seat',topic:1,edit:true,target:'[data-seat="2-2"] .tl-pick',
+  text:'Select Choose conductor on Wednesday’s Rotation train. For a replacement, select the current name. The VIP line edits a different seat.'},
+ {title:'Choose a member',topic:1,edit:true,seat:'2-2',target:'.train-person-fields label:first-child select',select:'demo-14',
+  text:'Open Conductor and choose Willow. For an Awards train, open Conductor, search for a name and select the member. Check the award and reason.'},
+ {title:'Save a private draft',topic:1,edit:true,seat:'2-2',target:'.train-schedule-actions button:nth-of-type(2)',
+  text:'Save draft keeps your work private. You can return to it later. Members still see the last published schedule.'},
+ {title:'Make it visible to members',topic:1,edit:true,seat:'2-2',target:'.train-schedule-actions .train-primary',
+  text:'Select Review & publish, check names, VIPs, times and warnings, then confirm with Publish this week. This practice screen cannot publish.'},
+ {title:'Find the train rules',topic:2,target:'[data-train-tab="Rules"]',
+  text:'Open Rules for eligibility and attendance. Expand Scheduler controls & leadership notes for the detailed scheduling rules.'},
+ {title:'Find train settings',topic:2,target:'[data-train-tab="Settings"]',
+  text:'Settings shows the weekday Awards cooldown, default VIP and leadership rotation. Only the portal owner can change these settings.'},
+ {title:'See who’s next',topic:2,target:'[data-train-tab="Rotation queue"]',
+  text:'In Rotation queue, search by name to see a member’s place and last completed Rotation turn.'},
+ {title:'Look up past trains',topic:2,target:'[data-train-tab="History"]',
+  text:'Open History to check past assignments. You can search by member, dates and attendance.'},
+ {title:'Show just the rotation',topic:2,page:'History',target:'.th-type-tabs [data-value="rotation"]',
+  text:'Select Alliance Rotation Train above the search box. Expand an entry to see its details. Finish to return to your schedule.'}
 ];
 
-export function createTrainTour({root,getView,setView,canStart,restore}){
- let panel=null,highlight=null,index=0,previousView=null,opener=null;
- const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;};
- const stop=()=>{if(!panel)return;highlight?.classList.remove('train-tour-highlight');panel.remove();panel=null;document.removeEventListener('keydown',onKey);restore(previousView);opener?.focus({preventScroll:true});};
- const onKey=event=>{if(event.key==='Escape'){event.preventDefault();stop();}};
- const action=(label,fn,cls)=>{const button=el('button',label,cls);button.type='button';button.onclick=fn;return button;};
- function show(){
-  highlight?.classList.remove('train-tour-highlight');const step=steps[index];setView({tab:step.tab,editing:Boolean(step.editing)});
-  panel.replaceChildren();const top=el('div',null,'train-tour-top'),close=action('×',stop);close.setAttribute('aria-label','Close train tutorial');top.append(el('span','GUIDED TOUR · '+(index+1)+' OF '+steps.length),close);
-  const title=el('h2',step.title);title.id='train-tour-title';const copy=el('p',step.text);copy.id='train-tour-copy';const progress=el('progress');progress.max=steps.length;progress.value=index+1;progress.setAttribute('aria-label','Tutorial progress');
-  const footer=el('div',null,'train-tour-actions'),back=action('Back',()=>{index--;show();}),next=action(index===steps.length-1?'Finish tour':'Next →',()=>{if(index===steps.length-1)stop();else{index++;show();}},'train-primary');back.disabled=index===0;footer.append(back,next);panel.append(top,title,copy,progress,footer);
-  highlight=root.querySelector(step.target)||root.querySelector('.train-workspace-body h2');highlight?.classList.add('train-tour-highlight');highlight?.scrollIntoView({block:'center',behavior:'auto'});next.focus({preventScroll:true});
+export function createTrainTour({week,renderSample,practiceSwap}){
+ const el=(tag,cls,text)=>{
+  const node=document.createElement(tag);
+  if(cls)node.className=cls;
+  if(text)node.textContent=text;
+  return node;
+ };
+ const button=(text,fn,cls)=>{
+  const b=el('button',cls,text);
+  b.type='button';
+  b.onclick=fn;
+  return b;
+ };
+ function start(){
+  const sample=example(week());
+  const dialog=el('dialog','train-guide'),stage=el('div','tg-stage'),station=el('section','tg-station');
+  dialog.setAttribute('aria-label','Train tutorial');
+  station.dataset.section='trains';
+  const top=el('div','tg-bar'),close=button('×',()=>dialog.close(),'tg-close');
+  close.setAttribute('aria-label','Close train tutorial');
+  top.append(el('strong',null,'Train tutorial'),el('span',null,'Practice only'),close);
+  const jumps=el('div','tg-jumps'),card=el('div','tg-card'),progress=el('progress');
+  progress.max=steps.length;
+  progress.setAttribute('aria-label','Tutorial progress');
+  const info=el('div','tg-info'),title=el('h2'),text=el('p'),actions=el('div','tg-actions');
+  info.setAttribute('aria-live','polite');
+  info.append(title,text);
+  const back=button('Back',()=>show(index-1)),next=button('Next',advance,'tg-next'),count=el('span');
+  actions.append(back,count,next);
+  card.append(progress,info,actions);
+  topics.forEach((topic,n)=>jumps.append(button(topic,()=>show(steps.findIndex(step=>(step.topic||0)===n)))));
+  stage.append(station);
+  dialog.append(top,jumps,stage,card);
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);
+  const draw=renderSample(station,sample);
+  let index=0,target;
+  function advance(){
+   if(index===steps.length-1)dialog.close();
+   else show(index+1);
+  }
+  function center(){
+   if(!target?.isConnected)return;
+   target.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
+  }
+  function show(i){
+   index=i;
+   const step=steps[i];
+   title.textContent=step.title;
+   text.textContent=step.text;
+   progress.value=i+1;
+   count.textContent=(i+1)+' / '+steps.length;
+   back.disabled=i===0;
+   next.textContent=i===steps.length-1?'Finish':step.swap?'Practise swap':'Next';
+   [...jumps.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===(step.topic||0))));
+   station.querySelectorAll('[inert]').forEach(node=>node.inert=false);
+   station.querySelector('.tg-glow')?.classList.remove('tg-glow');
+   next.onclick=advance;
+   draw(step);
+   target=station.querySelector(step.target);
+   if(!target){next.focus({preventScroll:true});return;}
+   // Only the exercise control can be reached by touch, mouse or keyboard.
+   for(let child=target;child!==station;child=child.parentElement){
+    for(const peer of child.parentElement.children)if(peer!==child)peer.inert=true;
+   }
+   target.classList.add('tg-glow');
+   const proceed=step.swap?()=>practiceSwap({...sample,rows:sample.published.rows},advance):advance;
+   next.onclick=proceed;
+   if(step.select){
+    const apply=target.onchange;
+    target.onchange=event=>{
+     if(target.value!==step.select){text.textContent='Try again. Choose Willow from the Conductor list.';return;}
+     apply?.call(target,event);
+     advance();
+    };
+   }else target.onclick=proceed;
+   target.focus({preventScroll:true});
+   center();
+  }
+  const observer=new ResizeObserver(center);
+  observer.observe(stage);
+  dialog.addEventListener('close',()=>observer.disconnect());
+  dialog.showModal();
+  show(0);
  }
- return {start(){if(panel){show();return;}if(!canStart())return;opener=document.activeElement;previousView=getView();index=0;panel=el('aside',null,'train-tour-panel');panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','train-tour-title');panel.setAttribute('aria-describedby','train-tour-copy');root.append(panel);document.addEventListener('keydown',onKey);show();},stop};
+ return {start};
 }
