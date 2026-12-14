@@ -41,3 +41,5 @@ html[data-hub-theme] body.hub-page .hub-theme-toggle:hover {background:var(--por
 @media(max-width:1000px){body.hub-page .workspace>header .breadcrumb{display:none}body.hub-page .workspace>header{gap:10px}}
 @media(max-width:600px){body.hub-page .workspace>header{padding-inline:12px;gap:8px}body.hub-page .workspace>header .live-badge{display:none}body.hub-page .header-clocks{margin-right:auto}html[data-hub-theme] body.hub-page .hub-theme-toggle{min-height:40px;padding:5px 8px}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}html[data-hub-theme] body.hub-page .hub-theme-track>span{transition:none}}
+html[data-hub-theme="light"]{--portal-over:#592500;--portal-over-surface:#ffba6b}
+html[data-hub-theme="dark"]{--portal-over:#ffd2a3;--portal-over-surface:#763600}

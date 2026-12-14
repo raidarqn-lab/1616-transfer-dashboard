@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {rotationQueue,fillRotation,withDefaultVips} from '../train-rotation.mjs';
+import {rotationQueue,fillRotation,withDefaultVips,isHoldOver,rotationWarning} from '../train-rotation.mjs';
 import {normalizeTrainRows} from '../train-schedule.mjs';
 import {buildTrainMessage} from '../train-messages.mjs';
 
@@ -80,4 +80,65 @@ test('train-only members switch queues without changing any rank or R3+ flag',as
  await assert.rejects(saveTrainSetting(async()=>({settingsRevision:7,cooldownDays:14}),data,'leadershipOverrides',overrides),/Reload/);
  const rows=normalizeTrainRows([{day:5,slot:1,award:'R4 Rotation',reason:'R4 conductor rotation.'},{day:6,slot:1,reason:'Individual recognition'}]);
  assert.equal(rows[10].award,'Leadership Rotation');assert.equal(rows[10].reason,'Leadership Rotation');assert.equal(rows[12].reason,'Individual recognition');
+});
+
+test('Hold cap is strict, daily, Monday through Thursday only',()=>{
+ for(const day of [0,1,2,3]){
+  assert.equal(isHoldOver('hold',context.week,day,14_000_000),false);
+  assert.equal(isHoldOver('hold',context.week,day,14_000_001),true);
+  for(const mode of ['win','unset',undefined])assert.equal(isHoldOver(mode,context.week,day,15e6),false);
+ }
+ for(const day of [4,5,6])assert.equal(isHoldOver('hold',context.week,day,18e6),false);
+ assert.equal(isHoldOver('hold','2026-12-07',0,18e6),false);
+});
+test('OVER forfeits one turn across weeks and cannot double-charge for another day',()=>{
+ const breach={playerKey:'a',week:context.week,date:'2026-12-28',score:14_000_001};
+ const holdOver=[breach,{...breach,date:'2026-12-31'},{...breach,playerKey:'vip'}];
+ const ctx={...context,holdOver};
+ assert.deepEqual(keys(rotationQueue({...ctx,asOf:'2026-12-27'})),['a','b','c']);
+ assert.deepEqual(keys(rotationQueue(ctx)),['b','c','a']);
+ const rides=[{date:'2026-12-29',slot:2,status:'completed',playerKey:'b'}];
+ assert.deepEqual(keys(rotationQueue({...ctx,history:rides,week:'2027-01-04'})),['c','a','b']);
+ const filled=fillRotation(normalizeTrainRows([]),ctx);
+ assert.deepEqual(filled.filter(r=>r.slot===2).slice(1,4).map(r=>r.playerKey),['b','c','a']);
+ assert.equal(rotationQueue({...ctx,rows:filled}).some(p=>p.holdOver),false);
+ assert.equal(players[0].holdOver,undefined);
+});
+test('existing bookings stay intact and warn only for upcoming premature regular turns',()=>{
+ const ctx={...context,today:context.week,holdOver:[{playerKey:'a',week:context.week,date:context.week,score:15e6}]};
+ const rows=normalizeTrainRows([{day:1,slot:2,playerKey:'a'}]);
+ const row=rows[3];
+ assert.equal(rotationWarning(row,{...ctx,rows}).date,context.week);
+ for(const change of [{day:0},{slot:1},{status:'completed'},{trainType:'purchased'},{playerKey:'c'}])
+  assert.equal(rotationWarning({...row,...change},ctx),undefined);
+ assert.equal(rotationWarning(row,{...ctx,today:'2026-12-30'}),undefined);
+ assert.equal(fillRotation(rows,ctx)[3].playerKey,'a');
+ assert.deepEqual(keys(rotationQueue({...ctx,rows})),['b','c','a']);
+ assert.equal(rotationWarning(row,context),undefined);
+});
+test('a published regular turn is protected before or after OVER, then the next rotation is lost',()=>{
+ for(const day of ['2026-12-28','2026-12-31']){
+  const holdOver=[{playerKey:'a',week:context.week,date:day,score:15e6}];
+  const booked={slot:2,playerKey:'a',date:'2026-12-29',day:1,status:'scheduled'};
+  const history=[booked],ctx={...context,holdOver,history};
+  const rows=normalizeTrainRows([booked]);
+  assert.equal(rotationWarning(booked,{...ctx,rows}).protected,true);
+  assert.equal(fillRotation(rows,ctx)[3].playerKey,'a');
+  assert.deepEqual(keys(rotationQueue({...ctx,rows})),['b','c','a']);
+  assert.equal(rotationQueue(ctx)[2].pendingSkips,1);
+  history.push({...booked,date:'2027-01-05',playerKey:'b'}, {...booked,date:'2027-01-06',playerKey:'c'});
+  assert.deepEqual(keys(rotationQueue(ctx)),['b','c','a']);
+  assert.equal(rotationQueue(ctx)[2].pendingSkips,0);
+  const next=fillRotation(normalizeTrainRows([]),{...ctx,week:'2027-01-11'});
+  assert.deepEqual(next.filter(r=>r.slot===2).slice(1,4).map(r=>r.playerKey),['b','c','a']);
+  assert.deepEqual(keys(rotationQueue({...ctx,holdOver:[]})),['a','b','c']);
+ }
+});
+test('VIP, Golden Hammer, excused turns and Awards do not defer an OVER penalty',()=>{
+ const holdOver=[{playerKey:'a',week:context.week,date:context.week,score:15e6}];
+ const history=[{date:context.week,slot:2},{date:'2026-12-29',slot:1},{date:'2026-12-30',slot:2,status:'excused'},
+  {date:'2026-12-31',slot:2,playerKey:'c',vipPlayerKey:'a'}].map(r=>({playerKey:'a',status:'scheduled',...r}));
+ const q=rotationQueue({...context,holdOver,history});
+ assert.deepEqual(keys(q),['b','a','c']);
+ assert.equal(q[1].pendingSkips,0);
 });

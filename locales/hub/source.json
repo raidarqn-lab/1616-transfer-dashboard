@@ -4194,7 +4194,10 @@
   "Excused": [
     "train-dashboard.js",
     "train-history.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "nova-bounty-review.js",
+    "player-reports.js",
+    "player-vs-dashboard.mjs"
   ],
   "Existing Member": [
     "nvsp-roster-refresh.mjs"
@@ -16968,6 +16971,28 @@
     "train-dashboard.js"
   ],
   "Weekday Awards cooldown in days": [
+    "train-dashboard.js"
+  ],
+  "On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.": [
+    "nova-bounty-review.js",
+    "train-dashboard.js"
+  ],
+  "Keep this week’s booking. Skip the next regular turn.": [
+    "train-dashboard.js"
+  ],
+  "Skip next turn": [
+    "train-dashboard.js"
+  ],
+  "Check this turn and reassign it to the next member in the queue.": [
+    "train-dashboard.js"
+  ],
+  "Partial week · Excused": [
+    "nova-bounty-review.js"
+  ],
+  "Moved to the back": [
+    "train-dashboard.js"
+  ],
+  "VS Hold · Rotation history": [
     "train-dashboard.js"
   ]
 }

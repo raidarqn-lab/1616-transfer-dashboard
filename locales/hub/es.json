@@ -1264,7 +1264,7 @@
   "Exclude duplicate / pinned row": "Excluir fila duplicada/fijada",
   "Excluded": "Excluido",
   "Excluded row": "Fila excluida",
-  "Excused": "Excusado",
+  "Excused": "Exento",
   "Existing Member": "Miembro existente",
   "Existing NvSP members outside this roster": "Miembros existentes de NvSP fuera de esta lista",
   "Existing accounts": "Cuentas existentes",
@@ -5235,5 +5235,12 @@
   "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "Los turnos de liderazgo del fin de semana no tienen tiempo de espera. También puedes ganar un premio de lunes a viernes esa misma semana.",
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "⟦0⟧ días entre premios de lunes a viernes. Uno por miembro y semana.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Fija de 0 a 365 días entre premios de lunes a viernes. Los turnos de liderazgo del fin de semana están exentos.",
-  "Weekday Awards cooldown in days": "Espera en días para premios de lunes a viernes"
+  "Weekday Awards cooldown in days": "Espera en días para premios de lunes a viernes",
+  "On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.": "En semanas de ahorro, superar 14 M de puntos VS en un solo día de lunes a jueves te envía al final de la cola de las 06:00 una vez por semana. Si ya tienes turno esa semana, lo conservas y pierdes el siguiente.",
+  "Keep this week’s booking. Skip the next regular turn.": "Conserva el turno de esta semana y salta el siguiente turno normal.",
+  "Skip next turn": "Saltar el próximo turno",
+  "Check this turn and reassign it to the next member in the queue.": "Revisa el turno y asígnalo al siguiente miembro de la cola.",
+  "Partial week · Excused": "Semana parcial · Exento",
+  "Moved to the back": "Al final de la cola",
+  "VS Hold · Rotation history": "Ahorro VS · Historial de rotación"
 }

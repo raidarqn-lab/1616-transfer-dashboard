@@ -7,3 +7,12 @@ test('weekly boundary, recorded zero, and missing totals stay distinct',()=>{for
 test('daily scores never substitute for a weekly total or create demotion flags',()=>{const result=donationWeekPerformance(player(null),'2026-12-07');assert.equal(result.total,null);assert.equal(result.recorded,false);assert.equal(result.needsRankReview,undefined);});
 test('merge keeps the weekly total and VS data, without summing daily donations',()=>{const p={key:'one',daily:{vs:{days:{'2026-12-07':7200000}}}};const merged=mergeDonationScores([p],{week:'2026-12-07',today:'2026-12-11',players:[{key:'one',days:{'2026-12-07':999999},weeklyTotal:35000}]}).at(0);assert.equal(merged.daily.vs.days['2026-12-07'],7200000);assert.deepEqual(merged.daily.donations,{weeklyTotal:35000});assert.throws(()=>mergeDonationScores([p],{week:'2026-12-07',today:'2026-12-11',players:[]}));});
 test('legacy daily uploads remain visible in review history',()=>{assert.ok(scoreBatchMatches({bounty:'DND-20261206'},'donations'));assert.ok(scoreBatchMatches({bounty:'DNW-20261207'},'donations'));assert.equal(scoreBatchMatches({bounty:'VSDMON-20261207'},'donations'),false);});
+
+test('any partial membership week is excused without losing the recorded total',()=>{
+ for(const total of [0,800,3050,null]){
+  const p={...player(total),scoreService:[{start:'2026-12-13',end:null}]};
+  const partial=donationWeekPerformance(p,'2026-12-07');
+  assert.equal(partial.status,'excused');assert.equal(partial.total,total);assert.equal(partial.remaining,null);
+  assert.equal(donationWeekPerformance(p,'2026-12-14').status,total===null?'missing':'below');
+ }
+});

@@ -1264,7 +1264,7 @@
   "Exclude duplicate / pinned row": "Loại trừ hàng trùng lặp/được ghim",
   "Excluded": "Đã loại trừ",
   "Excluded row": "Hàng bị loại trừ",
-  "Excused": "Xin phép",
+  "Excused": "Miễn",
   "Existing Member": "Thành viên hiện tại",
   "Existing NvSP members outside this roster": "Các thành viên NvSP hiện tại ngoài danh sách này",
   "Existing accounts": "Tài khoản hiện có",
@@ -5235,5 +5235,12 @@
   "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "Lượt lãnh đạo cuối tuần không có thời gian chờ. Bạn vẫn có thể nhận thưởng từ thứ Hai đến thứ Sáu trong cùng tuần.",
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "Các lần nhận thưởng từ thứ Hai đến thứ Sáu cách nhau ⟦0⟧ ngày. Mỗi thành viên tối đa một lần mỗi tuần.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Đặt khoảng cách 0–365 ngày giữa các lần nhận thưởng từ thứ Hai đến thứ Sáu. Không áp dụng cho lượt lãnh đạo cuối tuần.",
-  "Weekday Awards cooldown in days": "Số ngày chờ giữa các lần nhận thưởng từ thứ Hai đến thứ Sáu"
+  "Weekday Awards cooldown in days": "Số ngày chờ giữa các lần nhận thưởng từ thứ Hai đến thứ Sáu",
+  "On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.": "Trong tuần tiết kiệm, nếu đạt trên 14 triệu điểm VS trong một ngày từ thứ Hai đến thứ Năm, bạn sẽ xuống cuối hàng 06:00 một lần mỗi tuần. Nếu đã có lịch tuần đó, bạn giữ lượt này và bỏ lượt kế tiếp.",
+  "Keep this week’s booking. Skip the next regular turn.": "Giữ lượt tuần này và bỏ lượt thường tiếp theo.",
+  "Skip next turn": "Bỏ lượt tiếp theo",
+  "Check this turn and reassign it to the next member in the queue.": "Kiểm tra và giao lượt cho thành viên tiếp theo trong hàng.",
+  "Partial week · Excused": "Tuần không trọn · Miễn",
+  "Moved to the back": "Đã chuyển xuống cuối hàng",
+  "VS Hold · Rotation history": "Tiết kiệm VS · Lịch sử luân phiên"
 }

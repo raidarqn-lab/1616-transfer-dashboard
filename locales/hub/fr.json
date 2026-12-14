@@ -1264,7 +1264,7 @@
   "Exclude duplicate / pinned row": "Exclure la ligne en double/épinglée",
   "Excluded": "Exclus",
   "Excluded row": "Ligne exclue",
-  "Excused": "Excusé",
+  "Excused": "Exempté",
   "Existing Member": "Membre existant",
   "Existing NvSP members outside this roster": "Membres NvSP existants en dehors de cette liste",
   "Existing accounts": "Comptes existants",
@@ -5235,5 +5235,12 @@
   "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "Les tours de la direction le week-end sont sans délai. Vous pouvez aussi gagner une récompense en semaine la même semaine.",
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "⟦0⟧ jours entre les récompenses du lundi au vendredi. Une par membre et par semaine.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Fixez un délai de 0 à 365 jours entre les récompenses du lundi au vendredi. Les tours de la direction le week-end en sont exemptés.",
-  "Weekday Awards cooldown in days": "Délai en jours entre les récompenses du lundi au vendredi"
+  "Weekday Awards cooldown in days": "Délai en jours entre les récompenses du lundi au vendredi",
+  "On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.": "En semaine d’économie, dépasser 14 M de points VS en une journée du lundi au jeudi vous place en fin de file de 06:00 une fois par semaine. Si votre tour est déjà prévu cette semaine, vous le gardez et passez le suivant.",
+  "Keep this week’s booking. Skip the next regular turn.": "Gardez le tour de cette semaine et passez le prochain tour normal.",
+  "Skip next turn": "Passer le prochain tour",
+  "Check this turn and reassign it to the next member in the queue.": "Vérifiez ce tour et attribuez-le au membre suivant.",
+  "Partial week · Excused": "Semaine partielle · Exempté",
+  "Moved to the back": "En fin de file",
+  "VS Hold · Rotation history": "Économie VS · Historique de rotation"
 }

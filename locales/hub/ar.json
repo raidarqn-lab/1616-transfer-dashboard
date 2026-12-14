@@ -1264,7 +1264,7 @@
   "Exclude duplicate / pinned row": "استبعاد الصف المكرر/المثبت",
   "Excluded": "مستبعد",
   "Excluded row": "الصف المستبعد",
-  "Excused": "معذرة",
+  "Excused": "معفى",
   "Existing Member": "عضو موجود",
   "Existing NvSP members outside this roster": "أعضاء NvSP الحاليين خارج هذه القائمة",
   "Existing accounts": "الحسابات الموجودة",
@@ -5235,5 +5235,12 @@
   "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "لا تخضع أدوار القيادة في عطلة نهاية الأسبوع لفترة انتظار. يمكنك أيضًا الفوز بمكافأة من الاثنين إلى الجمعة في الأسبوع نفسه.",
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "الفاصل بين مكافآت الاثنين إلى الجمعة هو ⟦0⟧ يومًا. مكافأة واحدة لكل عضو في الأسبوع.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "حدّد فاصلًا من 0 إلى 365 يومًا بين مكافآت الاثنين إلى الجمعة. أدوار القيادة في عطلة نهاية الأسبوع مستثناة.",
-  "Weekday Awards cooldown in days": "مدة الانتظار بالأيام لمكافآت الاثنين إلى الجمعة"
+  "Weekday Awards cooldown in days": "مدة الانتظار بالأيام لمكافآت الاثنين إلى الجمعة",
+  "On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.": "في أسبوع التوفير، إذا تجاوزت 14 مليون نقطة VS في أي يوم من الاثنين إلى الخميس تنتقل إلى آخر طابور 06:00 مرة واحدة في الأسبوع. إذا كان لك دور محجوز ذلك الأسبوع تحتفظ به وتفقد الدور التالي.",
+  "Keep this week’s booking. Skip the next regular turn.": "احتفظ بدور هذا الأسبوع وتجاوز الدور العادي التالي.",
+  "Skip next turn": "تجاوز الدور التالي",
+  "Check this turn and reassign it to the next member in the queue.": "راجع الدور وأسنده للعضو التالي في الطابور.",
+  "Partial week · Excused": "أسبوع جزئي · معفى",
+  "Moved to the back": "نُقل إلى آخر الطابور",
+  "VS Hold · Rotation history": "توفير VS · سجل التناوب"
 }

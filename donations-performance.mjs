@@ -1,3 +1,4 @@
+import {inScoreService} from './score-service.mjs?v=1';
 export const DONATION_DAILY_MINIMUM=5000;
 export const DONATION_WEEKLY_MINIMUM=DONATION_DAILY_MINIMUM*7;
 const shift=(key,n)=>{const d=new Date(key+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
@@ -5,6 +6,7 @@ export const donationWeekDates=week=>Array.from({length:7},(_,i)=>shift(week,i))
 export function donationWeekPerformance(player,week,minimum=DONATION_WEEKLY_MINIMUM){
  const raw=player.daily?.donations?.weeklyTotal;
  const total=raw==null||raw===''?null:Number(raw),recorded=total!==null&&Number.isFinite(total)&&total>=0;
+ if(!inScoreService(player,week,{days:7}))return {week,minimum,total:recorded?total:null,recorded,status:'excused',remaining:null};
  return {week,minimum,total:recorded?total:null,recorded,status:!recorded?'missing':total>=minimum?'met':'below',remaining:recorded?Math.max(0,minimum-total):null};
 }
 export function mergeDonationScores(players,response){

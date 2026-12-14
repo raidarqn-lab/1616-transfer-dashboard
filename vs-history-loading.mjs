@@ -1,4 +1,4 @@
-import {createRankReviewFlag,vsWeekPerformance,VS_DAILY_MINIMUM,loadVsPerformanceHistory,previousVsWeek,recentVsHistoryWeeks} from './vs-performance.mjs?v=donations-1';
+import {createRankReviewFlag,vsWeekPerformance,VS_DAILY_MINIMUM,loadVsPerformanceHistory,previousVsWeek,recentVsHistoryWeeks} from './vs-performance.mjs?v=service-1';
 // Current scores render independently. Only a complete history may enable rank flags.
 export function createVsHistoryState({players,week,today,loadWeek,isCurrent=()=>true}){
  let pending=null,recent=null,enriched=players;

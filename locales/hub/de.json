@@ -1264,7 +1264,7 @@
   "Exclude duplicate / pinned row": "Doppelte/angeheftete Zeile ausschließen",
   "Excluded": "Ausgeschlossen",
   "Excluded row": "Ausgeschlossene Zeile",
-  "Excused": "Entschuldigt",
+  "Excused": "Befreit",
   "Existing Member": "Bestehendes Mitglied",
   "Existing NvSP members outside this roster": "Bestehende NvSP-Mitglieder außerhalb dieser Liste",
   "Existing accounts": "Vorhandene Konten",
@@ -5235,5 +5235,12 @@
   "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "Für die Führungsrotation am Wochenende gilt keine Wartezeit. Du kannst in derselben Woche auch eine Auszeichnung von Montag bis Freitag gewinnen.",
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "⟦0⟧ Tage zwischen Auszeichnungen von Montag bis Freitag. Eine pro Mitglied und Woche.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Lege 0–365 Tage Abstand zwischen Auszeichnungen von Montag bis Freitag fest. Die Führungsrotation am Wochenende ist ausgenommen.",
-  "Weekday Awards cooldown in days": "Wartezeit in Tagen für Auszeichnungen von Montag bis Freitag"
+  "Weekday Awards cooldown in days": "Wartezeit in Tagen für Auszeichnungen von Montag bis Freitag",
+  "On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.": "In Sparwochen rutschst du bei über 14 Mio. VS-Punkten an einem Tag von Montag bis Donnerstag einmal pro Woche ans Ende der 06:00-Warteschlange. Einen bereits geplanten Einsatz dieser Woche behältst du und setzt beim nächsten aus.",
+  "Keep this week’s booking. Skip the next regular turn.": "Den Einsatz dieser Woche behalten und beim nächsten regulären Einsatz aussetzen.",
+  "Skip next turn": "Nächste Runde aussetzen",
+  "Check this turn and reassign it to the next member in the queue.": "Einsatz prüfen und dem nächsten Mitglied zuweisen.",
+  "Partial week · Excused": "Teilwoche · Befreit",
+  "Moved to the back": "Ans Ende verschoben",
+  "VS Hold · Rotation history": "VS-Sparwoche · Rotationsverlauf"
 }

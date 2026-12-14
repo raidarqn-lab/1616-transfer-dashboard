@@ -1264,7 +1264,7 @@
   "Exclude duplicate / pinned row": "중복/고정된 행 제외",
   "Excluded": "제외됨",
   "Excluded row": "제외된 행",
-  "Excused": "변명",
+  "Excused": "면제",
   "Existing Member": "기존 회원",
   "Existing NvSP members outside this roster": "이 명단 외부의 기존 NvSP 구성원",
   "Existing accounts": "기존 계정",
@@ -5235,5 +5235,12 @@
   "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "주말 리더 순번에는 대기 시간이 없습니다. 같은 주에 평일 보상도 받을 수 있습니다.",
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "평일 보상 간격은 ⟦0⟧일입니다. 멤버당 평일 보상은 주 1회까지입니다.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "평일 보상 간격을 0~365일로 설정하세요. 주말 리더 순번은 제외됩니다.",
-  "Weekday Awards cooldown in days": "평일 보상 대기 일수"
+  "Weekday Awards cooldown in days": "평일 보상 대기 일수",
+  "On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.": "절약 주간에 월~목 중 하루라도 VS 점수가 1,400만 점을 넘으면 주 1회 06:00 대기열 맨 뒤로 이동합니다. 그 주에 이미 배정된 순번은 유지하고 다음 순번을 건너뜁니다.",
+  "Keep this week’s booking. Skip the next regular turn.": "이번 주 배정은 유지하고 다음 정규 순번을 건너뜁니다.",
+  "Skip next turn": "다음 순번 건너뛰기",
+  "Check this turn and reassign it to the next member in the queue.": "배정을 확인하고 다음 대기자에게 재배정하세요.",
+  "Partial week · Excused": "부분 주간 · 면제",
+  "Moved to the back": "대기열 끝으로 이동",
+  "VS Hold · Rotation history": "VS 절약 · 순번 기록"
 }

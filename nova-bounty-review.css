@@ -143,3 +143,13 @@ dialog h3{font-size:13px;color:var(--cyan);margin-top:22px}#selected-instruction
 .r4-roster-publisher::backdrop{background:var(--portal-backdrop,#001019bd);backdrop-filter:blur(4px)}
 .r4-roster-publish-heading{display:flex;align-items:center;justify-content:space-between;gap:20px}.r4-roster-publish-heading h2{margin:0;color:var(--portal-accent,#03d2df);font-size:23px}.r4-roster-publish-heading button{font-size:24px;padding:4px 13px}
 .r4-roster-publisher p{line-height:1.6;color:var(--portal-text,#accbd4)}.r4-roster-publisher label{display:grid;gap:10px;font-weight:600;margin:22px 0}.r4-roster-publisher input{box-sizing:border-box;width:100%;padding:14px;border:1px dashed var(--portal-border,#538390);border-radius:12px;background:var(--portal-input,#031a25);color:inherit}.r4-roster-export-preview{display:grid;gap:10px}.r4-roster-export-preview article{display:grid;grid-template-columns:1fr auto;gap:7px;padding:15px;background:var(--portal-surface,#113745);border-radius:12px}.r4-roster-export-preview small{grid-column:1/-1;color:var(--portal-text,#b5ced6)}.r4-roster-publish-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}.r4-roster-publisher button{border:1px solid var(--portal-border,#37707e);border-radius:10px;background:var(--portal-surface,#143747);color:var(--portal-accent,#e1f3f6);padding:11px 16px;cursor:pointer}.r4-roster-publisher button.primary{background:var(--portal-primary,#00c9d7);color:var(--portal-on-primary,#002530);font-weight:700}.r4-roster-publisher button:disabled{opacity:.55;cursor:default}.r4-roster-publisher [hidden]{display:none!important}
+
+/* A text badge distinguishes an overspend from a low score without relying on colour. */
+body .vs-over-badge{
+ display:inline-block;vertical-align:middle;margin-inline:3px;padding:2px 5px;
+ border-radius:4px;font:800 10px/1.25 system-ui;letter-spacing:.045em;
+ background:var(--portal-over-surface,#ffb15d)!important;color:var(--portal-over,#542000)!important;
+}
+body.hub-page #directory-results .vs-over-cell .vs-score-cell-button{
+ color:var(--portal-over,#542000)!important;background:var(--portal-over-surface,#ffb15d)!important;
+}

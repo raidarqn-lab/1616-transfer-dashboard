@@ -1,3 +1,4 @@
+import {inScoreService} from './score-service.mjs?v=1';
 export const VS_DAILY_MINIMUM=7200000;
 const themes=['Radar Training','Base Expansion','Age of Science','Train Heroes','Total Mobilization','Enemy Buster'];
 const weekdays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -19,13 +20,13 @@ export function vsDayLabel(key){
 }
 export function vsWeekPerformance(player,week,minimum=VS_DAILY_MINIMUM,today=iso(new Date())){
  const days={...player.vsRankHistory,...player.daily?.vs?.days},previousWeek=shift(week,-7),recentStart=shift(today,-29);
- const lows=dates=>dates.filter(key=>key<=today&&vsScoreStatus(days[key],minimum)==='low');
+ const lows=dates=>dates.filter(key=>key<=today&&inScoreService(player,key,{score:days[key]})&&vsScoreStatus(days[key],minimum)==='low');
  const belowDays=lows(weekDates(week)),previousBelowDays=lows(weekDates(previousWeek));
  const triggerDays=[...previousBelowDays,...belowDays];
  const recentBelowDays=lows(Object.keys(days).filter(key=>isVsDay(key)&&key>=recentStart&&key<=today).sort());
  const entries=dates=>dates.map(date=>({date,label:vsDayLabel(date),score:Number(days[date])}));
  return {week,previousWeek,today,recentStart,minimum,belowDays,previousBelowDays,triggerDays,recentBelowDays,
-  recorded:weekDates(week).filter(key=>key<=today&&vsScoreStatus(days[key],minimum)!=='missing').length,
+  recorded:weekDates(week).filter(key=>key<=today&&inScoreService(player,key,{score:days[key]})&&vsScoreStatus(days[key],minimum)!=='missing').length,
   needsRankReview:triggerDays.length>=2,triggerEntries:entries(triggerDays),recentEntries:entries(recentBelowDays)};
 }
 

@@ -167,3 +167,10 @@ test('both quick-entry views show all 12 reasons on arrival and after player and
   }
  }finally{Object.assign(globalThis,previous);}
 });
+
+test('VS statistics retain pre-join raw results without treating them as missed days',()=>{
+ const weeks=buildVsWeeks([vs('2026-12-14',0),vs('2026-12-15',0),vs('2026-12-16',7500000)],{scoreService:[{start:'2026-12-15'}]});
+ assert.equal(weeks[0].below,0);
+ assert.equal(weeks[0].days[0].score,0);
+ assert.equal(summarizeVsWeeks(weeks).days,1);
+});
