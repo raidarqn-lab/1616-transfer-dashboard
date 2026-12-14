@@ -4002,7 +4002,6 @@
   "Use Create plan above to name your plan and set the battle date. You can save your progress at any step.": "استخدم خيار \"إنشاء خطة\" أعلاه لتسمية خطتك وتحديد تاريخ المعركة. يمكنك حفظ تقدمك في أي خطوة.",
   "Use JPG or PNG screenshots, up to 10 MB each.": "استخدم لقطات شاشة بصيغة JPG أو PNG، بحد أقصى 10 ميجابايت لكل منها.",
   "Use Latest Details": "استخدم أحدث التفاصيل",
-  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit schedule for other attendance options.": "استخدم خاصية \"وضع علامة مكتمل\" على قطار مُعلن لحفظ الحضور فورًا. يؤدي التراجع عن الإكمال إلى إلغائه. لا يمكن وضع علامة \"مكتمل\" على القطارات اللاحقة. استخدم \"تعديل الجدول\" للاطلاع على خيارات الحضور الأخرى.",
   "Use Save review draft to retry.": "استخدم خاصية \"حفظ مسودة المراجعة\" لإعادة المحاولة.",
   "Use [Edit] beside a train’s VIP to change it": "استخدم [تعديل] بجوار اسم الشخصية المهمة في القطار لتغييره",
   "Use a current alliance of up to 80 characters.": "استخدم تحالفًا حاليًا يصل إلى 80 حرفًا.",
@@ -4415,7 +4414,6 @@
   "· ⟦0⟧ unknown": "· ⟦0⟧ غير معروف",
   "— means not reported. Totals always use the full current NvSP roster, regardless of filters.": "— تعني غير مُبلغ عنها. تستخدم الإجماليات دائمًا قائمة NvSP الحالية الكاملة، بغض النظر عن عوامل التصفية.",
   "’s roster above to compare players and scores.": "انظر إلى قائمة اللاعبين أعلاه لمقارنة اللاعبين والنتائج.",
-  "“Edit schedule” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "يفتح خيار \"تعديل الجدول\" المخطط. اختر \"أسبوع الفوز\" أو \"حفظ الأسبوع\"، واملأ المهام الفارغة، وعدّل أسماء القادة أو الشخصيات المهمة. يحافظ خيار \"حفظ المسودة\" على سرية التغييرات. يعرض خيار \"المراجعة والنشر\" الأسبوع المحدد قبل إتاحته للأعضاء.",
   "” on": "\" على",
   "” · Compare": "\" · يقارن",
   "← Previous": "← السابق",
@@ -5242,5 +5240,15 @@
   "Check this turn and reassign it to the next member in the queue.": "راجع الدور وأسنده للعضو التالي في الطابور.",
   "Partial week · Excused": "أسبوع جزئي · معفى",
   "Moved to the back": "نُقل إلى آخر الطابور",
-  "VS Hold · Rotation history": "توفير VS · سجل التناوب"
+  "VS Hold · Rotation history": "توفير VS · سجل التناوب",
+  "Edit train conductors": "تعديل قادة القطارات",
+  "Edit departure times": "تعديل مواعيد المغادرة",
+  "Apply to draft": "تطبيق على المسودة",
+  "Publish changes": "نشر التغييرات",
+  "Tap two names to swap departures.": "اضغط على اسمين لتبادل الموعدين.",
+  "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "الوقت المحلي للقائد المحدد. يحتفظ كل شخص بنوع القطار والسبب ومقعد VIP.",
+  "Departure times published.": "نُشرت مواعيد المغادرة.",
+  "Weekend turns follow the leadership rotation order.": "تتبع نوبات نهاية الأسبوع ترتيب تناوب القيادة.",
+  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "استخدم خاصية \"وضع علامة مكتمل\" على قطار مُعلن لحفظ الحضور فورًا. يؤدي التراجع عن الإكمال إلى إلغائه. لا يمكن وضع علامة \"مكتمل\" على القطارات اللاحقة. استخدم \"تعديل الجدول\" للاطلاع على خيارات الحضور الأخرى.",
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "يفتح خيار \"تعديل الجدول\" المخطط. اختر \"أسبوع الفوز\" أو \"حفظ الأسبوع\"، واملأ المهام الفارغة، وعدّل أسماء القادة أو الشخصيات المهمة. يحافظ خيار \"حفظ المسودة\" على سرية التغييرات. يعرض خيار \"المراجعة والنشر\" الأسبوع المحدد قبل إتاحته للأعضاء."
 }

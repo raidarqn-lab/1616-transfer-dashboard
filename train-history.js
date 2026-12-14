@@ -1,3 +1,4 @@
+import {departureDay,departureSlot} from './train-departures.mjs?v=swaps-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
 
@@ -145,10 +146,13 @@ function entry(row, onPlayer, id) {
 
 export function renderTrainHistory(root, rows, onPlayer) {
   const source = Array.isArray(rows) ? rows.filter(row => row && hasConductor(row)) : [];
+  for(const [i,row] of source.entries()){
+    if(row.week&&row.departureIndex!=null)source[i]={...row,date:new Date(Date.parse(row.week)+departureDay(row)*86400000).toISOString().slice(0,10)};
+  }
   const ordered = source.map((row, index) => ({row, index})).sort((a, b) => {
     const aDate = dateOf(a.row.date) ? a.row.date : '';
     const bDate = dateOf(b.row.date) ? b.row.date : '';
-    return bDate.localeCompare(aDate) || Number(a.row.slot ?? 1) - Number(b.row.slot ?? 1) || a.index - b.index;
+    return bDate.localeCompare(aDate) || departureSlot(a.row) - departureSlot(b.row) || a.index - b.index;
   });
   const viewId = `train-history-${++nextView}`;
   const view = el('div', null, 'train-history');

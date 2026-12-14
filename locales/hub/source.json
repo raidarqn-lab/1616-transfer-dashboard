@@ -12931,9 +12931,6 @@
   "Use Latest Details": [
     "recruitment-waitlist.mjs"
   ],
-  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit schedule for other attendance options.": [
-    "train-dashboard.js"
-  ],
   "Use Save review draft to retry.": [
     "nova-bounty-review.js"
   ],
@@ -14437,9 +14434,6 @@
   ],
   "’s roster above to compare players and scores.": [
     "vs-comparison.mjs"
-  ],
-  "“Edit schedule” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": [
-    "train-tour.mjs"
   ],
   "” on": [
     "event-schedule.js"
@@ -16994,5 +16988,38 @@
   ],
   "VS Hold · Rotation history": [
     "train-dashboard.js"
+  ],
+  "Edit train conductors": [
+    "train-dashboard.js"
+  ],
+  "Edit departure times": [
+    "train-dashboard.js",
+    "train-departures.mjs"
+  ],
+  "Apply to draft": [
+    "train-departures.mjs"
+  ],
+  "Publish changes": [
+    "train-departures.mjs"
+  ],
+  "Tap two names to swap departures.": [
+    "train-departures.mjs",
+    "train-tour.mjs"
+  ],
+  "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": [
+    "train-departures.mjs"
+  ],
+  "Departure times published.": [
+    "train-dashboard.js"
+  ],
+  "Weekend turns follow the leadership rotation order.": [
+    "train-awards-plan.mjs",
+    "train-dashboard.js"
+  ],
+  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": [
+    "train-dashboard.js"
+  ],
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": [
+    "train-tour.mjs"
   ]
 }

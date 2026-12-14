@@ -13,8 +13,8 @@ export const AWARDS_PLAN=Object.freeze([
  {day:2,award:'Alliance Standout',description:'Leadership chooses a standout member for this week.'},
  {day:3,award:'Dice Roll',description:'Leadership enters the dice-roll winner.'},
  {day:4,award:'Alliance Standout',description:'Leadership chooses another standout member for this week.'},
- {day:5,award:'Leadership Rotation',description:'Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.'},
- {day:6,award:'Leadership Rotation',description:'Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.'}
+ {day:5,award:'Leadership Rotation',description:'Weekend turns follow the leadership rotation order.'},
+ {day:6,award:'Leadership Rotation',description:'Weekend turns follow the leadership rotation order.'}
 ].map(Object.freeze));
 
 function score(value){
@@ -32,6 +32,7 @@ export function saveWeekScore(player,week){
  return values.every(value=>value!==null&&value>=7200000)?values.reduce((sum,value)=>sum+value,0):null;
 }
 
+export const weekendPriority=(a,b,day)=>(a.weekendPriority?.[day-5]??Infinity)-(b.weekendPriority?.[day-5]??Infinity);
 export function awardSuggestion(players,day,{mode='win',week}={}){
  if(day===0||day===1){
   const metric=day===0?'vs':'donations';
@@ -42,7 +43,7 @@ export function awardSuggestion(players,day,{mode='win',week}={}){
   return {player:ranked[0].player,tied:false};
  }
  if(day===5||day===6){
-  const ranked=players.filter(player=>inLeadershipRotation(player)).sort((a,b)=>String(a.lastTrain||'').localeCompare(String(b.lastTrain||''))||byName(a,b));
+  const ranked=players.filter(player=>inLeadershipRotation(player)).sort((a,b)=>weekendPriority(a,b,day)||String(a.lastTrain||'').localeCompare(String(b.lastTrain||''))||byName(a,b));
   return {player:ranked[0]||null,tied:false};
  }
  return {player:null,tied:false};

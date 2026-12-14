@@ -105,6 +105,14 @@ export function posterRange(week,lang){
 const clean=value=>String(value||'').replace(/\s+/gu,' ').trim();
 const defaultAwards=['Top VS Score','Top Donations','Alliance Standout','Dice Roll','Alliance Standout','Leadership Rotation','Leadership Rotation'];
 export const leadershipLabel=lang=>(copy[lang]||copy.en)[2].split('|')[5];
+// Project only the published departure order, never staff notes or roster data.
+export function departureMap(rows){
+ const positions=Array.from({length:14},(_,i)=>i);
+ for(const row of rows){
+  if(row.departureIndex!=null&&row.trainType!=='purchased')positions[row.day*2+(row.slot??1)-1]=row.departureIndex;
+ }
+ return positions.some((n,i)=>n!==i)?{departures:positions}:{};
+}
 export function posterText(promo){
  const code=Object.hasOwn(copy,promo.language)?promo.language:'en',lang=code==='shared'?'en':code;
  const [head,games,why,labels]=copy[code].map(s=>s.split('|')),ui=posterLabels(lang);
@@ -129,7 +137,7 @@ export function posterText(promo){
   if(!reason||reason===title||/^R4 (conductor )?rotation[.]?$/i.test(reason)||reason==='Leadership Rotation')return [2,4].includes(i)?ui[5]:why[Math.min(i,5)];
   return reason;
  };
- return {lang,head,range:posterRange(promo.week,lang),rows:promo.days.map((day,i)=>{
+ const original={lang,head,range:posterRange(promo.week,lang),rows:promo.days.map((day,i)=>{
   const d=new Date(day.date+'T00:00Z'),reason=clean(day.rotationReason);
   const hammer=labels[1].split(' · ')[0];
   const rotation=i===0?(!reason||['Selected by leadership.','Golden Hammer Award'].includes(reason)?hammer:
@@ -142,11 +150,25 @@ export function posterText(promo){
    [day.rotation||labels[0],day.rotation?rotation:i===0?hammer:'',i===0?'hammer':'repeat-2']
   ];
  })};
+ // Localize recognition against the original row before moving it. The game
+ // day in the middle column always stays on its calendar date.
+ const order=promo.departures;
+ if(!Array.isArray(order)||order.length!==14||new Set(order).size!==14||
+    !order.every(n=>Number.isInteger(n)&&n>=0&&n<14))return original;
+ const rows=original.rows.map(row=>row.slice());
+ const mixed=order.some((n,i)=>n%2!==i%2);
+ order.forEach((dest,src)=>{
+  const column=src%2*2;
+  const cell=original.rows[Math.floor(src/2)][column];
+  rows[Math.floor(dest/2)][dest%2*2]=[...cell,head[column]];
+ });
+ return {...original,rows,mixed};
 }
+export const trainCaption=(cell,mixed)=>mixed?[cell[3],cell[1]].filter(Boolean).join(' · '):cell[1];
 
 // Member endpoint contains only published weeks. Project the public fields explicitly.
 export function memberPoster(week,rows,language){
- return {week,language,days:Array.from({length:7},(_,day)=>{
+ return {week,language,...departureMap(rows),days:Array.from({length:7},(_,day)=>{
   const result={date:new Date(Date.parse(week+'T00:00Z')+day*86400000).toISOString().slice(0,10)};
   for(const [index,key] of ['awards','rotation'].entries()){
    const row=rows.find(r=>r.day===day&&Number(r.slot??1)===index+1);
@@ -179,7 +201,11 @@ function lines(ctx,text,width){
 export function renderNightExpress(promo,createCanvas=()=>document.createElement('canvas')){
  const canvas=createCanvas(),ctx=canvas.getContext('2d');
  if(!ctx)throw Error('Image export is unavailable in this browser.');
- const {head,rows,lang,range}=posterText(promo);
+ const {head,rows,lang,range,mixed}=posterText(promo);
+ if(mixed){
+  for(const row of rows)for(const i of [0,2])row[i][1]=trainCaption(row[i],true);
+  head[0]=head[2]='';
+ }
  const width=1680,mid=434,edge=(width-mid)/2;
  const anchors=[edge-38,width/2,width-edge+38],align=['right','center','left'];
  function block(value,col,size,weight,color,symbol){
@@ -189,9 +215,9 @@ export function renderNightExpress(promo,createCanvas=()=>document.createElement
   return {parts,col,font,color,symbol,height:parts.length*Math.ceil(size*1.32),step:Math.ceil(size*1.32)};
  }
  const grid=[[
-  [block(head[0],0,29,700,colors[0],'trophy'),block('00:00',0,65,800,colors[0])],
+  [block(head[0],0,29,700,colors[0],mixed?null:'trophy'),block('00:00',0,65,800,colors[0])],
   [block(head[1],1,29,700,'#fff8ec'),block(head[3]+' · 00:00',1,26,500,'#bcdbed')],
-  [block(head[2],2,29,700,colors[2],'train-front'),block('06:00',2,65,800,colors[2])]
+  [block(head[2],2,29,700,colors[2],mixed?null:'train-front'),block('06:00',2,65,800,colors[2])]
  ],...rows.map(row=>row.map(([name,reason,symbol],col)=>[
   block(name,col,col===1?31:37,700,'#fff9ea'),block(reason,col,28,500,col===1?'#afe6e0':'#c5d8e2',symbol)
  ]))];

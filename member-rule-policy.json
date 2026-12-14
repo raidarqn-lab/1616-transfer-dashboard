@@ -1,7 +1,7 @@
 {
-  "train-awards-plan.mjs": "c59e1d4052841644212464584adeeec45c8c976cba506883ba2857d98c4924f5",
+  "train-awards-plan.mjs": "4da4f8bfb21869d882106d84e63c87d0fbf31b1a076828ef325c60a4c5fbdcb8",
   "train-rotation.mjs": "ba600457e6d6b909e773139835cbf528e254ad924ea11f95ac68be297458d9b7",
-  "train-schedule.mjs": "c300ae0734f0c91fe14964a338c9a53cc5a7edef9ceb0788c51ed049109963ca",
+  "train-schedule.mjs": "ea0d6a9adc6e64d5c16b1aa80ec3fd272936140fab8aa7e253846d85b0ea954d",
   "storm-teams-core.js": "0374b1b082bd8f9704399a753a595ad67e979e7d226db41f4c7f16668b720992",
   "storm-registration-core.js": "d953ff36fee476ff037de4839bf7b403f3ac6446d76659e8573aa0fafaf7ae0b",
   "storm-penalties.js": "156bc1f83213f6f7d4ae4141089dd70359f772faaf00a1243fc7b5e0f265a8a0",
@@ -9,10 +9,13 @@
   "supabase/migrations/20261211001053_train_rotation_vip.sql": "0b3777a57ddf06f3463860e75dc57be19e5da7b4956501cf992a76c445ff2ed4",
   "supabase/migrations/20261211010030_train_quick_completion.sql": "a6ff36b3a022c3658594a9b2311d5195a5b8ba9f4f13e976c7032caf125f6e54",
   "supabase/migrations/20261212234152_r3_plus_rank.sql": "4df801f238a7f267a2bf4f085104960c7c4aee5d8bab110602d129f6be8d5b3f",
-  "train-settings.mjs": "088f63311aff00c140d3b417886ad597e556af3aeb1c884636f25027756537ca",
+  "train-settings.mjs": "3d78cd205ab8456ab0476b6e7c003bb591a40cf82d15d8616819e91a5e11210c",
   "supabase/migrations/20261213201336_train_leadership_rotation.sql": "5db3aff37b788025b313ab834ff639db7c361643e69dd6b04b0de84d120ef67c",
-  "train-awards-picker.mjs": "cfc56cf01e19a1bd942e57a0a718b07b201527ecda7b22c13ddd498c1027069b",
+  "train-awards-picker.mjs": "310eb48b4d0a1a5a27c256c0c47cfa0c6ef019237816bd52499d3c0185d96b62",
   "supabase/migrations/20261214013325_independent_weekend_train.sql": "058c0e5141de1e86a404b587a6b1d11b26088c7f2f989ebffd3b016f6cf1e8cd",
   "supabase/migrations/20261214030000_train_hold_over.sql": "294c676d42fcb25d982cd17c52ed2e52fe2681b20b5db04fe0723d14d20d29a9",
-  "supabase/migrations/20261214025900_score_membership.sql": "2633111edde64ce32ba11ce31bab015df78b8c2b4169578d3b78f56a861fab76"
+  "supabase/migrations/20261214025900_score_membership.sql": "2633111edde64ce32ba11ce31bab015df78b8c2b4169578d3b78f56a861fab76",
+  "train-departures.mjs": "70d56c2dfdd1ee18ecebf6d1ffbecd59fa83dd979d795c994af6e5792a080e0e",
+  "supabase/migrations/20261214040000_train_departures.sql": "0e260abb4b1d282ad8bbc6fdc0be7fcdc283e7def5f8af6b053364f023ff85e7",
+  "supabase/migrations/20261214040100_train_week_dec14.sql": "51f75085c7bd157e6fe10092c07dd51d49bdbc4cc53880e836ea70d037d5e033"
 }
