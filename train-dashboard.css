@@ -84,12 +84,8 @@ body.hub-page [data-section=trains] .train-completion-action{font-size:12px;min-
 .train-draft-notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--portal-surface,#f9ecd0);padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13px}
 .train-planner{padding:20px;border:1px solid var(--portal-border,#d8c6a0);border-radius:10px;background:var(--portal-surface,#f6edda)}.train-planner .train-strategy{margin:0 0 15px}.train-autofill-actions{display:flex;flex-wrap:wrap;gap:8px}.train-planner .train-help{margin:12px 0 0}.train-planner-state{font-size:12px;font-weight:650;margin-right:auto;color:var(--portal-text,#766442)}
 body.hub-page [data-section=trains] .train-autofill-actions button{font:600 12px/1.4 'Source Sans 3',system-ui,sans-serif;border:1px solid var(--portal-border,#c9b58b);border-radius:6px;background:var(--portal-surface,#fff9e9);color:var(--portal-text,#67522e);padding:9px 12px;cursor:pointer}.train-schedule-actions .train-primary{margin-left:0}
-body.hub-page [data-section=trains] .train-tour-panel{position:fixed;z-index:1000;right:24px;bottom:24px;width:350px;max-width:calc(100vw - 32px);box-sizing:border-box;border:1px solid var(--portal-border,#c9ac6b);border-radius:14px;background:var(--portal-surface,#fffdf5);box-shadow:0 16px 60px color-mix(in srgb,var(--portal-shadow,black) 25%,transparent);padding:22px;color:var(--portal-text,#35413a);font:14px/1.5 'Source Sans 3',system-ui,sans-serif}
-.train-tour-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.train-tour-top>span{font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--portal-text,#8a7241)}.train-tour-top button{border:0;background:none;color:var(--portal-text,#738078);font-size:24px;cursor:pointer;min-width:32px;min-height:32px}
-body.hub-page [data-section=trains] .train-tour-panel h2{font:700 22px/1.2 'Source Sans 3',system-ui,sans-serif!important;color:var(--portal-accent,#17555a)!important;margin:12px 0}.train-tour-panel p{font:400 14px/1.6 'Source Sans 3',system-ui,sans-serif!important;color:var(--portal-text,#5d665a)!important}.train-tour-panel progress{width:100%;height:5px;accent-color:var(--portal-accent,#07565b);margin:8px 0}.train-tour-actions{display:flex;justify-content:space-between;gap:10px;margin-top:14px}.train-tour-actions button{font:600 13px/1.4 'Source Sans 3',system-ui,sans-serif;border:1px solid var(--portal-border,#b3bda9);border-radius:6px;padding:9px 14px;color:var(--portal-text,#35605b);background:transparent;cursor:pointer}.train-tour-actions button:disabled{opacity:.4;cursor:default}
-.train-tour-highlight{outline:3px solid var(--portal-accent,#cfa652)!important;outline-offset:5px;border-radius:8px}.train-tour-panel :focus-visible{outline:2px solid var(--portal-accent,#07565b);outline-offset:3px}
 @media(max-width:950px){.train-hero-art{flex-basis:190px;min-width:140px}.train-overview-item{padding:15px}.train-overview-item>strong{font-size:18px}.train-week-controls>strong{display:none}}
-@media(max-width:700px){body.hub-page [data-section=trains] .train-workspace-heading{padding:18px 20px;gap:10px}.train-hero-art{display:none}.train-hero-description{font-size:14px}.train-workspace-tabs{gap:0}body.hub-page [data-section=trains] .train-workspace-tabs button{font-size:12px;padding:10px 11px}.train-week-controls{gap:6px;padding-bottom:12px}.train-view-toolbar{margin-top:20px}.train-view-toolbar h2{font-size:21px!important}.train-view-toolbar p{font-size:12px}.train-overview{grid-template-columns:1fr 1fr}.train-overview-item>strong{font-size:17px}.train-overview-item>small{font-size:11px}body.hub-page [data-section=trains] .train-column-heading{display:flex;padding:16px}.train-column-heading.rotation{grid-row:2}.train-column-heading>small{padding-top:2px}.train-card-type{font:700 12px 'Source Sans 3',system-ui,sans-serif!important;color:var(--portal-text,#56766b)}.train-schedule-card[data-slot="2"] .train-card-type{color:var(--portal-warning,#98762c)}body.hub-page [data-section=trains] .train-schedule-card{padding:17px}.train-person-fields{grid-template-columns:1fr}.train-schedule-actions{gap:7px}.train-schedule-actions .train-planner-state{width:100%}.train-tour-panel{right:16px!important;bottom:16px!important;width:calc(100vw - 32px)!important;max-height:45dvh;overflow:auto;padding:18px!important}.train-publish-review footer{flex-wrap:wrap}.train-publish-review footer button{flex:1}}
+@media(max-width:700px){body.hub-page [data-section=trains] .train-workspace-heading{padding:18px 20px;gap:10px}.train-hero-art{display:none}.train-hero-description{font-size:14px}.train-workspace-tabs{gap:0}body.hub-page [data-section=trains] .train-workspace-tabs button{font-size:12px;padding:10px 11px}.train-week-controls{gap:6px;padding-bottom:12px}.train-view-toolbar{margin-top:20px}.train-view-toolbar h2{font-size:21px!important}.train-view-toolbar p{font-size:12px}.train-overview{grid-template-columns:1fr 1fr}.train-overview-item>strong{font-size:17px}.train-overview-item>small{font-size:11px}body.hub-page [data-section=trains] .train-column-heading{display:flex;padding:16px}.train-column-heading.rotation{grid-row:2}.train-column-heading>small{padding-top:2px}.train-card-type{font:700 12px 'Source Sans 3',system-ui,sans-serif!important;color:var(--portal-text,#56766b)}.train-schedule-card[data-slot="2"] .train-card-type{color:var(--portal-warning,#98762c)}body.hub-page [data-section=trains] .train-schedule-card{padding:17px}.train-person-fields{grid-template-columns:1fr}.train-schedule-actions{gap:7px}.train-schedule-actions .train-planner-state{width:100%}.train-publish-review footer{flex-wrap:wrap}.train-publish-review footer button{flex:1}}
 @media(prefers-reduced-motion:reduce){[data-section=trains] *{scroll-behavior:auto!important}}
 
 /* Published conductors take priority above the workspace navigation. */
@@ -463,4 +459,78 @@ body.hub-page dialog.td-board footer button:last-child{flex:2;background:var(--p
  .td-grid button bdi{font-size:13px}
  .td-board>small{font-size:11px;line-height:1.12}
  body.hub-page dialog.td-board footer{margin-top:6px}
+}
+
+/* Tutorial uses the real scheduler layout with a separate, disposable sample week. */
+body.hub-page [data-section=trains] .train-hero-actions .train-tour-start {
+ display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:750;
+ background:var(--portal-primary,#07565b);color:var(--portal-on-primary,#fff);
+ border:1px solid transparent;border-radius:10px;box-shadow:0 2px 6px color-mix(in srgb,var(--portal-shadow) 15%,transparent);
+}
+.train-tour-start::before {
+ content:'?';display:grid;place-items:center;width:18px;height:18px;
+ border:1.5px solid currentColor;border-radius:50%;font:700 13px/1 system-ui;
+}
+html:has(.train-guide[open]){overflow:hidden}
+body.hub-page dialog.train-guide {
+ padding:0;margin:auto;width:min(1080px,96vw);height:min(880px,94dvh);
+ max-width:none;max-height:none;border:0;border-radius:18px;
+ font:500 15px/1.4 'Source Sans 3',system-ui,sans-serif;color:var(--portal-text);
+ background:var(--portal-surface);box-shadow:0 20px 72px color-mix(in srgb,var(--portal-shadow) 25%,transparent);
+}
+.train-guide[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+.train-guide::backdrop{background:var(--portal-backdrop);backdrop-filter:blur(4px)}
+.tg-bar,.tg-actions,.tg-jumps{display:flex;align-items:center;gap:10px}
+.tg-bar{background:var(--portal-primary);color:var(--portal-on-primary);padding:5px 10px 5px 18px}
+.tg-bar strong{font-size:18px}
+.tg-bar span{font-size:12px;border:1px solid currentColor;border-radius:99px;padding:2px 8px}
+.train-guide :is(.tg-actions,.tg-jumps,.tg-bar) button{
+ cursor:pointer;min-height:44px;border:0;border-radius:9px;font:700 14px/1.2 'Source Sans 3',system-ui,sans-serif;
+ padding:4px 16px;color:inherit;background:transparent;
+}
+.train-guide .tg-bar .tg-close{margin-inline-start:auto;font:400 26px/1 system-ui;padding:0;min-width:44px}
+.tg-jumps{gap:4px;padding:5px 12px;border-bottom:1px solid var(--portal-border)}
+.train-guide .tg-jumps [aria-pressed=true]{background:var(--portal-selected);color:var(--portal-accent)}
+.tg-stage{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px;background:var(--portal-raised)}
+.tg-station{min-width:0;padding:4px;background:var(--portal-surface);border-radius:12px}
+body.hub-page .tg-station .train-workspace-heading{display:none!important}
+.tg-station [inert]{pointer-events:none;opacity:.58}
+.tg-station [inert] [inert]{opacity:1}
+.tg-card{background:var(--portal-surface);overflow:auto;max-height:42dvh}
+.tg-card progress{display:block;width:100%;height:4px;border:0;appearance:none;background:var(--portal-border);accent-color:var(--portal-accent)}
+.tg-card progress::-webkit-progress-bar{background:var(--portal-border)}
+.tg-card progress::-webkit-progress-value{background:var(--portal-accent)}
+.tg-info,.tg-actions{padding:0 20px}
+body.hub-page .tg-info h2{font:750 20px/1.2 'Source Sans 3',system-ui,sans-serif;margin:12px 0 4px;color:var(--portal-text)}
+.tg-info p{margin:0;text-wrap:pretty}
+.tg-actions{justify-content:space-between;padding-block:10px max(10px,env(safe-area-inset-bottom))}
+.tg-actions span{font-size:13px;color:var(--portal-muted);font-variant-numeric:tabular-nums}
+.train-guide .tg-actions button{background:var(--portal-raised);min-width:82px}
+.train-guide .tg-actions .tg-next{background:var(--portal-primary);color:var(--portal-on-primary)}
+.tg-actions button:disabled{opacity:.48;cursor:default}
+body.hub-page dialog .tg-glow{
+ --tg-gold:oklch(from var(--portal-warning) 81% .16 77);
+ position:relative;z-index:1;cursor:pointer;scroll-margin:14px;
+ outline:3px solid var(--tg-gold)!important;outline-offset:2px;
+ box-shadow:0 0 0 2px var(--portal-text),0 0 0 7px color-mix(in srgb,var(--tg-gold) 40%,transparent),0 0 22px 6px color-mix(in srgb,var(--tg-gold) 68%,transparent)!important;
+}
+@media(prefers-reduced-motion:no-preference){
+ dialog .tg-glow{animation:tg-light 1.6s ease-in-out 2}
+ @keyframes tg-light{50%{filter:drop-shadow(0 0 6px var(--tg-gold))}}
+}
+@media(max-width:700px){
+ body.hub-page dialog.train-guide{width:100%;height:100dvh;border-radius:0}
+ .tg-bar{padding-top:max(3px,env(safe-area-inset-top));padding-inline:12px 3px;gap:7px}
+ .tg-stage{padding:9px 6px}
+ .tg-jumps{padding:3px 6px}
+ .train-guide .tg-jumps button{flex:1;white-space:nowrap;padding:4px;font-size:13px}
+ .tg-info,.tg-actions{padding-inline:14px}
+ .tg-info p{font-size:14px;line-height:1.35}
+ body.hub-page .tg-info h2{font-size:18px;margin-top:8px}
+}
+@media(max-height:490px) and (min-width:540px){
+ .train-guide[open]{grid-template-columns:minmax(0,1fr) 42%;grid-template-rows:auto minmax(0,1fr)}
+ .tg-bar{grid-column:1/-1}
+ .tg-jumps{display:none}
+ .tg-card{max-height:none}
 }
