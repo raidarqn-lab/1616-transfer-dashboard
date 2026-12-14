@@ -3815,7 +3815,6 @@
   "Use Create plan above to name your plan and set the battle date. You can save your progress at any step.": "Verwenden Sie oben „Plan erstellen“, um Ihrem Plan einen Namen zu geben und das Kampfdatum festzulegen. Sie können Ihren Fortschritt bei jedem Schritt speichern.",
   "Use JPG or PNG screenshots, up to 10 MB each.": "Verwenden Sie JPG- oder PNG-Screenshots mit jeweils bis zu 10 MB.",
   "Use Latest Details": "Neueste Details verwenden",
-  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit schedule for other attendance options.": "Verwenden Sie Mark abgeschlossen in einem veröffentlichten Zug, um die Anwesenheit sofort zu speichern. Wenn Sie den Abschluss rückgängig machen, wird dies rückgängig gemacht. Zukünftige Züge können nicht als abgeschlossen markiert werden. Für andere Anwesenheitsoptionen verwenden Sie Zeitplan bearbeiten.",
   "Use Save review draft to retry.": "Verwenden Sie „Bewertungsentwurf speichern“, um es erneut zu versuchen.",
   "Use [Edit] beside a train’s VIP to change it": "Verwenden Sie [Bearbeiten] neben dem VIP eines Zuges, um ihn zu ändern",
   "Use a current alliance of up to 80 characters.": "Verwenden Sie eine aktuelle Allianz mit bis zu 80 Charakteren.",
@@ -4221,7 +4220,6 @@
   "· ⟦0⟧ unknown": "· ⟦0⟧ unbekannt",
   "— means not reported. Totals always use the full current NvSP roster, regardless of filters.": "– bedeutet nicht gemeldet. Für die Gesamtsummen wird unabhängig von den Filtern immer der vollständige aktuelle NvSP-Dienstplan verwendet.",
   "’s roster above to compare players and scores.": "s Kader oben, um Spieler und Ergebnisse zu vergleichen.",
-  "“Edit schedule” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "„Zeitplan bearbeiten“ öffnet den Planer. Wählen Sie „Woche gewinnen“ oder „Woche speichern“, füllen Sie leere Aufgaben aus und bearbeiten Sie Dirigenten oder VIPs. „Entwurf speichern“ hält Änderungen privat. „Überprüfen und veröffentlichen“ zeigt die genaue Woche an, bevor es für Mitglieder sichtbar wird.",
   "” on": "” auf",
   "” · Compare": "” · Vergleichen",
   "← Previous": "← Zurück",
@@ -5242,5 +5240,15 @@
   "Check this turn and reassign it to the next member in the queue.": "Einsatz prüfen und dem nächsten Mitglied zuweisen.",
   "Partial week · Excused": "Teilwoche · Befreit",
   "Moved to the back": "Ans Ende verschoben",
-  "VS Hold · Rotation history": "VS-Sparwoche · Rotationsverlauf"
+  "VS Hold · Rotation history": "VS-Sparwoche · Rotationsverlauf",
+  "Edit train conductors": "Zugführer bearbeiten",
+  "Edit departure times": "Abfahrten bearbeiten",
+  "Apply to draft": "In Entwurf übernehmen",
+  "Publish changes": "Änderungen veröffentlichen",
+  "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "Ortszeit der ausgewählten Person. Zugtyp, Grund und VIP bleiben bei der jeweiligen Person.",
+  "Departure times published.": "Abfahrten veröffentlicht.",
+  "Weekend turns follow the leadership rotation order.": "Am Wochenende gilt die Reihenfolge der Leitungsrotation.",
+  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "Verwenden Sie Mark abgeschlossen in einem veröffentlichten Zug, um die Anwesenheit sofort zu speichern. Wenn Sie den Abschluss rückgängig machen, wird dies rückgängig gemacht. Zukünftige Züge können nicht als abgeschlossen markiert werden. Für andere Anwesenheitsoptionen verwenden Sie Zugführer bearbeiten.",
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "„Zugführer bearbeiten“ öffnet den Planer. Wählen Sie „Woche gewinnen“ oder „Woche speichern“, füllen Sie leere Aufgaben aus und bearbeiten Sie Dirigenten oder VIPs. „Entwurf speichern“ hält Änderungen privat. „Überprüfen und veröffentlichen“ zeigt die genaue Woche an, bevor es für Mitglieder sichtbar wird.",
+  "Tap a name, then drag it to a new time.": "Namen antippen und zur neuen Zeit ziehen."
 }

@@ -4003,7 +4003,6 @@
   "Use Create plan above to name your plan and set the battle date. You can save your progress at any step.": "Sử dụng chức năng \"Tạo kế hoạch\" ở trên để đặt tên cho kế hoạch của bạn và thiết lập ngày diễn ra trận chiến. Bạn có thể lưu tiến trình của mình ở bất kỳ bước nào.",
   "Use JPG or PNG screenshots, up to 10 MB each.": "Sử dụng ảnh chụp màn hình định dạng JPG hoặc PNG, mỗi ảnh có dung lượng tối đa 10 MB.",
   "Use Latest Details": "Sử dụng thông tin chi tiết mới nhất",
-  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit schedule for other attendance options.": "Sử dụng chức năng \"Đánh dấu đã hoàn thành\" trên chuyến tàu đã xuất bản để lưu điểm danh ngay lập tức. \"Hủy bỏ hoàn thành\" sẽ khôi phục lại trạng thái ban đầu. Không thể đánh dấu các chuyến tàu trong tương lai là đã hoàn thành. Sử dụng chức năng \"Chỉnh sửa lịch trình\" để biết thêm các tùy chọn điểm danh khác.",
   "Use Save review draft to retry.": "Sử dụng chức năng \"Lưu bản nháp đánh giá\" để thử lại.",
   "Use [Edit] beside a train’s VIP to change it": "Sử dụng nút [Chỉnh sửa] bên cạnh VIP của tàu để thay đổi thông tin.",
   "Use a current alliance of up to 80 characters.": "Sử dụng liên minh hiện tại gồm tối đa 80 nhân vật.",
@@ -4416,7 +4415,6 @@
   "· ⟦0⟧ unknown": "· ⟦0⟧ không xác định",
   "— means not reported. Totals always use the full current NvSP roster, regardless of filters.": "— nghĩa là không được báo cáo. Tổng số luôn sử dụng danh sách NvSP hiện tại đầy đủ, bất kể bộ lọc nào.",
   "’s roster above to compare players and scores.": "Xem danh sách cầu thủ ở trên để so sánh cầu thủ và điểm số.",
-  "“Edit schedule” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“Chỉnh sửa lịch trình” sẽ mở công cụ lập kế hoạch. Chọn Tuần Thắng hoặc Tuần Tiết kiệm, điền các nhiệm vụ còn trống và chỉnh sửa người điều khiển hoặc khách VIP. Lưu bản nháp sẽ giữ các thay đổi ở chế độ riêng tư. Xem lại & xuất bản sẽ hiển thị tuần chính xác trước khi hiển thị cho các thành viên.",
   "” on": "\" TRÊN",
   "” · Compare": "\" · So sánh",
   "← Previous": "← Trước đó",
@@ -5242,5 +5240,15 @@
   "Check this turn and reassign it to the next member in the queue.": "Kiểm tra và giao lượt cho thành viên tiếp theo trong hàng.",
   "Partial week · Excused": "Tuần không trọn · Miễn",
   "Moved to the back": "Đã chuyển xuống cuối hàng",
-  "VS Hold · Rotation history": "Tiết kiệm VS · Lịch sử luân phiên"
+  "VS Hold · Rotation history": "Tiết kiệm VS · Lịch sử luân phiên",
+  "Edit train conductors": "Sửa người lái tàu",
+  "Edit departure times": "Sửa giờ khởi hành",
+  "Apply to draft": "Áp dụng vào bản nháp",
+  "Publish changes": "Công bố thay đổi",
+  "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "Giờ địa phương của người được chọn. Mỗi người giữ nguyên loại tàu, lý do và VIP.",
+  "Departure times published.": "Đã công bố giờ khởi hành.",
+  "Weekend turns follow the leadership rotation order.": "Ca cuối tuần theo thứ tự luân phiên lãnh đạo.",
+  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "Sử dụng chức năng \"Đánh dấu đã hoàn thành\" trên chuyến tàu đã xuất bản để lưu điểm danh ngay lập tức. \"Hủy bỏ hoàn thành\" sẽ khôi phục lại trạng thái ban đầu. Không thể đánh dấu các chuyến tàu trong tương lai là đã hoàn thành. Sử dụng chức năng \"Sửa người lái tàu\" để biết thêm các tùy chọn điểm danh khác.",
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“Sửa người lái tàu” sẽ mở công cụ lập kế hoạch. Chọn Tuần Thắng hoặc Tuần Tiết kiệm, điền các nhiệm vụ còn trống và chỉnh sửa người điều khiển hoặc khách VIP. Lưu bản nháp sẽ giữ các thay đổi ở chế độ riêng tư. Xem lại & xuất bản sẽ hiển thị tuần chính xác trước khi hiển thị cho các thành viên.",
+  "Tap a name, then drag it to a new time.": "Chạm vào tên rồi kéo sang giờ mới."
 }

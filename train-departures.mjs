@@ -1,0 +1,160 @@
+// The row's original day and slot always drive award rules and queue credit.
+export const departureIndex=row=>row.departureIndex??(row.day*2+(row.slot??1)-1);
+export const departureDay=row=>Math.floor(departureIndex(row)/2);
+export const departureSlot=row=>row.departureIndex==null?Number(row.slot??1):row.departureIndex%2+1;
+export const byDeparture=(a,b)=>departureIndex(a)-departureIndex(b);
+export const mixedTimes=rows=>rows.some(r=>departureSlot(r)!==r.slot);
+export function localDeparture(week,index,zone,lang='en'){
+ if(!zone)return '—';
+ // Match the member portal's fixed UTC−2 server clock, including local DST.
+ const at=Date.parse(week+'T02:00Z')+(Math.floor(index/2)*24+index%2*6)*3600000;
+ try{return new Intl.DateTimeFormat(lang,{timeZone:zone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(at);}
+ catch{return '—';}
+}
+
+// Pointer capture keeps the drag stable when a finger crosses the day labels.
+// Only the activated name takes over scrolling. A cancelled drag never edits.
+function enableDrag(dialog,buttons,pick,choose,e){
+ let drag,ignoreClick=false;
+ const end=()=>{
+  if(!drag)return;
+  drag.target?.classList.remove('td-target');
+  drag.ghost?.remove();
+  pick.classList.remove('td-dragging');
+  drag=null;
+ };
+ pick.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary||event.button!==0)return;
+  ignoreClick=false;
+  if(pick.getAttribute('aria-pressed')!=='true')return;
+  pick.setPointerCapture(event.pointerId);
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+ });
+ pick.addEventListener('pointermove',event=>{
+  if(!drag||drag.id!==event.pointerId)return;
+  const {clientX:x,clientY:y}=event;
+  if(!drag.ghost){
+   if(Math.hypot(x-drag.x,y-drag.y)<5)return;
+   ignoreClick=true;
+   drag.ghost=e('div',pick.querySelector('bdi').textContent,'td-ghost');
+   drag.ghost.translate=false;drag.ghost.setAttribute('aria-hidden','true');
+   dialog.append(drag.ghost);pick.classList.add('td-dragging');
+  }
+  const rect=dialog.getBoundingClientRect();
+  const width=drag.ghost.offsetWidth;
+  drag.ghost.style.left=Math.max(4,Math.min(x-rect.left-width/2,rect.width-width-6))+'px';
+  drag.ghost.style.top=(y-rect.top+dialog.scrollTop-54)+'px';
+  const hit=document.elementFromPoint(x,y)?.closest('button');
+  const target=buttons.includes(hit)&&hit!==pick&&!hit.disabled?hit:null;
+  if(target!==drag.target){
+   drag.target?.classList.remove('td-target');
+   drag.target=target;target?.classList.add('td-target');
+  }
+ });
+ pick.addEventListener('pointerup',event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  const target=drag.ghost&&document.elementFromPoint(event.clientX,event.clientY)?.closest('button');
+  end();
+  if(target&&target!==pick&&!target.disabled&&buttons.includes(target))choose(buttons.indexOf(target));
+ });
+ pick.addEventListener('lostpointercapture',end);
+ pick.addEventListener('pointercancel',end);
+ pick.addEventListener('click',event=>{
+  if(ignoreClick&&event.detail){event.stopImmediatePropagation();event.preventDefault();}
+  ignoreClick=false;
+ },true);
+}
+
+function icon(path){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ const line=document.createElementNS(svg.namespaceURI,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ line.setAttribute('d',path);svg.append(line);return svg;
+}
+
+export function editDepartures({rows,week,today,players,editing,save,e,button,trainLabel}){
+ const dialog=e('dialog',null,'td-board'),lang=document.documentElement.lang||'en';
+ const nameOf=r=>players.find(p=>p.key===r.playerKey)?.name||r.name||'To be announced';
+ const zoneOf=r=>players.find(p=>p.key===r.playerKey)?.trainTimezone;
+ const date=i=>new Date(Date.parse(week+'T00:00Z')+86400000*i);
+ const fmt=options=>new Intl.DateTimeFormat(lang,{...options,timeZone:'UTC'});
+ const dateTitle=fmt({month:'short',day:'numeric'}).formatRange(date(0),date(6));
+ const header=e('header'),title=e('div');
+ title.append(e('strong','Edit departure times'),e('small','NvSP · '+dateTitle));
+ const status=e('p',null,'td-hint'),grid=e('div',null,'td-grid'),footer=e('footer');
+ const cancel=button('×',()=>dialog.close()),undo=button('Undo',()=>{positions=history.pop();selected=null;draw();});
+ cancel.setAttribute('aria-label','Close');
+ header.append(icon('M5 15V6Q5 3 8 3H16Q19 3 19 6V15Q19 18 16 18H8Q5 18 5 15ZM5 11H19M12 3V11M8 14H9M15 14H16M8 18L5 21M16 18L19 21M7 20H17'),title,cancel);
+ status.setAttribute('role','status');
+ dialog.setAttribute('aria-label','Edit departure times');
+ let selected=null,pending=false;
+ const original=rows.map(departureIndex),history=[];
+ let positions=original;
+ const submit=button(editing?'Apply to draft':'Publish changes',async()=>{
+  if(pending||submit.disabled)return;
+  pending=true;draw();
+  try{await save(positions);dialog.close();}
+  catch(error){pending=false;draw();status.textContent=error.message;status.classList.add('td-error');}
+ });
+ const legend=e('div',null,'td-legend');
+ legend.append(e('span',trainLabel({slot:1}),'td-gold'),e('span',trainLabel({slot:2}),'td-teal'));
+ const times=['00:00','06:00'];
+ const night=e('strong'),sun=e('strong');
+ night.append(icon('M21 13A9 9 0 0 1 11 3A9 9 0 1 0 21 13Z'),times[0]);
+ sun.append(icon('M2 17H22M5 21H19M6 17A6 6 0 0 1 18 17M12 3V7M3 7L6 10M21 7L18 10'),times[1]);
+ grid.append(e('small','Server time'),night,sun);
+ const buttons=[];
+ for(let i=0;i<14;i++){
+  const d=date(Math.floor(i/2));
+  if(i%2===0){
+   const label=e('div',null,'td-day');
+   label.append(e('strong',fmt({weekday:'short'}).format(d)),e('small',fmt({day:'numeric'}).format(d)));
+   grid.append(label);
+  }
+  const pick=button('',()=>choose(i));
+  enableDrag(dialog,buttons,pick,choose,e);
+  buttons.push(pick);grid.append(pick);
+ }
+ function choose(i){
+   const at=positions.indexOf(i);
+   if(selected===null){if(rows[at].playerKey)selected=at;}
+   else if(selected===at)selected=null;
+   else{
+    history.push(positions);
+    positions=positions.slice();
+    [positions[at],positions[selected]]=[positions[selected],positions[at]];
+    selected=null;
+   }
+   draw();
+ }
+ function draw(){
+  status.classList.remove('td-error');
+  const active=selected===null?null:rows[selected];
+  status.replaceChildren(icon('M4 8H20L16 4M20 16H4L8 20'));
+  if(active){
+   const focus=e('bdi',nameOf(active)+' · '+(zoneOf(active)||'—'));
+   focus.translate=false;status.append(focus);
+  }else status.append(e('span',pending?'Saving…':'Tap a name, then drag it to a new time.'));
+  buttons.forEach((pick,i)=>{
+   const at=positions.indexOf(i),r=rows[at],d=date(Math.floor(i/2)),zone=zoneOf(active||r);
+   const local=localDeparture(week,i,zone,lang),name=e('bdi',nameOf(r));
+   name.translate=!r.playerKey;
+   pick.className=(r.slot===1?'td-gold':'td-teal')+(positions[at]!==original[at]?' td-changed':'');
+   pick.classList.toggle('td-empty',!r.playerKey);
+   pick.disabled=pending||r.status!=='scheduled'||d.toISOString().slice(0,10)<today||(!active&&!r.playerKey);
+   pick.setAttribute('aria-pressed',String(at===selected));
+   pick.setAttribute('aria-label',[fmt({weekday:'long'}).format(d),times[i%2],nameOf(r),trainLabel(r),r.award,local].join(' · '));
+   pick.title=[trainLabel(r),r.award,r.reason,zone].filter(Boolean).join(' · ');
+   pick.replaceChildren(name,e('small',local));
+  });
+  cancel.disabled=pending;
+  undo.disabled=pending||!history.length;
+  submit.disabled=pending||!!active||positions.every((value,i)=>value===original[i]);
+ }
+ undo.prepend(icon('M9 5L3 11L9 17M3 11H14A6 6 0 0 1 20 17V19'));
+ footer.append(undo,submit);
+ dialog.append(header,status,grid,legend,e('small','Local times follow the selected conductor. Train type, reason and VIP stay with each person.'),footer);
+ dialog.oncancel=event=>{if(pending)event.preventDefault();};
+ dialog.onclose=()=>dialog.remove();
+ document.body.append(dialog);draw();dialog.showModal();
+}

@@ -3995,7 +3995,6 @@
   "Use Create plan above to name your plan and set the battle date. You can save your progress at any step.": "使用上方的“创建计划”按钮为您的计划命名并设置战斗日期。您可以随时保存进度。",
   "Use JPG or PNG screenshots, up to 10 MB each.": "请使用 JPG 或 PNG 格式的屏幕截图，每张大小不超过 10 MB。",
   "Use Latest Details": "使用最新详情",
-  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit schedule for other attendance options.": "在已发布的列车上标记“已完成”可立即保存考勤记录。撤销标记则会撤销该操作。未来的列车无法标记为“已完成”。如需其他考勤选项，请使用“编辑时刻表”。",
   "Use Save review draft to retry.": "使用“保存审阅草稿”功能重试。",
   "Use [Edit] beside a train’s VIP to change it": "使用列车 VIP 旁边的 [编辑] 进行更改",
   "Use a current alliance of up to 80 characters.": "使用最多 80 个角色的现有联盟。",
@@ -4411,7 +4410,6 @@
   "· ⟦0⟧ unknown": "· ⟦0⟧ 未知",
   "— means not reported. Totals always use the full current NvSP roster, regardless of filters.": "— 表示未报告。总数始终使用当前完整的 NvSP 玩家名单，不受筛选条件的影响。",
   "’s roster above to compare players and scores.": "以上是玩家名单，用于比较玩家和得分。",
-  "“Edit schedule” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“编辑日程”会打开日程安排器。选择“赢得”或“保存”本周日程，填写空缺的任务，并编辑指挥或重要人物。“保存草稿”会将更改设为私密。“审核并发布”会在对成员可见之前显示整周的日程安排。",
   "” on": "“ 在",
   "” · Compare": "“ · 比较",
   "← Previous": "← 上一页",
@@ -5233,5 +5231,15 @@
   "Check this turn and reassign it to the next member in the queue.": "请核对并改派给下一位排队成员。",
   "Partial week · Excused": "未满一周 · 豁免",
   "Moved to the back": "已移至队尾",
-  "VS Hold · Rotation history": "VS 节省周 · 轮值记录"
+  "VS Hold · Rotation history": "VS 节省周 · 轮值记录",
+  "Edit train conductors": "编辑列车长",
+  "Edit departure times": "编辑发车时间",
+  "Apply to draft": "应用到草稿",
+  "Publish changes": "发布更改",
+  "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "显示所选列车长的当地时间。各自的列车类型、奖励原因和 VIP 保持不变。",
+  "Departure times published.": "已发布发车时间。",
+  "Weekend turns follow the leadership rotation order.": "周末按管理层轮值顺序安排。",
+  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "在已发布的列车上标记“已完成”可立即保存考勤记录。撤销标记则会撤销该操作。未来的列车无法标记为“已完成”。如需其他考勤选项，请使用“编辑时刻表”。",
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "“编辑列车长”会打开日程安排器。选择“赢得”或“保存”本周日程，填写空缺的任务，并编辑指挥或重要人物。“保存草稿”会将更改设为私密。“审核并发布”会在对成员可见之前显示整周的日程安排。",
+  "Tap a name, then drag it to a new time.": "点选名字，然后拖到新的时间。"
 }

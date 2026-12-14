@@ -1,5 +1,5 @@
 import {normalizeTrainRows} from './train-schedule.mjs?v=golden-hammer-1';
-import {posterLanguages,renderNightExpress} from './night-express.mjs?v=leadership-1';
+import {posterLanguages,renderNightExpress,departureMap} from './night-express.mjs?v=swaps-1';
 
 
 const GAME_DAYS=['Radar Day','Building Day','Research Day','Hero Day','Troop Day','Enemy Buster','Preparation Day'];
@@ -16,7 +16,7 @@ export function buildTrainPromo({week,published,players=[]},language='en'){
   title:String(row.award|| (slot===1?'Alliance Awards Train':day===0?'Golden Hammer Award':'Alliance Rotation')).trim(),
   reason:String(row.reason|| (slot===2?(day===0?'Selected by leadership.':'Regular member rotation turn.'):'')).trim()
  }:{title:'',reason:''};
- return {week,language:Object.hasOwn(posterLanguages,language)?language:'en',days:Array.from({length:7},(_,day)=>{
+ return {week,...departureMap(rows),language:Object.hasOwn(posterLanguages,language)?language:'en',days:Array.from({length:7},(_,day)=>{
   const awards=rows.find(row=>row.day===day&&row.slot===1),rotation=rows.find(row=>row.day===day&&row.slot===2),a=details(awards,1,day),r=details(rotation,2,day);
   return {date:new Date(+start+day*86400000).toISOString().slice(0,10),gameDay:GAME_DAYS[day],awards:conductor(awards),rotation:conductor(rotation),awardsTitle:a.title,awardsReason:a.reason,rotationTitle:r.title,rotationReason:r.reason,goldenHammer:day===0};
  })};

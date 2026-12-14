@@ -3815,7 +3815,6 @@
   "Use Create plan above to name your plan and set the battle date. You can save your progress at any step.": "Utilisez Créer un plan ci-dessus pour nommer votre plan et définir la date de la bataille. Vous pouvez enregistrer votre progression à tout moment.",
   "Use JPG or PNG screenshots, up to 10 MB each.": "Utilisez des captures d'écran JPG ou PNG, jusqu'à 10 Mo chacune.",
   "Use Latest Details": "Utiliser les derniers détails",
-  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit schedule for other attendance options.": "Utilisez Marque terminée sur un train publié pour enregistrer immédiatement la fréquentation. L'annulation de l'achèvement l'inverse. Les futurs trains ne pourront pas être marqués comme terminés. Utilisez Modifier le calendrier pour d’autres options de participation.",
   "Use Save review draft to retry.": "Utilisez Enregistrer le brouillon de révision pour réessayer.",
   "Use [Edit] beside a train’s VIP to change it": "Utilisez [Modifier] à côté du VIP d'un train pour le modifier",
   "Use a current alliance of up to 80 characters.": "Utilisez une alliance actuelle comprenant jusqu'à 80 personnages.",
@@ -4221,7 +4220,6 @@
   "· ⟦0⟧ unknown": "· ⟦0⟧ inconnu",
   "— means not reported. Totals always use the full current NvSP roster, regardless of filters.": "— signifie non signalé. Les totaux utilisent toujours la liste NvSP actuelle complète, quels que soient les filtres.\nListe de",
   "’s roster above to compare players and scores.": "ci-dessus pour comparer les joueurs et les scores.",
-  "“Edit schedule” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "« Modifier le calendrier » ouvre le planificateur. Choisissez Gagner ou Enregistrer la semaine, remplissez les missions vides et modifiez les conducteurs ou les VIP. Enregistrer le brouillon conserve les modifications privées. Examinez et publiez les émissions la semaine exacte avant de les rendre visibles aux membres.",
   "” on": "» sur",
   "” · Compare": "» · Comparer",
   "← Previous": "← Précédent",
@@ -5242,5 +5240,15 @@
   "Check this turn and reassign it to the next member in the queue.": "Vérifiez ce tour et attribuez-le au membre suivant.",
   "Partial week · Excused": "Semaine partielle · Exempté",
   "Moved to the back": "En fin de file",
-  "VS Hold · Rotation history": "Économie VS · Historique de rotation"
+  "VS Hold · Rotation history": "Économie VS · Historique de rotation",
+  "Edit train conductors": "Modifier les conducteurs",
+  "Edit departure times": "Modifier les départs",
+  "Apply to draft": "Appliquer au brouillon",
+  "Publish changes": "Publier les modifications",
+  "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "Heures locales du conducteur sélectionné. Chacun garde son type de train, son motif et son VIP.",
+  "Departure times published.": "Horaires publiés.",
+  "Weekend turns follow the leadership rotation order.": "Les tours du week-end suivent l’ordre de rotation des responsables.",
+  "Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.": "Utilisez Marque terminée sur un train publié pour enregistrer immédiatement la fréquentation. L'annulation de l'achèvement l'inverse. Les futurs trains ne pourront pas être marqués comme terminés. Utilisez Modifier les conducteurs pour d’autres options de participation.",
+  "“Edit train conductors” opens the planner. Choose Win or Save Week, fill empty assignments, and edit conductors or VIPs. Save draft keeps changes private. Review & publish shows the exact week before making it visible to members.": "« Modifier les conducteurs » ouvre le planificateur. Choisissez Gagner ou Enregistrer la semaine, remplissez les missions vides et modifiez les conducteurs ou les VIP. Enregistrer le brouillon conserve les modifications privées. Examinez et publiez les émissions la semaine exacte avant de les rendre visibles aux membres.",
+  "Tap a name, then drag it to a new time.": "Touchez un nom, puis faites-le glisser vers un autre horaire."
 }

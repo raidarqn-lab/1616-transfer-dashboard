@@ -294,6 +294,64 @@ try {
  assert(!JSON.stringify(await call('member-trains')).includes('holdOver'));
  assert.equal((await db.query("select has_function_privilege('authenticated','nova_evidence_private.train_hold_over(date)','execute') h")).rows[0].h,false);
  console.log('PASS: Hold penalties use first qualifying daily score, current corrections and staff-only visibility.');
+ const departureMigration=await fs.readFile(new URL('../supabase/migrations/20261214040000_train_departures.sql',import.meta.url),'utf8');
+ await db.exec(departureMigration);await db.exec(departureMigration);
+ const weekSwap='2100-05-03';
+ await saveTurns(weekSwap,[[0,'r4'],[2,'member',2]],'train-publish');
+ const beforeSwap=await call('train-load',{week:weekSwap});
+ assert.equal(beforeSwap.departuresSupported,true);
+ const privateDraft=structuredClone(beforeSwap.published);
+ privateDraft.rows[0].reason='Private note';
+ await call('train-save',{week:weekSwap,draft:privateDraft,revision:1});
+ const departures=Array.from({length:14},(_,i)=>i);
+ [departures[0],departures[5]]=[5,0];
+ const publishTimes=(overrides={})=>call('train-publish',{week:weekSwap,revision:2,departures,...overrides});
+ await assert.rejects(publishTimes({revision:1}),/Another leader/);
+ await assert.rejects(publishTimes({draft:privateDraft}),/published schedule/);
+ await assert.rejects(publishTimes({departures:[1]}),/14 departures/);
+ for(const bad of [1,14,-1,'5',null,2.1]){
+  await assert.rejects(publishTimes({departures:[bad,...departures.slice(1)]}),/exactly once/);
+ }
+ const swapped=await publishTimes();
+ assert.equal(swapped.revision,3);
+ assert.equal(swapped.draft.rows[0].reason,'Private note');
+ assert.equal(swapped.draft.rows[0].departureIndex,5);
+ assert.deepEqual(swapped.published.rows,beforeSwap.published.rows.map((r,i)=>i===0||i===5?{...r,departureIndex:departures[i]}:r));
+ const publicWeek=(await call('member-trains')).find(t=>t.week===weekSwap);
+ assert.deepEqual(publicWeek.rows,swapped.published.rows);
+ await saveTurns('2100-05-17',[[0,'r4']]);
+ await assert.rejects(saveTurns('2100-05-10',[[0,'r4']]),/cooldown/);
+ const kept=await call('train-save',{week:weekSwap,revision:3,draft:privateDraft});
+ assert.equal(kept.draft.rows[0].departureIndex,5);
+ privateDraft.rows[0].departureIndex=1;
+ await assert.rejects(call('train-save',{week:weekSwap,revision:4,draft:privateDraft}),/exactly once/);
+ const moveAsOf=(doc,today)=>db.query('select nova_evidence_private.train_departures($1,$1,$2,$3,$4)',[JSON.stringify(doc),JSON.stringify(departures),weekSwap,today]);
+ await assert.rejects(moveAsOf(beforeSwap.published,'2100-05-04'),/Past days/);
+ const attended=structuredClone(beforeSwap.published);
+ attended.rows[0].status='completed';
+ await assert.rejects(moveAsOf(attended,weekSwap),/attendance/);
+ // Rehearse the one-time publication against a disposable week and roster.
+ const publishDecember=await fs.readFile(new URL('../supabase/migrations/20261214040100_train_week_dec14.sql',import.meta.url),'utf8');
+ await db.exec('begin');
+ await assert.rejects(db.exec(publishDecember),/Schedule changed|no rows/);
+ await db.exec('rollback');
+ const leaders=['Fritz is Back','extrageneity','COL Geo222','Sämanta','NikkiH86','Scalyharry','RaidARQN','Sunnyharry','LinschXx','Rubix003','JaynaTanaka','Lottikarott','Glass House','미스터MM'];
+ const names=['COL Geo222','R i k a','Lord Voldemort7','Black Kais3r','Dookykid','BoomSab',null,'Cērbērus','MWgas','ஐଓCell ෆஐଓ','Lottikarott','Cheengchu','Glass House','CK 씨케이 斯基'];
+ await db.exec("delete from transfer_private.portal_records where kind='players';update nova_evidence_private.train_settings set leadership_overrides='{}'");
+ for(const name of new Set([...leaders,...names.filter(Boolean)])){
+  const rank=name===leaders[1]?'R5':leaders.slice(0,12).includes(name)?'R4':'R3';
+  await db.query("insert into transfer_private.portal_records values('players',$1,$2)",[name,JSON.stringify({name,alliance:'NvSP',allianceRank:rank})]);
+ }
+ const fixture={schemaVersion:2,mode:'win',rows:normalizeTrainRows().map(row=>({...row,reason:'Existing',vipName:'Fritz is Back'}))};
+ await db.query("insert into nova_evidence_private.train_weeks(week,revision,draft,published) values('2026-12-14',10,$1,$1) on conflict(week) do update set draft=$1,published=$1,revision=10",[JSON.stringify(fixture)]);
+ await db.exec(publishDecember);await db.exec(publishDecember);
+ const resultDec=await call('train-load',{week:'2026-12-14'});
+ assert.equal(resultDec.revision,11);
+ assert.deepEqual(resultDec.published.rows.map(r=>r.name||null),names);
+ assert.deepEqual(resultDec.leadershipOrder,leaders);
+ assert.deepEqual(resultDec.draft,resultDec.published);
+ assert.equal(resultDec.published.rows[8].reason,'Meteorite Ranking');
+ console.log('PASS: departure identity, locks, private draft, Dec 14 publication and ordered leadership cycle.');
  const acl=(await db.query("select has_function_privilege('anon','public.nova_train_store(text,jsonb)','execute') a,has_function_privilege('service_role','public.nova_train_store(text,jsonb)','execute') s,has_function_privilege('authenticated','nova_evidence_private.train_with_vips(jsonb,jsonb,boolean)','execute') h")).rows[0];
  assert.deepEqual(acl,{a:false,s:true,h:false});
  console.log('PASS: idempotent migration, permissions, current roster, R4 exclusion/re-entry, past assignment preservation, VIP defaults/overrides/legacy saves, draft privacy, publishing, revisions, future attendance, single completion/Undo and atomic Rotation batches.');

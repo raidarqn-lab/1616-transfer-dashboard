@@ -1,4 +1,4 @@
-import {saveWeekScore,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {weekendPriority,saveWeekScore,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {stars} from './alliance-stars.mjs?v=1';
 
@@ -121,7 +121,7 @@ export function rankSuggestions(items,{row,mode},view='suggested'){
  if(row.day===3||Number(row.slot??1)!==1)return [];
  const pool=items.filter(x=>x.player.key!==row.playerKey&&x.player.active!==false&&!x.until&&!x.assigned&&!x.future);
  const tagged=(item,metric)=>({...item,metric});
- if(row.day>=5)return pool.filter(x=>inLeadershipRotation(x.player)).sort(byWait).map(x=>tagged(x,'rotation'));
+ if(row.day>=5)return pool.filter(x=>inLeadershipRotation(x.player)).sort((a,b)=>weekendPriority(a.player,b.player,row.day)||byWait(a,b)).map(x=>tagged(x,'rotation'));
  const best=field=>pool.filter(x=>x[field]!=null).sort((a,b)=>
   (field==='vs'&&mode==='hold'?a[field]-b[field]:b[field]-a[field])||byWait(a,b)
  ).map(x=>tagged(x,field));
@@ -307,7 +307,7 @@ function candidateButton(x,row,mode,week,choose,preview=false){
   if((!preview||x.metric==='vs')&&row.day!==1&&x.vs!=null)result(mode==='hold'?'Save Week · 6/6':'VS',x.vsRank,number(x.vs));
   if((!preview||x.metric==='donations')&&row.day!==0&&x.donations!=null)result('Alliance Donations',x.donationsRank,number(x.donations));
  }
- if(x.metric==='rotation'&&!preview)info.append(el('span','Leadership Rotation'),el('span','Longest wait'));
+ if(x.metric==='rotation'&&!preview)info.append(el('span','Leadership Rotation'),el('span',x.player.leaderNumber?'#'+x.player.leaderNumber:'Longest wait'));
  if(info.childNodes.length)b.append(info);
  return b;
 }

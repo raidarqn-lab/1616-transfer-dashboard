@@ -124,3 +124,40 @@ test('Standout captions handle personal notes, blank picks and one-tap choices',
  for(const label of standoutChoices)assert.equal(show(label),label);
  assert.equal(show('🌟'.repeat(45)),'🌟'.repeat(37)+'…');
 });
+
+import {localDeparture,byDeparture,departureDay} from '../train-departures.mjs';
+import {awardSuggestion} from '../train-awards-plan.mjs';
+import {leadershipRoster} from '../train-settings.mjs';
+import {completionControl} from '../train-attendance.mjs';
+
+test('public timings move without changing the reward, VIP or completion identity',()=>{
+ const week='2026-12-14';
+ const rows=normalizeTrainRows([{day:0,slot:1,playerKey:'a',name:'Alpha',reason:'VS winner',vipPlayerKey:'v',vipName:'VIP',departureIndex:5},
+  {day:2,slot:2,playerKey:'b',name:'Beta',departureIndex:0}]);
+ const original=structuredClone(rows);
+ const reminder=buildTrainMessage({week,rows,kind:'conductor',day:2,slot:2});
+ assert.match(reminder,/Hi Alpha.*Awards Train.*Wednesday/);
+ assert.match(reminder,/06:00 server time/);assert.match(reminder,/VIP: VIP/);assert.match(reminder,/Reason: VS winner/);
+ const all=buildTrainMessage({week,rows});
+ assert.match(all,/Monday\n00:00 · Alliance Rotation Train - Beta/);
+ assert.match(all,/06:00 · Alliance Awards Train - Alpha/);
+ assert.deepEqual(rows,original);
+ const moved=[...rows].sort(byDeparture);
+ assert.equal(trainKey(moved[0]),'2-2');assert.equal(departureDay(moved[5]),2);
+ for(const row of [rows[0],rows[5]])assert.equal(completionControl(row,{published:row,week,today:week,supported:true}).disabled,row===rows[0]);
+});
+test('local times follow server UTC−2 across date boundaries and seasonal offsets',()=>{
+ assert.match(localDeparture('2026-12-14',0,'America/Los_Angeles'),/Sun.*18:00/);
+ assert.match(localDeparture('2026-12-14',1,'Asia/Seoul'),/Mon.*17:00/);
+ assert.match(localDeparture('2026-07-06',0,'America/Los_Angeles'),/Sun.*19:00/);
+ for(const zone of ['',null,'Unknown'])assert.equal(localDeparture('2026-12-14',0,zone),'—');
+});
+test('weekend cycle uses the supplied order, wraps to the first name and ignores weekday wins',()=>{
+ const order=Array.from({length:14},(_,i)=>String(i+1));
+ const roster=order.map(key=>({key,rank:'R4',lastTrain:key==='12'?'2026-12-18':null})).reverse();
+ for(const [week,sat,sun] of [['2026-12-14','12','13'],['2026-12-21','14','1'],['2026-12-28','2','3']]){
+  const players=leadershipRoster(roster,{},order,week);
+  assert.equal(awardSuggestion(players,5).player.key,sat);
+  assert.equal(awardSuggestion(players,6).player.key,sun);
+ }
+});

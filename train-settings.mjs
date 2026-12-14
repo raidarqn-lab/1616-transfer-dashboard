@@ -30,8 +30,20 @@ export async function saveTrainSetting(call,data,field,value){
 }
 
 // Persist just the exceptions, so future promotions still follow the default.
-export function leadershipRoster(players,overrides={}){
- return players.map(player=>({...player,leadershipRotation:overrides[player.key]??rankDefault(player)}));
+export function leadershipRoster(players,overrides={},order=[],week){
+ const roster=players.map(player=>({...player,leadershipRotation:overrides[player.key]??rankDefault(player)}));
+ if(!order.length||!week||week<'2026-12-14')return roster;
+ const keys=roster.filter(p=>p.leadershipRotation).map(p=>p.key);
+ const cycle=[...order.filter(k=>keys.includes(k)),...keys.filter(k=>!order.includes(k))];
+ // Sat Dec 19 is #12 in the approved cycle. A time change never shifts the cycle.
+ const start=Math.max(0,cycle.indexOf(order[11]))+2*((Date.parse(week)-Date.parse('2026-12-14'))/604800000);
+ for(const player of roster){
+  const i=cycle.indexOf(player.key);
+  if(i<0)continue;
+  player.leaderNumber=i+1;
+  player.weekendPriority=[0,1].map(offset=>(i+cycle.length-(start+offset)%cycle.length)%cycle.length);
+ }
+ return roster;
 }
 
 export function leadershipEditor(data,{e,button,save}){
@@ -39,7 +51,7 @@ export function leadershipEditor(data,{e,button,save}){
  const head=e('div',null,'train-settings-head'),count=e('strong',null,'train-cooldown-value');
  const search=e('input'),list=e('div',null,'train-leader-grid'),feedback=e('p',null,'train-setting-status');
  const submit=e('button','Save rotation','train-primary'),reset=button('Reset to ranks',()=>{resetRequested=true;feedback.textContent='';selected.clear();for(const p of players)if(rankDefault(p))selected.add(p.key);draw();});
- const players=data.players.slice().sort((a,b)=>Number(b.leadershipRotation)-Number(a.leadershipRotation)||a.name.localeCompare(b.name));
+ const players=data.players.slice().sort((a,b)=>Number(b.leadershipRotation)-Number(a.leadershipRotation)||(a.leaderNumber||0)-(b.leaderNumber||0)||a.name.localeCompare(b.name));
  let resetRequested=false;
  const selected=new Set(players.filter(p=>p.leadershipRotation).map(p=>p.key));
  const footer=e('div',null,'train-leader-footer');
@@ -65,7 +77,7 @@ export function leadershipEditor(data,{e,button,save}){
   list.replaceChildren();list.scrollTop=0;
   for(const p of players){
    if(!p.name.toLocaleLowerCase().includes(query))continue;
-   const label=e('label'),box=e('input'),name=e('span',p.name);
+   const label=e('label'),box=e('input'),name=e('span',(p.leaderNumber?p.leaderNumber+'. ':'')+p.name);
    name.translate=false;box.type='checkbox';box.checked=selected.has(p.key);
    box.onchange=()=>{if(box.checked)selected.add(p.key);else selected.delete(p.key);feedback.textContent='';sync(locked);};
    label.append(box,name,e('small',p.r3Plus&&p.rank==='R3'?'R3+':p.rank));list.append(label);
@@ -81,7 +93,7 @@ export function leadershipEditor(data,{e,button,save}){
   try{
    await save(changes);resetRequested=false;
    players.forEach(p=>{p.leadershipRotation=selected.has(p.key);});
-   players.sort((a,b)=>Number(b.leadershipRotation)-Number(a.leadershipRotation)||a.name.localeCompare(b.name));
+   players.sort((a,b)=>Number(b.leadershipRotation)-Number(a.leadershipRotation)||(a.leaderNumber||0)-(b.leaderNumber||0)||a.name.localeCompare(b.name));
    feedback.textContent='Saved';search.value='';draw();
   }catch(error){feedback.classList.add('train-warning');feedback.textContent=error.message;}
  };

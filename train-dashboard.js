@@ -1,15 +1,16 @@
-import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=meteor-1';
-import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=weekend-1';
-import {saveTrainSetting,settingsAvailable,leadershipRoster,leadershipEditor} from './train-settings.mjs?v=leadership-1';
+import {editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=swaps-1';
+import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=swaps-1';
+import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=swaps-1';
+import {saveTrainSetting,settingsAvailable,leadershipRoster,leadershipEditor} from './train-settings.mjs?v=swaps-1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
 import {inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainKey,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {withDefaultVips,rotationQueue,fillRotation,rotationWarning} from './train-rotation.mjs?v=hold-1';
-import {buildTrainMessage,departureFor} from './train-messages.mjs?v=times-1';
+import {buildTrainMessage,departureFor} from './train-messages.mjs?v=swaps-1';
 import {renderTrainHistory} from './train-history.js?v=portal-theme-1';
-import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=1';
-import {createTrainTour} from './train-tour.mjs?v=leadership-1';
+import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=swaps-1';
+import {createTrainTour} from './train-tour.mjs?v=swaps-1';
 
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const e=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -100,17 +101,17 @@ export function setupTrains({call,onTabChange}){
  root.replaceChildren(heading,todaySpotlight,nav,controls,message,body);
  const tour=createTrainTour({root,getView:()=>({tab,editing}),setView:view=>{tab=view.tab;editing=view.editing;paint();},canStart:()=>{if(savingSettings)return false;if(dirty){announce('Save or discard your edits before starting the tour.',true);return false;}return !!draft;},restore:view=>{tab=view.tab;editing=dirty||view.editing;paint();}});
  async function navigate(next){if(busy||savingSettings)return;if(dirty&&!confirm('Discard unsaved train changes?')){date.value=week;return;}if(next!==week)selectedSeat=null;week=next;date.value=week;await load();}
- function acceptResult(result){data=result;data.players=leadershipRoster(data.players||[],data.leadershipOverrides);draft={...(data.draft||data.published||{mode:'win'}),schemaVersion:2,rows:withDefaultVips(normalizeTrainRows(data.draft?.rows||data.published?.rows||[]),data.defaultVipPlayerKey,data.vipSupported&&week>=data.rotationStart)};savedDraft=data.draft?structuredClone(draft):null;dirty=false;}
+ function acceptResult(result){data=result;data.players=leadershipRoster(data.players||[],data.leadershipOverrides,data.leadershipOrder,week);draft={...(data.draft||data.published||{mode:'win'}),schemaVersion:2,rows:withDefaultVips(normalizeTrainRows(data.draft?.rows||data.published?.rows||[]),data.defaultVipPlayerKey,data.vipSupported&&week>=data.rotationStart)};savedDraft=data.draft?structuredClone(draft):null;dirty=false;}
  async function load(){starRequest=null;const ticket=++loading;busy=true;announce('Loading train schedule…');todaySpotlight.hidden=true;body.replaceChildren();try{const result=await call({action:'train-load',week});if(ticket!==loading)return;acceptResult(result);if(!data.published)editing=true;let note='';if(!data.draft&&!data.published&&data.vipSupported){const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});draft.rows=auto.rows;dirty=auto.filled>0;note=(auto.filled?'Previous-week performance awards filled. Review and save the draft. ':'')+auto.notes.join(' ');}announce(note);paint();}catch(error){announce(error.message,true);body.append(button('Retry loading',load));}finally{busy=false;}}
  function paintToday(){
   todaySpotlight.replaceChildren();todaySpotlight.hidden=!data.trainToday;if(!data.trainToday)return;
-  const rows=data.trainToday>=week&&data.trainToday<=shift(week,6)?normalizeTrainRows(data.published?.rows||[]).filter(r=>shift(week,r.day)===data.trainToday):(data.history||[]).filter(r=>r.date===data.trainToday);
+  const rows=data.trainToday>=week&&data.trainToday<=shift(week,6)?normalizeTrainRows(data.published?.rows||[]).filter(r=>shift(week,departureDay(r))===data.trainToday):(data.history||[]).filter(r=>(r.week&&r.departureIndex!=null?shift(r.week,departureDay(r)):r.date)===data.trainToday);
   const header=e('div',null,'train-today-heading'),title=e('div');title.append(e('span','ON THE RAILS TODAY','train-today-eyebrow'),e('h2','Today’s conductors'));
   const day=e('time',dateLabel(data.trainToday),'train-today-date');day.dateTime=data.trainToday;header.append(title,day);
   const cards=e('div',null,'train-today-seats');
   for(const [slot,label] of [[1,'Awards Train'],[2,'Alliance Rotation Train']]){
-   const row=rows.find(r=>Number(r.slot??1)===slot&&r.trainType!=='purchased'),card=e('div',null,'train-today-seat');card.dataset.slot=slot;
-   card.append(e('span',label+(isGoldenHammer(row||{slot,date:data.trainToday})?' · Golden Hammer Award':''),'train-today-type'),e('small',departureFor(slot),'train-today-type'),e('strong',row?.playerKey?playerName(row.playerKey,row.currentName||row.name):'To be announced','train-today-name'));cards.append(card);
+   const row=rows.find(r=>departureSlot(r)===slot&&r.trainType!=='purchased'),card=e('div',null,'train-today-seat');card.dataset.slot=row?.slot??slot;
+   card.append(e('span',(row?trainLabel(row):label)+(isGoldenHammer(row||{slot,date:data.trainToday})?' · Golden Hammer Award':''),'train-today-type'),e('small',departureFor(slot),'train-today-type'),e('strong',row?.playerKey?playerName(row.playerKey,row.currentName||row.name):'To be announced','train-today-name'));cards.append(card);
   }
   todaySpotlight.append(header,cards);
  }
@@ -126,13 +127,28 @@ export function setupTrains({call,onTabChange}){
   if(tab==='Rotation queue'){paintQueue();return;}if(tab==='Messages'){paintMessages();return;}if(tab==='Settings'){paintSettings();return;}
   const rows=displayRows(),assigned=rows.filter(r=>r.playerKey),completed=assigned.filter(r=>r.status==='completed').length;
   const toolbar=e('div',null,'train-view-toolbar'),toolbarCopy=e('div');toolbarCopy.append(e('h2',editing?'Plan this week':'Weekly schedule'),e('p',editing?'Your changes stay private until you publish.':'Conductors, VIPs and attendance at a glance.','train-help'));
-  const viewAction=button(editing?'Back to schedule':'Edit schedule',()=>{if(editing&&dirty){announce('Save or discard your edits before leaving the planner.',true);return;}editing=!editing;paint();},'train-edit-toggle');
+  const viewAction=button(editing?'Back to schedule':'Edit train conductors',()=>{if(editing&&dirty){announce('Save or discard your edits before leaving the planner.',true);return;}editing=!editing;paint();},'train-edit-toggle');
   const viewActions=e('div',null,'train-view-actions'),promo=button('Export week image',async()=>{
    if(promo.disabled)return;promo.disabled=true;promo.setAttribute('aria-busy','true');
-   try{const {openTrainPromo}=await import('./train-promo-export.mjs?v=leadership-1');await openTrainPromo({week,published:data.published,players:data.players},{language:window.NovaHubI18n?.language||'en',opener:promo});}
+   try{const {openTrainPromo}=await import('./train-promo-export.mjs?v=swaps-1');await openTrainPromo({week,published:data.published,players:data.players},{language:window.NovaHubI18n?.language||'en',opener:promo});}
    catch(error){announce(error.message,true);}finally{promo.disabled=!data.published;promo.removeAttribute('aria-busy');}
   },'train-export-week');promo.disabled=!data.published;promo.title=data.published?'Preview both published trains as a PNG.':'Publish this week’s schedule before exporting.';
-  viewActions.append(promo,viewAction);toolbar.append(toolbarCopy,viewActions);body.append(toolbar);
+  const times=button('Edit departure times',()=>{
+   if(busy)return;
+   const revision=data.revision,chosenWeek=week;
+   editDepartures({rows,week,today:data.trainToday,players:data.players,editing,e,button,trainLabel,save:async departures=>{
+    if(week!==chosenWeek||data.revision!==revision)throw Error('Another leader updated this week. Reload before saving');
+    if(editing){
+     draft.rows.forEach((r,i)=>{r.departureIndex=departures[i];});
+     changed();paint();return;
+    }
+    const result=await call({action:'train-publish',week,revision,departures});
+    acceptResult(result);paint();announce('Departure times published.');
+   }});
+  },'train-edit-toggle');
+  viewActions.append(viewAction);
+  if(data.departuresSupported)viewActions.append(times);
+  viewActions.append(promo);toolbar.append(toolbarCopy,viewActions);body.append(toolbar);
   if(editing)paintPlanner();
   else if(data.published&&JSON.stringify(data.draft)!==JSON.stringify(data.published)){const note=e('div',null,'train-draft-notice');note.append(e('span','A private draft has changes waiting for review.'),button('Review draft',()=>{editing=true;paint();}));body.append(note);}
   const summary=e('div',null,'tl-summary');summary.dataset.tour='overview';
@@ -144,14 +160,15 @@ export function setupTrains({call,onTabChange}){
    defaultSeat.append(e('span','DEFAULT VIP'),' ',name);summary.append(defaultSeat);
   }
   if(!editing){const due=rotationCompletionCandidates(rows,{week,today:data.trainToday,published:data.published,supported:data.quickCompletionSupported,dirty}),bulkAction=e('div',null,'train-completion');bulkAction.dataset.tour='attendance';const bulkButton=button('Confirm all completed'+(due.length?' ('+due.length+')':''),()=>confirmRotationCompletion(),'train-completion-action');bulkButton.dataset.rotationComplete='true';bulkButton.disabled=!due.length;bulkAction.append(bulkButton,e('small',due.length?due.length+' scheduled through today · review before saving':'No scheduled Rotation trains to confirm through today'));footer.append(bulkAction);}
-  if(!selectedSeat)selectedSeat=initialSeat(rows,week,data.trainToday);
+  if(!selectedSeat)selectedSeat=initialSeat([...rows].sort(byDeparture),week,data.trainToday);
   const ledger=e('section',null,'tl-ledger'),table=e('div',null,'tl-week');
   ledger.setAttribute('aria-label','Weekly train schedule');
   const head=e('div',null,'tl-row tl-head');
   head.append(e('span','Day'));
   for(const slot of [1,2]){
    const column=e('div',null,slot===2?'tl-rotation':'tl-awards');
-   column.append(e('strong',trainLabel({slot})),e('small',departureFor(slot)));
+   if(mixedTimes(rows))column.append(e('strong',departureFor(slot)));
+   else column.append(e('strong',trainLabel({slot})),e('small',departureFor(slot)));
    head.append(column);
   }
   table.append(head);
@@ -163,7 +180,7 @@ export function setupTrains({call,onTabChange}){
    dateBox.append(e('strong',days[day]),when);
    if(trainDate===data.trainToday){line.classList.add('tl-today');dateBox.append(e('b','Today'));}
    line.append(dateBox);
-   for(const row of rows.filter(r=>r.day===day)){
+   for(const row of rows.filter(r=>departureDay(r)===day).sort(byDeparture)){
     const key=trainKey(row),cell=e('div',null,'tl-cell');
     cell.dataset.seat=key;
     const weekend=row.slot===1&&weekendTurn(row);
@@ -177,7 +194,7 @@ export function setupTrains({call,onTabChange}){
     const info=e('span',null,'tl-award'),icon=awardIcon(row);
     if(icon)info.append(icon);
     const copy=e('span',null,'tl-award-copy');
-    copy.append(e('span',row.award,'tl-category'));
+    copy.append(e('span',(mixedTimes(rows)?trainLabel(row)+' · ':'')+row.award,'tl-category'));
     const over=warningFor(row,rows);
     if(over)copy.append(overBadge(over));
     if(weekend)copy.append(e('span','No cooldown','tl-exempt'));
@@ -196,7 +213,7 @@ export function setupTrains({call,onTabChange}){
   }
   const active=rows.find(r=>trainKey(r)===selectedSeat);
   const preview=e('aside',null,'tl-preview');
-  preview.style.setProperty('--tl-row',String(active.day+3));
+  preview.style.setProperty('--tl-row',String(departureDay(active)+3));
   preview.append(scheduleCard(active));
   ledger.append(table,preview);body.append(summary,ledger,footer);
  }
@@ -236,7 +253,7 @@ export function setupTrains({call,onTabChange}){
 
  function scheduleCard(row){
   const card=e('section',null,'train-schedule-card');
-  const title=e('div',null,'tl-title');title.append(e('strong',days[row.day]),e('span',departureFor(row.slot)));
+  const title=e('div',null,'tl-title');title.append(e('strong',days[departureDay(row)]),e('span',departureFor(departureSlot(row))));
   card.append(title,e('div',trainLabel(row),'tl-section-name'));
   card.dataset.slot=row.slot;card.setAttribute('aria-label',trainRowLabel(row));if(editing&&isGoldenHammer(row))card.append(e('p','Golden Hammer Award · chosen by leadership · no Awards cooldown','train-card-note'));const caption=e('div',null,'train-assignment-caption'),awardText=e('strong',row.award),attendanceText=e('span',row.status==='scheduled'?(row.playerKey?'Scheduled':'Unassigned'):row.status);attendanceText.dataset.status=row.status;const awardTitle=e('span',null,'train-award-title'),icon=awardIcon(row);if(icon)awardTitle.append(icon);awardTitle.append(awardText);caption.append(awardTitle,attendanceText);card.append(caption);
   const over=warningFor(row,displayRows());
@@ -262,8 +279,8 @@ export function setupTrains({call,onTabChange}){
    }
    const published=data.published?.rows?.find(r=>r.day===row.day&&(r.slot??1)===row.slot),completion=completionControl(row,{week,today:data.trainToday,published,supported:data.quickCompletionSupported,dirty});
    if(!completion.disabled){const quick=e('div',null,'train-completion'),complete=button(completion.label,()=>recordCompletion(row),'train-completion-action'+(row.status==='completed'?' is-undo':''));complete.setAttribute('aria-label',completion.label+' · '+trainRowLabel(row));complete.dataset.completionKey=row.day+'-'+row.slot;quick.append(complete,e('small',row.status==='completed'?'Attendance saved':'Saves immediately'));card.append(quick);}
-   else card.append(e('p',!row.playerKey?'Awaiting a conductor':shift(week,row.day)>data.trainToday?'Upcoming · attendance opens on the scheduled day':completion.reason,'train-card-note'));
-   if(!row.playerKey){const assign=button('Assign conductor',()=>{editing=true;openSeat(row);body.querySelector('.train-person-fields button,.train-person-fields select')?.focus();},'train-assign-link');card.append(assign);}appendAbsenceFlag(card,row.playerKey,shift(week,row.day));
+   else card.append(e('p',!row.playerKey?'Awaiting a conductor':shift(week,departureDay(row))>data.trainToday?'Upcoming · attendance opens on the scheduled day':completion.reason,'train-card-note'));
+   if(!row.playerKey){const assign=button('Assign conductor',()=>{editing=true;openSeat(row);body.querySelector('.train-person-fields button,.train-person-fields select')?.focus();},'train-assign-link');card.append(assign);}appendAbsenceFlag(card,row.playerKey,shift(week,departureDay(row)));
    if(row.reason&&(row.slot===1||isGoldenHammer(row))){const reason=e('details',null,'train-read-reason');reason.append(e('summary','Why this member?'),e('p',row.reason));card.append(reason);}
    return card;
   }
@@ -288,7 +305,7 @@ export function setupTrains({call,onTabChange}){
   }
   if(data.vipSupported)fields.append(vipField(row,names,key=>editVip(row,key)));
   card.append(fields);
-  const selected=lookup(row.playerKey),trainDate=shift(week,row.day);appendAbsenceFlag(card,row.playerKey,trainDate);
+  const selected=lookup(row.playerKey),trainDate=shift(week,row.day);appendAbsenceFlag(card,row.playerKey,shift(week,departureDay(row)));
   if(row.slot===2&&inLeadershipRotation(selected))card.append(e('p','Choose someone outside the Leadership Rotation for a new Rotation train.','train-warning'));
   if(row.slot===1&&row.day===0&&row.playerKey&&draft.mode==='hold'&&saveWeekScore(selected||{},week)===null)card.append(e('p','Save Week requires 7.2M+ on each of the six previous-week days. This member has missing or below-target daily scores.','train-warning'));
   if(row.slot===1&&row.playerKey){const reserved=[...(data.history||[]).filter(h=>h.date<week||h.date>shift(week,6)),...draft.rows.filter(r=>r!==row&&r.playerKey).map(r=>({...r,date:shift(week,r.day)}))];const c=cooldownInfo(row.playerKey,trainDate,reserved,data.cooldownDays??14);if(c)card.append(e('p',c.future?'Awards conflict with '+c.date:'Awards cooldown until '+c.until,'train-warning'));}
@@ -356,7 +373,7 @@ export function setupTrains({call,onTabChange}){
   const confirmed=await new Promise(resolve=>{
    const dialog=e('dialog',null,'train-publish-review'),title=e('h2','Confirm Rotation completions');title.id='train-completion-title';dialog.setAttribute('aria-labelledby',title.id);
    dialog.append(title,e('p','Mark these '+rows.length+' Alliance Rotation train'+(rows.length===1?'':'s')+' as completed?'),e('p','Week of '+dateLabel(week)+'. Future trains, Awards trains and attendance exceptions stay unchanged. You can undo each completion on its card.','train-help'));
-   const list=e('ul',null,'train-completion-review-list');for(const row of rows)list.append(e('li',dateLabel(shift(week,row.day))+' · '+playerName(row.playerKey,row.name)));dialog.append(list);
+   const list=e('ul',null,'train-completion-review-list');for(const row of rows)list.append(e('li',dateLabel(shift(week,departureDay(row)))+' · '+playerName(row.playerKey,row.name)));dialog.append(list);
    const footer=e('footer'),close=value=>{dialog.close();dialog.remove();resolve(value);},cancel=button('Cancel',()=>close(false));footer.append(cancel,button('Mark '+rows.length+' Rotation train'+(rows.length===1?'':'s')+' completed',()=>close(true),'train-primary'));dialog.append(footer);dialog.addEventListener('cancel',event=>{event.preventDefault();close(false);});root.append(dialog);dialog.showModal();cancel.focus();
   });
   if(!confirmed){root.querySelector('[data-rotation-complete]')?.focus();return;}
@@ -418,15 +435,16 @@ export function setupTrains({call,onTabChange}){
    const dialog=e('dialog',null,'train-publish-review'),title=e('h2','Review publication');title.id='train-publish-title';dialog.setAttribute('aria-labelledby',title.id);
    dialog.append(title,e('p',dateLabel(week)+' – '+dateLabel(shift(week,6))),e('p','Members will see these conductors and VIPs. Unassigned conductors will be shown as “To be announced.”','train-help'));
    let lastEdited;
-   const wrap=e('div',null,'train-review-table-wrap'),table=e('table',null,'train-queue-table'),head=e('tr');for(const label of ['Day','Awards Train','Alliance Rotation Train'])head.append(e('th',label));table.append(head);
+   const wrap=e('div',null,'train-review-table-wrap'),table=e('table',null,'train-queue-table'),head=e('tr');for(const label of (mixedTimes(draft.rows)?['Day','00:00','06:00']:['Day','Awards Train','Alliance Rotation Train']))head.append(e('th',label));table.append(head);
    table.classList.add('tl-review');
    for(let day=0;day<7;day++){
     const tr=e('tr');tr.append(e('th',days[day]));
-    for(const row of draft.rows.filter(r=>r.day===day)){
+    for(const row of draft.rows.filter(r=>departureDay(r)===day).sort(byDeparture)){
      const cell=e('td'),name=e('strong',playerName(row.playerKey,row.name));
      if(row.playerKey)name.translate=false;
      const over=warningFor(row,draft.rows);
      if(over)cell.append(overBadge(over),e('span',turnNote(over)));
+     if(mixedTimes(draft.rows))cell.append(e('small',trainLabel(row)));
      const originalSeat={...row};
      cell.append(name,vipField(originalSeat,data.players||[],key=>{
       if(setDraftVip(draft.rows,originalSeat,key,data.players||[])){
@@ -450,7 +468,7 @@ export function setupTrains({call,onTabChange}){
   });
  }
  async function save(publish){if(busy)return;if(!data.vipSupported){announce('The new scheduler is awaiting its database update. Your changes have not been submitted.',true);return;}if(publish&&!await reviewPublication())return;busy=true;const buttons=[...root.querySelectorAll('button,input,select,textarea')].filter(b=>!b.disabled);buttons.forEach(b=>b.disabled=true);announce(publish?'Publishing schedule…':'Saving draft…');try{await call({action:publish?'train-publish':'train-save',week,revision:data.revision,draft:{schemaVersion:2,mode:draft.mode||'win',rows:draft.rows.map(r=>({...r,backupKey:'',backupName:null}))}});dirty=false;if(publish)editing=false;await load();announce(publish?'Published. Members can see these conductors and VIPs.':'Draft saved. The published member schedule is unchanged.');}catch(error){announce(error.message,true);}finally{busy=false;buttons.forEach(b=>b.disabled=false);}}
- function paintMessages(){body.append(e('h2','Train messages'),e('p','Copy a weekly schedule, daily announcement or conductor reminder. Messages use the last saved draft. Copying does not send or publish anything.','train-help'));if(!savedDraft){body.append(button('Save draft first',()=>save(false)));return;}const controls=e('div',null,'train-message-controls');let kind='weekly',day=0,slot=1;const preview=e('textarea');preview.rows=18;preview.className='train-message-preview';preview.setAttribute('aria-label','Train message preview');const departure=e('input');departure.placeholder='Departure time and time zone (optional)';departure.setAttribute('aria-label','Departure details');const refresh=()=>preview.value=buildTrainMessage({week,rows:savedDraft.rows,players:data.players,kind,day,slot,departure:departure.value}).split('\n').map(line=>window.NovaHubI18n?.t(line)||line).join('\n');controls.append(field('Message type',[['weekly','Weekly schedule'],['daily','Daily announcement'],['conductor','Conductor reminder']],kind,v=>{kind=v;refresh();}).wrap,field('Day',days.map((d,i)=>[String(i),d]),'0',v=>{day=Number(v);refresh();}).wrap,field('Train',[['1','Awards Train'],['2','Alliance Rotation Train']],'1',v=>{slot=Number(v);refresh();}).wrap,departure);departure.oninput=refresh;body.append(controls,preview,button('Copy message',async()=>{try{await navigator.clipboard.writeText(preview.value);announce('Copied. Ready to paste into game chat or Discord.');}catch{preview.focus();preview.select();announce('Message selected. Use Copy on your device.');}}));refresh();}
+ function paintMessages(){body.append(e('h2','Train messages'),e('p','Copy a weekly schedule, daily announcement or conductor reminder. Messages use the last saved draft. Copying does not send or publish anything.','train-help'));if(!savedDraft){body.append(button('Save draft first',()=>save(false)));return;}const controls=e('div',null,'train-message-controls');let kind='weekly',day=0,slot=1;const preview=e('textarea');preview.rows=18;preview.className='train-message-preview';preview.setAttribute('aria-label','Train message preview');const departure=e('input');departure.placeholder='Departure time and time zone (optional)';departure.setAttribute('aria-label','Departure details');const refresh=()=>preview.value=buildTrainMessage({week,rows:savedDraft.rows,players:data.players,kind,day,slot,departure:departure.value}).split('\n').map(line=>window.NovaHubI18n?.t(line)||line).join('\n');controls.append(field('Message type',[['weekly','Weekly schedule'],['daily','Daily announcement'],['conductor','Conductor reminder']],kind,v=>{kind=v;refresh();}).wrap,field('Day',days.map((d,i)=>[String(i),d]),'0',v=>{day=Number(v);refresh();}).wrap,field('Train',mixedTimes(savedDraft.rows)?[['1','00:00'],['2','06:00']]:[['1','Awards Train'],['2','Alliance Rotation Train']],'1',v=>{slot=Number(v);refresh();}).wrap,departure);departure.oninput=refresh;body.append(controls,preview,button('Copy message',async()=>{try{await navigator.clipboard.writeText(preview.value);announce('Copied. Ready to paste into game chat or Discord.');}catch{preview.focus();preview.select();announce('Message selected. Use Copy on your device.');}}));refresh();}
  function paintRules(){
   body.dataset.tour='rules';
   mountMemberRuleGuide(body,{cooldownDays:data.cooldownDays??14,guide});guide=undefined;
@@ -468,7 +486,7 @@ export function setupTrains({call,onTabChange}){
    'Win Weeks: the highest eligible previous-week VS total wins. Save Weeks: reach at least 7.2M on each of the six VS days, then the lowest eligible six-day total wins. A higher score on one day cannot make up for a day below 7.2M.',
    'Set the previous week’s strategy before calculating the VS award. Save Weeks require six daily records; a weekly total alone cannot prove eligibility.',
    (data.cooldownDays??14)+' days between weekday Awards. One weekday award per member per week.',
-   'Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.',
+   'Weekend turns follow the leadership rotation order.',
    'New weeks automatically fill Monday’s Top VS and Tuesday’s Top Donations from the previous week’s published scores, skipping anyone still in the Awards cooldown and taking the next highest eligible score. Existing assignments stay intact. Ties and missing scores need review; Dice and standout selections remain manual.'
   ]);
   ruleCard('Alliance Rotation Train',[
@@ -491,7 +509,7 @@ export function setupTrains({call,onTabChange}){
   ruleCard('Saving, publishing & attendance',[
    'Save draft keeps planning changes private. Review & publish makes the schedule available to members.',
    'An assigned conductor needs a reason before publication. Unfilled conductor slots remain “To be announced.”',
-   'Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit schedule for other attendance options.',
+   'Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.',
    'Confirm all completed reviews and completes eligible published Alliance Rotation trains through today in the selected week. It skips future trains, Awards trains, unassigned slots and attendance exceptions.',
    'After a week ends, unchanged scheduled assignments are assumed completed. History labels this assumption; explicit attendance choices, including Undo, are preserved.',
    'Older published assignments stay in history even when a member’s rank changes. Leadership Rotation members can keep past published Rotation assignments.'
@@ -508,8 +526,8 @@ export function setupTrains({call,onTabChange}){
     const result=await call({action:'train-load',week});
     if(!settingsAvailable(result))throw Error('Reload train settings and try again.');
     // Refresh global settings without replacing an unsaved weekly draft.
-    for(const key of ['canConfigure','settingsRevision','cooldownDays','defaultVipPlayerKey','leadershipOverrides'])data[key]=result[key];
-    data.players=leadershipRoster(result.players||[],data.leadershipOverrides);
+    for(const key of ['canConfigure','settingsRevision','cooldownDays','defaultVipPlayerKey','leadershipOverrides','leadershipOrder'])data[key]=result[key];
+    data.players=leadershipRoster(result.players||[],data.leadershipOverrides,data.leadershipOrder,week);
     savingSettings=false;announce('');paint();
    }catch(error){announce(error.message,true);}
    finally{savingSettings=false;bindings.forEach(update=>update());reload.disabled=false;reload.textContent='Reload';}
@@ -574,7 +592,7 @@ export function setupTrains({call,onTabChange}){
     savingSettings=true;bindings.forEach(update=>update());reload.disabled=true;
     try{
      Object.assign(data,await saveTrainSetting(call,data,'leadershipOverrides',value));
-     data.players=leadershipRoster(data.players,data.leadershipOverrides);
+     data.players=leadershipRoster(data.players,data.leadershipOverrides,data.leadershipOrder,week);
     }finally{savingSettings=false;reload.disabled=false;bindings.forEach(update=>update());}
    }});
    cards.append(editor.form);bindings.push(()=>editor.sync(savingSettings));

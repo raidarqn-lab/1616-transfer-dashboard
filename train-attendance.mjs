@@ -1,10 +1,11 @@
+import {departureDay} from './train-departures.mjs?v=swaps-1';
 // Quick attendance applies to a published conductor, never to an unpublished edit.
 export function completionControl(row,{week,today,published,supported,dirty=false}){
  const completed=row.status==='completed';
  let reason='';
  if(!supported)reason='Quick completion is awaiting its database update.';
  else if(!row.playerKey)reason='Choose and publish a conductor first.';
- else if(!today||new Date(Date.parse(week+'T00:00:00Z')+row.day*86400000).toISOString().slice(0,10)>today)reason='Available on the train’s scheduled day.';
+ else if(!today||new Date(Date.parse(week+'T00:00:00Z')+departureDay(published||row)*86400000).toISOString().slice(0,10)>today)reason='Available on the train’s scheduled day.';
  else if(!published||published.playerKey!==row.playerKey)reason='Publish this assignment to record attendance.';
  else if(!['scheduled','completed'].includes(row.status)||published.status!==row.status)reason='Use attendance details to review this status.';
  else if(dirty)reason='Save or publish your edits before recording attendance.';

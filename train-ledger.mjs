@@ -1,3 +1,4 @@
+import {departureDay} from './train-departures.mjs?v=swaps-1';
 import {trainKey,trainRowLabel} from './train-schedule.mjs?v=golden-hammer-1';
 
 export const standoutChoices=['Desert Storm performance','VS performance','Canyon Storm performance','Alliance donations'];
@@ -56,6 +57,6 @@ export function vipField(row,players,onchange){
 }
 
 export function initialSeat(rows,week,today){
- const current=rows.find(r=>new Date(Date.parse(week+'T00:00:00Z')+r.day*86400000).toISOString().slice(0,10)===today);
+ const current=rows.find(r=>new Date(Date.parse(week+'T00:00:00Z')+departureDay(r)*86400000).toISOString().slice(0,10)===today);
  return trainKey(current||rows.find(r=>!r.playerKey)||rows[0]);
 }
