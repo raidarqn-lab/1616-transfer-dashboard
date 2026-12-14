@@ -3,7 +3,6 @@ on:
   pull_request:
     paths:
       - '*passport*'
-      - 'player-discord.mjs'
       - 'r4-*'
       - 'hub-navigation.mjs'
       - 'deployment/hub-navigation-build.mjs'
@@ -43,7 +42,6 @@ jobs:
           PGLITE_MODULE: ${{ runner.temp }}/passport-test-deps/node_modules/@electric-sql/pglite/dist/index.js
         run: |
           node tests/leader-passport-postgres.mjs
-          node tests/passport-leader-discord-postgres.mjs
           node tests/passport-shared-stats-postgres.mjs
           node tests/roster-passport-summary-postgres.mjs
           node tests/hub-current-roster-index-postgres.mjs
