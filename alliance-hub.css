@@ -51,7 +51,17 @@ body.hub-collapsed .rail nav button span{display:block;font-size:12px}
 .hub-page .rail-bottom a:hover{border-color:var(--hub-cyan);color:var(--hub-cyan)}
 .hub-page .rail-bottom p{display:block;font-size:11px}
 @media(max-width:1000px){.hub-page .rail .brand strong{font-size:18px}.hub-page .rail .rail-label{font-size:8px;letter-spacing:.5px}.hub-page .rail-bottom a{font-size:13px}}
-@media(max-width:620px){.hub-page .rail .brand{display:flex}.hub-page .rail .brand img{display:none}.hub-page .rail .brand strong{font-size:21px}.hub-page .rail .rail-label{font-size:10px;margin:8px 0}.hub-page .rail-bottom{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 0}.hub-page .rail-bottom>.status-dot,.hub-page .rail-bottom>p{display:none}.hub-page .rail-bottom{font-size:0}.hub-page .rail-bottom a{margin-top:0;font-size:13px}}
+@media(max-width:620px){.hub-page .rail .brand{display:flex}.hub-page .rail .brand img{display:none}.hub-page .rail .brand strong{font-size:21px}.hub-page .rail .rail-label{font-size:10px;margin:8px 0}
+ /* The mobile drawer has room for one full-width destination per row. */
+ #hub-sidebar .rail-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 0 0}
+ #hub-sidebar .rail-bottom>:is(.status-dot,.rail-status,p){display:none}
+ #hub-sidebar .rail-bottom a{
+  display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;
+  gap:9px;margin:0;padding:8px;min-height:44px;font-size:13px;text-align:start
+ }
+ #hub-sidebar .rail-link-label{white-space:normal;overflow-wrap:anywhere}
+ #hub-sidebar .rail-link-arrow{margin:0}
+}
 
 /* Transfer Portal navigation treatment in Sapphire colours. */
 .hub-page .rail{background:var(--portal-surface,#081923);border-color:var(--portal-border,#24414f);padding:20px 12px;gap:7px;overflow-y:auto;height:100dvh;scrollbar-width:thin;scrollbar-color:var(--portal-text,#315665) var(--portal-accent,#081923)}
