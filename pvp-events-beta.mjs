@@ -1,5 +1,5 @@
 // Only the portal can make authenticated calls. Pass the embedded client a single-purpose port.
-export const plannerPath='./vendor/nvsp/index.html?v=1.2.22-24h';
+export const plannerPath='./vendor/nvsp/index.html?v=1.2.23';
 export function plannerRoute(hash){
  const id=/^#pvp\/view\/([a-zA-Z0-9_-]{1,100})$/.exec(hash)?.[1];
  return id?'#/view/'+id:'#/board';
@@ -14,8 +14,25 @@ export function plannerIdentity(access,language){
  return {display_name:access.displayName||'NvSP',id:'portal',
   role:editor?(access.role==='master'?'admin':'editor'):'viewer',language:language==='pt'?'pt-BR':language};
 }
+// Upload inbox (tools send results to nova_evidence_private.data_inbox; the planner reviews them).
+// Only known operations and fields pass; the backend checks rights again (pvp_inbox).
+// Public upload address for tools (the planner itself never talks to a database). The key is the portal's publishable key.
+export const UPLOAD_ENDPOINT={url:'https://dycbjythqwumyzseskfh.supabase.co/rest/v1/rpc/data_inbox_upload',apikey:'sb_publishable_DPRrMoxgV0zEFoH9SKNZFQ_jde16Nzk'};
+const INBOX_READ=['inbox','keys'],INBOX_WRITE=['inbox-mark','key-create','key-revoke'];
+export function inboxRequest(request,identity){
+ const op=request.operation,args=request.args&&typeof request.args==='object'?request.args:{};
+ const write=INBOX_WRITE.includes(op);
+ if(!write&&!INBOX_READ.includes(op))throw Error('Unknown operation');
+ if(write&&identity.role==='viewer')throw Error('Access denied');
+ const out={action:write?'hub-content-save':'hub-content-list',kind:'nvsp-inbox',operation:op};
+ if(typeof args.id==='string')out.id=args.id;
+ if(op==='inbox-mark'){out.state=args.state;if(args.target&&typeof args.target==='object')out.target={eventId:String(args.target.eventId??''),team:String(args.target.team??'')};}
+ if(op==='key-create'){out.label=String(args.label??'').slice(0,60);out.days=Number(args.days)||90;}
+ return out;
+}
 export function plannerRequest(request,identity){
  const {type,revision,patch}=request;
+ if(type==='inbox')return inboxRequest(request,identity);
  if(type==='load')return {action:'hub-content-list',kind:'nvsp-draft',revision,rosterRevision:request.rosterRevision};
  if(type!=='save'||identity.role==='viewer'||!Number.isSafeInteger(revision)||!patch)throw Error('Access denied');
  return {action:'hub-content-save',kind:'nvsp-draft',revision,patch};
@@ -62,7 +79,8 @@ export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer,on
   port1.onmessage=async({data})=>{
    try{
     const result=await call(plannerRequest(data,profile()));
-    if(!Number.isSafeInteger(result?.revision)||result.error)throw Error('Planner unavailable');
+    if(!result||result.error||(data.type!=='inbox'&&!Number.isSafeInteger(result.revision)))throw Error('Planner unavailable');
+    if(data.type==='inbox'&&data.operation==='key-create'&&result.key)result.endpoint=UPLOAD_ENDPOINT;
     port1.postMessage({id:data.id,result});
     if(data.type==='save'&&data.patch.nicknameBase&&!result.conflict)
      window.dispatchEvent(new Event('nova-roster-imported'));

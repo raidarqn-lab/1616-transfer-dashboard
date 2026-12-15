@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
-import {plannerIdentity,plannerRequest,plannerRoute,plannerPath} from '../pvp-events-beta.mjs';
+import {plannerIdentity,plannerRequest,plannerRoute,plannerPath,inboxRequest} from '../pvp-events-beta.mjs';
 import {supplementalHistory} from '../deployment/nvsp-history.mjs';
 import {newBattle} from '../battle-core.mjs';
 
@@ -255,4 +255,16 @@ test('Storm slots use 24-hour controls in both modes regardless of browser clock
   fields()[2].onChange({target:{value:'59'}});assert.equal(time,'00:59');
   fields()[0].onChange({target:{value:'23'}});assert.equal(time,'23:59');
  }
+});
+
+test('upload inbox requests pass only known operations and fields',()=>{
+ const reader=plannerIdentity({role:'leader',events:false}),editor=plannerIdentity({events:true});
+ const list=plannerRequest({type:'inbox',operation:'inbox',args:{staffEmail:'forged',action:'hub-staff-save'}},reader);
+ assert.deepEqual(list,{action:'hub-content-list',kind:'nvsp-inbox',operation:'inbox'});
+ assert.throws(()=>plannerRequest({type:'inbox',operation:'inbox-mark',args:{id:'x',state:'applied'}},reader));
+ assert.throws(()=>inboxRequest({operation:'drop-table'},editor));
+ const mark=plannerRequest({type:'inbox',operation:'inbox-mark',args:{id:'a',state:'applied',target:{eventId:'e1',team:'A',extra:1},staffEmail:'forged'}},editor);
+ assert.deepEqual(mark,{action:'hub-content-save',kind:'nvsp-inbox',operation:'inbox-mark',id:'a',state:'applied',target:{eventId:'e1',team:'A'}});
+ const key=plannerRequest({type:'inbox',operation:'key-create',args:{label:'x'.repeat(80),days:'30'}},editor);
+ assert.equal(key.label.length,60);assert.equal(key.days,30);assert.equal(key.action,'hub-content-save');
 });
