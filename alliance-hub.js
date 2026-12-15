@@ -12,7 +12,7 @@ import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupLeaderInvitations} from './leader-invitations.js?v=portal-theme-1';
 import {setupManualAccounts} from './manual-accounts-ui.js?v=loading-1';
 import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=hub-search-1';
-import {user} from './live-session.js?v=shared-1';
+import {user,signOut} from './live-session.js?v=shared-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
 const $=id=>document.getElementById(id);
@@ -412,7 +412,7 @@ async function enableSearch(open=false){
   trigger.onclick=()=>enableSearch(true);
  }
 }
-(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
+(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
  // Only check visibility here. The ledger is loaded on demand and independently authorized.
  hubCall({action:'player-search',operation:'avr-history',leadership:true,accessOnly:true})
   .then(data=>{

@@ -7,20 +7,21 @@ export const sidebarGroups=[
  ['news','Announcements','home',['home','announcements']],
  ['players','Players','records',['roster','records']],
  ['performance','Alliance Performance','vs',['vs','donations','stars']],
- ['events',null,'events',[
+ // PvP and PvE are separate groups. Their links still open the events workspace tabs (view 'events').
+ ['pvp-events','PvP','pvp',[
   {label:hubNavigation.pvp[0],icon:'pvp',links:[
    ['board','Draft Board','pvp','pvp'],['members','Members','records','pvp'],['stats','Statistics','review','pvp'],
    ['canyon','Canyon Storm','rankings'],['desert','Desert Storm','rankings'],['desert-roster','Pre-event roster','roster']]},
   {label:'Meteorite',icon:'meteorite',links:[
-   ['alliance','Alliance standings','rankings','meteorite'],['player','Individual standings','records','meteorite'],['meteorite','Results','review']]},
+   ['alliance','Alliance standings','rankings','meteorite'],['player','Individual standings','records','meteorite'],['meteorite','Results','review']]}]],
+ ['pve-events','PvE','season',[
   {label:"Marshall's Guard (MG)",icon:'stars',links:[['mg','Latest','rankings'],['mg-all','Player history','records']]},
   {label:'Zombie Siege',icon:'season',links:[['siege','Latest','rankings'],['siege-all','Player history','records']]},
   {label:'Street Rush',icon:'rankings',links:[['street','Alliance','roster'],['street-server','Server top 100','rankings']]},
-  {label:'Code Boss',icon:'review',links:[['boss','All codes','review'],...[39,64,87].map(code=>['boss-'+code,'#'+code,'rankings'])]},
-  ['schedule','Event schedule','events']]],
+  {label:'Code Boss',icon:'review',links:[['boss','All codes','review'],...[39,64,87].map(code=>['boss-'+code,'#'+code,'rankings'])]}]],
  ['trains',null,'trains',[['Schedule','Schedule','events'],['Rotation queue','Rotation queue','records'],['History','History','season-data'],['Stats','Stats','review'],['Rules','Rules','guidelines'],['Messages','Messages','announcements'],['Settings','Settings','admin']]],
  ['intel','Player Intel','coupons',['coupons','winwin']],
- ['planning','Planning','events',['hive','shop']],
+ ['planning','Planning','events',['hive','shop',['schedule','Event schedule','events','events']]],
  ['season-data',null,'season-data',seasonViews],
  ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines']],
  ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['initiatives','Player Initiatives','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines']]]
@@ -48,8 +49,9 @@ function groupMarkup([key,label,icon,children],index){
             ${items.join('\n            ')}
           </details>`;
   }
-  const [tab,name,symbol]=child;
-  const attr=(key==='events'?tab==='schedule':i===0)?'data-hub-view':'data-hub-shortcut';
+  const [tab,name,symbol,view]=child;
+  if(view)return button(`data-hub-view="${view}" data-hub-tab="${escape(tab)}"`,name,symbol);
+  const attr=i===0?'data-hub-view':'data-hub-shortcut';
   return button(`${attr}="${key}" data-hub-tab="${escape(tab)}"`,name,symbol);
  });
  return `      <div class="hub-nav-group" style="--hub-nav-order:${index}"${key==='admin'?' hidden':''}>

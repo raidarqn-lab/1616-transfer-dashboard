@@ -351,3 +351,51 @@ html[dir=rtl] #hub-topbar .hub-times{background:linear-gradient(-100deg,var(--po
 #hub-sub-events .hub-event-menu summary:focus-visible{outline:2px solid var(--portal-accent)}
 #hub-sidebar .hub-event-menu button{padding-inline-start:21px;width:100%}
 #hub-sidebar .hub-event-menu button span{font-size:12px}
+/* Personal account menu (name, avatar, chevron) */
+#hub-account{position:relative;cursor:pointer}
+#hub-account .hub-account-trigger{display:grid;place-items:center;width:22px;height:var(--hit);padding:0;border:0;background:none;color:var(--portal-muted);border-radius:8px;cursor:pointer}
+#hub-account .hub-account-trigger svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hub-account .hub-account-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+#hub-account:hover .hub-account-trigger{color:var(--portal-accent)}
+.hub-account-menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:60;min-width:240px;padding:6px;border:1px solid var(--portal-border);border-radius:12px;background:var(--portal-raised,var(--portal-surface));box-shadow:0 12px 40px color-mix(in srgb,var(--portal-shadow,black) 22%,transparent);cursor:default;transform-origin:top right}
+[dir=rtl] .hub-account-menu{transform-origin:top left}
+.hub-account-head{display:grid;gap:2px;padding:8px 10px 10px;margin-bottom:4px;border-bottom:1px solid var(--portal-border)}
+.hub-account-head strong{font-size:14px;color:var(--portal-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hub-account-head span{font-size:12px;color:var(--portal-muted)}
+.hub-account-menu [role=menuitem]{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--portal-text);font:inherit;font-size:14px;text-align:start;cursor:pointer}
+.hub-account-menu [role=menuitem]:is(:hover,:focus-visible){background:var(--portal-selected);color:var(--portal-accent);outline:none}
+.hub-account-icon svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){
+ .hub-account-menu:not([hidden]){animation:hub-account-in .14s ease-out}
+ #hub-account .hub-account-trigger svg{transition:transform .14s ease-out}
+}
+@keyframes hub-account-in{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+/* Upload keys dialog */
+.hub-keys-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:20px;border-radius:14px}
+.hub-keys-dialog::backdrop{background:var(--portal-backdrop,rgb(0 0 0/.45))}
+.hub-keys-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hub-keys-head h2{margin:0;font-size:20px}
+.hub-keys-close{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--portal-border);border-radius:10px;background:none;color:inherit;cursor:pointer}
+.hub-keys-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hub-keys-intro{color:var(--portal-muted);margin:8px 0 16px}
+.hub-keys-new{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:10px}
+.hub-keys-new label{display:grid;gap:4px;font-size:13px;color:var(--portal-muted)}
+.hub-keys-new :is(input,select){min-height:40px}
+@media(max-width:520px){.hub-keys-new{grid-template-columns:1fr 1fr}.hub-keys-new label:first-child,.hub-keys-new button{grid-column:1/-1}}
+.hub-keys-fresh{margin-top:14px;padding:12px;border:1px solid var(--portal-success,var(--portal-accent));border-radius:10px;background:var(--portal-success-surface,var(--portal-selected))}
+.hub-keys-fresh p{margin:0 0 8px;font-weight:600}
+.hub-keys-fresh code{display:block;padding:8px;border-radius:6px;background:var(--portal-surface);word-break:break-all;font-size:13px;user-select:all}
+.hub-keys-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hub-keys-status{min-height:1.4em;margin:10px 0 4px;font-size:13px}
+.hub-keys-status.error{color:var(--portal-danger)}
+.hub-keys-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hub-key{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:10px 12px;border:1px solid var(--portal-border);border-radius:10px}
+.hub-key[data-state=revoked],.hub-key[data-state=expired]{opacity:.6}
+.hub-key-name{display:flex;flex-wrap:wrap;align-items:center;gap:8px;grid-column:1}
+.hub-key-name code{font-size:12px;color:var(--portal-muted)}
+.hub-key-state{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--portal-selected)}
+.hub-key[data-state=active] .hub-key-state{background:var(--portal-success-surface,var(--portal-selected));color:var(--portal-success,inherit)}
+.hub-key dl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;grid-column:1;font-size:12px}
+.hub-key dl div{display:flex;gap:4px}.hub-key dt{color:var(--portal-muted)}.hub-key dd{margin:0}
+.hub-key>button{grid-column:2;grid-row:1/span 2}
+.hub-keys-empty{color:var(--portal-muted);padding:8px 0}
