@@ -15,7 +15,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     localStorage.setItem('nova-portal-theme',theme);
    },theme);
    let posts=[{id:'week',kind:'announcement',title:'Weekly awards',status:'published',revision:5,body:'See the schedule for this week’s conductors.',payload:{priority:'important',announcementCategory:'rewards'},updatedAt:'2026-12-14T12:00:00Z'}];
-   posts.push({...posts[0],id:'schedule',title:'Supply drop',body:'Check the map before reset.',payload:{announcementCategory:'events',imageUrl:'https://portal.test/event-trading-post-opens-illustrated.png'},endsAt:'2026-12-14T21:00Z'});
+   posts.push({...posts[0],id:'schedule',title:'Supply drop',body:'Check the map before reset.',payload:{announcementCategory:'events',audience:'alliance',imageUrl:'https://portal.test/event-trading-post-opens-illustrated.png'},endsAt:'2026-12-14T21:00Z'});
    posts.push({...posts[0],id:'past',title:'Over',endsAt:'2026-12-14T03:00Z'});
    let fail=true,uploads=0;
    await page.clock.setFixedTime(new Date('2026-12-14T17:00:00Z'));
@@ -50,6 +50,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    };
    await page.emulateMedia({reducedMotion:'reduce'});
    await snap('manage');
+   const labels=await root.locator('.notice-byline span').allTextContents();
+   assert.equal(labels.length,2);
+   assert.equal(labels[0],labels[1]);
+   if(lang==='en')assert.equal(labels[0],'NvSP Members');
    const footer=page.locator('main>footer');
    assert.equal(await footer.locator(':scope > *').count(),4);
    assert(await footer.evaluate(node=>{
@@ -72,6 +76,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.equal(requests.length,0);
    await dialog.locator('[data-cancel]').click();
    await root.locator('#announcement-new').click();
+   assert.equal(await dialog.locator('[name=audience]').count(),0);
+   if(lang==='en')assert.match(await dialog.locator('.notice-preview .notice-meta').textContent(),/NvSP Members/);
    await dialog.locator('[name=title]').fill('Train schedule for Sunday');
    await dialog.locator('[name=body]').fill('Check the conductor list before reset.\nIf you’re away, update your availability in Player Details.');
    await dialog.locator('label[data-topic=trains]').click();
@@ -114,6 +120,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await root.locator('.notice-chip.draft').waitFor();
    assert.equal(requests.at(-1).payload.imagePath,'announcements/test.png');
    assert.equal(requests.at(-1).payload.priority,'urgent');
+   assert.equal(requests.at(-1).payload.audience,'all');
    assert.equal(requests.at(-1).payload.announcementCategory,'trains');
    assert.equal(requests.at(-1).status,'draft');
    assert.equal(requests.at(-1).endsAt,'2026-12-20T21:00:00.000Z');

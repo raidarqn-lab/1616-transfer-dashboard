@@ -4,7 +4,7 @@ import {noticeList,noticeRequest,moveRequest} from '../member-notices.mjs';
 
 const row={id:'abc',kind:'announcement',title:'Weekend',body:'Trains',status:'published',revision:3,alliance:'NvSP',
  payload:{imagePath:'announcements/photo.jpg',imageUrl:'https://example.org/signed',priority:'normal',audience:'all',custom:true}};
-const values={title:' Schedule ',body:' Sunday ',priority:'urgent',audience:'alliance',imageAlt:' Poster ',imageUrl:'https://example.org/poster.jpg'};
+const values={title:' Schedule ',body:' Sunday ',priority:'urgent',imageAlt:' Poster ',imageUrl:'https://example.org/poster.jpg'};
 
 test('draft, publication, archive and trash are distinct from unrelated content',()=>{
  const draft={...row,status:'draft'},archived=moveRequest(row,'archive'),trash=moveRequest(row,'delete');
@@ -23,7 +23,7 @@ test('notice edits retain revisions and custom payload but never save signed URL
  assert.equal(edit.kind,'announcement');assert.equal(edit.title,'Schedule');assert.equal(edit.body,'Sunday');
  assert.equal(edit.payload.imagePath,row.payload.imagePath);assert.equal(edit.payload.imageUrl,'');
  assert.equal(edit.payload.imageAlt,'Poster');assert.equal(edit.payload.priority,'urgent');
- assert.equal(edit.payload.audience,'alliance');assert.ok(edit.payload.custom);
+ assert.equal(edit.payload.audience,'all');assert.ok(edit.payload.custom);
  const draft=noticeRequest(null,values,'draft');
  assert.equal(draft.revision,0);assert.equal(draft.status,'draft');
  assert.equal(draft.payload.imageUrl,values.imageUrl);
@@ -84,4 +84,14 @@ test('reorder only member-visible posts, preserving text, dates, revisions and i
  assert.equal(noticeRequest(changes[0],values,'published').payload.announcementOrder,1);
  assert.equal(noticeRequest(changes[0],values,'draft').payload.announcementOrder,undefined);
  assert.equal(moveRequest(changes[1],'archive').payload.announcementOrder,undefined);
+});
+
+test('one member audience for new notices, legacy scopes preserved on edit',()=>{
+ assert.equal(noticeRequest(null,values,'published').payload.audience,'all');
+ for(const audience of ['all','alliance','r4','staff']){
+  const original={...row,payload:{...row.payload,audience}};
+  const edited=noticeRequest(original,{...values,audience:'all'},'draft');
+  assert.equal(edited.payload.audience,audience);
+  assert.equal(publishedOrder([original]).length,['all','alliance'].includes(audience)?1:0);
+ }
 });
