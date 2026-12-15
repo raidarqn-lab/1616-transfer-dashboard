@@ -42,7 +42,7 @@ function registerFeature(view,exportName,source){
   sections.splice(sections.indexOf(placeholder),1,actual);placeholder.replaceWith(actual);actual.hidden=location.hash!=='#'+view&&!(view==='pvp'&&location.hash.startsWith('#pvp/view/'));
  }));
 }
-registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=planner-1');
+registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=planner-2');
 registerFeature('pvp','setupPvpEvents','./passport-publish.mjs?v=1');
 registerFeature('hive','setupHive','./hive-planner.mjs?v=1');
 registerFeature('season','setupSeasonEvents','./season-events.js?v=season-badges-1');
