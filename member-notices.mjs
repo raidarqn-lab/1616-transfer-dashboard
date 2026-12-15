@@ -34,7 +34,12 @@ function viewOf(item,now=Date.now()){
  if(item.status==='published'&&Date.parse(expiryOf(item))<=now)return 'expired';
  return item.status;
 }
-const audienceOf=item=>item.payload?.audience||'all';
+// Both legacy audience values reach the same NvSP members. Preserve each
+// stored scope on edit, and use the original default for new announcements.
+const audienceOf=item=>item?.payload?.audience??'all';
+const forMembers=item=>audienceOf(item)==='all'||(audienceOf(item)==='alliance'&&
+ (!item.alliance||item.alliance.toLowerCase()==='nvsp'));
+const audienceLabel=item=>forMembers(item)?'NvSP Members':audienceOf(item)==='r4'?'R4 leadership':'Private';
 const priorityOf=item=>Object.hasOwn(priorityNames,item.payload?.priority)?item.payload.priority:'normal';
 const dateOf=item=>Date.parse(item.payload?.announcementDisplayDate??(item.updatedAt||item.publishedAt||item.createdAt||item.startsAt))||0;
 
@@ -49,8 +54,7 @@ function comparePublished(a,b){
 export function publishedOrder(items,now=Date.now()){
  return items.filter(item=>item.kind==='announcement'&&viewOf(item,now)==='published'
   && (!item.startsAt||Date.parse(item.startsAt)<=now)
-  && ['all','alliance'].includes(audienceOf(item))
-  && (audienceOf(item)!=='alliance'||!item.alliance||item.alliance.toLowerCase()==='nvsp'))
+  && forMembers(item))
   .sort(comparePublished);
 }
 export function orderChanges(rows){
@@ -79,7 +83,7 @@ export function noticeList(items,view,query='',now=Date.now()){
 
 export function noticeRequest(item,values,status){
  const endsAt=values.endsAt??expiryOf(item);
- const payload={...item?.payload,announcementCategory:noticeCategory(values.category??item?.payload?.announcementCategory),priority:values.priority,audience:values.audience,
+ const payload={...item?.payload,announcementCategory:noticeCategory(values.category??item?.payload?.announcementCategory),priority:values.priority,audience:audienceOf(item),
   imagePath:values.imagePath||'',imageUrl:values.imagePath?'':values.imageUrl.trim(),imageAlt:values.imageAlt.trim()};
  delete payload.announcementDisplayDate;
  if(status!=='published'||item?.status!=='published')delete payload.announcementOrder;
@@ -196,7 +200,7 @@ export function setupMemberNotices({call,upload,invalidate}){
    meta.append(categoryBadge(category),badge(state,states[state]));
    if(priority!=='normal')meta.append(badge(priority,priorityNames[priority]));
    const byline=el('div','notice-byline');
-   byline.append(el('span','',audienceOf(item)==='r4'?'R4 leadership':audienceOf(item)==='alliance'?'NvSP':'All Sapphire members'));
+   byline.append(el('span','',audienceLabel(item)));
    if(dateOf(item)){
     const date=el('time','',new Intl.DateTimeFormat(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}).format(dateOf(item))+' UTC');
     date.dateTime=new Date(dateOf(item)).toISOString();byline.append(date);
@@ -360,9 +364,6 @@ export function setupMemberNotices({call,upload,invalidate}){
       <label><span class="message-label"><span>Message</span><small dir="ltr" data-length></small></span><textarea name="body" required maxlength="4000" rows="5" dir="auto"></textarea></label>
       <div class="notice-options">
        <label><span>Priority</span><select name="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="urgent">Urgent</option></select></label>
-       <label><span>Audience</span><select name="audience"><option value="all">All Sapphire members</option><option value="alliance">NvSP</option></select></label>
-      </div>
-      <div class="notice-expiry">
        <label><span>Expires</span><select name="expiryMode"><option value="never">No expiry</option><option value="custom">Set expiry</option></select></label>
        <div data-expiry hidden>
         <span><span>Server time</span> <bdi>UTC−2</bdi></span>
@@ -432,12 +433,7 @@ export function setupMemberNotices({call,upload,invalidate}){
   if(published)find('[value=draft]').textContent='Return to draft';
   fields.title.value=item?.title||'';fields.body.value=item?.body||'';
   fields.priority.value=priorityOf(item||{});
-  if(payload.audience==='r4'){
-   fields.audience.add(new Option('R4 leadership','r4'));
-   fields.audience.disabled=true;
-   find('[value=published]').hidden=true;
-  }
-  fields.audience.value=payload.audience||'all';
+  find('[value=published]').hidden=!forMembers(item);
   function preview(){
    find('h3').textContent=fields.title.value.trim()||'Title';
    find('.notice-preview p').textContent=fields.body.value||'Message';
@@ -452,7 +448,7 @@ export function setupMemberNotices({call,upload,invalidate}){
    }
    meta.replaceChildren(categoryBadge(category));
    if(p!=='normal')meta.append(badge(p,priorityNames[p]));
-   meta.append(el('span','',fields.audience.value==='r4'?'R4 leadership':fields.audience.value==='all'?'All Sapphire members':'NvSP'));
+   meta.append(el('span','',audienceLabel(item)));
    img.alt=fields.imageAlt.value;
    const enabled=fields.expiryMode.value==='custom';
    find('[data-expiry]').hidden=!enabled;
@@ -480,11 +476,10 @@ export function setupMemberNotices({call,upload,invalidate}){
    if(saving||busy)return;
    const status=event.submitter?.value||'draft';
    const values=Object.fromEntries(new FormData(form));
-   values.audience=fields.audience.value;
    if(!values.title.trim()||!values.body.trim()){result.textContent='Enter a title and message.';return;}
    if(!image.ready())return;
    try{values.endsAt=readExpiry();}catch(error){result.textContent=error.message;return;}
-   if(status==='published'&&(!['all','alliance'].includes(values.audience)||!confirm('Publish this announcement to signed-in members?')))return;
+   if(status==='published'&&(!forMembers(item)||!confirm('Publish this announcement to signed-in members?')))return;
    if(status==='draft'&&published&&!confirm('Return to draft and hide this announcement from members?'))return;
    saving=busy=true;
    find('fieldset').disabled=true;

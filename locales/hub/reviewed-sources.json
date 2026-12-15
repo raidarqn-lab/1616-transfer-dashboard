@@ -1,7 +1,7 @@
 {
   "alliance-guidelines.js": "dff35474c4abc422710e4f078a6cf18c810ff91e5d1b641a1ab8ee0f9c6abab1",
-  "alliance-hub.html": "c5f56cb243321b8c0ba0f8e8ef4de9ed613912321f598191ac56bdf2683fb223",
-  "alliance-hub.js": "fc6ceb47b6135cc0f556883251444ec33117ff167d88be13381f212ba61a4c5e",
+  "alliance-hub.html": "405959e05b4086f84fc47fc837383ebf5979d5fbd8e1ae9f164cb74d5996470c",
+  "alliance-hub.js": "965b40705fadb88ba977675e47e71bf82d88dc3da8bd161811babc9da8d5f22c",
   "alliance-members.mjs": "7049396f0d8dad8bc7e0ddea7d349c552c7ddf7310cf1b8dae913f8bb9f28404",
   "alliance-names.mjs": "ebfbf7d15e5c9fa9b5ad10fda6f49402a7a5b330b3042c1cc6b8b302d5943c96",
   "alliance-stars.mjs": "e0bd6ae9581ed05016d90276436dda7216ae1278776d0ef1805399bf1b3bc54f",
@@ -48,7 +48,7 @@
   "member-absences.mjs": "c57d9d4786ce558f4aaa1448c29dfeafc0761750986f4eba3cee735cd893361b",
   "member-handoff.js": "239b2379bfcca461cd4baf87ec24092c62ade7b8d487b59d2e401cf9b6bea141",
   "member-intake-admin.js": "4e082f158eb83886a088edc16d6420d66d89e53b012572371c5350a54f2d4b1e",
-  "member-notices.mjs": "1e7e101d711199e3e3b64c67ede7a108be06b1f422b370e22e44ed8a2fb3a575",
+  "member-notices.mjs": "94245bff713ce0c6cdf399d86a444cd06588543fe305dfdea47271b796a8007e",
   "member-rule-guide.mjs": "671739ad23d6d96ff05cbc9a5b09a7b5098e1f42ef24ee4b920e0cc6d8d2f4a0",
   "messenger-access-message.js": "9b45b4b0b49da8e03d48bfd8753b2888c1c361b771bfa593bf0efc3a910dd69b",
   "meteorite.mjs": "b864278214126f39fd7c32c3d5d98de88d0e3b173b8d5031294d109cff15cf57",
