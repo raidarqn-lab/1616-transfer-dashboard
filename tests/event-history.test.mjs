@@ -21,3 +21,12 @@ test('Siege keeps explicit zero waves and never invents a result for an omitted 
  const p=byPlayer([{rows:[{...row,wave:20}]},{rows:[]},{rows:[{...row,wave:0}]}]).get('1');
  assert.equal(p.waves,20);assert.equal(p.passed,1);assert.equal(p.history.length,2);
 });
+
+import {eventSection} from '../event-history.mjs';
+import {sections} from '../event-standings.mjs';
+test('Events never opens personal VS and preserves links to the individual events',()=>{
+ for(const key of ['vs','donations','toString','unknown',undefined])assert.equal(eventSection(key),'schedule');
+ for(const key of ['mg','siege','street','desert','canyon','meteorite','boss'])assert.equal(eventSection(key),key);
+ assert.equal(eventSection('history'),'mg');
+ assert.ok(!sections.some(([key])=>key==='vs'));
+});

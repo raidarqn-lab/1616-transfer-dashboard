@@ -110,6 +110,13 @@ test('the initial document includes each canonical destination once, grouped und
   assert.ok(rail.includes('id="'+id+'" hidden'));
  }
  assert.deepEqual(sidebarGroups.find(group=>group[1]==='Player Intel')[3],['coupons','winwin']);
+ const group=id=>rail.split('id="hub-sub-'+id+'"')[1].split('</div>')[0];
+ assert.match(group('admin'),/data-hub-view="recruitment"/);
+ assert.doesNotMatch(group('players'),/recruitment/);
+ assert.match(group('performance'),/data-hub-view="vs".*?data-hub-view="donations"/s);
+ assert.doesNotMatch(group('events'),/donations|Personal VS|data-hub-view="vs"/);
+ assert.deepEqual([...group('events').matchAll(/aria-label="([^"]+)"/g)].map(m=>m[1]),
+  ['Canyon/Desert Storm','Meteorite',"Marshall's Guard (MG)",'Zombie Siege','Street Rush','Code Boss','Event schedule']);
  assert.deepEqual(seasonViews,['season','contributions','review']);
  const season=rail.split('id="hub-season-nav"')[1].split('</div>')[0];
  for(const view of seasonViews)assert.ok(season.includes('data-hub-view="'+view+'"'));
@@ -149,6 +156,9 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  sidebar.select('winwin');assert.deepEqual(expanded(),['intel']);
  sidebar.tabChanged('trains','Rules');assert.deepEqual(current(),['winwin']);
  sidebar.allowAdmin(true);assert.equal(groups.at(-1).parentElement.hidden,false);
+ sidebar.select('recruitment');assert.deepEqual(expanded(),['admin']);
+ sidebar.select('pvp');sidebar.tabChanged('pvp','members');assert.deepEqual(current(),['pvp']);
+ sidebar.select('events','siege');assert.deepEqual(expanded(),['events']);assert.deepEqual(current(),['siege']);
 });
 
 import {setSeasonBadge,seasonLabel} from '../season-context.mjs';

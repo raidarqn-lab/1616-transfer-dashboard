@@ -42,7 +42,7 @@ function registerFeature(view,exportName,source){
   sections.splice(sections.indexOf(placeholder),1,actual);placeholder.replaceWith(actual);actual.hidden=location.hash!=='#'+view&&!(view==='pvp'&&location.hash.startsWith('#pvp/view/'));
  }));
 }
-registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=portal-theme-1');
+registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=hot-deals-1');
 registerFeature('pvp','setupPvpEvents','./passport-publish.mjs?v=1');
 registerFeature('hive','setupHive','./hive-planner.mjs?v=1');
 registerFeature('season','setupSeasonEvents','./season-events.js?v=season-badges-1');
@@ -123,8 +123,8 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...option
   }).catch(()=>{});
   return;
  }
+ if(group==='admin'&&access.accountsManage&&!existingFeatures.get('recruitment').ready())waitlist.prepare();
  if(group!=='players')return;
- if(!existingFeatures.get('recruitment').ready())waitlist.prepare();
  void import('./hub-roster-data.mjs?v=batch-1').then(({loadCurrentRoster})=>loadCurrentRoster(hubCall)).catch(()=>{});
 });
 let access=null,staff=[],selectedEmail='',content=[];
@@ -272,11 +272,26 @@ async function show(view,options={}){
  const reports=$('siege-results');
  reports.replaceChildren();
  if(view==='events'){
-  void Promise.all([import('./event-history.mjs?v=art-2'),loadSectionStyles(document,'events')]).then(([module])=>{
+  const section=reports.closest('[data-section]');
+  const setScheduleVisible=visible=>{
+   section.querySelector('.event-schedule').hidden=!visible;
+   section.querySelector('.hub-overview').hidden=!visible;
+  };
+  setScheduleVisible(true);
+  void Promise.all([import('./event-history.mjs?v=events-2'),loadSectionStyles(document,'events')]).then(([module])=>{
    if(request!==viewRequest)return;
-   module.mountEventHistory(reports,hubCall,async member=>{
+   const selected=options.eventId?'schedule':options.tab||(!options.fromSidebar&&new URLSearchParams(location.search).get('eventTab'));
+   return module.mountEventHistory(reports,hubCall,async member=>{
     if(await ensureExisting('records','events')&&request===viewRequest)
      window.dispatchEvent(new CustomEvent('nova-rankings-player-open',{detail:{member}}));
+   },selected,kind=>{
+    if(request!==viewRequest)return;
+    const schedule=kind==='schedule';
+    setScheduleVisible(schedule);
+    sidebar.tabChanged('events',kind);
+    const url=new URL(location.href);
+    if(schedule)url.searchParams.delete('eventTab');else url.searchParams.set('eventTab',kind);
+    history.replaceState(null,'',url);
    });
   }).catch(()=>{if(request===viewRequest)reports.textContent='Could not load the report.';});
  }
@@ -438,7 +453,7 @@ function organizeAdmin(){
    let host=panel.querySelector('.reminder-host');
    if(!host||host.dataset.stale){
     host?.remove();host=document.createElement('div');host.className='reminder-host';panel.append(host);
-    import('./portal-reminders.mjs?v=1').then(m=>m.mountReminders(host,key==='game-reminders',hubCall))
+    import('./portal-reminders.mjs?v=2').then(m=>m.mountReminders(host,key==='game-reminders',hubCall))
      .catch(()=>{host.textContent='Unable to load reminder settings.';host.dataset.stale='true'});
    }
   }
