@@ -5524,5 +5524,13 @@
   "Profile flag": "Bandera del perfil",
   "England": "Inglaterra",
   "Scotland": "Escocia",
-  "Wales": "Gales"
+  "Wales": "Gales",
+  "Choose a flag": "Elige una bandera",
+  "Profile flag (A–Z)": "Bandera del perfil (A–Z)",
+  "Profile flag (Z–A)": "Bandera del perfil (Z–A)",
+  "Profile flags are sorted by English name; unrecognized flags appear last.": "Las banderas del perfil se ordenan por su nombre en inglés; las banderas no reconocidas aparecen al final.",
+  "All flags": "Todas las banderas",
+  "No recognized profile flag": "Sin bandera de perfil reconocida",
+  "Filter member profile flag": "Filtrar bandera del perfil del miembro",
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "No hay miembros registrados que coincidan. Borra la búsqueda o elige Todos los rangos y Todas las banderas."
 }

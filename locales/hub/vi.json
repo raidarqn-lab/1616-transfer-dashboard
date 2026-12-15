@@ -5524,5 +5524,13 @@
   "Profile flag": "Cờ hồ sơ",
   "England": "Anh",
   "Scotland": "Scotland",
-  "Wales": "Wales"
+  "Wales": "Wales",
+  "Choose a flag": "Chọn cờ",
+  "Profile flag (A–Z)": "Cờ hồ sơ (A–Z)",
+  "Profile flag (Z–A)": "Cờ hồ sơ (Z–A)",
+  "Profile flags are sorted by English name; unrecognized flags appear last.": "Cờ hồ sơ được sắp xếp theo tên tiếng Anh; cờ không nhận dạng được nằm ở cuối.",
+  "All flags": "Tất cả cờ",
+  "No recognized profile flag": "Không có cờ hồ sơ được nhận dạng",
+  "Filter member profile flag": "Lọc cờ hồ sơ thành viên",
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "Không có thành viên đã ghi nhận nào phù hợp. Xóa tìm kiếm hoặc chọn Tất cả cấp bậc và Tất cả cờ."
 }

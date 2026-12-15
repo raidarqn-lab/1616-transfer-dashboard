@@ -5524,5 +5524,13 @@
   "Profile flag": "علم الملف الشخصي",
   "England": "إنجلترا",
   "Scotland": "اسكتلندا",
-  "Wales": "ويلز"
+  "Wales": "ويلز",
+  "Choose a flag": "اختر علمًا",
+  "Profile flag (A–Z)": "علم الملف الشخصي (A–Z)",
+  "Profile flag (Z–A)": "علم الملف الشخصي (Z–A)",
+  "Profile flags are sorted by English name; unrecognized flags appear last.": "تُرتب أعلام الملفات الشخصية حسب أسمائها الإنجليزية؛ وتظهر الأعلام غير المعروفة في النهاية.",
+  "All flags": "كل الأعلام",
+  "No recognized profile flag": "لا يوجد علم ملف شخصي معروف",
+  "Filter member profile flag": "تصفية علم الملف الشخصي للعضو",
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "لا يوجد أعضاء مسجلون مطابقون. امسح البحث أو اختر كل الرتب وكل الأعلام."
 }

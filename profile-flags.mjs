@@ -12,3 +12,6 @@ export function profileFlagInfo(value){
  const emoji=regionalEmoji[code]||Array.from(code,c=>String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65)).join('');
  return {code,label:names[code],emoji,assetUrl:new URL('./assets/profile-flags/'+code.toLowerCase()+'.svg',import.meta.url).href};
 }
+
+// Canonical choices keep filters, sorting and badges on the same display policy.
+export function profileFlagChoices(){return Object.keys(names).map(profileFlagInfo);}

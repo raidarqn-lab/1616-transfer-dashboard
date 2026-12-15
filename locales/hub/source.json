@@ -18017,5 +18017,29 @@
   ],
   "Wales": [
     "profile-flag-badge.mjs"
+  ],
+  "Choose a flag": [
+    "profile-flag-controls.mjs"
+  ],
+  "Profile flag (A–Z)": [
+    "profile-flag-controls.mjs"
+  ],
+  "Profile flag (Z–A)": [
+    "profile-flag-controls.mjs"
+  ],
+  "Profile flags are sorted by English name; unrecognized flags appear last.": [
+    "profile-flag-controls.mjs"
+  ],
+  "All flags": [
+    "profile-flag-controls.mjs"
+  ],
+  "No recognized profile flag": [
+    "profile-flag-controls.mjs"
+  ],
+  "Filter member profile flag": [
+    "alliance-members.mjs"
+  ],
+  "No recorded members match. Clear the search or choose All ranks and All flags.": [
+    "alliance-members.mjs"
   ]
 }

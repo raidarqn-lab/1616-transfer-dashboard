@@ -5524,5 +5524,13 @@
   "Profile flag": "프로필 깃발",
   "England": "잉글랜드",
   "Scotland": "스코틀랜드",
-  "Wales": "웨일스"
+  "Wales": "웨일스",
+  "Choose a flag": "깃발 선택",
+  "Profile flag (A–Z)": "프로필 깃발 (A–Z)",
+  "Profile flag (Z–A)": "프로필 깃발 (Z–A)",
+  "Profile flags are sorted by English name; unrecognized flags appear last.": "프로필 깃발은 영어 이름순으로 정렬되며, 인식되지 않는 깃발은 마지막에 표시됩니다.",
+  "All flags": "모든 깃발",
+  "No recognized profile flag": "인식되는 프로필 깃발 없음",
+  "Filter member profile flag": "멤버 프로필 깃발 필터",
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "일치하는 등록 멤버가 없습니다. 검색을 지우거나 모든 계급과 모든 깃발을 선택하세요."
 }
