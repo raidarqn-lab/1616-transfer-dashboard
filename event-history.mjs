@@ -1,4 +1,4 @@
-import {sections,mountStandings} from './event-standings.mjs?v=1';
+import {sections,mountStandings} from './event-standings.mjs?v=art-2';
 // The mail history is read-only. The independently reviewed AVR reports keep their own route.
 import {mountSiege} from './zombie-siege.mjs?v=2';
 
@@ -71,7 +71,7 @@ function wave(row){
 function mountKind(box,kind,events,openPlayer){
  const mg=kind==='mg',players=byPlayer(events);
  const summary=el('summary'),body=el('div');
- const art=el('img',null,'event-art');art.alt='';art.src='https://join1616.com/S5bg/assets/events/'+(mg?'marshals-guard':'zombie-siege')+'-small.webp';
+ const art=el('img',null,'event-art');art.alt='';art.src='./event-art/'+(mg?'marshals-guard':'zombie-siege')+'-small.webp';
  art.decoding='async';art.onerror=()=>art.remove();
  summary.append(art,el('strong',labels[kind]),el('span',stamp(events[0].day)),el('small','Leadership only'));
  const controls=el('div',null,'siege-filters'),picker=el('select'),query=el('input');

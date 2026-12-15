@@ -202,3 +202,23 @@ body.hub-collapsed .rail .brand img{display:block;margin:0 auto}
 
 /* Alliance guidelines editor shares the hub form palette. */
 .guidelines-editor textarea{width:100%;box-sizing:border-box;background:var(--portal-input,#0e2634);color:var(--portal-accent,#e3eff5);border:1px solid var(--portal-border,#3d6072);border-radius:8px;padding:12px;font:inherit;line-height:1.5;resize:vertical}.guidelines-editor small,.guidelines-editor [data-coverage]{color:var(--portal-text,#a9bfcc);font-size:12px;line-height:1.5}.guidelines-editor .error{color:var(--portal-danger,#ffb6a8)}.guidelines-published p{overflow-wrap:anywhere}
+.reminder-admin .reminder-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px;margin-block:16px;align-items:start}
+.reminder-admin .reminder-rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;border-block-start:1px solid var(--portal-border);padding-block:15px}
+.reminder-admin .reminder-rule p,.reminder-admin .hub-card>p{line-height:1.5;color:var(--portal-muted);margin:5px 0}
+.reminder-admin .reminder-rule button{min-width:80px;border-radius:32px;font-weight:700;border:1px solid var(--portal-border)}
+.reminder-admin [role=switch]::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px;border:1px solid currentColor}
+.reminder-admin [role=switch][aria-checked=true]{background:var(--portal-accent);color:var(--portal-bg)}
+.reminder-admin [role=switch][aria-checked=true]::before{background:currentColor}
+.reminder-admin .reminder-status{position:sticky;inset-block-start:85px;z-index:3;background:var(--portal-surface);font-weight:700}
+.reminder-admin .reminder-compose{max-width:940px}
+.reminder-compose>label{display:grid;gap:8px;margin-block-start:18px}
+.reminder-compose :is(select,textarea,input[type=search]){min-width:0;width:100%;padding:12px}
+.reminder-recipients{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));max-height:215px;overflow:auto;margin-block:12px}
+.reminder-recipients label{display:flex;align-items:center;gap:10px;min-height:38px;overflow-wrap:anywhere}
+.reminder-recipients input[type=checkbox]{width:20px;height:20px;flex:none}
+.reminder-draft{padding-block:14px;border-block-start:1px solid var(--portal-border);overflow-wrap:anywhere}
+.reminder-draft bdi{font-size:18px;font-weight:bold;margin-inline-end:18px}
+.reminder-draft p{white-space:pre-wrap;user-select:all}
+.donation-dashboard .donation-metric:first-child{position:relative;container-type:inline-size}
+.donation-dashboard .donation-metric:first-child::after{content:'';position:absolute;top:8px;inset-inline-end:9px;width:clamp(52px,30cqi,90px);aspect-ratio:1;pointer-events:none;background:url('./event-art/alliance-donations-small.webp') center/contain no-repeat}
+@container(max-width:180px){.donation-dashboard .donation-metric:first-child::after{display:none}}
