@@ -1,5 +1,7 @@
 // Canonical portal labels, icons and destinations. R4 related links use this same registry.
 export const hubNavigation={
+ squads:['Squads','<path d="M3 20h18M5 16v-5h3v5m3 0V4h3v12m3 0V8h3v8"/>'],
+ kills:['Kills','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5"/>'],
  coupons:['Coupons','<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Z"/><path d="M9 6v2m0 3v2m0 3v2m4-6h4"/>'],
  winwin:['Win Win Pairings','<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M1 21v-3a6 6 0 0 1 12 0v3m-2-9a6 6 0 0 1 12 6v3M8 17l3 3 5-6"/>'],
  home:['R4 Announcements','<path d="m3 10 13-5v14L3 14Z"/><path d="m6 15 1 6h3l-1-5M20 9l2-1m-2 5h2m-2 4 2 1"/>'],
