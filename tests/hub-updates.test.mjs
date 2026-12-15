@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {releases} from '../hub-release-notes.mjs';
 import {createUpdatePager,publishedUpdates} from '../hub-versions.mjs';
 
 const build={
@@ -24,19 +25,39 @@ test('attribution uses the original GitHub actor, never a retry account or Git a
  const [row]=publishedUpdates([build]);
  assert.equal(row.account,'@Sunnyharry');
  assert.equal(row.pr,269);
- assert.match(row.title,/lineup/);
+ assert.equal(row.title,'PvP lineup sharing');
+ assert.match(row.summary,/lineup without signing in/);
  assert.equal(row.date,build.created_at);
  assert.doesNotMatch(JSON.stringify(row),/PRIVATE|example.com/);
 });
 
 test('logs unreviewed pushes without copying personal text or unknown handles',()=>{
- const [entry]=publishedUpdates([{...build,actor:{id:100,login:'PRIVATE'},head_commit:{message:'Fix train for PRIVATE <private@example.com> (#77777)'}}]);
+ const [entry]=publishedUpdates([{...build,run_number:99999,actor:{id:100,login:'PRIVATE'},head_commit:{message:'Fix train for PRIVATE <private@example.com> (#77777)'}}]);
  assert.equal(entry.title,'Train');
+ assert.equal(entry.summary,'Fixed an issue with train scheduling.');
  assert.equal(entry.pr,77777);
  assert.equal(entry.account,'GitHub #100');
  assert.doesNotMatch(JSON.stringify(entry),/PRIVATE|example.com/);
  assert.equal(publishedUpdates([{...build,actor:null}])[0].account,null);
  assert.equal(publishedUpdates([{...build,actor:{...build.actor,login:'PRIVATE'}}])[0].account,'GitHub #1658856');
+});
+
+test('every historical release has brief, reviewed copy independent of Git metadata',()=>{
+ const skipped=new Set([5,80,168,210,211,220,377,436,485,487]);
+ for(let version=1;version<=692;version++){
+  if(skipped.has(version))continue;
+  assert.ok(releases[version], 'Missing summary for v'+version);
+  const [row]=publishedUpdates([{...build,run_number:version,head_commit:null}]);
+  assert.ok(row.title && row.summary && row.title!==row.summary);
+  assert.ok(row.summary.length<=130, 'Long summary for v'+version);
+  assert.doesNotMatch(row.summary+row.title, /@|https?:|<|>|via upload/i);
+ }
+});
+
+test('new releases with no recognized subject still have safe copy',()=>{
+ const [row]=publishedUpdates([{...build,run_number:99999}]);
+ assert.match(row.summary,/linked changes/);
+ assert.doesNotMatch(JSON.stringify(row),/PRIVATE|example.com/);
 });
 
 function batch(first, length) {
