@@ -85,10 +85,16 @@ function mountTrains({root,call,onTabChange,practice}){
  const overLabel='On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.';
  const protectedTurn='Keep this week’s booking. Skip the next regular turn.';
  const turnNote=over=>over.protected?protectedTurn:'Check this turn and reassign it to the next member in the queue.';
- function overBadge(event){
+ function overBadge(event,row){
   const badge=e('span','OVER','vs-over-badge');
   badge.title=event.date+' · '+Number(event.score).toLocaleString()+' VS';
   badge.translate=false;
+  // The VS warning belongs to the turn owner, even if another player conducts.
+  if(row?.giftPlayerKey){
+   const owner=playerName(event.playerKey||row.playerKey,row.name);
+   badge.replaceChildren(e('bdi',owner),' · OVER');
+   badge.title=owner+' · '+badge.title;
+  }
   return badge;
  }
  const warningFor=(row,rows)=>rotationWarning(row,{...context(),rows});
@@ -227,8 +233,8 @@ function mountTrains({root,call,onTabChange,practice}){
     const copy=e('span',null,'tl-award-copy');
     copy.append(e('span',(mixedTimes(rows)?trainLabel(row)+' · ':'')+row.award,'tl-category'));
     const over=warningFor(row,rows);
-    if(over)copy.append(overBadge(over));
     if(row.giftPlayerKey)copy.append(e('span','Gifted','tl-exempt'));
+    if(over)copy.append(overBadge(over,row));
     if(weekend)copy.append(e('span','No cooldown','tl-exempt'));
     info.append(copy);updateCaption(row,info);pick.append(name,badge,info);
     const vip=button('',()=>openSeat(row,true),'tl-vip');
@@ -314,7 +320,7 @@ function mountTrains({root,call,onTabChange,practice}){
   const over=warningFor(row,displayRows());
   if(over){
    const note=e('p',null,'train-warning');
-   note.append(overBadge(over),' ',dateLabel(over.date)+' · '+Number(over.score).toLocaleString()+' VS ',e('span',turnNote(over)));
+   note.append(overBadge(over,row),' ',dateLabel(over.date)+' · '+Number(over.score).toLocaleString()+' VS ',e('span',turnNote(over)));
    card.append(note);
   }
   if(row.slot===1&&weekendTurn(row))card.append(e('p','Weekend leadership turns have no cooldown. You can also win a weekday award that week.','train-card-note'));
@@ -499,7 +505,7 @@ function mountTrains({root,call,onTabChange,practice}){
      const cell=e('td'),name=e('strong',conductorName(row));
      if(row.playerKey)name.translate=false;
      const over=warningFor(row,draft.rows);
-     if(over)cell.append(overBadge(over),e('span',turnNote(over)));
+     if(over)cell.append(overBadge(over,row),e('span',turnNote(over)));
      if(mixedTimes(draft.rows))cell.append(e('small',trainLabel(row)));
      const originalSeat={...row};
      if(row.giftPlayerKey)cell.append(giftLine(row));

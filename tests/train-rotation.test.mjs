@@ -142,3 +142,14 @@ test('VIP, Golden Hammer, excused turns and Awards do not defer an OVER penalty'
  assert.deepEqual(keys(q),['b','a','c']);
  assert.equal(q[1].pendingSkips,0);
 });
+
+test('a gifted rotation keeps the owner’s existing Hold warning and leaves the recipient’s queue position alone',()=>{
+ const week='2026-12-14',date='2026-12-18';
+ const row={day:4,slot:2,status:'scheduled',playerKey:'a',giftPlayerKey:'b',date,week};
+ const holdOver=[{playerKey:'a',score:15000000,mode:'hold',date:week,week}];
+ const given={...context,week,today:week,asOf:'2026-12-20',history:[row],holdOver};
+ const warning=rotationWarning(row,given);
+ assert.equal(warning.playerKey,'a');assert.equal(warning.protected,true);
+ const ordinary={...given,history:[{...row,giftPlayerKey:undefined}]};
+ assert.deepEqual(rotationQueue(given),rotationQueue(ordinary));
+});
