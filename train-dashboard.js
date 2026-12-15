@@ -1,3 +1,4 @@
+import {renderTrainStats} from './train-stats.mjs?v=passengers-1';
 import {conductorKey,setGift,editGift} from './train-gifts.mjs?v=1';
 import {editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=gifts-1';
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=swaps-1';
@@ -58,7 +59,7 @@ function mountTrains({root,call,onTabChange,practice}){
  if(!root)return;
  const startTab=new URLSearchParams(location.search).get('trainTab');
  let savingSettings=false;
- let week=monday(),data={},draft=null,savedDraft=null,dirty=false,busy=false,loading=0,tab=['Rules','Settings'].includes(startTab)?startTab:'Schedule',editing=false;
+ let week=monday(),data={},draft=null,savedDraft=null,dirty=false,busy=false,loading=0,tab=!practice&&(['Rules','Settings'].includes(startTab)||['History','Stats'].includes(startTab))?startTab:'Schedule',editing=false;
  const button=(label,fn,cls)=>{const b=e('button',label,cls);b.type='button';b.onclick=fn;return b;};
  const field=(label,options,value,onchange)=>{const wrap=e('label'),title=e('span',label),input=e('select');input.setAttribute('aria-label',label);for(const [key,name] of options){const o=e('option',name);o.value=key;input.append(o);}input.value=value??'';input.onchange=()=>onchange(input.value);wrap.append(title,input);return {wrap,input};};
  const lookup=key=>data.players?.find(p=>p.key===key);
@@ -111,7 +112,9 @@ function mountTrains({root,call,onTabChange,practice}){
  const controls=e('div',null,'train-week-controls'),date=e('input');date.type='date';date.value=week;date.setAttribute('aria-label','Schedule week');date.onchange=()=>navigate(monday(date.value));
  controls.dataset.tour='week';const range=e('strong'),state=e('span',null,'train-save-state');controls.append(button('← Previous week',()=>navigate(shift(week,-7))),date,button('Next week →',()=>navigate(shift(week,7))),button('This week',()=>navigate(monday())),button('Reload',()=>navigate(week)),range,state);
  const nav=e('nav',null,'train-workspace-tabs');nav.setAttribute('aria-label','Train workspace');const body=e('div',null,'train-workspace-body'),message=e('p',null,'train-workspace-status');message.setAttribute('role','status');
- const trainTabs=['Schedule','Rotation queue','History','Rules','Messages','Settings'];
+ const trainTabs=['Schedule','Rotation queue','History',...(practice?[]:['Stats']),'Rules','Messages','Settings'];
+ const openPlayer=p=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:p}));
+ const loadManifest=practice?undefined:()=>call({action:'train-history',report:'passenger-manifest'});
  for(const label of trainTabs){const item=button(label,()=>{if(savingSettings||tab===label)return;tab=label;paint();});item.dataset.trainTab=label;nav.append(item);}
  const todaySpotlight=e('section',null,'train-today-spotlight');todaySpotlight.setAttribute('aria-label','Today’s conductors');todaySpotlight.hidden=true;
  root.replaceChildren(heading,todaySpotlight,nav,controls,message,body);
@@ -153,12 +156,24 @@ function mountTrains({root,call,onTabChange,practice}){
  function paint(){
   root.classList.toggle('tl-schedule',tab==='Schedule');
   onTabChange?.(tab);
-  controls.hidden=tab==='Settings';
+  controls.hidden=tab==='Settings'||tab==='Stats';
   if(controls.hidden)todaySpotlight.hidden=true;else paintToday();
   range.textContent=dateLabel(week)+' – '+dateLabel(shift(week,6));state.textContent=dirty?'Unsaved changes':data.published?'Published schedule'+(JSON.stringify(data.draft)!==JSON.stringify(data.published)?' · separate draft saved':''):savedDraft?'Draft saved · not published':'New draft';state.dataset.state=dirty?'dirty':data.published?'published':'draft';
   delete body.dataset.tour;for(const b of nav.children)b.setAttribute('aria-current',b.dataset.trainTab===tab?'page':'false');body.replaceChildren();if(!draft)return;
   if(tab==='Rules'){paintRules();return;}
-  if(tab==='History'){body.dataset.tour='history';body.append(e('h2','Train history'),e('p','Published assignments and imported records. Filter by train type, member, date or attendance.','train-help'));renderHoldHistory();renderTrainHistory(body,data.history||[],p=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:p})));return;}
+  if(tab==='Stats'){
+   const panel=e('div',null,'train-history train-stats');
+   body.append(panel);
+   renderTrainStats(panel,{loadManifest,data,openPlayer,e});
+   return;
+  }
+  if(tab==='History'){
+   body.dataset.tour='history';
+   body.append(e('h2','Train history'),e('p','Published assignments and imported records. Filter by train type, member, date or attendance.','train-help'));
+   renderHoldHistory();
+   renderTrainHistory(body,data.history||[],openPlayer,undefined,loadManifest);
+   return;
+  }
   if(tab==='Rotation queue'){paintQueue();return;}if(tab==='Messages'){paintMessages();return;}if(tab==='Settings'){paintSettings();return;}
   const rows=displayRows(),assigned=rows.filter(r=>r.playerKey),completed=assigned.filter(r=>r.status==='completed').length;
   const toolbar=e('div',null,'train-view-toolbar'),toolbarCopy=e('div');toolbarCopy.append(e('h2',editing?'Plan this week':'Weekly schedule'),e('p',editing?'Your changes stay private until you publish.':'Conductors, VIPs and attendance at a glance.','train-help'));

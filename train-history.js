@@ -1,8 +1,9 @@
+import {showManifest} from './train-passenger-history.mjs?v=passengers-1';
 import {departureDay,departureSlot} from './train-departures.mjs?v=swaps-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
 
-const stylesheet = new URL('./train-history.css?v=rides-2', import.meta.url).href;
+const stylesheet = new URL('./train-history.css?v=passengers-1', import.meta.url).href;
 if (!document.querySelector('link[data-train-history]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -160,7 +161,7 @@ function entry(row, onPlayer, id, passenger=false) {
   return article;
 }
 
-export function renderTrainHistory(root, rows, onPlayer, rides) {
+export function renderTrainHistory(root, rows, onPlayer, rides, loadManifest) {
   const source = Array.isArray(rows) ? rows.filter(row => row && hasConductor(row)) : [];
   for(const [i,row] of source.entries()){
     if(row.week&&row.departureIndex!=null)source[i]={...row,date:new Date(Date.parse(row.week)+departureDay(row)*86400000).toISOString().slice(0,10)};
@@ -184,7 +185,7 @@ export function renderTrainHistory(root, rows, onPlayer, rides) {
   const filterLabel = el('label', null, 'th-filter-wrap');
   filterLabel.append(el('span', 'Train type', 'th-sr'));
   const filter = el('select', null, 'th-filter');
-  for (const [value, label] of [['all', 'All train types'], ['awards', 'Awards Train'], ['rotation', 'Alliance Rotation Train'], ...(rides!==undefined?[['passenger','Passenger rides']]:[]), ...(source.some(row => trainType(row) === 'purchased') ? [['purchased', 'Purchased Train']] : [])]) {
+  for (const [value, label] of [['all', 'All train types'], ['awards', 'Awards Train'], ['rotation', 'Alliance Rotation Train'], ...(rides!==undefined||loadManifest?[['passenger','Passenger rides']]:[]), ...(source.some(row => trainType(row) === 'purchased') ? [['purchased', 'Purchased Train']] : [])]) {
     const option = el('option', label);
     option.value = value;
     filter.append(option);
@@ -205,7 +206,26 @@ export function renderTrainHistory(root, rows, onPlayer, rides) {
   summary.append(count, el('span', 'Latest first', 'th-order'));
   const results = el('div', null, 'th-results');
   const note=el('p','Passenger rides have no effect on train rules or rotations.','th-ride-note');
-  view.append(typeTabs,toolbar,note,summary,results);
+  const manifest = el('div');
+  manifest.hidden = true;
+  view.append(typeTabs,toolbar,note,summary,results,manifest);
+  // Fetch only when the leadership tab is opened. Keep its controls and results
+  // separate so switching tabs preserves both sets of filters, even mid-request.
+  async function fetchManifest() {
+    const pending = el('p', 'Loading train history…');
+    pending.setAttribute('role', 'status');
+    manifest.replaceChildren(pending);
+    try {
+      const report = await loadManifest();
+      if (!Array.isArray(report?.trips)) throw Error('Missing passenger manifest');
+      if (view.isConnected) showManifest(manifest, report.trips, onPlayer, el);
+    } catch {
+      const retry = el('button', 'Retry loading', 'th-reset');
+      retry.type = 'button';
+      retry.onclick = fetchManifest;
+      manifest.replaceChildren(el('p', 'Could not load the report.'), retry);
+    }
+  }
   // Keep a separate index. The existing All, Awards and Rotation totals stay unchanged.
   const riding=(rides||[]).map((row,index)=>({row,index,
     search:[row.conductor,row.date,row.time,row.carriage].map(text).join(' ').toLocaleLowerCase()
@@ -217,6 +237,14 @@ export function renderTrainHistory(root, rows, onPlayer, rides) {
     for(const button of typeTabs.children)button.setAttribute('aria-pressed',String(button.dataset.value===filter.value));
     const passenger=filter.value==='passenger';
     note.hidden=!passenger;
+    if (loadManifest) {
+      manifest.hidden = !passenger;
+      toolbar.hidden = summary.hidden = results.hidden = passenger;
+      if (passenger) {
+        if (!manifest.firstChild) fetchManifest();
+        return;
+      }
+    }
     statusWrap.hidden=passenger;
     statusFilter.disabled=passenger;
     search.placeholder=passenger?'Search train history':'Search conductor, VIP, award or notes…';
