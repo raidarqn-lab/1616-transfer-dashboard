@@ -5319,5 +5319,13 @@
   "Portal updates": "Atualizações do portal",
   "Published versions, newest first. Times are in UTC.": "Versões publicadas, da mais recente à mais antiga. Horários em UTC.",
   "Could not load the latest versions.": "Não foi possível carregar as versões mais recentes.",
-  "Full history on GitHub": "Histórico completo no GitHub"
+  "Full history on GitHub": "Histórico completo no GitHub",
+  "Draft saved.": "Rascunho salvo.",
+  "Member preview": "Prévia para membros",
+  "Publish announcement": "Publicar aviso",
+  "Return to draft": "Voltar ao rascunho",
+  "Announcement published.": "Aviso publicado.",
+  "Enter a title and message.": "Digite um título e uma mensagem.",
+  "Publish this announcement to signed-in members?": "Publicar este aviso para membros conectados?",
+  "Return to draft and hide this announcement from members?": "Voltar ao rascunho e ocultar este aviso dos membros?"
 }

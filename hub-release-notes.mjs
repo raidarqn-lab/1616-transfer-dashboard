@@ -1,6 +1,7 @@
 // Reviewed copy for successful main deployments, keyed by GitHub Pages run number.
 // Use only feature names and plain-language summaries. Never include personal details.
 export const releases = {
+  694: ["Portal updates", "Expanded the release notes to explain how each change affects players and leaders. You can read the details on this page without following a link to GitHub."],
   693: ["Portal updates", "Added a feature heading and a short description to each release. The date and GitHub account underneath show when it went live and who published it."],
   692: ["Portal updates", "The Alliance Hub footer now opens a separate history page with 20 releases at a time. Use Previous or Next at the top or bottom to browse older versions."],
   691: ["CS and DS lineups", "Team boards now show average squad power separately for starters and substitutes. Empty slots don’t lower the average, and the ≈ symbol marks figures that include estimated power."],

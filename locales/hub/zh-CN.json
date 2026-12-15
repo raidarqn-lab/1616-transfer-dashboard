@@ -5310,5 +5310,13 @@
   "Portal updates": "门户更新",
   "Published versions, newest first. Times are in UTC.": "已发布的版本按从新到旧排列。时间均为 UTC。",
   "Could not load the latest versions.": "无法加载最新版本。",
-  "Full history on GitHub": "在 GitHub 上查看完整记录"
+  "Full history on GitHub": "在 GitHub 上查看完整记录",
+  "Draft saved.": "草稿已保存。",
+  "Member preview": "成员预览",
+  "Publish announcement": "发布公告",
+  "Return to draft": "转为草稿",
+  "Announcement published.": "公告已发布。",
+  "Enter a title and message.": "请输入标题和正文。",
+  "Publish this announcement to signed-in members?": "向已登录的成员发布此公告？",
+  "Return to draft and hide this announcement from members?": "转为草稿并向成员隐藏此公告？"
 }

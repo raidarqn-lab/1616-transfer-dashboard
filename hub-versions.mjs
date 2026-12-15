@@ -1,4 +1,4 @@
-import {releases} from './hub-release-notes.mjs?v=2';
+import {releases} from './hub-release-notes.mjs?v=3';
 
 // GitHub Pages automatically builds main. The original actor is the account
 // behind that build, even if somebody else retries it. Git authors can differ.
@@ -27,8 +27,8 @@ const topics = [
 
 function releaseCopy(version, subject) {
   if (releases[version]) return releases[version];
-  if (/^Expand Portal updates summaries and remove change links(?: \(#\d+\))?$/.test(subject)) {
-    return ['Portal updates', 'Expanded the release notes to explain how each change affects players and leaders. You can read the details on this page without following a link to GitHub.'];
+  if (/^Improve the member announcement editor and publishing workflow(?: \(#\d+\))?$/.test(subject)) {
+    return ['Member Announcements', 'Leaders can preview a notice as they write, save a draft or confirm publication. Search and status filters make past notices easier to find and reuse.'];
   }
   const topic = topics.find(([pattern]) => pattern.test(subject));
   if (!topic) return ['Alliance Hub', 'A new version of the portal was published. A detailed summary is pending review.'];

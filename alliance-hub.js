@@ -60,6 +60,10 @@ function deferSection(view,source,initialize){
  },initialize));
 }
 const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
+let refreshNotices;
+deferSection('announcements','./member-notices.mjs?v=1',module=>{
+ refreshNotices=module.setupMemberNotices({call:hubCall,upload:uploadAnnouncementImage,invalidate:()=>contentCache.clear()});
+});
 deferSection('recruitment','./recruitment-waitlist.mjs?v=privacy-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
@@ -274,7 +278,8 @@ async function show(view,options={}){
    });
   }).catch(()=>{if(request===viewRequest)reports.textContent='Could not load the report.';});
  }
- if(view==='events'||view==='announcements'){
+ if(view==='announcements')return refreshNotices();
+ if(view==='events'){
   await loadContent(false);
   if(options.eventId&&request===viewRequest){
    const item=scheduledEvents(content).find(row=>String(row.id)===options.eventId&&row.status==='published');
@@ -334,15 +339,12 @@ $('hub-reset-username').onclick=async()=>{const id=$('hub-member-id').value,user
 $('hub-member-revoke').onclick=async()=>{const id=$('hub-member-id').value;if(!id)return;if(!confirm('Revoke this member account and all active sessions?'))return;try{await hubCall({action:'hub-member-revoke',accountId:id});setStatus('Member access revoked and sessions closed.');}catch(error){setStatus(error.message,true);}};
 
 function eventLocationLabel(payload={}){return ['x','y','level'].filter(key=>payload[key]!==null&&payload[key]!==undefined&&payload[key]!=='').map(key=>` · ${key==='level'?'Lv':key.toUpperCase()} ${escapeHtml(payload[key])}`).join('');}
-let announcementView='active';
-function contentCard(item){const card=document.createElement('article');card.className='announcement-manage-card';const deleted=!!item.payload?.announcementDeletedAt;card.innerHTML=`<span class="announcement-state">${deleted?'Deleted':escapeHtml(item.status)}</span><h3>${escapeHtml(item.title)}</h3><small>${escapeHtml(allianceTag(item.alliance)||'All Sapphire members')}</small><div class="hub-actions"></div>`;const actions=card.querySelector('.hub-actions');const add=(label,fn)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=fn;actions.append(button);};if(!deleted)add('Edit',()=>{fillContent(item);$('announcement-editor').scrollIntoView({block:'nearest',behavior:'smooth'});});if(item.status==='archived'||deleted)add('Restore as draft',()=>changeAnnouncement(item,'restore'));else add('Archive',()=>changeAnnouncement(item,'archive'));if(!deleted)add('Delete',()=>changeAnnouncement(item,'delete'));return card;}
-async function changeAnnouncement(item,action){const dialog=document.createElement('dialog');dialog.className='announcement-confirm';const labels={archive:'Archive announcement',delete:'Delete announcement',restore:'Restore as draft'};dialog.innerHTML=`<h2>${labels[action]}?</h2><p>${escapeHtml(item.title)}</p><p>${action==='delete'?'This removes it from the member site and moves it to Trash. It can be restored later.':action==='archive'?'This removes it from the member site and keeps it in Archived for future use.':'This returns it to your active list as a draft. It will not publish automatically.'}</p><p role="status"></p><div class="hub-actions"><button data-cancel>Cancel</button><button data-confirm>${labels[action]}</button></div>`;dialog.addEventListener('close',()=>dialog.remove());dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();dialog.querySelector('[data-confirm]').onclick=async()=>{dialog.querySelectorAll('button').forEach(b=>b.disabled=true);try{const payload={...item.payload};if(action==='delete'){payload.announcementDeletedAt=new Date().toISOString();}else delete payload.announcementDeletedAt;await hubCall({action:'hub-content-save',id:item.id,revision:item.revision,kind:'announcement',status:action==='restore'?'draft':'archived',alliance:item.alliance||'NvSP',title:item.title,body:item.body||'',startsAt:item.startsAt||'',endsAt:item.endsAt||'',payload});const form=$('announcement-editor');if(form.dataset.id===item.id){form.reset();delete form.dataset.id;delete form.dataset.revision;}dialog.close();await loadContent();setStatus(action==='delete'?'Announcement moved to Trash.':action==='archive'?'Announcement archived.':'Announcement restored as a draft.');}catch(error){dialog.querySelector('[role="status"]').textContent='Not saved. '+error.message;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);}};document.body.append(dialog);dialog.showModal();}
 function paintContent(){
- const events=scheduledEvents(content),announcements=content.filter(item=>item.kind==='announcement');
- renderEventSchedule(events);$('event-count').textContent=events.filter(item=>item.status==='published').length;$('announcement-count').textContent=announcements.filter(item=>item.status==='published'&&!item.payload?.announcementDeletedAt).length;
- for(const [id,items] of [['announcement-list',announcements.filter(item=>announcementView==='trash'?!!item.payload?.announcementDeletedAt:!item.payload?.announcementDeletedAt&&(announcementView==='archived'?item.status==='archived':item.status!=='archived'))]]){const out=$(id);out.classList.toggle('hub-empty',!items.length);out.replaceChildren();if(!items.length)out.textContent='No announcements in this view.';else items.forEach(item=>out.append(contentCard(item)));}
+ const events=scheduledEvents(content);
+ renderEventSchedule(events);
+ $('event-count').textContent=events.filter(item=>item.status==='published').length;
 }
-function fillContent(item){const form=$(item.kind==='event'?'event-editor':'announcement-editor');form.dataset.id=item.id;form.dataset.revision=item.revision;for(const field of form.elements){if(!field.name)continue;if(field.name==='startsAt'||field.name==='endsAt')field.value=item[field.name]?new Date(item[field.name]).toISOString().slice(0,16):'';else field.value=item[field.name]??item.payload?.[field.name]??'';}if(item.kind==='announcement')previewAnnouncementImage();if(item.kind==='event'){paintEventType();openEventEditor(item);}}
+function fillContent(item){const form=$('event-editor');form.dataset.id=item.id;form.dataset.revision=item.revision;for(const field of form.elements){if(!field.name)continue;if(field.name==='startsAt'||field.name==='endsAt')field.value=item[field.name]?new Date(item[field.name]).toISOString().slice(0,16):'';else field.value=item[field.name]??item.payload?.[field.name]??'';}paintEventType();openEventEditor(item);}
 const scheduledEvents=content=>content.filter(item=>item.kind==='event'&&!item.payload?.pvpEvent&&!item.payload?.pvpRoster&&!item.payload?.hivePlan&&!item.payload?.shopEvent&&!item.payload?.stormPlan&&!item.payload?.dsCore&&!item.payload?.dsPenalties&&!item.payload?.seasonEvent&&!item.payload?.seasonAvailability);
 const contentCache=createReadCache({limit:1});
 let contentRequest=0;
@@ -355,9 +357,27 @@ async function loadContent(force=true){
   if(request===contentRequest&&next!==content){content=next;paintContent();}
  }catch(error){if(request===contentRequest)setStatus(error.message,true);}
 }
-async function saveContent(event){event.preventDefault();const form=event.currentTarget;if(form.dataset.saving==='true')return;const kind=form.id==='event-editor'?'event':'announcement',values=Object.fromEntries(new FormData(form)),id=form.dataset.id||'',revision=Number(form.dataset.revision||0);let recurrence;if(kind==='event'&&!id){try{recurrence=eventRecurrencePayload(form);}catch(error){document.querySelector('#event-dialog .admin-dialog-status').textContent=error.message;return;}}const payload=kind==='event'?{...JSON.parse(form.dataset.payload||'{}'),category:values.category,...eventLocationPayload(values),...(!id?{recurrence}:{})}:{...(content.find(item=>item.id===id)?.payload||{}),priority:values.priority,audience:values.audience,imagePath:values.imagePath||'',imageUrl:values.imagePath?'':values.imageUrl?.trim()||'',imageAlt:values.imageAlt?.trim()||''};const eventFeedback=kind==='event'?document.querySelector('#event-dialog .admin-dialog-status'):null;if(eventFeedback)eventFeedback.textContent='';if(kind==='event'&&values.endsAt&&values.endsAt<=values.startsAt){eventFeedback.textContent='End must be after start.';return;}if(kind==='event'&&!confirm((id?'Save changes to ':'Schedule ')+values.category+' at '+values.startsAt.replace('T',' ')+' UTC'+(!id&&values.repeatFrequency!=='once'?' · '+recurrence.count+' occurrences':'')+'?'))return;form.dataset.saving='true';const submit=form.querySelector('[type=submit]');submit.disabled=true;try{if(kind==='announcement'){const file=$('announcement-image-file').files[0];if(file){const uploaded=await uploadAnnouncementImage(file);payload.imagePath=uploaded.imagePath;payload.imageUrl='';form.elements.imagePath.value=uploaded.imagePath;form.elements.imageUrl.value=uploaded.imageUrl;$('announcement-image-file').value='';previewAnnouncementImage();}}await hubCall({action:'hub-content-save',id,revision,kind,status:values.status,alliance:'NvSP',title:kind==='event'?values.category:values.title,body:values.body||'',startsAt:values.startsAt?`${values.startsAt}:00Z`:'',endsAt:values.endsAt?`${values.endsAt}:00Z`:'',payload});form.reset();delete form.dataset.id;delete form.dataset.revision;await loadContent();if(kind==='event')eventSaved();setStatus(`${kind==='event'?'Event':'Announcement'} saved. Published content is now available to signed-in members on nova.join1616.com.`);}catch(error){if(eventFeedback){eventFeedback.textContent='Not saved. '+error.message;eventFeedback.scrollIntoView({block:'nearest'});}else setStatus(error.message,true);}finally{delete form.dataset.saving;submit.disabled=false;}}
-$('announcement-view').onchange=event=>{announcementView=event.target.value;paintContent();};$('announcement-new').onclick=()=>{const form=$('announcement-editor');form.reset();delete form.dataset.id;delete form.dataset.revision;form.elements.title.focus();};
-$('event-editor').onsubmit=saveContent;$('announcement-editor').onsubmit=saveContent;
+$('event-editor').onsubmit=async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ if(form.dataset.saving==='true')return;
+ const values=Object.fromEntries(new FormData(form)),id=form.dataset.id||'',revision=Number(form.dataset.revision||0);
+ const feedback=document.querySelector('#event-dialog .admin-dialog-status');
+ feedback.textContent='';
+ let recurrence;
+ if(!id){try{recurrence=eventRecurrencePayload(form);}catch(error){feedback.textContent=error.message;return;}}
+ if(values.endsAt&&values.endsAt<=values.startsAt){feedback.textContent='End must be after start.';return;}
+ if(!confirm((id?'Save changes to ':'Schedule ')+values.category+' at '+values.startsAt.replace('T',' ')+' UTC'+(!id&&values.repeatFrequency!=='once'?' · '+recurrence.count+' occurrences':'')+'?'))return;
+ const payload={...JSON.parse(form.dataset.payload||'{}'),category:values.category,...eventLocationPayload(values),...(!id?{recurrence}:{})};
+ form.dataset.saving='true';
+ const submit=form.querySelector('[type=submit]');submit.disabled=true;
+ try{
+  await hubCall({action:'hub-content-save',id,revision,kind:'event',status:values.status,alliance:'NvSP',title:values.category,body:values.body||'',startsAt:values.startsAt?values.startsAt+':00Z':'',endsAt:values.endsAt?values.endsAt+':00Z':'',payload});
+  form.reset();delete form.dataset.id;delete form.dataset.revision;await loadContent();eventSaved();
+  setStatus('Event saved. Published content is now available to signed-in members on nova.join1616.com.');
+ }catch(error){feedback.textContent='Not saved. '+error.message;feedback.scrollIntoView({block:'nearest'});}
+ finally{delete form.dataset.saving;submit.disabled=false;}
+};
 
 // Retry search independently of workspace access.
 async function enableSearch(open=false){
@@ -468,10 +488,4 @@ setupManualAccounts({call:hubCall});
 
 
 
-function previewAnnouncementImage(){const form=$('announcement-editor'),box=form.querySelector('[data-announcement-preview]'),img=box.querySelector('img'),message=box.querySelector('[data-image-message]'),url=form.elements.imageUrl.value.trim();box.hidden=!url;if(!url){img.removeAttribute('src');return;}try{if(new URL(url).protocol!=='https:')throw Error();message.textContent='Loading preview…';img.onload=()=>{message.textContent=`${img.naturalWidth} × ${img.naturalHeight} px · Recommended 1600 × 900 px`;};img.onerror=()=>{message.textContent='Image could not load. Use a direct, accessible HTTPS image link.';};img.src=url;}catch{img.removeAttribute('src');message.textContent='Use a valid HTTPS image URL.';}}
-$('announcement-editor').elements.imageUrl.addEventListener('input',()=>{$('announcement-editor').elements.imagePath.value='';$('announcement-image-file').value='';previewAnnouncementImage();});
-$('announcement-editor').addEventListener('reset',()=>{setTimeout(previewAnnouncementImage,0);});
-
-let announcementObjectUrl='';
-$('announcement-image-file').addEventListener('change',()=>{const file=$('announcement-image-file').files[0];if(announcementObjectUrl)URL.revokeObjectURL(announcementObjectUrl);if(!file){previewAnnouncementImage();return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){$('announcement-image-file').value='';setStatus('Choose a JPG, PNG or WebP image under 5 MB.',true);return;}const form=$('announcement-editor'),box=form.querySelector('[data-announcement-preview]'),img=box.querySelector('img');announcementObjectUrl=URL.createObjectURL(file);box.hidden=false;img.onload=()=>{box.querySelector('[data-image-message]').textContent=`${img.naturalWidth} × ${img.naturalHeight} px · Ready to upload when saved`;};img.onerror=()=>{$('announcement-image-file').value='';box.querySelector('[data-image-message]').textContent='This image could not be read. Choose another file.';};img.src=announcementObjectUrl;});
-async function uploadAnnouncementImage(file){if(!user)throw Error('Sign in to the Portal before uploading an image.');setStatus('Uploading announcement image…');const form=new FormData();form.set('action','hub-announcement-image');form.set('file',file);const response=await fetch(config.endpoint,{method:'POST',headers:{apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:form,signal:AbortSignal.timeout(60000)});const result=await response.json();if(!response.ok)throw Error(result.error||'Image upload failed. Your announcement has not been saved.');return result;}
+async function uploadAnnouncementImage(file){if(!user)throw Error('Sign in to the Portal before uploading an image.');const form=new FormData();form.set('action','hub-announcement-image');form.set('file',file);const response=await fetch(config.endpoint,{method:'POST',headers:{apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:form,signal:AbortSignal.timeout(60000)});const result=await response.json();if(!response.ok)throw Error(result.error||'Image upload failed. Your announcement has not been saved.');return result;}

@@ -5319,5 +5319,13 @@
   "Portal updates": "تحديثات البوابة",
   "Published versions, newest first. Times are in UTC.": "الإصدارات المنشورة من الأحدث إلى الأقدم. الأوقات بالتوقيت العالمي المنسق (UTC).",
   "Could not load the latest versions.": "تعذر تحميل أحدث الإصدارات.",
-  "Full history on GitHub": "السجل الكامل على GitHub"
+  "Full history on GitHub": "السجل الكامل على GitHub",
+  "Draft saved.": "تم حفظ المسودة.",
+  "Member preview": "معاينة للأعضاء",
+  "Publish announcement": "نشر الإعلان",
+  "Return to draft": "إعادة إلى المسودات",
+  "Announcement published.": "تم نشر الإعلان.",
+  "Enter a title and message.": "أدخل عنوانًا ورسالة.",
+  "Publish this announcement to signed-in members?": "هل تريد نشر هذا الإعلان للأعضاء المسجلين للدخول؟",
+  "Return to draft and hide this announcement from members?": "هل تريد إعادة الإعلان إلى المسودات وإخفاءه عن الأعضاء؟"
 }

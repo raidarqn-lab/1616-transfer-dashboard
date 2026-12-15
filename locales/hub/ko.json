@@ -5319,5 +5319,13 @@
   "Portal updates": "포털 업데이트",
   "Published versions, newest first. Times are in UTC.": "배포된 버전을 최신순으로 표시합니다. 시간은 UTC 기준입니다.",
   "Could not load the latest versions.": "최신 버전을 불러올 수 없습니다.",
-  "Full history on GitHub": "GitHub에서 전체 기록 보기"
+  "Full history on GitHub": "GitHub에서 전체 기록 보기",
+  "Draft saved.": "초안을 저장했습니다.",
+  "Member preview": "멤버 화면 미리보기",
+  "Publish announcement": "공지 게시",
+  "Return to draft": "초안으로 전환",
+  "Announcement published.": "공지를 게시했습니다.",
+  "Enter a title and message.": "제목과 내용을 입력하세요.",
+  "Publish this announcement to signed-in members?": "로그인한 멤버에게 이 공지를 게시할까요?",
+  "Return to draft and hide this announcement from members?": "초안으로 전환하고 멤버에게 이 공지를 숨길까요?"
 }

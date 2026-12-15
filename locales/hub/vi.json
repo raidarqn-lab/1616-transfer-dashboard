@@ -5319,5 +5319,13 @@
   "Portal updates": "Cập nhật cổng thông tin",
   "Published versions, newest first. Times are in UTC.": "Các phiên bản đã phát hành, mới nhất trước. Thời gian theo UTC.",
   "Could not load the latest versions.": "Không thể tải các phiên bản mới nhất.",
-  "Full history on GitHub": "Xem toàn bộ lịch sử trên GitHub"
+  "Full history on GitHub": "Xem toàn bộ lịch sử trên GitHub",
+  "Draft saved.": "Đã lưu bản nháp.",
+  "Member preview": "Xem trước với tư cách thành viên",
+  "Publish announcement": "Đăng thông báo",
+  "Return to draft": "Chuyển về bản nháp",
+  "Announcement published.": "Đã đăng thông báo.",
+  "Enter a title and message.": "Nhập tiêu đề và nội dung.",
+  "Publish this announcement to signed-in members?": "Đăng thông báo này cho thành viên đã đăng nhập?",
+  "Return to draft and hide this announcement from members?": "Chuyển về bản nháp và ẩn thông báo này với thành viên?"
 }

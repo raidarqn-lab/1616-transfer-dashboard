@@ -112,12 +112,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=updates-1"></script>
+  <script type="module" src="./hub-i18n.js?v=notices-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=comet-1">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=entry-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=notices-1">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=hold-1">
   <link rel="stylesheet" href="./alliance-hub.css?v=mobile-links-1">
@@ -152,6 +152,7 @@
 <link rel="stylesheet" data-hub-style="pvp" data-href="./pvp-events-beta.css?v=nvsp-1">
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
 <link rel="stylesheet" href="./hub-responsive.css?v=menu-glow-1">
+<link rel="stylesheet" data-hub-style="announcements" data-href="./member-notices.css?v=1">
 <link rel="stylesheet" href="./project-credit.css">
 </head>
 <body class="hub-page">
@@ -427,9 +428,18 @@
         <div class="hub-content-grid"><section class="hub-card"><h2>Event editor</h2><form id="event-editor" class="hub-form-grid"><label>Event name<input name="title" readonly required maxlength="120" placeholder="Choose an event type"></label><label>Event type<select name="category" required><option value="" disabled selected>Select an event type</option><option>Desert Storm</option><option>Canyon Storm</option><option>Zombies</option><option>Gold Zombies</option><option>Marshall's Guard (MG)</option><option>Blood Night</option><option>City Capture</option><option>Trading Post Capture</option><option>Stronghold Capture</option><option>Trading Post Opens</option></select></label><fieldset id="event-location" class="wide event-location" hidden disabled><legend>Event location · required for this event type</legend><div class="event-location-fields"><label>X coordinate<input name="x" type="number" min="0" step="1" inputmode="numeric" placeholder="X"></label><label>Y coordinate<input name="y" type="number" min="0" step="1" inputmode="numeric" placeholder="Y"></label><label>Level<input name="level" type="number" min="1" step="1" inputmode="numeric" placeholder="Level"></label></div></fieldset><label>Starts · UTC<input name="startsAt" type="datetime-local" required></label><label>Ends · UTC<input name="endsAt" type="datetime-local"></label><label class="wide">Member instructions<textarea name="body" rows="8" maxlength="4000"></textarea></label><label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><div class="hub-actions"><button class="primary" type="submit">Save event</button></div></form></section></div>
       </section>
 
-      <section class="hub-section" data-section="announcements" hidden>
-        <div class="hub-overview"><div><div class="eyebrow">ALLIANCE CONTENT / MEMBER SITE</div><h1>Announcements</h1><p>Publish alliance notices to the protected Sapphire member site.</p></div><div class="hub-stat"><strong id="announcement-count">0</strong><span>ACTIVE NOTICES</span></div></div>
-        <div class="hub-content-grid"><aside class="hub-card"><h2>Announcements</h2><div class="hub-actions"><label>Show<select id="announcement-view"><option value="active">Active</option><option value="archived">Archived</option><option value="trash">Trash</option></select></label><button type="button" id="announcement-new">+ New announcement</button></div><div id="announcement-list" class="hub-empty">Published and draft announcements will appear here.</div></aside><section class="hub-card"><h2>Announcement editor</h2><form id="announcement-editor" class="hub-form-grid"><label class="wide">Title<input name="title" required maxlength="120"></label><label>Priority<select name="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="urgent">Urgent</option></select></label><label>Audience<select name="audience"><option value="all">All Sapphire members</option><option value="r4">R4 leadership</option><option value="alliance">Selected alliance</option></select></label><label class="wide">Message<textarea name="body" rows="9" required maxlength="4000"></textarea></label><label class="wide">Upload hero image<input id="announcement-image-file" type="file" accept="image/jpeg,image/png,image/webp"><small>1600 × 900 px (16:9) recommended. JPG, PNG or WebP; maximum 5 MB, ideally under 1 MB. The image is saved privately when you save the announcement.</small></label><input type="hidden" name="imagePath"><label class="wide">Or use a hero image URL<input name="imageUrl" type="url" pattern="https://.*" placeholder="https://…/announcement.jpg"><small>Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.</small></label><label class="wide">Image description<input name="imageAlt" maxlength="240" placeholder="Briefly describe the image for accessibility"></label><div class="wide" data-announcement-preview hidden><img alt="Announcement image preview" style="width:100%;max-height:260px;object-fit:contain;background:var(--portal-surface,#091723);border-radius:10px"><p data-image-message></p></div><label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label><div class="hub-actions"><button class="primary" type="submit">Save announcement</button></div></form></section></div>
+      <section class="hub-section" data-section="announcements" id="member-notices" hidden>
+        <div class="hub-overview">
+          <div><div class="eyebrow">NvSP · Player Passport</div><h1>Member Announcements</h1><p>Publish alliance notices to the protected Sapphire member site.</p></div>
+          <button type="button" class="primary" id="announcement-new" disabled>+ New announcement</button>
+        </div>
+        <div class="notice-tools">
+          <div role="group" aria-label="Announcement view" data-views></div>
+          <input type="search" aria-label="Search announcements" placeholder="Search announcements">
+          <button type="button" data-refresh>Refresh</button>
+        </div>
+        <div role="status" data-feedback></div>
+        <div id="announcement-list"></div>
       </section>
 
       <section class="hub-section" data-section="admin" hidden>
@@ -460,7 +470,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=entry-1"></script>
+  <script type="module" src="./alliance-hub.js?v=notices-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

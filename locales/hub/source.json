@@ -17235,5 +17235,29 @@
   ],
   "Full history on GitHub": [
     "portal-updates.html"
+  ],
+  "Draft saved.": [
+    "member-notices.mjs"
+  ],
+  "Member preview": [
+    "member-notices.mjs"
+  ],
+  "Publish announcement": [
+    "member-notices.mjs"
+  ],
+  "Return to draft": [
+    "member-notices.mjs"
+  ],
+  "Announcement published.": [
+    "member-notices.mjs"
+  ],
+  "Enter a title and message.": [
+    "member-notices.mjs"
+  ],
+  "Publish this announcement to signed-in members?": [
+    "member-notices.mjs"
+  ],
+  "Return to draft and hide this announcement from members?": [
+    "member-notices.mjs"
   ]
 }
