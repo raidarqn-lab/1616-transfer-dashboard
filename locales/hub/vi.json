@@ -5420,5 +5420,21 @@
   "Tactics": "Chiến thuật",
   "Cooperation": "Phối hợp",
   "Distance": "Khoảng cách",
-  "Event history": "Lịch sử sự kiện"
+  "Event history": "Lịch sử sự kiện",
+  "Publish lineup": "Đăng đội hình",
+  "This week’s lineups": "Đội hình tuần này",
+  "Starters": "Đánh chính",
+  "Time pending": "Chưa có giờ",
+  "No saved CS or DS lineup for this week.": "Chưa lưu đội hình CS hoặc DS cho tuần này.",
+  "Members see this lineup until the end of the server week.": "Thành viên sẽ thấy đội hình này đến hết tuần theo giờ máy chủ.",
+  "Preview the saved teams. Later edits stay private until you publish again.": "Xem lại các đội đã lưu. Thay đổi tiếp theo sẽ được giữ riêng cho đến khi đăng lại.",
+  "Withdraw lineup": "Gỡ đội hình",
+  "Replace published lineup": "Thay đội hình đã đăng",
+  "Publish to Passport": "Đăng lên Hộ chiếu",
+  "Remove this lineup from Passport?": "Gỡ đội hình này khỏi Hộ chiếu?",
+  "Replace the lineup members see?": "Thay đội hình thành viên đang xem?",
+  "The lineup changed. Reload and review it again.": "Đội hình đã thay đổi. Tải lại để kiểm tra.",
+  "Lineup withdrawn.": "Đã gỡ đội hình.",
+  "Lineup published to Passport.": "Đã đăng đội hình lên Hộ chiếu.",
+  "Unable to verify the lineup. Reload to check its status.": "Không thể kiểm tra đội hình. Tải lại để xem trạng thái."
 }

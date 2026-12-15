@@ -43,7 +43,7 @@ function registerFeature(view,exportName,source){
  }));
 }
 registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=portal-theme-1');
-registerFeature('pvp','setupPvpEvents','./pvp-events-beta.mjs?v=accordion-1');
+registerFeature('pvp','setupPvpEvents','./passport-publish.mjs?v=1');
 registerFeature('hive','setupHive','./hive-planner.mjs?v=1');
 registerFeature('season','setupSeasonEvents','./season-events.js?v=season-badges-1');
 registerFeature('guidelines','setupAllianceGuidelines','./alliance-guidelines.js?v=zh-1');
