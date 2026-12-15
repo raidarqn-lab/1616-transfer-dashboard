@@ -58,3 +58,20 @@ test('both Chinese planner catalogs include matching interpolation tokens',async
   assert.deepEqual(tokens(value),tokens(tw[key]),key);
  }
 });
+
+test('planner builds retain localized starter and substitute totals and averages',async()=>{
+ const {readdirSync,readFileSync}=await import('node:fs');
+ const {squadStrength,squadPowerRows}=await import('../squad-power-summary.mjs');
+ const folder=new URL('../vendor/nvsp/',import.meta.url);
+ const board=readdirSync(folder).find(file=>/^Board-.*\.js$/.test(file));
+ const source=readFileSync(new URL(board,folder),'utf8');
+ assert.match(source,/squadPowerRows\(/,'Check the new NovaPVP build for both averages before replacing the portal adapter');
+ const empty=squadStrength({start:[],sub:[]},()=>{throw Error('Empty lane');});
+ for(const language of Object.keys(HUB_LANGUAGES)){
+  const rows=squadPowerRows(empty,language==='pt'?'pt-BR':language,'team',String);
+  const labels=rows.slice(0,4).map(([label])=>label);
+  assert.equal(new Set(labels).size,4);
+  assert.ok(labels.every(label=>label.trim()&&!/[ΣØ]/.test(label)));
+  if(language!=='en')assert.ok(!labels.includes('Avg subs'),language);
+ }
+});

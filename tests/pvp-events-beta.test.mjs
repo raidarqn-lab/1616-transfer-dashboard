@@ -214,3 +214,27 @@ test('a failed renderer can retry without repeating a successful player read',as
  await panel.mount(root,{});
  assert.equal(root.result.uid,'a');assert.equal(requests,1);
 });
+
+import {squadStrength, squadPowerRows} from '../squad-power-summary.mjs';
+
+test('each average uses its own assigned players before total rounding', () => {
+ const team = {start:[61000000,64800000], sub:[40000000,50000000,60000001]};
+ const values = squadStrength(team, value => ({value, estimated:false}));
+ assert.equal(values.start.average, 62900000);
+ assert.equal(values.sub.average, 150000001 / 3);
+ assert.equal(values.total, 275800001);
+ const rows = squadPowerRows(values, 'en', 'Team total', String);
+ assert.deepEqual(rows.map(([label])=>label), ['Total starters','Avg starters','Total subs','Avg subs','Team total']);
+ assert.deepEqual(rows.map(([,value])=>value), ['125800000','62900000','150000001',String(150000001 / 3),'275800001']);
+});
+
+test('empty lanes show a dash and estimates stay with the affected lane and team total', () => {
+ const format = value => value === null ? '–' : String(value);
+ const valuesFor = team => squadPowerRows(
+  squadStrength(team, value => ({value, estimated:value === 50})), 'en', 'Team total', format
+ ).map(([,value]) => value);
+ assert.deepEqual(valuesFor({start:[40,50], sub:[]}), ['≈ 90','≈ 45','0','–','≈ 90']);
+ assert.deepEqual(valuesFor({start:[], sub:[40,50]}), ['0','–','≈ 90','≈ 45','≈ 90']);
+ assert.deepEqual(valuesFor({start:[70], sub:[50]}), ['70','70','≈ 50','≈ 50','≈ 120']);
+ assert.deepEqual(valuesFor({start:[], sub:[]}), ['0','–','0','–','0']);
+});
