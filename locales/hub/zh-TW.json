@@ -5328,5 +5328,11 @@
   "Exactly 1600 × 900 pixels required. Maximum 5 MB.": "圖片尺寸必須正好為 1600 × 900 像素。最大 5 MB。",
   "Choose a readable JPG, PNG or WebP image.": "請選擇可讀取的 JPG、PNG 或 WebP 圖片。",
   "Rewards": "獎勵",
-  "Reminders": "提醒"
+  "Reminders": "提醒",
+  "Reorder": "排序",
+  "Reorder announcements": "公告排序",
+  "The first post is featured on Passport. Drag or use the arrows to change the order.": "首篇公告將在護照中醒目顯示。拖曳或使用箭頭調整順序。",
+  "Save order": "儲存順序",
+  "Announcement order saved.": "已儲存公告順序。",
+  "Order could not be confirmed. Review the published list before trying again.": "無法確認順序。請查看已發佈的清單後重試。"
 }

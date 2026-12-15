@@ -5328,5 +5328,11 @@
   "Exactly 1600 × 900 pixels required. Maximum 5 MB.": "图片尺寸必须恰好为 1600 × 900 像素。最大 5 MB。",
   "Choose a readable JPG, PNG or WebP image.": "请选择可读取的 JPG、PNG 或 WebP 图片。",
   "Rewards": "奖励",
-  "Reminders": "提醒"
+  "Reminders": "提醒",
+  "Reorder": "排序",
+  "Reorder announcements": "公告排序",
+  "The first post is featured on Passport. Drag or use the arrows to change the order.": "首篇公告将在护照中突出显示。拖动或使用箭头调整顺序。",
+  "Save order": "保存顺序",
+  "Announcement order saved.": "公告顺序已保存。",
+  "Order could not be confirmed. Review the published list before trying again.": "无法确认顺序。请查看已发布的列表后重试。"
 }

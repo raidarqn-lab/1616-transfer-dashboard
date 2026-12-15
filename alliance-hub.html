@@ -51,8 +51,14 @@
       .hub-page .rail .hub-nav-reveal:focus-within>.hub-nav-group{animation-duration:0s;animation-delay:0s}
     }
     #hub-sidebar [data-hub-view][hidden]{display:none!important}
-    .hub-page main>footer{align-items:center}
-    .hub-page .updates-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--portal-accent);font:600 13px/1.4 system-ui,sans-serif;letter-spacing:normal;text-underline-offset:3px}
+    .hub-page main>footer{
+      display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;
+      max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin;
+      margin-top:26px;padding:12px 2px;gap:18px;font-size:10px;letter-spacing:.035em
+    }
+    .hub-page main>footer>*{flex:none;white-space:nowrap}
+    .hub-page main>footer>.project-credit{padding:0;white-space:nowrap;text-wrap:nowrap}
+    .hub-page .updates-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--portal-accent);font:600 11px/1.4 system-ui,sans-serif;letter-spacing:normal;text-underline-offset:3px}
     .hub-page .updates-link:hover{text-decoration-thickness:2px}
     @keyframes hub-nav-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
   </style>
@@ -112,12 +118,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=notices-1"></script>
+  <script type="module" src="./hub-i18n.js?v=board-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
-  <link rel="stylesheet" href="./hub-theme.css?v=comet-1">
+  <link rel="stylesheet" href="./hub-theme.css?v=board-1">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=notices-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=board-1">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=hold-1">
   <link rel="stylesheet" href="./alliance-hub.css?v=mobile-links-1">
@@ -152,7 +158,7 @@
 <link rel="stylesheet" data-hub-style="pvp" data-href="./pvp-events-beta.css?v=nvsp-1">
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
 <link rel="stylesheet" href="./hub-responsive.css?v=menu-glow-1">
-<link rel="stylesheet" data-hub-style="announcements" data-href="./member-notices.css?v=1">
+<link rel="stylesheet" data-hub-style="announcements" data-href="./member-notices.css?v=board-1">
 <link rel="stylesheet" href="./project-credit.css">
 </head>
 <body class="hub-page">
@@ -429,14 +435,17 @@
       </section>
 
       <section class="hub-section" data-section="announcements" id="member-notices" hidden>
-        <div class="hub-overview">
-          <div><div class="eyebrow">NvSP · Player Passport</div><h1>Member Announcements</h1><p>Publish alliance notices to the protected Sapphire member site.</p></div>
-          <button type="button" class="primary" id="announcement-new" disabled>+ New announcement</button>
+        <div class="notice-mast">
+          <div class="notice-kicker">NvSP · Player Passport</div>
+          <h1>Member Announcements</h1>
+          <button type="button" id="announcement-new" disabled>+ New announcement</button>
         </div>
         <div class="notice-tools">
           <div role="group" aria-label="Announcement view" data-views></div>
-          <input type="search" aria-label="Search announcements" placeholder="Search announcements">
-          <button type="button" data-refresh>Refresh</button>
+          <div class="notice-filters">
+            <label class="notice-search"><input type="search" aria-label="Search announcements" placeholder="Search announcements"></label>
+            <button type="button" data-refresh title="Refresh" aria-label="Refresh"></button>
+          </div>
         </div>
         <div role="status" data-feedback></div>
         <div id="announcement-list"></div>
@@ -455,7 +464,7 @@
           <section class="hub-card"><div class="eyebrow">SELECTED MEMBER</div><h2 id="hub-member-name">No member selected</h2><p>Account state: <strong id="hub-member-state">—</strong></p><input id="hub-member-id" type="hidden"><div class="hub-form-grid"><label class="wide">Username<input id="hub-member-username" pattern="[A-Za-z0-9_]{3,32}"></label></div><div class="hub-actions"><button id="hub-reset-username" type="button">Save username</button><button id="hub-reset-password" type="button">Issue private reset code</button><button id="hub-member-revoke" class="danger" type="button">Revoke member access</button></div><p>No email is needed. Issue a private reset code and share it directly with the member so they can choose their own password.</p><div id="hub-reset-output" hidden><p>This code is shown once, works once, and expires in one hour. Share it privately with the selected member.</p><code id="hub-reset-code"></code><p>Open <a href="https://raidarqn-lab.github.io/nova-sapphire/login.html" target="_blank" rel="noopener">member password setup</a>, choose <strong>Use setup / recovery code</strong>, and enter the username, this private code, and a new password. Then save the new backup code. No email is sent.</p></div></section>
         </div>
       </section>
-      <footer>
+      <footer tabindex="0">
         <span>NOVA SAPPHIRE · ALLIANCE OPERATIONS</span>
         <a class="updates-link" href="./portal-updates.html">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -464,13 +473,13 @@
           <span>Portal updates</span>
         </a>
         <span>Private leadership workspace</span>
+        <small class="project-credit" lang="en" dir="ltr" translate="no">A project led and developed by RaidARQN and SunnyHarry</small>
       </footer>
-      <small class="project-credit" lang="en" dir="ltr" translate="no">A project led and developed by RaidARQN and SunnyHarry</small>
     </main>
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=notices-1"></script>
+  <script type="module" src="./alliance-hub.js?v=board-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

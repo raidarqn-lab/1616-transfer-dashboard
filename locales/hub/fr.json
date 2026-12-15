@@ -5337,5 +5337,11 @@
   "Exactly 1600 × 900 pixels required. Maximum 5 MB.": "Dimensions exactes requises de 1600 × 900 pixels. 5 Mo maximum.",
   "Choose a readable JPG, PNG or WebP image.": "Choisissez une image JPG, PNG ou WebP lisible.",
   "Rewards": "Récompenses",
-  "Reminders": "Rappels"
+  "Reminders": "Rappels",
+  "Reorder": "Trier",
+  "Reorder announcements": "Réorganiser les annonces",
+  "The first post is featured on Passport. Drag or use the arrows to change the order.": "La première annonce est mise en avant sur le Passeport. Faites glisser ou utilisez les flèches pour modifier l’ordre.",
+  "Save order": "Enregistrer l’ordre",
+  "Announcement order saved.": "Ordre des annonces enregistré.",
+  "Order could not be confirmed. Review the published list before trying again.": "Ordre non confirmé. Vérifiez la liste publiée avant de réessayer."
 }
