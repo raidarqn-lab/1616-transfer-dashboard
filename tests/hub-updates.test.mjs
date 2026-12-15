@@ -43,7 +43,7 @@ test('logs unreviewed pushes without copying personal text or unknown handles',(
 
 test('every historical release has a self-contained description independent of Git metadata',()=>{
  const skipped=new Set([5,80,168,210,211,220,377,436,485,487]);
- for(let version=1;version<=693;version++){
+ for(let version=1;version<=694;version++){
   if(skipped.has(version))continue;
   assert.ok(releases[version], 'Missing summary for v'+version);
   const [row]=publishedUpdates([{...build,run_number:version,head_commit:null}]);
@@ -118,7 +118,7 @@ test('an exact last page has no empty Next page and a failed fetch retries the s
 
 test('the Hub footer only links to history, which loads on its own page',()=>{
  const hub=readFileSync(new URL('../alliance-hub.html',import.meta.url),'utf8');
- assert.match(hub,/<footer>[\s\S]*?href="\.\/portal-updates\.html"[\s\S]*?Portal updates[\s\S]*?<\/footer>\s*<small class="project-credit"/);
+ assert.match(hub,/<footer[^>]*>[\s\S]*?href="\.\/portal-updates\.html"[\s\S]*?Portal updates[\s\S]*?Private leadership workspace[\s\S]*?<small class="project-credit"[^>]*>[^<]+<\/small>\s*<\/footer>/);
  assert.doesNotMatch(hub,/id="hub-updates"|hub-updates\.(mjs|css)|data-more/);
  const page=readFileSync(new URL('../portal-updates.html',import.meta.url),'utf8');
  assert.match(page,/href="\.\/alliance-hub\.html"/);

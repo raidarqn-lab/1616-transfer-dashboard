@@ -74,8 +74,8 @@ function icon(path){
 
 export function editDepartures({rows,week,today,players,editing,save,e,button,trainLabel,practice}){
  const dialog=e('dialog',null,'td-board'),lang=document.documentElement.lang||'en';
- const nameOf=r=>players.find(p=>p.key===r.playerKey)?.name||r.name||'To be announced';
- const zoneOf=r=>players.find(p=>p.key===r.playerKey)?.trainTimezone;
+ const nameOf=r=>players.find(p=>p.key===(r.giftPlayerKey||r.playerKey))?.name||r.giftName||r.name||'To be announced';
+ const zoneOf=r=>players.find(p=>p.key===(r.giftPlayerKey||r.playerKey))?.trainTimezone;
  const date=i=>new Date(Date.parse(week+'T00:00Z')+86400000*i);
  const fmt=options=>new Intl.DateTimeFormat(lang,{...options,timeZone:'UTC'});
  const dateTitle=fmt({month:'short',day:'numeric'}).formatRange(date(0),date(6));

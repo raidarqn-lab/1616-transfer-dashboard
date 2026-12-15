@@ -383,6 +383,28 @@ try{
  assert.equal((await insertReport('2026-12-12',35,[['3',20],['4',15],['5',0]],'b')).saved,3);
  assert.equal(await one("select has_table_privilege('authenticated','nova_evidence_private.siege_results','select') v"),false);
  assert.deepEqual(await v3('avr-policy',{report:'siege',staffEmail:'unknown'}),{allowed:false});
+ const eventMigration=read('supabase/migrations/20261215070000_nvsp_event_history.sql');
+ await db.exec(eventMigration);await db.exec(eventMigration);
+ const historyOp=()=>v3('avr-policy',{report:'event-history'});
+ const sendEvents=async data=>(await db.query('select nova_evidence_private.import_event_mail($1::jsonb) v',[JSON.stringify(data)])).rows[0].v;
+ const mgMail={kind:'mg',mail:'1'.repeat(32),received:'2021-01-02T01:00:00Z',day:'2021-01-01',count:1,total:90000000000,
+  rows:[{player_uid:'9876543210987654321',player_name:'Former member',source_rank:1,damage:90000000000,attacks:9,mvp:1}]};
+ const siegeMail={kind:'siege',mail:'2'.repeat(32),received:'2021-01-03T01:00:00Z',day:'2021-01-02',count:1,total:0,stronghold:12,
+  rows:[{player_uid:'9876543210987654321',player_name:'New name',source_rank:1,wave:0,power:1234}]};
+ assert.deepEqual(await v3('avr-policy',{report:'event-history',staffEmail:'unknown'}),{allowed:false});
+ assert.equal(await one("select has_table_privilege('anon','nova_evidence_private.event_mail_rows','select') v"),false);
+ assert.equal(await one("select has_function_privilege('authenticated','nova_evidence_private.import_event_mail(jsonb)','execute') v"),false);
+ await assert.rejects(sendEvents([mgMail,{...siegeMail,total:20}]),/Check ranks/);
+ assert.equal((await historyOp()).reports.length,0);
+ assert.deepEqual(await sendEvents([mgMail,siegeMail]),{inserted:2,unchanged:0});
+ assert.deepEqual(await sendEvents([siegeMail,mgMail]),{inserted:0,unchanged:2});
+ await assert.rejects(sendEvents([{...mgMail,rows:[{...mgMail.rows[0],attacks:18}]}]),/Conflicting/);
+ const mailHistory=await historyOp();
+ assert.equal(mailHistory.reports[0].rows[0].wave,0);
+ assert.equal(mailHistory.reports[1].rows[0].uid,mgMail.rows[0].player_uid);
+ assert.equal(mailHistory.reports[1].rows[0].key,undefined);
+ assert.equal(mailHistory.reports[1].time,'23:00:00');
+ assert.equal((await reports()).event.waves,35);
  const beforeSiege=await calc('2026-12-12');
  assert.equal(beforeSiege['3'].overall,baseScores['3'].overall);
  assert.equal(beforeSiege['4'].deduction,baseScores['4'].deduction);

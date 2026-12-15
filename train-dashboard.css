@@ -534,3 +534,16 @@ body.hub-page dialog .tg-glow{
  .tg-jumps{display:none}
  .tg-card{max-height:none}
 }
+
+.train-gift-line,.tg-owner {display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--portal-muted);overflow-wrap:anywhere}
+.train-gift-line bdi,.tg-owner bdi {font-weight:700;color:var(--portal-text)}
+body.hub-page .train-schedule-card .train-gift-action {justify-self:start;width:fit-content;margin-block:4px;border:1px solid var(--portal-accent);color:var(--portal-accent);background:var(--portal-surface)}
+body.hub-page dialog.train-gift-dialog {box-sizing:border-box;width:min(440px,94vw);max-height:90dvh;overflow:auto;padding:22px;border:1px solid var(--portal-border);border-radius:18px;background:var(--portal-surface);color:var(--portal-text)}
+.train-gift-dialog::backdrop {background:var(--portal-backdrop)}
+.train-gift-dialog h2 {margin-block:0 8px}
+.train-gift-dialog .tg-owner {padding:12px;border-radius:10px;background:var(--portal-raised);justify-content:space-between}
+.train-gift-dialog :is(label,input,select) {display:block;width:100%;box-sizing:border-box;margin-block:8px;min-width:0}
+.train-gift-dialog :is(input,select) {color:var(--portal-text);background:var(--portal-input);min-height:44px;padding:8px;border:1px solid var(--portal-control-border);border-radius:8px}
+.train-gift-dialog [role=status] {color:var(--portal-accent);min-height:1.6em}
+.train-gift-dialog footer {display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.train-guide .tg-jumps {flex-wrap:wrap}

@@ -11,10 +11,10 @@ export function buildTrainPromo({week,published,players=[]},language='en'){
  if(!published||!Array.isArray(published.rows))throw Error('Publish this week’s schedule before exporting.');
  const names=new Map(players.map(player=>[String(player.key),player.name]));
  const rows=normalizeTrainRows(published.rows);
- const conductor=row=>row.playerKey&&row.trainType!=='purchased'?String(names.get(String(row.playerKey))||row.name||row.currentName||''):null;
+ const conductor=row=>row.playerKey&&row.trainType!=='purchased'?String(names.get(String(row.giftPlayerKey||row.playerKey))||row.giftName||row.name||row.currentName||''):null;
  const details=(row,slot,day)=>conductor(row)?{
   title:String(row.award|| (slot===1?'Alliance Awards Train':day===0?'Golden Hammer Award':'Alliance Rotation')).trim(),
-  reason:String(row.reason|| (slot===2?(day===0?'Selected by leadership.':'Regular member rotation turn.'):'')).trim()
+  reason:(row.giftPlayerKey?'Gift from '+(names.get(String(row.playerKey))||row.name)+' · ':'')+String(row.reason|| (slot===2?(day===0?'Selected by leadership.':'Regular member rotation turn.'):'')).trim()
  }:{title:'',reason:''};
  return {week,...departureMap(rows),language:Object.hasOwn(posterLanguages,language)?language:'en',days:Array.from({length:7},(_,day)=>{
   const awards=rows.find(row=>row.day===day&&row.slot===1),rotation=rows.find(row=>row.day===day&&row.slot===2),a=details(awards,1,day),r=details(rotation,2,day);

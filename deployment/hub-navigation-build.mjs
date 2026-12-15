@@ -8,7 +8,7 @@ export const sidebarGroups=[
  ['players','Players','records',['roster','records','recruitment']],
  ['performance','Alliance Performance','vs',['vs','donations','meteorite','stars']],
  ['pvp',null,'pvp',[['board','Draft Board','pvp'],['members','Members','records'],['stats','Statistics','review']]],
- ['trains',null,'trains',[['Schedule','Schedule','events'],['Rotation queue','Rotation queue','records'],['History','History','season-data'],['Rules','Rules','guidelines'],['Messages','Messages','announcements'],['Settings','Settings','admin']]],
+ ['trains',null,'trains',[['Schedule','Schedule','events'],['Rotation queue','Rotation queue','records'],['History','History','season-data'],['Stats','Stats','review'],['Rules','Rules','guidelines'],['Messages','Messages','announcements'],['Settings','Settings','admin']]],
  ['intel','Player Intel','coupons',['coupons','winwin']],
  ['planning','Planning','events',['hive','events','shop']],
  ['season-data',null,'season-data',seasonViews],

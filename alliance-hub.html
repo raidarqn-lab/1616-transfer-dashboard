@@ -51,8 +51,14 @@
       .hub-page .rail .hub-nav-reveal:focus-within>.hub-nav-group{animation-duration:0s;animation-delay:0s}
     }
     #hub-sidebar [data-hub-view][hidden]{display:none!important}
-    .hub-page main>footer{align-items:center}
-    .hub-page .updates-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--portal-accent);font:600 13px/1.4 system-ui,sans-serif;letter-spacing:normal;text-underline-offset:3px}
+    .hub-page main>footer{
+      display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;
+      max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin;
+      margin-top:26px;padding:12px 2px;gap:18px;font-size:10px;letter-spacing:.035em
+    }
+    .hub-page main>footer>*{flex:none;white-space:nowrap}
+    .hub-page main>footer>.project-credit{padding:0;white-space:nowrap;text-wrap:nowrap}
+    .hub-page .updates-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--portal-accent);font:600 11px/1.4 system-ui,sans-serif;letter-spacing:normal;text-underline-offset:3px}
     .hub-page .updates-link:hover{text-decoration-thickness:2px}
     @keyframes hub-nav-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
   </style>
@@ -99,9 +105,9 @@
     "./nova-bounty-ocr.js?v=browser-20261003": "./nova-bounty-ocr.js?v=scan-1",
     "./train-schedule.mjs?v=rotation-vip-1": "./train-schedule.mjs?v=swaps-1",
     "./train-schedule.mjs?v=golden-hammer-1": "./train-schedule.mjs?v=swaps-1",
-    "./train-departures.mjs?v=swaps-1": "./train-departures.mjs?v=tutorial-1",
-    "./train-history.js?v=portal-theme-1": "./train-history.js?v=swaps-1",
-    "./train-dashboard.js?v=hub-search-1": "./train-dashboard.js?v=tutorial-1",
+    "./train-departures.mjs?v=swaps-1": "./train-departures.mjs?v=gifts-1",
+    "./train-history.js?v=portal-theme-1": "./train-history.js?v=passengers-1",
+    "./train-dashboard.js?v=hub-search-1": "./train-dashboard.js?v=passengers-1",
     "./train-awards-plan.mjs?v=20261207": "./train-awards-plan.mjs?v=swaps-1",
     "./train-awards-plan.mjs?v=rotation-vip-1": "./train-awards-plan.mjs?v=swaps-1",
     "./roster-squads.mjs?v=1": "./roster-squads.mjs?v=players-fast-1",
@@ -115,7 +121,7 @@
   <script type="module" src="./hub-i18n.js?v=lineups-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
-  <link rel="stylesheet" href="./hub-theme.css?v=comet-1">
+  <link rel="stylesheet" href="./hub-theme.css?v=board-1">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
   <link rel="modulepreload" href="./alliance-hub.js?v=lineups-1">
   <title>Alliance Hub · Leadership</title>
@@ -136,7 +142,7 @@
 <link rel="stylesheet" data-hub-style="recruitment" data-href="./recruitment-waitlist.css?v=privacy-1">
 <link rel="stylesheet" href="./player-squads.css?v=portal-theme-1"><link rel="stylesheet" href="./passport-editor.css?v=portal-theme-1" data-passport-editor><link rel="stylesheet" href="./admin-clean.css?v=portal-theme-1"><link rel="stylesheet" href="./roster-squads.css?v=rank-1"><link rel="stylesheet" data-hub-style="records" data-href="./vs-screenshot-import.css?v=scan-1">
 <link rel="stylesheet" data-hub-style="records" data-href="./score-workspace.css?v=player-names-11b2673">
-<link rel="stylesheet" data-hub-style="events" data-href="./zombie-siege.css?v=1">
+<link rel="stylesheet" data-hub-style="events" data-href="./zombie-siege.css?v=2">
 <link rel="stylesheet" data-hub-style="avr" data-href="./avr-policy.css?v=1">
 <link rel="stylesheet" data-hub-style="rankings" data-href="./leadership-rankings.css?v=1">
 <link rel="stylesheet" data-hub-style="penalties" data-href="./leadership-penalties.css?v=2">
@@ -148,11 +154,12 @@
 <link rel="stylesheet" data-hub-style="records" data-href="./player-pvp.css?v=2">
 <link rel="stylesheet" data-hub-style="records" data-href="./all-players-dashboard.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="winwin" data-href="./win-win.css?v=portal-theme-1">
-<link rel="stylesheet" data-hub-style="trains" data-href="train-dashboard.css?v=tutorial-1">
+<link rel="stylesheet" data-hub-style="trains" data-href="train-dashboard.css?v=gifts-1">
 <link rel="stylesheet" data-hub-style="pvp" data-href="./passport-publish.css?v=1">
 <link rel="stylesheet" data-hub-style="pvp" data-href="./pvp-events-beta.css?v=nvsp-1">
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
 <link rel="stylesheet" href="./hub-responsive.css?v=menu-glow-1">
+<link rel="stylesheet" data-hub-style="announcements" data-href="./member-notices.css?v=audience-1">
 <link rel="stylesheet" href="./project-credit.css">
 </head>
 <body class="hub-page">
@@ -236,6 +243,7 @@
           <button data-hub-view="trains" data-hub-tab="Schedule" type="button" aria-label="Schedule" title="Schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h2m4 0h2m-8 3h2"/></svg><span>Schedule</span></button>
           <button data-hub-shortcut="trains" data-hub-tab="Rotation queue" type="button" aria-label="Rotation queue" title="Rotation queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/></svg><span>Rotation queue</span></button>
           <button data-hub-shortcut="trains" data-hub-tab="History" type="button" aria-label="History" title="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><span>History</span></button>
+          <button data-hub-shortcut="trains" data-hub-tab="Stats" type="button" aria-label="Stats" title="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v18h17M8 17v-4m5 4V9m5 8V5"/><path d="m7 8 4-3 3 1 5-4"/></svg><span>Stats</span></button>
           <button data-hub-shortcut="trains" data-hub-tab="Rules" type="button" aria-label="Rules" title="Rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 1Z"/><path d="M5 8h4m6 0h4M5 12h4m6 0h4"/></svg><span>Rules</span></button>
           <button data-hub-shortcut="trains" data-hub-tab="Messages" type="button" aria-label="Messages" title="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3v4l5-4h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M7 9h10M7 13h6"/></svg><span>Messages</span></button>
           <button data-hub-shortcut="trains" data-hub-tab="Settings" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v6m0 4v8M12 3v12m0 4v2M20 3v2m0 4v12"/><circle cx="4" cy="11" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="20" cy="7" r="2"/></svg><span>Settings</span></button>
@@ -428,9 +436,21 @@
         <div class="hub-content-grid"><section class="hub-card"><h2>Event editor</h2><form id="event-editor" class="hub-form-grid"><label>Event name<input name="title" readonly required maxlength="120" placeholder="Choose an event type"></label><label>Event type<select name="category" required><option value="" disabled selected>Select an event type</option><option>Desert Storm</option><option>Canyon Storm</option><option>Zombies</option><option>Gold Zombies</option><option>Marshall's Guard (MG)</option><option>Blood Night</option><option>City Capture</option><option>Trading Post Capture</option><option>Stronghold Capture</option><option>Trading Post Opens</option></select></label><fieldset id="event-location" class="wide event-location" hidden disabled><legend>Event location · required for this event type</legend><div class="event-location-fields"><label>X coordinate<input name="x" type="number" min="0" step="1" inputmode="numeric" placeholder="X"></label><label>Y coordinate<input name="y" type="number" min="0" step="1" inputmode="numeric" placeholder="Y"></label><label>Level<input name="level" type="number" min="1" step="1" inputmode="numeric" placeholder="Level"></label></div></fieldset><label>Starts · UTC<input name="startsAt" type="datetime-local" required></label><label>Ends · UTC<input name="endsAt" type="datetime-local"></label><label class="wide">Member instructions<textarea name="body" rows="8" maxlength="4000"></textarea></label><label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><div class="hub-actions"><button class="primary" type="submit">Save event</button></div></form></section></div>
       </section>
 
-      <section class="hub-section" data-section="announcements" hidden>
-        <div class="hub-overview"><div><div class="eyebrow">ALLIANCE CONTENT / MEMBER SITE</div><h1>Announcements</h1><p>Publish alliance notices to the protected Sapphire member site.</p></div><div class="hub-stat"><strong id="announcement-count">0</strong><span>ACTIVE NOTICES</span></div></div>
-        <div class="hub-content-grid"><aside class="hub-card"><h2>Announcements</h2><div class="hub-actions"><label>Show<select id="announcement-view"><option value="active">Active</option><option value="archived">Archived</option><option value="trash">Trash</option></select></label><button type="button" id="announcement-new">+ New announcement</button></div><div id="announcement-list" class="hub-empty">Published and draft announcements will appear here.</div></aside><section class="hub-card"><h2>Announcement editor</h2><form id="announcement-editor" class="hub-form-grid"><label class="wide">Title<input name="title" required maxlength="120"></label><label>Priority<select name="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="urgent">Urgent</option></select></label><label>Audience<select name="audience"><option value="all">All Sapphire members</option><option value="r4">R4 leadership</option><option value="alliance">Selected alliance</option></select></label><label class="wide">Message<textarea name="body" rows="9" required maxlength="4000"></textarea></label><label class="wide">Upload hero image<input id="announcement-image-file" type="file" accept="image/jpeg,image/png,image/webp"><small>1600 × 900 px (16:9) recommended. JPG, PNG or WebP; maximum 5 MB, ideally under 1 MB. The image is saved privately when you save the announcement.</small></label><input type="hidden" name="imagePath"><label class="wide">Or use a hero image URL<input name="imageUrl" type="url" pattern="https://.*" placeholder="https://…/announcement.jpg"><small>Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.</small></label><label class="wide">Image description<input name="imageAlt" maxlength="240" placeholder="Briefly describe the image for accessibility"></label><div class="wide" data-announcement-preview hidden><img alt="Announcement image preview" style="width:100%;max-height:260px;object-fit:contain;background:var(--portal-surface,#091723);border-radius:10px"><p data-image-message></p></div><label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label><div class="hub-actions"><button class="primary" type="submit">Save announcement</button></div></form></section></div>
+      <section class="hub-section" data-section="announcements" id="member-notices" hidden>
+        <div class="notice-mast">
+          <div class="notice-kicker">NvSP · Player Passport</div>
+          <h1>Member Announcements</h1>
+          <button type="button" id="announcement-new" disabled>+ New announcement</button>
+        </div>
+        <div class="notice-tools">
+          <div role="group" aria-label="Announcement view" data-views></div>
+          <div class="notice-filters">
+            <label class="notice-search"><input type="search" aria-label="Search announcements" placeholder="Search announcements"></label>
+            <button type="button" data-refresh title="Refresh" aria-label="Refresh"></button>
+          </div>
+        </div>
+        <div role="status" data-feedback></div>
+        <div id="announcement-list"></div>
       </section>
 
       <section class="hub-section" data-section="admin" hidden>
@@ -446,7 +466,7 @@
           <section class="hub-card"><div class="eyebrow">SELECTED MEMBER</div><h2 id="hub-member-name">No member selected</h2><p>Account state: <strong id="hub-member-state">—</strong></p><input id="hub-member-id" type="hidden"><div class="hub-form-grid"><label class="wide">Username<input id="hub-member-username" pattern="[A-Za-z0-9_]{3,32}"></label></div><div class="hub-actions"><button id="hub-reset-username" type="button">Save username</button><button id="hub-reset-password" type="button">Issue private reset code</button><button id="hub-member-revoke" class="danger" type="button">Revoke member access</button></div><p>No email is needed. Issue a private reset code and share it directly with the member so they can choose their own password.</p><div id="hub-reset-output" hidden><p>This code is shown once, works once, and expires in one hour. Share it privately with the selected member.</p><code id="hub-reset-code"></code><p>Open <a href="https://raidarqn-lab.github.io/nova-sapphire/login.html" target="_blank" rel="noopener">member password setup</a>, choose <strong>Use setup / recovery code</strong>, and enter the username, this private code, and a new password. Then save the new backup code. No email is sent.</p></div></section>
         </div>
       </section>
-      <footer>
+      <footer tabindex="0">
         <span>NOVA SAPPHIRE · ALLIANCE OPERATIONS</span>
         <a class="updates-link" href="./portal-updates.html">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -455,8 +475,8 @@
           <span>Portal updates</span>
         </a>
         <span>Private leadership workspace</span>
+        <small class="project-credit" lang="en" dir="ltr" translate="no">A project led and developed by RaidARQN and SunnyHarry</small>
       </footer>
-      <small class="project-credit" lang="en" dir="ltr" translate="no">A project led and developed by RaidARQN and SunnyHarry</small>
     </main>
   </div>
 

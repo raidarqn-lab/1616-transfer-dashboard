@@ -678,7 +678,8 @@
   ],
   "All events": [
     "season-events.js",
-    "shop-calendar.js"
+    "shop-calendar.js",
+    "event-history.mjs"
   ],
   "All included rows confirmed.": [
     "nova-bounty-review.js"
@@ -701,7 +702,8 @@
     "alliance-members.mjs"
   ],
   "All records": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "train-stats.mjs"
   ],
   "All registered and substitute seats are filled.": [
     "storm-planner.js"
@@ -1361,7 +1363,8 @@
     "r4-responsibilities.mjs"
   ],
   "Assignments": [
-    "r4-excel.mjs"
+    "r4-excel.mjs",
+    "train-stats.mjs"
   ],
   "Assignments do not change portal permissions.": [
     "r4-responsibilities.mjs"
@@ -1484,7 +1487,8 @@
     "player-planning.js"
   ],
   "Average": [
-    "player-vs-dashboard.mjs"
+    "player-vs-dashboard.mjs",
+    "train-stats.mjs"
   ],
   "Average complete week": [
     "player-vs-dashboard.mjs"
@@ -1773,7 +1777,8 @@
     "train-dashboard.js",
     "vs-score-editor.mjs",
     "website-profile.js",
-    "win-win.js"
+    "win-win.js",
+    "train-gifts.mjs"
   ],
   "Cancel Absence": [
     "member-absences.mjs"
@@ -2193,7 +2198,8 @@
     "win-win.js"
   ],
   "Choose conductor": [
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "train-gifts.mjs"
   ],
   "Choose from rotation queue": [
     "storm-planner.js"
@@ -2338,7 +2344,9 @@
     "season-events.js"
   ],
   "Clear Filters": [
-    "train-history.js"
+    "train-history.js",
+    "train-passenger-history.mjs",
+    "train-stats.mjs"
   ],
   "Clear attendance for ⟦0⟧": [
     "season-events.js"
@@ -2347,7 +2355,8 @@
     "event-schedule.js",
     "nova-bounty-review.js",
     "player-vs-dashboard.mjs",
-    "r4-responsibilities.mjs"
+    "r4-responsibilities.mjs",
+    "train-stats.mjs"
   ],
   "Clear form": [
     "season-availability.js"
@@ -2393,7 +2402,8 @@
     "vs-membership.mjs",
     "vs-opponents.mjs",
     "vs-player-picker.mjs",
-    "vs-screenshot-import.mjs"
+    "vs-screenshot-import.mjs",
+    "event-history.mjs"
   ],
   "Close Roster Refresh": [
     "nvsp-roster-refresh.mjs"
@@ -2557,7 +2567,11 @@
     "nova-bounty-review.js"
   ],
   "Conductor": [
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "train-gifts.mjs",
+    "train-passenger-history.mjs",
+    "train-history.js",
+    "train-stats.mjs"
   ],
   "Conductor cooldown": [
     "alliance-hub.js"
@@ -3173,7 +3187,8 @@
     "alliance-hub.html"
   ],
   "Custom dates": [
-    "player-reports.js"
+    "player-reports.js",
+    "train-stats.mjs"
   ],
   "Custom priority · Drag cards or use the move controls": [
     "recruitment-waitlist.mjs"
@@ -3601,7 +3616,8 @@
     "manual-accounts-ui.js"
   ],
   "Distribution": [
-    "coupons-dashboard.mjs"
+    "coupons-dashboard.mjs",
+    "train-stats.mjs"
   ],
   "Does not repeat": [
     "event-schedule.js"
@@ -4079,7 +4095,8 @@
   ],
   "Event date": [
     "nova-bounty-review.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Event deleted. It can be restored from the Deleted view.": [
     "event-schedule.js"
@@ -4197,7 +4214,8 @@
     "zombie-siege.mjs",
     "nova-bounty-review.js",
     "player-reports.js",
-    "player-vs-dashboard.mjs"
+    "player-vs-dashboard.mjs",
+    "event-history.mjs"
   ],
   "Existing Member": [
     "nvsp-roster-refresh.mjs"
@@ -4470,7 +4488,9 @@
   "Find a player": [
     "recruitment-waitlist.mjs",
     "storm-teams.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs",
+    "train-gifts.mjs"
   ],
   "Find a player in Contacts": [
     "recruitment-waitlist.mjs"
@@ -4509,7 +4529,8 @@
     "storm-planner.js"
   ],
   "Find player by name or player ID": [
-    "vs-player-picker.mjs"
+    "vs-player-picker.mjs",
+    "train-passenger-history.mjs"
   ],
   "Find player to link": [
     "nova-bounty-review.js"
@@ -4616,7 +4637,9 @@
     "member-absences.mjs",
     "season-availability.js",
     "train-history.js",
-    "vs-membership.mjs"
+    "vs-membership.mjs",
+    "train-passenger-history.mjs",
+    "train-stats.mjs"
   ],
   "From Contacts": [
     "recruitment-waitlist.mjs"
@@ -5427,10 +5450,12 @@
     "storm-profile.js"
   ],
   "Latest": [
-    "r4-announcements.mjs"
+    "r4-announcements.mjs",
+    "event-history.mjs"
   ],
   "Latest first": [
-    "train-history.js"
+    "train-history.js",
+    "train-passenger-history.mjs"
   ],
   "Latest power": [
     "squad-history.js"
@@ -5511,7 +5536,8 @@
   ],
   "Leadership only": [
     "member-absences.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Leadership only · Active benches override Core seats.": [
     "storm-penalties.js"
@@ -5795,7 +5821,8 @@
     "vs-opponents.mjs"
   ],
   "Loading train history…": [
-    "train-history.js"
+    "train-history.js",
+    "train-stats.mjs"
   ],
   "Loading train schedule…": [
     "train-dashboard.js"
@@ -5820,7 +5847,8 @@
     "leadership-penalties.mjs",
     "leadership-rankings.mjs",
     "player-penalties.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Lock a Core seat for ⟦0⟧ in DS Group ⟦1⟧?": [
     "storm-core-roster.js"
@@ -5999,7 +6027,8 @@
   ],
   "Marshall's Guard (MG)": [
     "alliance-hub.html",
-    "alliance-hub.js"
+    "alliance-hub.js",
+    "event-history.mjs"
   ],
   "Master administrator": [
     "alliance-hub.html",
@@ -6401,12 +6430,14 @@
     "storm-teams-core.js",
     "toolkit-roster-matches.js",
     "vs-auto-match.mjs",
-    "vs-comparison.mjs"
+    "vs-comparison.mjs",
+    "train-passenger-history.mjs"
   ],
   "NFKD": [
     "nova-review-alliances.js",
     "vs-import-core.mjs",
-    "win-win-core.mjs"
+    "win-win-core.mjs",
+    "event-history.mjs"
   ],
   "NOVA / BATTLE PLANNING": [
     "storm-planner.js"
@@ -6872,7 +6903,8 @@
     "manual-accounts-ui.js"
   ],
   "No matching players": [
-    "win-win.js"
+    "win-win.js",
+    "train-stats.mjs"
   ],
   "No matching players.": [
     "leadership-rankings.mjs",
@@ -6888,7 +6920,8 @@
     "nova-bounty-review.js"
   ],
   "No matching train records": [
-    "train-history.js"
+    "train-history.js",
+    "train-passenger-history.mjs"
   ],
   "No matching weeks": [
     "player-vs-dashboard.mjs"
@@ -7380,7 +7413,8 @@
     "vs-comparison.mjs",
     "vs-import-core.mjs",
     "vs-membership.mjs",
-    "vs-opponents.mjs"
+    "vs-opponents.mjs",
+    "event-history.mjs"
   ],
   "NvSP / ⟦0⟧": [
     "season-events.js"
@@ -8046,7 +8080,8 @@
     "nova-bounty-review.js",
     "player-reports.js",
     "player-vs-dashboard.mjs",
-    "season-availability.js"
+    "season-availability.js",
+    "train-stats.mjs"
   ],
   "Personal": [
     "member-absences-core.mjs"
@@ -8156,7 +8191,9 @@
     "storm-roster-table.js",
     "vs-comparison.mjs",
     "vs-performance.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs",
+    "train-stats.mjs"
   ],
   "Player / Score": [
     "score-workspace.mjs"
@@ -8219,7 +8256,8 @@
   ],
   "Player history": [
     "season-events.js",
-    "storm-planner.js"
+    "storm-planner.js",
+    "event-history.mjs"
   ],
   "Player initiatives": [
     "alliance-hub.html",
@@ -8282,7 +8320,9 @@
     "alliance-hub.html",
     "coupons-dashboard.mjs",
     "site-tutorial.js",
-    "storm-planner.js"
+    "storm-planner.js",
+    "event-history.mjs",
+    "train-stats.mjs"
   ],
   "Players:": [
     "vs-comparison.mjs"
@@ -8338,7 +8378,8 @@
   ],
   "Power": [
     "season-review.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Power class": [
     "season-availability.js",
@@ -8765,7 +8806,9 @@
     "nvsp-roster-refresh.mjs",
     "player-ranking.mjs",
     "train-dashboard.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs",
+    "train-stats.mjs"
   ],
   "Rank Not Recorded": [
     "coupons-dashboard.mjs"
@@ -9371,7 +9414,8 @@
   ],
   "Reports": [
     "nova-bounty-review.js",
-    "site-tutorial.js"
+    "site-tutorial.js",
+    "event-history.mjs"
   ],
   "Request": [
     "recruitment-waitlist.mjs"
@@ -9540,7 +9584,9 @@
     "vs-screenshot-import.mjs"
   ],
   "Retry loading": [
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "train-history.js",
+    "train-stats.mjs"
   ],
   "Retry publication": [
     "toolkit-roster-publisher.js"
@@ -10440,7 +10486,8 @@
     "storm-planner.js",
     "train-dashboard.js",
     "vs-score-editor.mjs",
-    "website-profile.js"
+    "website-profile.js",
+    "train-gifts.mjs"
   ],
   "Schedule": [
     "alliance-hub.html",
@@ -10742,7 +10789,8 @@
   ],
   "Search players": [
     "alliance-hub.html",
-    "hub-search.mjs"
+    "hub-search.mjs",
+    "train-stats.mjs"
   ],
   "Search recruitment waitlist": [
     "recruitment-waitlist.mjs"
@@ -11078,7 +11126,10 @@
   ],
   "Server time": [
     "storm-week-ui.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs",
+    "train-passenger-history.mjs",
+    "train-history.js"
   ],
   "Server time · ⟦0⟧ → ⟦1⟧": [
     "shop-calendar-core.js"
@@ -11349,7 +11400,8 @@
   "Sort by": [
     "coupons-dashboard.mjs",
     "nova-bounty-review.js",
-    "season-review.js"
+    "season-review.js",
+    "train-stats.mjs"
   ],
   "Sort by ⟦0⟧": [
     "coupons-dashboard.mjs",
@@ -12223,7 +12275,9 @@
     "event-schedule.js",
     "member-absences.mjs",
     "season-availability.js",
-    "train-history.js"
+    "train-history.js",
+    "train-passenger-history.mjs",
+    "train-stats.mjs"
   ],
   "Through must be on or after From.": [
     "member-absences-core.mjs"
@@ -12361,7 +12415,8 @@
     "vs-comparison.mjs"
   ],
   "Train": [
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "train-passenger-history.mjs"
   ],
   "Train Heroes": [
     "player-vs-dashboard.mjs",
@@ -12399,7 +12454,9 @@
     "hub-navigation.mjs",
     "nova-bounty-review.js",
     "site-tutorial.js",
-    "train-history.js"
+    "train-history.js",
+    "train-passenger-history.mjs",
+    "train-stats.mjs"
   ],
   "Trains & Rewards": [
     "r4-activities.mjs"
@@ -12441,7 +12498,8 @@
     "member-absences.mjs",
     "meteorite.mjs",
     "player-penalties.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Try a different date, theme or filter.": [
     "player-vs-dashboard.mjs"
@@ -12563,7 +12621,8 @@
     "storm-week-ui.js",
     "train-dashboard.js",
     "train-history.js",
-    "vs-comparison.mjs"
+    "vs-comparison.mjs",
+    "event-history.mjs"
   ],
   "Unable to complete the Alliance Hub request.": [
     "alliance-hub.js"
@@ -13037,7 +13096,9 @@
   "VIP": [
     "nova-bounty-review.js",
     "train-dashboard.js",
-    "train-history.js"
+    "train-history.js",
+    "train-passenger-history.mjs",
+    "train-stats.mjs"
   ],
   "VIP on both trains": [
     "train-dashboard.js"
@@ -13161,7 +13222,8 @@
     "screenshot-lanes.js"
   ],
   "View profile": [
-    "roster-match-picker.js"
+    "roster-match-picker.js",
+    "event-history.mjs"
   ],
   "View profile for": [
     "roster-match-picker.js"
@@ -13613,7 +13675,8 @@
     "deployment/r4-point-form.json",
     "player-ranking.mjs",
     "r4-role-links.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Zombies": [
     "alliance-hub.html"
@@ -13912,7 +13975,8 @@
     "passport-edit-core.mjs",
     "passport-editor.mjs",
     "player-passport.mjs",
-    "player-planning.js"
+    "player-planning.js",
+    "event-history.mjs"
   ],
   "none": [
     "alliance-members.mjs",
@@ -14140,7 +14204,8 @@
     "vs-performance.mjs",
     "vs-player-picker.mjs",
     "vs-score-editor.mjs",
-    "vs-screenshot-import.mjs"
+    "vs-screenshot-import.mjs",
+    "train-gifts.mjs"
   ],
   "roles": [
     "r4-side-desk.mjs"
@@ -15689,7 +15754,8 @@
     "battle-planner.mjs"
   ],
   "No-show": [
-    "battle-planner.mjs"
+    "battle-planner.mjs",
+    "train-history.js"
   ],
   "Kept in history only.": [
     "battle-planner.mjs"
@@ -16216,7 +16282,9 @@
   ],
   "No matching entries.": [
     "leadership-penalties.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs",
+    "train-gifts.mjs"
   ],
   "Show more": [
     "leadership-penalties.mjs"
@@ -16559,26 +16627,36 @@
     "avr-policy.mjs"
   ],
   "No results yet.": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "train-passenger-history.mjs",
+    "train-history.js"
   ],
   "Could not load the report.": [
     "alliance-hub.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs",
+    "train-history.js",
+    "train-stats.mjs"
   ],
   "Stronghold": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Waves defended": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Passed": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Below wave 20": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Wave": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Zombie Siege · below wave 20": [
     "player-penalties.mjs"
@@ -16672,7 +16750,8 @@
     "alliance-stars.mjs"
   ],
   "MVP": [
-    "alliance-stars.mjs"
+    "alliance-stars.mjs",
+    "event-history.mjs"
   ],
   "Longest distance in Street Rush last week.": [
     "alliance-stars.mjs"
@@ -16766,7 +16845,8 @@
     "alliance-stars.mjs"
   ],
   "Damage": [
-    "alliance-stars.mjs"
+    "alliance-stars.mjs",
+    "event-history.mjs"
   ],
   "Stamina": [
     "alliance-stars.mjs"
@@ -16985,10 +17065,12 @@
     "train-departures.mjs"
   ],
   "Apply to draft": [
-    "train-departures.mjs"
+    "train-departures.mjs",
+    "train-gifts.mjs"
   ],
   "Publish changes": [
-    "train-departures.mjs"
+    "train-departures.mjs",
+    "train-gifts.mjs"
   ],
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": [
     "train-departures.mjs"
@@ -17014,7 +17096,8 @@
     "train-dashboard.js"
   ],
   "Practice only": [
-    "train-tour.mjs"
+    "train-tour.mjs",
+    "train-gifts.mjs"
   ],
   "Swap times": [
     "train-tour.mjs"
@@ -17116,7 +17199,8 @@
     "train-departures.mjs"
   ],
   "Continue": [
-    "train-departures.mjs"
+    "train-departures.mjs",
+    "train-gifts.mjs"
   ],
   "Discord": [
     "nova-bounty-review.js"
@@ -17235,6 +17319,248 @@
   ],
   "Full history on GitHub": [
     "portal-updates.html"
+  ],
+  "Draft saved.": [
+    "member-notices.mjs"
+  ],
+  "Member preview": [
+    "member-notices.mjs"
+  ],
+  "Publish announcement": [
+    "member-notices.mjs"
+  ],
+  "Return to draft": [
+    "member-notices.mjs"
+  ],
+  "Announcement published.": [
+    "member-notices.mjs"
+  ],
+  "Enter a title and message.": [
+    "member-notices.mjs"
+  ],
+  "Publish this announcement to signed-in members?": [
+    "member-notices.mjs"
+  ],
+  "Return to draft and hide this announcement from members?": [
+    "member-notices.mjs"
+  ],
+  "Expired": [
+    "member-notices.mjs"
+  ],
+  "Expires": [
+    "member-notices.mjs"
+  ],
+  "No expiry": [
+    "member-notices.mjs"
+  ],
+  "Set expiry": [
+    "member-notices.mjs"
+  ],
+  "Expiry date": [
+    "member-notices.mjs"
+  ],
+  "Choose a future date and time.": [
+    "member-notices.mjs"
+  ],
+  "Exactly 1600 × 900 pixels required. Maximum 5 MB.": [
+    "notice-image.mjs"
+  ],
+  "Choose a readable JPG, PNG or WebP image.": [
+    "notice-image.mjs"
+  ],
+  "Rewards": [
+    "member-notices.mjs"
+  ],
+  "Reminders": [
+    "member-notices.mjs"
+  ],
+  "Reorder": [
+    "member-notices.mjs"
+  ],
+  "Reorder announcements": [
+    "member-notices.mjs"
+  ],
+  "The first post is featured on Passport. Drag or use the arrows to change the order.": [
+    "member-notices.mjs"
+  ],
+  "Save order": [
+    "member-notices.mjs"
+  ],
+  "Announcement order saved.": [
+    "member-notices.mjs"
+  ],
+  "Order could not be confirmed. Review the published list before trying again.": [
+    "member-notices.mjs"
+  ],
+  "Attacks": [
+    "event-history.mjs"
+  ],
+  "Share": [
+    "event-history.mjs"
+  ],
+  "Total damage": [
+    "event-history.mjs"
+  ],
+  "Average damage": [
+    "event-history.mjs"
+  ],
+  "Best rank": [
+    "event-history.mjs"
+  ],
+  "Mail time": [
+    "event-history.mjs"
+  ],
+  "Select a player to see their history. Times are mail receipt times on the server.": [
+    "event-history.mjs"
+  ],
+  "Gift train": [
+    "train-dashboard.js",
+    "train-tour.mjs",
+    "train-gifts.mjs"
+  ],
+  "Gifted": [
+    "train-dashboard.js"
+  ],
+  "Gift from": [
+    "train-dashboard.js",
+    "train-gifts.mjs",
+    "train-history.js"
+  ],
+  "Edit gift": [
+    "train-dashboard.js",
+    "train-gifts.mjs"
+  ],
+  "Gifted conductor": [
+    "train-tour.mjs",
+    "train-gifts.mjs"
+  ],
+  "Remove gift": [
+    "train-gifts.mjs"
+  ],
+  "Passenger rides": [
+    "train-history.js",
+    "train-passenger-history.mjs"
+  ],
+  "Carriage": [
+    "train-history.js",
+    "train-passenger-history.mjs"
+  ],
+  "Passenger rides have no effect on train rules or rotations.": [
+    "train-history.js"
+  ],
+  "The original winner keeps the cooldown. The recipient’s cooldown stays unchanged.": [
+    "train-dashboard.js",
+    "train-gifts.mjs"
+  ],
+  "No new cooldown. The original member keeps the turn.": [
+    "train-gifts.mjs"
+  ],
+  "Only this train changes on the published schedule.": [
+    "train-gifts.mjs"
+  ],
+  "Choose Willow to conduct Sage’s train.": [
+    "train-gifts.mjs"
+  ],
+  "Select a published train and choose Gift train. Pick Willow to conduct for Sage. In a draft, use Apply to draft.": [
+    "train-tour.mjs"
+  ],
+  "Sage keeps the cooldown. Willow conducts. Use Edit gift to change or remove it, then Publish changes. Other trains stay the same.": [
+    "train-tour.mjs"
+  ],
+  "Passenger": [
+    "train-passenger-history.mjs",
+    "train-stats.mjs"
+  ],
+  "Passengers": [
+    "train-passenger-history.mjs"
+  ],
+  "All conductors": [
+    "train-passenger-history.mjs"
+  ],
+  "All VIPs": [
+    "train-passenger-history.mjs"
+  ],
+  "No VIP": [
+    "train-passenger-history.mjs"
+  ],
+  "All carriages": [
+    "train-passenger-history.mjs"
+  ],
+  "All trains": [
+    "train-passenger-history.mjs"
+  ],
+  "Stats": [
+    "train-dashboard.js",
+    "alliance-hub.html"
+  ],
+  "Last week": [
+    "train-stats.mjs"
+  ],
+  "Last month": [
+    "train-stats.mjs"
+  ],
+  "Last 3 months": [
+    "train-stats.mjs"
+  ],
+  "Last year": [
+    "train-stats.mjs"
+  ],
+  "Last 7 days": [
+    "train-stats.mjs"
+  ],
+  "Last 30 days": [
+    "train-stats.mjs"
+  ],
+  "Last 12 months": [
+    "train-stats.mjs"
+  ],
+  "Recorded rides": [
+    "train-stats.mjs"
+  ],
+  "Train stats": [
+    "train-stats.mjs"
+  ],
+  "Most first": [
+    "train-stats.mjs"
+  ],
+  "Fewest first": [
+    "train-stats.mjs"
+  ],
+  "Include zeros": [
+    "train-stats.mjs"
+  ],
+  "Available records": [
+    "train-stats.mjs"
+  ],
+  "Check the date range.": [
+    "train-stats.mjs"
+  ],
+  "No records in this period.": [
+    "train-stats.mjs"
+  ],
+  "Recorded trains only. The comparison group includes the current roster and everyone recorded in this period.": [
+    "train-stats.mjs"
+  ],
+  "Completed and historical assignments only. Attendance may be unconfirmed. Passenger records are separate.": [
+    "train-stats.mjs"
+  ],
+  "Players by count": [
+    "train-stats.mjs"
+  ],
+  "Most": [
+    "train-stats.mjs"
+  ],
+  "Fewest": [
+    "train-stats.mjs"
+  ],
+  "Select a bar to filter the list.": [
+    "train-stats.mjs"
+  ],
+  "Equal share": [
+    "train-stats.mjs"
+  ],
+  "The marker splits each train’s passenger seats evenly. Both the marker and ride rate exclude trains led by that player or ridden as VIP. We cannot see who applied or qualified, so differences do not prove favoritism.": [
+    "train-stats.mjs"
   ],
   "Publish lineup": [
     "passport-publish.mjs"

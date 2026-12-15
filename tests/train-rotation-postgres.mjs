@@ -296,6 +296,115 @@ try {
  console.log('PASS: Hold penalties use first qualifying daily score, current corrections and staff-only visibility.');
  const departureMigration=await fs.readFile(new URL('../supabase/migrations/20261214040000_train_departures.sql',import.meta.url),'utf8');
  await db.exec(departureMigration);await db.exec(departureMigration);
+ {
+ const giftMigration=await fs.readFile(new URL('../supabase/migrations/20261215080000_train_gifts.sql',import.meta.url),'utf8');
+ await db.exec(giftMigration);await db.exec(giftMigration);
+ const giftWeek='2100-08-02';
+ await saveTurns(giftWeek,[[0,'r4']],'train-publish');
+ const giftBase=await call('train-load',{week:giftWeek});
+ assert.equal(giftBase.giftsSupported,true);
+ const pendingGift=structuredClone(giftBase.published);
+ pendingGift.rows[4].reason='Private edit';
+ await call('train-save',{week:giftWeek,revision:1,draft:pendingGift});
+ const give=(recipientKey,opts={})=>call('train-publish',{week:giftWeek,revision:2,
+  gift:{day:0,slot:1,playerKey:'r4',recipientKey},...opts});
+ await assert.rejects(give('member',{revision:1}),/Another leader/);
+ await assert.rejects(give('member',{staffEmail:'other@test.invalid'}),/Access denied|leadership/);
+ await assert.rejects(give('member',{draft:pendingGift}),/published train/);
+ await assert.rejects(give('r4'),/different/);
+ await assert.rejects(give('gone'),/active/);
+ const given=await give('member');
+ assert.equal(given.revision,3);
+ assert.equal(given.published.rows[0].playerKey,'r4');
+ assert.equal(given.published.rows[0].giftPlayerKey,'member');
+ assert.equal(given.published.rows[0].giftName,'Member');
+ assert.equal(given.draft.rows[0].giftPlayerKey,'member');
+ assert.equal(given.draft.rows[4].reason,'Private edit');
+ assert.equal(given.published.rows[4].reason,'');
+ const memberView=(await call('member-trains')).find(t=>t.week===giftWeek);
+ assert.equal(memberView.rows[0].playerKey,'member');
+ assert.equal(memberView.rows[0].name,'Member');
+ assert.ok(memberView.rows[0].giftedByName);
+ assert(!JSON.stringify(memberView).includes('Private edit'));
+ assert.equal(given.history.find(r=>r.week===giftWeek&&r.day===0&&r.slot===1).playerKey,'r4');
+ assert.ok((await call('train-history',{playerKey:'member'})).some(h=>h.week===giftWeek&&h.giftPlayerKey==='member'));
+ await assert.rejects(saveTurns('2100-08-09',[[0,'r4']]),/cooldown/);
+ await saveTurns('2100-08-09',[[0,'member']],'train-publish');
+ await assert.rejects(saveTurns('2100-08-16',[[0,'member']]),/cooldown/);
+ const removed=await give('',{revision:3});
+ assert.equal(removed.published.rows[0].giftPlayerKey,undefined);
+ assert.equal(removed.published.rows[0].playerKey,'r4');
+ assert.equal(removed.draft.rows[4].reason,'Private edit');
+ const withGift=structuredClone(removed.draft);
+ Object.assign(withGift.rows[0],{giftPlayerKey:'member',giftName:'Spoof'});
+ const giftDraft=await call('train-save',{week:giftWeek,revision:4,draft:withGift});
+ assert.equal(giftDraft.draft.rows[0].giftName,'Member');
+ assert.equal((await call('member-trains')).find(t=>t.week===giftWeek).rows[0].playerKey,'r4');
+ await call('train-publish',{week:giftWeek,revision:5,draft:withGift});
+ assert.equal((await call('member-trains')).find(t=>t.week===giftWeek).rows[0].playerKey,'member');
+ const checkGift=(r,today)=>db.query("select nova_evidence_private.train_gift_row($1,null,'2100-08-02',$2,'{}')", [JSON.stringify(r),today]);
+ await assert.rejects(checkGift({...withGift.rows[0],status:'completed'},giftWeek),/scheduled train/);
+ await assert.rejects(checkGift({...withGift.rows[0],vipPlayerKey:'member'},giftWeek),/different/);
+ await assert.rejects(checkGift({...withGift.rows[0],slot:2,playerKey:'member',giftPlayerKey:'r4',vipPlayerKey:''},giftWeek),/Leadership/);
+ await assert.rejects(checkGift(withGift.rows[0],'2100-08-03'),/scheduled train/);
+ await checkGift({...withGift.rows[0],departureIndex:3},'2100-08-03');
+ console.log('PASS: train gift, owner cooldown, recipient eligibility, private draft, member view, audit-safe undo and attendance locks.');
+ }
+ {
+  const rideMigration=await fs.readFile(new URL('../supabase/migrations/20261215080100_train_passengers.sql',import.meta.url),'utf8');
+  await db.exec(rideMigration);await db.exec(rideMigration);
+  const prior=await call('train-load',{week:'2100-08-02'});
+  const seen=await call('member-trains');
+  await db.exec(`update transfer_private.portal_records set payload=payload||'{"sourceUid":"999111666"}' where key='member'`);
+  const trip={train_id:'9234567890123456789',owner_uid:'11',conductor:'Demo',vip_uid:'22',
+   sent_at:'2026-12-05T00:30:00Z',rider_count:1,riders:[['999111666',3]]};
+  const importTrip=async t=>(await db.query('select nova_evidence_private.import_passenger_trips($1::jsonb) n',[JSON.stringify([t])])).rows[0].n;
+  for(const uid of ['11','22',999111666])await assert.rejects(importTrip({...trip,riders:[[uid,3]]}),/passenger list/);
+  assert.equal(await importTrip(trip),1);assert.equal(await importTrip(trip),0);
+  await assert.rejects(importTrip({...trip,riders:[['999111666',1]]}),/Conflicting/);
+  const request={report:'passenger-rides',playerKey:'member'};
+  await assert.rejects(call('train-history',{...request,staffEmail:'other@test.invalid'}),/Access denied/);
+  assert.deepEqual((await call('train-history',request)).rides,[{date:'2026-12-04',time:'22:30',carriage:3,conductor:'Demo'}]);
+  assert.deepEqual((await call('train-history',{...request,playerKey:'other'})).rides,[]);
+  const manifestMigration=await fs.readFile(new URL('../supabase/migrations/20261215090000_train_passenger_history.sql',import.meta.url),'utf8');
+  const beforeHistory=await call('train-history',{playerKey:'member'});
+  const beforeLoad=await call('train-load',{week:'2100-08-02'});
+  await db.exec(manifestMigration);await db.exec(manifestMigration);
+  const manifest={report:'passenger-manifest'};
+  for(const staffEmail of ['other@test.invalid','revoked@test.invalid','unknown@test.invalid']){
+   await assert.rejects(call('train-history',{...manifest,staffEmail}),/Access denied/);
+  }
+  const trips=[{id:trip.train_id,date:'2026-12-04',time:'22:30',ownerUid:'11',ownerKey:null,ownerName:'Demo',conductor:'Demo',vipUid:'22',vipKey:null,vip:'22',
+   riders:[{uid:'999111666',name:'Member',key:'member',carriage:3}]}];
+  assert.deepEqual(await call('train-history',manifest),{trips});
+  assert.deepEqual(await call('train-load',{week:'2100-08-02'}),beforeLoad);
+  assert.deepEqual(await call('train-history',{playerKey:'member'}),beforeHistory);
+  assert.equal((await call('train-history',request)).rides.length,1);
+  const namesMigration=await fs.readFile(new URL('../supabase/migrations/20261215092000_train_passenger_names.sql',import.meta.url),'utf8');
+  await db.exec("create table nova_evidence_private.event_mail_rows(player_uid text, player_name text)");
+  await db.exec(namesMigration);await db.exec(namesMigration);
+  await db.exec('begin');
+  await db.exec(`insert into transfer_private.portal_records values
+   ('players','former','{"name":"Old","alliance":"Other","sourceUid":"999111666"}'),
+   ('players','vip-name','{"name":"Visitor","alliance":"Other","sourceUid":"22"}')`);
+  trips[0].vip='Visitor';trips[0].vipKey='vip-name';
+  assert.deepEqual(await call('train-history',{...manifest,staffEmail:'owner@test.invalid'}),{trips});
+  await db.exec(`update transfer_private.portal_records set payload=payload||'{"alliance":"NvSP"}' where key='former'`);
+  trips[0].riders[0].key=null;trips[0].riders[0].name='999111666';
+  assert.deepEqual(await call('train-history',manifest),{trips});
+  await db.exec("insert into nova_evidence_private.event_mail_rows values ('999111666','Guest'),('999111666','Guest')");
+  trips[0].riders[0].name='Guest';
+  assert.deepEqual(await call('train-history',manifest),{trips});
+  await db.exec("insert into nova_evidence_private.event_mail_rows values ('999111666','Different')");
+  trips[0].riders[0].name='999111666';
+  assert.deepEqual(await call('train-history',manifest),{trips});
+  await db.exec('rollback');
+  assert.deepEqual((await call('train-history',manifest)).trips[0].riders,[{uid:'999111666',key:'member',name:'Member',carriage:3}]);
+  assert.deepEqual((await call('train-load',{week:'2100-08-02'})).history,prior.history);
+  assert.deepEqual(await call('member-trains'),seen);
+  assert.equal((await db.query("select has_table_privilege('authenticated','nova_evidence_private.passenger_rides','select') a")).rows[0].a,false);
+  console.log('PASS: passengers are isolated from train assignments, schedule and rotation inputs.');
+ }
  const weekSwap='2100-05-03';
  await saveTurns(weekSwap,[[0,'r4'],[2,'member',2]],'train-publish');
  const beforeSwap=await call('train-load',{week:weekSwap});

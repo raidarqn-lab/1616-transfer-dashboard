@@ -45,3 +45,11 @@ html[data-hub-theme] body.hub-page .hub-theme-toggle:hover {background:var(--por
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}html[data-hub-theme] body.hub-page .hub-theme-track>span{transition:none}}
 html[data-hub-theme="light"]{--portal-over:#592500;--portal-over-surface:#ffba6b}
 html[data-hub-theme="dark"]{--portal-over:#ffd2a3;--portal-over-surface:#763600}
+
+/* Announcement artwork and high-contrast text on the illustrated masthead. */
+html[data-hub-theme] {
+ --portal-night:#082b37;--portal-stars:#fffdf5;--portal-sun:#ffcf81;
+ --portal-radial:#ffe9ae30;--portal-ray:#fff4cb0b;--portal-art-shadow:#06131d55;
+ --portal-art-general:#207d79;--portal-art-events:#ab5034;--portal-art-trains:#245e81;
+ --portal-art-rewards:#70426e;--portal-art-reminders:#715337;
+}

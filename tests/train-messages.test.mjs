@@ -57,3 +57,18 @@ test('conductor reminders use the assigned slot in server time',()=>{
  assert.match(buildTrainMessage(args),/00:00 server time .reset/);
  assert.match(buildTrainMessage({...args,slot:2}),/06:00 server time/);
 });
+
+test('gift changes messages and poster conductor without transferring the award',async()=>{
+ const {giftCandidates,setGift,conductorKey}=await import('../train-gifts.mjs');
+ const {buildTrainPromo}=await import('../train-promo-export.mjs');
+ const players=[{key:'a',name:'Sage'},{key:'b',name:'Willow'},{key:'c',name:'Sky'},{key:'d',name:'Oak',rank:'R4'}];
+ const row={playerKey:'a',day:0,slot:2,vipPlayerKey:'c',reason:'Chosen'};
+ assert.deepEqual(giftCandidates(row,players).map(p=>p.key),['b']);
+ setGift(row,players[1]);
+ assert.equal(row.playerKey,'a');assert.equal(conductorKey(row),'b');
+ const week='2026-12-14',rows=[row];
+ assert.match(buildTrainMessage({week,rows,players,kind:'conductor',day:0,slot:2}),/^Hi Willow[\s\S]*Gift from Sage[\s\S]*VIP: Sky/);
+ assert.match(buildTrainMessage({week,rows,players}),/Willow \(Gift from Sage\)/);
+ assert.equal(buildTrainPromo({week,players,published:{rows}}).days[0].rotation,'Willow');
+ setGift(row,null);assert.equal(conductorKey(row),'a');assert.equal(row.vipPlayerKey,'c');
+});

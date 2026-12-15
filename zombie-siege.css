@@ -24,3 +24,29 @@ body.hub-page .siege-scroll button {font:inherit;font-weight:650;text-align:star
  .siege-scroll :is(td,th):nth-child(3) {display:none}
  .siege-report summary small {display:block}
 }
+.event-history summary {display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.event-history summary::before {content:'+';font-weight:700}
+.event-history[open] summary::before {content:'−'}
+.event-history summary small {margin-inline-start:auto}
+.event-history .history-grid :is(td,th):nth-child(3) {display:table-cell}
+.event-history .history-grid td:last-child {color:var(--portal-text)}
+.event-history .history-grid :is(td,th) {white-space:nowrap}
+.event-history .history-grid :is(td,th):nth-child(2) {min-width:9em;white-space:normal;overflow-wrap:anywhere}
+.event-history .history-grid td button {width:100%;min-height:36px}
+.event-history .history-grid button small {display:inline-block;margin-inline-start:.5em;color:var(--portal-accent)}
+.history-grid .history-pass {color:var(--portal-success)}
+.history-grid .history-low {color:var(--portal-danger)}
+.history-detail:not(:empty) {border:1px solid var(--portal-accent);border-radius:12px;margin-block:12px;padding:12px;background:var(--portal-surface)}
+.history-title {display:flex;align-items:center;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.history-title strong {font-size:18px}
+.history-title small {margin-inline-end:auto}
+.event-history .history-grid {margin-block:12px;border:1px solid var(--portal-border);border-radius:10px}
+.event-history .history-grid tbody tr:hover {background:var(--portal-selected)}
+@media(max-width:560px){
+ .event-history .siege-filters :is(button,input,select) {flex-basis:44%}
+ .event-history .siege-filters select {flex-basis:100%}
+ .event-history .siege-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .event-history .siege-stats bdi {font-size:16px}
+ .event-history summary span {margin-inline-start:0}
+ .event-history summary small {width:100%}
+}
