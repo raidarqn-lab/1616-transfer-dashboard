@@ -36,19 +36,53 @@ function viewOf(item,now=Date.now()){
 }
 const audienceOf=item=>item.payload?.audience||'all';
 const priorityOf=item=>Object.hasOwn(priorityNames,item.payload?.priority)?item.payload.priority:'normal';
-const dateOf=item=>Date.parse(item.updatedAt||item.publishedAt||item.createdAt)||0;
+const dateOf=item=>Date.parse(item.payload?.announcementDisplayDate??(item.updatedAt||item.publishedAt||item.createdAt||item.startsAt))||0;
+
+// A saved sequence overrides urgency. Unranked posts follow in priority/date order.
+const rankOf=item=>Number.isSafeInteger(item.payload?.announcementOrder)&&item.payload.announcementOrder>0
+ ?item.payload.announcementOrder:Number.MAX_SAFE_INTEGER;
+const priorityWeight={normal:0,important:1,urgent:2};
+function comparePublished(a,b){
+ return rankOf(a)-rankOf(b)||priorityWeight[priorityOf(b)]-priorityWeight[priorityOf(a)]||
+  dateOf(b)-dateOf(a)||String(a.id).localeCompare(String(b.id),'en');
+}
+export function publishedOrder(items,now=Date.now()){
+ return items.filter(item=>item.kind==='announcement'&&viewOf(item,now)==='published'
+  && (!item.startsAt||Date.parse(item.startsAt)<=now)
+  && ['all','alliance'].includes(audienceOf(item))
+  && (audienceOf(item)!=='alliance'||!item.alliance||item.alliance.toLowerCase()==='nvsp'))
+  .sort(comparePublished);
+}
+export function orderChanges(rows){
+ return rows.flatMap((item,i)=>{
+  if(rankOf(item)===i+1)return [];
+  // The content service updates updatedAt on every save. Keep the displayed
+  // timestamp stable on reorders and drop the override on the next real edit.
+  const payload={...item.payload,announcementOrder:i+1,
+   announcementDisplayDate:item.payload?.announcementDisplayDate??item.updatedAt??item.publishedAt??item.createdAt??item.startsAt??''};
+  if(payload.imagePath)payload.imageUrl='';
+  return [{action:'hub-content-save',kind:'announcement',id:item.id,revision:item.revision,
+   alliance:item.alliance||'NvSP',status:'published',title:item.title,body:item.body||'',
+   startsAt:item.startsAt||'',endsAt:item.endsAt||'',payload}];
+ });
+}
 
 export function noticeList(items,view,query='',now=Date.now()){
  const match=query.trim().toLowerCase();
  return items.filter(item=>item.kind==='announcement' && (view==='active'?['published','draft'].includes(viewOf(item,now)):viewOf(item,now)===view)
   && (!match || [item.title,item.body].some(s=>s?.toLowerCase().includes(match))))
-  .sort((a,b)=>dateOf(b)-dateOf(a));
+  .sort((a,b)=>{
+   if(view==='active'&&a.status!==b.status)return a.status==='published'?-1:1;
+   return view==='published'||view==='active'&&a.status==='published'?comparePublished(a,b):dateOf(b)-dateOf(a);
+  });
 }
 
 export function noticeRequest(item,values,status){
  const endsAt=values.endsAt??expiryOf(item);
  const payload={...item?.payload,announcementCategory:noticeCategory(values.category??item?.payload?.announcementCategory),priority:values.priority,audience:values.audience,
   imagePath:values.imagePath||'',imageUrl:values.imagePath?'':values.imageUrl.trim(),imageAlt:values.imageAlt.trim()};
+ delete payload.announcementDisplayDate;
+ if(status!=='published'||item?.status!=='published')delete payload.announcementOrder;
  if(endsAt)payload.announcementExpiresAt=endsAt;
  else delete payload.announcementExpiresAt;
  return {action:'hub-content-save',kind:'announcement',id:item?.id||'',revision:Number(item?.revision||0),
@@ -57,6 +91,7 @@ export function noticeRequest(item,values,status){
 }
 export function moveRequest(item,action){
  const payload={...item.payload};
+ delete payload.announcementOrder;delete payload.announcementDisplayDate;
  if(action==='delete')payload.announcementDeletedAt=new Date().toISOString();
  else delete payload.announcementDeletedAt;
  if(payload.imagePath)payload.imageUrl='';
@@ -79,6 +114,12 @@ function authored(tag,text){
 function badge(cls,text){return el('span','notice-chip '+cls,text);}
 
 const icons={
+ order:'M4 6h9M4 12h6M4 18h9M15 9l3-3 3 3m0 6-3 3-3-3M18 6v12',
+ grip:'M9 5h.1M9 12h.1M9 19h.1M15 5h.1M15 12h.1M15 19h.1',
+ up:'M5 12l7-7 7 7m-7-7v14',down:'M5 12l7 7 7-7m-7 7V5',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6',
+ view:'M2 12Q12-4 22 12 12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ send:'M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z',
  edit:'M14 5l5 5M4 20l5-1L21 7l-5-5L4 14z',
  archive:'M3 4h18v5H3zM5 9v11h14V9M10 13h4',
  delete:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
@@ -115,7 +156,11 @@ export function setupMemberNotices({call,upload,invalidate}){
  categoryFilter.setAttribute('aria-label','Category');
  categoryFilter.append(new Option('All categories',''));
  for(const [id,name] of Object.entries(categories))categoryFilter.add(new Option(name,id));
- search.before(categoryFilter);categoryFilter.onchange=paint;
+ search.parentElement.prepend(icon('search'));
+ reload.append(icon('restore'));
+ const sort=button('Reorder',arrange);
+ sort.className='notice-reorder';sort.prepend(icon('order'));sort.disabled=true;
+ reload.before(categoryFilter,sort);categoryFilter.onchange=paint;
  for(const [key,label] of Object.entries({active:'Active',published:'Published',draft:'Drafts',expired:'Expired',archived:'Archived',trash:'Trash'})){
   const control=button(label,()=>{view=key;paint();});
   control.dataset.view=key;control.append(el('span','notice-number'));tabs.append(control);
@@ -123,6 +168,7 @@ export function setupMemberNotices({call,upload,invalidate}){
  function paint(){
   clearTimeout(expiryTimer);
   const now=Date.now();
+  sort.disabled=publishedOrder(items,now).length<2;
   const next=items.reduce((min,item)=>{
    const at=Date.parse(expiryOf(item));
    return item.status==='published'&&at>now?Math.min(min,at):min;
@@ -136,22 +182,28 @@ export function setupMemberNotices({call,upload,invalidate}){
   }
   const rows=noticeList(filtered,view,search.value,now);
   list.replaceChildren();
-  if(!rows.length)list.append(el('p','notice-empty',search.value?'No matching announcements':'No announcements in this view.'));
+  if(!rows.length){
+   const empty=el('div','notice-empty'),filtered=search.value||categoryFilter.value;
+   empty.append(icon(filtered?'search':'general'),el('strong','',filtered?'No matching announcements':'No announcements in this view.'));
+   if(filtered)empty.append(button('Clear filters',()=>{search.value='';categoryFilter.value='';paint();search.focus();}));
+   list.append(empty);
+  }
   for(const item of rows){
    const card=el('article','notice-item'),copy=el('div','notice-info'),meta=el('div','notice-meta');
    const state=viewOf(item,now),priority=priorityOf(item);
    const category=noticeCategory(item.payload?.announcementCategory);
+   card.dataset.topic=category;
    meta.append(categoryBadge(category),badge(state,states[state]));
    if(priority!=='normal')meta.append(badge(priority,priorityNames[priority]));
-   meta.append(el('span','',audienceOf(item)==='r4'?'R4 leadership':audienceOf(item)==='alliance'?'NvSP':'All Sapphire members'));
+   const byline=el('div','notice-byline');
+   byline.append(el('span','',audienceOf(item)==='r4'?'R4 leadership':audienceOf(item)==='alliance'?'NvSP':'All Sapphire members'));
    if(dateOf(item)){
     const date=el('time','',new Intl.DateTimeFormat(document.documentElement.lang||'en',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}).format(dateOf(item))+' UTC');
-    date.dateTime=new Date(dateOf(item)).toISOString();meta.append(date);
+    date.dateTime=new Date(dateOf(item)).toISOString();byline.append(date);
    }
-   copy.append(meta,authored('h2',item.title),authored('p',item.body));
+   copy.append(meta,authored('h2',item.title),authored('p',item.body),byline);
    if(Number.isFinite(Date.parse(expiryOf(item))))copy.append(deadline(expiryOf(item)));
-   const art=el('div','notice-art');
-   art.append(icon(category));
+   const art=el('div','bulletin-art');
    if(/^https:\/\//i.test(item.payload?.imageUrl)){
     const image=el('img','');
     image.loading='lazy';image.alt='';image.referrerPolicy='no-referrer';
@@ -161,6 +213,9 @@ export function setupMemberNotices({call,upload,invalidate}){
    const actions=el('div','notice-actions');
    function action(key,label,handler){
     const b=button(label,handler);b.prepend(icon(key));b.dataset.action=key;
+    if(key==='delete'||key==='archive'){
+     b.title=label;b.setAttribute('aria-label',label);b.replaceChildren(icon(key));
+    }
     actions.append(b);
    }
    if(['draft','published','expired'].includes(state)){
@@ -203,6 +258,92 @@ export function setupMemberNotices({call,upload,invalidate}){
   }catch(error){report(error.message,true);}
   finally{busy=false;list.inert=false;}
  }
+ function arrange(){
+  if(busy||loading)return;
+  const rows=publishedOrder(items);
+  if(rows.length<2){paint();return;}
+  const original=rows.slice();
+  const panel=el('dialog','notice-sort');
+  panel.setAttribute('aria-labelledby','sort-title');
+  const title=el('h2','','Reorder announcements');title.id='sort-title';
+  const help=el('p','','The first post is featured on Passport. Drag or use the arrows to change the order.');
+  const stack=el('ol','sort-items'),bar=el('div','notice-actions');
+  const status=el('div','sort-status');status.setAttribute('role','status');
+  const cancel=button('Cancel',()=>panel.close()),apply=button('Save order',commit);
+  apply.className='primary';apply.disabled=true;bar.append(cancel,apply);
+  let dragged=null;
+  function move(from,to,focus){
+   if(busy||from===to||to<0||to>=rows.length)return;
+   const [item]=rows.splice(from,1);rows.splice(to,0,item);
+   draw();
+   const row=stack.children[to];
+   if(focus){
+    const next=row.querySelector('[data-step="'+focus+'"]');
+    (next.disabled?row.querySelector('button:enabled'):next).focus({preventScroll:true});
+   }
+   row.scrollIntoView({block:'nearest'});
+   status.textContent=(to+1)+' / '+rows.length+' · '+item.title;
+   status.translate=false;
+  }
+  function draw(){
+   stack.replaceChildren();
+   apply.disabled=original.every((item,i)=>rows[i]===item);
+   rows.forEach((item,i)=>{
+    const row=el('li','sort-item');
+    row.draggable=true;
+    row.dataset.topic=noticeCategory(item.payload?.announcementCategory);
+    const text=el('div','');
+    text.append(categoryBadge(row.dataset.topic),authored('strong',item.title));
+    row.append(icon('grip'),el('span','sort-index',String(i+1)),text);
+    for(const step of [-1,1]){
+     const label=step===-1?'Move up':'Move down';
+     const b=button('',()=>move(i,i+step,step));
+     b.dataset.step=step;b.title=label;b.setAttribute('aria-label',label);
+     b.append(icon(step===-1?'up':'down'));b.disabled=!rows[i+step];
+     row.append(b);
+    }
+    row.ondragstart=e=>{
+     dragged=i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(i));
+    };
+    row.ondragover=e=>{
+     if(dragged===null||dragged===i)return;
+     e.preventDefault();row.dataset.drop=dragged<i?'after':'before';
+    };
+    row.ondragleave=e=>{if(!row.contains(e.relatedTarget))delete row.dataset.drop;};
+    row.ondrop=e=>{
+     e.preventDefault();
+     if(dragged!==null)move(dragged,i);
+     dragged=null;
+    };
+    row.ondragend=()=>{dragged=null;for(const node of stack.children)delete node.dataset.drop;};
+    stack.append(row);
+   });
+  }
+  async function commit(){
+   if(busy||loading)return;
+   busy=true;stack.inert=true;cancel.disabled=apply.disabled=true;
+   status.translate=true;status.textContent='Saving…';
+   const sameSequence=(a,b)=>a.length===b.length&&a.every((n,i)=>n.id===b[i].id&&n.revision===b[i].revision);
+   try{
+    // The hub supports revision-checked writes per post. Check the list first,
+    // then re-read it even after an interrupted save so partial writes are visible.
+    const current=await call({action:'hub-content-list'});
+    if(!sameSequence(original,publishedOrder(current)))throw Error();
+    for(const request of orderChanges(rows))await save(request);
+    view='published';search.value='';categoryFilter.value='';
+    await refresh();
+    const after=publishedOrder(items);
+    if(rows.length!==after.length||rows.some((row,i)=>row.id!==after[i].id||rankOf(after[i])!==i+1))throw Error();
+    report('Announcement order saved.');
+   }catch{
+    await refresh();
+    report('Order could not be confirmed. Review the published list before trying again.',true);
+   }finally{busy=false;panel.close();}
+  }
+  panel.oncancel=e=>{if(busy)e.preventDefault();};
+  panel.onclose=()=>panel.remove();
+  panel.append(title,help,stack,status,bar);root.append(panel);draw();panel.showModal();
+ }
  function compose(item){
   if(busy||loading)return;
   const dialog=el('dialog','notice-composer');
@@ -211,13 +352,16 @@ export function setupMemberNotices({call,upload,invalidate}){
     <div class="compose-heading"><span class="notice-mark"></span><h2 id="notice-heading"></h2><button type="button" data-close aria-label="Close">×</button></div>
     <div class="compose-work">
      <fieldset>
+      <div class="notice-category-field">
+       <span id="notice-category-label">Category</span>
+       <div class="notice-topics" role="radiogroup" aria-labelledby="notice-category-label"></div>
+      </div>
       <label><span>Title</span><input required name="title" maxlength="120" autofocus dir="auto"></label>
+      <label><span class="message-label"><span>Message</span><small dir="ltr" data-length></small></span><textarea name="body" required maxlength="4000" rows="5" dir="auto"></textarea></label>
       <div class="notice-options">
-       <label><span>Category</span><select name="category"></select></label>
        <label><span>Priority</span><select name="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="urgent">Urgent</option></select></label>
        <label><span>Audience</span><select name="audience"><option value="all">All Sapphire members</option><option value="alliance">NvSP</option></select></label>
       </div>
-      <label><span class="message-label"><span>Message</span><small dir="ltr" data-length></small></span><textarea name="body" required maxlength="4000" rows="5" dir="auto"></textarea></label>
       <div class="notice-expiry">
        <label><span>Expires</span><select name="expiryMode"><option value="never">No expiry</option><option value="custom">Set expiry</option></select></label>
        <div data-expiry hidden>
@@ -243,7 +387,7 @@ export function setupMemberNotices({call,upload,invalidate}){
       </div>
      </fieldset>
      <div class="notice-preview"><strong>Member preview</strong>
-      <article><img alt="" hidden referrerpolicy="no-referrer"><div class="notice-preview-copy"><div class="notice-meta"></div><h3 translate="no" dir="auto"></h3><p translate="no" dir="auto"></p><div data-preview-time></div></div></article>
+      <article><div class="bulletin-art"><img alt="" hidden referrerpolicy="no-referrer"></div><div class="notice-preview-copy"><div class="notice-meta"></div><h3 translate="no" dir="auto"></h3><p translate="no" dir="auto"></p><div data-preview-time></div></div></article>
      </div>
     </div>
     <div class="compose-bar"><div role="status" data-result></div><div class="notice-actions">
@@ -259,7 +403,12 @@ export function setupMemberNotices({call,upload,invalidate}){
   const published=item?.status==='published';
   const payload=item?.payload||{};
   let dirty=false,saving=false;
-  for(const [id,label] of Object.entries(categories))fields.category.add(new Option(label,id));
+  for(const [id,name] of Object.entries(categories)){
+   const choice=el('label',''),radio=el('input','');
+   radio.type='radio';radio.name='category';radio.value=id;choice.dataset.topic=id;
+   choice.append(radio,icon(id),el('span','',name));find('.notice-topics').append(choice);
+  }
+  find('.notice-preview strong').prepend(icon('view'));
   fields.category.value=noticeCategory(payload.announcementCategory);
   find('.notice-file-icon').append(icon('picture'));
   find('#notice-size').textContent=imageRule;
@@ -279,6 +428,7 @@ export function setupMemberNotices({call,upload,invalidate}){
   }
   find('h2').textContent=item?'Edit announcement':'New announcement';
   find('[value=published]').textContent=published?'Publish changes':'Publish announcement';
+  find('[value=published]').prepend(icon('send'));
   if(published)find('[value=draft]').textContent='Return to draft';
   fields.title.value=item?.title||'';fields.body.value=item?.body||'';
   fields.priority.value=priorityOf(item||{});
@@ -289,15 +439,20 @@ export function setupMemberNotices({call,upload,invalidate}){
   }
   fields.audience.value=payload.audience||'all';
   function preview(){
-   find('h3').textContent=fields.title.value.trim()||'…';
-   find('.notice-preview p').textContent=fields.body.value||'…';
+   find('h3').textContent=fields.title.value.trim()||'Title';
+   find('.notice-preview p').textContent=fields.body.value||'Message';
    find('[data-length]').textContent=fields.body.value.length+' / 4000';
    const p=fields.priority.value;
    const category=fields.category.value;
-   find('.notice-mark').replaceChildren(icon(category));
+   const card=find('.notice-preview article');
+   card.classList.toggle('empty-title',!fields.title.value.trim());
+   card.classList.toggle('empty-body',!fields.body.value.trim());
+   if(dialog.dataset.topic!==category){
+    dialog.dataset.topic=category;find('.notice-mark').replaceChildren(icon(category));
+   }
    meta.replaceChildren(categoryBadge(category));
    if(p!=='normal')meta.append(badge(p,priorityNames[p]));
-   meta.append(el('span','',fields.audience.value==='r4'?'R4 leadership':'NvSP'));
+   meta.append(el('span','',fields.audience.value==='r4'?'R4 leadership':fields.audience.value==='all'?'All Sapphire members':'NvSP'));
    img.alt=fields.imageAlt.value;
    const enabled=fields.expiryMode.value==='custom';
    find('[data-expiry]').hidden=!enabled;

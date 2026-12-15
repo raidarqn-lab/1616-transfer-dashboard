@@ -17289,5 +17289,23 @@
   ],
   "Reminders": [
     "member-notices.mjs"
+  ],
+  "Reorder": [
+    "member-notices.mjs"
+  ],
+  "Reorder announcements": [
+    "member-notices.mjs"
+  ],
+  "The first post is featured on Passport. Drag or use the arrows to change the order.": [
+    "member-notices.mjs"
+  ],
+  "Save order": [
+    "member-notices.mjs"
+  ],
+  "Announcement order saved.": [
+    "member-notices.mjs"
+  ],
+  "Order could not be confirmed. Review the published list before trying again.": [
+    "member-notices.mjs"
   ]
 }

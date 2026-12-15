@@ -63,3 +63,25 @@ test('categories persist through edits and recovery independently of priority',(
   assert.equal(moveRequest(saved,'archive').payload.announcementCategory,category);
  }
 });
+
+import {publishedOrder,orderChanges} from '../member-notices.mjs';
+test('reorder only member-visible posts, preserving text, dates, revisions and image privacy',()=>{
+ const at=Date.parse('2026-12-14T20:00Z');
+ const urgent={...row,id:'urgent',updatedAt:'2026-12-13',payload:{priority:'urgent'}};
+ const other={...row,id:'other',updatedAt:'2026-12-14',endsAt:'2026-12-15'};
+ const hidden=[{status:'draft'},{status:'archived'},{endsAt:'2026-12-14'},{startsAt:'2026-12-15'},
+  {payload:{audience:'r4'}},{payload:{announcementDeletedAt:'today'}},{alliance:'elsewhere',payload:{audience:'alliance'}}];
+ const visible=publishedOrder([other,...hidden.map(r=>({...row,...r})),urgent],at);
+ assert.deepEqual(visible,[urgent,other]);
+ const changes=orderChanges(visible.reverse());
+ assert.deepEqual(changes.map(r=>r.payload.announcementOrder),[1,2]);
+ assert.deepEqual(changes.map(r=>r.id),['other','urgent']);
+ assert.equal(changes[0].revision,3);assert.equal(changes[0].payload.custom,true);
+ assert.equal(changes[0].payload.imageUrl,'');assert.equal(changes[0].body,other.body);
+ assert.equal(changes[0].endsAt,other.endsAt);assert.equal(changes[0].payload.announcementDisplayDate,other.updatedAt);
+ assert.deepEqual(orderChanges(changes),[]);
+ assert.deepEqual(publishedOrder(changes.slice().reverse(),at),changes);
+ assert.equal(noticeRequest(changes[0],values,'published').payload.announcementOrder,1);
+ assert.equal(noticeRequest(changes[0],values,'draft').payload.announcementOrder,undefined);
+ assert.equal(moveRequest(changes[1],'archive').payload.announcementOrder,undefined);
+});

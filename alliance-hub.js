@@ -61,7 +61,7 @@ function deferSection(view,source,initialize){
 }
 const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
 let refreshNotices;
-deferSection('announcements','./member-notices.mjs?v=1',module=>{
+deferSection('announcements','./member-notices.mjs?v=board-1',module=>{
  refreshNotices=module.setupMemberNotices({call:hubCall,upload:uploadAnnouncementImage,invalidate:()=>contentCache.clear()});
 });
 deferSection('recruitment','./recruitment-waitlist.mjs?v=privacy-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));

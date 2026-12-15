@@ -5337,5 +5337,11 @@
   "Exactly 1600 × 900 pixels required. Maximum 5 MB.": "الأبعاد المطلوبة هي 1600 × 900 بكسل بالضبط. الحد الأقصى 5 ميغابايت.",
   "Choose a readable JPG, PNG or WebP image.": "اختر صورة صالحة بصيغة JPG أو PNG أو WebP.",
   "Rewards": "المكافآت",
-  "Reminders": "تذكيرات"
+  "Reminders": "تذكيرات",
+  "Reorder": "ترتيب",
+  "Reorder announcements": "ترتيب الإعلانات",
+  "The first post is featured on Passport. Drag or use the arrows to change the order.": "يظهر المنشور الأول في مقدمة الجواز. اسحب أو استخدم الأسهم لتغيير الترتيب.",
+  "Save order": "حفظ الترتيب",
+  "Announcement order saved.": "تم حفظ ترتيب الإعلانات.",
+  "Order could not be confirmed. Review the published list before trying again.": "تعذر تأكيد الترتيب. راجع القائمة المنشورة قبل المحاولة مجددًا."
 }

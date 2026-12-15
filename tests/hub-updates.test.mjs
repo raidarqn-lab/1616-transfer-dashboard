@@ -118,7 +118,7 @@ test('an exact last page has no empty Next page and a failed fetch retries the s
 
 test('the Hub footer only links to history, which loads on its own page',()=>{
  const hub=readFileSync(new URL('../alliance-hub.html',import.meta.url),'utf8');
- assert.match(hub,/<footer>[\s\S]*?href="\.\/portal-updates\.html"[\s\S]*?Portal updates[\s\S]*?<\/footer>\s*<small class="project-credit"/);
+ assert.match(hub,/<footer[^>]*>[\s\S]*?href="\.\/portal-updates\.html"[\s\S]*?Portal updates[\s\S]*?Private leadership workspace[\s\S]*?<small class="project-credit"[^>]*>[^<]+<\/small>\s*<\/footer>/);
  assert.doesNotMatch(hub,/id="hub-updates"|hub-updates\.(mjs|css)|data-more/);
  const page=readFileSync(new URL('../portal-updates.html',import.meta.url),'utf8');
  assert.match(page,/href="\.\/alliance-hub\.html"/);
