@@ -5306,5 +5306,9 @@
   "Excluded from this VS week": "已从本周 VS 名单中移除",
   "Players who left NvSP by Monday are excluded from this VS week if they have no points and have not returned.": "周一或之前离开 NvSP 的玩家，如果本周没有得分且尚未回归，将从本周 VS 名单中移除。",
   "⟦0⟧ alliance move recorded.": "已记录 ⟦0⟧ 次联盟变动。",
-  "⟦0⟧ alliance moves recorded.": "已记录 ⟦0⟧ 次联盟变动。"
+  "⟦0⟧ alliance moves recorded.": "已记录 ⟦0⟧ 次联盟变动。",
+  "Portal updates": "门户更新",
+  "Published versions, newest first. Times are in UTC.": "已发布的版本按从新到旧排列。时间均为 UTC。",
+  "Could not load the latest versions.": "无法加载最新版本。",
+  "Full history on GitHub": "在 GitHub 上查看完整记录"
 }

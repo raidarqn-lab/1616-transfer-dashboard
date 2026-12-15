@@ -5315,5 +5315,9 @@
   "Excluded from this VS week": "이번 주 VS 명단에서 제외됨",
   "Players who left NvSP by Monday are excluded from this VS week if they have no points and have not returned.": "월요일 또는 그 전에 NvSP를 떠난 플레이어가 이번 주에 점수를 얻지 않았고 복귀하지 않았다면 이번 주 VS 명단에서 제외됩니다.",
   "⟦0⟧ alliance move recorded.": "연맹 이동 ⟦0⟧건이 기록되었습니다.",
-  "⟦0⟧ alliance moves recorded.": "연맹 이동 ⟦0⟧건이 기록되었습니다."
+  "⟦0⟧ alliance moves recorded.": "연맹 이동 ⟦0⟧건이 기록되었습니다.",
+  "Portal updates": "포털 업데이트",
+  "Published versions, newest first. Times are in UTC.": "배포된 버전을 최신순으로 표시합니다. 시간은 UTC 기준입니다.",
+  "Could not load the latest versions.": "최신 버전을 불러올 수 없습니다.",
+  "Full history on GitHub": "GitHub에서 전체 기록 보기"
 }

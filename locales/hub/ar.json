@@ -5315,5 +5315,9 @@
   "Excluded from this VS week": "مستبعد من قائمة VS لهذا الأسبوع",
   "Players who left NvSP by Monday are excluded from this VS week if they have no points and have not returned.": "يُستبعد من قائمة VS لهذا الأسبوع كل من غادر NvSP يوم الاثنين أو قبله ولم يسجّل أي نقاط هذا الأسبوع ولم يعد إلى التحالف.",
   "⟦0⟧ alliance move recorded.": "عدد تغييرات التحالف المسجلة ⟦0⟧.",
-  "⟦0⟧ alliance moves recorded.": "عدد تغييرات التحالف المسجلة ⟦0⟧."
+  "⟦0⟧ alliance moves recorded.": "عدد تغييرات التحالف المسجلة ⟦0⟧.",
+  "Portal updates": "تحديثات البوابة",
+  "Published versions, newest first. Times are in UTC.": "الإصدارات المنشورة من الأحدث إلى الأقدم. الأوقات بالتوقيت العالمي المنسق (UTC).",
+  "Could not load the latest versions.": "تعذر تحميل أحدث الإصدارات.",
+  "Full history on GitHub": "السجل الكامل على GitHub"
 }
