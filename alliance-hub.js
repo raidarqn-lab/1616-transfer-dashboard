@@ -266,11 +266,13 @@ async function show(view,options={}){
   return detail.ready;
  }
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));
- if(view==='admin'){loadStaff();window.dispatchEvent(new Event('nova-initiatives-open'));}
+ if(view==='admin'){const target=new URLSearchParams(location.search).get('adminTab');
+  if(!options.tab&&['portal-reminders','game-reminders'].includes(target))$('admin-tab-'+target)?.click();
+  loadStaff();window.dispatchEvent(new Event('nova-initiatives-open'));}
  const reports=$('siege-results');
  reports.replaceChildren();
  if(view==='events'){
-  void Promise.all([import('./event-history.mjs?v=standings-1'),loadSectionStyles(document,'events')]).then(([module])=>{
+  void Promise.all([import('./event-history.mjs?v=art-2'),loadSectionStyles(document,'events')]).then(([module])=>{
    if(request!==viewRequest)return;
    module.mountEventHistory(reports,hubCall,async member=>{
     if(await ensureExisting('records','events')&&request===viewRequest)
@@ -428,9 +430,19 @@ window.addEventListener('nova-admin-name-changed',async()=>{const identity=await
 function organizeAdmin(){
  const root=document.querySelector('[data-section="admin"]'),layout=root.querySelector('.hub-admin-layout'),cards=[...layout.children];
  const tabs=document.createElement('div');tabs.className='admin-category-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Administration categories');
- const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['initiatives','Player Initiatives','Hard-save orders and season departure plans']];
+ const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['initiatives','Player Initiatives','Hard-save orders and season departure plans'],['portal-reminders','Portal Reminders','Manage private Sapphire Home alerts'],['game-reminders','In-Game Reminders','Prepare individual messages for Last War']];
  const panels=configs.map(([key,label,description])=>{const panel=document.createElement('section');panel.id='admin-category-'+key;panel.className='admin-category-panel';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','admin-tab-'+key);const intro=document.createElement('p');intro.className='admin-category-description';intro.textContent=description;panel.append(intro);const button=document.createElement('button');button.id='admin-tab-'+key;button.type='button';button.textContent=label;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);button.onclick=()=>select(key);tabs.append(button);return panel;});
- const select=key=>{sidebar.tabChanged('admin',key);setStatus('');configs.forEach(([id],i)=>{const active=id===key;panels[i].hidden=!active;tabs.children[i].setAttribute('aria-selected',String(active));tabs.children[i].tabIndex=active?0:-1;});};
+ const select=key=>{
+  if(key==='portal-reminders'||key==='game-reminders'){
+   const panel=panels[configs.findIndex(([id])=>id===key)];
+   let host=panel.querySelector('.reminder-host');
+   if(!host||host.dataset.stale){
+    host?.remove();host=document.createElement('div');host.className='reminder-host';panel.append(host);
+    import('./portal-reminders.mjs?v=1').then(m=>m.mountReminders(host,key==='game-reminders',hubCall))
+     .catch(()=>{host.textContent='Unable to load reminder settings.';host.dataset.stale='true'});
+   }
+  }
+  sidebar.tabChanged('admin',key);setStatus('');configs.forEach(([id],i)=>{const active=id===key;panels[i].hidden=!active;tabs.children[i].setAttribute('aria-selected',String(active));tabs.children[i].tabIndex=active?0:-1;});};
  tabs.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let i=[...tabs.children].indexOf(document.activeElement);i=e.key==='Home'?0:e.key==='End'?configs.length-1:(i+(e.key==='ArrowRight'?1:configs.length-1))%configs.length;select(configs[i][0]);tabs.children[i].focus();};
  const memberGrid=document.createElement('div');memberGrid.className='admin-member-grid';
  cards[3].querySelector('h2').textContent='Find a member';cards[3].querySelector('p').textContent='Search an existing account, then select it to manage the username or recovery options.';

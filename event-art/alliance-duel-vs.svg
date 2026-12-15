@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 256 256" stroke-linejoin="round">
+  <title>Alliance Duel · VS — 1616 Classic</title>
+  <defs>
+    <!-- Bevan, drawn as outlines so downloads render without installed fonts. -->
+    <g id="letters" transform="translate(128 125) scale(.96 .98) skewX(-6) translate(-128 -125)">
+      <path transform="translate(32 79)" d="M31.58 93.28 L8.50 20.21 L0.00 20.21 L0.00 0.00 L52.68 0.00 L52.68 20.21 L43.01 20.21 L57.95 72.54 L72.89 20.21 L63.22 20.21 L63.22 0.00 L102.19 0.00 L102.19 20.21 L93.69 20.21 L70.66 93.28 Z"/>
+      <path transform="translate(137 77)" d="M49.39 96.80 Q38.26 96.80 31.00 93.84 Q23.73 90.88 19.39 85.90 L16.41 95.10 L0.29 95.10 L0.29 63.69 L22.15 63.69 Q23.26 70.49 28.95 74.85 Q34.63 79.22 43.30 79.22 Q48.05 79.22 50.62 77.31 Q53.20 75.41 53.20 72.07 Q53.20 68.44 50.33 66.56 Q47.46 64.69 42.71 63.63 Q37.97 62.58 32.29 61.58 Q26.60 60.59 20.92 58.83 Q15.23 57.07 10.49 53.67 Q5.74 50.27 2.87 44.44 Q0.00 38.61 0.00 29.47 Q0.00 20.62 4.25 14.00 Q8.50 7.38 16.46 3.69 Q24.43 0.00 35.57 0.00 Q45.53 0.00 52.21 2.87 Q58.89 5.74 63.11 11.02 L66.09 1.82 L82.21 1.82 L82.21 32.05 L59.88 32.05 Q58.18 25.08 53.12 21.33 Q48.05 17.58 41.37 17.58 Q36.62 17.58 33.81 19.37 Q31.00 21.15 31.00 24.61 Q31.00 27.83 33.87 29.53 Q36.74 31.23 41.48 32.29 Q46.23 33.34 51.91 34.45 Q57.60 35.57 63.28 37.50 Q68.96 39.43 73.71 42.92 Q78.46 46.41 81.33 52.21 Q84.20 58.01 84.20 66.91 Q84.20 80.86 74.94 88.83 Q65.68 96.80 49.39 96.80 Z"/>
+    </g>
+    <g id="star">
+      <path d="M128 31 134 44 149 46 138 56 141 71 128 64 115 71 118 56 107 46 122 44Z"/>
+      <path d="M128 31V52L122 44ZM149 46 128 52 134 44ZM141 71 128 52 138 56ZM115 71 128 52 128 64ZM107 46 128 52 118 56Z" fill="#fff6cc" stroke="none"/>
+    </g>
+    <path id="knurl" d="M126 9 124 17M132 9 130 17" stroke="#945016" stroke-width="1.6"/>
+    <path id="wings" d="M70 59Q83 49 101 46L106 51Q90 52 70 59ZM65 69Q87 57 110 56L109 62Q86 62 65 69Z"/>
+    <g id="crown">
+      <use href="#star" /><use href="#wings" /><use href="#wings" transform="translate(256 0) scale(-1 1)"/>
+    </g>
+    <linearGradient id="metal" x2="0.38" y2="1"><stop offset="0%" stop-color="#fff6cc"/><stop offset="14%" stop-color="#edaa2c"/><stop offset="29%" stop-color="#fff6cc"/><stop offset="43%" stop-color="#edaa2c"/><stop offset="57%" stop-color="#945016"/><stop offset="71%" stop-color="#edaa2c"/><stop offset="86%" stop-color="#fff6cc"/><stop offset="100%" stop-color="#945016"/></linearGradient>
+    <linearGradient id="face" x2="0.12" y2="1"><stop offset="0%" stop-color="#fff8e8"/><stop offset="50%" stop-color="#fff8e8"/><stop offset="100%" stop-color="#ffc85a"/></linearGradient>
+    <linearGradient id="field" x2="0" y2="1"><stop offset="0%" stop-color="#042e34"/><stop offset="33%" stop-color="#118080"/><stop offset="67%" stop-color="#07565b"/><stop offset="100%" stop-color="#042e34"/></linearGradient>
+
+    <path id="ray" d="M128 128 119 26H132Z" fill="#fff8e8" opacity=".09"/>
+    <pattern id="etch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V5" stroke="#042e34" stroke-width="1.8"/>
+    </pattern>
+  </defs>
+  <circle cx="128" cy="128" r="124" fill="url(#metal)" stroke="#053d42" stroke-width="5"/>
+  <circle cx="128" cy="128" r="120" fill="none" stroke="#fff6cc" stroke-width="1.8"/>
+  <g>
+    <use href="#knurl" transform="rotate(0 128 128)"/>
+    <use href="#knurl" transform="rotate(6 128 128)"/>
+    <use href="#knurl" transform="rotate(12 128 128)"/>
+    <use href="#knurl" transform="rotate(18 128 128)"/>
+    <use href="#knurl" transform="rotate(24 128 128)"/>
+    <use href="#knurl" transform="rotate(30 128 128)"/>
+    <use href="#knurl" transform="rotate(36 128 128)"/>
+    <use href="#knurl" transform="rotate(42 128 128)"/>
+    <use href="#knurl" transform="rotate(48 128 128)"/>
+    <use href="#knurl" transform="rotate(54 128 128)"/>
+    <use href="#knurl" transform="rotate(60 128 128)"/>
+    <use href="#knurl" transform="rotate(66 128 128)"/>
+    <use href="#knurl" transform="rotate(72 128 128)"/>
+    <use href="#knurl" transform="rotate(78 128 128)"/>
+    <use href="#knurl" transform="rotate(84 128 128)"/>
+    <use href="#knurl" transform="rotate(90 128 128)"/>
+    <use href="#knurl" transform="rotate(96 128 128)"/>
+    <use href="#knurl" transform="rotate(102 128 128)"/>
+    <use href="#knurl" transform="rotate(108 128 128)"/>
+    <use href="#knurl" transform="rotate(114 128 128)"/>
+    <use href="#knurl" transform="rotate(120 128 128)"/>
+    <use href="#knurl" transform="rotate(126 128 128)"/>
+    <use href="#knurl" transform="rotate(132 128 128)"/>
+    <use href="#knurl" transform="rotate(138 128 128)"/>
+    <use href="#knurl" transform="rotate(144 128 128)"/>
+    <use href="#knurl" transform="rotate(150 128 128)"/>
+    <use href="#knurl" transform="rotate(156 128 128)"/>
+    <use href="#knurl" transform="rotate(162 128 128)"/>
+    <use href="#knurl" transform="rotate(168 128 128)"/>
+    <use href="#knurl" transform="rotate(174 128 128)"/>
+    <use href="#knurl" transform="rotate(180 128 128)"/>
+    <use href="#knurl" transform="rotate(186 128 128)"/>
+    <use href="#knurl" transform="rotate(192 128 128)"/>
+    <use href="#knurl" transform="rotate(198 128 128)"/>
+    <use href="#knurl" transform="rotate(204 128 128)"/>
+    <use href="#knurl" transform="rotate(210 128 128)"/>
+    <use href="#knurl" transform="rotate(216 128 128)"/>
+    <use href="#knurl" transform="rotate(222 128 128)"/>
+    <use href="#knurl" transform="rotate(228 128 128)"/>
+    <use href="#knurl" transform="rotate(234 128 128)"/>
+    <use href="#knurl" transform="rotate(240 128 128)"/>
+    <use href="#knurl" transform="rotate(246 128 128)"/>
+    <use href="#knurl" transform="rotate(252 128 128)"/>
+    <use href="#knurl" transform="rotate(258 128 128)"/>
+    <use href="#knurl" transform="rotate(264 128 128)"/>
+    <use href="#knurl" transform="rotate(270 128 128)"/>
+    <use href="#knurl" transform="rotate(276 128 128)"/>
+    <use href="#knurl" transform="rotate(282 128 128)"/>
+    <use href="#knurl" transform="rotate(288 128 128)"/>
+    <use href="#knurl" transform="rotate(294 128 128)"/>
+    <use href="#knurl" transform="rotate(300 128 128)"/>
+    <use href="#knurl" transform="rotate(306 128 128)"/>
+    <use href="#knurl" transform="rotate(312 128 128)"/>
+    <use href="#knurl" transform="rotate(318 128 128)"/>
+    <use href="#knurl" transform="rotate(324 128 128)"/>
+    <use href="#knurl" transform="rotate(330 128 128)"/>
+    <use href="#knurl" transform="rotate(336 128 128)"/>
+    <use href="#knurl" transform="rotate(342 128 128)"/>
+    <use href="#knurl" transform="rotate(348 128 128)"/>
+    <use href="#knurl" transform="rotate(354 128 128)"/>
+  </g>
+  <circle cx="128" cy="128" r="110" fill="none" stroke="#053d42" stroke-width="2"/>
+  <circle cx="128" cy="128" r="104" fill="url(#field)" stroke="#053d42" stroke-width="4"/>
+
+  <g>
+    <use href="#ray" transform="rotate(0 128 128)"/>
+    <use href="#ray" transform="rotate(11.25 128 128)"/>
+    <use href="#ray" transform="rotate(22.5 128 128)"/>
+    <use href="#ray" transform="rotate(33.75 128 128)"/>
+    <use href="#ray" transform="rotate(45 128 128)"/>
+    <use href="#ray" transform="rotate(56.25 128 128)"/>
+    <use href="#ray" transform="rotate(67.5 128 128)"/>
+    <use href="#ray" transform="rotate(78.75 128 128)"/>
+    <use href="#ray" transform="rotate(90 128 128)"/>
+    <use href="#ray" transform="rotate(101.25 128 128)"/>
+    <use href="#ray" transform="rotate(112.5 128 128)"/>
+    <use href="#ray" transform="rotate(123.75 128 128)"/>
+    <use href="#ray" transform="rotate(135 128 128)"/>
+    <use href="#ray" transform="rotate(146.25 128 128)"/>
+    <use href="#ray" transform="rotate(157.5 128 128)"/>
+    <use href="#ray" transform="rotate(168.75 128 128)"/>
+    <use href="#ray" transform="rotate(180 128 128)"/>
+    <use href="#ray" transform="rotate(191.25 128 128)"/>
+    <use href="#ray" transform="rotate(202.5 128 128)"/>
+    <use href="#ray" transform="rotate(213.75 128 128)"/>
+    <use href="#ray" transform="rotate(225 128 128)"/>
+    <use href="#ray" transform="rotate(236.25 128 128)"/>
+    <use href="#ray" transform="rotate(247.5 128 128)"/>
+    <use href="#ray" transform="rotate(258.75 128 128)"/>
+    <use href="#ray" transform="rotate(270 128 128)"/>
+    <use href="#ray" transform="rotate(281.25 128 128)"/>
+    <use href="#ray" transform="rotate(292.5 128 128)"/>
+    <use href="#ray" transform="rotate(303.75 128 128)"/>
+    <use href="#ray" transform="rotate(315 128 128)"/>
+    <use href="#ray" transform="rotate(326.25 128 128)"/>
+    <use href="#ray" transform="rotate(337.5 128 128)"/>
+    <use href="#ray" transform="rotate(348.75 128 128)"/>
+  </g>
+  <circle cx="128" cy="128" r="102" fill="url(#etch)" opacity=".45"/>
+  <circle cx="128" cy="128" r="99" fill="none" stroke="#edaa2c" stroke-width="1.5"/>
+  <g fill="url(#metal)" stroke="#053d42" stroke-width="2">
+    <use href="#crown" />
+    <use href="#crown" transform="translate(0 256) scale(1 -1)"/>
+  </g>
+  <g fill="#053d42" stroke="#053d42" stroke-width="11">
+    <use href="#letters" y="7"/><use href="#letters" />
+  </g>
+  <use href="#letters" y="5" fill="#945016" stroke="#edaa2c" stroke-width="2"/>
+  <use href="#letters" y="3" fill="#edaa2c" stroke="#945016" stroke-width="2"/>
+  <use href="#letters" fill="url(#face)" stroke="#fff8e8" stroke-width="1.6"/>
+</svg>

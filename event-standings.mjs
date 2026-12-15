@@ -24,7 +24,7 @@ export function mountStandings(root,category,data,ui) {
  const header=el('div',null,'standings-title');
  const art=el('img',null,'event-art');art.alt='';art.decoding='async';art.onerror=()=>art.remove();
  const slug={street:'street-rush',desert:'desert-storm',canyon:'canyon-storm',meteorite:'meteorite',boss:'code-boss'};
- art.src='https://join1616.com/S5bg/assets/'+(category==='vs'?'alliance-duel/alliance-duel-vs--classic.svg':'events/'+slug[category]+'-small.webp');
+ art.src=category==='vs'?'./event-art/alliance-duel-vs.svg':'./event-art/'+slug[category]+'-small.webp';
  header.append(art,el('h2',title),el('small','Leadership only'));
  const filters=el('div',null,'siege-filters'), output=el('div');
  card.append(header,filters,output);

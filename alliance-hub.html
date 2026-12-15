@@ -118,15 +118,15 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=lineups-1"></script>
+  <script type="module" src="./hub-i18n.js?v=reminders-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=board-1">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=lineups-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=reminders-1">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=hold-1">
-  <link rel="stylesheet" href="./alliance-hub.css?v=mobile-links-1">
+  <link rel="stylesheet" href="./alliance-hub.css?v=reminders-1">
 <link rel="stylesheet" href="./player-reports.css?v=portal-theme-1">
 <style>.announcement-manage-card{padding:18px 0;border-bottom:1px solid var(--portal-border,#315563)}.announcement-manage-card h3{font-size:17px;margin:7px 0;overflow-wrap:anywhere}.announcement-state{font-size:11px;color:var(--portal-accent,#86dcd0);text-transform:capitalize}.announcement-manage-card small{color:var(--portal-text,#a9c3cd)}.announcement-manage-card .hub-actions{margin-top:12px}.announcement-confirm{max-width:480px;background:var(--portal-surface,#102e3b);color:var(--portal-accent,#edf7fa);border:1px solid var(--portal-border,#527680);border-radius:16px;padding:26px}.announcement-confirm::backdrop{background:var(--portal-backdrop,#001018bb)}.announcement-confirm p{line-height:1.6}.announcement-confirm button{padding:10px 14px;border-radius:8px;border:1px solid var(--portal-border,#527680);background:var(--portal-surface,#173f4b);color:var(--portal-accent,#edf7fa);cursor:pointer}</style><style>dialog.ds-rotation-dialog{width:min(1080px,calc(100vw - 48px));max-width:calc(100vw - 48px);box-sizing:border-box}dialog.ds-history-dialog{max-width:calc(100vw - 48px);box-sizing:border-box}.ds .ds-history-header{height:auto;min-height:0;padding:0;background:transparent;flex-shrink:0}.ds .ds-history-header p{margin:0}.ds-rotation-controls input{width:100%;max-width:none;box-sizing:border-box}.ds-rotation-dialog .ds-person-name{font-size:14px}.ds-rotation-table{flex:1}.ds-rotation-dialog>p:empty{display:none}</style><style id="ds-select-theme">
 .ds select,.ds-team-board select,.ds-playbook select{color-scheme:var(--portal-scheme,dark);background-color:var(--portal-input,#102f3e)!important;color:var(--portal-accent,#edf7fa)!important;border:1px solid var(--portal-border,#426574)!important;border-radius:8px;box-shadow:none;cursor:pointer;accent-color:var(--portal-accent,#50dfd0)}
@@ -288,6 +288,8 @@
           <button data-hub-view="admin" data-hub-tab="members" type="button" aria-label="Logins &amp; passwords" title="Logins &amp; passwords"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/></svg><span>Logins &amp; passwords</span></button>
           <button data-hub-shortcut="admin" data-hub-tab="leadership" type="button" aria-label="Leadership &amp; Access" title="Leadership &amp; Access"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg><span>Leadership &amp; Access</span></button>
           <button data-hub-shortcut="admin" data-hub-tab="initiatives" type="button" aria-label="Player Initiatives" title="Player Initiatives"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 22V3m0 1h14l-3 5 3 5H5"/></svg><span>Player Initiatives</span></button>
+          <button data-hub-shortcut="admin" data-hub-tab="portal-reminders" type="button" aria-label="Portal Reminders" title="Portal Reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3v4l5-4h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M7 9h10M7 13h6"/></svg><span>Portal Reminders</span></button>
+          <button data-hub-shortcut="admin" data-hub-tab="game-reminders" type="button" aria-label="In-Game Reminders" title="In-Game Reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 1Z"/><path d="M5 8h4m6 0h4M5 12h4m6 0h4"/></svg><span>In-Game Reminders</span></button>
         </div>
       </div>
     </nav>
@@ -481,7 +483,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=lineups-1"></script>
+  <script type="module" src="./alliance-hub.js?v=reminders-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

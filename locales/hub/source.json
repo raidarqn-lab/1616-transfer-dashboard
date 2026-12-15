@@ -2923,7 +2923,8 @@
   ],
   "Copy message": [
     "messenger-access-message.js",
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "portal-reminders.mjs"
   ],
   "Copy setup details": [
     "alliance-hub.html"
@@ -8250,7 +8251,8 @@
     "nova-bounty-review.js"
   ],
   "Player details": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "portal-reminders.mjs"
   ],
   "Player development & mentoring": [
     "deployment/r4-point-form.json",
@@ -17710,5 +17712,70 @@
   ],
   "Unable to verify the lineup. Reload to check its status.": [
     "passport-publish.mjs"
+  ],
+  "Portal Reminders": [
+    "alliance-hub.html",
+    "alliance-hub.js",
+    "portal-reminders.mjs"
+  ],
+  "In-Game Reminders": [
+    "alliance-hub.html",
+    "alliance-hub.js",
+    "portal-reminders.mjs"
+  ],
+  "Train departures": [
+    "portal-reminders.mjs"
+  ],
+  "VS and donations": [
+    "portal-reminders.mjs"
+  ],
+  "Event results": [
+    "portal-reminders.mjs"
+  ],
+  "30-day profile check": [
+    "portal-reminders.mjs"
+  ],
+  "Upcoming conductor": [
+    "portal-reminders.mjs"
+  ],
+  "Upcoming VIP": [
+    "portal-reminders.mjs"
+  ],
+  "Six-hour follow-up": [
+    "portal-reminders.mjs"
+  ],
+  "Hold week limit": [
+    "portal-reminders.mjs"
+  ],
+  "Top five in VS": [
+    "portal-reminders.mjs"
+  ],
+  "Top five in donations": [
+    "portal-reminders.mjs"
+  ],
+  "Message previews": [
+    "portal-reminders.mjs"
+  ],
+  "Clear selection": [
+    "portal-reminders.mjs"
+  ],
+  "Save template": [
+    "portal-reminders.mjs"
+  ],
+  "Recipients": [
+    "portal-reminders.mjs"
+  ],
+  "Template": [
+    "alliance-hub.js",
+    "portal-reminders.mjs"
+  ],
+  "Custom message": [
+    "portal-reminders.mjs"
+  ],
+  "Manage private Sapphire Home alerts": [
+    "alliance-hub.js"
+  ],
+  "Prepare individual messages for Last War": [
+    "alliance-hub.js"
   ]
 }
