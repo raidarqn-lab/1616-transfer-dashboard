@@ -66,7 +66,8 @@ export function setupSidebar(sidebar,openView,expandRail,prepare,onGroupOpen){
   if(link.dataset.hubTab&&!tabs.has(viewOf(link)))tabs.set(viewOf(link),link.dataset.hubTab);
  }
  function highlight(reveal){
-  const active=links.find(link=>viewOf(link)===current&&link.dataset.hubTab===tabs.get(current));
+  const active=links.find(link=>viewOf(link)===current&&link.dataset.hubTab===tabs.get(current))
+    ||links.find(link=>link.dataset.hubView===current);
   const parent=active&&groupOf(active);
   for(const group of groups)group.classList.toggle('active',group===parent);
   for(const link of links){

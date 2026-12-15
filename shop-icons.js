@@ -17,4 +17,7 @@ const paths={
  roulette:'<circle cx="24" cy="25" r="17"/><circle cx="24" cy="25" r="4"/><path d="M24 8v13m0 8v13M7 25h13m8 0h13M12 13l9 9m6 6 9 9M12 37l9-9m6-6 9-9M21 3h6l-3 6z"/>',
  custom:'<path d="M7 18h34v23H7zM5 12h38v8H5zM24 12v29M24 12C8 14 9 0 18 5l6 7c16 2 15-12 6-7z"/>'
 };
-export function shopIcon(type='custom'){return `<svg xmlns="http://www.w3.org/2000/svg" class="shop-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[type]||paths.custom}</svg>`;}
+const shopArt={market:'glittering-market',overlord:'overlord-training-pass',energy:'energy-loot-quest'};
+export function shopIcon(type='custom'){
+ if(Object.hasOwn(shopArt,type))return `<img class="shop-icon shop-illustration" alt="" decoding="async" width="64" height="64" src="./event-art/${shopArt[type]}-small.webp">`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" class="shop-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[type]||paths.custom}</svg>`;}

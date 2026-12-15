@@ -1,7 +1,7 @@
 // Immutable event snapshots. Never used for attendance, rotations, ratings or awards.
 export const sections = [
- ['history','MG & Zombie Siege'], ['street','Street Rush'], ['desert','Desert Storm'],
- ['canyon','Canyon Storm'], ['meteorite','Meteorite'], ['boss','Code Boss'], ['vs','Personal VS']
+ ['schedule','Event schedule'], ['mg',"Marshall's Guard (MG)"], ['siege','Zombie Siege'], ['street','Street Rush'], ['desert','Desert Storm'],
+ ['canyon','Canyon Storm'], ['meteorite','Meteorite'], ['boss','Code Boss']
 ];
 const norm = s => String(s ?? '').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 export function selectRows(reports, profiles, {kind, date='', query='', own=false, code=''}) {
@@ -17,14 +17,14 @@ export function selectRows(reports, profiles, {kind, date='', query='', own=fals
 export function mountStandings(root,category,data,ui) {
  const {el,grid,fmt,stats,button,identity,openPlayer}=ui;
  const {reports,profiles={}}=data;
- const personal=category==='boss'||category==='vs';
+ const personal=category==='boss';
  const storm=category==='desert'||category==='canyon';
  const title=sections.find(([key])=>key===category)[1];
  const card=el('section',null,'hub-card siege-report event-history standings-card');
  const header=el('div',null,'standings-title');
  const art=el('img',null,'event-art');art.alt='';art.decoding='async';art.onerror=()=>art.remove();
  const slug={street:'street-rush',desert:'desert-storm',canyon:'canyon-storm',meteorite:'meteorite',boss:'code-boss'};
- art.src=category==='vs'?'./event-art/alliance-duel-vs.svg':'./event-art/'+slug[category]+'-small.webp';
+ art.src='./event-art/'+slug[category]+'-small.webp';
  header.append(art,el('h2',title),el('small','Leadership only'));
  const filters=el('div',null,'siege-filters'), output=el('div');
  card.append(header,filters,output);
@@ -101,7 +101,7 @@ export function mountStandings(root,category,data,ui) {
     [categories[a.category]||a.category,identity(a.name),identity(a.tag),fmt(a.score)])));
    output.append(details);
   }
-  const headers=[...(allDates?[kind==='vs'?'Week of':'Event date']:[]),...(category==='boss'?['Code Boss']:[]),
+  const headers=[...(allDates?['Event date']:[]),...(category==='boss'?['Code Boss']:[]),
     ...(ranks.length?['Rank']:[]),'Player',...(kind==='server'||canyon?['Alliance']:[]),
     ...(roster?['Level','Power','Army power','State code']:canyon?['Battle','Tactics','Cooperation']:[]),
     ...(kind==='meteorite'?['MVP']:[]),...(roster?[]:[street?'Distance':category==='boss'?'Damage':'Score'])];

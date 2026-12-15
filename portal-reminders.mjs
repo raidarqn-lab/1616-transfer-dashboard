@@ -10,7 +10,7 @@ export const groups=[
  ]],
  ['VS and donations',[
   ['hold','Hold week limit','Shows the member their latest qualifying VS score above 14,000,000 on Monday through Thursday of an active Hold week. Changes to the score or strategy are reflected on refresh.'],
-  ['topVS','Top five in VS','Congratulates members ranked first through fifth on the weekly Passport board, including ties. Shows the exact score and place once per week. An active Hold alert takes priority.'],
+  ['topVS','Top five in VS','On regular weeks, members in the top five, including ties, see their VS score and place once. Congratulations are always paused during Hold weeks and for results earned in a Hold week, even below the limit. The Hold week limit switch controls warnings separately.'],
   ['topDonations','Top five in donations','Congratulates members in the weekly top five for Alliance Donations, including ties. Opens their weekly points and the full rankings.']
  ]],
  ['Event results',[
@@ -71,14 +71,21 @@ export async function mountReminders(host,game,call){
   const section=el('section',null,'hub-card');section.append(el('h3',heading));
   if(heading==='Event results')section.append(el('p','For each enabled event, members see their most recent result from today or the previous two server days. Each result is shown until opened, dismissed or expired.'));
   for(const [key,title,details] of items){
-   const row=el('div',null,'reminder-rule'),text=el('div'),toggle=button('',async()=>{
+   const row=el('div',null,'reminder-rule'),toggle=button('',async()=>{
     if(busy)return;
-    toggle.disabled=true;await write(key,!cfg.settings[key]);paint();toggle.disabled=false;count();
+    const switches=grid.querySelectorAll('[role=switch]');
+    for(const control of switches)control.disabled=true;
+    toggle.setAttribute('aria-busy','true');
+    await write(key,!cfg.settings[key]);paint();count();
+    toggle.removeAttribute('aria-busy');
+    for(const control of switches)control.disabled=false;
    });
-   const paint=()=>{toggle.setAttribute('aria-checked',String(cfg.settings[key]));toggle.textContent=cfg.settings[key]?'On':'Off'};
+   const state=el('span',null,'reminder-state'),track=el('span',null,'reminder-track');
+   track.setAttribute('aria-hidden','true');toggle.append(state,track);
+   const paint=()=>{toggle.setAttribute('aria-checked',String(cfg.settings[key]));state.textContent=cfg.settings[key]?'On':'Off'};
    const description=el('p',details);description.id='rule-'+key;
    toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',title);toggle.setAttribute('aria-describedby',description.id);paint();
-   text.append(el('strong',title),description);row.append(text,toggle);section.append(row);
+   row.append(el('strong',title),toggle,description);section.append(row);
   }
   grid.append(section);
  }

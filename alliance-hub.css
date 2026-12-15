@@ -203,12 +203,21 @@ body.hub-collapsed .rail .brand img{display:block;margin:0 auto}
 /* Alliance guidelines editor shares the hub form palette. */
 .guidelines-editor textarea{width:100%;box-sizing:border-box;background:var(--portal-input,#0e2634);color:var(--portal-accent,#e3eff5);border:1px solid var(--portal-border,#3d6072);border-radius:8px;padding:12px;font:inherit;line-height:1.5;resize:vertical}.guidelines-editor small,.guidelines-editor [data-coverage]{color:var(--portal-text,#a9bfcc);font-size:12px;line-height:1.5}.guidelines-editor .error{color:var(--portal-danger,#ffb6a8)}.guidelines-published p{overflow-wrap:anywhere}
 .reminder-admin .reminder-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px;margin-block:16px;align-items:start}
-.reminder-admin .reminder-rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;border-block-start:1px solid var(--portal-border);padding-block:15px}
-.reminder-admin .reminder-rule p,.reminder-admin .hub-card>p{line-height:1.5;color:var(--portal-muted);margin:5px 0}
-.reminder-admin .reminder-rule button{min-width:80px;border-radius:32px;font-weight:700;border:1px solid var(--portal-border)}
-.reminder-admin [role=switch]::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px;border:1px solid currentColor}
-.reminder-admin [role=switch][aria-checked=true]{background:var(--portal-accent);color:var(--portal-bg)}
-.reminder-admin [role=switch][aria-checked=true]::before{background:currentColor}
+.reminder-admin .reminder-rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;border-block-start:1px solid var(--portal-border);padding-block:14px}
+.reminder-admin .reminder-rule>strong{font-size:1.08em;overflow-wrap:anywhere}
+.reminder-admin .reminder-rule p,.reminder-admin .hub-card>p{grid-column:1/-1;line-height:1.5;color:var(--portal-muted);margin:4px 0}
+body.hub-page .reminder-admin .reminder-rule button[role=switch]{display:inline-flex;align-items:center;justify-content:flex-end;gap:10px;min-height:46px;min-width:104px;padding:6px;border:1px solid transparent;border-radius:12px;background:transparent!important;color:var(--portal-muted)!important;cursor:pointer;font-size:15px;font-weight:800}
+body.hub-page .reminder-admin .reminder-rule button[role=switch][aria-checked=true]{color:var(--portal-accent)!important}
+body.hub-page .reminder-admin .reminder-rule button[role=switch]:hover{background:var(--portal-raised)!important;border-color:var(--portal-control-border)}
+.reminder-admin .reminder-rule .reminder-state{color:inherit!important;text-transform:uppercase;letter-spacing:.04em}
+.reminder-admin .reminder-track{display:block;position:relative;box-sizing:border-box;width:56px;height:32px;border-radius:20px;border:2px solid var(--portal-muted);background:var(--portal-surface);flex:none}
+.reminder-admin .reminder-track::before{content:'';position:absolute;inset-block-start:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:var(--portal-muted)}
+.reminder-admin [aria-checked=true] .reminder-track{background:var(--portal-primary);border-color:var(--portal-primary)}
+.reminder-admin [aria-checked=true] .reminder-track::before{inset-inline-start:27px;background:var(--portal-on-primary)}
+.reminder-admin [aria-checked=true] .reminder-track::after{content:'';position:absolute;inset-block-start:7px;inset-inline-start:10px;width:6px;height:11px;border:solid var(--portal-on-primary);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.reminder-admin [aria-busy=true] .reminder-track{opacity:.55}
+@media(prefers-reduced-motion:no-preference){.reminder-admin .reminder-track::before{transition:inset-inline-start .16s ease}}
+body.hub-page [data-section="events"] :is(.event-schedule,.hub-overview)[hidden]{display:none!important}
 .reminder-admin .reminder-status{position:sticky;inset-block-start:85px;z-index:3;background:var(--portal-surface);font-weight:700}
 .reminder-admin .reminder-compose{max-width:940px}
 .reminder-compose>label{display:grid;gap:8px;margin-block-start:18px}

@@ -5,15 +5,16 @@ import {hubNavigation,seasonViews} from '../hub-navigation.mjs';
 // A string uses the canonical route. Tuples deep-link to a workspace's own tabs.
 export const sidebarGroups=[
  ['news','Announcements','home',['home','announcements']],
- ['players','Players','records',['roster','records','recruitment']],
- ['performance','Alliance Performance','vs',['vs','donations','meteorite','stars']],
- ['pvp',null,'pvp',[['board','Draft Board','pvp'],['members','Members','records'],['stats','Statistics','review']]],
+ ['players','Players','records',['roster','records']],
+ ['performance','Alliance Performance','vs',['vs','donations','stars']],
+ ['events',null,'events',['pvp','meteorite',['mg',"Marshall's Guard (MG)",'stars'],['siege','Zombie Siege','season'],
+  ['street','Street Rush','rankings'],['boss','Code Boss','review'],['schedule','Event schedule','events']]],
  ['trains',null,'trains',[['Schedule','Schedule','events'],['Rotation queue','Rotation queue','records'],['History','History','season-data'],['Stats','Stats','review'],['Rules','Rules','guidelines'],['Messages','Messages','announcements'],['Settings','Settings','admin']]],
  ['intel','Player Intel','coupons',['coupons','winwin']],
- ['planning','Planning','events',['hive','events','shop']],
+ ['planning','Planning','events',['hive','shop']],
  ['season-data',null,'season-data',seasonViews],
  ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines']],
- ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['initiatives','Player Initiatives','season'],['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines']]]
+ ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['initiatives','Player Initiatives','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines']]]
 ];
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 function button(target,label,icon){
@@ -27,7 +28,7 @@ function groupMarkup([key,label,icon,children],index){
  const links=children.map((child,i)=>{
   if(typeof child==='string')return button('data-hub-view="'+child+'"',hubNavigation[child][0],child);
   const [tab,name,symbol]=child;
-  const attr=i===0?'data-hub-view':'data-hub-shortcut';
+  const attr=(key==='events'?tab==='schedule':i===0)?'data-hub-view':'data-hub-shortcut';
   return button(`${attr}="${key}" data-hub-tab="${escape(tab)}"`,name,symbol);
  });
  return `      <div class="hub-nav-group" style="--hub-nav-order:${index}"${key==='admin'?' hidden':''}>
