@@ -5350,5 +5350,20 @@
   "Average damage": "평균 피해량",
   "Best rank": "최고 순위",
   "Mail time": "메일 수신 시각",
-  "Select a player to see their history. Times are mail receipt times on the server.": "플레이어를 선택하면 기록을 볼 수 있습니다. 표시된 시간은 서버 시간 기준 메일 수신 시각입니다."
+  "Select a player to see their history. Times are mail receipt times on the server.": "플레이어를 선택하면 기록을 볼 수 있습니다. 표시된 시간은 서버 시간 기준 메일 수신 시각입니다.",
+  "Gift train": "열차 선물",
+  "Gifted": "선물됨",
+  "Gift from": "선물한 사람",
+  "Edit gift": "선물 수정",
+  "Gifted conductor": "선물받은 차장",
+  "Remove gift": "선물 취소",
+  "Passenger rides": "승객 탑승 기록",
+  "Carriage": "객차",
+  "Passenger rides have no effect on train rules or rotations.": "승객 탑승 기록은 열차 규칙이나 순번에 영향을 주지 않습니다.",
+  "The original winner keeps the cooldown. The recipient’s cooldown stays unchanged.": "대기시간은 원래 수상자에게 적용됩니다. 받은 사람의 대기시간은 그대로입니다.",
+  "No new cooldown. The original member keeps the turn.": "새 대기시간은 없습니다. 원래 배정된 사람의 차례로 계산됩니다.",
+  "Only this train changes on the published schedule.": "게시된 일정에서 이 열차만 변경됩니다.",
+  "Choose Willow to conduct Sage’s train.": "Sage의 열차를 운행할 Willow를 선택하세요.",
+  "Select a published train and choose Gift train. Pick Willow to conduct for Sage. In a draft, use Apply to draft.": "게시된 열차에서 열차 선물을 선택하고 Sage 대신 운행할 Willow를 고르세요. 초안에서는 초안에 적용을 누르세요.",
+  "Sage keeps the cooldown. Willow conducts. Use Edit gift to change or remove it, then Publish changes. Other trains stay the same.": "대기시간은 Sage에게 적용되고 Willow가 운행합니다. 선물 수정에서 변경하거나 취소한 뒤 변경 사항을 게시하세요. 다른 열차는 그대로입니다."
 }

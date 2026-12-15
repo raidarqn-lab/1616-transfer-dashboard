@@ -5350,5 +5350,20 @@
   "Average damage": "Ø Schaden",
   "Best rank": "Bester Rang",
   "Mail time": "Posteingang",
-  "Select a player to see their history. Times are mail receipt times on the server.": "Wähle einen Spieler, um den Verlauf zu sehen. Die Empfangszeiten der Nachrichten sind in Serverzeit angegeben."
+  "Select a player to see their history. Times are mail receipt times on the server.": "Wähle einen Spieler, um den Verlauf zu sehen. Die Empfangszeiten der Nachrichten sind in Serverzeit angegeben.",
+  "Gift train": "Zug verschenken",
+  "Gifted": "Verschenkt",
+  "Gift from": "Geschenk von",
+  "Edit gift": "Geschenk ändern",
+  "Gifted conductor": "Beschenkter Zugführer",
+  "Remove gift": "Geschenk entfernen",
+  "Passenger rides": "Mitfahrten",
+  "Carriage": "Wagen",
+  "Passenger rides have no effect on train rules or rotations.": "Mitfahrten haben keinen Einfluss auf Regeln oder Reihenfolgen.",
+  "The original winner keeps the cooldown. The recipient’s cooldown stays unchanged.": "Die Wartezeit bleibt beim ursprünglichen Gewinner. Die Wartezeit des Empfängers bleibt unverändert.",
+  "No new cooldown. The original member keeps the turn.": "Keine neue Wartezeit. Der Zug zählt für das ursprüngliche Mitglied.",
+  "Only this train changes on the published schedule.": "Nur dieser Zug ändert sich im veröffentlichten Plan.",
+  "Choose Willow to conduct Sage’s train.": "Wähle Willow für den Zug von Sage aus.",
+  "Select a published train and choose Gift train. Pick Willow to conduct for Sage. In a draft, use Apply to draft.": "Wähle einen veröffentlichten Zug und dann Zug verschenken. Wähle Willow als Vertretung für Sage. Im Entwurf übernimmst du die Änderung in den Entwurf.",
+  "Sage keeps the cooldown. Willow conducts. Use Edit gift to change or remove it, then Publish changes. Other trains stay the same.": "Sage behält die Wartezeit. Willow fährt. Über Geschenk ändern kannst du das Geschenk ändern oder entfernen. Veröffentliche die Änderungen. Andere Züge bleiben gleich."
 }

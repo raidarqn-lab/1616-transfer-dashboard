@@ -5341,5 +5341,20 @@
   "Average damage": "平均伤害",
   "Best rank": "最佳排名",
   "Mail time": "收信时间",
-  "Select a player to see their history. Times are mail receipt times on the server.": "选择玩家可查看历史记录。邮件接收时间以服务器时间为准。"
+  "Select a player to see their history. Times are mail receipt times on the server.": "选择玩家可查看历史记录。邮件接收时间以服务器时间为准。",
+  "Gift train": "赠送列车",
+  "Gifted": "已赠送",
+  "Gift from": "赠送人",
+  "Edit gift": "编辑赠送",
+  "Gifted conductor": "受赠列车长",
+  "Remove gift": "取消赠送",
+  "Passenger rides": "乘车记录",
+  "Carriage": "车厢",
+  "Passenger rides have no effect on train rules or rotations.": "作为乘客搭车不影响列车规则或轮换。",
+  "The original winner keeps the cooldown. The recipient’s cooldown stays unchanged.": "冷却时间归原获奖者，受赠者的冷却时间保持不变。",
+  "No new cooldown. The original member keeps the turn.": "不新增冷却时间。轮次仍计入原成员。",
+  "Only this train changes on the published schedule.": "仅更改已发布日程中的这趟列车。",
+  "Choose Willow to conduct Sage’s train.": "请选择 Willow 驾驶 Sage 的列车。",
+  "Select a published train and choose Gift train. Pick Willow to conduct for Sage. In a draft, use Apply to draft.": "选择已发布的列车，点击赠送列车。选择 Willow 代替 Sage 驾驶。编辑草稿时请点击应用到草稿。",
+  "Sage keeps the cooldown. Willow conducts. Use Edit gift to change or remove it, then Publish changes. Other trains stay the same.": "Sage 保留冷却时间，Willow 驾驶列车。点击编辑赠送来更改或取消，然后发布更改。其他列车保持不变。"
 }

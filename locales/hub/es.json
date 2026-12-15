@@ -5350,5 +5350,20 @@
   "Average damage": "Daño medio",
   "Best rank": "Mejor puesto",
   "Mail time": "Hora del correo",
-  "Select a player to see their history. Times are mail receipt times on the server.": "Selecciona un jugador para ver su historial. Las horas corresponden a la recepción del correo en horario del servidor."
+  "Select a player to see their history. Times are mail receipt times on the server.": "Selecciona un jugador para ver su historial. Las horas corresponden a la recepción del correo en horario del servidor.",
+  "Gift train": "Regalar tren",
+  "Gifted": "Regalado",
+  "Gift from": "Regalo de",
+  "Edit gift": "Editar regalo",
+  "Gifted conductor": "Conductor por regalo",
+  "Remove gift": "Quitar regalo",
+  "Passenger rides": "Viajes como pasajero",
+  "Carriage": "Vagón",
+  "Passenger rides have no effect on train rules or rotations.": "Viajar como pasajero no afecta a las reglas ni a las rotaciones.",
+  "The original winner keeps the cooldown. The recipient’s cooldown stays unchanged.": "El ganador original conserva el tiempo de espera. El del destinatario no cambia.",
+  "No new cooldown. The original member keeps the turn.": "Sin espera adicional. El turno cuenta para el miembro original.",
+  "Only this train changes on the published schedule.": "Solo cambia este tren en el calendario publicado.",
+  "Choose Willow to conduct Sage’s train.": "Elige a Willow para conducir el tren de Sage.",
+  "Select a published train and choose Gift train. Pick Willow to conduct for Sage. In a draft, use Apply to draft.": "Selecciona un tren publicado y pulsa Regalar tren. Elige a Willow para conducir por Sage. En un borrador, usa Aplicar al borrador.",
+  "Sage keeps the cooldown. Willow conducts. Use Edit gift to change or remove it, then Publish changes. Other trains stay the same.": "Sage conserva la espera. Willow conduce. Usa Editar regalo para cambiarlo o quitarlo y publica los cambios. Los demás trenes siguen igual."
 }

@@ -5350,5 +5350,20 @@
   "Average damage": "متوسط الضرر",
   "Best rank": "أفضل ترتيب",
   "Mail time": "وقت استلام البريد",
-  "Select a player to see their history. Times are mail receipt times on the server.": "اختر لاعبًا لعرض سجله. تظهر أوقات استلام الرسائل بتوقيت الخادم."
+  "Select a player to see their history. Times are mail receipt times on the server.": "اختر لاعبًا لعرض سجله. تظهر أوقات استلام الرسائل بتوقيت الخادم.",
+  "Gift train": "إهداء القطار",
+  "Gifted": "هدية",
+  "Gift from": "هدية من",
+  "Edit gift": "تعديل الهدية",
+  "Gifted conductor": "قائد القطار المُهدى",
+  "Remove gift": "إلغاء الهدية",
+  "Passenger rides": "رحلات بصفة راكب",
+  "Carriage": "العربة",
+  "Passenger rides have no effect on train rules or rotations.": "لا تؤثر رحلات الركاب على قواعد القطارات أو التناوب.",
+  "The original winner keeps the cooldown. The recipient’s cooldown stays unchanged.": "تبقى فترة الانتظار على الفائز الأصلي ولا تتغير فترة انتظار المستلم.",
+  "No new cooldown. The original member keeps the turn.": "لا توجد فترة انتظار جديدة. يُحتسب الدور للعضو الأصلي.",
+  "Only this train changes on the published schedule.": "يتغير هذا القطار فقط في الجدول المنشور.",
+  "Choose Willow to conduct Sage’s train.": "اختر Willow لقيادة قطار Sage.",
+  "Select a published train and choose Gift train. Pick Willow to conduct for Sage. In a draft, use Apply to draft.": "اختر قطارًا منشورًا ثم إهداء القطار. اختر Willow للقيادة بدلًا من Sage. في المسودة اختر تطبيق على المسودة.",
+  "Sage keeps the cooldown. Willow conducts. Use Edit gift to change or remove it, then Publish changes. Other trains stay the same.": "تبقى فترة الانتظار على Sage وتتولى Willow القيادة. استخدم تعديل الهدية لتغييرها أو إلغائها ثم انشر التغييرات. تبقى القطارات الأخرى كما هي."
 }

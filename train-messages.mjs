@@ -15,8 +15,10 @@ export function buildTrainMessage({week, rows = [], players = [], kind = 'weekly
   const assignments = normalizeTrainRows(rows).sort(byDeparture);
   const mixed=mixedTimes(assignments);
   const lookup = new Map(players.map(player => [player.key, player.name]));
-  const conductor = row => row.playerKey ? clean(lookup.get(row.playerKey) || row.name) || 'To be announced' : 'To be announced';
+  const conductor = row => row.playerKey ? clean(lookup.get(row.giftPlayerKey || row.playerKey) || row.giftName || row.name) || 'To be announced' : 'To be announced';
+  const gift = row => row.giftPlayerKey ? 'Gift from '+clean(lookup.get(row.playerKey)||row.name) : '';
   const detail = row => [
+    gift(row),
     `Conductor: ${conductor(row)}`,
     `VIP: ${row.vipPlayerKey ? clean(lookup.get(row.vipPlayerKey) || row.vipName) || 'To be announced' : 'To be announced'}`,
     clean(row.award) ? `Award: ${clean(row.award)}` : '',
@@ -26,7 +28,7 @@ export function buildTrainMessage({week, rows = [], players = [], kind = 'weekly
   const inline = value => clean(value).replace(/\s+/g, ' ');
   const daily = index => assignments.filter(row => departureDay(row) === index).map(row => {
     const prefix=mixed?(departureSlot(row)===1?'00:00 · ':'06:00 · '):'';
-    const name=inline(conductor(row));
+    const name=inline(conductor(row))+(gift(row)?' ('+inline(gift(row))+')':'');
     if(row.slot===2)return prefix+`Alliance Rotation Train - ${name}${isGoldenHammer(row)?' (Golden Hammer Award)':''}`;
     const reason=row.playerKey?inline(row.reason)||inline(row.award):'';
     return prefix+`Alliance Awards Train - ${name}${reason?' ('+reason+')':''}`;

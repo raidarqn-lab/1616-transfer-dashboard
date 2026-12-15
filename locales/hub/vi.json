@@ -5350,5 +5350,20 @@
   "Average damage": "Sát thương trung bình",
   "Best rank": "Hạng cao nhất",
   "Mail time": "Giờ nhận thư",
-  "Select a player to see their history. Times are mail receipt times on the server.": "Chọn người chơi để xem lịch sử. Thời gian nhận thư được hiển thị theo giờ máy chủ."
+  "Select a player to see their history. Times are mail receipt times on the server.": "Chọn người chơi để xem lịch sử. Thời gian nhận thư được hiển thị theo giờ máy chủ.",
+  "Gift train": "Tặng tàu",
+  "Gifted": "Đã tặng",
+  "Gift from": "Quà từ",
+  "Edit gift": "Sửa quà tặng",
+  "Gifted conductor": "Người nhận lái tàu",
+  "Remove gift": "Hủy tặng",
+  "Passenger rides": "Lượt đi với tư cách hành khách",
+  "Carriage": "Toa",
+  "Passenger rides have no effect on train rules or rotations.": "Lượt đi của hành khách không ảnh hưởng đến quy tắc hoặc thứ tự luân phiên.",
+  "The original winner keeps the cooldown. The recipient’s cooldown stays unchanged.": "Thời gian chờ vẫn áp dụng cho người thắng ban đầu. Thời gian chờ của người nhận không đổi.",
+  "No new cooldown. The original member keeps the turn.": "Không có thời gian chờ mới. Lượt vẫn tính cho thành viên ban đầu.",
+  "Only this train changes on the published schedule.": "Chỉ chuyến này thay đổi trên lịch đã công bố.",
+  "Choose Willow to conduct Sage’s train.": "Chọn Willow để lái tàu của Sage.",
+  "Select a published train and choose Gift train. Pick Willow to conduct for Sage. In a draft, use Apply to draft.": "Chọn chuyến đã công bố và nhấn Tặng tàu. Chọn Willow lái thay Sage. Với bản nháp, nhấn Áp dụng vào bản nháp.",
+  "Sage keeps the cooldown. Willow conducts. Use Edit gift to change or remove it, then Publish changes. Other trains stay the same.": "Sage giữ thời gian chờ, Willow lái tàu. Chọn Sửa quà tặng để đổi hoặc hủy rồi công bố thay đổi. Các chuyến khác giữ nguyên."
 }

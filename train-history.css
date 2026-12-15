@@ -159,3 +159,9 @@ body.hub-page .train-history .th-type-tabs button[aria-pressed=true]{background:
 body.hub-page .train-history .th-date-filter{display:grid;gap:3px;font-size:11px;color:var(--portal-text,#6b5843);max-width:155px}
 body.hub-page .train-history .th-toolbar{align-items:end}
 body.hub-page .train-history .th-filter-wrap{flex-basis:180px}
+
+.th-passengers {margin-block:12px;padding:12px 16px;border:1px solid var(--portal-border);border-radius:12px;background:var(--portal-surface);color:var(--portal-text)}
+.th-passengers summary {cursor:pointer;color:var(--portal-accent)}
+.th-passengers p,.th-passengers small {color:var(--portal-muted)}
+.th-passengers ol {padding:0;margin:0;max-height:40vh;overflow:auto}
+.th-passengers li {display:flex;gap:6px 18px;justify-content:space-between;flex-wrap:wrap;padding-block:10px;border-top:1px solid var(--portal-border);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
