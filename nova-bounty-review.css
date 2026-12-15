@@ -153,3 +153,10 @@ body .vs-over-badge{
 body.hub-page #directory-results .vs-over-cell .vs-score-cell-button{
  color:var(--portal-over,#542000)!important;background:var(--portal-over-surface,#ffb15d)!important;
 }
+
+/* The source profile flag is separate from a member's name and account access. */
+#directory-profile .profile-flag-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:30px;min-height:26px;padding:2px 4px;box-sizing:border-box;border:1px solid var(--portal-border,#c6d4cd);border-radius:6px;background:var(--portal-surface,#fffdf7);color:var(--portal-text,#24443c);vertical-align:middle;line-height:1;white-space:nowrap;unicode-bidi:isolate;direction:ltr}
+#directory-profile .profile-flag-glyph{display:inline-flex;align-items:center;justify-content:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:20px;line-height:1;min-width:24px;min-height:20px;margin:0}
+#directory-profile .profile-flag-glyph img{display:block;position:static;width:24px;height:18px;max-width:none;object-fit:contain;border:0;border-radius:1px;margin:0}
+
+#directory-profile .player-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-width:0}#directory-profile .player-name-line h2{margin:0;min-width:0;overflow-wrap:anywhere}#directory-profile .player-name-line .profile-flag-badge{align-self:center}

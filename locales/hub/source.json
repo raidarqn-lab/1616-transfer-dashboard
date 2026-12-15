@@ -18005,5 +18005,17 @@
   "⟦0⟧ players selected": [
     "alliance-guidelines.js",
     "player-growth.mjs"
+  ],
+  "Profile flag": [
+    "profile-flag-badge.mjs"
+  ],
+  "England": [
+    "profile-flag-badge.mjs"
+  ],
+  "Scotland": [
+    "profile-flag-badge.mjs"
+  ],
+  "Wales": [
+    "profile-flag-badge.mjs"
   ]
 }
