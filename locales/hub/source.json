@@ -17780,5 +17780,91 @@
   ],
   "Alerts members after their VS score exceeds 14,000,000 on two separate days from Monday through Thursday in the same Hold week. Shows both scores and dates. Corrections take effect on refresh.": [
     "portal-reminders.mjs"
+  ],
+  "PvP": [
+    "alliance-hub.html",
+    "hub-navigation-build.mjs"
+  ],
+  "PvE": [
+    "alliance-hub.html",
+    "hub-navigation-build.mjs"
+  ],
+  "Personal settings": [
+    "account-menu.mjs"
+  ],
+  "Profile picture": [
+    "account-menu.mjs"
+  ],
+  "Upload keys": [
+    "account-menu.mjs"
+  ],
+  "Sign out": [
+    "account-menu.mjs"
+  ],
+  "Your own tools upload game data with a personal key. Keys expire, can be revoked at any time, and only a fingerprint is stored.": [
+    "account-menu.mjs"
+  ],
+  "Tool name": [
+    "account-menu.mjs"
+  ],
+  "Valid for": [
+    "account-menu.mjs"
+  ],
+  "30 days": [
+    "account-menu.mjs"
+  ],
+  "90 days": [
+    "account-menu.mjs"
+  ],
+  "180 days": [
+    "account-menu.mjs"
+  ],
+  "365 days": [
+    "account-menu.mjs"
+  ],
+  "Create key": [
+    "account-menu.mjs"
+  ],
+  "Copy this key now. It is shown only once.": [
+    "account-menu.mjs"
+  ],
+  "Copy key": [
+    "account-menu.mjs"
+  ],
+  "Copy setup guide": [
+    "account-menu.mjs"
+  ],
+  "Copied.": [
+    "account-menu.mjs"
+  ],
+  "Copying failed. Select the text and copy it yourself.": [
+    "account-menu.mjs"
+  ],
+  "Revoke this upload key? Tools that use it stop uploading immediately.": [
+    "account-menu.mjs"
+  ],
+  "Owner": [
+    "account-menu.mjs"
+  ],
+  "Last used": [
+    "account-menu.mjs"
+  ],
+  "Never used": [
+    "account-menu.mjs"
+  ],
+  "No upload keys yet.": [
+    "account-menu.mjs"
+  ],
+  "Unable to load upload keys.": [
+    "account-menu.mjs"
+  ],
+  "Unable to revoke the key. Try again.": [
+    "account-menu.mjs"
+  ],
+  "Unable to create the key. Try again.": [
+    "account-menu.mjs"
+  ],
+  "You already have 5 active keys. Revoke one first.": [
+    "account-menu.mjs"
   ]
 }

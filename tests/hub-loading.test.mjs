@@ -96,7 +96,7 @@ test('read cache shares requests, expires snapshots and never recaches responses
 
 import {sidebarMarkup,sidebarGroups} from '../deployment/hub-navigation-build.mjs';
 import {hubNavigation,seasonViews,setupSidebar} from '../hub-navigation.mjs';
-test('the initial document includes each canonical destination once, grouped under ten disclosures',async()=>{
+test('the initial document includes each canonical destination once, grouped under eleven disclosures',async()=>{
  const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
  const rail=sidebarMarkup();
  assert.ok(html.includes(rail));
@@ -104,7 +104,7 @@ test('the initial document includes each canonical destination once, grouped und
   Object.keys(hubNavigation).filter(key=>key!=='season-data').sort());
  const orders=[...rail.matchAll(/--hub-nav-order:(\d+)/g)].map(m=>Number(m[1]));
  assert.deepEqual(orders,sidebarGroups.map((_,index)=>index));
- assert.equal(orders.length,10);
+ assert.equal(orders.length,11);
  for(const [,id] of rail.matchAll(/aria-controls="([^"]+)"/g)){
   assert.equal(html.split('id="'+id+'"').length,2);
   assert.ok(rail.includes('id="'+id+'" hidden'));
@@ -114,13 +114,13 @@ test('the initial document includes each canonical destination once, grouped und
  assert.match(group('admin'),/data-hub-view="recruitment"/);
  assert.doesNotMatch(group('players'),/recruitment/);
  assert.match(group('performance'),/data-hub-view="vs".*?data-hub-view="donations"/s);
- assert.doesNotMatch(group('events'),/donations|Personal VS|data-hub-view="vs"/);
- assert.deepEqual([...group('events').matchAll(/<(?:summary|button data-hub-view="events"[^>]*) aria-label="([^"]+)"/g)].map(m=>m[1]),
-  ['Canyon/Desert Storm','Meteorite',"Marshall's Guard (MG)",'Zombie Siege','Street Rush','Code Boss','Event schedule']);
- assert.equal(group('events').match(/<details class="hub-event-menu">/g).length,6);
- for(const tab of ['board','members','stats','desert','canyon','desert-roster','alliance','player','meteorite','mg','mg-all','siege','siege-all','street','street-server','boss','boss-39','boss-64','boss-87']){
-  assert.ok(group('events').includes('data-hub-tab="'+tab+'"'),tab);
- }
+ const menus=id=>[...group(id).matchAll(/<summary aria-label="([^"]+)"/g)].map(m=>m[1]);
+ for(const id of ['pvp-events','pve-events'])assert.doesNotMatch(group(id),/donations|Personal VS|data-hub-view="vs"/);
+ assert.deepEqual(menus('pvp-events'),['Canyon/Desert Storm','Meteorite']);
+ assert.deepEqual(menus('pve-events'),["Marshall's Guard (MG)",'Zombie Siege','Street Rush','Code Boss']);
+ for(const tab of ['board','members','stats','desert','canyon','desert-roster','alliance','player','meteorite'])assert.ok(group('pvp-events').includes('data-hub-tab="'+tab+'"'),tab);
+ for(const tab of ['mg','mg-all','siege','siege-all','street','street-server','boss','boss-39','boss-64','boss-87'])assert.ok(group('pve-events').includes('data-hub-tab="'+tab+'"'),tab);
+ assert.match(group('planning'),/data-hub-view="hive".*?data-hub-view="shop".*?data-hub-view="events" data-hub-tab="schedule"[^>]*aria-label="Event schedule"/s);
  assert.deepEqual(seasonViews,['season','contributions','review']);
  const season=rail.split('id="hub-season-nav"')[1].split('</div>')[0];
  for(const view of seasonViews)assert.ok(season.includes('data-hub-view="'+view+'"'));
@@ -137,9 +137,9 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
   for(const [i,child] of children.entries()){
    const menu=child.links?{open:false}:null;
    for(const [index,item] of (child.links||[child]).entries()){
-    const target=typeof item==='string'?item:item[3]||key;
-    const canonical=menu?index===0&&target!=='events':typeof item==='string'||key==='events'||i===0;
-    const link=element({[canonical?'hubView':'hubShortcut']:target,hubTab:typeof item==='string'?undefined:item[0]});
+    const target=typeof item==='string'?item:item[3]||(menu?'events':key);
+    const canonical=menu?index===0&&target!=='events':typeof item==='string'||!!item[3]||i===0;
+    const link=element({[canonical?'hubView':'hubShortcut']:typeof item!=='string'&&!menu&&item[3]?item[3]:target,hubTab:typeof item==='string'?undefined:item[0]});
     link.closest=q=>q==='.hub-event-menu'?menu:group.parentElement;links.push(link);
    }
   }
@@ -169,7 +169,9 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  sidebar.select('pvp');sidebar.tabChanged('pvp','members');assert.deepEqual(current(),['members']);
  assert.ok(links.find(b=>b.dataset.hubTab==='members').closest('.hub-event-menu').open);
  sidebar.select('events');assert.deepEqual(current(),['schedule']);
- sidebar.select('events','siege');assert.deepEqual(expanded(),['events']);assert.deepEqual(current(),['siege']);
+ sidebar.select('events','siege');assert.deepEqual(expanded(),['pve-events']);assert.deepEqual(current(),['siege']);
+ sidebar.select('events','canyon');assert.deepEqual(expanded(),['pvp-events']);assert.deepEqual(current(),['canyon']);
+ sidebar.select('events','schedule');assert.deepEqual(expanded(),['planning']);assert.deepEqual(current(),['schedule']);
 });
 
 import {setSeasonBadge,seasonLabel} from '../season-context.mjs';
