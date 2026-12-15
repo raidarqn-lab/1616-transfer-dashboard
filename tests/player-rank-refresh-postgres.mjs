@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {planPlayerRankRefresh,rankRefreshChunkSQL,rankPlanDigest} from '../backend/player-rank-refresh.mjs';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite(),at='2026-12-15T22:00:00.000Z';
+try{
+ await db.exec(`create schema transfer_private;create schema nova_evidence_private;
+ create table nova_evidence_private.manual_accounts(account_id text primary key,enabled boolean);insert into nova_evidence_private.manual_accounts values('owner',true);
+ create table nova_evidence_private.hub_staff(id text);create table nova_evidence_private.roster_leadership_access(id text);create table nova_evidence_private.r3_plus(id text);create table nova_evidence_private.admin_identities(id text);
+ create table nova_evidence_private.member_intake_history(player_key text,revision bigint);
+ create function nova_evidence_private.roster_leader_eligible(id text) returns boolean language sql as $$select enabled from nova_evidence_private.manual_accounts where account_id=id$$;
+ create table transfer_private.applications(id text,details jsonb);insert into transfer_private.applications values('keep','{"state":"approved"}');
+ create table transfer_private.portal_control(singleton boolean primary key,revision bigint,admin_email text);insert into transfer_private.portal_control values(true,1,'owner@test.invalid');
+ create table transfer_private.portal_records(kind text,key text,revision bigint,payload jsonb,primary key(kind,key));
+ create table transfer_private.portal_transactions(id text primary key,events jsonb);
+ create function public.transfer_portal_commit(actor_email text,expected_revision bigint,transaction_id text,changes jsonb) returns jsonb language plpgsql as $$
+ declare e jsonb;r bigint;begin select revision into r from transfer_private.portal_control where singleton for update;
+ if r<>expected_revision then return '{"retry":true}'::jsonb;end if;
+ for e in select value from jsonb_array_elements(changes) loop update transfer_private.portal_records set payload=e->'value',revision=r+1 where kind=e->>'kind' and key=e->>'key';end loop;
+ update transfer_private.portal_control set revision=r+1;insert into transfer_private.portal_transactions values(transaction_id,changes);return jsonb_build_object('revision',r+1,'events',changes);end;$$;`);
+ // Exercise the real API evidence contract, not a permissive test stub.
+ const migration=readFileSync(new URL('../supabase/migrations/20261216003000_directory_alliance_rank.sql',import.meta.url),'utf8');
+ await db.exec(migration.match(/create or replace function nova_evidence_private\.directory_alliance_rank[\s\S]+?\$rank\$;/)[0]);
+ const old={sourceUid:'1',server:'1575',alliance:'Tag',allianceRank:'R4',name:'Keep name',memberIntake:{squads:[{power:12345}]},history:[{text:'Keep audit'}],updatedAt:'2026-10-01',sourceFetchedAt:'2026-11-01',lastDirectoryRefresh:{coreUpdated:false},fieldSources:{profileFlag:{source:'manual'}}};
+ await db.query("insert into transfer_private.portal_records values('players','custom-key',1,$1),('players','other',1,'{\"sourceUid\":\"2\",\"server\":\"1575\",\"alliance\":\"Tag\",\"allianceRank\":\"R2\"}'),('settings','planner',1,'{\"keep\":true}')",[old]);
+ const source={sourceKind:'authenticated-roster',source:'LWToolkit / LWServers alliance roster',server:1575,alliance:'Tag',allianceId:'100',responseSha256:'a'.repeat(64),retrievedAt:at,sourceTime:null,reportedCount:100,sourceUrl:'https://lws-pro-api.aktiardocuments.workers.dev/world/warzone/1575/alliance/Tag/roster'};
+ const collection={status:'complete',minServer:1575,maxServer:1575,inputDigest:'c'.repeat(64),completedAt:at,tasks:[{id:'one',server:1575,allianceId:'100',alliance:'Tag'}],completed:['one']};
+ const player=uid=>({uid,server:1575,rosterServer:1575,serverContextMatches:true,alliance:'Tag',allianceId:'100',allianceRank:3,allianceRankObservedAt:null});
+ const get=async key=>(await db.query('select payload from transfer_private.portal_records where key=$1',[key])).rows[0].payload;
+ const makePlan=async ids=>planPlayerRankRefresh((await db.query("select key,revision,payload from transfer_private.portal_records where kind='players'")).rows,[{source,players:ids.map(player)}],{collection,minServer:1575,maxServer:1575,now:at});
+ const p=await makePlan(['1','2']);await db.exec(rankRefreshChunkSQL(p));assert.deepEqual(await get('custom-key'),old);
+ await db.exec(rankRefreshChunkSQL(p,0,1,{apply:true}));const saved=await get('custom-key');assert.equal(saved.sourceAllianceRank,'R3');assert.equal(saved.allianceRank,'R4');
+ const {sourceAllianceRank,fieldSources,...preserved}=saved;assert.deepEqual(preserved,Object.fromEntries(Object.entries(old).filter(([k])=>k!=='fieldSources')));
+ const {sourceAllianceRank:evidence,...otherEvidence}=fieldSources;assert.deepEqual(otherEvidence,old.fieldSources);assert.equal(evidence.observedAt,null);
+ const count=async()=>(await db.query('select count(*) n from transfer_private.portal_transactions')).rows[0].n,before=await count();
+ await db.exec(rankRefreshChunkSQL(p,0,1,{apply:true}));assert.equal(await count(),before);
+ await assert.rejects(db.exec(rankRefreshChunkSQL(p,0,2,{apply:true})),/Player changed/);await db.exec('rollback');
+ const wrong=structuredClone(p);wrong.changes=wrong.changes.slice(1);wrong.changes[0].evidence.alliance='Other';wrong.digest=rankPlanDigest(wrong);
+ await assert.rejects(db.exec(rankRefreshChunkSQL(wrong)),/evidence or current context/);await db.exec('rollback');
+ await db.exec(`create function public.role_effect() returns trigger language plpgsql as $$begin new.payload:=new.payload||'{"allianceRank":"R5"}'::jsonb;return new;end$$;
+ create trigger role_effect before update on transfer_private.portal_records for each row execute function public.role_effect();`);
+ await assert.rejects(db.exec(rankRefreshChunkSQL(p,1,1)),/Stored profile differs/);await db.exec('rollback');assert.equal((await get('other')).allianceRank,'R2');
+ await db.exec('drop trigger role_effect on transfer_private.portal_records');
+ await db.exec(`create function public.deferred_effect() returns trigger language plpgsql as $$begin update transfer_private.portal_records set revision=revision+1 where key='planner';return null;end$$;
+ create constraint trigger deferred_effect after update on transfer_private.portal_records deferrable initially deferred for each row when(new.key='other') execute function public.deferred_effect();`);
+ await assert.rejects(db.exec(rankRefreshChunkSQL(p,1,1)),/Protected records changed/);await db.exec('rollback');
+ assert.equal((await db.query("select revision from transfer_private.portal_records where key='planner'")).rows[0].revision,1);
+ await db.exec('drop trigger deferred_effect on transfer_private.portal_records');
+ await db.exec(`create function public.access_effect() returns trigger language plpgsql as $$begin update nova_evidence_private.manual_accounts set enabled=false;return new;end$$;create trigger access_effect before update on transfer_private.portal_records for each row execute function public.access_effect();`);
+ await assert.rejects(db.exec(rankRefreshChunkSQL(p,1,1)),/Protected access or Passport table changed/);await db.exec('rollback');
+ assert.equal((await db.query('select enabled from nova_evidence_private.manual_accounts')).rows[0].enabled,true);await db.exec('drop trigger access_effect on transfer_private.portal_records');
+ await db.exec(rankRefreshChunkSQL(p,1,1,{apply:true}));assert.equal((await get('other')).sourceAllianceRank,'R3');assert.equal((await get('other')).allianceRank,'R2');
+ console.log('PASS: imported display ranks preserve trusted roles, metadata, applications and deferred cross-record changes; exact-context evidence, rollback and retry guards enforced.');
+}finally{await db.close();}
