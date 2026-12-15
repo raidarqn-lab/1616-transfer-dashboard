@@ -8091,6 +8091,7 @@
     "train-dashboard.js"
   ],
   "Period": [
+    "event-standings.mjs",
     "nova-bounty-review.js",
     "player-reports.js",
     "player-vs-dashboard.mjs",
@@ -17531,15 +17532,18 @@
     "train-stats.mjs"
   ],
   "Last 3 months": [
+    "event-standings.mjs",
     "train-stats.mjs"
   ],
   "Last year": [
     "train-stats.mjs"
   ],
   "Last 7 days": [
+    "event-standings.mjs",
     "train-stats.mjs"
   ],
   "Last 30 days": [
+    "event-standings.mjs",
     "train-stats.mjs"
   ],
   "Last 12 months": [
@@ -17617,7 +17621,19 @@
   "All alliances": [
     "event-standings.mjs"
   ],
-  "Personal results only. These do not affect alliance scoring.": [
+  "Report day": [
+    "event-standings.mjs"
+  ],
+  "All days": [
+    "event-standings.mjs"
+  ],
+  "All time": [
+    "event-standings.mjs"
+  ],
+  "Last 14 days": [
+    "event-standings.mjs"
+  ],
+  "Personal mails and tool rankings (NvSP players). These do not affect alliance scoring.": [
     "event-standings.mjs"
   ],
   "Selection only. This roster does not confirm attendance.": [
