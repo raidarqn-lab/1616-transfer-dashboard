@@ -55,7 +55,7 @@ begin
   p:=r.payload;
   if p->>'general' is distinct from 'true' or coalesce(p->>'prospect','false')<>'false' or p ? 'memberIntake'
    or p->>'source' is distinct from 'LWServers directory import' or p#>>'{lastDirectoryRefresh,coreUpdated}'='false'
-   or (p->>'server'='1616' and regexp_replace(lower(p->>'alliance'),'[^a-z0-9]','','g') in ('nvsp','novasapphire','nvspnovasapphire'))
+   or (p->>'server'='1616' and regexp_replace(lower(normalize(p->>'alliance',NFKC)),'[^a-z0-9]','','g') in ('nvsp','novasapphire','nvspnovasapphire'))
    or not coalesce((coalesce(p->>'updatedAt','')='' or coalesce((p->>'updatedAt')::timestamptz<=nullif(p->>'sourceFetchedAt','')::timestamptz,false)
     or (coalesce(p#>>'{lastDirectoryRefresh,coreUpdated}','')='true' and coalesce(p#>>'{history,0,source}','')='LWToolkit directory refresh')),false) then
    raise exception 'Manual, membership or Passport statistics must be preserved';end if;
