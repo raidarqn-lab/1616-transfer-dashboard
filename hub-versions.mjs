@@ -1,12 +1,15 @@
 // GitHub Pages automatically builds main. The original actor is the account
 // behind that build, even if somebody else retries it. Git authors can differ.
 const repository='raidarqn-lab/1616-transfer-dashboard';
-const feed='https://api.github.com/repos/'+repository+'/actions/runs?branch=main&event=dynamic&per_page=30';
+const batchSize = 50;
+const feed='https://api.github.com/repos/'+repository+'/actions/runs?branch=main&event=dynamic&per_page='+batchSize;
 const handles=new Map([[1658856,'Sunnyharry'],[329330728,'raidarqn-lab']]);
 
 // Reviewed release copy only. Never render arbitrary Git messages, author
 // names, email addresses, branch names, or GitHub profile fields.
 const notes=new Map([
+ [271,'Added separate starter and substitute power averages to the CS and DS boards.'],
+ [270,'Added version history to the Alliance Hub footer.'],
  [269,'Share a single PvP lineup without requiring sign-in.'],
  [268,'The PvP planner now builds directly from NovaPVP.'],
  [267,'Added the project credit to page footers.'],
@@ -48,7 +51,7 @@ const topics=[
 ];
 function description(subject,pr){
  if(notes.has(pr))return notes.get(pr);
- if(subject.startsWith('Add Alliance Hub portal update history'))return 'Added version history to the Alliance Hub footer.';
+ if(subject.startsWith('Move Portal updates to a separate page'))return 'Moved Portal updates to a separate page with 20 releases per page.';
  return null;
 }
 
@@ -73,58 +76,32 @@ export function publishedUpdates(runs){
  return entries.sort((a,b)=>b.version-a.version);
 }
 
-export async function fetchUpdates(request=fetch){
- const response=await request(feed,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
- if(!response.ok)throw Error('History unavailable');
- const entries=publishedUpdates((await response.json()).workflow_runs);
- if(!entries.length)throw Error('No published versions');
- return entries;
-}
+export const pageSize = 20;
 
-export function setupUpdates(root){
- const list=root.querySelector('ol'),more=root.querySelector('button[data-more]');
- const loading=root.querySelector('[data-loading]'),failure=root.querySelector('[data-failure]');
- const badge=root.querySelector('summary code');
- let entries=[],count=0,busy=false,loadedAt=0;
- function render(){
-  const format=new Intl.DateTimeFormat(document.documentElement.lang||'en',{
-   timeZone:'UTC',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
-  });
-  list.replaceChildren();
-  for(const row of entries.slice(0,count)){
-   const item=document.createElement('li');
-   const version=document.createElement('code');
-   version.textContent='v'+row.version;
-   const title=document.createElement('strong');
-   title.textContent=row.title;
-   if(!row.topic){title.lang='en';title.dir='ltr';title.translate=false;}
-   const date=document.createElement('time');
-   date.dateTime=row.date;date.translate=false;
-   date.textContent=format.format(new Date(row.date))+' UTC';
-   const actor=document.createElement('bdi');
-   actor.translate=false;actor.textContent=row.account||'—';
-   const link=document.createElement('a');
-   link.href='https://github.com/'+repository+(row.pr?'/pull/'+row.pr+'/files':'/commit/'+row.sha);
-   link.target='_blank';link.rel='noopener noreferrer';link.dir='ltr';link.translate=false;
-   link.textContent=(row.pr?'#'+row.pr:row.sha.slice(0,7))+' ↗';
-   item.append(version,title,actor,date,link);
-   list.append(item);
-  }
-  more.hidden=count>=entries.length;
- }
- async function load(){
-  if(busy||Date.now()-loadedAt<300000)return;
-  busy=true;loading.hidden=false;failure.hidden=true;
-  try{
-   entries=await fetchUpdates();
-   badge.textContent='v'+entries[0].version;badge.hidden=false;
-   count=5;render();loadedAt=Date.now();
-  }catch{badge.hidden=true;failure.hidden=false;}
-  finally{busy=false;loading.hidden=true;}
- }
- root.addEventListener('toggle',()=>{if(root.open)load();});
- root.querySelector('[data-retry]').onclick=load;
- more.addEventListener('click',()=>{count+=5;render();});
- window.addEventListener('nova-language-change',()=>{if(entries.length)render();});
- if(root.open)load();
+// GitHub's batches can include repeat builds. Retain only the public display
+// fields, and look ahead one version so Next never opens an empty page.
+export function createUpdatePager(request = fetch) {
+  const entries = [];
+  const seen = new Set();
+  let batch = 1, finished = false;
+  return async function readPage(page) {
+    if (!Number.isSafeInteger(page) || page < 1) throw RangeError('Invalid page');
+    const end = page * pageSize;
+    while (!finished && entries.length <= end) {
+      const response = await request(feed + '&page=' + batch, {
+        credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) throw Error('History unavailable');
+      const {workflow_runs: runs, total_count: total} = await response.json();
+      for (const row of publishedUpdates(runs)) {
+        if (seen.has(row.sha)) continue;
+        seen.add(row.sha);
+        entries.push(row);
+      }
+      finished = runs.length < batchSize || batch * batchSize >= total;
+      batch++;
+    }
+    if (!entries.length) throw Error('No published versions');
+    return {rows: entries.slice(end - pageSize, end), hasNext: entries.length > end};
+  };
 }

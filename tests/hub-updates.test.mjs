@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {fetchUpdates,publishedUpdates} from '../hub-versions.mjs';
+import {createUpdatePager,publishedUpdates} from '../hub-versions.mjs';
 
 const build={
  path:'dynamic/pages/pages-build-deployment',event:'dynamic',head_branch:'main',
@@ -39,20 +39,70 @@ test('logs unreviewed pushes without copying personal text or unknown handles',(
  assert.equal(publishedUpdates([{...build,actor:{...build.actor,login:'PRIVATE'}}])[0].account,'GitHub #1658856');
 });
 
-test('public feed omits credentials and the portal URL, and errors allow retry',async()=>{
- const rows=await fetchUpdates(async(url,options)=>{
-  assert.equal(new URL(url).hostname,'api.github.com');
+function batch(first, length) {
+ return Array.from({length}, (_, i) => ({
+  ...build,run_number:first-i,head_sha:(first-i).toString(16).padStart(40,'0')
+ }));
+}
+
+test('20 releases per page with cached navigation across GitHub batches',async()=>{
+ const calls=[];
+ const read=createUpdatePager(async(url,options)=>{
+  const target=new URL(url);
+  assert.equal(target.hostname,'api.github.com');
+  assert.equal(target.searchParams.get('event'),'dynamic');
   assert.equal(options.credentials,'omit');
   assert.equal(options.referrerPolicy,'no-referrer');
-  return {ok:true,json:async()=>({workflow_runs:[build]})};
+  const page=Number(target.searchParams.get('page'));
+  calls.push(page);
+  const runs=page===1?batch(100,50):batch(51,13); // one overlap when a newer build lands
+  return {ok:true,json:async()=>({workflow_runs:runs,total_count:63})};
  });
- assert.equal(rows.length,1);
- await assert.rejects(fetchUpdates(async()=>({ok:false,status:403})));
- await assert.rejects(fetchUpdates(async()=>({ok:true,json:async()=>({workflow_runs:[]})})));
+ const first=await read(1),second=await read(2);
+ assert.deepEqual(calls,[1]);
+ const third=await read(3),last=await read(4);
+ assert.deepEqual([first,second,third,last].map(p=>p.rows.length),[20,20,20,2]);
+ assert.deepEqual([first,second,third,last].map(p=>p.hasNext),[true,true,true,false]);
+ assert.deepEqual([first,second,third,last].flatMap(p=>p.rows.map(r=>r.version)),Array.from({length:62},(_,i)=>100-i));
+ assert.deepEqual(await read(1),first);
+ assert.deepEqual(calls,[1,2]);
 });
 
-test('the shared update disclosure follows the dynamic section anchor and precedes the project credit',()=>{
- const html=readFileSync(new URL('../alliance-hub.html',import.meta.url),'utf8');
- assert.match(html,/<\/footer>\s*<details id="hub-updates">[\s\S]+?<\/details>\s*<small class="project-credit"/);
- assert.match(html,/src="\.\/hub-updates\.mjs/);
+test('unpublished builds do not leave gaps in a 20-release page',async()=>{
+ const runs=batch(100,24);
+ runs[0].status='in_progress';
+ runs[10].conclusion='failure';
+ runs[20].conclusion='cancelled';
+ const read=createUpdatePager(async()=>({ok:true,json:async()=>({workflow_runs:runs})}));
+ const first=await read(1);
+ assert.equal(first.rows.length,20);
+ assert.equal(first.rows[0].version,99);
+ assert.equal(first.rows.at(-1).version,78);
+ assert.equal((await read(2)).rows[0].version,77);
+});
+
+test('an exact last page has no empty Next page and a failed fetch retries the same batch',async()=>{
+ let attempts=0;
+ const read=createUpdatePager(async()=>{
+  attempts++;
+  if(attempts===1)return {ok:false,status:403};
+  return {ok:true,json:async()=>({workflow_runs:batch(100,40)})};
+ });
+ await assert.rejects(read(1));
+ assert.equal((await read(1)).rows.length,20);
+ assert.equal((await read(2)).hasNext,false);
+ assert.equal(attempts,2);
+ await assert.rejects(read(0));
+ await assert.rejects(createUpdatePager(async()=>({ok:true,json:async()=>({workflow_runs:[]})}))(1));
+});
+
+test('the Hub footer only links to history, which loads on its own page',()=>{
+ const hub=readFileSync(new URL('../alliance-hub.html',import.meta.url),'utf8');
+ assert.match(hub,/<footer>[\s\S]*?href="\.\/portal-updates\.html"[\s\S]*?Portal updates[\s\S]*?<\/footer>\s*<small class="project-credit"/);
+ assert.doesNotMatch(hub,/id="hub-updates"|hub-updates\.(mjs|css)|data-more/);
+ const page=readFileSync(new URL('../portal-updates.html',import.meta.url),'utf8');
+ assert.match(page,/href="\.\/alliance-hub\.html"/);
+ assert.match(page,/src="\.\/hub-updates\.mjs/);
+ assert.match(page,/data-previous[\s\S]+data-next/);
+ assert.doesNotMatch(page,/alliance-hub\.js|supabase|<details/);
 });

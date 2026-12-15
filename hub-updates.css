@@ -1,82 +1,99 @@
-#hub-updates {
-  margin: 0 auto 12px;
-  container-type: inline-size;
-  max-width: 1040px;
-  border: 1px solid var(--portal-border);
-  border-radius: 12px;
-  background: var(--portal-surface);
+* { box-sizing: border-box }
+body {
+  margin: auto;
+  padding: 0 clamp(14px, 4vw, 44px);
+  max-width: 1070px;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
   color: var(--portal-text);
-  font: 400 13px/1.5 system-ui, sans-serif;
-  scroll-margin-block-start: 150px;
+  font: 15px/1.5 system-ui, sans-serif;
   overflow-wrap: anywhere;
 }
-#hub-updates summary {
+header, .heading, nav, .back, .github {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 8px 16px;
-  list-style: none;
-  font-weight: 650;
-  cursor: pointer;
 }
-#hub-updates summary::-webkit-details-marker { display: none }
-#hub-updates summary::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  flex: none;
-  margin-inline-start: auto;
-  border: solid var(--portal-muted);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+header {
+  min-height: 76px;
+  border-bottom: 1px solid var(--portal-border);
 }
-#hub-updates[open] summary::after { transform: rotate(225deg) }
-#hub-updates svg { flex: none; color: var(--portal-accent) }
-#hub-updates code {
-  color: var(--portal-accent);
-  background: var(--portal-selected);
-  padding: 3px 8px;
-  border-radius: 6px;
-  font: 600 12px/1.5 ui-monospace, monospace;
-  direction: ltr;
-  justify-self: start;
-}
-#hub-updates ol { list-style: none; padding: 0; margin: 0 16px }
-#hub-updates li {
-  display: grid;
-  grid-template-columns: 64px minmax(0,1fr) 130px 185px 76px;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 0;
-  border-block-start: 1px solid var(--portal-border);
-}
-#hub-updates strong { font-size: 13px; font-weight: 550; color: var(--portal-text) }
-#hub-updates time, #hub-updates bdi, #hub-updates p {
-  color: var(--portal-muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-#hub-updates p { margin: 0 16px 12px }
-#hub-updates a { color: var(--portal-accent); text-decoration: underline; text-underline-offset: 3px }
-#hub-updates li a { justify-self: end; padding-block: 6px }
-#hub-updates .updates-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 6px 16px 14px }
-#hub-updates button {
-  background: var(--portal-raised);
-  color: var(--portal-text);
+header .back { margin-inline-end: auto; font-weight: 650; text-decoration: none }
+.back span:first-child { font-size: 20px }
+[dir="rtl"] .back span:first-child { transform: scaleX(-1) }
+a { color: var(--portal-accent); text-underline-offset: 3px }
+a:hover { text-decoration: underline; text-decoration-thickness: 2px }
+button, select {
   font: inherit;
-  padding: 8px 12px;
+  font-size: 14px;
+  min-height: 38px;
+  padding: 6px 13px;
   border: 1px solid var(--portal-control-border);
-  border-radius: 7px;
+  border-radius: 9px;
+  color: var(--portal-text);
+  background: var(--portal-surface);
   cursor: pointer;
 }
-#hub-updates [hidden] { display: none }
-@container (max-width: 800px) {
-  #hub-updates li { grid-template-columns: 1fr auto; gap: 4px 8px }
-  #hub-updates li a { grid-row: 1; grid-column: 2 }
-  #hub-updates strong { grid-column: 1 / -1 }
-  #hub-updates time { text-align: end }
+button:hover:not(:disabled), select:hover { background: var(--portal-selected) }
+button:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 3px solid var(--portal-accent); outline-offset: 3px }
+#hub-theme-toggle { display: grid; place-items: center; width: 38px; padding: 0 }
+main { flex: 1; margin-block: clamp(26px, 4vw, 50px) 30px; scroll-margin-top: 22px }
+.heading { justify-content: space-between; flex-wrap: wrap }
+h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  color: var(--portal-accent);
 }
-@container (max-width: 430px) {
-  #hub-updates bdi, #hub-updates time { grid-column: 1 / -1; text-align: start }
+.github { font-size: 14px; gap: 6px }
+p { margin: 10px 0 22px; color: var(--portal-muted) }
+.history {
+  background: var(--portal-surface);
+  border: 1px solid var(--portal-border);
+  border-radius: 16px;
+  padding-inline: clamp(14px, 3vw, 28px);
+}
+[role="status"] p { padding-block: 24px; margin: 0; text-align: center }
+[data-retry] { margin: 6px }
+nav { display: grid; grid-template-columns: 1fr auto 1fr; padding-block: 14px; font-size: 14px; font-weight: 600 }
+nav button:first-child { justify-self: start }
+nav button:last-child { justify-self: end }
+nav:first-of-type { border-bottom: 1px solid var(--portal-border) }
+nav:last-of-type { border-top: 1px solid var(--portal-border) }
+ol { list-style: none; padding: 0; margin: 0 }
+li {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  grid-template-areas: "version title link" "version info link";
+  align-items: center;
+  gap: 5px 14px;
+  padding-block: 18px;
+}
+li + li { border-top: 1px solid var(--portal-border) }
+code {
+  grid-area: version;
+  justify-self: start;
+  background: var(--portal-selected);
+  color: var(--portal-accent);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font: 600 13px/1.5 ui-monospace, monospace;
+}
+strong { grid-area: title; font-size: 15px; font-weight: 600 }
+li a { grid-area: link; font-size: 14px; padding-block: 8px; justify-self: end }
+li .meta { grid-area: info; display: flex; gap: 4px 14px; flex-wrap: wrap; color: var(--portal-muted); font-size: 13px }
+time { font-variant-numeric: tabular-nums }
+[hidden] { display: none }
+@media (max-width: 600px) {
+  header { min-height: 66px; gap: 6px; flex-wrap: wrap }
+  .back { gap: 5px; font-size: 14px }
+  select { max-width: 39vw; padding-inline: 6px }
+  #hub-language-status:not(:empty) { order: 1; width: 100% }
+  nav button { padding-inline: 9px }
+  li { grid-template-columns: 1fr auto; grid-template-areas: "version link" "title title" "info info"; gap: 8px; padding-block: 15px }
+  li a { padding: 5px 0 }
+  li .meta { font-size: 12px }
 }
