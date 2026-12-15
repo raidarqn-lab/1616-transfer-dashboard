@@ -49,6 +49,7 @@ jobs:
           node tests/member-intake-postgres.mjs
           node tests/nvsp-roster-refresh-postgres.mjs
           node tests/player-directory-refresh-postgres.mjs
+          node tests/directory-profile-photos-postgres.mjs
           node tests/r4-responsibilities-postgres.mjs
       - name: Check generated runtime and whitespace
         run: |
