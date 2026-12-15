@@ -1,3 +1,4 @@
+import {sections,mountStandings} from './event-standings.mjs?v=1';
 // The mail history is read-only. The independently reviewed AVR reports keep their own route.
 import {mountSiege} from './zombie-siege.mjs?v=2';
 
@@ -70,7 +71,9 @@ function wave(row){
 function mountKind(box,kind,events,openPlayer){
  const mg=kind==='mg',players=byPlayer(events);
  const summary=el('summary'),body=el('div');
- summary.append(el('strong',labels[kind]),el('span',stamp(events[0].day)),el('small','Leadership only'));
+ const art=el('img',null,'event-art');art.alt='';art.src='https://join1616.com/S5bg/assets/events/'+(mg?'marshals-guard':'zombie-siege')+'-small.webp';
+ art.decoding='async';art.onerror=()=>art.remove();
+ summary.append(art,el('strong',labels[kind]),el('span',stamp(events[0].day)),el('small','Leadership only'));
  const controls=el('div',null,'siege-filters'),picker=el('select'),query=el('input');
  const all=button('Player history',()=>{picker.value='all';show();});
  picker.setAttribute('aria-label','Event date');
@@ -148,7 +151,40 @@ function mountKind(box,kind,events,openPlayer){
 }
 
 export async function mountEventHistory(root,call,openPlayer){
- const host=el('div'),legacy=el('div');root.replaceChildren(host,legacy);
+ const legacyPanel=el('div'), panel=el('div'), nav=el('nav',null,'standings-nav');
+ nav.setAttribute('aria-label','Event history');
+ const cache=new Map();
+ let generation=0;
+ async function activate(kind){
+  const current=++generation;
+  for(const tab of nav.children)tab.setAttribute('aria-pressed',String(tab.dataset.kind===kind));
+  legacyPanel.hidden=kind!=='history';
+  panel.hidden=kind==='history';
+  if(panel.hidden)return;
+  panel.replaceChildren(el('p','Loading…'));
+  try{
+   let data=cache.get(kind);
+   if(!data){
+    data=await call({action:'player-search',operation:'avr-policy',report:'standings-'+kind});
+    if(data?.allowed!==true||!Array.isArray(data.reports))throw Error();
+    cache.set(kind,data);
+   }
+   if(!panel.isConnected||current!==generation)return;
+   mountStandings(panel,kind,data,{el,grid,stats,fmt,button,identity,openPlayer});
+  }catch{
+   if(current===generation)panel.replaceChildren(el('p','Could not load the report.'),button('Try Again',()=>activate(kind)));
+  }
+ }
+ for(const [kind,name] of sections){
+  const tab=button(name,()=>activate(kind));
+  tab.dataset.kind=kind;
+  nav.append(tab);
+ }
+ root.replaceChildren(nav,legacyPanel,panel);
+ const requested=new URLSearchParams(location.search).get('eventTab');
+ const initial=sections.some(([id])=>id===requested)?requested:'history';
+ activate(initial);
+ const host=el('div'),legacy=el('div');legacyPanel.replaceChildren(host,legacy);
  async function load(){
   host.replaceChildren(el('span','Loading…'));
   try{
@@ -157,7 +193,7 @@ export async function mountEventHistory(root,call,openPlayer){
    for(;;){
     const data=await call({action:'player-search',operation:'avr-policy',report:'event-history',beforeTime});
     if(!host.isConnected)return;
-    if(!data.allowed){host.remove();legacy.remove();return;}
+    if(!data.allowed){nav.remove();legacyPanel.remove();panel.remove();return;}
     if(!Array.isArray(data.reports))throw Error();
     events.push(...data.reports);
     if(!data.more)break;
