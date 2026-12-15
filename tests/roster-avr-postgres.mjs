@@ -405,6 +405,26 @@ try{
  assert.equal(mailHistory.reports[1].rows[0].key,undefined);
  assert.equal(mailHistory.reports[1].time,'23:00:00');
  assert.equal((await reports()).event.waves,35);
+ const standingsMigration=read('supabase/migrations/20261215095000_event_standings.sql');
+ await db.exec(standingsMigration);await db.exec(standingsMigration);
+ const sendRankings=async data=>(await db.query('select nova_evidence_private.import_standings($1::jsonb) v',[JSON.stringify(data)])).rows[0].v;
+ const street={kind:'street',mail:'3'.repeat(32),day:'2021-01-01',received:'2021-01-01T02:00:00Z',meta:{},
+  rows:[{uid:'9998887776665554443',name:'River',rank:1,score:12000,tag:'NvSP'}]};
+ const server={...street,kind:'server',mail:'4'.repeat(32)};
+ const archive=()=>v3('avr-policy',{report:'standings-street'});
+ assert.equal(await one("select has_table_privilege('authenticated','nova_evidence_private.event_standings','select') v"),false);
+ assert.equal(await one("select has_function_privilege('anon','nova_evidence_private.import_standings(jsonb)','execute') v"),false);
+ assert.deepEqual(await v3('avr-policy',{report:'standings-street',staffEmail:'unknown'}),{allowed:false});
+ for(const replacement of [{uid:123},{rank:2},{tag:'Other'},{score:-1}]){
+  await assert.rejects(sendRankings([{...street,rows:[{...street.rows[0],...replacement}]}]),/Review standings/);
+ }
+ assert.equal(await sendRankings([street,server]),2);
+ assert.equal(await sendRankings([server,street]),0);
+ await assert.rejects(sendRankings([{...street,rows:[{...street.rows[0],score:40}]}]),/Conflicting/);
+ assert.equal((await archive()).reports.length,2);
+ assert.deepEqual((await archive()).reports[0].rows,street.rows);
+ assert.deepEqual((await v3('avr-policy',{report:'standings-canyon'})).reports,[]);
+ assert.deepEqual(await historyOp(),mailHistory);
  const beforeSiege=await calc('2026-12-12');
  assert.equal(beforeSiege['3'].overall,baseScores['3'].overall);
  assert.equal(beforeSiege['4'].deduction,baseScores['4'].deduction);
