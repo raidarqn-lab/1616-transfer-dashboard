@@ -1,4 +1,4 @@
-import {sections,mountStandings} from './event-standings.mjs?v=event-menus-1';
+import {sections,mountStandings} from './event-standings.mjs?v=boss-days-1';
 // The mail history is read-only. The independently reviewed AVR reports keep their own route.
 import {mountSiege} from './zombie-siege.mjs?v=2';
 
