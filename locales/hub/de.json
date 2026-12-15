@@ -5343,5 +5343,12 @@
   "The first post is featured on Passport. Drag or use the arrows to change the order.": "Der erste Beitrag wird im Pass hervorgehoben. Ziehe die Beiträge oder nutze die Pfeile.",
   "Save order": "Reihenfolge speichern",
   "Announcement order saved.": "Reihenfolge gespeichert.",
-  "Order could not be confirmed. Review the published list before trying again.": "Reihenfolge nicht bestätigt. Prüfe die veröffentlichten Beiträge und versuche es erneut."
+  "Order could not be confirmed. Review the published list before trying again.": "Reihenfolge nicht bestätigt. Prüfe die veröffentlichten Beiträge und versuche es erneut.",
+  "Attacks": "Angriffe",
+  "Share": "Anteil",
+  "Total damage": "Gesamtschaden",
+  "Average damage": "Ø Schaden",
+  "Best rank": "Bester Rang",
+  "Mail time": "Posteingang",
+  "Select a player to see their history. Times are mail receipt times on the server.": "Wähle einen Spieler, um den Verlauf zu sehen. Die Empfangszeiten der Nachrichten sind in Serverzeit angegeben."
 }

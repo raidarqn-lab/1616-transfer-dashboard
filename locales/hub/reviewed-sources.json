@@ -1,7 +1,7 @@
 {
   "alliance-guidelines.js": "dff35474c4abc422710e4f078a6cf18c810ff91e5d1b641a1ab8ee0f9c6abab1",
-  "alliance-hub.html": "405959e05b4086f84fc47fc837383ebf5979d5fbd8e1ae9f164cb74d5996470c",
-  "alliance-hub.js": "965b40705fadb88ba977675e47e71bf82d88dc3da8bd161811babc9da8d5f22c",
+  "alliance-hub.html": "df649c84771ffbed067c5f3af94d9b3771c1d6d6ceb9814c6d9330d1b83de8a4",
+  "alliance-hub.js": "a7c05127c1dd5fa8a12c09b2ae4214890efaef05840eeb15fec8180e845873ca",
   "alliance-members.mjs": "7049396f0d8dad8bc7e0ddea7d349c552c7ddf7310cf1b8dae913f8bb9f28404",
   "alliance-names.mjs": "ebfbf7d15e5c9fa9b5ad10fda6f49402a7a5b330b3042c1cc6b8b302d5943c96",
   "alliance-stars.mjs": "e0bd6ae9581ed05016d90276436dda7216ae1278776d0ef1805399bf1b3bc54f",
@@ -14,6 +14,7 @@
   "donation-review.mjs": "f0b419caed6388f07f4571cee28814bc8140c8f98d689d1d935f4a95d3352c85",
   "donations-performance.mjs": "6b8c4c6f507fc18def84da8edcc25a02912cd188c2d5bdb166e874134b0b3e29",
   "enhanced-name-review.js": "b6e5d00cd018fe9a18a3001f61548d28807fb46a4f8b4958597906f385f0a384",
+  "event-history.mjs": "3a371bf011e385dd32d4595398fbaec5ebdc989faebbc775d51b81279b053f40",
   "event-recurrence.js": "d5c70f353e70011b62d5c8c240d7f5bc8906198ab41cc31bc5bbd6831afd5842",
   "event-schedule.js": "3bef6a0a779c01bd216fed8e45173c2d8f1d7cea5263327e4a648cd1f7bca14f",
   "firebase-config.js": "7beb3efc1c4c6c30f25ef178c44c616bd46e6686d65fb85f3748a8ed5b03cf1c",
@@ -25,7 +26,7 @@
   "hub-dom-updates.mjs": "4b5a53063eb436c3af66c786ab7a1dbbe0e0be07ccedffad4e0ec96eb7b40371",
   "hub-feature-loader.mjs": "d252c54b2a95f1a7a668c6bb094822a6825c057459e09df3b6ee609f0a1d04e5",
   "hub-i18n-core.mjs": "1404be83055080fce3c7801d20df10da222cc20c7b6c7d78e21d5b20b09bcab7",
-  "hub-i18n.js": "712955750b8b3fcfc7b72ba0db5c4f5b67ebcc52a5aa651940cd90108623c764",
+  "hub-i18n.js": "e3054bd48a3946ff8865df3a01654e36d1b4c699fb923de19ada7998d2bcfa26",
   "hub-navigation.mjs": "b7b51042a6df38c0191c18bde861d7c7e426154334f75c8b3faf0de5cb8e21d2",
   "hub-read-cache.mjs": "bc024d2dc10373b904581bf51e5518681a53e402b5154035f703c8cdd5034b5b",
   "hub-release-notes.mjs": "9b67bfbf06cfb48d7c455b585a8ec3b51e7305b9e75fd615c07d20f974a9246e",
@@ -154,5 +155,5 @@
   "win-win-core.mjs": "96a61813ff46b4412a3418960a420ef3790598656201b88bf5ea85c1bdc57886",
   "win-win-export.mjs": "76efd83d491f4b28d26b3e479ac1a0060c859647580fedf3ed467117836c9e87",
   "win-win.js": "06b92d744efeed157daf2715b8c9a1383cf8baa866d5df32c345f2ef6af5f073",
-  "zombie-siege.mjs": "b59efa31ac1fa2021c1300babc7428c41de0e916258b9c602486cdf05091a3d7"
+  "zombie-siege.mjs": "e2e2c32fa6618b87286eb073d32ac4bac2693a123e513d4ef65f80e34b46c577"
 }

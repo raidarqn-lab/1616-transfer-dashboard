@@ -678,7 +678,8 @@
   ],
   "All events": [
     "season-events.js",
-    "shop-calendar.js"
+    "shop-calendar.js",
+    "event-history.mjs"
   ],
   "All included rows confirmed.": [
     "nova-bounty-review.js"
@@ -2393,7 +2394,8 @@
     "vs-membership.mjs",
     "vs-opponents.mjs",
     "vs-player-picker.mjs",
-    "vs-screenshot-import.mjs"
+    "vs-screenshot-import.mjs",
+    "event-history.mjs"
   ],
   "Close Roster Refresh": [
     "nvsp-roster-refresh.mjs"
@@ -4079,7 +4081,8 @@
   ],
   "Event date": [
     "nova-bounty-review.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Event deleted. It can be restored from the Deleted view.": [
     "event-schedule.js"
@@ -4197,7 +4200,8 @@
     "zombie-siege.mjs",
     "nova-bounty-review.js",
     "player-reports.js",
-    "player-vs-dashboard.mjs"
+    "player-vs-dashboard.mjs",
+    "event-history.mjs"
   ],
   "Existing Member": [
     "nvsp-roster-refresh.mjs"
@@ -4470,7 +4474,8 @@
   "Find a player": [
     "recruitment-waitlist.mjs",
     "storm-teams.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Find a player in Contacts": [
     "recruitment-waitlist.mjs"
@@ -5427,7 +5432,8 @@
     "storm-profile.js"
   ],
   "Latest": [
-    "r4-announcements.mjs"
+    "r4-announcements.mjs",
+    "event-history.mjs"
   ],
   "Latest first": [
     "train-history.js"
@@ -5511,7 +5517,8 @@
   ],
   "Leadership only": [
     "member-absences.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Leadership only · Active benches override Core seats.": [
     "storm-penalties.js"
@@ -5820,7 +5827,8 @@
     "leadership-penalties.mjs",
     "leadership-rankings.mjs",
     "player-penalties.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Lock a Core seat for ⟦0⟧ in DS Group ⟦1⟧?": [
     "storm-core-roster.js"
@@ -5999,7 +6007,8 @@
   ],
   "Marshall's Guard (MG)": [
     "alliance-hub.html",
-    "alliance-hub.js"
+    "alliance-hub.js",
+    "event-history.mjs"
   ],
   "Master administrator": [
     "alliance-hub.html",
@@ -6406,7 +6415,8 @@
   "NFKD": [
     "nova-review-alliances.js",
     "vs-import-core.mjs",
-    "win-win-core.mjs"
+    "win-win-core.mjs",
+    "event-history.mjs"
   ],
   "NOVA / BATTLE PLANNING": [
     "storm-planner.js"
@@ -7380,7 +7390,8 @@
     "vs-comparison.mjs",
     "vs-import-core.mjs",
     "vs-membership.mjs",
-    "vs-opponents.mjs"
+    "vs-opponents.mjs",
+    "event-history.mjs"
   ],
   "NvSP / ⟦0⟧": [
     "season-events.js"
@@ -8156,7 +8167,8 @@
     "storm-roster-table.js",
     "vs-comparison.mjs",
     "vs-performance.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Player / Score": [
     "score-workspace.mjs"
@@ -8219,7 +8231,8 @@
   ],
   "Player history": [
     "season-events.js",
-    "storm-planner.js"
+    "storm-planner.js",
+    "event-history.mjs"
   ],
   "Player initiatives": [
     "alliance-hub.html",
@@ -8282,7 +8295,8 @@
     "alliance-hub.html",
     "coupons-dashboard.mjs",
     "site-tutorial.js",
-    "storm-planner.js"
+    "storm-planner.js",
+    "event-history.mjs"
   ],
   "Players:": [
     "vs-comparison.mjs"
@@ -8338,7 +8352,8 @@
   ],
   "Power": [
     "season-review.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Power class": [
     "season-availability.js",
@@ -8765,7 +8780,8 @@
     "nvsp-roster-refresh.mjs",
     "player-ranking.mjs",
     "train-dashboard.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Rank Not Recorded": [
     "coupons-dashboard.mjs"
@@ -9371,7 +9387,8 @@
   ],
   "Reports": [
     "nova-bounty-review.js",
-    "site-tutorial.js"
+    "site-tutorial.js",
+    "event-history.mjs"
   ],
   "Request": [
     "recruitment-waitlist.mjs"
@@ -11078,7 +11095,8 @@
   ],
   "Server time": [
     "storm-week-ui.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Server time · ⟦0⟧ → ⟦1⟧": [
     "shop-calendar-core.js"
@@ -12441,7 +12459,8 @@
     "member-absences.mjs",
     "meteorite.mjs",
     "player-penalties.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Try a different date, theme or filter.": [
     "player-vs-dashboard.mjs"
@@ -12563,7 +12582,8 @@
     "storm-week-ui.js",
     "train-dashboard.js",
     "train-history.js",
-    "vs-comparison.mjs"
+    "vs-comparison.mjs",
+    "event-history.mjs"
   ],
   "Unable to complete the Alliance Hub request.": [
     "alliance-hub.js"
@@ -13161,7 +13181,8 @@
     "screenshot-lanes.js"
   ],
   "View profile": [
-    "roster-match-picker.js"
+    "roster-match-picker.js",
+    "event-history.mjs"
   ],
   "View profile for": [
     "roster-match-picker.js"
@@ -13613,7 +13634,8 @@
     "deployment/r4-point-form.json",
     "player-ranking.mjs",
     "r4-role-links.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Zombies": [
     "alliance-hub.html"
@@ -13912,7 +13934,8 @@
     "passport-edit-core.mjs",
     "passport-editor.mjs",
     "player-passport.mjs",
-    "player-planning.js"
+    "player-planning.js",
+    "event-history.mjs"
   ],
   "none": [
     "alliance-members.mjs",
@@ -16216,7 +16239,8 @@
   ],
   "No matching entries.": [
     "leadership-penalties.mjs",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Show more": [
     "leadership-penalties.mjs"
@@ -16563,22 +16587,28 @@
   ],
   "Could not load the report.": [
     "alliance-hub.js",
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Stronghold": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Waves defended": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Passed": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Below wave 20": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Wave": [
-    "zombie-siege.mjs"
+    "zombie-siege.mjs",
+    "event-history.mjs"
   ],
   "Zombie Siege · below wave 20": [
     "player-penalties.mjs"
@@ -16672,7 +16702,8 @@
     "alliance-stars.mjs"
   ],
   "MVP": [
-    "alliance-stars.mjs"
+    "alliance-stars.mjs",
+    "event-history.mjs"
   ],
   "Longest distance in Street Rush last week.": [
     "alliance-stars.mjs"
@@ -16766,7 +16797,8 @@
     "alliance-stars.mjs"
   ],
   "Damage": [
-    "alliance-stars.mjs"
+    "alliance-stars.mjs",
+    "event-history.mjs"
   ],
   "Stamina": [
     "alliance-stars.mjs"
@@ -17307,5 +17339,26 @@
   ],
   "Order could not be confirmed. Review the published list before trying again.": [
     "member-notices.mjs"
+  ],
+  "Attacks": [
+    "event-history.mjs"
+  ],
+  "Share": [
+    "event-history.mjs"
+  ],
+  "Total damage": [
+    "event-history.mjs"
+  ],
+  "Average damage": [
+    "event-history.mjs"
+  ],
+  "Best rank": [
+    "event-history.mjs"
+  ],
+  "Mail time": [
+    "event-history.mjs"
+  ],
+  "Select a player to see their history. Times are mail receipt times on the server.": [
+    "event-history.mjs"
   ]
 }

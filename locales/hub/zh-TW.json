@@ -5334,5 +5334,12 @@
   "The first post is featured on Passport. Drag or use the arrows to change the order.": "首篇公告將在護照中醒目顯示。拖曳或使用箭頭調整順序。",
   "Save order": "儲存順序",
   "Announcement order saved.": "已儲存公告順序。",
-  "Order could not be confirmed. Review the published list before trying again.": "無法確認順序。請查看已發佈的清單後重試。"
+  "Order could not be confirmed. Review the published list before trying again.": "無法確認順序。請查看已發佈的清單後重試。",
+  "Attacks": "攻擊次數",
+  "Share": "佔比",
+  "Total damage": "總傷害",
+  "Average damage": "平均傷害",
+  "Best rank": "最佳排名",
+  "Mail time": "收信時間",
+  "Select a player to see their history. Times are mail receipt times on the server.": "選擇玩家可查看歷史紀錄。郵件接收時間以伺服器時間為準。"
 }

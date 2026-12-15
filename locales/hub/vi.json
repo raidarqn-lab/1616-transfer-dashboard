@@ -5343,5 +5343,12 @@
   "The first post is featured on Passport. Drag or use the arrows to change the order.": "Bài đầu tiên được làm nổi bật trên Hộ chiếu. Kéo hoặc dùng mũi tên để đổi thứ tự.",
   "Save order": "Lưu thứ tự",
   "Announcement order saved.": "Đã lưu thứ tự thông báo.",
-  "Order could not be confirmed. Review the published list before trying again.": "Không thể xác nhận thứ tự. Kiểm tra danh sách đã đăng trước khi thử lại."
+  "Order could not be confirmed. Review the published list before trying again.": "Không thể xác nhận thứ tự. Kiểm tra danh sách đã đăng trước khi thử lại.",
+  "Attacks": "Số lần tấn công",
+  "Share": "Tỷ lệ",
+  "Total damage": "Tổng sát thương",
+  "Average damage": "Sát thương trung bình",
+  "Best rank": "Hạng cao nhất",
+  "Mail time": "Giờ nhận thư",
+  "Select a player to see their history. Times are mail receipt times on the server.": "Chọn người chơi để xem lịch sử. Thời gian nhận thư được hiển thị theo giờ máy chủ."
 }

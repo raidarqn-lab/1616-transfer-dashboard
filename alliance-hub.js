@@ -270,9 +270,9 @@ async function show(view,options={}){
  const reports=$('siege-results');
  reports.replaceChildren();
  if(view==='events'){
-  void Promise.all([import('./zombie-siege.mjs?v=1'),loadSectionStyles(document,'events')]).then(([module])=>{
+  void Promise.all([import('./event-history.mjs?v=1'),loadSectionStyles(document,'events')]).then(([module])=>{
    if(request!==viewRequest)return;
-   module.mountSiege(reports,hubCall,async member=>{
+   module.mountEventHistory(reports,hubCall,async member=>{
     if(await ensureExisting('records','events')&&request===viewRequest)
      window.dispatchEvent(new CustomEvent('nova-rankings-player-open',{detail:{member}}));
    });
