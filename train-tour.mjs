@@ -7,10 +7,10 @@ function example(week){
  const rows=players.slice(0,14).map(({name,key},i)=>({
   day:i>>1,slot:i%2+1,playerKey:i===5?'':key,name:i===5?'':name,status:'scheduled'
  }));
- return {week,players,trainToday:week,departuresSupported:true,vipSupported:true,rotationStart:week,
+ return {week,players,trainToday:week,giftsSupported:true,departuresSupported:true,vipSupported:true,rotationStart:week,
   published:{mode:'win',rows},history:[{slot:2,date:week,playerKey:'demo-1',name:'Rio',status:'completed'}]};
 }
-const topics=['Swap times','Conductors','Find tools'];
+const topics=['Swap times','Conductors','Gift train','Find tools'];
 const steps=[
  {title:'Move a departure',target:'[data-tour=times]',swap:true,
   text:'Choose the week, then open Edit departure times. Try the glowing button to practise a swap with sample names.'},
@@ -26,19 +26,23 @@ const steps=[
   text:'Save draft keeps your work private. You can return to it later. Members still see the last published schedule.'},
  {title:'Make it visible to members',topic:1,edit:true,seat:'2-2',target:'.train-schedule-actions .train-primary',
   text:'Select Review & publish, check names, VIPs, times and warnings, then confirm with Publish this week. This practice screen cannot publish.'},
- {title:'Find the train rules',topic:2,target:'[data-train-tab="Rules"]',
+ {title:'Gift train',topic:2,seat:'0-1',target:'[data-tour=gift]',gift:true,
+  text:'Select a published train and choose Gift train. Pick Willow to conduct for Sage. In a draft, use Apply to draft.'},
+ {title:'Gifted conductor',topic:2,seat:'0-1',gifted:true,target:'[data-tour=gift]',
+  text:'Sage keeps the cooldown. Willow conducts. Use Edit gift to change or remove it, then Publish changes. Other trains stay the same.'},
+ {title:'Find the train rules',topic:3,target:'[data-train-tab="Rules"]',
   text:'Open Rules for eligibility and attendance. Expand Scheduler controls & leadership notes for the detailed scheduling rules.'},
- {title:'Find train settings',topic:2,target:'[data-train-tab="Settings"]',
+ {title:'Find train settings',topic:3,target:'[data-train-tab="Settings"]',
   text:'Settings shows the weekday Awards cooldown, default VIP and leadership rotation. Only the portal owner can change these settings.'},
- {title:'See who’s next',topic:2,target:'[data-train-tab="Rotation queue"]',
+ {title:'See who’s next',topic:3,target:'[data-train-tab="Rotation queue"]',
   text:'In Rotation queue, search by name to see a member’s place and last completed Rotation turn.'},
- {title:'Look up past trains',topic:2,target:'[data-train-tab="History"]',
+ {title:'Look up past trains',topic:3,target:'[data-train-tab="History"]',
   text:'Open History to check past assignments. You can search by member, dates and attendance.'},
- {title:'Show just the rotation',topic:2,page:'History',target:'.th-type-tabs [data-value="rotation"]',
+ {title:'Show just the rotation',topic:3,page:'History',target:'.th-type-tabs [data-value="rotation"]',
   text:'Select Alliance Rotation Train above the search box. Expand an entry to see its details. Finish to return to your schedule.'}
 ];
 
-export function createTrainTour({week,renderSample,practiceSwap}){
+export function createTrainTour({week,renderSample,practiceSwap,practiceGift}){
  const el=(tag,cls,text)=>{
   const node=document.createElement(tag);
   if(cls)node.className=cls;
@@ -91,7 +95,7 @@ export function createTrainTour({week,renderSample,practiceSwap}){
    progress.value=i+1;
    count.textContent=(i+1)+' / '+steps.length;
    back.disabled=i===0;
-   next.textContent=i===steps.length-1?'Finish':step.swap?'Practise swap':'Next';
+   next.textContent=i===steps.length-1?'Finish':step.swap?'Practise swap':step.gift?'Gift train':'Next';
    [...jumps.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===(step.topic||0))));
    station.querySelectorAll('[inert]').forEach(node=>node.inert=false);
    station.querySelector('.tg-glow')?.classList.remove('tg-glow');
@@ -104,7 +108,7 @@ export function createTrainTour({week,renderSample,practiceSwap}){
     for(const peer of child.parentElement.children)if(peer!==child)peer.inert=true;
    }
    target.classList.add('tg-glow');
-   const proceed=step.swap?()=>practiceSwap({...sample,rows:sample.published.rows},advance):advance;
+   const proceed=step.gift?()=>practiceGift(sample,advance):step.swap?()=>practiceSwap({...sample,rows:sample.published.rows},advance):advance;
    next.onclick=proceed;
    if(step.select){
     const apply=target.onchange;

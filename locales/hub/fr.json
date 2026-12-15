@@ -5350,5 +5350,20 @@
   "Average damage": "Dégâts moyens",
   "Best rank": "Meilleur rang",
   "Mail time": "Heure du courrier",
-  "Select a player to see their history. Times are mail receipt times on the server.": "Sélectionnez un joueur pour voir son historique. Les heures de réception des messages sont indiquées en heure du serveur."
+  "Select a player to see their history. Times are mail receipt times on the server.": "Sélectionnez un joueur pour voir son historique. Les heures de réception des messages sont indiquées en heure du serveur.",
+  "Gift train": "Offrir le train",
+  "Gifted": "Offert",
+  "Gift from": "Cadeau de",
+  "Edit gift": "Modifier le cadeau",
+  "Gifted conductor": "Conducteur bénéficiaire",
+  "Remove gift": "Retirer le cadeau",
+  "Passenger rides": "Trajets comme passager",
+  "Carriage": "Wagon",
+  "Passenger rides have no effect on train rules or rotations.": "Les trajets comme passager ne modifient ni les règles ni les rotations.",
+  "The original winner keeps the cooldown. The recipient’s cooldown stays unchanged.": "Le délai reste associé au gagnant initial. Celui du bénéficiaire reste inchangé.",
+  "No new cooldown. The original member keeps the turn.": "Aucun nouveau délai. Le tour reste attribué au membre initial.",
+  "Only this train changes on the published schedule.": "Seul ce train change dans le planning publié.",
+  "Choose Willow to conduct Sage’s train.": "Choisissez Willow pour conduire le train de Sage.",
+  "Select a published train and choose Gift train. Pick Willow to conduct for Sage. In a draft, use Apply to draft.": "Sélectionnez un train publié et choisissez Offrir le train. Choisissez Willow pour remplacer Sage. Dans un brouillon, appliquez le changement au brouillon.",
+  "Sage keeps the cooldown. Willow conducts. Use Edit gift to change or remove it, then Publish changes. Other trains stay the same.": "Sage garde le délai et Willow conduit. Utilisez Modifier le cadeau pour le changer ou le retirer, puis publiez les modifications. Les autres trains restent inchangés."
 }

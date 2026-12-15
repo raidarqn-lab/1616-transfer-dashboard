@@ -2,7 +2,7 @@ import {departureDay,departureSlot} from './train-departures.mjs?v=swaps-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
 
-const stylesheet = new URL('./train-history.css?v=portal-theme-1', import.meta.url).href;
+const stylesheet = new URL('./train-history.css?v=gifts-1', import.meta.url).href;
 if (!document.querySelector('link[data-train-history]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -80,18 +80,22 @@ function entry(row, onPlayer, id) {
   line.append(dateCell);
 
   const person = el('div', null, 'th-person');
-  const name = currentName(row);
+  const name = row.giftName || currentName(row);
   if (row.playerKey && typeof onPlayer === 'function') {
     const button = el('button', name, 'th-player-link');
     button.type = 'button';
     button.setAttribute('aria-label', `Open ${name} profile`);
-    button.addEventListener('click', () => onPlayer({key: row.playerKey, name}));
+    button.addEventListener('click', () => onPlayer({key: row.giftPlayerKey || row.playerKey, name}));
     person.append(button);
   } else person.append(el('strong', name, 'th-name'));
-  const original = originalName(row);
+  if(row.giftPlayerKey){
+    const owner=el('span',null,'th-original-name'),nameLabel=el('bdi',currentName(row));
+    nameLabel.translate=false;owner.append(el('span','Gift from'),' · ',nameLabel);person.append(owner);
+  }
+  const original = row.giftPlayerKey ? '' : originalName(row);
   if (original) person.append(el('span', `Previously ${original}`, 'th-original-name'));
   if (text(row.vipName)) person.append(el('span', `VIP · ${text(row.vipName)}`, 'th-original-name'));
-  if (date) appendAbsenceFlag(person, row.playerKey, row.date);
+  if (date) appendAbsenceFlag(person, row.giftPlayerKey || row.playerKey, row.date);
   line.append(person);
 
   const award = el('div', null, 'th-award');
@@ -190,7 +194,7 @@ export function renderTrainHistory(root, rows, onPlayer) {
   const results = el('div', null, 'th-results');
   view.append(typeTabs,toolbar,summary,results);
 
-  const indexed = ordered.map(item => ({...item, search: [currentName(item.row), originalName(item.row), item.row.name, item.row.vipName, item.row.award, item.row.reason, item.row.author, item.row.sourceName, item.row.date, typeLabel(item.row)].map(text).join(' ').toLocaleLowerCase()}));
+  const indexed = ordered.map(item => ({...item, search: [item.row.giftName, currentName(item.row), originalName(item.row), item.row.name, item.row.vipName, item.row.award, item.row.reason, item.row.author, item.row.sourceName, item.row.date, typeLabel(item.row)].map(text).join(' ').toLocaleLowerCase()}));
   function render() {
     const query = search.value.trim().toLocaleLowerCase();
     for(const button of typeTabs.children)button.setAttribute('aria-pressed',String(button.dataset.value===filter.value));
@@ -242,14 +246,37 @@ export function renderTrainHistory(root, rows, onPlayer) {
   render();
 }
 
+function passengerHistory(rides){
+  const panel=el('details',null,'th-passengers'),title=el('summary');
+  title.append(el('strong','Passenger rides'),' · ',String(rides.length));
+  panel.append(title,el('p','Passenger rides have no effect on train rules or rotations.'));
+  if(!rides.length){panel.append(el('p','No results yet.'));return panel;}
+  const list=el('ol');
+  for(const ride of rides){
+    const item=el('li'),when=el('time'),who=el('bdi',ride.conductor),car=el('span');
+    when.dateTime=ride.date+'T'+ride.time+':00-02:00';
+    when.append(ride.date+' · '+ride.time+' ',el('small','Server time'));
+    who.translate=false;car.append(el('span','Carriage'),' ',String(ride.carriage));
+    const conductor=el('span');conductor.append(el('small','Conductor'),' · ',who);
+    item.append(when,conductor,car);list.append(item);
+  }
+  panel.append(list);return panel;
+}
+
 export async function loadTrainHistory(root, call, playerKey) {
   const marker = el('p', 'Loading train history…');
   root.append(marker);
   try {
-    const rows = await call({action: 'train-history', playerKey});
+    const [regular,passengers] = await Promise.allSettled([
+      call({action:'train-history',playerKey}),
+      call({action:'train-history',playerKey,report:'passenger-rides'})
+    ]);
     if (!root.isConnected || marker.parentNode !== root) return;
     root.replaceChildren(el('h2', 'Trains'));
-    renderTrainHistory(root, rows.filter(row => String(row.playerKey) === String(playerKey)));
+    if(Array.isArray(passengers.value?.rides))root.append(passengerHistory(passengers.value.rides));
+    else root.append(el('strong','Passenger rides'),el('p','Could not load the report.'));
+    if(!Array.isArray(regular.value)){root.append(el('p','Could not load the report.'));return;}
+    renderTrainHistory(root,regular.value.filter(row=>[row.playerKey,row.giftPlayerKey].includes(playerKey)));
   } catch (error) {
     if (marker.parentNode !== root) return;
     root.replaceChildren(el('p', error.message));

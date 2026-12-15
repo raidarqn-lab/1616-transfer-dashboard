@@ -1774,7 +1774,8 @@
     "train-dashboard.js",
     "vs-score-editor.mjs",
     "website-profile.js",
-    "win-win.js"
+    "win-win.js",
+    "train-gifts.mjs"
   ],
   "Cancel Absence": [
     "member-absences.mjs"
@@ -2194,7 +2195,8 @@
     "win-win.js"
   ],
   "Choose conductor": [
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "train-gifts.mjs"
   ],
   "Choose from rotation queue": [
     "storm-planner.js"
@@ -2559,7 +2561,8 @@
     "nova-bounty-review.js"
   ],
   "Conductor": [
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "train-gifts.mjs"
   ],
   "Conductor cooldown": [
     "alliance-hub.js"
@@ -4475,7 +4478,8 @@
     "recruitment-waitlist.mjs",
     "storm-teams.js",
     "zombie-siege.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "train-gifts.mjs"
   ],
   "Find a player in Contacts": [
     "recruitment-waitlist.mjs"
@@ -10457,7 +10461,8 @@
     "storm-planner.js",
     "train-dashboard.js",
     "vs-score-editor.mjs",
-    "website-profile.js"
+    "website-profile.js",
+    "train-gifts.mjs"
   ],
   "Schedule": [
     "alliance-hub.html",
@@ -14163,7 +14168,8 @@
     "vs-performance.mjs",
     "vs-player-picker.mjs",
     "vs-score-editor.mjs",
-    "vs-screenshot-import.mjs"
+    "vs-screenshot-import.mjs",
+    "train-gifts.mjs"
   ],
   "roles": [
     "r4-side-desk.mjs"
@@ -16240,7 +16246,8 @@
   "No matching entries.": [
     "leadership-penalties.mjs",
     "zombie-siege.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "train-gifts.mjs"
   ],
   "Show more": [
     "leadership-penalties.mjs"
@@ -17017,10 +17024,12 @@
     "train-departures.mjs"
   ],
   "Apply to draft": [
-    "train-departures.mjs"
+    "train-departures.mjs",
+    "train-gifts.mjs"
   ],
   "Publish changes": [
-    "train-departures.mjs"
+    "train-departures.mjs",
+    "train-gifts.mjs"
   ],
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": [
     "train-departures.mjs"
@@ -17046,7 +17055,8 @@
     "train-dashboard.js"
   ],
   "Practice only": [
-    "train-tour.mjs"
+    "train-tour.mjs",
+    "train-gifts.mjs"
   ],
   "Swap times": [
     "train-tour.mjs"
@@ -17148,7 +17158,8 @@
     "train-departures.mjs"
   ],
   "Continue": [
-    "train-departures.mjs"
+    "train-departures.mjs",
+    "train-gifts.mjs"
   ],
   "Discord": [
     "nova-bounty-review.js"
@@ -17360,5 +17371,57 @@
   ],
   "Select a player to see their history. Times are mail receipt times on the server.": [
     "event-history.mjs"
+  ],
+  "Gift train": [
+    "train-dashboard.js",
+    "train-tour.mjs",
+    "train-gifts.mjs"
+  ],
+  "Gifted": [
+    "train-dashboard.js"
+  ],
+  "Gift from": [
+    "train-dashboard.js",
+    "train-gifts.mjs",
+    "train-history.js"
+  ],
+  "Edit gift": [
+    "train-dashboard.js",
+    "train-gifts.mjs"
+  ],
+  "Gifted conductor": [
+    "train-tour.mjs",
+    "train-gifts.mjs"
+  ],
+  "Remove gift": [
+    "train-gifts.mjs"
+  ],
+  "Passenger rides": [
+    "train-history.js"
+  ],
+  "Carriage": [
+    "train-history.js"
+  ],
+  "Passenger rides have no effect on train rules or rotations.": [
+    "train-history.js"
+  ],
+  "The original winner keeps the cooldown. The recipient’s cooldown stays unchanged.": [
+    "train-dashboard.js",
+    "train-gifts.mjs"
+  ],
+  "No new cooldown. The original member keeps the turn.": [
+    "train-gifts.mjs"
+  ],
+  "Only this train changes on the published schedule.": [
+    "train-gifts.mjs"
+  ],
+  "Choose Willow to conduct Sage’s train.": [
+    "train-gifts.mjs"
+  ],
+  "Select a published train and choose Gift train. Pick Willow to conduct for Sage. In a draft, use Apply to draft.": [
+    "train-tour.mjs"
+  ],
+  "Sage keeps the cooldown. Willow conducts. Use Edit gift to change or remove it, then Publish changes. Other trains stay the same.": [
+    "train-tour.mjs"
   ]
 }
