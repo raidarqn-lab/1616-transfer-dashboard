@@ -366,6 +366,30 @@ try {
   await assert.rejects(call('train-history',{...request,staffEmail:'other@test.invalid'}),/Access denied/);
   assert.deepEqual((await call('train-history',request)).rides,[{date:'2026-12-04',time:'22:30',carriage:3,conductor:'Demo'}]);
   assert.deepEqual((await call('train-history',{...request,playerKey:'other'})).rides,[]);
+  const manifestMigration=await fs.readFile(new URL('../supabase/migrations/20261215090000_train_passenger_history.sql',import.meta.url),'utf8');
+  const beforeHistory=await call('train-history',{playerKey:'member'});
+  const beforeLoad=await call('train-load',{week:'2100-08-02'});
+  await db.exec(manifestMigration);await db.exec(manifestMigration);
+  const manifest={report:'passenger-manifest'};
+  for(const staffEmail of ['other@test.invalid','revoked@test.invalid','unknown@test.invalid']){
+   await assert.rejects(call('train-history',{...manifest,staffEmail}),/Access denied/);
+  }
+  const trips=[{id:trip.train_id,date:'2026-12-04',time:'22:30',ownerUid:'11',ownerKey:null,ownerName:'Demo',conductor:'Demo',vipUid:'22',vipKey:null,vip:'22',
+   riders:[{uid:'999111666',name:'Member',key:'member',carriage:3}]}];
+  assert.deepEqual(await call('train-history',manifest),{trips});
+  assert.deepEqual(await call('train-load',{week:'2100-08-02'}),beforeLoad);
+  assert.deepEqual(await call('train-history',{playerKey:'member'}),beforeHistory);
+  assert.equal((await call('train-history',request)).rides.length,1);
+  await db.exec('begin');
+  await db.exec(`insert into transfer_private.portal_records values
+   ('players','former','{"name":"Old","alliance":"Other","sourceUid":"999111666"}'),
+   ('players','vip-name','{"name":"Visitor","alliance":"Other","sourceUid":"22"}')`);
+  trips[0].vip='Visitor';trips[0].vipKey='vip-name';
+  assert.deepEqual(await call('train-history',{...manifest,staffEmail:'owner@test.invalid'}),{trips});
+  await db.exec(`update transfer_private.portal_records set payload=payload||'{"alliance":"NvSP"}' where key='former'`);
+  trips[0].riders[0].key=null;trips[0].riders[0].name='999111666';
+  assert.deepEqual(await call('train-history',manifest),{trips});
+  await db.exec('rollback');
   assert.deepEqual((await call('train-load',{week:'2100-08-02'})).history,prior.history);
   assert.deepEqual(await call('member-trains'),seen);
   assert.equal((await db.query("select has_table_privilege('authenticated','nova_evidence_private.passenger_rides','select') a")).rows[0].a,false);

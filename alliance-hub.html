@@ -106,8 +106,8 @@
     "./train-schedule.mjs?v=rotation-vip-1": "./train-schedule.mjs?v=swaps-1",
     "./train-schedule.mjs?v=golden-hammer-1": "./train-schedule.mjs?v=swaps-1",
     "./train-departures.mjs?v=swaps-1": "./train-departures.mjs?v=gifts-1",
-    "./train-history.js?v=portal-theme-1": "./train-history.js?v=rides-2",
-    "./train-dashboard.js?v=hub-search-1": "./train-dashboard.js?v=gift-owner-2",
+    "./train-history.js?v=portal-theme-1": "./train-history.js?v=passengers-1",
+    "./train-dashboard.js?v=hub-search-1": "./train-dashboard.js?v=passengers-1",
     "./train-awards-plan.mjs?v=20261207": "./train-awards-plan.mjs?v=swaps-1",
     "./train-awards-plan.mjs?v=rotation-vip-1": "./train-awards-plan.mjs?v=swaps-1",
     "./roster-squads.mjs?v=1": "./roster-squads.mjs?v=players-fast-1",
@@ -118,7 +118,7 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=gifts-1"></script>
+  <script type="module" src="./hub-i18n.js?v=passengers-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=board-1">
@@ -242,6 +242,7 @@
           <button data-hub-view="trains" data-hub-tab="Schedule" type="button" aria-label="Schedule" title="Schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h2m4 0h2m-8 3h2"/></svg><span>Schedule</span></button>
           <button data-hub-shortcut="trains" data-hub-tab="Rotation queue" type="button" aria-label="Rotation queue" title="Rotation queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/></svg><span>Rotation queue</span></button>
           <button data-hub-shortcut="trains" data-hub-tab="History" type="button" aria-label="History" title="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><span>History</span></button>
+          <button data-hub-shortcut="trains" data-hub-tab="Stats" type="button" aria-label="Stats" title="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v18h17M8 17v-4m5 4V9m5 8V5"/><path d="m7 8 4-3 3 1 5-4"/></svg><span>Stats</span></button>
           <button data-hub-shortcut="trains" data-hub-tab="Rules" type="button" aria-label="Rules" title="Rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 1Z"/><path d="M5 8h4m6 0h4M5 12h4m6 0h4"/></svg><span>Rules</span></button>
           <button data-hub-shortcut="trains" data-hub-tab="Messages" type="button" aria-label="Messages" title="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3v4l5-4h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M7 9h10M7 13h6"/></svg><span>Messages</span></button>
           <button data-hub-shortcut="trains" data-hub-tab="Settings" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v6m0 4v8M12 3v12m0 4v2M20 3v2m0 4v12"/><circle cx="4" cy="11" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="20" cy="7" r="2"/></svg><span>Settings</span></button>
