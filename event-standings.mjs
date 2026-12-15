@@ -4,9 +4,11 @@ export const sections = [
  ['canyon','Canyon Storm'], ['meteorite','Meteorite'], ['boss','Code Boss']
 ];
 const norm = s => String(s ?? '').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
-export function selectRows(reports, profiles, {kind, date='', query='', own=false, code=''}) {
+// day: one server day; from: first server day of a period (YYYY-MM-DD).
+export function selectRows(reports, profiles, {kind, date='', query='', own=false, code='', day='', from=''}) {
  const q=norm(query);
- return reports.filter(r=>r.kind===kind && (!date || r.day+' '+r.time===date) && (!code || String(r.meta.code)===code))
+ return reports.filter(r=>r.kind===kind && (!date || r.day+' '+r.time===date) && (!code || String(r.meta.code)===code)
+   && (!day || r.day===day) && (!from || r.day>=from))
   .flatMap(report=>report.rows.filter(p=>!own || p.tag==='NvSP')
    .map(p=>({p,report,profile:profiles[p.uid]})))
   .filter(({p,profile})=>!q || norm([p.uid,p.name,p.tag,profile?.name].join(' ')).includes(q))
@@ -14,6 +16,11 @@ export function selectRows(reports, profiles, {kind, date='', query='', own=fals
      (a.p.rank??0)-(b.p.rank??0) || (b.p.score??0)-(a.p.score??0) || a.p.name.localeCompare(b.p.name));
 }
 
+// First server day (UTC-2) of the last n days, today included.
+export function periodStart(days,now=Date.now()){
+ const d=new Date(now-2*3600e3);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-(Number(days)-1));
+ return d.toISOString().slice(0,10);
+}
 export function mountStandings(root,category,data,ui,filter,onChange=()=>{}) {
  const {el,grid,fmt,stats,button,identity,openPlayer}=ui;
  const {reports,profiles={}}=data;
@@ -42,17 +49,29 @@ export function mountStandings(root,category,data,ui,filter,onChange=()=>{}) {
  const query=el('input');query.type='search';query.placeholder='Find a player';query.setAttribute('aria-label','Find a player');
  query.oninput=show;
  const code=choose('Code Boss',[['','All codes'],['39','39'],['64','64'],['87','87']]);
- if(category==='boss')filters.append(code);
+ const day=choose('Report day',[]);
+ const period=choose('Period',[['','All time'],['7','Last 7 days'],['14','Last 14 days'],['30','Last 30 days'],['90','Last 3 months']]);
+ function fillDays(){
+  const keep=day.value;
+  const days=[...new Set(reports.filter(r=>r.kind==='boss'&&(!code.value||String(r.meta.code)===code.value)).map(r=>r.day))].sort().reverse();
+  day.replaceChildren(new Option('All days',''),...days.map(d=>{const o=new Option(d,d);o.translate=false;return o;}));
+  day.value=days.includes(keep)?keep:'';
+  period.disabled=!!day.value;
+ }
+ code.onchange=()=>{fillDays();show();};
+ day.onchange=()=>{period.disabled=!!day.value;show();};
+ if(category==='boss')filters.append(code,day,period);
  if(filter){
   if(personal)code.value=filter;
   else scope.value=filter;
  }
  const own=choose('Alliance',[['own','NvSP'],['all','All alliances']]);
  if(category==='canyon')filters.append(own);
- const reset=button('Clear Filters',()=>{query.value='';own.value='own';code.value='';initial();});
+ const reset=button('Clear Filters',()=>{query.value='';own.value='own';code.value='';day.value='';period.value='';initial();});
  if(!personal)filters.append(dates,query);
  filters.append(reset);
  function initial(){
+  if(personal)fillDays();
   dates.replaceChildren();
   const options=reports.filter(x=>x.kind===scope.value);
   for(const item of options) {
@@ -78,10 +97,11 @@ export function mountStandings(root,category,data,ui,filter,onChange=()=>{}) {
   onChange(selected?category+'-'+selected:category);
   const allDates=!dates.value;
   const rows=selectRows(reports,profiles,{kind,date:dates.value,query:query.value,
-    own:canyon && own.value==='own',code:category==='boss'?code.value:''});
+    own:canyon && own.value==='own',code:category==='boss'?code.value:'',
+    day:personal?day.value:'',from:personal&&!day.value&&period.value?periodStart(period.value):''});
   const current=reports.find(r=>r.kind===kind&&r.day+' '+r.time===dates.value);
   output.replaceChildren();
-  const note=personal ? 'Personal results only. These do not affect alliance scoring.' :
+  const note=personal ? 'Personal mails and tool rankings (NvSP players). These do not affect alliance scoring.' :
     roster ? 'Selection only. This roster does not confirm attendance.' :
     kind==='meteorite' ? 'Only the players listed in the report are shown.' :
     canyon ? 'Player scores include battle, tactics and cooperation. Match totals cover both sides.' :
