@@ -23,7 +23,7 @@ export function playerImage(source,doc=document,lazy=true){
  if(!cached)image.src=source;
  return image;
 }
-export function rosterIdentity(player,{onOpen,weeklyRank,document:doc=document}={}){
+export function rosterIdentity(player,{onOpen,weeklyRank,flagBadge=null,protectName=false,document:doc=document}={}){
  const root=doc.createElement(onOpen?'button':'span');root.className='roster-identity';
  if(onOpen){root.type='button';root.setAttribute('aria-label',`Open ${player.name||'player'} profile`);root.onclick=onOpen;}
  const photo=doc.createElement('span');photo.className='roster-identity-photo';photo.setAttribute('aria-hidden','true');
@@ -32,11 +32,12 @@ export function rosterIdentity(player,{onOpen,weeklyRank,document:doc=document}=
  if(source){const image=playerImage(source,doc);image.width=image.height=44;
   image.addEventListener?.('load',()=>photo.replaceChildren(image),{once:true});
   image.onerror=()=>{image.remove();photo.title='Profile photo unavailable';};photo.append(image);}
- const name=doc.createElement('span');name.className='roster-identity-name';name.textContent=player.name||'Unnamed player';root.append(photo,name);
+ const name=doc.createElement('span');name.className='roster-identity-name';name.textContent=player.name||'Unnamed player';if(protectName)name.setAttribute('translate','no');root.append(photo,name);
+ if(flagBadge){root.append(flagBadge);if(onOpen)root.setAttribute('aria-description',flagBadge.getAttribute('aria-label'));}
  if([1,2,3].includes(weeklyRank)){
   const badge=doc.createElement('span');badge.className='vs-weekly-rank vs-weekly-rank-'+weeklyRank;badge.textContent=String(weeklyRank);
   const label=['','1st','2nd','3rd'][weeklyRank]+' in this alliance · Weekly total so far';badge.title=label;badge.setAttribute('aria-label',label);
-  if(onOpen)root.setAttribute('aria-description',label);root.append(badge);
+  if(onOpen)root.setAttribute('aria-description',[flagBadge?.getAttribute('aria-label'),label].filter(Boolean).join('. '));root.append(badge);
  }
  return root;
 }
