@@ -5315,5 +5315,9 @@
   "Excluded from this VS week": "Không tính vào VS tuần này",
   "Players who left NvSP by Monday are excluded from this VS week if they have no points and have not returned.": "Người chơi đã rời NvSP vào thứ Hai hoặc trước đó sẽ không có tên trong danh sách VS tuần này nếu chưa có điểm và chưa quay lại.",
   "⟦0⟧ alliance move recorded.": "Đã ghi nhận ⟦0⟧ lần đổi liên minh.",
-  "⟦0⟧ alliance moves recorded.": "Đã ghi nhận ⟦0⟧ lần đổi liên minh."
+  "⟦0⟧ alliance moves recorded.": "Đã ghi nhận ⟦0⟧ lần đổi liên minh.",
+  "Portal updates": "Cập nhật cổng thông tin",
+  "Published versions, newest first. Times are in UTC.": "Các phiên bản đã phát hành, mới nhất trước. Thời gian theo UTC.",
+  "Could not load the latest versions.": "Không thể tải các phiên bản mới nhất.",
+  "Full history on GitHub": "Xem toàn bộ lịch sử trên GitHub"
 }

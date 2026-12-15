@@ -5315,5 +5315,9 @@
   "Excluded from this VS week": "Hors de la liste VS cette semaine",
   "Players who left NvSP by Monday are excluded from this VS week if they have no points and have not returned.": "Les joueurs qui ont quitté NvSP au plus tard lundi sont exclus du VS de cette semaine s’ils n’ont marqué aucun point et ne sont pas revenus.",
   "⟦0⟧ alliance move recorded.": "⟦0⟧ changement d’alliance enregistré.",
-  "⟦0⟧ alliance moves recorded.": "⟦0⟧ changements d’alliance enregistrés."
+  "⟦0⟧ alliance moves recorded.": "⟦0⟧ changements d’alliance enregistrés.",
+  "Portal updates": "Mises à jour du portail",
+  "Published versions, newest first. Times are in UTC.": "Versions publiées, de la plus récente à la plus ancienne. Heures en UTC.",
+  "Could not load the latest versions.": "Impossible de charger les dernières versions.",
+  "Full history on GitHub": "Historique complet sur GitHub"
 }

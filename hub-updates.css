@@ -1,0 +1,82 @@
+#hub-updates {
+  margin: 0 auto 12px;
+  container-type: inline-size;
+  max-width: 1040px;
+  border: 1px solid var(--portal-border);
+  border-radius: 12px;
+  background: var(--portal-surface);
+  color: var(--portal-text);
+  font: 400 13px/1.5 system-ui, sans-serif;
+  scroll-margin-block-start: 150px;
+  overflow-wrap: anywhere;
+}
+#hub-updates summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 16px;
+  list-style: none;
+  font-weight: 650;
+  cursor: pointer;
+}
+#hub-updates summary::-webkit-details-marker { display: none }
+#hub-updates summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-inline-start: auto;
+  border: solid var(--portal-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#hub-updates[open] summary::after { transform: rotate(225deg) }
+#hub-updates svg { flex: none; color: var(--portal-accent) }
+#hub-updates code {
+  color: var(--portal-accent);
+  background: var(--portal-selected);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font: 600 12px/1.5 ui-monospace, monospace;
+  direction: ltr;
+  justify-self: start;
+}
+#hub-updates ol { list-style: none; padding: 0; margin: 0 16px }
+#hub-updates li {
+  display: grid;
+  grid-template-columns: 64px minmax(0,1fr) 130px 185px 76px;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0;
+  border-block-start: 1px solid var(--portal-border);
+}
+#hub-updates strong { font-size: 13px; font-weight: 550; color: var(--portal-text) }
+#hub-updates time, #hub-updates bdi, #hub-updates p {
+  color: var(--portal-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#hub-updates p { margin: 0 16px 12px }
+#hub-updates a { color: var(--portal-accent); text-decoration: underline; text-underline-offset: 3px }
+#hub-updates li a { justify-self: end; padding-block: 6px }
+#hub-updates .updates-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 6px 16px 14px }
+#hub-updates button {
+  background: var(--portal-raised);
+  color: var(--portal-text);
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid var(--portal-control-border);
+  border-radius: 7px;
+  cursor: pointer;
+}
+#hub-updates [hidden] { display: none }
+@container (max-width: 800px) {
+  #hub-updates li { grid-template-columns: 1fr auto; gap: 4px 8px }
+  #hub-updates li a { grid-row: 1; grid-column: 2 }
+  #hub-updates strong { grid-column: 1 / -1 }
+  #hub-updates time { text-align: end }
+}
+@container (max-width: 430px) {
+  #hub-updates bdi, #hub-updates time { grid-column: 1 / -1; text-align: start }
+}
