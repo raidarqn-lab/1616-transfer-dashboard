@@ -5228,7 +5228,7 @@
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "⟦0⟧ Tage zwischen Auszeichnungen von Montag bis Freitag. Eine pro Mitglied und Woche.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Lege 0–365 Tage Abstand zwischen Auszeichnungen von Montag bis Freitag fest. Die Führungsrotation am Wochenende ist ausgenommen.",
   "Weekday Awards cooldown in days": "Wartezeit in Tagen für Auszeichnungen von Montag bis Freitag",
-  "Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "Sparwochen (Hold). Über 14 Mio. VS-Punkte an einem Tag von Montag bis Donnerstag lösen eine Warnung aus. Du kommst ans Ende der 06:00-Zugliste und wartest eine volle Runde aller berechtigten Allianzmitglieder. Eine Buchung für diese Woche behältst du. Dann beginnt die volle Runde erst bei deinem nächsten regulären Zugtermin.",
+  "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "Sparwochen (Hold). Über 14 Mio. VS-Punkte an zwei Tagen zwischen Montag und Donnerstag derselben Sparwoche lösen eine Warnung aus. Du kommst ans Ende der 06:00-Zugliste und wartest eine volle Runde aller berechtigten Allianzmitglieder. Eine Buchung für diese Woche behältst du. Dann beginnt die volle Runde erst bei deinem nächsten regulären Zugtermin.",
   "Keep that week’s booking. At your next regular turn, move to the back for one full rotation.": "Deine Buchung bleibt bestehen. Beim nächsten regulären Zugtermin kommst du für eine volle Runde ans Ende der Liste.",
   "Full rotation starts at next turn": "Volle Runde ab dem nächsten Zugtermin",
   "Check this turn and reassign it to the next member in the queue.": "Einsatz prüfen und dem nächsten Mitglied zuweisen.",
@@ -5456,5 +5456,6 @@
   "Template": "Vorlage",
   "Custom message": "Eigene Nachricht",
   "Manage private Sapphire Home alerts": "Private Hinweise auf der Sapphire-Startseite verwalten",
-  "Prepare individual messages for Last War": "Persönliche Nachrichten für Last War vorbereiten"
+  "Prepare individual messages for Last War": "Persönliche Nachrichten für Last War vorbereiten",
+  "Alerts members after their VS score exceeds 14,000,000 on two separate days from Monday through Thursday in the same Hold week. Shows both scores and dates. Corrections take effect on refresh.": "Hinweis bei über 14 Millionen VS-Punkten an zwei Tagen von Montag bis Donnerstag derselben Sparwoche. Beide Tage und Punkte werden angezeigt. Korrekturen erscheinen nach dem Aktualisieren."
 }

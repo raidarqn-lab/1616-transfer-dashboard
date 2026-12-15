@@ -8,7 +8,7 @@ import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
 import {inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainKey,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
-import {withDefaultVips,rotationQueue,fillRotation,rotationWarning} from './train-rotation.mjs?v=hold-1';
+import {withDefaultVips,rotationQueue,fillRotation,rotationWarning,qualifiedHold} from './train-rotation.mjs?v=hold-two-1';
 import {buildTrainMessage,departureFor} from './train-messages.mjs?v=gifts-1';
 import {renderTrainHistory} from './train-history.js?v=portal-theme-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=swaps-1';
@@ -82,13 +82,14 @@ function mountTrains({root,call,onTabChange,practice}){
   name.translate=false;line.append(e('span','Gift from'),' · ',name);return line;
  };
  const playerOptions=(players,empty='Choose conductor')=>[['',empty],...players.map(p=>[p.key,p.name])];
- const context=()=>({players:data.players||[],order:data.rotationOrder||[],holdOver:data.holdOver||[],today:data.trainToday,history:data.history||[],startDate:data.rotationStart||'2026-12-07',week});
- const overLabel='Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.';
+ const context=()=>({players:data.players||[],order:data.rotationOrder||[],holdOver:(data.holdOver||[]).filter(qualifiedHold),today:data.trainToday,history:data.history||[],startDate:data.rotationStart||'2026-12-07',week});
+ const overLabel='Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.';
  const protectedTurn='Keep that week’s booking. At your next regular turn, move to the back for one full rotation.';
  const turnNote=over=>over.protected?protectedTurn:'Check this turn and reassign it to the next member in the queue.';
+ const overScores=over=>dateLabel(over.firstDate)+' · '+Number(over.firstScore).toLocaleString()+' VS / '+dateLabel(over.date)+' · '+Number(over.score).toLocaleString()+' VS';
  function overBadge(event,row){
   const badge=e('span','OVER','vs-over-badge');
-  badge.title=event.date+' · '+Number(event.score).toLocaleString()+' VS';
+  badge.title=overScores(event);
   badge.translate=false;
   // The VS warning belongs to the turn owner, even if another player conducts.
   if(row?.giftPlayerKey){
@@ -335,7 +336,7 @@ function mountTrains({root,call,onTabChange,practice}){
   const over=warningFor(row,displayRows());
   if(over){
    const note=e('p',null,'train-warning');
-   note.append(overBadge(over,row),' ',dateLabel(over.date)+' · '+Number(over.score).toLocaleString()+' VS ',e('span',turnNote(over)));
+   note.append(overBadge(over,row),' ',overScores(over)+' ',e('span',turnNote(over)));
    card.append(note);
   }
   if(row.slot===1&&weekendTurn(row))card.append(e('p','Weekend leadership turns have no cooldown. You can also win a weekday award that week.','train-card-note'));
@@ -480,13 +481,14 @@ function mountTrains({root,call,onTabChange,practice}){
   changed();paint();announce('Eligible performance and Leadership Rotation slots filled. '+auto.notes.join(' '));
  }
  function renderHoldHistory(){
-  if(!data.holdOver?.length)return;
+  const incidents=(data.holdOver||[]).filter(qualifiedHold);
+  if(!incidents.length)return;
   const panel=e('details',null,'train-operator-rules');
   panel.append(e('summary','VS Hold · Rotation history'));
-  for(const over of [...data.holdOver].reverse()){
+  for(const over of incidents.reverse()){
    const row=e('p'),name=e('strong',playerName(over.playerKey));
    name.translate=false;
-   row.append(name,' ',overBadge(over),' '+over.date+' · '+Number(over.score).toLocaleString()+' VS · ',
+   row.append(name,' ',overBadge(over),' '+overScores(over)+' · ',
     e('span',over.booked?protectedTurn:'Back of queue for one full rotation'));
    panel.append(row);
   }
@@ -501,7 +503,7 @@ function mountTrains({root,call,onTabChange,practice}){
   const table=e('table',null,'train-queue-table'),head=e('tr');for(const label of ['Position','Member','Rank','Last completed Rotation turn'])head.append(e('th',label));table.append(head);
   const matches=[];
   queue.forEach((p,i)=>{const tr=e('tr'),name=e('td');name.append(button(p.name,()=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:p}))));if(p.holdOver){
-    name.append(' ',overBadge(p.holdOver),e('small',' '+dateLabel(p.holdOver.date)+' · '+Number(p.holdOver.score).toLocaleString()+' VS'));
+    name.append(' ',overBadge(p.holdOver),e('small',' '+overScores(p.holdOver)));
     name.append(' · ',e('small',p.pendingSkips?'Full rotation starts at next turn':'Back of queue for one full rotation'));
    }
    const last=(data.history||[]).filter(h=>h.playerKey===p.key&&Number(h.slot)===2&&!isGoldenHammer(h)&&['completed','recorded'].includes(h.status)).map(h=>h.date).sort().at(-1);tr.append(e('td',i===0?'1 · Next':i+1),name,e('td',p.rank||'—'),e('td',last?dateLabel(last):'No completed turn recorded'));table.append(tr);matches.push({tr,name:p.name.toLocaleLowerCase()});});

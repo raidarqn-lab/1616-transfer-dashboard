@@ -5228,7 +5228,7 @@
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "⟦0⟧ jours entre les récompenses du lundi au vendredi. Une par membre et par semaine.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Fixez un délai de 0 à 365 jours entre les récompenses du lundi au vendredi. Les tours de la direction le week-end en sont exemptés.",
   "Weekday Awards cooldown in days": "Délai en jours entre les récompenses du lundi au vendredi",
-  "Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "Semaine Hold. Au-delà de 14 M de points VS sur un jour du lundi au jeudi, vous êtes signalé et passez en fin de file de 06 h pour un tour complet des membres admissibles. Si vous avez déjà un créneau cette semaine, gardez-le. La rotation commence à votre prochain tour normal.",
+  "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "Semaine Hold. Au-delà de 14 M de points VS sur deux jours du lundi au jeudi, vous êtes signalé et passez en fin de file de 06 h pour un tour complet des membres admissibles. Si vous avez déjà un créneau cette semaine, gardez-le. La rotation commence à votre prochain tour normal.",
   "Keep that week’s booking. At your next regular turn, move to the back for one full rotation.": "Gardez le tour réservé. Au prochain tour normal, passez en fin de file pour une rotation complète.",
   "Full rotation starts at next turn": "Rotation complète dès le prochain tour",
   "Check this turn and reassign it to the next member in the queue.": "Vérifiez ce tour et attribuez-le au membre suivant.",
@@ -5456,5 +5456,6 @@
   "Template": "Modèle",
   "Custom message": "Message personnalisé",
   "Manage private Sapphire Home alerts": "Gérer les alertes privées sur Sapphire",
-  "Prepare individual messages for Last War": "Préparer des messages individuels pour Last War"
+  "Prepare individual messages for Last War": "Préparer des messages individuels pour Last War",
+  "Alerts members after their VS score exceeds 14,000,000 on two separate days from Monday through Thursday in the same Hold week. Shows both scores and dates. Corrections take effect on refresh.": "Alerte après deux jours à plus de 14 millions de points VS du lundi au jeudi de la même semaine Hold. Les deux scores et dates sont affichés. Actualisez pour voir les corrections."
 }

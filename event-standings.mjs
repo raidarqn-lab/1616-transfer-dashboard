@@ -14,7 +14,7 @@ export function selectRows(reports, profiles, {kind, date='', query='', own=fals
      (a.p.rank??0)-(b.p.rank??0) || (b.p.score??0)-(a.p.score??0) || a.p.name.localeCompare(b.p.name));
 }
 
-export function mountStandings(root,category,data,ui) {
+export function mountStandings(root,category,data,ui,filter,onChange=()=>{}) {
  const {el,grid,fmt,stats,button,identity,openPlayer}=ui;
  const {reports,profiles={}}=data;
  const personal=category==='boss';
@@ -43,6 +43,10 @@ export function mountStandings(root,category,data,ui) {
  query.oninput=show;
  const code=choose('Code Boss',[['','All codes'],['39','39'],['64','64'],['87','87']]);
  if(category==='boss')filters.append(code);
+ if(filter){
+  if(personal)code.value=filter;
+  else scope.value=filter;
+ }
  const own=choose('Alliance',[['own','NvSP'],['all','All alliances']]);
  if(category==='canyon')filters.append(own);
  const reset=button('Clear Filters',()=>{query.value='';own.value='own';code.value='';initial();});
@@ -70,6 +74,8 @@ export function mountStandings(root,category,data,ui) {
  }
  function show(){
   const kind=scope.value, roster=kind==='roster', street=kind==='street'||kind==='server', canyon=kind==='canyon';
+  const selected=personal?code.value:kind!==category?kind:'';
+  onChange(selected?category+'-'+selected:category);
   const allDates=!dates.value;
   const rows=selectRows(reports,profiles,{kind,date:dates.value,query:query.value,
     own:canyon && own.value==='own',code:category==='boss'?code.value:''});

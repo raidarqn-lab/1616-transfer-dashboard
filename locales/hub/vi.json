@@ -5228,7 +5228,7 @@
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "Các lần nhận thưởng từ thứ Hai đến thứ Sáu cách nhau ⟦0⟧ ngày. Mỗi thành viên tối đa một lần mỗi tuần.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Đặt khoảng cách 0–365 ngày giữa các lần nhận thưởng từ thứ Hai đến thứ Sáu. Không áp dụng cho lượt lãnh đạo cuối tuần.",
   "Weekday Awards cooldown in days": "Số ngày chờ giữa các lần nhận thưởng từ thứ Hai đến thứ Sáu",
-  "Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "Tuần giữ điểm (Hold). Vượt 14 triệu điểm VS trong bất kỳ ngày nào từ thứ Hai đến thứ Năm sẽ khiến bạn bị đánh dấu và chuyển xuống cuối hàng tàu 06:00 để chờ một vòng đầy đủ của tất cả thành viên liên minh đủ điều kiện. Nếu đã có lịch tuần đó, bạn vẫn giữ lượt đã đặt. Khi đến lượt thường kế tiếp, bạn mới bắt đầu chờ trọn một vòng.",
+  "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "Tuần giữ điểm (Hold). Vượt 14 triệu điểm VS vào hai ngày khác nhau từ thứ Hai đến thứ Năm trong cùng tuần sẽ khiến bạn bị đánh dấu và chuyển xuống cuối hàng tàu 06:00 để chờ một vòng đầy đủ của tất cả thành viên liên minh đủ điều kiện. Nếu đã có lịch tuần đó, bạn vẫn giữ lượt đã đặt. Khi đến lượt thường kế tiếp, bạn mới bắt đầu chờ trọn một vòng.",
   "Keep that week’s booking. At your next regular turn, move to the back for one full rotation.": "Giữ lượt đã đặt tuần đó. Đến lượt thường tiếp theo, bạn xuống cuối hàng và chờ trọn một vòng.",
   "Full rotation starts at next turn": "Chờ trọn một vòng từ lượt kế tiếp",
   "Check this turn and reassign it to the next member in the queue.": "Kiểm tra và giao lượt cho thành viên tiếp theo trong hàng.",
@@ -5456,5 +5456,6 @@
   "Template": "Mẫu",
   "Custom message": "Tin nhắn riêng",
   "Manage private Sapphire Home alerts": "Quản lý thông báo riêng trên Sapphire",
-  "Prepare individual messages for Last War": "Soạn tin nhắn riêng cho Last War"
+  "Prepare individual messages for Last War": "Soạn tin nhắn riêng cho Last War",
+  "Alerts members after their VS score exceeds 14,000,000 on two separate days from Monday through Thursday in the same Hold week. Shows both scores and dates. Corrections take effect on refresh.": "Cảnh báo khi vượt 14 triệu điểm VS vào hai ngày từ thứ Hai đến thứ Năm trong cùng tuần giữ điểm. Hiển thị cả hai ngày và điểm. Làm mới để xem điều chỉnh."
 }

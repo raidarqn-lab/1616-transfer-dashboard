@@ -1,4 +1,4 @@
-import {sections,mountStandings} from './event-standings.mjs?v=events-2';
+import {sections,mountStandings} from './event-standings.mjs?v=event-menus-1';
 // The mail history is read-only. The independently reviewed AVR reports keep their own route.
 import {mountSiege} from './zombie-siege.mjs?v=2';
 
@@ -68,7 +68,7 @@ function wave(row){
  if(row.excused)n.append(el('small','Excused'));
  return n;
 }
-function mountKind(box,kind,events,openPlayer){
+function mountKind(box,kind,events,openPlayer,combinedView,onChange){
  const mg=kind==='mg',players=byPlayer(events);
  const summary=el('summary'),body=el('div');
  const art=el('img',null,'event-art');art.alt='';art.src='./event-art/'+(mg?'marshals-guard':'zombie-siege')+'-small.webp';
@@ -79,7 +79,7 @@ function mountKind(box,kind,events,openPlayer){
  picker.setAttribute('aria-label','Event date');
  picker.add(new Option('All events','all'));
  for(const [i,e] of events.entries())picker.add(new Option(stamp(e.day)+' · '+e.time,String(i)));
- picker.value='0';
+ picker.value=combinedView?'all':'0';
  query.type='search';query.placeholder='Find a player';query.setAttribute('aria-label','Find a player');
  controls.append(picker,query,all);
  const low=button('Below wave 20',()=>{
@@ -129,7 +129,7 @@ function mountKind(box,kind,events,openPlayer){
   }
  }
  function show(){
-  const combined=picker.value==='all';all.setAttribute('aria-pressed',String(combined));
+  const combined=picker.value==='all';onChange(combined?kind+'-all':kind);all.setAttribute('aria-pressed',String(combined));
   all.textContent=combined?'Latest':'Player history';
   all.onclick=()=>{picker.value=combined?'0':'all';show();};
   const selected=combined?events:[events[Number(picker.value)]],e=selected[0];
@@ -152,6 +152,7 @@ function mountKind(box,kind,events,openPlayer){
 
 export function eventSection(requested){
  if(requested==='history')return 'mg';
+ if(['mg-all','siege-all','desert-roster','street-server','boss-39','boss-64','boss-87'].includes(requested))return requested;
  return sections.some(([id])=>id===requested)?requested:'schedule';
 }
 export async function mountEventHistory(root,call,openPlayer,requested,onChange=()=>{}){
@@ -172,9 +173,10 @@ export async function mountEventHistory(root,call,openPlayer,requested,onChange=
    beforeTime=next;
   }
  }
- async function activate(kind){
+ async function activate(route){
+  const [kind,filter]=route.split('-');
   const current=++generation;
-  onChange(kind);
+  onChange(route);
   for(const tab of nav.children)tab.setAttribute('aria-pressed',String(tab.dataset.kind===kind));
   panel.hidden=kind==='schedule';
   if(panel.hidden){panel.replaceChildren();return}
@@ -186,14 +188,14 @@ export async function mountEventHistory(root,call,openPlayer,requested,onChange=
    if(!panel.isConnected||current!==generation)return;
    if(!mail){
     if(data?.allowed!==true||!Array.isArray(data.reports))throw Error();
-    mountStandings(panel,kind,data,{el,grid,stats,fmt,button,identity,openPlayer});
+    mountStandings(panel,kind,data,{el,grid,stats,fmt,button,identity,openPlayer},filter,onChange);
     return;
    }
    const reports=data.filter(e=>e.kind===kind);
    panel.replaceChildren();
    if(reports.length){
     const box=el('details',null,'hub-card siege-report event-history');
-    panel.append(box);box.open=true;mountKind(box,kind,reports,openPlayer);
+    panel.append(box);box.open=true;mountKind(box,kind,reports,openPlayer,filter==='all',onChange);
    }else panel.append(el('p','No results yet.'));
    if(kind==='siege'){
     const legacy=el('div');panel.append(legacy);
@@ -202,7 +204,7 @@ export async function mountEventHistory(root,call,openPlayer,requested,onChange=
   }catch{
    cache.delete(key);
    if(!panel.isConnected||current!==generation)return;
-   panel.replaceChildren(el('p','Could not load the report.'),button('Try Again',()=>activate(kind)));
+   panel.replaceChildren(el('p','Could not load the report.'),button('Try Again',()=>activate(route)));
    if(kind==='siege'){const legacy=el('div');panel.append(legacy);mountSiege(legacy,call,openPlayer)}
   }
  }

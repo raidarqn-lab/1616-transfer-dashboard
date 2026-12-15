@@ -29,7 +29,7 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 - **Keep your regular turn:** receiving the Golden Hammer Award never moves you to the back of the queue. Your normal rotation turn remains available, even in the same week.
 - **Tuesday–Sunday · regular rotation:** Only players outside the Leadership Rotation can conduct this train, including Monday’s Golden Hammer. Departed members leave the queue.
 - The queue continues across months; it does not restart each month. Name changes preserve your history.
-- **Hold weeks.** Scoring over **14M** VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait **one full rotation of eligible alliance members**. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.
+- **Hold weeks.** Scoring over **14M** VS points on **two separate days** from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait **one full rotation of eligible alliance members**. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.
 - Awards Trains, Golden Hammer Awards, VIP seats, passenger rides and purchased trains do not advance the regular queue.
 - Scheduled turns reserve your place and move you to the back. Completed and imported recorded turns count; excused absences and no-shows do not count as completed turns.
 - After a week ends, scheduled turns without an attendance correction are assumed completed. Tell leadership if the record needs correcting.

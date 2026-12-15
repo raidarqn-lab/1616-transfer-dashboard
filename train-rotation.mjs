@@ -1,3 +1,4 @@
+import {inScoreService} from './score-service.mjs?v=1';
 import {isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {inLeadershipRotation} from './train-awards-plan.mjs?v=rotation-vip-1';
 const dayAfter=(week,day)=>new Date(Date.parse(week+'T00:00:00Z')+day*86400000).toISOString().slice(0,10);
@@ -5,16 +6,25 @@ export function withDefaultVips(rows,defaultVip,enabled=true){
  return rows.map(row=>enabled&&!Object.hasOwn(row,'vipPlayerKey')?{...row,vipPlayerKey:defaultVip||'',vipName:null}:{...row});
 }
 // A penalty is a queue event, never a ride or an attendance record.
-export function isHoldOver(mode,week,day,score){
- return mode==='hold'&&week>='2026-12-14'&&day>=0&&day<4&&Number(score)>14_000_000;
+// The second eligible server date triggers the flag. Re-importing a date
+// replaces its value and can never turn one over-cap day into two.
+export function holdOverDates(mode,week,profile,today='9999-12-31'){
+ if(mode!=='hold'||!week||week<'2026-12-14')return [];
+ const days=profile.daily?.vs?.days||{};
+ const dates=[0,1,2,3].map(day=>dayAfter(week,day)).filter(date=>
+  date<=today&&Number(days[date])>14_000_000&&inScoreService(profile,date,{score:days[date]}));
+ return dates.length>=2?dates:[];
 }
 const regular=r=>Number(r.slot)===2&&!isGoldenHammer(r)&&r.trainType!=='purchased'&&r.playerKey&&['scheduled','completed','recorded'].includes(r.status);
 const sameMember=(a,b)=>String(a.playerKey)===String(b.playerKey);
-const qualified=over=>isHoldOver('hold',over.week,(Date.parse(over.date)-Date.parse(over.week))/86400000,over.score);
+// A stale, single-day response must never advance the queue.
+export const qualifiedHold=over=>over.active!==false&&over.week>='2026-12-14'&&
+ over.firstDate>=over.week&&over.firstDate<over.date&&over.date<=dayAfter(over.week,3)&&
+ Number(over.firstScore)>14_000_000&&Number(over.score)>14_000_000;
 
 export function rotationWarning(row,context){
  if(!regular(row)||!context.holdOver?.length)return;
- const current=context.holdOver.find(over=>qualified(over)&&over.week===context.week&&sameMember(row,over));
+ const current=context.holdOver.find(over=>qualifiedHold(over)&&over.date<=(context.today||'9999-12-31')&&over.week===context.week&&sameMember(row,over));
  const date=dayAfter(context.week,row.day);
  if(current&&context.history?.some(r=>regular(r)&&sameMember(row,r)&&r.date===date))return {...current,protected:true};
  if(date<context.today||row.status!=='scheduled')return;
@@ -34,7 +44,7 @@ export function rotationQueue({players=[],order=[],history=[],holdOver=[],startD
  const events=rides.filter(r=>regular(r)&&r.date>=startDate&&r.date<asOf).map(ride=>({date:ride.date,ride}));
  const seen=new Set(),deferred=new Map(),active=new Map();
  for(const over of holdOver){
-  if(!qualified(over)||over.date<startDate||over.date>asOf)continue;
+  if(!qualifiedHold(over)||over.date<startDate||over.date>asOf)continue;
   // Only an actual reservation can protect a turn. Newly autofilled seats
   // must not retroactively change whether a member already had a booking.
   const booking=history.find(r=>regular(r)&&sameMember(r,over)&&r.date>=over.week&&r.date<=dayAfter(over.week,6)
@@ -51,8 +61,10 @@ export function rotationQueue({players=[],order=[],history=[],holdOver=[],startD
    moveBack(key);
   }
  }
- // Rides are inserted first, so on equal dates the protected ride runs first.
- for(const {date,ride,over,defer} of events.sort((a,b)=>a.date.localeCompare(b.date))){
+ // Replaying a filled day must give the same order as filling it. Apply an
+ // immediate move before that day's ride and a protected move after the ride.
+ const phase=e=>e.defer?2:e.ride?1:0;
+ for(const {date,ride,over,defer} of events.sort((a,b)=>a.date.localeCompare(b.date)||phase(a)-phase(b))){
   if(date>asOf||(defer&&date===asOf))continue;
   const key=String((ride||over).playerKey);
   const identity=(over?'over:'+over.week:'ride:'+date)+':'+key;

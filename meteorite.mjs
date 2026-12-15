@@ -15,7 +15,7 @@ export function missingRanks(rows){
   const places=new Set(rows.map(r=>r.rank));
   return Array.from({length:Math.max(0,...places)},(_,i)=>i+1).filter(rank=>!places.has(rank));
 }
-export function setupMeteorite({call,openPlayer}){
+export function setupMeteorite({call,openPlayer,onTabChange}){
   const root=document.querySelector('[data-section="meteorite"]');
   const panel=el('section'),head=el('div'),date=el('select'),summary=el('div'),tools=el('div'),search=el('input'),results=el('div');
   panel.className='panel meteor-board';head.className='meteor-head';tools.className='meteor-tools';summary.className='meteor-rounds';
@@ -24,7 +24,7 @@ export function setupMeteorite({call,openPlayer}){
   let version=0,rows=[],round=1,board='alliance';
   const alliance=button('Alliance standings',()=>switchBoard('alliance'));
   const players=button('Individual standings',()=>switchBoard('player'));
-  function switchBoard(next){board=next;search.value='';draw();}
+  function switchBoard(next){board=next;onTabChange?.(board);search.value='';draw();}
   search.type='search';search.placeholder='Search players or alliances';search.setAttribute('aria-label',search.placeholder);
   search.oninput=draw;tools.append(alliance,players,search);
   panel.append(head,summary,tools,results);root.replaceChildren(panel);
@@ -66,7 +66,11 @@ export function setupMeteorite({call,openPlayer}){
       tools.hidden=false;draw();
     }catch{if(request===version)results.replaceChildren(button('Try Again',()=>load(eventDay)));}
   }
-  window.addEventListener('nova-meteorite-open',()=>load(date.value||undefined));
+  window.addEventListener('nova-meteorite-open',({detail})=>{
+    if(['player','alliance'].includes(detail?.tab))board=detail.tab;
+    onTabChange?.(board);
+    load(date.value||undefined);
+  });
 }
 export async function renderMeteoriteHistory(body,call,playerKey){
   const panel=el('section');panel.className='player-info-card';panel.append(el('p','Loading…'));body.append(panel);

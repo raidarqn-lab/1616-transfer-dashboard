@@ -25,6 +25,7 @@ test('a changed guide updates every translation together',{skip:!process.env.GIT
 });
 test('Hold duration and separate Storm bans are clear in the shared guides',async()=>{
  const {train,pvp}=bundle.translations.en;
+ assert.match(train,/two separate days/);
  assert.match(train,/one full rotation of eligible alliance members/);
  assert.match(train,/full rotation starts when your next regular turn comes up/);
  assert.match(pvp,/Desert Storm ban applies only to Desert Storm/);

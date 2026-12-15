@@ -63,7 +63,7 @@ export function setupSidebar(sidebar,openView,expandRail,prepare,onGroupOpen){
  for(const link of links){
   if(prepare)link.onpointerenter=link.onfocus=()=>prepare(viewOf(link));
   link.onclick=()=>openView(viewOf(link),{tab:link.dataset.hubTab,...(link.dataset.guide?{guide:link.dataset.guide}:{}),...(link.dataset.eventId?{eventId:link.dataset.eventId}:{})});
-  if(link.dataset.hubTab&&!tabs.has(viewOf(link)))tabs.set(viewOf(link),link.dataset.hubTab);
+  if(link.dataset.hubView&&link.dataset.hubTab)tabs.set(viewOf(link),link.dataset.hubTab);
  }
  function highlight(reveal){
   const active=links.find(link=>viewOf(link)===current&&link.dataset.hubTab===tabs.get(current))
@@ -75,6 +75,8 @@ export function setupSidebar(sidebar,openView,expandRail,prepare,onGroupOpen){
    if(link===active)link.setAttribute('aria-current','page');
    else link.removeAttribute('aria-current');
   }
+  const menu=active?.closest('.hub-event-menu');
+  if(menu)menu.open=true;
   if(reveal)expand(parent);
  }
  return {

@@ -9,7 +9,7 @@ export const groups=[
   ['soon','Six-hour follow-up','Allows a second reminder in the last six hours before departure for each enabled train role. A member who first checks in during this window sees one reminder.']
  ]],
  ['VS and donations',[
-  ['hold','Hold week limit','Shows the member their latest qualifying VS score above 14,000,000 on Monday through Thursday of an active Hold week. Changes to the score or strategy are reflected on refresh.'],
+  ['hold','Hold week limit','Alerts members after their VS score exceeds 14,000,000 on two separate days from Monday through Thursday in the same Hold week. Shows both scores and dates. Corrections take effect on refresh.'],
   ['topVS','Top five in VS','On regular weeks, members in the top five, including ties, see their VS score and place once. Congratulations are always paused during Hold weeks and for results earned in a Hold week, even below the limit. The Hold week limit switch controls warnings separately.'],
   ['topDonations','Top five in donations','Congratulates members in the weekly top five for Alliance Donations, including ties. Opens their weekly points and the full rankings.']
  ]],

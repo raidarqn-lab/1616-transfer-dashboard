@@ -42,7 +42,7 @@ function registerFeature(view,exportName,source){
   sections.splice(sections.indexOf(placeholder),1,actual);placeholder.replaceWith(actual);actual.hidden=location.hash!=='#'+view&&!(view==='pvp'&&location.hash.startsWith('#pvp/view/'));
  }));
 }
-registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=hot-deals-1');
+registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=planner-1');
 registerFeature('pvp','setupPvpEvents','./passport-publish.mjs?v=1');
 registerFeature('hive','setupHive','./hive-planner.mjs?v=1');
 registerFeature('season','setupSeasonEvents','./season-events.js?v=season-badges-1');
@@ -75,7 +75,7 @@ deferSection('rankings','./leadership-rankings.mjs?v=4',module=>module.setupRank
 deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLeadershipPenalties({call:hubCall,
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','penalties')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-penalties-player-open',{detail:{member}}));}
 }));
-deferSection('meteorite','./meteorite.mjs?v=1',module=>module.setupMeteorite({call:hubCall,
+deferSection('meteorite','./meteorite.mjs?v=event-menus-1',module=>module.setupMeteorite({call:hubCall,onTabChange:tab=>sidebar.tabChanged('meteorite',tab),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','meteorite')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-meteorite-player-open',{detail:{member}}));}
 }));
 deferSection('stars','./alliance-stars.mjs?v=1',module=>module.setupStars({call:hubCall,
@@ -258,7 +258,7 @@ async function show(view,options={}){
  if(view==='rankings')window.dispatchEvent(new Event('nova-rankings-open'));
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
- if(view==='meteorite')window.dispatchEvent(new Event('nova-meteorite-open'));
+ if(view==='meteorite')window.dispatchEvent(new CustomEvent('nova-meteorite-open',{detail:{tab:options.tab}}));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains'){
   const detail={tab:options.tab,guide:options.guide};
@@ -278,7 +278,7 @@ async function show(view,options={}){
    section.querySelector('.hub-overview').hidden=!visible;
   };
   setScheduleVisible(true);
-  void Promise.all([import('./event-history.mjs?v=events-2'),loadSectionStyles(document,'events')]).then(([module])=>{
+  void Promise.all([import('./event-history.mjs?v=event-menus-1'),loadSectionStyles(document,'events')]).then(([module])=>{
    if(request!==viewRequest)return;
    const selected=options.eventId?'schedule':options.tab||(!options.fromSidebar&&new URLSearchParams(location.search).get('eventTab'));
    return module.mountEventHistory(reports,hubCall,async member=>{
@@ -453,7 +453,7 @@ function organizeAdmin(){
    let host=panel.querySelector('.reminder-host');
    if(!host||host.dataset.stale){
     host?.remove();host=document.createElement('div');host.className='reminder-host';panel.append(host);
-    import('./portal-reminders.mjs?v=2').then(m=>m.mountReminders(host,key==='game-reminders',hubCall))
+    import('./portal-reminders.mjs?v=hold-two-1').then(m=>m.mountReminders(host,key==='game-reminders',hubCall))
      .catch(()=>{host.textContent='Unable to load reminder settings.';host.dataset.stale='true'});
    }
   }
