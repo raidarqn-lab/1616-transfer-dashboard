@@ -5228,7 +5228,7 @@
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "⟦0⟧ días entre premios de lunes a viernes. Uno por miembro y semana.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Fija de 0 a 365 días entre premios de lunes a viernes. Los turnos de liderazgo del fin de semana están exentos.",
   "Weekday Awards cooldown in days": "Espera en días para premios de lunes a viernes",
-  "Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "Semanas de ahorro (Hold). Si superas 14 M de puntos VS cualquier día de lunes a jueves, se te marcará y pasarás al final de la cola del tren de las 06:00 durante una rotación completa de todos los miembros elegibles de la alianza. Si ya tienes turno esa semana, lo conservas. En ese caso, la rotación completa empieza cuando te toque el siguiente turno regular.",
+  "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "Semanas de ahorro (Hold). Si superas 14 M de puntos VS dos días de lunes a jueves en esa semana, se te marcará y pasarás al final de la cola del tren de las 06:00 durante una rotación completa de todos los miembros elegibles de la alianza. Si ya tienes turno esa semana, lo conservas. En ese caso, la rotación completa empieza cuando te toque el siguiente turno regular.",
   "Keep that week’s booking. At your next regular turn, move to the back for one full rotation.": "Conservas la reserva de esa semana. En tu siguiente turno regular irás al final de la cola durante una rotación completa.",
   "Full rotation starts at next turn": "Rotación completa desde el próximo turno",
   "Check this turn and reassign it to the next member in the queue.": "Revisa el turno y asígnalo al siguiente miembro de la cola.",
@@ -5456,5 +5456,6 @@
   "Template": "Plantilla",
   "Custom message": "Mensaje personalizado",
   "Manage private Sapphire Home alerts": "Gestionar alertas privadas de Sapphire",
-  "Prepare individual messages for Last War": "Preparar mensajes individuales para Last War"
+  "Prepare individual messages for Last War": "Preparar mensajes individuales para Last War",
+  "Alerts members after their VS score exceeds 14,000,000 on two separate days from Monday through Thursday in the same Hold week. Shows both scores and dates. Corrections take effect on refresh.": "Avisa si se superan 14 millones de puntos VS en dos días de lunes a jueves de la misma semana de ahorro. Muestra ambas fechas y puntuaciones. Actualiza para ver correcciones."
 }

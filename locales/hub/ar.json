@@ -5228,7 +5228,7 @@
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "الفاصل بين مكافآت الاثنين إلى الجمعة هو ⟦0⟧ يومًا. مكافأة واحدة لكل عضو في الأسبوع.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "حدّد فاصلًا من 0 إلى 365 يومًا بين مكافآت الاثنين إلى الجمعة. أدوار القيادة في عطلة نهاية الأسبوع مستثناة.",
   "Weekday Awards cooldown in days": "مدة الانتظار بالأيام لمكافآت الاثنين إلى الجمعة",
-  "Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "أسبوع التوفير (Hold). إذا تجاوزت 14 مليون نقطة VS في أي يوم من الاثنين إلى الخميس، تُسجّل مخالفة وتنتقل إلى آخر طابور قطار 06:00 لمدة دورة كاملة لجميع أعضاء التحالف المؤهلين. إذا كان دورك محجوزًا ذلك الأسبوع فستحتفظ به، وتبدأ الدورة الكاملة عند حلول دورك العادي التالي.",
+  "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "أسبوع التوفير (Hold). إذا تجاوزت 14 مليون نقطة VS في يومين مختلفين من الاثنين إلى الخميس في الأسبوع نفسه، تُسجّل مخالفة وتنتقل إلى آخر طابور قطار 06:00 لمدة دورة كاملة لجميع أعضاء التحالف المؤهلين. إذا كان دورك محجوزًا ذلك الأسبوع فستحتفظ به، وتبدأ الدورة الكاملة عند حلول دورك العادي التالي.",
   "Keep that week’s booking. At your next regular turn, move to the back for one full rotation.": "تحتفظ بحجز ذلك الأسبوع. عند حلول دورك العادي التالي تنتقل إلى آخر الطابور لدورة كاملة.",
   "Full rotation starts at next turn": "تبدأ الدورة الكاملة عند الدور التالي",
   "Check this turn and reassign it to the next member in the queue.": "راجع الدور وأسنده للعضو التالي في الطابور.",
@@ -5456,5 +5456,6 @@
   "Template": "القالب",
   "Custom message": "رسالة مخصصة",
   "Manage private Sapphire Home alerts": "إدارة التنبيهات الخاصة في Sapphire",
-  "Prepare individual messages for Last War": "تحضير رسائل فردية للعبة Last War"
+  "Prepare individual messages for Last War": "تحضير رسائل فردية للعبة Last War",
+  "Alerts members after their VS score exceeds 14,000,000 on two separate days from Monday through Thursday in the same Hold week. Shows both scores and dates. Corrections take effect on refresh.": "تنبيه عند تجاوز 14 مليون نقطة VS في يومين من الاثنين إلى الخميس في أسبوع التوفير نفسه. يظهر التاريخان والنتيجتان. حدّث الصفحة لرؤية التصحيحات."
 }

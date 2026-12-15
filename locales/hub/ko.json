@@ -5228,7 +5228,7 @@
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "평일 보상 간격은 ⟦0⟧일입니다. 멤버당 평일 보상은 주 1회까지입니다.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "평일 보상 간격을 0~365일로 설정하세요. 주말 리더 순번은 제외됩니다.",
   "Weekday Awards cooldown in days": "평일 보상 대기 일수",
-  "Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "절약 주간(Hold). 월~목 중 하루라도 VS 1,400만 점을 초과하면 경고가 표시되고 06:00 열차 대기열 맨 뒤로 이동합니다. 자격이 있는 연맹원 모두가 한 바퀴 돌 때까지 기다립니다. 이미 그 주에 배정된 차례는 유지하며, 이 경우 다음 정규 차례부터 한 바퀴를 기다립니다.",
+  "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "절약 주간(Hold). 같은 주 월~목 중 서로 다른 이틀에 VS 1,400만 점을 초과하면 경고가 표시되고 06:00 열차 대기열 맨 뒤로 이동합니다. 자격이 있는 연맹원 모두가 한 바퀴 돌 때까지 기다립니다. 이미 그 주에 배정된 차례는 유지하며, 이 경우 다음 정규 차례부터 한 바퀴를 기다립니다.",
   "Keep that week’s booking. At your next regular turn, move to the back for one full rotation.": "그 주의 예약은 유지합니다. 다음 정규 차례에 맨 뒤로 이동해 한 바퀴 기다립니다.",
   "Full rotation starts at next turn": "다음 차례부터 한 바퀴 대기",
   "Check this turn and reassign it to the next member in the queue.": "배정을 확인하고 다음 대기자에게 재배정하세요.",
@@ -5456,5 +5456,6 @@
   "Template": "양식",
   "Custom message": "맞춤 메시지",
   "Manage private Sapphire Home alerts": "Sapphire 홈 개인 알림 관리",
-  "Prepare individual messages for Last War": "라스트 워 개인 메시지 준비"
+  "Prepare individual messages for Last War": "라스트 워 개인 메시지 준비",
+  "Alerts members after their VS score exceeds 14,000,000 on two separate days from Monday through Thursday in the same Hold week. Shows both scores and dates. Corrections take effect on refresh.": "같은 절약 주간 월~목 중 이틀에 각각 VS 1,400만 점을 초과하면 두 날짜와 점수를 알립니다. 새로고침하면 수정 사항이 반영됩니다."
 }

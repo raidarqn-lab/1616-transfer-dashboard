@@ -7,8 +7,17 @@ export const sidebarGroups=[
  ['news','Announcements','home',['home','announcements']],
  ['players','Players','records',['roster','records']],
  ['performance','Alliance Performance','vs',['vs','donations','stars']],
- ['events',null,'events',['pvp','meteorite',['mg',"Marshall's Guard (MG)",'stars'],['siege','Zombie Siege','season'],
-  ['street','Street Rush','rankings'],['boss','Code Boss','review'],['schedule','Event schedule','events']]],
+ ['events',null,'events',[
+  {label:hubNavigation.pvp[0],icon:'pvp',links:[
+   ['board','Draft Board','pvp','pvp'],['members','Members','records','pvp'],['stats','Statistics','review','pvp'],
+   ['canyon','Canyon Storm','rankings'],['desert','Desert Storm','rankings'],['desert-roster','Pre-event roster','roster']]},
+  {label:'Meteorite',icon:'meteorite',links:[
+   ['alliance','Alliance standings','rankings','meteorite'],['player','Individual standings','records','meteorite'],['meteorite','Results','review']]},
+  {label:"Marshall's Guard (MG)",icon:'stars',links:[['mg','Latest','rankings'],['mg-all','Player history','records']]},
+  {label:'Zombie Siege',icon:'season',links:[['siege','Latest','rankings'],['siege-all','Player history','records']]},
+  {label:'Street Rush',icon:'rankings',links:[['street','Alliance','roster'],['street-server','Server top 100','rankings']]},
+  {label:'Code Boss',icon:'review',links:[['boss','All codes','review'],...[39,64,87].map(code=>['boss-'+code,'#'+code,'rankings'])]},
+  ['schedule','Event schedule','events']]],
  ['trains',null,'trains',[['Schedule','Schedule','events'],['Rotation queue','Rotation queue','records'],['History','History','season-data'],['Stats','Stats','review'],['Rules','Rules','guidelines'],['Messages','Messages','announcements'],['Settings','Settings','admin']]],
  ['intel','Player Intel','coupons',['coupons','winwin']],
  ['planning','Planning','events',['hive','shop']],
@@ -18,8 +27,9 @@ export const sidebarGroups=[
 ];
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 function button(target,label,icon){
+ const tag=target?'button':'summary';
  const text=escape(label);
- return `<button ${target} type="button" aria-label="${text}" title="${text}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${hubNavigation[icon][1]}</svg><span>${text}</span></button>`;
+ return `<${tag}${target?' '+target+' type="button"':''} aria-label="${text}" title="${text}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${hubNavigation[icon][1]}</svg><span>${text}</span></${tag}>`;
 }
 function groupMarkup([key,label,icon,children],index){
  const id=key==='season-data'?'hub-season-nav':'hub-sub-'+key;
@@ -27,6 +37,17 @@ function groupMarkup([key,label,icon,children],index){
  const trigger=button(target,label??hubNavigation[key][0],icon);
  const links=children.map((child,i)=>{
   if(typeof child==='string')return button('data-hub-view="'+child+'"',hubNavigation[child][0],child);
+  if(child.links){
+   const {label,icon,links}=child;
+   const heading=button('',label,icon);
+   const items=links.map(([tab,name,symbol,view='events'],index)=>{
+    const attr=view!=='events'&&index===0?'data-hub-view':'data-hub-shortcut';
+    return button(`${attr}="${view}" data-hub-tab="${escape(tab)}"`,name,symbol);
+   });
+   return `<details class="hub-event-menu">${heading}
+            ${items.join('\n            ')}
+          </details>`;
+  }
   const [tab,name,symbol]=child;
   const attr=(key==='events'?tab==='schedule':i===0)?'data-hub-view':'data-hub-shortcut';
   return button(`${attr}="${key}" data-hub-tab="${escape(tab)}"`,name,symbol);

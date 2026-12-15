@@ -253,11 +253,15 @@ try {
  ('other','donations','day','2026-12-17',17000000,now(),1),
  ('other','vs','day','2026-12-17',17000000,now(),557)`);
  const events=async date=>(await db.query('select nova_evidence_private.train_hold_over($1) e',[date])).rows[0].e;
- assert.deepEqual(await events('2026-12-14'),[]);
- assert.deepEqual(await events('2026-12-27'),[{playerKey:'member',week:'2026-12-14',date:'2026-12-15',score:14000001,booked:null,active:true}]);
+ // Upgrade a database that previously flagged a single high day.
+ const twoDayMigration=await fs.readFile(new URL('../supabase/migrations/20261215120000_train_hold_two_days.sql',import.meta.url),'utf8');
+ assert.equal((await events('2026-12-15')).length,1);
+ await db.exec(twoDayMigration);await db.exec(twoDayMigration);
+ assert.deepEqual(await events('2026-12-16'),[]);
+ assert.deepEqual(await events('2026-12-27'),[{playerKey:'member',week:'2026-12-14',firstDate:'2026-12-15',firstScore:14000001,date:'2026-12-17',score:18000000,booked:null,active:true}]);
  const notes=async()=> (await db.query("select title,details,revision,rotation_hold,id from nova_evidence_private.player_hr where player_key='member' and rotation_hold is not null")).rows;
  const [note]=await notes();
- assert.match(note.details,/14,000,001.*2026-12-15.*back/);
+ assert.match(note.details,/14,000,001.*2026-12-15.*18,000,000.*2026-12-17.*back/);
  await db.exec(`insert into nova_evidence_private.player_hr(player_key,details) values('member','separate manual record');
  update nova_evidence_private.published_scores set score=score where period_start='2026-12-15';
  insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id)
@@ -266,14 +270,22 @@ try {
  assert.equal((await events('2026-12-27')).length,1);
  await db.exec(`insert into nova_evidence_private.train_weeks(week,revision,published)
  values('2026-12-14',1,'{"rows":[{"playerKey":"member","day":5,"slot":2,"status":"scheduled"}]}')`);
- assert.match((await notes())[0].details,/Keep.*2026-12-19.*skip once/);
+ assert.match((await notes())[0].details,/Keep.*2026-12-19.*one full rotation/);
  assert.equal((await events('2026-12-27'))[0].booked,'2026-12-19');
  await db.exec(`update nova_evidence_private.train_weeks set published=jsonb_set(published,'{rows,0,status}','"completed"') where week='2026-12-14'`);
- assert.equal((await notes())[0].revision,2);
+ assert.equal((await notes())[0].revision,note.revision+1);
  await db.exec(`update nova_evidence_private.train_weeks set published=jsonb_set(published,'{rows,0,status}','"excused"') where week='2026-12-14'`);
  assert.equal((await events('2026-12-27'))[0].booked,null);
  await db.exec(`insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id) values
  ('member','vs','day','2026-12-15',13000000,now()+interval '1 day',1)`);
+ assert.deepEqual(await events('2026-12-27'),[]);
+ assert.match((await notes())[0].title,/reversed/);
+ await db.exec(`insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id) values
+ ('member','vs','day','2026-12-17',15000000,now()+interval '1 day',1)`);
+ assert.deepEqual(await events('2026-12-27'),[]); // duplicate day
+ await db.exec(`insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id) values
+ ('member','vs','day','2026-12-14',15500000,now()+interval '2 days',1)`);
+ assert.equal((await events('2026-12-27'))[0].firstDate,'2026-12-14');
  assert.equal((await events('2026-12-27'))[0].date,'2026-12-17');
  await db.exec("update nova_evidence_private.duel_week_strategy set mode='win' where week='2026-12-14'");
  assert.deepEqual(await events('2026-12-27'),[]);
@@ -293,7 +305,7 @@ try {
  assert.deepEqual((await call('train-load')).holdOver,[]);
  assert(!JSON.stringify(await call('member-trains')).includes('holdOver'));
  assert.equal((await db.query("select has_function_privilege('authenticated','nova_evidence_private.train_hold_over(date)','execute') h")).rows[0].h,false);
- console.log('PASS: Hold penalties use first qualifying daily score, current corrections and staff-only visibility.');
+ console.log('PASS: Hold penalties require a second qualifying day, current corrections and staff-only visibility.');
  const departureMigration=await fs.readFile(new URL('../supabase/migrations/20261214040000_train_departures.sql',import.meta.url),'utf8');
  await db.exec(departureMigration);await db.exec(departureMigration);
  {

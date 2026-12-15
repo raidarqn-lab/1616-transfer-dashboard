@@ -5219,7 +5219,7 @@
   "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "工作日奖励间隔 ⟦0⟧ 天，每人每周最多一次。",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "工作日奖励间隔可设为 0–365 天。周末管理层轮值除外。",
   "Weekday Awards cooldown in days": "工作日奖励冷却天数",
-  "Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "控分周（Hold）。 周一至周四任一天 VS 积分超过 1400 万，就会被标记并移至 06:00 列车队尾，等待所有符合资格的联盟成员完整轮值一轮。当周已有排班的可保留本次车次，等下次常规轮到你时再移至队尾，等待完整一轮。",
+  "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "控分周（Hold）。 同一周的周一至周四有两天的 VS 积分分别超过 1400 万，就会被标记并移至 06:00 列车队尾，等待所有符合资格的联盟成员完整轮值一轮。当周已有排班的可保留本次车次，等下次常规轮到你时再移至队尾，等待完整一轮。",
   "Keep that week’s booking. At your next regular turn, move to the back for one full rotation.": "保留当周排班。下次常规轮到你时移至队尾，等待完整一轮。",
   "Full rotation starts at next turn": "下次轮到时开始等一整轮",
   "Check this turn and reassign it to the next member in the queue.": "请核对并改派给下一位排队成员。",
@@ -5447,5 +5447,6 @@
   "Template": "模板",
   "Custom message": "自定义消息",
   "Manage private Sapphire Home alerts": "管理 Sapphire 首页私人提醒",
-  "Prepare individual messages for Last War": "为 Last War 玩家准备私信"
+  "Prepare individual messages for Last War": "为 Last War 玩家准备私信",
+  "Alerts members after their VS score exceeds 14,000,000 on two separate days from Monday through Thursday in the same Hold week. Shows both scores and dates. Corrections take effect on refresh.": "同一控分周内，周一至周四有两天的 VS 积分分别超过 1400 万才会提醒。显示这两天的日期和分数。刷新后显示更正。"
 }

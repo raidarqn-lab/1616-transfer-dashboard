@@ -550,7 +550,7 @@ window.addEventListener('nova-vs-prepare',()=>{
  if(!renderedDuel||Date.now()-renderedDuel.opened>=30000)prepareDuelHeader(call,rosterWeek);
  void startDirectoryRead(call,'vs',user,rosterWeek).catch(()=>{});
 });
-import {isHoldOver} from './train-rotation.mjs?v=hold-1';
+import {holdOverDates} from './train-rotation.mjs?v=hold-two-1';
 function drawDuelStrategy(results,week,header){
  const box=el('section');box.className='duel-strategy';box.setAttribute('aria-label','Weekly Alliance Duel strategy');box.append(el('span','Loading weekly strategy…'));results.append(box);
  let strategy;
@@ -565,7 +565,7 @@ function drawDuelStrategy(results,week,header){
   top.className='strategy-strip';identity.className='strategy-identity';pennant.className='strategy-pennant';badge.className='strategy-badge';copy.className='strategy-description';actions.className='strategy-actions';
   const flag=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');flag.setAttribute('viewBox','0 0 24 24');flag.setAttribute('aria-hidden','true');path.setAttribute('d','M4 22V3m0 0c4-4 8 4 12 0v10c-4 4-8-4-12 0');flag.append(path);
   title.append(el('span','WEEKLY PLAN'),badge);pennant.append(flag,title);identity.append(pennant,copy);edit.type='button';edit.setAttribute('aria-label','Change weekly strategy');edit.onclick=editStrategy;actions.append(edit);top.append(identity,actions);box.append(top);
-  if(strategy.mode==='hold'&&week>='2026-12-14')box.append(el('p','Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.'));
+  if(strategy.mode==='hold'&&week>='2026-12-14')box.append(el('p','Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.'));
   if(strategy.note){const note=el('p',strategy.note);note.className='strategy-leadership-note';box.append(note);}
  };
  const editStrategy=()=>{
@@ -699,7 +699,7 @@ function drawVsTable(allPlayers,results,performanceHistory,prefs){
   }else if(i<4&&Number(score)>0){
    const badge=el('span','OVER');badge.className='vs-over-badge';badge.translate=false;
    const update=()=>{
-    const over=isHoldOver(performanceHistory.header.holdMode,performanceHistory.week,i,score);
+    const over=holdOverDates(performanceHistory.header.holdMode,performanceHistory.week,profile,performanceHistory.today).includes(key);
     cell.classList.toggle('vs-over-cell',over);
     cell.classList.toggle('score-good',!over&&Number(score)>=minimum);
     if(over){edit.append(badge);edit.setAttribute('aria-label','OVER · '+profile.name+' · '+key+' · '+formatScore(Number(score)));}

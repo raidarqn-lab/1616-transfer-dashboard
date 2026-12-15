@@ -1,6 +1,6 @@
 {
   "train-awards-plan.mjs": "4da4f8bfb21869d882106d84e63c87d0fbf31b1a076828ef325c60a4c5fbdcb8",
-  "train-rotation.mjs": "ba600457e6d6b909e773139835cbf528e254ad924ea11f95ac68be297458d9b7",
+  "train-rotation.mjs": "babc997d35dbc493c649f1d37e576fee6c90339adeb6813fe1de9367ca8750ac",
   "train-schedule.mjs": "ea0d6a9adc6e64d5c16b1aa80ec3fd272936140fab8aa7e253846d85b0ea954d",
   "storm-teams-core.js": "0374b1b082bd8f9704399a753a595ad67e979e7d226db41f4c7f16668b720992",
   "storm-registration-core.js": "d953ff36fee476ff037de4839bf7b403f3ac6446d76659e8573aa0fafaf7ae0b",
@@ -20,5 +20,6 @@
   "supabase/migrations/20261214040100_train_week_dec14.sql": "51f75085c7bd157e6fe10092c07dd51d49bdbc4cc53880e836ea70d037d5e033",
   "train-gifts.mjs": "0a6b433a805670ecf02d745530f251e6ceabed0685191fc42ed2402030853624",
   "supabase/migrations/20261215080000_train_gifts.sql": "ba3d6c2cc8492fa3e01eccd2892112378e662ca079c85e2de7fca977fd2b534c",
-  "supabase/migrations/20261215080100_train_passengers.sql": "fb52cbb535117f2c99557e83b5718ee0a462286b26694af50dab90195fe65918"
+  "supabase/migrations/20261215080100_train_passengers.sql": "fb52cbb535117f2c99557e83b5718ee0a462286b26694af50dab90195fe65918",
+  "supabase/migrations/20261215120000_train_hold_two_days.sql": "372bf21e391b1644cefbd3bc667ac10dc65bc4f98b6927e850ab032367545d2a"
 }

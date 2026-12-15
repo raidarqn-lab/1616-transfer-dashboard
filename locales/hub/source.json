@@ -17065,7 +17065,7 @@
   "Weekday Awards cooldown in days": [
     "train-dashboard.js"
   ],
-  "Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": [
+  "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": [
     "nova-bounty-review.js",
     "train-dashboard.js"
   ],
@@ -17777,5 +17777,8 @@
   ],
   "Prepare individual messages for Last War": [
     "alliance-hub.js"
+  ],
+  "Alerts members after their VS score exceeds 14,000,000 on two separate days from Monday through Thursday in the same Hold week. Shows both scores and dates. Corrections take effect on refresh.": [
+    "portal-reminders.mjs"
   ]
 }
