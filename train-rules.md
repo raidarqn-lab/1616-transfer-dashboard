@@ -34,6 +34,7 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 - After a week ends, scheduled turns without an attendance correction are assumed completed. Tell leadership if the record needs correcting.
 - Leadership fills empty Tuesday–Sunday slots in queue order, preserving existing assignments. Monday is always a manual selection.
 ## VIP seats and your assignment
+- When you gift a train, the recipient conducts it. The turn and any cooldown stay with you. Riding as a passenger never affects eligibility, cooldowns or conductor and VIP rotations.
 - VIP and conductor are separate roles. A VIP seat never consumes a Rotation turn or starts an Awards cooldown.
 - Leadership chooses the VIP on each train. Use the published schedule for the current conductor, VIP and departure arrangements.
 - Check alliance announcements and tell leadership promptly if you cannot fulfil your assignment.
