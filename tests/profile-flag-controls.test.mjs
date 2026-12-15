@@ -49,6 +49,15 @@ test('saved flag sorts survive reload and invalid preferences fall back safely',
  saved={hidden:[],filter:{mode:'all',children:[]},sort:'profileFlag',direction:'desc',pageSize:100};assert.equal(readPreferences(user).direction,'desc');assert.equal(readPreferences(user).sort,'profileFlag');
  saved={...saved,sort:'invalid',direction:'invalid',pageSize:10000};const prefs=readPreferences(user);assert.equal(prefs.sort,'name');assert.equal(prefs.direction,'asc');assert.equal(prefs.pageSize,25);
 });
+test('Contacts rank sort sends numeric direction across pages without changing roster requests',()=>{
+ const prefs={sort:'allianceRank',direction:'desc',pageSize:25,filter:{mode:'all',children:[{field:'allianceRank',op:'eq',value:'R4'}]}};
+ const select=createDirectorySortSelect(prefs,values=>Object.assign(prefs,values),{document:documentStub()});
+ assert.equal(select.value,'allianceRank:desc');
+ let request=directoryRequest({prefs,page:3});
+ assert.equal(request.sort,'allianceRank');assert.equal(request.direction,'desc');assert.equal(request.page,3);assert.deepEqual(request.filter,prefs.filter);
+ select.value='allianceRank:asc';select.onchange();request=directoryRequest({prefs});assert.equal(request.direction,'asc');
+ request=directoryRequest({prefs,rosterOnly:true});assert.equal(request.sort,'name');assert.equal(request.direction,undefined);assert.equal(request.filter,undefined);
+});
 test('NvSP member flags remain opt-in and keep button descriptions correct after language changes or image failure',t=>{
  const doc=documentStub(),previous=globalThis.document;globalThis.document=doc;t.after(()=>{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;});
  const plain=memberIdentity('England');assert.equal(plain.querySelector('.profile-flag-badge'),null);assert.equal(plain.querySelector('.member-identity-text').children[0].getAttribute('translate'),'no');

@@ -5536,5 +5536,10 @@
   "All flags": "Tất cả cờ",
   "No recognized profile flag": "Không có cờ hồ sơ được nhận dạng",
   "Filter member profile flag": "Lọc cờ hồ sơ thành viên",
-  "No recorded members match. Clear the search or choose All ranks and All flags.": "Không có thành viên đã ghi nhận nào phù hợp. Xóa tìm kiếm hoặc chọn Tất cả cấp bậc và Tất cả cờ."
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "Không có thành viên đã ghi nhận nào phù hợp. Xóa tìm kiếm hoặc chọn Tất cả cấp bậc và Tất cả cờ.",
+  "Alliance membership rank (R1–R5). Account access is shown separately.": "Cấp bậc trong liên minh (R1–R5). Quyền truy cập tài khoản được hiển thị riêng.",
+  "Rank (R1–R5)": "Cấp bậc (R1–R5)",
+  "Rank (R5–R1)": "Cấp bậc (R5–R1)",
+  "Portal rank": "Cấp bậc cổng thông tin",
+  "Contacts uses the imported game rank when available. Portal rank is managed separately.": "Danh bạ sử dụng cấp bậc được nhập từ trò chơi khi có. Cấp bậc cổng thông tin được quản lý riêng."
 }

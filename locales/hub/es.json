@@ -5536,5 +5536,10 @@
   "All flags": "Todas las banderas",
   "No recognized profile flag": "Sin bandera de perfil reconocida",
   "Filter member profile flag": "Filtrar bandera del perfil del miembro",
-  "No recorded members match. Clear the search or choose All ranks and All flags.": "No hay miembros registrados que coincidan. Borra la búsqueda o elige Todos los rangos y Todas las banderas."
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "No hay miembros registrados que coincidan. Borra la búsqueda o elige Todos los rangos y Todas las banderas.",
+  "Alliance membership rank (R1–R5). Account access is shown separately.": "Rango en la alianza (R1–R5). El acceso a la cuenta se muestra por separado.",
+  "Rank (R1–R5)": "Rango (R1–R5)",
+  "Rank (R5–R1)": "Rango (R5–R1)",
+  "Portal rank": "Rango del portal",
+  "Contacts uses the imported game rank when available. Portal rank is managed separately.": "Contactos usa el rango importado del juego cuando está disponible. El rango del portal se gestiona por separado."
 }

@@ -5527,5 +5527,10 @@
   "All flags": "所有旗幟",
   "No recognized profile flag": "沒有可辨識的個人資料旗幟",
   "Filter member profile flag": "依成員個人資料旗幟篩選",
-  "No recorded members match. Clear the search or choose All ranks and All flags.": "沒有符合的已記錄成員。請清除搜尋，或選擇所有軍階和所有旗幟。"
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "沒有符合的已記錄成員。請清除搜尋，或選擇所有軍階和所有旗幟。",
+  "Alliance membership rank (R1–R5). Account access is shown separately.": "聯盟成員等級（R1–R5）。帳號存取權限另行顯示。",
+  "Rank (R1–R5)": "等級 (R1–R5)",
+  "Rank (R5–R1)": "等級 (R5–R1)",
+  "Portal rank": "入口網站等級",
+  "Contacts uses the imported game rank when available. Portal rank is managed separately.": "聯絡人會優先顯示匯入的遊戲等級。入口網站等級另行管理。"
 }

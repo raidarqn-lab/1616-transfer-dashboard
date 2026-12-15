@@ -5536,5 +5536,10 @@
   "All flags": "Todas as bandeiras",
   "No recognized profile flag": "Nenhuma bandeira de perfil reconhecida",
   "Filter member profile flag": "Filtrar bandeira do perfil do membro",
-  "No recorded members match. Clear the search or choose All ranks and All flags.": "Nenhum membro registrado corresponde. Limpe a busca ou escolha Todas as patentes e Todas as bandeiras."
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "Nenhum membro registrado corresponde. Limpe a busca ou escolha Todas as patentes e Todas as bandeiras.",
+  "Alliance membership rank (R1–R5). Account access is shown separately.": "Patente na aliança (R1–R5). O acesso à conta é mostrado separadamente.",
+  "Rank (R1–R5)": "Patente (R1–R5)",
+  "Rank (R5–R1)": "Patente (R5–R1)",
+  "Portal rank": "Patente do portal",
+  "Contacts uses the imported game rank when available. Portal rank is managed separately.": "Contatos usa a patente importada do jogo quando disponível. A patente do portal é gerenciada separadamente."
 }

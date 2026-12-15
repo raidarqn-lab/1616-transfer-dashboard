@@ -5527,5 +5527,10 @@
   "All flags": "所有旗帜",
   "No recognized profile flag": "没有可识别的个人资料旗帜",
   "Filter member profile flag": "按成员个人资料旗帜筛选",
-  "No recorded members match. Clear the search or choose All ranks and All flags.": "没有匹配的已记录成员。请清除搜索，或选择所有军衔和所有旗帜。"
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "没有匹配的已记录成员。请清除搜索，或选择所有军衔和所有旗帜。",
+  "Alliance membership rank (R1–R5). Account access is shown separately.": "联盟成员等级（R1–R5）。账号访问权限单独显示。",
+  "Rank (R1–R5)": "等级 (R1–R5)",
+  "Rank (R5–R1)": "等级 (R5–R1)",
+  "Portal rank": "门户等级",
+  "Contacts uses the imported game rank when available. Portal rank is managed separately.": "联系人会优先显示导入的游戏等级。门户等级单独管理。"
 }
