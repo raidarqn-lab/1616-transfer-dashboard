@@ -5536,5 +5536,10 @@
   "All flags": "كل الأعلام",
   "No recognized profile flag": "لا يوجد علم ملف شخصي معروف",
   "Filter member profile flag": "تصفية علم الملف الشخصي للعضو",
-  "No recorded members match. Clear the search or choose All ranks and All flags.": "لا يوجد أعضاء مسجلون مطابقون. امسح البحث أو اختر كل الرتب وكل الأعلام."
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "لا يوجد أعضاء مسجلون مطابقون. امسح البحث أو اختر كل الرتب وكل الأعلام.",
+  "Alliance membership rank (R1–R5). Account access is shown separately.": "رتبة عضوية التحالف (R1–R5). يُعرض الوصول إلى الحساب بشكل منفصل.",
+  "Rank (R1–R5)": "الرتبة (R1–R5)",
+  "Rank (R5–R1)": "الرتبة (R5–R1)",
+  "Portal rank": "رتبة البوابة",
+  "Contacts uses the imported game rank when available. Portal rank is managed separately.": "تستخدم جهات الاتصال رتبة اللعبة المستوردة عند توفرها. تُدار رتبة البوابة بشكل منفصل."
 }

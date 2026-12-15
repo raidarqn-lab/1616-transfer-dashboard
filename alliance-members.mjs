@@ -1,4 +1,4 @@
-import {createProfileFlagSelect,UNRECOGNIZED_PROFILE_FLAG} from './profile-flag-controls.mjs?v=1';
+import {createProfileFlagSelect,UNRECOGNIZED_PROFILE_FLAG} from './profile-flag-controls.mjs?v=2';
 import {profileFlagInfo} from './profile-flags.mjs?v=2';
 import {profileFlagBadge} from './profile-flag-badge.mjs?v=2';
 import {ratingFields,rankedRatings,paintRating,showRatingGuide} from './roster-avr.mjs?v=loyalty-1';

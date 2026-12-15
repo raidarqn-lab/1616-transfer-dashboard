@@ -5536,5 +5536,10 @@
   "All flags": "모든 깃발",
   "No recognized profile flag": "인식되는 프로필 깃발 없음",
   "Filter member profile flag": "멤버 프로필 깃발 필터",
-  "No recorded members match. Clear the search or choose All ranks and All flags.": "일치하는 등록 멤버가 없습니다. 검색을 지우거나 모든 계급과 모든 깃발을 선택하세요."
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "일치하는 등록 멤버가 없습니다. 검색을 지우거나 모든 계급과 모든 깃발을 선택하세요.",
+  "Alliance membership rank (R1–R5). Account access is shown separately.": "연맹 내 계급(R1–R5)입니다. 계정 접근 권한은 별도로 표시됩니다.",
+  "Rank (R1–R5)": "계급 (R1–R5)",
+  "Rank (R5–R1)": "계급 (R5–R1)",
+  "Portal rank": "포털 계급",
+  "Contacts uses the imported game rank when available. Portal rank is managed separately.": "연락처에는 가져온 게임 계급이 있으면 해당 계급이 표시됩니다. 포털 계급은 별도로 관리됩니다."
 }

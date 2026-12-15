@@ -904,9 +904,6 @@
   "Alliance members": [
     "roster-match-picker.js"
   ],
-  "Alliance membership rank (R1–R5). Current NvSP R4/R5 and designated R3+ members can use their Passport login for the Alliance Hub.": [
-    "nova-bounty-review.js"
-  ],
   "Alliance morale & activities": [
     "deployment/r4-point-form.json",
     "r4-role-links.mjs"
@@ -18057,5 +18054,20 @@
   ],
   "No recorded members match. Clear the search or choose All ranks and All flags.": [
     "alliance-members.mjs"
+  ],
+  "Alliance membership rank (R1–R5). Account access is shown separately.": [
+    "nova-bounty-review.js"
+  ],
+  "Rank (R1–R5)": [
+    "profile-flag-controls.mjs"
+  ],
+  "Rank (R5–R1)": [
+    "profile-flag-controls.mjs"
+  ],
+  "Portal rank": [
+    "nova-bounty-review.js"
+  ],
+  "Contacts uses the imported game rank when available. Portal rank is managed separately.": [
+    "nova-bounty-review.js"
   ]
 }
