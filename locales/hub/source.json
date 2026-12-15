@@ -17224,15 +17224,16 @@
     "vs-membership.mjs"
   ],
   "Portal updates": [
-    "alliance-hub.html"
+    "alliance-hub.html",
+    "portal-updates.html"
   ],
   "Published versions, newest first. Times are in UTC.": [
-    "alliance-hub.html"
+    "portal-updates.html"
   ],
   "Could not load the latest versions.": [
-    "alliance-hub.html"
+    "portal-updates.html"
   ],
   "Full history on GitHub": [
-    "alliance-hub.html"
+    "portal-updates.html"
   ]
 }

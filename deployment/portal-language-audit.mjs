@@ -2,11 +2,11 @@ import {validateCatalog} from './catalog-validation.mjs';
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {portalSources} from './portal-theme-audit.mjs';
+import {portalPages,portalSources} from './portal-theme-audit.mjs';
 import {HUB_LANGUAGES} from '../hub-i18n-core.mjs';
 const root=new URL('../',import.meta.url),read=file=>fs.readFile(new URL(file,root),'utf8');
 export async function languageInventory(){
- const files=['alliance-hub.html',...(await portalSources()).scripts,'deployment/r4-point-form.json','backend/r4-responsibilities-selected-nvsp.sql'];
+ const files=[...portalPages,...(await portalSources()).scripts,'deployment/r4-point-form.json','backend/r4-responsibilities-selected-nvsp.sql'];
  return Object.fromEntries(await Promise.all([...new Set(files)].sort().map(async file=>[file,createHash('sha256').update(await read(file)).digest('hex')])));
 }
 export async function auditPortalLanguages(){

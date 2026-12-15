@@ -12,6 +12,7 @@ const pages = [
   'live.html',
   'nova-bounty-review.html',
   'nova-drive.html',
+  'portal-updates.html',
   'season-review-guide.html',
   'seat-confirmation-guide.html',
   'seat-confirmations.html',

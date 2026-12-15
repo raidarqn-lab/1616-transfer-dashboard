@@ -51,6 +51,9 @@
       .hub-page .rail .hub-nav-reveal:focus-within>.hub-nav-group{animation-duration:0s;animation-delay:0s}
     }
     #hub-sidebar [data-hub-view][hidden]{display:none!important}
+    .hub-page main>footer{align-items:center}
+    .hub-page .updates-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--portal-accent);font:600 13px/1.4 system-ui,sans-serif;letter-spacing:normal;text-underline-offset:3px}
+    .hub-page .updates-link:hover{text-decoration-thickness:2px}
     @keyframes hub-nav-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
   </style>
   <!-- One browser module instance per shared dependency, including legacy import URLs. -->
@@ -150,7 +153,6 @@
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
 <link rel="stylesheet" href="./hub-responsive.css?v=menu-glow-1">
 <link rel="stylesheet" href="./project-credit.css">
-<link rel="stylesheet" href="./hub-updates.css?v=1">
 </head>
 <body class="hub-page">
   <div id="nova-entry">
@@ -443,26 +445,16 @@
           <section class="hub-card"><div class="eyebrow">SELECTED MEMBER</div><h2 id="hub-member-name">No member selected</h2><p>Account state: <strong id="hub-member-state">—</strong></p><input id="hub-member-id" type="hidden"><div class="hub-form-grid"><label class="wide">Username<input id="hub-member-username" pattern="[A-Za-z0-9_]{3,32}"></label></div><div class="hub-actions"><button id="hub-reset-username" type="button">Save username</button><button id="hub-reset-password" type="button">Issue private reset code</button><button id="hub-member-revoke" class="danger" type="button">Revoke member access</button></div><p>No email is needed. Issue a private reset code and share it directly with the member so they can choose their own password.</p><div id="hub-reset-output" hidden><p>This code is shown once, works once, and expires in one hour. Share it privately with the selected member.</p><code id="hub-reset-code"></code><p>Open <a href="https://raidarqn-lab.github.io/nova-sapphire/login.html" target="_blank" rel="noopener">member password setup</a>, choose <strong>Use setup / recovery code</strong>, and enter the username, this private code, and a new password. Then save the new backup code. No email is sent.</p></div></section>
         </div>
       </section>
-      <footer><span>NOVA SAPPHIRE · ALLIANCE OPERATIONS</span><span>Private leadership workspace</span></footer>
-      <details id="hub-updates">
-        <summary>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <footer>
+        <span>NOVA SAPPHIRE · ALLIANCE OPERATIONS</span>
+        <a class="updates-link" href="./portal-updates.html">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/>
           </svg>
           <span>Portal updates</span>
-          <code hidden></code>
-        </summary>
-        <p>Published versions, newest first. Times are in UTC.</p>
-        <div role="status">
-          <p data-loading hidden>Loading…</p>
-          <p data-failure hidden><span>Could not load the latest versions.</span> <button type="button" data-retry>Retry</button></p>
-        </div>
-        <ol aria-label="Version history"></ol>
-        <div class="updates-actions">
-          <button type="button" data-more hidden>Show more</button>
-          <a href="https://github.com/raidarqn-lab/1616-transfer-dashboard/actions/workflows/pages/pages-build-deployment" target="_blank" rel="noopener noreferrer">Full history on GitHub</a>
-        </div>
-      </details>
+        </a>
+        <span>Private leadership workspace</span>
+      </footer>
       <small class="project-credit" lang="en" dir="ltr" translate="no">A project led and developed by RaidARQN and SunnyHarry</small>
     </main>
   </div>
@@ -470,7 +462,6 @@
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
   <script type="module" src="./alliance-hub.js?v=entry-1"></script>
 
-<script type="module" src="./hub-updates.mjs?v=1"></script>
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>
 </html>

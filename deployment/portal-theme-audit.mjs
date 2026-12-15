@@ -2,8 +2,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
+export const portalPages=['alliance-hub.html','portal-updates.html'];
 export async function portalSources(){
- const available=new Set(await fs.readdir(root)),html=await fs.readFile(path.join(root,'alliance-hub.html'),'utf8');
+ const available=new Set(await fs.readdir(root)),html=(await Promise.all(portalPages.map(page=>fs.readFile(path.join(root,page),'utf8')))).join('\n');
  const styles=new Set([...html.matchAll(/(?:href|src)="(?:\.\/)?([\w-]+\.css)/g)].map(m=>m[1]));
  const pending=[...html.matchAll(/(?:href|src)="(?:\.\/)?([\w-]+\.(?:js|mjs))/g)].map(m=>m[1]),scripts=new Set();
  while(pending.length){const file=pending.pop();if(scripts.has(file)||!available.has(file))continue;scripts.add(file);const source=await fs.readFile(path.join(root,file),'utf8');for(const match of source.matchAll(/(?:\.\/)([\w-]+\.(?:js|mjs|css))/g)){if(match[1].endsWith('.css'))styles.add(match[1]);else pending.push(match[1]);}}
@@ -22,7 +23,7 @@ export async function auditPortalThemes(){
  const errors=[],expected=JSON.parse(await fs.readFile(path.join(root,'portal-style-sources.json'),'utf8')),actual=await portalStyleSources();
  if(JSON.stringify(expected)!==JSON.stringify(actual))errors.push('Update portal-style-sources.json to cover every static and lazy-loaded stylesheet.');
  for(const file of actual){const colors=fixedColors(await fs.readFile(path.join(root,file),'utf8'));if(colors.length)errors.push(file+': use shared theme tokens: '+colors.slice(0,8).join(', '));}
- for(const file of ['alliance-hub.html',...(await portalSources()).scripts]){
+ for(const file of [...portalPages,...(await portalSources()).scripts]){
   if(/export|bookmark/.test(file)||file==='nvsp-roster-import.mjs')continue; // Export/roster bookmark code runs outside the portal.
   const source=await fs.readFile(path.join(root,file),'utf8');
   const styles=[...source.matchAll(/style="([^"]*)"/g)].map(m=>'inline{'+m[1]+'}');
