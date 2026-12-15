@@ -565,7 +565,7 @@ function drawDuelStrategy(results,week,header){
   top.className='strategy-strip';identity.className='strategy-identity';pennant.className='strategy-pennant';badge.className='strategy-badge';copy.className='strategy-description';actions.className='strategy-actions';
   const flag=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');flag.setAttribute('viewBox','0 0 24 24');flag.setAttribute('aria-hidden','true');path.setAttribute('d','M4 22V3m0 0c4-4 8 4 12 0v10c-4 4-8-4-12 0');flag.append(path);
   title.append(el('span','WEEKLY PLAN'),badge);pennant.append(flag,title);identity.append(pennant,copy);edit.type='button';edit.setAttribute('aria-label','Change weekly strategy');edit.onclick=editStrategy;actions.append(edit);top.append(identity,actions);box.append(top);
-  if(strategy.mode==='hold'&&week>='2026-12-14')box.append(el('p','On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.'));
+  if(strategy.mode==='hold'&&week>='2026-12-14')box.append(el('p','Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.'));
   if(strategy.note){const note=el('p',strategy.note);note.className='strategy-leadership-note';box.append(note);}
  };
  const editStrategy=()=>{

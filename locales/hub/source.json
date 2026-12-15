@@ -17065,14 +17065,14 @@
   "Weekday Awards cooldown in days": [
     "train-dashboard.js"
   ],
-  "On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.": [
+  "Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": [
     "nova-bounty-review.js",
     "train-dashboard.js"
   ],
-  "Keep this week’s booking. Skip the next regular turn.": [
+  "Keep that week’s booking. At your next regular turn, move to the back for one full rotation.": [
     "train-dashboard.js"
   ],
-  "Skip next turn": [
+  "Full rotation starts at next turn": [
     "train-dashboard.js"
   ],
   "Check this turn and reassign it to the next member in the queue.": [
@@ -17081,7 +17081,7 @@
   "Partial week · Excused": [
     "nova-bounty-review.js"
   ],
-  "Moved to the back": [
+  "Back of queue for one full rotation": [
     "train-dashboard.js"
   ],
   "VS Hold · Rotation history": [

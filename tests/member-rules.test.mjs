@@ -23,3 +23,14 @@ test('a changed guide updates every translation together',{skip:!process.env.GIT
   if(changed.includes('en'))assert.deepEqual(changed.sort(),languages,topic+': publish every translation with the English policy update');
  }
 });
+test('Hold duration and separate Storm bans are clear in the shared guides',async()=>{
+ const {train,pvp}=bundle.translations.en;
+ assert.match(train,/one full rotation of eligible alliance members/);
+ assert.match(train,/full rotation starts when your next regular turn comes up/);
+ assert.match(pvp,/Desert Storm ban applies only to Desert Storm/);
+ assert.match(pvp,/Canyon Storm ban applies only to Canyon Storm/);
+ for(const lang of languages)assert.match(bundle.translations[lang].pvp,/60[\s\S]*14/,lang);
+ const hold=train.split('\n').find(line=>line.includes('one full rotation of eligible alliance members'));
+ assert.ok((await read('train-rules.md')).includes(hold));
+ for(const path of ['train-dashboard.js','nova-bounty-review.js'])assert.ok((await read(path)).includes(hold.slice(2).replaceAll('**','')),path);
+});
