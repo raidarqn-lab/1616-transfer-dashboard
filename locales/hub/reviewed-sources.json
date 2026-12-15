@@ -1,6 +1,6 @@
 {
   "alliance-guidelines.js": "dff35474c4abc422710e4f078a6cf18c810ff91e5d1b641a1ab8ee0f9c6abab1",
-  "alliance-hub.html": "7eed48bd04fa9a4587e7eac25f5a3e4589eb0a26d1a8d81f18a1aa70ea982b20",
+  "alliance-hub.html": "469a4be34317ffd1c57b6b999202d6e13810a633a880a7d5b7ebb91bd8a3fd0f",
   "alliance-hub.js": "a7c05127c1dd5fa8a12c09b2ae4214890efaef05840eeb15fec8180e845873ca",
   "alliance-members.mjs": "7049396f0d8dad8bc7e0ddea7d349c552c7ddf7310cf1b8dae913f8bb9f28404",
   "alliance-names.mjs": "ebfbf7d15e5c9fa9b5ad10fda6f49402a7a5b330b3042c1cc6b8b302d5943c96",
@@ -131,7 +131,7 @@
   "train-dashboard.js": "d851c8573eafddada1aab91c94e75346953b2855629c6ab2281073302eb70c8e",
   "train-departures.mjs": "6b4113944d27e9c74bc3fd92a1e2582dce481329ea55f22f6cb1a7d7f4108772",
   "train-gifts.mjs": "0a6b433a805670ecf02d745530f251e6ceabed0685191fc42ed2402030853624",
-  "train-history.js": "e361b0d3b0c4fbe98a3557e8ce5ac05bcf5f09493dbecbafa04803f06b7c98c2",
+  "train-history.js": "28e4dbeb8192ff02d008ffcfe0cc74200a58fa2a39796cc13d8dbbf64b25057c",
   "train-ledger.mjs": "37a81c9689c4770603938bc738b2123aaa7c73df40a8b61944f129278a19e74d",
   "train-messages.mjs": "1ca6bdc95760596dd9b35a87dc671ee0de4bb004454aeaa517c20bb65a93270c",
   "train-promo-export.mjs": "c88b91c4bafc534107d5258aecadb6188fc3c6a7067c3757b64b803179f844c6",
