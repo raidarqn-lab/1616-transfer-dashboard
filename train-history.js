@@ -2,7 +2,7 @@ import {departureDay,departureSlot} from './train-departures.mjs?v=swaps-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
 
-const stylesheet = new URL('./train-history.css?v=gifts-1', import.meta.url).href;
+const stylesheet = new URL('./train-history.css?v=rides-2', import.meta.url).href;
 if (!document.querySelector('link[data-train-history]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -66,9 +66,9 @@ function recordDetails(row) {
   return metadata;
 }
 
-function entry(row, onPlayer, id) {
+function entry(row, onPlayer, id, passenger=false) {
   const article = el('article', null, 'th-entry');
-  article.dataset.trainType = trainType(row);
+  article.dataset.trainType = passenger ? 'passenger' : trainType(row);
   const line = el('div', null, 'th-row');
   const date = dateOf(row.date);
   const dateCell = el(date ? 'time' : 'div', null, 'th-date');
@@ -78,6 +78,18 @@ function entry(row, onPlayer, id) {
     dateCell.append(el('strong', format(date, {day: 'numeric'})), el('span', format(date, {weekday: 'short'})));
   } else dateCell.append(el('strong', '—'), el('span', 'Undated'));
   line.append(dateCell);
+  if(passenger){
+    // A ride has no award, attendance status, rotation slot or seat action.
+    const person=el('div',null,'th-person'),name=el('bdi',row.conductor,'th-name');
+    name.translate=false;
+    person.append(name,el('span','Conductor','th-original-name'));
+    const when=el('div',null,'th-award'),clock=el('time',row.time,'th-award-title');
+    clock.dateTime=row.date+'T'+row.time+':00-02:00';
+    when.append(clock,el('span','Server time','th-original-name'));
+    const car=el('div',null,'th-state'),badge=el('span',null,'th-carriage');
+    badge.append(el('span','Carriage'),' ',String(row.carriage));car.append(badge);
+    line.append(person,when,car);article.append(line);return article;
+  }
 
   const person = el('div', null, 'th-person');
   const name = row.giftName || currentName(row);
@@ -148,7 +160,7 @@ function entry(row, onPlayer, id) {
   return article;
 }
 
-export function renderTrainHistory(root, rows, onPlayer) {
+export function renderTrainHistory(root, rows, onPlayer, rides) {
   const source = Array.isArray(rows) ? rows.filter(row => row && hasConductor(row)) : [];
   for(const [i,row] of source.entries()){
     if(row.week&&row.departureIndex!=null)source[i]={...row,date:new Date(Date.parse(row.week)+departureDay(row)*86400000).toISOString().slice(0,10)};
@@ -172,7 +184,7 @@ export function renderTrainHistory(root, rows, onPlayer) {
   const filterLabel = el('label', null, 'th-filter-wrap');
   filterLabel.append(el('span', 'Train type', 'th-sr'));
   const filter = el('select', null, 'th-filter');
-  for (const [value, label] of [['all', 'All train types'], ['awards', 'Awards Train'], ['rotation', 'Alliance Rotation Train'], ...(source.some(row => trainType(row) === 'purchased') ? [['purchased', 'Purchased Train']] : [])]) {
+  for (const [value, label] of [['all', 'All train types'], ['awards', 'Awards Train'], ['rotation', 'Alliance Rotation Train'], ...(rides!==undefined?[['passenger','Passenger rides']]:[]), ...(source.some(row => trainType(row) === 'purchased') ? [['purchased', 'Purchased Train']] : [])]) {
     const option = el('option', label);
     option.value = value;
     filter.append(option);
@@ -192,22 +204,43 @@ export function renderTrainHistory(root, rows, onPlayer) {
   count.setAttribute('aria-live', 'polite');
   summary.append(count, el('span', 'Latest first', 'th-order'));
   const results = el('div', null, 'th-results');
-  view.append(typeTabs,toolbar,summary,results);
+  const note=el('p','Passenger rides have no effect on train rules or rotations.','th-ride-note');
+  view.append(typeTabs,toolbar,note,summary,results);
+  // Keep a separate index. The existing All, Awards and Rotation totals stay unchanged.
+  const riding=(rides||[]).map((row,index)=>({row,index,
+    search:[row.conductor,row.date,row.time,row.carriage].map(text).join(' ').toLocaleLowerCase()
+  })).sort((a,b)=>b.row.date.localeCompare(a.row.date)||b.row.time.localeCompare(a.row.time));
 
   const indexed = ordered.map(item => ({...item, search: [item.row.giftName, currentName(item.row), originalName(item.row), item.row.name, item.row.vipName, item.row.award, item.row.reason, item.row.author, item.row.sourceName, item.row.date, typeLabel(item.row)].map(text).join(' ').toLocaleLowerCase()}));
   function render() {
     const query = search.value.trim().toLocaleLowerCase();
     for(const button of typeTabs.children)button.setAttribute('aria-pressed',String(button.dataset.value===filter.value));
-    const selected = indexed.filter(item => (filter.value === 'all' || trainType(item.row) === filter.value) && (statusFilter.value==='all'||item.row.status===statusFilter.value) && (!dateInputs[0].input.value||item.row.date>=dateInputs[0].input.value) && (!dateInputs[1].input.value||item.row.date<=dateInputs[1].input.value) && (!query || item.search.includes(query)));
-    count.textContent = selected.length!==source.length ? `${selected.length} of ${source.length} entries` : `${source.length} ${source.length === 1 ? 'entry' : 'entries'}`;
+    const passenger=filter.value==='passenger';
+    note.hidden=!passenger;
+    statusWrap.hidden=passenger;
+    statusFilter.disabled=passenger;
+    search.placeholder=passenger?'Search train history':'Search conductor, VIP, award or notes…';
+    const pool=passenger?riding:indexed;
+    const selected=pool.filter(item=>{
+      if(!passenger&&filter.value!=='all'&&trainType(item.row)!==filter.value)return false;
+      if(!passenger&&statusFilter.value!=='all'&&item.row.status!==statusFilter.value)return false;
+      if(dateInputs[0].input.value&&item.row.date<dateInputs[0].input.value)return false;
+      if(dateInputs[1].input.value&&item.row.date>dateInputs[1].input.value)return false;
+      return !query||item.search.includes(query);
+    });
+    count.textContent=selected.length!==pool.length ? `${selected.length} of ${pool.length} entries` : `${pool.length} ${pool.length===1?'entry':'entries'}`;
     results.replaceChildren();
+    if(passenger&&!Array.isArray(rides)){
+      count.textContent='';results.append(el('p','Could not load the report.'));return;
+    }
+    if(passenger&&!pool.length){results.append(el('p','No results yet.'));return;}
     if (!selected.length) {
       const empty = el('div', null, 'th-empty');
-      empty.append(el('h3', source.length ? 'No matching train records' : 'No train history yet'), el('p', source.length ? 'Try another name, award or train type.' : 'Published assignments and historical train records will appear here.'));
-      if (source.length) {
+      empty.append(el('h3', pool.length ? 'No matching train records' : 'No train history yet'), el('p', pool.length ? 'Try another name, award or train type.' : 'Published assignments and historical train records will appear here.'));
+      if (pool.length) {
         const reset = el('button', 'Clear Filters', 'th-reset');
         reset.type = 'button';
-        reset.addEventListener('click', () => {search.value = ''; filter.value = statusFilter.value = 'all';dateInputs.forEach(x=>x.input.value='');render(); search.focus();});
+        reset.addEventListener('click', () => {search.value = ''; if(!passenger)filter.value = statusFilter.value = 'all';dateInputs.forEach(x=>x.input.value='');render(); search.focus();});
         empty.append(reset);
       }
       results.append(empty);
@@ -234,7 +267,7 @@ export function renderTrainHistory(root, rows, onPlayer) {
           section.append(el('div', `Week of ${format(dateOf(week), {month: 'short', day: 'numeric'})}`, 'th-week-label'));
         }
         previousWeek = week;
-        section.append(entry(row, onPlayer, `${viewId}-detail-${index}`));
+        section.append(entry(row, onPlayer, `${viewId}-detail-${index}`,passenger));
       }
       results.append(section);
     }
@@ -244,23 +277,6 @@ export function renderTrainHistory(root, rows, onPlayer) {
   statusFilter.addEventListener('change',render);
   dateInputs.forEach(x=>x.input.addEventListener('change',render));
   render();
-}
-
-function passengerHistory(rides){
-  const panel=el('details',null,'th-passengers'),title=el('summary');
-  title.append(el('strong','Passenger rides'),' · ',String(rides.length));
-  panel.append(title,el('p','Passenger rides have no effect on train rules or rotations.'));
-  if(!rides.length){panel.append(el('p','No results yet.'));return panel;}
-  const list=el('ol');
-  for(const ride of rides){
-    const item=el('li'),when=el('time'),who=el('bdi',ride.conductor),car=el('span');
-    when.dateTime=ride.date+'T'+ride.time+':00-02:00';
-    when.append(ride.date+' · '+ride.time+' ',el('small','Server time'));
-    who.translate=false;car.append(el('span','Carriage'),' ',String(ride.carriage));
-    const conductor=el('span');conductor.append(el('small','Conductor'),' · ',who);
-    item.append(when,conductor,car);list.append(item);
-  }
-  panel.append(list);return panel;
 }
 
 export async function loadTrainHistory(root, call, playerKey) {
@@ -273,10 +289,11 @@ export async function loadTrainHistory(root, call, playerKey) {
     ]);
     if (!root.isConnected || marker.parentNode !== root) return;
     root.replaceChildren(el('h2', 'Trains'));
-    if(Array.isArray(passengers.value?.rides))root.append(passengerHistory(passengers.value.rides));
-    else root.append(el('strong','Passenger rides'),el('p','Could not load the report.'));
-    if(!Array.isArray(regular.value)){root.append(el('p','Could not load the report.'));return;}
-    renderTrainHistory(root,regular.value.filter(row=>[row.playerKey,row.giftPlayerKey].includes(playerKey)));
+    const rides=Array.isArray(passengers.value?.rides)?passengers.value.rides:null;
+    const assignments=Array.isArray(regular.value)?regular.value.filter(row=>
+      [row.playerKey,row.giftPlayerKey].some(k=>k!=null&&String(k)===String(playerKey))):[];
+    if(!Array.isArray(regular.value))root.append(el('p','Could not load the report.'));
+    renderTrainHistory(root,assignments,undefined,rides);
   } catch (error) {
     if (marker.parentNode !== root) return;
     root.replaceChildren(el('p', error.message));
