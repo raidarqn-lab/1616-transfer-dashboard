@@ -280,7 +280,7 @@ async function show(view,options={}){
    section.querySelector('.hub-overview').hidden=!visible;
   };
   setScheduleVisible(true);
-  void Promise.all([import('./event-history.mjs?v=event-menus-1'),loadSectionStyles(document,'events')]).then(([module])=>{
+  void Promise.all([import('./event-history.mjs?v=boss-days-1'),loadSectionStyles(document,'events')]).then(([module])=>{
    if(request!==viewRequest)return;
    const selected=options.eventId?'schedule':options.tab||(!options.fromSidebar&&new URLSearchParams(location.search).get('eventTab'));
    return module.mountEventHistory(reports,hubCall,async member=>{
