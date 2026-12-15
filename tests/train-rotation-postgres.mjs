@@ -380,6 +380,9 @@ try {
   assert.deepEqual(await call('train-load',{week:'2100-08-02'}),beforeLoad);
   assert.deepEqual(await call('train-history',{playerKey:'member'}),beforeHistory);
   assert.equal((await call('train-history',request)).rides.length,1);
+  const namesMigration=await fs.readFile(new URL('../supabase/migrations/20261215092000_train_passenger_names.sql',import.meta.url),'utf8');
+  await db.exec("create table nova_evidence_private.event_mail_rows(player_uid text, player_name text)");
+  await db.exec(namesMigration);await db.exec(namesMigration);
   await db.exec('begin');
   await db.exec(`insert into transfer_private.portal_records values
    ('players','former','{"name":"Old","alliance":"Other","sourceUid":"999111666"}'),
@@ -389,7 +392,14 @@ try {
   await db.exec(`update transfer_private.portal_records set payload=payload||'{"alliance":"NvSP"}' where key='former'`);
   trips[0].riders[0].key=null;trips[0].riders[0].name='999111666';
   assert.deepEqual(await call('train-history',manifest),{trips});
+  await db.exec("insert into nova_evidence_private.event_mail_rows values ('999111666','Guest'),('999111666','Guest')");
+  trips[0].riders[0].name='Guest';
+  assert.deepEqual(await call('train-history',manifest),{trips});
+  await db.exec("insert into nova_evidence_private.event_mail_rows values ('999111666','Different')");
+  trips[0].riders[0].name='999111666';
+  assert.deepEqual(await call('train-history',manifest),{trips});
   await db.exec('rollback');
+  assert.deepEqual((await call('train-history',manifest)).trips[0].riders,[{uid:'999111666',key:'member',name:'Member',carriage:3}]);
   assert.deepEqual((await call('train-load',{week:'2100-08-02'})).history,prior.history);
   assert.deepEqual(await call('member-trains'),seen);
   assert.equal((await db.query("select has_table_privilege('authenticated','nova_evidence_private.passenger_rides','select') a")).rows[0].a,false);
