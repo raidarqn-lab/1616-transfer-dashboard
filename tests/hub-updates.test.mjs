@@ -24,7 +24,7 @@ test('successful Pages builds on main only, newest first, one per revision',()=>
 test('attribution uses the original GitHub actor, never a retry account or Git author',()=>{
  const [row]=publishedUpdates([build]);
  assert.equal(row.account,'@Sunnyharry');
- assert.equal(row.pr,269);
+ assert.equal('pr' in row,false);
  assert.equal(row.title,'PvP lineup sharing');
  assert.match(row.summary,/lineup without signing in/);
  assert.equal(row.date,build.created_at);
@@ -35,28 +35,27 @@ test('logs unreviewed pushes without copying personal text or unknown handles',(
  const [entry]=publishedUpdates([{...build,run_number:99999,actor:{id:100,login:'PRIVATE'},head_commit:{message:'Fix train for PRIVATE <private@example.com> (#77777)'}}]);
  assert.equal(entry.title,'Train');
  assert.equal(entry.summary,'Fixed an issue with train scheduling.');
- assert.equal(entry.pr,77777);
  assert.equal(entry.account,'GitHub #100');
  assert.doesNotMatch(JSON.stringify(entry),/PRIVATE|example.com/);
  assert.equal(publishedUpdates([{...build,actor:null}])[0].account,null);
  assert.equal(publishedUpdates([{...build,actor:{...build.actor,login:'PRIVATE'}}])[0].account,'GitHub #1658856');
 });
 
-test('every historical release has brief, reviewed copy independent of Git metadata',()=>{
+test('every historical release has a self-contained description independent of Git metadata',()=>{
  const skipped=new Set([5,80,168,210,211,220,377,436,485,487]);
- for(let version=1;version<=692;version++){
+ for(let version=1;version<=693;version++){
   if(skipped.has(version))continue;
   assert.ok(releases[version], 'Missing summary for v'+version);
   const [row]=publishedUpdates([{...build,run_number:version,head_commit:null}]);
   assert.ok(row.title && row.summary && row.title!==row.summary);
-  assert.ok(row.summary.length<=130, 'Long summary for v'+version);
+  assert.ok(row.summary.length>=75 && row.summary.length<=250, 'Unexpected summary length for v'+version);
   assert.doesNotMatch(row.summary+row.title, /@|https?:|<|>|via upload/i);
  }
 });
 
 test('new releases with no recognized subject still have safe copy',()=>{
  const [row]=publishedUpdates([{...build,run_number:99999}]);
- assert.match(row.summary,/linked changes/);
+ assert.match(row.summary,/pending review/);
  assert.doesNotMatch(JSON.stringify(row),/PRIVATE|example.com/);
 });
 
@@ -125,5 +124,7 @@ test('the Hub footer only links to history, which loads on its own page',()=>{
  assert.match(page,/href="\.\/alliance-hub\.html"/);
  assert.match(page,/src="\.\/hub-updates\.mjs/);
  assert.match(page,/data-previous[\s\S]+data-next/);
- assert.doesNotMatch(page,/alliance-hub\.js|supabase|<details/);
+ assert.doesNotMatch(page,/alliance-hub\.js|supabase|<details|github\.com/i);
+ const renderer=readFileSync(new URL('../hub-updates.mjs',import.meta.url),'utf8');
+ assert.doesNotMatch(renderer,/github\.com|createElement\(['"]a['"]\)|\.href\s*=/i);
 });

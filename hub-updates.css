@@ -10,7 +10,7 @@ body {
   font: 15px/1.5 system-ui, sans-serif;
   overflow-wrap: anywhere;
 }
-header, .heading, nav, .back, .github {
+header, nav, .back {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -40,7 +40,6 @@ button:disabled { opacity: .5; cursor: default }
 :focus-visible { outline: 3px solid var(--portal-accent); outline-offset: 3px }
 #hub-theme-toggle { display: grid; place-items: center; width: 38px; padding: 0 }
 main { flex: 1; margin-block: clamp(26px, 4vw, 50px) 30px; scroll-margin-top: 22px }
-.heading { justify-content: space-between; flex-wrap: wrap }
 h1 {
   margin: 0;
   font-size: clamp(28px, 4vw, 40px);
@@ -48,7 +47,6 @@ h1 {
   letter-spacing: -.035em;
   color: var(--portal-accent);
 }
-.github { font-size: 14px; gap: 6px }
 p { margin: 10px 0 22px; color: var(--portal-muted) }
 .history {
   background: var(--portal-surface);
@@ -66,9 +64,9 @@ nav:last-of-type { border-top: 1px solid var(--portal-border) }
 ol { list-style: none; padding: 0; margin: 0 }
 li {
   display: grid;
-  grid-template-columns: 74px 1fr auto;
-  grid-template-areas: "version title link" "version summary link" "version info link";
-  align-items: center;
+  grid-template-columns: 74px minmax(0, 1fr);
+  grid-template-areas: "version title" "version summary" "version info";
+  align-items: start;
   gap: 5px 14px;
   padding-block: 18px;
 }
@@ -83,9 +81,8 @@ code {
   font: 600 13px/1.5 ui-monospace, monospace;
 }
 strong { grid-area: title; font-size: 15px; font-weight: 600 }
-li p { grid-area: summary; margin: 0; color: var(--portal-text); font-size: 14px }
+li p { grid-area: summary; margin: 0 0 2px; max-width: 82ch; color: var(--portal-text); font-size: 14px; line-height: 1.55 }
 [dir="rtl"] li p { text-align: right }
-li a { grid-area: link; font-size: 14px; padding-block: 8px; justify-self: end }
 li .meta { grid-area: info; display: flex; gap: 4px 14px; flex-wrap: wrap; color: var(--portal-muted); font-size: 13px }
 time { font-variant-numeric: tabular-nums }
 [hidden] { display: none }
@@ -95,7 +92,12 @@ time { font-variant-numeric: tabular-nums }
   select { max-width: 39vw; padding-inline: 6px }
   #hub-language-status:not(:empty) { order: 1; width: 100% }
   nav button { padding-inline: 9px }
-  li { grid-template-columns: 1fr auto; grid-template-areas: "version link" "title title" "summary summary" "info info"; gap: 5px; padding-block: 15px }
-  li a { padding: 5px 0 }
+  li {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "version title" "summary summary" "info info";
+    align-items: center;
+    gap: 8px 10px;
+    padding-block: 15px;
+  }
   li .meta { font-size: 12px }
 }

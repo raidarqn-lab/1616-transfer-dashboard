@@ -1,4 +1,4 @@
-import {createUpdatePager, pageSize} from './hub-versions.mjs?v=3';
+import {createUpdatePager, pageSize} from './hub-versions.mjs?v=4';
 
 const root = document.getElementById('hub-updates');
 const list = root.querySelector('ol');
@@ -37,18 +37,10 @@ function render() {
     date.dateTime = row.date;
     date.translate = false;
     date.textContent = format.format(new Date(row.date)) + ' UTC';
-    const link = document.createElement('a');
-    link.href = 'https://github.com/raidarqn-lab/1616-transfer-dashboard/' +
-      (row.pr ? 'pull/' + row.pr + '/files' : 'commit/' + row.sha);
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.dir = 'ltr';
-    link.translate = false;
-    link.textContent = (row.pr ? '#' + row.pr : row.sha.slice(0, 7)) + ' ↗';
     const meta = document.createElement('span');
     meta.className = 'meta';
     meta.append(date, actor);
-    item.append(version, title, summary, meta, link);
+    item.append(version, title, summary, meta);
     list.append(item);
   }
 }
