@@ -13,7 +13,7 @@ export function filterSiege(rows,query,misses){
 const fmt=n=>n.toLocaleString(document.documentElement.lang||'en');
 const stamp=day=>new Date(day+'T00:00Z').toLocaleDateString(document.documentElement.lang||'en',
  {weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-export function mountSiege(root,call,openPlayer){
+export function mountSiege(root,call,openPlayer,covered=new Set()){
  const box=el('details',null,'hub-card siege-report'),summary=el('summary'),body=el('div');
  summary.append(el('strong','Zombie Siege'),el('small','Leadership only'));
  box.append(summary,body);root.replaceChildren(box);
@@ -24,6 +24,11 @@ export function mountSiege(root,call,openPlayer){
    if(!root.isConnected||!box.isConnected)return;
    if(!data.allowed){box.remove();return;}
    if(!data.dates)throw Error();
+   if(covered.size){
+    data.dates=data.dates.filter(date=>!covered.has(date));
+    if(!data.dates.length){box.remove();return;}
+    if(data.event&&covered.has(data.event.day))return load(data.dates[0]);
+   }
    if(!data.event){body.replaceChildren(el('span','No results yet.'));return;}
    render(data);
   }catch{

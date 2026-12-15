@@ -5343,5 +5343,12 @@
   "The first post is featured on Passport. Drag or use the arrows to change the order.": "La première annonce est mise en avant sur le Passeport. Faites glisser ou utilisez les flèches pour modifier l’ordre.",
   "Save order": "Enregistrer l’ordre",
   "Announcement order saved.": "Ordre des annonces enregistré.",
-  "Order could not be confirmed. Review the published list before trying again.": "Ordre non confirmé. Vérifiez la liste publiée avant de réessayer."
+  "Order could not be confirmed. Review the published list before trying again.": "Ordre non confirmé. Vérifiez la liste publiée avant de réessayer.",
+  "Attacks": "Attaques",
+  "Share": "Part",
+  "Total damage": "Dégâts totaux",
+  "Average damage": "Dégâts moyens",
+  "Best rank": "Meilleur rang",
+  "Mail time": "Heure du courrier",
+  "Select a player to see their history. Times are mail receipt times on the server.": "Sélectionnez un joueur pour voir son historique. Les heures de réception des messages sont indiquées en heure du serveur."
 }
