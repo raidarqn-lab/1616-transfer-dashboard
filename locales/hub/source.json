@@ -17235,5 +17235,53 @@
   ],
   "Full history on GitHub": [
     "portal-updates.html"
+  ],
+  "Publish lineup": [
+    "passport-publish.mjs"
+  ],
+  "This week’s lineups": [
+    "passport-publish.mjs"
+  ],
+  "Starters": [
+    "passport-publish.mjs"
+  ],
+  "Time pending": [
+    "passport-publish.mjs"
+  ],
+  "No saved CS or DS lineup for this week.": [
+    "passport-publish.mjs"
+  ],
+  "Members see this lineup until the end of the server week.": [
+    "passport-publish.mjs"
+  ],
+  "Preview the saved teams. Later edits stay private until you publish again.": [
+    "passport-publish.mjs"
+  ],
+  "Withdraw lineup": [
+    "passport-publish.mjs"
+  ],
+  "Replace published lineup": [
+    "passport-publish.mjs"
+  ],
+  "Publish to Passport": [
+    "passport-publish.mjs"
+  ],
+  "Remove this lineup from Passport?": [
+    "passport-publish.mjs"
+  ],
+  "Replace the lineup members see?": [
+    "passport-publish.mjs"
+  ],
+  "The lineup changed. Reload and review it again.": [
+    "passport-publish.mjs"
+  ],
+  "Lineup withdrawn.": [
+    "passport-publish.mjs"
+  ],
+  "Lineup published to Passport.": [
+    "passport-publish.mjs"
+  ],
+  "Unable to verify the lineup. Reload to check its status.": [
+    "passport-publish.mjs"
   ]
 }

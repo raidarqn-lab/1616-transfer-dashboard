@@ -5319,5 +5319,21 @@
   "Portal updates": "포털 업데이트",
   "Published versions, newest first. Times are in UTC.": "배포된 버전을 최신순으로 표시합니다. 시간은 UTC 기준입니다.",
   "Could not load the latest versions.": "최신 버전을 불러올 수 없습니다.",
-  "Full history on GitHub": "GitHub에서 전체 기록 보기"
+  "Full history on GitHub": "GitHub에서 전체 기록 보기",
+  "Publish lineup": "명단 게시",
+  "This week’s lineups": "이번 주 명단",
+  "Starters": "선발",
+  "Time pending": "시간 미정",
+  "No saved CS or DS lineup for this week.": "이번 주에 저장된 CS 또는 DS 명단이 없습니다.",
+  "Members see this lineup until the end of the server week.": "서버 시간으로 이번 주가 끝날 때까지 멤버에게 표시됩니다.",
+  "Preview the saved teams. Later edits stay private until you publish again.": "저장한 팀을 확인하세요. 이후 변경 내용은 다시 게시할 때까지 비공개입니다.",
+  "Withdraw lineup": "게시 취소",
+  "Replace published lineup": "게시된 명단 교체",
+  "Publish to Passport": "여권에 게시",
+  "Remove this lineup from Passport?": "여권에서 이 명단을 삭제할까요?",
+  "Replace the lineup members see?": "멤버에게 보이는 명단을 교체할까요?",
+  "The lineup changed. Reload and review it again.": "명단이 변경되었습니다. 새로고침 후 다시 확인하세요.",
+  "Lineup withdrawn.": "게시를 취소했습니다.",
+  "Lineup published to Passport.": "여권에 명단을 게시했습니다.",
+  "Unable to verify the lineup. Reload to check its status.": "명단 확인에 실패했습니다. 새로고침하여 상태를 확인하세요."
 }

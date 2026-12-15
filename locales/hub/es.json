@@ -5319,5 +5319,21 @@
   "Portal updates": "Actualizaciones del portal",
   "Published versions, newest first. Times are in UTC.": "Versiones publicadas, de la más reciente a la más antigua. Horas en UTC.",
   "Could not load the latest versions.": "No se pudieron cargar las últimas versiones.",
-  "Full history on GitHub": "Historial completo en GitHub"
+  "Full history on GitHub": "Historial completo en GitHub",
+  "Publish lineup": "Publicar alineación",
+  "This week’s lineups": "Alineaciones de la semana",
+  "Starters": "Titulares",
+  "Time pending": "Hora por confirmar",
+  "No saved CS or DS lineup for this week.": "No hay alineaciones de CS o DS guardadas para esta semana.",
+  "Members see this lineup until the end of the server week.": "Los miembros verán esta alineación hasta el fin de la semana del servidor.",
+  "Preview the saved teams. Later edits stay private until you publish again.": "Revisa los equipos guardados. Los cambios serán privados hasta que vuelvas a publicar.",
+  "Withdraw lineup": "Retirar alineación",
+  "Replace published lineup": "Reemplazar alineación publicada",
+  "Publish to Passport": "Publicar en el Pasaporte",
+  "Remove this lineup from Passport?": "¿Quitar esta alineación del Pasaporte?",
+  "Replace the lineup members see?": "¿Reemplazar la alineación que ven los miembros?",
+  "The lineup changed. Reload and review it again.": "La alineación cambió. Recarga y revísala.",
+  "Lineup withdrawn.": "Alineación retirada.",
+  "Lineup published to Passport.": "Alineación publicada en el Pasaporte.",
+  "Unable to verify the lineup. Reload to check its status.": "No se pudo verificar la alineación. Recarga para ver su estado."
 }

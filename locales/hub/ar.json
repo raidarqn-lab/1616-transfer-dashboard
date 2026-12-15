@@ -5319,5 +5319,21 @@
   "Portal updates": "تحديثات البوابة",
   "Published versions, newest first. Times are in UTC.": "الإصدارات المنشورة من الأحدث إلى الأقدم. الأوقات بالتوقيت العالمي المنسق (UTC).",
   "Could not load the latest versions.": "تعذر تحميل أحدث الإصدارات.",
-  "Full history on GitHub": "السجل الكامل على GitHub"
+  "Full history on GitHub": "السجل الكامل على GitHub",
+  "Publish lineup": "نشر التشكيلة",
+  "This week’s lineups": "تشكيلات هذا الأسبوع",
+  "Starters": "الأساسيون",
+  "Time pending": "الوقت غير محدد",
+  "No saved CS or DS lineup for this week.": "لا توجد تشكيلة محفوظة لهذا الأسبوع في CS أو DS.",
+  "Members see this lineup until the end of the server week.": "يرى الأعضاء هذه التشكيلة حتى نهاية الأسبوع بتوقيت الخادم.",
+  "Preview the saved teams. Later edits stay private until you publish again.": "راجع الفرق المحفوظة. تبقى التعديلات خاصة حتى تنشر مجددًا.",
+  "Withdraw lineup": "سحب التشكيلة",
+  "Replace published lineup": "استبدال التشكيلة المنشورة",
+  "Publish to Passport": "نشر في الجواز",
+  "Remove this lineup from Passport?": "إزالة التشكيلة من الجواز؟",
+  "Replace the lineup members see?": "استبدال التشكيلة التي يراها الأعضاء؟",
+  "The lineup changed. Reload and review it again.": "تغيرت التشكيلة. أعد التحميل وراجعها.",
+  "Lineup withdrawn.": "تم سحب التشكيلة.",
+  "Lineup published to Passport.": "نُشرت التشكيلة في الجواز.",
+  "Unable to verify the lineup. Reload to check its status.": "تعذر التحقق من التشكيلة. أعد التحميل للتحقق من حالتها."
 }

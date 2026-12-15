@@ -5310,5 +5310,21 @@
   "Portal updates": "门户更新",
   "Published versions, newest first. Times are in UTC.": "已发布的版本按从新到旧排列。时间均为 UTC。",
   "Could not load the latest versions.": "无法加载最新版本。",
-  "Full history on GitHub": "在 GitHub 上查看完整记录"
+  "Full history on GitHub": "在 GitHub 上查看完整记录",
+  "Publish lineup": "发布阵容",
+  "This week’s lineups": "本周阵容",
+  "Starters": "首发",
+  "Time pending": "时间待定",
+  "No saved CS or DS lineup for this week.": "本周没有保存的 CS 或 DS 阵容。",
+  "Members see this lineup until the end of the server week.": "成员可查看此阵容，直到服务器时间本周结束。",
+  "Preview the saved teams. Later edits stay private until you publish again.": "请预览已保存的队伍。后续更改在重新发布前不会公开。",
+  "Withdraw lineup": "撤回阵容",
+  "Replace published lineup": "替换已发布的阵容",
+  "Publish to Passport": "发布到护照",
+  "Remove this lineup from Passport?": "从护照移除此阵容？",
+  "Replace the lineup members see?": "替换成员可见的阵容？",
+  "The lineup changed. Reload and review it again.": "阵容已更改，请刷新后再次查看。",
+  "Lineup withdrawn.": "阵容已撤回。",
+  "Lineup published to Passport.": "阵容已发布到护照。",
+  "Unable to verify the lineup. Reload to check its status.": "无法验证阵容，请刷新查看状态。"
 }

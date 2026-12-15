@@ -5310,5 +5310,21 @@
   "Portal updates": "入口網站更新",
   "Published versions, newest first. Times are in UTC.": "已發佈的版本由新到舊排列。時間均為 UTC。",
   "Could not load the latest versions.": "無法載入最新版本。",
-  "Full history on GitHub": "在 GitHub 上查看完整記錄"
+  "Full history on GitHub": "在 GitHub 上查看完整記錄",
+  "Publish lineup": "發佈陣容",
+  "This week’s lineups": "本週陣容",
+  "Starters": "先發",
+  "Time pending": "時間待定",
+  "No saved CS or DS lineup for this week.": "本週沒有儲存的 CS 或 DS 陣容。",
+  "Members see this lineup until the end of the server week.": "成員可查看此陣容，直到伺服器時間本週結束。",
+  "Preview the saved teams. Later edits stay private until you publish again.": "請預覽已儲存的隊伍。後續變更在重新發佈前不會公開。",
+  "Withdraw lineup": "撤回陣容",
+  "Replace published lineup": "替換已發佈的陣容",
+  "Publish to Passport": "發佈到護照",
+  "Remove this lineup from Passport?": "從護照移除此陣容？",
+  "Replace the lineup members see?": "替換成員可見的陣容？",
+  "The lineup changed. Reload and review it again.": "陣容已變更，請重新整理後再次查看。",
+  "Lineup withdrawn.": "陣容已撤回。",
+  "Lineup published to Passport.": "陣容已發佈到護照。",
+  "Unable to verify the lineup. Reload to check its status.": "無法驗證陣容，請重新整理查看狀態。"
 }
