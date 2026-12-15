@@ -73,19 +73,19 @@
     "./season-events.js?v=portal-theme-1": "./season-events.js?v=season-badges-1",
     "./hub-clocks.mjs?v=2": "./hub-clocks.mjs?v=topbar-1",
     "./meteorite.mjs?v=1": "./meteorite.mjs?v=event-menus-1",
-    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=event-menus-1",
+    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=growth-1",
     "./player-reports.js?v=away-dropdowns-20261206": "./player-reports.js?v=donations-weekly-1",
     "./score-workspace.mjs?v=portal-i18n-1": "./score-workspace.mjs?v=scan-1",
     "./vs-screenshot-import.mjs?v=donations-daily-1": "./vs-screenshot-import.mjs?v=frames-2",
     "./vs-score-editor.mjs?v=donations-daily-1": "./vs-score-editor.mjs?v=donation-35",
     "./donations-performance.mjs?v=1": "./donations-performance.mjs?v=service-1",
     "./player-record-ui.mjs?v=1": "./player-record-ui.mjs?v=stars-3fa35d3",
-    "./nova-bounty-review.js?v=zh-1": "./nova-bounty-review.js?v=planner-2",
+    "./nova-bounty-review.js?v=zh-1": "./nova-bounty-review.js?v=hold-podium-1",
     "./roster-avr.mjs?v=loyalty-1": "./roster-avr.mjs?v=policy-1",
     "./player-ranking.mjs?v=1": "./player-ranking.mjs?v=4",
     "./player-penalties.mjs?v=3": "./player-penalties.mjs?v=7",
     "./player-penalties.mjs?v=6": "./player-penalties.mjs?v=7",
-    "./vs-comparison.mjs?v=weekly-podium-1": "./vs-comparison.mjs?v=week-start-1",
+    "./vs-comparison.mjs?v=weekly-podium-1": "./vs-comparison.mjs?v=hold-podium-1",
     "./vs-membership.mjs?v=3": "./vs-membership.mjs?v=week-start-1",
     "./hub-directory-data.mjs?v=1": "./hub-directory-data.mjs?v=duel-banner-1",
     "./vs-opponents.mjs?v=roster-photos-2": "./vs-opponents.mjs?v=duel-banner-1",
@@ -120,12 +120,12 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
-  <script type="module" src="./hub-i18n.js?v=planner-2"></script>
+  <script type="module" src="./hub-i18n.js?v=player-details-events-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=board-1">
   <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=account-menu-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=growth-1-account-menu-1">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=hold-1">
   <link rel="stylesheet" href="./alliance-hub.css?v=events-2">
@@ -162,6 +162,7 @@
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
 <link rel="stylesheet" href="./hub-responsive.css?v=account-menu-1">
 <link rel="stylesheet" data-hub-style="announcements" data-href="./member-notices.css?v=audience-1">
+<link rel="stylesheet" data-hub-style="squads kills" data-href="./player-growth.css?v=1">
 <link rel="stylesheet" href="./project-credit.css">
 </head>
 <body class="hub-page">
@@ -285,6 +286,8 @@
       <div class="hub-nav-group" style="--hub-nav-order:6">
         <button data-hub-group="intel" aria-controls="hub-sub-intel" aria-expanded="false" type="button" aria-label="Player Intel" title="Player Intel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Z"/><path d="M9 6v2m0 3v2m0 3v2m4-6h4"/></svg><span>Player Intel</span></button>
         <div class="hub-submenu" id="hub-sub-intel" hidden>
+          <button data-hub-view="squads" type="button" aria-label="Squads" title="Squads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 16v-5h3v5m3 0V4h3v12m3 0V8h3v8"/></svg><span>Squads</span></button>
+          <button data-hub-view="kills" type="button" aria-label="Kills" title="Kills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5"/></svg><span>Kills</span></button>
           <button data-hub-view="coupons" type="button" aria-label="Coupons" title="Coupons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Z"/><path d="M9 6v2m0 3v2m0 3v2m4-6h4"/></svg><span>Coupons</span></button>
           <button data-hub-view="winwin" type="button" aria-label="Win Win Pairings" title="Win Win Pairings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M1 21v-3a6 6 0 0 1 12 0v3m-2-9a6 6 0 0 1 12 6v3M8 17l3 3 5-6"/></svg><span>Win Win Pairings</span></button>
         </div>
@@ -465,7 +468,7 @@
       <section class="hub-section" data-section="rankings" hidden></section>
       <section class="hub-section" data-section="penalties" hidden></section>
       <section class="hub-section" data-section="stars" hidden></section>
-      <section class="hub-section" data-section="meteorite" hidden></section><section class="hub-section coupons-section" data-section="coupons" hidden></section><section class="hub-section" data-section="trains" hidden></section>
+      <section class="hub-section" data-section="meteorite" hidden></section><section class="hub-section coupons-section" data-section="coupons" hidden></section><section class="hub-section" data-section="squads" hidden></section><section class="hub-section" data-section="kills" hidden></section><section class="hub-section" data-section="trains" hidden></section>
       <section class="hub-section" data-section="events" hidden>
         <div class="hub-overview"><div><div class="eyebrow">ALLIANCE CONTENT / MEMBER SITE</div><h1>Events</h1><p>Create, schedule and publish the events shown to signed-in members on nova.join1616.com.</p></div><div class="hub-stat"><strong id="event-count">0</strong><span>PUBLISHED EVENTS</span></div></div>
         <div id="siege-results"></div>
@@ -517,7 +520,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=account-menu-1"></script>
+  <script type="module" src="./alliance-hub.js?v=growth-1-account-menu-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

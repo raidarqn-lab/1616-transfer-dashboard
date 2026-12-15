@@ -20,7 +20,7 @@ export const sidebarGroups=[
   {label:'Street Rush',icon:'rankings',links:[['street','Alliance','roster'],['street-server','Server top 100','rankings']]},
   {label:'Code Boss',icon:'review',links:[['boss','All codes','review'],...[39,64,87].map(code=>['boss-'+code,'#'+code,'rankings'])]}]],
  ['trains',null,'trains',[['Schedule','Schedule','events'],['Rotation queue','Rotation queue','records'],['History','History','season-data'],['Stats','Stats','review'],['Rules','Rules','guidelines'],['Messages','Messages','announcements'],['Settings','Settings','admin']]],
- ['intel','Player Intel','coupons',['coupons','winwin']],
+ ['intel','Player Intel','coupons',['squads','kills','coupons','winwin']],
  ['planning','Planning','events',['hive','shop',['schedule','Event schedule','events','events']]],
  ['season-data',null,'season-data',seasonViews],
  ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines']],

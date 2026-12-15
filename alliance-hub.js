@@ -46,7 +46,7 @@ registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=planner-2');
 registerFeature('pvp','setupPvpEvents','./passport-publish.mjs?v=1');
 registerFeature('hive','setupHive','./hive-planner.mjs?v=1');
 registerFeature('season','setupSeasonEvents','./season-events.js?v=season-badges-1');
-registerFeature('guidelines','setupAllianceGuidelines','./alliance-guidelines.js?v=zh-1');
+registerFeature('guidelines','setupAllianceGuidelines','./alliance-guidelines.js?v=editor-2');
 registerFeature('contributions','setupSeasonContributions','./season-contributions.js?v=season-tabs-20261206');
 registerFeature('review','setupSeasonReview','./season-review.js?v=season-badges-1');
 registerFeature('responsibilities','setupResponsibilities','./r4-responsibilities.mjs?v=portal-i18n-1');
@@ -85,6 +85,7 @@ deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.s
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
 }));
+for(const mode of ['squads','kills'])deferSection(mode,'./player-growth.mjs?v=1',module=>module.setupPlayerGrowth({call:hubCall,mode,root:document.querySelector('[data-section="'+mode+'"]'),openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records',mode)&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}}));
 deferSection('records','./nova-bounty-review.js?v=zh-1',()=>{});
 async function ensureExisting(feature,view=feature,destination=view){
  if(existingFeatures.get(feature).ready())return true;
@@ -259,6 +260,7 @@ async function show(view,options={}){
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
  if(view==='meteorite')window.dispatchEvent(new CustomEvent('nova-meteorite-open',{detail:{tab:options.tab}}));
+ if(['squads','kills'].includes(view))window.dispatchEvent(new Event('nova-'+view+'-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains'){
   const detail={tab:options.tab,guide:options.guide};

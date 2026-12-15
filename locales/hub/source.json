@@ -17866,5 +17866,144 @@
   ],
   "You already have 5 active keys. Revoke one first.": [
     "account-menu.mjs"
+  ],
+  "All recorded history": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Compared dates": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Compared players": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Compared players only": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Could not load alliance guidelines.": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Current value": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Decreasing": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Discard unsaved guidelines and reload?": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Growing": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Growth %": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Growth from saved Player Passport history.": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Growth per day": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Growth status": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Growth: least first": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Growth: most first": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Kill growth": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Last 90 days": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Least growth": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Metric": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Most growth": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "NOVA SAPPHIRE · PLAYER INTEL": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Needs baseline": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "No change": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "No grouping": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Only players with two dated reports are compared. Missing values are not zero. Dates show the actual comparison interval; a decrease can reflect a correction or changed squad setup.": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Open member rules": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Podium 1–3: closest to 7.2M per day while meeting every elapsed daily target and staying at or below 14M Monday–Thursday. Missing or excused days are not ranked; opponents remain ranked by highest score.": [
+    "nova-bounty-review.js"
+  ],
+  "Previous value": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Reload guidelines": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Some player reports could not be loaded. Refresh to retry.": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Squad growth": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Squads": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Total growth": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "Total squad power": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
+  ],
+  "⟦0⟧ players selected": [
+    "alliance-guidelines.js",
+    "player-growth.mjs"
   ]
 }

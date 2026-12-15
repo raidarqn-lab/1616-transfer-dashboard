@@ -43,3 +43,18 @@ test('weekly podium uses the full selected week, handles ties, and recalculates 
  assert.equal(weeklyPodium([d,missing],week).get(d),1);assert.equal(weeklyPodium([missing],week).size,0);
  assert.equal(weeklyPodium([c],week).get(c),1);assert.equal(weeklyPodium([a], '2026-12-14').size,0);
 });
+
+test('NvSP Hold podium rewards target compliance over maximum scores, opponents remain highest-score',async()=>{
+ const {weeklyPodium}=await import('../vs-comparison.mjs');
+ const week='2026-12-14',today='2026-12-15';
+ const make=(name,a,b)=>({name,daily:{vs:{days:{[week]:a,'2026-12-15':b}}}});
+ const exact=make('Exact',7200000,7200000),close=make('Close',7300000,7400000),tied=make('Tied',7400000,7300000),
+ over=make('Over',14000001,7200000),low=make('Below',7100000,7200000),missing=make('Missing',7200000,null);
+ const all=[over,low,missing,close,tied,exact],hold=weeklyPodium(all,week,{mode:'hold',today});
+ assert.equal(hold.get(exact),1);assert.equal(hold.get(close),2);assert.equal(hold.get(tied),2);
+ for(const p of [over,low,missing])assert.equal(hold.has(p),false);
+ assert.equal(weeklyPodium(all,week).get(over),1);
+ assert.equal(weeklyPodium(all,week,{mode:'hold',today:'2026-12-13'}).size,0);
+ const friday=Object.fromEntries(weekDays(week).slice(0,5).map((d,i)=>[d,i===4?20000000:7200000]));
+ const p={daily:{vs:{days:friday}}};assert.equal(weeklyPodium([p],week,{mode:'hold',today:'2026-12-18'}).get(p),1);
+});
