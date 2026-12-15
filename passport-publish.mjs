@@ -1,4 +1,4 @@
-import {setupPvpEvents as mountPlanner} from './pvp-events-beta.mjs?v=accordion-1';
+import {setupPvpEvents as mountPlanner} from './pvp-events-beta.mjs?v=24h-1';
 
 const kind='passport-lineup';
 const modes={canyon:'Canyon Storm',desert:'Desert Storm'};

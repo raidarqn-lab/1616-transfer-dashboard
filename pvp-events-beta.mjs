@@ -1,5 +1,5 @@
 // Only the portal can make authenticated calls. Pass the embedded client a single-purpose port.
-export const plannerPath='./vendor/nvsp/index.html?v=1.2.22';
+export const plannerPath='./vendor/nvsp/index.html?v=1.2.22-24h';
 export function plannerRoute(hash){
  const id=/^#pvp\/view\/([a-zA-Z0-9_-]{1,100})$/.exec(hash)?.[1];
  return id?'#/view/'+id:'#/board';

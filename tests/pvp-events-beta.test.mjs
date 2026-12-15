@@ -238,3 +238,21 @@ test('empty lanes show a dash and estimates stay with the affected lane and team
  assert.deepEqual(valuesFor({start:[70], sub:[50]}), ['70','70','≈ 50','≈ 50','≈ 120']);
  assert.deepEqual(valuesFor({start:[], sub:[]}), ['0','–','0','–','0']);
 });
+
+test('Storm slots use 24-hour controls in both modes regardless of browser clock',async()=>{
+ const {stormTime}=await import('../storm-time.mjs');
+ assert.match(read(chunk('index')),/stormTime\(/,'Retain 24-hour slots when updating NovaPVP');
+ const jsx=(type,props)=>({type,...props});
+ for(const locale of ['en-US','en-GB','de','ar','zh-TW']){
+  let time='15:05';
+  const fields=()=>stormTime({jsx,jsxs:jsx},time,'Storm 1',value=>time=value,locale).children;
+  const [h,,m]=fields();
+  assert.equal(h.value,'15');assert.equal(m.value,'05');
+  assert.equal(h.children.length,24);assert.equal(m.children.length,60);
+  assert.equal(h.children[0].value,'00');assert.equal(h.children[23].value,'23');
+  assert.notEqual(h['aria-label'],m['aria-label']);
+  h.onChange({target:{value:'00'}});assert.equal(time,'00:05');
+  fields()[2].onChange({target:{value:'59'}});assert.equal(time,'00:59');
+  fields()[0].onChange({target:{value:'23'}});assert.equal(time,'23:59');
+ }
+});
