@@ -5327,5 +5327,15 @@
   "Announcement published.": "Đã đăng thông báo.",
   "Enter a title and message.": "Nhập tiêu đề và nội dung.",
   "Publish this announcement to signed-in members?": "Đăng thông báo này cho thành viên đã đăng nhập?",
-  "Return to draft and hide this announcement from members?": "Chuyển về bản nháp và ẩn thông báo này với thành viên?"
+  "Return to draft and hide this announcement from members?": "Chuyển về bản nháp và ẩn thông báo này với thành viên?",
+  "Expired": "Đã hết hạn",
+  "Expires": "Hết hạn",
+  "No expiry": "Không hết hạn",
+  "Set expiry": "Đặt hạn",
+  "Expiry date": "Ngày hết hạn",
+  "Choose a future date and time.": "Chọn ngày và giờ trong tương lai.",
+  "Exactly 1600 × 900 pixels required. Maximum 5 MB.": "Bắt buộc đúng 1600 × 900 pixel. Tối đa 5 MB.",
+  "Choose a readable JPG, PNG or WebP image.": "Chọn ảnh JPG, PNG hoặc WebP có thể đọc được.",
+  "Rewards": "Phần thưởng",
+  "Reminders": "Nhắc nhở"
 }

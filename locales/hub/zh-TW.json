@@ -5318,5 +5318,15 @@
   "Announcement published.": "公告已發布。",
   "Enter a title and message.": "請輸入標題和內文。",
   "Publish this announcement to signed-in members?": "向已登入的成員發布此公告？",
-  "Return to draft and hide this announcement from members?": "轉為草稿並向成員隱藏此公告？"
+  "Return to draft and hide this announcement from members?": "轉為草稿並向成員隱藏此公告？",
+  "Expired": "已過期",
+  "Expires": "到期時間",
+  "No expiry": "永不到期",
+  "Set expiry": "設定到期時間",
+  "Expiry date": "到期日期",
+  "Choose a future date and time.": "請選擇未來的日期和時間。",
+  "Exactly 1600 × 900 pixels required. Maximum 5 MB.": "圖片尺寸必須正好為 1600 × 900 像素。最大 5 MB。",
+  "Choose a readable JPG, PNG or WebP image.": "請選擇可讀取的 JPG、PNG 或 WebP 圖片。",
+  "Rewards": "獎勵",
+  "Reminders": "提醒"
 }

@@ -5327,5 +5327,15 @@
   "Announcement published.": "공지를 게시했습니다.",
   "Enter a title and message.": "제목과 내용을 입력하세요.",
   "Publish this announcement to signed-in members?": "로그인한 멤버에게 이 공지를 게시할까요?",
-  "Return to draft and hide this announcement from members?": "초안으로 전환하고 멤버에게 이 공지를 숨길까요?"
+  "Return to draft and hide this announcement from members?": "초안으로 전환하고 멤버에게 이 공지를 숨길까요?",
+  "Expired": "만료됨",
+  "Expires": "만료",
+  "No expiry": "만료 없음",
+  "Set expiry": "만료 설정",
+  "Expiry date": "만료 날짜",
+  "Choose a future date and time.": "미래의 날짜와 시간을 선택하세요.",
+  "Exactly 1600 × 900 pixels required. Maximum 5 MB.": "정확히 1600 × 900픽셀이어야 합니다. 최대 5MB입니다.",
+  "Choose a readable JPG, PNG or WebP image.": "읽을 수 있는 JPG, PNG 또는 WebP 이미지를 선택하세요.",
+  "Rewards": "보상",
+  "Reminders": "알림"
 }

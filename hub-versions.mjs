@@ -28,7 +28,7 @@ const topics = [
 function releaseCopy(version, subject) {
   if (releases[version]) return releases[version];
   if (/^Improve the member announcement editor and publishing workflow(?: \(#\d+\))?$/.test(subject)) {
-    return ['Member Announcements', 'Leaders can preview a notice as they write, save a draft or confirm publication. Search and status filters make past notices easier to find and reuse.'];
+    return ['Member Announcements', 'Leaders can preview announcements, attach images and set expiry in server time. Category icons help members spot train schedules, rewards and event updates.'];
   }
   const topic = topics.find(([pattern]) => pattern.test(subject));
   if (!topic) return ['Alliance Hub', 'A new version of the portal was published. A detailed summary is pending review.'];

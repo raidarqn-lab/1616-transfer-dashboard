@@ -5327,5 +5327,15 @@
   "Announcement published.": "Annonce publiée.",
   "Enter a title and message.": "Saisissez un titre et un message.",
   "Publish this announcement to signed-in members?": "Publier cette annonce pour les membres connectés ?",
-  "Return to draft and hide this announcement from members?": "Repasser en brouillon et masquer cette annonce aux membres ?"
+  "Return to draft and hide this announcement from members?": "Repasser en brouillon et masquer cette annonce aux membres ?",
+  "Expired": "Expiré",
+  "Expires": "Expiration",
+  "No expiry": "Sans expiration",
+  "Set expiry": "Définir une expiration",
+  "Expiry date": "Date d’expiration",
+  "Choose a future date and time.": "Choisissez une date et une heure futures.",
+  "Exactly 1600 × 900 pixels required. Maximum 5 MB.": "Dimensions exactes requises de 1600 × 900 pixels. 5 Mo maximum.",
+  "Choose a readable JPG, PNG or WebP image.": "Choisissez une image JPG, PNG ou WebP lisible.",
+  "Rewards": "Récompenses",
+  "Reminders": "Rappels"
 }

@@ -5327,5 +5327,15 @@
   "Announcement published.": "Aviso publicado.",
   "Enter a title and message.": "Digite um título e uma mensagem.",
   "Publish this announcement to signed-in members?": "Publicar este aviso para membros conectados?",
-  "Return to draft and hide this announcement from members?": "Voltar ao rascunho e ocultar este aviso dos membros?"
+  "Return to draft and hide this announcement from members?": "Voltar ao rascunho e ocultar este aviso dos membros?",
+  "Expired": "Expirado",
+  "Expires": "Expira",
+  "No expiry": "Sem validade",
+  "Set expiry": "Definir validade",
+  "Expiry date": "Data de validade",
+  "Choose a future date and time.": "Escolha uma data e hora futuras.",
+  "Exactly 1600 × 900 pixels required. Maximum 5 MB.": "É obrigatório ter exatamente 1600 × 900 pixels. Máximo de 5 MB.",
+  "Choose a readable JPG, PNG or WebP image.": "Escolha uma imagem JPG, PNG ou WebP válida.",
+  "Rewards": "Recompensas",
+  "Reminders": "Lembretes"
 }

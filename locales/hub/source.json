@@ -17259,5 +17259,35 @@
   ],
   "Return to draft and hide this announcement from members?": [
     "member-notices.mjs"
+  ],
+  "Expired": [
+    "member-notices.mjs"
+  ],
+  "Expires": [
+    "member-notices.mjs"
+  ],
+  "No expiry": [
+    "member-notices.mjs"
+  ],
+  "Set expiry": [
+    "member-notices.mjs"
+  ],
+  "Expiry date": [
+    "member-notices.mjs"
+  ],
+  "Choose a future date and time.": [
+    "member-notices.mjs"
+  ],
+  "Exactly 1600 × 900 pixels required. Maximum 5 MB.": [
+    "notice-image.mjs"
+  ],
+  "Choose a readable JPG, PNG or WebP image.": [
+    "notice-image.mjs"
+  ],
+  "Rewards": [
+    "member-notices.mjs"
+  ],
+  "Reminders": [
+    "member-notices.mjs"
   ]
 }
