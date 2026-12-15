@@ -17235,5 +17235,59 @@
   ],
   "Full history on GitHub": [
     "portal-updates.html"
+  ],
+  "Draft saved.": [
+    "member-notices.mjs"
+  ],
+  "Member preview": [
+    "member-notices.mjs"
+  ],
+  "Publish announcement": [
+    "member-notices.mjs"
+  ],
+  "Return to draft": [
+    "member-notices.mjs"
+  ],
+  "Announcement published.": [
+    "member-notices.mjs"
+  ],
+  "Enter a title and message.": [
+    "member-notices.mjs"
+  ],
+  "Publish this announcement to signed-in members?": [
+    "member-notices.mjs"
+  ],
+  "Return to draft and hide this announcement from members?": [
+    "member-notices.mjs"
+  ],
+  "Expired": [
+    "member-notices.mjs"
+  ],
+  "Expires": [
+    "member-notices.mjs"
+  ],
+  "No expiry": [
+    "member-notices.mjs"
+  ],
+  "Set expiry": [
+    "member-notices.mjs"
+  ],
+  "Expiry date": [
+    "member-notices.mjs"
+  ],
+  "Choose a future date and time.": [
+    "member-notices.mjs"
+  ],
+  "Exactly 1600 × 900 pixels required. Maximum 5 MB.": [
+    "notice-image.mjs"
+  ],
+  "Choose a readable JPG, PNG or WebP image.": [
+    "notice-image.mjs"
+  ],
+  "Rewards": [
+    "member-notices.mjs"
+  ],
+  "Reminders": [
+    "member-notices.mjs"
   ]
 }
