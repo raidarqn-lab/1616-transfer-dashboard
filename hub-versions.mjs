@@ -1,4 +1,4 @@
-import {releases} from './hub-release-notes.mjs?v=1';
+import {releases} from './hub-release-notes.mjs?v=2';
 
 // GitHub Pages automatically builds main. The original actor is the account
 // behind that build, even if somebody else retries it. Git authors can differ.
@@ -27,11 +27,11 @@ const topics = [
 
 function releaseCopy(version, subject) {
   if (releases[version]) return releases[version];
-  if (/^Add brief summaries to every Portal updates entry(?: \(#\d+\))?$/.test(subject)) {
-    return ['Portal updates', 'Added a short summary of what changed in each published version.'];
+  if (/^Expand Portal updates summaries and remove change links(?: \(#\d+\))?$/.test(subject)) {
+    return ['Portal updates', 'Expanded the release notes to explain how each change affects players and leaders. You can read the details on this page without following a link to GitHub.'];
   }
   const topic = topics.find(([pattern]) => pattern.test(subject));
-  if (!topic) return ['Alliance Hub', 'Published a portal update. See the linked changes for details.'];
+  if (!topic) return ['Alliance Hub', 'A new version of the portal was published. A detailed summary is pending review.'];
   const [, title, feature] = topic;
   const action = /^fix(ed|es)?\b/i.test(subject) ? 'Fixed an issue with ' :
     /^add(ed|s)?\b/i.test(subject) ? 'Added functionality to ' : 'Updated ';
@@ -46,13 +46,12 @@ export function publishedUpdates(runs){
   const {head_sha:sha,run_number:version,actor,created_at:date}=run;
   if(!/^[0-9a-f]{40}$/.test(sha)||seen.has(sha)||!Number.isSafeInteger(version)||version<1||!Number.isFinite(Date.parse(date)))continue;
   const subject=String(run.head_commit?.message||'').split(/\r?\n/,1)[0];
-  const pr=Number(subject.match(/\(#(\d{1,9})\)$/)?.[1]||0);
   // Unknown or renamed accounts get their stable GitHub ID until reviewed.
   const handle=handles.get(actor?.id);
   const account=handle&&handle.toLowerCase()===actor?.login?.toLowerCase()?'@'+handle:
    Number.isSafeInteger(actor?.id)?'GitHub #'+actor.id:null;
   const [title,summary]=releaseCopy(version,subject);
-  entries.push({sha,version,date,account,pr,title,summary});
+  entries.push({sha,version,date,account,title,summary});
   seen.add(sha);
  }
  return entries.sort((a,b)=>b.version-a.version);
