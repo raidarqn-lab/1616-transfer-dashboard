@@ -67,7 +67,7 @@ ol { list-style: none; padding: 0; margin: 0 }
 li {
   display: grid;
   grid-template-columns: 74px 1fr auto;
-  grid-template-areas: "version title link" "version info link";
+  grid-template-areas: "version title link" "version summary link" "version info link";
   align-items: center;
   gap: 5px 14px;
   padding-block: 18px;
@@ -83,6 +83,8 @@ code {
   font: 600 13px/1.5 ui-monospace, monospace;
 }
 strong { grid-area: title; font-size: 15px; font-weight: 600 }
+li p { grid-area: summary; margin: 0; color: var(--portal-text); font-size: 14px }
+[dir="rtl"] li p { text-align: right }
 li a { grid-area: link; font-size: 14px; padding-block: 8px; justify-self: end }
 li .meta { grid-area: info; display: flex; gap: 4px 14px; flex-wrap: wrap; color: var(--portal-muted); font-size: 13px }
 time { font-variant-numeric: tabular-nums }
@@ -93,7 +95,7 @@ time { font-variant-numeric: tabular-nums }
   select { max-width: 39vw; padding-inline: 6px }
   #hub-language-status:not(:empty) { order: 1; width: 100% }
   nav button { padding-inline: 9px }
-  li { grid-template-columns: 1fr auto; grid-template-areas: "version link" "title title" "info info"; gap: 8px; padding-block: 15px }
+  li { grid-template-columns: 1fr auto; grid-template-areas: "version link" "title title" "summary summary" "info info"; gap: 5px; padding-block: 15px }
   li a { padding: 5px 0 }
   li .meta { font-size: 12px }
 }

@@ -1,4 +1,4 @@
-import {createUpdatePager, pageSize} from './hub-versions.mjs?v=2';
+import {createUpdatePager, pageSize} from './hub-versions.mjs?v=3';
 
 const root = document.getElementById('hub-updates');
 const list = root.querySelector('ol');
@@ -25,7 +25,11 @@ function render() {
     version.dir = 'ltr';
     const title = document.createElement('strong');
     title.textContent = row.title;
-    if (!row.topic) { title.lang = 'en'; title.dir = 'ltr'; title.translate = false; }
+    const summary = document.createElement('p');
+    summary.textContent = row.summary;
+    summary.lang = 'en';
+    summary.dir = 'ltr';
+    summary.translate = false;
     const actor = document.createElement('bdi');
     actor.translate = false;
     actor.textContent = row.account || '—';
@@ -44,7 +48,7 @@ function render() {
     const meta = document.createElement('span');
     meta.className = 'meta';
     meta.append(date, actor);
-    item.append(version, title, meta, link);
+    item.append(version, title, summary, meta, link);
     list.append(item);
   }
 }
