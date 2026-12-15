@@ -23,7 +23,7 @@ export function readDirectory(call,request,force=false){
 export function mondayOf(value=new Date()){const d=new Date(value);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
 
 export const playerViewKey=(user,metric)=>'nova-roster-view-v1:'+String(user?.uid||user?.email||'signed-out')+':'+metric;
-export function readPreferences(user){const fallback={hidden:['Hard save','Anticipated leaving 1616'],filter:{mode:'all',children:[]},pageSize:25,sort:'name'};try{const v=JSON.parse(localStorage.getItem(playerViewKey(user,'all-players')));return v&&Array.isArray(v.hidden)&&Array.isArray(v.filter?.children)?{...fallback,...v,pageSize:[25,50,100].includes(v.pageSize)?v.pageSize:25}:fallback;}catch{return fallback;}}
+export function readPreferences(user){const fallback={hidden:['Hard save','Anticipated leaving 1616'],filter:{mode:'all',children:[]},pageSize:25,sort:'name'};try{const v=JSON.parse(localStorage.getItem(playerViewKey(user,'all-players')));return v&&Array.isArray(v.hidden)&&Array.isArray(v.filter?.children)?{...fallback,...v,pageSize:[25,50,100].includes(v.pageSize)?v.pageSize:25,sort:['name','server','alliance','profileFlag'].includes(v.sort)?v.sort:'name',direction:v.direction==='desc'?'desc':'asc'}:fallback;}catch{return fallback;}}
 
 // Both the fast first read and subsequent searches use the same cache key.
 export function directoryRequest({prefs,query='',page=0,week=mondayOf(),rosterOnly=false,duelOnly=false,donationsOnly=false}){
@@ -31,7 +31,7 @@ export function directoryRequest({prefs,query='',page=0,week=mondayOf(),rosterOn
   action:'player-search',query:duelOnly||donationsOnly?'':query,browse:true,page,
   alliance:rosterOnly?'NvSP':null,server:rosterOnly&&!duelOnly?'1616':'',
   sort:rosterOnly?'name':prefs.sort,week,duelView:duelOnly,
-  ...(!rosterOnly?{directoryView:true,pageSize:prefs.pageSize,filter:prefs.filter}:{})
+  ...(!rosterOnly?{directoryView:true,pageSize:prefs.pageSize,filter:prefs.filter,...(prefs.sort==='profileFlag'?{direction:prefs.direction==='desc'?'desc':'asc'}:{})}:{})
  };
 }
 

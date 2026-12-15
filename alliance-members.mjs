@@ -1,3 +1,6 @@
+import {createProfileFlagSelect,UNRECOGNIZED_PROFILE_FLAG} from './profile-flag-controls.mjs?v=1';
+import {profileFlagInfo} from './profile-flags.mjs?v=2';
+import {profileFlagBadge} from './profile-flag-badge.mjs?v=2';
 import {ratingFields,rankedRatings,paintRating,showRatingGuide} from './roster-avr.mjs?v=loyalty-1';
 import {playerImage,rosterPhotoUrl,clearPhotos} from './roster-photo.mjs?v=2';
 import {passportSummary} from './hub-roster-data.mjs?v=batch-1';
@@ -59,15 +62,16 @@ const ranks=['R5','R4','R3+','R3','R2','R1'];
 const displayedRank=p=>isR3Plus(p)?'R3+':p.allianceRank||'';
 const rankOrder=p=>isR3Plus(p)?3.5:Number(String(p.allianceRank||'').slice(1))||0;
 
-export function selectMembers(players, {query = '', rank = '', sort = 'rank', support = ''} = {}) {
-  const search = query.trim().toLocaleLowerCase();
+export function selectMembers(players, {query = '', rank = '', sort = 'rank', support = '', profileFlag = ''} = {}) {
+  const search = query.trim().toLocaleLowerCase(),selectedFlag=profileFlagInfo(profileFlag)?.code;
   return currentMembers(players).filter(player => (!rank || displayedRank(player) === rank) && (!support || isR3Plus(player)) &&
+    (!profileFlag || (profileFlag===UNRECOGNIZED_PROFILE_FLAG?!profileFlagInfo(player.profileFlag):!!selectedFlag&&profileFlagInfo(player.profileFlag)?.code===selectedFlag)) &&
     (!search || [player.name, ...knownMemberNames(player), ...previousMemberNames(player), player.sourceUid, player.key].some(value => String(value ?? '').toLocaleLowerCase().includes(search))))
     .sort((a, b) => (sort === 'rank' ? rankOrder(b)-rankOrder(a) :
       sort === 'power' ? (Number(b.power) || 0) - (Number(a.power) || 0) : 0) || String(a.name || '').localeCompare(String(b.name || '')));
 }
 
-export function memberIdentity(name, {avatarUrl, subtitle} = {}) {
+export function memberIdentity(name, {avatarUrl, subtitle, flagBadge=null} = {}) {
   const identity = document.createElement('span'); identity.className = 'member-identity';
   const avatar = document.createElement('span'); avatar.className = 'member-monogram'; avatar.setAttribute('aria-hidden', 'true');
   const letters = String(name || '?').match(/[\p{L}\p{N}]/gu) || ['?'];
@@ -79,9 +83,9 @@ export function memberIdentity(name, {avatarUrl, subtitle} = {}) {
     avatar.replaceChildren(img);
   }
   const text = document.createElement('span'); text.className = 'member-identity-text';
-  const primary = document.createElement('strong'); primary.textContent = name || 'Unnamed member'; text.append(primary);
+  const primary = document.createElement('strong'); primary.setAttribute('translate','no'); primary.textContent = name || 'Unnamed member'; text.append(primary);
   if (subtitle) {const secondary = document.createElement('small'); secondary.textContent = subtitle; secondary.title = subtitle; text.append(secondary);}
-  identity.append(avatar, text); return identity;
+  identity.append(avatar, text); if(flagBadge)identity.append(flagBadge); return identity;
 }
 
 export async function saveMemberRank(member, nextRank, call) {
@@ -106,6 +110,7 @@ export function sortRosterRows(rows,field='rank',direction='desc',passports=new 
   const value=member=>{
     if(field==='name')return String(member.name||'');
     if(field==='rank')return rankOrder(member)||null;
+    if(field==='profileFlag')return profileFlagInfo(member.profileFlag)?.label||null;
     const current=passports.get(String(member.key));
     if(/^squad[1-4]$/.test(field))return number(current?.squads?.[Number(field.slice(-1))-1]?.power);
     if(field==='professionType')return rosterProfession(current);
@@ -113,7 +118,7 @@ export function sortRosterRows(rows,field='rank',direction='desc',passports=new 
     if(Object.hasOwn(ratingFields,field))return number(ratings.get(String(member.key))?.[field]);
     return number(member[field]);
   };
-  return [...rows].sort((a,b)=>{const av=value(a),bv=value(b);if(av==null&&bv!=null)return 1;if(bv==null&&av!=null)return -1;const result=av==null?0:typeof av==='string'?av.localeCompare(bv):av-bv;return result*(direction==='asc'?1:-1)||String(a.name||'').localeCompare(String(b.name||''));});
+  return [...rows].sort((a,b)=>{const av=value(a),bv=value(b);if(av==null&&bv!=null)return 1;if(bv==null&&av!=null)return -1;const result=av==null?0:typeof av==='string'?av.localeCompare(bv,field==='profileFlag'?'en':undefined):av-bv;return result*(direction==='asc'?1:-1)||String(a.name||'').localeCompare(String(b.name||''));});
 }
 
 function renderMemberCoupons(cell,current,status='ready'){
@@ -175,15 +180,16 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const search = el('input'); search.type = 'search'; search.placeholder = 'Name, nickname or past name'; search.setAttribute('aria-label', 'Search NvSP members'); search.className = 'member-search';
   const rankLabel = el('label', 'Rank '), rank = el('select'); rank.setAttribute('aria-label', 'Filter member rank');
   for (const value of ['',...ranks]) {const option = el('option', value || 'All ranks'); option.value = value; rank.append(option);} rankLabel.append(rank);
-  const sortLabel = el('label', 'Sort '), sort = el('select'); sort.setAttribute('aria-label', 'Sort members');
-  for (const [value, label] of [['rank','Rank'],['name','Player Name'],['professionType','Profession'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['coupons','Coupons'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
+  const flagLabel=el('label','Profile flag '),flag=createProfileFlagSelect({value:workspace.profileFlag||'',allLabel:'All flags',unknownLabel:'No recognized profile flag',ariaLabel:'Filter member profile flag'});flagLabel.className='member-flag-filter';flagLabel.append(flag);
+  const sortLabel = el('label', 'Sort '), sort = el('select'); sort.className='member-sort-select';sort.setAttribute('aria-label', 'Sort members');
+  for (const [value, label] of [['rank','Rank'],['name','Player Name'],['profileFlag:asc','Profile flag (A–Z)'],['profileFlag:desc','Profile flag (Z–A)'],['professionType','Profession'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['coupons','Coupons'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
   const supportHelp=el('p');supportHelp.className='r3-plus-help';supportHelp.setAttribute('role','status');
   const count = el('span'); count.className = 'member-view-count'; count.setAttribute('role', 'status');
   const wrap = el('div'); wrap.className = 'records-table-wrap';
   const rankInputs = new Map();let activeSort='rank',sortDirection='desc',sorting=false,sortFailures=0;
   async function changeSort(field,direction){
     if(sorting)return;
-    sort.value=field;sortFailures=0;
+    sort.value=field==='profileFlag'?field+':'+direction:field;sort.title=field==='profileFlag'?'Profile flags are sorted by English name; unrecognized flags appear last.':'';sortFailures=0;
     if(/^squad[1-4]$/.test(field)||field==='professionType'||field==='coupons'){
       sorting=true;sort.disabled=true;count.textContent='Loading all member Passports for accurate sorting…';wrap.setAttribute('aria-busy','true');
       wrap.querySelectorAll('.member-sort-button').forEach(button=>button.disabled=true);
@@ -200,11 +206,11 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   }
   search.value=workspace.query||'';rank.value=workspace.rank||'';
   function render(initial=false) {
-    Object.assign(workspace,{query:search.value,rank:rank.value});
+    Object.assign(workspace,{query:search.value,rank:rank.value,profileFlag:flag.value});
     let rowNumber=0;
     passportObserver.disconnect();flagSlots.clear();ratingCells.clear();rankInputs.clear(); updateSummary();
     updateSupportHelp();
-    const visible = sortRosterRows(selectMembers(members, {query: search.value, rank: rank.value, sort:'name'}),activeSort,sortDirection,passportRecords,ratings);
+    const visible = sortRosterRows(selectMembers(members, {query: search.value, rank: rank.value, profileFlag:flag.value, sort:'name'}),activeSort,sortDirection,passportRecords,ratings);
     count.textContent = sorting?'Loading all member Passports for accurate sorting…':`${visible.length} of ${members.length} members${sortFailures?' · '+sortFailures+' Passport(s) unavailable; missing values shown last':''}`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
     const thead = el('thead'), head = el('tr');
@@ -234,7 +240,8 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     const body = el('tbody');
     function buildRow(member) {
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
-      open.append(memberIdentity(member.name, {avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member)})); name.append(open);
+      const flagBadge=profileFlagBadge(member.profileFlag);
+      open.append(memberIdentity(member.name, {avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member),flagBadge}));if(flagBadge)open.setAttribute('aria-description',flagBadge.getAttribute('aria-label')); name.append(open);
       if(vsHistory){
         const slot=el('span');slot.className='member-vs-flag';
         flagSlots.set(member,slot);
@@ -302,10 +309,10 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     const append=batch=>body.append(...batch.map(buildRow));
     if(initial===true)renderMemberBatches(visible,append,()=>body.isConnected);
     else append(visible);
-    if (!visible.length) wrap.append(el('p', 'No recorded members match. Clear the search or choose All ranks.'));
+    if (!visible.length) wrap.append(el('p', 'No recorded members match. Clear the search or choose All ranks and All flags.'));
   }
-  search.oninput = render;rank.onchange=render;sort.onchange=()=>changeSort(sort.value,sort.value==='name'?'asc':'desc');
-  controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel, sortLabel);
+  search.oninput = render;rank.onchange=render;flag.onchange=render;sort.onchange=()=>{const [field,direction]=sort.value.split(':');changeSort(field,direction||(field==='name'?'asc':'desc'));};
+  controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel,flagLabel,sortLabel);
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:async(...args)=>{clearPhotos();return onRosterSaved?.(...args);},onReviewRecord:record=>openProfile(record,'all')});
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render(true);

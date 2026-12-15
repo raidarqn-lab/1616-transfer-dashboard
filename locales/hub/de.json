@@ -5528,5 +5528,13 @@
   "Profile flag": "Profilflagge",
   "England": "England",
   "Scotland": "Schottland",
-  "Wales": "Wales"
+  "Wales": "Wales",
+  "Choose a flag": "Flagge auswählen",
+  "Profile flag (A–Z)": "Profilflagge (A–Z)",
+  "Profile flag (Z–A)": "Profilflagge (Z–A)",
+  "Profile flags are sorted by English name; unrecognized flags appear last.": "Profilflaggen werden nach ihrem englischen Namen sortiert; nicht erkannte Flaggen stehen am Ende.",
+  "All flags": "Alle Flaggen",
+  "No recognized profile flag": "Keine erkannte Profilflagge",
+  "Filter member profile flag": "Nach Profilflagge des Mitglieds filtern",
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "Keine erfassten Mitglieder stimmen überein. Leere die Suche oder wähle Alle Ränge und Alle Flaggen."
 }

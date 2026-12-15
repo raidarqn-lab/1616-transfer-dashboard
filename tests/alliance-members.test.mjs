@@ -120,3 +120,19 @@ test('Meteorite keeps both rounds separate, exposes gaps and preserves rank duri
  assert.deepEqual(selectStandings(rows,2,'alliance','nvs'),[rows[1]]);
  assert.deepEqual(selectStandings(rows,1,'player'),[]);
 });
+
+test('NvSP flag filters combine with trusted ranks and name filters while canonicalizing aliases',()=>{
+ const rows=[member('Alias GB',{profileFlag:'UK',allianceRank:'R3'}),member('Canonical GB',{profileFlag:'GB',allianceRank:'R4'}),member('Canada',{profileFlag:'CA',allianceRank:'R3'}),member('Unknown',{profileFlag:'UN'}),member('Ambiguous',{profileFlag:'NIR'}),member('Missing'),member('Departed GB',{alliance:'Other',profileFlag:'GB'})];
+ assert.deepEqual(selectMembers(rows,{profileFlag:'GB',sort:'name'}).map(p=>p.name),['Alias GB','Canonical GB']);
+ assert.deepEqual(selectMembers(rows,{profileFlag:'UK',rank:'R3',query:'alias'}).map(p=>p.name),['Alias GB']);
+ assert.deepEqual(selectMembers(rows,{profileFlag:'__unrecognized__',sort:'name'}).map(p=>p.name),['Ambiguous','Missing','Unknown']);
+ assert.equal(selectMembers(rows,{profileFlag:''}).length,6);assert.equal(selectMembers(rows,{profileFlag:'NIR'}).length,0);
+ assert.equal(rows[1].allianceRank,'R4');
+});
+test('NvSP flag-name sorts work in both directions, retain same-flag name ties and keep unrecognized flags last',()=>{
+ const rows=[member('Zed UK',{profileFlag:'UK'}),member('Unknown',{profileFlag:'UN'}),member('Canada',{profileFlag:'CA'}),member('Amy GB',{profileFlag:'GB'}),member('Ambiguous',{profileFlag:'NIR'})];
+ const before=rows.map(p=>p.name);
+ assert.deepEqual(sortRosterRows(rows,'profileFlag','asc').map(p=>p.name),['Canada','Amy GB','Zed UK','Ambiguous','Unknown']);
+ assert.deepEqual(sortRosterRows(rows,'profileFlag','desc').map(p=>p.name),['Amy GB','Zed UK','Canada','Ambiguous','Unknown']);
+ assert.deepEqual(rows.map(p=>p.name),before);
+});

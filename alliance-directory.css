@@ -86,3 +86,8 @@ body.hub-page #directory-results .member-list-table .member-rank-status{display:
 body.hub-page #directory-results .member-list-table .member-rank-status:empty{display:none}
 body.hub-page #directory-results .member-list-table .member-rank-status[data-error="true"]{color:var(--hub-red)}
 @media(pointer:coarse){body.hub-page #directory-results .member-list-table .member-rank-select{min-height:36px}}
+
+/* Flag names need room while the roster controls still wrap on small screens. */
+body.hub-page .member-list-controls .member-flag-filter{display:flex;align-items:center;flex-wrap:wrap;max-width:100%}
+body.hub-page .member-list-controls .member-flag-filter select{min-width:180px;max-width:260px}
+body.hub-page .member-list-controls .member-sort-select{max-width:230px}

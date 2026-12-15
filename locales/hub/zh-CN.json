@@ -5519,5 +5519,13 @@
   "Profile flag": "个人资料旗帜",
   "England": "英格兰",
   "Scotland": "苏格兰",
-  "Wales": "威尔士"
+  "Wales": "威尔士",
+  "Choose a flag": "选择旗帜",
+  "Profile flag (A–Z)": "个人资料旗帜（A–Z）",
+  "Profile flag (Z–A)": "个人资料旗帜（Z–A）",
+  "Profile flags are sorted by English name; unrecognized flags appear last.": "个人资料旗帜按英文名称排序；无法识别的旗帜排在最后。",
+  "All flags": "所有旗帜",
+  "No recognized profile flag": "没有可识别的个人资料旗帜",
+  "Filter member profile flag": "按成员个人资料旗帜筛选",
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "没有匹配的已记录成员。请清除搜索，或选择所有军衔和所有旗帜。"
 }

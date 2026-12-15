@@ -5528,5 +5528,13 @@
   "Profile flag": "Bandeira do perfil",
   "England": "Inglaterra",
   "Scotland": "Escócia",
-  "Wales": "País de Gales"
+  "Wales": "País de Gales",
+  "Choose a flag": "Escolha uma bandeira",
+  "Profile flag (A–Z)": "Bandeira do perfil (A–Z)",
+  "Profile flag (Z–A)": "Bandeira do perfil (Z–A)",
+  "Profile flags are sorted by English name; unrecognized flags appear last.": "As bandeiras do perfil são ordenadas pelo nome em inglês; as bandeiras não reconhecidas aparecem por último.",
+  "All flags": "Todas as bandeiras",
+  "No recognized profile flag": "Nenhuma bandeira de perfil reconhecida",
+  "Filter member profile flag": "Filtrar bandeira do perfil do membro",
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "Nenhum membro registrado corresponde. Limpe a busca ou escolha Todas as patentes e Todas as bandeiras."
 }

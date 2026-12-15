@@ -5528,5 +5528,13 @@
   "Profile flag": "Drapeau du profil",
   "England": "Angleterre",
   "Scotland": "Écosse",
-  "Wales": "Pays de Galles"
+  "Wales": "Pays de Galles",
+  "Choose a flag": "Choisir un drapeau",
+  "Profile flag (A–Z)": "Drapeau du profil (A–Z)",
+  "Profile flag (Z–A)": "Drapeau du profil (Z–A)",
+  "Profile flags are sorted by English name; unrecognized flags appear last.": "Les drapeaux du profil sont triés par nom anglais ; les drapeaux non reconnus apparaissent en dernier.",
+  "All flags": "Tous les drapeaux",
+  "No recognized profile flag": "Aucun drapeau de profil reconnu",
+  "Filter member profile flag": "Filtrer le drapeau du profil du membre",
+  "No recorded members match. Clear the search or choose All ranks and All flags.": "Aucun membre enregistré ne correspond. Effacez la recherche ou choisissez Tous les rangs et Tous les drapeaux."
 }
