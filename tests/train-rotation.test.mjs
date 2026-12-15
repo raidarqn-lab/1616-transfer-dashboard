@@ -153,3 +153,16 @@ test('a gifted rotation keeps the owner’s existing Hold warning and leaves the
  const ordinary={...given,history:[{...row,giftPlayerKey:undefined}]};
  assert.deepEqual(rotationQueue(given),rotationQueue(ordinary));
 });
+
+test('a Hold overage waits for the full eligible rotation across weeks and month end',()=>{
+ const members=Array.from({length:15},(_,i)=>({key:String(i),rank:'R3',name:'Member '+i}));
+ const {week}=context,over={week,date:week,playerKey:'0',score:14_000_001};
+ const history=[],order=keys(members);
+ const ctx={week,players:[...members,players[3]],order:[...order,'vip'],history,holdOver:[over,{...over,date:'2026-12-30'}]};
+ for(const nextWeek of [week,'2027-01-04','2027-01-11']){
+  const regular=fillRotation(normalizeTrainRows([]),{...ctx,week:nextWeek}).filter(r=>r.slot===2&&r.day!==0);
+  for(const row of regular)history.push({...row,week:nextWeek,date:new Date(Date.parse(nextWeek)+86400000*row.day).toISOString().slice(0,10)});
+ }
+ assert.deepEqual(history.slice(0,15).map(r=>r.playerKey),[...order.slice(1),'0']);
+ assert.equal(history[14].date,'2027-01-14');
+});

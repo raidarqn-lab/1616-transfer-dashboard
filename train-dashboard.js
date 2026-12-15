@@ -83,8 +83,8 @@ function mountTrains({root,call,onTabChange,practice}){
  };
  const playerOptions=(players,empty='Choose conductor')=>[['',empty],...players.map(p=>[p.key,p.name])];
  const context=()=>({players:data.players||[],order:data.rotationOrder||[],holdOver:data.holdOver||[],today:data.trainToday,history:data.history||[],startDate:data.rotationStart||'2026-12-07',week});
- const overLabel='On Hold weeks, scoring over 14M VS points on any day Monday–Thursday sends you to the back of the 06:00 queue once per week. If already booked that week, keep that turn and skip the next one.';
- const protectedTurn='Keep this week’s booking. Skip the next regular turn.';
+ const overLabel='Hold weeks. Scoring over 14M VS points on any day from Monday through Thursday flags you. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.';
+ const protectedTurn='Keep that week’s booking. At your next regular turn, move to the back for one full rotation.';
  const turnNote=over=>over.protected?protectedTurn:'Check this turn and reassign it to the next member in the queue.';
  function overBadge(event,row){
   const badge=e('span','OVER','vs-over-badge');
@@ -487,7 +487,7 @@ function mountTrains({root,call,onTabChange,practice}){
    const row=e('p'),name=e('strong',playerName(over.playerKey));
    name.translate=false;
    row.append(name,' ',overBadge(over),' '+over.date+' · '+Number(over.score).toLocaleString()+' VS · ',
-    e('span',over.booked?protectedTurn:'Moved to the back'));
+    e('span',over.booked?protectedTurn:'Back of queue for one full rotation'));
    panel.append(row);
   }
   body.append(panel);
@@ -502,7 +502,7 @@ function mountTrains({root,call,onTabChange,practice}){
   const matches=[];
   queue.forEach((p,i)=>{const tr=e('tr'),name=e('td');name.append(button(p.name,()=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:p}))));if(p.holdOver){
     name.append(' ',overBadge(p.holdOver),e('small',' '+dateLabel(p.holdOver.date)+' · '+Number(p.holdOver.score).toLocaleString()+' VS'));
-    name.append(' · ',e('small',p.pendingSkips?'Skip next turn':'Moved to the back'));
+    name.append(' · ',e('small',p.pendingSkips?'Full rotation starts at next turn':'Back of queue for one full rotation'));
    }
    const last=(data.history||[]).filter(h=>h.playerKey===p.key&&Number(h.slot)===2&&!isGoldenHammer(h)&&['completed','recorded'].includes(h.status)).map(h=>h.date).sort().at(-1);tr.append(e('td',i===0?'1 · Next':i+1),name,e('td',p.rank||'—'),e('td',last?dateLabel(last):'No completed turn recorded'));table.append(tr);matches.push({tr,name:p.name.toLocaleLowerCase()});});
   const update=()=>{const query=search.value.trim().toLocaleLowerCase();let shown=0;for(const item of matches){item.tr.hidden=!item.name.includes(query);if(!item.tr.hidden)shown++;}count.textContent=(query?shown+' of ':'')+queue.length+' eligible members · '+(data.players||[]).filter(p=>inLeadershipRotation(p)).length+' in Leadership Rotation';};search.oninput=update;update();body.append(table,e('p','Names are linked to the same player record, so a rename never creates an extra turn. Members rejoin the queue when they leave the Leadership Rotation.','train-help'));
