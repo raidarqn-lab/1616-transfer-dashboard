@@ -679,7 +679,8 @@
   "All events": [
     "season-events.js",
     "shop-calendar.js",
-    "event-history.mjs"
+    "event-history.mjs",
+    "event-standings.mjs"
   ],
   "All included rows confirmed.": [
     "nova-bounty-review.js"
@@ -747,7 +748,8 @@
     "meteorite.mjs",
     "nova-bounty-review.js",
     "nvsp-roster-refresh.mjs",
-    "r4-excel.mjs"
+    "r4-excel.mjs",
+    "event-standings.mjs"
   ],
   "Alliance Awards Train": [
     "locales/hub/terminology.json"
@@ -1805,7 +1807,8 @@
   "Canyon Storm": [
     "alliance-hub.html",
     "nova-bounty-review.js",
-    "player-ranking.mjs"
+    "player-ranking.mjs",
+    "event-standings.mjs"
   ],
   "Canyon Storm & Desert Storm": [
     "deployment/r4-point-form.json",
@@ -2346,7 +2349,8 @@
   "Clear Filters": [
     "train-history.js",
     "train-passenger-history.mjs",
-    "train-stats.mjs"
+    "train-stats.mjs",
+    "event-standings.mjs"
   ],
   "Clear attendance for ⟦0⟧": [
     "season-events.js"
@@ -3499,7 +3503,8 @@
     "player-ranking.mjs",
     "site-tutorial.js",
     "storm-planner.js",
-    "storm-teams.js"
+    "storm-teams.js",
+    "event-standings.mjs"
   ],
   "Desert Storm Core rosters": [
     "storm-core-roster.js"
@@ -4096,7 +4101,8 @@
   "Event date": [
     "nova-bounty-review.js",
     "zombie-siege.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "event-standings.mjs"
   ],
   "Event deleted. It can be restored from the Deleted view.": [
     "event-schedule.js"
@@ -4490,7 +4496,8 @@
     "storm-teams.js",
     "zombie-siege.mjs",
     "event-history.mjs",
-    "train-gifts.mjs"
+    "train-gifts.mjs",
+    "event-standings.mjs"
   ],
   "Find a player in Contacts": [
     "recruitment-waitlist.mjs"
@@ -5296,7 +5303,8 @@
     "player-passport.mjs",
     "player-record-ui.mjs",
     "season-review.js",
-    "squad-history.js"
+    "squad-history.js",
+    "event-standings.mjs"
   ],
   "Kills ↓": [
     "season-review.js"
@@ -5537,7 +5545,8 @@
   "Leadership only": [
     "member-absences.mjs",
     "zombie-siege.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "event-standings.mjs"
   ],
   "Leadership only · Active benches override Core seats.": [
     "storm-penalties.js"
@@ -5598,7 +5607,8 @@
   "Level": [
     "alliance-hub.html",
     "event-schedule.js",
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "event-standings.mjs"
   ],
   "Level ⟦0⟧": [
     "event-schedule.js"
@@ -5883,7 +5893,8 @@
     "nova-bounty-review.js"
   ],
   "Loss": [
-    "vs-comparison.mjs"
+    "vs-comparison.mjs",
+    "event-standings.mjs"
   ],
   "Losses": [
     "vs-comparison.mjs"
@@ -6437,7 +6448,8 @@
     "nova-review-alliances.js",
     "vs-import-core.mjs",
     "win-win-core.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "event-standings.mjs"
   ],
   "NOVA / BATTLE PLANNING": [
     "storm-planner.js"
@@ -7414,7 +7426,8 @@
     "vs-import-core.mjs",
     "vs-membership.mjs",
     "vs-opponents.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "event-standings.mjs"
   ],
   "NvSP / ⟦0⟧": [
     "season-events.js"
@@ -8193,7 +8206,8 @@
     "vs-performance.mjs",
     "zombie-siege.mjs",
     "event-history.mjs",
-    "train-stats.mjs"
+    "train-stats.mjs",
+    "event-standings.mjs"
   ],
   "Player / Score": [
     "score-workspace.mjs"
@@ -8322,7 +8336,8 @@
     "site-tutorial.js",
     "storm-planner.js",
     "event-history.mjs",
-    "train-stats.mjs"
+    "train-stats.mjs",
+    "event-standings.mjs"
   ],
   "Players:": [
     "vs-comparison.mjs"
@@ -8379,7 +8394,8 @@
   "Power": [
     "season-review.js",
     "zombie-siege.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "event-standings.mjs"
   ],
   "Power class": [
     "season-availability.js",
@@ -8808,7 +8824,8 @@
     "train-dashboard.js",
     "zombie-siege.mjs",
     "event-history.mjs",
-    "train-stats.mjs"
+    "train-stats.mjs",
+    "event-standings.mjs"
   ],
   "Rank Not Recorded": [
     "coupons-dashboard.mjs"
@@ -9415,7 +9432,8 @@
   "Reports": [
     "nova-bounty-review.js",
     "site-tutorial.js",
-    "event-history.mjs"
+    "event-history.mjs",
+    "event-standings.mjs"
   ],
   "Request": [
     "recruitment-waitlist.mjs"
@@ -10539,7 +10557,8 @@
   "Score": [
     "meteorite.mjs",
     "nova-bounty-review.js",
-    "player-vs-dashboard.mjs"
+    "player-vs-dashboard.mjs",
+    "event-standings.mjs"
   ],
   "Score Review": [
     "alliance-hub.html"
@@ -13189,7 +13208,8 @@
     "alliance-hub.html"
   ],
   "View": [
-    "event-schedule.js"
+    "event-schedule.js",
+    "event-standings.mjs"
   ],
   "View 12 reviewers": [
     "season-review.js"
@@ -13348,7 +13368,8 @@
     "player-reports.js",
     "player-vs-dashboard.mjs",
     "season-events.js",
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "event-standings.mjs"
   ],
   "Week of month": [
     "event-schedule.js"
@@ -13513,7 +13534,8 @@
   ],
   "Win": [
     "train-dashboard.js",
-    "vs-comparison.mjs"
+    "vs-comparison.mjs",
+    "event-standings.mjs"
   ],
   "Win Week · highest eligible score": [
     "train-dashboard.js"
@@ -15715,7 +15737,8 @@
     "battle-planner.mjs"
   ],
   "Results": [
-    "battle-planner.mjs"
+    "battle-planner.mjs",
+    "event-standings.mjs"
   ],
   "Draw": [
     "battle-planner.mjs"
@@ -15869,7 +15892,8 @@
     "player-pvp.mjs"
   ],
   "Best score": [
-    "player-pvp.mjs"
+    "player-pvp.mjs",
+    "event-standings.mjs"
   ],
   "Recorded scores": [
     "player-pvp.mjs"
@@ -16002,7 +16026,8 @@
     "hub-navigation.mjs",
     "meteorite.mjs",
     "nova-bounty-review.js",
-    "player-ranking.mjs"
+    "player-ranking.mjs",
+    "event-standings.mjs"
   ],
   "Meteorite Iron War": [
     "meteorite.mjs"
@@ -16284,7 +16309,8 @@
     "leadership-penalties.mjs",
     "zombie-siege.mjs",
     "event-history.mjs",
-    "train-gifts.mjs"
+    "train-gifts.mjs",
+    "event-standings.mjs"
   ],
   "Show more": [
     "leadership-penalties.mjs"
@@ -16751,7 +16777,8 @@
   ],
   "MVP": [
     "alliance-stars.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "event-standings.mjs"
   ],
   "Longest distance in Street Rush last week.": [
     "alliance-stars.mjs"
@@ -16846,7 +16873,8 @@
   ],
   "Damage": [
     "alliance-stars.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "event-standings.mjs"
   ],
   "Stamina": [
     "alliance-stars.mjs"
@@ -17405,7 +17433,8 @@
     "event-history.mjs"
   ],
   "Best rank": [
-    "event-history.mjs"
+    "event-history.mjs",
+    "event-standings.mjs"
   ],
   "Mail time": [
     "event-history.mjs"
@@ -17561,6 +17590,78 @@
   ],
   "The marker splits each train’s passenger seats evenly. Both the marker and ride rate exclude trains led by that player or ridden as VIP. We cannot see who applied or qualified, so differences do not prove favoritism.": [
     "train-stats.mjs"
+  ],
+  "MG & Zombie Siege": [
+    "event-standings.mjs"
+  ],
+  "Street Rush": [
+    "event-standings.mjs"
+  ],
+  "Code Boss": [
+    "event-standings.mjs"
+  ],
+  "Personal VS": [
+    "event-standings.mjs"
+  ],
+  "Server top 100": [
+    "event-standings.mjs"
+  ],
+  "Pre-event roster": [
+    "event-standings.mjs"
+  ],
+  "All codes": [
+    "event-standings.mjs"
+  ],
+  "All alliances": [
+    "event-standings.mjs"
+  ],
+  "Personal results only. These do not affect alliance scoring.": [
+    "event-standings.mjs"
+  ],
+  "Selection only. This roster does not confirm attendance.": [
+    "event-standings.mjs"
+  ],
+  "Only the players listed in the report are shown.": [
+    "event-standings.mjs"
+  ],
+  "Player scores include battle, tactics and cooperation. Match totals cover both sides.": [
+    "event-standings.mjs"
+  ],
+  "Dates use server mail time.": [
+    "event-standings.mjs"
+  ],
+  "Best distance": [
+    "event-standings.mjs"
+  ],
+  "Gathering": [
+    "event-standings.mjs"
+  ],
+  "Occupation": [
+    "event-standings.mjs"
+  ],
+  "Destruction": [
+    "event-standings.mjs"
+  ],
+  "Army power": [
+    "event-standings.mjs"
+  ],
+  "State code": [
+    "event-standings.mjs"
+  ],
+  "Battle": [
+    "event-standings.mjs"
+  ],
+  "Tactics": [
+    "event-standings.mjs"
+  ],
+  "Cooperation": [
+    "event-standings.mjs"
+  ],
+  "Distance": [
+    "event-standings.mjs"
+  ],
+  "Event history": [
+    "event-history.mjs"
   ],
   "Publish lineup": [
     "passport-publish.mjs"

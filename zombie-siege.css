@@ -50,3 +50,38 @@ body.hub-page .siege-scroll button {font:inherit;font-weight:650;text-align:star
  .event-history summary span {margin-inline-start:0}
  .event-history summary small {width:100%}
 }
+
+/* Scoped to the leadership report library above the event editor. */
+#siege-results .standings-nav {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-block:16px;border-bottom:1px solid var(--portal-border)}
+#siege-results .standings-nav button {border:0;border-bottom:3px solid transparent;border-radius:7px 7px 0 0;background:transparent;color:var(--portal-text);padding:10px 14px;font:650 15px/1.4 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
+#siege-results .standings-nav button:hover {background:var(--portal-raised)}
+#siege-results .standings-nav button[aria-pressed=true] {border-bottom-color:var(--portal-accent);color:var(--portal-accent)}
+#siege-results .standings-card {min-width:0;max-width:100%;margin-block:0 18px}
+#siege-results .standings-title {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#siege-results .standings-title h2 {margin:0;color:var(--portal-accent)}
+#siege-results .standings-note {margin:8px 0;font-size:14px;color:var(--portal-muted)}
+#siege-results .standings-card :is(.siege-stats bdi,summary) {color:var(--portal-accent);font-weight:700}
+#siege-results .standings-card summary {cursor:pointer}
+#siege-results .standings-card .history-grid :is(td,th) {text-align:start;min-width:0}
+#siege-results .standings-card .history-grid :is(td,th):last-child {text-align:end}
+#siege-results .standings-card .history-grid td button {width:auto;max-width:22em}
+#siege-results .standings-card .history-grid td button small {display:block;margin:0;font-size:12px;color:var(--portal-muted)}
+#siege-results .standings-card .history-grid {max-height:54vh}
+#siege-results .standings-measure {display:flex;align-items:center;justify-content:flex-end;gap:14px;font-variant-numeric:tabular-nums}
+#siege-results .standings-measure bdi {min-width:9em}
+#siege-results .standings-measure span {width:clamp(70px,14vw,240px);height:8px;background:var(--portal-selected);border-radius:10px}
+#siege-results .standings-measure i {display:block;height:100%;background:var(--portal-accent);border-radius:inherit}
+@media(max-width:700px){
+ #siege-results .standings-nav button {font-size:14px;padding:9px}
+ #siege-results .standings-measure {gap:0}
+ #siege-results .standings-measure span {display:none}
+ #siege-results .standings-measure bdi {min-width:0}
+}
+#siege-results .event-history summary,#siege-results .standings-title {align-items:center;justify-content:start;gap:clamp(10px,1.7vw,22px)}
+#siege-results .standings-title small {margin-inline-start:auto}
+#siege-results .event-art {display:block;width:clamp(80px,10vw,134px);height:auto;aspect-ratio:1;object-fit:contain}
+#siege-results .standings-title {margin-bottom:16px;border-bottom:1px solid var(--portal-border);padding-bottom:12px}
+@media(max-width:620px){
+ #siege-results .event-art {width:74px}
+ #siege-results .event-history summary strong,#siege-results .standings-title h2 {flex:1 1 50%;margin:0}
+}

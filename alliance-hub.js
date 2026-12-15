@@ -270,7 +270,7 @@ async function show(view,options={}){
  const reports=$('siege-results');
  reports.replaceChildren();
  if(view==='events'){
-  void Promise.all([import('./event-history.mjs?v=1'),loadSectionStyles(document,'events')]).then(([module])=>{
+  void Promise.all([import('./event-history.mjs?v=standings-1'),loadSectionStyles(document,'events')]).then(([module])=>{
    if(request!==viewRequest)return;
    module.mountEventHistory(reports,hubCall,async member=>{
     if(await ensureExisting('records','events')&&request===viewRequest)
