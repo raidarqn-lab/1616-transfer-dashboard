@@ -43,6 +43,10 @@ body.hub-page .train-cargo .tc-lost{color:var(--tc-red)!important;font-weight:70
 .train-cargo .tp-icon[data-tier=green]{background:var(--portal-cargo-green)}
 .train-cargo .tp-icon :is(svg,img.tp-alt):first-child{width:86%;height:86%;position:absolute;inset:6% 7% 8%;filter:drop-shadow(0 1px 1px var(--portal-backdrop))}
 .train-cargo .tp-icon:has(.tp-unit) :is(svg,img.tp-alt):first-child{top:15%;height:76%}
+/* Game PNGs include their own transparent margins. */
+.train-cargo .tp-icon img.tp-game:first-child{inset:0;width:100%;height:100%;object-fit:contain}
+.train-cargo .tp-icon:has(.tp-unit) img.tp-game:first-child{top:12%;height:85%}
+.train-cargo .tp-log .tp-icon:has(.tp-unit) img.tp-game:first-child{top:0;height:100%}
 .train-cargo .tp-icon :is(.tp-qty,.tp-unit){position:absolute;color:var(--portal-cargo-print);text-shadow:0 1px 1px var(--portal-cargo-shadow),1px 0 1px var(--portal-cargo-shadow),-1px 0 1px var(--portal-cargo-shadow),0 -1px 1px var(--portal-cargo-shadow);font:900 clamp(10px,24cqw,15px)/1.12 Arial,sans-serif;letter-spacing:-.3px;padding:0 2px}
 .train-cargo .tp-icon .tp-qty{bottom:1px;right:1px}
 .train-cargo .tp-icon .tp-unit{inset:0 0 auto;background:color-mix(in srgb,var(--portal-cargo-print) 34%,transparent);text-align:center;font-size:clamp(9px,20cqw,13px)}

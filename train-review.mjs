@@ -1,4 +1,4 @@
-import {cargoReport,visualModes} from './train-cargo.mjs?v=review-2';
+import {cargoReport,visualModes} from './train-cargo.mjs?v=game-1';
 
 export function visualModeFor(requested){
  return visualModes.has(requested)?requested:'pocket';
