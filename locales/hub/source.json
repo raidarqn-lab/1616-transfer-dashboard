@@ -18638,5 +18638,118 @@
   ],
   "Contains one random piece of SSR gear.": [
     "train-rewards.mjs"
+  ],
+  "Transfer Application": [
+    "development-desk.mjs"
+  ],
+  "Frontier Desk": [
+    "development-desk.mjs"
+  ],
+  "Season 5 Artwork": [
+    "development-desk.mjs"
+  ],
+  "Under review": [
+    "development-desk.mjs"
+  ],
+  "Planned": [
+    "development-desk.mjs"
+  ],
+  "Development Desk": [
+    "alliance-hub.html",
+    "development-desk.mjs",
+    "hub-navigation.mjs"
+  ],
+  "All areas": [
+    "development-desk.mjs"
+  ],
+  "Area": [
+    "development-desk.mjs"
+  ],
+  "Reviewer access required": [
+    "development-desk.mjs"
+  ],
+  "Could not load reports. Try again.": [
+    "development-desk.mjs"
+  ],
+  "This record changed. Refresh before saving.": [
+    "development-desk.mjs"
+  ],
+  "Check the fields and reviewer account.": [
+    "development-desk.mjs"
+  ],
+  "Save unconfirmed. Refresh to check.": [
+    "development-desk.mjs"
+  ],
+  "Reviewer access": [
+    "development-desk.mjs"
+  ],
+  "Inactive": [
+    "development-desk.mjs"
+  ],
+  "Revoke reviewer access?": [
+    "development-desk.mjs"
+  ],
+  "Hub username": [
+    "development-desk.mjs"
+  ],
+  "Grant access": [
+    "development-desk.mjs"
+  ],
+  "Grant reviewer access?": [
+    "development-desk.mjs"
+  ],
+  "No reports found": [
+    "development-desk.mjs"
+  ],
+  "Additional context": [
+    "development-desk.mjs"
+  ],
+  "Device and browser": [
+    "development-desk.mjs"
+  ],
+  "Discord ID": [
+    "development-desk.mjs"
+  ],
+  "Assigned to": [
+    "development-desk.mjs"
+  ],
+  "Save privately": [
+    "development-desk.mjs"
+  ],
+  "Discard unsaved public summary?": [
+    "development-desk.mjs"
+  ],
+  "Private review": [
+    "development-desk.mjs"
+  ],
+  "Private notes": [
+    "development-desk.mjs"
+  ],
+  "Public tracker": [
+    "development-desk.mjs"
+  ],
+  "Preview": [
+    "development-desk.mjs"
+  ],
+  "Update public summary": [
+    "development-desk.mjs"
+  ],
+  "Publish summary": [
+    "development-desk.mjs"
+  ],
+  "Publish this summary and saved status to everyone?": [
+    "development-desk.mjs"
+  ],
+  "Save private changes before publishing.": [
+    "development-desk.mjs"
+  ],
+  "Public summary": [
+    "development-desk.mjs"
+  ],
+  "Withdraw from tracker": [
+    "development-desk.mjs"
+  ],
+  "Remove this public summary?": [
+    "development-desk.mjs"
   ]
 }

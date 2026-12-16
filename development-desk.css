@@ -1,0 +1,33 @@
+.feedback-desk {color:var(--portal-text);container-type:inline-size;overflow-wrap:anywhere}
+.feedback-desk [hidden]{display:none!important}
+.feedback-desk fieldset{margin:0;padding:0;border:0;min-width:0}
+.feedback-desk :is(h1,h2,h3,p){margin:0;line-height:1.4}
+.feedback-desk h1{font-size:clamp(1.4rem,3vw,2rem)}
+.feedback-desk h2{font-size:1.2rem}
+.feedback-desk .fd-message{color:var(--portal-accent);font-weight:650;margin-block:8px;scroll-margin:100px}
+.feedback-desk .fd-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.feedback-desk .fd-row label{flex:1 1 130px}
+.feedback-desk .fd-workspace{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);align-items:start;gap:16px;margin-block:16px}
+.feedback-desk :is(.fd-detail,.fd-queue,article,label){display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.feedback-desk :is(details,article,button.fd-entry){padding:16px;background:var(--portal-surface);border:1px solid var(--portal-border);border-radius:14px}
+.feedback-desk summary{cursor:pointer;font-weight:700;color:var(--portal-accent)}
+.feedback-desk details{margin-block:12px}
+.feedback-desk details .fd-row{margin-top:12px;align-items:end}
+.feedback-desk label,.feedback-desk small{font-size:.88rem;font-weight:600;color:var(--portal-muted);gap:5px}
+.feedback-desk :is(input,textarea,select,button){padding:10px 12px;max-width:100%;min-width:0;min-height:44px;border:1px solid var(--portal-control-border);background:var(--portal-input);border-radius:9px;color:var(--portal-text);font:inherit}
+.feedback-desk :is(input,textarea,select){width:100%;font-size:1rem}
+.feedback-desk textarea{resize:vertical}
+.feedback-desk button{cursor:pointer;font-weight:650}
+.feedback-desk button.fd-primary{background:var(--portal-primary);color:var(--portal-on-primary)}
+.feedback-desk button:disabled{cursor:default;opacity:.6}
+.feedback-desk button.fd-entry{display:grid;gap:8px;text-align:start;width:100%;white-space:normal}
+.feedback-desk button.fd-entry[aria-pressed=true]{background:var(--portal-selected);border-color:var(--portal-accent);box-shadow:inset 0 0 0 1px var(--portal-accent)}
+.feedback-desk :is(.fd-preview,.fd-entry .fd-row,article>.fd-row){color:var(--portal-accent);font-size:.86rem}
+.feedback-desk .fd-preview{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:var(--portal-raised);border-radius:9px}
+.feedback-desk .fd-preview :is(p,small){width:100%}
+.feedback-desk article p{white-space:pre-wrap;color:var(--portal-text)}
+.feedback-desk .fd-detail{scroll-margin:90px}
+@container(max-width:740px){
+ .feedback-desk .fd-workspace{grid-template-columns:minmax(0,1fr)}
+ .feedback-desk .fd-queue{max-height:310px;overflow:auto;padding:3px}
+}

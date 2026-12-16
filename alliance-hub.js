@@ -9,7 +9,7 @@ import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=leader-avatar-1';
 import './site-tutorial.js?v=zh-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
-import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=hub-search-1';
+import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=feedback-1';
 import {user,signOut} from './live-session-state.js?v=1';
 import {initialAccess,hubCall} from './hub-entry.mjs?v=1';
 import {bountyConnection as config} from './nova-bounty-config.js';
@@ -59,7 +59,10 @@ function deferSection(view,source,initialize){
  },initialize));
 }
 const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
-let refreshNotices;
+let refreshNotices,desk;
+deferSection('feedback','./development-desk.mjs?v=1',module=>{
+ desk=module.createDesk(document.querySelector('[data-section="feedback"]'),hubCall);
+});
 deferSection('announcements','./member-notices.mjs?v=audience-1',module=>{
  refreshNotices=module.setupMemberNotices({call:hubCall,upload:uploadAnnouncementImage,invalidate:()=>contentCache.clear()});
 });
@@ -202,6 +205,7 @@ async function show(view,options={}){
  measureList(view,request);
  const changed=activeView!==view;
  if(activeView&&changed)positions.set(activeView,window.scrollY);
+ if(changed&&activeView==='feedback')desk?.close();
  if(changed&&activeView==='avr')window.dispatchEvent(new Event('nova-avr-close'));
  if(changed&&activeView==='rankings')window.dispatchEvent(new Event('nova-rankings-close'));
  if(changed&&activeView==='penalties')window.dispatchEvent(new Event('nova-penalties-close'));
@@ -263,6 +267,7 @@ async function show(view,options={}){
  }
  if(['records','roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='home')return loadAnnouncements();
+ if(view==='feedback')return desk.open();
  if(view==='responsibilities')window.dispatchEvent(new Event('nova-responsibilities-open'));
  if(view==='recruitment')window.dispatchEvent(new Event('nova-recruitment-open'));
  if(view==='guidelines')window.dispatchEvent(new Event('nova-guidelines-open'));
@@ -436,6 +441,12 @@ async function enableSearch(open=false){
  access=await initialAccess;
  installAbsenceFlags(configureAbsences(hubCall));
  $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
+ hubCall({action:'hub-content-list',kind:'development-desk',operation:'access'}).then(data=>{
+  if(data?.allowed===true||data?.manager===true){
+   document.querySelector('[data-hub-view="feedback"]').hidden=false;
+   window.dispatchEvent(new Event('nova-navigation-updated'));
+  }
+ }).catch(()=>{});
  // Only check visibility here. The ledger is loaded on demand and independently authorized.
  hubCall({action:'player-search',operation:'avr-history',leadership:true,accessOnly:true})
   .then(data=>{
