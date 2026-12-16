@@ -1,4 +1,4 @@
-import {PASSPORT_LANGUAGES,SQUAD_TYPES,snapshotChanges,planningInput,wholeNumber} from './passport-edit-core.mjs?v=zh-1';
+import {PASSPORT_LANGUAGES,SQUAD_TYPES,snapshotChanges,planningInput,wholeNumber,configureSquadPower} from './passport-edit-core.mjs?v=hundredths-1';
 import {BASE_SKINS,TURKEY_ID} from './player-base-catalog.mjs?v=classic-1';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn)=>{const n=el('button',text);n.type='button';n.onclick=fn;return n;};
@@ -28,7 +28,8 @@ export function renderPassportEditor(root,record,{save,cancel,reload,onSaved}){
  for(let i=0;i<4;i++){
   const card=el('fieldset');card.append(el('legend','Squad '+(i+1)));
   const type=field(card,`Squad ${i+1} type`,current.squads?.[i]?.type||(i===3?'none':''),{options:[...(i===3?[['none','Not used']]:[['','Choose type']]),...SQUAD_TYPES]});
-  const power=field(card,`Squad ${i+1} power (M)`,current.squads?.[i]?.power==null?'':current.squads[i].power/1e6,{type:'number',min:0.000001,max:999999.999999,step:0.000001});
+  const power=field(card,`Squad ${i+1} power (M)`,current.squads?.[i]?.power==null?'':current.squads[i].power/1e6,{type:'number',max:999999.999999});
+  configureSquadPower(power);
   const update=()=>{power.disabled=type.value==='none';power.required=!power.disabled;};type.addEventListener('change',update);update();
   squadInputs.push({type,power});squads.append(card);
  }
