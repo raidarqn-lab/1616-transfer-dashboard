@@ -1,4 +1,21 @@
-import {cargoReport,visualModes} from './train-cargo.mjs?v=game-1';
+import {cargoReport,visualModes} from './train-cargo.mjs?v=items-1';
+
+// Share one in-flight read and a short-lived result within this workspace.
+// A schedule reload replaces the reader. No report is persisted across sessions.
+export function manifestReader(call,now=Date.now){
+ let pending,expires=0;
+ return ()=>{
+  if(pending&&now()<expires)return pending;
+  expires=Infinity;
+  pending=Promise.resolve().then(()=>call({action:'train-history',report:'passenger-manifest'}))
+   .then(report=>{
+    if(!Array.isArray(report?.trips))throw Error('Missing manifest');
+    expires=now()+30000;
+    return report;
+   }).catch(error=>{pending=null;throw error;});
+  return pending;
+ };
+}
 
 export function visualModeFor(requested){
  return visualModes.has(requested)?requested:'pocket';

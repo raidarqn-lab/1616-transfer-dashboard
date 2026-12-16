@@ -1,56 +1,12 @@
-// Labels are the alliance catalog. Several tiers share an illustration.
-const rewards={
- 200221:['Speed','dash','green','5m'],200364:['Diamond','crystal','purple','100'],
- 230006:['Ticket','ticket','gold'],400502:['Gear','gear','blue'],
- 500103:['Chip','chip','blue'],500105:['Chip','chip','purple'],
- 510026:['Ore','shards','green'],510031:['Ceramic','ceramic','gold'],
- 510035:['Drone','rotor','gold'],510037:['Data','data','purple','10K'],
- 520001:['EXP','blueprint','blue'],520002:['Iron','ingots','blue'],
- 520003:['Food','bread','blue'],520004:['Coin','pile','blue'],
- 520005:['Iron','ingots','purple'],520006:['Food','bread','purple'],
- 520007:['Coin','pile','purple'],520010:['Coin','pile','gold'],
- 520011:['EXP','blueprint','purple'],520016:['Emblem','star','green'],
- 520017:['Blue / Gold','gear','gold'],521015:['Parts','component','gold'],
- 560006:['Choice','choice','gold'],600003:['Alliance','points','gold','2.5K'],
- 630013:['Lv. 3','drone','blue','Lv.3'],700002:['Chest','lid','gold'],
- 701000:['Decor','decor','gold']
-};
-export const rewardArt=id=>rewards[id];
-// Item IDs are stable even when the alliance uses a different label.
-// The installed 1.0.373 catalog shares some images across rarity tiers.
-const gameIcons={
- 200221:'item204.png',
- 200364:'item406.png',
- 230006:'item230006.png',
- 400502:'cfm_icon_baoxiang_putongziyuan.png',
- 500103:'equipBoxBlue.png',
- 500105:'item210463.png',
- 510026:'item200023.png',
- 510031:'icon_res_item_7005.png',
- 510035:'icon_feijilingjian.png',
- 510037:'sj_icon_zhandoushuju.png',
- 520001:'icon_expbox.png',
- 520002:'icon_ironbox.png',
- 520003:'icon_breadbox.png',
- 520004:'icon_coinbox.png',
- 520005:'icon_ironbox.png',
- 520006:'icon_breadbox.png',
- 520007:'icon_coinbox.png',
- 520010:'icon_coinbox.png',
- 520011:'icon_expbox.png',
- 520016:'item210451.png',
- 520017:'itemResourceBox.png',
- 521015:'icon_item_521015.png',
- 560006:'ljq_icon_zixuanbaoxiang.png',
- 600003:'item600001.png',
- 630013:'icon_suijicheku.png',
- 700002:'icon_baoxiang_jin.png',
- 701000:'icon_zhuangshiwutujian.png',
-};
+import {rewards} from './train-rewards.mjs?v=items-1';
+export function rewardArt(id){
+ const item=rewards[id];
+ if(item)return [item.short,item.fallback,item.tier,item.unit];
+}
 const gallery='https://join1616.com/S5bg/assets/trains/';
 export function illustrationUrl(key,edition='game'){
- if(edition==='game'&&Object.hasOwn(gameIcons,key))return gallery+'game/'+gameIcons[key];
- if(edition==='train'||edition==='classic')return gallery+'train-'+key+'--'+edition+'.svg'+(key==='heist'?'?v=md-coin-2':'');
+ if(Object.hasOwn(rewards,key)&&(edition==='game'||rewards[key].gameOnly))return gallery+'game/'+rewards[key].icon;
+ if(edition==='train'||edition==='classic')return gallery+'train-'+key+'--'+edition+'.svg'+(key==='heist'?'?v=md-coin-2':Object.hasOwn(rewards,key)?'?v=items-1':'');
  return null;
 }
 const svgNS='http://www.w3.org/2000/svg';
@@ -70,7 +26,7 @@ function illustration(e,key,edition,fallback){
  const img=e('img',null,fallback.classList.contains('tp-mini')?'tp-mini':'tp-alt');
  img.alt='';
  img.addEventListener('error',()=>img.replaceWith(fallback),{once:true});
- if(edition==='game')img.classList.add('tp-game');
+ if(edition==='game'||rewards[key]?.gameOnly)img.classList.add('tp-game');
  img.src=src;
  return img;
 }
@@ -80,9 +36,9 @@ export function rewardTile(e,id,n,lost,edition='game'){
  box.dataset.item=id;
  box.setAttribute('aria-hidden','true');
  if(meta){
-  box.dataset.tier=meta[2];
-  box.append(illustration(e,id,edition,art(meta[1])));
-  if(meta[3])box.append(e('span',meta[3],'tp-unit'));
+  box.dataset.tier=meta.tier;
+  box.append(illustration(e,id,edition,art(meta.fallback)));
+  if(meta.unit)box.append(e('span',meta.unit,'tp-unit'));
  }else box.append(e('span','?'));
  if(n)box.append(e('b',brief(n),'tp-qty'));
  if(lost){
@@ -185,7 +141,7 @@ export function platform(t,{e,button,link,label,carName,people,initial,select,pl
    const stolen=slots.filter(s=>s[2]);
    if(stolen.length)for(const [id,,n] of stolen){
     const loss=e('span',null,'tc-lost');
-    loss.append('−'+brief(n)+' ',e('span',rewards[id]?.[0]||label(id)));
+    loss.append('−'+brief(n)+' ',e('span',rewards[id]?.short||label(id)));
     flags.append(loss);
    }else flags.append(e('span','No losses','tc-good'));
    head.append(flags);
@@ -196,16 +152,21 @@ export function platform(t,{e,button,link,label,carName,people,initial,select,pl
      choose(i);
      if(active)return;
      slot.setAttribute('aria-pressed','true');
-     detail.replaceChildren(e('strong',label(id)),e('span','Original'),' '+count(n),e('span','Robbed'),' '+count(lost),e('span','Retained'),' '+count(kept));
+     detail.replaceChildren(e('strong',label(id)+' · #'+id),e('span','Original'),' '+count(n),e('span','Robbed'),' '+count(lost),e('span','Retained'),' '+count(kept));
      if(lost){
       const {robber}=haulLocations(cargo,id,lost);
       if(robber||!raids.length)detail.append(e('span','Robbed by'),identity(robber));
       else detail.append(e('span','See train losses'));
      }
+     if(rewards[id]){
+      const note=e('span',rewards[id].detail,'tp-effect');
+      note.translate=false;
+      detail.append(note);
+     }
      if(horizontal)wrap.append(detail);else bay.append(detail);
      detail.hidden=false;
     },'tp-slot');
-    slot.title=label(id)+' · '+count(kept)+' / '+count(n);
+    slot.title=label(id)+' · #'+id+' · '+count(kept)+' / '+count(n);
     slot.setAttribute('aria-label',carName(i)+' · '+slot.title);
     slot.setAttribute('aria-pressed','false');
     const tile=rewardTile(e,id,n,lost,edition);
@@ -215,7 +176,7 @@ export function platform(t,{e,button,link,label,carName,people,initial,select,pl
      thief.src=new URL('./train-art/md-heist.svg?v=md-coin-2',import.meta.url).href;
      tile.lastElementChild.replaceWith(illustration(e,'heist',edition,thief));
     }
-    slot.append(tile,e('span',rewards[id]?.[0]||label(id),'tp-label'));
+    slot.append(tile,e('span',rewards[id]?.short||label(id),'tp-label'));
     inventory.append(slot);
    }
    contents.append(head,inventory);
