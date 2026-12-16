@@ -319,7 +319,7 @@ const {installAwaitingAcceptance}=await import('./awaiting-acceptance.js?v=alt-2
 const {organizationGroups,organizationBoardMarkup,bindOrganizationBoard,organizationGroupStyles,approvalExportStyles}=await import('./organization-groups.mjs?v=alt-20261105');
 const {installAllianceApprovalExport}=await import('./alliance-approval-dialog.mjs?v=3');
 const {renderApplicantToolkit,createAutomaticToolkitChecks}=await import('./applicant-toolkit-view.mjs?v=2');
-const LIVE=await import('./live-session.js?v=S5-1');if(!LIVE.user){location.replace(LIVE.landingPage||'./sign-in.html');return;}const BOOT=await LIVE.api('live.load');
+const LIVE=await import('./live-session.js?v=S5-1');if(!LIVE.user){location.replace(LIVE.landingPage||'./sign-in.html');return;}const BOOT=await LIVE.api('live.load',{deferContacts:true});
 const {applicantMessage,installApplicantMessageCopy}=await import('./applicant-message.js?v=20261024');
 const stateSession=Math.random().toString(36).slice(2);
 const languageNames={en:'English',ko:'한국어',vi:'Tiếng Việt',de:'Deutsch',fr:'Français',pt:'Português',es:'Español'};
@@ -331,6 +331,7 @@ const awaitingAcceptance=installAwaitingAcceptance({root,onOpenPlayer:id=>open(N
 const colours=['Gold','Purple','Blue','White'],statuses=['Pending','Under Review','Approved','Accepted','Waitlisted','Declined','Withdrawn','Transferred'];let previewRole=BOOT.role;let member={...BOOT.identity},memberPhoto=BOOT.identity.photo||'',pendingPhoto='',photoChanged=false;let capacities={Gold:0,Purple:0,Blue:0,White:0},view='overview',selected=0,settingsHistory=[],pending=null,focusBefore=null;
 const pingPeople=BOOT.members.map(m=>({id:m.id,name:m.name,role:m.role})),playerPings=[];
 let players=BOOT.players;
+let contactsDeferred=BOOT.contactsDeferred===true, directoryBusy=false;
 const priorityOrder=['GAS','Top priority','High','Normal','Low'];
 let accountLinks=[];
 const {playerAltBadge,playerAltInfo,setPlayerAltContext}=await import('./player-alt.mjs?v=1');
@@ -434,7 +435,7 @@ function serverMidnightInstant(date,time='00:00'){const target=Date.parse(date+'
 const milestonePanel=document.createElement('div');milestonePanel.className='milestone-countdowns';q('.clock-assumption').before(milestonePanel);
 transferMilestones.forEach((m,i)=>{m.instant=serverMidnightInstant(m.date,m.time);const card=document.createElement('div');card.className='milestone-countdown';card.innerHTML='<div class="milestone-title"><i data-lucide="'+['zap','clipboard-list','clock-3','flag'][i]+'" aria-hidden="true"></i><span>'+m.label+'</span></div><strong data-countdown="'+m.date+'"></strong><small><span data-milestone-date="'+m.date+'"></span> · '+m.time+' <span>server time</span></small><small><span>Season day</span> '+m.day+'</small>';milestonePanel.append(card);});
 function updateMilestones(now){transferMilestones.forEach(m=>{const remaining=Math.max(0,Math.ceil((m.instant-now.getTime())/1000)),days=Math.floor(remaining/86400),hours=Math.floor(remaining%86400/3600),minutes=Math.floor(remaining%3600/60),seconds=remaining%60;const el=q('[data-countdown="'+m.date+'"]');el.textContent=remaining?days+'d '+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0'):'Reached';el.parentElement.classList.toggle('milestone-reached',remaining===0);q('[data-milestone-date="'+m.date+'"]').textContent=new Date(m.date+'T00:00:00Z').toLocaleDateString(uiLocale(),{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});});}
-function renderApplicationSummary(){const records=players.filter(p=>!p.deleted),apps=records.filter(isActiveApplication),prospects=records.filter(p=>p.prospect&&!p.general),contacts=records.filter(p=>p.general);q('[data-application-summary]').innerHTML=[[records.length,'Players'],[apps.length,'Applicants'],[prospects.length,'Prospects'],[contacts.length,'Contacts'],[records.filter(p=>playerCategory(p)==='Transfer').length,'Transfers']].map(([n,label])=>'<span><b>'+n.toLocaleString(uiLocale())+'</b> <span>'+label+'</span></span>').join('<span aria-hidden="true"> · </span>');q('[data-count="groups"]').textContent=new Set(apps.map(p=>p.group).filter(g=>g&&!['Unknown','Solo'].includes(g))).size;const imported=records.some(p=>p.sourceSnapshot);q('.hero .demo').textContent=imported?'LWSERVERS SNAPSHOT · DEMO WORKFLOW':'FICTIONAL DATA · DEMO WORKFLOW';}
+function renderApplicationSummary(){const records=players.filter(p=>!p.deleted),apps=records.filter(isActiveApplication),prospects=records.filter(p=>p.prospect&&!p.general),contacts=records.filter(p=>p.general);q('[data-application-summary]').innerHTML=[[records.length,'Players'],[apps.length,'Applicants'],[prospects.length,'Prospects'],[contacts.length,'Contacts'],[records.filter(p=>playerCategory(p)==='Transfer').length,'Transfers']].filter(([,label])=>!contactsDeferred||!['Players','Contacts'].includes(label)).map(([n,label])=>'<span><b>'+n.toLocaleString(uiLocale())+'</b> <span>'+label+'</span></span>').join('<span aria-hidden="true"> · </span>');q('[data-count="groups"]').textContent=new Set(apps.map(p=>p.group).filter(g=>g&&!['Unknown','Solo'].includes(g))).size;const imported=records.some(p=>p.sourceSnapshot);q('.hero .demo').textContent=imported?'LWSERVERS SNAPSHOT · DEMO WORKFLOW':'FICTIONAL DATA · DEMO WORKFLOW';}
 function greetingForHour(hour){return hour>=5&&hour<12?'Good Morning':hour>=12&&hour<18?'Good Afternoon':'Good Evening';}
 function updateGreeting(now=new Date()){let greeting=q('.welcome-greeting');if(!greeting){greeting=document.createElement('div');greeting.className='welcome-greeting';greeting.setAttribute('translate','no');q('.herohead .demo').before(greeting);}if(!greeting.querySelector('.welcome-greeting-title')){greeting.innerHTML='<div class="welcome-greeting-title"><span data-greeting-time></span><span data-greeting-name></span></div><aside class="welcome-check-in" aria-label="A little check-in"><span class="welcome-check-in-kicker">PSST… YOU THERE.</span><span>Did you drink water and eat recently?</span></aside>';}const time=greetingForHour(now.getHours())+',',name=String(member.name||'');if(greeting.querySelector('[data-greeting-time]').textContent!==time)greeting.querySelector('[data-greeting-time]').textContent=time;if(greeting.querySelector('[data-greeting-name]').textContent!==name)greeting.querySelector('[data-greeting-name]').textContent=name;}
 function clockTick(){const now=new Date(),server=serverDate(now);updateMilestones(now);updateGreeting(now);q('[data-local-clock]').textContent=now.toLocaleTimeString(uiLocale(),{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});q('[data-local-date]').textContent=now.toLocaleDateString(uiLocale(),{weekday:'short',month:'short',day:'numeric'})+' · '+Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll('_',' ');q('[data-server-clock]').textContent=server.toISOString().slice(11,19);q('[data-server-date]').textContent=server.toLocaleDateString(uiLocale(),{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});}
@@ -1087,7 +1088,7 @@ function liveMarkPingRead(m){if(!m||!canReadPing(m))return;m.readVersion=livePin
 function liveReplyNotice(m){if(!livePingUnread(m,member.id))return;const events=livePingEvents(m),incoming=events.map((e,i)=>({...e,sequence:i+1})).filter(e=>(e.from||e.actorId)!==member.id&&e.sequence>livePingReadVersion(m,member.id)),last=incoming.at(-1);if(!last)return;const key=m.id+':'+(last.id||last.sequence);if(heardPings.has(key))return;heardPings.add(key);updatePingBadge();liveStatus.textContent=(last.sequence>1?'New reply':'New ping')+' from '+(last.sender||last.by||m.sender)+' · '+m.subject+' · Open My inbox';if(soundEnabled())playPingChime().catch(()=>{liveStatus.textContent+=' · Enable sound in My inbox to hear notifications.';});}
 receivePingNotification=liveReplyNotice;
 let liveInboxChecking=false,liveRefreshing=false;
-async function liveCheckInbox(){if(document.hidden||!liveReady||liveInboxChecking||liveRefreshing||liveSaving||liveFailed)return;liveInboxChecking=true;try{const snapshot=await LIVE.api('inbox.load');if(liveSaving||liveFailed)return;let changed=false;for(const incoming of snapshot.pings){const old=playerPings.find(p=>p.id===incoming.id),baseline=liveBaseline.get('pings:'+incoming.id);if(old&&baseline&&baseline.text!==liveComparable(old))continue;if(old&&old._rev===incoming._rev)continue;const oldLength=old?livePingEvents(old).length:0;if(old)playerPings.splice(playerPings.indexOf(old),1,incoming);else playerPings.push(incoming);if(!incoming.redacted)liveBaseline.set('pings:'+incoming.id,{rev:incoming._rev||0,text:liveComparable(incoming)});changed=true;if(livePingEvents(incoming).length>oldLength)liveReplyNotice(incoming);}if(changed){updatePingBadge();if(view==='followups'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))renderFollowups();}}catch(_){/* Keep the current conversation and unsent draft; retry next poll. */}finally{liveInboxChecking=false;}}
+async function liveCheckInbox(){if(directoryBusy||document.hidden||!liveReady||liveInboxChecking||liveRefreshing||liveSaving||liveFailed)return;liveInboxChecking=true;try{const snapshot=await LIVE.api('inbox.load');if(liveSaving||liveFailed)return;let changed=false;for(const incoming of snapshot.pings){const old=playerPings.find(p=>p.id===incoming.id),baseline=liveBaseline.get('pings:'+incoming.id);if(old&&baseline&&baseline.text!==liveComparable(old))continue;if(old&&old._rev===incoming._rev)continue;const oldLength=old?livePingEvents(old).length:0;if(old)playerPings.splice(playerPings.indexOf(old),1,incoming);else playerPings.push(incoming);if(!incoming.redacted)liveBaseline.set('pings:'+incoming.id,{rev:incoming._rev||0,text:liveComparable(incoming)});changed=true;if(livePingEvents(incoming).length>oldLength)liveReplyNotice(incoming);}if(changed){updatePingBadge();if(view==='followups'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))renderFollowups();}}catch(_){/* Keep the current conversation and unsent draft; retry next poll. */}finally{liveInboxChecking=false;}}
 setInterval(liveCheckInbox,30000);
 function applyLiveSnapshot(snapshot){
  const previousPingSizes=new Map(playerPings.map(p=>[p.id,livePingEvents(p).length]));const incomingPings=liveHasLoaded?snapshot.pings.filter(p=>livePingUnread(p,member.id)&&livePingEvents(p).length>(previousPingSizes.get(p.id)||0)):[];
@@ -1103,7 +1104,14 @@ function applyLiveSnapshot(snapshot){
  if(!players.some(p=>p.id===selected))selected=players[0]?.id;render();renderMember();renderInvitations();updatePingBadge();incomingPings.forEach(receivePingNotification);liveHasLoaded=true;liveResetBaseline();
 }
 async function liveRefresh(force=false){if(liveSaving&&!force)return;clearTimeout(liveTimer);if(!force&&!liveFailed){await liveFlush();if(liveFailed||liveSaving)return;if(liveItems().some(([kind,key,value])=>liveBaseline.get(kind+':'+key)?.text!==liveComparable(value))){liveMark();return;}}liveStatus.textContent='Refreshing applications and saved records…';
- try{const snapshot=await LIVE.api('live.load',force?{}:{sinceRevision:liveSnapshotRevision});if(snapshot.delta){if(!Array.isArray(snapshot.playerIds))throw Error('Incomplete refresh; current records retained.');const merged=new Map(players.map(p=>[p.id,p]));for(const p of snapshot.players)merged.set(p.id,p);const ids=new Set(snapshot.playerIds);snapshot.players=[...merged.values()].filter(p=>ids.has(p.id));if(snapshot.players.length!==ids.size){const full=await LIVE.api('live.load');Object.assign(snapshot,full);}}liveSnapshotRevision=snapshot.revision;liveReady=false;closeProfile();applyLiveSnapshot(snapshot);liveFailed=false;liveStatus.textContent='Connected · '+snapshot.players.length.toLocaleString()+' records · refreshed '+new Date().toLocaleTimeString();liveBar.querySelector('[data-live-retry]').hidden=true;}catch(error){liveStatus.textContent='Refresh failed — '+error.message;}finally{liveReady=true;if(!liveFailed){content.querySelectorAll(':scope > :not(.live-save-bar)').forEach(el=>el.inert=false);rail.inert=false;}}}
+ try{const snapshot=await LIVE.api('live.load',contactsDeferred||force?{deferContacts:true}:{sinceRevision:liveSnapshotRevision});if(snapshot.delta){if(!Array.isArray(snapshot.playerIds))throw Error('Incomplete refresh; current records retained.');const merged=new Map(players.map(p=>[p.id,p]));for(const p of snapshot.players)merged.set(p.id,p);const ids=new Set(snapshot.playerIds);snapshot.players=[...merged.values()].filter(p=>ids.has(p.id));if(snapshot.players.length!==ids.size){const full=await LIVE.api('live.load',{deferContacts:true});Object.assign(snapshot,full);}}
+ if(!contactsDeferred&&snapshot.contactsDeferred){
+  const result=await fetchDirectorySnapshot(snapshot);
+  if(!result||result.retry)throw Error('Directory changed. Please refresh again.');
+  const ids=new Set(snapshot.players.map(p=>p.id));
+  snapshot.players.push(...result.contacts.filter(p=>!ids.has(p.id)));
+ }
+ liveSnapshotRevision=snapshot.revision;liveReady=false;closeProfile();applyLiveSnapshot(snapshot);liveFailed=false;liveStatus.textContent='Connected · '+snapshot.players.length.toLocaleString()+' records · refreshed '+new Date().toLocaleTimeString();liveBar.querySelector('[data-live-retry]').hidden=true;}catch(error){liveStatus.textContent='Refresh failed — '+error.message;}finally{liveReady=true;if(!liveFailed){content.querySelectorAll(':scope > :not(.live-save-bar)').forEach(el=>el.inert=false);rail.inert=false;}}}
 async function liveRecordAction(action,p,extra={}){await liveFlush();if(liveFailed||liveSaving)return;liveSaving=true;liveStatus.textContent=action==='players.purge'?'Permanently deleting from workspace…':'Restoring original application…';try{await LIVE.api(action,{playerId:p.id,baseRev:p._rev||0,transactionId:crypto.randomUUID(),...extra});liveSaving=false;purgePanel.hidden=true;closeProfile();await liveRefresh(true);}catch(error){liveStatus.textContent='Could not confirm the action. Refresh to check — '+error.message;liveSaving=false;}}
 let liveResetRequests=BOOT.resetRequests||[];
 const liveResetDialog=document.createElement('dialog');liveResetDialog.setAttribute('aria-label','Reset from LWServers');liveResetDialog.style.cssText='width:min(650px,calc(100vw - 32px));max-height:85vh;overflow:auto;padding:26px;border:1px solid #dfcfbb;border-radius:20px;background:#fffbf4;color:#34352f;box-shadow:0 25px 80px #28161c44;font:15px/1.45 Arial,sans-serif';document.body.append(liveResetDialog);
@@ -1172,7 +1180,7 @@ root.addEventListener('click',()=>queueMicrotask(liveMark));root.addEventListene
 liveBar.querySelector('[data-live-refresh]').onclick=()=>liveFailed?confirm('Discard unsaved changes and reload the saved data?',()=>liveRefresh(true)):liveRefresh();
 liveBar.querySelector('[data-live-signout]').onclick=async()=>{await liveFlush();if(!liveFailed)await LIVE.signOut();};
 window.addEventListener('beforeunload',e=>{if(liveSaving||liveFailed||liveItems().some(([k,id,v])=>liveBaseline.get(k+':'+id)?.text!==liveComparable(v))){e.preventDefault();e.returnValue='';}});
-const liveRefreshOriginal=liveRefresh;liveRefresh=async function(force=false){if(liveRefreshing||liveInboxChecking)return;liveRefreshing=true;try{return await liveRefreshOriginal(force);}finally{liveRefreshing=false;}};
+const liveRefreshOriginal=liveRefresh;liveRefresh=async function(force=false){if(directoryBusy||liveRefreshing||liveInboxChecking)return;liveRefreshing=true;try{return await liveRefreshOriginal(force);}finally{liveRefreshing=false;}};
 const prospectLookup=document.createElement('dialog');prospectLookup.setAttribute('aria-label','Find an existing player before adding a prospect');prospectLookup.style.cssText=liveResetDialog.style.cssText;document.body.append(prospectLookup);
 function liveProspectLookup(){if(previewRole==='support')return;prospectLookup.innerHTML='<button class="lw-reset-close" aria-label="Close player search">× Close</button><h2 style="margin-top:0">Find the player first</h2><p>Search all contacts, prospects and applicants by name, alias, previous name, server or alliance.</p><input aria-label="Search all existing players" placeholder="Name, alias, server, alliance…" style="width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #cbb8a9;border-radius:10px"><div data-prospect-matches></div><div class="lw-reset-actions"><button data-create-unlisted disabled>Player isn’t listed · create new</button></div>';prospectLookup.querySelector('.lw-reset-close').onclick=()=>prospectLookup.close();const input=prospectLookup.querySelector('input'),box=prospectLookup.querySelector('[data-prospect-matches]'),create=prospectLookup.querySelector('[data-create-unlisted]');input.oninput=()=>{const term=nameKey(input.value.trim());create.disabled=term.length<2;const matches=term.length<2?[]:players.filter(p=>!p.deleted&&nameKey([playerNames(p),p.server,p.alliance,allianceTag(p.alliance),p.sourceUid,p.transferOriginLabel].join(' ')).includes(term));box.innerHTML=term.length<2?'<p>Enter at least two characters to search.</p>':'<p>'+matches.length+' existing matches'+(matches.length>25?' · showing the first 25; refine your search':'')+'</p>'+matches.slice(0,25).map(p=>'<article class="lw-reset-request"><strong>'+playerNameHtml(p)+'</strong><small style="display:block">Server '+esc(p.server)+' · '+esc(allianceTag(p.alliance||'Unknown'))+' · '+(playerCategory(p))+'</small><button data-lookup-open="'+p.id+'">Open profile</button>'+(p.general?'<button data-lookup-promote="'+p.id+'">Make prospect</button>':'')+'</article>').join('');box.querySelectorAll('[data-lookup-open]').forEach(b=>b.onclick=()=>{prospectLookup.close();open(Number(b.dataset.lookupOpen),true);});box.querySelectorAll('[data-lookup-promote]').forEach(b=>b.onclick=()=>{const p=players.find(p=>p.id===Number(b.dataset.lookupPromote));prospectLookup.close();confirm('Make '+p.name+' a prospect? The existing record and its history will be kept.',()=>{p.general=false;p.prospect=true;p.status='Interested';stamp(p,'Contact promoted to prospect after directory search.');render();open(p.id,true);remember();});});};input.oninput();create.onclick=()=>liveNewProspect(input.value.trim());prospectLookup.showModal();input.focus();}
 function liveNewProspect(search){prospectLookup.innerHTML='<button class="lw-reset-close" aria-label="Close player search">× Close</button><h2 style="margin-top:0">Add an unlisted prospect</h2><p>You searched the directory for “'+esc(search)+'”. Check the name and server before creating a separate record.</p><label>Player name<input data-prospect-name value="'+esc(search)+'" maxlength="200" style="display:block;width:100%;box-sizing:border-box;padding:10px;font:inherit;margin:8px 0 14px"></label><label>Server<input data-prospect-server inputmode="numeric" placeholder="e.g. 1616" style="display:block;padding:10px;font:inherit;margin:8px 0 14px"></label><label><input type="checkbox" data-prospect-checked> I checked the existing players; this is a different, unlisted account.</label><p data-prospect-error role="status"></p><div class="lw-reset-actions"><button data-lookup-back>Search again</button><button class="primary" data-prospect-create disabled>Create prospect</button></div>';prospectLookup.querySelector('.lw-reset-close').onclick=()=>prospectLookup.close();prospectLookup.querySelector('[data-lookup-back]').onclick=()=>{prospectLookup.close();liveProspectLookup();};const check=prospectLookup.querySelector('[data-prospect-checked]'),button=prospectLookup.querySelector('[data-prospect-create]');check.onchange=()=>button.disabled=!check.checked;button.onclick=()=>{if(previewRole==='support'||!check.checked)return;const name=prospectLookup.querySelector('[data-prospect-name]').value.trim(),server=prospectLookup.querySelector('[data-prospect-server]').value.trim(),error=prospectLookup.querySelector('[data-prospect-error]');if(!name||!/^\d+$/.test(server)){error.textContent='Enter a player name and numeric server.';return;}const duplicate=players.find(p=>!p.deleted&&String(p.server)===server&&[p.name,...(p.aliases||[]),...(p.previousGameNames||[]).map(n=>n.name),p.translatedName].some(n=>n&&nameKey(n)===nameKey(name)));if(duplicate){error.textContent='An existing player on this server matches: '+duplicate.name+'. Search again and use that record, or clarify the new account’s game name.';return;}const p={id:nextTeamPlayerId(players),name,server,alliance:'Unknown',power:null,kills:null,profession:null,seat:'Unknown',confirmedSeat:'',status:'Interested',general:false,prospect:true,history:[],aliases:[],previousGameNames:[]};prospectLookup.close();players.push(p);stamp(p,'Prospect created after searching the existing directory.');render();open(p.id,false);remember();};}
@@ -1877,8 +1885,78 @@ const analyticsDesk=installWebsiteAnalytics({host:content,user:LIVE.user,visible
 const analyticsOriginalRender=render;
 render=function(){if(view==='analytics'&&(BOOT.role!=='admin'||previewRole!=='admin'))view='overview';analyticsOriginalRender();analyticsNav.hidden=BOOT.role!=='admin'||previewRole!=='admin';if(view==='analytics')q('.split').hidden=true;analyticsDesk.render();};
 
+// Applicants, prospects, groups and linked players are available at first paint.
+// Load the rest only when a control needs a complete contact search.
+const contactDialog=document.createElement('dialog');
+contactDialog.style.cssText=liveResetDialog.style.cssText;
+contactDialog.setAttribute('aria-label','Player directory');
+contactDialog.innerHTML='<h2>Player directory</h2><p role="status"></p><button type="button">Cancel</button>';
+document.body.append(contactDialog);
+contactDialog.querySelector('button').onclick=()=>contactDialog.close();
+async function fetchDirectorySnapshot(snapshot,progress=()=>{},active=()=>true){
+ const {fetchContacts}=await import('./frontier-directory.mjs?v=1');
+ return fetchContacts(LIVE.api,snapshot,progress,active);
+}
+async function requireContacts(ready){
+ if(!contactsDeferred)return ready();
+ if(directoryBusy||liveSaving||liveFailed||liveRefreshing||!liveReady){
+  liveStatus.textContent='Finish saving or refreshing before opening the directory.';return;
+ }
+ directoryBusy=true;
+ const status=contactDialog.querySelector('p');
+ contactDialog.querySelector('button').textContent='Cancel';
+ status.textContent='Loading all contacts…';
+ contactDialog.showModal();
+ try{
+  // Use a fresh revision for the directory. Existing player objects (including
+  // unsaved form input and optimistic revision guards) remain untouched.
+  for(let attempt=0;attempt<3&&contactDialog.open;attempt++){
+   const snapshot=await LIVE.api('live.load',{deferContacts:true});
+   if(snapshot.role!==BOOT.role)throw Error('Access changed. Reload the workspace.');
+   const result=await fetchDirectorySnapshot(snapshot,count=>{
+    status.textContent='Loading all contacts… '+count.toLocaleString()+' received';
+   },()=>contactDialog.open);
+   if(!result)return;
+   if(result.retry){status.textContent='Workspace updated. Restarting directory search…';continue;}
+   const known=new Set(players.map(p=>p.id));
+   const additions=[];
+   for(const p of [...snapshot.players,...result.contacts]){
+    if(known.has(p.id))continue;
+    known.add(p.id);
+    const tracked=liveTrackPlayer(p);
+    additions.push([tracked,livePlayerKey(tracked),{rev:tracked._rev||0,text:liveComparable(tracked)}]);
+   }
+   for(const [p,key,base] of additions){players.push(p);liveBaseline.set('players:'+key,base);}
+   contactsDeferred=false;
+   renderApplicationSummary();
+   contactDialog.close();
+   liveStatus.textContent='Directory ready · '+players.length.toLocaleString()+' players';
+   return ready();
+  }
+  if(contactDialog.open)throw Error('The directory is changing. Please try again.');
+ }catch(error){
+  status.textContent='Could not finish loading contacts. '+error.message;
+  contactDialog.querySelector('button').textContent='Close';
+ }finally{directoryBusy=false;}
+}
+root.addEventListener('click',event=>{
+ if(!contactsDeferred)return;
+ const action=event.target.closest('[data-view="directory"],[data-review-link],[data-new],[data-start-alt],.prospect-link-button');
+ if(!action||action.disabled)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ void requireContacts(()=>{if(action.isConnected)action.click();});
+},true);
+root.addEventListener('input',event=>{
+ if(!contactsDeferred)return;
+ const field=event.target;
+ if(!field.matches('[data-merge-search],[data-link-search]')&&!(view==='prospects'&&field===q('.tools input')))return;
+ if(!field.value.trim())return;
+ event.stopImmediatePropagation();
+ void requireContacts(()=>{if(field.isConnected)field.dispatchEvent(new Event('input',{bubbles:true}));});
+},true);
+
 const toolkitAutomationNote=document.createElement('p');toolkitAutomationNote.className='toolkit-automation-note';toolkitAutomationNote.setAttribute('role','status');q('[data-shared-seat-overview]').append(toolkitAutomationNote);
-const toolkitIdle=()=>!document.hidden&&liveReady&&!liveSaving&&!liveFailed&&!liveRefreshing&&['admin','lead'].includes(previewRole)&&profile.hidden&&q('.confirm-shade').hidden&&pingLayer.hidden&&memberSettingsShade.hidden&&ownerShade.hidden&&!prospectLookup.open&&!prospectGroups.isOpen()&&!seatSandbox.isOpen()&&!liveResetDialog.open&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!liveItems().some(([kind,key,value])=>liveBaseline.get(kind+':'+key)?.text!==liveComparable(value));
+const toolkitIdle=()=>!directoryBusy&&!document.hidden&&liveReady&&!liveSaving&&!liveFailed&&!liveRefreshing&&['admin','lead'].includes(previewRole)&&profile.hidden&&q('.confirm-shade').hidden&&pingLayer.hidden&&memberSettingsShade.hidden&&ownerShade.hidden&&!prospectLookup.open&&!prospectGroups.isOpen()&&!seatSandbox.isOpen()&&!liveResetDialog.open&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!liveItems().some(([kind,key,value])=>liveBaseline.get(kind+':'+key)?.text!==liveComparable(value));
 const automaticToolkitChecks=createAutomaticToolkitChecks({canRun:toolkitIdle,request:()=>LIVE.api('applicants.toolkit.check',{transactionId:crypto.randomUUID()}),onSaved:()=>liveRefresh(),onStatus:message=>{toolkitAutomationNote.textContent=message;}});
 setInterval(automaticToolkitChecks,60000);
 applyLiveSnapshot(BOOT);if(location.hash==='#organization'||['#welcome','#analytics'].includes(location.hash)&&BOOT.role==='admin'){view=location.hash.slice(1);render();}liveReady=true;document.getElementById('live-loading').remove();document.body.classList.add('live-ready');void automaticToolkitChecks();

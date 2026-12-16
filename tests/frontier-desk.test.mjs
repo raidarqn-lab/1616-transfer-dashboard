@@ -1,0 +1,60 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import * as crypto from 'node:crypto';
+const code=readFileSync(new URL('../backend/portal-public.ts',import.meta.url),'utf8');
+const backend=vm.runInNewContext(code.slice(code.indexOf('const module_1='),code.indexOf('const module_4='))+'\nmodule_5;',{external_crypto:crypto,crypto:crypto.webcrypto});
+const invoke=(input,rpc)=>backend.portalRequest(input,{email:'desk@example.test'},rpc,{});
+const player={id:1,name:'Nova',status:'Pending',_rev:5,history:[],general:false};
+const desk={adminEmail:'desk@example.test',role:'admin',revision:5,state:{players:{1:player}}};
+test('startup, refresh and inbox do not page through contacts',async()=>{
+ const calls=[];
+ const rpc=async(name)=>{calls.push(name);if(name==='transfer_portal_desk_state')return desk;if(name==='transfer_portal_questions')return [];throw Error(name)};
+ for(const args of [{},{sinceRevision:4}]){
+ const result=await invoke({action:'live.load',deferContacts:true,...args},rpc);
+ assert.equal(result.contactsDeferred,true);assert.equal(result.players.length,1);assert.equal(result.delta,undefined);
+ }
+ assert.equal((await invoke({action:'inbox.load'},rpc)).pings.length,0);
+ assert.equal(calls.filter(x=>x==='transfer_portal_desk_state').length,3);
+});
+test('contact pages retain role filtering, aliases and private history redaction',async()=>{
+ const p={...player,general:true,history:[{pingId:1,text:'hidden'}],rawApplication:{confirmationCode:'hidden'},applicationConfirmations:[{confirmationCode:'hidden'}]};
+ const rpc=async(name,args)=>{
+ assert.equal(name,'transfer_portal_contact_page');assert.equal(args.actor_email,'desk@example.test');
+ return {revision:5,role:'support',records:[{key:'1',value:p,rev:4,alias:{asciiName:'Example',sourceName:p.name}},{key:'2',value:{...p,id:2,deleted:true},rev:4}],next:null}};
+ const result=await invoke({action:'live.contacts',revision:5},rpc);
+ assert.equal(result.players.length,1);assert.equal(result.players[0].asciiName,'Example');assert.equal(result.players[0]._rev,4);
+ assert(!JSON.stringify(result).includes('hidden'));
+ assert.equal((await invoke({action:'live.contacts',revision:5},async()=>({retry:true}))).retry,true);
+ await assert.rejects(invoke({action:'live.contacts'},rpc),/Invalid contact revision/);
+});
+test('player writes use the full stored target with its original source fields',async()=>{
+ const rpc=async(name,args)=>{
+ if(name==='transfer_portal_desk_state'){
+ assert.deepEqual(Array.from(args.extra_keys),['1']);
+ return {...desk,state:{players:{1:{...player,general:true,fieldSources:{name:'original'}}}}};
+ }
+ if(name==='transfer_portal_receipt')return null;
+ if(name==='transfer_portal_commit'){
+ assert.equal(args.changes[0].value.fieldSources.name,'original');
+ return {revision:6,events:args.changes};
+ }
+ throw Error(name)};
+ const saved=await invoke({action:'live.save',transactionId:'test-frontier-desk',changes:[{kind:'players',key:'1',baseRev:5,value:{status:'Pending',general:false}}]},rpc);
+ assert.equal(saved.events[0].value.general,false);
+});
+import {fetchContacts} from '../frontier-directory.mjs';
+test('directory paging handles empty pages and cancellation without exposing partial results',async()=>{
+ const calls=[],progress=[];
+ const api=async(action,{cursor,revision})=>{
+  assert.equal(action,'live.contacts');assert.equal(revision,5);calls.push(cursor);
+  return {revision,role:'admin',players:cursor?[{id:2,general:true}]:[],next:cursor?null:'1'};
+ };
+ const result=await fetchContacts(api,desk,n=>progress.push(n),()=>true);
+ assert.deepEqual(calls,['','1']);assert.deepEqual(progress,[0,1]);assert.equal(result.contacts.length,1);
+ assert.equal(await fetchContacts(api,desk,()=>{},()=>false),null);
+ assert.deepEqual(await fetchContacts(async()=>({retry:true}),desk,()=>{},()=>true),{retry:true});
+ await assert.rejects(fetchContacts(async()=>({revision:6,role:'admin',players:[]}),desk,()=>{},()=>true),/directory changed/);
+ await assert.rejects(fetchContacts(async()=>({revision:5,role:'admin',players:[],next:'1'}),desk,()=>{},()=>true),/Incomplete/);
+});
