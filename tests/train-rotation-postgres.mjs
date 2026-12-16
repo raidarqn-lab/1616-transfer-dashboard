@@ -431,6 +431,33 @@ try {
   assert.deepEqual((await call('train-history',manifest)).trips[0].cargo,cargo);
   await assert.rejects(call('train-history',{...manifest,staffEmail:'other@test.invalid'}),/Access denied/);
   assert.equal((await db.query("select has_table_privilege('authenticated','nova_evidence_private.train_cargo','select') a")).rows[0].a,false);
+  const vipMigration=await fs.readFile(new URL('../supabase/migrations/20261216043000_train_vip_cars.sql',import.meta.url),'utf8');
+  await db.exec(vipMigration);await db.exec(vipMigration);
+  await assert.rejects(save({vipCars:[1,1]}));
+  assert.equal(await save({vipCars:[3,1]}),0);
+  await assert.rejects(save({vipCars:[1,2]}),/Conflicting VIP/);
+  assert.deepEqual((await call('train-history',manifest)).trips[0].cargo.vipCars,[3,1]);
+  const raidSQL=await fs.readFile(new URL('../supabase/migrations/20261216050000_train_robbers.sql',import.meta.url),'utf8');
+  await db.exec(raidSQL);await db.exec(raidSQL);
+  const raids=[{name:'Example',abbr:'ABC',server:1001,loot:[[520002,2]]}];
+  await assert.rejects(save({raids}),/does not match/);
+  assert.equal(await save({raids:[]}),0);
+  await db.exec('begin');
+  await db.exec(`update nova_evidence_private.train_cargo set robberies=1,
+    cars=jsonb_set(cars,'{1,2}','[520002,2,2,0]')`);
+  const cars=structuredClone(cargo.cars);
+  cars[1][2]=[520002,2,2,0];
+  const report={robberies:1,cars,raids};
+  await assert.rejects(save({...report,raids:[{...raids[0],loot:[[520002,1]]}]}),/does not match/);
+  await db.exec('rollback');
+  await db.exec(`update nova_evidence_private.train_cargo set robberies=1,
+    cars=jsonb_set(cars,'{1,2}','[520002,2,2,0]')`);
+  assert.equal(await save(report),0);
+  assert.equal(await save(report),0);
+  assert.deepEqual((await call('train-history',manifest)).trips[0].cargo.raids,raids);
+  await assert.rejects(save({...report,raids:[{...raids[0],name:'Different'}]}),/Conflicting robbery/);
+  await assert.rejects(call('train-history',{...manifest,staffEmail:'other@test.invalid'}),/Access denied/);
+  assert.equal((await db.query("select has_table_privilege('authenticated','nova_evidence_private.train_robbers','select') a")).rows[0].a,false);
   console.log('PASS: passengers are isolated from train assignments, schedule and rotation inputs.');
  }
  const weekSwap='2100-05-03';

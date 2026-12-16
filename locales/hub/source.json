@@ -18177,5 +18177,98 @@
   ],
   "Red marks show stolen stacks. Select a carriage for details.": [
     "train-cargo.mjs"
+  ],
+  "Pocket manifest": [
+    "train-cargo.mjs",
+    "train-passenger-history.mjs",
+    "train-platform.mjs"
+  ],
+  "Overhead": [
+    "train-cargo.mjs",
+    "train-passenger-history.mjs",
+    "train-platform.mjs"
+  ],
+  "MD Heist": [
+    "train-cargo.mjs",
+    "train-passenger-history.mjs",
+    "train-platform.mjs"
+  ],
+  "Robbed by": [
+    "train-platform.mjs"
+  ],
+  "Safe arrival": [
+    "train-platform.mjs"
+  ],
+  "Unknown robber": [
+    "train-platform.mjs"
+  ],
+  "See train losses": [
+    "train-platform.mjs"
+  ],
+  "Crew": [
+    "train-platform.mjs"
+  ],
+  "Speed": [
+    "train-platform.mjs"
+  ],
+  "Diamond": [
+    "train-platform.mjs"
+  ],
+  "Ticket": [
+    "train-platform.mjs"
+  ],
+  "Gear": [
+    "train-platform.mjs"
+  ],
+  "Chip": [
+    "train-platform.mjs"
+  ],
+  "Ore": [
+    "train-platform.mjs"
+  ],
+  "Ceramic": [
+    "train-platform.mjs"
+  ],
+  "Drone": [
+    "train-platform.mjs"
+  ],
+  "Data": [
+    "train-platform.mjs"
+  ],
+  "EXP": [
+    "train-platform.mjs"
+  ],
+  "Iron": [
+    "train-platform.mjs"
+  ],
+  "Food": [
+    "train-platform.mjs"
+  ],
+  "Coin": [
+    "train-platform.mjs"
+  ],
+  "Emblem": [
+    "train-platform.mjs"
+  ],
+  "Parts": [
+    "train-platform.mjs"
+  ],
+  "Choice": [
+    "train-platform.mjs"
+  ],
+  "Lv. 3": [
+    "train-platform.mjs"
+  ],
+  "Chest": [
+    "train-platform.mjs"
+  ],
+  "Decor": [
+    "train-platform.mjs"
+  ],
+  "Blue / Gold": [
+    "train-platform.mjs"
+  ],
+  "Includes recorded VIP carriages. Totals describe carriage contents.": [
+    "train-cargo.mjs"
   ]
 }

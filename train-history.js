@@ -1,4 +1,4 @@
-import {showManifest} from './train-passenger-history.mjs?v=cargo-1';
+import {showManifest} from './train-passenger-history.mjs?v=platform-2';
 import {departureDay,departureSlot} from './train-departures.mjs?v=swaps-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
