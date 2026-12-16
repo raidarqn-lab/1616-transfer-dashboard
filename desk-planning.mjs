@@ -1,3 +1,4 @@
+import {sectionNames} from './desk-categories.mjs?v=1';
 import {translationBox} from './desk-reports.mjs?v=1';
 import {rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=2';
 
@@ -97,6 +98,7 @@ export function issueCard(report,people,areas,open){
  card.dataset.rank=priority.dataset.priority;card.dataset.report=report.id;
  heading.append(literal('b','',report.reference),priority);
  card.append(heading,literal('strong','',report.title),el('small','fd-area',areas[report.area]));
+ if(report.subcategory&&report.subcategory!=='general')card.append(el('small','fd-topic',sectionNames[report.subcategory]));
  const lead=people.get(report.assignee),others=(report.support||[]).map(id=>people.get(id)).filter(Boolean);
  const team=el('span','fd-team');
  if(lead){
@@ -233,7 +235,7 @@ export function drawList(root,data,states,areas,prefs,open,save,setDirty){
  const tools=el('div','fd-row fd-list-tools'),count=el('span','fd-count');
  count.append(el('span','','Reports'),literal('b','',data.reports.length));
  const chooser=el('label','fd-list-group'),group=el('select');
- for(const [key,label] of Object.entries({status:'Status',priority:'Priority',area:'Area',lead:'Lead',target:'Release date',type:'Type',source:'Source',none:'None'})){
+ for(const [key,label] of Object.entries({status:'Status',priority:'Priority',area:'Area',subcategory:'Subcategory',lead:'Lead',target:'Release date',type:'Type',source:'Source',none:'None'})){
   group.add(new Option(label,key));
  }
  group.value=prefs.groupBy;
@@ -280,6 +282,7 @@ export function drawList(root,data,states,areas,prefs,open,save,setDirty){
   if(report.linkCount){const count=literal('span','fd-files',report.linkCount);count.prepend(symbol('link'));link.append(count)}
   cells.title.append(link);
   cells.area.append(el('span','fd-product',areas[report.area]));
+  if(report.subcategory&&report.subcategory!=='general')cells.area.append(el('small','fd-topic',sectionNames[report.subcategory]));
   const lead=people.get(report.assignee);
   cells.lead.append(lead?personLabel(lead):el('small','','Unassigned'));
   const stack=el('span','fd-stack');
@@ -346,13 +349,13 @@ export function drawList(root,data,states,areas,prefs,open,save,setDirty){
   const buckets=new Map();
   for(const report of sorted){
    const id=by==='lead'?(people.has(report.assignee)?report.assignee:''):
-    by==='type'?report.reference.split('-')[0]:by==='none'?'':report[by]||'';
+    by==='subcategory'?report.subcategory||'general':by==='type'?report.reference.split('-')[0]:by==='none'?'':report[by]||'';
    if(!buckets.has(id))buckets.set(id,[]);
    buckets.get(id).push(report);
   }
   const groupName=id=>({
    status:states[id],priority:priorities[id],area:areas[id],lead:people.get(id)?.name||'Unassigned',
-   type:id==='BUG'?'Bug':'Idea',source:id==='hub'?'Alliance Hub':'Discord',target:id||'Unscheduled'
+   subcategory:sectionNames[id],type:id==='BUG'?'Bug':'Idea',source:id==='hub'?'Alliance Hub':'Discord',target:id||'Unscheduled'
   })[by];
   const groupValue=id=>by==='status'?Object.keys(states).indexOf(id):by==='priority'?rank.indexOf(id):groupName(id);
   const keys=[...buckets.keys()].sort((a,b)=>{

@@ -18941,5 +18941,68 @@
   ],
   "View public tracker": [
     "development-desk.mjs"
+  ],
+  "1616 Application Form": [
+    "development-desk.mjs"
+  ],
+  "Alliance Hub database (leadership only)": [
+    "development-desk.mjs"
+  ],
+  "Frontier Desk database (transfer leads only)": [
+    "development-desk.mjs"
+  ],
+  "Member Portal/Player Passport": [
+    "development-desk.mjs"
+  ],
+  "Season Graphics": [
+    "development-desk.mjs"
+  ],
+  "Subcategory": [
+    "development-desk.mjs"
+  ],
+  "General / not sure": [
+    "desk-categories.mjs"
+  ],
+  "Submitting the form": [
+    "desk-categories.mjs"
+  ],
+  "Application status": [
+    "desk-categories.mjs"
+  ],
+  "Applicants": [
+    "desk-categories.mjs"
+  ],
+  "Transfer groups": [
+    "desk-categories.mjs"
+  ],
+  "Prospects": [
+    "desk-categories.mjs"
+  ],
+  "Analytics": [
+    "desk-categories.mjs"
+  ],
+  "Downloads": [
+    "desk-categories.mjs"
+  ],
+  "Backgrounds": [
+    "desk-categories.mjs"
+  ],
+  "Icons": [
+    "desk-categories.mjs"
+  ],
+  "Fonts and colours": [
+    "desk-categories.mjs"
+  ],
+  "More filters": [
+    "development-desk.mjs"
+  ],
+  "Search reports": [
+    "development-desk.mjs"
+  ],
+  "Any": [
+    "development-desk.mjs"
+  ],
+  "Next 7 days": [
+    "development-desk.mjs"
   ]
 }
