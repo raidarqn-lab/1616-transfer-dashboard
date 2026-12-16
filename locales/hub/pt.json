@@ -5821,5 +5821,9 @@
   "Idea": "Ideia",
   "New report": "Novo relato",
   "Create report": "Criar relato",
-  "Only reviewers can see this report.": "Apenas revisores podem ver este relato."
+  "Only reviewers can see this report.": "Apenas revisores podem ver este relato.",
+  "Anyone can follow bugs and ideas without signing in. Publishing shows your summary, the saved status, report ID, area and update date.": "Qualquer pessoa pode acompanhar erros e ideias sem entrar na conta. A publicação mostra seu resumo, o status salvo, o ID do relato, a área e a data de atualização.",
+  "The original report, names, screenshots, notes and comments stay private. Leave personal details out of your summary.": "O relato original, os nomes, as capturas de tela, as notas e os comentários ficam privados. Evite dados pessoais no resumo.",
+  "After a status change, update the public summary to show the new status. Withdrawing it keeps the report in the Desk.": "Depois de alterar o status, atualize o resumo público para exibir o novo status. Se retirar o resumo, o relato continuará no painel de desenvolvimento.",
+  "View public tracker": "Ver painel público"
 }

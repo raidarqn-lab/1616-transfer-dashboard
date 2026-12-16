@@ -140,7 +140,23 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
    if(role==='reviewer'){
     const tabs=desk.locator('.fd-tabs button');
     await desk.locator('.fd-list .fd-record').first().waitFor();
-    assert.equal(await desk.locator('.fd-list-group select').inputValue(),'status');
+    const grouping=desk.locator('.fd-list-group select');
+    assert.equal(await grouping.inputValue(),'status');
+    if(await grouping.evaluate(s=>getComputedStyle(s).appearance==='base-select')){
+     const initialWidth=(await grouping.boundingBox()).width;
+     for(const key of ['status','target']){
+      await grouping.selectOption(key);
+      await grouping.click();
+      await desk.locator('.fd-list-group select:open').waitFor();
+      assert.equal((await grouping.boundingBox()).width,initialWidth);
+      assert.ok(await grouping.evaluate(s=>[...s.options].every(o=>{
+       const range=document.createRange();range.selectNodeContents(o);
+       return range.getBoundingClientRect().height<=parseFloat(getComputedStyle(o).lineHeight)+1&&o.scrollWidth<=o.clientWidth+1;
+      })));
+      await page.keyboard.press('Escape');
+     }
+     await grouping.selectOption('status');
+    }
     await desk.locator('.fd-new').click();
     const create=desk.locator('.fd-create');
     assert.equal(await create.locator('select').first().inputValue(),'idea');
@@ -249,10 +265,15 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     assert.equal(report.assignee,'first');assert.deepEqual(report.support,['second','third']);
     assert.equal(report.target,'2027-01-15');assert.equal(report.priority,'high');
     assert.equal(live.length,0);
+    const help=pub.locator('.fd-tracker-help');
+    assert.equal(await help.locator('p').count(),2);
+    assert.equal(await help.locator('a').getAttribute('href'),'https://join1616.com/feedback/');
+    if(lang==='en')assert.match(await help.innerText(),/without signing in/);
     await pub.locator('textarea').fill('Example <b>plain text</b>');
     await pub.locator('button').first().click();
     await pub.locator('button').nth(1).waitFor();
     assert.equal(live[0].status,'progress');
+    assert.equal(await help.locator('p').count(),3);
     assert.ok(await desk.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
     await page.goto('https://join.test/feedback/index.html?lang='+lang);
     const refresh=page.locator('#refresh');

@@ -425,7 +425,14 @@ export function createDesk(root,call){
   },'fd-primary');
   settings.append(node('h3','Private review'),row,team.wrap,field('Private notes',notes),save);
   const pub=node('article',null,'fd-public');
-  pub.append(node('h3','Public tracker'));
+  const heading=node('h3','Public tracker'),help=node('div',null,'fd-tracker-help');
+  const tracker=node('a','View public tracker');
+  tracker.href='https://join1616.com/feedback/';tracker.target='_blank';tracker.rel='noopener noreferrer';
+  help.append(node('p','Anyone can follow bugs and ideas without signing in. Publishing shows your summary, the saved status, report ID, area and update date.'),
+   node('p','The original report, names, screenshots, notes and comments stay private. Leave personal details out of your summary.'));
+  if(report.published)help.append(node('p','After a status change, update the public summary to show the new status. Withdrawing it keeps the report in the Desk.'));
+  help.append(tracker);
+  pub.append(heading,help);
   if(report.published)pub.append(node('small','Published'),node('span',states[report.published.status]),literal('p',report.published.summary));
   const preview=node('div',null,'fd-preview'),previewText=literal('p','');
   preview.append(node('small','Preview'),literal('b',report.reference),node('span',areas[report.area]),node('span',states[report.status]),previewText);
@@ -449,7 +456,7 @@ export function createDesk(root,call){
   settings.append(translationBox(()=>notes.value));
   if(report.published)pub.append(translationBox(()=>report.published.summary));
   if(report.links?.some(l=>!l.incoming&&l.relation!=='related')){
-   pub.replaceChildren(node('h3','Public tracker'),node('p','Publish updates on the main report.'));
+   pub.replaceChildren(heading,node('p','Publish updates on the main report.'),help);
   }
   sync();detail.append(info,settings,comments.root,links,pub);
  }
