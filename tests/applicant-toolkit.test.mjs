@@ -75,7 +75,7 @@ test('backend retries concurrent saves against fresh state without repeating the
  let revision=1,p={...player},commits=0,reads=0;
  const rpc=async(name,args)=>{
   if(name==='transfer_portal_toolkit_candidates')return ['1'];
-  if(name==='transfer_portal_state_page')return {revision,role:'admin',adminEmail:'admin@example.test',records:[{kind:'players',key:'1',value:p}]};
+  if(name==='transfer_portal_desk_state')return {revision,role:'admin',adminEmail:'admin@example.test',state:{players:{1:p}}};
   if(name==='transfer_portal_profile_state')return {revision,role:'admin'};
   if(name==='transfer_portal_receipt')return null;
   if(name==='transfer_portal_commit'){

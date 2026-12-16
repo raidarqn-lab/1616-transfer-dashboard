@@ -613,6 +613,31 @@ function authorizedReceipt(receipt,state,identity,role){
  }
  return receipt;
 }
+// Desk reads stay separate from writes. Mutations never use a projected contact.
+function useDeskState(request) {
+ if (request.action==='live.load') return request.deferContacts===true;
+ if (['inbox.load','applicants.toolkit.check','messages.save'].includes(request.action)) return true;
+ return request.action==='live.save' && Array.isArray(request.changes) && request.changes.length<=100 &&
+   request.changes.every(c=>c?.kind==='players' ||
+     (c?.kind==='shared' && c.key==='transferOrganization' && c.value?.groupsOnly===true));
+}
+async function deskPage(request,email,rpc){
+ assert(Number.isSafeInteger(request.revision)&&request.revision>=0,'Invalid contact revision.');
+ const cursor=request.cursor??'';
+ assert(typeof cursor==='string'&&cursor.length<=200,'Invalid contact cursor.');
+ const page=await rpc('transfer_portal_contact_page',{actor_email:email,cursor_key:cursor,expected_revision:request.revision});
+ if(page.retry)return {retry:true};
+ assert(page.revision===request.revision&&['admin','lead','support'].includes(page.role)&&Array.isArray(page.records),'Unexpected directory response.');
+ const players=[];
+ for(const {key,value,rev,alias} of page.records){
+  assert(value?.general===true&&String(value.id)===key,'Unexpected directory record.');
+  if(value.deleted&&page.role!=='admin')continue;
+  const bucket=String(value.id%100).padStart(2,'0');
+  const player=enrichName({...value,_rev:rev},alias?{[bucket]:{data:{[key]:alias}}}:{});
+  players.push({...visibleApplication(player,page.role),history:(player.history||[]).map(h=>h.pingId?{...h,text:'Team ping · open the message to read it'}:h)});
+ }
+ return {players,revision:page.revision,role:page.role,next:page.next};
+}
 async function pagedState(email,rpc){
  const state=Object.fromEntries(KINDS.map(k=>[k,{}]));let first,afterKind=null,afterKey=null;
  for(let page=0;page<1000;page++){
@@ -628,6 +653,7 @@ async function pagedState(email,rpc){
 }
 async function portalRequest(r,identity,rpc,{fetcher,toolkitReader}={}){
  assert(identity?.email,'Please sign in again.');
+ if(r.action==='live.contacts')return deskPage(r,identity.email,rpc);
  const candidateToolkitIds=r.action==='applicants.toolkit.check'?await rpc('transfer_portal_toolkit_candidates',{actor_email:identity.email}):null;
  if(candidateToolkitIds?.length===0)return {checked:0};
  const toolkitReads=new Map();
@@ -638,10 +664,11 @@ async function portalRequest(r,identity,rpc,{fetcher,toolkitReader}={}){
  const refreshOnly=r.action==='live.load'&&Number.isSafeInteger(r.sinceRevision)&&r.sinceRevision>=0;
  const playerKeys=playersOnly?r.changes.map(c=>String(c.key)):[];
  for(let attempt=0;attempt<3;attempt++){
-  const loaded=!profileOnly&&r.action!=='connection.check'&&r.action!=='questions.load'&&!playersOnly&&!refreshOnly?await pagedState(identity.email,rpc):await rpc(r.action==='questions.load'?'transfer_portal_question_read_state':(profileOnly||r.action==='connection.check')?'transfer_portal_profile_state':playersOnly?'transfer_portal_player_save_state':refreshOnly?'transfer_portal_refresh_state':'transfer_portal_state',{actor_email:identity.email,...(playersOnly?{player_keys:playerKeys}:{}),...(refreshOnly?{since_revision:r.sinceRevision}:{})});if(!loaded)continue;const state=hydrate(loaded),role=loaded.role;
+  const loaded=useDeskState(r)?await rpc('transfer_portal_desk_state',{actor_email:identity.email,extra_keys:r.action==='live.save'?r.changes.filter(c=>c.kind==='players').map(c=>String(c.key)):[]}):!profileOnly&&r.action!=='connection.check'&&r.action!=='questions.load'&&!playersOnly&&!refreshOnly?await pagedState(identity.email,rpc):await rpc(r.action==='questions.load'?'transfer_portal_question_read_state':(profileOnly||r.action==='connection.check')?'transfer_portal_profile_state':playersOnly?'transfer_portal_player_save_state':refreshOnly?'transfer_portal_refresh_state':'transfer_portal_state',{actor_email:identity.email,...(playersOnly?{player_keys:playerKeys}:{}),...(refreshOnly?{since_revision:r.sinceRevision}:{})});if(!loaded)continue;const state=hydrate(loaded),role=loaded.role;
   if(r.action==='connection.check')return {email:identity.email,role,connected:true};
   if(r.action==='live.load'){
-   const result=snapshotFor(state,identity,role,r.sinceRevision);
+   const result=snapshotFor(state,identity,role,r.deferContacts===true?undefined:r.sinceRevision);
+   if(r.deferContacts===true)result.contactsDeferred=true;
    result.questions=questionsFor(await rpc('transfer_portal_questions',{actor_email:identity.email}),state,identity.email);return result;
   }
   if(r.action==='inbox.load')return {pings:values(state.pings).filter(m=>(role==='admin'||m.from===identity.email||m.to===identity.email)&&state.players[m.playerId]?.deleted!==true&&canReadPing(m,identity.email,role))};

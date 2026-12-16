@@ -1,10 +1,11 @@
+import {playerAltBadge} from '../player-alt.mjs';
 import {allianceTag} from '../alliance-names.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const html=readFileSync(new URL('../live.html',import.meta.url),'utf8');
-const context=vm.createContext({allianceTag,esc:value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')});
+const context=vm.createContext({allianceTag,playerAltBadge,esc:value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')});
 vm.runInContext(html.slice(html.indexOf('function matchesApplicantStatus('),html.indexOf('function closeOverviewSeatRosters(')),context);
 const count=(records,status)=>JSON.parse(JSON.stringify(context.overviewSeatStatusCounts(records,status)));
 test('approved overview includes accepted applicants with confirmed colours only',()=>{
