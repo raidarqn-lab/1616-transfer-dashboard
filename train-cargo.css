@@ -195,3 +195,108 @@ body.hub-page .tr-history .tr-table button:hover{text-decoration:underline}
  body.hub-page .tr-history .tr-switch button{flex:1}
  .tr-history .tr-symbol{height:62px}
 }
+
+/* Passenger passport. Keep the modal inside the train theme and the report
+   under it intact, including scroll position, selected car and filter state. */
+body.hub-page dialog.train-passport{
+ --pad:22px;position:fixed;inset:0;margin:0 0 0 auto;width:min(500px,100%);height:100dvh;
+ max-width:none;max-height:none;min-width:0;overflow:hidden;padding:0;border:0;border-radius:0;
+ background:var(--portal-surface);color:var(--th-ink);font:14px/1.4 'Source Sans 3',system-ui,sans-serif;
+ box-shadow:0 0 42px color-mix(in srgb,var(--portal-shadow) 24%,transparent);text-align:start;
+}
+body.hub-page dialog.train-passport[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);animation:pass-in .2s ease-out}
+dialog.train-passport::backdrop{background:var(--portal-backdrop);backdrop-filter:blur(2px)}
+@keyframes pass-in{from{transform:translateX(100%)}}
+@keyframes pass-up{from{transform:translateY(100%)}}
+body.hub-page dialog.train-passport button{
+ font:650 14px/1.25 'Source Sans 3',system-ui,sans-serif;min-width:0;width:auto;height:auto;min-height:0;
+ margin:0;padding:0;border:none;box-shadow:none;background:transparent;color:inherit;cursor:pointer;
+ white-space:normal;letter-spacing:normal;text-transform:none;overflow-wrap:anywhere
+}
+.train-passport .pass-identity{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;
+ padding:22px var(--pad);padding-top:max(22px,env(safe-area-inset-top));background:var(--portal-primary);
+ color:var(--portal-on-primary);border-bottom:4px double var(--portal-surface)}
+.train-passport .pass-type{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.train-passport .pass-photo{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;
+ border:2px solid var(--portal-on-primary);overflow:hidden;background:var(--portal-warning-surface);
+ color:var(--portal-warning);font:700 29px Georgia,serif}
+.train-passport .pass-photo img{width:100%;height:100%;object-fit:cover;min-height:0}
+body.hub-page dialog.train-passport .pass-title h2{color:inherit!important;font:700 24px/1.12 Georgia,serif!important;margin:3px 0 6px;padding:0;border:none;overflow-wrap:anywhere}
+.train-passport .pass-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;font-size:13px}
+.train-passport .pass-meta bdi:first-child{border-inline-end:1px solid currentColor;padding-inline-end:10px;margin-inline-end:6px}
+body.hub-page dialog.train-passport .pass-close{align-self:start;border:1px solid currentColor;border-radius:50%;height:36px;width:36px;font:400 24px/1 system-ui;color:inherit}
+.train-passport .pass-scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:18px var(--pad) 22px;min-height:0;container:passenger / inline-size}
+.train-passport .pass-row,.train-passport .pass-footer,.train-passport .pass-ride{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.train-passport .pass-ticket{padding:13px 14px 10px;border-radius:13px;background:var(--portal-rail);border:1px solid var(--th-line);margin-bottom:17px}
+.train-passport .pass-row{flex-wrap:wrap}
+.train-passport .pass-ticket .pass-position{color:var(--th-teal);font-weight:750;font-size:15px}
+.train-passport .pass-date,.train-passport .pass-muted,.train-passport .pass-legend{font-size:12px;color:var(--th-muted)}
+.train-passport :is(.pass-loss,.pass-safe,.pass-other){display:inline-block;border-radius:6px;font:700 12px/1.25 system-ui,sans-serif;padding:4px 7px}
+.train-passport .pass-safe{color:var(--portal-success);background:var(--portal-success-surface)}
+.train-passport .pass-loss{color:var(--portal-danger);background:var(--portal-danger-surface)}
+.train-passport .pass-other{color:var(--portal-warning);background:var(--portal-warning-surface)}
+.train-passport .pass-ticket>.pass-row:nth-child(2){border-bottom:1px dashed var(--portal-control-border);padding-block:4px 10px;margin-bottom:10px}
+.train-passport .pass-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:5px 0 2px}
+body.hub-page dialog.train-passport .pass-slot{display:grid;justify-items:center;align-items:start;gap:2px;border-radius:6px}
+.train-passport .pass-slot .tp-icon{width:100%;max-width:62px}
+.train-passport .pass-slot :is(.pass-safe,.pass-loss){font-size:11px;padding:3px 1px;white-space:nowrap;background:transparent;font-variant-numeric:tabular-nums}
+.train-passport .pass-slot:is(:hover,[aria-pressed=true]) .tp-icon{outline:2px solid var(--th-teal);outline-offset:1px}
+.train-passport .pass-legend{display:block;text-align:center;white-space:pre-wrap;font-size:11px}
+.train-passport .pass-thief{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--portal-danger);margin-block:4px;overflow-wrap:anywhere}
+.train-passport .pass-thief img{width:28px;height:28px}
+.train-passport .pass-thief bdi{font-weight:700}
+.train-passport .pass-item{padding:9px;margin-block:6px;border-radius:6px;background:var(--portal-surface);color:var(--th-teal);font-weight:bold;font-size:13px}
+.train-passport .pass-numbers{display:flex;gap:4px;flex-wrap:wrap;align-items:baseline}
+.train-passport .pass-numbers span{color:var(--th-muted);margin-inline-start:6px;font-weight:500}
+body.hub-page dialog.train-passport h3{margin:18px 0 8px;border:none;padding:0;font:700 19px/1.24 Georgia,serif!important;color:var(--th-teal)!important}
+body.hub-page dialog.train-passport .pass-row h3{margin:0}
+body.hub-page dialog.train-passport .pass-row select{width:auto;max-width:100%;padding:6px 30px 6px 10px;font-size:14px;border:1px solid;border-radius:7px;min-height:36px}
+.train-passport .pass-body{margin-top:10px}
+.train-passport .pass-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--th-line);border:1px solid var(--th-line);border-radius:12px;overflow:hidden}
+.train-passport .pass-fact{display:grid;align-content:center;text-align:center;gap:2px;padding:8px 3px;background:var(--portal-surface);font-size:12px;color:var(--th-muted);overflow-wrap:anywhere}
+.train-passport .pass-fact strong{font-size:19px;color:var(--th-ink);line-height:1.22;font-variant-numeric:tabular-nums}
+.train-passport .pass-fact:nth-child(-n+3){background:var(--portal-selected)}
+.train-passport .pass-fact:nth-child(-n+3) strong{color:var(--th-teal);font-size:23px}
+.train-passport :is(.pass-badges,.pass-buddies){display:flex;flex-wrap:wrap;gap:6px}
+.train-passport .pass-badges{margin-top:10px}
+.train-passport :is(.pass-badge,.pass-pair){display:flex;gap:6px;align-items:center;overflow-wrap:anywhere;background:var(--portal-raised);border-radius:7px;padding:5px 8px;font-size:13px}
+.train-passport .pass-badge{color:var(--portal-warning);background:var(--portal-warning-surface);font-weight:700;border-radius:20px}
+.train-passport .pass-pair strong{color:var(--th-teal);white-space:nowrap}
+.train-passport .pass-rewards{margin-top:15px;border-block:1px solid var(--th-line);padding:11px 0}
+.train-passport .pass-rewards summary{color:var(--th-teal);font-weight:700;font-size:15px;cursor:pointer}
+.train-passport .pass-rewards .tc-reward{gap:5px}
+.train-passport .pass-rewards .tp-icon{width:36px}
+body.hub-page dialog.train-passport .tc-table{min-width:0}
+body.hub-page dialog.train-passport .tc-table :is(td,th){font-size:12px;padding:7px 4px;overflow-wrap:anywhere}
+body.hub-page dialog.train-passport .tc-table :first-child:is(td,th){width:auto}
+body.hub-page dialog.train-passport .tc-table :is(td,th):not(:first-child){white-space:nowrap;overflow-wrap:normal;letter-spacing:normal}
+body.hub-page dialog.train-passport .tc-table th{font-size:11px}
+.train-passport .pass-slot .tp-icon .tp-qty{display:none}
+body.hub-page dialog.train-passport .pass-ride{width:100%;text-align:start;padding:10px 5px;border-bottom:1px solid var(--th-line);border-radius:0}
+.train-passport .pass-ride-main,.train-passport .pass-ride-end{display:grid;gap:3px}
+.train-passport .pass-ride-end{margin-inline-start:auto;justify-items:end;text-align:end}
+.train-passport .pass-ride .pass-position{font-size:12px;color:var(--th-muted);font-weight:500}
+.train-passport .pass-ride .pass-arrow{color:var(--th-teal);font-size:21px}
+body.hub-page dialog.train-passport .pass-ride:is(:hover,[aria-current=true]){background:var(--portal-selected)}
+body.hub-page dialog.train-passport .pass-ride:disabled{cursor:default}
+.train-passport .pass-footer{padding:12px var(--pad) max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--th-line);background:var(--portal-rail)}
+body.hub-page dialog.train-passport .pass-footer button{flex:1 1 0;min-height:44px;padding:8px;border-radius:9px;color:var(--th-teal);border:1px solid currentColor}
+body.hub-page dialog.train-passport .pass-footer .pass-history{flex-grow:1.3;color:var(--portal-on-primary);background:var(--portal-primary);border-color:var(--portal-primary)}
+body.hub-page dialog.train-passport .pass-footer button:hover{box-shadow:inset 0 0 0 2px var(--portal-control-border)}
+@media(max-width:640px){
+ body.hub-page dialog.train-passport{--pad:14px;margin:auto 0 0;width:100%;height:92dvh;border-radius:20px 20px 0 0}
+ body.hub-page dialog.train-passport[open]{animation-name:pass-up}
+ .train-passport .pass-identity{padding-block:16px;gap:10px}
+ .train-passport .pass-photo{height:48px;width:48px}
+ body.hub-page dialog.train-passport .pass-title h2{font-size:20px!important}
+ .train-passport .pass-ticket{padding-inline:9px}
+ .train-passport .pass-strip{gap:4px}
+ .train-passport .pass-slot :is(.pass-safe,.pass-loss){font-size:10px}
+ .train-passport .pass-fact{font-size:11px}
+ body.hub-page dialog.train-passport .pass-footer button{font-size:13px}
+}
+@container passenger (max-width:390px){
+ .train-passport .pass-rewards .tc-reward{display:grid}
+ .train-passport .pass-slot :is(.pass-safe,.pass-loss){white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){body.hub-page dialog.train-passport[open]{animation:none}}

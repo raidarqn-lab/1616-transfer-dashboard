@@ -1,63 +1,15 @@
 import {platform,rewardTile} from './train-platform.mjs?v=items-1';
-// The completed report has six stacks per car. Preserve duplicates in all
-// train layouts. Only the totals table combines stacks, and only by item ID.
 import {rewards} from './train-rewards.mjs?v=items-1';
+import {seat,selectTrips,summarizeCargo,people} from './train-journeys.mjs?v=1';
+import {openPassport} from './train-passport.mjs?v=1';
+export {seat,selectTrips,summarizeCargo};
 export const items=Object.fromEntries(Object.entries(rewards).map(([id,item])=>[id,item.name]));
-
-export function seat(t, uid) {
-  if (uid === t.ownerUid) return {role:'conductor',car:0};
-  if (uid && uid === t.vipUid) return {role:'vip',car:null};
-  const rider = t.riders.find(p => p.uid === uid);
-  return rider ? {role:'passenger',car:rider.carriage} : null;
-}
-
-export function selectTrips(trips,{from,through,player,role,fare,outcome,includeMissing=false}) {
-  return trips.filter(t => {
-    if ((!t.cargo && (!includeMissing || fare || outcome)) || from && t.date < from || through && t.date > through) return false;
-    if (fare && t.cargo.paid !== (fare==='paid')) return false;
-    if (outcome && !!t.cargo.robberies !== (outcome==='robbed')) return false;
-    const place = player && seat(t,player);
-    return !player || !!place && (!role || place.role===role);
-  });
-}
-
-export function summarizeCargo(trips,player) {
-  const items = new Map(), days = new Set();
-  const counts = {conductor:0,vip:0,passenger:0,robbed:0,paid:0,losses:0,cars:0};
-  for (const t of trips) {
-    const place = player && seat(t,player);
-    if (player && !place) continue;
-    days.add(t.date);
-    if (place) counts[place.role]++;
-    else {
-      counts.conductor++;
-      if (t.vipUid) counts.vip++;
-      counts.passenger+=t.riders.length;
-    }
-    if (t.cargo.robberies) counts.robbed++;
-    if (t.cargo.paid) counts.paid++;
-    t.cargo.cars.forEach((slots,i)=>{
-      if (place && !(place.role==='vip' ? t.cargo.vipCars?.includes(i) : place.car===i)) return;
-      counts.cars++;
-      if (slots.some(s=>s[2])) counts.losses++;
-      for (const [id,n,lost,kept] of slots) {
-        const row=items.get(id) || [id,0,0,0];
-        row[1]+=n; row[2]+=lost; row[3]+=kept;
-        items.set(id,row);
-      }
-    });
-  }
-  return {...counts,days:days.size,rows:[...items.values()]};
-}
 
 const label = id => items[id] || '#'+id;
 const num = n => n.toLocaleString();
 const carName = i => i ? 'Carriage '+i : 'Engine';
 const fareName = t => t.cargo.paid ? 'Paid' : 'Free';
 const tripLabel = t => [t.date,t.time,fareName(t),t.ownerName || t.conductor].join(' · ');
-const people = t => [{uid:t.ownerUid,key:t.ownerKey,name:t.ownerName || t.conductor},
-  ...(t.vipUid ? [{uid:t.vipUid,key:t.vipKey,name:t.vip}] : []),...t.riders];
-
 export const visualModes=new Map([
   ['pocket','Pocket manifest'],
   ['overhead','Overhead'],
@@ -186,6 +138,9 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
       e('p',uid?'Includes recorded VIP carriages. Totals describe carriage contents.':
         'Carriage totals across recorded trains. Individual payouts are separate.','th-ride-note'));
     if (!rows.length) return;
+    content.append(rewardTable(rows));
+  }
+  function rewardTable(rows){
     const table=e('table',null,'tc-table'), head=table.createTHead().insertRow();
     for (const text of ['Reward','Original','Robbed','Retained']) head.append(e('th',text));
     const body=table.createTBody();
@@ -203,7 +158,7 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     }
     const wrap=e('div',null,'tc-scroll');
     wrap.append(table);
-    content.append(wrap);
+    return wrap;
   }
   let sortBy=0, direction=-1, gridScroll=0;
   function grid(){
@@ -262,7 +217,27 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     const t=selected[train.selectedIndex];
     newer.disabled=train.selectedIndex===0;
     older.disabled=train.selectedIndex===selected.length-1;
-    const view=platform(t,{e,button,link,label,carName,people,edition:edition.value,initial:car,select:i=>{car=i;},player:player.value});
+    const passport=p=>{
+      const name=button(p.name,()=>openPassport({
+        root,trips,person:p,trip:t,e,button,openPlayer,profile:history.profile,today:history.today,
+        edition:edition.value,rewardTable,carName,label,
+        visit:target=>{
+          if(!selected.includes(target)){
+            role.value=fare.value=outcome.value=start=end='';
+            for(const d of dates)d.value='';
+          }
+          player.value=p.uid;
+          filter(target.id);
+          const focused=content.querySelector('.tp-match button');
+          focused?.focus({preventScroll:true});
+          focused?.scrollIntoView({block:'center',inline:'nearest'});
+        }
+      }),'th-player-link');
+      name.translate=false;
+      name.setAttribute('aria-haspopup','dialog');
+      return name;
+    };
+    const view=platform(t,{e,button,link:passport,label,carName,people,edition:edition.value,initial:car,select:i=>{car=i;},player:player.value});
     content.append(view.draw(mode));
   }
   if(history)return (next,id)=>{
