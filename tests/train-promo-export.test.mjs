@@ -1,6 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildTrainPromo} from '../train-promo-export.mjs';
+import {goldLineDays,roleText} from '../train-gold-line.mjs';
+
+test('Gold Line defaults to one shared legend covering every individual poster language',()=>{
+ const promo=buildTrainPromo({week:'2026-12-14',published:{rows:[]}});
+ assert.equal(promo.language,'shared');
+ assert.deepEqual(Object.keys(roleText).sort(),Object.keys(posterLanguages).filter(k=>k!=='shared').sort());
+ for(const pair of Object.values(roleText)){
+  assert.equal(pair.length,2);assert.ok(pair.every(label=>label.trim()));
+ }
+});
+
+test('published gifts and VIPs travel together on swaps, including an open conductor seat',()=>{
+ const promo=buildTrainPromo({week:'2026-12-28',players:[{key:'v',name:'Current VIP'},{key:'g',name:'Recipient'}],
+  published:{rows:[
+   {day:0,slot:1,departureIndex:13,playerKey:'c',name:'Donor',giftPlayerKey:'g',giftName:'Old',vipPlayerKey:'v',vipName:'Former',reason:'Notes'},
+   {day:6,slot:2,departureIndex:0,vipPlayerKey:'other',vipName:'Guest'},
+   {day:1,slot:1,trainType:'purchased',vipPlayerKey:'v'},
+   {day:1,slot:2,vipName:'Stale'}
+  ]},draft:{rows:[{day:0,slot:1,vipPlayerKey:'private',vipName:'Private'}]}});
+ const days=goldLineDays(promo);
+ assert.equal(days[6].date,'2027-01-03');
+ assert.deepEqual(days[6].row[1],{conductor:'Recipient',vip:'Current VIP',slot:0});
+ assert.deepEqual(days[0].row[0],{conductor:null,vip:'Guest',slot:1});
+ assert.deepEqual(days[1].row.map(r=>r.vip),[null,null]);
+ assert.doesNotMatch(JSON.stringify(days),/Donor|Notes|Private|Stale/);
+ assert.equal(goldLineDays({...promo,departures:Array(14).fill(0)})[0].row[0].conductor,'Recipient');
+});
 
 test('promo contains both published train conductors, without private operational details',()=>{
  const input={week:'2026-12-07',players:[{key:'one',name:'Current name'}],published:{rows:[

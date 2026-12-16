@@ -222,7 +222,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   const viewAction=button(editing?'Back to schedule':'Edit train conductors',()=>{if(editing&&dirty){announce('Save or discard your edits before leaving the planner.',true);return;}editing=!editing;paint();},'train-edit-toggle');
   const viewActions=e('div',null,'train-view-actions'),promo=button('Export week image',async()=>{
    if(promo.disabled)return;promo.disabled=true;promo.setAttribute('aria-busy','true');
-   try{const {openTrainPromo}=await import('./train-promo-export.mjs?v=gifts-1');await openTrainPromo({week,published:data.published,players:data.players},{language:window.NovaHubI18n?.language||'en',opener:promo});}
+   try{const {openTrainPromo}=await import('./train-promo-export.mjs?v=gold-line-1');await openTrainPromo({week,published:data.published,players:data.players},{opener:promo});}
    catch(error){announce(error.message,true);}finally{promo.disabled=!data.published;promo.removeAttribute('aria-busy');}
   },'train-export-week');promo.disabled=!data.published;promo.title=data.published?'Preview both published trains as a PNG.':'Publish this week’s schedule before exporting.';
   const times=button('Edit departure times',()=>{
