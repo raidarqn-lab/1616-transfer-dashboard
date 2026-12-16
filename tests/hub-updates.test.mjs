@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {releases} from '../hub-release-notes.mjs';
+import {releases,upcomingReleases} from '../hub-release-notes.mjs';
 import {createUpdatePager,publishedUpdates} from '../hub-versions.mjs';
 
 const build={
@@ -33,8 +33,8 @@ test('attribution uses the original GitHub actor, never a retry account or Git a
 
 test('logs unreviewed pushes without copying personal text or unknown handles',()=>{
  const [entry]=publishedUpdates([{...build,run_number:99999,actor:{id:100,login:'PRIVATE'},head_commit:{message:'Fix train for PRIVATE <private@example.com> (#77777)'}}]);
- assert.equal(entry.title,'Train');
- assert.equal(entry.summary,'Fixed an issue with train scheduling.');
+ assert.match(entry.summary,/pending review/);
+ assert.doesNotMatch(entry.summary,/train scheduling/i);
  assert.equal(entry.account,'GitHub #100');
  assert.doesNotMatch(JSON.stringify(entry),/PRIVATE|example.com/);
  assert.equal(publishedUpdates([{...build,actor:null}])[0].account,null);
@@ -43,7 +43,7 @@ test('logs unreviewed pushes without copying personal text or unknown handles',(
 
 test('every historical release has a self-contained description independent of Git metadata',()=>{
  const skipped=new Set([5,80,168,210,211,220,377,436,485,487]);
- for(let version=1;version<=694;version++){
+ for(let version=1;version<=748;version++){
   if(skipped.has(version))continue;
   assert.ok(releases[version], 'Missing summary for v'+version);
   const [row]=publishedUpdates([{...build,run_number:version,head_commit:null}]);
@@ -53,10 +53,25 @@ test('every historical release has a self-contained description independent of G
  }
 });
 
-test('new releases with no recognized subject still have safe copy',()=>{
- const [row]=publishedUpdates([{...build,run_number:99999}]);
- assert.match(row.summary,/pending review/);
- assert.doesNotMatch(JSON.stringify(row),/PRIVATE|example.com/);
+test('recent train changes identify the affected feature even without commit text',()=>{
+ for(const [version,detail] of [[747,/PNG/],[745,/VIP column/],[742,/carriage/],[738,/Tabular/],[700,/Hold warning/]]){
+  const [row]=publishedUpdates([{...build,run_number:version,head_commit:null}]);
+  assert.match(row.summary,detail);
+ }
+});
+
+test('a reviewed title can ship before the Pages run number is known',()=>{
+ const note=(message,run_number=99999)=>publishedUpdates([{...build,run_number,head_commit:{message}}])[0];
+ for(const [subject,copy] of upcomingReleases){
+  for(const message of [subject,subject+' (#123)\n\nPRIVATE']){
+   const row=note(message);
+   assert.deepEqual([row.title,row.summary],copy);
+   assert.doesNotMatch(JSON.stringify(row),/PRIVATE|example.com/);
+  }
+  assert.match(note(subject+' PRIVATE').summary,/pending review/);
+  assert.equal(note(subject,747).summary,releases[747][1]);
+ }
+ assert.match(note('constructor').summary,/pending review/);
 });
 
 function batch(first, length) {
