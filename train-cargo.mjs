@@ -1,7 +1,7 @@
-import {platform,rewardTile} from './train-platform.mjs?v=items-1';
+import {platform,rewardTile} from './train-platform.mjs?v=options-1';
 import {rewards} from './train-rewards.mjs?v=items-1';
 import {seat,selectTrips,summarizeCargo,people} from './train-journeys.mjs?v=1';
-import {openPassport} from './train-passport.mjs?v=1';
+import {openPassport} from './train-passport.mjs?v=options-1';
 export {seat,selectTrips,summarizeCargo};
 export const items=Object.fromEntries(Object.entries(rewards).map(([id,item])=>[id,item.name]));
 
@@ -25,7 +25,7 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
   const fare=choice('Train',[['','All trains'],['free','Free'],['paid','Paid']]);
   const outcome=choice('Outcome',[['','All outcomes'],['safe','Safe arrivals'],['robbed','Robbed']]);
   const filters=e('div',null,'ts-controls tc-filters');
-  const tabs=e('div',null,'th-type-tabs'), content=e('div',null,'tc-content');
+  const content=e('div',null,'tc-content');
   const picker=e('div',null,'tc-trip'), train=choice('Departure',[]);
   const clear=button('Clear Filters',()=>{
     player.value=role.value=fare.value=outcome.value='';
@@ -33,7 +33,7 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     filter();
   },'th-reset');
   filters.append(field('Player',player),field('Role',role),field('Train',fare),field('Outcome',outcome),clear);
-  const params=new URLSearchParams(location.search);
+  const params=new URLSearchParams(history?.practice?'':location.search);
   if(history&&params.get('outcome')==='robbed')outcome.value='robbed';
   let mode=history?.mode || 'totals', car=0, selected=[], start='', end='';
   const dates=[];
@@ -45,11 +45,6 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
       filters.insertBefore(field(title,date),clear);
       date.onchange=()=>{[start,end]=dates.map(x=>x.value);filter();};
     }
-    for (const [key,title] of visualModes) {
-      const b=button(title,()=>{mode=key;history.change(key);draw();});
-      b.dataset.view=key;
-      tabs.append(b);
-    }
   }
   const edition=choice('Artwork',[['game','In-game'],['train','Train · Full colour'],['classic','1616 Classic'],['original','Portal original']]);
   const artField=field('Artwork',edition);
@@ -60,7 +55,7 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
   newer.setAttribute('aria-label','Newer train');
   older.setAttribute('aria-label','Older train');
   picker.append(newer,train,older);
-  root.append(filters,tabs,picker,content);
+  root.append(filters,picker,content);
   function move(step) {
     train.selectedIndex+=step;
     pickCar();
@@ -96,7 +91,6 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
       const summary=e('summary','#'+id);
       summary.title='Game catalog';
       const effect=e('small',rewards[id].detail);
-      effect.translate=false;
       details.append(summary,effect);
       wrap.append(details);
     } else wrap.append(e('small','#'+id));
@@ -203,11 +197,9 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     gridScroll=0;
   }
   function draw() {
-    tabs.hidden=mode==='grid'||mode==='totals';
     artField.hidden=mode==='grid';
-    for (const b of tabs.children) b.setAttribute('aria-pressed',String(mode===b.dataset.view));
     content.replaceChildren();
-    picker.hidden=tabs.hidden||!selected.length;
+    picker.hidden=!visualModes.has(mode)||!selected.length;
     if (!selected.length) {
       content.append(e('p','No cargo reports match these filters.'));
       return;
@@ -241,6 +233,11 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     content.append(view.draw(mode));
   }
   if(history)return (next,id)=>{
+    // Layout switches keep the selected departure, carriage and filters.
+    if(selected.length&&id==null&&visualModes.has(mode)&&visualModes.has(next)){
+      if(mode!==next){mode=next;draw();}
+      return;
+    }
     if(id!=null&&!selected.some(trip=>trip.id===id)){
       player.value=role.value=fare.value=outcome.value=start=end='';
       for(const d of dates)d.value='';

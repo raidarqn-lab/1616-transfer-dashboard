@@ -18374,5 +18374,269 @@
   ],
   "Recent journeys": [
     "train-passport.mjs"
+  ],
+  "Visual options": [
+    "train-review.mjs"
+  ],
+  "In Schedule, choose the week and Edit departure times. Tap Sage, then tap Ivy or drag Sage onto Ivy. Try Undo.": [
+    "train-tour.mjs"
+  ],
+  "Select Publish. Check times, conductors and VIPs. Confirm with Publish this week to update the member Passport.": [
+    "train-tour.mjs"
+  ],
+  "Choose Trains → Rules in the sidebar or Rules beside the title. Open Scheduler controls & leadership notes for eligibility and attendance.": [
+    "train-tour.mjs"
+  ],
+  "Use Stats to compare recorded rides, assignments and train rewards by period.": [
+    "train-tour.mjs"
+  ],
+  "Open Trains → History. Choose Tabular for comparisons or Visual for one train.": [
+    "train-tour.mjs"
+  ],
+  "Sort departures or compare reward totals. Choose Assignments & rides for attendance.": [
+    "train-tour.mjs"
+  ],
+  "Select Alliance Rotation Train above the search box. Expand an entry to see its details.": [
+    "train-tour.mjs"
+  ],
+  "Filter by player, date or outcome. Select View train on a departure to see its carriages.": [
+    "train-tour.mjs"
+  ],
+  "Pocket manifest lists riders beside each carriage. Under Visual options, choose Overhead for a horizontal train.": [
+    "train-tour.mjs"
+  ],
+  "Select a carriage to inspect its cargo. Switch to MD Heist to spot stolen items.": [
+    "train-tour.mjs"
+  ],
+  "The robber marks stolen cargo. Select an item to check losses and the robber when known.": [
+    "train-tour.mjs"
+  ],
+  "Tap Ivy to see rides, travel buddies and carriage rewards. Close the passport to return to this train.": [
+    "train-tour.mjs"
+  ],
+  "Publish": [
+    "train-dashboard.js"
+  ],
+  "Publish this week updates the member Passport. Empty seats appear as “To be announced.”": [
+    "train-dashboard.js"
+  ],
+  "Save draft keeps edits private. Publish updates the member Passport after review.": [
+    "train-dashboard.js"
+  ],
+  "Published to the member Passport.": [
+    "train-dashboard.js"
+  ],
+  "5m Research Speed-up": [
+    "train-rewards.mjs"
+  ],
+  "100 Diamonds": [
+    "train-rewards.mjs"
+  ],
+  "Hero Recruitment Ticket": [
+    "train-rewards.mjs"
+  ],
+  "Resource Chest": [
+    "train-rewards.mjs"
+  ],
+  "Gear Chest (SR)": [
+    "train-rewards.mjs"
+  ],
+  "Upgrade Ore": [
+    "train-rewards.mjs"
+  ],
+  "Skill Medal": [
+    "train-rewards.mjs"
+  ],
+  "Dielectric Ceramic": [
+    "train-rewards.mjs"
+  ],
+  "Drone Parts": [
+    "train-rewards.mjs"
+  ],
+  "Battle Data 10K": [
+    "train-rewards.mjs"
+  ],
+  "Hero EXP Chest (SR)": [
+    "train-rewards.mjs"
+  ],
+  "Iron Chest (SR)": [
+    "train-rewards.mjs"
+  ],
+  "Food Chest (SR)": [
+    "train-rewards.mjs"
+  ],
+  "Coin Chest (SR)": [
+    "train-rewards.mjs"
+  ],
+  "5-min Speed-up Chest": [
+    "train-rewards.mjs"
+  ],
+  "Resource Choice Chest (UR)": [
+    "train-rewards.mjs"
+  ],
+  "Skill Medal & Overlord Skill Badge Choice Chest": [
+    "train-rewards.mjs"
+  ],
+  "Hero Shard and Exclusive Weapon Choice Chest": [
+    "train-rewards.mjs"
+  ],
+  "2,500 Alliance Contribution Points": [
+    "train-rewards.mjs"
+  ],
+  "Lv.3 Drone Component Chest": [
+    "train-rewards.mjs"
+  ],
+  "Decoration Chest": [
+    "train-rewards.mjs"
+  ],
+  "Universal Decor Component": [
+    "train-rewards.mjs"
+  ],
+  "UR Hero Universal Shard": [
+    "train-rewards.mjs"
+  ],
+  "Carriage ⟦0⟧": [
+    "train-cargo.mjs"
+  ],
+  "Research": [
+    "train-rewards.mjs"
+  ],
+  "Supplies": [
+    "train-rewards.mjs"
+  ],
+  "Gear SR": [
+    "train-rewards.mjs"
+  ],
+  "Gear SSR": [
+    "train-rewards.mjs"
+  ],
+  "Medal": [
+    "train-rewards.mjs"
+  ],
+  "UR box": [
+    "train-rewards.mjs"
+  ],
+  "Medal box": [
+    "train-rewards.mjs"
+  ],
+  "Shard box": [
+    "train-rewards.mjs"
+  ],
+  "Decor box": [
+    "train-rewards.mjs"
+  ],
+  "Decor part": [
+    "train-rewards.mjs"
+  ],
+  "UR shard": [
+    "train-rewards.mjs"
+  ],
+  "SSR Gear Chest": [
+    "train-rewards.mjs"
+  ],
+  "Iron Chest (SSR)": [
+    "train-rewards.mjs"
+  ],
+  "Food Chest (SSR)": [
+    "train-rewards.mjs"
+  ],
+  "Coin Chest (SSR)": [
+    "train-rewards.mjs"
+  ],
+  "Coin Chest (UR)": [
+    "train-rewards.mjs"
+  ],
+  "Hero EXP Chest (SSR)": [
+    "train-rewards.mjs"
+  ],
+  "Cuts five minutes from research time only.": [
+    "train-rewards.mjs"
+  ],
+  "Each pack gives 100 diamonds.": [
+    "train-rewards.mjs"
+  ],
+  "One ticket for Hero Recruitment.": [
+    "train-rewards.mjs"
+  ],
+  "Choose 10K food, 10K iron or 6K coins.": [
+    "train-rewards.mjs"
+  ],
+  "Contains one random piece of SR gear.": [
+    "train-rewards.mjs"
+  ],
+  "Used to upgrade gear levels.": [
+    "train-rewards.mjs"
+  ],
+  "Used to upgrade hero skills.": [
+    "train-rewards.mjs"
+  ],
+  "Used to craft UR gear.": [
+    "train-rewards.mjs"
+  ],
+  "Used to upgrade drone hardware.": [
+    "train-rewards.mjs"
+  ],
+  "Gives 10,000 Drone Battle Data.": [
+    "train-rewards.mjs"
+  ],
+  "SR chest. Hero EXP scales with base level.": [
+    "train-rewards.mjs"
+  ],
+  "Iron scales with base level.": [
+    "train-rewards.mjs"
+  ],
+  "Food scales with base level.": [
+    "train-rewards.mjs"
+  ],
+  "Coins scale with base level.": [
+    "train-rewards.mjs"
+  ],
+  "One random five-minute speed-up for general use, construction, research, training or healing.": [
+    "train-rewards.mjs"
+  ],
+  "Choose one UR iron, food or coin chest.": [
+    "train-rewards.mjs"
+  ],
+  "Choose 100 Skill Medals or 100 Overlord Skill Badges.": [
+    "train-rewards.mjs"
+  ],
+  "Choose one UR Hero Universal Shard or one Universal Exclusive Weapon Shard.": [
+    "train-rewards.mjs"
+  ],
+  "Each pack gives 2,500 Alliance Contribution Points.": [
+    "train-rewards.mjs"
+  ],
+  "Contains one random level 3 drone component.": [
+    "train-rewards.mjs"
+  ],
+  "One random decoration from the seven in this chest, including Gold Tank, Bell Tower and Ferris Wheel.": [
+    "train-rewards.mjs"
+  ],
+  "Used to upgrade most decorations.": [
+    "train-rewards.mjs"
+  ],
+  "A single shard for advancing a UR hero.": [
+    "train-rewards.mjs"
+  ],
+  "Highest safe arrival rate among rides with known outcomes.": [
+    "train-passport.mjs"
+  ],
+  "Most rides with a loss in your carriage or a confirmed VIP pick. Each ride counts once.": [
+    "train-passport.mjs"
+  ],
+  "Most recorded rides across all roles.": [
+    "train-passport.mjs"
+  ],
+  "Most recorded rides as VIP.": [
+    "train-passport.mjs"
+  ],
+  "Based on the selected period. Ties share the badge.": [
+    "train-passport.mjs"
+  ],
+  "SSR chest. Hero EXP scales with base level.": [
+    "train-rewards.mjs"
+  ],
+  "Contains one random piece of SSR gear.": [
+    "train-rewards.mjs"
   ]
 }

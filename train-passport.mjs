@@ -1,9 +1,14 @@
 import {travelRecord,journey} from './train-journeys.mjs?v=1';
-import {rewardTile,haulLocations} from './train-platform.mjs?v=items-1';
+import {rewardTile,haulLocations} from './train-platform.mjs?v=options-1';
 import {rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=profile-flags-1';
 
 const roles={conductor:'Conductor',vip:'VIP',passenger:'Passenger'};
-const marks={'Lucky Traveller':'🍀','Robber Magnet':'🧲','Frequent Traveller':'🎟️','VIP Regular':'👑'};
+export const badgeInfo={
+ 'Lucky Traveller':['🍀','Highest safe arrival rate among rides with known outcomes.',r=>r.safeRate+' ('+r.safe+' / '+r.known+')'],
+ 'Robber Magnet':['🧲','Most rides with a loss in your carriage or a confirmed VIP pick. Each ride counts once.',r=>r.hits],
+ 'Frequent Traveller':['🎟️','Most recorded rides across all roles.',r=>r.rides.length],
+ 'VIP Regular':['👑','Most recorded rides as VIP.',r=>r.vip]
+};
 const number=n=>n.toLocaleString();
 export function powerLabel(record){
  const raw=Number(record?.heroPowerRaw);
@@ -94,7 +99,7 @@ export function openPassport({root,person,trip,trips,e,button,openPlayer,profile
      for(const el of box.querySelectorAll('.pass-slot'))el.setAttribute('aria-pressed','false');
      slot.setAttribute('aria-pressed',String(!was));
      detail.hidden=was;
-     detail.replaceChildren(verbatim(label(id)+' · #'+id));
+     detail.replaceChildren(txt(label(id)+' · #'+id));
      const stats=div('numbers');
      for(const [key,n] of [['Original',count],['Robbed',lost],['Retained',kept]])stats.append(txt(key),' '+number(n));
      detail.append(stats);
@@ -177,11 +182,29 @@ export function openPassport({root,person,trip,trips,e,button,openPlayer,profile
    if(r.leaders.length){
     const badges=div('badges');
     for(const badge of r.leaders){
-     const mark=txt(marks[badge]);
+     const [symbol,reason,score]=badgeInfo[badge],mark=txt(symbol);
      mark.setAttribute('aria-hidden','true');
-     const tag=div('badge');
+     const tag=action(null,()=>toggle(!pinned),'badge'),hint=div('badge-help');
+     let pinned=false;
+     hint.id='pass-reason-'+badge.split(' ')[0].toLowerCase();
+     hint.append(e('strong',String(score(r))),' · ',txt(reason),' ',txt('Based on the selected period. Ties share the badge.'));
      tag.append(mark,txt(badge));
-     badges.append(tag);
+     tag.setAttribute('aria-controls',hint.id);
+     tag.setAttribute('aria-describedby',hint.id);
+     function toggle(open,lock=open){
+      hint.hidden=!open;
+      pinned=lock;
+      tag.setAttribute('aria-expanded',String(open));
+     }
+     toggle(false);
+     tag.onpointerenter=event=>{if(event.pointerType==='mouse'&&!pinned)toggle(true,false);};
+     tag.onpointerleave=()=>{if(!pinned&&!tag.matches(':focus-visible'))toggle(false);};
+     tag.onfocus=()=>{if(tag.matches(':focus-visible'))toggle(true,false);};
+     tag.onblur=()=>toggle(false);
+     tag.onkeydown=event=>{
+      if(event.key==='Escape'&&!hint.hidden){event.preventDefault();event.stopPropagation();toggle(false);}
+     };
+     badges.append(tag,hint);
     }
     body.append(badges);
    }

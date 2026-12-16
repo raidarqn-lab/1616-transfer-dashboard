@@ -1,6 +1,4 @@
 /* Rebuilt scheduling workspace: one column per train, with direct editing. */
-body.hub-page [data-section=trains] .train-workspace-heading{display:block;height:auto;min-height:0;padding:0 0 16px;background:transparent;color:var(--hub-text,#392c23);border-bottom:1px solid var(--hub-border,#cbbda5)}
-.train-workspace-heading h1{font-size:30px;margin:5px 0}.train-eyebrow{font-size:11px;letter-spacing:.12em;font-weight:700}.train-workspace-heading p{margin:6px 0}
 .train-week-controls,.train-schedule-actions,.train-workspace-tabs,.train-week-summary{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}
 .train-week-controls>strong{margin-left:auto}.train-save-state{padding:6px 10px;border-radius:5px;background:var(--portal-raised,#eee3cb);font-size:12px;font-weight:650}.train-save-state[data-state=published]{background:var(--portal-surface,#dcece1);color:var(--portal-text,#235047)}.train-save-state[data-state=dirty]{background:var(--portal-raised,#ffe9b8);color:var(--portal-warning,#6f410a)}
 body.hub-page [data-section=trains] :is(.train-week-controls,.train-schedule-actions,.train-workspace-tabs,.train-message-controls,.train-settings-form) :is(button,input,select){font:inherit;border:1px solid var(--hub-border,#b6a98d);border-radius:6px;padding:9px 12px;background:var(--hub-panel,#fff8e9);color:var(--hub-text,#392c23)}
@@ -22,7 +20,6 @@ body.hub-page [data-section=trains] .train-schedule-card :is(input,select,textar
 /* Keep the controls compact and legible within the shared Season 5 theme. */
 body.hub-page [data-section=trains]{--hub-field-font-size:14px;--hub-control-height:38px;max-width:1440px}
 body.hub-page [data-section=trains] .train-column-heading{color:var(--portal-text,#fff)!important;font:700 18px/1.4 'Source Sans 3',system-ui,sans-serif!important}
-body.hub-page [data-section=trains] .train-workspace-heading h1{font:700 28px/1.2 'Source Sans 3',system-ui,sans-serif;letter-spacing:-.5px;color:var(--portal-accent,#07565b)}
 .train-workspace-tabs{gap:4px}.train-workspace-tabs button{cursor:pointer}.train-workspace-tabs button:focus-visible{outline-offset:3px}
 .train-assignment-caption{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px}.train-assignment-caption>span{font-size:11px;color:var(--hub-muted);text-transform:capitalize}
 .train-assignment-caption>span[data-status=completed]{background:var(--portal-success-surface,#e0eee3);color:var(--portal-success,#235047);border-radius:20px;padding:4px 9px;font-weight:700}
@@ -50,12 +47,12 @@ body.hub-page [data-section=trains] .train-completion-action:disabled{background
 body.hub-page .train-publish-review{width:min(850px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:90vh;box-sizing:border-box;padding:24px;border:1px solid var(--portal-border,#b8a17b);border-radius:12px;background:var(--portal-surface,#fff8e8);color:var(--portal-text,#392c23);box-shadow:0 20px 80px color-mix(in srgb,var(--portal-shadow,black) 33%,transparent)}.train-publish-review::backdrop{background:var(--portal-backdrop,#10252db3)}.train-publish-review h2{margin-top:0}.train-review-table-wrap{overflow:auto}.train-publish-review .train-queue-table{min-width:460px}.train-publish-review td small{display:block;margin-top:5px;color:var(--portal-text,#6b5843)}.train-publish-review footer{display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:-24px;background:var(--portal-surface,#fff8e8);padding:18px 0 0;margin:0;min-height:0;height:auto;border:0}.train-publish-review footer button{padding:10px 15px;font:inherit;border:1px solid var(--portal-border,#b8a17b);border-radius:6px;cursor:pointer}.train-publish-review .train-primary{background:var(--portal-surface,#07565b)!important;color:var(--portal-text,white)!important}
 
 /* S5 Classic Fortune trade train: https://join1616.com/S5bg/ */
-body.hub-page [data-section=trains] .train-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 28px;border:1px solid var(--portal-border,#e3d3b4);border-radius:10px;background:var(--portal-surface,#fffaf0);color:var(--portal-text,#214b4c);overflow:hidden}
-body.hub-page [data-section=trains] .train-workspace-heading h1{font:700 32px/1.15 'Source Sans 3',system-ui,sans-serif!important;color:var(--portal-accent,#164e50)!important;letter-spacing:-.6px;margin:6px 0 8px}
-body.hub-page [data-section=trains] .train-workspace-heading p{color:var(--portal-text,#75664f)}.train-hero-copy{max-width:610px;min-width:0}.train-hero-description{font:400 14px/1.5 'Source Sans 3',system-ui,sans-serif;max-width:470px}.train-workspace-heading .train-eyebrow{font-size:10px;letter-spacing:.16em;color:var(--portal-muted,#95743e)!important}
-.train-hero-art{display:block;width:260px;height:auto;flex:0 1 260px;min-width:170px;object-fit:contain}
-.train-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-body.hub-page [data-section=trains] .train-hero-actions button{font:600 13px/1.4 'Source Sans 3',system-ui,sans-serif;padding:9px 13px;border-radius:6px;cursor:pointer;background:var(--portal-surface,#07565b);color:var(--portal-warning,#fffaf0);border:1px solid var(--portal-border,#07565b)}
+body.hub-page [data-section=trains] .train-workspace-heading{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:0;height:auto;padding:0 0 9px;border-bottom:1px solid var(--portal-border);background:transparent}
+body.hub-page [data-section=trains] .train-workspace-heading h1{font:700 23px/1.2 'Source Sans 3',system-ui,sans-serif!important;color:var(--portal-accent)!important;letter-spacing:-.4px;margin:0;flex:1 1 auto;overflow-wrap:anywhere}
+.train-workspace-heading select.train-section-picker{display:none!important}
+.train-hero-art{width:80px;height:40px;object-fit:contain}
+.train-hero-actions{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;max-width:100%}
+body.hub-page [data-section=trains] .train-hero-actions button{font:600 13px/1.4 'Source Sans 3',system-ui,sans-serif;padding:6px 10px;min-height:36px;height:auto;white-space:normal;overflow-wrap:anywhere;border-radius:6px;cursor:pointer;background:var(--portal-surface,#07565b);color:var(--portal-warning,#fffaf0);border:1px solid var(--portal-border,#07565b)}
 body.hub-page [data-section=trains] .train-hero-actions .train-today-link{background:transparent;color:var(--portal-text,#315d59);border-color:var(--portal-border,#bcc8b7)}
 body.hub-page [data-section=trains] .train-hero-actions button:hover{background:var(--portal-raised,#e5eee6);color:var(--portal-accent,#07565b)}
 
@@ -84,8 +81,8 @@ body.hub-page [data-section=trains] .train-completion-action{font-size:12px;min-
 .train-draft-notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--portal-surface,#f9ecd0);padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13px}
 .train-planner{padding:20px;border:1px solid var(--portal-border,#d8c6a0);border-radius:10px;background:var(--portal-surface,#f6edda)}.train-planner .train-strategy{margin:0 0 15px}.train-autofill-actions{display:flex;flex-wrap:wrap;gap:8px}.train-planner .train-help{margin:12px 0 0}.train-planner-state{font-size:12px;font-weight:650;margin-right:auto;color:var(--portal-text,#766442)}
 body.hub-page [data-section=trains] .train-autofill-actions button{font:600 12px/1.4 'Source Sans 3',system-ui,sans-serif;border:1px solid var(--portal-border,#c9b58b);border-radius:6px;background:var(--portal-surface,#fff9e9);color:var(--portal-text,#67522e);padding:9px 12px;cursor:pointer}.train-schedule-actions .train-primary{margin-left:0}
-@media(max-width:950px){.train-hero-art{flex-basis:190px;min-width:140px}.train-overview-item{padding:15px}.train-overview-item>strong{font-size:18px}.train-week-controls>strong{display:none}}
-@media(max-width:700px){body.hub-page [data-section=trains] .train-workspace-heading{padding:18px 20px;gap:10px}.train-hero-art{display:none}.train-hero-description{font-size:14px}.train-workspace-tabs{gap:0}body.hub-page [data-section=trains] .train-workspace-tabs button{font-size:12px;padding:10px 11px}.train-week-controls{gap:6px;padding-bottom:12px}.train-view-toolbar{margin-top:20px}.train-view-toolbar h2{font-size:21px!important}.train-view-toolbar p{font-size:12px}.train-overview{grid-template-columns:1fr 1fr}.train-overview-item>strong{font-size:17px}.train-overview-item>small{font-size:11px}body.hub-page [data-section=trains] .train-column-heading{display:flex;padding:16px}.train-column-heading.rotation{grid-row:2}.train-column-heading>small{padding-top:2px}.train-card-type{font:700 12px 'Source Sans 3',system-ui,sans-serif!important;color:var(--portal-text,#56766b)}.train-schedule-card[data-slot="2"] .train-card-type{color:var(--portal-warning,#98762c)}body.hub-page [data-section=trains] .train-schedule-card{padding:17px}.train-person-fields{grid-template-columns:1fr}.train-schedule-actions{gap:7px}.train-schedule-actions .train-planner-state{width:100%}.train-publish-review footer{flex-wrap:wrap}.train-publish-review footer button{flex:1}}
+@media(max-width:950px){.train-overview-item{padding:15px}.train-overview-item>strong{font-size:18px}.train-week-controls>strong{display:none}}
+@media(max-width:700px){body.hub-page [data-section=trains] .train-workspace-heading h1{font-size:20px!important;letter-spacing:-.6px}.train-hero-art{display:none}.train-hero-actions{flex:1 1 245px}.train-hero-actions button{flex:1;min-width:0}.train-workspace-tabs{gap:0}body.hub-page [data-section=trains] .train-workspace-tabs button{font-size:12px;padding:10px 11px}.train-week-controls{gap:6px;padding-bottom:12px}.train-view-toolbar{margin-top:20px}.train-view-toolbar h2{font-size:21px!important}.train-view-toolbar p{font-size:12px}.train-overview{grid-template-columns:1fr 1fr}.train-overview-item>strong{font-size:17px}.train-overview-item>small{font-size:11px}body.hub-page [data-section=trains] .train-column-heading{display:flex;padding:16px}.train-column-heading.rotation{grid-row:2}.train-column-heading>small{padding-top:2px}.train-card-type{font:700 12px 'Source Sans 3',system-ui,sans-serif!important;color:var(--portal-text,#56766b)}.train-schedule-card[data-slot="2"] .train-card-type{color:var(--portal-warning,#98762c)}body.hub-page [data-section=trains] .train-schedule-card{padding:17px}.train-person-fields{grid-template-columns:1fr}.train-schedule-actions{gap:7px}.train-schedule-actions .train-planner-state{width:100%}.train-publish-review footer{flex-wrap:wrap}.train-publish-review footer button{flex:1}}
 @media(prefers-reduced-motion:reduce){[data-section=trains] *{scroll-behavior:auto!important}}
 
 /* Published conductors take priority above the workspace navigation. */
@@ -103,10 +100,6 @@ body.hub-page [data-section=trains] .train-today-heading h2{font:700 25px/1.2 'S
 @media(max-width:600px){body.hub-page [data-section=trains] .train-today-spotlight{padding:18px 16px;margin:14px 0 20px}.train-today-heading{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:14px}.train-today-seats{grid-template-columns:1fr;gap:10px}.train-today-seat{padding:14px 16px}.train-today-name{font-size:24px}}
 
 /* Compact weekly schedule, retaining readable names and comfortable controls. */
-body.hub-page [data-section=trains] .train-workspace-heading{padding:14px 20px;gap:18px}
-body.hub-page [data-section=trains] .train-workspace-heading h1{font-size:28px!important;margin:4px 0 6px}
-.train-hero-art{width:190px;flex-basis:190px;min-width:120px;max-height:110px}
-.train-hero-actions{margin-top:10px;gap:8px}
 body.hub-page [data-section=trains] .train-today-spotlight{margin:12px 0 16px;padding:14px 18px;border-radius:12px}
 .train-today-heading{margin-bottom:10px}
 body.hub-page [data-section=trains] .train-today-heading h2{font-size:22px!important}
@@ -142,7 +135,6 @@ body.hub-page [data-section=trains] .train-vip-edit:focus-visible{outline:2px so
 .train-read-reason{padding-top:6px}
 .train-card-note{margin:0}
 @media(max-width:700px){
- body.hub-page [data-section=trains] .train-workspace-heading{padding:12px 16px}
  body.hub-page [data-section=trains] .train-column-heading{padding:12px 14px}
  body.hub-page [data-section=trains] .train-schedule-card{padding:12px 14px}
  .train-overview-item{padding:10px}
@@ -220,10 +212,7 @@ body.hub-page [data-section=trains] button.train-candidate:is(:hover,:focus-visi
 
 /* Weekly ledger. The preview shares the same selected seat on narrow and wide screens. */
 body.hub-page [data-section=trains].tl-schedule{container:train-space / inline-size}
-body.hub-page [data-section=trains].tl-schedule .train-workspace-heading{padding:10px 16px;gap:12px;align-items:center}
-.tl-schedule .train-hero-art,.tl-schedule .train-hero-description,.tl-schedule .train-eyebrow,.tl-schedule .train-today-eyebrow{display:none}
-.tl-schedule .train-hero-copy{max-width:none;display:flex;flex:1;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
-.tl-schedule .train-hero-actions{margin:0;gap:6px}
+.tl-schedule .train-hero-art,.tl-schedule .train-today-eyebrow{display:none}
 body.hub-page [data-section=trains].tl-schedule .train-today-spotlight:not([hidden]){display:grid;grid-template-columns:minmax(140px,auto) 1fr;align-items:center;gap:12px;margin:10px 0;padding:8px 14px}
 .tl-schedule .train-today-heading{margin:0;gap:2px;display:grid;justify-items:start}
 .tl-schedule .train-today-date{padding:0;border:none;background:none}
@@ -344,8 +333,6 @@ body.hub-page [data-section=trains] button.tl-use-reason{display:grid;text-align
  .tl-schedule .train-view-toolbar .train-help,.tl-schedule .train-planner-state{display:none}
  .tl-schedule .train-week-controls,.tl-schedule .train-workspace-tabs{padding-block-end:4px;margin-block:5px}
  .tl-schedule .train-view-toolbar{gap:5px}
- body.hub-page [data-section=trains].tl-schedule .train-workspace-heading{padding:4px 10px}
- body.hub-page [data-section=trains].tl-schedule .train-workspace-heading h1{font-size:22px!important}
 }
 
 /* Keep suggestion navigation above the moving page of candidates. */
@@ -463,9 +450,7 @@ body.hub-page dialog.td-board footer button:last-child{flex:2;background:var(--p
 
 /* Tutorial uses the real scheduler layout with a separate, disposable sample week. */
 body.hub-page [data-section=trains] .train-hero-actions .train-tour-start {
- display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:750;
- background:var(--portal-primary,#07565b);color:var(--portal-on-primary,#fff);
- border:1px solid transparent;border-radius:10px;box-shadow:0 2px 6px color-mix(in srgb,var(--portal-shadow) 15%,transparent);
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--portal-accent);background:transparent;
 }
 .train-tour-start::before {
  content:'?';display:grid;place-items:center;width:18px;height:18px;
@@ -547,3 +532,21 @@ body.hub-page dialog.train-gift-dialog {box-sizing:border-box;width:min(440px,94
 .train-gift-dialog [role=status] {color:var(--portal-accent);min-height:1.6em}
 .train-gift-dialog footer {display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .train-guide .tg-jumps {flex-wrap:wrap}
+
+/* The practice menu mirrors the sidebar while the actual workspace stays inert. */
+.tg-station.tg-menu{max-width:280px;margin-inline:auto;padding:12px}
+.tg-station.tg-menu > :not(.train-workspace-tabs),.tg-station:not(.tg-menu) > .train-workspace-tabs{display:none!important}
+.tg-menu .train-workspace-tabs{display:grid;gap:5px;border:none;margin:0}
+body.hub-page .tg-menu[data-section=trains] .train-workspace-tabs button{text-align:start;border:0;border-radius:6px;padding:10px 12px;background:var(--portal-raised)}
+.train-guide .tg-jumps{flex-wrap:wrap}
+.train-guide .tg-jumps button{white-space:normal;overflow-wrap:anywhere}
+.train-guide .tg-actions button{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:40%}
+.train-guide .tg-bar :is(strong,span){overflow-wrap:anywhere;min-width:0}
+.train-guide .tg-stage .tr-toolbar{padding-inline:6px}
+html[data-hub-theme] body.hub-page [data-section=trains] :is(.train-schedule-actions,.train-draft-notice,.train-publish-review) button.train-primary{
+ background:var(--portal-primary)!important;color:var(--portal-on-primary)!important;border-color:var(--portal-primary)!important
+}
+@media(max-width:700px){
+ .train-guide .tg-jumps{display:flex;gap:2px}
+ body.hub-page dialog.train-guide .tg-jumps button{flex:1 0 30%;min-width:0;min-height:34px;padding:3px;font-size:12px!important;line-height:1.15}
+}

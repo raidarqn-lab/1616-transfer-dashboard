@@ -12,7 +12,7 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.route('**/*',r=>{
 const u=new URL(r.request().url()),f=u.pathname.slice(1);
 if(u.hostname!=='example.test')return r.abort();
-if(f==='')return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="en" data-hub-theme="light"><link rel="stylesheet" href="/nova-bounty-review.css"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/hub-theme.css"><link rel="stylesheet" href="/train-dashboard.css"><style>*{box-sizing:border-box}body{font-family:Arial}</style><body class="hub-page"><main data-section="trains"></main>'});
+if(f==='')return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="en" data-hub-theme="light"><link rel="stylesheet" href="/nova-bounty-review.css"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/hub-theme.css"><link rel="stylesheet" href="/train-dashboard.css"><link rel="stylesheet" href="/train-cargo.css"><style>*{box-sizing:border-box}body{font-family:Arial}</style><body class="hub-page"><main data-section="trains"></main>'});
 if(!/^[a-zA-Z0-9._-]+$/.test(f)||!fs.existsSync(f))return r.abort();
 return r.fulfill({contentType:f.endsWith('css')?'text/css':'text/javascript',body:fs.readFileSync(f)});
 });
@@ -65,10 +65,25 @@ assert.match(await slots.nth(0).innerText(),/Sage/);
 await activate(slots.nth(0));
 await activate(slots.nth(3));
 await activate(board.getByText('Continue',{exact:true}));
-for(let step=2;step<=12;step++){
+for(let step=2;step<=21;step++){
  await check(step);
  if(step===5)await glow.selectOption({label:'Willow'});
- else await activate(glow);
+ else if(step===8){
+  await activate(glow);
+  const gift=page.locator('.train-gift-dialog');
+  await gift.getByLabel('Gifted conductor').selectOption({label:'Willow'});
+  await activate(gift.getByText('Continue',{exact:true}));
+ }else if(step===20){
+  await activate(glow);
+  await guide.locator('.tp-detail').getByText('Robbed by',{exact:true}).waitFor();
+  await activate(guide.locator('.tg-next'));
+ }else if(step===21){
+  await activate(glow);
+  const passport=guide.locator('.train-passport');
+  await passport.getByText('Ivy',{exact:true}).waitFor();
+  await activate(passport.getByRole('button',{name:'Close',exact:true}));
+  await activate(guide.locator('.tg-next'));
+ }else await activate(glow);
 }
 await guide.waitFor({state:'detached'});
 await tap('Edit train conductors');
@@ -77,9 +92,9 @@ await activate(real);
 await live.locator('.train-person-fields select').first().selectOption('3');
 await start();
 await activate(guide.getByText('Find tools'));
-await check(8);
+await check(10);
 await activate(guide.getByText('Back',{exact:true}));
-await check(7);
+await check(9);
 await page.keyboard.press('Escape');
 await guide.waitFor({state:'detached'});
 assert.match(await real.innerText(),/Black Kais3r/);
