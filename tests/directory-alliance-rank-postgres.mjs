@@ -133,6 +133,19 @@ try{
  assert.deepEqual(await snapshot(),beforeData,'Trusted ranks, Passport, histories, all records, staff/accounts and designations are untouched');
  assert.doesNotMatch(JSON.stringify([full,afterResponses]),/fieldSources|sourceAllianceRank|retrievedAt|responseSha256|private-history|private-notes|private-member-value/);
  const trustedFunctionBefore=beforeDefinitions.find(p=>p.proname==='roster_leader_eligible');assert.deepEqual((await definitions()).find(p=>p.proname==='roster_leader_eligible'),trustedFunctionBefore);
+ const speed=read('../supabase/migrations/20261216230952_portal_player_reads.sql');
+ await db.exec("insert into nova_evidence_private.player_initiatives values(1,'hard_save','Test',true,null,null);insert into nova_evidence_private.player_initiative_members values(1,'p079',true)");
+ const cases=[...oldRequests,{sort:'name',page:1,pageSize:50},{pageSize:100},{filter:{mode:'any',children:[]}},
+  {filter:{mode:'all',children:[{field:'hardSave',op:'eq',value:'true'}]}},
+  {filter:{mode:'any',children:[{mode:'all',children:[{field:'allianceRank',op:'eq',value:'R5'}]}]}},
+  ...['asc','desc'].flatMap(direction=>['profileFlag','allianceRank'].flatMap(sort=>[0,1,3].map(page=>({sort,direction,page}))))];
+ const baseline=await Promise.all(cases.map(req=>directory(req)));
+ await db.exec(speed);await db.exec(speed);
+ for(const [i,req] of cases.entries())assert.deepEqual(await directory(req),baseline[i],JSON.stringify(req));
+ await assert.rejects(directory({staffEmail:null}),/Access denied/);
+ await assert.rejects(directory({pageSize:500}),/Invalid directory request/);
+ await assert.rejects(directory({filter:{mode:'bad',children:[]}}),/Invalid filter group/);
+ assert.deepEqual(await metadata(),beforeMetadata);
  // A later profile drift failure must roll back preceding directory DDL.
  for(const item of beforeDefinitions)await db.exec(item.definition);
  await db.exec("create or replace function public.nova_bounty_store(action text,args jsonb) returns jsonb language plpgsql security definer set search_path='' as $$begin return '{}'::jsonb;end$$");

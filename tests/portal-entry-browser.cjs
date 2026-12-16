@@ -100,16 +100,44 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await page.locator(scenario==='error'?'#hub-access-status:not(:empty)':scenario==='deep'?'.tl-ledger':'.leadership-home').waitFor();
    assert.equal(await hidden.isVisible(),scenario==='desktop');
    assert.deepEqual(illustrations,[]);
+   if(scenario==='normal'){
+    await page.evaluate(()=>document.querySelector('[data-hub-view="records"]').click());
+    await page.locator('.all-players-grid tbody tr').waitFor();
+    assert(!files.includes('/nova-bounty-review.js'));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.getByText('Columns',{exact:true}).first().click();
+    await page.getByRole('switch',{name:'Kills',exact:true}).click();
+    assert.equal(await page.locator('.all-players-grid th[data-roster-column="Kills"]').isVisible(),false);
+   }
    if(scenario==='desktop'){
     const select=view=>page.evaluate(view=>document.querySelector('[data-hub-view="'+view+'"]').click(),view);
     await page.getByRole('button',{name:'Search players',exact:true}).click();
     await page.getByRole('searchbox',{name:'Search players'}).fill('Test Player');
     await page.getByRole('button',{name:'Test Player 1616'}).waitFor();
     assert(!files.includes('/nova-bounty-review.js'));
+    await page.locator('#hub-search-close').click();
+    await page.locator('[data-hub-group="players"]').click();
+    const readsBefore=calls.filter(c=>c==='player-search').length;
+    await select('records');
+    await page.locator('.all-players-grid tbody tr').waitFor();
+    assert.equal(calls.filter(c=>c==='player-search').length,readsBefore+1);
+    assert(!files.includes('/nova-bounty-review.js'));
+    assert(!files.includes('/score-workspace.css'));
+    assert(!files.includes('/passport-editor.css'));
+    await page.locator('#directory-query').fill('Test');
+    await page.locator('#directory-search button.primary').click();
+    await page.locator('#directory-results:not([aria-busy]) .all-players-grid').waitFor();
+    await page.locator('.all-players-grid .roster-identity').click();
+    await page.locator('#directory-profile[open]').waitFor();
     await page.keyboard.press('Escape');
     await select('roster');
     await page.waitForFunction(()=>!document.querySelector('[data-section="records"]').hasAttribute('aria-busy'));
     assert(files.includes('/passport-editor.css'));
+    await page.waitForFunction(()=>document.getElementById('directory-title').textContent==='NvSP Roster');
+    await select('records');
+    await page.locator('.all-players-grid tbody tr').waitFor();
+    assert.equal(await page.locator('#directory-query').inputValue(),'Test');
+    assert.equal(await page.locator('[data-clear-directory]').count(),1);
     assert(!files.includes('/manual-accounts-ui.js'));
     await select('admin');
     await page.locator('#admin-category-members .member-intake-admin, #admin-category-members form.hub-search').first().waitFor();

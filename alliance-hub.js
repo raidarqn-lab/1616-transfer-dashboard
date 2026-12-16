@@ -103,6 +103,14 @@ deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.s
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
 }));
 for(const mode of ['squads','kills'])deferSection(mode,'./player-growth.mjs?v=1',module=>module.setupPlayerGrowth({call:hubCall,mode,root:document.querySelector('[data-section="'+mode+'"]'),openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records',mode)&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}}));
+let directoryView,profileRequest=0;
+deferSection('directory','./all-players.mjs?v=speed-1',module=>{
+ directoryView=module.createAllPlayers({user,call:hubCall,openProfile:async member=>{
+  const selection=++profileRequest,request=viewRequest;
+  if(await ensureExisting('records','records')&&selection===profileRequest&&request===viewRequest)
+   window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member}}));
+ }});
+});
 deferSection('records','./nova-bounty-review.js?v=zh-1',()=>{});
 // Admin also uses the records tools, but other views need no account editors.
 const openAdmin=createFeatureLoader(()=>Promise.all([
@@ -139,22 +147,12 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...option
  $('hub-collapse').click();
  return true;
 },view=>{
- const feature=featureFor(view);
- if(!(existingFeatures.get(feature)||lazyFeatures.get(feature))?.ready())preparePage(view);
+ // Expanding a menu should not fetch the roster, weekly scores or review tools.
+ if(['roster','vs','donations','admin'].includes(view))return;
+ const feature=view==='records'?'directory':featureFor(view);
+ if(!(existingFeatures.get(feature)||lazyFeatures.get(feature))?.ready())preparePage(feature);
 },group=>{
- // Only explicit menu expansion starts authenticated list reads.
- if(!access||!canPrepare(navigator.connection))return;
- if(group==='performance'){
-  if(existingFeatures.get('records').ready())window.dispatchEvent(new Event('nova-vs-prepare'));
-  else void import('./hub-directory-data.mjs?v=1').then(({prepareDuelHeader,startDirectoryRead})=>{
-   prepareDuelHeader(hubCall);
-   return startDirectoryRead(hubCall,'vs',user);
-  }).catch(()=>{});
-  return;
- }
- if(group==='admin'&&access.accountsManage&&!existingFeatures.get('recruitment').ready())waitlist.prepare();
- if(group!=='players')return;
- void import('./hub-roster-data.mjs?v=batch-1').then(({loadCurrentRoster})=>loadCurrentRoster(hubCall)).catch(()=>{});
+ if(group==='admin'&&access?.accountsManage&&canPrepare(navigator.connection)&&!existingFeatures.get('recruitment').ready())waitlist.prepare();
 });
 let access=null,staff=[],selectedEmail='',content=[];
 
@@ -212,6 +210,7 @@ async function show(view,options={}){
  if(developerViews.has(view)&&document.querySelector('[data-hub-view="'+view+'"]').hidden)view='home';
  measureList(view,request);
  const changed=activeView!==view;
+ if(changed&&activeView==='records')directoryView?.close();
  if(activeView&&changed)positions.set(activeView,window.scrollY);
  if(changed&&activeView==='developer-access')reviewerAccess?.close();
  if(changed&&activeView==='feedback')desk?.close();
@@ -228,13 +227,18 @@ async function show(view,options={}){
  }
  if(changed&&options.fromSidebar&&!options.guide)restorePosition(view,request);
  history.replaceState(null,'','#'+(shared||view));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
- const feature=featureFor(view);
+ const feature=view==='records'?'directory':featureFor(view);
  const loader=view==='admin'?openAdmin:existingFeatures.get(feature)||lazyFeatures.get(feature);
  const cold=loader&&!loader.ready();
- if(cold)preparePage(view,{dependenciesOnly:true});
+ if(cold)preparePage(feature,{dependenciesOnly:true});
  // Keep the real heading in place through both the module and data requests.
  const directory=$('directory-title').closest('[data-section]');
- if(view==='roster'&&!$('directory-results').querySelector('.member-list-table')){
+ if(view==='records'&&cold){
+  $('directory-title').textContent=hubNavigation.records[0];
+  $('directory-status').textContent='Loading player records…';
+  $('records-page').parentElement.hidden=true;
+  document.querySelector('.records-toolbar').hidden=true;
+ }else if(view==='roster'&&!$('directory-results').querySelector('.member-list-table')){
   directory.dataset.listPending='roster';
   $('directory-title').textContent=hubNavigation.roster[0];
   $('directory-title').closest('.directory-panel').classList.add('roster-members-panel');
@@ -270,12 +274,17 @@ async function show(view,options={}){
    return startDirectoryRead(hubCall,view,user);
   }).catch(()=>{}); // The normal page request handles errors and retries.
  }
+ if(view==='records'){
+  if(cold&&!await ensureExisting('directory','records'))return;
+  if(request===viewRequest)return directoryView.open();
+  return;
+ }
  const pairs=cold&&view==='winwin'?hubCall({action:'hub-win-win-list'}):null;
  pairs?.catch(()=>{}); // Navigation can be superseded before the listener takes ownership.
  if(cold&&existingFeatures.has(feature)){
   if(!await ensureExisting(feature,view==='admin'?view:feature,view)||request!==viewRequest)return;
  }
- if(['records','roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
+ if(['roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='home')return loadAnnouncements();
  if(view==='developer-access')return reviewerAccess.open();
  if(view==='feedback')return desk.open();
@@ -449,11 +458,11 @@ async function enableSearch(open=false){
 (async()=>{try{
  // Only static files may overlap the access check. Read the current hash
  // again after authorization in case the destination has changed.
- if(user&&location.hash&&!developerViews.has(location.hash.slice(1)))preparePage(location.hash.slice(1));
+ if(user&&location.hash&&!developerViews.has(location.hash.slice(1)))preparePage(location.hash==='#records'?'directory':location.hash.slice(1));
  access=await initialAccess;
  installAbsenceFlags(configureAbsences(hubCall));
  $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
- const developerAccess=hubCall({action:'hub-content-list',kind:'development-desk',operation:'access'}).then(data=>{
+ const checkDeveloper=()=>hubCall({action:'hub-content-list',kind:'development-desk',operation:'access'}).then(data=>{
   if(data?.allowed===true||data?.manager===true){
    const link=document.querySelector('[data-hub-view="feedback"]');
    link.hidden=data.allowed!==true;
@@ -464,16 +473,21 @@ async function enableSearch(open=false){
   }
  }).catch(()=>{});
  // Only check visibility here. The ledger is loaded on demand and independently authorized.
- hubCall({action:'player-search',operation:'avr-history',leadership:true,accessOnly:true})
+ const checkAvr=()=>hubCall({action:'player-search',operation:'avr-history',leadership:true,accessOnly:true})
   .then(data=>{
    for(const link of privateLinks)link.hidden=data?.allowed!==true;
    if(data?.allowed===true)window.dispatchEvent(new Event('nova-navigation-updated'));
   }).catch(()=>{});
  // show() selects the section and sets its own loading state synchronously.
  // Slow content must not block navigation or hide a later selection on error.
- if(developerViews.has(location.hash.slice(1)))await developerAccess;
+ const needsDeveloper=developerViews.has(location.hash.slice(1));
+ if(needsDeveloper)await checkDeveloper();
  const opening=show(location.hash.slice(1)||'home');
  const firstRequest=viewRequest;
+ // Give the active section priority over optional sidebar visibility reads.
+ const secondary=()=>{if(!needsDeveloper)void checkDeveloper();void checkAvr();};
+ if(window.requestIdleCallback)window.requestIdleCallback(secondary,{timeout:900});
+ else setTimeout(secondary,100);
  opening.catch(error=>{
   if(viewRequest===firstRequest)$('hub-access-status').textContent=error.message;
  });

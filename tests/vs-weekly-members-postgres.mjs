@@ -24,5 +24,21 @@ try{
  const call=async week=>(await db.query("select nova_evidence_private.nova_matching_store_before_hardsave('player-search',$1) r",[{staffEmail:'leader@test.invalid',week,browse:true,alliance:'NvSP',server:'',duelView:true}])).rows[0].r;
  assert.deepEqual((await call('2026-12-07')).map(p=>p.key).sort(),['joined','positive','zero']);
  assert.deepEqual((await call('2026-12-14')).map(p=>p.key),['joined']);
+ const previous=await call('2026-12-07');
+ await db.exec(`create table nova_evidence_private.vs_membership_notes(player_key text,alliance text,server int,week date);
+`);
+ const moves=await fs.readFile(new URL('../supabase/migrations/20261211071401_vs_departed_membership_review.sql',import.meta.url),'utf8');
+ await db.exec(moves.slice(0,moves.indexOf('end $migration$;')+'end $migration$;'.length)+'commit;');
+ await db.exec(await fs.readFile(new URL('../supabase/migrations/20261216231019_portal_roster_reads.sql',import.meta.url),'utf8'));
+ assert.deepEqual(await call('2026-12-07'),previous);
+ await db.exec(`insert into transfer_private.portal_records values
+  ('players','history','{"name":"Mover","alliance":"Elsewhere","membershipEvents":[{"alliance":"NvSP","date":"2026-12-10","type":"left"}]}'),
+  ('players','alias','{"name":"Alias","alliance":"[NvSP] Nova Sapphire"}'),
+  ('players','deleted','{"name":"Deleted","alliance":"NvSP","deleted":true}')`);
+ assert.deepEqual((await call('2026-12-07')).map(p=>p.key).sort(),['alias','history','joined','positive','zero']);
+ const read=async args=>(await db.query("select nova_evidence_private.nova_matching_store_before_hardsave('player-search',$1) r",[{staffEmail:'leader@test.invalid',browse:true,...args}])).rows[0].r;
+ assert.deepEqual((await read({alliance:'NvSP'})).map(p=>p.key).sort(),['alias','joined']);
+ assert.equal((await read({})).length,8);
+ await assert.rejects(read({staffEmail:'other@test.invalid'}),/Access denied/);
  console.log('Passed: NvSP departed/transferred players with zero or positive scores remain in the selected week; new members join; other weeks, opponents and unconfirmed rows excluded.');
 }finally{await db.close();}

@@ -87,3 +87,25 @@ test('a conflicting save/cancel leaves prior records intact and a late list cann
  assert.equal(store.history('member')[0].revision,2);assert.equal(store.history('member')[0].end,'2026-12-12');
  store.clear();assert.equal(store.ready,false);assert.deepEqual(store.records,[]);assert.deepEqual(store.recorders,[]);
 });
+
+test('away refreshes follow visible panels and coalesce focus and visibility events',async t=>{
+ const {installAbsenceFlags}=await import('../member-absence-flags.mjs');
+ t.mock.timers.enable({apis:['Date','setInterval'],now:100000});
+ const store=await makeStore(()=>{reads++;return list();});
+ let hidden=true,reads=0;
+ const control={matches:()=>true,parentElement:{closest:()=>hidden?{}:null}};
+ const root={querySelectorAll:selector=>selector.includes('control')?[control]:[]};
+ globalThis.document=Object.assign(new EventTarget(),{visibilityState:'visible'});
+ globalThis.MutationObserver=class{observe(){}disconnect(){}};
+ const dispose=installAbsenceFlags(store,root);
+ t.after(()=>{dispose();delete globalThis.document;delete globalThis.MutationObserver;});
+ const focus=()=>window.dispatchEvent(new Event('focus'));
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ focus();await flush();assert.equal(reads,0);
+ hidden=false;focus();await flush();assert.equal(reads,1);
+ document.dispatchEvent(new Event('visibilitychange'));focus();await flush();assert.equal(reads,1);
+ hidden=true;t.mock.timers.tick(90000);await flush();assert.equal(reads,1);
+ hidden=false;document.visibilityState='hidden';focus();await flush();assert.equal(reads,1);
+ document.visibilityState='visible';document.dispatchEvent(new Event('visibilitychange'));await flush();assert.equal(reads,2);
+ dispose();t.mock.timers.tick(90000);focus();await flush();assert.equal(reads,2);
+});
