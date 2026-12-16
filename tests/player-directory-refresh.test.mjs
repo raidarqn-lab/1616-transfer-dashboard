@@ -43,3 +43,11 @@ test('a partial public snapshot cannot create NvSP membership',()=>{
  const p=player('5',{server:1616,alliance:'NvSP'}),e=envelope([p]);e.source.server=1616;
  const result=planDirectoryRefresh([],[e],{minServer:1616,maxServer:1616,now});assert.equal(result.summary.created,0);assert.equal(result.review[0].reason,'full-nvsp-roster-required');
 });
+test('a more recent Storm reading survives older board refreshes including raw THP',()=>{
+ const p={id:'1',sourceUid:'1',server:'1575',source:'LWServers directory import',general:true,
+   power:130,heroPowerRaw:130e6,fieldSources:{power:{source:'NOVA Tracker / Storm',observedAt:'2026-12-15T12:00:00Z'}}};
+ const patch=observedAt=>plan([{key:'1',revision:1,payload:p}],[player('1',{thpSeenAt:observedAt})]).changes[0].patch;
+ assert.equal(patch('2026-12-15').power,undefined);
+ assert.equal(patch('2026-12-15').heroPowerRaw,undefined);
+ assert.equal(patch('2026-12-15T15:00:00Z').heroPowerRaw,123e6);
+});

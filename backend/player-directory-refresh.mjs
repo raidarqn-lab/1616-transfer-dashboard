@@ -53,7 +53,9 @@ export function planDirectoryRefresh(existing,envelopes,{minServer=1575,maxServe
    for(const [key,value] of Object.entries({gamePower:p.gamePower,kills:p.kills,hqLevel:p.hqLevel,profession:p.profession})){
     if(numeric(value)&&value!==old?.[key])patch[key]=value;
    }
-   if(numeric(p.heroPower)&&stamp(p.thpSeenAt)>=stamp(now)-7*86400000&&stamp(p.thpSeenAt)<=stamp(now)+600000){
+   const latestPower=Math.max(...['power','heroPowerRaw'].map(f=>stamp(old?.fieldSources?.[f]?.observedAt)));
+   if(numeric(p.heroPower)&&p.heroPower!==p.gamePower&&stamp(p.thpSeenAt)>latestPower&&
+      stamp(p.thpSeenAt)>=stamp(now)-7*86400000&&stamp(p.thpSeenAt)<=stamp(now)+600000){
     if(p.heroPower/1e6!==old?.power)patch.power=p.heroPower/1e6;
     if(p.heroPower!==old?.heroPowerRaw)patch.heroPowerRaw=p.heroPower;
    }
