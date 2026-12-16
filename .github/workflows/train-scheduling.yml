@@ -36,6 +36,7 @@ jobs:
         run: |
           node tests/train-rotation-postgres.mjs
           node tests/member-rule-settings-postgres.mjs
+          node tests/train-tool-import-postgres.mjs
       - name: Check syntax and whitespace
         run: |
           node --check train-dashboard.js
