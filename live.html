@@ -1894,7 +1894,7 @@ contactDialog.innerHTML='<h2>Player directory</h2><p role="status"></p><button t
 document.body.append(contactDialog);
 contactDialog.querySelector('button').onclick=()=>contactDialog.close();
 async function fetchDirectorySnapshot(snapshot,progress=()=>{},active=()=>true){
- const {fetchContacts}=await import('./frontier-directory.mjs?v=1');
+ const {fetchContacts}=await import('./frontier-directory.mjs?v=2');
  return fetchContacts(LIVE.api,snapshot,progress,active);
 }
 async function requireContacts(ready){

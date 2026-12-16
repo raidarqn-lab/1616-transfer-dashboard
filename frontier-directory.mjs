@@ -12,8 +12,11 @@ export async function fetchContacts(api, snapshot, progress, active) {
   if(batch.revision!==revision||batch.role!==role||!Array.isArray(batch.players))
    throw Error('The directory changed. Please refresh and retry.');
   for(const p of batch.players){
-   if(!p.general||!Number.isSafeInteger(p.id)||byId.has(p.id))throw Error('Invalid contact page.');
-   byId.set(p.id,p);
+   const key=String(p.id);
+   // Keep legacy keys as strings, including unlinked manual profiles.
+   const valid=typeof p.id==='string'?key.trim()!==''&&key.length<=200:Number.isSafeInteger(p.id)&&p.id>0;
+   if(!p.general||!valid||byId.has(key))throw Error('Invalid contact page.');
+   byId.set(key,p);
   }
   progress(byId.size);
   if(batch.next===null)return {contacts:[...byId.values()]};

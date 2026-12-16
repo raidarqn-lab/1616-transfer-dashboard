@@ -58,3 +58,8 @@ test('directory paging handles empty pages and cancellation without exposing par
  await assert.rejects(fetchContacts(async()=>({revision:6,role:'admin',players:[]}),desk,()=>{},()=>true),/directory changed/);
  await assert.rejects(fetchContacts(async()=>({revision:5,role:'admin',players:[],next:'1'}),desk,()=>{},()=>true),/Incomplete/);
 });
+test('legacy contact keys survive paging without coercion or duplicate IDs',async()=>{
+ const read=ids=>fetchContacts(async()=>({revision:5,role:'admin',players:ids.map(id=>({id,general:true})),next:null}),desk,()=>{},()=>true);
+ assert.deepEqual((await read(['21',30,'manual-example'])).contacts.map(p=>p.id),['21',30,'manual-example']);
+ for(const ids of [[1,'1'],[null],[' '],[2.5]])await assert.rejects(read(ids),/Invalid contact/);
+});
