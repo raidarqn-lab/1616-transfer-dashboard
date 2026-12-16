@@ -59,7 +59,11 @@ function deferSection(view,source,initialize){
  },initialize));
 }
 const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
-let refreshNotices,desk;
+const developerViews=new Set(['feedback','portal-updates']);
+let refreshNotices,desk,updates;
+deferSection('portal-updates','./hub-updates.mjs?v=7',module=>{
+ updates=module.createUpdates($('hub-updates'),hubCall);
+});
 deferSection('feedback','./development-desk.mjs?v=1',module=>{
  desk=module.createDesk(document.querySelector('[data-section="feedback"]'),hubCall);
 });
@@ -202,11 +206,12 @@ async function show(view,options={}){
  if(!user){location.href=signInUrl();return;}
  if(!access)return;
  if(view==='admin'&&!access.accountsManage)return;
- if(view==='feedback'&&document.querySelector('[data-hub-view="feedback"]').hidden)view='home';
+ if(developerViews.has(view)&&document.querySelector('[data-hub-view="'+view+'"]').hidden)view='home';
  measureList(view,request);
  const changed=activeView!==view;
  if(activeView&&changed)positions.set(activeView,window.scrollY);
  if(changed&&activeView==='feedback')desk?.close();
+ if(changed&&activeView==='portal-updates')updates?.close();
  if(changed&&activeView==='avr')window.dispatchEvent(new Event('nova-avr-close'));
  if(changed&&activeView==='rankings')window.dispatchEvent(new Event('nova-rankings-close'));
  if(changed&&activeView==='penalties')window.dispatchEvent(new Event('nova-penalties-close'));
@@ -269,6 +274,7 @@ async function show(view,options={}){
  if(['records','roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='home')return loadAnnouncements();
  if(view==='feedback')return desk.open();
+ if(view==='portal-updates')return updates.open();
  if(view==='responsibilities')window.dispatchEvent(new Event('nova-responsibilities-open'));
  if(view==='recruitment')window.dispatchEvent(new Event('nova-recruitment-open'));
  if(view==='guidelines')window.dispatchEvent(new Event('nova-guidelines-open'));
@@ -438,7 +444,7 @@ async function enableSearch(open=false){
 (async()=>{try{
  // Only static files may overlap the access check. Read the current hash
  // again after authorization in case the destination has changed.
- if(user&&location.hash&&location.hash!=='#feedback')preparePage(location.hash.slice(1));
+ if(user&&location.hash&&!developerViews.has(location.hash.slice(1)))preparePage(location.hash.slice(1));
  access=await initialAccess;
  installAbsenceFlags(configureAbsences(hubCall));
  $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
@@ -446,6 +452,7 @@ async function enableSearch(open=false){
   if(data?.allowed===true||data?.manager===true){
    const link=document.querySelector('[data-hub-view="feedback"]');
    link.hidden=false;
+   document.querySelector('[data-hub-view="portal-updates"]').hidden=data.allowed!==true;
    link.closest('.hub-nav-group').hidden=false;
    window.dispatchEvent(new Event('nova-navigation-updated'));
   }
@@ -458,7 +465,7 @@ async function enableSearch(open=false){
   }).catch(()=>{});
  // show() selects the section and sets its own loading state synchronously.
  // Slow content must not block navigation or hide a later selection on error.
- if(location.hash==='#feedback')await developerAccess;
+ if(developerViews.has(location.hash.slice(1)))await developerAccess;
  const opening=show(location.hash.slice(1)||'home');
  const firstRequest=viewRequest;
  opening.catch(error=>{

@@ -24,7 +24,7 @@ export const sidebarGroups=[
  ['planning','Planning','events',['hive','shop',['schedule','Event schedule','events','events']]],
  ['season-data',null,'season-data',seasonViews],
  ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines']],
- ['developer','Developer Tools','feedback',['feedback']],
+ ['developer','Developer Tools','feedback',['feedback','portal-updates']],
  ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['initiatives','Player Initiatives','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines']]]
 ];
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
@@ -38,7 +38,7 @@ function groupMarkup([key,label,icon,children],index){
  const target='data-hub-group="'+key+'" aria-controls="'+id+'" aria-expanded="false"';
  const trigger=button(target,label??hubNavigation[key][0],icon);
  const links=children.map((child,i)=>{
-  if(child==='feedback')return button('data-hub-view="feedback" hidden',hubNavigation.feedback[0],child);
+  if(key==='developer')return button('data-hub-view="'+child+'" hidden',hubNavigation[child][0],child);
   if(typeof child==='string')return button('data-hub-view="'+child+'"',hubNavigation[child][0],child);
   if(child.links){
    const {label,icon,links}=child;

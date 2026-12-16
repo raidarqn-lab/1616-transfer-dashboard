@@ -1,6 +1,6 @@
-import {createUpdatePager, pageSize} from './hub-versions.mjs?v=6';
+import {createPrivatePager, pageSize} from './hub-versions.mjs?v=7';
 
-const root = document.getElementById('hub-updates');
+export function createUpdates(root,call) {
 const list = root.querySelector('ol');
 const loading = root.querySelector('[data-loading]');
 const failure = root.querySelector('[data-failure]');
@@ -8,7 +8,7 @@ const topNav = root.querySelector('nav');
 const bottomNav = topNav.cloneNode(true);
 list.after(bottomNav);
 const controls = [topNav, bottomNav];
-let readPage = createUpdatePager();
+let generation=0, readPage;
 let current = 0, requested = 1, busy = false, rows = [], hasNext = false;
 
 function render() {
@@ -56,6 +56,7 @@ function updateControls() {
 
 async function show(page) {
   if (busy) return;
+  const session=generation;
   busy = true;
   requested = page;
   loading.hidden = false;
@@ -63,22 +64,29 @@ async function show(page) {
   const navigating = current > 0;
   updateControls();
   if (navigating) {
-    root.querySelector('h1').focus({preventScroll:true});
+    root.querySelector('h2').focus({preventScroll:true});
     root.scrollIntoView({block:'start'});
   }
   try {
     const result = await readPage(page);
+    if(session!==generation)return;
     rows = result.rows;
     hasNext = result.hasNext;
     current = page;
     render();
   } catch {
-    if (!current) readPage = createUpdatePager();
+    if(session!==generation)return;
+    rows=[];
+    list.replaceChildren();
+    current=0;
+    hasNext=false;
     failure.hidden = false;
   } finally {
-    loading.hidden = true;
-    busy = false;
-    updateControls();
+    if(session===generation){
+      loading.hidden = true;
+      busy = false;
+      updateControls();
+    }
   }
 }
 
@@ -88,4 +96,18 @@ for (const nav of controls) {
 }
 root.querySelector('[data-retry]').onclick = () => show(requested);
 window.addEventListener('nova-language-change', () => { if (current) render(); });
-show(1);
+function close(){
+  generation++;
+  readPage=null;
+  rows=[];
+  current=0;
+  busy=hasNext=false;
+  list.replaceChildren();
+  updateControls();
+}
+return {close,open(){
+  close();
+  readPage=createPrivatePager(call);
+  return show(1);
+}};
+}

@@ -1,30 +1,12 @@
-* { box-sizing: border-box }
-body {
-  margin: auto;
-  padding: 0 clamp(14px, 4vw, 44px);
+#hub-updates {
   max-width: 1070px;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  color: var(--portal-text);
+  margin-inline: auto;
   font: 15px/1.5 system-ui, sans-serif;
   overflow-wrap: anywhere;
+  color: var(--portal-text);
+  scroll-margin-top: 22px;
 }
-header, nav, .back {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-header {
-  min-height: 76px;
-  border-bottom: 1px solid var(--portal-border);
-}
-header .back { margin-inline-end: auto; font-weight: 650; text-decoration: none }
-.back span:first-child { font-size: 20px }
-[dir="rtl"] .back span:first-child { transform: scaleX(-1) }
-a { color: var(--portal-accent); text-underline-offset: 3px }
-a:hover { text-decoration: underline; text-decoration-thickness: 2px }
-button, select {
+#hub-updates button {
   font: inherit;
   font-size: 14px;
   min-height: 38px;
@@ -35,34 +17,32 @@ button, select {
   background: var(--portal-surface);
   cursor: pointer;
 }
-button:hover:not(:disabled), select:hover { background: var(--portal-selected) }
-button:disabled { opacity: .5; cursor: default }
-:focus-visible { outline: 3px solid var(--portal-accent); outline-offset: 3px }
-#hub-theme-toggle { display: grid; place-items: center; width: 38px; padding: 0 }
-main { flex: 1; margin-block: clamp(26px, 4vw, 50px) 30px; scroll-margin-top: 22px }
-h1 {
+#hub-updates button:hover:not(:disabled) { background: var(--portal-selected) }
+#hub-updates button:disabled { opacity: .5; cursor: default }
+#hub-updates :focus-visible { outline: 3px solid var(--portal-accent); outline-offset: 3px }
+#hub-updates h2 {
   margin: 0;
   font-size: clamp(28px, 4vw, 40px);
   line-height: 1.15;
   letter-spacing: -.035em;
   color: var(--portal-accent);
 }
-p { margin: 10px 0 22px; color: var(--portal-muted) }
-.history {
+#hub-updates p { margin: 10px 0 22px; color: var(--portal-muted) }
+#hub-updates .history {
   background: var(--portal-surface);
   border: 1px solid var(--portal-border);
   border-radius: 16px;
   padding-inline: clamp(14px, 3vw, 28px);
 }
-[role="status"] p { padding-block: 24px; margin: 0; text-align: center }
-[data-retry] { margin: 6px }
-nav { display: grid; grid-template-columns: 1fr auto 1fr; padding-block: 14px; font-size: 14px; font-weight: 600 }
-nav button:first-child { justify-self: start }
-nav button:last-child { justify-self: end }
-nav:first-of-type { border-bottom: 1px solid var(--portal-border) }
-nav:last-of-type { border-top: 1px solid var(--portal-border) }
-ol { list-style: none; padding: 0; margin: 0 }
-li {
+#hub-updates [role="status"] p { padding-block: 24px; margin: 0; text-align: center }
+#hub-updates [data-retry] { margin: 6px }
+#hub-updates nav { display: grid; grid-template-columns: 1fr auto 1fr; padding-block: 14px; font-size: 14px; font-weight: 600 }
+#hub-updates nav button:first-child { justify-self: start }
+#hub-updates nav button:last-child { justify-self: end }
+#hub-updates nav:first-of-type { border-bottom: 1px solid var(--portal-border) }
+#hub-updates nav:last-of-type { border-top: 1px solid var(--portal-border) }
+#hub-updates ol { list-style: none; padding: 0; margin: 0 }
+#hub-updates li {
   display: grid;
   grid-template-columns: 74px minmax(0, 1fr);
   grid-template-areas: "version title" "version summary" "version info";
@@ -70,8 +50,8 @@ li {
   gap: 5px 14px;
   padding-block: 18px;
 }
-li + li { border-top: 1px solid var(--portal-border) }
-code {
+#hub-updates li + li { border-top: 1px solid var(--portal-border) }
+#hub-updates code {
   grid-area: version;
   justify-self: start;
   background: var(--portal-selected);
@@ -80,24 +60,20 @@ code {
   padding: 4px 9px;
   font: 600 13px/1.5 ui-monospace, monospace;
 }
-strong { grid-area: title; font-size: 15px; font-weight: 600 }
-li p { grid-area: summary; margin: 0 0 2px; max-width: 82ch; color: var(--portal-text); font-size: 14px; line-height: 1.55 }
-[dir="rtl"] li p { text-align: right }
-li .meta { grid-area: info; display: flex; gap: 4px 14px; flex-wrap: wrap; color: var(--portal-muted); font-size: 13px }
-time { font-variant-numeric: tabular-nums }
-[hidden] { display: none }
+#hub-updates strong { grid-area: title; font-size: 15px; font-weight: 600 }
+#hub-updates li p { grid-area: summary; margin: 0 0 2px; max-width: 82ch; color: var(--portal-text); font-size: 14px; line-height: 1.55 }
+[dir="rtl"] #hub-updates li p { text-align: right }
+#hub-updates li .meta { grid-area: info; display: flex; gap: 4px 14px; flex-wrap: wrap; color: var(--portal-muted); font-size: 13px }
+#hub-updates time { font-variant-numeric: tabular-nums }
+#hub-updates [hidden] { display: none }
 @media (max-width: 600px) {
-  header { min-height: 66px; gap: 6px; flex-wrap: wrap }
-  .back { gap: 5px; font-size: 14px }
-  select { max-width: 39vw; padding-inline: 6px }
-  #hub-language-status:not(:empty) { order: 1; width: 100% }
-  nav button { padding-inline: 9px }
-  li {
+  #hub-updates nav button { padding-inline: 9px }
+  #hub-updates li {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas: "version title" "summary summary" "info info";
     align-items: center;
     gap: 8px 10px;
     padding-block: 15px;
   }
-  li .meta { font-size: 12px }
+  #hub-updates li .meta { font-size: 12px }
 }
