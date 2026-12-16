@@ -50,6 +50,7 @@ jobs:
         run: |
           node tests/leader-passport-postgres.mjs
           node tests/passport-shared-stats-postgres.mjs
+          node tests/passport-power-check-postgres.mjs
           node tests/roster-passport-summary-postgres.mjs
           node tests/hub-current-roster-index-postgres.mjs
           node tests/member-bases-postgres.mjs
