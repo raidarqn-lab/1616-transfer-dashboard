@@ -1,3 +1,4 @@
+import {cargoReport} from './train-cargo.mjs?v=1';
 import {departureDay} from './train-departures.mjs?v=gifts-1';
 
 const iso = date => date.toISOString().slice(0,10);
@@ -110,7 +111,7 @@ export async function renderTrainStats(root, options) {
   root.replaceChildren(e('p','Loading train history…'));
   let trips;
   try {
-    trips = (await loadManifest())?.trips;
+    trips = options.target?.trips || (await loadManifest())?.trips;
     if (!Array.isArray(trips)) throw Error('Missing manifest');
   } catch {
     root.replaceChildren(e('p','Could not load the report.'),button('Retry loading',()=>renderTrainStats(root,options),'th-reset'));
@@ -119,7 +120,9 @@ export async function renderTrainStats(root, options) {
   if (!root.isConnected) return;
   const header = e('div',null,'ts-head'), modes = e('div',null,'th-type-tabs');
   const ridesBtn = button('Recorded rides',()=>switchMode(true)), dutiesBtn = button('Assignments',()=>switchMode(false));
-  modes.append(ridesBtn,dutiesBtn);
+  let cargo=!!options.target || new URLSearchParams(location.search).get('report')==='cargo';
+  const cargoBtn=button('Train rewards',()=>{cargo=true;refresh();});
+  modes.append(ridesBtn,dutiesBtn,cargoBtn);
   header.append(e('h2','Train stats'),modes);
   const controls = e('div',null,'ts-controls');
   const period = choice('Period',periods);
@@ -157,24 +160,35 @@ export async function renderTrainStats(root, options) {
   summary.setAttribute('role','status');
   const report = e('div',null,'ts-report');
   report.append(roles,chart,listHeader,summary,list);
-  root.replaceChildren(header,controls,description,report);
+  const rewards=e('div',null,'train-cargo');
+  const updateCargo=cargoReport(rewards,{trips,e,button,choice,field,openPlayer,assignments,target:options.target});
+  root.replaceChildren(header,controls,description,report,rewards);
   let stats, rows;
   search.oninput = showList;
   order.onchange = () => {bucket=null;draw();};
   zeros.onchange = () => {bucket=null;draw();};
   function switchMode(rides) {
-    if (actual === rides) return;
+    if (!cargo && actual === rides) return;
+    cargo=false;
     actual=rides;
     role=actual?'passenger':'conductor';
     refresh();
   }
   function refresh() {
     bucket=null;
-    ridesBtn.setAttribute('aria-pressed',String(actual));
-    dutiesBtn.setAttribute('aria-pressed',String(!actual));
-    const records = actual ? trips : assignments;
+    ridesBtn.setAttribute('aria-pressed',String(!cargo && actual));
+    dutiesBtn.setAttribute('aria-pressed',String(!cargo && !actual));
+    cargoBtn.setAttribute('aria-pressed',String(cargo));
+    rewards.hidden=!cargo;
+    description.hidden=cargo;
+    const records = cargo ? trips.filter(t=>t.cargo) : actual ? trips : assignments;
     const days = records.map(t=>t.date).sort();
     coverage.replaceChildren(e('span','Available records'),e('strong',days.length ? days[0]+' – '+days.at(-1) : '—'));
+    if (cargo) {
+      report.hidden=true;
+      updateCargo(from.value,through.value);
+      return;
+    }
     stats = summarizeTrains(records,data.players||[],from.value,through.value,actual);
     report.hidden = !stats.trains;
     description.textContent = from.value && through.value && from.value > through.value ? 'Check the date range.' :

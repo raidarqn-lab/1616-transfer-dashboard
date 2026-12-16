@@ -18069,5 +18069,113 @@
   ],
   "Contacts uses the imported game rank when available. Portal rank is managed separately.": [
     "nova-bounty-review.js"
+  ],
+  "Engine": [
+    "train-cargo.mjs"
+  ],
+  "Paid": [
+    "train-cargo.mjs"
+  ],
+  "Outcome": [
+    "train-cargo.mjs"
+  ],
+  "Departure": [
+    "train-cargo.mjs"
+  ],
+  "Reward totals": [
+    "train-cargo.mjs"
+  ],
+  "Breakdown": [
+    "train-cargo.mjs"
+  ],
+  "In carriage": [
+    "train-cargo.mjs"
+  ],
+  "Newer train": [
+    "train-cargo.mjs"
+  ],
+  "Older train": [
+    "train-cargo.mjs"
+  ],
+  "Game catalog": [
+    "train-cargo.mjs"
+  ],
+  "Safe arrivals": [
+    "train-cargo.mjs"
+  ],
+  "Robbed": [
+    "train-cargo.mjs"
+  ],
+  "Safe arrival rate": [
+    "train-cargo.mjs"
+  ],
+  "Carriage losses": [
+    "train-cargo.mjs"
+  ],
+  "Days traveled": [
+    "train-cargo.mjs"
+  ],
+  "Free / paid": [
+    "train-cargo.mjs"
+  ],
+  "Assigned conductor": [
+    "train-cargo.mjs"
+  ],
+  "Assigned VIP": [
+    "train-cargo.mjs"
+  ],
+  "Assignments use only the date range.": [
+    "train-cargo.mjs"
+  ],
+  "Train rewards": [
+    "train-cargo.mjs"
+  ],
+  "Reward types": [
+    "train-cargo.mjs"
+  ],
+  "Types retained": [
+    "train-cargo.mjs"
+  ],
+  "Types robbed": [
+    "train-cargo.mjs"
+  ],
+  "Only occupied cars count. VIP has no separate carriage. Totals describe carriage contents.": [
+    "train-cargo.mjs"
+  ],
+  "Carriage totals across recorded trains. Individual payouts are separate.": [
+    "train-cargo.mjs"
+  ],
+  "Reward": [
+    "train-cargo.mjs"
+  ],
+  "Original": [
+    "train-cargo.mjs"
+  ],
+  "Retained": [
+    "train-cargo.mjs"
+  ],
+  "No cargo reports match these filters.": [
+    "train-cargo.mjs"
+  ],
+  "Robberies reported": [
+    "train-cargo.mjs"
+  ],
+  "Occupied seats": [
+    "train-cargo.mjs"
+  ],
+  "Reward types lost": [
+    "train-cargo.mjs"
+  ],
+  "Stacks robbed": [
+    "train-cargo.mjs"
+  ],
+  "No losses": [
+    "train-cargo.mjs"
+  ],
+  "Selected player": [
+    "train-cargo.mjs"
+  ],
+  "Red marks show stolen stacks. Select a carriage for details.": [
+    "train-cargo.mjs"
   ]
 }

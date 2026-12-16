@@ -1,4 +1,4 @@
-import {showManifest} from './train-passenger-history.mjs?v=passengers-1';
+import {showManifest} from './train-passenger-history.mjs?v=cargo-1';
 import {departureDay,departureSlot} from './train-departures.mjs?v=swaps-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
@@ -161,7 +161,7 @@ function entry(row, onPlayer, id, passenger=false) {
   return article;
 }
 
-export function renderTrainHistory(root, rows, onPlayer, rides, loadManifest) {
+export function renderTrainHistory(root, rows, onPlayer, rides, loadManifest, onCargo) {
   const source = Array.isArray(rows) ? rows.filter(row => row && hasConductor(row)) : [];
   for(const [i,row] of source.entries()){
     if(row.week&&row.departureIndex!=null)source[i]={...row,date:new Date(Date.parse(row.week)+departureDay(row)*86400000).toISOString().slice(0,10)};
@@ -218,7 +218,7 @@ export function renderTrainHistory(root, rows, onPlayer, rides, loadManifest) {
     try {
       const report = await loadManifest();
       if (!Array.isArray(report?.trips)) throw Error('Missing passenger manifest');
-      if (view.isConnected) showManifest(manifest, report.trips, onPlayer, el);
+      if (view.isConnected) showManifest(manifest, report.trips, onPlayer, el, onCargo);
     } catch {
       const retry = el('button', 'Retry loading', 'th-reset');
       retry.type = 'button';

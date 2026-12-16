@@ -1,0 +1,106 @@
+/* Season 5 report, scoped to the leadership workspace. */
+.train-cargo{--tc-gold:var(--portal-warning);--tc-red:var(--portal-danger);min-width:0}
+.train-cargo .tc-trip,.train-cargo .tc-crew,.train-cargo .tc-riders,.train-cargo .tc-reward{display:flex;align-items:center;gap:10px}
+.train-cargo .tc-trip{margin:16px 0}
+.train-cargo .tc-trip select{flex:1;min-width:0}
+.train-cargo .tc-trip button{font-size:20px;line-height:1;width:38px}
+.train-cargo .tc-crew>div,.train-cargo .tc-stats>div,.train-cargo .tc-card{min-width:0;padding:12px 14px;border:1px solid var(--th-line);border-radius:10px;background:var(--portal-surface)}
+.train-cargo .tc-crew>div{flex:1;display:grid;justify-items:start;gap:4px;background:var(--ts-tint);overflow-wrap:anywhere;font-size:16px;font-weight:700}
+.train-cargo .tc-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0;gap:8px}
+.train-cargo .tc-stats:has(>:nth-child(12)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.train-cargo .tc-stats:not(:has(>:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}
+.train-cargo :is(dt,small){font-size:13px;color:var(--th-muted);font-weight:600}
+.train-cargo dd{margin:3px 0 0;font-size:clamp(18px,2.6cqw,26px);font-weight:bold;color:var(--th-teal)}
+.train-cargo h3{margin:20px 0 10px;color:var(--th-teal)}
+.train-cargo .tc-scroll{overflow:auto}
+body.hub-page .train-cargo .tc-table{width:100%;border-collapse:collapse;min-width:370px;table-layout:auto}
+body.hub-page .train-cargo .tc-table :is(td,th){background:var(--portal-surface);padding:8px 12px;text-align:end;border-bottom:1px solid var(--th-line);font-size:14px;white-space:normal;color:var(--th-ink)}
+body.hub-page .train-cargo .tc-table th{background:var(--ts-tint);color:var(--th-teal)}
+body.hub-page .train-cargo .tc-table :first-child:is(td,th){text-align:start;width:55%}
+.train-cargo .tc-bar{display:block;height:4px;background:var(--th-teal);border-radius:3px;margin:3px 0 0 auto}
+.train-cargo .tc-art{display:block;width:52px;aspect-ratio:1;flex:none;background:center/contain no-repeat}
+.train-cargo .tc-reward{font-weight:600}
+.train-cargo .tc-riders{flex-wrap:wrap;gap:8px 16px}
+.train-cargo .tc-riders>*{overflow-wrap:anywhere}
+.train-cargo .tc-fleet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:8px 1px 23px;border-bottom:3px double var(--th-muted);margin:10px 0 16px;direction:ltr}
+body.hub-page .train-cargo .tc-car{
+  display:grid;position:relative;min-width:0;grid-template-rows:auto 1fr auto;align-items:center;justify-items:center;
+  font:600 13px/1.3 'Source Sans 3',system-ui,sans-serif;color:var(--th-ink);cursor:pointer;
+  background:var(--portal-raised);border:2px solid var(--th-line);border-top:5px solid var(--th-teal);
+  border-radius:14px 14px 6px 6px;box-shadow:0 4px var(--th-muted);padding:9px 5px;gap:6px;
+}
+body.hub-page .train-cargo .tc-car[aria-pressed=true]{border-color:var(--th-teal);background:var(--ts-tint);border-top-color:var(--tc-gold)}
+.train-cargo .tc-car:hover{outline:2px solid var(--th-teal)}
+.train-cargo .tc-car strong{display:flex;justify-content:space-between;align-items:center;width:100%;gap:2px;padding:0 3px;flex-wrap:wrap}
+.train-cargo .tc-car strong span{padding:2px 5px;border-radius:8px;background:var(--portal-surface)}
+.train-cargo .tc-car:before,.train-cargo .tc-car:after{content:'';position:absolute;width:20px;height:20px;border:4px solid var(--th-teal);background:var(--tc-gold);box-shadow:inset 0 0 0 3px var(--portal-surface);border-radius:50%;bottom:-22px;left:11%}
+.train-cargo .tc-car:after{left:auto;right:11%}
+.train-cargo .tc-car>.tc-art{width:min(95%,114px)}
+.train-cargo .tc-hold{display:grid;width:100%;gap:3px;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px;border-radius:6px;background:var(--th-teal)}
+.train-cargo .tc-slot{border:1px solid transparent;background:var(--portal-surface);padding:2px;border-radius:4px;display:grid;justify-items:center;min-width:0}
+.train-cargo .tc-slot b{font-size:clamp(11px,1.3cqw,14px)}
+.train-cargo .tc-slot .tc-art{width:min(100%,68px)}
+.train-cargo .tc-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.train-cargo .tc-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;overflow-wrap:anywhere}
+.train-cargo .tc-card .tc-name{flex:1;font-weight:700}
+.train-cargo .tc-card b{font-size:19px}
+.train-cargo .tc-card .tc-art{width:min(90%,92px)}
+.train-cargo .tc-hit{border-color:var(--tc-red);background:var(--portal-danger-surface)}
+body.hub-page .train-cargo .tc-lost,.train-cargo .tc-hit b{color:var(--tc-red)!important;font-weight:700}
+.train-cargo .tc-good{color:var(--th-teal);font-weight:650}
+@container train-history (max-width:840px){
+  .train-cargo .tc-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .train-cargo .tc-fleet{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 3px 27px}
+  .train-cargo .tc-fleet .tc-car{flex:0 0 130px;scroll-snap-align:start}
+  .train-cargo .tc-inside .tc-car{flex-basis:166px}
+  .train-cargo .tc-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container train-history (max-width:560px){
+  .train-cargo .tc-stats,.train-cargo .tc-stats:has(>:nth-child(12)),.train-cargo .tc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .train-cargo .tc-stats>div,.train-cargo .tc-crew>div{padding:7px;overflow-wrap:anywhere}
+  .train-cargo .tc-filters label{flex:1 1 40%;max-width:unset}
+  body.hub-page .train-cargo .tc-table :is(th,td){padding:6px 4px;font-size:12px}
+  .train-cargo .tc-reward{display:grid;gap:2px}
+  body.hub-page .train-cargo .tc-table{min-width:300px}
+}
+
+.train-cargo .tc-name :is(small,summary){display:block;color:var(--th-muted);font:normal 12px/1.4 system-ui}
+.train-cargo .tc-name summary{display:list-item;color:var(--th-teal);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.train-cargo .tc-name details{margin:2px 0 0}
+.train-cargo [data-item=engine]{transform:scaleX(-1)}
+.train-cargo .tc-inside{padding-top:30px}
+.train-cargo .tc-stack{position:absolute;top:-28px;left:9%;width:22%;height:24px;background:var(--th-teal);border-top:5px solid var(--tc-gold);clip-path:polygon(0 0,100% 0,100% 30%,79% 47%,79% 100%,21% 100%,21% 47%,0 30%)}
+.train-cargo .tc-car:not(:last-child)>strong:before{content:'';position:absolute;inset:auto -11px 2px auto;width:10px;height:6px;background:var(--th-muted)}
+.train-cargo .tc-inside .tc-car:first-child{border-top-left-radius:30px}
+.train-cargo .tc-inside .tc-car:first-child strong{padding-left:10px}
+
+/* join1616.com/S5bg · 1616 Classic. Positions follow the inventory and foundation atlases. */
+.train-cargo [data-item="200221"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-007.webp");background-size:400% 300%;background-position:100.000000% 0.000000%}
+.train-cargo [data-item="200364"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-025.webp");background-size:400% 300%;background-position:100.000000% 50.000000%}
+.train-cargo [data-item="230006"]{background-image:url("https://join1616.com/S5bg/assets/game/inventory-hero-recruitment-ticket.webp")}
+.train-cargo [data-item="510026"]{background-image:url("https://join1616.com/S5bg/assets/game/inventory-upgrade-ore.webp")}
+.train-cargo [data-item="510031"]{background-image:url("https://join1616.com/S5bg/assets/game/inventory-dielectric-ceramic.webp")}
+.train-cargo [data-item="510035"]{background-image:url("https://join1616.com/S5bg/assets/game/inventory-drone-parts.webp")}
+.train-cargo [data-item="510037"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-023.webp");background-size:400% 300%;background-position:33.333333% 0.000000%}
+.train-cargo [data-item="520002"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-009.webp");background-size:400% 300%;background-position:0.000000% 50.000000%}
+.train-cargo [data-item="520003"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-008.webp");background-size:400% 300%;background-position:100.000000% 100.000000%}
+.train-cargo [data-item="520004"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-009.webp");background-size:400% 300%;background-position:33.333333% 100.000000%}
+.train-cargo [data-item="520005"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-015.webp");background-size:400% 300%;background-position:100.000000% 50.000000%}
+.train-cargo [data-item="520006"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-016.webp");background-size:400% 300%;background-position:0.000000% 0.000000%}
+.train-cargo [data-item="520007"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-030.webp");background-size:400% 300%;background-position:66.666667% 0.000000%}
+.train-cargo [data-item="520010"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-008.webp");background-size:400% 300%;background-position:66.666667% 50.000000%}
+.train-cargo [data-item="520011"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-011.webp");background-size:400% 300%;background-position:0.000000% 0.000000%}
+.train-cargo [data-item="560006"]{background-image:url("https://join1616.com/S5bg/assets/game/inventory-hero-shard-and-exclusive-weapon-choice-chest.webp")}
+.train-cargo [data-item="600003"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/alliance-points-corrected-atlas-001.webp");background-size:400% 200%;background-position:0.000000% 0.000000%}
+.train-cargo [data-item="630013"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-022.webp");background-size:400% 300%;background-position:0.000000% 100.000000%}
+.train-cargo [data-item="701000"]{background-image:url("https://join1616.com/S5bg/assets/game/inventory-universal-decor-component.webp")}
+.train-cargo [data-item="engine"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/foundation-redrawn-001-040-atlas-005.webp");background-size:400% 300%;background-position:66.666667% 0.000000%}
+.train-cargo [data-item="car"]{background-image:url("https://join1616.com/S5bg/assets/135.webp")}
+.train-cargo [data-item="500103"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-002.webp");background-size:400% 300%;background-position:0.000000% 100.000000%}
+.train-cargo [data-item="500105"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/inventory-labels-atlas-001.webp");background-size:400% 300%;background-position:33.333333% 50.000000%}
+.train-cargo [data-item="400502"]{background-image:url("./train-art/400502.svg")}
+.train-cargo [data-item="520001"]{background-image:url("./train-art/520001.svg")}
+.train-cargo [data-item="520016"]{background-image:url("./train-art/520016.svg")}
+.train-cargo [data-item="520017"]{background-image:url("./train-art/520017.svg")}
+.train-cargo [data-item="521015"]{background-image:url("./train-art/521015.svg")}
+.train-cargo [data-item="700002"]{background-image:url("./train-art/700002.svg")}

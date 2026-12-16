@@ -415,6 +415,22 @@ try {
   assert.deepEqual((await call('train-load',{week:'2100-08-02'})).history,prior.history);
   assert.deepEqual(await call('member-trains'),seen);
   assert.equal((await db.query("select has_table_privilege('authenticated','nova_evidence_private.passenger_rides','select') a")).rows[0].a,false);
+  const cargoSQL=await fs.readFile(new URL('../supabase/migrations/20261216035000_train_cargo.sql',import.meta.url),'utf8');
+  await db.exec(cargoSQL);await db.exec(cargoSQL);
+  const {createHash}=await import('node:crypto');
+  const digest=createHash('sha256').update([trip.train_id,Date.parse(trip.sent_at),'11','22','999111666:3'].join('|')).digest('hex');
+  const cargo={paid:true,robberies:0,cars:Array.from({length:5},()=>Array(6).fill([520002,2,0,2]))};
+  const save=async changes=>(await db.query('select nova_evidence_private.import_train_cargo($1::jsonb) n',
+   [JSON.stringify([{...cargo,id:trip.train_id,manifest:digest,...changes}])])).rows[0].n;
+  await assert.rejects(save({manifest:'wrong'}),/manifest mismatch/);
+  await assert.rejects(save({robberies:1}),/Invalid train cargo/);
+  await assert.rejects(save({cars:[[[1,4,0,3]]]}),/Invalid train cargo/);
+  assert.equal(await save({}),1);
+  assert.equal(await save({}),0);
+  await assert.rejects(save({paid:false}),/Conflicting train cargo/);
+  assert.deepEqual((await call('train-history',manifest)).trips[0].cargo,cargo);
+  await assert.rejects(call('train-history',{...manifest,staffEmail:'other@test.invalid'}),/Access denied/);
+  assert.equal((await db.query("select has_table_privilege('authenticated','nova_evidence_private.train_cargo','select') a")).rows[0].a,false);
   console.log('PASS: passengers are isolated from train assignments, schedule and rotation inputs.');
  }
  const weekSwap='2100-05-03';
