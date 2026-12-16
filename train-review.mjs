@@ -1,4 +1,4 @@
-import {cargoReport,visualModes} from './train-cargo.mjs?v=items-1';
+import {cargoReport,visualModes} from './train-cargo.mjs?v=passenger-1';
 
 // Share one in-flight read and a short-lived result within this workspace.
 // A schedule reload replaces the reader. No report is persisted across sessions.
@@ -36,7 +36,7 @@ export function sortDepartures(trips,column,direction){
  });
 }
 
-export function renderReview(root,{e,button,openPlayer,loadManifest,records,initial}){
+export function renderReview(root,{e,button,openPlayer,loadManifest,records,initial,profile,today}){
  const heading=e('h2','How do you want to review the data?');
  const choices=e('div',null,'tr-choices'),switcher=e('div',null,'th-type-tabs tr-switch');
  const result=e('div'),archive=e('div'),report=e('div',null,'train-cargo');
@@ -82,7 +82,7 @@ export function renderReview(root,{e,button,openPlayer,loadManifest,records,init
    if(!root.isConnected||!wait.isConnected)return;
    report.replaceChildren();
    controller=cargoReport(report,{trips,e,button,choice,field,openPlayer,assignments:[],
-    history:{mode,sort:sortDepartures,open:trip=>{go(visual,trip.id);switcher.scrollIntoView({block:'center'});},change:m=>{visual=m;}}});
+    history:{mode,profile,today,sort:sortDepartures,open:trip=>{go(visual,trip.id);switcher.scrollIntoView({block:'center'});},change:m=>{visual=m;}}});
    controller(mode,id);
   }).catch(()=>{
    if(!root.isConnected||report.hidden||controller)return;

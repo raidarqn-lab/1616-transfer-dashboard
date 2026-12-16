@@ -1,5 +1,5 @@
-import {renderReview,manifestReader} from './train-review.mjs?v=items-1';
-import {renderTrainStats} from './train-stats.mjs?v=items-1';
+import {renderReview,manifestReader} from './train-review.mjs?v=passenger-1';
+import {renderTrainStats} from './train-stats.mjs?v=passenger-1';
 import {conductorKey,setGift,editGift} from './train-gifts.mjs?v=1';
 import {editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=gifts-1';
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=swaps-1';
@@ -48,11 +48,11 @@ export function cooldownInfo(key,date,history=[],cooldownDays=14){
 export function rankCandidates(players,metric,mode){return players.filter(p=>p[metric]!=null&&(metric!=='vs'||mode!=='hold'||Number(p.vs)>=43200000)).sort((a,b)=>metric==='vs'&&mode==='hold'?a.vs-b.vs:b[metric]-a[metric]);}
 const dateLabel=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 function monday(value){let d;if(value)d=new Date(value+'T00:00:00Z');else{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));d=new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour+5));}d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);}
-export function setupTrains({call,onTabChange}){
- return mountTrains({root:document.querySelector('[data-section=trains]'),call,onTabChange});
+export function setupTrains({call,onTabChange,openProfile}){
+ return mountTrains({root:document.querySelector('[data-section=trains]'),call,onTabChange,openProfile});
 }
 
-function mountTrains({root,call,onTabChange,practice}){
+function mountTrains({root,call,onTabChange,openProfile,practice}){
  let guide,starRequest,selectedSeat,plannerOpen=false;
  const suggestedNotes=new WeakMap();
  const reasonText=row=>row.selectionSource==='suggested-award'?(window.NovaHubI18n?.t(row.reason)||row.reason):row.reason;
@@ -118,7 +118,7 @@ function mountTrains({root,call,onTabChange,practice}){
  controls.dataset.tour='week';const range=e('strong'),state=e('span',null,'train-save-state');controls.append(button('← Previous week',()=>navigate(shift(week,-7))),date,button('Next week →',()=>navigate(shift(week,7))),button('This week',()=>navigate(monday())),button('Reload',()=>navigate(week)),range,state);
  const nav=e('nav',null,'train-workspace-tabs');nav.setAttribute('aria-label','Train workspace');const body=e('div',null,'train-workspace-body'),message=e('p',null,'train-workspace-status');message.setAttribute('role','status');
  const trainTabs=['Schedule','Rotation queue','History',...(practice?[]:['Stats']),'Rules','Messages','Settings'];
- const openPlayer=p=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:p}));
+ const openPlayer=(p,overview=false)=>openProfile?openProfile(p,overview):window.dispatchEvent(new CustomEvent('nova-train-player',{detail:p}));
 
  let loadManifest;
  for(const label of trainTabs){const item=button(label,()=>{if(savingSettings||(tab===label&&tab!=='History'))return;tab=label;paint();});item.dataset.trainTab=label;nav.append(item);}
@@ -182,7 +182,8 @@ function mountTrains({root,call,onTabChange,practice}){
    if(practice){records(body);return;}
    const panel=e('div',null,'train-history train-stats tr-history');
    body.append(panel);
-   renderReview(panel,{e,button,loadManifest,openPlayer,records,initial:reviewStart});
+   renderReview(panel,{e,button,loadManifest,openPlayer,records,initial:reviewStart,
+    today:data.trainToday,profile:key=>call({action:'profile',playerKey:key})});
    reviewStart=null;
    return;
   }
@@ -513,7 +514,7 @@ function mountTrains({root,call,onTabChange,practice}){
   const toolbar=e('div',null,'train-queue-toolbar'),search=e('input'),count=e('span');search.type='search';search.placeholder='Find a member in the queue…';search.setAttribute('aria-label','Find a member in the rotation queue');toolbar.append(search,count);body.append(toolbar);
   const table=e('table',null,'train-queue-table'),head=e('tr');for(const label of ['Position','Member','Rank','Last completed Rotation turn'])head.append(e('th',label));table.append(head);
   const matches=[];
-  queue.forEach((p,i)=>{const tr=e('tr'),name=e('td');name.append(button(p.name,()=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:p}))));if(p.holdOver){
+  queue.forEach((p,i)=>{const tr=e('tr'),name=e('td');name.append(button(p.name,()=>openPlayer(p)));if(p.holdOver){
     name.append(' ',overBadge(p.holdOver),e('small',' '+overScores(p.holdOver)));
     name.append(' · ',e('small',p.pendingSkips?'Full rotation starts at next turn':'Back of queue for one full rotation'));
    }

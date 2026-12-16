@@ -65,7 +65,14 @@ deferSection('announcements','./member-notices.mjs?v=audience-1',module=>{
 });
 deferSection('recruitment','./recruitment-waitlist.mjs?v=privacy-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
-deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab)}));
+deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({
+ call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab),
+ openProfile:async (person,overview)=>{
+  const request=viewRequest, member={key:person.key,name:person.name};
+  if(member.key&&await ensureExisting('records','trains')&&request===viewRequest)
+   window.dispatchEvent(overview?new CustomEvent('nova-search-player-open',{detail:{member}}):new CustomEvent('nova-train-player',{detail:member}));
+ }
+}));
 deferSection('avr','./avr-policy.mjs?v=4',module=>module.setupAvrPolicy({call:hubCall,back:()=>show('rankings')}));
 window.addEventListener('nova-avr-guide-request',()=>show('avr'));
 deferSection('rankings','./leadership-rankings.mjs?v=4',module=>module.setupRankings({call:hubCall,

@@ -18310,5 +18310,69 @@
   ],
   "In-game": [
     "train-cargo.mjs"
+  ],
+  "Lucky Traveller": [
+    "train-journeys.mjs",
+    "train-passport.mjs"
+  ],
+  "Robber Magnet": [
+    "train-journeys.mjs",
+    "train-passport.mjs"
+  ],
+  "Frequent Traveller": [
+    "train-journeys.mjs",
+    "train-passport.mjs"
+  ],
+  "VIP Regular": [
+    "train-journeys.mjs",
+    "train-passport.mjs"
+  ],
+  "Passenger Passport": [
+    "train-passport.mjs"
+  ],
+  "Full player profile": [
+    "train-passport.mjs"
+  ],
+  "No linked profile": [
+    "train-passport.mjs"
+  ],
+  "Profile unavailable": [
+    "train-passport.mjs"
+  ],
+  "Complete train history": [
+    "train-passport.mjs"
+  ],
+  "Carriage robbed": [
+    "train-passport.mjs"
+  ],
+  "Another carriage robbed": [
+    "train-passport.mjs"
+  ],
+  "Train robbed": [
+    "train-passport.mjs"
+  ],
+  "VIP picks not recorded": [
+    "train-passport.mjs"
+  ],
+  "Back to passport": [
+    "train-passport.mjs"
+  ],
+  "Travel statistics": [
+    "train-passport.mjs"
+  ],
+  "Safe streak": [
+    "train-passport.mjs"
+  ],
+  "Trains robbed": [
+    "train-passport.mjs"
+  ],
+  "Incomplete cargo records": [
+    "train-passport.mjs"
+  ],
+  "Travel buddies": [
+    "train-passport.mjs"
+  ],
+  "Recent journeys": [
+    "train-passport.mjs"
   ]
 }
