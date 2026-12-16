@@ -31,3 +31,10 @@
  .feedback-desk .fd-workspace{grid-template-columns:minmax(0,1fr)}
  .feedback-desk .fd-queue{max-height:310px;overflow:auto;padding:3px}
 }
+.feedback-desk .fd-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.feedback-desk .fd-image{padding:6px;display:grid;gap:6px;align-content:center;justify-items:center;color:var(--portal-accent);font-size:.85rem}
+.feedback-desk .fd-image img{display:block;width:100%;height:138px;object-fit:contain;border-radius:6px;background:var(--portal-raised)}
+.feedback-desk .fd-viewer{max-width:96vw;max-height:95dvh;padding:12px;border:1px solid var(--portal-border);border-radius:14px;background:var(--portal-surface)}
+.feedback-desk .fd-viewer[open]{display:grid;gap:8px;justify-items:end}
+.feedback-desk .fd-viewer::backdrop{background:color-mix(in srgb,var(--portal-text) 55%,transparent)}
+.feedback-desk .fd-viewer img{display:block;max-width:88vw;max-height:76dvh;object-fit:contain}

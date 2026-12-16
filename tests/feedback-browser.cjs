@@ -11,8 +11,8 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
    const errors=[],actions=[];
    page.on('pageerror',e=>errors.push(e.stack));
    page.on('dialog',d=>d.accept());
-   const report={id:12,reference:'BUG-12',revision:1,created:'2026-12-15T12:00:00Z',title:'Sample <b>private</b>',details:'Private example',area:'passport',author:'123456789012345678',notes:'',status:'review',assignee:null,published:null};
-   let live=[],offline=true,buildRequests=0;
+   const report={imageCount:2,id:12,reference:'BUG-12',revision:1,created:'2026-12-15T12:00:00Z',title:'Sample <b>private</b>',details:'Private example',area:'passport',author:'123456789012345678',notes:'',status:'review',assignee:null,published:null};
+   let live=[],offline=true,buildRequests=0,imageRequests=0,denySecond=true;
    await page.addInitScript(lang=>{
     sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'r4'}}));
     localStorage.setItem('nova-portal-language',lang);localStorage.setItem('nova-portal-theme',lang==='ar'?'dark':'light');
@@ -34,6 +34,15 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     if(req.method()==='OPTIONS')return route.fulfill({headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'}});
     if(req.method()!=='POST')return route.abort();
     const json=(data,status=200)=>route.fulfill({status,json:data,headers:{'Access-Control-Allow-Origin':'*'}});
+    if(url.pathname.endsWith('/feedback-discord/image')){
+     imageRequests++;
+     assert.equal(role,'reviewer');
+     assert.ok(req.headers()['x-portal-token']);
+     const {id,slot}=req.postDataJSON();
+     assert.equal(id,report.id);
+     if(slot===2&&denySecond&&req.frame().url().includes('?direct')){denySecond=false;return json({},403)}
+     return route.fulfill({body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64'),headers:{'Access-Control-Allow-Origin':'*','Content-Type':'image/png'}});
+    }
     if(url.pathname.endsWith('/published_feedback')){
      if(offline){offline=false;return json({},503)}
      return json(live);
@@ -92,6 +101,15 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
    await page.waitForFunction(()=>document.querySelector('.fd-message')?.textContent!=='Loading…'&&document.querySelector('.feedback-desk fieldset:not(:disabled)'));
    if(role==='reviewer'){
     await desk.locator('.fd-entry').waitFor();
+    await desk.locator('.fd-image img').first().waitFor();
+    const second=desk.locator('.fd-image').nth(1);
+    await second.locator('span').first().waitFor();
+    if(!await second.locator('img').count())await second.click();
+    await desk.locator('.fd-image img').nth(1).waitFor();
+    await desk.locator('.fd-image').first().click();
+    await desk.locator('dialog[open] img').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await desk.locator('dialog[open]').count(),0);
     assert.equal(await desk.locator('h2').textContent(),report.title);
     assert.equal(await desk.locator('h2 b').count(),0);
     assert.equal(await desk.locator('summary').count(),0);
@@ -128,6 +146,7 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     assert.equal(await desk.locator('.fd-entry').count(),0);
     assert.equal(await desk.locator('article').count(),0);
    }
+   if(role!=='reviewer')assert.equal(imageRequests,0);
    assert.deepEqual(errors,[]);console.log(width,lang,role,actions.join(','));
    await page.close();
   }
