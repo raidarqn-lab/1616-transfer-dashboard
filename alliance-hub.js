@@ -67,7 +67,7 @@ deferSection('developer-access','./reviewer-access.mjs?v=1',module=>{
 deferSection('portal-updates','./hub-updates.mjs?v=7',module=>{
  updates=module.createUpdates($('hub-updates'),hubCall);
 });
-deferSection('feedback','./development-desk.mjs?v=desk-list-1',module=>{
+deferSection('feedback','./development-desk.mjs?v=desk-help-1',module=>{
  desk=module.createDesk(document.querySelector('[data-section="feedback"]'),hubCall);
 });
 deferSection('announcements','./member-notices.mjs?v=audience-1',module=>{

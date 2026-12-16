@@ -18929,5 +18929,80 @@
   ],
   "Only reviewers can see this report.": [
     "development-desk.mjs"
+  ],
+  "Anyone can follow bugs and ideas without signing in. Publishing shows your summary, the saved status, report ID, area and update date.": [
+    "development-desk.mjs"
+  ],
+  "The original report, names, screenshots, notes and comments stay private. Leave personal details out of your summary.": [
+    "development-desk.mjs"
+  ],
+  "After a status change, update the public summary to show the new status. Withdrawing it keeps the report in the Desk.": [
+    "development-desk.mjs"
+  ],
+  "View public tracker": [
+    "development-desk.mjs"
+  ],
+  "1616 Application Form": [
+    "development-desk.mjs"
+  ],
+  "Alliance Hub database (leadership only)": [
+    "development-desk.mjs"
+  ],
+  "Frontier Desk database (transfer leads only)": [
+    "development-desk.mjs"
+  ],
+  "Member Portal/Player Passport": [
+    "development-desk.mjs"
+  ],
+  "Season Graphics": [
+    "development-desk.mjs"
+  ],
+  "Subcategory": [
+    "development-desk.mjs"
+  ],
+  "General / not sure": [
+    "desk-categories.mjs"
+  ],
+  "Submitting the form": [
+    "desk-categories.mjs"
+  ],
+  "Application status": [
+    "desk-categories.mjs"
+  ],
+  "Applicants": [
+    "desk-categories.mjs"
+  ],
+  "Transfer groups": [
+    "desk-categories.mjs"
+  ],
+  "Prospects": [
+    "desk-categories.mjs"
+  ],
+  "Analytics": [
+    "desk-categories.mjs"
+  ],
+  "Downloads": [
+    "desk-categories.mjs"
+  ],
+  "Backgrounds": [
+    "desk-categories.mjs"
+  ],
+  "Icons": [
+    "desk-categories.mjs"
+  ],
+  "Fonts and colours": [
+    "desk-categories.mjs"
+  ],
+  "More filters": [
+    "development-desk.mjs"
+  ],
+  "Search reports": [
+    "development-desk.mjs"
+  ],
+  "Any": [
+    "development-desk.mjs"
+  ],
+  "Next 7 days": [
+    "development-desk.mjs"
   ]
 }

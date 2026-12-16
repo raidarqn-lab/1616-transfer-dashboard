@@ -1,8 +1,16 @@
+import {sectionNames,sectionChoices} from './desk-categories.mjs?v=1';
 import {relationships,translationBox} from './desk-reports.mjs?v=1';
-import {priorities,tabs,drawPlan,drawList,issueCard,assignments,discussion} from './desk-planning.mjs?v=2';
+import {priorities,tabs,drawPlan,drawList,issueCard,assignments,discussion} from './desk-planning.mjs?v=3';
 import {user} from './live-session-state.js?v=1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 const areas={transfer:'Transfer Application',passport:'Player Passport',hub:'Alliance Hub',frontier:'Frontier Desk',art:'Season 5 Artwork',other:'Other'};
+const reportSites={
+ transfer:{name:'1616 Application Form',url:'https://join1616.com/'},
+ hub:{name:'Alliance Hub database (leadership only)',url:'https://portal.join1616.com/alliance-hub.html'},
+ frontier:{name:'Frontier Desk database (transfer leads only)',url:'https://portal.join1616.com/live.html'},
+ passport:{name:'Member Portal/Player Passport',url:'https://nova.join1616.com/'},
+ art:{name:'Season Graphics',url:'https://join1616.com/S5bg/'},
+};
 const states={review:'Under review',planned:'Planned',progress:'In progress',resolved:'Resolved'};
 const node=(tag,text,cls)=>{
  const el=document.createElement(tag);
@@ -27,6 +35,13 @@ function select(choices,value){
 function area(value,limit){
  const input=node('textarea');input.maxLength=limit;input.rows=3;input.value=value;input.dir='auto';input.translate=false;return input;
 }
+function fillSections(control,area,filter=false){
+ const keys=sectionChoices(area,document.documentElement.lang||'en',window.NovaHubI18n?.t||String);
+ for(const option of [...control.options])option.remove();
+ if(filter)control.add(new Option('Any',''));
+ for(const key of keys)control.add(new Option(sectionNames[key],key));
+ control.value=filter?'':'general';
+}
 export function createDesk(root,call){
  let releaseImages=()=>{},commentDirty=()=>false;
  let generation=0,page=0,selected=null,data,dirty=false,writing=false,view='List',focus=null;
@@ -46,7 +61,7 @@ export function createDesk(root,call){
  });
  let scope='all',term='';
  const quick=node('div',null,'fd-quick'),search=node('input');
- search.type='search';search.maxLength=100;search.placeholder='Search title or ID';search.setAttribute('aria-label','Search title or ID');
+ search.type='search';search.maxLength=100;search.placeholder='Search reports';search.setAttribute('aria-label','Search reports');
  const scopeButtons=Object.entries({all:'All reports',mine:'My work',none:'Unassigned',grouped:'Grouped reports',overdue:'Overdue'}).map(([key,title])=>{
   const b=button('',()=>{
    if(canLeave()){scope=key;page=0;selected=null;load()}
@@ -60,6 +75,7 @@ export function createDesk(root,call){
  };
  search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runSearch()}};
  search.onsearch=runSearch;
+ search.oninput=()=>{if(!search.value&&term)runSearch()};
  const searchWrap=node('div',null,'fd-search');searchWrap.append(search,button('Search',runSearch));
  const back=button('Back',()=>{if(canLeave()){focus=null;load()}});
  pages.append(prev,count,next);
@@ -68,30 +84,85 @@ export function createDesk(root,call){
  const actions=node('div',null,'fd-row'),refresh=button('Refresh',()=>{if(canLeave())load()},'fd-refresh');
  const composer=node('article',null,'fd-create');
  composer.hidden=add.hidden=true;
- actions.append(refresh,add);top.append(title,actions);
- bar.append(modes.group,searchWrap,back);
+ actions.append(refresh,add);top.append(title,searchWrap,actions);
+ const sub=select({},''),more=node('div',null,'fd-filters fd-more');
+ const facets={
+  subcategory:sub,reportType:select({'':'Any',bug:'Bug',idea:'Idea'},''),
+  source:select({'':'Any',hub:'Alliance Hub',discord:'Discord'},''),
+  due:select({'':'Any',week:'Next 7 days',scheduled:'Scheduled',none:'Unscheduled',overdue:'Overdue'},''),
+  images:select({'':'Any',yes:'Yes',no:'No'},'')
+ };
+ fillSections(sub,'',true);
+ const selectedFilters=()=>Object.fromEntries(Object.entries(facets).map(([key,c])=>[key,c.value]));
+ more.append(field('Subcategory',sub),field('Type',facets.reportType),field('Source',facets.source),
+  field('Release date',facets.due),field('Screenshots',facets.images));
+ const tools=node('div',null,'fd-row fd-filter-tools'),badge=literal('b','');
+ let expanded=false;
+ const toggle=button('',()=>{
+  expanded=!expanded;more.hidden=!expanded;toggle.setAttribute('aria-expanded',String(expanded));
+ },'fd-filter-toggle');
+ toggle.append(node('span','More filters'),badge);
+ const reset=button('Clear filters',()=>{
+  if(!canLeave())return;
+  for(const c of selectors){c.value='';previous.set(c,'')}
+  fillSections(sub,'',true);scope='all';search.value=term='';selected=null;page=0;load();
+ },'fd-reset');
+ tools.append(toggle,reset);bar.append(modes.group,tools,back);
  filters.append(field('Area',filter),field('Status',state),field('Priority',priorityFilter),field('Assigned to',assigned));
  workspace.append(queue,detail);
- body.append(bar,quick,filters,plan,workspace,pages);
+ body.append(bar,quick,filters,more,plan,workspace,pages);
  controls.append(top,msg,composer,body);
  root.append(controls);
  const request=(operation,args={},write=false)=>call({action:write?'hub-content-save':'hub-content-list',kind:'development-desk',operation,...args});
  const canLeave=()=>!(dirty||commentDirty())||confirm('Discard unsaved changes?');
  const say=text=>{msg.textContent=text};
- const selectors=[filter,state,priorityFilter,assigned];
+ const selectors=[filter,state,priorityFilter,assigned,...Object.values(facets)],previous=new Map();
  for(const control of selectors){
-  let previous='';
   control.onchange=()=>{
-   if(!canLeave()){control.value=previous;return}
-   previous=control.value;page=0;selected=focus=null;load();
+   if(!canLeave()){control.value=previous.get(control)||'';return}
+   if(control===filter){
+    const prior=sub.value;
+    fillSections(sub,filter.value,true);
+    if([...sub.options].some(o=>o.value===prior))sub.value=prior;
+    previous.set(sub,sub.value);
+   }
+   previous.set(control,control.value);page=0;selected=focus=null;load();
   };
  }
+ function sortSites(){
+  const picker=composer.querySelector('.fd-site-picker');
+  if(!picker)return;
+  const selected=picker.value,translate=window.NovaHubI18n?.t||String;
+  const byName=new Intl.Collator(document.documentElement.lang||'en',{numeric:true});
+  const sites=Object.entries(reportSites).sort(([,a],[,b])=>byName.compare(translate(a.name),translate(b.name)));
+  for(const option of [...picker.options])option.remove();
+  for(const [key,site] of sites){
+   const option=new Option(site.name,key);
+   option.dataset.address=site.url;
+   picker.add(option);
+  }
+  picker.add(new Option(areas.other,'other'));
+  picker.value=selected;
+ }
  function resetComposer(){
-  composer.hidden=true;composer.replaceChildren();refresh.hidden=false;add.hidden=!data;
+  window.removeEventListener('nova-language-change',sortSites);
+  composer.hidden=true;composer.replaceChildren();refresh.hidden=false;add.hidden=!data;searchWrap.hidden=!!focus||!data;
  }
  function createReport(){
   if(!data||writing||!canLeave())return;
   const type=select({idea:'Idea',bug:'Bug'},'idea'),product=select(areas,filter.value||'hub');
+  product.className='fd-site-picker';
+  const site=node('div',null,'fd-site'),address=literal('a','');
+  address.dir='ltr';address.target='_blank';address.rel='noopener noreferrer';
+  site.append(field('Area',product),address);
+  const section=select({},'');section.className='fd-subcategory';
+  product.onchange=()=>{
+   fillSections(section,product.value);
+   const url=reportSites[product.value]?.url;
+   address.hidden=!url;
+   if(url)address.href=url;else address.removeAttribute('href');
+   address.textContent=url||'';
+  };
   const priority=select(priorities,'normal'),headline=node('input'),details=area('',1800);
   headline.maxLength=100;headline.dir='auto';headline.translate=false;details.rows=6;
   headline.required=details.required=true;
@@ -99,7 +170,7 @@ export function createDesk(root,call){
   const clientKey=crypto.randomUUID();
   const submit=button('Create report',()=>{
    if(submit.disabled||writing)return;
-   write('create',{clientKey,reportType:type.value,area:product.value,priority:priority.value,
+   write('create',{clientKey,reportType:type.value,area:product.value,subcategory:section.value,priority:priority.value,
     title:headline.value.trim(),details:details.value.trim()});
   },'fd-primary');
   const sync=()=>{submit.disabled=!headline.value.trim()||!details.value.trim()};
@@ -108,11 +179,14 @@ export function createDesk(root,call){
    if((headline.value||details.value)&&!confirm('Discard unsaved changes?'))return;
    resetComposer();body.hidden=false;say('');add.focus();
   });
-  choices.append(field('Type',type),field('Area',product),field('Priority',priority));
+  choices.append(field('Type',type),field('Priority',priority));
   buttons.append(cancel,submit);
-  composer.append(node('h2','New report'),node('small','Only reviewers can see this report.'),choices,
+  composer.append(node('h2','New report'),node('small','Only reviewers can see this report.'),choices,site,field('Subcategory',section),
    field('Title',headline),field('Details',details),buttons);
-  body.hidden=refresh.hidden=add.hidden=true;composer.hidden=false;say('');headline.focus();
+  sortSites();product.onchange();
+  window.addEventListener('nova-language-change',sortSites);
+  if(sub.value&&[...section.options].some(o=>o.value===sub.value))section.value=sub.value;
+  body.hidden=searchWrap.hidden=refresh.hidden=add.hidden=true;composer.hidden=false;say('');headline.focus();
  }
  function move(n){if(canLeave()){page+=n;selected=null;load()}}
  function clear(){
@@ -120,7 +194,7 @@ export function createDesk(root,call){
   data=null;resetComposer();dirty=false;writing=false;detail.replaceChildren();queue.replaceChildren();plan.replaceChildren();
   body.hidden=true;body.style.minHeight='';controls.disabled=false;
  }
- function close(){generation++;clear();scope='all';term=search.value='';assigned.replaceChildren();focus=selected=null;page=0;say('')}
+ function close(){generation++;clear();scope='all';term=search.value='';assigned.replaceChildren();for(const c of selectors)c.value='';previous.clear();fillSections(sub,'',true);expanded=false;focus=selected=null;page=0;say('')}
  function denied(){close();say('Access denied')}
  window.addEventListener('pagehide',close);
  window.addEventListener('pageshow',event=>{if(event.persisted&&!root.hidden)load()});
@@ -133,7 +207,7 @@ export function createDesk(root,call){
   controls.disabled=true;say('Loading…');
   try{
    const planning=view!=='Queue'&&!focus;
-   const criteria={scope,search:term,area:filter.value,status:state.value,priority:priorityFilter.value,assigned:who};
+   const criteria={...selectedFilters(),scope,search:term,area:filter.value,status:state.value,priority:priorityFilter.value,assigned:who};
    const result=await request(planning?'plan':'list',focus?{id:focus}:{...criteria,page:planning?0:page});
    if(ticket!==generation)return;
    if(result?.allowed!==true)return denied();
@@ -156,7 +230,12 @@ export function createDesk(root,call){
    if(!planning&&!focus&&!data.reports.length&&page>0){page=0;return load(notice)}
    modes.select(view);add.hidden=false;
    back.hidden=!focus;filters.hidden=!!focus;
-   quick.hidden=searchWrap.hidden=!!focus;
+   quick.hidden=tools.hidden=searchWrap.hidden=!!focus;
+   const active=Object.values(facets).filter(c=>c.value).length;
+   badge.hidden=!active;badge.textContent=active;
+   toggle.setAttribute('aria-expanded',String(expanded));
+   more.hidden=!!focus||!expanded;
+   reset.hidden=!term&&scope==='all'&&!selectors.some(c=>c.value);
    for(const {b,key,total} of scopeButtons){
     b.setAttribute('aria-pressed',String(scope===key));total.textContent=data.counts?.[key]??(key==='all'?data.total:0);
    }
@@ -395,6 +474,7 @@ export function createDesk(root,call){
   const id=report.id,revision=report.revision;
   const info=node('article'),line=node('div',null,'fd-row');
   line.append(literal('b',report.reference),node('span',areas[report.area]),literal('time',new Date(report.created).toLocaleString()));
+  if(report.subcategory&&report.subcategory!=='general')line.append(node('span',sectionNames[report.subcategory]));
   info.append(line,literal('h2',report.title),literal('p',report.details));
   for(const [key,label] of [['context','Additional context'],['device','Device and browser'],['author','Discord ID']]){
    if(report[key])info.append(node('small',label),literal('p',report[key]));
@@ -412,20 +492,29 @@ export function createDesk(root,call){
   target.type='date';target.value=report.target||'';
   const team=assignments(data.reviewers,report,()=>sync());
   row.classList.add('fd-settings');
-  row.append(field('Status',status),field('Priority',priority),field('Anticipated release date',target));
+  const topic=select({},'');fillSections(topic,report.area);
+  topic.value=report.subcategory||'general';
+  row.append(field('Status',status),field('Priority',priority),field('Anticipated release date',target),field('Subcategory',topic));
   const comments=discussion(report,request,denied,n=>{report.commentCount=n});
   commentDirty=comments.dirty;
   showImages(info,report,comments);
   const notes=area(report.notes,3000),summary=area(report.published?.summary||'',400);
-  const changed=()=>status.value!==report.status||team.changed()||priority.value!==(report.priority||'normal')||target.value!==(report.target||'')||notes.value!==report.notes;
+  const changed=()=>topic.value!==(report.subcategory||'general')||status.value!==report.status||team.changed()||priority.value!==(report.priority||'normal')||target.value!==(report.target||'')||notes.value!==report.notes;
   const changedSummary=()=>summary.value!==(report.published?.summary||'');
   const save=button('Save privately',()=>{
    if(changedSummary()&&!confirm('Discard unsaved public summary?'))return;
-   write('save',{id,revision,status:status.value,...team.values(),priority:priority.value,target:target.value,notes:notes.value});
+   write('save',{id,revision,status:status.value,subcategory:topic.value,...team.values(),priority:priority.value,target:target.value,notes:notes.value});
   },'fd-primary');
   settings.append(node('h3','Private review'),row,team.wrap,field('Private notes',notes),save);
   const pub=node('article',null,'fd-public');
-  pub.append(node('h3','Public tracker'));
+  const heading=node('h3','Public tracker'),help=node('div',null,'fd-tracker-help');
+  const tracker=node('a','View public tracker');
+  tracker.href='https://join1616.com/feedback/';tracker.target='_blank';tracker.rel='noopener noreferrer';
+  help.append(node('p','Anyone can follow bugs and ideas without signing in. Publishing shows your summary, the saved status, report ID, area and update date.'),
+   node('p','The original report, names, screenshots, notes and comments stay private. Leave personal details out of your summary.'));
+  if(report.published)help.append(node('p','After a status change, update the public summary to show the new status. Withdrawing it keeps the report in the Desk.'));
+  help.append(tracker);
+  pub.append(heading,help);
   if(report.published)pub.append(node('small','Published'),node('span',states[report.published.status]),literal('p',report.published.summary));
   const preview=node('div',null,'fd-preview'),previewText=literal('p','');
   preview.append(node('small','Preview'),literal('b',report.reference),node('span',areas[report.area]),node('span',states[report.status]),previewText);
@@ -439,7 +528,7 @@ export function createDesk(root,call){
    summary.disabled=changed();previewText.textContent=summary.value.trim();
    publish.disabled=changed()||!summary.value.trim()||(summary.value.trim()===report.published?.summary&&report.published?.status===report.status);
   }
-  for(const input of [notes,summary,status,priority,target])input.oninput=input.onchange=sync;
+  for(const input of [notes,summary,status,priority,target,topic])input.oninput=input.onchange=sync;
   pub.append(hint,field('Public summary',summary),preview,publish);
   if(report.published)pub.append(button('Withdraw from tracker',()=>{
    if(canLeave()&&confirm('Remove this public summary?'))write('withdraw',{id,revision});
@@ -449,7 +538,7 @@ export function createDesk(root,call){
   settings.append(translationBox(()=>notes.value));
   if(report.published)pub.append(translationBox(()=>report.published.summary));
   if(report.links?.some(l=>!l.incoming&&l.relation!=='related')){
-   pub.replaceChildren(node('h3','Public tracker'),node('p','Publish updates on the main report.'));
+   pub.replaceChildren(heading,node('p','Publish updates on the main report.'),help);
   }
   sync();detail.append(info,settings,comments.root,links,pub);
  }

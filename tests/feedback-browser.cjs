@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
   for(const [width,lang,role] of [[1366,'en','reviewer'],[390,'ar','reviewer'],[360,'en','owner'],[390,'en','other']]){
    const page=await browser.newPage({viewport:{width,height:900}});
    page.setDefaultTimeout(4500);
-   const errors=[],actions=[];
+   const errors=[],actions=[],queries=[];
    page.on('pageerror',e=>errors.push(e.stack));
    let confirmation='',manager=false,deleted=false;
    page.on('dialog',d=>d.type()==='prompt'?d.accept(confirmation):d.accept());
@@ -56,14 +56,14 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     const body=req.postDataJSON(),{action,kind,operation}=body;
     if(action==='hub-access')return json({displayName:'Fixture',role:'r4',accountsManage:role==='owner',alliances:['NvSP']});
     if(kind!=='development-desk')return json(action==='player-search'?[]:{posts:[],records:[],players:[]});
-    actions.push(operation);
+    actions.push(operation);if(operation==='plan')queries.push(body);
     const access={allowed:role==='reviewer',manager:role==='owner'||manager};
     if(operation==='access'||role==='other')return json(access);
     if(operation==='portal-updates')return json({...access,notes:{100:['Example','Private <b>note</b>']}});
     if(operation==='reviewer-access')return json({...access,grants:[{name:'Owner',role:'master',active:true,id:'12345678-1234-1234-1234-000000000002'}],candidates:[{name:'Example',role:'r4',id:'12345678-1234-1234-1234-000000000001'}]});
     if(operation==='plan'&&body.search==='IDEA-5')return json({...access,reports:[{id:5,reference:'IDEA-5',title:'Example'}],reviewers,total:1});
     if(operation==='create'){
-     assert.equal(body.reportType,'bug');assert.equal(body.area,'passport');assert.equal(body.priority,'high');
+     assert.equal(body.reportType,'bug');assert.equal(body.area,'passport');assert.equal(body.subcategory,'profile');assert.equal(body.priority,'high');
      assert.equal(body.title,'Internal bug');assert.equal(body.details,'Details from the Hub');
      assert.equal(body.author,undefined);assert.ok(body.clientKey);
      return json({saved:true,id:42});
@@ -77,7 +77,7 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     if(operation==='comments')return json({allowed:true,comments});
     if(operation==='comment'){comments.push({body:body.body,pin:body.pin,name:'Example',created:report.created});return json({saved:true})}
     if(operation==='move')report.status=body.status;
-    if(operation==='save')Object.assign(report,{notes:body.notes,status:body.status,assignee:body.assignee,support:body.support,target:body.target,priority:body.priority});
+    if(operation==='save')Object.assign(report,{subcategory:body.subcategory??report.subcategory,notes:body.notes,status:body.status,assignee:body.assignee,support:body.support,target:body.target,priority:body.priority});
     if(operation==='publish'){
      report.published={summary:body.summary,status:report.status};
      live=[{...report.published,area:report.area,reference:report.reference,kind:'bug',updated:report.created}];
@@ -140,7 +140,23 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
    if(role==='reviewer'){
     const tabs=desk.locator('.fd-tabs button');
     await desk.locator('.fd-list .fd-record').first().waitFor();
-    assert.equal(await desk.locator('.fd-list-group select').inputValue(),'status');
+    const grouping=desk.locator('.fd-list-group select');
+    assert.equal(await grouping.inputValue(),'status');
+    if(await grouping.evaluate(s=>getComputedStyle(s).appearance==='base-select')){
+     const initialWidth=(await grouping.boundingBox()).width;
+     for(const key of ['status','target']){
+      await grouping.selectOption(key);
+      await grouping.click();
+      await desk.locator('.fd-list-group select:open').waitFor();
+      assert.equal((await grouping.boundingBox()).width,initialWidth);
+      assert.ok(await grouping.evaluate(s=>[...s.options].every(o=>{
+       const range=document.createRange();range.selectNodeContents(o);
+       return range.getBoundingClientRect().height<=parseFloat(getComputedStyle(o).lineHeight)+1&&o.scrollWidth<=o.clientWidth+1;
+      })));
+      await page.keyboard.press('Escape');
+     }
+     await grouping.selectOption('status');
+    }
     await desk.locator('.fd-new').click();
     const create=desk.locator('.fd-create');
     assert.equal(await create.locator('select').first().inputValue(),'idea');
@@ -148,8 +164,29 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     assert.ok(!actions.includes('create'));
     await desk.locator('.fd-new').click();
     await create.locator('select').nth(0).selectOption('bug');
-    await create.locator('select').nth(1).selectOption('passport');
-    await create.locator('select').nth(2).selectOption('high');
+    const site=create.locator('.fd-site-picker'),address=create.locator('.fd-site a');
+    const urls={transfer:'https://join1616.com/',hub:'https://portal.join1616.com/alliance-hub.html',frontier:'https://portal.join1616.com/live.html',passport:'https://nova.join1616.com/',art:'https://join1616.com/S5bg/'};
+    const keys=await site.locator('option').evaluateAll(os=>os.map(o=>o.value));
+    assert.equal(keys.at(-1),'other');
+    if(lang==='en')assert.deepEqual(keys,[...Object.keys(urls),'other']);
+    assert.equal(await site.inputValue(),'hub');
+    const category=create.locator('.fd-subcategory');
+    assert.equal(await category.locator('option').count(),24);
+    await category.selectOption('canyon');
+    assert.equal(await address.getAttribute('target'),'_blank');
+    for(const [key,url] of Object.entries(urls)){
+     await site.selectOption(key);
+     assert.equal(await address.getAttribute('href'),url);
+     assert.equal(await category.inputValue(),'general');
+     assert.equal(await category.locator('[value=canyon]').count(),key==='hub'?1:0);
+     assert.equal(await site.locator('option:checked').getAttribute('data-address'),url);
+    }
+    await site.selectOption('other');
+    assert.ok(await address.isHidden());
+    assert.equal(await address.getAttribute('href'),null);
+    await site.selectOption('passport');
+    await category.selectOption('profile');
+    await create.locator('select').nth(1).selectOption('high');
     await create.locator('input').fill(' Internal bug ');
     assert.ok(await create.locator('.fd-primary').isDisabled());
     await create.locator('textarea').fill('Details from the Hub');
@@ -175,10 +212,29 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     assert.ok(await desk.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
     assert.equal(await list.locator('.fd-open strong').textContent(),report.title);
     assert.equal(await list.locator('.fd-open strong b').count(),0);
+    const more=desk.locator('.fd-more select');
+    await desk.locator('.fd-filter-toggle').click();
+    await desk.locator('.fd-filters select').first().selectOption('hub');
+    await more.nth(0).selectOption('trains');
+    await more.nth(1).selectOption('bug');
+    await more.nth(2).selectOption('discord');
+    await more.nth(3).selectOption('week');
+    await more.nth(4).selectOption('yes');
+    await desk.locator('.fd-search input').fill('example');
+    await desk.locator('.fd-search input').press('Enter');
+    await desk.locator('fieldset:not(:disabled)').waitFor();
+    const last=queries.at(-1);
+    for(const [key,val] of Object.entries({area:'hub',subcategory:'trains',reportType:'bug',source:'discord',due:'week',images:'yes',search:'example'}))assert.equal(last[key],val,key);
+    await desk.locator('.fd-filters select').first().selectOption('art');
+    assert.equal(await more.first().inputValue(),'');
+    await desk.locator('.fd-reset').click();
+    await desk.locator('fieldset:not(:disabled)').waitFor();
+    for(const key of ['area','subcategory','reportType','source','due','images','search'])assert.equal(queries.at(-1)[key],'');
+    await desk.locator('.fd-filter-toggle').click();
     await list.locator('.fd-fold').click();
     assert.ok(await row.isHidden());
     await list.locator('.fd-fold').click();
-    for(const key of ['priority','area','lead','target','type','source','status','none']){
+    for(const key of ['priority','area','lead','target','type','source','subcategory','status','none']){
      await list.locator('.fd-list-group select').selectOption(key);
      assert.equal(await list.locator('.fd-record').count(),1);
      if(key!=='none')assert.equal(await list.locator('.fd-fold').count(),1);
@@ -243,16 +299,23 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     await settings.locator('input[type=date]').fill('2027-01-15');
     await settings.locator('select').nth(1).selectOption('high');
     await settings.locator('select').first().selectOption('progress');
+    await settings.locator('select').nth(2).selectOption('profile');
     await settings.locator('textarea').fill('internal only');
     await settings.locator('button.fd-primary').click();
     await page.waitForFunction(()=>document.querySelector('.fd-detail textarea')?.value==='internal only'&&document.querySelector('.fd-detail article:nth-child(2) > button.fd-primary')?.disabled);
+    assert.equal(report.subcategory,'profile');
     assert.equal(report.assignee,'first');assert.deepEqual(report.support,['second','third']);
     assert.equal(report.target,'2027-01-15');assert.equal(report.priority,'high');
     assert.equal(live.length,0);
+    const help=pub.locator('.fd-tracker-help');
+    assert.equal(await help.locator('p').count(),2);
+    assert.equal(await help.locator('a').getAttribute('href'),'https://join1616.com/feedback/');
+    if(lang==='en')assert.match(await help.innerText(),/without signing in/);
     await pub.locator('textarea').fill('Example <b>plain text</b>');
     await pub.locator('button').first().click();
     await pub.locator('button').nth(1).waitFor();
     assert.equal(live[0].status,'progress');
+    assert.equal(await help.locator('p').count(),3);
     assert.ok(await desk.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
     await page.goto('https://join.test/feedback/index.html?lang='+lang);
     const refresh=page.locator('#refresh');
