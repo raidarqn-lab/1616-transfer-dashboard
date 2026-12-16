@@ -12,7 +12,7 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
    page.on('pageerror',e=>errors.push(e.stack));
    page.on('dialog',d=>d.accept());
    const report={id:12,reference:'BUG-12',revision:1,created:'2026-12-15T12:00:00Z',title:'Sample <b>private</b>',details:'Private example',area:'passport',author:'123456789012345678',notes:'',status:'review',assignee:null,published:null};
-   let live=[],offline=true;
+   let live=[],offline=true,buildRequests=0;
    await page.addInitScript(lang=>{
     sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'r4'}}));
     localStorage.setItem('nova-portal-language',lang);localStorage.setItem('nova-portal-theme',lang==='ar'?'dark':'light');
@@ -24,6 +24,12 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
      const file=path.resolve(dir,'.'+url.pathname);
      if(!file.startsWith(dir+path.sep)||!fs.existsSync(file))return route.abort();
      return route.fulfill({path:file});
+    }
+    if(url.hostname==='api.github.com'){
+     buildRequests++;
+     const runs=Array.from({length:22},(_,i)=>({run_number:100-i,head_sha:String(i).padStart(40,'0'),
+      head_branch:'main',path:'dynamic/pages/pages-build-deployment',event:'dynamic',status:'completed',conclusion:'success',created_at:report.created}));
+     return route.fulfill({json:{workflow_runs:runs},headers:{'Access-Control-Allow-Origin':'*'}});
     }
     if(req.method()==='OPTIONS')return route.fulfill({headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'}});
     if(req.method()!=='POST')return route.abort();
@@ -38,6 +44,7 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     actions.push(operation);
     const access={allowed:role==='reviewer',manager:role==='owner'};
     if(operation==='access'||role==='other')return json(access);
+    if(operation==='portal-updates')return json({...access,notes:{100:['Example','Private <b>note</b>']}});
     if(operation==='list')return json({...access,grants:[],candidates:[{name:'Example',role:'r4',id:'12345678-1234-1234-1234-000000000001'}],reports:[report],reviewers:[],total:1});
     if(operation==='save')Object.assign(report,{notes:body.notes,status:body.status});
     if(operation==='publish'){
@@ -47,11 +54,33 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     if(operation==='withdraw'){report.published=null;live=[]}
     report.revision++;return json({saved:true});
    });
-   await page.goto('https://hub.test/alliance-hub.html#feedback');
+   await page.goto('https://hub.test/portal-updates.html');
+   const history=page.locator('#hub-updates');
+   if(role==='reviewer'){
+    await history.locator('li').first().waitFor();
+    assert.equal(await history.locator('li').count(),20);
+    assert.equal(await history.locator('li p').first().textContent(),'Private <b>note</b>');
+    assert.ok(await history.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+    await history.locator('[data-next]').first().click();
+    await page.waitForFunction(()=>document.querySelectorAll('#hub-updates li').length===2);
+    assert.equal(buildRequests,1);
+    if(width>1000){
+     await page.locator('[data-hub-view="feedback"]').click();
+     await page.waitForURL('**/alliance-hub.html#feedback');
+     assert.equal(await history.locator('li').count(),0);
+    }
+   }else{
+    await page.waitForURL('**/alliance-hub.html#home');
+    assert.equal(await page.locator('[data-hub-view="portal-updates"]').isVisible(),false);
+    assert.equal(buildRequests,0);
+    assert.deepEqual(actions,['access']);
+    actions.length=0;
+   }
+   await page.goto('https://hub.test/alliance-hub.html?direct#feedback');
    const desk=page.locator('.feedback-desk');
    const group=page.locator('[data-hub-group="developer"]');
    if(role==='other'){
-    await page.waitForURL('**/alliance-hub.html#home');
+    await page.waitForURL('**/alliance-hub.html?direct#home');
     assert.equal(await group.isVisible(),false);
     assert.equal(await desk.count(),0);
     assert.deepEqual(actions,['access']);

@@ -6,7 +6,7 @@ const one=async(sql,...params)=>(await db.query(sql,params)).rows[0]?.result;
 const read=()=>one('select public.published_feedback() result');
 const submit=data=>one('select public.feedback_intake($1::jsonb) result',JSON.stringify(data));
 const hub=(name,operation,values={})=>one('select public.nova_hub_store($1,$2::jsonb) result',
- ['list','access'].includes(operation)?'hub-content-list':'hub-content-save',
+ ['list','access','portal-updates'].includes(operation)?'hub-content-list':'hub-content-save',
  JSON.stringify({staffEmail:name+'@invalid.test',operation,kind:'development-desk',...values}));
 try {
  await db.exec(`
@@ -22,6 +22,11 @@ try {
  grant execute on function public.nova_hub_store(text,jsonb) to service_role;
  `);
  await db.exec(readFileSync(new URL('../supabase/migrations/20261216060000_development_desk.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../supabase/migrations/20261216071000_private_portal_updates.sql',import.meta.url),'utf8'));
+ await db.exec("insert into nova_evidence_private.portal_release_notes values(1,'Example','Private sample'),(2,'Other','Hidden')");
+ const notes=(name,versions=[1])=>hub(name,'portal-updates',{versions});
+ assert.deepEqual(await notes('other'),{allowed:false});
+ assert.deepEqual(await notes('owner'),{allowed:false});
  assert.equal((await hub('other','list',{kind:'ordinary'})).original,true);
  const payload={author:'234567891234567890',interaction:'987654321012345678',area:'passport',kind:'bug',title:'PRIVATE',details:'private text'};
  await db.exec('set role service_role');
@@ -32,6 +37,9 @@ try {
  assert.equal((await hub('owner','grant',{username:'wrong'})).invalid,true);
  const candidate=(await hub('owner','list')).candidates.find(c=>c.name==='reviewer');
  assert.ok((await hub('owner','grant',{account:candidate.id})).saved);
+ assert.deepEqual(await notes('reviewer'),{allowed:true,notes:{1:['Example','Private sample']}});
+ assert.deepEqual(await notes('reviewer',Array(21).fill(1)),{invalid:true});
+ assert.deepEqual(await notes('reviewer',null),{invalid:true});
  const list=await hub('reviewer','list');
  assert.equal(list.total,1);assert.equal(list.reports[0].reference,ref.reference);
  assert.equal(list.grants,null);
@@ -52,16 +60,19 @@ try {
  assert.deepEqual(await read(),live);
  await assert.rejects(submit(payload),{code:'42501'});
  await assert.rejects(hub('reviewer','list'),{code:'42501'});
+ await assert.rejects(db.query('select * from nova_evidence_private.portal_release_notes'),{code:'42501'});
  await assert.rejects(db.query('select * from nova_evidence_private.feedback_reports'),{code:'42501'});
  await db.exec('reset role');
  assert.ok((await hub('reviewer','withdraw',{id,revision:4})).saved);
  assert.deepEqual(await read(),[]);
  await db.exec("update nova_evidence_private.hub_staff set status='revoked' where role='r4'");
+ assert.deepEqual(await notes('reviewer'),{allowed:false});
  assert.equal((await hub('reviewer','list')).allowed,false);
  await db.exec("update nova_evidence_private.hub_staff set status='active';update nova_evidence_private.admin_identities set email='changed' where display_name='reviewer'");
  assert.equal((await hub('reviewer','access')).allowed,false);
  await db.exec("update nova_evidence_private.admin_identities set email='reviewer@invalid.test' where email='changed'");
  assert.ok((await hub('owner','revoke',{account})).saved);
+ assert.deepEqual(await notes('reviewer'),{allowed:false});
  assert.equal((await hub('reviewer','list')).allowed,false);
  assert.equal((await hub('reviewer','save',draft)).allowed,false);
  for(let i=0;i<4;i++)assert.ok((await submit({...payload,interaction:payload.interaction+i})).reference);
