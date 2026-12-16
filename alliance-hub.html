@@ -90,8 +90,8 @@
     "./hub-directory-data.mjs?v=1": "./hub-directory-data.mjs?v=directory-ranks-1",
     "./vs-opponents.mjs?v=roster-photos-2": "./vs-opponents.mjs?v=duel-banner-1",
     "./vs-thunderstrike.mjs?v=1": "./vs-thunderstrike.mjs?v=duel-banner-1",
-    "./member-absence-flags.mjs?v=server-utc2-1": "./member-absence-flags.mjs?v=shared-audit-1",
-    "./member-absence-flags.mjs?v=20261206": "./member-absence-flags.mjs?v=shared-audit-1",
+    "./member-absence-flags.mjs?v=server-utc2-1": "./member-absence-flags.mjs?v=on-demand-1",
+    "./member-absence-flags.mjs?v=20261206": "./member-absence-flags.mjs?v=on-demand-1",
     "./roster-photo.mjs?v=2": "./roster-photo.mjs?v=profile-flags-1",
     "./roster-photo.mjs?v=1": "./roster-photo.mjs?v=profile-flags-1",
     "./vs-import-core.mjs?v=weekly-retention-1": "./vs-import-core.mjs?v=week-start-1",
@@ -120,29 +120,36 @@
     "./storm-teams-core.js?v=weekly-20261014": "./storm-teams-core.js?v=shared-audit-1"
   }
 }</script>
+  <!-- Start the session and access check independently of layout and feature downloads. -->
+  <link rel="preconnect" href="https://dycbjythqwumyzseskfh.supabase.co" crossorigin>
+  <link rel="modulepreload" href="./live-session-state.js?v=1">
+  <link rel="modulepreload" href="./manual-session.js?v=leadership-20261025">
+  <link rel="modulepreload" href="./firebase-config.js">
+  <link rel="modulepreload" href="./supabase-transport.mjs?v=S5-1">
+  <link rel="modulepreload" href="./nova-bounty-config.js">
+  <script type="module" async src="./hub-entry.mjs?v=1"></script>
   <script type="module" src="./hub-i18n.js?v=directory-ranks-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <script src="./hub-theme.js?v=1"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=board-1">
-  <link rel="modulepreload" href="./live-session-state.js?v=1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=growth-1-boss-days-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=fast-entry-1">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=flag-tools-1">
   <link rel="stylesheet" href="./alliance-hub.css?v=events-2">
-<link rel="stylesheet" href="./player-reports.css?v=portal-theme-1">
+<link rel="stylesheet" data-hub-style="records" data-href="./player-reports.css?v=portal-theme-1">
 <style>.announcement-manage-card{padding:18px 0;border-bottom:1px solid var(--portal-border,#315563)}.announcement-manage-card h3{font-size:17px;margin:7px 0;overflow-wrap:anywhere}.announcement-state{font-size:11px;color:var(--portal-accent,#86dcd0);text-transform:capitalize}.announcement-manage-card small{color:var(--portal-text,#a9c3cd)}.announcement-manage-card .hub-actions{margin-top:12px}.announcement-confirm{max-width:480px;background:var(--portal-surface,#102e3b);color:var(--portal-accent,#edf7fa);border:1px solid var(--portal-border,#527680);border-radius:16px;padding:26px}.announcement-confirm::backdrop{background:var(--portal-backdrop,#001018bb)}.announcement-confirm p{line-height:1.6}.announcement-confirm button{padding:10px 14px;border-radius:8px;border:1px solid var(--portal-border,#527680);background:var(--portal-surface,#173f4b);color:var(--portal-accent,#edf7fa);cursor:pointer}</style><style>dialog.ds-rotation-dialog{width:min(1080px,calc(100vw - 48px));max-width:calc(100vw - 48px);box-sizing:border-box}dialog.ds-history-dialog{max-width:calc(100vw - 48px);box-sizing:border-box}.ds .ds-history-header{height:auto;min-height:0;padding:0;background:transparent;flex-shrink:0}.ds .ds-history-header p{margin:0}.ds-rotation-controls input{width:100%;max-width:none;box-sizing:border-box}.ds-rotation-dialog .ds-person-name{font-size:14px}.ds-rotation-table{flex:1}.ds-rotation-dialog>p:empty{display:none}</style><style id="ds-select-theme">
 .ds select,.ds-team-board select,.ds-playbook select{color-scheme:var(--portal-scheme,dark);background-color:var(--portal-input,#102f3e)!important;color:var(--portal-accent,#edf7fa)!important;border:1px solid var(--portal-border,#426574)!important;border-radius:8px;box-shadow:none;cursor:pointer;accent-color:var(--portal-accent,#50dfd0)}
 .ds select option,.ds select optgroup,.ds-team-board select option,.ds-playbook select option{background-color:var(--portal-input,#102f3e)!important;color:var(--portal-accent,#edf7fa)!important}
 .ds select option:checked{background-color:var(--portal-selected,#245461)!important;color:var(--portal-text,#fff)!important}
 .ds select:focus-visible,.ds-team-board select:focus-visible,.ds-playbook select:focus-visible{outline:2px solid var(--portal-accent,#50dfd0);outline-offset:2px;border-color:var(--portal-border,#50dfd0)!important}
 .ds select:hover{border-color:var(--portal-border,#72ded4)!important}.ds select:disabled{opacity:.55;cursor:not-allowed}
-</style><link rel="stylesheet" data-hub-style="records" data-href="./roster-match-picker.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="records" data-href="./screenshot-lanes.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="records contributions" data-href="./season-contributions.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="review" data-href="./season-review.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-operations.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-directory.css?v=flag-tools-1"><link rel="stylesheet" href="./r4-announcements.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-player-profile.css?v=discord-3"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bevan&family=Source+Sans+3:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="./alliance-pvp-cards.css?v=portal-theme-1"><link rel="stylesheet" href="./hub-layout.css?v=portal-theme-1"><link rel="stylesheet" href="./r4-side-desk.css?v=portal-theme-1"><link rel="stylesheet" href="./r3-plus.css?v=policy-1">  <link rel="stylesheet" href="./nvsp-roster-refresh.css?v=portal-theme-1">
+</style><link rel="stylesheet" data-hub-style="records" data-href="./roster-match-picker.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="records" data-href="./screenshot-lanes.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="records contributions" data-href="./season-contributions.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="review" data-href="./season-review.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-operations.css?v=portal-theme-1"><link rel="stylesheet" href="./alliance-directory.css?v=flag-tools-1"><link rel="stylesheet" href="./r4-announcements.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="records" data-href="./alliance-player-profile.css?v=discord-3"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Bevan&family=Source+Sans+3:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="./alliance-pvp-cards.css?v=portal-theme-1"><link rel="stylesheet" href="./hub-layout.css?v=portal-theme-1"><link rel="stylesheet" href="./r4-side-desk.css?v=portal-theme-1"><link rel="stylesheet" href="./r3-plus.css?v=policy-1">  <link rel="stylesheet" data-hub-style="records" data-href="./nvsp-roster-refresh.css?v=portal-theme-1">
 <link rel="stylesheet" href="./hub-polish.css?v=portal-theme-1">
 <link rel="stylesheet" href="./member-absences.css?v=portal-theme-1">
 <link rel="stylesheet" href="./member-absence-flags.css?v=portal-theme-1">
 <link rel="stylesheet" href="./hub-selects.css?v=portal-theme-1">
 <link rel="stylesheet" data-hub-style="recruitment" data-href="./recruitment-waitlist.css?v=privacy-1">
-<link rel="stylesheet" href="./player-squads.css?v=portal-theme-1"><link rel="stylesheet" href="./passport-editor.css?v=portal-theme-1" data-passport-editor><link rel="stylesheet" href="./admin-clean.css?v=portal-theme-1"><link rel="stylesheet" href="./roster-squads.css?v=rank-1"><link rel="stylesheet" data-hub-style="records" data-href="./vs-screenshot-import.css?v=scan-1">
+<link rel="stylesheet" data-hub-style="records" data-href="./player-squads.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="records" data-href="./passport-editor.css?v=portal-theme-1" data-passport-editor><link rel="stylesheet" data-hub-style="admin" data-href="./admin-clean.css?v=portal-theme-1"><link rel="stylesheet" data-hub-style="records" data-href="./roster-squads.css?v=rank-1"><link rel="stylesheet" data-hub-style="records" data-href="./vs-screenshot-import.css?v=scan-1">
 <link rel="stylesheet" data-hub-style="records" data-href="./score-workspace.css?v=player-names-11b2673">
 <link rel="stylesheet" data-hub-style="events" data-href="./zombie-siege.css?v=standings-1">
 <link rel="stylesheet" data-hub-style="avr" data-href="./avr-policy.css?v=1">
@@ -520,7 +527,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=growth-1-boss-days-1"></script>
+  <script type="module" src="./alliance-hub.js?v=fast-entry-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

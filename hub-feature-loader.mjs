@@ -40,16 +40,28 @@ export function createPageHints(doc,sources,{connection,resolve=url=>url}={}){
   hinted.add(href);
   doc.head.append(link);
  }
- return view=>{
+ return (view,{dependenciesOnly=false}={})=>{
   if(!canPrepare(connection))return;
   const feature=featureFor(view),source=sources.get(feature);
   if(!source)return;
+  if(dependenciesOnly){
+   // Flatten the longest static import chains only for a selected section.
+   // Use the import map so a version alias never downloads a second copy.
+   for(const url of selectedDependencies[feature]||[])hint('modulepreload',resolve(url));
+   return;
+  }
   hint('modulepreload',resolve(source));
   for(const link of doc.querySelectorAll('[data-hub-style~="'+feature+'"]')){
    if(!link.hasAttribute('href'))hint('preload',link.dataset.href);
   }
  };
 }
+const members=['./alliance-members.mjs?v=directory-ranks-1','./nvsp-roster-refresh.mjs?v=snapshot-4'];
+const selectedDependencies={
+ records:[...members,'./train-schedule.mjs?v=golden-hammer-1','./dated-toolkit-rosters.js?v=dated-20261004'],
+ coupons:members,
+ trains:['./alliance-stars.mjs?v=1','./train-passenger-history.mjs?v=passengers-1','./score-service.mjs?v=1']
+};
 export function featureFor(view){
  return ['roster','vs','donations','admin'].includes(view)?'records':view;
 }

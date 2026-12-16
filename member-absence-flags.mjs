@@ -12,7 +12,11 @@ export function installAbsenceFlags(store,root=document.body){
   let queued=false;
   function update(){
     queued=false;
-    for(const node of root.querySelectorAll('[data-absence-player]')){
+    const flags=root.querySelectorAll('[data-absence-player]');
+    // Roster controls request the same shared store themselves. Other pages
+    // need it only when their first dated player flag actually appears.
+    if(flags.length&&!store.ready&&!store.loading&&!store.error)void store.load();
+    for(const node of flags){
       const {absencePlayer:key,absenceFrom:from,absenceTo:to}=node.dataset;
       const matches=(store.records||[]).filter(r=>!r.cancelled&&String(r.playerKey)===key&&r.start<=to&&r.end>=from);
       const problem=!!store.error;
@@ -27,7 +31,7 @@ export function installAbsenceFlags(store,root=document.body){
   const schedule=()=>{if(!queued){queued=true;queueMicrotask(update);}};
   const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true});
   const unsubscribe=store.subscribe(schedule);
-  const refresh=()=>store.refresh().catch(()=>{});
+  const refresh=()=>{if(store.ready||store.error)store.refresh().catch(()=>{});};
   const onVisibility=()=>{if(document.visibilityState==='visible')refresh();};
   window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',onVisibility);
   const timer=setInterval(()=>{if(document.visibilityState==='visible')refresh();},60000);
