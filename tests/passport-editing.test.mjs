@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {powerFromMillions,snapshotChanges,planningInput,profileStatsFromPassport} from '../passport-edit-core.mjs';
+import {configureSquadPower,alignSquadPower,powerFromMillions,snapshotChanges,planningInput,profileStatsFromPassport} from '../passport-edit-core.mjs';
 import {createManualAuthHandler} from '../deployment/manual-accounts/auth-handler.js';
 const current={coupons:200,totalHeroPower:123456789,profession:'Engineer',preferredLanguage:'en',winWinUnlocked:true,squads:[{type:'Tank',power:54000001},{type:'Aircraft',power:42000000},{type:'Missile',power:32000000},null]};
 const values=()=>({...current,squads:current.squads.map(s=>s?{...s,power:String(s.power/1e6)}:null)});
@@ -47,4 +47,23 @@ test('shared player statistics validate optional values and map exact THP units'
  assert.deepEqual(profileStatsFromPassport({hqLevel:null}),{hqLevel:null});
  for(const bad of [{hqLevel:'101'},{professionLevel:'-1'},{kills:'1.5'},{professionLevel:'1001'}])assert.throws(()=>snapshotChanges(current,{...v,...bad}));
  assert.deepEqual(snapshotChanges(current,{...values(),kills:''}),{kills:null});
+});
+
+test('squad arrows step by 0.01M and preserve the point remainder on entry and reload',()=>{
+ let onInput;
+ const input={value:'54.92',addEventListener(event,fn){assert.equal(event,'input');onInput=fn;}};
+ configureSquadPower(input);
+ assert.equal(input.inputMode,'decimal');
+ assert.equal(input.step,'0.01');
+ assert.equal(input.min,'0.01');
+ for(const [value,base] of [['54.920001','0.000001'],['78.25','0.01'],['0.001','0.001'],['999999.999999','0.009999'],['','0.01'],['0','0.01']]){
+  input.value=value;
+  onInput();
+  assert.equal(input.min,base);
+  assert.equal(input.value,value);
+  assert.equal(input.step,'0.01');
+ }
+ input.value='43.123456';
+ alignSquadPower(input);
+ assert.equal(input.min,'0.003456');
 });
