@@ -96,7 +96,7 @@ test('read cache shares requests, expires snapshots and never recaches responses
 
 import {sidebarMarkup,sidebarGroups} from '../deployment/hub-navigation-build.mjs';
 import {hubNavigation,seasonViews,setupSidebar} from '../hub-navigation.mjs';
-test('the initial document includes each canonical destination once, grouped under eleven disclosures',async()=>{
+test('the initial document includes each canonical destination once, grouped under twelve disclosures',async()=>{
  const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
  const rail=sidebarMarkup();
  assert.ok(html.includes(rail));
@@ -104,7 +104,9 @@ test('the initial document includes each canonical destination once, grouped und
   Object.keys(hubNavigation).filter(key=>key!=='season-data').sort());
  const orders=[...rail.matchAll(/--hub-nav-order:(\d+)/g)].map(m=>Number(m[1]));
  assert.deepEqual(orders,sidebarGroups.map((_,index)=>index));
- assert.equal(orders.length,11);
+ assert.equal(orders.length,12);
+ assert.match(rail,/class="hub-nav-group" [^>]*hidden>\s*<button data-hub-group="developer"/);
+ assert.match(rail,/data-hub-view="feedback" hidden/);
  for(const [,id] of rail.matchAll(/aria-controls="([^"]+)"/g)){
   assert.equal(html.split('id="'+id+'"').length,2);
   assert.ok(rail.includes('id="'+id+'" hidden'));

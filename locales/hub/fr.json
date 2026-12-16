@@ -5764,5 +5764,6 @@
   "Save private changes before publishing.": "Enregistrez les modifications privées avant publication.",
   "Public summary": "Résumé public",
   "Withdraw from tracker": "Retirer du suivi",
-  "Remove this public summary?": "Retirer le résumé public ?"
+  "Remove this public summary?": "Retirer le résumé public ?",
+  "Developer Tools": "Outils de développement"
 }

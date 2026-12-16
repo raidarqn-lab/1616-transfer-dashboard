@@ -23,7 +23,8 @@ export const sidebarGroups=[
  ['intel','Player Intel','coupons',['squads','kills','coupons','winwin']],
  ['planning','Planning','events',['hive','shop',['schedule','Event schedule','events','events']]],
  ['season-data',null,'season-data',seasonViews],
- ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines','feedback']],
+ ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines']],
+ ['developer','Developer Tools','feedback',['feedback']],
  ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['initiatives','Player Initiatives','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines']]]
 ];
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
@@ -55,7 +56,7 @@ function groupMarkup([key,label,icon,children],index){
   const attr=i===0?'data-hub-view':'data-hub-shortcut';
   return button(`${attr}="${key}" data-hub-tab="${escape(tab)}"`,name,symbol);
  });
- return `      <div class="hub-nav-group" style="--hub-nav-order:${index}"${key==='admin'?' hidden':''}>
+ return `      <div class="hub-nav-group" style="--hub-nav-order:${index}"${(key==='admin'||key==='developer')?' hidden':''}>
         ${trigger}
         <div class="hub-submenu" id="${id}" hidden>
           ${links.join('\n          ')}
