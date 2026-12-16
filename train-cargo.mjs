@@ -1,6 +1,6 @@
 import {platform,rewardTile} from './train-platform.mjs?v=2';
-// The completed report has six stacks per car. Preserve duplicates in both
-// visual views. Only the totals table combines stacks, and only by item ID.
+// The completed report has six stacks per car. Preserve duplicates in all
+// train layouts. Only the totals table combines stacks, and only by item ID.
 export const items = {
   "200221": "5-minute Speed-Up",
   "200364": "100 Diamonds",
@@ -101,6 +101,12 @@ const tripLabel = t => [t.date,t.time,fareName(t),t.ownerName || t.conductor].jo
 const people = t => [{uid:t.ownerUid,key:t.ownerKey,name:t.ownerName || t.conductor},
   ...(t.vipUid ? [{uid:t.vipUid,key:t.vipKey,name:t.vip}] : []),...t.riders];
 
+export const visualModes=new Map([
+  ['pocket','Pocket manifest'],
+  ['overhead','Overhead'],
+  ['heist','MD Heist']
+]);
+
 export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignments,history}) {
   const names = new Map();
   for (const t of trips) for (const p of people(t)) if (!names.has(p.uid)) names.set(p.uid,p.name);
@@ -130,7 +136,7 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
       filters.insertBefore(field(title,date),clear);
       date.onchange=()=>{[start,end]=dates.map(x=>x.value);filter();};
     }
-    for (const [key,title] of [['pocket','Pocket manifest'],['overhead','Overhead'],['heist','MD Heist'],['breakdown','Breakdown'],['inside','In carriage']]) {
+    for (const [key,title] of visualModes) {
       const b=button(title,()=>{mode=key;history.change(key);draw();});
       b.dataset.view=key;
       tabs.append(b);
@@ -172,13 +178,6 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     if (selected.some(t=>String(t.id)===old)) train.value=old;
     pickCar();
     draw();
-  }
-  function icon(id) {
-    if (typeof id==='number') return rewardTile(e,id,null,0,edition.value);
-    const art=e('span',null,'tc-art');
-    art.dataset.item=id;
-    art.setAttribute('aria-hidden','true');
-    return art;
   }
   function itemName(id) {
     const wrap=e('span',null,'tc-name');
@@ -233,7 +232,7 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     const body=table.createTBody();
     for (const [id,n,lost,kept] of rows) {
       const tr=body.insertRow(), item=e('div',null,'tc-reward');
-      item.append(icon(id),itemName(id));
+      item.append(rewardTile(e,id,null,0,edition.value),itemName(id));
       tr.insertCell().append(item);
       tr.insertCell().textContent=num(n);
       const stolen=tr.insertCell();
@@ -305,76 +304,7 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     newer.disabled=train.selectedIndex===0;
     older.disabled=train.selectedIndex===selected.length-1;
     const view=platform(t,{e,button,link,label,carName,people,edition:edition.value,initial:car,select:i=>{car=i;},player:player.value});
-    if (['pocket','overhead','heist'].includes(mode)) {
-      content.append(view.draw(mode));
-      return;
-    }
-    if(t.cargo.robberies)content.append(view.banner());
-    const inside=mode==='inside', cars=t.cargo.cars;
-    const crew=e('div',null,'tc-crew');
-    for (const [title,p] of [['Conductor',people(t)[0]],['VIP',t.vipUid && people(t)[1]]]) {
-      const box=e('div');
-      box.append(e('small',title),p?link(p):'—');
-      crew.append(box);
-    }
-    const seats=i=>i?t.riders.filter(p=>p.carriage===i):[people(t)[0]];
-    content.append(crew,statGrid([['Robberies reported',t.cargo.robberies],['Occupied seats',1+t.riders.length],
-      ['Reward types lost',new Set(cars.flat().filter(s=>s[2]).map(s=>s[0])).size]]));
-    const fleet=e('div',null,'tc-fleet'+(inside?' tc-inside':''));
-    const place=player.value && seat(t,player.value);
-    cars.forEach((slots,i)=>{
-      const losses=slots.filter(s=>s[2]).length;
-      const vehicle=button(null,()=>{
-        const scroll=fleet.scrollLeft;
-        car=i;
-        draw();
-        content.querySelector('.tc-fleet').scrollLeft=scroll;
-        content.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
-      },'tc-car');
-      vehicle.setAttribute('aria-pressed',String(car===i));
-      const heading=e('strong',carName(i));
-      const flag=e('span',losses?'−'+losses:'✓',losses?'tc-lost':'tc-good');
-      flag.title=losses?'Stacks robbed':'No losses';
-      heading.append(flag);
-      vehicle.append(heading);
-      if (inside && !i) vehicle.append(e('span',null,'tc-stack'));
-      if (inside) {
-        const hold=e('span',null,'tc-hold');
-        for (const [id,n,lost,kept] of slots) {
-          const tile=e('span',null,'tc-slot'+(lost?' tc-hit':''));
-          tile.title=label(id)+' · '+num(kept)+' / '+num(n);
-          tile.setAttribute('aria-label',tile.title);
-          tile.append(icon(id),e('b',lost?'−'+num(lost):'×'+num(n)));
-          hold.append(tile);
-        }
-        vehicle.append(hold);
-      } else vehicle.append(icon(i?'car':'engine'));
-      const capacity=e('span',seats(i).length+' / '+(i?7:1));
-      if (place?.car===i) capacity.append(' · ',e('span','Selected player'));
-      vehicle.append(capacity);
-      fleet.append(vehicle);
-    });
-    content.append(fleet);
-    if (inside) content.append(e('p','Red marks show stolen stacks. Select a carriage for details.','th-ride-note'));
-    const title=e('h3',carName(car)), cards=e('div',null,'tc-cards');
-    for (const [id,n,lost,kept] of cars[car]) {
-      const card=e('div',null,'tc-card'+(lost?' tc-hit':''));
-      card.append(icon(id),itemName(id),e('b','× '+num(n)));
-      if (lost) {
-        const loss=e('span',null,'tc-lost');
-        loss.append(e('span','Robbed'),' −'+num(lost));
-        card.append(loss);
-      }
-      const left=e('span',null,'tc-good');
-      left.append(e('span','Retained'),' '+num(kept));
-      card.append(left);
-      cards.append(card);
-    }
-    const riders=e('div',null,'tc-riders');
-    for (const p of seats(car)) riders.append(link(p));
-    const h=e('h3','Passengers');
-    h.append(' · '+seats(car).length+' / '+(car?7:1));
-    content.append(title,cards,h,riders);
+    content.append(view.draw(mode));
   }
   if(history)return (next,id)=>{
     if(id!=null&&!selected.some(trip=>trip.id===id)){
