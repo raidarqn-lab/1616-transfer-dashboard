@@ -1,4 +1,4 @@
-import {platform,rewardTile} from './train-platform.mjs?v=2';
+import {platform,rewardTile} from './train-platform.mjs?v=game-1';
 // The completed report has six stacks per car. Preserve duplicates in all
 // train layouts. Only the totals table combines stacks, and only by item ID.
 export const items = {
@@ -80,18 +80,20 @@ export function summarizeCargo(trips,player) {
 // Alliance labels take precedence. Expose the alternate catalog terms
 // separately so an ambiguous icon never becomes an item identity.
 const catalog = {
-  "200221": "5m Research Speed-up",
+  "200221": "5-minute Research Speed-Up",
   "230006": "Hero Recruitment Ticket",
-  "400502": "Resource Choice Chest (SR)",
+  "400502": "Resource Chest",
   "500103": "Gear Chest (SR)",
-  "500105": "Gear Chest (SSR)",
+  "500105": "SSR Gear Chest",
   "510037": "Battle Data 10K",
+  "520001": "Hero EXP Chest",
+  "520011": "Hero EXP Chest",
   "520016": "5-min Speed-up Chest",
   "520017": "Resource Choice Chest (UR)",
   "521015": "Skill Medal & Overlord Skill Badge Choice Chest",
   "560006": "Hero Shard and Exclusive Weapon Choice Chest",
-  "630013": "Lv 3 Drone Component Chest",
-  "700002": "Decoration Chest (UR)"
+  "630013": "Lv.3 Drone Component Chest",
+  "700002": "Decoration Chest"
 };
 const label = id => items[id] || '#'+id;
 const num = n => n.toLocaleString();
@@ -142,11 +144,11 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
       tabs.append(b);
     }
   }
-  const edition=choice('Artwork',[['original','Portal original'],['train','Train · Full colour'],['classic','1616 Classic']]);
+  const edition=choice('Artwork',[['game','In-game'],['train','Train · Full colour'],['classic','1616 Classic'],['original','Portal original']]);
   const artField=field('Artwork',edition);
-  if(history&&['classic','train'].includes(params.get('art')))edition.value=params.get('art');
+  if(history&&['original','classic','train'].includes(params.get('art')))edition.value=params.get('art');
   edition.onchange=draw;
-  if(history)filters.insertBefore(artField,clear);
+  filters.insertBefore(artField,clear);
   const newer=button('‹',()=>move(-1),'th-reset'), older=button('›',()=>move(1),'th-reset');
   newer.setAttribute('aria-label','Newer train');
   older.setAttribute('aria-label','Older train');
@@ -186,7 +188,9 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
       const details=e('details');
       const summary=e('summary','#'+id);
       summary.title='Game catalog';
-      details.append(summary,e('small',catalog[id]));
+      const gameName=e('small',catalog[id]);
+      gameName.translate=false;
+      details.append(summary,gameName);
       wrap.append(details);
     } else wrap.append(e('small','#'+id));
     return wrap;
@@ -290,7 +294,7 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
   }
   function draw() {
     tabs.hidden=mode==='grid'||mode==='totals';
-    artField.hidden=tabs.hidden;
+    artField.hidden=mode==='grid';
     for (const b of tabs.children) b.setAttribute('aria-pressed',String(mode===b.dataset.view));
     content.replaceChildren();
     picker.hidden=tabs.hidden||!selected.length;

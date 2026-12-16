@@ -18307,5 +18307,8 @@
   ],
   "1616 Classic": [
     "train-cargo.mjs"
+  ],
+  "In-game": [
+    "train-cargo.mjs"
   ]
 }

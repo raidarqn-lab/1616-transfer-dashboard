@@ -1,5 +1,5 @@
-import {renderReview} from './train-review.mjs?v=2';
-import {renderTrainStats} from './train-stats.mjs?v=history-4';
+import {renderReview} from './train-review.mjs?v=game-1';
+import {renderTrainStats} from './train-stats.mjs?v=game-1';
 import {conductorKey,setGift,editGift} from './train-gifts.mjs?v=1';
 import {editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=gifts-1';
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=swaps-1';

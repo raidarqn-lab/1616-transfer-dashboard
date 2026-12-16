@@ -3,7 +3,7 @@ const rewards={
  200221:['Speed','dash','green','5m'],200364:['Diamond','crystal','purple','100'],
  230006:['Ticket','ticket','gold'],400502:['Gear','gear','blue'],
  500103:['Chip','chip','blue'],500105:['Chip','chip','purple'],
- 510026:['Ore','shards','green'],510031:['Ceramic','ceramic','purple'],
+ 510026:['Ore','shards','green'],510031:['Ceramic','ceramic','gold'],
  510035:['Drone','rotor','gold'],510037:['Data','data','purple','10K'],
  520001:['EXP','blueprint','blue'],520002:['Iron','ingots','blue'],
  520003:['Food','bread','blue'],520004:['Coin','pile','blue'],
@@ -16,6 +16,43 @@ const rewards={
  701000:['Decor','decor','gold']
 };
 export const rewardArt=id=>rewards[id];
+// Item IDs are stable even when the alliance uses a different label.
+// The installed 1.0.373 catalog shares some images across rarity tiers.
+const gameIcons={
+ 200221:'item204.png',
+ 200364:'item406.png',
+ 230006:'item230006.png',
+ 400502:'cfm_icon_baoxiang_putongziyuan.png',
+ 500103:'equipBoxBlue.png',
+ 500105:'item210463.png',
+ 510026:'item200023.png',
+ 510031:'icon_res_item_7005.png',
+ 510035:'icon_feijilingjian.png',
+ 510037:'sj_icon_zhandoushuju.png',
+ 520001:'icon_expbox.png',
+ 520002:'icon_ironbox.png',
+ 520003:'icon_breadbox.png',
+ 520004:'icon_coinbox.png',
+ 520005:'icon_ironbox.png',
+ 520006:'icon_breadbox.png',
+ 520007:'icon_coinbox.png',
+ 520010:'icon_coinbox.png',
+ 520011:'icon_expbox.png',
+ 520016:'item210451.png',
+ 520017:'itemResourceBox.png',
+ 521015:'icon_item_521015.png',
+ 560006:'ljq_icon_zixuanbaoxiang.png',
+ 600003:'item600001.png',
+ 630013:'icon_suijicheku.png',
+ 700002:'icon_baoxiang_jin.png',
+ 701000:'icon_zhuangshiwutujian.png',
+};
+const gallery='https://join1616.com/S5bg/assets/trains/';
+export function illustrationUrl(key,edition='game'){
+ if(edition==='game'&&Object.hasOwn(gameIcons,key))return gallery+'game/'+gameIcons[key];
+ if(edition==='train'||edition==='classic')return gallery+'train-'+key+'--'+edition+'.svg'+(key==='heist'?'?v=md-coin-2':'');
+ return null;
+}
 const svgNS='http://www.w3.org/2000/svg';
 function art(name){
  const svg=document.createElementNS(svgNS,'svg'), use=document.createElementNS(svgNS,'use');
@@ -28,14 +65,16 @@ function art(name){
 const count=n=>n.toLocaleString();
 const brief=n=>n>=1000&&n%100===0?(n/1000).toFixed(1)+'K':count(n);
 function illustration(e,key,edition,fallback){
- if(!['train','classic'].includes(edition))return fallback;
+ const src=illustrationUrl(key,edition);
+ if(!src)return fallback;
  const img=e('img',null,fallback.classList.contains('tp-mini')?'tp-mini':'tp-alt');
  img.alt='';
  img.addEventListener('error',()=>img.replaceWith(fallback),{once:true});
- img.src='https://join1616.com/S5bg/assets/trains/train-'+key+'--'+edition+'.svg'+(key==='heist'?'?v=md-coin-2':'');
+ if(edition==='game')img.classList.add('tp-game');
+ img.src=src;
  return img;
 }
-export function rewardTile(e,id,n,lost,edition='original'){
+export function rewardTile(e,id,n,lost,edition='game'){
  const meta=rewards[id];
  const box=e('span',null,'tp-icon');
  box.dataset.item=id;
@@ -63,7 +102,7 @@ export function haulLocations(cargo,id,n){
  const thieves=(cargo.raids||[]).filter(r=>r.loot.some(s=>s[0]===id&&s[1]===n));
  return {car:cars.length===1?cars[0]:null,robber:thieves.length===1?thieves[0]:null};
 }
-export function platform(t,{e,button,link,label,carName,people,initial,select,player,edition='original'}){
+export function platform(t,{e,button,link,label,carName,people,initial,select,player,edition='game'}){
  const cargo=t.cargo, raids=cargo.raids||[], picks=cargo.vipCars||[];
  const riders=i=>i?t.riders.filter(p=>p.carriage===i):people(t).slice(0,t.vipUid?2:1);
  const losses=cargo.cars.flat().filter(s=>s[2]);

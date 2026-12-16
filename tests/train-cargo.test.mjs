@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {rewardArt,haulLocations} from '../train-platform.mjs';
+import {rewardArt,haulLocations,illustrationUrl} from '../train-platform.mjs';
 import {items,selectTrips,summarizeCargo} from '../train-cargo.mjs';
 
 const t={date:'2026-12-10',ownerUid:'1',vipUid:'2',riders:[{uid:'3',carriage:2}],
@@ -43,4 +43,22 @@ test('only associate attackers and cars when a stolen stack is unambiguous',()=>
  assert.deepEqual(haulLocations(t.cargo,520016,20),{car:2,robber:null});
  const repeated={cars:[...cargo.cars,[[520016,20,20,0]]],raids:[one,two]};
  assert.deepEqual(haulLocations(repeated,520016,20),{car:null,robber:null});
+});
+test('all 27 IDs use 22 game images, with distinct rarity tiles and the existing alternatives',()=>{
+ const urls=Object.keys(items).map(id=>illustrationUrl(id));
+ for(const url of urls)assert.match(url,/^https:\/\/join1616\.com\/S5bg\/assets\/trains\/game\/[\w-]+\.png$/);
+ assert.equal(new Set(urls).size,22);
+ assert.equal(illustrationUrl(560006),'https://join1616.com/S5bg/assets/trains/game/ljq_icon_zixuanbaoxiang.png');
+ assert.ok(illustrationUrl(500103).endsWith('/equipBoxBlue.png'));
+ assert.ok(illustrationUrl(500105).endsWith('/item210463.png'));
+ assert.equal(rewardArt(510031)[2],'gold');
+ for(const group of [[520001,520011],[520002,520005],[520003,520006],[520004,520007,520010]]){
+  assert.equal(new Set(group.map(id=>illustrationUrl(id))).size,1);
+  assert.equal(new Set(group.map(id=>rewardArt(id)[2])).size,group.length);
+ }
+ assert.equal(illustrationUrl(560006,'original'),null);
+ assert.equal(illustrationUrl('heist'),null);
+ assert.equal(illustrationUrl('robber'),null);
+ assert.equal(illustrationUrl('unknown'),null);
+ for(const key of ['classic','train'])assert.ok(illustrationUrl(560006,key).endsWith('train-560006--'+key+'.svg'));
 });
