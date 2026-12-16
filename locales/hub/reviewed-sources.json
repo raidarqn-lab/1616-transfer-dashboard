@@ -1,7 +1,7 @@
 {
   "account-menu.mjs": "125d53d01ecfc86635715674400992a3c9a75e777094ac99e7b326c516831deb",
   "alliance-guidelines.js": "b107c647b0246e5eb6092207b350430a0aff678bc7f7c5fa49f0121c8bbee61d",
-  "alliance-hub.html": "89a33775032fd99a2817616b7402c79bdb35643de5abfff3bdbd292d89fff573",
+  "alliance-hub.html": "88f3ec942b025ace3b7120507b90047dabfdd1a54fb7f4acac60366bfd68e8b4",
   "alliance-hub.js": "262e768c0ee61230eac66f0af436718f090ff78bf93ca7d0a43b72600defcbb6",
   "alliance-members.mjs": "47e7f0f55ae833b3fd3839cfeaf90d2aa8d8ffdbdda24dcb481ca04d2bc51c06",
   "alliance-names.mjs": "ebfbf7d15e5c9fa9b5ad10fda6f49402a7a5b330b3042c1cc6b8b302d5943c96",
@@ -115,7 +115,7 @@
   "score-service.mjs": "75a6a9823ce98dab73913e1a866d4d3111b09d43851669e86bd36002e4ed27f9",
   "score-video.mjs": "c4cfe7f02e2f7cb4f6c9745c6229fe54395560186cd55de14158f950aef7bcd9",
   "score-week-navigation.mjs": "a6ea60eae631ecdbc90e0191f4c1b56749cb42419813aa9e72d2748557057e53",
-  "score-workspace.mjs": "616e743d1ddda57a06522707e35a3d2732a86385e9a91784930a5050044553b1",
+  "score-workspace.mjs": "5d74e0c5bd97df6a1718675fc2000ac2cc72daf5f01b43eb207812af55c659e2",
   "screenshot-lanes.js": "dcc9908bfad1513d8609cd131a44b95de238c89da9567928e64864ce7570f1d5",
   "season-availability.js": "b9f842a3929a16bc75b0b44dc562feba2df61cdb71e41e1399f3ab1d3510d219",
   "season-context.mjs": "99ec4caeb0a28170ae3080c1e5e4d31b840656bd749ca3929249a6df435ee713",
