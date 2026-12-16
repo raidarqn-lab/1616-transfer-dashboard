@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+ <title>Gold / Silver Chest · </title>
+ <g stroke="#07565B" stroke-width="2.6" stroke-linejoin="round" fill="#FFF8E8">
+  <path fill="#E9A62B" d="M10 91V44Q11 20 31 18H97Q117 20 118 44V91L110 99H18Z"/>
+  <path d="M13 38Q17 23 32 23H96Q111 23 115 38ZM11 46H117V55H11ZM11 84H117V92H11Z"/>
+  <path d="M17 94V42Q19 20 33 18h10Q29 23 29 42v52zm94 0V42Q109 20 95 18H85q14 5 14 24v52z"/>
+  <path d="M15 60h98M14 79h99M42 28h49M35 33h40m7 0h12M14 72l10-11m-10 16 12-12m-8 13 7-7m83-9-6 7m11-5-10 11m11-5-7 8" fill="none" stroke-width="1.3"/>
+  <path d="M23 44v4m0 36v4m82-44v4m0 36v4" stroke-width="4"/>
+  <path d="M32 53 52 40h40l-18 13Z" fill="#FFF8E8"/><path d="M32 53h42l6 18H26Z" fill="#E9A62B"/><path d="M74 53 92 40l7 18-19 13Z"/><path d="M45 73 64 60h37L84 73Z"/><path d="M45 73h39l5 16H40Z" fill="#cad4cf"/><path d="M84 73l17-13 5 16-17 13Z" fill="#90A6A4"/><path d="M48 78h28m-31 5h18m-25-23h21" fill="none"/>
+ </g></svg>

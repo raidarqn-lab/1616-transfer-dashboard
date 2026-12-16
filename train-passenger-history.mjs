@@ -35,7 +35,7 @@ function namedOptions(trips, id, name) {
 
 const departure = trip => trip.date + ' · ' + trip.time;
 
-export function showManifest(root, trips, onPlayer, el) {
+export function showManifest(root, trips, onPlayer, el, onCargo) {
   const filters = el('div', null, 'th-toolbar th-manifest-filters');
   const fields = {};
   function field(key, label, type, options) {
@@ -96,6 +96,16 @@ export function showManifest(root, trips, onPlayer, el) {
     heading.append(title, el('span','Server time'), labelled('Conductor', trip.conductor));
     if (trip.vip) heading.append(labelled('VIP', trip.vip));
     heading.append(labelled('Passengers', trip.riders.length));
+    if (trip.cargo && onCargo) {
+      const views=el('div',null,'th-type-tabs');
+      for (const [mode,name] of [['breakdown','Breakdown'],['inside','In carriage']]) {
+        const button=el('button',name);
+        button.type='button';
+        button.onclick=()=>onCargo({mode,id:trip.id,trips});
+        views.append(button);
+      }
+      heading.append(views);
+    }
     section.append(heading);
     for (const number of cars) {
       const riders = trip.riders.filter(person => person.carriage === number);

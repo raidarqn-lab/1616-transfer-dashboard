@@ -1,4 +1,4 @@
-import {renderTrainStats} from './train-stats.mjs?v=passengers-1';
+import {renderTrainStats} from './train-stats.mjs?v=cargo-1';
 import {conductorKey,setGift,editGift} from './train-gifts.mjs?v=1';
 import {editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=gifts-1';
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=swaps-1';
@@ -115,6 +115,7 @@ function mountTrains({root,call,onTabChange,practice}){
  const nav=e('nav',null,'train-workspace-tabs');nav.setAttribute('aria-label','Train workspace');const body=e('div',null,'train-workspace-body'),message=e('p',null,'train-workspace-status');message.setAttribute('role','status');
  const trainTabs=['Schedule','Rotation queue','History',...(practice?[]:['Stats']),'Rules','Messages','Settings'];
  const openPlayer=p=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:p}));
+ let cargoTarget;
  const loadManifest=practice?undefined:()=>call({action:'train-history',report:'passenger-manifest'});
  for(const label of trainTabs){const item=button(label,()=>{if(savingSettings||tab===label)return;tab=label;paint();});item.dataset.trainTab=label;nav.append(item);}
  const todaySpotlight=e('section',null,'train-today-spotlight');todaySpotlight.setAttribute('aria-label','Today’s conductors');todaySpotlight.hidden=true;
@@ -165,14 +166,20 @@ function mountTrains({root,call,onTabChange,practice}){
   if(tab==='Stats'){
    const panel=e('div',null,'train-history train-stats');
    body.append(panel);
-   renderTrainStats(panel,{loadManifest,data,openPlayer,e});
+   renderTrainStats(panel,{loadManifest,data,openPlayer,e,target:cargoTarget});
+   cargoTarget=undefined;
    return;
   }
   if(tab==='History'){
    body.dataset.tour='history';
    body.append(e('h2','Train history'),e('p','Published assignments and imported records. Filter by train type, member, date or attendance.','train-help'));
    renderHoldHistory();
-   renderTrainHistory(body,data.history||[],openPlayer,undefined,loadManifest);
+   renderTrainHistory(body,data.history||[],openPlayer,undefined,loadManifest,target=>{
+    cargoTarget=target;
+    tab='Stats';
+    paint();
+    body.scrollIntoView({block:'start'});
+   });
    return;
   }
   if(tab==='Rotation queue'){paintQueue();return;}if(tab==='Messages'){paintMessages();return;}if(tab==='Settings'){paintSettings();return;}
