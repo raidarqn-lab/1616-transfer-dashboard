@@ -160,7 +160,6 @@ export function platform(t,{e,button,link,label,carName,people,initial,select,pl
      }
      if(rewards[id]){
       const note=e('span',rewards[id].detail,'tp-effect');
-      note.translate=false;
       detail.append(note);
      }
      if(horizontal)wrap.append(detail);else bay.append(detail);

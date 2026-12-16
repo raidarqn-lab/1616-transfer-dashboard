@@ -473,6 +473,8 @@ try {
  const privateDraft=structuredClone(beforeSwap.published);
  privateDraft.rows[0].reason='Private note';
  await call('train-save',{week:weekSwap,draft:privateDraft,revision:1});
+ const memberBeforeSwap=(await call('member-trains')).find(t=>t.week===weekSwap);
+ assert.deepEqual(memberBeforeSwap.rows,beforeSwap.published.rows,'Re-saving a draft leaves the published Passport unchanged');
  const departures=Array.from({length:14},(_,i)=>i);
  [departures[0],departures[5]]=[5,0];
  const publishTimes=(overrides={})=>call('train-publish',{week:weekSwap,revision:2,departures,...overrides});

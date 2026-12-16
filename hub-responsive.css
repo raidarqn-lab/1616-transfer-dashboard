@@ -399,3 +399,37 @@ html[dir=rtl] #hub-topbar .hub-times{background:linear-gradient(-100deg,var(--po
 .hub-key dl div{display:flex;gap:4px}.hub-key dt{color:var(--portal-muted)}.hub-key dd{margin:0}
 .hub-key>button{grid-column:2;grid-row:1/span 2}
 .hub-keys-empty{color:var(--portal-muted);padding:8px 0}
+
+/* The compact train selector replaces the seven tabs when the rail is unavailable.
+   Tutorial steps continue to target their own tabs in the practice station. */
+body.hub-page #hub-sidebar ~ .workspace .hub-section[data-section=trains] > .train-workspace-tabs{display:none!important}
+body.hub-page:is(.hub-panel-hidden,.hub-collapsed) #hub-sidebar ~ .workspace .train-workspace-heading .train-section-picker{
+ display:block!important;min-height:36px;max-width:100%;width:clamp(112px,32vw,160px);--hub-field-font-size:14px
+}
+/* Only hide other destination rows while the expanded sidebar is available. */
+@media(min-width:621px){
+ body.hub-page:not(.hub-collapsed,.hub-panel-hidden) #hub-sidebar ~ .workspace :is(
+  .hub-section[data-section=admin] > .admin-category-tabs,
+  .hub-section[data-section=events] #siege-results > .standings-nav,
+  .hub-section[data-section=meteorite] .meteor-tools > button
+ ){display:none!important}
+}
+
+/* Keep headings and actions together without squeezing dates, search or status. */
+body.hub-page .hub-section > :is(.hub-overview,.page-heading,.ww-heading){
+ align-items:center;flex-flow:row wrap;gap:8px 14px;margin-block:0 12px;min-height:0;height:auto
+}
+body.hub-page .hub-section > :is(.hub-overview,.page-heading,.ww-heading) h1,
+body.hub-page .hub-section :is(.responsibilities-heading,.directory-heading) h2{
+ margin-block:0!important;font-size:23px!important;line-height:1.2
+}
+body.hub-page .hub-section > .hub-overview .hub-stat{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 10px;min-width:0
+}
+body.hub-page .hub-section > .hub-overview .hub-stat strong{font-size:16px}
+body.hub-page .hub-section :is(.responsibilities-heading,.directory-heading){margin-block:0 10px}
+body.hub-page .hub-section :is(.responsibilities-heading > .eyebrow,.responsibilities-heading > p,
+ .ww-heading .ww-eyebrow,.ww-heading .ww-description,.shop-heading > div:first-child > small,
+ .shop-heading > div:first-child > p,.se-head > div:first-child > p){display:none}
+body.hub-page #member-notices .notice-mast{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;border-radius:10px}
+body.hub-page #member-notices .notice-mast h1{margin:0;font-size:23px;max-width:100%}

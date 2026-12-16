@@ -60,7 +60,7 @@ async function apply(next,{persist=true}={}){
  next=preferredLanguage(next);const currentRequest=++request;
  select.setAttribute('aria-busy','true');status.textContent='';
  try{
-  if(!cache.has(next)){const response=await fetch(new URL('./locales/hub/'+next+'.json?v=passenger-1',import.meta.url));if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,data);}
+  if(!cache.has(next)){const response=await fetch(new URL('./locales/hub/'+next+'.json?v=options-1',import.meta.url));if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,data);}
   if(currentRequest!==request)return false;
   const previous=language;observer.disconnect();pending.clear();language=next;translate=createTranslator(cache.get(next),{language:next});root.lang=next;root.dir=next==='ar'?'rtl':'ltr';select.value=next;
   document.getElementById('hub-language-code').textContent=({'zh-CN':'简中','zh-TW':'繁中'})[next]||next.toUpperCase();
@@ -69,6 +69,12 @@ async function apply(next,{persist=true}={}){
   // English is the source text. Restore it once when switching back, then
   // avoid walking every new table row, menu item and clock tick.
   if(next!=='en'||previous!=='en'){localize();localize(document.querySelector('title'));}
+  // Native selectedcontent may keep a clone in the old language after
+  // changing option text. Refresh its label without changing the selection.
+  for(const label of document.querySelectorAll('select > button[data-hub-select-button] > selectedcontent')){
+   const option=label.closest('select').selectedOptions[0];
+   if(option&&label.textContent!==option.textContent)label.replaceChildren(...Array.from(option.childNodes,n=>n.cloneNode(true)));
+  }
   select.setAttribute('aria-label',translate('Interface language'));
   if(next!=='en')observe();
   window.dispatchEvent(new CustomEvent('nova-language-change',{detail:{language:next}}));return true;

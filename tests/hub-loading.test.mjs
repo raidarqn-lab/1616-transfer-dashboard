@@ -111,6 +111,10 @@ test('the initial document includes each canonical destination once, grouped und
  }
  assert.deepEqual(sidebarGroups.find(group=>group[1]==='Player Intel')[3],['squads','kills','coupons','winwin']);
  const group=id=>rail.split('id="hub-sub-'+id+'"')[1].split('</div>')[0];
+ // These sections use the expanded sidebar instead of a second row of links.
+ const destinations=id=>[...group(id).matchAll(/data-hub-tab="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(destinations('trains'),['Schedule','Rotation queue','History','Stats','Rules','Messages','Settings']);
+ assert.deepEqual(destinations('admin'),['members','leadership','initiatives','portal-reminders','game-reminders']);
  assert.match(group('admin'),/data-hub-view="recruitment"/);
  assert.doesNotMatch(group('players'),/recruitment/);
  assert.match(group('performance'),/data-hub-view="vs".*?data-hub-view="donations"/s);

@@ -1,4 +1,4 @@
-import {cargoReport,visualModes} from './train-cargo.mjs?v=passenger-1';
+import {cargoReport,visualModes} from './train-cargo.mjs?v=options-1';
 
 // Share one in-flight read and a short-lived result within this workspace.
 // A schedule reload replaces the reader. No report is persisted across sessions.
@@ -36,14 +36,20 @@ export function sortDepartures(trips,column,direction){
  });
 }
 
-export function renderReview(root,{e,button,openPlayer,loadManifest,records,initial,profile,today}){
+export function renderReview(root,{e,button,openPlayer,loadManifest,records,initial,profile,today,practice=false}){
  const heading=e('h2','How do you want to review the data?');
  const choices=e('div',null,'tr-choices'),switcher=e('div',null,'th-type-tabs tr-switch');
  const result=e('div'),archive=e('div'),report=e('div',null,'train-cargo');
- const alternatives=e('div',null,'th-type-tabs');
+ const toolbar=e('div',null,'tr-toolbar'),alternatives=e('div',null,'th-type-tabs tr-alternatives');
+ const layouts=e('div',null,'th-type-tabs tr-layouts'),caption=e('span','Visual options','tr-caption');
+ caption.id=practice?'practice-visual-options':'train-visual-options';
+ layouts.setAttribute('role','group');
+ layouts.setAttribute('aria-labelledby',caption.id);
+ layouts.append(caption);
+ toolbar.append(switcher,layouts,alternatives);
  const options=[['grid','Tabular','Compare departures, passengers and losses.'],['visual','Visual','See the cargo and riders in each carriage.']];
  const params=new URLSearchParams(location.search);
- let visual=visualModeFor(params.get('trainView')),table='grid',pending,controller,archiveReady=false;
+ let visual=visualModeFor(practice?initial:params.get('trainView')),table='grid',pending,controller,archiveReady=false;
  const manifest=()=>pending??=Promise.resolve().then(loadManifest).catch(error=>{pending=null;throw error});
  const field=(title,node)=>{const label=e('label');label.append(e('span',title),node);return label;};
  function choice(title,values){
@@ -60,6 +66,8 @@ export function renderReview(root,{e,button,openPlayer,loadManifest,records,init
   result.hidden=false;
   for(const b of switcher.children)b.setAttribute('aria-pressed',String(b.dataset.mode===(isGrid?'grid':'visual')));
   alternatives.hidden=!isGrid;
+  layouts.hidden=isGrid;
+  for(const b of layouts.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.view===visual));
   for(const b of alternatives.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
   archive.hidden=mode!=='records';
   report.hidden=!archive.hidden;
@@ -77,12 +85,12 @@ export function renderReview(root,{e,button,openPlayer,loadManifest,records,init
   const wait=e('p','Loading train history…');
   wait.setAttribute('role','status');
   report.replaceChildren(wait);
-  manifest().then(({trips})=>{
+  return manifest().then(({trips})=>{
    if(!Array.isArray(trips))throw Error('Missing manifest');
    if(!root.isConnected||!wait.isConnected)return;
    report.replaceChildren();
    controller=cargoReport(report,{trips,e,button,choice,field,openPlayer,assignments:[],
-    history:{mode,profile,today,sort:sortDepartures,open:trip=>{go(visual,trip.id);switcher.scrollIntoView({block:'center'});},change:m=>{visual=m;}}});
+    history:{mode,profile,today,practice,sort:sortDepartures,open:trip=>{go(visual,trip.id);switcher.scrollIntoView({block:'center'});}}});
    controller(mode,id);
   }).catch(()=>{
    if(!root.isConnected||report.hidden||controller)return;
@@ -108,9 +116,14 @@ export function renderReview(root,{e,button,openPlayer,loadManifest,records,init
  for(const [key,title]of [['grid','Departures'],['totals','Reward totals'],['records','Assignments & rides']]){
   const b=button(title,()=>go(key));b.dataset.mode=key;alternatives.append(b);
  }
- result.append(switcher,alternatives,report,archive);
+ for(const [key,title] of visualModes){
+  const b=button(title,()=>go(key));
+  b.dataset.view=key;
+  layouts.append(b);
+ }
+ result.append(toolbar,report,archive);
  result.hidden=true;
  root.append(heading,choices,result);
- if(initial==='visual')go(visual);
- if(initial==='tabular')go('grid');
+ if(initial==='visual'||visualModes.has(initial))return go(visual);
+ if(initial==='tabular')return go('grid');
 }

@@ -69,3 +69,28 @@ test('directory THP is in millions, raw values are whole units, and absence is e
  assert.equal(powerLabel({heroPowerRaw:251000000}),'251M');
  assert.equal(powerLabel({}),'—');
 });
+
+test('badge explanations use the same scores and denominators as the passport',async()=>{
+ const {badgeInfo}=await import('../train-passport.mjs');
+ const r=travelRecord([example()], 'A',0,date);
+ assert.deepEqual(Object.entries(badgeInfo).map(([key,[,reason,score]])=>[key,!!reason,score(r)]),[
+  ['Lucky Traveller',true,'0% (0 / 1)'],['Robber Magnet',true,1],
+  ['Frequent Traveller',true,1],['VIP Regular',true,0]
+ ]);
+});
+
+test('every train item and badge has a label and explanation in every Hub language',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {rewards}=await import('../train-rewards.mjs');
+ const {badgeInfo}=await import('../train-passport.mjs');
+ const {HUB_LANGUAGES,createTranslator}=await import('../hub-i18n-core.mjs');
+ for(const language of Object.keys(HUB_LANGUAGES).filter(l=>l!=='en')){
+  const pack=JSON.parse(readFileSync(new URL('../locales/hub/'+language+'.json',import.meta.url),'utf8'));
+  const translate=createTranslator(pack,{language});
+  for(const [id,item] of Object.entries(rewards)){
+   for(const key of ['name','short','detail'])assert.ok(pack[item[key]],language+' '+id+' '+key);
+   assert.equal(translate(item.name+' · #'+id),pack[item.name]+' · #'+id);
+  }
+  for(const [key,[,reason]] of Object.entries(badgeInfo))assert.ok(pack[key]&&pack[reason],language+' '+key);
+ }
+});

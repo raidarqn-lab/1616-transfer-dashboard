@@ -277,7 +277,7 @@ async function show(view,options={}){
  if(['squads','kills'].includes(view))window.dispatchEvent(new Event('nova-'+view+'-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains'){
-  const detail={tab:options.tab,guide:options.guide};
+  const detail={tab:options.tab,guide:options.guide,switchTab:!changed&&options.fromSidebar&&!!options.tab};
   window.dispatchEvent(new CustomEvent('nova-trains-open',{detail}));
   return detail.ready;
  }
