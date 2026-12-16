@@ -17,6 +17,8 @@ create function nova_evidence_private.vs_opponent_result(w date)returns jsonb la
  await db.exec(await fs.readFile(new URL('../deployment/duel-history/weekly-participants.sql',import.meta.url),'utf8'));
  const followup=await fs.readFile(new URL('../supabase/migrations/20261211071401_vs_departed_membership_review.sql',import.meta.url),'utf8');await db.exec(followup);await db.exec(followup);
  const resolution=await fs.readFile(new URL('../supabase/migrations/20261211073206_vs_resolve_unknown_destination.sql',import.meta.url),'utf8');await db.exec(resolution);await db.exec(resolution);
+ const readSpeed=await fs.readFile(new URL('../supabase/migrations/20261216231019_portal_roster_reads.sql',import.meta.url),'utf8');
+ await db.exec(readSpeed);await db.exec(readSpeed);
  const {week,today}=(await db.query("select date_trunc('week',now() at time zone 'UTC')::date::text week,(now() at time zone 'UTC')::date::text today")).rows[0];
  const priorSunday=new Date(Date.parse(week+'T00:00:00Z')-86400000).toISOString().slice(0,10);
  const call=async(action,args={})=>(await db.query('select public.nova_hub_store($1,$2) r',[action,{staffEmail:'leader@test.invalid',kind:'vs-membership',week,alliance:'NvSP',server:1616,...args}])).rows[0].r;

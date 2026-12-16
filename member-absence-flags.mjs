@@ -9,14 +9,24 @@ export function appendAbsenceFlag(target,key,from,to){target.insertAdjacentHTML(
 
 // Explicit player/date placeholders only. This layer never writes attendance or scores.
 export function installAbsenceFlags(store,root=document.body){
-  let queued=false;
+  let queued=false,lastRead=0,disposed=false;
+  // A flag itself starts hidden. Only the surrounding panel determines demand.
+  const active=node=>!node.parentElement?.closest('[hidden],dialog:not([open])');
+  function refresh(){
+    if(disposed||document.visibilityState!=='visible'||store.loading)return;
+    if((store.ready||store.error)&&Date.now()-lastRead<60000)return;
+    const targets=root.querySelectorAll('[data-absence-player],.member-absence-control,.member-absence-dialog[open]');
+    if(!Array.from(targets).some(node=>active(node)&&(!node.matches('.member-absence-control')||!node.hidden)))return;
+    lastRead=Date.now();
+    void (store.ready||store.error?store.refresh():store.load()).catch(()=>{});
+  }
   function update(){
     queued=false;
+    if(disposed||document.visibilityState!=='visible')return;
+    refresh();
     const flags=root.querySelectorAll('[data-absence-player]');
-    // Roster controls request the same shared store themselves. Other pages
-    // need it only when their first dated player flag actually appears.
-    if(flags.length&&!store.ready&&!store.loading&&!store.error)void store.load();
     for(const node of flags){
+      if(!active(node))continue;
       const {absencePlayer:key,absenceFrom:from,absenceTo:to}=node.dataset;
       const matches=(store.records||[]).filter(r=>!r.cancelled&&String(r.playerKey)===key&&r.start<=to&&r.end>=from);
       const problem=!!store.error;
@@ -29,12 +39,19 @@ export function installAbsenceFlags(store,root=document.body){
     }
   }
   const schedule=()=>{if(!queued){queued=true;queueMicrotask(update);}};
-  const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true});
-  const unsubscribe=store.subscribe(schedule);
-  const refresh=()=>{if(store.ready||store.error)store.refresh().catch(()=>{});};
-  const onVisibility=()=>{if(document.visibilityState==='visible')refresh();};
-  window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',onVisibility);
-  const timer=setInterval(()=>{if(document.visibilityState==='visible')refresh();},60000);
+  const observer=new MutationObserver(changes=>{
+    if(changes.some(change=>change.type==='attributes'||[...change.addedNodes].some(node=>
+      node.nodeType===1&&(node.matches('[data-absence-player],.member-absence-control')||
+      node.querySelector('[data-absence-player],.member-absence-control')))))schedule();
+  });
+  observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open']});
+  const unsubscribe=store.subscribe(()=>{if(store.loading)lastRead=Date.now();schedule();});
+  window.addEventListener('focus',refresh);
+  document.addEventListener('visibilitychange',schedule);
+  const timer=setInterval(refresh,15000);
   update();
-  return()=>{observer.disconnect();unsubscribe();clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',onVisibility);};
+  return()=>{
+    disposed=true;observer.disconnect();unsubscribe();clearInterval(timer);
+    window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',schedule);
+  };
 }
