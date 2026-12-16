@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {tripRow,sortDepartures} from '../train-review.mjs';
-import {selectTrips} from '../train-cargo.mjs';
+import {tripRow,sortDepartures,visualModeFor} from '../train-review.mjs';
+import {selectTrips,visualModes} from '../train-cargo.mjs';
 
 const trip={date:'2026-12-10',time:'16:20',conductor:'Sample',vip:'VIP',riders:[{uid:'1',carriage:2}],
  cargo:{paid:false,robberies:1,cars:[[[520016,20,20,0],[520016,20,20,0]]],raids:[{abbr:'AB',name:'Fox',server:42}]}};
@@ -22,4 +22,10 @@ test('sorting respects numeric counts, keeps unknown counts last and leaves mani
  assert.deepEqual(sortDepartures(trips,5,1).map(r=>r.cells[5]),[1,12,null]);
  assert.deepEqual(sortDepartures(trips,5,-1).map(r=>r.cells[5]),[12,1,null]);
  assert.deepEqual(trips,[missing,trip,many]);
+});
+
+test('only the three current train layouts are offered and old links open Pocket manifest',()=>{
+ assert.deepEqual([...visualModes.keys()],['pocket','overhead','heist']);
+ for(const key of visualModes.keys())assert.equal(visualModeFor(key),key);
+ for(const key of ['breakdown','inside',null,'unknown'])assert.equal(visualModeFor(key),'pocket');
 });

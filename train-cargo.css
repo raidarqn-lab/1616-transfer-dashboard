@@ -1,11 +1,10 @@
 /* Season 5 report, scoped to the leadership workspace. */
-.train-cargo{--tc-gold:var(--portal-warning);--tc-red:var(--portal-danger);min-width:0}
-.train-cargo .tc-trip,.train-cargo .tc-crew,.train-cargo .tc-riders,.train-cargo .tc-reward{display:flex;align-items:center;gap:10px}
+.train-cargo{--tc-red:var(--portal-danger);min-width:0}
+.train-cargo .tc-trip,.train-cargo .tc-reward{display:flex;align-items:center;gap:10px}
 .train-cargo .tc-trip{margin:16px 0}
 .train-cargo .tc-trip select{flex:1;min-width:0}
 .train-cargo .tc-trip button{font-size:20px;line-height:1;width:38px}
-.train-cargo .tc-crew>div,.train-cargo .tc-stats>div,.train-cargo .tc-card{min-width:0;padding:12px 14px;border:1px solid var(--th-line);border-radius:10px;background:var(--portal-surface)}
-.train-cargo .tc-crew>div{flex:1;display:grid;justify-items:start;gap:4px;background:var(--ts-tint);overflow-wrap:anywhere;font-size:16px;font-weight:700}
+.train-cargo .tc-stats>div{min-width:0;padding:12px 14px;border:1px solid var(--th-line);border-radius:10px;background:var(--portal-surface)}
 .train-cargo .tc-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0;gap:8px}
 .train-cargo .tc-stats:has(>:nth-child(12)){grid-template-columns:repeat(4,minmax(0,1fr))}
 .train-cargo .tc-stats:not(:has(>:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -18,46 +17,15 @@ body.hub-page .train-cargo .tc-table :is(td,th){background:var(--portal-surface)
 body.hub-page .train-cargo .tc-table th{background:var(--ts-tint);color:var(--th-teal)}
 body.hub-page .train-cargo .tc-table :first-child:is(td,th){text-align:start;width:55%}
 .train-cargo .tc-bar{display:block;height:4px;background:var(--th-teal);border-radius:3px;margin:3px 0 0 auto}
-.train-cargo .tc-art{display:block;width:52px;aspect-ratio:1;flex:none;background:center/contain no-repeat}
 .train-cargo .tc-reward{font-weight:600}
-.train-cargo .tc-riders{flex-wrap:wrap;gap:8px 16px}
-.train-cargo .tc-riders>*{overflow-wrap:anywhere}
-.train-cargo .tc-fleet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:8px 1px 23px;border-bottom:3px double var(--th-muted);margin:10px 0 16px;direction:ltr}
-body.hub-page .train-cargo .tc-car{
-  display:grid;position:relative;min-width:0;grid-template-rows:auto 1fr auto;align-items:center;justify-items:center;
-  font:600 13px/1.3 'Source Sans 3',system-ui,sans-serif;color:var(--th-ink);cursor:pointer;
-  background:var(--portal-raised);border:2px solid var(--th-line);border-top:5px solid var(--th-teal);
-  border-radius:14px 14px 6px 6px;box-shadow:0 4px var(--th-muted);padding:9px 5px;gap:6px;
-}
-body.hub-page .train-cargo .tc-car[aria-pressed=true]{border-color:var(--th-teal);background:var(--ts-tint);border-top-color:var(--tc-gold)}
-.train-cargo .tc-car:hover{outline:2px solid var(--th-teal)}
-.train-cargo .tc-car strong{display:flex;justify-content:space-between;align-items:center;width:100%;gap:2px;padding:0 3px;flex-wrap:wrap}
-.train-cargo .tc-car strong span{padding:2px 5px;border-radius:8px;background:var(--portal-surface)}
-.train-cargo .tc-car:before,.train-cargo .tc-car:after{content:'';position:absolute;width:20px;height:20px;border:4px solid var(--th-teal);background:var(--tc-gold);box-shadow:inset 0 0 0 3px var(--portal-surface);border-radius:50%;bottom:-22px;left:11%}
-.train-cargo .tc-car:after{left:auto;right:11%}
-.train-cargo .tc-car>.tc-art{width:min(95%,114px)}
-.train-cargo .tc-hold{display:grid;width:100%;gap:3px;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px;border-radius:6px;background:var(--th-teal)}
-.train-cargo .tc-slot{border:1px solid transparent;background:var(--portal-surface);padding:2px;border-radius:4px;display:grid;justify-items:center;min-width:0}
-.train-cargo .tc-slot b{font-size:clamp(11px,1.3cqw,14px)}
-.train-cargo .tc-slot .tc-art{width:min(100%,68px)}
-.train-cargo .tc-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.train-cargo .tc-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;overflow-wrap:anywhere}
-.train-cargo .tc-card .tc-name{flex:1;font-weight:700}
-.train-cargo .tc-card b{font-size:19px}
-.train-cargo .tc-card .tc-art{width:min(90%,92px)}
-.train-cargo .tc-hit{border-color:var(--tc-red);background:var(--portal-danger-surface)}
-body.hub-page .train-cargo .tc-lost,.train-cargo .tc-hit b{color:var(--tc-red)!important;font-weight:700}
+body.hub-page .train-cargo .tc-lost{color:var(--tc-red)!important;font-weight:700}
 .train-cargo .tc-good{color:var(--th-teal);font-weight:650}
 @container train-history (max-width:840px){
-  .train-cargo .tc-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .train-cargo .tc-fleet{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 3px 27px}
-  .train-cargo .tc-fleet .tc-car{flex:0 0 130px;scroll-snap-align:start}
-  .train-cargo .tc-inside .tc-car{flex-basis:166px}
   .train-cargo .tc-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @container train-history (max-width:560px){
-  .train-cargo .tc-stats,.train-cargo .tc-stats:has(>:nth-child(12)),.train-cargo .tc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .train-cargo .tc-stats>div,.train-cargo .tc-crew>div{padding:7px;overflow-wrap:anywhere}
+  .train-cargo .tc-stats,.train-cargo .tc-stats:has(>:nth-child(12)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .train-cargo .tc-stats>div{padding:7px;overflow-wrap:anywhere}
   .train-cargo .tc-filters label{flex:1 1 40%;max-width:unset}
   body.hub-page .train-cargo .tc-table :is(th,td){padding:6px 4px;font-size:12px}
   .train-cargo .tc-reward{display:grid;gap:2px}
@@ -67,17 +35,7 @@ body.hub-page .train-cargo .tc-lost,.train-cargo .tc-hit b{color:var(--tc-red)!i
 .train-cargo .tc-name :is(small,summary){display:block;color:var(--th-muted);font:normal 12px/1.4 system-ui}
 .train-cargo .tc-name summary{display:list-item;color:var(--th-teal);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .train-cargo .tc-name details{margin:2px 0 0}
-.train-cargo [data-item=engine]{transform:scaleX(-1)}
-.train-cargo .tc-inside{padding-top:30px}
-.train-cargo .tc-stack{position:absolute;top:-28px;left:9%;width:22%;height:24px;background:var(--th-teal);border-top:5px solid var(--tc-gold);clip-path:polygon(0 0,100% 0,100% 30%,79% 47%,79% 100%,21% 100%,21% 47%,0 30%)}
-.train-cargo .tc-car:not(:last-child)>strong:before{content:'';position:absolute;inset:auto -11px 2px auto;width:10px;height:6px;background:var(--th-muted)}
-.train-cargo .tc-inside .tc-car:first-child{border-top-left-radius:30px}
-.train-cargo .tc-inside .tc-car:first-child strong{padding-left:10px}
-
-.train-cargo [data-item="engine"]{background-image:url("https://join1616.com/S5bg/assets/editions-extra/foundation-redrawn-001-040-atlas-005.webp");background-size:400% 300%;background-position:66.666667% 0.000000%}
-.train-cargo [data-item="car"]{background-image:url("https://join1616.com/S5bg/assets/135.webp")}
-
-/* Shared reward tiles, including the totals and breakdown. */
+/* Shared reward tiles, for totals and visual layouts. */
 .train-cargo .tp-icon{display:grid;place-items:center;flex:none;position:relative;width:min(100%,52px);aspect-ratio:1;border-radius:3px;background:var(--portal-raised);box-shadow:inset 0 0 0 1px var(--portal-backdrop);container-type:inline-size}
 .train-cargo .tp-icon[data-tier=gold]{background:var(--portal-cargo-gold)}
 .train-cargo .tp-icon[data-tier=blue]{background:var(--portal-cargo-blue)}
@@ -91,8 +49,6 @@ body.hub-page .train-cargo .tc-lost,.train-cargo .tc-hit b{color:var(--tc-red)!i
 .train-cargo .tp-icon.tp-stolen{box-shadow:inset 0 0 0 2px var(--portal-cargo-loss)}
 .train-cargo .tp-stolen .tp-qty{background:var(--portal-cargo-loss);border-radius:3px 0 2px 0}
 .train-cargo .tp-stolen :is(svg,img.tp-alt):last-child{width:18px;height:18px;position:absolute;left:-4px;top:-5px;filter:drop-shadow(0 1px 1px var(--portal-cargo-print))}
-.train-cargo .tc-card .tp-icon{width:min(90%,86px)}
-.train-cargo .tc-slot .tp-icon{width:min(100%,68px)}
 .train-cargo .tp-panel{background:var(--portal-surface);border:1px solid var(--th-line);border-radius:13px;overflow:hidden;color:var(--th-ink);font:13px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .train-cargo .tp-head,.train-cargo .tp-raid,.train-cargo .tp-detail{display:flex;align-items:center;gap:8px 12px;padding:11px 16px;flex-wrap:wrap;border-bottom:1px solid var(--th-line);background:var(--portal-raised)}
 .train-cargo .tp-head{justify-content:space-between}

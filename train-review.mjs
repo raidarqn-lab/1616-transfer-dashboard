@@ -1,6 +1,9 @@
-import {cargoReport} from './train-cargo.mjs?v=review-1';
+import {cargoReport,visualModes} from './train-cargo.mjs?v=review-2';
 
-const visualModes=['pocket','overhead','heist','breakdown','inside'];
+export function visualModeFor(requested){
+ return visualModes.has(requested)?requested:'pocket';
+}
+
 export function tripRow(t){
  const c=t.cargo, lost=c?.cars.flat().filter(s=>s[2]) || [];
  return [t.date+' · '+t.time,t.ownerName||t.conductor||'—',t.vip||'—',
@@ -22,9 +25,8 @@ export function renderReview(root,{e,button,openPlayer,loadManifest,records,init
  const result=e('div'),archive=e('div'),report=e('div',null,'train-cargo');
  const alternatives=e('div',null,'th-type-tabs');
  const options=[['grid','Tabular','Compare departures, passengers and losses.'],['visual','Visual','See the cargo and riders in each carriage.']];
- let visual='pocket',table='grid',pending,controller,archiveReady=false;
  const params=new URLSearchParams(location.search);
- if(visualModes.includes(params.get('trainView')))visual=params.get('trainView');
+ let visual=visualModeFor(params.get('trainView')),table='grid',pending,controller,archiveReady=false;
  const manifest=()=>pending??=Promise.resolve().then(loadManifest).catch(error=>{pending=null;throw error});
  const field=(title,node)=>{const label=e('label');label.append(e('span',title),node);return label;};
  function choice(title,values){
@@ -34,9 +36,9 @@ export function renderReview(root,{e,button,openPlayer,loadManifest,records,init
   return control;
  }
  function go(mode,id){
-  if(visualModes.includes(mode))visual=mode;
+  if(visualModes.has(mode))visual=mode;
   else table=mode;
-  const isGrid=!visualModes.includes(mode);
+  const isGrid=!visualModes.has(mode);
   choices.hidden=heading.hidden=true;
   result.hidden=false;
   for(const b of switcher.children)b.setAttribute('aria-pressed',String(b.dataset.mode===(isGrid?'grid':'visual')));
