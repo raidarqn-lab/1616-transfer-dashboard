@@ -5606,5 +5606,17 @@
   "Chest": "상자",
   "Decor": "장식",
   "Blue / Gold": "파랑 / 금색",
-  "Includes recorded VIP carriages. Totals describe carriage contents.": "기록된 VIP 객차가 포함됩니다. 합계는 객차 내 화물 기준입니다."
+  "Includes recorded VIP carriages. Totals describe carriage contents.": "기록된 VIP 객차가 포함됩니다. 합계는 객차 내 화물 기준입니다.",
+  "How do you want to review the data?": "데이터를 어떻게 검토하시겠어요?",
+  "Tabular": "표",
+  "Visual": "시각화",
+  "Compare departures, passengers and losses.": "출발 시간, 승객, 손실을 비교하세요.",
+  "See the cargo and riders in each carriage.": "각 객차의 화물과 승객을 확인하세요.",
+  "Departures": "출발 내역",
+  "Assignments & rides": "배정 및 탑승 내역",
+  "View train": "열차 보기",
+  "Artwork": "아이콘 스타일",
+  "Portal original": "포털 기본",
+  "Train · Full colour": "열차 · 풀 컬러",
+  "1616 Classic": "1616 클래식"
 }

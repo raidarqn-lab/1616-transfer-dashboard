@@ -27,20 +27,28 @@ function art(name){
 }
 const count=n=>n.toLocaleString();
 const brief=n=>n>=1000&&n%100===0?(n/1000).toFixed(1)+'K':count(n);
-export function rewardTile(e,id,n,lost){
+function illustration(e,key,edition,fallback){
+ if(!['train','classic'].includes(edition))return fallback;
+ const img=e('img',null,fallback.classList.contains('tp-mini')?'tp-mini':'tp-alt');
+ img.alt='';
+ img.addEventListener('error',()=>img.replaceWith(fallback),{once:true});
+ img.src='https://join1616.com/S5bg/assets/trains/train-'+key+'--'+edition+'.svg'+(key==='heist'?'?v=md-coin-2':'');
+ return img;
+}
+export function rewardTile(e,id,n,lost,edition='original'){
  const meta=rewards[id];
  const box=e('span',null,'tp-icon');
  box.dataset.item=id;
  box.setAttribute('aria-hidden','true');
  if(meta){
   box.dataset.tier=meta[2];
-  box.append(art(meta[1]));
+  box.append(illustration(e,id,edition,art(meta[1])));
   if(meta[3])box.append(e('span',meta[3],'tp-unit'));
  }else box.append(e('span','?'));
  if(n)box.append(e('b',brief(n),'tp-qty'));
  if(lost){
   box.classList.add('tp-stolen');
-  box.append(art('robber'));
+  box.append(illustration(e,'robber',edition,art('robber')));
  }
  return box;
 }
@@ -55,7 +63,7 @@ export function haulLocations(cargo,id,n){
  const thieves=(cargo.raids||[]).filter(r=>r.loot.some(s=>s[0]===id&&s[1]===n));
  return {car:cars.length===1?cars[0]:null,robber:thieves.length===1?thieves[0]:null};
 }
-export function platform(t,{e,button,link,label,carName,people,initial,select,player}){
+export function platform(t,{e,button,link,label,carName,people,initial,select,player,edition='original'}){
  const cargo=t.cargo, raids=cargo.raids||[], picks=cargo.vipCars||[];
  const riders=i=>i?t.riders.filter(p=>p.carriage===i):people(t).slice(0,t.vipUid?2:1);
  const losses=cargo.cars.flat().filter(s=>s[2]);
@@ -71,11 +79,11 @@ export function platform(t,{e,button,link,label,carName,people,initial,select,pl
   for(const report of reports){
    const line=e('div',null,'tp-raid'), who=e('div',null,'tp-who');
    const pic=heist?e('img'):art('robber');
-   if(heist){pic.alt='';pic.src=new URL('./train-art/md-heist.svg',import.meta.url).href;}
+   if(heist){pic.alt='';pic.src=new URL('./train-art/md-heist.svg?v=md-coin-2',import.meta.url).href;}
    who.append(e('small',cargo.robberies?'Robbed by':'Safe arrival'));
    if(cargo.robberies)who.append(identity(report));
    else who.append(e('strong','No losses'));
-   line.append(pic,who);
+   line.append(illustration(e,heist?'heist':'robber',edition,pic),who);
    const loot=e('div',null,'tp-taken');
    for(const [id,n] of report.loot){
     const {car}=haulLocations(cargo,id,n);
@@ -84,7 +92,7 @@ export function platform(t,{e,button,link,label,carName,people,initial,select,pl
     chunk.title=label(id)+' · '+place+' −'+count(n);
     if(heist)info.append(e('strong',label(id)));
     info.append(e('span',place),' −'+count(n));
-    chunk.append(rewardTile(e,id),info);
+    chunk.append(rewardTile(e,id,null,0,edition),info);
     loot.append(chunk);
    }
    line.append(loot);
@@ -161,12 +169,12 @@ export function platform(t,{e,button,link,label,carName,people,initial,select,pl
     slot.title=label(id)+' · '+count(kept)+' / '+count(n);
     slot.setAttribute('aria-label',carName(i)+' · '+slot.title);
     slot.setAttribute('aria-pressed','false');
-    const tile=rewardTile(e,id,n,lost);
+    const tile=rewardTile(e,id,n,lost,edition);
     if(heist&&lost){
      const thief=e('img',null,'tp-mini');
      thief.alt='';
-     thief.src=new URL('./train-art/md-heist.svg',import.meta.url).href;
-     tile.lastElementChild.replaceWith(thief);
+     thief.src=new URL('./train-art/md-heist.svg?v=md-coin-2',import.meta.url).href;
+     tile.lastElementChild.replaceWith(illustration(e,'heist',edition,thief));
     }
     slot.append(tile,e('span',rewards[id]?.[0]||label(id),'tp-label'));
     inventory.append(slot);

@@ -98,12 +98,10 @@ export function showManifest(root, trips, onPlayer, el, onCargo) {
     heading.append(labelled('Passengers', trip.riders.length));
     if (trip.cargo && onCargo) {
       const views=el('div',null,'th-type-tabs');
-      for (const [mode,name] of [['pocket','Pocket manifest'],['overhead','Overhead'],['heist','MD Heist'],['breakdown','Breakdown'],['inside','In carriage']]) {
-        const button=el('button',name);
-        button.type='button';
-        button.onclick=()=>onCargo({mode,id:trip.id,trips});
-        views.append(button);
-      }
+      const button=el('button','View train');
+      button.type='button';
+      button.onclick=()=>onCargo({id:trip.id});
+      views.append(button);
       heading.append(views);
     }
     section.append(heading);

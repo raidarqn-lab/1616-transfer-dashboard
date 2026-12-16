@@ -18270,5 +18270,42 @@
   ],
   "Includes recorded VIP carriages. Totals describe carriage contents.": [
     "train-cargo.mjs"
+  ],
+  "How do you want to review the data?": [
+    "train-review.mjs"
+  ],
+  "Tabular": [
+    "train-review.mjs"
+  ],
+  "Visual": [
+    "train-review.mjs"
+  ],
+  "Compare departures, passengers and losses.": [
+    "train-review.mjs"
+  ],
+  "See the cargo and riders in each carriage.": [
+    "train-review.mjs"
+  ],
+  "Departures": [
+    "train-review.mjs"
+  ],
+  "Assignments & rides": [
+    "train-review.mjs"
+  ],
+  "View train": [
+    "train-cargo.mjs",
+    "train-passenger-history.mjs"
+  ],
+  "Artwork": [
+    "train-cargo.mjs"
+  ],
+  "Portal original": [
+    "train-cargo.mjs"
+  ],
+  "Train · Full colour": [
+    "train-cargo.mjs"
+  ],
+  "1616 Classic": [
+    "train-cargo.mjs"
   ]
 }

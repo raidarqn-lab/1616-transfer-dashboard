@@ -1,4 +1,4 @@
-import {cargoReport} from './train-cargo.mjs?v=platform-2';
+import {cargoReport} from './train-cargo.mjs?v=review-1';
 import {departureDay} from './train-departures.mjs?v=gifts-1';
 
 const iso = date => date.toISOString().slice(0,10);
@@ -111,7 +111,7 @@ export async function renderTrainStats(root, options) {
   root.replaceChildren(e('p','Loading train history…'));
   let trips;
   try {
-    trips = options.target?.trips || (await loadManifest())?.trips;
+    trips = (await loadManifest())?.trips;
     if (!Array.isArray(trips)) throw Error('Missing manifest');
   } catch {
     root.replaceChildren(e('p','Could not load the report.'),button('Retry loading',()=>renderTrainStats(root,options),'th-reset'));
@@ -120,7 +120,7 @@ export async function renderTrainStats(root, options) {
   if (!root.isConnected) return;
   const header = e('div',null,'ts-head'), modes = e('div',null,'th-type-tabs');
   const ridesBtn = button('Recorded rides',()=>switchMode(true)), dutiesBtn = button('Assignments',()=>switchMode(false));
-  let cargo=!!options.target || new URLSearchParams(location.search).get('report')==='cargo';
+  let cargo=false;
   const cargoBtn=button('Train rewards',()=>{cargo=true;refresh();});
   modes.append(ridesBtn,dutiesBtn,cargoBtn);
   header.append(e('h2','Train stats'),modes);
@@ -161,7 +161,7 @@ export async function renderTrainStats(root, options) {
   const report = e('div',null,'ts-report');
   report.append(roles,chart,listHeader,summary,list);
   const rewards=e('div',null,'train-cargo');
-  const updateCargo=cargoReport(rewards,{trips,e,button,choice,field,openPlayer,assignments,target:options.target});
+  const updateCargo=cargoReport(rewards,{trips,e,button,choice,field,openPlayer,assignments});
   root.replaceChildren(header,controls,description,report,rewards);
   let stats, rows;
   search.oninput = showList;

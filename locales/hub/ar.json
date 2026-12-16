@@ -5606,5 +5606,17 @@
   "Chest": "صندوق",
   "Decor": "زينة",
   "Blue / Gold": "أزرق / ذهبي",
-  "Includes recorded VIP carriages. Totals describe carriage contents.": "يشمل عربات VIP المسجّلة. تعكس المجاميع محتويات العربات."
+  "Includes recorded VIP carriages. Totals describe carriage contents.": "يشمل عربات VIP المسجّلة. تعكس المجاميع محتويات العربات.",
+  "How do you want to review the data?": "كيف تريد مراجعة البيانات؟",
+  "Tabular": "جدول",
+  "Visual": "عرض مرئي",
+  "Compare departures, passengers and losses.": "قارن بين مواعيد المغادرة والركاب والخسائر.",
+  "See the cargo and riders in each carriage.": "شاهد الحمولة والركاب في كل عربة.",
+  "Departures": "المغادرات",
+  "Assignments & rides": "التكليفات والرحلات",
+  "View train": "عرض القطار",
+  "Artwork": "الرسومات",
+  "Portal original": "رسومات البوابة الأصلية",
+  "Train · Full colour": "القطار · ألوان كاملة",
+  "1616 Classic": "1616 كلاسيكي"
 }

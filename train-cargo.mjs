@@ -1,4 +1,4 @@
-import {platform,rewardTile} from './train-platform.mjs?v=1';
+import {platform,rewardTile} from './train-platform.mjs?v=2';
 // The completed report has six stacks per car. Preserve duplicates in both
 // visual views. Only the totals table combines stacks, and only by item ID.
 export const items = {
@@ -38,9 +38,9 @@ export function seat(t, uid) {
   return rider ? {role:'passenger',car:rider.carriage} : null;
 }
 
-export function selectTrips(trips,{from,through,player,role,fare,outcome}) {
+export function selectTrips(trips,{from,through,player,role,fare,outcome,includeMissing=false}) {
   return trips.filter(t => {
-    if (!t.cargo || from && t.date < from || through && t.date > through) return false;
+    if ((!t.cargo && (!includeMissing || fare || outcome)) || from && t.date < from || through && t.date > through) return false;
     if (fare && t.cargo.paid !== (fare==='paid')) return false;
     if (outcome && !!t.cargo.robberies !== (outcome==='robbed')) return false;
     const place = player && seat(t,player);
@@ -101,7 +101,7 @@ const tripLabel = t => [t.date,t.time,fareName(t),t.ownerName || t.conductor].jo
 const people = t => [{uid:t.ownerUid,key:t.ownerKey,name:t.ownerName || t.conductor},
   ...(t.vipUid ? [{uid:t.vipUid,key:t.vipKey,name:t.vip}] : []),...t.riders];
 
-export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignments,target}) {
+export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignments,history}) {
   const names = new Map();
   for (const t of trips) for (const p of people(t)) if (!names.has(p.uid)) names.set(p.uid,p.name);
   const sorted=[...names].sort((a,b)=>a[1].localeCompare(b[1]));
@@ -114,18 +114,33 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
   const picker=e('div',null,'tc-trip'), train=choice('Departure',[]);
   const clear=button('Clear Filters',()=>{
     player.value=role.value=fare.value=outcome.value='';
+    if(history){start=end='';for(const d of dates)d.value='';}
     filter();
   },'th-reset');
   filters.append(field('Player',player),field('Role',role),field('Train',fare),field('Outcome',outcome),clear);
   const params=new URLSearchParams(location.search);
-  const initial=params.get('trainView');
-  if(!target&&params.get('outcome')==='robbed')outcome.value='robbed';
-  let mode=target?.mode || (['pocket','overhead','heist'].includes(initial)?initial:'pocket'), car=0, selected=[], start='', end='';
-  for (const [key,title] of [['totals','Reward totals'],['pocket','Pocket manifest'],['overhead','Overhead'],['heist','MD Heist'],['breakdown','Breakdown'],['inside','In carriage']]) {
-    const b=button(title,()=>{mode=key;draw();});
-    b.dataset.view=key;
-    tabs.append(b);
+  if(history&&params.get('outcome')==='robbed')outcome.value='robbed';
+  let mode=history?.mode || 'totals', car=0, selected=[], start='', end='';
+  const dates=[];
+  if(history){
+    for(const title of ['From','Through']){
+      const date=e('input',null,'th-filter');
+      date.type='date';
+      dates.push(date);
+      filters.insertBefore(field(title,date),clear);
+      date.onchange=()=>{[start,end]=dates.map(x=>x.value);filter();};
+    }
+    for (const [key,title] of [['pocket','Pocket manifest'],['overhead','Overhead'],['heist','MD Heist'],['breakdown','Breakdown'],['inside','In carriage']]) {
+      const b=button(title,()=>{mode=key;history.change(key);draw();});
+      b.dataset.view=key;
+      tabs.append(b);
+    }
   }
+  const edition=choice('Artwork',[['original','Portal original'],['train','Train · Full colour'],['classic','1616 Classic']]);
+  const artField=field('Artwork',edition);
+  if(history&&['classic','train'].includes(params.get('art')))edition.value=params.get('art');
+  edition.onchange=draw;
+  if(history)filters.insertBefore(artField,clear);
   const newer=button('‹',()=>move(-1),'th-reset'), older=button('›',()=>move(1),'th-reset');
   newer.setAttribute('aria-label','Newer train');
   older.setAttribute('aria-label','Older train');
@@ -142,24 +157,24 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
   }
   train.onchange=()=>{pickCar();draw();};
   for (const c of [player,role,fare,outcome]) c.onchange=filter;
-  function filter() {
+  function filter(id) {
     role.disabled=!player.value;
     if (!player.value) role.value='';
-    selected=selectTrips(trips,{from:start,through:end,player:player.value,role:role.value,fare:fare.value,outcome:outcome.value});
-    const old=train.value || target?.id;
-    target=null;
+    selected=selectTrips(trips,{includeMissing:mode==='grid',from:start,through:end,player:player.value,role:role.value,fare:fare.value,outcome:outcome.value});
+    const old=['string','number'].includes(typeof id)?String(id):train.value;
     train.replaceChildren(...selected.map(t=>{
+      if(!t.cargo)return new Option(t.date+' · '+t.time,t.id);
       const opt=e('option',tripLabel(t)+(t.cargo.robberies?' · Robbed':''));
       opt.value=t.id;
       opt.translate=false;
       return opt;
     }));
-    if (selected.some(t=>t.id===old)) train.value=old;
+    if (selected.some(t=>String(t.id)===old)) train.value=old;
     pickCar();
     draw();
   }
   function icon(id) {
-    if (typeof id==='number') return rewardTile(e,id);
+    if (typeof id==='number') return rewardTile(e,id,null,0,edition.value);
     const art=e('span',null,'tc-art');
     art.dataset.item=id;
     art.setAttribute('aria-hidden','true');
@@ -200,7 +215,7 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
       ['Conductor',s.conductor],['VIP',s.vip],['Passenger',s.passenger]];
     if (uid) {
       const key=people(selected[0]).find(p=>p.uid===uid)?.key;
-      if (key) {
+      if (key && !history) {
         const duties=assignments.filter(a=>(!start||a.date>=start)&&(!end||a.date<=end));
         stats.push(['Assigned conductor',duties.filter(a=>a.ownerKey===key).length],
           ['Assigned VIP',duties.filter(a=>a.vipKey===key).length]);
@@ -232,19 +247,64 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     wrap.append(table);
     content.append(wrap);
   }
+  let sortBy=0, direction=-1, gridScroll=0;
+  function grid(){
+    const headings=['Departure','Conductor','VIP','Train','Passengers','Robberies reported','Stacks robbed','Robbed by'];
+    const wrap=e('div',null,'tc-scroll tr-scroll'),table=e('table',null,'tr-table');
+    const header=table.createTHead().insertRow();
+    table.setAttribute('aria-label','Train history');
+    headings.forEach((title,i)=>{
+      const cell=e('th');
+      cell.scope='col';
+      if(i===sortBy)cell.setAttribute('aria-sort',direction===1?'ascending':'descending');
+      const sort=button(title,()=>{
+        direction=sortBy===i?-direction:1;sortBy=i;gridScroll=0;draw();
+        content.querySelector('th[aria-sort] button').focus({preventScroll:true});
+      });
+      cell.append(sort);
+      header.append(cell);
+    });
+    header.append(e('th','Visual'));
+    const body=table.createTBody();
+    for(const {trip,cells}of history.sort(selected,sortBy,direction)){
+      const row=body.insertRow();
+      if(train.value===String(trip.id))row.className='tr-current';
+      cells.forEach((value,j)=>{
+        const td=row.insertCell();
+        if(j===1||(j===2&&trip.vipUid))td.append(link(people(trip)[j-1]));
+        else {
+          td.textContent=value??'—';
+          if(j===7&&trip.cargo?.raids?.length)td.translate=false;
+        }
+        if((j===5||j===6)&&value)td.className='tc-lost';
+      });
+      const cell=row.insertCell();
+      if(trip.cargo)cell.append(button('View train',()=>{gridScroll=wrap.scrollTop;history.open(trip);},'tr-open'));
+      else cell.append('—');
+    }
+    wrap.append(table);
+    const count=e('p',null,'th-count');
+    count.append(e('span','Trains'),' · '+selected.length);
+    content.append(count,wrap);
+    wrap.scrollTop=gridScroll;
+    gridScroll=0;
+  }
   function draw() {
+    tabs.hidden=mode==='grid'||mode==='totals';
+    artField.hidden=tabs.hidden;
     for (const b of tabs.children) b.setAttribute('aria-pressed',String(mode===b.dataset.view));
     content.replaceChildren();
-    picker.hidden=mode==='totals'||!selected.length;
+    picker.hidden=tabs.hidden||!selected.length;
     if (!selected.length) {
       content.append(e('p','No cargo reports match these filters.'));
       return;
     }
+    if(mode==='grid')return grid();
     if (mode==='totals') return totals();
     const t=selected[train.selectedIndex];
     newer.disabled=train.selectedIndex===0;
     older.disabled=train.selectedIndex===selected.length-1;
-    const view=platform(t,{e,button,link,label,carName,people,initial:car,select:i=>{car=i;},player:player.value});
+    const view=platform(t,{e,button,link,label,carName,people,edition:edition.value,initial:car,select:i=>{car=i;},player:player.value});
     if (['pocket','overhead','heist'].includes(mode)) {
       content.append(view.draw(mode));
       return;
@@ -316,5 +376,13 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     h.append(' · '+seats(car).length+' / '+(car?7:1));
     content.append(title,cards,h,riders);
   }
+  if(history)return (next,id)=>{
+    if(id!=null&&!selected.some(trip=>trip.id===id)){
+      player.value=role.value=fare.value=outcome.value=start=end='';
+      for(const d of dates)d.value='';
+    }
+    mode=next;
+    filter(id);
+  };
   return (from,through)=>{start=from;end=through;filter();};
 }

@@ -2,7 +2,7 @@
 <defs>
  <pattern id="stripe" width="18" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)"><rect width="18" height="20" fill="#fffbed" stroke="none"/><rect width="18" height="10" fill="#292636" stroke="none"/></pattern>
  <linearGradient id="hat" x2=".4" y2="1"><stop stop-color="#56516c"/><stop offset="1" stop-color="#211e2d"/></linearGradient>
- <linearGradient id="bun" x2="0" y2="1"><stop stop-color="#fff490"/><stop offset="1" stop-color="#f28923"/></linearGradient>
+ <linearGradient id="loot" x2="0" y2="1"><stop stop-color="#ffdf81"/><stop offset="1" stop-color="#a74e16"/></linearGradient>
 </defs>
 <path fill="url(#stripe)" d="M22 130q2-46 47-46t48 44q-44 17-95 2Z"/>
 <path fill="#ed302e" d="m61 94 19-3-1 13 13 27-21 5-3-30Z"/>
@@ -18,10 +18,12 @@
 <path fill="#ffb931" d="m33 29 61-10 4 10-66 11Z"/>
 <ellipse cx="63" cy="41" rx="59" ry="11" transform="rotate(-10 63 41)" fill="url(#hat)"/>
 <path d="M17 48q26-9 75-14" stroke="#92889a" stroke-width="2"/>
-<g transform="rotate(8 116 101)"><path fill="url(#bun)" d="M90 96q0-22 26-22t26 22Zm1 14h50q1 12-11 12H99q-9 0-8-12Z"/>
-<path fill="#762c23" d="M91 101h50q9 8-1 11H93q-9-3-2-11Z"/>
-<path fill="#ffcd27" d="M90 98h50l-12 11-10-6H93Z"/>
-<path stroke="#82b33a" stroke-width="6" d="m90 98 8-2 7 3 10-3 9 2 10-3 9 2"/>
-<path stroke="#fff2a8" d="m103 86 2-2m9 3 2 1m8-6 2 2m4 5 2-1"/></g>
+<g transform="rotate(9 118 98)">
+ <path fill="url(#loot)" d="M110 80 102 65l11 2 7-8 5 9 12-4-10 17q23 15 18 34-3 12-28 11t-26-15q-2-15 19-31Z"/>
+ <path fill="none" stroke="#a44a16" stroke-width="2.5" d="m119 75 1-8m-7 16-8 10m21-10 7 7"/>
+ <rect x="106" y="75" width="25" height="8" rx="4" fill="#e84437"/>
+ <circle cx="119" cy="104" r="14" fill="#ffd444" stroke="#844214"/>
+ <path fill="#fff8a4" stroke="#cb711c" stroke-width="1.5" d="m119 93 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/>
+</g>
 <path fill="#ffcd42" d="M103 132q-12-2-16-12-5-17 3-16l10 14q17-8 24 1t-21 13Z"/>
 </svg>
