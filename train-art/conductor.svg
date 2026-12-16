@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 24">
+<defs>
+<linearGradient id="nv-brass" x2=".2" y2="1">
+<stop stop-color="#ffea84"/>
+<stop offset=".4" stop-color="#fff4b9"/>
+<stop offset=".52" stop-color="#ffcf4e"/>
+<stop offset="1" stop-color="#e6961f"/>
+</linearGradient>
+<linearGradient id="nv-peak" x2=".2" y2="1">
+<stop stop-color="#318c86"/>
+<stop offset="1" stop-color="#053746"/>
+</linearGradient>
+</defs>
+<path fill="url(#nv-peak)" stroke="#0b3444" stroke-width="1.4" d="M5 15Q5 13 2 10Q0 7 5 5L13 2Q16 1 19 2L27 5Q32 7 30 10L27 15Z"/>
+<path d="M4 9Q15 3 28 9" stroke="#72b8ab" stroke-width="1.3" fill="none"/>
+<path d="M5 15H27V17Q16 27 5 17Z" stroke="#0a2633" fill="#122e3b"/>
+<path d="M7 17Q16 24 25 17" fill="none" stroke="#548091" stroke-width="1.2"/>
+<path fill="url(#nv-brass)" stroke="#72420b" stroke-width=".65" d="M4 11Q16 13 28 11V16H4Z"/>
+<circle cx="16" cy="9.8" r="4.3" fill="url(#nv-brass)" stroke="#794108"/>
+<path d="M16 6.4l1 2.2 2.4.4-1.8 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.8-1.6 2.4-.4Z" fill="#76420a"/>
+</svg>

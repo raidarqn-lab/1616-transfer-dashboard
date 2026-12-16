@@ -67,6 +67,7 @@ deferSection('recruitment','./recruitment-waitlist.mjs?v=privacy-1',module=>modu
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({
  call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab),
+ loadRoster:async()=> (await import('./hub-roster-data.mjs?v=batch-1')).loadCurrentRoster(hubCall),
  openProfile:async (person,overview)=>{
   const request=viewRequest, member={key:person.key,name:person.name};
   if(member.key&&await ensureExisting('records','trains')&&request===viewRequest)
