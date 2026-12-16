@@ -1,3 +1,4 @@
+import {priorities,tabs,drawPlan,issueCard,assignments,discussion} from './desk-planning.mjs?v=1';
 import {user} from './live-session-state.js?v=1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 const areas={transfer:'Transfer Application',passport:'Player Passport',hub:'Alliance Hub',frontier:'Frontier Desk',art:'Season 5 Artwork',other:'Other'};
@@ -26,63 +27,126 @@ function area(value,limit){
  const input=node('textarea');input.maxLength=limit;input.rows=3;input.value=value;input.dir='auto';input.translate=false;return input;
 }
 export function createDesk(root,call){
- let releaseImages=()=>{};
- let generation=0,page=0,selected=null,data,dirty=false,writing=false;
+ let releaseImages=()=>{},commentDirty=()=>false;
+ let generation=0,page=0,selected=null,data,dirty=false,writing=false,view='Board',focus=null;
  root.classList.add('feedback-desk');
- const controls=node('fieldset'),msg=node('p',null,'fd-message'),body=node('div'),access=node('details');
+ const controls=node('fieldset'),msg=node('p',null,'fd-message'),body=node('div');
  const top=node('div',null,'fd-row'),title=node('h1','Development Desk');
  const filter=select({'':'All areas',...areas},''),state=select({'':'All statuses',...states},'');
- const filters=node('div',null,'fd-row'),detail=node('div',null,'fd-detail'),queue=node('div',null,'fd-queue');
- const workspace=node('div',null,'fd-workspace');
+ const priorityFilter=select({'':'All priorities',...priorities},''),assigned=select({'':'All reviewers'},'');
+ const filters=node('div',null,'fd-filters'),detail=node('div',null,'fd-detail'),queue=node('div',null,'fd-queue');
+ const workspace=node('div',null,'fd-workspace'),plan=node('div');
  const next=button('Next',()=>move(1)),prev=button('Previous',()=>move(-1)),count=literal('span','');
- const pages=node('div',null,'fd-row');
+ const pages=node('div',null,'fd-row'),bar=node('div',null,'fd-row fd-toolbar');
+ const modes=tabs(name=>{
+  if(!canLeave())return;
+  view=name;page=0;focus=selected=null;load();
+ });
+ let scope='all',term='';
+ const quick=node('div',null,'fd-quick'),search=node('input');
+ search.type='search';search.maxLength=100;search.placeholder='Search title or ID';search.setAttribute('aria-label','Search title or ID');
+ const scopeButtons=Object.entries({all:'All reports',mine:'My work',none:'Unassigned',overdue:'Overdue'}).map(([key,title])=>{
+  const b=button('',()=>{
+   if(canLeave()){scope=key;page=0;selected=null;load()}
+  });
+  const total=node('b');b.append(node('span',title),total);quick.append(b);return {b,key,total};
+ });
+ const runSearch=()=>{
+  if(term===search.value.trim())return;
+  if(!canLeave()){search.value=term;return}
+  term=search.value.trim();page=0;selected=null;load();
+ };
+ search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runSearch()}};
+ search.onsearch=runSearch;
+ const searchWrap=node('div',null,'fd-search');searchWrap.append(search,button('Search',runSearch));
+ const back=button('Back',()=>{if(canLeave()){focus=null;load()}});
  pages.append(prev,count,next);
  msg.setAttribute('role','status');
  top.append(title,button('Refresh',()=>{if(canLeave())load()}));
- filters.append(field('Area',filter),field('Status',state));
+ bar.append(modes.group,searchWrap,back);
+ filters.append(field('Area',filter),field('Status',state),field('Priority',priorityFilter),field('Assigned to',assigned));
  workspace.append(queue,detail);
- body.append(filters,workspace,pages);
- controls.append(top,msg,access,body);
+ body.append(bar,quick,filters,plan,workspace,pages);
+ controls.append(top,msg,body);
  root.append(controls);
  const request=(operation,args={},write=false)=>call({action:write?'hub-content-save':'hub-content-list',kind:'development-desk',operation,...args});
- const canLeave=()=>!dirty||confirm('Discard unsaved changes?');
+ const canLeave=()=>!(dirty||commentDirty())||confirm('Discard unsaved changes?');
  const say=text=>{msg.textContent=text};
- let priorArea='',priorStatus='';
- filter.onchange=state.onchange=()=>{
-  if(!canLeave()){filter.value=priorArea;state.value=priorStatus;return}
-  priorArea=filter.value;priorStatus=state.value;page=0;selected=null;load();
- };
+ const selectors=[filter,state,priorityFilter,assigned];
+ for(const control of selectors){
+  let previous='';
+  control.onchange=()=>{
+   if(!canLeave()){control.value=previous;return}
+   previous=control.value;page=0;selected=focus=null;load();
+  };
+ }
  function move(n){if(canLeave()){page+=n;selected=null;load()}}
  function clear(){
-  releaseImages();releaseImages=()=>{};
-  data=null;dirty=false;writing=false;detail.replaceChildren();queue.replaceChildren();access.replaceChildren();
-  access.hidden=true;body.hidden=true;controls.disabled=false;
+  releaseImages();releaseImages=()=>{};commentDirty=()=>false;
+  data=null;dirty=false;writing=false;detail.replaceChildren();queue.replaceChildren();plan.replaceChildren();
+  body.hidden=true;body.style.minHeight='';controls.disabled=false;
  }
- function close(){generation++;clear();say('')}
+ function close(){generation++;clear();scope='all';term=search.value='';assigned.replaceChildren();focus=selected=null;page=0;say('')}
+ function denied(){close();say('Access denied')}
  window.addEventListener('pagehide',close);
  window.addEventListener('pageshow',event=>{if(event.persisted&&!root.hidden)load()});
  async function load(notice=''){
   const ticket=++generation;
-  clear();controls.disabled=true;say('Loading…');
+  const who=assigned.value;
+  if(!body.hidden)body.style.minHeight=body.offsetHeight+'px';
+  releaseImages();releaseImages=()=>{};commentDirty=()=>false;dirty=false;writing=false;data=null;
+  controls.disabled=true;say('Loading…');
   try{
-   const result=await request('list',{area:filter.value,status:state.value,page});
+   const planning=view!=='Queue'&&!focus;
+   const criteria={scope,search:term,area:filter.value,status:state.value,priority:priorityFilter.value,assigned:who};
+   const result=await request(planning?'plan':'list',focus?{id:focus}:{...criteria,page:planning?0:page});
    if(ticket!==generation)return;
-   if(result?.allowed!==true&&result?.manager!==true){say('Access denied');return}
+   if(result?.allowed!==true)return denied();
+   if(!Array.isArray(result.reports)||!Array.isArray(result.reviewers))throw Error();
+   if(planning){
+    for(let n=1;result.reports.length<result.total;n++){
+     const more=await request('plan',{...criteria,page:n});
+     if(ticket!==generation)return;
+     if(more?.allowed!==true)return denied();
+     if(!more.reports.length)break;
+     result.reports.push(...more.reports);
+    }
+    result.reports=[...new Map(result.reports.map(r=>[r.id,r])).values()];
+   }
    data=result;
-   if(data.manager===true)manage();
-   if(!data.allowed){say('Reviewer access required');return}
-   if(!Array.isArray(data.reports)||!Array.isArray(data.reviewers))throw Error();
-   if(!data.reports.length&&page>0){page=0;return load(notice)}
-   body.hidden=false;
-   selected=data.reports.find(r=>r.id===selected)?.id??data.reports[0]?.id;
-   pages.hidden=data.total<=25;prev.disabled=page===0;next.disabled=25*(page+1)>=data.total;
-   count.textContent=(page+1)+' / '+Math.ceil(data.total/25);
-   showQueue();say(notice);
+   assigned.replaceChildren(new Option('All reviewers',''),new Option('Unassigned','none'));
+   for(const p of data.reviewers){const o=new Option(p.name,p.id);o.translate=false;assigned.add(o)}
+   assigned.value=who;
+   if(assigned.selectedIndex<0){assigned.value='';page=0;return load()}
+   if(!planning&&!focus&&!data.reports.length&&page>0){page=0;return load(notice)}
+   modes.select(view);
+   back.hidden=!focus;filters.hidden=!!focus;
+   quick.hidden=searchWrap.hidden=!!focus;
+   for(const {b,key,total} of scopeButtons){
+    b.setAttribute('aria-pressed',String(scope===key));total.textContent=data.counts?.[key]??(key==='all'?data.total:0);
+   }
+   body.style.minHeight='';detail.replaceChildren();queue.replaceChildren();plan.replaceChildren();
+   body.hidden=false;workspace.hidden=planning;plan.hidden=!planning;
+   pages.hidden=planning||!!focus||data.total<=25;
+   if(planning){
+    drawPlan(plan,view,data,states,areas,report=>{focus=selected=report.id;load()},(report,status)=>{
+     if(!writing)write('move',{id:report.id,revision:report.revision,status});
+    });
+    showCovers();
+   }else{
+    queue.hidden=!!focus;workspace.classList.toggle('fd-focused',!!focus);
+    selected=data.reports.find(r=>r.id===selected)?.id??data.reports[0]?.id;
+    prev.disabled=page===0;next.disabled=25*(page+1)>=data.total;
+    count.textContent=(page+1)+' / '+Math.ceil(data.total/25);
+    showQueue();
+   }
+   say(notice);
   }catch{if(ticket===generation){clear();say('Could not load reports. Try again.')}}
   finally{if(ticket===generation)controls.disabled=false}
  }
  async function write(operation,args){
   if(writing)return;
+  if(commentDirty()&&!confirm('Discard unsaved changes?'))return;
   const ticket=generation;
   writing=true;controls.disabled=true;say('Saving…');
   try{
@@ -93,62 +157,118 @@ export function createDesk(root,call){
    if(result?.invalid){say('Check the fields and reviewer account.');return}
    if(result?.saved!==true)throw Error();
    await load('Saved');
+   if(operation==='move'&&ticket+1===generation){
+    const card=plan.querySelector('[data-report="'+args.id+'"]');
+    if(card){card.classList.add('fd-arrived');card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'})}
+   }
   }catch{if(ticket===generation)say('Save unconfirmed. Refresh to check.')}
   finally{
    if(ticket===generation){controls.disabled=false;writing=false}
-   if(msg.textContent)msg.scrollIntoView({block:'nearest'});
+   if(msg.textContent&&(operation!=='move'||msg.textContent!=='Saved'))msg.scrollIntoView({block:'nearest'});
   }
- }
- function manage(){
-  access.hidden=false;access.append(node('summary','Reviewer access'));
-  for(const user of data.grants){
-   const line=node('div',null,'fd-row');line.append(literal('strong',user.name+' · '+user.id.slice(0,8)));
-   if(!user.active)line.append(node('span','Inactive'));
-   line.append(button('Revoke',()=>{
-    if(canLeave()&&confirm('Revoke reviewer access? · '+user.name+' · '+user.id.slice(0,8)))write('revoke',{account:user.id});
-   }));access.append(line);
-  }
-  const row=node('div',null,'fd-row'),input=select({'':'—'},'');
-  input.required=true;
-  for(const u of data.candidates){
-   const option=new Option(u.name+' · '+u.role+' · '+u.id.slice(0,8),u.id);
-   option.translate=false;input.add(option);
-  }
-  row.append(field('Hub username',input),button('Grant access',()=>{
-   if(input.reportValidity()&&canLeave()&&confirm('Grant reviewer access? · '+input.selectedOptions[0].text))write('grant',{account:input.value});
-  }));access.append(row);
  }
  function showQueue(){
   releaseImages();releaseImages=()=>{};
   queue.replaceChildren();detail.replaceChildren();dirty=false;
-  if(!data.reports.length){queue.append(node('p','No reports found'));return}
+  if(!data.reports.length){detail.append(node('p','No reports found'));return}
   for(const report of data.reports){
-   const entry=button('',()=>{
+   const entry=issueCard(report,new Map(data.reviewers.map(p=>[p.id,p])),areas,()=>{
     if(selected!==report.id&&canLeave()){selected=report.id;showQueue();say('')}
     if(selected===report.id&&matchMedia('(max-width:760px)').matches)detail.scrollIntoView({block:'start'});
-   },'fd-entry');
+   });
    entry.setAttribute('aria-pressed',String(report.id===selected));
-   const meta=node('div',null,'fd-row');
-   meta.append(literal('b',report.reference),node('span',states[report.status]));
-   entry.append(meta,literal('strong',report.title),node('small',areas[report.area]));
-   if(report.imageCount)entry.append(literal('small','📎 '+report.imageCount));
+   entry.append(node('small',states[report.status]));
    queue.append(entry);
    if(report.id===selected)edit(report);
   }
  }
- function showImages(info,report){
+ async function fetchImage(id,slot,signal){
+  const image=await fetch(config.endpoint.replace('/nova-bounty','/feedback-discord/image'),{
+   method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},
+   body:JSON.stringify({id,slot}),cache:'no-store',redirect:'error',
+   signal:AbortSignal.any([signal,AbortSignal.timeout(20000)])
+  });
+  if(!image.ok||!/^image\/(png|jpeg|webp)$/.test(image.headers.get('Content-Type')))throw Error();
+  const blob=await image.blob();
+  if(signal.aborted)throw Error();
+  return URL.createObjectURL(blob);
+ }
+ function showCovers(){
+  const targets=plan.querySelectorAll('[data-cover]');
+  if(!targets.length)return;
+  const scope=new AbortController(),loaded=new Map(),pending=[];
+  let active=0;
+  function pump(){
+   while(active<3&&pending.length&&!scope.signal.aborted){
+    const cover=pending.shift();
+    if(!cover.isConnected)continue;
+    active++;
+    fetchImage(Number(cover.dataset.cover),1,scope.signal).then(src=>{
+     if(scope.signal.aborted||!cover.isConnected){URL.revokeObjectURL(src);return}
+     loaded.set(cover,src);
+     const img=node('img');img.alt='';img.draggable=false;img.src=src;
+     img.onerror=()=>cover.remove();cover.replaceChildren(img);
+    }).catch(()=>cover.remove()).finally(()=>{active--;pump()});
+   }
+  }
+  const observer=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){
+    observer.unobserve(entry.target);pending.push(entry.target);
+   }
+   pump();
+  });
+  targets.forEach(t=>observer.observe(t));
+  releaseImages=()=>{scope.abort();observer.disconnect();for(const url of loaded.values())URL.revokeObjectURL(url)};
+ }
+ function showImages(info,report,comments){
   if(![1,2].includes(report.imageCount))return;
   const files=node('div',null,'fd-images'),scope=new AbortController(),urls=[];
-  const dialog=node('dialog',null,'fd-viewer'),full=node('img');
+  const dialog=node('dialog',null,'fd-viewer'),full=node('img'),stage=node('div',null,'fd-stage');
+  const pins=node('div',null,'fd-pins'),caption=node('p',null,'fd-caption'),toolbar=node('div',null,'fd-row');
+  let current=0,placing=false;
+  const place=button('Add pin',()=>toggle(!placing),'fd-primary');
+  function toggle(value){
+   placing=value;for(const pin of pins.children)pin.classList.remove('fd-selected');place.setAttribute('aria-pressed',String(value));
+   stage.classList.toggle('fd-placing',value);
+   caption.textContent=value?'Choose a spot on the screenshot.':'';
+  }
+  toolbar.append(place,button('Close',()=>dialog.close()));
+  stage.append(full,pins);
   dialog.setAttribute('aria-label','Full Screenshot');
-  dialog.append(button('Close',()=>dialog.close()),full);
-  dialog.onclose=()=>full.removeAttribute('src');
+  dialog.append(toolbar,stage,caption);
+  dialog.onclose=()=>{full.removeAttribute('src');pins.replaceChildren();current=0};
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  full.onclick=e=>{
+   if(!placing)return;
+   const rect=full.getBoundingClientRect();
+   const fraction=n=>Number(Math.max(0,Math.min(1,n)).toFixed(5));
+   const pin={slot:current,x:fraction((e.clientX-rect.left)/rect.width),y:fraction((e.clientY-rect.top)/rect.height)};
+   dialog.close();comments.attach(pin);
+  };
+  function drawPins(){
+   pins.replaceChildren();
+   for(const [index,comment] of comments.entries().entries()){
+    const pin=comment.pin;
+    if(pin?.slot!==current)continue;
+    const marker=button(String(index+1),()=>{
+     toggle(false);for(const pin of pins.children)pin.classList.toggle('fd-selected',pin===marker);caption.replaceChildren(literal('b',comment.name),literal('span',comment.body));
+    },'fd-pin');
+    marker.style.left=(pin.x*100)+'%';marker.style.top=(pin.y*100)+'%';marker.title=comment.name+' · '+comment.body;
+    pins.append(marker);
+   }
+  }
+  function expand(slot,index){
+   if(!urls[slot]){files.children[slot-1]?.focus();return}
+   current=slot;full.src=urls[slot];full.alt='Screenshot '+slot;
+   toggle(false);drawPins();dialog.showModal();
+   if(index!=null)[...pins.children].find(b=>b.textContent===String(index+1))?.click();
+  }
+  comments.onPin(expand,()=>{if(dialog.open)drawPins()});
   info.append(node('small','Screenshot evidence'),files,dialog);
   releaseImages=()=>{
    scope.abort();
    if(dialog.open)dialog.close();
-   for(const url of urls)URL.revokeObjectURL(url);
+   for(const url of urls)if(url)URL.revokeObjectURL(url);
   };
   for(let slot=1;slot<=report.imageCount;slot++){
    const tile=button('Loading…',loadImage,'fd-image');
@@ -157,25 +277,17 @@ export function createDesk(root,call){
     tile.disabled=true;
     tile.textContent='Loading…';
     try{
-     const image=await fetch(config.endpoint.replace('/nova-bounty','/feedback-discord/image'),{
-      method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},
-      body:JSON.stringify({id:report.id,slot}),cache:'no-store',redirect:'error',
-      signal:AbortSignal.any([scope.signal,AbortSignal.timeout(20000)])
-     });
-     if(!image.ok||!/^image\/(png|jpeg|webp)$/.test(image.headers.get('Content-Type')))throw Error();
-     const blob=await image.blob();
-     if(scope.signal.aborted)return;
-     const src=URL.createObjectURL(blob),thumbnail=node('img');
-     urls.push(src);
+     const src=await fetchImage(report.id,slot,scope.signal);
+     if(scope.signal.aborted){URL.revokeObjectURL(src);return}
+     if(urls[slot])URL.revokeObjectURL(urls[slot]);
+     urls[slot]=src;
+     const thumbnail=node('img');
      thumbnail.alt='Screenshot '+slot;
      thumbnail.src=src;
      await thumbnail.decode();
      if(scope.signal.aborted)return;
      tile.replaceChildren(thumbnail,node('span','View Screenshot'));
-     tile.onclick=()=>{
-      full.src=src;full.alt=thumbnail.alt;
-      dialog.showModal();
-     };
+     tile.onclick=()=>expand(slot);
     }catch{
      if(!scope.signal.aborted)tile.replaceChildren(node('span','Screenshot could not be loaded.'),node('span','Retry Screenshot'));
     }finally{tile.disabled=false}
@@ -191,21 +303,28 @@ export function createDesk(root,call){
   for(const [key,label] of [['context','Additional context'],['device','Device and browser'],['author','Discord ID']]){
    if(report[key])info.append(node('small',label),literal('p',report[key]));
   }
-  showImages(info,report);
+  if(report.username||report.displayName){
+   const handle=report.username?'@'+report.username:'';
+   info.append(node('small','Discord username'),literal('p',[report.displayName,handle].filter(Boolean).join(' · ')));
+  }
+
   const settings=node('article'),row=node('div',null,'fd-row'),status=select(states,report.status);
-  const assignee=select({'':'Unassigned'},'');
-  for(const user of data.reviewers){const option=new Option(user.name,user.id);option.translate=false;assignee.add(option)}
-  assignee.value=report.assignee||'';
-  if(assignee.selectedIndex<0)assignee.value='';
-  row.append(field('Status',status),field('Assigned to',assignee));
+  const priority=select(priorities,report.priority||'normal'),target=node('input');
+  target.type='date';target.value=report.target||'';
+  const team=assignments(data.reviewers,report,()=>sync());
+  row.classList.add('fd-settings');
+  row.append(field('Status',status),field('Priority',priority),field('Anticipated release date',target));
+  const comments=discussion(report,request,denied,n=>{report.commentCount=n});
+  commentDirty=comments.dirty;
+  showImages(info,report,comments);
   const notes=area(report.notes,3000),summary=area(report.published?.summary||'',400);
-  const changed=()=>status.value!==report.status||assignee.value!==(report.assignee||'')||notes.value!==report.notes;
+  const changed=()=>status.value!==report.status||team.changed()||priority.value!==(report.priority||'normal')||target.value!==(report.target||'')||notes.value!==report.notes;
   const changedSummary=()=>summary.value!==(report.published?.summary||'');
   const save=button('Save privately',()=>{
    if(changedSummary()&&!confirm('Discard unsaved public summary?'))return;
-   write('save',{id,revision,status:status.value,assignee:assignee.value,notes:notes.value});
+   write('save',{id,revision,status:status.value,...team.values(),priority:priority.value,target:target.value,notes:notes.value});
   },'fd-primary');
-  settings.append(node('h3','Private review'),row,field('Private notes',notes),save);
+  settings.append(node('h3','Private review'),row,team.wrap,field('Private notes',notes),save);
   const pub=node('article');
   pub.append(node('h3','Public tracker'));
   if(report.published)pub.append(node('small','Published'),node('span',states[report.published.status]),literal('p',report.published.summary));
@@ -221,12 +340,12 @@ export function createDesk(root,call){
    summary.disabled=changed();previewText.textContent=summary.value.trim();
    publish.disabled=changed()||!summary.value.trim()||(summary.value.trim()===report.published?.summary&&report.published?.status===report.status);
   }
-  for(const input of [notes,summary,status,assignee])input.oninput=input.onchange=sync;
+  for(const input of [notes,summary,status,priority,target])input.oninput=input.onchange=sync;
   pub.append(hint,field('Public summary',summary),preview,publish);
   if(report.published)pub.append(button('Withdraw from tracker',()=>{
    if(canLeave()&&confirm('Remove this public summary?'))write('withdraw',{id,revision});
   }));
-  sync();detail.append(info,settings,pub);
+  sync();detail.append(info,settings,comments.root,pub);
  }
  return {open:()=>load(),close};
 }

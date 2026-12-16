@@ -59,12 +59,15 @@ function deferSection(view,source,initialize){
  },initialize));
 }
 const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
-const developerViews=new Set(['feedback','portal-updates']);
-let refreshNotices,desk,updates;
+const developerViews=new Set(['feedback','portal-updates','developer-access']);
+let refreshNotices,desk,updates,reviewerAccess;
+deferSection('developer-access','./reviewer-access.mjs?v=1',module=>{
+ reviewerAccess=module.createAccess(document.querySelector('[data-section="developer-access"]'),hubCall);
+});
 deferSection('portal-updates','./hub-updates.mjs?v=7',module=>{
  updates=module.createUpdates($('hub-updates'),hubCall);
 });
-deferSection('feedback','./development-desk.mjs?v=images-1',module=>{
+deferSection('feedback','./development-desk.mjs?v=plan-1',module=>{
  desk=module.createDesk(document.querySelector('[data-section="feedback"]'),hubCall);
 });
 deferSection('announcements','./member-notices.mjs?v=audience-1',module=>{
@@ -210,6 +213,7 @@ async function show(view,options={}){
  measureList(view,request);
  const changed=activeView!==view;
  if(activeView&&changed)positions.set(activeView,window.scrollY);
+ if(changed&&activeView==='developer-access')reviewerAccess?.close();
  if(changed&&activeView==='feedback')desk?.close();
  if(changed&&activeView==='portal-updates')updates?.close();
  if(changed&&activeView==='avr')window.dispatchEvent(new Event('nova-avr-close'));
@@ -273,6 +277,7 @@ async function show(view,options={}){
  }
  if(['records','roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='home')return loadAnnouncements();
+ if(view==='developer-access')return reviewerAccess.open();
  if(view==='feedback')return desk.open();
  if(view==='portal-updates')return updates.open();
  if(view==='responsibilities')window.dispatchEvent(new Event('nova-responsibilities-open'));
@@ -451,7 +456,8 @@ async function enableSearch(open=false){
  const developerAccess=hubCall({action:'hub-content-list',kind:'development-desk',operation:'access'}).then(data=>{
   if(data?.allowed===true||data?.manager===true){
    const link=document.querySelector('[data-hub-view="feedback"]');
-   link.hidden=false;
+   link.hidden=data.allowed!==true;
+   document.querySelector('[data-hub-view="developer-access"]').hidden=data.manager!==true;
    document.querySelector('[data-hub-view="portal-updates"]').hidden=data.allowed!==true;
    link.closest('.hub-nav-group').hidden=false;
    window.dispatchEvent(new Event('nova-navigation-updated'));

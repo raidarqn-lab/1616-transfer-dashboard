@@ -11,7 +11,8 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
    const errors=[],actions=[];
    page.on('pageerror',e=>errors.push(e.stack));
    page.on('dialog',d=>d.accept());
-   const report={imageCount:2,id:12,reference:'BUG-12',revision:1,created:'2026-12-15T12:00:00Z',title:'Sample <b>private</b>',details:'Private example',area:'passport',author:'123456789012345678',notes:'',status:'review',assignee:null,published:null};
+   const comments=[],reviewers=[{id:'first',name:'Player One'},{id:'second',name:'Player Two'},{id:'third',name:'Player Three'}];
+   const report={priority:'normal',support:[],username:'tester',displayName:'Example',imageCount:2,id:12,reference:'BUG-12',revision:1,created:'2026-12-15T12:00:00Z',title:'Sample <b>private</b>',details:'Private example',area:'passport',author:'123456789012345678',notes:'',status:'review',assignee:null,published:null};
    let live=[],offline=true,buildRequests=0,imageRequests=0,denySecond=true;
    await page.addInitScript(lang=>{
     sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'r4'}}));
@@ -41,7 +42,7 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
      const {id,slot}=req.postDataJSON();
      assert.equal(id,report.id);
      if(slot===2&&denySecond&&req.frame().url().includes('?direct')){denySecond=false;return json({},403)}
-     return route.fulfill({body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64'),headers:{'Access-Control-Allow-Origin':'*','Content-Type':'image/png'}});
+     return route.fulfill({body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAPAAAAB4CAIAAABD1OhwAAABXElEQVR4nO3SUQkAIBTAwJfNcDaxpyUEYRxcgH1s1j6QMd8L4CFDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphibF0KQYmhRDk2JoUgxNiqFJMTQphiblAkJ1b+GlYhRRAAAAAElFTkSuQmCC','base64'),headers:{'Access-Control-Allow-Origin':'*','Content-Type':'image/png'}});
     }
     if(url.pathname.endsWith('/published_feedback')){
      if(offline){offline=false;return json({},503)}
@@ -54,8 +55,12 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     const access={allowed:role==='reviewer',manager:role==='owner'};
     if(operation==='access'||role==='other')return json(access);
     if(operation==='portal-updates')return json({...access,notes:{100:['Example','Private <b>note</b>']}});
-    if(operation==='list')return json({...access,grants:[],candidates:[{name:'Example',role:'r4',id:'12345678-1234-1234-1234-000000000001'}],reports:[report],reviewers:[],total:1});
-    if(operation==='save')Object.assign(report,{notes:body.notes,status:body.status});
+    if(operation==='reviewer-access')return json({...access,grants:[{name:'Owner',role:'master',active:true,id:'12345678-1234-1234-1234-000000000002'}],candidates:[{name:'Example',role:'r4',id:'12345678-1234-1234-1234-000000000001'}]});
+    if(operation==='list'||operation==='plan')return json({...access,reports:[report],reviewers,total:1});
+    if(operation==='comments')return json({allowed:true,comments});
+    if(operation==='comment'){comments.push({body:body.body,pin:body.pin,name:'Example',created:report.created});return json({saved:true})}
+    if(operation==='move')report.status=body.status;
+    if(operation==='save')Object.assign(report,{notes:body.notes,status:body.status,assignee:body.assignee,support:body.support,target:body.target,priority:body.priority});
     if(operation==='publish'){
      report.published={summary:body.summary,status:report.status};
      live=[{...report.published,area:report.area,reference:report.reference,kind:'bug',updated:report.created}];
@@ -85,6 +90,16 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     assert.deepEqual(actions,['access']);
     actions.length=0;
    }
+   await page.goto('https://hub.test/alliance-hub.html?access#developer-access');
+   if(role==='owner'){
+    await page.locator('.fd-access article').first().waitFor();
+    assert.equal(await page.locator('.fd-access article').count(),2);
+    assert.ok(!actions.includes('list')&&!actions.includes('plan'));
+   }else{
+    await page.waitForURL('**/alliance-hub.html?access#home');
+    assert.ok(!actions.includes('reviewer-access'));
+   }
+   actions.length=0;
    await page.goto('https://hub.test/alliance-hub.html?direct#feedback');
    const desk=page.locator('.feedback-desk');
    const group=page.locator('[data-hub-group="developer"]');
@@ -96,11 +111,31 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     assert.deepEqual(errors,[]);console.log('No menu, no desk and no list request for unauthorized deep link');
     await page.close();continue;
    }
+   if(role==='owner'){
+    await page.waitForURL('**/alliance-hub.html?direct#home');
+    assert.equal(await desk.count(),0);
+    assert.deepEqual(actions,['access']);
+    await page.close();continue;
+   }
    await desk.waitFor();
    assert.ok(await group.evaluate(btn=>!btn.closest('.hub-nav-group').hidden));
    await page.waitForFunction(()=>document.querySelector('.fd-message')?.textContent!=='Loading…'&&document.querySelector('.feedback-desk fieldset:not(:disabled)'));
    if(role==='reviewer'){
-    await desk.locator('.fd-entry').waitFor();
+    const tabs=desk.locator('.fd-tabs button');
+    await desk.locator('.fd-board .fd-entry').waitFor();
+    assert.equal(await desk.locator('.fd-lane').count(),4);
+    assert.ok(await desk.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+    if(width>1000){
+     await desk.locator('.fd-board .fd-entry').dragTo(desk.locator('[data-stage=planned]'));
+     await desk.locator('[data-stage=planned] .fd-entry').waitFor();
+     assert.equal(report.status,'planned');
+    }
+    await desk.locator('.fd-cover img').first().waitFor();
+    await tabs.nth(2).click();
+    await desk.locator('.fd-timeline .fd-entry').click();
+    await desk.locator('.fd-detail h2').waitFor();
+    await tabs.nth(1).click();
+    await desk.locator('.fd-queue .fd-entry').waitFor();
     await desk.locator('.fd-image img').first().waitFor();
     const second=desk.locator('.fd-image').nth(1);
     await second.locator('span').first().waitFor();
@@ -108,16 +143,34 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     await desk.locator('.fd-image img').nth(1).waitFor();
     await desk.locator('.fd-image').first().click();
     await desk.locator('dialog[open] img').waitFor();
-    await page.keyboard.press('Escape');
+    await desk.locator('dialog[open] .fd-primary').click();
+    await desk.locator('dialog[open] img').click();
     assert.equal(await desk.locator('dialog[open]').count(),0);
     assert.equal(await desk.locator('h2').textContent(),report.title);
     assert.equal(await desk.locator('h2 b').count(),0);
     assert.equal(await desk.locator('summary').count(),0);
-    const settings=desk.locator('article').nth(1),pub=desk.locator('article').nth(2);
+    const settings=desk.locator('article').nth(1),pub=desk.locator('article').nth(3);
+    const discussion=desk.locator('.fd-discussion');
+    await discussion.locator('textarea').fill('Internal <b>only</b>');
+    await discussion.locator('button.fd-primary').click();
+    await discussion.locator('.fd-comment').waitFor();
+    assert.equal(await discussion.locator('.fd-comment b').count(),0);
+    assert.equal(comments[0].pin.slot,1);
+    for(const axis of ['x','y'])assert.ok(Math.abs(comments[0].pin[axis]-.5)<.02);
+    await discussion.locator('.fd-pin-link').click();
+    await desk.locator('dialog[open] .fd-pin').waitFor();
+    await page.keyboard.press('Escape');
+    const lead=desk.locator('.fd-role').first().locator('button'),support=desk.locator('.fd-role').nth(1).locator('button');
+    await lead.nth(1).click();assert.ok(await support.first().isDisabled());
+    await support.nth(1).click();await support.nth(2).click();
+    await settings.locator('input[type=date]').fill('2027-01-15');
+    await settings.locator('select').nth(1).selectOption('high');
     await settings.locator('select').first().selectOption('progress');
     await settings.locator('textarea').fill('internal only');
     await settings.locator('button.fd-primary').click();
-    await page.waitForFunction(()=>document.querySelector('.fd-detail textarea')?.value==='internal only'&&document.querySelector('.fd-detail button.fd-primary')?.disabled);
+    await page.waitForFunction(()=>document.querySelector('.fd-detail textarea')?.value==='internal only'&&document.querySelector('.fd-detail article:nth-child(2) > button.fd-primary')?.disabled);
+    assert.equal(report.assignee,'first');assert.deepEqual(report.support,['second','third']);
+    assert.equal(report.target,'2027-01-15');assert.equal(report.priority,'high');
     assert.equal(live.length,0);
     await pub.locator('textarea').fill('Example <b>plain text</b>');
     await pub.locator('button').first().click();
@@ -138,13 +191,10 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
     await page.goto('https://hub.test/alliance-hub.html#feedback');
+    await desk.locator('.fd-board .fd-entry').click();
     await pub.locator('button').nth(1).click();
     await pub.locator('button').nth(1).waitFor({state:'detached'});
     assert.equal(live.length,0);
-   }else{
-    await desk.locator('summary').waitFor();
-    assert.equal(await desk.locator('.fd-entry').count(),0);
-    assert.equal(await desk.locator('article').count(),0);
    }
    if(role!=='reviewer')assert.equal(imageRequests,0);
    assert.deepEqual(errors,[]);console.log(width,lang,role,actions.join(','));
