@@ -458,6 +458,12 @@ try {
   await assert.rejects(save({...report,raids:[{...raids[0],name:'Different'}]}),/Conflicting robbery/);
   await assert.rejects(call('train-history',{...manifest,staffEmail:'other@test.invalid'}),/Access denied/);
   assert.equal((await db.query("select has_table_privilege('authenticated','nova_evidence_private.train_robbers','select') a")).rows[0].a,false);
+  const beforeIndex=await call('train-history',manifest);
+  const optimize=await fs.readFile(new URL('../supabase/migrations/20261216053000_train_manifest_index.sql',import.meta.url),'utf8');
+  await db.exec("create index if not exists portal_player_uid on transfer_private.portal_records ((payload->>'sourceUid')) where kind='players'");
+  await db.exec(optimize);await db.exec(optimize);
+  assert.deepEqual(await call('train-history',manifest),beforeIndex);
+  await assert.rejects(call('train-history',{...manifest,staffEmail:'other@test.invalid'}),/Access denied/);
   console.log('PASS: passengers are isolated from train assignments, schedule and rotation inputs.');
  }
  const weekSwap='2100-05-03';

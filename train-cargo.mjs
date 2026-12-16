@@ -1,35 +1,8 @@
-import {platform,rewardTile} from './train-platform.mjs?v=game-1';
+import {platform,rewardTile} from './train-platform.mjs?v=items-1';
 // The completed report has six stacks per car. Preserve duplicates in all
 // train layouts. Only the totals table combines stacks, and only by item ID.
-export const items = {
-  "200221": "5-minute Speed-Up",
-  "200364": "100 Diamonds",
-  "230006": "Recruitment Ticket",
-  "400502": "Gear Material Chest",
-  "500103": "Skill Chip Chest (SR)",
-  "500105": "Skill Chip Chest (SSR)",
-  "510026": "Upgrade Ore",
-  "510031": "Dielectric Ceramic",
-  "510035": "Drone Parts",
-  "510037": "10K Battle Data",
-  "520001": "Hero EXP Chest (SR)",
-  "520002": "Iron Chest (SR)",
-  "520003": "Food Chest (SR)",
-  "520004": "Coin Chest (SR)",
-  "520005": "Iron Chest (SSR)",
-  "520006": "Food Chest (SSR)",
-  "520007": "Coin Chest (SSR)",
-  "520010": "Coin Chest (UR)",
-  "520011": "Hero EXP Chest (SSR)",
-  "520016": "Gold Emblem Chest",
-  "520017": "Blue / Gold Chest",
-  "521015": "Gold Component Chest",
-  "560006": "Choice Chest",
-  "600003": "2,500 Alliance Contribution Points",
-  "630013": "Lv. 3 Drone Component Chest",
-  "700002": "Gold / Silver Chest",
-  "701000": "Universal Decor Component"
-};
+import {rewards} from './train-rewards.mjs?v=items-1';
+export const items=Object.fromEntries(Object.entries(rewards).map(([id,item])=>[id,item.name]));
 
 export function seat(t, uid) {
   if (uid === t.ownerUid) return {role:'conductor',car:0};
@@ -77,24 +50,6 @@ export function summarizeCargo(trips,player) {
   return {...counts,days:days.size,rows:[...items.values()]};
 }
 
-// Alliance labels take precedence. Expose the alternate catalog terms
-// separately so an ambiguous icon never becomes an item identity.
-const catalog = {
-  "200221": "5-minute Research Speed-Up",
-  "230006": "Hero Recruitment Ticket",
-  "400502": "Resource Chest",
-  "500103": "Gear Chest (SR)",
-  "500105": "SSR Gear Chest",
-  "510037": "Battle Data 10K",
-  "520001": "Hero EXP Chest",
-  "520011": "Hero EXP Chest",
-  "520016": "5-min Speed-up Chest",
-  "520017": "Resource Choice Chest (UR)",
-  "521015": "Skill Medal & Overlord Skill Badge Choice Chest",
-  "560006": "Hero Shard and Exclusive Weapon Choice Chest",
-  "630013": "Lv.3 Drone Component Chest",
-  "700002": "Decoration Chest"
-};
 const label = id => items[id] || '#'+id;
 const num = n => n.toLocaleString();
 const carName = i => i ? 'Carriage '+i : 'Engine';
@@ -184,13 +139,13 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
   function itemName(id) {
     const wrap=e('span',null,'tc-name');
     wrap.append(e('span',label(id)));
-    if (catalog[id]) {
+    if (rewards[id]) {
       const details=e('details');
       const summary=e('summary','#'+id);
       summary.title='Game catalog';
-      const gameName=e('small',catalog[id]);
-      gameName.translate=false;
-      details.append(summary,gameName);
+      const effect=e('small',rewards[id].detail);
+      effect.translate=false;
+      details.append(summary,effect);
       wrap.append(details);
     } else wrap.append(e('small','#'+id));
     return wrap;

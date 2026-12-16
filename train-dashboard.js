@@ -1,5 +1,5 @@
-import {renderReview} from './train-review.mjs?v=game-1';
-import {renderTrainStats} from './train-stats.mjs?v=game-1';
+import {renderReview,manifestReader} from './train-review.mjs?v=items-1';
+import {renderTrainStats} from './train-stats.mjs?v=items-1';
 import {conductorKey,setGift,editGift} from './train-gifts.mjs?v=1';
 import {editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=gifts-1';
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=swaps-1';
@@ -120,7 +120,7 @@ function mountTrains({root,call,onTabChange,practice}){
  const trainTabs=['Schedule','Rotation queue','History',...(practice?[]:['Stats']),'Rules','Messages','Settings'];
  const openPlayer=p=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:p}));
 
- const loadManifest=practice?undefined:()=>call({action:'train-history',report:'passenger-manifest'});
+ let loadManifest;
  for(const label of trainTabs){const item=button(label,()=>{if(savingSettings||(tab===label&&tab!=='History'))return;tab=label;paint();});item.dataset.trainTab=label;nav.append(item);}
  const todaySpotlight=e('section',null,'train-today-spotlight');todaySpotlight.setAttribute('aria-label','Today’s conductors');todaySpotlight.hidden=true;
  root.replaceChildren(heading,todaySpotlight,nav,controls,message,body);
@@ -145,7 +145,7 @@ function mountTrains({root,call,onTabChange,practice}){
   week:()=>week
  });
  async function navigate(next){if(busy||savingSettings)return;if(dirty&&!confirm('Discard unsaved train changes?')){date.value=week;return;}if(next!==week)selectedSeat=null;week=next;date.value=week;await load();}
- function acceptResult(result){data=result;data.players=leadershipRoster(data.players||[],data.leadershipOverrides,data.leadershipOrder,week);draft={...(data.draft||data.published||{mode:'win'}),schemaVersion:2,rows:withDefaultVips(normalizeTrainRows(data.draft?.rows||data.published?.rows||[]),data.defaultVipPlayerKey,data.vipSupported&&week>=data.rotationStart)};savedDraft=data.draft?structuredClone(draft):null;dirty=false;}
+ function acceptResult(result){loadManifest=practice?undefined:manifestReader(call);data=result;data.players=leadershipRoster(data.players||[],data.leadershipOverrides,data.leadershipOrder,week);draft={...(data.draft||data.published||{mode:'win'}),schemaVersion:2,rows:withDefaultVips(normalizeTrainRows(data.draft?.rows||data.published?.rows||[]),data.defaultVipPlayerKey,data.vipSupported&&week>=data.rotationStart)};savedDraft=data.draft?structuredClone(draft):null;dirty=false;}
  async function load(){starRequest=null;const ticket=++loading;busy=true;announce('Loading train schedule…');todaySpotlight.hidden=true;body.replaceChildren();try{const result=await call({action:'train-load',week});if(ticket!==loading)return;acceptResult(result);if(!data.published)editing=true;let note='';if(!data.draft&&!data.published&&data.vipSupported){const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});draft.rows=auto.rows;dirty=auto.filled>0;note=(auto.filled?'Previous-week performance awards filled. Review and save the draft. ':'')+auto.notes.join(' ');}announce(note);paint();}catch(error){announce(error.message,true);body.append(button('Retry loading',load));}finally{busy=false;}}
  function paintToday(){
   todaySpotlight.replaceChildren();todaySpotlight.hidden=!data.trainToday;if(!data.trainToday)return;

@@ -91,6 +91,9 @@ body.hub-page .train-history .tp-person .th-player-link{font:inherit!important;w
 .train-cargo .tp-vehicle img{width:100%;height:100%;position:absolute}
 .train-cargo .tp-detail{font-size:12px;gap:4px 7px;border-block:1px solid var(--th-line)}
 .train-cargo .tp-detail strong{margin-inline-end:auto}
+.train-cargo .tp-detail .tp-effect{flex-basis:100%;line-height:1.45;color:var(--th-muted)}
+.train-cargo .tp-taken strong{max-width:26ch;white-space:normal}
+.train-cargo .tp-label{overflow-wrap:anywhere}
 .train-cargo .tp-detail bdi{color:var(--tc-red);font-weight:700}
 .train-cargo .tp-pocket .tp-bay{display:grid;grid-template-columns:8% minmax(0,45%) minmax(0,1fr);min-height:118px;border-bottom:1px solid var(--th-line)}
 .train-cargo .tp-pocket .tp-vehicle{background:var(--portal-sleepers)!important}
