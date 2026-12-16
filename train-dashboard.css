@@ -229,41 +229,34 @@ body.hub-page [data-section=trains].tl-schedule .train-today-heading h2{font-siz
 .tl-summary,.tl-footer{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;color:var(--portal-muted);font-size:13px;padding:6px 2px}
 .tl-summary strong{color:var(--portal-accent)}
 .tl-footer .train-completion{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0}
-.tl-ledger{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);border:1px solid var(--portal-border);border-radius:14px;background:var(--portal-surface);color:var(--portal-text);overflow:clip;isolation:isolate}
+.tl-ledger{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,27%,410px);border:1px solid var(--portal-border);border-radius:14px;background:var(--portal-surface);color:var(--portal-text);overflow:clip;isolation:isolate}
 .tl-ledger *{min-width:0;box-sizing:border-box}
 .tl-week,.tl-preview{min-width:0}
-.tl-row{display:grid;grid-template-columns:minmax(85px,.62fr) repeat(2,minmax(0,1.22fr));align-items:stretch;border-block-end:1px solid var(--portal-border);padding:4px 8px;gap:4px;scroll-margin-top:130px}
+.tl-row{display:grid;grid-template-columns:minmax(100px,.32fr) repeat(2,minmax(0,1fr));align-items:stretch;border-block-end:1px solid var(--portal-border);padding:4px 8px;gap:4px;scroll-margin-top:130px}
 .tl-row:last-child{border:0}
 .tl-head{background:var(--portal-raised);align-items:center;font-size:14px;font-weight:700;color:var(--portal-accent);padding-block:10px;overflow-wrap:anywhere}
 .tl-head>*{padding-inline:8px}
 .tl-head small{display:block;font-weight:500;font-size:12px;color:var(--portal-muted)}
 .tl-head .tl-awards{color:var(--portal-warning)}
-.tl-day{display:grid;align-content:center;justify-items:start;padding-inline:8px;font-size:14px;overflow-wrap:anywhere}
+.tl-day{display:grid;align-content:center;justify-items:start;padding-inline:5px;font-size:14px;overflow-wrap:anywhere}
 .tl-day time{color:var(--portal-muted);font-size:13px}
 .tl-day b{margin-top:3px;background:var(--portal-primary);color:var(--portal-on-primary);border-radius:30px;padding:2px 8px;font-size:11px}
 .tl-today .tl-day{border-inline-start:3px solid var(--portal-accent);color:var(--portal-accent)}
-.tl-cell{display:grid;align-content:space-between;border-radius:9px;border:1px solid transparent;transition:background .15s,border-color .15s}
-.tl-cell:hover,.tl-cell:focus-within{background:var(--portal-raised)}
-.tl-cell:has([aria-pressed=true]){background:var(--portal-selected);border-color:var(--portal-accent)}
+.tl-cell{container:train-seat / inline-size;display:grid;grid-template-columns:minmax(0,1fr) max(29%,82px);align-content:stretch;border-radius:9px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.tl-cell:hover,.tl-cell:focus-within{border-color:var(--portal-accent)}
+.tl-cell:has([aria-pressed=true]){background:var(--portal-selected);border-color:var(--portal-accent);box-shadow:inset 3px 0 var(--portal-accent)}
 body.hub-page [data-section=trains] .tl-cell button{font-family:inherit;letter-spacing:normal;text-transform:none;text-align:start;line-height:1.25;background:none;border:0;box-shadow:none;min-height:0;padding:5px 8px;white-space:normal;border-radius:7px;width:100%;margin:0;cursor:pointer;color:var(--portal-text);overflow-wrap:anywhere}
 body.hub-page [data-section=trains] .tl-cell button:focus-visible{outline:2px solid var(--portal-accent);outline-offset:-2px}
-body.hub-page [data-section=trains] button.tl-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 4px;padding-block-end:0;font-size:16px;font-weight:700}
 .tl-pick[aria-pressed=true] .tl-name{color:var(--portal-accent)}
-.tl-mark{width:8px;height:8px;border-radius:50%;background:var(--portal-control-border);font-size:12px;display:grid;place-content:center}
+.tl-mark{position:absolute;inset-block-start:5px;inset-inline-end:5px;width:8px;height:8px;border-radius:50%;background:var(--portal-control-border);font-size:12px;display:grid;place-content:center}
 .tl-mark[data-status=unassigned]{background:transparent;border:1px dashed var(--portal-warning)}
 .tl-mark:is([data-status=completed],[data-status=excused],[data-status=no-show]){width:18px;height:18px;color:var(--portal-success);background:var(--portal-success-surface)}
 .tl-mark:is([data-status=excused],[data-status=no-show]){color:var(--portal-warning);background:var(--portal-warning-surface)}
-.tl-award{grid-column:1/-1;display:flex;align-items:center;gap:5px;font-size:13px;color:var(--portal-muted);font-weight:500}
+.tl-award{display:block;margin-top:4px;font-size:13px;color:var(--portal-accent);font-weight:600}
 .tl-award-copy{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;overflow-wrap:anywhere}
-.tl-brief{font-weight:650;color:var(--portal-accent);border-inline-start:1px solid var(--portal-control-border);padding-inline-start:6px}
-.tl-award:has(.tl-brief){align-items:flex-start}
+.tl-brief{flex-basis:100%;font-size:12px;font-weight:500;color:var(--portal-muted)}
 .tl-shortcuts{display:flex;gap:5px;flex-wrap:wrap}
 body.hub-page [data-section=trains] .tl-shortcuts button{white-space:normal;overflow-wrap:anywhere;text-align:start;font-size:13px;font-weight:600;min-height:32px;padding:5px 9px;border-radius:7px}
-.tl-award .train-award-icon{display:block;width:16px;height:16px;flex:none;min-width:16px;border:0;background:none;padding:0;color:var(--portal-warning)}
-body.hub-page [data-section=trains] button.tl-vip{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;font-size:13px;font-weight:600;color:var(--portal-text);padding-block:4px 6px}
-.tl-vip b{font-size:11px;letter-spacing:.4px;color:var(--portal-muted)}
-.tl-edit{margin-inline-start:auto;font-size:12px;color:var(--portal-accent)}
-.tl-vip:hover .tl-edit{text-decoration:underline}
 .tl-preview{background:var(--portal-raised);border-inline-start:1px solid var(--portal-border);scroll-margin-block:100px 40px}
 body.hub-page [data-section=trains] .tl-preview .train-schedule-card{background:none;box-shadow:none;border:none;padding:15px;display:grid;align-content:start;gap:10px;margin:0;border-radius:0;overflow-wrap:anywhere}
 .tl-title{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;align-items:center;color:var(--portal-accent);font-size:13px}
@@ -299,7 +292,6 @@ body.hub-page [data-section=trains] .tl-vip-field select,.tl-preview .train-pers
  .tl-head>*{padding-inline:4px}
  .tl-day b{margin:0}
  body.hub-page [data-section=trains] .tl-cell button{padding-inline:5px}
- body.hub-page [data-section=trains] .tl-cell button.tl-vip{min-height:40px}
  .tl-schedule .train-today-seats{grid-template-columns:1fr 1fr}
  .tl-schedule .train-schedule-actions{position:static;gap:6px}
  .tl-schedule .train-schedule-actions .train-primary{margin-inline-start:0}
@@ -319,7 +311,7 @@ body.hub-page [data-section=trains] .tl-vip-field select,.tl-preview .train-pers
 .tl-default span{font-size:11px;letter-spacing:.04em}
 body.hub-page [data-section=trains] .train-view-actions .train-export-week{padding:8px 12px;background:var(--portal-surface);color:var(--portal-text);border:1px solid var(--portal-control-border);border-radius:7px;font:600 14px/1.25 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
 body.hub-page [data-section=trains] .train-view-actions .train-export-week:disabled{opacity:.6;cursor:default}
-body.hub-page [data-section=trains] .tl-cell button:hover{background:var(--portal-selected)!important;color:var(--portal-text)!important}
+body.hub-page [data-section=trains] .tl-cell button.tl-pick:hover{background:var(--portal-selected)!important;color:var(--portal-text)!important}
 .tl-preview .train-schedule-card>label textarea{width:100%;min-width:0;box-sizing:border-box;font-size:14px;line-height:1.4}
 body.hub-page [data-section=trains] button.tl-use-reason{display:grid;text-align:start;gap:3px;white-space:normal;overflow-wrap:anywhere}
 .tl-use-reason span{font-size:13px;font-weight:500}
@@ -376,12 +368,53 @@ body.hub-page [data-section=trains] :is(.tl-suggestion-pages,.tl-suggestion-filt
 .tl-week .tl-cell{border-color:var(--portal-border)}
 .tl-week .tl-cell.tl-leadership{border-inline-start:3px solid var(--portal-accent)}
 .tl-exempt{display:inline-block;background:var(--portal-success-surface);color:var(--portal-success);padding:2px 6px;border-radius:5px;font-size:12px;font-weight:650}
-body.hub-page [data-section=trains] .tl-week .tl-cell button.tl-pick{padding:8px 10px 4px;gap:4px 6px;font-size:15px}
-body.hub-page [data-section=trains] .tl-week .tl-cell button.tl-vip{padding:5px 10px 8px}
 @container train-space (max-width:620px){
  .tl-week .tl-row{padding-inline:5px;gap:5px}
  .tl-week .tl-row:not(.tl-head){padding-block:5px}
- body.hub-page [data-section=trains] .tl-week .tl-cell button:is(.tl-pick,.tl-vip){padding-inline:7px;min-height:44px}
+}
+
+/* Crew portraits. Keep the enamel badge separate from the grayscale photo. */
+.tl-roles,.tl-roles span,.tl-detail-person{display:flex;align-items:center;gap:10px}
+.tl-roles{gap:16px;flex-wrap:wrap;font-weight:650;color:var(--portal-text)}
+.tl-roles span{gap:5px}
+.tl-cap{--role-art:url("./train-art/conductor.svg");--portrait:54px}
+.tl-crown{--role-art:url("./train-art/vip.svg");--portrait:41px}
+.tl-roles span::before,.tl-face::after{content:"";background:var(--role-art) center/contain no-repeat;width:24px;aspect-ratio:4/3;pointer-events:none}
+.tl-face{display:grid;place-items:center;position:relative;flex:none;width:var(--portrait);height:var(--portrait);border-radius:50%;box-shadow:0 0 0 1px var(--portal-control-border);background:var(--portal-raised);color:var(--portal-accent);font-size:16px;font-weight:700}
+.tl-face .tl-photo{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:cover;border-radius:50%;filter:grayscale(1) contrast(.82) brightness(1.06);transition:filter .2s ease}
+.tl-face::after{position:absolute;width:74%;top:-23%;left:-9%;transform:rotate(-16deg);filter:drop-shadow(0 1px 0 var(--portal-surface)) drop-shadow(0 1px 1px var(--portal-control-border))}
+.tl-face.tl-crown::after{width:67%;top:-22%;left:auto;right:-9%;transform:rotate(15deg)}
+.tl-cell button:is(:focus-visible,:active,.tl-reveal) .tl-photo,.tl-detail-person:is(:focus-within,:active) .tl-photo{filter:none}
+@media(hover:hover){
+ .tl-cell button:hover .tl-photo,.tl-detail-person:hover .tl-photo{filter:none}
+}
+@media(prefers-reduced-motion:reduce){.tl-face .tl-photo{transition:none}}
+.tl-detail-person{padding-block-start:9px}
+.tl-detail-person .tl-vip-field{flex:1}
+.tl-accessible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.hub-page [data-section=trains] .tl-week .tl-cell .tl-pick{display:flex;position:relative;align-items:center;gap:11px;padding:17px 10px 11px 13px;font-weight:700}
+.tl-identity,.tl-name{display:block;overflow-wrap:anywhere}
+.tl-name{font-size:17px;line-height:1.15;font-weight:750;letter-spacing:-.25px}
+.tl-vip .tl-guest{font-size:13px;line-height:1.2;letter-spacing:-.1px}
+body.hub-page [data-section=trains] .tl-week .tl-cell .tl-vip{display:flex;position:relative;flex-flow:column;align-items:center;justify-content:center;gap:5px;padding:15px 4px 7px;text-align:center;background:color-mix(in srgb,var(--portal-warning-surface) 64%,var(--portal-surface));border-inline-start:1px solid var(--portal-border);border-start-start-radius:0;border-end-start-radius:0;font-size:13px;font-weight:650;color:var(--portal-text)}
+body.hub-page [data-section=trains] .tl-cell .tl-vip:hover{background:var(--portal-warning-surface)!important;color:var(--portal-warning)!important}
+@container train-seat (max-width:325px){
+ .tl-pick .tl-cap{--portrait:50px}
+ .tl-name{font-size:16px}
+ .tl-vip .tl-guest{font-size:12px}
+ .tl-vip .tl-crown{--portrait:39px}
+ body.hub-page [data-section=trains] .tl-week .tl-cell .tl-pick{gap:8px;padding-inline:10px 7px}
+ .tl-award{font-size:12px}
+}
+@container train-space (841px <= width <= 975px) or (width <= 655px){
+ .tl-week .tl-cell{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto}
+ body.hub-page [data-section=trains] .tl-week .tl-cell .tl-vip{flex-direction:row;justify-content:flex-start;text-align:start;border:0;border-top:1px solid var(--portal-border);border-radius:0 0 8px 8px;gap:10px;padding:11px 9px 6px}
+ .tl-vip .tl-crown{--portrait:36px}
+}
+@container train-seat (max-width:210px){
+ body.hub-page [data-section=trains] .tl-week .tl-cell .tl-pick{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px}
+ .tl-name{font-size:15px}
+ .tl-pick .tl-cap{--portrait:48px}
 }
 
 /* Two columns stay aligned even on a narrow phone. */
