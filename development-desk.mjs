@@ -1,3 +1,5 @@
+import {user} from './live-session-state.js?v=1';
+import {bountyConnection as config} from './nova-bounty-config.js';
 const areas={transfer:'Transfer Application',passport:'Player Passport',hub:'Alliance Hub',frontier:'Frontier Desk',art:'Season 5 Artwork',other:'Other'};
 const states={review:'Under review',planned:'Planned',progress:'In progress',resolved:'Resolved'};
 const node=(tag,text,cls)=>{
@@ -24,6 +26,7 @@ function area(value,limit){
  const input=node('textarea');input.maxLength=limit;input.rows=3;input.value=value;input.dir='auto';input.translate=false;return input;
 }
 export function createDesk(root,call){
+ let releaseImages=()=>{};
  let generation=0,page=0,selected=null,data,dirty=false,writing=false;
  root.classList.add('feedback-desk');
  const controls=node('fieldset'),msg=node('p',null,'fd-message'),body=node('div'),access=node('details');
@@ -51,6 +54,7 @@ export function createDesk(root,call){
  };
  function move(n){if(canLeave()){page+=n;selected=null;load()}}
  function clear(){
+  releaseImages();releaseImages=()=>{};
   data=null;dirty=false;writing=false;detail.replaceChildren();queue.replaceChildren();access.replaceChildren();
   access.hidden=true;body.hidden=true;controls.disabled=false;
  }
@@ -115,6 +119,7 @@ export function createDesk(root,call){
   }));access.append(row);
  }
  function showQueue(){
+  releaseImages();releaseImages=()=>{};
   queue.replaceChildren();detail.replaceChildren();dirty=false;
   if(!data.reports.length){queue.append(node('p','No reports found'));return}
   for(const report of data.reports){
@@ -126,8 +131,56 @@ export function createDesk(root,call){
    const meta=node('div',null,'fd-row');
    meta.append(literal('b',report.reference),node('span',states[report.status]));
    entry.append(meta,literal('strong',report.title),node('small',areas[report.area]));
+   if(report.imageCount)entry.append(literal('small','📎 '+report.imageCount));
    queue.append(entry);
    if(report.id===selected)edit(report);
+  }
+ }
+ function showImages(info,report){
+  if(![1,2].includes(report.imageCount))return;
+  const files=node('div',null,'fd-images'),scope=new AbortController(),urls=[];
+  const dialog=node('dialog',null,'fd-viewer'),full=node('img');
+  dialog.setAttribute('aria-label','Full Screenshot');
+  dialog.append(button('Close',()=>dialog.close()),full);
+  dialog.onclose=()=>full.removeAttribute('src');
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  info.append(node('small','Screenshot evidence'),files,dialog);
+  releaseImages=()=>{
+   scope.abort();
+   if(dialog.open)dialog.close();
+   for(const url of urls)URL.revokeObjectURL(url);
+  };
+  for(let slot=1;slot<=report.imageCount;slot++){
+   const tile=button('Loading…',loadImage,'fd-image');
+   files.append(tile);
+   async function loadImage(){
+    tile.disabled=true;
+    tile.textContent='Loading…';
+    try{
+     const image=await fetch(config.endpoint.replace('/nova-bounty','/feedback-discord/image'),{
+      method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},
+      body:JSON.stringify({id:report.id,slot}),cache:'no-store',redirect:'error',
+      signal:AbortSignal.any([scope.signal,AbortSignal.timeout(20000)])
+     });
+     if(!image.ok||!/^image\/(png|jpeg|webp)$/.test(image.headers.get('Content-Type')))throw Error();
+     const blob=await image.blob();
+     if(scope.signal.aborted)return;
+     const src=URL.createObjectURL(blob),thumbnail=node('img');
+     urls.push(src);
+     thumbnail.alt='Screenshot '+slot;
+     thumbnail.src=src;
+     await thumbnail.decode();
+     if(scope.signal.aborted)return;
+     tile.replaceChildren(thumbnail,node('span','View Screenshot'));
+     tile.onclick=()=>{
+      full.src=src;full.alt=thumbnail.alt;
+      dialog.showModal();
+     };
+    }catch{
+     if(!scope.signal.aborted)tile.replaceChildren(node('span','Screenshot could not be loaded.'),node('span','Retry Screenshot'));
+    }finally{tile.disabled=false}
+   }
+   loadImage();
   }
  }
  function edit(report){
@@ -138,6 +191,7 @@ export function createDesk(root,call){
   for(const [key,label] of [['context','Additional context'],['device','Device and browser'],['author','Discord ID']]){
    if(report[key])info.append(node('small',label),literal('p',report[key]));
   }
+  showImages(info,report);
   const settings=node('article'),row=node('div',null,'fd-row'),status=select(states,report.status);
   const assignee=select({'':'Unassigned'},'');
   for(const user of data.reviewers){const option=new Option(user.name,user.id);option.translate=false;assignee.add(option)}
