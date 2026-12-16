@@ -1,0 +1,97 @@
+// Local fixtures only. Set JOIN_ROOT when the two checkouts are not siblings.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
+const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT||path.join(root,'../Join1616'));
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN});
+ try{
+  for(const [width,lang,role] of [[1366,'en','reviewer'],[390,'ar','reviewer'],[360,'en','owner'],[390,'en','other']]){
+   const page=await browser.newPage({viewport:{width,height:900}});
+   page.setDefaultTimeout(4500);
+   const errors=[],actions=[];
+   page.on('pageerror',e=>errors.push(e.stack));
+   page.on('dialog',d=>d.accept());
+   const report={id:12,reference:'BUG-12',revision:1,created:'2026-12-15T12:00:00Z',title:'Sample <b>private</b>',details:'Private example',area:'passport',author:'123456789012345678',notes:'',status:'review',assignee:null,published:null};
+   let live=[],offline=true;
+   await page.addInitScript(lang=>{
+    sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'r4'}}));
+    localStorage.setItem('nova-portal-language',lang);localStorage.setItem('nova-portal-theme',lang==='ar'?'dark':'light');
+   },lang);
+   await page.route('**/*',async route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(['hub.test','join.test'].includes(url.hostname)){
+     const dir=url.hostname==='hub.test'?root:join;
+     const file=path.resolve(dir,'.'+url.pathname);
+     if(!file.startsWith(dir+path.sep)||!fs.existsSync(file))return route.abort();
+     return route.fulfill({path:file});
+    }
+    if(req.method()==='OPTIONS')return route.fulfill({headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'}});
+    if(req.method()!=='POST')return route.abort();
+    const json=(data,status=200)=>route.fulfill({status,json:data,headers:{'Access-Control-Allow-Origin':'*'}});
+    if(url.pathname.endsWith('/published_feedback')){
+     if(offline){offline=false;return json({},503)}
+     return json(live);
+    }
+    const body=req.postDataJSON(),{action,kind,operation}=body;
+    if(action==='hub-access')return json({displayName:'Fixture',role:'r4',accountsManage:role==='owner',alliances:['NvSP']});
+    if(kind!=='development-desk')return json(action==='player-search'?[]:{posts:[],records:[],players:[]});
+    actions.push(operation);
+    const access={allowed:role==='reviewer',manager:role==='owner'};
+    if(operation==='access'||role==='other')return json(access);
+    if(operation==='list')return json({...access,grants:[],candidates:[{name:'Example',role:'r4',id:'12345678-1234-1234-1234-000000000001'}],reports:[report],reviewers:[],total:1});
+    if(operation==='save')Object.assign(report,{notes:body.notes,status:body.status});
+    if(operation==='publish'){
+     report.published={summary:body.summary,status:report.status};
+     live=[{...report.published,area:report.area,reference:report.reference,kind:'bug',updated:report.created}];
+    }
+    if(operation==='withdraw'){report.published=null;live=[]}
+    report.revision++;return json({saved:true});
+   });
+   await page.goto('https://hub.test/alliance-hub.html#feedback');
+   const desk=page.locator('.feedback-desk');
+   await desk.waitFor();
+   await page.waitForFunction(()=>document.querySelector('.fd-message')?.textContent!=='Loading…'&&document.querySelector('.feedback-desk fieldset:not(:disabled)'));
+   if(role==='reviewer'){
+    await desk.locator('.fd-entry').waitFor();
+    assert.equal(await desk.locator('h2').textContent(),report.title);
+    assert.equal(await desk.locator('h2 b').count(),0);
+    assert.equal(await desk.locator('summary').count(),0);
+    const settings=desk.locator('article').nth(1),pub=desk.locator('article').nth(2);
+    await settings.locator('select').first().selectOption('progress');
+    await settings.locator('textarea').fill('internal only');
+    await settings.locator('button.fd-primary').click();
+    await page.waitForFunction(()=>document.querySelector('.fd-detail textarea')?.value==='internal only'&&document.querySelector('.fd-detail button.fd-primary')?.disabled);
+    assert.equal(live.length,0);
+    await pub.locator('textarea').fill('Example <b>plain text</b>');
+    await pub.locator('button').first().click();
+    await pub.locator('button').nth(1).waitFor();
+    assert.equal(live[0].status,'progress');
+    assert.ok(await desk.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+    await page.goto('https://join.test/feedback/index.html?lang='+lang);
+    const refresh=page.locator('#refresh');
+    await refresh.click();await page.locator('article').waitFor();
+    assert.equal(await page.locator('article p').textContent(),'Example <b>plain text</b>');
+    assert.equal(await page.locator('article p b').count(),0);
+    assert.ok(!/internal only|Private example|123456789012345678/.test(await page.locator('body').innerText()));
+    await page.locator('#area').selectOption('art');assert.equal(await page.locator('article').count(),0);
+    await page.locator('#area').selectOption('passport');assert.equal(await page.locator('article').count(),1);
+    for(const code of ['en','fr','de','pt','vi','ar','ko','zh-CN','zh-TW','es']){
+     await page.locator('#language').selectOption(code);
+     assert.equal(await page.locator('html').getAttribute('dir'),code==='ar'?'rtl':'ltr');
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
+    await page.goto('https://hub.test/alliance-hub.html#feedback');
+    await pub.locator('button').nth(1).click();
+    await pub.locator('button').nth(1).waitFor({state:'detached'});
+    assert.equal(live.length,0);
+   }else{
+    if(role==='owner')await desk.locator('summary').waitFor();
+    else await page.getByText('Access denied',{exact:true}).waitFor();
+    assert.equal(await desk.locator('.fd-entry').count(),0);
+    assert.equal(await desk.locator('article').count(),0);
+   }
+   assert.deepEqual(errors,[]);console.log(width,lang,role,actions.join(','));
+   await page.close();
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
