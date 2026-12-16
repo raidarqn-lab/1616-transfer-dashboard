@@ -1,4 +1,4 @@
-import {createUpdatePager, pageSize} from './hub-versions.mjs?v=5';
+import {createUpdatePager, pageSize} from './hub-versions.mjs?v=6';
 
 const root = document.getElementById('hub-updates');
 const list = root.querySelector('ol');

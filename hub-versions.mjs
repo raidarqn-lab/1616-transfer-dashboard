@@ -1,4 +1,4 @@
-import {releases} from './hub-release-notes.mjs?v=3';
+import {releases, upcomingReleases} from './hub-release-notes.mjs?v=4';
 
 // GitHub Pages automatically builds main. The original actor is the account
 // behind that build, even if somebody else retries it. Git authors can differ.
@@ -7,35 +7,11 @@ const batchSize = 50;
 const feed='https://api.github.com/repos/'+repository+'/actions/runs?branch=main&event=dynamic&per_page='+batchSize;
 const handles=new Map([[1658856,'Sunnyharry'],[329330728,'raidarqn-lab']]);
 
-// Until a deployment is reviewed, describe it with fixed vocabulary only.
-// Git messages, profile names, emails and branch names must never become UI text.
-const topics = [
-  [/\bdig alerts?\b/i, 'Dig Alerts', 'Discord dig alerts'],
-  [/discord/i, 'Discord', 'the Discord integration'],
-  [/\bpvp\b|nvsp draft|novapvp|\bstorm\b/i, 'PvP Events', 'the event planner'],
-  [/\btrains?\b|conductor/i, 'Train', 'train scheduling'],
-  [/\bvs\b|alliance duel/i, 'VS', 'Alliance Duel'],
-  [/\bbount(y|ies)\b/i, 'Bounties', 'bounty management'],
-  [/passport/i, 'Member Passport', 'member Passports'],
-  [/roster/i, 'Roster', 'the player roster'],
-  [/\baccess\b|sign.in|login/i, 'Portal access', 'sign-in and account access'],
-  [/announcement/i, 'Announcements', 'announcements'],
-  [/attendance/i, 'Attendance', 'attendance tracking'],
-  [/\bsearch\b/i, 'Search', 'portal search'],
-  [/member/i, 'Members', 'member tools']
-];
-
+// Use Git metadata only to find reviewed copy. Do not display it or infer
+// changes from keywords (e.g. a train poster change is not a scheduling change).
 function releaseCopy(version, subject) {
-  if (releases[version]) return releases[version];
-  if (/^Improve the member announcement editor and publishing workflow(?: \(#\d+\))?$/.test(subject)) {
-    return ['Member Announcements', 'Leaders can preview announcements, attach images and set expiry in server time. Category icons help members spot train schedules, rewards and event updates.'];
-  }
-  const topic = topics.find(([pattern]) => pattern.test(subject));
-  if (!topic) return ['Alliance Hub', 'A new version of the portal was published. A detailed summary is pending review.'];
-  const [, title, feature] = topic;
-  const action = /^fix(ed|es)?\b/i.test(subject) ? 'Fixed an issue with ' :
-    /^add(ed|s)?\b/i.test(subject) ? 'Added functionality to ' : 'Updated ';
-  return [title, action + feature + '.'];
+  return releases[version] ?? upcomingReleases.get(subject.replace(/ \(#\d+\)$/, '')) ??
+    ['Portal update', 'Release notes are pending review.'];
 }
 
 export function publishedUpdates(runs){
