@@ -410,8 +410,8 @@ async function enableSearch(open=false){
  const trigger=$('hub-search');
  trigger.disabled=true;
  try{
-  const {setupHubSearch}=await import('./hub-search.mjs?v=players-1');
-  setupHubSearch({uid:user.uid||user.email,searchPlayers:query=>hubCall({action:'player-search',query}),
+  const {setupHubSearch,searchDirectoryPlayers}=await import('./hub-search.mjs?v=directory-2');
+  setupHubSearch({uid:user.uid||user.email,searchPlayers:query=>searchDirectoryPlayers(hubCall,query),
   prepareRecord:()=>existingFeatures.get('records')(),
   events:async()=>scheduledEvents(await readContent()).filter(item=>item.status==='published')});
   if(open)trigger.click();

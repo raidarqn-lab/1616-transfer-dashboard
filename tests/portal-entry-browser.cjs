@@ -33,6 +33,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      if(scenario==='error')return route.fulfill({status:403,json:{error:'Access denied'}});
      return route.fulfill({json:{displayName:'Fixture',role:'r4',alliances:['NvSP'],accountsManage:scenario==='desktop'}});
     }
+    if(action==='player-search'&&req.postDataJSON().directoryView){
+     return route.fulfill({json:{players:[{key:'sample',name:'Test Player',server:'1616'}],totalCount:1}});
+    }
     if(action==='player-search'||action==='hub-content-list'&&!kind)return route.fulfill({json:[]});
     if(action==='train-load'||kind==='r4-announcements'){
      loading.resolve();
@@ -99,6 +102,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.deepEqual(illustrations,[]);
    if(scenario==='desktop'){
     const select=view=>page.evaluate(view=>document.querySelector('[data-hub-view="'+view+'"]').click(),view);
+    await page.getByRole('button',{name:'Search players',exact:true}).click();
+    await page.getByRole('searchbox',{name:'Search players'}).fill('Test Player');
+    await page.getByRole('button',{name:'Test Player 1616'}).waitFor();
+    assert(!files.includes('/nova-bounty-review.js'));
+    await page.keyboard.press('Escape');
     await select('roster');
     await page.waitForFunction(()=>!document.querySelector('[data-section="records"]').hasAttribute('aria-busy'));
     assert(files.includes('/passport-editor.css'));
