@@ -16,7 +16,7 @@ export function uploadGuide(key,endpoint=UPLOAD_ENDPOINT){
   `{ "upload_key": "${key}", "items": [ { "tool": "<Name + Version>", "payload": { "mode": "canyon_storm_rank", "exported_at": "...", "context": { "team": "A", "battle_date": "YYYY-MM-DD" }, "records": [ { "uid": "...", "player_name": "...", "score": 0 } ] } } ] }`,
   '',
   'Answer: { "accepted": n, "duplicates": n, "rejected": [ { "index": i, "reason": "format" } ], "scores": [...] }',
-  '1–20 items per call, max 1 MB per item, 300 per day. Same content twice = duplicate.'
+  '1–20 items per call, max 1 MB per item, 1000 per 24 h. Same content twice = duplicate.'
  ].join('\n');
 }
 
