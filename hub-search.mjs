@@ -11,6 +11,16 @@ export function ranked(items,query){
   return {item,score};
  }).filter(hit=>hit.score<5).sort((a,b)=>a.score-b.score).map(hit=>hit.item);
 }
+// Use the same bounded lookup as All Players, independent of that page's
+// filters. Keep numeric ID lookups on the identity matcher.
+export async function searchDirectoryPlayers(call,query){
+ const request={action:'player-search',query};
+ if(/^\d+$/.test(query))return call(request);
+ const result=await call({...request,browse:true,directoryView:true,page:0,pageSize:50,
+  sort:'name',filter:{mode:'all',children:[]}});
+ if(!Array.isArray(result?.players)||result.error)throw Error('Player search unavailable.');
+ return result.players;
+}
 // Keep authorized alias and former-name matches even if the current name differs.
 export function playerHits(players,query){
  const q=normalize(query);

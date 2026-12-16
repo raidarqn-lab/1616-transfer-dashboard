@@ -281,7 +281,19 @@ test('an unclaimed or failed waitlist read never traps a later visit',async t=>{
  assert.equal(await first.take(),3);
 });
 
-import {ranked,readPins,guideItems,playerHits} from '../hub-search.mjs';
+import {ranked,readPins,guideItems,playerHits,searchDirectoryPlayers} from '../hub-search.mjs';
+test('top search reads one authorized directory page, keeps aliases and preserves numeric lookup',async()=>{
+ const calls=[],alias={key:'alias',name:'New name'},exact={key:'exact',name:'A B C'};
+ const call=async body=>{calls.push(body);return body.directoryView?{players:[alias,exact],totalCount:2}:[exact];};
+ assert.deepEqual(playerHits(await searchDirectoryPlayers(call,'A B C'),'A B C'),[exact,alias]);
+ assert.deepEqual(calls,[{action:'player-search',query:'A B C',browse:true,directoryView:true,
+  page:0,pageSize:50,sort:'name',filter:{mode:'all',children:[]}}]);
+ assert.deepEqual(await searchDirectoryPlayers(call,'1234567890123456'),[exact]);
+ assert.deepEqual(calls[1],{action:'player-search',query:'1234567890123456'});
+ assert.deepEqual(await searchDirectoryPlayers(async()=>({players:[]}), 'other'),[]);
+ await assert.rejects(searchDirectoryPlayers(async()=>({error:'denied',players:[]}), 'other'));
+ await assert.rejects(searchDirectoryPlayers(async()=>({}), 'other'));
+});
 test('search prefers an exact title, accepts localized words and preserves source order',()=>{
  const tools=[{name:'Scheduled trains',keywords:'Réglages'},{name:'Trains'},{name:'Trains and awards'}];
  assert.deepEqual(ranked(tools,'TRAINS').map(t=>t.name),['Trains','Trains and awards','Scheduled trains']);
