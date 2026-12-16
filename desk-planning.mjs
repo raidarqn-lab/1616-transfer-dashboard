@@ -232,11 +232,17 @@ export function drawList(root,data,states,areas,prefs,open,save,setDirty){
  };
  const tools=el('div','fd-row fd-list-tools'),count=el('span','fd-count');
  count.append(el('span','','Reports'),literal('b','',data.reports.length));
- const group=action('fd-group-toggle','Group by status',()=>{
-  if(editing)return;
-  prefs.grouped=!prefs.grouped;render();
- });
- tools.append(count,group);
+ const chooser=el('label','fd-list-group'),group=el('select');
+ for(const [key,label] of Object.entries({status:'Status',priority:'Priority',area:'Area',lead:'Lead',target:'Release date',type:'Type',source:'Source',none:'None'})){
+  group.add(new Option(label,key));
+ }
+ group.value=prefs.groupBy;
+ group.onchange=()=>{
+  if(editing){group.value=prefs.groupBy;return}
+  prefs.groupBy=group.value;prefs.closed.clear();render();scroll.scrollTop=0;
+ };
+ chooser.append(el('span','','Group by'),group);
+ tools.append(count,chooser);
  const scroll=el('div','fd-grid-scroll'),table=el('table','fd-sheet'),head=table.createTHead().insertRow();
  scroll.tabIndex=0;scroll.append(table);
  root.className='fd-list';root.replaceChildren(tools,scroll);
@@ -326,7 +332,6 @@ export function drawList(root,data,states,areas,prefs,open,save,setDirty){
   paint();
  }
  function render(){
-  group.setAttribute('aria-pressed',String(prefs.grouped));
   for(const [key,th] of headers){
    if(key===prefs.key)th.setAttribute('aria-sort',prefs.dir===1?'ascending':'descending');
    else th.removeAttribute('aria-sort');
@@ -337,14 +342,29 @@ export function drawList(root,data,states,areas,prefs,open,save,setDirty){
    const cell=table.createTBody().insertRow().insertCell();
    cell.colSpan=columns.length;cell.textContent='No reports found';return;
   }
-  const stages=Object.keys(states);
-  if(prefs.key==='status'&&prefs.dir===-1)stages.reverse();
-  for(const stage of prefs.grouped?stages:['']){
-   const records=stage?sorted.filter(r=>r.status===stage):sorted;
-   if(!records.length)continue;
+  const by=prefs.groupBy;
+  const buckets=new Map();
+  for(const report of sorted){
+   const id=by==='lead'?(people.has(report.assignee)?report.assignee:''):
+    by==='type'?report.reference.split('-')[0]:by==='none'?'':report[by]||'';
+   if(!buckets.has(id))buckets.set(id,[]);
+   buckets.get(id).push(report);
+  }
+  const groupName=id=>({
+   status:states[id],priority:priorities[id],area:areas[id],lead:people.get(id)?.name||'Unassigned',
+   type:id==='BUG'?'Bug':'Idea',source:id==='hub'?'Alliance Hub':'Discord',target:id||'Unscheduled'
+  })[by];
+  const groupValue=id=>by==='status'?Object.keys(states).indexOf(id):by==='priority'?rank.indexOf(id):groupName(id);
+  const keys=[...buckets.keys()].sort((a,b)=>{
+   if(!a||!b)return a?-1:1;
+   return (prefs.key===by?prefs.dir:1)*collator.compare(String(groupValue(a)),String(groupValue(b)));
+  });
+  for(const [index,stage] of keys.entries()){
+   const records=buckets.get(stage);
    const body=table.createTBody();
-   if(stage){
-    body.dataset.stage=stage;
+   if(by!=='none'){
+    if(by==='status')body.dataset.stage=stage;
+    else body.dataset.tone=by==='priority'?stage:String(index%3);
     const row=body.insertRow(),th=el('th','fd-section');
     th.scope='rowgroup';th.colSpan=columns.length;row.append(th);
     const toggle=action('fd-fold','',()=>{
@@ -354,11 +374,13 @@ export function drawList(root,data,states,areas,prefs,open,save,setDirty){
      toggle.setAttribute('aria-expanded',String(!closed));
      for(const r of [...body.rows].slice(1))r.hidden=closed;
     });
-    toggle.append(el('span','',states[stage]),literal('b','',records.length));
+    const label=by==='lead'&&stage?personLabel(people.get(stage)):
+     by==='target'&&stage?literal('time','',dateText(stage)):el('span','',groupName(stage));
+    toggle.append(label,literal('b','',records.length));
     toggle.setAttribute('aria-expanded',String(!prefs.closed.has(stage)));th.append(toggle);
    }
    for(const report of records)reportRow(body,report);
-   if(stage&&prefs.closed.has(stage))for(const row of [...body.rows].slice(1))row.hidden=true;
+   if(by!=='none'&&prefs.closed.has(stage))for(const row of [...body.rows].slice(1))row.hidden=true;
   }
  }
  render();

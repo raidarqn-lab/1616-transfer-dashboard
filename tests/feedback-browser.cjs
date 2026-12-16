@@ -62,6 +62,13 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     if(operation==='portal-updates')return json({...access,notes:{100:['Example','Private <b>note</b>']}});
     if(operation==='reviewer-access')return json({...access,grants:[{name:'Owner',role:'master',active:true,id:'12345678-1234-1234-1234-000000000002'}],candidates:[{name:'Example',role:'r4',id:'12345678-1234-1234-1234-000000000001'}]});
     if(operation==='plan'&&body.search==='IDEA-5')return json({...access,reports:[{id:5,reference:'IDEA-5',title:'Example'}],reviewers,total:1});
+    if(operation==='create'){
+     assert.equal(body.reportType,'bug');assert.equal(body.area,'passport');assert.equal(body.priority,'high');
+     assert.equal(body.title,'Internal bug');assert.equal(body.details,'Details from the Hub');
+     assert.equal(body.author,undefined);assert.ok(body.clientKey);
+     return json({saved:true,id:42});
+    }
+    if(operation==='list'&&body.id===42)return json({...access,reports:[{...report,id:42,reference:'BUG-42',source:'hub',hubAuthor:'Example developer',title:'Internal bug',author:null,username:null,displayName:null,imageCount:0}],reviewers,total:1});
     if(operation==='link')report.links=[{reference:body.reference,title:'Example',relation:body.relation,id:5,incoming:false}];
     if(operation==='unlink')report.links=[];
     if(operation==='delete'){assert.ok(manager);assert.equal(body.confirmation,report.reference);deleted=true}
@@ -132,6 +139,25 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
    await page.waitForFunction(()=>document.querySelector('.fd-message')?.textContent!=='Loading…'&&document.querySelector('.feedback-desk fieldset:not(:disabled)'));
    if(role==='reviewer'){
     const tabs=desk.locator('.fd-tabs button');
+    await desk.locator('.fd-list .fd-record').first().waitFor();
+    assert.equal(await desk.locator('.fd-list-group select').inputValue(),'status');
+    await desk.locator('.fd-new').click();
+    const create=desk.locator('.fd-create');
+    assert.equal(await create.locator('select').first().inputValue(),'idea');
+    await create.locator('button:not([data-hub-select-button])').first().click();
+    assert.ok(!actions.includes('create'));
+    await desk.locator('.fd-new').click();
+    await create.locator('select').nth(0).selectOption('bug');
+    await create.locator('select').nth(1).selectOption('passport');
+    await create.locator('select').nth(2).selectOption('high');
+    await create.locator('input').fill(' Internal bug ');
+    assert.ok(await create.locator('.fd-primary').isDisabled());
+    await create.locator('textarea').fill('Details from the Hub');
+    await create.locator('.fd-primary').click();
+    await desk.getByText('Example developer',{exact:true}).waitFor();
+    assert.equal(await desk.locator('.fd-detail h2').textContent(),'Internal bug');
+    assert.equal(live.length,0);assert.equal(actions.filter(a=>a==='create').length,1);
+    await tabs.nth(0).click();
     await desk.locator('.fd-board .fd-entry').waitFor();
     assert.equal(await desk.locator('.fd-lane').count(),4);
     assert.ok(await desk.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
@@ -152,7 +178,11 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     await list.locator('.fd-fold').click();
     assert.ok(await row.isHidden());
     await list.locator('.fd-fold').click();
-    await list.locator('.fd-group-toggle').click();
+    for(const key of ['priority','area','lead','target','type','source','status','none']){
+     await list.locator('.fd-list-group select').selectOption(key);
+     assert.equal(await list.locator('.fd-record').count(),1);
+     if(key!=='none')assert.equal(await list.locator('.fd-fold').count(),1);
+    }
     assert.equal(await list.locator('.fd-fold').count(),0);
     await list.locator('.fd-col-target button').click();
     assert.equal(await list.locator('.fd-col-target').getAttribute('aria-sort'),'ascending');
@@ -196,7 +226,7 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     assert.equal(await desk.locator('h2').textContent(),report.title);
     assert.equal(await desk.locator('h2 b').count(),0);
     assert.equal(await desk.locator('summary').count(),0);
-    const settings=desk.locator('article').nth(1),pub=desk.locator('.fd-public');
+    const settings=desk.locator('.fd-detail article').nth(1),pub=desk.locator('.fd-public');
     const discussion=desk.locator('.fd-discussion');
     await discussion.locator('textarea').fill('Internal <b>only</b>');
     await discussion.locator('button.fd-primary').click();
@@ -238,7 +268,7 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
     await page.goto('https://hub.test/alliance-hub.html#feedback');
-    await desk.locator('.fd-board .fd-entry').click();
+    await desk.locator('.fd-list .fd-open').first().click();
     await pub.locator('button').nth(1).click();
     await pub.locator('button').nth(1).waitFor({state:'detached'});
     assert.equal(live.length,0);
@@ -264,12 +294,13 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
      await links.locator('.fd-link-row').waitFor({state:'detached'});
     }
     manager=true;
-    await desk.locator('fieldset > .fd-row').first().locator('button').click();
+    await desk.locator('.fd-refresh').click();
     await links.locator('.fd-delete').click();
     assert.ok(!actions.includes('delete'));
     confirmation=report.reference;
     await links.locator('.fd-delete').click();
-    await desk.locator('.fd-board .fd-empty').first().waitFor();
+    await desk.locator('.fd-list .fd-sheet tbody td').first().waitFor();
+    assert.equal(await desk.locator('.fd-record').count(),0);
     assert.ok(deleted);
    }
    if(role!=='reviewer')assert.equal(imageRequests,0);

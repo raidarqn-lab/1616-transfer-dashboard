@@ -5784,7 +5784,6 @@
   "Report": "回報",
   "Comments": "留言",
   "Release date": "發布日期",
-  "Group by status": "依狀態分組",
   "Same issue as": "相同問題",
   "Add-on to": "補充至",
   "Related to": "關聯至",
@@ -5807,5 +5806,11 @@
   "Withdraw the public summary before grouping this report.": "請先撤回公開摘要再將此回報分組。",
   "Choose a main report without a parent. Unlink any child reports first.": "請選擇沒有上層的主要回報。請先解除下層回報的連結。",
   "Choose a different report.": "請選擇其他回報。",
-  "Publish updates on the main report.": "請在主要回報中發布更新。"
+  "Publish updates on the main report.": "請在主要回報中發布更新。",
+  "Group by": "分組依據",
+  "Bug": "錯誤",
+  "Idea": "想法",
+  "New report": "新增回報",
+  "Create report": "建立回報",
+  "Only reviewers can see this report.": "僅審核人員可檢視此回報。"
 }

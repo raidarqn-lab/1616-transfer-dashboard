@@ -5793,7 +5793,6 @@
   "Report": "Báo cáo",
   "Comments": "Bình luận",
   "Release date": "Ngày phát hành",
-  "Group by status": "Nhóm theo trạng thái",
   "Same issue as": "Cùng vấn đề với",
   "Add-on to": "Bổ sung cho",
   "Related to": "Liên quan đến",
@@ -5816,5 +5815,11 @@
   "Withdraw the public summary before grouping this report.": "Gỡ tóm tắt công khai trước khi nhóm báo cáo này.",
   "Choose a main report without a parent. Unlink any child reports first.": "Chọn báo cáo chính không thuộc báo cáo khác. Hủy liên kết các báo cáo con trước.",
   "Choose a different report.": "Chọn báo cáo khác.",
-  "Publish updates on the main report.": "Đăng cập nhật trên báo cáo chính."
+  "Publish updates on the main report.": "Đăng cập nhật trên báo cáo chính.",
+  "Group by": "Nhóm theo",
+  "Bug": "Lỗi",
+  "Idea": "Ý tưởng",
+  "New report": "Báo cáo mới",
+  "Create report": "Tạo báo cáo",
+  "Only reviewers can see this report.": "Chỉ người xét duyệt mới có thể xem báo cáo này."
 }

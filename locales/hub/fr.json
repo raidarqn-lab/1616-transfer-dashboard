@@ -5793,7 +5793,6 @@
   "Report": "Signalement",
   "Comments": "Commentaires",
   "Release date": "Date de sortie",
-  "Group by status": "Grouper par statut",
   "Same issue as": "Même problème que",
   "Add-on to": "Complément de",
   "Related to": "En lien avec",
@@ -5816,5 +5815,11 @@
   "Withdraw the public summary before grouping this report.": "Retirez le résumé public avant de regrouper ce signalement.",
   "Choose a main report without a parent. Unlink any child reports first.": "Choisissez un signalement principal sans parent. Dissociez d’abord les signalements secondaires.",
   "Choose a different report.": "Choisissez un autre signalement.",
-  "Publish updates on the main report.": "Publiez les mises à jour sur le signalement principal."
+  "Publish updates on the main report.": "Publiez les mises à jour sur le signalement principal.",
+  "Group by": "Regrouper par",
+  "Bug": "Bug",
+  "Idea": "Idée",
+  "New report": "Nouveau signalement",
+  "Create report": "Créer le signalement",
+  "Only reviewers can see this report.": "Seule l’équipe de révision peut voir ce signalement."
 }

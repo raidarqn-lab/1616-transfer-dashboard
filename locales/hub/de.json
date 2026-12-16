@@ -5793,7 +5793,6 @@
   "Report": "Meldung",
   "Comments": "Kommentare",
   "Release date": "Veröffentlichung",
-  "Group by status": "Nach Status gruppieren",
   "Same issue as": "Gleiches Problem wie",
   "Add-on to": "Ergänzung zu",
   "Related to": "Verwandt mit",
@@ -5816,5 +5815,11 @@
   "Withdraw the public summary before grouping this report.": "Ziehe zuerst die öffentliche Zusammenfassung zurück.",
   "Choose a main report without a parent. Unlink any child reports first.": "Wähle eine Hauptmeldung ohne übergeordnete Meldung. Löse zuerst alle untergeordneten Meldungen.",
   "Choose a different report.": "Wähle eine andere Meldung.",
-  "Publish updates on the main report.": "Veröffentliche Updates in der Hauptmeldung."
+  "Publish updates on the main report.": "Veröffentliche Updates in der Hauptmeldung.",
+  "Group by": "Gruppieren nach",
+  "Bug": "Fehler",
+  "Idea": "Idee",
+  "New report": "Neue Meldung",
+  "Create report": "Meldung erstellen",
+  "Only reviewers can see this report.": "Nur das Prüfteam kann diese Meldung sehen."
 }

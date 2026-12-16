@@ -29,7 +29,7 @@ function area(value,limit){
 }
 export function createDesk(root,call){
  let releaseImages=()=>{},commentDirty=()=>false;
- let generation=0,page=0,selected=null,data,dirty=false,writing=false,view='Board',focus=null;
+ let generation=0,page=0,selected=null,data,dirty=false,writing=false,view='List',focus=null;
  root.classList.add('feedback-desk');
  const controls=node('fieldset'),msg=node('p',null,'fd-message'),body=node('div');
  const top=node('div',null,'fd-row'),title=node('h1','Development Desk');
@@ -39,7 +39,7 @@ export function createDesk(root,call){
  const workspace=node('div',null,'fd-workspace'),plan=node('div');
  const next=button('Next',()=>move(1)),prev=button('Previous',()=>move(-1)),count=literal('span','');
  const pages=node('div',null,'fd-row'),bar=node('div',null,'fd-row fd-toolbar');
- const listPrefs={key:'priority',dir:1,grouped:true,closed:new Set()};
+ const listPrefs={key:'priority',dir:1,groupBy:'status',closed:new Set()};
  const modes=tabs(name=>{
   if(!canLeave())return;
   view=name;page=0;focus=selected=null;load();
@@ -64,12 +64,16 @@ export function createDesk(root,call){
  const back=button('Back',()=>{if(canLeave()){focus=null;load()}});
  pages.append(prev,count,next);
  msg.setAttribute('role','status');
- top.append(title,button('Refresh',()=>{if(canLeave())load()}));
+ const add=button('New report',createReport,'fd-primary fd-new');
+ const actions=node('div',null,'fd-row'),refresh=button('Refresh',()=>{if(canLeave())load()},'fd-refresh');
+ const composer=node('article',null,'fd-create');
+ composer.hidden=add.hidden=true;
+ actions.append(refresh,add);top.append(title,actions);
  bar.append(modes.group,searchWrap,back);
  filters.append(field('Area',filter),field('Status',state),field('Priority',priorityFilter),field('Assigned to',assigned));
  workspace.append(queue,detail);
  body.append(bar,quick,filters,plan,workspace,pages);
- controls.append(top,msg,body);
+ controls.append(top,msg,composer,body);
  root.append(controls);
  const request=(operation,args={},write=false)=>call({action:write?'hub-content-save':'hub-content-list',kind:'development-desk',operation,...args});
  const canLeave=()=>!(dirty||commentDirty())||confirm('Discard unsaved changes?');
@@ -82,10 +86,38 @@ export function createDesk(root,call){
    previous=control.value;page=0;selected=focus=null;load();
   };
  }
+ function resetComposer(){
+  composer.hidden=true;composer.replaceChildren();refresh.hidden=false;add.hidden=!data;
+ }
+ function createReport(){
+  if(!data||writing||!canLeave())return;
+  const type=select({idea:'Idea',bug:'Bug'},'idea'),product=select(areas,filter.value||'hub');
+  const priority=select(priorities,'normal'),headline=node('input'),details=area('',1800);
+  headline.maxLength=100;headline.dir='auto';headline.translate=false;details.rows=6;
+  headline.required=details.required=true;
+  const choices=node('div',null,'fd-row'),buttons=node('div',null,'fd-row');
+  const clientKey=crypto.randomUUID();
+  const submit=button('Create report',()=>{
+   if(submit.disabled||writing)return;
+   write('create',{clientKey,reportType:type.value,area:product.value,priority:priority.value,
+    title:headline.value.trim(),details:details.value.trim()});
+  },'fd-primary');
+  const sync=()=>{submit.disabled=!headline.value.trim()||!details.value.trim()};
+  headline.oninput=details.oninput=sync;sync();
+  const cancel=button('Cancel',()=>{
+   if((headline.value||details.value)&&!confirm('Discard unsaved changes?'))return;
+   resetComposer();body.hidden=false;say('');add.focus();
+  });
+  choices.append(field('Type',type),field('Area',product),field('Priority',priority));
+  buttons.append(cancel,submit);
+  composer.append(node('h2','New report'),node('small','Only reviewers can see this report.'),choices,
+   field('Title',headline),field('Details',details),buttons);
+  body.hidden=refresh.hidden=add.hidden=true;composer.hidden=false;say('');headline.focus();
+ }
  function move(n){if(canLeave()){page+=n;selected=null;load()}}
  function clear(){
   releaseImages();releaseImages=()=>{};commentDirty=()=>false;
-  data=null;dirty=false;writing=false;detail.replaceChildren();queue.replaceChildren();plan.replaceChildren();
+  data=null;resetComposer();dirty=false;writing=false;detail.replaceChildren();queue.replaceChildren();plan.replaceChildren();
   body.hidden=true;body.style.minHeight='';controls.disabled=false;
  }
  function close(){generation++;clear();scope='all';term=search.value='';assigned.replaceChildren();focus=selected=null;page=0;say('')}
@@ -94,6 +126,7 @@ export function createDesk(root,call){
  window.addEventListener('pageshow',event=>{if(event.persisted&&!root.hidden)load()});
  async function load(notice=''){
   const ticket=++generation;
+  resetComposer();add.hidden=true;
   const who=assigned.value;
   if(!body.hidden)body.style.minHeight=body.offsetHeight+'px';
   releaseImages();releaseImages=()=>{};commentDirty=()=>false;dirty=false;writing=false;data=null;
@@ -121,7 +154,7 @@ export function createDesk(root,call){
    assigned.value=who;
    if(assigned.selectedIndex<0){assigned.value='';page=0;return load()}
    if(!planning&&!focus&&!data.reports.length&&page>0){page=0;return load(notice)}
-   modes.select(view);
+   modes.select(view);add.hidden=false;
    back.hidden=!focus;filters.hidden=!!focus;
    quick.hidden=searchWrap.hidden=!!focus;
    for(const {b,key,total} of scopeButtons){
@@ -176,9 +209,9 @@ export function createDesk(root,call){
  }
  async function write(operation,args){
   if(writing)return;
-  if(commentDirty()&&!confirm('Discard unsaved changes?'))return;
+  if(operation!=='create'&&commentDirty()&&!confirm('Discard unsaved changes?'))return;
   const ticket=generation;
-  const listScroll=plan.querySelector('.fd-grid-scroll');
+  const listScroll=operation!=='create'&&plan.querySelector('.fd-grid-scroll');
   const scrollPosition=listScroll&&{left:listScroll.scrollLeft,top:listScroll.scrollTop};
   writing=true;controls.disabled=true;say('Saving…');
   try{
@@ -191,11 +224,15 @@ export function createDesk(root,call){
    if(result?.invalid&&operation==='link'){say('Choose a different report.');return}
    if(result?.invalid){say('Check the fields and reviewer account.');return}
    if(result?.saved!==true)throw Error();
+   if(operation==='create'){
+    if(!Number.isSafeInteger(result.id)||result.id<1)throw Error();
+    focus=selected=result.id;
+   }
    if(operation==='delete'){
     focus=selected=null;
     cleanupImages();
    }
-   if(listScroll)listPrefs.closed.delete(args.status);
+   if(listScroll&&Object.hasOwn(args,listPrefs.groupBy))listPrefs.closed.delete(args[listPrefs.groupBy]);
    await load('Saved');
    if(listScroll&&ticket+1===generation){
     const grid=plan.querySelector('.fd-grid-scroll');
@@ -363,7 +400,9 @@ export function createDesk(root,call){
    if(report[key])info.append(node('small',label),literal('p',report[key]));
   }
   info.append(translationBox(()=>[report.title,report.details,report.context,report.device].filter(Boolean).join('\n\n')));
-  if(report.username||report.displayName){
+  if(report.source==='hub'){
+   info.append(node('small','Created by'),literal('p',report.hubAuthor),node('small','Alliance Hub'));
+  }else if(report.username||report.displayName){
    const handle=report.username?'@'+report.username:'';
    info.append(node('small','Discord username'),literal('p',[report.displayName,handle].filter(Boolean).join(' · ')));
   }

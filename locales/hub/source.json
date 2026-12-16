@@ -18841,9 +18841,6 @@
   "Release date": [
     "desk-planning.mjs"
   ],
-  "Group by status": [
-    "desk-planning.mjs"
-  ],
   "Same issue as": [
     "desk-reports.mjs"
   ],
@@ -18911,6 +18908,26 @@
     "development-desk.mjs"
   ],
   "Publish updates on the main report.": [
+    "development-desk.mjs"
+  ],
+  "Group by": [
+    "desk-planning.mjs"
+  ],
+  "Bug": [
+    "desk-planning.mjs",
+    "development-desk.mjs"
+  ],
+  "Idea": [
+    "desk-planning.mjs",
+    "development-desk.mjs"
+  ],
+  "New report": [
+    "development-desk.mjs"
+  ],
+  "Create report": [
+    "development-desk.mjs"
+  ],
+  "Only reviewers can see this report.": [
     "development-desk.mjs"
   ]
 }

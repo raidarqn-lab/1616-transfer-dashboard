@@ -5784,7 +5784,6 @@
   "Report": "反馈",
   "Comments": "评论",
   "Release date": "发布日期",
-  "Group by status": "按状态分组",
   "Same issue as": "相同问题",
   "Add-on to": "补充至",
   "Related to": "关联至",
@@ -5807,5 +5806,11 @@
   "Withdraw the public summary before grouping this report.": "请先撤回公开摘要再归组。",
   "Choose a main report without a parent. Unlink any child reports first.": "请选择没有上级的主反馈。请先解除下级反馈的关联。",
   "Choose a different report.": "请选择其他反馈。",
-  "Publish updates on the main report.": "请在主反馈中发布更新。"
+  "Publish updates on the main report.": "请在主反馈中发布更新。",
+  "Group by": "分组依据",
+  "Bug": "故障",
+  "Idea": "想法",
+  "New report": "新反馈",
+  "Create report": "创建反馈",
+  "Only reviewers can see this report.": "仅审核人员可查看此反馈。"
 }

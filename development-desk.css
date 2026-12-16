@@ -207,10 +207,18 @@
 
 /* List view */
 .feedback-desk .fd-list-tools{margin-block:0 12px}
-.feedback-desk .fd-list-tools :is(.fd-count,.fd-group-toggle){display:inline-flex;align-items:center;gap:8px}
+.feedback-desk .fd-list-tools :is(.fd-count,.fd-list-group){display:inline-flex;align-items:center;gap:8px}
 .feedback-desk .fd-list-tools b,.feedback-desk .fd-fold b{font-variant-numeric:tabular-nums;background:var(--portal-surface);border:1px solid var(--fd-line);border-radius:8px;min-width:24px;font-size:.78rem;text-align:center;padding:2px 5px}
-.feedback-desk button.fd-group-toggle{font-size:.86rem;min-height:36px}
-.feedback-desk .fd-group-toggle[aria-pressed=true]::before{content:'✓'}
+.feedback-desk .fd-row label.fd-list-group{flex:0 1 auto;flex-wrap:wrap}
+.feedback-desk .fd-list-group select{width:auto;min-width:min(156px,100%)}
+.feedback-desk .fd-sheet [data-tone]{--stage:var(--portal-accent);--tint:var(--portal-accent)}
+.feedback-desk .fd-sheet :is([data-tone="1"],[data-tone=low]){--stage:var(--portal-purple);--tint:var(--portal-desk-violet)}
+.feedback-desk .fd-sheet [data-tone="2"]{--stage:var(--portal-success);--tint:var(--portal-success)}
+.feedback-desk .fd-sheet [data-tone=urgent]{--stage:var(--portal-danger);--tint:var(--portal-desk-red)}
+.feedback-desk .fd-sheet [data-tone=high]{--stage:var(--portal-desk-review-ink);--tint:var(--portal-desk-orange)}
+.feedback-desk .fd-create{margin:18px auto;max-width:740px;gap:16px;box-shadow:var(--fd-shadow);border-block-start:3px solid var(--portal-accent)}
+.feedback-desk .fd-create .fd-row{align-items:end}
+.feedback-desk .fd-new::before{content:'+';margin-inline-end:7px}
 .feedback-desk .fd-grid-scroll{max-height:70dvh;overflow:auto;isolation:isolate;scroll-padding-block:48px 12px;border:1px solid var(--portal-border);border-radius:14px;background:var(--portal-surface);box-shadow:var(--fd-shadow)}
 .feedback-desk table.fd-sheet{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:1050px;margin:0;color:var(--portal-text);font-size:.88rem;line-height:1.3}
 .feedback-desk .fd-sheet :is(th,td){text-align:start;white-space:normal;vertical-align:middle;padding:7px 9px;border:0;border-inline-end:1px solid var(--fd-line);border-bottom:1px solid var(--fd-line);background:var(--portal-surface);overflow-wrap:anywhere}

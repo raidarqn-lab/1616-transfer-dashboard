@@ -5793,7 +5793,6 @@
   "Report": "البلاغ",
   "Comments": "التعليقات",
   "Release date": "تاريخ الإصدار",
-  "Group by status": "تجميع حسب الحالة",
   "Same issue as": "المشكلة نفسها في",
   "Add-on to": "إضافة إلى",
   "Related to": "مرتبط بـ",
@@ -5816,5 +5815,11 @@
   "Withdraw the public summary before grouping this report.": "اسحب الملخص العام قبل تجميع البلاغ.",
   "Choose a main report without a parent. Unlink any child reports first.": "اختر بلاغًا رئيسيًا غير تابع لبلاغ آخر. افصل البلاغات التابعة أولًا.",
   "Choose a different report.": "اختر بلاغًا آخر.",
-  "Publish updates on the main report.": "انشر التحديثات على البلاغ الرئيسي."
+  "Publish updates on the main report.": "انشر التحديثات على البلاغ الرئيسي.",
+  "Group by": "تجميع حسب",
+  "Bug": "خلل",
+  "Idea": "فكرة",
+  "New report": "بلاغ جديد",
+  "Create report": "إنشاء بلاغ",
+  "Only reviewers can see this report.": "يمكن للمراجعين فقط رؤية هذا البلاغ."
 }
