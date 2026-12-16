@@ -83,14 +83,14 @@ body.hub-page .train-cargo .tc-lost,.train-cargo .tc-hit b{color:var(--tc-red)!i
 .train-cargo .tp-icon[data-tier=blue]{background:var(--portal-cargo-blue)}
 .train-cargo .tp-icon[data-tier=purple]{background:var(--portal-cargo-purple)}
 .train-cargo .tp-icon[data-tier=green]{background:var(--portal-cargo-green)}
-.train-cargo .tp-icon svg:first-child{width:86%;height:86%;position:absolute;inset:6% 7% 8%;filter:drop-shadow(0 1px 1px var(--portal-backdrop))}
-.train-cargo .tp-icon:has(.tp-unit) svg:first-child{top:15%;height:76%}
+.train-cargo .tp-icon :is(svg,img.tp-alt):first-child{width:86%;height:86%;position:absolute;inset:6% 7% 8%;filter:drop-shadow(0 1px 1px var(--portal-backdrop))}
+.train-cargo .tp-icon:has(.tp-unit) :is(svg,img.tp-alt):first-child{top:15%;height:76%}
 .train-cargo .tp-icon :is(.tp-qty,.tp-unit){position:absolute;color:var(--portal-cargo-print);text-shadow:0 1px 1px var(--portal-cargo-shadow),1px 0 1px var(--portal-cargo-shadow),-1px 0 1px var(--portal-cargo-shadow),0 -1px 1px var(--portal-cargo-shadow);font:900 clamp(10px,24cqw,15px)/1.12 Arial,sans-serif;letter-spacing:-.3px;padding:0 2px}
 .train-cargo .tp-icon .tp-qty{bottom:1px;right:1px}
 .train-cargo .tp-icon .tp-unit{inset:0 0 auto;background:color-mix(in srgb,var(--portal-cargo-print) 34%,transparent);text-align:center;font-size:clamp(9px,20cqw,13px)}
 .train-cargo .tp-icon.tp-stolen{box-shadow:inset 0 0 0 2px var(--portal-cargo-loss)}
 .train-cargo .tp-stolen .tp-qty{background:var(--portal-cargo-loss);border-radius:3px 0 2px 0}
-.train-cargo .tp-stolen svg:last-child{width:18px;height:18px;position:absolute;left:-4px;top:-5px;filter:drop-shadow(0 1px 1px var(--portal-cargo-print))}
+.train-cargo .tp-stolen :is(svg,img.tp-alt):last-child{width:18px;height:18px;position:absolute;left:-4px;top:-5px;filter:drop-shadow(0 1px 1px var(--portal-cargo-print))}
 .train-cargo .tc-card .tp-icon{width:min(90%,86px)}
 .train-cargo .tc-slot .tp-icon{width:min(100%,68px)}
 .train-cargo .tp-panel{background:var(--portal-surface);border:1px solid var(--th-line);border-radius:13px;overflow:hidden;color:var(--th-ink);font:13px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -101,14 +101,14 @@ body.hub-page .train-cargo .tc-lost,.train-cargo .tc-hit b{color:var(--tc-red)!i
 .train-cargo .tp-status{display:flex;align-items:center;flex-wrap:wrap;gap:4px;color:var(--portal-success);font-size:12px;font-weight:650}
 .train-cargo .tp-status span+span{margin-inline-start:12px}
 .train-cargo .tp-raid{background:color-mix(in srgb,var(--portal-danger-surface) 52%,var(--portal-surface));padding:9px 14px}
-.train-cargo .tp-raid>svg{width:35px;height:35px}
+.train-cargo .tp-raid>svg,.train-cargo .tp-log .tp-raid>img{width:35px;height:35px}
 .train-cargo .tp-who{font-weight:700;overflow-wrap:anywhere}
 .train-cargo .tp-who small{display:block;color:var(--tc-red);margin-bottom:3px}
 .train-cargo .tp-taken{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:9px 14px;color:var(--tc-red);font-size:12px;font-weight:650}
 .train-cargo .tp-taken>div{display:flex;align-items:center;gap:5px}
 .train-cargo .tp-log .tp-icon{width:29px;background:none;box-shadow:none}
 .train-cargo .tp-log .tp-unit{display:none}
-.train-cargo .tp-heist img{width:106px}
+.train-cargo .tp-heist .tp-raid>img{width:106px}
 .train-cargo .tp-heist .tp-raid{background:var(--portal-warning-surface)}
 .train-cargo .tp-heist .tp-who{font-size:16px}
 .train-cargo .tp-heist .tp-taken{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));flex:1 1 50%;gap:7px}
@@ -174,13 +174,13 @@ body.hub-page .train-history .tp-person .th-player-link{font:inherit!important;w
  .train-cargo .tp-panel .tp-roster{grid-template-columns:1fr;gap:5px}
  .train-cargo .tp-panel .tp-person{font-size:11px;gap:3px}
  .train-cargo .tp-raid,.train-cargo .tp-head{padding:8px 10px;gap:7px}
- .train-cargo .tp-heist img{width:68px}
+ .train-cargo .tp-heist .tp-raid>img{width:68px}
  .train-cargo .tp-who{flex:1}
  .train-cargo .tp-log .tp-taken{width:100%;gap:4px;justify-content:space-between;font-size:11px}
  .train-cargo .tp-log .tp-icon{width:21px}
  .train-cargo .tp-head strong{font-size:18px}
  .train-cargo .tp-track .tp-vehicle:before{content:"";position:absolute;inset:-25px 0 -8px}
- .train-cargo .tp-stolen svg:last-child{width:15px;height:15px}
+ .train-cargo .tp-stolen :is(svg,img.tp-alt):last-child{width:15px;height:15px}
  .train-cargo .tp-detail strong{width:100%}
 }
 @container train-history (max-width:480px){
@@ -192,3 +192,43 @@ body.hub-page .train-history .tp-person .th-player-link{font:inherit!important;w
 }
 body.hub-page .train-cargo .tp-track .tp-vehicle[aria-pressed=true]{background:transparent!important}
 .train-cargo .tp-mini{position:absolute;top:-7px;left:-6px;width:clamp(17px,41cqw,28px);height:auto}
+
+/* History review chooser and departure grid */
+body.hub-page .tr-history>h2{font-size:clamp(20px,3cqw,28px);text-align:center;line-height:1.25;margin:32px auto 24px;color:var(--th-ink)}
+.tr-history .tr-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:820px;margin:0 auto 36px}
+body.hub-page .tr-history button.tr-card{display:grid;justify-items:center;align-content:start;gap:6px;white-space:normal;height:auto;padding:24px 16px 28px;border:1px solid var(--th-line);border-radius:14px;color:var(--th-muted);background:var(--portal-surface);text-align:center;cursor:pointer;font:inherit}
+body.hub-page .tr-history .tr-card:is(:hover,:focus-visible){border-color:var(--th-teal);background:var(--portal-selected);box-shadow:inset 0 0 0 1px var(--th-teal)}
+.tr-history .tr-card strong{font-size:21px;color:var(--th-teal)}
+.tr-history .tr-symbol{height:80px;display:flex;align-items:center;justify-content:center}
+.tr-history .tr-visual img{height:62px;width:32px;margin-inline:13px;transform:rotate(-90deg)}
+.tr-history .tr-grid{display:grid;grid-template-columns:36px 24px 24px 24px;grid-auto-rows:14px;align-content:center;align-items:stretch;gap:3px}
+.tr-history .tr-grid i{background:color-mix(in srgb,var(--th-teal) 24%,var(--portal-surface));border-radius:2px}
+.tr-history .tr-grid i:nth-child(-n+4){background:var(--th-teal)}
+body.hub-page .tr-history .tr-switch button{font-size:16px;padding:10px 23px}
+body.hub-page .tr-history .tr-switch button[aria-pressed=true]{box-shadow:inset 0 -3px var(--th-teal)}
+.tr-history .tr-scroll{max-height:68vh;border:1px solid var(--th-line);border-radius:9px}
+body.hub-page .tr-history .tr-table{width:100%;min-width:990px;table-layout:auto;border-collapse:separate;border-spacing:0}
+body.hub-page .tr-history .tr-table :is(th,td){text-align:start;color:var(--th-ink);background:var(--portal-surface);padding:10px 12px;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid var(--th-line);font:500 14px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body.hub-page .tr-history .tr-table th{position:sticky;top:0;z-index:1;color:var(--th-teal);font-weight:700;background:var(--portal-raised);overflow-wrap:normal}
+body.hub-page .tr-history .tr-table :is(td,th):is(:first-child,:last-child){white-space:nowrap}
+body.hub-page .tr-history .tr-table :is(th,td):nth-child(n+5):nth-child(-n+7){text-align:center;width:10%;min-width:112px}
+body.hub-page .tr-history .tr-table tr:is(.tr-current,:hover) td{background:var(--portal-selected)}
+body.hub-page .tr-history .tr-table td.tc-lost{color:var(--portal-danger);font-weight:700}
+body.hub-page .tr-history .tr-table th button{cursor:pointer;border:0;padding:4px 0;height:auto;background:none;font:inherit;color:inherit;text-align:inherit;white-space:normal}
+.tr-history .tr-table th button::after{content:' \2195';opacity:.5}
+.tr-history .tr-table th[aria-sort=ascending] button::after{content:' \2191';opacity:1}
+.tr-history .tr-table th[aria-sort=descending] button::after{content:' \2193';opacity:1}
+body.hub-page .tr-history .tr-open{font:inherit;font-weight:600;color:var(--th-teal);background:var(--portal-surface);border:1px solid var(--th-line);border-radius:6px;padding:6px 9px;cursor:pointer}
+body.hub-page .tr-history .tr-table button:hover{text-decoration:underline}
+.train-cargo .tp-icon>svg{stroke:none}
+.train-cargo .tp-map .tp-inventory{max-width:214px;margin-inline:auto}
+@container train-history (min-width:850px){
+ .train-cargo .tp-pocket .tp-bay{grid-template-columns:min(8%,80px) min(45%,415px) minmax(0,1fr)}
+ .train-cargo .tp-pocket .tp-inventory{max-width:380px}
+}
+@container train-history (max-width:580px){
+ .tr-history .tr-choices{grid-template-columns:1fr;gap:10px}
+ body.hub-page .tr-history button.tr-card{padding:12px 15px 18px}
+ body.hub-page .tr-history .tr-switch button{flex:1}
+ .tr-history .tr-symbol{height:62px}
+}

@@ -5606,5 +5606,17 @@
   "Chest": "Truhe",
   "Decor": "Deko",
   "Blue / Gold": "Blau / Gold",
-  "Includes recorded VIP carriages. Totals describe carriage contents.": "Erfasste VIP-Wagen sind enthalten. Die Summen zeigen den Wageninhalt."
+  "Includes recorded VIP carriages. Totals describe carriage contents.": "Erfasste VIP-Wagen sind enthalten. Die Summen zeigen den Wageninhalt.",
+  "How do you want to review the data?": "Wie möchtest du die Daten prüfen?",
+  "Tabular": "Tabelle",
+  "Visual": "Visuell",
+  "Compare departures, passengers and losses.": "Vergleiche Abfahrten, Fahrgäste und Verluste.",
+  "See the cargo and riders in each carriage.": "Sieh dir Fracht und Fahrgäste in jedem Wagen an.",
+  "Departures": "Abfahrten",
+  "Assignments & rides": "Einteilungen & Fahrten",
+  "View train": "Zug ansehen",
+  "Artwork": "Grafiken",
+  "Portal original": "Portal-Original",
+  "Train · Full colour": "Zug · Vollfarbe",
+  "1616 Classic": "1616 Klassisch"
 }

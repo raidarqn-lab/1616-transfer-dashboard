@@ -5597,5 +5597,17 @@
   "Chest": "寶箱",
   "Decor": "裝飾",
   "Blue / Gold": "藍色 / 金色",
-  "Includes recorded VIP carriages. Totals describe carriage contents.": "包括已記錄的 VIP 車廂。總數按車廂內物品統計。"
+  "Includes recorded VIP carriages. Totals describe carriage contents.": "包括已記錄的 VIP 車廂。總數按車廂內物品統計。",
+  "How do you want to review the data?": "你想如何檢視資料？",
+  "Tabular": "表格",
+  "Visual": "視覺化",
+  "Compare departures, passengers and losses.": "比較發車時間、乘客和損失。",
+  "See the cargo and riders in each carriage.": "查看每節車廂的貨物和乘客。",
+  "Departures": "發車紀錄",
+  "Assignments & rides": "分配與乘車紀錄",
+  "View train": "查看列車",
+  "Artwork": "圖示風格",
+  "Portal original": "入口網站原版",
+  "Train · Full colour": "列車 · 全彩",
+  "1616 Classic": "1616 經典版"
 }

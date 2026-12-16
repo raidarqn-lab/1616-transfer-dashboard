@@ -1,4 +1,5 @@
-import {renderTrainStats} from './train-stats.mjs?v=platform-2';
+import {renderReview} from './train-review.mjs?v=1';
+import {renderTrainStats} from './train-stats.mjs?v=history-3';
 import {conductorKey,setGift,editGift} from './train-gifts.mjs?v=1';
 import {editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=gifts-1';
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=swaps-1';
@@ -57,7 +58,10 @@ function mountTrains({root,call,onTabChange,practice}){
  const reasonText=row=>row.selectionSource==='suggested-award'?(window.NovaHubI18n?.t(row.reason)||row.reason):row.reason;
  const loadStars=()=>starRequest??=previousStandouts(call,week).catch(error=>{starRequest=null;throw error;});
  if(!root)return;
- const startTab=new URLSearchParams(location.search).get('trainTab');
+ const query=new URLSearchParams(location.search);
+ const legacyReport=query.get('trainTab')==='Stats'&&query.get('report')==='cargo';
+ const startTab=legacyReport?'History':query.get('trainTab');
+ let reviewStart=legacyReport?'visual':startTab==='History'?query.get('review'):null;
  let savingSettings=false;
  let week=monday(),data={},draft=null,savedDraft=null,dirty=false,busy=false,loading=0,tab=!practice&&(['Rules','Settings'].includes(startTab)||['History','Stats'].includes(startTab))?startTab:'Schedule',editing=false;
  const button=(label,fn,cls)=>{const b=e('button',label,cls);b.type='button';b.onclick=fn;return b;};
@@ -115,9 +119,9 @@ function mountTrains({root,call,onTabChange,practice}){
  const nav=e('nav',null,'train-workspace-tabs');nav.setAttribute('aria-label','Train workspace');const body=e('div',null,'train-workspace-body'),message=e('p',null,'train-workspace-status');message.setAttribute('role','status');
  const trainTabs=['Schedule','Rotation queue','History',...(practice?[]:['Stats']),'Rules','Messages','Settings'];
  const openPlayer=p=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:p}));
- let cargoTarget;
+
  const loadManifest=practice?undefined:()=>call({action:'train-history',report:'passenger-manifest'});
- for(const label of trainTabs){const item=button(label,()=>{if(savingSettings||tab===label)return;tab=label;paint();});item.dataset.trainTab=label;nav.append(item);}
+ for(const label of trainTabs){const item=button(label,()=>{if(savingSettings||(tab===label&&tab!=='History'))return;tab=label;paint();});item.dataset.trainTab=label;nav.append(item);}
  const todaySpotlight=e('section',null,'train-today-spotlight');todaySpotlight.setAttribute('aria-label','Today’s conductors');todaySpotlight.hidden=true;
  root.replaceChildren(heading,todaySpotlight,nav,controls,message,body);
  // The tutorial gets a separate renderer, sample rows and no live API or global listeners.
@@ -158,7 +162,7 @@ function mountTrains({root,call,onTabChange,practice}){
  function paint(){
   root.classList.toggle('tl-schedule',tab==='Schedule');
   onTabChange?.(tab);
-  controls.hidden=tab==='Settings'||tab==='Stats';
+  controls.hidden=tab==='Settings'||tab==='Stats'||tab==='History';
   if(controls.hidden)todaySpotlight.hidden=true;else paintToday();
   range.textContent=dateLabel(week)+' – '+dateLabel(shift(week,6));state.textContent=dirty?'Unsaved changes':data.published?'Published schedule'+(JSON.stringify(data.draft)!==JSON.stringify(data.published)?' · separate draft saved':''):savedDraft?'Draft saved · not published':'New draft';state.dataset.state=dirty?'dirty':data.published?'published':'draft';
   delete body.dataset.tour;for(const b of nav.children)b.setAttribute('aria-current',b.dataset.trainTab===tab?'page':'false');body.replaceChildren();if(!draft)return;
@@ -166,20 +170,20 @@ function mountTrains({root,call,onTabChange,practice}){
   if(tab==='Stats'){
    const panel=e('div',null,'train-history train-stats');
    body.append(panel);
-   renderTrainStats(panel,{loadManifest,data,openPlayer,e,target:cargoTarget});
-   cargoTarget=undefined;
+   renderTrainStats(panel,{loadManifest,data,openPlayer,e});
    return;
   }
   if(tab==='History'){
    body.dataset.tour='history';
-   body.append(e('h2','Train history'),e('p','Published assignments and imported records. Filter by train type, member, date or attendance.','train-help'));
-   renderHoldHistory();
-   renderTrainHistory(body,data.history||[],openPlayer,undefined,loadManifest,target=>{
-    cargoTarget=target;
-    tab='Stats';
-    paint();
-    body.scrollIntoView({block:'start'});
-   });
+   const records=(panel,manifest,onCargo)=>{
+    renderHoldHistory(panel);
+    renderTrainHistory(panel,data.history||[],openPlayer,undefined,manifest,onCargo);
+   };
+   if(practice){records(body);return;}
+   const panel=e('div',null,'train-history train-stats tr-history');
+   body.append(panel);
+   renderReview(panel,{e,button,loadManifest,openPlayer,records,initial:reviewStart});
+   reviewStart=null;
    return;
   }
   if(tab==='Rotation queue'){paintQueue();return;}if(tab==='Messages'){paintMessages();return;}if(tab==='Settings'){paintSettings();return;}
@@ -487,7 +491,7 @@ function mountTrains({root,call,onTabChange,practice}){
   for(const row of draft.rows){if(row.slot!==1||row.day<5||row.playerKey)continue;const pool=data.players.filter(p=>eligible(p,shift(week,row.day),used,(data.history||[]).filter(h=>h.date<week||h.date>shift(week,6)),data.cooldownDays??14));const {player}=awardSuggestion(pool,row.day);if(!player)continue;Object.assign(row,{playerKey:player.key,name:player.name,reason:'Leadership Rotation'});used.push(row);}
   changed();paint();announce('Eligible performance and Leadership Rotation slots filled. '+auto.notes.join(' '));
  }
- function renderHoldHistory(){
+ function renderHoldHistory(parent){
   const incidents=(data.holdOver||[]).filter(qualifiedHold);
   if(!incidents.length)return;
   const panel=e('details',null,'train-operator-rules');
@@ -499,7 +503,7 @@ function mountTrains({root,call,onTabChange,practice}){
     e('span',over.booked?protectedTurn:'Back of queue for one full rotation'));
    panel.append(row);
   }
-  body.append(panel);
+  parent.append(panel);
  }
  function paintQueue(){
   body.dataset.tour='queue';
