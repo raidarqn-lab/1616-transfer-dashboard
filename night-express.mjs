@@ -62,7 +62,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 // Reset the origin before each independent relative move.
-const glyphs={
+export const glyphs={
  "radar": "M19.07 4.93A10 10 0 0 0 6.99 3.34 M4 6h.01 M2.29 9.62A10 10 0 1 0 21.31 8.35 M16.24 7.76A6 6 0 1 0 8.23 16.67 M12 18h.01 M17.99 11.66A6 6 0 0 1 15.77 16.67 M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M0 0m13.41 10.59 5.66-5.66",
  "building-2": "M10 12h4 M10 8h4 M14 21v-3a2 2 0 0 0-4 0v3 M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2 M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16",
  "flask-conical": "M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2 M6.453 15h11.094 M8.5 2h7",
@@ -81,7 +81,7 @@ const glyphs={
  "shield": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
  "orbit": "M20.341 6.484A10 10 0 0 1 10.266 21.85 M3.659 17.516A10 10 0 0 1 13.74 2.152 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M17 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M3 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"
 };
-const gameIcons=['radar','building-2','flask-conical','star','users','flag','clipboard-check'];
+export const gameIcons=['radar','building-2','flask-conical','star','users','flag','clipboard-check'];
 // Common reasons are translated locally. Preserve unfamiliar custom copy from leadership.
 const extra={
  en:'Meteorite|Round|Canyon Storm performance|Alliance donations|Save Week VS|Alliance Standout|Weekly trains|Download PNG|No published trains yet|Try again|Last Awards train',
@@ -112,6 +112,10 @@ export function departureMap(rows){
   if(row.departureIndex!=null&&row.trainType!=='purchased')positions[row.day*2+(row.slot??1)-1]=row.departureIndex;
  }
  return positions.some((n,i)=>n!==i)?{departures:positions}:{};
+}
+export function validDepartureOrder(order){
+ return Array.isArray(order)&&order.length===14&&new Set(order).size===14&&
+  order.every(n=>Number.isInteger(n)&&n>=0&&n<14);
 }
 export function posterText(promo){
  const code=Object.hasOwn(copy,promo.language)?promo.language:'en',lang=code==='shared'?'en':code;
@@ -153,8 +157,7 @@ export function posterText(promo){
  // Localize recognition against the original row before moving it. The game
  // day in the middle column always stays on its calendar date.
  const order=promo.departures;
- if(!Array.isArray(order)||order.length!==14||new Set(order).size!==14||
-    !order.every(n=>Number.isInteger(n)&&n>=0&&n<14))return original;
+ if(!validDepartureOrder(order))return original;
  const rows=original.rows.map(row=>row.slice());
  const mixed=order.some((n,i)=>n%2!==i%2);
  order.forEach((dest,src)=>{
