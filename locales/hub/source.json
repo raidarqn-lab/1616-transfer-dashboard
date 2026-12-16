@@ -18753,5 +18753,80 @@
   ],
   "Developer Tools": [
     "alliance-hub.html"
+  ],
+  "Search title or ID": [
+    "development-desk.mjs"
+  ],
+  "All reports": [
+    "development-desk.mjs"
+  ],
+  "My work": [
+    "development-desk.mjs"
+  ],
+  "Access": [
+    "alliance-hub.html",
+    "development-desk.mjs",
+    "hub-navigation.mjs"
+  ],
+  "Board": [
+    "alliance-hub.html",
+    "development-desk.mjs",
+    "desk-planning.mjs"
+  ],
+  "Queue": [
+    "development-desk.mjs",
+    "desk-planning.mjs"
+  ],
+  "Timeline": [
+    "desk-planning.mjs"
+  ],
+  "All priorities": [
+    "development-desk.mjs"
+  ],
+  "All reviewers": [
+    "development-desk.mjs"
+  ],
+  "High": [
+    "desk-planning.mjs"
+  ],
+  "Low": [
+    "desk-planning.mjs"
+  ],
+  "Anticipated release date": [
+    "development-desk.mjs"
+  ],
+  "Private discussion": [
+    "desk-planning.mjs"
+  ],
+  "Add a private comment": [
+    "desk-planning.mjs"
+  ],
+  "Post comment": [
+    "desk-planning.mjs"
+  ],
+  "No comments yet": [
+    "desk-planning.mjs"
+  ],
+  "Could not load comments.": [
+    "desk-planning.mjs"
+  ],
+  "No reports": [
+    "development-desk.mjs",
+    "desk-planning.mjs"
+  ],
+  "Unscheduled": [
+    "desk-planning.mjs"
+  ],
+  "Add pin": [
+    "development-desk.mjs"
+  ],
+  "Choose a spot on the screenshot.": [
+    "development-desk.mjs"
+  ],
+  "Pin attached": [
+    "desk-planning.mjs"
+  ],
+  "Remove pin": [
+    "desk-planning.mjs"
   ]
 }
