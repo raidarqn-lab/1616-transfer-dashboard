@@ -5764,5 +5764,6 @@
   "Save private changes before publishing.": "احفظ التغييرات الخاصة قبل النشر.",
   "Public summary": "ملخص عام",
   "Withdraw from tracker": "إزالة من المتابعة",
-  "Remove this public summary?": "إزالة هذا الملخص العام؟"
+  "Remove this public summary?": "إزالة هذا الملخص العام؟",
+  "Developer Tools": "أدوات المطورين"
 }

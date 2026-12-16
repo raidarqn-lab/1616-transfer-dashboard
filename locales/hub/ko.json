@@ -5764,5 +5764,6 @@
   "Save private changes before publishing.": "게시 전에 비공개 변경 사항을 저장하세요.",
   "Public summary": "공개 요약",
   "Withdraw from tracker": "공개 취소",
-  "Remove this public summary?": "공개 요약을 삭제할까요?"
+  "Remove this public summary?": "공개 요약을 삭제할까요?",
+  "Developer Tools": "개발자 도구"
 }

@@ -49,7 +49,17 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
    });
    await page.goto('https://hub.test/alliance-hub.html#feedback');
    const desk=page.locator('.feedback-desk');
+   const group=page.locator('[data-hub-group="developer"]');
+   if(role==='other'){
+    await page.waitForURL('**/alliance-hub.html#home');
+    assert.equal(await group.isVisible(),false);
+    assert.equal(await desk.count(),0);
+    assert.deepEqual(actions,['access']);
+    assert.deepEqual(errors,[]);console.log('No menu, no desk and no list request for unauthorized deep link');
+    await page.close();continue;
+   }
    await desk.waitFor();
+   assert.ok(await group.evaluate(btn=>!btn.closest('.hub-nav-group').hidden));
    await page.waitForFunction(()=>document.querySelector('.fd-message')?.textContent!=='Loading…'&&document.querySelector('.feedback-desk fieldset:not(:disabled)'));
    if(role==='reviewer'){
     await desk.locator('.fd-entry').waitFor();
@@ -85,8 +95,7 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
     await pub.locator('button').nth(1).waitFor({state:'detached'});
     assert.equal(live.length,0);
    }else{
-    if(role==='owner')await desk.locator('summary').waitFor();
-    else await page.getByText('Access denied',{exact:true}).waitFor();
+    await desk.locator('summary').waitFor();
     assert.equal(await desk.locator('.fd-entry').count(),0);
     assert.equal(await desk.locator('article').count(),0);
    }

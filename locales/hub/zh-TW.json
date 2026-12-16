@@ -5755,5 +5755,6 @@
   "Save private changes before publishing.": "請先儲存內部修改再發布。",
   "Public summary": "公開摘要",
   "Withdraw from tracker": "從公開清單撤下",
-  "Remove this public summary?": "移除此公開摘要？"
+  "Remove this public summary?": "移除此公開摘要？",
+  "Developer Tools": "開發者工具"
 }

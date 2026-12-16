@@ -202,6 +202,7 @@ async function show(view,options={}){
  if(!user){location.href=signInUrl();return;}
  if(!access)return;
  if(view==='admin'&&!access.accountsManage)return;
+ if(view==='feedback'&&document.querySelector('[data-hub-view="feedback"]').hidden)view='home';
  measureList(view,request);
  const changed=activeView!==view;
  if(activeView&&changed)positions.set(activeView,window.scrollY);
@@ -437,13 +438,15 @@ async function enableSearch(open=false){
 (async()=>{try{
  // Only static files may overlap the access check. Read the current hash
  // again after authorization in case the destination has changed.
- if(user&&location.hash)preparePage(location.hash.slice(1));
+ if(user&&location.hash&&location.hash!=='#feedback')preparePage(location.hash.slice(1));
  access=await initialAccess;
  installAbsenceFlags(configureAbsences(hubCall));
  $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
- hubCall({action:'hub-content-list',kind:'development-desk',operation:'access'}).then(data=>{
+ const developerAccess=hubCall({action:'hub-content-list',kind:'development-desk',operation:'access'}).then(data=>{
   if(data?.allowed===true||data?.manager===true){
-   document.querySelector('[data-hub-view="feedback"]').hidden=false;
+   const link=document.querySelector('[data-hub-view="feedback"]');
+   link.hidden=false;
+   link.closest('.hub-nav-group').hidden=false;
    window.dispatchEvent(new Event('nova-navigation-updated'));
   }
  }).catch(()=>{});
@@ -455,6 +458,7 @@ async function enableSearch(open=false){
   }).catch(()=>{});
  // show() selects the section and sets its own loading state synchronously.
  // Slow content must not block navigation or hide a later selection on error.
+ if(location.hash==='#feedback')await developerAccess;
  const opening=show(location.hash.slice(1)||'home');
  const firstRequest=viewRequest;
  opening.catch(error=>{
