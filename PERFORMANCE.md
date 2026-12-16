@@ -10,6 +10,14 @@ Fast loading is a top priority for every Alliance Hub change, alongside correctn
 - Test initial load, returning to a tab, rapid navigation, slow/error responses and mobile layouts before release. Keep the loading regression tests passing.
 - New features should document their startup requests and avoid background work for hidden sections.
 
+## Opening the Hub
+
+The async entry module starts a fresh access check while the interface downloads. Both entry points use the same module URL so there is one check per page load. A direct link can prepare public assets in parallel. Private section reads start after authorization. Navigation becomes available while the first section finishes loading.
+
+Account editors load with Admin. Player styles load with Records. Away data loads when the first player control or dated flag needs it. Records, Coupons and Trains hint nested module dependencies only when selected. Keep their URLs aligned with the import map.
+
+Run `node tests/portal-entry-browser.cjs` with Playwright and Chrome to exercise a delayed main script, denied access, slow announcements, direct train links and returning to Admin after Records. The browser fixtures use simulated responses.
+
 ## Player Record
 
 Opening Overview or Canyon/Desert Storm starts the full record, the Storm renderer and one player's history in parallel. From other tabs, the renderer and history wait for focus, pointer entry or selection of Canyon/Desert Storm. History is held only for the open record. Overview and the full tab share in-flight reads and reuse successful results for 20 seconds. Refresh discards the prior result. Opening a member from the planner starts the records module and styles during the member lookup. No player histories are requested at hub startup or for roster rows.

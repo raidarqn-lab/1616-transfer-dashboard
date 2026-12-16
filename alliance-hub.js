@@ -1,6 +1,6 @@
 import {createReadCache} from './hub-read-cache.mjs?v=1';
 import {hubNavigation,seasonViews,setupSidebar} from './hub-navigation.mjs?v=1';
-import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor,createFirstRead,canPrepare} from './hub-feature-loader.mjs?v=5';
+import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor,createFirstRead,canPrepare} from './hub-feature-loader.mjs?v=6';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
 import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
@@ -9,10 +9,9 @@ import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=leader-avatar-1';
 import './site-tutorial.js?v=zh-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
-import {setupLeaderInvitations} from './leader-invitations.js?v=portal-theme-1';
-import {setupManualAccounts} from './manual-accounts-ui.js?v=loading-1';
 import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=hub-search-1';
-import {user,signOut} from './live-session.js?v=shared-1';
+import {user,signOut} from './live-session-state.js?v=1';
+import {initialAccess,hubCall} from './hub-entry.mjs?v=1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
 const $=id=>document.getElementById(id);
@@ -87,13 +86,24 @@ deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.s
 }));
 for(const mode of ['squads','kills'])deferSection(mode,'./player-growth.mjs?v=1',module=>module.setupPlayerGrowth({call:hubCall,mode,root:document.querySelector('[data-section="'+mode+'"]'),openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records',mode)&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}}));
 deferSection('records','./nova-bounty-review.js?v=zh-1',()=>{});
+// Admin also uses the records tools, but other views need no account editors.
+const openAdmin=createFeatureLoader(()=>Promise.all([
+ existingFeatures.get('records')(),
+ import('./manual-accounts-ui.js?v=loading-1'),
+ import('./leader-invitations.js?v=portal-theme-1'),
+ loadSectionStyles(document,'admin')
+]),([,accounts,invitations])=>{
+ invitations.setupLeaderInvitations({call:hubCall});
+ accounts.setupManualAccounts({call:hubCall});
+});
 async function ensureExisting(feature,view=feature,destination=view){
- if(existingFeatures.get(feature).ready())return true;
+ const open=view==='admin'?openAdmin:existingFeatures.get(feature);
+ if(open.ready())return true;
  const root=document.querySelector('[data-section="'+view+'"]');
  let feedback=root.querySelector(':scope > [data-section-loading]');
  if(!feedback){feedback=document.createElement('div');feedback.dataset.sectionLoading='';feedback.setAttribute('role','status');root.prepend(feedback);}
  feedback.hidden=root.hasAttribute('data-list-pending');feedback.textContent='Opening this section…';root.setAttribute('aria-busy','true');
- try{await existingFeatures.get(feature)();feedback.remove();return true;}
+ try{await open();feedback.remove();return true;}
  catch(error){if(root.hasAttribute('data-list-pending')){
    root.removeAttribute('data-list-pending');
    if(feature==='records')$('directory-status').textContent='';
@@ -130,11 +140,6 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...option
 });
 let access=null,staff=[],selectedEmail='',content=[];
 
-async function hubCall(body){
- if(!user)throw Error('Sign in to the Portal first.');
- const response=await fetch((body.action?.startsWith('hub-login-')||body.action==='hub-squad-history'||body.action?.startsWith('hub-win-win-'))?config.endpoint.replace('/nova-bounty','/nova-auth'):config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
- const data=await response.json();if(!response.ok){const error=Error(data.error||'Unable to complete the Alliance Hub request.');error.confirmed=response.status>=400&&response.status<500&&typeof data.error==='string';throw error;}return data;
-}
 function setStatus(message,error=false){const node=$('hub-admin-status');node.textContent=message;node.classList.toggle('error',error);document.querySelectorAll('.admin-dialog-status').forEach(n=>{n.textContent=message;n.classList.toggle('error',error);});}
 function signInUrl(){return './sign-in.html?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);}
 function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-in';box.innerHTML='<h1>Welcome to the Alliance Hub</h1><p>Sign in with your leadership username and password, or Google account.</p><a class="hub-sign-in-button">Sign in to Alliance Hub →</a><small>You’ll return to this page after signing in.</small>';box.querySelector('a').href=signInUrl();$('hub-identity').textContent='Not signed in';$('hub-role-name').textContent='Sign-in required';$('hub-sidebar').querySelector('nav').hidden=true;}
@@ -184,7 +189,8 @@ async function show(view,options={}){
  if(view==='season-data')view=seasonViews[0];
  if(view==='bounties'||view==='score-review')view='vs';
  if(!user){location.href=signInUrl();return;}
- if(view==='admin'&&!access?.accountsManage){if(!user)location.href='./sign-in.html';return;}
+ if(!access)return;
+ if(view==='admin'&&!access.accountsManage)return;
  measureList(view,request);
  const changed=activeView!==view;
  if(activeView&&changed)positions.set(activeView,window.scrollY);
@@ -201,8 +207,9 @@ async function show(view,options={}){
  if(changed&&options.fromSidebar&&!options.guide)restorePosition(view,request);
  history.replaceState(null,'','#'+(shared||view));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
  const feature=featureFor(view);
- const loader=existingFeatures.get(feature)||lazyFeatures.get(feature);
+ const loader=view==='admin'?openAdmin:existingFeatures.get(feature)||lazyFeatures.get(feature);
  const cold=loader&&!loader.ready();
+ if(cold)preparePage(view,{dependenciesOnly:true});
  // Keep the real heading in place through both the module and data requests.
  const directory=$('directory-title').closest('[data-section]');
  if(view==='roster'&&!$('directory-results').querySelector('.member-list-table')){
@@ -414,16 +421,27 @@ async function enableSearch(open=false){
   trigger.onclick=()=>enableSearch(true);
  }
 }
-(async()=>{try{access=await hubCall({action:'hub-access'});const absences=configureAbsences(hubCall);installAbsenceFlags(absences);absences.load().catch(()=>{});$('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
+(async()=>{try{
+ // Only static files may overlap the access check. Read the current hash
+ // again after authorization in case the destination has changed.
+ if(user&&location.hash)preparePage(location.hash.slice(1));
+ access=await initialAccess;
+ installAbsenceFlags(configureAbsences(hubCall));
+ $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
  // Only check visibility here. The ledger is loaded on demand and independently authorized.
  hubCall({action:'player-search',operation:'avr-history',leadership:true,accessOnly:true})
   .then(data=>{
    for(const link of privateLinks)link.hidden=data?.allowed!==true;
    if(data?.allowed===true)window.dispatchEvent(new Event('nova-navigation-updated'));
   }).catch(()=>{});
+ // show() selects the section and sets its own loading state synchronously.
+ // Slow content must not block navigation or hide a later selection on error.
  const opening=show(location.hash.slice(1)||'home');
+ const firstRequest=viewRequest;
+ opening.catch(error=>{
+  if(viewRequest===firstRequest)$('hub-access-status').textContent=error.message;
+ });
  void enableSearch();
- await Promise.race([opening,new Promise(resolve=>setTimeout(resolve,2200))]);
  }catch(error){
   $('hub-access-status').textContent=error.message;
   sections.forEach(section=>section.hidden=true);
@@ -508,13 +526,8 @@ function refineAdminWorkflows(){
  const leaderDanger=document.createElement('div');leaderDanger.className='admin-danger-zone';leaderDanger.append($('hub-revoke'));$('hub-account-panel').append(leaderDanger);
 }
 refineAdminWorkflows();
-setupLeaderInvitations({call:hubCall});
 setupMemberHandoff({call:hubCall});
 
 setupEventSchedule({reload:loadContent,edit:fillContent,save:hubCall,name:()=>access?.displayName||'Leadership'});
-
-setupManualAccounts({call:hubCall});
-
-
 
 async function uploadAnnouncementImage(file){if(!user)throw Error('Sign in to the Portal before uploading an image.');const form=new FormData();form.set('action','hub-announcement-image');form.set('file',file);const response=await fetch(config.endpoint,{method:'POST',headers:{apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:form,signal:AbortSignal.timeout(60000)});const result=await response.json();if(!response.ok)throw Error(result.error||'Image upload failed. Your announcement has not been saved.');return result;}

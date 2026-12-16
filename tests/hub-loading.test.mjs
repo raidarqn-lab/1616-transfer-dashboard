@@ -60,13 +60,13 @@ import {portalInventory} from '../deployment/portal-performance-audit.mjs';
 test('all hub features resolve shared dependencies once and keep feature styles off startup',async()=>{
  const inventory=await portalInventory();
  assert.deepEqual(inventory.duplicates,[], 'Use the hub import map to canonicalize shared dependency URLs.');
- assert.ok(inventory.initialStyleBytes<400000, `Initial CSS grew to ${inventory.initialStyleBytes} source bytes.`);
+ assert.ok(inventory.initialStyleBytes<360000, `Initial CSS grew to ${inventory.initialStyleBytes} source bytes.`);
  assert.ok(inventory.deferredStyles>=13);
 });
 test('shared startup stays within its local module budget',async()=>{
  const inventory=await startupInventory();
- assert.ok(inventory.modules<=35,`Startup now requires ${inventory.modules} modules; defer unrelated features.`);
- assert.ok(inventory.bytes<=210000,`Startup now requires ${inventory.bytes} uncompressed bytes; review new eager dependencies.`);
+ assert.ok(inventory.modules<=28,`Startup now requires ${inventory.modules} modules; defer unrelated features.`);
+ assert.ok(inventory.bytes<=180000,`Startup now requires ${inventory.bytes} uncompressed bytes; review new eager dependencies.`);
 });
 
 test('one batch response serves a 100-member roster; old paginated servers still work',async()=>{
