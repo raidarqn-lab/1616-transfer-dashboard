@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 164" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="g"><stop stop-color="#754219"/><stop offset=".1" stop-color="#ffc250"/><stop offset=".22" stop-color="#ffe991"/><stop offset=".52" stop-color="#eda831"/><stop offset=".78" stop-color="#ce7b17"/><stop offset=".93" stop-color="#ffbd3d"/><stop offset="1" stop-color="#713913"/></linearGradient>
+  <linearGradient id="s" x2="0" y2="1"><stop stop-color="#fff3b1"/><stop offset=".08" stop-color="#e2a749"/><stop offset=".5" stop-color="#9a511b"/><stop offset=".85" stop-color="#653417"/><stop offset="1" stop-color="#b36c24"/></linearGradient>
+  <pattern id="vents" width="28" height="4" patternUnits="userSpaceOnUse"><rect width="28" height="4" fill="#b56c1c"/><path stroke="#ffdc73" d="M0 3.5h28"/></pattern>
+  <g id="hatch"><rect x="28" y="24" width="28" height="40" rx="5" fill="url(#s)"/><rect x="31" y="27" width="22" height="33" rx="3" fill="url(#vents)"/><path fill="none" stroke="#ffec9d" d="M30 25h23"/></g>
+ </defs>
+ <path fill="#352730" d="M34 0h16v164H34zM8 17h68v130H8z"/>
+ <path stroke="#55505a" stroke-width="8" stroke-dasharray="12 3" d="M9 17v132m66-132v132"/>
+ <g stroke="#784321" stroke-width="1.5">
+  <rect x="14" y="3" width="56" height="158" rx="8" fill="url(#s)"/>
+  <rect x="10" y="8" width="64" height="148" rx="9" fill="url(#g)"/>
+  <rect x="17" y="14" width="50" height="136" rx="5" fill="url(#g)" stroke="#c78721"/>
+  <path d="M12 13h60m-60 137h60M11 73h62v6H11z" fill="url(#s)"/>
+  <use href="#hatch"/><use href="#hatch" y="69"/>
+  <path stroke="#fff19b" fill="none" d="M15 18v50m0 15v61M20 10h43M13 74h57"/>
+  <path stroke="#94501b" stroke-width="3" stroke-dasharray="4 15" d="M12 24v115m60-115v115"/>
+ </g>
+</svg>

@@ -1,3 +1,4 @@
+import {platform,rewardTile} from './train-platform.mjs?v=1';
 // The completed report has six stacks per car. Preserve duplicates in both
 // visual views. Only the totals table combines stacks, and only by item ID.
 export const items = {
@@ -63,7 +64,7 @@ export function summarizeCargo(trips,player) {
     if (t.cargo.robberies) counts.robbed++;
     if (t.cargo.paid) counts.paid++;
     t.cargo.cars.forEach((slots,i)=>{
-      if (place && place.car!==i) return;
+      if (place && !(place.role==='vip' ? t.cargo.vipCars?.includes(i) : place.car===i)) return;
       counts.cars++;
       if (slots.some(s=>s[2])) counts.losses++;
       for (const [id,n,lost,kept] of slots) {
@@ -116,8 +117,11 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     filter();
   },'th-reset');
   filters.append(field('Player',player),field('Role',role),field('Train',fare),field('Outcome',outcome),clear);
-  let mode=target?.mode || 'totals', car=0, selected=[], start='', end='';
-  for (const [key,title] of [['totals','Reward totals'],['breakdown','Breakdown'],['inside','In carriage']]) {
+  const params=new URLSearchParams(location.search);
+  const initial=params.get('trainView');
+  if(!target&&params.get('outcome')==='robbed')outcome.value='robbed';
+  let mode=target?.mode || (['pocket','overhead','heist'].includes(initial)?initial:'pocket'), car=0, selected=[], start='', end='';
+  for (const [key,title] of [['totals','Reward totals'],['pocket','Pocket manifest'],['overhead','Overhead'],['heist','MD Heist'],['breakdown','Breakdown'],['inside','In carriage']]) {
     const b=button(title,()=>{mode=key;draw();});
     b.dataset.view=key;
     tabs.append(b);
@@ -155,10 +159,10 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     draw();
   }
   function icon(id) {
+    if (typeof id==='number') return rewardTile(e,id);
     const art=e('span',null,'tc-art');
     art.dataset.item=id;
     art.setAttribute('aria-hidden','true');
-    if (!items[id] && typeof id==='number') art.textContent='?';
     return art;
   }
   function itemName(id) {
@@ -206,7 +210,7 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     if (stats.length>10) content.append(e('p','Assignments use only the date range.','th-ride-note'));
     content.append(e('h3','Train rewards'),statGrid([['Reward types',rows.length],
       ['Types retained',rows.filter(row=>row[3]).length],['Types robbed',rows.filter(row=>row[2]).length]]),
-      e('p',uid?'Only occupied cars count. VIP has no separate carriage. Totals describe carriage contents.':
+      e('p',uid?'Includes recorded VIP carriages. Totals describe carriage contents.':
         'Carriage totals across recorded trains. Individual payouts are separate.','th-ride-note'));
     if (!rows.length) return;
     const table=e('table',null,'tc-table'), head=table.createTHead().insertRow();
@@ -240,6 +244,12 @@ export function cargoReport(root,{trips,e,button,choice,field,openPlayer,assignm
     const t=selected[train.selectedIndex];
     newer.disabled=train.selectedIndex===0;
     older.disabled=train.selectedIndex===selected.length-1;
+    const view=platform(t,{e,button,link,label,carName,people,initial:car,select:i=>{car=i;},player:player.value});
+    if (['pocket','overhead','heist'].includes(mode)) {
+      content.append(view.draw(mode));
+      return;
+    }
+    if(t.cargo.robberies)content.append(view.banner());
     const inside=mode==='inside', cars=t.cargo.cars;
     const crew=e('div',null,'tc-crew');
     for (const [title,p] of [['Conductor',people(t)[0]],['VIP',t.vipUid && people(t)[1]]]) {

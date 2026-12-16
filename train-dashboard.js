@@ -1,4 +1,4 @@
-import {renderTrainStats} from './train-stats.mjs?v=cargo-1';
+import {renderTrainStats} from './train-stats.mjs?v=platform-2';
 import {conductorKey,setGift,editGift} from './train-gifts.mjs?v=1';
 import {editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=gifts-1';
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=swaps-1';

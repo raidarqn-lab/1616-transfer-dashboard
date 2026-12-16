@@ -3,7 +3,7 @@
 Supply --recipient with the mailbox UID. Default output is a count only.
 --sql writes private import SQL to a new local file. Keep it outside the repo.
 The manifest fingerprint links a report to an existing trip without exporting
-the mail body, player names, recipient, or rider IDs.
+the mail body, recipient, or rider IDs. Only successful robbers are named.
 """
 import argparse
 from collections import Counter
@@ -26,7 +26,24 @@ def stack(g):
     return item, count
 
 
-def decode(t):
+def robbery_history(history, cargo, count):
+    """Only attach confirmed hauls, never infer the robber from a battle flag."""
+    if not count:
+        return []
+    raids = []
+    for h in history or []:
+        haul = [list(stack(g)) for g in h.get('plunderReward', [])]
+        if not haul:
+            continue
+        raids.append(dict(name=h.get('name') or '', abbr=h.get('abbr') or '',
+                          server=int(h.get('serverId') or 0), loot=haul))
+    losses = Counter((s[0], s[2]) for c in cargo for s in c if s[2])
+    if len(raids) != count or Counter(tuple(x) for r in raids for x in r['loot']) != losses:
+        return []
+    return raids
+
+
+def decode(t, history=None):
     march = t['marchInfo']
     require(march['isEnd'] is True and t['buyFlag'] in (0, 1), 'Unknown train status')
     cars = sorted(march['carriageList'], key=lambda c: c['carriageId'])
@@ -58,19 +75,25 @@ def decode(t):
     raids = march['robTimes']
     require(type(raids) is int and raids >= 0 and
             bool(raids) == any(s[2] for c in cargo for s in c), 'Check robbery count')
+    picks = t.get('vipInfo', {}).get('vipReward')
+    if picks is not None:
+        require(vip and len(picks) == 2 and len(set(picks)) == 2 and
+                all(i in (1, 2, 3, 4) for i in picks), 'Unknown VIP carriage selection')
     identity = '|'.join([str(t['uuid']), str(t['sendTime']), owner, vip, ','.join(sorted(seats))])
     return dict(id=str(t['uuid']), manifest=hashlib.sha256(identity.encode()).hexdigest(),
-                paid=bool(t['buyFlag']), robberies=raids, cars=cargo)
+                paid=bool(t['buyFlag']), robberies=raids, cars=cargo, vipCars=picks,
+                raids=robbery_history(history, cargo, raids))
 
 
 def reports(db, recipient):
     result = {}
     for (body,) in db.execute('select contents from MailData where mailId=60306 and toUser=?',
                               (recipient,)):
-        t = json.loads(body)['obj']['trainObj']
+        obj = json.loads(body)['obj']
+        t = obj['trainObj']
         if t['serverId'] != 1616 or t['abbr'] != 'NvSP' or not t['marchInfo']['isEnd']:
             continue
-        record = decode(t)
+        record = decode(t, obj.get('history'))
         require(result.setdefault(record['id'], record) == record, 'Conflicting train reports')
     return list(result.values())
 

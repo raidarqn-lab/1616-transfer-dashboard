@@ -53,3 +53,16 @@ html[data-hub-theme] {
  --portal-art-general:#207d79;--portal-art-events:#ab5034;--portal-art-trains:#245e81;
  --portal-art-rewards:#70426e;--portal-art-reminders:#715337;
 }
+
+/* Printed train artwork uses the game's rarity colours in both schemes. */
+html[data-hub-theme] {
+ --portal-cargo-gold:linear-gradient(156deg,#df8749,#fbc66b);
+ --portal-cargo-purple:linear-gradient(156deg,#8539bb,#d574f5);
+ --portal-cargo-blue:linear-gradient(156deg,#2f73b1,#72c8e5);
+ --portal-cargo-green:linear-gradient(156deg,#268967,#5abc8a);
+ --portal-cargo-print:#fff;--portal-cargo-shadow:#231528;--portal-cargo-loss:#aa2135;
+ --portal-sleepers:repeating-linear-gradient(#987256 0 7px,#664733 7px 10px,#40312b 10px 14px);
+ --portal-tracks:repeating-linear-gradient(90deg,#634237 0 7px,#46332a 7px 10px,transparent 10px 15px);
+ --portal-track-bed:linear-gradient(#64864c,#94b16c 20%,#998762 21% 85%,#799854 86%,#94b66b);
+ --portal-rail-steel:#b8ae97;
+}

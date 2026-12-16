@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 164" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="metal"><stop stop-color="#5f3319"/><stop offset=".1" stop-color="#e2a034"/><stop offset=".27" stop-color="#fff3aa"/><stop offset=".43" stop-color="#f3bb3d"/><stop offset=".78" stop-color="#ba640f"/><stop offset=".94" stop-color="#ffcf57"/><stop offset="1" stop-color="#572b11"/></linearGradient>
+  <linearGradient id="glass" x2=".2" y2=".9"><stop stop-color="#8fdcee"/><stop offset=".4" stop-color="#446e90"/><stop offset="1" stop-color="#203145"/></linearGradient>
+ </defs>
+ <path fill="#302d32" d="M34 24h16v140H34zM5 43h74v98H5z"/>
+ <path stroke="#696369" stroke-width="7" stroke-dasharray="12 4" d="M8 40v100m68-100v100"/>
+ <g stroke="#673a14" stroke-width="2" fill="url(#metal)">
+  <path d="M11 51Q20 10 42 2q22 8 31 49v85H11Z"/>
+  <path d="M20 40Q27 12 42 10q15 2 22 30v73H20Z"/>
+  <path fill="#ff9541" d="M32 23 42 10l10 13-10-2z"/><circle cx="42" cy="28" r="6" fill="#fffbbe"/>
+  <rect x="16" y="41" width="52" height="62" rx="20"/>
+  <path d="M14 54h56v6H14zm0 28h56v6H14z"/>
+  <circle cx="42" cy="67" r="15"/><circle cx="42" cy="67" r="10" fill="#433033"/>
+  <circle cx="42" cy="67" r="6" fill="#211c24"/>
+  <rect x="9" y="97" width="66" height="61" rx="6"/>
+  <path fill="url(#glass)" d="m16 109 22-5v17H16zm52 0-22-5v17h22z"/>
+  <rect x="14" y="125" width="56" height="27" rx="4"/>
+  <path stroke="#fff3a6" fill="none" d="M16 128h50M27 33l8-14"/>
+  <path fill="#50383a" d="M13 153h58v5H13z"/>
+ </g>
+</svg>

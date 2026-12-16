@@ -1,4 +1,4 @@
-import {cargoReport} from './train-cargo.mjs?v=1';
+import {cargoReport} from './train-cargo.mjs?v=platform-2';
 import {departureDay} from './train-departures.mjs?v=gifts-1';
 
 const iso = date => date.toISOString().slice(0,10);
