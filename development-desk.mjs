@@ -1,4 +1,5 @@
-import {priorities,tabs,drawPlan,issueCard,assignments,discussion} from './desk-planning.mjs?v=1';
+import {relationships,translationBox} from './desk-reports.mjs?v=1';
+import {priorities,tabs,drawPlan,drawList,issueCard,assignments,discussion} from './desk-planning.mjs?v=2';
 import {user} from './live-session-state.js?v=1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 const areas={transfer:'Transfer Application',passport:'Player Passport',hub:'Alliance Hub',frontier:'Frontier Desk',art:'Season 5 Artwork',other:'Other'};
@@ -38,6 +39,7 @@ export function createDesk(root,call){
  const workspace=node('div',null,'fd-workspace'),plan=node('div');
  const next=button('Next',()=>move(1)),prev=button('Previous',()=>move(-1)),count=literal('span','');
  const pages=node('div',null,'fd-row'),bar=node('div',null,'fd-row fd-toolbar');
+ const listPrefs={key:'priority',dir:1,grouped:true,closed:new Set()};
  const modes=tabs(name=>{
   if(!canLeave())return;
   view=name;page=0;focus=selected=null;load();
@@ -45,7 +47,7 @@ export function createDesk(root,call){
  let scope='all',term='';
  const quick=node('div',null,'fd-quick'),search=node('input');
  search.type='search';search.maxLength=100;search.placeholder='Search title or ID';search.setAttribute('aria-label','Search title or ID');
- const scopeButtons=Object.entries({all:'All reports',mine:'My work',none:'Unassigned',overdue:'Overdue'}).map(([key,title])=>{
+ const scopeButtons=Object.entries({all:'All reports',mine:'My work',none:'Unassigned',grouped:'Grouped reports',overdue:'Overdue'}).map(([key,title])=>{
   const b=button('',()=>{
    if(canLeave()){scope=key;page=0;selected=null;load()}
   });
@@ -129,7 +131,10 @@ export function createDesk(root,call){
    body.hidden=false;workspace.hidden=planning;plan.hidden=!planning;
    pages.hidden=planning||!!focus||data.total<=25;
    if(planning){
-    drawPlan(plan,view,data,states,areas,report=>{focus=selected=report.id;load()},(report,status)=>{
+    const open=report=>{focus=selected=report.id;load()};
+    if(view==='List'){
+     drawList(plan,data,states,areas,listPrefs,open,saveRow,value=>{dirty=value});
+    }else drawPlan(plan,view,data,states,areas,open,(report,status)=>{
      if(!writing)write('move',{id:report.id,revision:report.revision,status});
     });
     showCovers();
@@ -144,19 +149,65 @@ export function createDesk(root,call){
   }catch{if(ticket===generation){clear();say('Could not load reports. Try again.')}}
   finally{if(ticket===generation)controls.disabled=false}
  }
+ async function saveRow(report,fields){
+  if(writing)return;
+  const ticket=generation;
+  writing=true;controls.disabled=true;say('Saving…');
+  try{
+   // The plan intentionally omits private notes. Read this row before saving
+   // and reject any intervening edit, including one made during the save.
+   const result=await request('list',{id:report.id});
+   if(ticket!==generation)return;
+   if(result?.allowed!==true)return denied();
+   const current=result.reports.find(r=>r.id===report.id);
+   if(!current||current.revision!==report.revision){
+    say('This record changed. Refresh before saving.');
+    msg.scrollIntoView({block:'nearest'});return;
+   }
+   const {id,revision,notes,assignee,support}=current;
+   if(typeof notes!=='string'||!Array.isArray(support)||assignee===undefined)throw Error();
+   writing=false;
+   await write('save',{id,revision,notes,assignee,support,...fields});
+  }catch{
+   if(ticket===generation){say('Could not load reports. Try again.');msg.scrollIntoView({block:'nearest'})}
+  }finally{
+   if(ticket===generation){writing=false;controls.disabled=false}
+  }
+ }
  async function write(operation,args){
   if(writing)return;
   if(commentDirty()&&!confirm('Discard unsaved changes?'))return;
   const ticket=generation;
+  const listScroll=plan.querySelector('.fd-grid-scroll');
+  const scrollPosition=listScroll&&{left:listScroll.scrollLeft,top:listScroll.scrollTop};
   writing=true;controls.disabled=true;say('Saving…');
   try{
    const result=await request(operation,args,true);
    if(ticket!==generation)return;
    if(result?.allowed===false){clear();say('Access denied');return}
    if(result?.conflict){say('This record changed. Refresh before saving.');return}
+   if(result?.published){say('Withdraw the public summary before grouping this report.');return}
+   if(result?.nested){say('Choose a main report without a parent. Unlink any child reports first.');return}
+   if(result?.invalid&&operation==='link'){say('Choose a different report.');return}
    if(result?.invalid){say('Check the fields and reviewer account.');return}
    if(result?.saved!==true)throw Error();
+   if(operation==='delete'){
+    focus=selected=null;
+    cleanupImages();
+   }
+   if(listScroll)listPrefs.closed.delete(args.status);
    await load('Saved');
+   if(listScroll&&ticket+1===generation){
+    const grid=plan.querySelector('.fd-grid-scroll');
+    grid?.scrollTo(scrollPosition);
+    const row=grid?.querySelector('[data-report="'+args.id+'"]');
+    if(row){
+     row.classList.add('fd-arrived');
+     row.querySelector('.fd-open').focus({preventScroll:true});
+     if(row.getBoundingClientRect().bottom>grid.getBoundingClientRect().bottom||
+        row.getBoundingClientRect().top<grid.getBoundingClientRect().top+48)row.scrollIntoView({block:'center',inline:'nearest'});
+    }
+   }
    if(operation==='move'&&ticket+1===generation){
     const card=plan.querySelector('[data-report="'+args.id+'"]');
     if(card){card.classList.add('fd-arrived');card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'})}
@@ -164,8 +215,16 @@ export function createDesk(root,call){
   }catch{if(ticket===generation)say('Save unconfirmed. Refresh to check.')}
   finally{
    if(ticket===generation){controls.disabled=false;writing=false}
-   if(msg.textContent&&(operation!=='move'||msg.textContent!=='Saved'))msg.scrollIntoView({block:'nearest'});
+   if(msg.textContent&&(!(listScroll||operation==='move')||msg.textContent!=='Saved'))msg.scrollIntoView({block:'nearest'});
   }
+ }
+ async function cleanupImages(){
+  try{
+   await fetch(config.endpoint.replace('/nova-bounty','/feedback-discord/cleanup'),{
+    method:'POST',headers:{apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},
+    redirect:'error',cache:'no-store',keepalive:true,signal:AbortSignal.timeout(25000)
+   });
+  }catch{/* The removal queue is retried by the next signed intake. */}
  }
  function showQueue(){
   releaseImages();releaseImages=()=>{};
@@ -303,6 +362,7 @@ export function createDesk(root,call){
   for(const [key,label] of [['context','Additional context'],['device','Device and browser'],['author','Discord ID']]){
    if(report[key])info.append(node('small',label),literal('p',report[key]));
   }
+  info.append(translationBox(()=>[report.title,report.details,report.context,report.device].filter(Boolean).join('\n\n')));
   if(report.username||report.displayName){
    const handle=report.username?'@'+report.username:'';
    info.append(node('small','Discord username'),literal('p',[report.displayName,handle].filter(Boolean).join(' · ')));
@@ -325,7 +385,7 @@ export function createDesk(root,call){
    write('save',{id,revision,status:status.value,...team.values(),priority:priority.value,target:target.value,notes:notes.value});
   },'fd-primary');
   settings.append(node('h3','Private review'),row,team.wrap,field('Private notes',notes),save);
-  const pub=node('article');
+  const pub=node('article',null,'fd-public');
   pub.append(node('h3','Public tracker'));
   if(report.published)pub.append(node('small','Published'),node('span',states[report.published.status]),literal('p',report.published.summary));
   const preview=node('div',null,'fd-preview'),previewText=literal('p','');
@@ -345,7 +405,14 @@ export function createDesk(root,call){
   if(report.published)pub.append(button('Withdraw from tracker',()=>{
    if(canLeave()&&confirm('Remove this public summary?'))write('withdraw',{id,revision});
   }));
-  sync();detail.append(info,settings,comments.root,pub);
+  const links=relationships({report,manager:data.manager===true,request,canLeave,denied,write,
+   open:next=>{focus=selected=next;load()}});
+  settings.append(translationBox(()=>notes.value));
+  if(report.published)pub.append(translationBox(()=>report.published.summary));
+  if(report.links?.some(l=>!l.incoming&&l.relation!=='related')){
+   pub.replaceChildren(node('h3','Public tracker'),node('p','Publish updates on the main report.'));
+  }
+  sync();detail.append(info,settings,comments.root,links,pub);
  }
  return {open:()=>load(),close};
 }

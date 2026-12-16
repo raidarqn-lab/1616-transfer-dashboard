@@ -1,5 +1,6 @@
 /* The portal's only palette. Component files consume these semantic tokens. */
 html[data-hub-theme="light"] {
+ --portal-desk-orange:#ef721e;--portal-desk-review-ink:#8a3509;--portal-desk-review-base:#fff0e3;
  --portal-desk-teal:#108a91;--portal-desk-violet:#8657bf;--portal-desk-gold:#e9a62b;--portal-desk-green:#299865;--portal-desk-red:#d94955;
  --portal-comet:#2485f5;--portal-comet-core:#ffffff;
  --portal-select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4.5 6.25 3.5 3.5 3.5-3.5' stroke='%2307565b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -10,6 +11,7 @@ html[data-hub-theme="light"] {
  --portal-success:#28593f;--portal-success-surface:#e4efe2;--portal-warning:#765215;--portal-warning-surface:#f7ecd0;--portal-danger:#962e3c;--portal-danger-surface:#fae6e7;--portal-purple:#683e8d;
 }
 html[data-hub-theme="dark"] {
+ --portal-desk-orange:#ff903c;--portal-desk-review-ink:#ffcc9b;--portal-desk-review-base:#38241f;
  --portal-desk-teal:#39d4ed;--portal-desk-violet:#b99dff;--portal-desk-gold:#ffc255;--portal-desk-green:#53d7a0;--portal-desk-red:#ff7d8a;
  --portal-comet:#52b6ff;--portal-comet-core:#ffffff;
  --portal-select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4.5 6.25 3.5 3.5 3.5-3.5' stroke='%233ed6f2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");

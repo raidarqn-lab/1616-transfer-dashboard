@@ -18828,5 +18828,89 @@
   ],
   "Remove pin": [
     "desk-planning.mjs"
+  ],
+  "List": [
+    "desk-planning.mjs"
+  ],
+  "Report": [
+    "desk-planning.mjs"
+  ],
+  "Comments": [
+    "desk-planning.mjs"
+  ],
+  "Release date": [
+    "desk-planning.mjs"
+  ],
+  "Group by status": [
+    "desk-planning.mjs"
+  ],
+  "Same issue as": [
+    "desk-reports.mjs"
+  ],
+  "Add-on to": [
+    "desk-reports.mjs"
+  ],
+  "Related to": [
+    "desk-reports.mjs"
+  ],
+  "Add-on": [
+    "desk-reports.mjs"
+  ],
+  "Linked reports": [
+    "desk-reports.mjs"
+  ],
+  "Unlink": [
+    "desk-reports.mjs"
+  ],
+  "Remove this link? Both reports will be kept.": [
+    "desk-reports.mjs"
+  ],
+  "Link reports": [
+    "desk-reports.mjs"
+  ],
+  "Both reports stay on the board.": [
+    "desk-reports.mjs"
+  ],
+  "This report will move under the selected report. You can unlink it later.": [
+    "desk-reports.mjs"
+  ],
+  "Relationship": [
+    "desk-reports.mjs"
+  ],
+  "Delete report": [
+    "desk-reports.mjs"
+  ],
+  "Permanently delete this report, its comments, images and public summary? Linked reports will be kept. Type the report ID to confirm.": [
+    "desk-reports.mjs"
+  ],
+  "Report ID does not match.": [
+    "desk-reports.mjs"
+  ],
+  "Auto": [
+    "desk-reports.mjs"
+  ],
+  "Translate": [
+    "desk-reports.mjs"
+  ],
+  "On-device translation unavailable. Choose the source language or try a supported browser.": [
+    "desk-reports.mjs"
+  ],
+  "To": [
+    "desk-reports.mjs"
+  ],
+  "Grouped reports": [
+    "development-desk.mjs"
+  ],
+  "Withdraw the public summary before grouping this report.": [
+    "development-desk.mjs"
+  ],
+  "Choose a main report without a parent. Unlink any child reports first.": [
+    "development-desk.mjs"
+  ],
+  "Choose a different report.": [
+    "development-desk.mjs"
+  ],
+  "Publish updates on the main report.": [
+    "development-desk.mjs"
   ]
 }
