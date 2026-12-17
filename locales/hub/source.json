@@ -19174,5 +19174,71 @@
   ],
   "A Discord update is in progress. Try again shortly.": [
     "discord-admin.mjs"
+  ],
+  "Approved links only": [
+    "discord-admin.mjs"
+  ],
+  "Roles sync every minute for approved links to current alliance members.": [
+    "discord-admin.mjs"
+  ],
+  "Nicknames stay the same until you choose Rename in Discord.": [
+    "discord-admin.mjs"
+  ],
+  "Role sync": [
+    "discord-admin.mjs"
+  ],
+  "Nickname sync": [
+    "discord-admin.mjs"
+  ],
+  "Automatic role rules": [
+    "discord-admin.mjs"
+  ],
+  "Add role": [
+    "discord-admin.mjs"
+  ],
+  "Remove role": [
+    "discord-admin.mjs"
+  ],
+  "Choose one role to add or remove. No player link is required.": [
+    "discord-admin.mjs"
+  ],
+  "Browse all contacts": [
+    "discord-admin.mjs"
+  ],
+  "All Hub contacts": [
+    "discord-admin.mjs"
+  ],
+  "Current rosters": [
+    "discord-admin.mjs"
+  ],
+  "Searching all contacts…": [
+    "discord-admin.mjs"
+  ],
+  "At or above the bot": [
+    "discord-admin.mjs"
+  ],
+  "Managed by Discord": [
+    "discord-admin.mjs"
+  ],
+  "Elevated permissions": [
+    "discord-admin.mjs"
+  ],
+  "I reviewed the permissions and the selected member.": [
+    "discord-admin.mjs"
+  ],
+  "This role includes moderation or server management permissions.": [
+    "discord-admin.mjs"
+  ],
+  "Approving this link will update the server nickname automatically.": [
+    "discord-admin.mjs"
+  ],
+  "Player linked. Discord nickname verified.": [
+    "discord-admin.mjs"
+  ],
+  "No alliance access will be granted.": [
+    "discord-admin.mjs"
+  ],
+  "Name, former name, ID, server or alliance": [
+    "discord-admin.mjs"
   ]
 }

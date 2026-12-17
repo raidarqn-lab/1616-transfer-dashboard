@@ -28,7 +28,9 @@ Deno.serve(async req=>{
   if(!token||!snowflake(channel)||typeof ticket!=='string'||!/^[-a-f0-9]{36}$/.test(ticket))return stop(403);
   const job=input.cleanup?await rpc('take',{cleanup:ticket}):await rpc('start',{ticket});
   if(!job.ok)return stop(403);
-  const deps={api,rpc,app,channel,ids:JSON.parse(env('FAMILY_ROLE_IDS')||'{}'),writable:env('FAMILY_WRITES')==='enabled'};
+  const mode=env('FAMILY_WRITES');
+  const deps={api,rpc,app,channel,ids:JSON.parse(env('FAMILY_ROLE_IDS')||'{}'),writable:mode==='enabled',
+   approvedCapable:mode===''||mode==='enabled'};
   if(input.cleanup){
    await cleanup(deps,job,env('FAMILY_WRITES')!=='disabled');
    return stop(204);

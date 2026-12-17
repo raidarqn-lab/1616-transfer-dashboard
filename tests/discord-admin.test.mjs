@@ -132,10 +132,104 @@ test('new welcome only, pinned role IDs, no writes in preview or on unsafe role 
  const rpc=async op=>op==='scan'?{ok:true,settings,accounts:[account],players:[player]}:{ok:true};
  const deps={api,rpc,ids,app,channel,writable:true};
  await scan({...deps,writable:false});assert.equal(writes.length,0);
- await scan(deps);assert.deepEqual(writes.map(x=>x[1]),['PUT','PUT','PUT','PUT','PATCH']);
+ await scan(deps);assert.deepEqual(writes.map(x=>x[1]),['PATCH','PUT','PUT','PUT','PUT']);
  writes.length=0;catalog[0].permissions='8';await scan(deps);assert.equal(writes.length,0);
  account.state='unmatched';account.newcomer=false;await scan(deps);assert.equal(writes.length,0);
  account.newcomer=true;await scan(deps);assert.equal(writes.length,1);assert.deepEqual(writes[0][2].allowed_mentions.users,[id]);
+});
+test('approved-only mode requires a current link and never welcomes, promotes or changes a guest or unrelated role',async()=>{
+ const ids=Object.fromEntries(roles.map((name,i)=>[name,'15000000000000000'+i]));
+ const catalog=roles.map(name=>({name,id:ids[name],position:2,permissions:'0'}));
+ catalog.push({name:'Bots',id:app,permissions:'0',position:10});
+ const member={...event.member,roles:[ids.Guest]},a={...person,id,joined_at:member.joined_at,roles:['Guest'],newcomer:true};
+ const p={...player,rank:'R3'},writes=[],claims=[];
+ const api=async(path,method)=>{
+  if(method){writes.push([method,path]);return}
+  if(path.endsWith('/roles'))return catalog;
+  if(path.endsWith('/'+app))return {user:{id:app,bot:true},roles:[app]};
+  if(path.endsWith('/'+id))return member;
+  if(path.includes('?'))return [member];
+  return {id:guild};
+ };
+ const cfg={...settings,nicknames:false};
+ const rpc=async(op,value)=>{
+  if(op==='scan')return {ok:true,settings:cfg,approvedOnly:true,accounts:[a],players:[p]};
+  if(op==='claim')claims.push(value);
+  return {ok:true};
+ };
+ const run=(approvedCapable=true)=>scan({api,rpc,ids,app,channel,approvedCapable});
+ for(const state of ['unmatched','pending','declined','guest','left']){
+  Object.assign(a,{state,manual:{Member:'grant'},player_key:null});await run();
+ }
+ Object.assign(a,{state:'approved',manual:{}});await run();
+ a.player_key='p';a.protected=true;await run();a.protected=false;
+ p.departed=true;await run();p.departed=false;
+ p.server='1620';await run();p.server='1616';
+ p.rank='R5';await run();p.rank='R3';
+ cfg.sync=false;await run();cfg.sync=true;
+ await run(false);
+ assert.deepEqual(writes,[]);assert.deepEqual(claims,[]);
+ await run();
+ assert.equal(claims[0].player,'p');
+ assert.deepEqual(writes,[['DELETE',guildPath(ids.Guest)],['PUT',guildPath(ids.Member)],['PUT',guildPath(ids['Nova Sapphire'])]]);
+ function guildPath(role){return '/guilds/'+guild+'/members/'+id+'/roles/'+role}
+});
+test('direct owner changes can add/remove an unmatched role, with immutable IDs and explicit permission review',async()=>{
+ const bot={name:'Bot',id:app,position:10,permissions:'268435456'};
+ const role={id:'130000000000000090',name:'Moderator',permissions:'4',position:9};
+ const member={...event.member,roles:[]},writes=[],outcomes=[];
+ const api=async(path,method)=>{
+  if(method){writes.push(method);member.roles=method==='PUT'?[role.id]:[];return}
+  if(path.endsWith('/roles'))return [bot,role];
+  if(path.endsWith('/'+app))return {user:{id:app,bot:true},roles:[app]};
+  if(path.endsWith('/'+id))return member;
+  if(path.includes('?'))return [member];
+  return {id:guild};
+ };
+ const rpc=async(op,value)=>{
+  if(op==='scan')return {ok:true,revision:1,players:[],accounts:[{state:'unmatched',revision:3,...value.members[0]}]};
+  if(op==='finish')outcomes.push(value.outcome);
+  return {ok:true};
+ };
+ const run=(extra={})=>cleanup({api,rpc,app,channel,ids:{}},{id,command:'set_role',config:1,revision:3,
+  change:{roleId:role.id,name:role.name,permissions:role.permissions,grant:true,confirmed:true,...extra}},true);
+ await run({confirmed:false});await run({permissions:'0'});await run({roleId:app});await run({grant:false});
+ role.managed=true;await run();role.managed=false;role.position=10;await run();role.position=9;
+ assert.equal(writes.length,0);assert(outcomes.every(s=>s==='stale'));
+ await run();await run({grant:false});assert.deepEqual(writes,['PUT','DELETE']);assert.deepEqual(outcomes.slice(-2),['done','done']);
+});
+test('reachable R4s require owner approval for an exact nickname with no role changes',async()=>{
+ const ids=Object.fromEntries(roles.map((name,i)=>[name,'15000000000000000'+i]));
+ const catalog=roles.map(name=>({name,id:ids[name],position:2,permissions:name==='R4s'?'8864262205734855':'0'}));
+ catalog.push({name:'Bots',id:app,position:10,permissions:'0'},{name:'Moderator',id:'150000000000000099',position:8,permissions:'4'});
+ const member={...event.member,nick:'Old',roles:[ids.R4s,ids['R4 BaDa']]},writes=[];
+ let owner_link=false,last;
+ const api=async(path,method,body)=>{
+  if(method){writes.push([method,body]);return}
+  if(path.endsWith('/roles'))return catalog;
+  if(path.endsWith('/'+app))return {user:{id:app,bot:true},roles:[app]};
+  if(path.endsWith('/'+id))return member;
+  if(path.includes('?'))return [member];
+  return {id:guild};
+ };
+ const rpc=async(op,value)=>{
+  if(op==='scan'){
+   last=value.members[0];
+   return {ok:true,approvedOnly:true,settings,accounts:[{...person,...last,owner_link,manual:{Member:'grant'}}],players:[player]};
+  }
+  return {ok:true};
+ };
+ const run=()=>scan({api,rpc,app,channel,ids,approvedCapable:true});
+ await run();assert(last.protected&&last.nickname_only);assert.equal(writes.length,0);
+ owner_link=true;await run();assert.deepEqual(writes,[['PATCH',{nick:player.name}]]);
+ member.roles.push(catalog.at(-1).id);await run();assert.equal(last.nickname_only,false);
+ member.roles.pop();catalog.find(r=>r.name==='R4s').permissions='8';await run();assert.equal(last.nickname_only,false);
+ assert.equal(writes.length,1);
+ member.roles=[];const former={...player,contactOnly:true,server:'1620',rank:'R2'};
+ const history=async(op,data)=>op==='scan'?{ok:true,approvedOnly:true,settings,accounts:[{...person,...data.members[0],owner_link}],players:[former]}:{ok:true};
+ await scan({api,rpc:history,app,channel,ids,approvedCapable:true});
+ assert.deepEqual(writes[1],['PATCH',{nick:former.name}]);assert.equal(writes.length,2);
+ owner_link=false;await scan({api,rpc:history,app,channel,ids,approvedCapable:true});assert.equal(writes.length,2);
 });
 test('privileged or unreachable R4s holds the full officer stack while ordinary members remain eligible',async()=>{
  const ids=Object.fromEntries(roles.map((name,i)=>[name,'15000000000000000'+i]));
@@ -165,7 +259,7 @@ test('privileged or unreachable R4s holds the full officer stack while ordinary 
   assert.equal(last.catalog.find(r=>r.name==='Bots').botCount,1);
   assert.equal(last.catalog.find(r=>r.name==='Bots').accessBot,true);
   assert.deepEqual(last.catalog.filter(r=>r.managed).map(r=>r.name),['Member','Nova Sapphire','WaE Alliance','BaDa','Guest']);
-  assert.deepEqual(writes.map(([method])=>method),['PUT','PUT','PATCH']);
+  assert.deepEqual(writes.map(([method])=>method),['PATCH','PUT','PUT']);
   p.rank='R5';await run();assert.equal(writes.length,0);
   p.rank='R2';account.manual={'R4s':'grant'};await run();assert.equal(writes.length,0);
   account.manual={};member.roles=[ids['R4 WaE']];await run();

@@ -1,4 +1,4 @@
-import {languages,suggestions,plan} from './discord-policy.mjs?v=members-1';
+import {languages,suggestions,plan,approvedPlan} from './discord-policy.mjs?v=approved-1';
 import {ui,div,raw,action,avatar,changes,icon} from './discord-ui.mjs';
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text||'';return el};
 function value(text){const el=make('strong',text);el.dir='auto';el.translate=false;el.className='fa-literal';return el}
@@ -65,7 +65,7 @@ export function reviewDialog(data,request){
  picker.onchange=()=>{
   const p=chosen();preview.replaceChildren();box.checked=false;approve.disabled=true;
   if(!p)return;
-  const change=plan({...a,state:'approved',player_key:p.key,rename:true,overrides:{}},p,data.settings);
+  const change=(data.approvedOnly?approvedPlan:plan)({...a,state:'approved',player_key:p.key,rename:true,overrides:{}},p,data.settings);
   preview.append(changes(change),make('p','Language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
   if(!data.settings.sync)preview.append(make('small','Discord sync is paused. Approval saves the link in the Hub.'));
   if(a.game_id&&a.game_id!==p.uid)preview.append(make('strong','The submitted ID does not match this player. Check it first.'));
