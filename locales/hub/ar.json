@@ -5924,5 +5924,11 @@
   "Approving this link will update the server nickname automatically.": "ستحدّث الموافقة على الربط لقب الخادم تلقائيًا.",
   "Player linked. Discord nickname verified.": "تم ربط اللاعب والتحقق من لقب ديسكورد.",
   "No alliance access will be granted.": "لن يُمنح وصول للتحالف.",
-  "Name, former name, ID, server or alliance": "الاسم أو الاسم السابق أو المعرّف أو الخادم أو التحالف"
+  "Name, former name, ID, server or alliance": "الاسم أو الاسم السابق أو المعرّف أو الخادم أو التحالف",
+  "Search all Hub contacts": "البحث في جميع جهات اتصال المركز",
+  "Includes former members and transfers.": "يشمل الأعضاء السابقين واللاعبين المنتقلين.",
+  "Suggestions": "اقتراحات",
+  "No player selected.": "لم يتم اختيار لاعب.",
+  "Contact only": "جهة اتصال فقط",
+  "Contact search unavailable. Try again.": "البحث عن جهات الاتصال غير متاح. حاول مرة أخرى."
 }

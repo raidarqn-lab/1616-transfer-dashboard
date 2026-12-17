@@ -5924,5 +5924,11 @@
   "Approving this link will update the server nickname automatically.": "연결을 승인하면 서버 별명이 자동으로 변경됩니다.",
   "Player linked. Discord nickname verified.": "플레이어를 연결하고 Discord 별명을 확인했습니다.",
   "No alliance access will be granted.": "연맹 접근 권한은 부여되지 않습니다.",
-  "Name, former name, ID, server or alliance": "이름, 이전 이름, ID, 서버 또는 연맹"
+  "Name, former name, ID, server or alliance": "이름, 이전 이름, ID, 서버 또는 연맹",
+  "Search all Hub contacts": "전체 허브 연락처 검색",
+  "Includes former members and transfers.": "이전 멤버와 이전한 플레이어도 포함됩니다.",
+  "Suggestions": "추천",
+  "No player selected.": "선택한 플레이어가 없습니다.",
+  "Contact only": "연락처만",
+  "Contact search unavailable. Try again.": "연락처를 검색할 수 없습니다. 다시 시도하세요."
 }

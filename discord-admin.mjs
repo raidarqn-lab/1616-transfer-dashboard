@@ -1,5 +1,6 @@
 import {languages,teams,defaults,plan,suggestions,clean,manualChange,approvedPlan} from './discord-policy.mjs?v=approved-1';
 import {icon,ui,div,raw,action,field,toggle,chip,changes,search,modalBox,relative,avatar} from './discord-ui.mjs';
+import {playerImage,rosterPhotoUrl} from './roster-photo.mjs?v=profile-flags-1';
 const stateLabels={pending:'Pending',approved:'Approved',unmatched:'Unmatched',declined:'Declined',guest:'Guest'};
 const navItems=[['all','Members','users'],['pending','Requests','inbox'],['roles','Roles & permissions','shield'],['activity','Activity','activity']];
 const teamOf=a=>a.alliance||'';
@@ -49,6 +50,17 @@ export async function mountDiscord(host,call){
  const picks=a=>matchesById.get(a.id)||[];
  const heldBy=(a,p)=>p&&linked.get(p.key)?.id!==a.id&&linked.get(p.key);
  const isDemo=host.hasAttribute('data-preview');
+ function memberAvatar(a){
+  const face=avatar(a);
+  const source=a.state==='approved'&&a.player_key&&rosterPhotoUrl(data.linkedPhotos?.[a.player_key]);
+  if(source){
+   const photo=playerImage(source);
+   photo.addEventListener('load',()=>{delete face.dataset.color;face.replaceChildren(photo)},{once:true});
+   photo.onerror=()=>photo.remove();
+   face.append(photo);
+  }
+  return face;
+ }
  const approvedNote='Roles sync every minute for approved links to current alliance members.';
  const nicknameNote='Nicknames stay the same until you choose Rename in Discord.';
  const syncNote=(a)=>{
@@ -187,7 +199,7 @@ export async function mountDiscord(host,call){
   addFilter('alliances',Object.keys(teams).map(t=>[t,t]),team,v=>team=v);
   addFilter('roles',data.catalog.map(r=>[r.name,r.name]),role,v=>role=v);
   filters.append(reset);
-  left.append(div('fa-list-title',title(pending?'Review queue':'Member directory'),count,show),searchBox,filters,list);
+  left.append(div('fa-list-title',title(pending?'Review queue':'Discord members'),count,show),searchBox,filters,list);
   const pager=tools(),before=action('Previous account',()=>step(-1),'prev','fa-icon fa-quiet'),after=action('Next account',()=>step(1),'next','fa-icon fa-quiet');
   const pos=hint('');pager.classList.add('fa-pager');pager.append(pos,before,after);left.append(pager);
   let results=[];
@@ -229,7 +241,7 @@ export async function mountDiscord(host,call){
     const p=playerFor(a)||picks(a)[0];
     const tag=a.nickname_only?chip('Roles locked','neutral','shield'):a.protected?chip('Protected','neutral','shield'):needs(a)&&p?chip('Suggested','team'):statusChip(a.state);
     const clue=!pending&&p?.name?div('fa-clue',icon(a.player_key?'link':'arrow',14),raw(joinText(p.name,p.alliance))):null;
-    b.append(avatar(a),div('fa-person-info',div('fa-between',raw(a.display,'strong'),pending?age:tag),meta,clue));list.append(b);
+    b.append(memberAvatar(a),div('fa-person-info',div('fa-between',raw(a.display,'strong'),pending?age:tag),meta,clue));list.append(b);
    }
    if(!results.length){
     const filtering=!!(query||state||team||role||queue);
@@ -252,7 +264,7 @@ export async function mountDiscord(host,call){
    try{await navigator.clipboard.writeText(a.id);toast('Discord ID copied.')}catch{toast('Discord ID · '+a.id)}
   },'copy','fa-icon fa-quiet');
   copy.title='Copy Discord ID · '+a.id;
-  media.append(avatar(a),div('fa-profile',tools(raw(a.display,'h3'),statusChip(a.state)),tools(raw('@'+a.username),copy)),
+  media.append(memberAvatar(a),div('fa-profile',tools(raw(a.display,'h3'),statusChip(a.state)),tools(raw('@'+a.username),copy)),
    a.reachable||!a.protected?action('Manage roles',()=>a.reachable?serverRoles(a):roleEditor(a),'shield','fa-manage'):null);
   root.append(media);
   const details=div('fa-body');root.append(details);
@@ -272,13 +284,14 @@ export async function mountDiscord(host,call){
   const approve=action(a.state==='approved'?'Save link':'Approve & link',()=>decide('approve'),'check','primary');
   const proposed=()=>({...a,state:'approved',player_key:p?.key,rename:renameInput.checked,owner_link:true});
   const proposal=()=>data.approvedOnly?approvedPlan(proposed(),p,data.settings):plan(proposed(),p,data.settings);
-  function pick(){
-   selectPlayer(a,data.players,matches,p,chosen=>{p=chosen;if(p.key!==a.player_key)renameInput.checked=true;paint()});
-  }
+  const lookup=contactSearch(a,matches,()=>p,chosen=>{
+   p=chosen;renameInput.checked=p.key!==a.player_key||a.rename;paint();
+   if(actions.isConnected)actions.scrollIntoView({block:'nearest'});
+  },active=>{comparison.hidden=active;preview.hidden=active;actions.hidden=active;options.hidden=active});
+  const options=div('fa-options',rename,lang);
   function paint(){
    const result=matches.find(x=>x.key===p?.key);
    const info=div('fa-section-title',icon('users',18),title('Hub player'));
-   if(p)info.append(action('Search All Players',pick,'search','fa-text'));
    match.replaceChildren(info);
    if(p){
     match.append(raw(p.name,'strong'),raw(joinText(p.alliance,p.server,p.rank,'ID '+(p.uid||p.key)),'small'));
@@ -290,9 +303,8 @@ export async function mountDiscord(host,call){
     else if(result)match.append(chip(result.reason,result.score>=2?'green':'amber'));
     else match.append(chip('Selected manually','neutral'));
    }else{
-    match.append(hint(current?.departed?'Transferred to '+current.alliance:best?joinText(best.name,best.alliance,best.reason):'No unique match. Search the Hub roster.'));
+    match.append(hint(current?.departed?'Transferred to '+current.alliance:best?joinText(best.name,best.alliance,best.reason):'No player selected.'));
     if(heldBy(a,best))match.append(hint('Linked to @'+linked.get(best.key).username));
-    match.append(action(matches.length?'Review suggestions':'Search All Players',pick,'search','fa-match'));
    }
    approve.disabled=!p;rename.hidden=!p;lang.hidden=!a.lang||a.state!=='pending'||!p||!!p.contactOnly;
    rename.hidden||=!data.settings.nicknames||a.player_key!==p?.key;approve.hidden=false;
@@ -354,73 +366,81 @@ export async function mountDiscord(host,call){
    confirmAction({heading,summary,detail,label,danger:!yes,verify:yes&&a.player_key!==p.key,submit:()=>request({command,id:a.id,revision:a.revision,
     value:{config:data.revision,...(yes?{player:p.key,version:p.version,contactOnly:!!p.contactOnly,rename:renameInput.checked,saveLanguage:!p.contactOnly&&!!a.lang&&a.state==='pending'&&langInput.checked}:{})}})});
   }
-  details.append(comparison,holder);
+  details.append(lookup,comparison,holder);
   if(a.result)details.append(hint('Last attempt · '+a.result));
   if(!canLink(a)){details.append(hint(a.reachable?'Nickname protected. You can still manage lower roles.':'Protected account. You can look up a player and copy their game name. Changes require manual review in Discord.'));paint();return}
   if(a.nickname_only)details.append(hint('Owner approval can sync the nickname. Roles change only through Manage roles.'));
-  details.append(preview,div('fa-options',rename,lang));paint();
+  details.append(preview,options);paint();
   if(!a.protected&&a.state==='pending')actions.append(action('Decline',()=>decide('decline'),null,'fa-reject'));
   if(['approved','guest'].includes(a.state))actions.append(action('Stop managing',()=>decide('protect'),null,'fa-reject'));
   if(!a.protected&&a.state!=='guest')actions.append(action('Set Guest',()=>decide('guest')));
   actions.append(approve);root.append(actions);
  }
- function selectPlayer(a,players,matches,selected,choose){
-  const {d,body,foot}=modalBox('Choose a Hub player',true);
-  const [bar,input]=search('Search All Players','Name, former name, ID, server or alliance');
+ function contactSearch(a,matches,selected,choose,setSearching){
+  const [bar,input]=search('Search all Hub contacts','Name, former name, ID, server or alliance');
   const list=div('fa-choices'),status=hint(''),pager=tools();
-  const sorted=[...matches,...players.filter(p=>!matches.some(m=>m.key===p.key))];
+  const close=action('Close',()=>{reset();input.focus()},'close','fa-icon fa-quiet');
+  const results=div('fa-contact-results',div('fa-between',status,pager,close),list);
+  status.setAttribute('role','status');results.hidden=true;
+  const browse=action('Browse all contacts',()=>{input.value='';load(0)},null,'fa-text');
+  const quick=action('Suggestions',()=>{input.value='';start();show(matches,'Suggestions')},null,'fa-text');
+  const links=tools(browse,matches.length?quick:null);
+  const root=div('fa-contact-search',div('fa-between',title('Search all Hub contacts'),links),bar,
+   hint('Includes former members and transfers.'),results);
   let timer,sequence=0;
-  const remote=!isDemo&&data.linkedContacts!=null;
-  const browse=action('Browse all contacts',()=>load(0),null,'fa-text');
-  const back=action('Suggestions',()=>{input.value='';draw()},null,'fa-text');
-  const controls=div('fa-between',status,browse,back);
-  body.append(raw(joinText(a.ign||a.display,a.game_id,a.alliance),'strong'),bar,controls,list,pager);
-  function show(items){
-   list.replaceChildren();list.scrollTop=0;
+  function reset(){
+   clearTimeout(timer);sequence++;input.value='';list.replaceChildren();pager.replaceChildren();
+   results.hidden=true;setSearching(false);
+  }
+  function start(){
+   clearTimeout(timer);sequence++;list.replaceChildren();pager.replaceChildren();
+   results.hidden=false;setSearching(true);status.textContent='Searching all contacts…';
+   return sequence;
+  }
+  function show(items,label){
+   status.textContent=items.length?label:'No matching players.';
    for(const p of items){
-    const b=action('',()=>{choose(p);d.close()},null,'fa-match');
+    const b=action('',()=>{reset();choose(p)},null,'fa-match');
     const other=heldBy(a,p);
     b.disabled=!!other;
-    const badge=other?chip('@'+other.username+' · Linked','amber'):p.contactOnly?chip('Contact only','neutral'):
-     p.reason?chip(p.reason,p.score>=2?'green':'amber'):chip('Current','team');
+    const badge=other?chip('@'+other.username+' · Linked','amber'):p.contactOnly?ui('span','fa-chip neutral','Contact only'):
+     p.reason?chip(p.reason,p.score>=2?'green':'amber'):ui('span','fa-chip team','Current');
     b.append(div('',raw(p.name,'strong'),raw(joinText(p.alliance,p.server,p.rank,p.uid||p.key),'small')),badge);
-    b.setAttribute('aria-pressed',String(p.key===selected?.key));list.append(b);
+    b.setAttribute('aria-pressed',String(p.key===selected()?.key));list.append(b);
    }
-   if(!items.length)list.append(hint('No matching players.'));
+   list.scrollTop=0;
   }
   async function load(page){
-   clearTimeout(timer);
-   const id=++sequence,query=input.value.trim();
-   browse.hidden=true;back.hidden=false;pager.replaceChildren();
-   status.textContent='Searching all contacts…';
+   if(!root.isConnected)return;
+   const id=start(),query=input.value.trim(),match=searchFor(query);
+   const local=()=>data.players.filter(p=>match([nameInfo(p),...searchable(p)]));
+   if(isDemo){show(local(),'Current rosters');return}
    try{
     const result=await call({action:'player-search',operation:'avr-policy',report:'discord-admin',command:'contacts',value:{query,page}});
-    if(id!==sequence||!d.open)return;
+    if(id!==sequence||!root.isConnected)return;
     if(!result.allowed||!Array.isArray(result.contacts))throw Error();
-    const local=page===0&&query?sorted.filter(p=>searchFor(query)([nameInfo(p),...searchable(p)])):[];
     const rows=new Map(result.contacts.map(p=>[p.key,p]));
-    for(const p of local)if(!rows.has(p.key))rows.set(p.key,p);
-    show([...rows.values()]);status.textContent='All Hub contacts';
+    // Preserve punctuation-insensitive roster matches for stylized in-game names.
+    if(query&&page===0&&!result.more)for(const p of local())if(!rows.has(p.key))rows.set(p.key,p);
+    show([...rows.values()],'All Hub contacts');
     if(page>0)pager.append(action('Previous',()=>load(page-1),'prev'));
     if(result.more)pager.append(action('Next',()=>load(page+1),'next'));
    }catch{
-    if(id!==sequence)return;
+    if(id!==sequence||!root.isConnected)return;
     status.textContent='Contact search unavailable. Try again.';
     pager.append(action('Retry',()=>load(page),'refresh'));
    }
   }
-  function draw(){
-   clearTimeout(timer);sequence++;pager.replaceChildren();
-   const match=searchFor(input.value),typing=!!input.value.trim();
-   show(sorted.filter(p=>match([nameInfo(p),...searchable(p)])));
-   status.textContent='Current rosters';back.hidden=true;browse.hidden=!remote;
-   if(typing&&remote){
-    status.textContent='Searching all contacts…';
-    timer=setTimeout(()=>load(0),260);
-   }
-  }
-  d.addEventListener('close',()=>{clearTimeout(timer);sequence++});
-  input.maxLength=120;draw();input.oninput=draw;foot.append(action('Cancel',()=>d.close()));d.showModal();input.focus();
+  input.maxLength=120;
+  input.oninput=()=>{
+   if(!input.value.trim()){reset();return}
+   start();timer=setTimeout(()=>load(0),250);
+  };
+  root.onkeydown=e=>{
+   if(e.key==='Escape'&&!results.hidden){e.preventDefault();reset();input.focus()}
+   if(e.key==='Enter'&&e.target===input){e.preventDefault();load(0)}
+  };
+  return root;
  }
  function roleLimit(r){
   return r.integration?'Managed by Discord':r.aboveBot?'At or above the bot':'Read only';
@@ -467,7 +487,7 @@ export async function mountDiscord(host,call){
    }
    if(!list.children.length)list.append(hint('No matching roles.'));
   }
-  body.append(div('fa-owner',avatar(a),div('',raw(a.display,'strong'),raw('@'+a.username,'small'))),
+  body.append(div('fa-owner',memberAvatar(a),div('',raw(a.display,'strong'),raw('@'+a.username,'small'))),
    hint('Choose one role to add or remove. No player link is required.'),bar,list);
   if(!a.protected)foot.append(action('Automatic role rules',()=>{d.close();roleEditor(a)},'settings','fa-text'));
   foot.append(action('Done',()=>d.close()));
@@ -511,7 +531,7 @@ export async function mountDiscord(host,call){
    }
    if(!list.children.length)list.append(hint(data.catalog.length?'No matching roles.':'Role controls are available after the first bot scan.'));
   }
-  body.append(div('fa-owner',avatar(a),div('',raw(a.display,'strong'),raw('@'+a.username,'small'))),ui('p','','Auto follows the Hub. Grant and Deny keep your choice across roster changes.'),bar,list);
+  body.append(div('fa-owner',memberAvatar(a),div('',raw(a.display,'strong'),raw('@'+a.username,'small'))),ui('p','','Auto follows the Hub. Grant and Deny keep your choice across roster changes.'),bar,list);
   for(const r of Object.keys(manual))if(!data.catalog.some(x=>x.name===r&&x.managed)){
    const b=action('Clear inactive override · '+r,()=>{delete manual[r];b.remove();update()},null,'fa-inactive');body.append(b);
   }
@@ -580,7 +600,7 @@ export async function mountDiscord(host,call){
    for(const e of data.events){
     const a=data.accounts.find(a=>a.id===e.subject),name=a?.display||e.subject||'Nova Family',event=names[e.event]||e.event;
     if(!joinText(name,a?.username,e.actor,event,e.subject).toLowerCase().includes(input.value.trim().toLowerCase()))continue;
-    const summary=ui('summary','fa-event',a?avatar(a):icon('settings'),div('',raw(name,'strong'),hint(event)),hint(readable(e.at)),icon('down'));
+    const summary=ui('summary','fa-event',a?memberAvatar(a):icon('settings'),div('',raw(name,'strong'),hint(event)),hint(readable(e.at)),icon('down'));
     list.append(ui('details','',summary,div('fa-summary',raw(e.actor||(e.event==='request'?'Discord member':'Discord bot')),raw(JSON.stringify(e.detail,null,2),'pre'))));
    }
    if(!list.children.length)list.append(div('fa-empty',icon('activity',28),title(input.value?'No results':'No recent activity')));
@@ -588,4 +608,13 @@ export async function mountDiscord(host,call){
   input.oninput=draw;draw();
  }
  await request();
+ return async id=>{
+  if(busy||!host.isConnected)return;
+  resume=null;view='all';focused=id;query=state=role=team=queue='';
+  if(data?.accounts.some(a=>a.id===id))render();else await request();
+  const pane=host.querySelector('[data-reviewing]');
+  if(pane?.dataset.reviewing!==id){toast('Member or access changed. Review the latest record.',true);return}
+  const input=pane.querySelector('.fa-contact-search input');
+  input.focus({preventScroll:true});input.scrollIntoView({block:'center'});
+ };
 }

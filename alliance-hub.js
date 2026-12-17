@@ -493,7 +493,8 @@ async function enableSearch(open=false){
  });
  void enableSearch();
  if(['master','alliance_admin','r4'].includes(access.role)){
-  import('./discord-review.mjs?v=approved-1').then(m=>m.watchDiscord(hubCall)).catch(()=>{});
+  const contacts=access.accountsManage&&access.role==='master'?openDiscordContacts:null;
+  import('./discord-review.mjs?v=contact-match-1').then(m=>m.watchDiscord(hubCall,60000,contacts)).catch(()=>{});
  }
  }catch(error){
   $('hub-access-status').textContent=error.message;
@@ -514,6 +515,13 @@ paintEventType();
 
 window.addEventListener('nova-admin-name-changed',async()=>{const identity=await hubCall({action:'hub-access'});$('hub-identity').textContent=identity.displayName||'Leadership';$('hub-master-name').textContent=identity.displayName||'Leadership';loadStaff();});
 
+let discordReady;
+async function openDiscordContacts(id){
+ // The tab is selected synchronously. Its directory can load independently of other admin tools.
+ void show('admin',{tab:'discord'});
+ const focusMember=await discordReady;
+ if(activeView==='admin'&&!$('admin-category-discord').hidden)await focusMember?.(id);
+}
 // Organize existing controls without changing account or initiative permissions.
 function organizeAdmin(){
  const root=document.querySelector('[data-section="admin"]'),layout=root.querySelector('.hub-admin-layout'),cards=[...layout.children];
@@ -526,7 +534,7 @@ function organizeAdmin(){
    if(!panel.querySelector('.family-admin')){
     const host=document.createElement('div');host.className='family-admin';panel.append(host);
     host.textContent='Loading Nova Family…';
-    import('./discord-admin.mjs?v=approved-1').then(m=>m.mountDiscord(host,hubCall)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
+    discordReady=import('./discord-admin.mjs?v=contact-match-1').then(m=>m.mountDiscord(host,hubCall)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
    }
   }
   if(key==='portal-reminders'||key==='game-reminders'){

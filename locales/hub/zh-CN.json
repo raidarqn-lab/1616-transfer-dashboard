@@ -5915,5 +5915,11 @@
   "Approving this link will update the server nickname automatically.": "批准关联后将自动更新服务器昵称。",
   "Player linked. Discord nickname verified.": "玩家已关联，Discord 昵称已确认。",
   "No alliance access will be granted.": "不会授予联盟访问权限。",
-  "Name, former name, ID, server or alliance": "名称、曾用名、ID、服务器或联盟"
+  "Name, former name, ID, server or alliance": "名称、曾用名、ID、服务器或联盟",
+  "Search all Hub contacts": "搜索中心的所有联系人",
+  "Includes former members and transfers.": "包括前成员和已转服的玩家。",
+  "Suggestions": "建议",
+  "No player selected.": "未选择玩家。",
+  "Contact only": "仅联系人",
+  "Contact search unavailable. Try again.": "暂时无法搜索联系人，请重试。"
 }

@@ -19209,7 +19209,8 @@
     "discord-admin.mjs"
   ],
   "Current rosters": [
-    "discord-admin.mjs"
+    "discord-admin.mjs",
+    "discord-review.mjs"
   ],
   "Searching all contacts…": [
     "discord-admin.mjs"
@@ -19239,6 +19240,25 @@
     "discord-admin.mjs"
   ],
   "Name, former name, ID, server or alliance": [
+    "discord-admin.mjs"
+  ],
+  "Search all Hub contacts": [
+    "discord-admin.mjs",
+    "discord-review.mjs"
+  ],
+  "Includes former members and transfers.": [
+    "discord-admin.mjs"
+  ],
+  "Suggestions": [
+    "discord-admin.mjs"
+  ],
+  "No player selected.": [
+    "discord-admin.mjs"
+  ],
+  "Contact only": [
+    "discord-admin.mjs"
+  ],
+  "Contact search unavailable. Try again.": [
     "discord-admin.mjs"
   ]
 }
