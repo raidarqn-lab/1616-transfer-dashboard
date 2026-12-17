@@ -29,16 +29,48 @@ function baseline(account,player,settings){
   nick:rename&&validName(name)?name:null,note:!rankKnown?'Leadership needs a verified Hub rank. Check the rank before changing officer access.':rename&&!validName(name)?'Check nickname length or characters':null};
 }
 const validName=n=>n.length>0&&[...n].length<=32&&!/[\x00-\x1f\x7f]/.test(n);
-const clean=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+export const clean=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+// Extra profile tags and numeric handle suffixes are clues only. Keep original
+// digits for exact comparisons (a number in a player name can be significant).
+function variants(value){
+ const base=String(value||'').normalize('NFKC').replace(/^[\s\p{So}]*(?:\[[^\]]{1,8}\]|\([^)]{1,8}\)|(?:nvsp|wae|bada|nova|1616)\b)[\s|:_-]*/iu,'');
+ return [clean(base),clean(base.replace(/[\s._#-]*\d{2,5}$/u,''))].filter(x=>x.length>=3);
+}
+function near(a,b){
+ if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;
+ if(a.length<b.length)[a,b]=[b,a];
+ let i=0;
+ while(i<b.length&&a[i]===b[i])i++;
+ if(a.length!==b.length)return a.slice(i+1)===b.slice(i);
+ return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
 export function suggestions(account,players){
- const terms=[account.ign,account.username,account.display].map(clean).filter(Boolean);
+ const values=[account.ign,account.username,account.display,account.global_name];
+ const terms=values.map(clean).filter(Boolean),extra=[...new Set(values.flatMap(variants))];
  return players.flatMap(p=>{
   const exactId=account.game_id&&account.game_id===p.uid;
-  const handle=p.handle&&p.handle.toLowerCase()===account.username.toLowerCase();
-  const alias=(p.aliases||[]).some(a=>terms.includes(clean(a)));
-  const reason=exactId?'Player ID':handle?'Passport handle':terms.includes(clean(p.name))?'Name':alias?'Alias':'';
-  return reason?[{...p,reason,score:exactId?4:handle?3:reason==='Name'?2:1}]:[];
- }).sort((a,b)=>b.score-a.score);
+  const handle=p.handle&&p.handle.replace(/^@/,'').toLowerCase()===account.username?.toLowerCase();
+  const name=clean(p.name),alias=(p.aliases||[]).some(a=>terms.includes(clean(a))||extra.includes(clean(a)));
+  const reason=exactId?'Player ID':handle?'Passport handle':terms.includes(name)?'Name':alias?'Alias':
+   extra.includes(name)?'Profile tag':extra.some(x=>near(x,name))?'Similar spelling':'';
+  return reason?[{...p,reason,score:exactId?4:handle?3:reason==='Name'?2:reason==='Similar spelling'?0:1}]:[];
+ }).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+}
+
+// A single confirmed action has a smaller scope than scheduled synchronization.
+export function manualChange(kind,a,p,settings){
+ if(!a||a.protected||a.state==='left')return null;
+ if(kind==='rename'){
+  const nick=p?.name;
+  if(a.state!=='approved'||!nick||p.key!==a.player_key||!defaults(p).length||!validName(nick)||nick===a.display)return null;
+  return {add:[],remove:[],nick};
+ }
+ if(kind==='clear_nick'&&a.nickname)return {add:[],remove:[],nick:null};
+ if(kind!=='apply')return null;
+ if(a.state==='approved'&&(!p||p.key!==a.player_key))return null;
+ const {add,remove,conflict}=plan(a,p,{...settings,nicknames:false,guest:false});
+ if(conflict||!(add.length||remove.length))return null;
+ return {add:[...add].sort(),remove:[...remove].sort(),nick:null};
 }
 
 export function plan(account,player,settings){

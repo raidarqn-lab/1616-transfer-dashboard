@@ -303,3 +303,20 @@ html[data-hub-theme] body.hub-page :is(#admin-category-discord,dialog.family-adm
  .family-admin .fa-left button.fa-expand{font-size:13px!important}
  .family-admin .fa-left .fa-pager button.fa-quiet{width:30px}
 }
+
+.family-admin .fa-queues{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.family-admin.fa-shell .fa-queues button{min-height:34px;padding:6px 10px;font-size:12.5px!important;gap:7px;border-radius:10px}
+.family-admin .fa-queues button span{font-variant-numeric:tabular-nums;opacity:.78}
+.family-admin.fa-shell .fa-queues button[aria-pressed=true]{background:var(--tint);border-color:var(--brand);color:var(--brand)}
+.family-admin .fa-clue{display:flex;align-items:center;gap:6px;color:var(--brand);font-size:12px;margin-top:4px}
+.family-admin .fa-clue span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.family-admin .fa-preview>.fa-tools,.family-admin .fa-preview>small{margin-top:12px}
+.family-admin .fa-preview>.fa-tools button{padding-inline:10px}
+.family-admin .fa-match-box .fa-section-title{flex-wrap:wrap;gap:4px}
+@container access (max-width:610px){
+ .family-admin .fa-queues{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:5px;margin-bottom:5px}
+ .family-admin .fa-queues button{white-space:nowrap;flex:none}
+ .family-admin .fa-head button.fa-scan{width:39px;padding:0;font-size:0!important;gap:0}
+ .family-admin .fa-head h2{font-size:19px!important}
+ .family-admin .fa-head>.fa-tools{gap:4px}
+}

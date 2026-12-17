@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {languages,roles,plan,defaults,suggestions} from '../discord-policy.mjs';
+import {languages,roles,plan,defaults,suggestions,manualChange} from '../discord-policy.mjs';
 import {welcome,interact,guild,signed} from '../supabase/functions/nova-family/intake.mjs';
-import {scan} from '../supabase/functions/nova-family/sync.mjs';
+import {scan,cleanup} from '../supabase/functions/nova-family/sync.mjs';
 const player={name:'R a í n',alliance:'NvSP',server:'1616',rank:'R4',key:'p',version:'1'};
 const person={state:'approved',player_key:'p',display:'Rain',username:'rain',roles:['Guest','Air Squad'],rename:true};
 const settings={nicknames:true,sync:true,welcome:true,guest:true};
@@ -38,6 +38,58 @@ test('role stacks, transfer, demotion, manual roles and incomplete records',()=>
 });
 const app='130000000000000000',channel='130000000000000001',id='130000000000000002';
 const event={guild_id:guild,application_id:app,channel_id:channel,id:'130000000000000003',member:{joined_at:'2026-12-01T12:00:00Z',user:{id,username:'rain'}}};
+test('profile clues, old tags and close spellings require a manual choice',()=>{
+ const p={...player,name:'Ocean Blue',aliases:['Azure']};
+ for(const display of ['[WaE] Ocean Blue','OceanBlue_47','Ocean BleU','Azure']){
+  const matches=suggestions({display},[p]);
+  assert.equal(matches.length,1);assert(matches[0].score<2);
+ }
+ assert.equal(suggestions({display:'Pip 1620'},[{name:'Pip 1616'}]).length,0);
+ assert.equal(suggestions({global_name:'ÓceanBlue'},[p])[0].score,2);
+ assert.equal(manualChange('rename',{...person,protected:true},p,{}),null);
+ assert.equal(manualChange('rename',{...person,player_key:'other'},p,{}),null);
+});
+test('single actions use fresh Discord and Hub state, preserve dig and never run the background worker',async()=>{
+ const ids=Object.fromEntries(roles.map((name,i)=>[name,'15000000000000000'+i]));
+ const catalog=roles.map(name=>({name,id:ids[name],position:2,permissions:'0'}));
+ catalog.push({name:'Bots',id:app,position:10,permissions:'0'},{name:'dig',id:'150000000000000099',position:1,permissions:'0'});
+ const member={...event.member,nick:'Old',roles:[catalog.at(-1).id,ids.Guest]},writes=[],outcomes=[];
+ const p={...player,rank:'R2'},a={...person,id,revision:7,joined_at:member.joined_at,roles:['Guest','dig'],nickname:'Old'};
+ const api=async(path,method,body)=>{
+  if(method){
+   writes.push([method,path,body]);
+   if(method==='PATCH')member.nick=body.nick;
+   if(method==='PUT')member.roles.push(path.split('/').at(-1));
+   if(method==='DELETE')member.roles=member.roles.filter(r=>r!==path.split('/').at(-1));
+   return;
+  }
+  if(path.endsWith('/roles'))return catalog;
+  if(path.endsWith('/'+app))return {user:{id:app,bot:true},roles:[app]};
+  if(path.endsWith('/'+id))return member;
+  if(path.includes('?'))return [member];
+  return {id:guild};
+ };
+ let allow=true;
+ const rpc=async(op,value)=>{
+  if(op==='scan')return {ok:true,settings,revision:2,accounts:[{...a,...value.members[0]}],players:[p]};
+  if(op==='finish')outcomes.push(value.outcome);
+  if(op==='authorize')return {ok:allow};
+  assert.notEqual(op,'claim');return {ok:true};
+ };
+ const run=(command,extra={},enabled=true)=>cleanup({api,rpc,app,channel,ids,writable:true},
+  {command,id,config:2,revision:7,version:'1',change:manualChange(command,a,p,settings),...extra},enabled);
+ await run('rescan');assert.equal(outcomes.pop(),'done');
+ await run('rename',{revision:5});await run('rename',{version:'0'});await run('rename',{},false);
+ await run('rename',{change:{nick:'Forged',add:[],remove:[]}});
+ await run('apply',{change:{nick:null,add:['Admin'],remove:['dig']}});
+ allow=false;await run('rename');allow=true;
+ assert.equal(writes.length,0);assert(outcomes.every(o=>o==='stale'));
+ await run('rename');assert.equal(member.nick,p.name);assert.equal(outcomes.pop(),'done');
+ await run('clear_nick');assert.equal(member.nick,null);assert.equal(outcomes.pop(),'done');
+ await run('apply');assert.equal(outcomes.pop(),'done');
+ assert.deepEqual(writes.map(w=>w[0]),['PATCH','PATCH','DELETE','PUT','PUT']);
+ assert.deepEqual(member.roles,[catalog.at(-1).id,ids.Member,ids['Nova Sapphire']]);
+});
 test('language first, exact Unicode retained, localized private response throughout',async()=>{
  assert.equal(welcome(id).components[0].components[0].options.length,11);
  for(const lang of Object.keys(languages)){
