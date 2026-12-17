@@ -1,10 +1,10 @@
-import {languages,suggestions,plan} from './discord-policy.mjs';
+import {languages,suggestions,plan} from './discord-policy.mjs?v=members-1';
 import {ui,div,raw,action,avatar,changes,icon} from './discord-ui.mjs';
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text||'';return el};
 function value(text){const el=make('strong',text);el.dir='auto';el.translate=false;el.className='fa-literal';return el}
 function style(){
  if(document.querySelector('link[href*="discord-admin.css"]'))return;
- const link=make('link');link.href='./discord-admin.css?v=1';link.rel='stylesheet';document.head.append(link);
+ const link=make('link');link.href='./discord-admin.css?v=members-1';link.rel='stylesheet';document.head.append(link);
 }
 export function watchDiscord(call,interval=60000){
  const request=(command,extra={})=>call({action:'player-search',operation:'avr-policy',report:'discord-review',command,...extra});
@@ -13,6 +13,8 @@ export function watchDiscord(call,interval=60000){
  const available=()=>!stopped&&!document.hidden&&!document.querySelector('dialog[open]')&&
   !document.activeElement?.matches('input,textarea,select,[contenteditable=true]');
  const onScreen=a=>{
+  const tabs=document.querySelector('#admin-category-discord [data-requests]');
+  if(tabs?.getClientRects().length&&tabs.dataset.requests.split(' ').includes(a.id+':'+a.revision))return true;
   const pane=document.querySelector('#admin-category-discord [data-reviewing]');
   return pane?.getClientRects().length&&pane.dataset.reviewing===a.id&&pane.dataset.revision===String(a.revision);
  };

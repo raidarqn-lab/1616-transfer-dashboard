@@ -1,5 +1,5 @@
 import {signed,snowflake,guild} from './intake.mjs';
-import {scan} from './sync.mjs';
+import {scan,cleanup} from './sync.mjs';
 
 const env=(key:string)=>Deno.env.get(key)||'';
 const app=env('FAMILY_APP_ID'),channel=env('FAMILY_WELCOME_CHANNEL_ID'),key=env('FAMILY_PUBLIC_KEY');
@@ -24,11 +24,18 @@ Deno.serve(async req=>{
  if(Number(req.headers.get('content-length'))>65536)return stop(413);
  try{
   if(req.headers.has('x-signature-ed25519'))return await signed(req,{app,channel,key,save:(input:unknown)=>rpc('submit',input)});
-  const {ticket}=await req.json();
-  if(!token||!snowflake(channel)||typeof ticket!=='string'||!/^[-a-f0-9]{36}$/.test(ticket)||!(await rpc('start',{ticket})).ok)return stop(403);
+  const input=await req.json(),ticket=input.cleanup??input.ticket;
+  if(!token||!snowflake(channel)||typeof ticket!=='string'||!/^[-a-f0-9]{36}$/.test(ticket))return stop(403);
+  const job=input.cleanup?await rpc('take',{cleanup:ticket}):await rpc('start',{ticket});
+  if(!job.ok)return stop(403);
+  const deps={api,rpc,app,channel,ids:JSON.parse(env('FAMILY_ROLE_IDS')||'{}'),writable:env('FAMILY_WRITES')==='enabled'};
+  if(input.cleanup){
+   await cleanup(deps,job,env('FAMILY_WRITES')!=='disabled');
+   return stop(204);
+  }
   const room=await api('/channels/'+channel);
   if(room.guild_id!==guild)return stop(403);
-  await scan({api,rpc,app,channel,ids:JSON.parse(env('FAMILY_ROLE_IDS')||'{}'),writable:env('FAMILY_WRITES')==='enabled'});
+  await scan(deps);
   return stop(204);
  }catch{return stop(503)}
 });

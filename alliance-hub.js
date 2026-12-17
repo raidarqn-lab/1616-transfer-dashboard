@@ -493,7 +493,7 @@ async function enableSearch(open=false){
  });
  void enableSearch();
  if(['master','alliance_admin','r4'].includes(access.role)){
-  import('./discord-review.mjs?v=1').then(m=>m.watchDiscord(hubCall)).catch(()=>{});
+  import('./discord-review.mjs?v=members-1').then(m=>m.watchDiscord(hubCall)).catch(()=>{});
  }
  }catch(error){
   $('hub-access-status').textContent=error.message;
@@ -518,7 +518,7 @@ window.addEventListener('nova-admin-name-changed',async()=>{const identity=await
 function organizeAdmin(){
  const root=document.querySelector('[data-section="admin"]'),layout=root.querySelector('.hub-admin-layout'),cards=[...layout.children];
  const tabs=document.createElement('div');tabs.className='admin-category-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Administration categories');
- const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['initiatives','Player Initiatives','Hard-save orders and season departure plans'],['portal-reminders','Portal Reminders','Manage private Sapphire Home alerts'],['game-reminders','In-Game Reminders','Prepare individual messages for Last War'],['discord','Discord','Review Nova Family requests and manage Discord access']];
+ const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['initiatives','Player Initiatives','Hard-save orders and season departure plans'],['portal-reminders','Portal Reminders','Manage private Sapphire Home alerts'],['game-reminders','In-Game Reminders','Prepare individual messages for Last War'],['discord','Discord members','Review Nova Family requests and manage Discord access']];
  const panels=configs.map(([key,label,description])=>{const panel=document.createElement('section');panel.id='admin-category-'+key;panel.className='admin-category-panel';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','admin-tab-'+key);const intro=document.createElement('p');intro.className='admin-category-description';intro.textContent=description;panel.append(intro);const button=document.createElement('button');button.id='admin-tab-'+key;button.type='button';button.textContent=label;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);button.onclick=()=>select(key);tabs.append(button);return panel;});
  const select=key=>{
   if(key==='discord'&&access?.accountsManage&&access.role==='master'){
@@ -526,7 +526,7 @@ function organizeAdmin(){
    if(!panel.querySelector('.family-admin')){
     const host=document.createElement('div');host.className='family-admin';panel.append(host);
     host.textContent='Loading Nova Family…';
-    import('./discord-admin.mjs?v=2').then(m=>m.mountDiscord(host,hubCall)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
+    import('./discord-admin.mjs?v=members-1').then(m=>m.mountDiscord(host,hubCall)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
    }
   }
   if(key==='portal-reminders'||key==='game-reminders'){

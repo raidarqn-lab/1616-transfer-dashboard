@@ -19073,5 +19073,106 @@
   ],
   "Player linked.": [
     "discord-review.mjs"
+  ],
+  "Discord members": [
+    "alliance-hub.html",
+    "alliance-hub.js",
+    "discord-admin.mjs"
+  ],
+  "Member directory": [
+    "discord-admin.mjs"
+  ],
+  "No match": [
+    "discord-admin.mjs"
+  ],
+  "Rename": [
+    "discord-admin.mjs"
+  ],
+  "Protected": [
+    "discord-admin.mjs"
+  ],
+  "Overrides": [
+    "discord-admin.mjs"
+  ],
+  "Everyone": [
+    "discord-admin.mjs"
+  ],
+  "Scan Discord": [
+    "discord-admin.mjs"
+  ],
+  "Approve link": [
+    "discord-admin.mjs"
+  ],
+  "Reset overrides": [
+    "discord-admin.mjs"
+  ],
+  "Clear nickname": [
+    "discord-admin.mjs"
+  ],
+  "Rename in Discord": [
+    "discord-admin.mjs"
+  ],
+  "Apply roles to Discord": [
+    "discord-admin.mjs"
+  ],
+  "Search All Players": [
+    "discord-admin.mjs"
+  ],
+  "Review suggestions": [
+    "discord-admin.mjs"
+  ],
+  "Confirm player link": [
+    "discord-admin.mjs"
+  ],
+  "Discord profile": [
+    "discord-admin.mjs"
+  ],
+  "Copy game name": [
+    "discord-admin.mjs"
+  ],
+  "No form submitted": [
+    "discord-admin.mjs"
+  ],
+  "Discord, in-game name or ID": [
+    "discord-admin.mjs"
+  ],
+  "Checking Discord…": [
+    "discord-admin.mjs"
+  ],
+  "Discord members refreshed.": [
+    "discord-admin.mjs"
+  ],
+  "Discord change verified.": [
+    "discord-admin.mjs"
+  ],
+  "This sends a change to Discord now.": [
+    "discord-admin.mjs"
+  ],
+  "Only this Nova Family account will change. Dig alerts stay as they are.": [
+    "discord-admin.mjs"
+  ],
+  "Link this player first. Then confirm nickname and role changes separately.": [
+    "discord-admin.mjs"
+  ],
+  "Could not confirm the result. Scan Discord before trying again.": [
+    "discord-admin.mjs"
+  ],
+  "Protected account. You can look up a player and copy their game name. Changes require manual review in Discord.": [
+    "discord-admin.mjs"
+  ],
+  "Back to results": [
+    "discord-admin.mjs"
+  ],
+  "Game name copied.": [
+    "discord-admin.mjs"
+  ],
+  "No unique match. Search the Hub roster.": [
+    "discord-admin.mjs"
+  ],
+  "Member or access changed. Review the latest record.": [
+    "discord-admin.mjs"
+  ],
+  "A Discord update is in progress. Try again shortly.": [
+    "discord-admin.mjs"
   ]
 }

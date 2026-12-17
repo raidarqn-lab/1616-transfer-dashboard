@@ -28,6 +28,7 @@ begin
  return nova_evidence_private.reminder_settings(args);end $$;
 `);
 await db.exec(await readFile(new URL('../backend/discord-admin.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../backend/discord-cleanup.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
@@ -58,6 +59,25 @@ assert.equal(p.preferredLanguage,'vi');assert.equal(p.memberIntake.preferredLang
 assert.equal(p.memberIntake.profession,'Engineer');assert.equal(p.memberIntake.revision,5);
 assert.equal(await run('select count(*)::int r from transfer_private.portal_transactions'),1);
 const current=(await hub('owner')).accounts[0];
+const rename={id,revision:current.revision,value:{config:1,version:'4',change:{add:[],remove:[],nick:'R a í n'}}};
+assert.equal((await hub('officer','rename',rename)).allowed,false);
+assert.equal((await popup('owner','rename',rename)).allowed,false);
+assert.equal((await hub('owner','rename',{...rename,revision:0})).conflict,true);
+assert.equal((await hub('owner','rename',{...rename,value:{...rename.value,change:{nick:'Edited'}}})).invalid,true);
+const {queued}=await hub('owner','rename',rename);
+assert(queued);
+assert.equal((await hub('owner','rename',rename)).inProgress,true);
+assert.equal((await service('take',{cleanup:queued})).ok,false);
+const cleanup=await run('select ticket r from nova_evidence_private.family_jobs');
+const jobRef=await service('take',{cleanup});
+assert.equal(jobRef.id,id);assert.equal(jobRef.version,'4');
+assert.equal((await service('take',{cleanup})).ok,false);
+assert.equal((await service('authorize',{job:queued})).ok,true);
+assert.equal((await service('authorize',{job:queued})).ok,false);
+await service('finish',{job:queued,outcome:'done'});
+assert.equal((await hub('owner','progress',{value:{job:queued}})).outcome,'done');
+assert.equal((await hub('owner')).settings.sync,false);
+assert.equal(await run("select has_function_privilege('anon','nova_evidence_private.family_cleanup(jsonb)','execute') r"),false);
 const edit={id,revision:current.revision,value:{config:1,manual:{Admin:'grant'}}};
 assert.equal((await hub('owner','roles',edit)).invalid,true);
 edit.value.manual={Member:'deny'};
@@ -81,5 +101,11 @@ await db.exec("update transfer_private.portal_records set payload=payload||'{\"a
 assert.equal((await hub('owner')).departures[0].key,'a');
 const repeat=await scan([{...m,joined_at:'2026-12-01T00:00:00Z'}]);
 assert.equal(repeat.accounts.find(x=>x.id===id).state,'unmatched');assert.deepEqual(repeat.accounts.find(x=>x.id===id).manual,{});
+const named=await scan([{...m,joined_at:'2026-12-01T00:00:00Z',nickname:'Server name',global_name:'Profile name'}]);
+assert.equal(named.accounts[0].nickname,'Server name');assert.equal(named.accounts[0].global_name,'Profile name');
+assert((await hub('owner','rescan',{value:{config:2}})).queued);
+const expired=await run('select ticket r from nova_evidence_private.family_jobs where ticket is not null');
+await db.exec("update nova_evidence_private.family_jobs set expires=now()-interval '1 minute'");
+assert.equal((await service('take',{cleanup:expired})).ok,false);
 console.log('Discord PostgreSQL checks passed');
 }finally{await db.close()}

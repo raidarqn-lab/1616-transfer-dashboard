@@ -1,11 +1,11 @@
 import {guild,welcome,snowflake} from './intake.mjs';
-import {roles,leadership,plan} from '../../../discord-policy.mjs';
+import {roles,leadership,plan,manualChange} from '../../../discord-policy.mjs';
 
 // Kick, ban, Administrator, Manage Channels/Guild/Roles/Webhooks, Moderate Members.
 const dangerous=2n|4n|8n|16n|32n|268435456n|536870912n|(1n<<40n);
 const unsafe=r=>(BigInt(r.permissions)&dangerous)!==0n;
 const path='/guilds/'+guild;
-export async function scan({api,rpc,app,channel,ids={},writable=false}){
+export async function scan({api,rpc,app,channel,ids={},writable=false},readOnly=false){
  const started=new Date().toISOString();
  const server=await api(path),catalog=await api(path+'/roles'),bot=await api(path+'/members/'+app);
  if(server.id!==guild||bot.user.id!==app||!bot.user.bot)throw Error('Wrong server or bot');
@@ -39,7 +39,7 @@ export async function scan({api,rpc,app,channel,ids={},writable=false}){
    if(!snowflake(m.user?.id)||!m.joined_at||people.has(m.user.id))throw Error('Invalid member');
    const held=m.roles.map(id=>byId.get(id));
    people.set(m.user.id,{id:m.user.id,username:m.user.username,display:m.nick||m.user.global_name||m.user.username,
-    joined_at:m.joined_at,roles:held.map(r=>r?.name||'Unknown').sort(),
+    nickname:m.nick||null,global_name:m.user.global_name||null,joined_at:m.joined_at,roles:held.map(r=>r?.name||'Unknown').sort(),
     protected:m.user.id===server.owner_id||position(m)>=ceiling||held.some(r=>!r||unsafe(r)||(!leadersReady&&officers.includes(r.name))||
      ['Bots','Admin','Leader','Moderator'].includes(r.name))});
   }
@@ -50,7 +50,9 @@ export async function scan({api,rpc,app,channel,ids={},writable=false}){
   .map(r=>({id:r.id,name:r.name,count:[...people.values()].filter(m=>m.roles.includes(r.name)).length,
    managed:enabled.includes(r.name),privileged:unsafe(r),aboveBot:r.position>=ceiling,
    botCount:botCounts.get(r.id)||0,accessBot:bot.roles.includes(r.id),position:r.position}))});
- if(!snapshot.ok||!writable)return;
+ if(!snapshot.ok)throw Error('Roster unavailable');
+ if(readOnly)return {snapshot,people,byId,enabled,safe,leadersReady};
+ if(!writable)return;
  const {accounts,players,settings,revision:config}=snapshot;
  let budget=6;
  for(const a of accounts){
@@ -92,5 +94,43 @@ export async function scan({api,rpc,app,channel,ids={},writable=false}){
    if(change.add.includes('R4s'))return true;
    if(change.remove.includes('R4s'))return false;
   });
+ }
+}
+
+// The Hub owner confirmed one operation. A new scan checks Discord hierarchy,
+// membership and roles without invoking welcome prompts or scheduled sync.
+export async function cleanup(deps,job,allowManual){
+ const {api,rpc,ids}=deps;
+ const finish=outcome=>rpc('finish',{job:job.job,outcome});
+ let started=false;
+ try{
+  const {snapshot,people,byId,enabled,safe,leadersReady}=await scan(deps,true);
+  if(job.command==='rescan')return finish('done');
+  const a=snapshot.accounts.find(a=>a.id===job.id),live=people.get(job.id);
+  if(!allowManual||!safe||!live||live.protected||!a||a.protected||a.revision!==job.revision||
+    snapshot.revision!==job.config||Date.parse(a.joined_at)!==Date.parse(live.joined_at))return finish('stale');
+  const player=snapshot.players.find(p=>p.key===a.player_key);
+  if((player?.version??null)!==job.version||(!leadersReady&&['R4','R5'].includes(player?.rank)))return finish('stale');
+  const change=manualChange(job.command,a,player,snapshot.settings);
+  if(!change||!job.change||change.nick!==job.change.nick||['add','remove'].some(k=>
+    JSON.stringify(change[k])!==JSON.stringify(job.change[k])||change[k].some(name=>!enabled.includes(name))))return finish('stale');
+  const member=path+'/members/'+a.id,current=await api(member);
+  if(current.user.bot||current.user.id!==a.id||(current.nick||null)!==live.nickname||
+    Date.parse(current.joined_at)!==Date.parse(live.joined_at)||
+    JSON.stringify(current.roles.map(id=>byId.get(id)?.name).sort())!==JSON.stringify(live.roles)||
+    !(await rpc('authorize',{job:job.job})).ok)return finish('stale');
+  started=true;
+  if(job.command==='apply'){
+   for(const name of change.remove)await api(member+'/roles/'+ids[name],'DELETE');
+   for(const name of change.add)await api(member+'/roles/'+ids[name],'PUT');
+  }else await api(member,'PATCH',{nick:change.nick});
+  const after=(await scan(deps,true)).people.get(job.id);
+  const verified=after&&after.joined_at===live.joined_at&&(job.command==='apply'?
+   change.add.every(name=>after.roles.includes(name))&&change.remove.every(name=>!after.roles.includes(name)):
+   after.nickname===change.nick);
+  return finish(verified?'done':'unconfirmed');
+ }catch{
+  if(started)try{await scan(deps,true)}catch{/* A rescan is offered in the Hub. */}
+  return finish(started?'unconfirmed':'failed');
  }
 }

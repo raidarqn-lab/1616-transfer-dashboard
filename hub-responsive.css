@@ -409,7 +409,6 @@ body.hub-page:is(.hub-panel-hidden,.hub-collapsed) #hub-sidebar ~ .workspace .tr
 /* Only hide other destination rows while the expanded sidebar is available. */
 @media(min-width:621px){
  body.hub-page:not(.hub-collapsed,.hub-panel-hidden) #hub-sidebar ~ .workspace :is(
-  .hub-section[data-section=admin] > .admin-category-tabs,
   .hub-section[data-section=events] #siege-results > .standings-nav,
   .hub-section[data-section=meteorite] .meteor-tools > button
  ){display:none!important}

@@ -56,7 +56,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  page.on('dialog',d=>d.accept());
  const player={key:'a',version:'2',name:'R a í n ★',server:'1616',alliance:'NvSP',rank:'R4',uid:'112233',lang:'en'};
  const account={id:'123456789012345678',username:'sample',display:'Rain',ign:player.name,alliance:'NvSP',server:'1616',lang:'vi',state:'pending',revision:1,roles:['Guest'],overrides:{},manual:{},rename:true};
- const data={allowed:true,players:[player],settings:{sync:false,nicknames:true},accounts:[account],account,revision:1,events:[],catalog:[{managed:true,name:'Tank Squad',count:2}]};
+ const game={...player,key:'b',name:'Moon Star',rank:'R3',uid:'445566'};
+ const linked={...account,id:'123456789012345679',username:'old',display:'Star',nickname:'Star',global_name:'Moon',state:'approved',ign:null,player_key:'b',manual:{Member:'grant'},roles:['dig']};
+ const protectedUser={...linked,id:'123456789012345680',username:'staff',display:'Zed',player_key:null,state:'unmatched',protected:true,manual:{}};
+ const data={allowed:true,players:[player,game],settings:{sync:false,nicknames:true},accounts:[account,linked,protectedUser],account,revision:1,events:[],
+  catalog:['Tank Squad','Member','Nova Sapphire','Guest','dig'].map(name=>({managed:name!=='dig',name,count:2}))};
  await page.addInitScript(()=>{
   sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'master'}}));
   localStorage.setItem('nova-portal-language','en');
@@ -77,6 +81,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    calls.push(body);
    if(body.command==='check')return json({allowed:true,pending:[account]});
    if(body.command==='approve')return json({ok:true});
+   if(body.command==='rename'){
+    linked.display=linked.nickname=game.name;
+    return json({queued:'example'});
+   }
+   if(body.command==='progress')return json({outcome:'done'});
    return json(data);
   }
   return json(body.action==='player-search'?[]:{staff:[],posts:[],players:[],records:[]});
@@ -84,6 +93,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.goto('https://hub.test/alliance-hub.html?adminTab=discord#admin');
  const panel=page.locator('#admin-category-discord');
  await panel.getByText('Manage roles').waitFor();
+ assert(await page.getByRole('tab',{name:'Discord members',exact:true}).isVisible());
+ assert.equal(await panel.locator('.fa-person').count(),3);
  await page.evaluate(()=>Promise.all(document.querySelector('#admin-category-discord').getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
  await page.screenshot({path:'/private/tmp/discord-inhub-'+width+'.png',fullPage:true});
  assert.equal(await page.locator('dialog.fa-popup[open]').count(),0);
@@ -93,10 +104,43 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.locator('dialog[open]').getByText('Save changes',{exact:true}).click();
  await page.getByText(/Role preferences saved/).waitFor();
  assert.equal(calls.at(-1).value.manual['Tank Squad'],'grant');
- await panel.getByText('Change',{exact:true}).click();
+ await panel.getByText('Search All Players',{exact:true}).click();
  await page.locator('dialog[open] .fa-match').first().click();
  assert.deepEqual(await panel.locator('.fa-preview .green').allTextContents(),['Member','Nova Sapphire','R4s','R4 Sapphire']);
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ const filter=name=>panel.locator('.fa-queues button').filter({hasText:name}).click();
+ await filter('Protected');
+ assert.equal(await panel.getByText('Manage roles').count(),0);
+ await panel.getByText('Search All Players').click();
+ const chooser=page.locator('dialog[open]');
+ await chooser.locator('input').fill('MoonStar');
+ assert(await chooser.locator('.fa-match').isDisabled());
+ await chooser.getByText('Cancel').click();
+ await filter('Linked');
+ await panel.getByText('Manage roles').click();
+ await chooser.getByText('Reset overrides').click();
+ await chooser.getByText('Save role changes').click();
+ await page.locator('dialog[open]').last().getByText('Save changes',{exact:true}).click();
+ await page.getByText(/Role preferences saved/).waitFor();
+ assert.deepEqual(calls.at(-1).value.manual,{});
+ await panel.getByText('Apply roles to Discord',{exact:true}).click();
+ assert.equal(await chooser.getByText('dig',{exact:true}).count(),0);
+ await chooser.getByText('Cancel').click();
+ assert(!calls.some(c=>c.command==='apply'));
+ await panel.getByText('Rename in Discord',{exact:true}).click();
+ assert(!calls.some(c=>c.command==='rename'));
+ await chooser.getByRole('button',{name:'Rename in Discord'}).click();
+ await page.getByText('Discord change verified.').waitFor();
+ const sent=calls.find(c=>c.command==='rename');
+ assert.equal(sent.id,linked.id);assert.deepEqual(sent.value.change,{add:[],remove:[],nick:game.name});
+ await panel.getByText('Clear nickname',{exact:true}).click();
+ await chooser.getByText('Cancel').click();
+ assert(!calls.some(c=>c.command==='clear_nick'));
+ await page.locator('#hub-language').selectOption('ar');
+ await page.locator('html[dir=rtl]').waitFor();
+ assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ await page.locator('#hub-language').selectOption('en');
+ await page.locator('html[lang=en]').waitFor();
  await page.goto('https://hub.test/alliance-hub.html?popup#home');
  const dialog=page.locator('dialog.fa-popup');
  await dialog.waitFor();await dialog.locator('select').selectOption('a');
