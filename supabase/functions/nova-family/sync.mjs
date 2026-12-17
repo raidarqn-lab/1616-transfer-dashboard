@@ -1,0 +1,80 @@
+import {guild,welcome,snowflake} from './intake.mjs';
+import {roles,plan} from '../../../discord-policy.mjs';
+
+const dangerous=8n|32n|268435456n|536870912n; // Administrator, Manage Guild/Roles/Webhooks
+const unsafe=r=>(BigInt(r.permissions)&dangerous)!==0n;
+const path='/guilds/'+guild;
+export async function scan({api,rpc,app,channel,ids={},writable=false}){
+ const started=new Date().toISOString();
+ const server=await api(path),catalog=await api(path+'/roles'),bot=await api(path+'/members/'+app);
+ if(server.id!==guild||bot.user.id!==app||!bot.user.bot)throw Error('Wrong server or bot');
+ const byId=new Map(catalog.map(r=>[r.id,r])),position=m=>Math.max(0,...m.roles.map(id=>byId.get(id)?.position??Infinity));
+ const ceiling=position(bot);
+ if(!Number.isFinite(ceiling)||bot.roles.some(id=>BigInt(byId.get(id).permissions)&8n))throw Error('Check bot hierarchy');
+ const extra=['Nova Friends','Transfer Applicant','Tank Squad','Air Squad','Missile Squad','Prospector','Archivist','WaE2'];
+ const enabled=[...roles,...extra.filter(name=>Object.hasOwn(ids,name))];
+ const safe=enabled.every(name=>{
+  const r=byId.get(ids[name]);
+  return snowflake(ids[name])&&r?.name===name&&!r.managed&&!unsafe(r)&&r.position<ceiling&&catalog.filter(x=>x.name===name).length===1;
+ });
+ const people=new Map();
+ let after='0';
+ for(;;){
+  const page=await api(path+'/members?limit=1000&after='+after);
+  if(!Array.isArray(page))throw Error('Incomplete roster');
+  for(const m of page){
+   if(m.user?.bot)continue;
+   if(!snowflake(m.user?.id)||!m.joined_at||people.has(m.user.id))throw Error('Invalid member');
+   const held=m.roles.map(id=>byId.get(id));
+   people.set(m.user.id,{id:m.user.id,username:m.user.username,display:m.nick||m.user.global_name||m.user.username,
+    joined_at:m.joined_at,roles:held.map(r=>r?.name||'Unknown').sort(),
+    protected:m.user.id===server.owner_id||position(m)>=ceiling||held.some(r=>!r||unsafe(r)||['Bots','Admin','Leader','Moderator'].includes(r.name))});
+  }
+  if(page.length<1000)break;
+  after=page.at(-1).user.id;
+ }
+ const snapshot=await rpc('scan',{writable,members:[...people.values()],started,catalog:catalog.filter(r=>r.id!==guild)
+  .map(r=>({id:r.id,name:r.name,count:[...people.values()].filter(m=>m.roles.includes(r.name)).length,managed:safe&&enabled.includes(r.name)}))});
+ if(!snapshot.ok||!writable)return;
+ const {accounts,players,settings,revision:config}=snapshot;
+ let budget=6;
+ for(const a of accounts){
+  if(budget<=0)break;
+  const live=people.get(a.id);
+  if(!live||a.protected||live.protected||Date.parse(live.joined_at)!==Date.parse(a.joined_at))continue;
+  const player=players.find(p=>p.key===a.player_key);
+  const auth={id:a.id,config,revision:a.revision,version:player?.version};
+  async function run(kind,change,fn){
+   if(!(await rpc('claim',{...auth,kind,change})).ok)return;
+   budget--;
+   let managed;
+   try{managed=await fn()}
+   catch(err){
+    await rpc('result',{...auth,change,result:kind+' failed'});
+    if(err.status===429)throw err;
+    return;
+   }
+   await rpc('result',{...auth,managed,change,result:kind+' sent'});
+  }
+  if(settings.welcome&&a.newcomer&&!a.prompted&&a.state==='unmatched'){
+   await run('welcome',{channel},async()=>{
+    await api('/channels/'+channel+'/messages','POST',{...welcome(a.id),nonce:a.id,enforce_nonce:true});
+   });
+  }
+  if(!settings.sync||!safe||budget<=0)continue;
+  const change=plan(a,player,settings);
+  if([...change.add,...change.remove].some(name=>!enabled.includes(name)))continue;
+  if(!change.add.length&&!change.remove.length&&!change.nick)continue;
+  await run('sync',change,async()=>{
+   const member=path+'/members/'+a.id;
+   const current=await api(member);
+   if(current.user.bot||current.user.id!==a.id||Date.parse(current.joined_at)!==Date.parse(a.joined_at)||
+     JSON.stringify(current.roles.map(id=>byId.get(id)?.name).sort())!==JSON.stringify(live.roles))throw Error('Member changed');
+   for(const name of change.remove)await api(member+'/roles/'+ids[name],'DELETE');
+   for(const name of change.add)await api(member+'/roles/'+ids[name],'PUT');
+   if(change.nick)await api(member,'PATCH',{nick:change.nick});
+   if(change.add.includes('R4s'))return true;
+   if(change.remove.includes('R4s'))return false;
+  });
+ }
+}
