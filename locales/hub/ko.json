@@ -5963,5 +5963,16 @@
   "Guest change failed. Check Activity.": "Guest 변경에 실패했습니다. 활동을 확인하세요.",
   "Guest change sent": "Guest 변경 요청 전송됨",
   "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "현재 역할을 유지합니다. 이 사람의 명단 동기화가 일시 중지된 동안 역할 관리에서 변경하세요.",
-  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest가 Member, 연맹 및 R4 역할을 대체합니다. 다른 역할, 연결 및 별명은 유지됩니다."
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest가 Member, 연맹 및 R4 역할을 대체합니다. 다른 역할, 연결 및 별명은 유지됩니다.",
+  "Main & alternate accounts": "주 계정 및 부계정",
+  "This profile": "현재 프로필",
+  "Open profile": "프로필 열기",
+  "Could not open this player profile. Try again.": "플레이어 프로필을 열 수 없습니다. 다시 시도하세요.",
+  "Alt linked on both player profiles.": "두 프로필에 부계정을 연결했습니다.",
+  "Both player profiles will show the main and alt.": "두 프로필에 주 계정과 부계정이 표시됩니다.",
+  "This account becomes the main on the linked player profiles.": "연결된 프로필에서 이 계정이 주 계정이 됩니다.",
+  "This also removes the automatic profile link unless a manual link depends on it.": "수동 연결에 필요한 경우를 제외하고 자동 프로필 연결도 삭제됩니다.",
+  "This clears the Discord links. The player profiles stay linked.": "Discord 연결은 해제되지만 플레이어 프로필 간 연결은 유지됩니다.",
+  "The linked alts will move to this main on their player profiles.": "연결된 부계정 프로필의 주 계정이 이 계정으로 변경됩니다.",
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Frontier Desk에서 주 계정과 부계정을 확인하세요. 플레이어를 찾을 수 없거나 이미 다른 주 계정에 연결되어 있습니다. 변경 사항을 저장하지 않았습니다."
 }

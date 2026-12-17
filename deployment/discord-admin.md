@@ -51,6 +51,12 @@ Manage roles works before linking. Add and Remove affect a single Discord role I
 
 Each direct action requires the pinned, active owner with account management. The worker consumes a private, single-use ticket and checks both rosters again before sending a change. It reads the results back from Discord. If that check fails, scan again before retrying because some changes may already have succeeded. No automatic retry is made. Unset FAMILY_WRITES allows owner actions and the separately enabled approved-only policy. The value `enabled` also allows configured background tasks. The value `disabled` stops both.
 
+## Player profile links
+
+Apply the nova_family_profile_alts migration after quit_guest. Add alt saves the Discord relationship and the shared Frontier Desk link together. The owner can use Open profile to move between the main and alternates on the Hub Overview. Make primary updates the group's main. Replace primary moves generated links to the replacement. A conflicting main blocks the edit before either side changes. Review the group in Frontier Desk under Main & alternate accounts.
+
+Remove alt detaches the profile link created by Discord unless another manual link depends on it. Manually created links and ownership history remain. Stopping Discord management or leaving the server keeps the profile relationship. Profile edits never grant Discord roles. The migration fills in existing approved owner links and records changes in the normal portal transaction history.
+
 ## General automation outside approved-only mode
 
 Each scheduled run checks a complete, paginated roster. The bot sends a language menu to new arrivals in the configured channel. It only mentions the intended person. Existing members can reuse a menu to request access. Submissions are private and bind to the signed interaction account. Open leadership sessions check for requests every minute and on returning to the tab. Later defers that request in this tab for 15 minutes. A verified, active R4/R5 leader can review requests tagged for their own assigned alliance. Unknown tags, guests and overrides go to the owner. Admin is restricted to the active master with account management. Review does not change the player's rank, server or alliance. A new approval can update the existing Passport language and its history.

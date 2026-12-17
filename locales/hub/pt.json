@@ -5963,5 +5963,16 @@
   "Guest change failed. Check Activity.": "Falha ao mudar para Guest. Confira a atividade.",
   "Guest change sent": "Mudança para Guest enviada",
   "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "Mantenha os cargos atuais. Use Gerenciar cargos para fazer alterações enquanto a sincronização da lista estiver pausada para esta pessoa.",
-  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest substitui Member e os cargos de aliança e R4. Os demais cargos, vínculos e apelidos permanecem iguais."
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest substitui Member e os cargos de aliança e R4. Os demais cargos, vínculos e apelidos permanecem iguais.",
+  "Main & alternate accounts": "Conta principal e alternativas",
+  "This profile": "Este perfil",
+  "Open profile": "Abrir perfil",
+  "Could not open this player profile. Try again.": "Não foi possível abrir o perfil. Tente novamente.",
+  "Alt linked on both player profiles.": "Conta alternativa vinculada nos dois perfis.",
+  "Both player profiles will show the main and alt.": "Os dois perfis mostrarão a conta principal e a alternativa.",
+  "This account becomes the main on the linked player profiles.": "Esta será a conta principal nos perfis vinculados.",
+  "This also removes the automatic profile link unless a manual link depends on it.": "O vínculo automático entre perfis também será removido, a menos que um vínculo manual dependa dele.",
+  "This clears the Discord links. The player profiles stay linked.": "Os vínculos do Discord serão removidos. Os perfis continuarão vinculados.",
+  "The linked alts will move to this main on their player profiles.": "Os perfis das contas alternativas vinculadas passarão a mostrar esta conta principal.",
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Verifique a conta principal e as alternativas no Frontier Desk. Um jogador está indisponível ou já está vinculado a outra conta principal. Nenhuma alteração foi salva."
 }

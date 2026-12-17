@@ -5963,5 +5963,16 @@
   "Guest change failed. Check Activity.": "تعذّر التبديل إلى Guest. راجع النشاط.",
   "Guest change sent": "تم إرسال طلب التبديل إلى Guest",
   "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "احتفظ بالأدوار الحالية. استخدم إدارة الأدوار لتعديلها أثناء إيقاف مزامنة القائمة لهذا الشخص مؤقتًا.",
-  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "يحل Guest محل Member وأدوار التحالف وR4. لن تتغير الأدوار الأخرى والروابط والألقاب."
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "يحل Guest محل Member وأدوار التحالف وR4. لن تتغير الأدوار الأخرى والروابط والألقاب.",
+  "Main & alternate accounts": "الحساب الرئيسي والحسابات البديلة",
+  "This profile": "هذا الملف",
+  "Open profile": "فتح الملف",
+  "Could not open this player profile. Try again.": "تعذّر فتح ملف اللاعب. حاول مجددًا.",
+  "Alt linked on both player profiles.": "تم ربط الحساب البديل في كلا الملفين.",
+  "Both player profiles will show the main and alt.": "سيظهر الحساب الرئيسي والحساب البديل في كلا الملفين.",
+  "This account becomes the main on the linked player profiles.": "سيصبح هذا الحساب هو الرئيسي في ملفات اللاعبين المرتبطة.",
+  "This also removes the automatic profile link unless a manual link depends on it.": "سيُزال أيضًا الربط التلقائي بين الملفين ما لم يعتمد عليه ربط يدوي.",
+  "This clears the Discord links. The player profiles stay linked.": "ستُزال روابط Discord. ستظل ملفات اللاعبين مرتبطة.",
+  "The linked alts will move to this main on their player profiles.": "ستعرض ملفات الحسابات البديلة المرتبطة هذا الحساب بوصفه الرئيسي.",
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "راجع الحسابات الرئيسية والبديلة في Frontier Desk. أحد اللاعبين غير متاح أو مرتبط بحساب رئيسي آخر. لم تُحفظ أي تغييرات."
 }

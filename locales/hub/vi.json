@@ -5963,5 +5963,16 @@
   "Guest change failed. Check Activity.": "Không thể chuyển sang Guest. Xem hoạt động.",
   "Guest change sent": "Đã gửi yêu cầu chuyển sang Guest",
   "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "Giữ các vai trò hiện tại. Dùng Quản lý vai trò để chỉnh sửa khi tạm dừng đồng bộ danh sách cho người này.",
-  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest thay thế Member, vai trò liên minh và R4. Các vai trò khác, liên kết và biệt danh vẫn giữ nguyên."
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest thay thế Member, vai trò liên minh và R4. Các vai trò khác, liên kết và biệt danh vẫn giữ nguyên.",
+  "Main & alternate accounts": "Tài khoản chính và phụ",
+  "This profile": "Hồ sơ này",
+  "Open profile": "Mở hồ sơ",
+  "Could not open this player profile. Try again.": "Không thể mở hồ sơ người chơi. Vui lòng thử lại.",
+  "Alt linked on both player profiles.": "Đã liên kết tài khoản phụ trên cả hai hồ sơ.",
+  "Both player profiles will show the main and alt.": "Cả hai hồ sơ sẽ hiển thị tài khoản chính và phụ.",
+  "This account becomes the main on the linked player profiles.": "Tài khoản này sẽ trở thành tài khoản chính trên các hồ sơ đã liên kết.",
+  "This also removes the automatic profile link unless a manual link depends on it.": "Liên kết hồ sơ tự động cũng sẽ bị xóa trừ khi có liên kết thủ công phụ thuộc vào nó.",
+  "This clears the Discord links. The player profiles stay linked.": "Các liên kết Discord sẽ bị xóa. Hồ sơ người chơi vẫn liên kết với nhau.",
+  "The linked alts will move to this main on their player profiles.": "Hồ sơ các tài khoản phụ đã liên kết sẽ hiển thị tài khoản chính này.",
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Kiểm tra tài khoản chính và phụ trong Frontier Desk. Một người chơi không khả dụng hoặc đã liên kết với tài khoản chính khác. Chưa lưu thay đổi nào."
 }

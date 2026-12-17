@@ -5963,5 +5963,16 @@
   "Guest change failed. Check Activity.": "Wechsel zu Guest fehlgeschlagen. Aktivität prüfen.",
   "Guest change sent": "Wechsel zu Guest angefordert",
   "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "Aktuelle Rollen beibehalten. Die Synchronisierung ist für diese Person pausiert. Änderungen sind über „Rollen verwalten“ möglich.",
-  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest ersetzt Member sowie Allianz- und R4-Rollen. Andere Rollen, Verknüpfungen und Spitznamen bleiben erhalten."
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest ersetzt Member sowie Allianz- und R4-Rollen. Andere Rollen, Verknüpfungen und Spitznamen bleiben erhalten.",
+  "Main & alternate accounts": "Hauptkonto und Zweitkonten",
+  "This profile": "Dieses Profil",
+  "Open profile": "Profil öffnen",
+  "Could not open this player profile. Try again.": "Das Spielerprofil konnte nicht geöffnet werden. Versuche es erneut.",
+  "Alt linked on both player profiles.": "Zweitkonto in beiden Profilen verknüpft.",
+  "Both player profiles will show the main and alt.": "Beide Profile zeigen das Hauptkonto und das Zweitkonto.",
+  "This account becomes the main on the linked player profiles.": "Dieses Konto wird zum Hauptkonto der verknüpften Profile.",
+  "This also removes the automatic profile link unless a manual link depends on it.": "Die automatische Profilverknüpfung wird ebenfalls entfernt, sofern keine manuelle Verknüpfung davon abhängt.",
+  "This clears the Discord links. The player profiles stay linked.": "Die Discord-Verknüpfungen werden entfernt. Die Spielerprofile bleiben verknüpft.",
+  "The linked alts will move to this main on their player profiles.": "In den Profilen der verknüpften Zweitkonten erscheint künftig dieses Hauptkonto.",
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Prüfe die Haupt- und Zweitkonten in Frontier Desk. Ein Spieler ist nicht verfügbar oder bereits mit einem anderen Hauptkonto verknüpft. Keine Änderungen gespeichert."
 }

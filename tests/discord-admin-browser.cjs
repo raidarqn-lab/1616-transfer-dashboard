@@ -79,6 +79,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   if(req.method()!=='POST')return route.abort();
   const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
   const body=req.postDataJSON();
+  if(body.action==='profile'){
+   const p=body.playerKey===alt.key?alt:game;
+   return json({key:p.key,details:p,activity:[],linkedAccounts:[{...game,main:true},{...alt,main:false}]});
+  }
   if(body.action==='hub-access')return json({displayName:'Example',role:'master',accountsManage:true,alliances:['NvSP']});
   if(body.action==='hub-login-search')return json({accounts:[{playerKey:'wrong',username:'not_mary'},
    {playerKey:alt.key,playerName:alt.name,username:'mary_two',state:'active',targetEmail:'mary@example.invalid'}]});
@@ -290,6 +294,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await results.getByText(alt.name).click();
  await chooser.getByText('R4 WaE',{exact:true}).waitFor();
  await chooser.getByText('Nova Sapphire',{exact:true}).waitFor();
+ await chooser.getByText(/Both player profiles will show/).waitFor();
  assert(await chooser.getByRole('button',{name:'Add alt',exact:true}).isDisabled());
  await chooser.locator('input').check();
  await chooser.getByRole('button',{name:'Add alt',exact:true}).click();
@@ -299,6 +304,23 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
  await panel.locator('.fa-linked').screenshot({path:'/private/tmp/discord-alts-'+width+'.png'});
+ await rows.nth(1).getByRole('button',{name:'Open profile'}).click();
+ const profile=page.locator('#directory-profile[open]'),group=profile.locator('.record-linked-accounts');
+ await group.getByText('Main & alternate accounts').waitFor();
+ assert(await group.locator('[aria-current]').getByText(alt.name).isVisible());
+ assert(await group.locator('[aria-current]').getByText('Alt',{exact:true}).isVisible());
+ assert(await group.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ await group.screenshot({path:'/private/tmp/discord-profile-links-'+width+'.png'});
+ await group.getByRole('button',{name:/Moon Star/}).click();
+ await group.locator('[aria-current]').getByText(game.name).waitFor();
+ assert(await group.locator('[aria-current]').getByText('Main',{exact:true}).isVisible());
+ for(const [lang,title] of [['es','Cuenta principal y alternativas'],['ar','الحساب الرئيسي والحسابات البديلة'],['en','Main & alternate accounts']]){
+  await page.locator('#hub-language').selectOption(lang,{force:true});
+  await group.getByText(title,{exact:true}).waitFor();
+  assert(await group.getByText(alt.name,{exact:true}).isVisible());
+  assert(await group.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ }
+ await profile.locator('.player-close').click();
  await rows.nth(1).getByText('Hub access').click();
  await chooser.getByText('@mary_two').waitFor();
  assert.equal(await chooser.getByText('@not_mary').count(),0);
