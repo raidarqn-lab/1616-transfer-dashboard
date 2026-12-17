@@ -1,4 +1,4 @@
-import {user} from './live-session-state.js?v=1';
+import {user} from './live-session-state.js?v=remember-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
 export async function hubCall(body){

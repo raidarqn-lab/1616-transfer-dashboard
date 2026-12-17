@@ -1,5 +1,13 @@
 # Owner-managed passwords
 
+## Remembering a trusted device
+
+The shared portal sign-in page offers **Keep me signed in** for the Alliance Hub and Frontier Desk. Leave the box unchecked on shared devices. Google uses Firebase's local persistence when selected and session persistence otherwise.
+
+For password logins, apply the portal_remember_device migration before deploying the updated nova-auth bundle. A successful leadership login can register the browser for 30 days. IndexedDB holds a non-exportable private key. The database stores a public key, account version and absolute expiration. A one-time challenge lets the same browser get a fresh session with the usual eight-hour limit. Sign-out revokes the registration and its sessions. Disabling an account or changing its password or version revokes all registrations for it. Users without durable browser storage can still use a tab session.
+
+## Installation
+
 Published on the existing active hub project `dycbjythqwumyzseskfh`. The legacy member project remains paused; legacy password hashes were not copied and no user passwords were changed during deployment. Owners create/reissue credentials from Alliance Hub → Administration → Logins & passwords. Google leadership sign-in remains available.
 
 `accounts.sql` installs private RLS-protected account, session, and rate-limit tables plus a service-role-only RPC. Existing linked member account IDs are reused. Active leadership permissions are resolved on every request. `verify.sql` uses synthetic fixtures in a transaction and rolls back all changes.

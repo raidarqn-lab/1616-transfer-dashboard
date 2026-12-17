@@ -1,6 +1,9 @@
 // Small local catalog so sign-in never waits for a full workspace language pack.
 export const copy = {
   "en": {
+    "remember": "Keep me signed in",
+    "trusted": "Use only on a personal device.",
+    "tabOnly": "This browser could only sign you in for this tab.",
     "language": "Interface language",
     "dark": "Dark mode",
     "out": "Sign out",
@@ -38,6 +41,9 @@ export const copy = {
     "member": "Use your member login at nova.join1616.com/login.html."
   },
   "es": {
+    "remember": "Mantener mi sesión iniciada",
+    "trusted": "Úsalo solo en un dispositivo personal.",
+    "tabOnly": "Este navegador solo pudo iniciar sesión en esta pestaña.",
     "language": "Idioma de la interfaz",
     "dark": "Modo oscuro",
     "out": "Cerrar sesión",
@@ -75,6 +81,9 @@ export const copy = {
     "member": "Usa tu cuenta de miembro en nova.join1616.com/login.html."
   },
   "pt": {
+    "remember": "Manter minha sessão ativa",
+    "trusted": "Use apenas em um dispositivo pessoal.",
+    "tabOnly": "Este navegador só conseguiu manter a sessão nesta aba.",
     "language": "Idioma da interface",
     "dark": "Modo escuro",
     "out": "Sair",
@@ -112,6 +121,9 @@ export const copy = {
     "member": "Use sua conta de membro em nova.join1616.com/login.html."
   },
   "fr": {
+    "remember": "Rester connecté",
+    "trusted": "Uniquement sur un appareil personnel.",
+    "tabOnly": "Ce navigateur n’a pu vous connecter que dans cet onglet.",
     "language": "Langue de l’interface",
     "dark": "Mode sombre",
     "out": "Déconnexion",
@@ -149,6 +161,9 @@ export const copy = {
     "member": "Utilisez votre compte membre sur nova.join1616.com/login.html."
   },
   "ar": {
+    "remember": "إبقائي مسجّل الدخول",
+    "trusted": "استخدم هذا الخيار على جهازك الشخصي فقط.",
+    "tabOnly": "تمكّن المتصفح من تسجيل دخولك في علامة التبويب هذه فقط.",
     "language": "لغة الواجهة",
     "dark": "الوضع الداكن",
     "out": "تسجيل الخروج",
@@ -186,6 +201,9 @@ export const copy = {
     "member": "سجّل الدخول بحساب العضو على nova.join1616.com/login.html."
   },
   "zh-CN": {
+    "remember": "保持登录状态",
+    "trusted": "仅在个人设备上使用。",
+    "tabOnly": "此浏览器只能在当前标签页中登录。",
     "language": "界面语言",
     "dark": "深色模式",
     "out": "退出登录",
@@ -223,6 +241,9 @@ export const copy = {
     "member": "请在 nova.join1616.com/login.html 使用成员账号登录。"
   },
   "zh-TW": {
+    "remember": "保持登入狀態",
+    "trusted": "僅在個人裝置上使用。",
+    "tabOnly": "此瀏覽器只能在目前分頁中登入。",
     "language": "介面語言",
     "dark": "深色模式",
     "out": "登出",
@@ -260,6 +281,9 @@ export const copy = {
     "member": "請至 nova.join1616.com/login.html 使用成員帳號登入。"
   },
   "vi": {
+    "remember": "Duy trì đăng nhập",
+    "trusted": "Chỉ dùng trên thiết bị cá nhân.",
+    "tabOnly": "Trình duyệt chỉ đăng nhập được trong thẻ này.",
     "language": "Ngôn ngữ giao diện",
     "dark": "Chế độ tối",
     "out": "Đăng xuất",
@@ -297,6 +321,9 @@ export const copy = {
     "member": "Dùng tài khoản thành viên tại nova.join1616.com/login.html."
   },
   "ko": {
+    "remember": "로그인 상태 유지",
+    "trusted": "개인 기기에서만 사용하세요.",
+    "tabOnly": "이 브라우저에서는 이 탭에만 로그인할 수 있습니다.",
     "language": "인터페이스 언어",
     "dark": "다크 모드",
     "out": "로그아웃",
@@ -334,6 +361,9 @@ export const copy = {
     "member": "nova.join1616.com/login.html에서 회원 계정으로 로그인하세요."
   },
   "de": {
+    "remember": "Angemeldet bleiben",
+    "trusted": "Nur auf einem persönlichen Gerät verwenden.",
+    "tabOnly": "Die Anmeldung ist nur in diesem Tab möglich.",
     "language": "Sprache der Benutzeroberfläche",
     "dark": "Dunkler Modus",
     "out": "Abmelden",

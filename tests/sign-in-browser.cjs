@@ -8,7 +8,8 @@ const firebase = `
   let notify;
   export const getAuth = () => ({currentUser:null});
   export function useDeviceLanguage() {}
-  export async function setPersistence() {}
+  export const browserLocalPersistence='local',browserSessionPersistence='session';
+  export async function setPersistence(auth,mode) { window.persistence = mode; }
   export class GoogleAuthProvider { setCustomParameters() {} }
   export function onAuthStateChanged(auth, listener) { notify = listener; listener(null); }
   export async function signInWithPopup(auth) {
@@ -25,7 +26,9 @@ const firebase = `
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on('pageerror', error => errors.push(error));
-    let role = 'r4', offline = false;
+    let role = 'r4', offline = false, deviceKey, resumes=0;
+    const deviceId='12345678-1234-1234-1234-123456789012',deviceExpiresAt='2099-02-01';
+    const fixture={role:'r4',id:'test',leaderEmail:'user@example.test',playerName:'Demo'};
     await page.route('**/*', route => {
       const request = route.request();
       const url = new URL(request.url());
@@ -48,10 +51,22 @@ const firebase = `
         return route.fulfill({json:{ok:true,data:{role:idToken === 'google' ? 'google' : 'manual'}}});
       }
       if (action === 'logout') return route.fulfill({json:{}});
+      if (action === 'session') return route.fulfill({json:{user:fixture}});
+      if (action === 'device-start') return route.fulfill({json:{nonce:'1'.repeat(64)}});
+      if (action === 'device-resume') {
+        const body=request.postDataJSON();
+        assert.equal(body.deviceKey,deviceKey);
+        assert.equal(body.deviceId,deviceId);
+        assert.match(body.signature,/^[a-f0-9]{128}$/);
+        resumes++;
+        return route.fulfill({json:{user:fixture,token:'b'.repeat(64),expiresAt:'2099-01-01',deviceId,deviceExpiresAt}});
+      }
       if (action !== 'login') return route.abort();
+      deviceKey=request.postDataJSON().deviceKey;
       if (username === 'bad') return route.fulfill({status:401,json:{error:'Check your username and password, or ask the owner to reset it.'}});
       return route.fulfill({json:{
-        user:{role,leaderEmail:role === 'r4' ? 'user@example.test' : null,playerName:'Demo'},
+        user:{...fixture,role,leaderEmail:role === 'r4' ? 'user@example.test' : null},
+        ...(deviceKey?{deviceId,deviceExpiresAt}:{}),
         token:'a'.repeat(64), expiresAt:'2099-01-01'
       }});
     });
@@ -67,6 +82,11 @@ const firebase = `
       await page.waitForSelector('#entry');
     };
     await visit();
+    assert(!await page.isChecked('#remember'));
+    await page.screenshot({path:'/private/tmp/remember-sign-in-phone.png',fullPage:true,animations:'disabled'});
+    await page.setViewportSize({width:1340,height:880});
+    await page.screenshot({path:'/private/tmp/remember-sign-in-desktop.png',animations:'disabled'});
+    await page.setViewportSize({width:390,height:844});
     await page.fill('#username','demo');
     await page.fill('#password','test-fixture');
     await page.selectOption('#language','es');
@@ -100,7 +120,50 @@ const firebase = `
     assert.equal(await page.locator('img[src$="-sapphire.webp"]').count(),3);
     await page.click('#check-sheet');
     await page.getByText('Frontier Desk connected · manual').waitFor();
+    assert.equal(deviceKey,undefined);
     await logout();
+
+    // Lose all tab storage, then re-open the portal using only the device registration.
+    await page.check('#remember');
+    await login();
+    await page.waitForSelector('#signed-in');
+    assert.match(deviceKey,/^04[a-f0-9]{128}$/);
+    const privateStorage=await page.evaluate(async()=>{
+      const {keyStore}=await import('/portal-device.mjs?v=1');
+      const record=await keyStore('get',localStorage.getItem('nova-portal-device-v1'));
+      return {keys:Object.keys(record).sort(),extractable:record.privateKey.extractable,stored:JSON.stringify(localStorage)};
+    });
+    assert.deepEqual(privateStorage.keys,['expiresAt','privateKey','publicKey']);
+    assert.equal(privateStorage.extractable,false);
+    assert(!privateStorage.stored.includes('test-fixture')&&!privateStorage.stored.includes('a'.repeat(64)));
+    await page.evaluate(()=>sessionStorage.clear());
+    await page.reload();
+    await page.waitForSelector('#signed-in');
+    assert.equal(resumes,1);
+    for (const target of ['alliance-hub','frontier-desk']) {
+      const restored=await page.evaluate(async target=>{
+        sessionStorage.clear();
+        const mod=await import(target==='alliance-hub'?'/live-session-state.js?v=remember-1':'/live-session.js?v=remember-1');
+        return (await mod.user.getIdToken()).startsWith('np_b');
+      },target);
+      assert(restored);
+    }
+    assert.equal(resumes,3);
+    const renewal=await page.evaluate(async()=>{
+      const stored='nova-portal-password-session-v1';
+      const s=JSON.parse(sessionStorage.getItem(stored));
+      sessionStorage.setItem(stored,JSON.stringify({...s,expiresAt:'2000-01-01'}));
+      const {user}=await import('/live-session-state.js?v=remember-1');
+      const tokens=await Promise.all([user.getIdToken(),user.getIdToken()]);
+      return tokens.every(t=>t.startsWith('np_b'));
+    });
+    assert(renewal);
+    assert.equal(resumes,4);
+    await logout();
+    assert.equal(await page.evaluate(()=>localStorage.getItem('nova-portal-device-v1')),null);
+    await page.reload();
+    await page.waitForSelector('#entry');
+    assert.equal(resumes,4);
 
     await page.emulateMedia({reducedMotion:'reduce'});
     await visit('?returnTo=https://external.test/live.html');
@@ -110,6 +173,12 @@ const firebase = `
     assert.equal(await page.evaluate(() => document.querySelector('.graph g path').style.transform),'');
     await page.click('#check-sheet');
     await page.getByText('Frontier Desk connected · google').waitFor();
+    assert.equal(await page.evaluate(()=>window.persistence),'session');
+    await logout();
+    await page.check('#remember');
+    await page.click('#sign-in');
+    await page.waitForSelector('#signed-in');
+    assert.equal(await page.evaluate(()=>window.persistence),'local');
     await logout();
 
     offline = true;
