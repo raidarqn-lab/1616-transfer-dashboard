@@ -24,7 +24,7 @@ function baseline(account,player,settings){
  // A missing trusted rank cannot establish a promotion or demotion.
  const rankKnown=/^R[1-5]$/.test(player.rank);
  const managed=rankKnown?roles:roles.filter(r=>r!=='R4s'&&r!==leadership[player.alliance]);
- const name=player.name.trim(),rename=settings.nicknames&&account.rename&&name!==account.display;
+ const name=player.name,rename=settings.nicknames&&account.rename&&name!==(Object.hasOwn(account,'nickname')?account.nickname:account.display);
  return {add:[...desired].filter(r=>!held.includes(r)),remove:held.filter(r=>managed.includes(r)&&!desired.has(r)),
   nick:rename&&validName(name)?name:null,note:!rankKnown?'Leadership needs a verified Hub rank. Check the rank before changing officer access.':rename&&!validName(name)?'Check nickname length or characters':null};
 }
@@ -85,4 +85,21 @@ export function plan(account,player,settings){
  if(after.has('Guest')&&roles.some(r=>r!=='Guest'&&after.has(r)))
   return {add:[],remove:[],nick:null,note:'Resolve the Guest and membership role conflict before syncing.',conflict:true};
  return next;
+}
+
+// The worker and the confirmation dialog use the same officer policy.
+export function approvedPlan(a,p,settings){
+ const held=note=>({add:[],remove:[],nick:null,note});
+ if(a.state!=='approved'||!a.player_key||p?.key!==a.player_key||(!p.contactOnly&&!defaults(p).length)||p.departed)return held('Review membership before changing access');
+ if(a.protected&&!a.nickname_only)return held('Protected account');
+ if(a.nickname_only||p.contactOnly||['R4','R5'].includes(p.rank)){
+  if(!a.owner_link)return held('Owner approval required');
+  const next=held(p.contactOnly?'Outside the current roster. Linking changes the nickname only.':'Nickname only. All roles stay protected.');
+  if(settings.nicknames&&a.rename&&p.name!==(Object.hasOwn(a,'nickname')?a.nickname:a.display)){
+   if(validName(p.name))next.nick=p.name;
+   else next.note='Check nickname length or characters';
+  }
+  return next;
+ }
+ return plan(a,p,settings);
 }

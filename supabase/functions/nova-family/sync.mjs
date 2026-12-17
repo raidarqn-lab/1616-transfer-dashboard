@@ -1,17 +1,18 @@
 import {guild,welcome,snowflake} from './intake.mjs';
-import {roles,leadership,plan,manualChange} from '../../../discord-policy.mjs';
+import {roles,leadership,plan,manualChange,teams,approvedPlan} from '../../../discord-policy.mjs';
 
 // Kick, ban, Administrator, Manage Channels/Guild/Roles/Webhooks, Moderate Members.
 const dangerous=2n|4n|8n|16n|32n|268435456n|536870912n|(1n<<40n);
 const unsafe=r=>(BigInt(r.permissions)&dangerous)!==0n;
 const path='/guilds/'+guild;
-export async function scan({api,rpc,app,channel,ids={},writable=false},readOnly=false){
+export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCapable=false},readOnly=false){
  const started=new Date().toISOString();
  const server=await api(path),catalog=await api(path+'/roles'),bot=await api(path+'/members/'+app);
  if(server.id!==guild||bot.user.id!==app||!bot.user.bot)throw Error('Wrong server or bot');
  const byId=new Map(catalog.map(r=>[r.id,r])),position=m=>Math.max(0,...m.roles.map(id=>byId.get(id)?.position??Infinity));
  const ceiling=position(bot);
  if(!Number.isFinite(ceiling)||bot.roles.some(id=>BigInt(byId.get(id).permissions)&8n))throw Error('Check bot hierarchy');
+ const canManageRoles=bot.roles.some(id=>(BigInt(byId.get(id).permissions)&268435456n)!==0n);
  const extra=['Nova Friends','Transfer Applicant','Tank Squad','Air Squad','Missile Squad','Prospector','Archivist','WaE2'];
  const mapped=[...roles,...extra.filter(name=>Object.hasOwn(ids,name))];
  const officers=['R4s',...Object.values(leadership)];
@@ -38,29 +39,44 @@ export async function scan({api,rpc,app,channel,ids={},writable=false},readOnly=
    }
    if(!snowflake(m.user?.id)||!m.joined_at||people.has(m.user.id))throw Error('Invalid member');
    const held=m.roles.map(id=>byId.get(id));
+   // Only the pinned R4 roles may account for this exception. A second
+   // privileged role, Administrator, staff or an unreachable user blocks it.
+   const officer=held.some(r=>r&&officers.includes(r.name));
+   const staff=m.user.id===server.owner_id||position(m)>=ceiling||
+    held.some(r=>!r||['Bots','Admin','Leader','Moderator'].includes(r.name));
+   const nickname_only=safe&&officer&&!staff&&held.every(r=>!unsafe(r)||
+    (r.name==='R4s'&&ids[r.name]===r.id&&(BigInt(r.permissions)&dangerous&~(2n|4n|268435456n|(1n<<40n)))===0n));
    people.set(m.user.id,{id:m.user.id,username:m.user.username,display:m.nick||m.user.global_name||m.user.username,
     nickname:m.nick||null,global_name:m.user.global_name||null,joined_at:m.joined_at,roles:held.map(r=>r?.name||'Unknown').sort(),
-    protected:m.user.id===server.owner_id||position(m)>=ceiling||held.some(r=>!r||unsafe(r)||(!leadersReady&&officers.includes(r.name))||
-     ['Bots','Admin','Leader','Moderator'].includes(r.name))});
+    // Roles are bounded by the target role's position. Nicknames also
+    // require the person's highest role to be below the bot.
+    role_ids:[...m.roles].sort(),reachable:canManageRoles,
+    nickname_only,protected:staff||officer||held.some(r=>unsafe(r))});
   }
   if(page.length<1000)break;
   after=page.at(-1).user.id;
  }
- const snapshot=await rpc('scan',{writable,members:[...people.values()],started,catalog:catalog.filter(r=>r.id!==guild)
+ const snapshot=await rpc('scan',{writable,approvedCapable,members:[...people.values()],started,catalog:catalog.filter(r=>r.id!==guild)
   .map(r=>({id:r.id,name:r.name,count:[...people.values()].filter(m=>m.roles.includes(r.name)).length,
    managed:enabled.includes(r.name),privileged:unsafe(r),aboveBot:r.position>=ceiling,
+   permissions:r.permissions,integration:!!r.managed,ownerAssignable:canManageRoles&&!r.managed&&r.position<ceiling,
    botCount:botCounts.get(r.id)||0,accessBot:bot.roles.includes(r.id),position:r.position}))});
  if(!snapshot.ok)throw Error('Roster unavailable');
- if(readOnly)return {snapshot,people,byId,enabled,safe,leadersReady};
- if(!writable)return;
+ if(readOnly)return {snapshot,people,byId,enabled,safe,leadersReady,canManageRoles,ceiling};
+ const restricted=snapshot.approvedOnly===true;
+ if(restricted?!approvedCapable:!writable)return;
+ const ordinary=['Member',...Object.values(teams)];
  const {accounts,players,settings,revision:config}=snapshot;
- let budget=6;
+ let budget=6,refresh=false;
  for(const a of accounts){
   if(budget<=0)break;
   const live=people.get(a.id);
-  if(!live||a.protected||live.protected||Date.parse(live.joined_at)!==Date.parse(a.joined_at))continue;
+  if(!live||Date.parse(live.joined_at)!==Date.parse(a.joined_at))continue;
+  if((a.protected||live.protected)&&!(restricted&&a.nickname_only&&live.nickname_only&&a.owner_link))continue;
   const player=players.find(p=>p.key===a.player_key);
-  const auth={id:a.id,config,revision:a.revision,version:player?.version};
+  if(restricted&&(a.state!=='approved'||!a.player_key||!player?.version||player.departed||
+    (!player.contactOnly&&(player.server!=='1616'||!Object.hasOwn(teams,player.alliance)))))continue;
+  const auth={id:a.id,config,revision:a.revision,version:player?.version,player:a.player_key};
   async function run(kind,change,fn){
    if(!(await rpc('claim',{...auth,kind,change})).ok)return;
    budget--;
@@ -73,28 +89,36 @@ export async function scan({api,rpc,app,channel,ids={},writable=false},readOnly=
    }
    await rpc('result',{...auth,managed,change,result:kind+' sent'});
   }
-  if(settings.welcome&&a.newcomer&&!a.prompted&&a.state==='unmatched'){
+  if(!restricted&&settings.welcome&&a.newcomer&&!a.prompted&&a.state==='unmatched'){
    await run('welcome',{channel},async()=>{
     await api('/channels/'+channel+'/messages','POST',{...welcome(a.id),nonce:a.id,enforce_nonce:true});
    });
   }
-  if(!settings.sync||!safe||budget<=0||Object.keys(a.manual||{}).some(name=>!enabled.includes(name)))continue;
-  const change=plan(a,player,settings);
-  if(!leadersReady&&['R4','R5'].includes(player?.rank))continue;
+  if(!settings.sync||!safe||budget<=0)continue;
+  const namesOnly=restricted&&(live.nickname_only||player.contactOnly||['R4','R5'].includes(player?.rank));
+  if(!namesOnly&&Object.keys(a.manual||{}).some(name=>!enabled.includes(name)))continue;
+  const change=restricted?approvedPlan(a,player,settings):plan(a,player,settings);
+  if(namesOnly&&(!a.owner_link||!change.nick||change.add.length||change.remove.length))continue;
+  if(restricted&&(change.add.some(name=>!ordinary.includes(name))||
+    change.remove.some(name=>name!=='Guest'&&!ordinary.includes(name))))continue;
+  if(!restricted&&!leadersReady&&['R4','R5'].includes(player?.rank))continue;
   if([...change.add,...change.remove].some(name=>!enabled.includes(name)))continue;
   if(!change.add.length&&!change.remove.length&&!change.nick)continue;
   await run('sync',change,async()=>{
    const member=path+'/members/'+a.id;
    const current=await api(member);
    if(current.user.bot||current.user.id!==a.id||Date.parse(current.joined_at)!==Date.parse(a.joined_at)||
-     JSON.stringify(current.roles.map(id=>byId.get(id)?.name).sort())!==JSON.stringify(live.roles))throw Error('Member changed');
+     (change.nick&&(current.nick||null)!==live.nickname)||
+     JSON.stringify([...current.roles].sort())!==JSON.stringify(live.role_ids))throw Error('Member changed');
+   refresh=restricted;
+   if(change.nick)await api(member,'PATCH',{nick:change.nick});
    for(const name of change.remove)await api(member+'/roles/'+ids[name],'DELETE');
    for(const name of change.add)await api(member+'/roles/'+ids[name],'PUT');
-   if(change.nick)await api(member,'PATCH',{nick:change.nick});
    if(change.add.includes('R4s'))return true;
    if(change.remove.includes('R4s'))return false;
   });
  }
+ if(refresh)await scan({api,rpc,app,channel,ids,writable,approvedCapable},true);
 }
 
 // The Hub owner confirmed one operation. A new scan checks Discord hierarchy,
@@ -104,11 +128,30 @@ export async function cleanup(deps,job,allowManual){
  const finish=outcome=>rpc('finish',{job:job.job,outcome});
  let started=false;
  try{
-  const {snapshot,people,byId,enabled,safe,leadersReady}=await scan(deps,true);
+  const {snapshot,people,byId,enabled,safe,leadersReady,canManageRoles,ceiling}=await scan(deps,true);
   if(job.command==='rescan')return finish('done');
   const a=snapshot.accounts.find(a=>a.id===job.id),live=people.get(job.id);
-  if(!allowManual||!safe||!live||live.protected||!a||a.protected||a.revision!==job.revision||
+  if(!allowManual||!live||!a||a.revision!==job.revision||
     snapshot.revision!==job.config||Date.parse(a.joined_at)!==Date.parse(live.joined_at))return finish('stale');
+  if(job.command==='set_role'){
+   const {roleId,name,permissions,grant,confirmed}=job.change;
+   const role=byId.get(roleId);
+   const link=snapshot.players.find(p=>p.key===a.player_key);
+   const followsRoster=a.state==='approved'&&!live.protected&&link&&!link.contactOnly&&!link.departed&&!['R4','R5'].includes(link.rank);
+   if(!canManageRoles||!live.reachable||!a.reachable||!role||!snowflake(roleId)||roleId===guild||
+    role.managed||role.position>=ceiling||role.name!==name||role.permissions!==permissions||
+    (unsafe(role)&&confirmed!==true)||(followsRoster&&enabled.includes(name))||
+    typeof grant!=='boolean'||live.role_ids.includes(roleId)===grant)return finish('stale');
+   const route=path+'/members/'+a.id,current=await api(route);
+   if(current.user.bot||current.user.id!==a.id||Date.parse(current.joined_at)!==Date.parse(live.joined_at)||
+     JSON.stringify([...current.roles].sort())!==JSON.stringify(live.role_ids)||
+     !(await rpc('authorize',{job:job.job})).ok)return finish('stale');
+   started=true;
+   await api(route+'/roles/'+roleId,grant?'PUT':'DELETE');
+   const updated=(await scan(deps,true)).people.get(job.id);
+   return finish(updated&&updated.joined_at===live.joined_at&&updated.role_ids.includes(roleId)===grant?'done':'unconfirmed');
+  }
+  if(!safe||live.protected||a.protected)return finish('stale');
   const player=snapshot.players.find(p=>p.key===a.player_key);
   if((player?.version??null)!==job.version||(!leadersReady&&['R4','R5'].includes(player?.rank)))return finish('stale');
   const change=manualChange(job.command,a,player,snapshot.settings);

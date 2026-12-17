@@ -493,7 +493,7 @@ async function enableSearch(open=false){
  });
  void enableSearch();
  if(['master','alliance_admin','r4'].includes(access.role)){
-  import('./discord-review.mjs?v=members-1').then(m=>m.watchDiscord(hubCall)).catch(()=>{});
+  import('./discord-review.mjs?v=approved-1').then(m=>m.watchDiscord(hubCall)).catch(()=>{});
  }
  }catch(error){
   $('hub-access-status').textContent=error.message;
@@ -526,7 +526,7 @@ function organizeAdmin(){
    if(!panel.querySelector('.family-admin')){
     const host=document.createElement('div');host.className='family-admin';panel.append(host);
     host.textContent='Loading Nova Family…';
-    import('./discord-admin.mjs?v=members-1').then(m=>m.mountDiscord(host,hubCall)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
+    import('./discord-admin.mjs?v=approved-1').then(m=>m.mountDiscord(host,hubCall)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
    }
   }
   if(key==='portal-reminders'||key==='game-reminders'){
