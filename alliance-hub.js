@@ -526,7 +526,7 @@ function organizeAdmin(){
    if(!panel.querySelector('.family-admin')){
     const host=document.createElement('div');host.className='family-admin';panel.append(host);
     host.textContent='Loading Nova Family…';
-    import('./discord-admin.mjs?v=1').then(m=>m.mountDiscord(host,hubCall)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
+    import('./discord-admin.mjs?v=2').then(m=>m.mountDiscord(host,hubCall)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
    }
   }
   if(key==='portal-reminders'||key==='game-reminders'){

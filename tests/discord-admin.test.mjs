@@ -74,7 +74,7 @@ test('new welcome only, pinned role IDs, no writes in preview or on unsafe role 
   if(path.endsWith('/roles'))return catalog;
   if(path.endsWith('/'+app))return {user:{id:app,bot:true},roles:[app]};
   if(path.endsWith('/'+id))return member;
-  if(path.includes('?'))return [member];
+  if(path.includes('?'))return [member,{user:{id:app,bot:true},roles:[app]}];
   return {id:guild};
  };
  const rpc=async op=>op==='scan'?{ok:true,settings,accounts:[account],players:[player]}:{ok:true};
@@ -84,4 +84,44 @@ test('new welcome only, pinned role IDs, no writes in preview or on unsafe role 
  writes.length=0;catalog[0].permissions='8';await scan(deps);assert.equal(writes.length,0);
  account.state='unmatched';account.newcomer=false;await scan(deps);assert.equal(writes.length,0);
  account.newcomer=true;await scan(deps);assert.equal(writes.length,1);assert.deepEqual(writes[0][2].allowed_mentions.users,[id]);
+});
+test('privileged or unreachable R4s holds the full officer stack while ordinary members remain eligible',async()=>{
+ const ids=Object.fromEntries(roles.map((name,i)=>[name,'15000000000000000'+i]));
+ const catalog=roles.map(name=>({name,id:ids[name],position:2,permissions:'0'}));
+ const r4=catalog.find(r=>r.name==='R4s');
+ catalog.push({name:'Bots',id:app,permissions:'0',position:10});
+ const member={...event.member,roles:[]},account={...person,id,joined_at:member.joined_at,roles:[]};
+ const p={...player,rank:'R2'},writes=[];
+ let last;
+ const api=async(path,method)=>{
+  if(method){writes.push([method,path]);return}
+  if(path.endsWith('/roles'))return catalog;
+  if(path.endsWith('/'+app))return {user:{id:app,bot:true},roles:[app]};
+  if(path.endsWith('/'+id))return member;
+  if(path.includes('?'))return [member,{user:{id:app,bot:true},roles:[app]}];
+  return {id:guild};
+ };
+ const rpc=async(op,value)=>{
+  if(op==='scan'){last=value;return {ok:true,settings,accounts:[account],players:[p]}}
+  return {ok:true};
+ };
+ const run=async()=>{writes.length=0;await scan({api,rpc,ids,app,channel,writable:true})};
+ for(const [position,permissions] of [[3,'268435456'],[3,'4'],[20,'0']]){
+  Object.assign(r4,{position,permissions});p.rank='R2';account.manual={};member.roles=[];
+  await run();
+  assert.equal(last.members.length,1);
+  assert.equal(last.catalog.find(r=>r.name==='Bots').botCount,1);
+  assert.equal(last.catalog.find(r=>r.name==='Bots').accessBot,true);
+  assert.deepEqual(last.catalog.filter(r=>r.managed).map(r=>r.name),['Member','Nova Sapphire','WaE Alliance','BaDa','Guest']);
+  assert.deepEqual(writes.map(([method])=>method),['PUT','PUT','PATCH']);
+  p.rank='R5';await run();assert.equal(writes.length,0);
+  p.rank='R2';account.manual={'R4s':'grant'};await run();assert.equal(writes.length,0);
+  account.manual={};member.roles=[ids['R4 WaE']];await run();
+  assert(last.members[0].protected);assert.equal(writes.length,0);
+ }
+ member.roles=[];
+ catalog.push({name:'Admin',id:'150000000000001999',position:9,permissions:'8'});
+ await run();assert.equal(writes.length,0);assert(!last.catalog.some(r=>r.managed));
+ catalog.pop();r4.name='Renamed';await run();
+ assert.equal(writes.length,0);assert(!last.catalog.some(r=>r.managed));
 });

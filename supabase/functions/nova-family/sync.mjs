@@ -1,7 +1,8 @@
 import {guild,welcome,snowflake} from './intake.mjs';
-import {roles,plan} from '../../../discord-policy.mjs';
+import {roles,leadership,plan} from '../../../discord-policy.mjs';
 
-const dangerous=8n|32n|268435456n|536870912n; // Administrator, Manage Guild/Roles/Webhooks
+// Kick, ban, Administrator, Manage Channels/Guild/Roles/Webhooks, Moderate Members.
+const dangerous=2n|4n|8n|16n|32n|268435456n|536870912n|(1n<<40n);
 const unsafe=r=>(BigInt(r.permissions)&dangerous)!==0n;
 const path='/guilds/'+guild;
 export async function scan({api,rpc,app,channel,ids={},writable=false}){
@@ -12,29 +13,43 @@ export async function scan({api,rpc,app,channel,ids={},writable=false}){
  const ceiling=position(bot);
  if(!Number.isFinite(ceiling)||bot.roles.some(id=>BigInt(byId.get(id).permissions)&8n))throw Error('Check bot hierarchy');
  const extra=['Nova Friends','Transfer Applicant','Tank Squad','Air Squad','Missile Squad','Prospector','Archivist','WaE2'];
- const enabled=[...roles,...extra.filter(name=>Object.hasOwn(ids,name))];
- const safe=enabled.every(name=>{
+ const mapped=[...roles,...extra.filter(name=>Object.hasOwn(ids,name))];
+ const officers=['R4s',...Object.values(leadership)];
+ const reachable=r=>!unsafe(r)&&r.position<ceiling;
+ const staffAbove=catalog.filter(r=>['Admin','Leader'].includes(r.name)).every(r=>r.position>ceiling);
+ const safe=staffAbove&&mapped.every(name=>{
   const r=byId.get(ids[name]);
-  return snowflake(ids[name])&&r?.name===name&&!r.managed&&!unsafe(r)&&r.position<ceiling&&catalog.filter(x=>x.name===name).length===1;
+  return snowflake(ids[name])&&r?.name===name&&!r.managed&&catalog.filter(x=>x.name===name).length===1
+   &&(officers.includes(name)||reachable(r));
  });
- const people=new Map();
+ // Treat leadership as a unit. A read-only officer role holds promotions,
+ // demotions, manual exceptions and nicknames for officers, not ordinary members.
+ const leadersReady=safe&&officers.every(name=>reachable(byId.get(ids[name])));
+ const enabled=safe?mapped.filter(name=>leadersReady||!officers.includes(name)):[];
+ const people=new Map(),botCounts=new Map();
  let after='0';
  for(;;){
   const page=await api(path+'/members?limit=1000&after='+after);
   if(!Array.isArray(page))throw Error('Incomplete roster');
   for(const m of page){
-   if(m.user?.bot)continue;
+   if(m.user?.bot){
+    for(const id of m.roles)botCounts.set(id,(botCounts.get(id)||0)+1);
+    continue;
+   }
    if(!snowflake(m.user?.id)||!m.joined_at||people.has(m.user.id))throw Error('Invalid member');
    const held=m.roles.map(id=>byId.get(id));
    people.set(m.user.id,{id:m.user.id,username:m.user.username,display:m.nick||m.user.global_name||m.user.username,
     joined_at:m.joined_at,roles:held.map(r=>r?.name||'Unknown').sort(),
-    protected:m.user.id===server.owner_id||position(m)>=ceiling||held.some(r=>!r||unsafe(r)||['Bots','Admin','Leader','Moderator'].includes(r.name))});
+    protected:m.user.id===server.owner_id||position(m)>=ceiling||held.some(r=>!r||unsafe(r)||(!leadersReady&&officers.includes(r.name))||
+     ['Bots','Admin','Leader','Moderator'].includes(r.name))});
   }
   if(page.length<1000)break;
   after=page.at(-1).user.id;
  }
  const snapshot=await rpc('scan',{writable,members:[...people.values()],started,catalog:catalog.filter(r=>r.id!==guild)
-  .map(r=>({id:r.id,name:r.name,count:[...people.values()].filter(m=>m.roles.includes(r.name)).length,managed:safe&&enabled.includes(r.name)}))});
+  .map(r=>({id:r.id,name:r.name,count:[...people.values()].filter(m=>m.roles.includes(r.name)).length,
+   managed:enabled.includes(r.name),privileged:unsafe(r),aboveBot:r.position>=ceiling,
+   botCount:botCounts.get(r.id)||0,accessBot:bot.roles.includes(r.id),position:r.position}))});
  if(!snapshot.ok||!writable)return;
  const {accounts,players,settings,revision:config}=snapshot;
  let budget=6;
@@ -61,8 +76,9 @@ export async function scan({api,rpc,app,channel,ids={},writable=false}){
     await api('/channels/'+channel+'/messages','POST',{...welcome(a.id),nonce:a.id,enforce_nonce:true});
    });
   }
-  if(!settings.sync||!safe||budget<=0)continue;
+  if(!settings.sync||!safe||budget<=0||Object.keys(a.manual||{}).some(name=>!enabled.includes(name)))continue;
   const change=plan(a,player,settings);
+  if(!leadersReady&&['R4','R5'].includes(player?.rank))continue;
   if([...change.add,...change.remove].some(name=>!enabled.includes(name)))continue;
   if(!change.add.length&&!change.remove.length&&!change.nick)continue;
   await run('sync',change,async()=>{
