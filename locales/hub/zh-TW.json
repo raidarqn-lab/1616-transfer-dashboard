@@ -5991,5 +5991,10 @@
   "Ban list unavailable. Showing the last verified list.": "無法取得封鎖名單。目前顯示上次確認的名單。",
   "No matching accounts": "沒有相符的帳號",
   "Type the Discord username to confirm": "輸入 Discord 使用者名稱以確認",
-  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "此帳號將被移出 Nova Family，封鎖期間無法重新加入。現有訊息將保留。"
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "此帳號將被移出 Nova Family，封鎖期間無法重新加入。現有訊息將保留。",
+  "Open in Discord": "在 Discord 中開啟",
+  "Display name": "顯示名稱",
+  "Server nickname": "伺服器暱稱",
+  "Joined Nova Family": "加入 Nova Family 的日期",
+  "Current roles": "目前的身分組"
 }
