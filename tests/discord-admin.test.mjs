@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {languages,roles,plan,defaults,suggestions} from '../discord-policy.mjs';
+import {welcome,interact,guild,signed} from '../supabase/functions/nova-family/intake.mjs';
+import {scan} from '../supabase/functions/nova-family/sync.mjs';
+const player={name:'R a í n',alliance:'NvSP',server:'1616',rank:'R4',key:'p',version:'1'};
+const person={state:'approved',player_key:'p',display:'Rain',username:'rain',roles:['Guest','Air Squad'],rename:true};
+const settings={nicknames:true,sync:true,welcome:true,guest:true};
+test('role stacks, transfer, demotion, manual roles and incomplete records',()=>{
+ assert.deepEqual(defaults(player),['Member','Nova Sapphire','R4s','R4 Sapphire']);
+ assert.deepEqual(defaults({...player,rank:'R5'}),defaults(player));
+ const before=plan(person,player,settings);assert.equal(before.nick,player.name);assert.deepEqual(before.remove,['Guest']);
+ for(const [alliance,team,officers] of [['WaE','WaE Alliance','R4 WaE'],['BaDa','BaDa','R4 BaDa']]){
+  const stack=['Member',team,'R4s',officers];
+  for(const rank of ['R4','R5']){
+   assert.deepEqual(defaults({...player,alliance,rank}),stack);
+   const next=plan({...person,roles:[...before.add,'Air Squad']},{...player,alliance,rank},settings);
+   assert.deepEqual(next.remove,['Nova Sapphire','R4 Sapphire']);assert.deepEqual(next.add,[team,officers]);
+  }
+  const demote=plan({...person,roles:stack},{...player,alliance,rank:'R3'},settings);
+  assert.deepEqual(demote.remove,['R4s',officers]);
+  const uncertain=plan({...person,roles:stack},{...player,alliance,rank:null},settings);
+  assert.deepEqual(uncertain.remove,[]);
+  const forced=plan({...person,roles:stack,manual:{[officers]:'deny'}},{...player,alliance},settings);
+  assert.deepEqual(forced.remove,[officers]);
+ }
+ const demoted=plan({...person,roles:before.add},{...player,rank:'R2'},settings);
+ assert.deepEqual(demoted.remove,['R4s','R4 Sapphire']);
+ const forced=plan({...person,manual:{'Air Squad':'deny',Member:'deny','Tank Squad':'grant'}},player,settings);
+ assert.deepEqual(forced.remove,['Guest','Air Squad']);assert(!forced.add.includes('Member'));assert(forced.add.includes('Tank Squad'));
+ assert.deepEqual(plan({...person,protected:true,manual:{Member:'grant'}},player,settings).add,[]);
+ assert.deepEqual(plan(person,null,settings).remove,[]);
+ const exit=plan({...person,roles:[...before.add,'Air Squad']},{key:'p',departed:true},settings);
+ assert.deepEqual(exit.remove,before.add);assert.deepEqual(exit.add,['Guest']);
+ assert.deepEqual(plan({...person,state:'unmatched'},null,settings).add,[]);
+ assert.deepEqual(plan({...person,state:'pending',newcomer:true,roles:[]},null,settings).add,['Guest']);
+ assert.equal(suggestions(person,[player,player]).length,2);
+});
+const app='130000000000000000',channel='130000000000000001',id='130000000000000002';
+const event={guild_id:guild,application_id:app,channel_id:channel,id:'130000000000000003',member:{joined_at:'2026-12-01T12:00:00Z',user:{id,username:'rain'}}};
+test('language first, exact Unicode retained, localized private response throughout',async()=>{
+ assert.equal(welcome(id).components[0].components[0].options.length,11);
+ for(const lang of Object.keys(languages)){
+  const replies=[];const config={app,channel,save:async data=>{replies.push(data);return {ok:true}}};
+  const form=await (await interact({...event,type:3,data:{custom_id:'nova:language',component_type:3,values:[lang]}},config)).json();
+  assert.equal(form.type,9);assert(form.data.components[0].description.length<=100);
+  for(const item of form.data.components){
+   assert(item.label.length<=45);
+   item.component.value={ign:'  R a í n ★',server:'١٦١٦',alliance:'NvSP',game_id:''}[item.component.custom_id];
+  }
+  const submit={...event,type:5,data:form.data};
+  const result=await (await interact(submit,config)).json();
+  assert.equal(result.data.flags,64);assert.equal(replies[0].lang,lang);
+  assert.equal(replies[0].id,id);assert.equal(replies[0].ign,'  R a í n ★');assert.equal(replies[0].server,'1616');
+  assert.equal((await interact({...submit,guild_id:'1'},config)).status,403);
+ }
+});
+test('reject invalid signatures and accept a Discord-signed ping',async()=>{
+ const pair=await crypto.subtle.generateKey('Ed25519',true,['sign','verify']);
+ const key=Buffer.from(await crypto.subtle.exportKey('raw',pair.publicKey)).toString('hex');
+ const stamp=String(Math.floor(Date.now()/1000)),body=JSON.stringify({type:1,application_id:app});
+ const sig=Buffer.from(await crypto.subtle.sign('Ed25519',pair.privateKey,Buffer.from(stamp+body))).toString('hex');
+ const req=data=>new Request('https://test.invalid/',{method:'POST',headers:{'x-signature-ed25519':sig,'x-signature-timestamp':stamp},body:data});
+ assert.equal((await signed(req(body+' '),{app,key})).status,401);
+ assert.equal((await signed(req(body),{app,key})).status,200);
+});
+test('new welcome only, pinned role IDs, no writes in preview or on unsafe role drift',async()=>{
+ const ids=Object.fromEntries(roles.map((name,i)=>[name,'15000000000000000'+i]));
+ const catalog=roles.map((name,i)=>({id:ids[name],position:i+1,permissions:'0',name}));
+ catalog.push({id:app,name:'Bot',permissions:'0',position:50});
+ const member={...event.member,roles:[]},writes=[],account={...person,roles:[],id,joined_at:member.joined_at};
+ const api=async(path,method,data)=>{
+  if(method){writes.push([path,method,data]);return}
+  if(path.endsWith('/roles'))return catalog;
+  if(path.endsWith('/'+app))return {user:{id:app,bot:true},roles:[app]};
+  if(path.endsWith('/'+id))return member;
+  if(path.includes('?'))return [member];
+  return {id:guild};
+ };
+ const rpc=async op=>op==='scan'?{ok:true,settings,accounts:[account],players:[player]}:{ok:true};
+ const deps={api,rpc,ids,app,channel,writable:true};
+ await scan({...deps,writable:false});assert.equal(writes.length,0);
+ await scan(deps);assert.deepEqual(writes.map(x=>x[1]),['PUT','PUT','PUT','PUT','PATCH']);
+ writes.length=0;catalog[0].permissions='8';await scan(deps);assert.equal(writes.length,0);
+ account.state='unmatched';account.newcomer=false;await scan(deps);assert.equal(writes.length,0);
+ account.newcomer=true;await scan(deps);assert.equal(writes.length,1);assert.deepEqual(writes[0][2].allowed_mentions.users,[id]);
+});

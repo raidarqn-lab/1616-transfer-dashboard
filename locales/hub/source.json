@@ -19004,5 +19004,74 @@
   ],
   "Next 7 days": [
     "development-desk.mjs"
+  ],
+  "Verify Discord request": [
+    "discord-review.mjs"
+  ],
+  "Later": [
+    "discord-review.mjs"
+  ],
+  "Verify & link": [
+    "discord-review.mjs"
+  ],
+  "Choose a Hub player…": [
+    "discord-review.mjs"
+  ],
+  "Submitted in Discord": [
+    "discord-review.mjs"
+  ],
+  "Match to All Players": [
+    "discord-review.mjs"
+  ],
+  "I verified this player in game.": [
+    "discord-review.mjs"
+  ],
+  "Discord access": [
+    "discord-admin.mjs"
+  ],
+  "Requests": [
+    "discord-admin.mjs"
+  ],
+  "Roles & permissions": [
+    "discord-admin.mjs"
+  ],
+  "Nickname": [
+    "discord-ui.mjs"
+  ],
+  "Sync paused": [
+    "discord-admin.mjs"
+  ],
+  "Approve & link": [
+    "discord-admin.mjs"
+  ],
+  "Decline": [
+    "discord-admin.mjs"
+  ],
+  "Set Guest": [
+    "discord-admin.mjs"
+  ],
+  "Manage roles": [
+    "discord-admin.mjs"
+  ],
+  "Access preview": [
+    "discord-admin.mjs"
+  ],
+  "Discord request": [
+    "discord-admin.mjs"
+  ],
+  "Hub player": [
+    "discord-admin.mjs"
+  ],
+  "No role or nickname changes.": [
+    "discord-ui.mjs"
+  ],
+  "The submitted ID does not match this player. Check it first.": [
+    "discord-review.mjs"
+  ],
+  "Discord sync is paused. Approval saves the link in the Hub.": [
+    "discord-review.mjs"
+  ],
+  "Player linked.": [
+    "discord-review.mjs"
   ]
 }
