@@ -5,6 +5,7 @@ const stateLabels={pending:'Pending',approved:'Approved',unmatched:'Unmatched',d
 const visibleState=a=>a.quit_game?'quit_game':a.state;
 const pendingRequest=a=>visibleState(a)==='pending';
 const navItems=[['all','Members','users'],['pending','Requests','inbox'],['roles','Roles & permissions','shield'],['activity','Activity','activity']];
+const unlinkResult=playerKey=>playerKey?'Player unlinked.':'Marked as unmatched.';
 const teamOf=a=>a.alliance||'';
 const readable=t=>new Date(t).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
 const joinText=(...text)=>text.filter(Boolean).join(' · ');
@@ -107,6 +108,7 @@ export async function mountDiscord(host,call,accessEditors){
   busy=true;box.inert=true;box.setAttribute('aria-busy','true');
   if(!data)box.append(div('fa-empty',icon('refresh'),title('Loading Nova Family…')));
   try{
+   const previousPlayer=body.command==='protect'&&data.accounts.find(a=>a.id===body.id)?.player_key;
    const send=payload=>call({action:'player-search',operation:'avr-policy',report:'discord-admin',...payload});
    let next=await send(body),outcome,linkMessage;
    if(next.inProgress){toast('A Discord update is in progress. Try again shortly.',true);return}
@@ -173,10 +175,10 @@ export async function mountDiscord(host,call,accessEditors){
     if(!saved||saved.quit_game!==body.value.quit||saved.quit_guest!==body.value.guest)toast('Member or access changed. Review the latest record.',true);
     else toast(!saved.quit_game?'Marked as active.':saved.quit_guest?guestStatus(saved):'Hidden from matching and approval requests.');
    }else if(!outcome&&body.command){
-    const msg={roles:'Role preferences saved.',approve:'Player linked.',guest:'Guest access saved.',decline:'Request declined.',protect:'Management stopped.',settings:'Automation settings saved.'};
+    const msg={roles:'Role preferences saved.',approve:'Player linked.',guest:'Guest access saved.',decline:'Request declined.',protect:unlinkResult(previousPlayer),settings:'Automation settings saved.'};
     msg.nvsp_mode='Role preferences saved.';
     msg.add_alt='Alt linked on both player profiles.';msg.remove_alt='Alt removed.';
-    toast(linkMessage||(['add_alt','remove_alt','decline','nvsp_mode'].includes(body.command)?msg[body.command]:msg[body.command]+' '+syncNote(data.accounts.find(a=>a.id===body.id))));
+    toast(linkMessage||(['add_alt','remove_alt','decline','nvsp_mode','protect'].includes(body.command)?msg[body.command]:msg[body.command]+' '+syncNote(data.accounts.find(a=>a.id===body.id))));
     if(['approve','guest','roles','add_alt','remove_alt'].includes(body.command)){
      if(view==='pending'||queue||state||role||team||query){
       const saved={view,queue,state,role,team,query};
@@ -522,6 +524,7 @@ export async function mountDiscord(host,call,accessEditors){
    if(direct.childElementCount)preview.append(direct);
   }
   renameInput.onchange=paint;
+  const unlinkLabel=a.player_key?'Unlink player':'Mark unmatched';
   function decide(command){
    const yes=command==='approve',guest=command==='guest';
    if(yes&&!p)return;
@@ -529,9 +532,10 @@ export async function mountDiscord(host,call,accessEditors){
     approve:['Confirm player link',p?nameInfo(p):'','Approve link'],
     guest:['Set Guest access?','Clear the link and role overrides. Remove managed membership roles.','Set Guest'],
     decline:['Decline request?','Existing Discord access will stay the same.','Decline'],
-    protect:['Stop managing this account?','Clear the link and overrides. Existing Discord roles will stay in place.','Stop managing']
+    protect:[a.player_key?'Unlink player?':'Mark as unmatched?','The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.',unlinkLabel]
    }[command];
    const detail=div('fa-confirm',raw('@'+a.username+' · '+a.id,'strong'));
+   if(command==='protect'&&current?.name)detail.append(raw(nameInfo(current),'strong'));
    if(yes&&!profileOnly||guest)detail.append(changes(yes?proposal():plan({...a,state:'guest',manual:{}},p,data.settings)));
    if(yes&&!profileOnly&&!p.contactOnly&&a.lang&&a.state==='pending'&&langInput.checked)detail.append(hint('Preferred language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
    if(yes&&(p?.alliance==='NvSP'||a.nvsp?.active))detail.append(hint(rosterRule));
@@ -540,7 +544,7 @@ export async function mountDiscord(host,call,accessEditors){
    if(!yes&&a.alts?.length)detail.append(hint('This clears the Discord links. The player profiles stay linked.'));
    if(yes&&a.alts?.length&&a.player_key!==p.key)detail.append(hint('The linked alts will move to this main on their player profiles.'));
    if(yes&&!profileOnly&&proposal().add.includes('R4s'))detail.append(ui('p','fa-error','This role includes moderation or server management permissions.'));
-   detail.append(hint(profileOnly?protectedNote(a,p):yes&&p.contactOnly&&!a.alts?.length?'No alliance access will be granted.':syncNote(yes?proposed():{...a,player_key:null})));
+   if(command!=='protect')detail.append(hint(profileOnly?protectedNote(a,p):yes&&p.contactOnly&&!a.alts?.length?'No alliance access will be granted.':syncNote(yes?proposed():{...a,player_key:null})));
    if(yes&&!profileOnly&&isLive()&&proposal().nick)detail.append(hint('Approving this link will update the server nickname automatically.'));
    if(yes&&isLive()&&!data.settings.nicknames)detail.append(hint(nicknameNote));
    confirmAction({heading,summary,detail,label,danger:!yes,verify:yes&&a.player_key!==p.key,submit:()=>request({command,id:a.id,revision:a.revision,
@@ -553,7 +557,7 @@ export async function mountDiscord(host,call,accessEditors){
   if(!a.quit_game&&a.nickname_only&&!profileOnly)details.append(hint(officerNote));
   details.append(preview,options);paint();
   if(!a.protected&&a.state==='pending')actions.append(action('Decline',()=>decide('decline'),null,'fa-reject'));
-  if(['approved','guest'].includes(a.state))actions.append(action('Stop managing',()=>decide('protect'),null,'fa-reject'));
+  if(['approved','guest'].includes(a.state))actions.append(action(unlinkLabel,()=>decide('protect'),null,'fa-reject'));
   if(!a.quit_game&&!a.protected&&a.state!=='guest')actions.append(action('Set Guest',()=>decide('guest')));
   actions.append(approve);root.append(actions);
  }
@@ -833,7 +837,7 @@ export async function mountDiscord(host,call,accessEditors){
  function activity(content){
   const [bar,input]=search('Search activity','Search account or action'),list=div('fa-activity');
   content.append(div('fa-card fa-padding',div('fa-between',title('Recent activity'),bar),list));
-  const names={set_role:'Owner role change',done:'Verified',failed:'Failed',stale:'Review required',unconfirmed:'Unconfirmed',approve:'Linked player',guest:'Set Guest',protect:'Stopped managing',roles:'Updated roles',request:'Requested access',decline:'Declined request',settings:'Changed settings',planned:'Planned sync'};
+  const names={set_role:'Owner role change',done:'Verified',failed:'Failed',stale:'Review required',unconfirmed:'Unconfirmed',approve:'Linked player',guest:'Set Guest',roles:'Updated roles',request:'Requested access',decline:'Declined request',settings:'Changed settings',planned:'Planned sync'};
   names.nvsp_mode='Role preferences saved.';names['nvsp sent']=rosterTitle;names['nvsp failed']='Squad or profession sync failed.';
   names.add_alt='Alt linked.';names.remove_alt='Alt removed.';
   names.quit_game='Quit game';names.quit_guest='Switch to Guest automatically';names.returned='Marked as active.';
@@ -841,7 +845,7 @@ export async function mountDiscord(host,call,accessEditors){
   function draw(){
    list.replaceChildren();
    for(const e of data.events){
-    const a=data.accounts.find(a=>a.id===e.subject),name=a?.display||e.subject||'Nova Family',event=names[e.event]||e.event;
+    const a=data.accounts.find(a=>a.id===e.subject),name=a?.display||e.subject||'Nova Family',event=e.event==='protect'?unlinkResult(e.detail?.previous):names[e.event]||e.event;
     if(!joinText(name,a?.username,e.actor,event,e.subject).toLowerCase().includes(input.value.trim().toLowerCase()))continue;
     const summary=ui('summary','fa-event',a?memberAvatar(a):icon('settings'),div('',raw(name,'strong'),hint(event)),hint(readable(e.at)),icon('down'));
     list.append(ui('details','',summary,div('fa-summary',raw(e.actor||(e.event==='request'?'Discord member':'Discord bot')),raw(JSON.stringify(e.detail,null,2),'pre'))));

@@ -12808,6 +12808,7 @@
     "season-contributions-core.mjs"
   ],
   "Unlink player": [
+    "discord-admin.mjs",
     "nova-bounty-review.js"
   ],
   "Unmatched members": [
@@ -19419,6 +19420,27 @@
     "discord-admin.mjs"
   ],
   "Guest also removes NvSP squad and profession roles.": [
+    "discord-admin.mjs"
+  ],
+  "Unlink player?": [
+    "discord-admin.mjs"
+  ],
+  "Player unlinked.": [
+    "discord-admin.mjs"
+  ],
+  "Mark unmatched": [
+    "discord-admin.mjs"
+  ],
+  "Mark as unmatched?": [
+    "discord-admin.mjs"
+  ],
+  "Marked as unmatched.": [
+    "discord-admin.mjs"
+  ],
+  "Unmatched": [
+    "discord-admin.mjs"
+  ],
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": [
     "discord-admin.mjs"
   ]
 }

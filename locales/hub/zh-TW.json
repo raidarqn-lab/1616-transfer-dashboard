@@ -5974,5 +5974,12 @@
   "Follow roster": "跟隨成員名單",
   "A manual change pauses squad and profession sync for this member.": "手動變更會暫停此成員的小隊與職業同步。",
   "Squad or profession sync failed.": "小隊或職業同步失敗。",
-  "Guest also removes NvSP squad and profession roles.": "Guest 也會移除 NvSP 小隊與職業身分組。"
+  "Guest also removes NvSP squad and profession roles.": "Guest 也會移除 NvSP 小隊與職業身分組。",
+  "Unlink player?": "解除玩家連結？",
+  "Player unlinked.": "已解除玩家連結。",
+  "Mark unmatched": "標為未配對",
+  "Mark as unmatched?": "標為未配對？",
+  "Marked as unmatched.": "已標為未配對。",
+  "Unmatched": "未配對",
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "成員將回到「未配對」狀態。手動設定的身分組規則將會清除，現有的 Discord 身分組和暱稱保持不變。"
 }

@@ -3939,7 +3939,7 @@
   "Unknown alliance rank.": "رتبة التحالف غير معروفة.",
   "Unknown building assignment.": "تخصيص المبنى غير معروف.",
   "Unknown profession.": "مهنة غير معروفة.",
-  "Unlink player": "إلغاء ربط اللاعبين",
+  "Unlink player": "إلغاء ربط اللاعب",
   "Unmatched members": "أعضاء لا مثيل لهم",
   "Unmatched members (": "أعضاء غير متطابقين (",
   "Unmatched members (⟦0⟧)": "الأعضاء غير المتطابقين (⟦0⟧)",
@@ -5983,5 +5983,12 @@
   "Follow roster": "اتباع قائمة الأعضاء",
   "A manual change pauses squad and profession sync for this member.": "يوقف التعديل اليدوي مزامنة الفرقة والمهنة لهذا العضو مؤقتًا.",
   "Squad or profession sync failed.": "تعذرت مزامنة الفرقة أو المهنة.",
-  "Guest also removes NvSP squad and profession roles.": "يزيل دور Guest أيضًا أدوار الفرقة والمهنة في NvSP."
+  "Guest also removes NvSP squad and profession roles.": "يزيل دور Guest أيضًا أدوار الفرقة والمهنة في NvSP.",
+  "Unlink player?": "هل تريد إلغاء ربط اللاعب؟",
+  "Player unlinked.": "تم إلغاء ربط اللاعب.",
+  "Mark unmatched": "تعيين كغير مرتبط",
+  "Mark as unmatched?": "هل تريد تعيين العضو كغير مرتبط؟",
+  "Marked as unmatched.": "تم تعيين العضو كغير مرتبط.",
+  "Unmatched": "غير مرتبط",
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "تعود حالة العضو إلى «غير مرتبط». تُحذف تعديلات الأدوار اليدوية ويحتفظ العضو بأدواره ولقبه في Discord."
 }

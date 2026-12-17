@@ -114,6 +114,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     Object.assign(linked,{alts:[alt],follow_links:true,reachable:true,role_ids:[],nvsp:{active:true,wanted:['Engineer','Mixed Squad'],change:{add:[],remove:[],nick:null}}});
     return json(data);
    }
+   if(body.command==='protect'){
+    const target=data.accounts.find(a=>a.id===body.id);
+    assert.equal(body.revision,target.revision);
+    assert.deepEqual(body.value,{config:data.revision});
+    data.events.unshift({event:'protect',subject:target.id,at:new Date().toISOString(),detail:{previous:target.player_key}});
+    Object.assign(target,{state:'unmatched',player_key:null,manual:{},alts:[]});
+    return json(data);
+   }
    if(body.command==='remove_alt'){linked.alts=[];return json(data)}
    if(body.command==='set_role')return json({queued:'example'});
    if(body.command==='link_status')return json({outcome:'verified'});
@@ -351,6 +359,39 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await chooser.getByRole('button',{name:'Remove alt'}).click();
  await rows.nth(1).waitFor({state:'detached'});
  assert.equal(calls.find(c=>c.command==='remove_alt').value.player,'c');
+ const unlink=panel.getByRole('button',{name:'Unlink player',exact:true});
+ if(width===390)await page.locator('#hub-theme-toggle').click();
+ await unlink.press('Enter');
+ await chooser.getByText('Unlink player?',{exact:true}).waitFor();
+ await chooser.getByText(/keeps their Discord roles and nickname/).waitFor();
+ for(const lang of ['es','fr','ar','de','pt','vi','ko','zh-CN','zh-TW','en']){
+  const copy=lang==='en'?{}:require('../locales/hub/'+lang+'.json');
+  await page.locator('#hub-language').selectOption(lang,{force:true});
+  await chooser.getByRole('button',{name:copy['Unlink player']||'Unlink player',exact:true}).waitFor();
+  await chooser.getByText(copy['Unlink player?']||'Unlink player?',{exact:true}).waitFor();
+  assert(await chooser.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ }
+ await chooser.getByText('Cancel',{exact:true}).click();
+ assert(!calls.some(c=>c.command==='protect'));
+ if(width===390)await page.locator('#hub-theme-toggle').click();
+ await unlink.click();
+ await chooser.getByRole('button',{name:'Unlink player',exact:true}).click();
+ await panel.getByText('Player unlinked.',{exact:true}).waitFor();
+ assert.equal(calls.find(c=>c.command==='protect').id,linked.id);
+ assert.equal(linked.player_key,null);
+ await panel.getByRole('button',{name:'Activity',exact:true}).click();
+ await panel.locator('.fa-activity').getByText('Player unlinked.',{exact:true}).waitFor();
+ await panel.locator('.fa-tabs button').filter({hasText:'Members'}).click();
+ linked.state='guest';
+ await panel.getByRole('button',{name:'Scan Discord'}).click();
+ const expandMembers=panel.locator('.fa-expand');
+ if(await expandMembers.isVisible())await expandMembers.click();
+ await panel.getByRole('searchbox',{name:'Search members'}).fill('@old');
+ await panel.getByRole('button',{name:'Mark unmatched',exact:true}).click();
+ await chooser.getByText('Mark as unmatched?',{exact:true}).waitFor();
+ await chooser.getByRole('button',{name:'Mark unmatched',exact:true}).click();
+ await panel.getByText('Marked as unmatched.',{exact:true}).waitFor();
+ await filter('Everyone');
  Object.assign(protectedUser,{alts:[],nickname_only:false,player_key:null,state:'unmatched'});
  data.passportHints=[{id:protectedUser.id,player:alt,photo,verified:true}];
  await panel.getByRole('button',{name:'Scan Discord'}).click();

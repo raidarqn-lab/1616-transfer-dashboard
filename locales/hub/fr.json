@@ -3755,7 +3755,7 @@
   "Unknown alliance rank.": "Rang d'alliance inconnu.",
   "Unknown building assignment.": "Affectation de bâtiment inconnue.",
   "Unknown profession.": "Profession inconnue.",
-  "Unlink player": "Dissocier le lecteur",
+  "Unlink player": "Dissocier le joueur",
   "Unmatched members": "Membres sans correspondance",
   "Unmatched members (": "Membres sans correspondance (",
   "Unmatched members (⟦0⟧)": "Membres sans correspondance (⟦0⟧)",
@@ -5983,5 +5983,12 @@
   "Follow roster": "Suivre l’effectif",
   "A manual change pauses squad and profession sync for this member.": "Une modification manuelle suspend la synchronisation de l’escouade et de la profession de ce membre.",
   "Squad or profession sync failed.": "Échec de la synchronisation de l’escouade ou de la profession.",
-  "Guest also removes NvSP squad and profession roles.": "Guest retire aussi les rôles d’escouade et de profession NvSP."
+  "Guest also removes NvSP squad and profession roles.": "Guest retire aussi les rôles d’escouade et de profession NvSP.",
+  "Unlink player?": "Dissocier le joueur ?",
+  "Player unlinked.": "Joueur dissocié.",
+  "Mark unmatched": "Marquer comme non associé",
+  "Mark as unmatched?": "Marquer comme non associé ?",
+  "Marked as unmatched.": "Membre marqué comme non associé.",
+  "Unmatched": "Non associé",
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "Le membre repasse au statut « Non associé ». Les réglages manuels des rôles sont effacés. Ses rôles et son pseudonyme Discord sont conservés."
 }
