@@ -70,7 +70,7 @@ async function mock({id,command,value,revision}){
  if(a&&a.revision!==revision)return {conflict:true};
  if(command==='settings'){Object.assign(settings,value);data.revision++}
  if(a){
-  if(command==='quit_game')a.quit_game=value.quit;
+  if(command==='quit_game'){a.quit_game=value.quit;a.quit_guest=value.guest}
   if(command==='add_alt'){a.alts.push(players.find(p=>p.key===value.player));a.follow_links=true}
   if(command==='remove_alt')a.alts=a.alts.filter(p=>p.key!==value.player);
   if(command==='roles')a.manual=value.manual;
@@ -84,7 +84,7 @@ async function mock({id,command,value,revision}){
   a.revision++;
  }
  if(command)data.events.unshift({subject:id,event:command==='quit_game'&&!value.quit?'returned':command,actor:'Preview leader',at:new Date(),detail:value});
- if(settings.sync&&command!=='quit_game')for(const person of accounts){
+ if(settings.sync)for(const person of accounts){
   const p=players.find(p=>p.key===person.player_key);
   const next=approvedPlan(person,p,settings);
   person.roles=[...person.roles.filter(r=>!next.remove.includes(r)),...next.add];

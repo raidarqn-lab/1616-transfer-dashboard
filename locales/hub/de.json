@@ -5955,5 +5955,13 @@
   "Mark active": "Als aktiv markieren",
   "Marked as active.": "Als aktiv markiert.",
   "Hidden from matching and approval requests.": "Bei Zuordnungen und Genehmigungsanfragen ausgeblendet.",
-  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": "Diese Person bei Zuordnungen und Genehmigungsanfragen ausblenden. Verknüpfungen und Discord-Zugriff bleiben unverändert."
+  "Switch to Guest automatically": "Automatisch zu Guest wechseln",
+  "Edit Guest rule": "Guest-Regel bearbeiten",
+  "Guest confirmed": "Guest bestätigt",
+  "Manual roles": "Manuelle Rollen",
+  "Guest change pending. Check Activity or scan Discord.": "Wechsel zu Guest ausstehend. Aktivität prüfen oder Discord scannen.",
+  "Guest change failed. Check Activity.": "Wechsel zu Guest fehlgeschlagen. Aktivität prüfen.",
+  "Guest change sent": "Wechsel zu Guest angefordert",
+  "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "Aktuelle Rollen beibehalten. Die Synchronisierung ist für diese Person pausiert. Änderungen sind über „Rollen verwalten“ möglich.",
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest ersetzt Member sowie Allianz- und R4-Rollen. Andere Rollen, Verknüpfungen und Spitznamen bleiben erhalten."
 }

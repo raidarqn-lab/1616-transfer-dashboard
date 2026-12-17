@@ -152,8 +152,11 @@ body.hub-page #admin-category-discord{padding:0!important;background:transparent
 .family-admin .fa-held{margin-block:13px 18px}
 .family-admin .fa-held small{margin-inline-end:4px}
 .family-admin .fa-held .fa-quit{margin-inline-start:auto}
-.family-admin .fa-return{margin-bottom:16px}
-.family-admin .fa-return small{flex:1 1 180px}
+.family-admin .fa-return{margin-bottom:16px;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.family-admin .fa-return>div:first-child{flex:1 1 180px;display:grid;gap:4px}
+.family-admin .fa-return button{flex:auto}
+.family-admin .fa-return .fa-tools{flex-wrap:wrap}
+.family-admin .fa-summary>small+.fa-changes{margin-top:12px}
 .family-admin .fa-body>.fa-submitted{display:grid;gap:5px}
 .family-admin .fa-preview{padding:16px 18px 18px;border:1px solid var(--softline);border-radius:12px;background:color-mix(in srgb,var(--faint) 70%,transparent)}
 .family-admin .fa-line{gap:12px;min-height:24px;align-items:baseline}

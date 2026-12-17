@@ -1,11 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {languages,roles,plan,defaults,suggestions,manualChange} from '../discord-policy.mjs';
+import {languages,roles,plan,defaults,suggestions,manualChange,approvedPlan} from '../discord-policy.mjs';
 import {welcome,interact,guild,signed} from '../supabase/functions/nova-family/intake.mjs';
 import {scan,cleanup} from '../supabase/functions/nova-family/sync.mjs';
 const player={name:'R a í n',alliance:'NvSP',server:'1616',rank:'R4',key:'p',version:'1'};
 const person={state:'approved',player_key:'p',display:'Rain',username:'rain',roles:['Guest','Air Squad'],rename:true};
 const settings={nicknames:true,sync:true,welcome:true,guest:true};
+test('Quit game replaces only alliance access and keeps manual role edits until reactivated',()=>{
+ const away={...person,quit_game:true,quit_guest:true,manual:{Member:'grant',Guest:'deny'},
+  roles:['Leader','Member','WaE Alliance','R4 WaE','R4s','dig','Air Squad'],protected:true};
+ for(const f of [plan,approvedPlan]){
+  assert.deepEqual(f(away,player,settings),{add:['Guest'],remove:['Member','WaE Alliance','R4 WaE','R4s'],nick:null});
+  assert.deepEqual(f({...away,quit_guest:false},player,settings),{add:[],remove:[],nick:null});
+  assert.deepEqual(f({...away,roles:['Guest','dig']},null,settings),{add:[],remove:[],nick:null});
+ }
+});
 test('role stacks, transfer, demotion, manual roles and incomplete records',()=>{
  assert.deepEqual(defaults(player),['Member','Nova Sapphire','R4s','R4 Sapphire']);
  assert.deepEqual(defaults({...player,rank:'R5'}),defaults(player));

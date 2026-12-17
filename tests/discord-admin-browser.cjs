@@ -90,8 +90,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     const target=data.accounts.find(a=>a.id===body.id);
     assert.equal(body.report,'discord-admin');
     assert.equal(body.revision,target.revision);
-    target.quit_game=body.value.quit;target.revision++;
+    target.quit_game=body.value.quit;target.quit_guest=body.value.guest;target.revision++;
     return json(data);
+   }
+   if(body.command==='quit_status'){
+    const target=data.accounts.find(a=>a.id===body.id);
+    target.roles=['Guest','dig'];target.role_ids=[];
+    return json({outcome:'verified'});
    }
    if(body.command==='contacts'){
     const {query,page}=body.value;
@@ -129,12 +134,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert.equal(await page.locator('dialog.fa-popup[open]').count(),0);
  const quitButton=panel.locator('.fa-pane').getByRole('button',{name:'Quit game',exact:true});
  const confirmQuit=page.locator('dialog[open]').getByRole('button',{name:'Quit game',exact:true});
+ const autoGuest=page.locator('dialog[open]').getByRole('switch',{name:'Switch to Guest automatically'});
  const returnButton=panel.getByRole('button',{name:'Mark active'});
  const queueCount=name=>panel.locator('.fa-queues button').filter({hasText:name}).locator('span').textContent();
  const requests=panel.locator('.fa-tabs button').filter({hasText:'Requests'}).locator('.fa-count');
  await quitButton.click();
+ assert(await autoGuest.isChecked());
  await confirmQuit.click();
  await returnButton.waitFor();
+ assert.equal(account.quit_guest,true);
  assert.equal(await queueCount('Quit game'),'1');
  assert.equal(await queueCount('Suggested'),'0');
  assert.equal(await requests.textContent(),'0');
@@ -149,6 +157,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert.equal(await panel.locator('[data-reviewing]').getAttribute('data-reviewing'),account.id);
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  await panel.locator('.fa-pane').screenshot({path:'/private/tmp/discord-quit-'+width+'.png'});
+ await panel.getByRole('button',{name:'Edit Guest rule'}).click();
+ assert(await autoGuest.isChecked());
+ await autoGuest.uncheck();
+ await page.locator('dialog[open]').getByText('Save changes',{exact:true}).click();
+ await panel.locator('.fa-return').getByText('Manual roles',{exact:true}).waitFor();
+ assert.equal(account.quit_guest,false);
  await returnButton.click();
  await panel.getByText('Marked as active.').waitFor();
  assert.equal(await requests.textContent(),'1');
@@ -157,8 +171,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await panel.locator('.fa-queues button').filter({hasText:'No match'}).click();
  assert.equal(await panel.locator('[data-reviewing]').getAttribute('data-reviewing'),protectedUser.id);
  await quitButton.click();
+ await autoGuest.uncheck();
  await confirmQuit.click();
  await panel.getByText('Hidden from matching and approval requests.').waitFor();
+ assert.equal(protectedUser.quit_guest,false);
  assert.equal(await queueCount('No match'),'0');
  assert.equal(await panel.locator('.fa-person').count(),0);
  await panel.locator('.fa-queues button').filter({hasText:'Quit game'}).click();
@@ -332,6 +348,29 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert.equal(await chooser.locator('.fa-changes .red').count(),0);
  await chooser.getByText('Cancel').click();
  assert.equal(calls.filter(c=>c.command==='approve').length,initialApprovals);
+ data.catalog.push({id:'123400000000000001',name:'Member',permissions:'0',ownerAssignable:true,managed:true});
+ Object.assign(protectedUser,{roles:['Member','BaDa','R4s','R4 BaDa','dig'],role_ids:['123400000000000001']});
+ await panel.getByRole('button',{name:'Scan Discord'}).click();
+ await panel.locator('.fa-held').getByText('dig',{exact:true}).waitFor();
+ await quitButton.click();
+ assert(await autoGuest.isChecked());
+ assert.deepEqual(await chooser.locator('.fa-changes .green').allTextContents(),['Guest']);
+ assert.deepEqual(await chooser.locator('.fa-changes .red').allTextContents(),['Member','BaDa','R4s','R4 BaDa']);
+ await chooser.screenshot({path:'/private/tmp/discord-guest-rule-'+width+'.png'});
+ await confirmQuit.click();
+ await panel.locator('.fa-return').getByText('Guest confirmed').waitFor();
+ assert(calls.some(c=>c.command==='quit_status'&&c.id===protectedUser.id));
+ await panel.getByRole('button',{name:'Manage roles'}).click();
+ assert.equal(await chooser.getByRole('button',{name:'Add Member',exact:true}).count(),0);
+ await chooser.getByText('Edit Guest rule',{exact:true}).click();
+ await autoGuest.uncheck();
+ await chooser.getByText('Save changes',{exact:true}).click();
+ await panel.locator('.fa-return').getByText('Manual roles').waitFor();
+ await panel.getByRole('button',{name:'Manage roles'}).click();
+ assert(await chooser.getByRole('button',{name:'Add Member',exact:true}).isVisible());
+ await chooser.getByText('Done',{exact:true}).click();
+ await returnButton.click();
+ await panel.getByText('Marked as active.').waitFor();
  Object.assign(protectedUser,{state:'approved',player_key:away.key});
  await page.goto('https://hub.test/alliance-hub.html?quit-popup#home');
  await page.locator('dialog.fa-popup[open]').getByRole('button',{name:'Quit game'}).click();

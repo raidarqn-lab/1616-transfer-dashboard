@@ -1,5 +1,5 @@
 import {guild,welcome,snowflake} from './intake.mjs';
-import {roles,leadership,plan,manualChange,teams,approvedPlan,followsLinks} from '../../../discord-policy.mjs';
+import {roles,leadership,plan,manualChange,teams,approvedPlan,followsLinks,quitPlan} from '../../../discord-policy.mjs';
 
 // Kick, ban, Administrator, Manage Channels/Guild/Roles/Webhooks, Moderate Members.
 const dangerous=2n|4n|8n|16n|32n|268435456n|536870912n|(1n<<40n);
@@ -77,11 +77,8 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
  for(const a of accounts){
   if(budget<=0)break;
   const live=people.get(a.id);
-  if(!live||a.profile_only||Date.parse(live.joined_at)!==Date.parse(a.joined_at))continue;
-  if((a.protected||live.protected)&&!(restricted&&a.nickname_only&&live.nickname_only&&(a.owner_link||a.follow_rank)))continue;
+  if(!live||Date.parse(live.joined_at)!==Date.parse(a.joined_at))continue;
   const player=players.find(p=>p.key===a.player_key);
-  if(restricted&&(a.state!=='approved'||!a.player_key||!player?.version||player.departed||
-    (!player.contactOnly&&(player.server!=='1616'||!Object.hasOwn(teams,player.alliance)))))continue;
   const combined=restricted&&followsLinks(a,player);
   const auth={id:a.id,config,revision:a.revision,version:player?.version,player:a.player_key,...(combined?{alts:a.alts}:{})};
   async function run(kind,change,fn){
@@ -96,6 +93,18 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
    }
    await rpc('result',{...auth,managed,change,result:kind+' sent'});
   }
+  if(a.quit_game){
+   if(!a.quit_guest||!settings.sync||!safe||!canManageRoles||!a.reachable)continue;
+   const change=quitPlan(a);
+   if(!change.add.length&&!change.remove.length)continue;
+   if(change.remove.some(name=>officers.includes(name))&&!officerSync)continue;
+   if(change.remove.some(name=>!live.role_ids.includes(ids[name])))continue;
+   await run('quit_guest',change,()=>applyChange(change));
+   continue;
+  }
+  if(a.profile_only||(a.protected||live.protected)&&!(restricted&&a.nickname_only&&live.nickname_only&&(a.owner_link||a.follow_rank)))continue;
+  if(restricted&&(a.state!=='approved'||!a.player_key||!player?.version||player.departed||
+    (!player.contactOnly&&(player.server!=='1616'||!Object.hasOwn(teams,player.alliance)))))continue;
   if(!restricted&&settings.welcome&&a.newcomer&&!a.prompted&&a.state==='unmatched'){
    await run('welcome',{channel},async()=>{
     await api('/channels/'+channel+'/messages','POST',{...welcome(a.id),nonce:a.id,enforce_nonce:true});
@@ -113,19 +122,20 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
   if(!restricted&&!leadersReady&&['R4','R5'].includes(player?.rank))continue;
   if([...change.add,...change.remove].some(name=>!allowedRoles.includes(name)))continue;
   if(!change.add.length&&!change.remove.length&&!change.nick)continue;
-  await run(combined?'linked':'sync',change,async()=>{
+  await run(combined?'linked':'sync',change,()=>applyChange(change));
+  async function applyChange(change){
    const member=path+'/members/'+a.id;
    const current=await api(member);
    if(current.user.bot||current.user.id!==a.id||Date.parse(current.joined_at)!==Date.parse(a.joined_at)||
      (change.nick&&(current.nick||null)!==live.nickname)||
      JSON.stringify([...current.roles].sort())!==JSON.stringify(live.role_ids))throw Error('Member changed');
-   refresh=restricted;
+   refresh=restricted||a.quit_game;
    if(change.nick)await api(member,'PATCH',{nick:change.nick});
    for(const name of change.remove)await api(member+'/roles/'+ids[name],'DELETE');
    for(const name of change.add)await api(member+'/roles/'+ids[name],'PUT');
    if(change.add.includes('R4s'))return true;
    if(change.remove.includes('R4s'))return false;
-  });
+  }
  }
  if(refresh)await scan({api,rpc,app,channel,ids,writable,approvedCapable},true);
 }
@@ -146,9 +156,9 @@ export async function cleanup(deps,job,allowManual){
    const {roleId,name,permissions,grant,confirmed}=job.change;
    const role=byId.get(roleId);
    const link=snapshot.players.find(p=>p.key===a.player_key);
-   const followsRoster=a.state==='approved'&&!live.protected&&link&&!link.contactOnly&&!link.departed&&!['R4','R5'].includes(link.rank);
+   const followsRoster=!a.quit_game&&a.state==='approved'&&!live.protected&&link&&!link.contactOnly&&!link.departed&&!['R4','R5'].includes(link.rank);
    if(!canManageRoles||!live.reachable||!a.reachable||!role||!snowflake(roleId)||roleId===guild||
-    role.managed||role.position>=ceiling||role.name!==name||role.permissions!==permissions||
+    role.managed||role.position>=ceiling||role.name!==name||role.permissions!==permissions||(a.quit_guest&&roles.includes(name))||
     (unsafe(role)&&confirmed!==true)||(followsRoster&&enabled.includes(name))||
     typeof grant!=='boolean'||live.role_ids.includes(roleId)===grant)return finish('stale');
    const route=path+'/members/'+a.id,current=await api(route);

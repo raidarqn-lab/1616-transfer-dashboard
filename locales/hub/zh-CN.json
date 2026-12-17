@@ -5946,5 +5946,13 @@
   "Mark active": "标记为活跃",
   "Marked as active.": "已标记为活跃。",
   "Hidden from matching and approval requests.": "已从匹配和审批请求中隐藏。",
-  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": "从匹配和审批请求中隐藏此人。现有绑定和 Discord 访问权限保持不变。"
+  "Switch to Guest automatically": "自动切换为 Guest",
+  "Edit Guest rule": "编辑 Guest 规则",
+  "Guest confirmed": "已确认 Guest",
+  "Manual roles": "手动管理身份组",
+  "Guest change pending. Check Activity or scan Discord.": "等待切换为 Guest。请查看活动或扫描 Discord。",
+  "Guest change failed. Check Activity.": "切换为 Guest 失败。请查看活动。",
+  "Guest change sent": "已发送 Guest 切换请求",
+  "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "保留当前身份组。此人的名单同步已暂停，可在“管理身份组”中进行更改。",
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest 将替换 Member、联盟及 R4 身份组。其他身份组、绑定和昵称保持不变。"
 }
