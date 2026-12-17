@@ -5981,5 +5981,15 @@
   "Mark as unmatched?": "標為未配對？",
   "Marked as unmatched.": "已標為未配對。",
   "Unmatched": "未配對",
-  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "成員將回到「未配對」狀態。手動設定的身分組規則將會清除，現有的 Discord 身分組和暱稱保持不變。"
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "成員將回到「未配對」狀態。手動設定的身分組規則將會清除，現有的 Discord 身分組和暱稱保持不變。",
+  "Banned": "已封鎖",
+  "Banned from Discord": "已在 Discord 封鎖",
+  "Search bans": "搜尋封鎖名單",
+  "Open Discord profile": "開啟 Discord 個人檔案",
+  "Ban from Discord": "在 Discord 封鎖",
+  "Ban verified.": "已確認封鎖。",
+  "Ban list unavailable. Showing the last verified list.": "無法取得封鎖名單。目前顯示上次確認的名單。",
+  "No matching accounts": "沒有相符的帳號",
+  "Type the Discord username to confirm": "輸入 Discord 使用者名稱以確認",
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "此帳號將被移出 Nova Family，封鎖期間無法重新加入。現有訊息將保留。"
 }

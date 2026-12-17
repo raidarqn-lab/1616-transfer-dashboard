@@ -5990,5 +5990,15 @@
   "Mark as unmatched?": "هل تريد تعيين العضو كغير مرتبط؟",
   "Marked as unmatched.": "تم تعيين العضو كغير مرتبط.",
   "Unmatched": "غير مرتبط",
-  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "تعود حالة العضو إلى «غير مرتبط». تُحذف تعديلات الأدوار اليدوية ويحتفظ العضو بأدواره ولقبه في Discord."
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "تعود حالة العضو إلى «غير مرتبط». تُحذف تعديلات الأدوار اليدوية ويحتفظ العضو بأدواره ولقبه في Discord.",
+  "Banned": "محظور",
+  "Banned from Discord": "محظور على Discord",
+  "Search bans": "البحث في قائمة الحظر",
+  "Open Discord profile": "فتح ملف Discord",
+  "Ban from Discord": "حظر على Discord",
+  "Ban verified.": "تم تأكيد الحظر.",
+  "Ban list unavailable. Showing the last verified list.": "قائمة الحظر غير متاحة. يتم عرض آخر قائمة تم التحقق منها.",
+  "No matching accounts": "لا توجد حسابات مطابقة",
+  "Type the Discord username to confirm": "أدخل اسم مستخدم Discord للتأكيد",
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "سيُزال هذا الحساب من Nova Family ولن يتمكن من العودة ما دام محظورًا. ستبقى الرسائل الحالية."
 }

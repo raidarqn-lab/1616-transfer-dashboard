@@ -362,3 +362,30 @@ html[data-hub-theme] body.hub-page :is(#admin-category-discord,dialog.family-adm
  .family-admin .fa-head h2{font-size:19px!important}
  .family-admin .fa-head>.fa-tools{gap:4px}
 }
+
+/* Side-by-side profile links, private ban directory and owner confirmation. */
+.family-admin a.fa-profile-link,.family-admin button.fa-profile-link{
+ display:inline-flex;align-items:center;gap:.3em;max-width:100%;text-align:start;
+ min-height:32px;border:0;padding:0;background:transparent;color:var(--brand);
+ text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;
+ text-decoration-color:color-mix(in srgb,var(--brand) 46%,transparent);white-space:normal
+}
+.family-admin .fa-profile-link strong{color:inherit}
+.family-admin .fa-profile-link svg{flex:none;color:var(--brand)}
+.family-admin a.fa-profile-link svg{transform:rotate(-38deg)}
+.family-admin .fa-profile-link:hover{text-decoration-color:currentColor;background:var(--tint)}
+.family-admin .fa-profile-link:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.family-admin .fa-tabs{overflow-x:auto;scrollbar-width:thin}
+.family-admin.fa-shell .fa-tabs button.fa-ban-tab,.family-admin button.fa-ban-action{color:var(--portal-danger)!important}
+.family-admin button.fa-ban-action{padding-inline:9px;background:var(--portal-danger-surface);border-color:var(--portal-danger)}
+.family-admin .fa-ban-list{display:grid;gap:12px;margin-top:16px}
+.family-admin .fa-ban-row{display:flex;align-items:center;flex-wrap:wrap;gap:14px 26px;padding:16px;border-radius:12px;border:1px solid var(--portal-danger);background:var(--portal-danger-surface)}
+.family-admin .fa-ban-row>div{flex:1 1 185px}
+.family-admin strong.fa-banned,.family-admin .fa-ban-row strong.fa-banned{
+ display:inline-flex;gap:7px;align-items:center;justify-content:center;flex:none;
+ font-weight:800;font-size:16px;letter-spacing:.035em;text-transform:uppercase;
+ padding:8px 12px;border-radius:8px;color:var(--portal-danger);background:var(--paper);border:2px solid currentColor
+}
+.family-admin .fa-choices button.fa-blocked:disabled{opacity:1;background:var(--portal-danger-surface);border-color:var(--portal-danger);flex-wrap:wrap}
+.family-admin .fa-ban-check{display:grid;gap:6px}
+.family-admin .fa-ban-check input{min-width:0;display:block;text-align:start;width:100%}

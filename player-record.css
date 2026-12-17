@@ -285,3 +285,17 @@ body.hub-page #directory-profile .record-linked-accounts span:first-child{font-s
 body.hub-page #directory-profile .record-linked-accounts span:nth-child(2){flex:1;overflow-wrap:anywhere;white-space:normal}
 body.hub-page #directory-profile .record-linked-accounts small{display:block;font-size:12px;font-weight:400;color:var(--player-muted)}
 body.hub-page #directory-profile .player-body[data-editing=true]>.record-linked-accounts{display:none}
+
+body.hub-page #directory-profile.player-profile-dialog.discord-drawer{
+ position:fixed;inset:0 0 0 auto;margin:0;width:min(970px,94vw);max-width:100vw;
+ height:100dvh;max-height:100dvh;border-radius:18px 0 0 18px;border-top-width:1px
+}
+body.hub-page #directory-profile .record-discord-ban{
+ display:block;background:var(--portal-danger-surface);border-block:2px solid var(--portal-danger);
+ padding:12px 20px;font-size:18px;font-weight:800;letter-spacing:.035em;text-transform:uppercase;color:var(--portal-danger)
+}
+@media(max-width:720px){body.hub-page #directory-profile.player-profile-dialog.discord-drawer{width:100vw;border-radius:0}}
+@media(prefers-reduced-motion:no-preference){
+ body.hub-page #directory-profile.discord-drawer[open]{animation:discord-profile-enter .24s cubic-bezier(.2,.75,.2,1)}
+ @keyframes discord-profile-enter{from{transform:translateX(100%)}to{transform:translateX(0)}}
+}

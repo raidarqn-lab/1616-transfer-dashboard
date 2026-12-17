@@ -5990,5 +5990,15 @@
   "Mark as unmatched?": "Đánh dấu là chưa liên kết?",
   "Marked as unmatched.": "Đã đánh dấu là chưa liên kết.",
   "Unmatched": "Chưa liên kết",
-  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "Thành viên trở về trạng thái Chưa liên kết. Các tùy chỉnh vai trò thủ công sẽ bị xóa. Vai trò và biệt danh trên Discord vẫn được giữ nguyên."
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "Thành viên trở về trạng thái Chưa liên kết. Các tùy chỉnh vai trò thủ công sẽ bị xóa. Vai trò và biệt danh trên Discord vẫn được giữ nguyên.",
+  "Banned": "Đã cấm",
+  "Banned from Discord": "Đã cấm trên Discord",
+  "Search bans": "Tìm trong danh sách cấm",
+  "Open Discord profile": "Mở hồ sơ Discord",
+  "Ban from Discord": "Cấm trên Discord",
+  "Ban verified.": "Đã xác nhận lệnh cấm.",
+  "Ban list unavailable. Showing the last verified list.": "Không thể tải danh sách cấm. Đang hiển thị danh sách đã xác minh gần nhất.",
+  "No matching accounts": "Không có tài khoản phù hợp",
+  "Type the Discord username to confirm": "Nhập tên người dùng Discord để xác nhận",
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "Tài khoản này sẽ bị xóa khỏi Nova Family và không thể tham gia lại trong thời gian bị cấm. Các tin nhắn hiện có được giữ nguyên."
 }

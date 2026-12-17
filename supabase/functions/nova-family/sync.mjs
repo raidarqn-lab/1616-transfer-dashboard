@@ -5,6 +5,34 @@ import {roles,leadership,plan,manualChange,teams,approvedPlan,followsLinks,quitP
 const dangerous=2n|4n|8n|16n|32n|268435456n|536870912n|(1n<<40n);
 const unsafe=r=>(BigInt(r.permissions)&dangerous)!==0n;
 const path='/guilds/'+guild;
+// Discord provides hashes on the guild member and global user. Only a
+// relative path is passed through the private scan. Never accept remote URLs.
+export function memberAvatarPath(m){
+ const u=m.user,hash=s=>typeof s==='string'&&/^(a_)?[a-f0-9]{32}$/.test(s);
+ if(!snowflake(u?.id))return null;
+ if(hash(m.avatar))return 'guilds/'+guild+'/users/'+u.id+'/avatars/'+m.avatar+'.png';
+ if(hash(u.avatar))return 'avatars/'+u.id+'/'+u.avatar+'.png';
+ const index=/^[0-9]{4}$/.test(u.discriminator)&&Number(u.discriminator)?
+  Number(u.discriminator)%5:Number((BigInt(u.id)>>22n)%6n);
+ return 'embed/avatars/'+index+'.png';
+}
+
+// Only publish a complete, ascending snapshot. Omit reasons and messages.
+async function readBans(api){
+ const result=[],seen=new Set();
+ let after='0';
+ for(let page=0;page<10;page++){
+  const rows=await api(path+'/bans?limit=1000&after='+after);
+  if(!Array.isArray(rows)||rows.length>1000)return null;
+  for(const {user:u} of rows){
+   if(!snowflake(u?.id)||!u.username||seen.has(u.id)||BigInt(u.id)<=BigInt(after))return null;
+   seen.add(u.id);result.push({id:u.id,username:u.username,display:u.global_name||u.username});
+  }
+  if(rows.length<1000)return result;
+  after=rows.at(-1).user.id;
+ }
+ return null;
+}
 export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCapable=false},readOnly=false){
  const started=new Date().toISOString();
  const server=await api(path),catalog=await api(path+'/roles'),bot=await api(path+'/members/'+app);
@@ -13,6 +41,7 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
  const ceiling=position(bot);
  if(!Number.isFinite(ceiling)||bot.roles.some(id=>BigInt(byId.get(id).permissions)&8n))throw Error('Check bot hierarchy');
  const canManageRoles=bot.roles.some(id=>(BigInt(byId.get(id).permissions)&268435456n)!==0n);
+ const canBan=bot.roles.some(id=>(BigInt(byId.get(id).permissions)&4n)!==0n);
  const extra=['Nova Friends','Transfer Applicant','Tank Squad','Air Squad','Missile Squad','Prospector','Archivist','WaE2'];
  const mapped=[...roles,...extra.filter(name=>Object.hasOwn(ids,name))];
  const officers=['R4s',...Object.values(leadership)];
@@ -53,7 +82,7 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
    const nickname_only=safe&&officer&&!staff&&held.every(r=>!unsafe(r)||
     (r.name==='R4s'&&ids[r.name]===r.id&&(BigInt(r.permissions)&dangerous&~(2n|4n|268435456n|(1n<<40n)))===0n));
    people.set(m.user.id,{id:m.user.id,username:m.user.username,display:m.nick||m.user.global_name||m.user.username,
-    nickname:m.nick||null,global_name:m.user.global_name||null,joined_at:m.joined_at,roles:held.map(r=>r?.name||'Unknown').sort(),
+    avatar:memberAvatarPath(m),nickname:m.nick||null,global_name:m.user.global_name||null,joined_at:m.joined_at,roles:held.map(r=>r?.name||'Unknown').sort(),
     // Roles are bounded by the target role's position. Nicknames also
     // require the person's highest role to be below the bot.
     role_ids:[...m.roles].sort(),reachable:canManageRoles,
@@ -62,13 +91,15 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
   if(page.length<1000)break;
   after=page.at(-1).user.id;
  }
- const snapshot=await rpc('scan',{writable,approvedCapable,members:[...people.values()],started,catalog:catalog.filter(r=>r.id!==guild)
+ // A permissions or pagination failure must not erase known bans or interrupt roles.
+ const bans=canBan?await readBans(api).catch(()=>null):null;
+ const snapshot=await rpc('scan',{writable,approvedCapable,canBan,bans,bansComplete:Array.isArray(bans),members:[...people.values()],started,catalog:catalog.filter(r=>r.id!==guild)
   .map(r=>({id:r.id,name:r.name,count:[...people.values()].filter(m=>m.roles.includes(r.name)).length,
    managed:enabled.includes(r.name),privileged:unsafe(r),aboveBot:r.position>=ceiling,
    permissions:r.permissions,integration:!!r.managed,ownerAssignable:canManageRoles&&!r.managed&&r.position<ceiling,
    botCount:botCounts.get(r.id)||0,accessBot:bot.roles.includes(r.id),position:r.position}))});
  if(!snapshot.ok)throw Error('Roster unavailable');
- if(readOnly)return {snapshot,people,byId,enabled,safe,leadersReady,canManageRoles,ceiling};
+ if(readOnly)return {snapshot,people,byId,enabled,safe,leadersReady,canManageRoles,ceiling,canBan,bans};
  const restricted=snapshot.approvedOnly===true;
  if(restricted?!approvedCapable:!writable)return;
  const ordinary=['Member',...Object.values(teams)];
@@ -171,11 +202,24 @@ export async function cleanup(deps,job,allowManual){
  const finish=outcome=>rpc('finish',{job:job.job,outcome});
  let started=false;
  try{
-  const {snapshot,people,byId,enabled,safe,leadersReady,canManageRoles,ceiling}=await scan(deps,true);
+  const {snapshot,people,byId,enabled,safe,leadersReady,canManageRoles,ceiling,canBan,bans}=await scan(deps,true);
   if(job.command==='rescan')return finish('done');
   const a=snapshot.accounts.find(a=>a.id===job.id),live=people.get(job.id);
   if(!allowManual||!live||!a||a.revision!==job.revision||
     snapshot.revision!==job.config||Date.parse(a.joined_at)!==Date.parse(live.joined_at))return finish('stale');
+  if(job.command==='ban'){
+   if(!canBan||!bans||live.protected||a.protected||!a.reachable||job.change?.confirmed!==true||
+     job.change.id!==live.id||job.change.username!==live.username||bans.some(b=>b.id===live.id))return finish('stale');
+   const current=await api(path+'/members/'+live.id);
+   if(current.user.bot||current.user.id!==live.id||current.user.username!==live.username||
+     Date.parse(current.joined_at)!==Date.parse(live.joined_at)||
+     JSON.stringify([...current.roles].sort())!==JSON.stringify(live.role_ids)||
+     !(await rpc('authorize',{job:job.job})).ok)return finish('stale');
+   started=true;
+   await api(path+'/bans/'+live.id,'PUT',{delete_message_seconds:0});
+   const after=await scan(deps,true);
+   return finish(after.bans?.some(b=>b.id===live.id)&&!after.people.has(live.id)?'done':'unconfirmed');
+  }
   if(job.command==='set_role'){
    const {roleId,name,permissions,grant,confirmed}=job.change;
    const role=byId.get(roleId);

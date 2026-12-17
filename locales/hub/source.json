@@ -19442,5 +19442,37 @@
   ],
   "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": [
     "discord-admin.mjs"
+  ],
+  "Banned": [
+    "discord-admin.mjs"
+  ],
+  "Banned from Discord": [
+    "discord-admin.mjs",
+    "discord-review.mjs",
+    "nova-bounty-review.js"
+  ],
+  "Search bans": [
+    "discord-admin.mjs"
+  ],
+  "Open Discord profile": [
+    "discord-admin.mjs"
+  ],
+  "Ban from Discord": [
+    "discord-admin.mjs"
+  ],
+  "Ban verified.": [
+    "discord-admin.mjs"
+  ],
+  "Ban list unavailable. Showing the last verified list.": [
+    "discord-admin.mjs"
+  ],
+  "No matching accounts": [
+    "discord-admin.mjs"
+  ],
+  "Type the Discord username to confirm": [
+    "discord-admin.mjs"
+  ],
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": [
+    "discord-admin.mjs"
   ]
 }
