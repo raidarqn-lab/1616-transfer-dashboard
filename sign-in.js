@@ -1,81 +1,265 @@
-import {loginManual,logoutManual,clearManualSession} from './manual-session.js?v=leadership-20261025';
+import { copy } from './sign-in-copy.mjs';
+import { HUB_LANGUAGE_KEY, HUB_LANGUAGES, preferredLanguage } from './hub-i18n-core.mjs?v=3';
+import { loginManual, logoutManual, getManualSession, manualUser } from './manual-session.js?v=leadership-20261025';
 import { firebaseConfig } from './firebase-config.js';
 import { createPortalTransport } from './supabase-transport.mjs';
-const button = document.getElementById('sign-in');
-const manualForm=document.getElementById('manual-sign-in');
-manualForm.onsubmit=async event=>{event.preventDefault();const submit=manualForm.querySelector('button');submit.disabled=true;report('Signing in…');try{const session=await loginManual(manualForm.elements.username.value.trim().toLowerCase(),manualForm.elements.password.value);location.replace(session.user.role==='leadership_report'?'./leadership-report.html':session.user.role==='applicant_messenger'?'./seat-confirmations.html':(returnTarget||'./alliance-hub.html'));}catch(error){report(error.message,true);}finally{manualForm.elements.password.value='';submit.disabled=false;}};
-const signOutButton = document.getElementById('sign-out');
-const status = document.getElementById('status');
-const identity = document.getElementById('identity');
-const signedIn = document.getElementById('signed-in');
-// Only return to known workspaces on this origin; never trust an external redirect.
-let returnTarget=null;
-try{const requested=new URLSearchParams(location.search).get('returnTo');if(requested){const target=new URL(requested,location.href);if(target.origin===location.origin&&['/alliance-hub.html','/live.html','/applicant-messenger.html','/seat-confirmations.html','/leadership-report.html'].includes(target.pathname))returnTarget=target.pathname+target.search+target.hash;}}catch{}
-if(returnTarget){document.querySelector('h1').textContent='Sign in to continue';document.querySelector('.panel > p').textContent='Use your assigned username and password, or Google. We’ll return you to your workspace.';}
 
-function report(message, error = false) {
-  status.textContent = message;
-  status.classList.toggle('status-error', error);
-}
-function explain(error) {
-  const messages = {
-    'auth/unauthorized-domain': 'This address is not authorized yet. In Firebase → Authentication → Settings → Authorized domains, add ' + location.hostname + '.',
-    'auth/popup-blocked': 'Your browser blocked Google sign-in. Allow pop-ups for this page and try again.',
-    'auth/popup-closed-by-user': 'Sign-in was cancelled. You can try again.',
-    'auth/cancelled-popup-request': 'Another sign-in window is already open.',
-    'auth/operation-not-allowed': 'Enable the Google provider in Firebase Authentication first.',
-    'auth/network-request-failed': 'Google could not be reached. Check your connection and try again.',
-    'auth/web-storage-unsupported': 'This browser is blocking sign-in storage. Try this page in regular Chrome.'
-  };
-  return messages[error?.code] || 'Sign-in could not finish' + (error?.code ? ' (' + error.code + ')' : '') + '. Please try again in regular Chrome.';
-}
-if (!['http:', 'https:'].includes(location.protocol)) {
-  report('Open this page from a website or the local preview server, rather than double-clicking the file.', true);
-} else {
-  try {
-    const [{ initializeApp }, sdk] = await Promise.all([
-      import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js')
-    ]);
-    const auth = sdk.getAuth(initializeApp(firebaseConfig));
-    sdk.useDeviceLanguage(auth);
-    // Keep setup sign-in scoped to this browser tab; no credentials are copied into app storage.
-    await sdk.setPersistence(auth, sdk.browserSessionPersistence);
-    const provider = new sdk.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-    sdk.onAuthStateChanged(auth, user => {
-      if(user&&returnTarget){location.replace(returnTarget);return;}
-      signedIn.hidden = !user;
-      document.getElementById('open-portal').hidden = !user;
-      button.hidden = !!user;
-      button.disabled = false;
-      identity.textContent = user ? (user.displayName || 'Signed in') + ' · ' + (user.email || '') : '';
-      report(user ? 'Signed in. Open the portal to load your saved workspace.' : 'Ready to sign in.');
-    }, error => report(explain(error), true));
-    button.onclick = async () => {
-      button.disabled = true;
-      report('Complete sign-in in the Google window.');
-      try { clearManualSession();await sdk.signInWithPopup(auth, provider); }
-      catch (error) { report(explain(error), true); }
-      finally { button.disabled = false; }
-    };
-    document.getElementById('check-sheet').onclick = async event => {
-      event.target.disabled = true;
-      report('Checking your workspace access…');
-      try {
-        const api = createPortalTransport({getIdToken:async()=>{if(!auth.currentUser)throw Error('Please sign in first.');return auth.currentUser.getIdToken();}});
-        const data = await api('connection.check');
-        report('Workspace connected · ' + data.role + '. No records were changed.');
-      } catch(error) { report(error.message, true); }
-      finally { event.target.disabled = false; }
-    };
-    signOutButton.onclick = async () => {
-      signOutButton.disabled = true;
-      try { await logoutManual();await sdk.signOut(auth); }
-      catch (error) { report(explain(error), true); }
-      finally { signOutButton.disabled = false; }
-    };
-  } catch (error) {
-    report('Google sign-in could not load. Check your connection and try opening this page in regular Chrome.', true);
+const byId = id => document.getElementById(id);
+const googleButton = byId('sign-in');
+const manualForm = byId('manual-sign-in');
+const submit = manualForm.querySelector('[type=submit]');
+const signOutButton = byId('sign-out');
+const signedIn = byId('signed-in');
+const entry = byId('entry');
+const status = byId('status');
+const password = byId('password');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let googleAuth, sdk, currentUser;
+let googleError = '';
+
+// Only return to known workspaces on this origin.
+let returnTarget = null;
+try {
+  const requested = new URLSearchParams(location.search).get('returnTo');
+  if (requested) {
+    const target = new URL(requested, location.href);
+    const paths = ['/alliance-hub.html', '/live.html', '/applicant-messenger.html', '/seat-confirmations.html', '/leadership-report.html'];
+    if (target.origin === location.origin && paths.includes(target.pathname)) {
+      returnTarget = target.pathname + target.search + target.hash;
+    }
   }
+} catch {}
+const picker = byId('language');
+const themeButton = byId('hub-theme-toggle');
+const artwork = [...document.querySelectorAll('img[data-night]')];
+for (const img of artwork) img.dataset.day = img.getAttribute('src');
+for (const [code, name] of Object.entries(HUB_LANGUAGES)) {
+  const option = new Option(name, code);
+  option.lang = code;
+  option.dir = 'auto';
+  picker.add(option);
+}
+
+let saved;
+try { saved = localStorage.getItem(HUB_LANGUAGE_KEY); } catch {}
+let language = preferredLanguage(saved, navigator.languages || [navigator.language]);
+let messageKey = 'loading', messageValue;
+const t = (key, name) => (copy[language][key] ?? key).replace('{name}', () => name ?? '');
+
+function renderTheme() {
+  const dark = document.documentElement.dataset.hubTheme === 'dark';
+  for (const img of artwork) {
+    const src = dark ? img.dataset.night : img.dataset.day;
+    if (img.getAttribute('src') !== src) img.src = src;
+  }
+  themeButton.title = t('dark');
+  document.title = (dark ? 'Nova Sapphire' : 'Frontier 1616') + ' · ' + t(currentUser ? 'choose' : 'signIn');
+}
+function renderIdentity() {
+  const name = currentUser?.displayName || currentUser?.email;
+  byId('identity').textContent = name ? t('identity', '\u2068' + name + '\u2069') : '';
+}
+function localize(next) {
+  language = next;
+  picker.value = next;
+  document.documentElement.lang = next;
+  document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+  picker.setAttribute('aria-label', t('language'));
+  themeButton.setAttribute('aria-label', t('dark'));
+  byId('reveal').setAttribute('aria-label', t('reveal'));
+  byId('username').title = t('pattern');
+  for (const node of document.querySelectorAll('[data-copy]')) {
+    node.textContent = t(node.dataset.copy, node.dataset.name);
+  }
+  status.textContent = t(messageKey, messageValue);
+  renderIdentity();
+  renderTheme();
+}
+picker.onchange = () => {
+  localize(picker.value);
+  try { localStorage.setItem(HUB_LANGUAGE_KEY, language); } catch {}
+};
+window.addEventListener('storage', event => {
+  if (event.key === HUB_LANGUAGE_KEY) localize(preferredLanguage(event.newValue, navigator.languages));
+});
+window.addEventListener('nova-theme-change', renderTheme);
+if (returnTarget) byId('instructions').dataset.copy = 'back';
+localize(language);
+
+function report(key, error = false, value) {
+  messageKey = key;
+  messageValue = value;
+  status.textContent = t(key, value);
+  status.classList.toggle('status-error', error);
+  if (error && status.getBoundingClientRect().bottom > innerHeight) status.scrollIntoView({block:'nearest'});
+}
+
+function showPassword(visible) {
+  password.type = visible ? 'text' : 'password';
+  byId('reveal').setAttribute('aria-pressed', String(visible));
+}
+byId('reveal').onclick = () => showPassword(password.type === 'password');
+
+// The chart is decorative. Play a short sequence on arrival and on interaction.
+const bars = [...document.querySelectorAll('.graph g path')];
+const line = document.querySelector('.graph polyline');
+const points = [...line.points].map(({x,y}) => ({x,y}));
+let chartFrame;
+function playChart() {
+  if (reduceMotion.matches || chartFrame || signedIn.hidden) return;
+  const start = performance.now();
+  function draw(now) {
+    const t = reduceMotion.matches || signedIn.hidden ? 1 : Math.min(1, Math.max(0, now - start) / 3200);
+    const envelope = Math.sin(t * Math.PI);
+    bars.forEach((bar, i) => {
+      const shift = 0.25 * envelope * Math.sin(t * 4 * Math.PI - i);
+      bar.style.transform = 'scaleY(' + (1 + shift) + ')';
+      line.points.getItem(i).y = points[i].y - 150 * shift;
+    });
+    chartFrame = t < 1 ? requestAnimationFrame(draw) : null;
+  }
+  chartFrame = requestAnimationFrame(draw);
+}
+byId('open-portal').addEventListener('pointerenter', playChart);
+byId('open-portal').addEventListener('focus', playChart);
+
+function showUser(user, animate = false) {
+  if (user && returnTarget) {
+    location.replace(returnTarget);
+    return;
+  }
+  currentUser = user;
+  const update = () => {
+    entry.hidden = !!user;
+    signedIn.hidden = signOutButton.hidden = !user;
+    renderTheme();
+    renderIdentity();
+    report(user ? '' : googleError, !user && !!googleError);
+    if (user) playChart();
+    if (animate) {
+      window.scrollTo(0, 0);
+      byId(user ? 'workspace-title' : 'entry-title').focus({preventScroll:true});
+    }
+  };
+  if (animate && document.startViewTransition && !reduceMotion.matches) {
+    const root = document.documentElement;
+    root.classList.add('switching');
+    const transition = document.startViewTransition(update);
+    transition.finished.finally(() => root.classList.remove('switching'));
+  } else {
+    update();
+  }
+}
+
+function showManualSession(session, animate) {
+  if (session.user.role === 'leadership_report') return location.replace('./leadership-report.html');
+  if (session.user.role === 'applicant_messenger') return location.replace('./seat-confirmations.html');
+  showUser(manualUser(session), animate);
+}
+
+manualForm.onsubmit = async event => {
+  event.preventDefault();
+  submit.disabled = googleButton.disabled = true;
+  report('signing');
+  try {
+    const session = await loginManual(manualForm.elements.username.value.trim().toLowerCase(), password.value);
+    manualForm.reset();
+    showManualSession(session, true);
+  } catch (error) {
+    const reason = error.message;
+    if (reason === copy.en.invalid) report('invalid', true);
+    else if (reason === copy.en.later) report('later', true);
+    else if (reason.includes('nova.join1616.com/login.html')) report('member', true);
+    else report('retry', true);
+  } finally {
+    password.value = '';
+    showPassword(false);
+    submit.disabled = false;
+    googleButton.disabled = !googleButton.onclick;
+  }
+};
+
+byId('check-sheet').onclick = async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  const user = currentUser;
+  report('checking');
+  try {
+    const api = createPortalTransport({getIdToken:() => user.getIdToken()});
+    const data = await api('connection.check');
+    if (user === currentUser) report('connected', false, data.role);
+  } catch (error) {
+    if (user === currentUser) report(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+signOutButton.onclick = async () => {
+  signOutButton.disabled = true;
+  try {
+    await logoutManual();
+    if (googleAuth?.currentUser) await sdk.signOut(googleAuth);
+    else showUser(null, true);
+  } catch (error) {
+    report(explain(error), true);
+  } finally {
+    signOutButton.disabled = false;
+  }
+};
+function explain(error) {
+  switch (error?.code) {
+    case 'auth/popup-blocked': return 'blocked';
+    case 'auth/popup-closed-by-user': return 'cancel';
+    case 'auth/cancelled-popup-request': return 'finish';
+    case 'auth/network-request-failed': return 'offline';
+    default: return 'retry';
+  }
+}
+
+// Refresh tab-scoped session state when returning via the browser’s back/forward cache.
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});
+
+const session = getManualSession();
+if (session) showManualSession(session, false);
+
+// A slow or unavailable Google SDK must not block password sign-in.
+function googleUnavailable(message) {
+  googleError = message;
+  if (!currentUser && !submit.disabled) report(message, true);
+}
+
+try {
+  const [app, authModule] = await Promise.all([
+    import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js')
+  ]);
+  sdk = authModule;
+  googleAuth = sdk.getAuth(app.initializeApp(firebaseConfig));
+  sdk.useDeviceLanguage(googleAuth);
+  await sdk.setPersistence(googleAuth, sdk.browserSessionPersistence);
+  const provider = new sdk.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  sdk.onAuthStateChanged(googleAuth, user => {
+    googleButton.disabled = submit.disabled;
+    if (getManualSession()) return;
+    if (user || currentUser) showUser(user, true);
+    else if (!submit.disabled && !status.classList.contains('status-error')) report('');
+  }, error => googleUnavailable(explain(error)));
+  googleButton.onclick = async () => {
+    googleButton.disabled = submit.disabled = true;
+    googleAuth.languageCode = language;
+    report('finish');
+    try {
+      await sdk.signInWithPopup(googleAuth, provider);
+    } catch (error) {
+      report(explain(error), true);
+    } finally {
+      googleButton.disabled = submit.disabled = false;
+    }
+  };
+} catch {
+  googleUnavailable('offline');
 }
