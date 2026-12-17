@@ -86,6 +86,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   if(body.report?.startsWith('discord-')){
    calls.push(body);
    if(body.command==='check')return json({allowed:true,pending:[account]});
+   if(body.command==='quit_game'){
+    const target=data.accounts.find(a=>a.id===body.id);
+    assert.equal(body.report,'discord-admin');
+    assert.equal(body.revision,target.revision);
+    target.quit_game=body.value.quit;target.revision++;
+    return json(data);
+   }
    if(body.command==='contacts'){
     const {query,page}=body.value;
     if(query==='error')return json({allowed:false});
@@ -120,6 +127,45 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.evaluate(()=>Promise.all(document.querySelector('#admin-category-discord').getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
  await page.screenshot({path:'/private/tmp/discord-inhub-'+width+'.png',fullPage:true});
  assert.equal(await page.locator('dialog.fa-popup[open]').count(),0);
+ const quitButton=panel.locator('.fa-pane').getByRole('button',{name:'Quit game',exact:true});
+ const confirmQuit=page.locator('dialog[open]').getByRole('button',{name:'Quit game',exact:true});
+ const returnButton=panel.getByRole('button',{name:'Mark active'});
+ const queueCount=name=>panel.locator('.fa-queues button').filter({hasText:name}).locator('span').textContent();
+ const requests=panel.locator('.fa-tabs button').filter({hasText:'Requests'}).locator('.fa-count');
+ await quitButton.click();
+ await confirmQuit.click();
+ await returnButton.waitFor();
+ assert.equal(await queueCount('Quit game'),'1');
+ assert.equal(await queueCount('Suggested'),'0');
+ assert.equal(await requests.textContent(),'0');
+ assert.equal(await panel.locator('.fa-contact-search').count(),0);
+ assert.equal(await panel.getByText('Approve & link').count(),0);
+ assert(await panel.getByRole('button',{name:'Manage roles',exact:true}).isVisible());
+ await page.goto('https://hub.test/alliance-hub.html?adminTab=discord&quit#admin');
+ await panel.locator('.fa-queues button').filter({hasText:'Quit game'}).click();
+ await returnButton.waitFor();
+ assert.equal(await panel.locator('.fa-person').count(),1);
+ assert(await panel.locator('.fa-profile .fa-quit-label').isVisible());
+ assert.equal(await panel.locator('[data-reviewing]').getAttribute('data-reviewing'),account.id);
+ assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ await panel.locator('.fa-pane').screenshot({path:'/private/tmp/discord-quit-'+width+'.png'});
+ await returnButton.click();
+ await panel.getByText('Marked as active.').waitFor();
+ assert.equal(await requests.textContent(),'1');
+ assert.equal(await queueCount('Quit game'),'0');
+ assert.equal(await queueCount('Suggested'),'1');
+ await panel.locator('.fa-queues button').filter({hasText:'No match'}).click();
+ assert.equal(await panel.locator('[data-reviewing]').getAttribute('data-reviewing'),protectedUser.id);
+ await quitButton.click();
+ await confirmQuit.click();
+ await panel.getByText('Hidden from matching and approval requests.').waitFor();
+ assert.equal(await queueCount('No match'),'0');
+ assert.equal(await panel.locator('.fa-person').count(),0);
+ await panel.locator('.fa-queues button').filter({hasText:'Quit game'}).click();
+ await returnButton.click();
+ await panel.getByText('Marked as active.').waitFor();
+ assert.equal(await queueCount('No match'),'1');
+ await panel.locator('.fa-queues button').filter({hasText:'Everyone'}).click();
  await panel.getByRole('button',{name:'Manage roles',exact:true}).click();
  await page.getByRole('button',{name:'Grant Tank Squad'}).click();
  await page.getByText('Save role changes').click();
@@ -287,6 +333,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await chooser.getByText('Cancel').click();
  assert.equal(calls.filter(c=>c.command==='approve').length,initialApprovals);
  Object.assign(protectedUser,{state:'approved',player_key:away.key});
+ await page.goto('https://hub.test/alliance-hub.html?quit-popup#home');
+ await page.locator('dialog.fa-popup[open]').getByRole('button',{name:'Quit game'}).click();
+ await confirmQuit.waitFor();
+ assert.equal(await panel.locator('[data-reviewing]').getAttribute('data-reviewing'),account.id);
+ await chooser.getByText('Cancel').click();
+ assert.equal(account.quit_game,false);
  await page.goto('https://hub.test/alliance-hub.html?contacts#home');
  await page.locator('dialog[open]').getByRole('button',{name:'Search all Hub contacts'}).click();
  await panel.locator('.fa-contact-search input:focus').waitFor();

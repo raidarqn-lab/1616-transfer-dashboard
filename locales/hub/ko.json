@@ -5950,5 +5950,10 @@
   "No matching Hub login. Check Logins & passwords.": "일치하는 계정이 없습니다. 로그인 및 비밀번호를 확인하세요.",
   "Could not load Hub access. Try again.": "허브 권한을 불러오지 못했습니다. 다시 시도하세요.",
   "Link Hub player": "허브 플레이어 연결",
-  "Edit links": "연결 수정"
+  "Edit links": "연결 수정",
+  "Quit game": "게임 그만둠",
+  "Mark active": "활동 중으로 표시",
+  "Marked as active.": "활동 중으로 표시했습니다.",
+  "Hidden from matching and approval requests.": "연결 추천과 승인 요청에서 숨겼습니다.",
+  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": "이 사람을 연결 추천과 승인 요청에서 숨깁니다. 기존 연결과 Discord 접근 권한은 그대로 유지됩니다."
 }

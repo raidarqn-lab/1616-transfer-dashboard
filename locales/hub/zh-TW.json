@@ -5941,5 +5941,10 @@
   "No matching Hub login. Check Logins & passwords.": "沒有符合的帳號。請查看登入與密碼。",
   "Could not load Hub access. Try again.": "無法載入中心權限，請重試。",
   "Link Hub player": "連結中心玩家",
-  "Edit links": "編輯連結"
+  "Edit links": "編輯連結",
+  "Quit game": "已退遊",
+  "Mark active": "標記為活躍",
+  "Marked as active.": "已標記為活躍。",
+  "Hidden from matching and approval requests.": "已從配對和審核請求中隱藏。",
+  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": "從配對和審核請求中隱藏此人。現有連結與 Discord 存取權限保持不變。"
 }
