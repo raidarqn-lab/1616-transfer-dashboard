@@ -5954,5 +5954,16 @@
   "Guest change failed. Check Activity.": "切换为 Guest 失败。请查看活动。",
   "Guest change sent": "已发送 Guest 切换请求",
   "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "保留当前身份组。此人的名单同步已暂停，可在“管理身份组”中进行更改。",
-  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest 将替换 Member、联盟及 R4 身份组。其他身份组、绑定和昵称保持不变。"
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest 将替换 Member、联盟及 R4 身份组。其他身份组、绑定和昵称保持不变。",
+  "Main & alternate accounts": "主账号与小号",
+  "This profile": "当前档案",
+  "Open profile": "打开档案",
+  "Could not open this player profile. Try again.": "无法打开玩家档案，请重试。",
+  "Alt linked on both player profiles.": "已在两份玩家档案中关联小号。",
+  "Both player profiles will show the main and alt.": "两份档案都会显示主账号与小号。",
+  "This account becomes the main on the linked player profiles.": "此账号将成为关联档案的主账号。",
+  "This also removes the automatic profile link unless a manual link depends on it.": "这也会移除自动建立的档案关联，除非手动关联需要保留它。",
+  "This clears the Discord links. The player profiles stay linked.": "将解除 Discord 关联，玩家档案之间的关联会保留。",
+  "The linked alts will move to this main on their player profiles.": "已关联的小号档案将改为显示此主账号。",
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "请在 Frontier Desk 中检查主账号与小号。玩家不可用或已关联其他主账号。未保存任何更改。"
 }

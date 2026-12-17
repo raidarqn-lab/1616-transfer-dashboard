@@ -19360,5 +19360,38 @@
   ],
   "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": [
     "discord-admin.mjs"
+  ],
+  "Main & alternate accounts": [
+    "player-record-ui.mjs"
+  ],
+  "This profile": [
+    "player-record-ui.mjs"
+  ],
+  "Open profile": [
+    "discord-admin.mjs"
+  ],
+  "Could not open this player profile. Try again.": [
+    "discord-admin.mjs"
+  ],
+  "Alt linked on both player profiles.": [
+    "discord-admin.mjs"
+  ],
+  "Both player profiles will show the main and alt.": [
+    "discord-admin.mjs"
+  ],
+  "This account becomes the main on the linked player profiles.": [
+    "discord-admin.mjs"
+  ],
+  "This also removes the automatic profile link unless a manual link depends on it.": [
+    "discord-admin.mjs"
+  ],
+  "This clears the Discord links. The player profiles stay linked.": [
+    "discord-admin.mjs"
+  ],
+  "The linked alts will move to this main on their player profiles.": [
+    "discord-admin.mjs"
+  ],
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": [
+    "discord-admin.mjs"
   ]
 }

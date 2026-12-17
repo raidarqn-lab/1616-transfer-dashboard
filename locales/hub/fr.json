@@ -5963,5 +5963,16 @@
   "Guest change failed. Check Activity.": "Échec du passage à Guest. Consultez l’activité.",
   "Guest change sent": "Demande de passage à Guest envoyée",
   "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "Conservez les rôles actuels. Utilisez Gérer les rôles pour les modifier pendant la suspension de la synchronisation de l’effectif pour cette personne.",
-  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest remplace Member et les rôles d’alliance et de R4. Les autres rôles, liens et pseudos restent inchangés."
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest remplace Member et les rôles d’alliance et de R4. Les autres rôles, liens et pseudos restent inchangés.",
+  "Main & alternate accounts": "Compte principal et comptes secondaires",
+  "This profile": "Ce profil",
+  "Open profile": "Ouvrir le profil",
+  "Could not open this player profile. Try again.": "Impossible d’ouvrir ce profil. Réessayez.",
+  "Alt linked on both player profiles.": "Compte secondaire associé sur les deux profils.",
+  "Both player profiles will show the main and alt.": "Les deux profils afficheront le compte principal et le compte secondaire.",
+  "This account becomes the main on the linked player profiles.": "Ce compte devient le compte principal des profils associés.",
+  "This also removes the automatic profile link unless a manual link depends on it.": "Le lien automatique entre les profils sera aussi supprimé, sauf si un lien manuel en dépend.",
+  "This clears the Discord links. The player profiles stay linked.": "Les liens Discord seront supprimés. Les profils resteront associés.",
+  "The linked alts will move to this main on their player profiles.": "Les profils des comptes secondaires associés indiqueront ce nouveau compte principal.",
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Vérifiez les comptes dans Frontier Desk. Un joueur est indisponible ou déjà associé à un autre compte principal. Aucune modification enregistrée."
 }

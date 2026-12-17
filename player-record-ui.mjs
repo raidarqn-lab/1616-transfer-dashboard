@@ -15,11 +15,40 @@ export function recordMetrics(profile){
  const row=el('div',null,'record-metrics');
  for(const [label,value,note] of [['Total Hero Power',profile.power==null?null:Number(profile.power)*1e6,'Server record'],['Game Power',profile.gamePower,'Overall power'],['Kills',profile.kills,'Recorded total'],['Headquarters',profile.hqLevel,'HQ level']]){const card=el('div',null,'record-metric');card.append(el('span',label),el('strong',fullNumber(value)),el('small',note));row.append(card);}return row;
 }
+function linkedAccounts(root,profile,accounts){
+ if(!Array.isArray(accounts)||accounts.length<2||!accounts.some(p=>p.key===profile.key))return;
+ const section=el('section',null,'record-linked-accounts');
+ section.append(el('h3','Main & alternate accounts'));
+ const list=el('div');
+ for(const member of accounts){
+  const current=member.key===profile.key;
+  const item=el(current?'div':'button'),name=el('strong',member.name);
+  name.translate=false;
+  const role=el('span',member.main?'Main':'Alt');
+  const meta=el('small',[member.alliance,member.server&&'WZ '+member.server].filter(Boolean).join(' · '));
+  meta.translate=false;
+  const info=el('span');info.append(name,meta);
+  item.append(role,info);
+  if(current){
+   item.setAttribute('aria-current','true');item.append(el('small','This profile'));
+  }else{
+   item.type='button';
+   const arrow=el('span','→');arrow.setAttribute('aria-hidden','true');item.append(arrow);
+   item.onclick=()=>{
+    const open=()=>window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member:{...member}}}));
+    if(canLeaveRecord(root,open))open();
+   };
+  }
+  list.append(item);
+ }
+ section.append(list);return section;
+}
 export function refineRecordOverview(root,profile,full,openPassport){
  const heading=root.querySelector(':scope > h2'),edit=root.querySelector('.overview-edit'),toolbar=el('div',null,'record-section-heading');heading.before(toolbar);toolbar.append(heading,edit);
  const grid=root.querySelector('.player-info-grid');grid.classList.add('record-facts');
  // Key statistics are shown once, in the visual summary above.
  for(const pair of grid.querySelectorAll('dl>div')){const label=pair.querySelector('dt')?.textContent;if(['Hero power (M)','Kills','HQ','Game power'].includes(label))pair.remove();if(pair.querySelector('dd')?.textContent==='Not recorded')pair.classList.add('record-unreported');}
+ const related=linkedAccounts(root,profile,full.linkedAccounts);if(related)grid.before(related);
  const passport=el('button',null,'record-passport-link');passport.type='button';const copy=el('span');copy.append(el('strong','Player Passport'),el('small','Squads, owned bases, coupons, growth & planning'));passport.append(recordIcon('squads'),copy,el('span','Explore →'));passport.onclick=openPassport;root.insertBefore(passport,grid);
  const access=el('details',null,'record-access');access.append(el('summary','Account Access'));const p=full.portalAccess;access.append(el('p',`Alliance Hub: ${p?.linked?p.allianceHub:'Not linked'} · Transfer Portal: ${p?.linked?p.transferPortal:'Not linked'}`));root.append(access);
 }

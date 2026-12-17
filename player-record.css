@@ -273,3 +273,15 @@ body.hub-page #directory-profile .penalty-panel :is(button.penalty-link,button.p
  #directory-profile .rank-line>div{flex-direction:column;align-items:flex-end}
  #directory-profile .rank-service{display:grid;grid-template-columns:auto 1fr}
 }
+
+/* Main and alternate player profiles */
+body.hub-page #directory-profile .record-linked-accounts{margin:0 0 14px}
+body.hub-page #directory-profile .record-linked-accounts h3{margin:0 0 7px;font-size:14px;color:var(--player-text)}
+body.hub-page #directory-profile .record-linked-accounts>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+body.hub-page #directory-profile .record-linked-accounts>div>*{display:flex;align-items:center;gap:10px;min-width:0;min-height:54px;padding:9px 12px;background:var(--player-panel);border:1px solid var(--player-line);border-radius:12px;color:var(--player-text);text-align:start;font-size:13px;box-shadow:none}
+body.hub-page #directory-profile .record-linked-accounts :is([aria-current],button:hover,button:focus-visible){background:var(--player-raised)}
+body.hub-page #directory-profile .record-linked-accounts button:is(:hover,:focus-visible){border-color:var(--player-cyan)}
+body.hub-page #directory-profile .record-linked-accounts span:first-child{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--player-cyan)}
+body.hub-page #directory-profile .record-linked-accounts span:nth-child(2){flex:1;overflow-wrap:anywhere;white-space:normal}
+body.hub-page #directory-profile .record-linked-accounts small{display:block;font-size:12px;font-weight:400;color:var(--player-muted)}
+body.hub-page #directory-profile .player-body[data-editing=true]>.record-linked-accounts{display:none}

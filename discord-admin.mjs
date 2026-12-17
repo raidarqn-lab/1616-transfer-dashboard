@@ -117,6 +117,7 @@ export async function mountDiscord(host,call,accessEditors){
     toast(ok?(body.command==='rescan'?'Discord members refreshed.':'Discord change verified.'):
      outcome==='stale'?'Member or access changed. Review the latest record.':'Could not confirm the result. Scan Discord before trying again.',!ok);
    }
+   if(next.profileConflict){toast('Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.',true);return}
    if(next.conflict||next.duplicate||next.invalid){
     toast(next.duplicate?'That player already has a Discord link. Check Members.':next.conflict?'This record changed. Refresh to review the latest version.':'Check the selected player and settings.',true);return;
    }
@@ -168,8 +169,8 @@ export async function mountDiscord(host,call,accessEditors){
     else toast(!saved.quit_game?'Marked as active.':saved.quit_guest?guestStatus(saved):'Hidden from matching and approval requests.');
    }else if(!outcome&&body.command){
     const msg={roles:'Role preferences saved.',approve:'Player linked.',guest:'Guest access saved.',decline:'Request declined.',protect:'Management stopped.',settings:'Automation settings saved.'};
-    msg.add_alt='Alt linked.';msg.remove_alt='Alt removed.';
-    toast(linkMessage||msg[body.command]+' '+(body.command==='decline'?'':syncNote(data.accounts.find(a=>a.id===body.id))));
+    msg.add_alt='Alt linked on both player profiles.';msg.remove_alt='Alt removed.';
+    toast(linkMessage||(['add_alt','remove_alt','decline'].includes(body.command)?msg[body.command]:msg[body.command]+' '+syncNote(data.accounts.find(a=>a.id===body.id))));
     if(['approve','guest','roles','add_alt','remove_alt'].includes(body.command)){
      if(view==='pending'||queue||state||role||team||query){
       const saved={view,queue,state,role,team,query};
@@ -402,6 +403,8 @@ export async function mountDiscord(host,call,accessEditors){
    const label=remove?'Remove alt':swap?'Make primary':'Add alt';
    const detail=div('fa-confirm',raw('@'+a.username,'strong'),hint('Primary'),raw(primary?.name||a.player_key,'strong'),
     hint(linkNote));
+   detail.append(hint(remove?'This also removes the automatic profile link unless a manual link depends on it.':
+    swap?'This account becomes the main on the linked player profiles.':'Both player profiles will show the main and alt.'));
    if(!profileOnly&&primary?.name){
     const diff=approvedPlan(next,primary,data.settings);
     detail.append(changes(diff));
@@ -430,6 +433,12 @@ export async function mountDiscord(host,call,accessEditors){
     const row=div('fa-link-row'),buttons=tools(),name=member.name||member.key;
     const identity=div('fa-link-identity',tools(raw(name,'strong'),ui('span','fa-chip '+(index?'neutral':'team'),index?'Alt':'Primary')),
      raw(joinText(member.alliance,member.server,member.rank,member.uid),'small'));
+    if(accessEditors&&member.name&&!isDemo)buttons.append(action('Open profile',async()=>{
+     try{
+      await accessEditors.ready();
+      window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member:{...member}}}));
+     }catch{toast('Could not open this player profile. Try again.',true)}
+    },null,'fa-text'));
     if(accessEditors&&member.name)buttons.append(action('Hub access',()=>playerAccess(member),null,'fa-text'));
     if(index){
      if(member.name&&current?.name)buttons.append(action('Make primary',()=>changeAlt('approve',member),null,'fa-text'));
@@ -517,7 +526,8 @@ export async function mountDiscord(host,call,accessEditors){
    if(yes&&!profileOnly||guest)detail.append(changes(yes?proposal():plan({...a,state:'guest',manual:{}},p,data.settings)));
    if(yes&&!profileOnly&&!p.contactOnly&&a.lang&&a.state==='pending'&&langInput.checked)detail.append(hint('Preferred language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
    if(yes&&a.game_id&&a.game_id!==p.uid)detail.append(ui('p','fa-error','The submitted ID differs from this Hub record.'));
-   if(!yes&&a.alts?.length)detail.append(hint('This clears the primary and all alt links.'));
+   if(!yes&&a.alts?.length)detail.append(hint('This clears the Discord links. The player profiles stay linked.'));
+   if(yes&&a.alts?.length&&a.player_key!==p.key)detail.append(hint('The linked alts will move to this main on their player profiles.'));
    if(yes&&!profileOnly&&proposal().add.includes('R4s'))detail.append(ui('p','fa-error','This role includes moderation or server management permissions.'));
    detail.append(hint(profileOnly?'Profile only. Discord roles and nickname stay unchanged.':yes&&p.contactOnly&&!a.alts?.length?'No alliance access will be granted.':syncNote(yes?proposed():{...a,player_key:null})));
    if(yes&&!profileOnly&&isLive()&&proposal().nick)detail.append(hint('Approving this link will update the server nickname automatically.'));

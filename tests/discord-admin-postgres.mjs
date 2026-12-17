@@ -40,6 +40,31 @@ await db.exec(await readFile(new URL('../supabase/migrations/20261217092759_nova
 await db.exec(await readFile(new URL('../supabase/migrations/20261217142217_nova_family_owner_profile_links.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261217152117_nova_family_quit_game.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261217195638_nova_family_quit_guest.sql',import.meta.url),'utf8'));
+// Same shared-record/revision contract used by the live Desk.
+await db.exec(`
+alter table transfer_private.portal_records add primary key(kind,key);
+create function public.transfer_portal_commit(actor text, expected bigint, tx text, changes jsonb) returns jsonb language plpgsql as $$
+declare e jsonb:=changes->0;
+begin
+ if actor<>'owner' or e->>'kind'<>'shared' or e->>'key'<>'accountLinks' or jsonb_array_length(changes)<>1 then raise exception 'unexpected write';end if;
+ update transfer_private.portal_control set revision=revision+1 where singleton and revision=expected;
+ if not found then return '{"retry":true}';end if;
+ insert into transfer_private.portal_records values('accountLinks','shared',e->'value',expected+1)
+ on conflict(kind,key) do update set payload=excluded.payload,revision=excluded.revision;
+ insert into transfer_private.portal_transactions values(tx,actor,changes,expected+1);
+ return jsonb_build_object('revision',expected+1);
+end $$;
+create function public.nova_bounty_store(action text,args jsonb) returns jsonb language plpgsql as $$
+declare result jsonb:=jsonb_build_object('key',args->>'playerKey');
+begin
+ -- full_profile_directory_rank_v1
+ if action='profile' and not args?'profileOperation' then
+  result:=result||jsonb_build_object('directoryAllianceRank',(select null::text));
+ end if;
+ return result;
+end $$;
+`);
+await db.exec(await readFile(new URL('../supabase/migrations/20261217205117_nova_family_profile_alts.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
@@ -253,10 +278,56 @@ assert.equal((await hub('second','add_alt',addAlt)).allowed,false);
 assert.equal((await popup('owner','add_alt',addAlt)).allowed,false);
 assert.equal((await hub('owner','add_alt',{...addAlt,value:{...addAlt.value,version:'8'}})).conflict,true);
 assert.equal((await hub('owner','add_alt',{...addAlt,value:{...addAlt.value,player:'w'}})).duplicate,true);
+const links=()=>run("select coalesce((select payload->'data' from transfer_private.portal_records where kind='shared' and key='accountLinks'),'[]') r");
+const profileGroup=(key,actor='owner')=>run("select public.nova_bounty_store('profile',$1)->'linkedAccounts' r",{staffEmail:actor,playerKey:key});
+assert.deepEqual(await links(),[]);
+await db.exec(`insert into transfer_private.portal_records values ('accountLinks','shared',
+ '{"data":[{"a":"l","b":"a","type":"alt","mainId":"a"},{"a":"l","b":"w","type":"ownership","note":"retain"}]}',1)`);
+assert.equal((await hub('owner','add_alt',addAlt)).profileConflict,true);
+assert.equal((await getMary()).alts.length,0);
+assert.equal((await links()).length,2);
+await db.exec("update transfer_private.portal_records set payload=payload #- '{data,0}' where key='accountLinks'");
 const linkedMary=(await hub('owner','add_alt',addAlt)).accounts.find(x=>x.id===id);
 assert.equal(linkedMary.alts[0].name,'Mary 2');assert.equal(linkedMary.player_key,'w');
 assert.equal((await hub('owner','add_alt',addAlt)).conflict,true);
 assert.equal((await hub('owner','approve',{...addAlt,revision:linkedMary.revision})).duplicate,true);
+const originalLink={a:'l',b:'w',type:'ownership',note:'retain'};
+assert.deepEqual((await links())[0],originalLink);
+assert.equal((await links())[1].source,'nova-family');
+const maryGroup=await profileGroup('l');
+assert.deepEqual(maryGroup.map(p=>[p.name,p.main]),[['Mary 1',true],['Mary 2',false]]);
+assert.deepEqual(await profileGroup('w'),maryGroup);
+assert.equal(await profileGroup('l','officer'),null);
+assert.equal(await profileGroup('l','second'),null);
+assert.equal(await profileGroup('a'),null);
+assert.equal(await run("select has_function_privilege('authenticated','nova_evidence_private.family_profile_links(text,text,text,text[],text)','execute') r"),false);
+assert.deepEqual(Object.keys(maryGroup[0]).sort(),['alliance','key','main','name','server']);
+assert.equal(await run("select count(*)::int r from transfer_private.portal_transactions where id like 'family-alts-%'"),1);
+// Replaying an approved pair does not duplicate or take over manual links.
+await db.exec('begin');
+try{
+ const sync=(prev,main,alts,remove=null)=>run("select nova_evidence_private.family_profile_links('owner',$1,$2,$3,$4) r",prev,main,alts,remove);
+ const initial=await run('select revision r from transfer_private.portal_control');
+ assert(await sync('w','w',['l']));
+ assert.equal(await run('select revision r from transfer_private.portal_control'),initial);
+ assert(await sync('w','w',['a']));
+ assert(await sync('w','l',['w','a']));
+ assert.equal((await profileGroup('w'))[0].key,'l');
+ assert(await sync('l','l',[],'w'));
+ assert.deepEqual((await profileGroup('a')).map(p=>p.key),['l','a']);
+ assert(await sync('l','w',['a']));
+ assert.equal(await profileGroup('l'),null);
+ assert.deepEqual((await profileGroup('a')).map(p=>p.key),['w','a']);
+ await db.exec(`update transfer_private.portal_records set payload='{"data":[{"a":"l","b":"w","type":"alt","mainId":"w","note":"manual"}]}' where key='accountLinks'`);
+ const manual=await links();
+ assert(await sync('w','w',['l']));
+ assert(await sync('w','w',[],'l'));
+ assert.deepEqual(await links(),manual);
+ // Someone connected a manual sibling through a generated link.
+ await db.exec(`update transfer_private.portal_records set payload='{"data":[{"a":"w","b":"l","type":"alt","mainId":"w","source":"nova-family"},{"a":"l","b":"a","type":"alt","mainId":"w"}]}' where key='accountLinks'`);
+ assert(await sync('w','w',[],'l'));
+ assert.equal((await profileGroup('a'))[0].key,'w');
+}finally{await db.exec('rollback')}
 const delta={kind:'linked',id,revision:linkedMary.revision,config:2,version:'3',player:'w',alts:linkedMary.alts};
 for(const name of ['Admin','Guest','R4 Sapphire','R4 BaDa','BaDa'])
  assert.equal((await service('claim',{...delta,change:{add:[name],remove:[],nick:null}})).ok,false);
@@ -324,8 +395,10 @@ await db.exec(`update transfer_private.portal_records set payload=payload||'{"al
 await tick();assert(!held().includes('R4 Sapphire'));assert(held().includes('R4s'));
 const swapped=await hub('owner','approve',{id,revision:(await getMary()).revision,value:{config:2,player:'l',version:'3',swap:true,rename:true}});
 assert.equal(swapped.accounts.find(x=>x.id===id).alts[0].key,'w');
+assert.deepEqual((await profileGroup('w')).map(p=>[p.key,p.main]),[['l',true],['w',false]]);
 await tick();assert.equal(member.nick,'Alt renamed');
 await hub('owner','remove_alt',{id,revision:(await getMary()).revision,value:{config:2,primary:'l',player:'w'}});
+assert.deepEqual(await links(),[originalLink]);
 await tick();assert.deepEqual(held().sort(),['Member','Nova Sapphire'].sort());
 assert.equal((await getMary()).alts.length,0);
 await db.exec("update nova_evidence_private.family_accounts set owner_link=false,follow_rank=true");
@@ -351,6 +424,7 @@ extra.value.profileOnly=true;
 assert.equal((await hub('second','add_alt',extra)).allowed,false);
 assert.equal((await popup('owner','add_alt',extra)).allowed,false);
 assert.equal((await hub('owner','add_alt',extra)).allowed,true);
+assert.equal((await profileGroup('w'))[0].key,'l');
 assert.equal((await getMary()).alts[0].key,'w');
 const promote={id,revision:(await getMary()).revision,value:{...extra.value,rename:false,swap:true,saveLanguage:false}};
 assert.equal((await hub('owner','approve',{...promote,value:{...promote.value,rename:true}})).conflict,true);
