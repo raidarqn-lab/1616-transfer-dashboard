@@ -5983,5 +5983,12 @@
   "Follow roster": "Seguir o elenco",
   "A manual change pauses squad and profession sync for this member.": "Uma alteração manual pausa a sincronização de esquadrão e profissão deste membro.",
   "Squad or profession sync failed.": "Falha ao sincronizar esquadrão ou profissão.",
-  "Guest also removes NvSP squad and profession roles.": "Guest também remove os cargos de esquadrão e profissão da NvSP."
+  "Guest also removes NvSP squad and profession roles.": "Guest também remove os cargos de esquadrão e profissão da NvSP.",
+  "Unlink player?": "Desvincular jogador?",
+  "Player unlinked.": "Jogador desvinculado.",
+  "Mark unmatched": "Marcar como sem vínculo",
+  "Mark as unmatched?": "Marcar como sem vínculo?",
+  "Marked as unmatched.": "Marcado como sem vínculo.",
+  "Unmatched": "Sem vínculo",
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "O membro volta a aparecer como “Sem vínculo”. Os ajustes manuais de cargos serão apagados. Os cargos e o apelido no Discord serão mantidos."
 }

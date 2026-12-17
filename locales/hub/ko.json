@@ -5983,5 +5983,12 @@
   "Follow roster": "명단에 맞춰 동기화",
   "A manual change pauses squad and profession sync for this member.": "수동으로 변경하면 이 멤버의 부대와 직업 동기화가 일시 중지됩니다.",
   "Squad or profession sync failed.": "부대 또는 직업 동기화에 실패했습니다.",
-  "Guest also removes NvSP squad and profession roles.": "Guest로 전환하면 NvSP 부대 및 직업 역할도 제거됩니다."
+  "Guest also removes NvSP squad and profession roles.": "Guest로 전환하면 NvSP 부대 및 직업 역할도 제거됩니다.",
+  "Unlink player?": "플레이어 연결을 해제할까요?",
+  "Player unlinked.": "플레이어 연결이 해제되었습니다.",
+  "Mark unmatched": "미연결로 표시",
+  "Mark as unmatched?": "미연결로 표시할까요?",
+  "Marked as unmatched.": "미연결로 표시했습니다.",
+  "Unmatched": "미연결",
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "멤버가 다시 미연결 상태로 돌아갑니다. 수동으로 지정한 역할 설정은 초기화되며 Discord 역할과 별명은 그대로 유지됩니다."
 }

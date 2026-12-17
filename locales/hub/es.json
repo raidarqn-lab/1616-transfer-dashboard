@@ -3755,7 +3755,7 @@
   "Unknown alliance rank.": "Rango de alianza desconocido.",
   "Unknown building assignment.": "Asignación de edificio desconocida.",
   "Unknown profession.": "Profesión desconocida.",
-  "Unlink player": "Desvincular reproductor",
+  "Unlink player": "Desvincular jugador",
   "Unmatched members": "Miembros no coincidentes",
   "Unmatched members (": "Miembros no coincidentes (",
   "Unmatched members (⟦0⟧)": "Miembros no coincidentes (⟦0⟧)",
@@ -5983,5 +5983,12 @@
   "Follow roster": "Seguir la plantilla",
   "A manual change pauses squad and profession sync for this member.": "Un cambio manual pausa la sincronización de escuadrón y profesión para este miembro.",
   "Squad or profession sync failed.": "Falló la sincronización de escuadrón o profesión.",
-  "Guest also removes NvSP squad and profession roles.": "El rol Guest también quita los roles de escuadrón y profesión de NvSP."
+  "Guest also removes NvSP squad and profession roles.": "El rol Guest también quita los roles de escuadrón y profesión de NvSP.",
+  "Unlink player?": "¿Desvincular al jugador?",
+  "Player unlinked.": "Jugador desvinculado.",
+  "Mark unmatched": "Marcar sin vincular",
+  "Mark as unmatched?": "¿Marcar como sin vincular?",
+  "Marked as unmatched.": "Se marcó como sin vincular.",
+  "Unmatched": "Sin vincular",
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "El miembro vuelve a figurar como «Sin vincular». Se borran los ajustes manuales de roles y se conservan sus roles y su apodo de Discord."
 }

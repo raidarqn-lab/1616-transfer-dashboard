@@ -3940,7 +3940,7 @@
   "Unknown alliance rank.": "Cấp bậc liên minh không xác định.",
   "Unknown building assignment.": "Nhiệm vụ xây dựng chưa xác định.",
   "Unknown profession.": "Nghề nghiệp không rõ.",
-  "Unlink player": "Ngắt kết nối người chơi",
+  "Unlink player": "Hủy liên kết người chơi",
   "Unmatched members": "Thành viên không thể sánh kịp",
   "Unmatched members (": "Thành viên không phù hợp (",
   "Unmatched members (⟦0⟧)": "Thành viên chưa khớp (⟦0⟧)",
@@ -5983,5 +5983,12 @@
   "Follow roster": "Theo danh sách",
   "A manual change pauses squad and profession sync for this member.": "Thay đổi thủ công sẽ tạm dừng đồng bộ đội hình và nghề cho thành viên này.",
   "Squad or profession sync failed.": "Không thể đồng bộ đội hình hoặc nghề.",
-  "Guest also removes NvSP squad and profession roles.": "Guest cũng gỡ vai trò đội hình và nghề NvSP."
+  "Guest also removes NvSP squad and profession roles.": "Guest cũng gỡ vai trò đội hình và nghề NvSP.",
+  "Unlink player?": "Hủy liên kết người chơi?",
+  "Player unlinked.": "Đã hủy liên kết người chơi.",
+  "Mark unmatched": "Đánh dấu chưa liên kết",
+  "Mark as unmatched?": "Đánh dấu là chưa liên kết?",
+  "Marked as unmatched.": "Đã đánh dấu là chưa liên kết.",
+  "Unmatched": "Chưa liên kết",
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "Thành viên trở về trạng thái Chưa liên kết. Các tùy chỉnh vai trò thủ công sẽ bị xóa. Vai trò và biệt danh trên Discord vẫn được giữ nguyên."
 }

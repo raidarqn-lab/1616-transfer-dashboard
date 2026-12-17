@@ -3932,7 +3932,7 @@
   "Unknown alliance rank.": "联盟等级未知。",
   "Unknown building assignment.": "未知建筑物分配。",
   "Unknown profession.": "职业不详。",
-  "Unlink player": "解除玩家链接",
+  "Unlink player": "解除玩家关联",
   "Unmatched members": "未匹配的成员",
   "Unmatched members (": "未匹配的成员（",
   "Unmatched members (⟦0⟧)": "未匹配的成员（⟦0⟧）",
@@ -5974,5 +5974,12 @@
   "Follow roster": "跟随成员名单",
   "A manual change pauses squad and profession sync for this member.": "手动更改会暂停该成员的小队和职业同步。",
   "Squad or profession sync failed.": "小队或职业同步失败。",
-  "Guest also removes NvSP squad and profession roles.": "Guest 也会移除 NvSP 小队和职业身份组。"
+  "Guest also removes NvSP squad and profession roles.": "Guest 也会移除 NvSP 小队和职业身份组。",
+  "Unlink player?": "解除玩家关联？",
+  "Player unlinked.": "已解除玩家关联。",
+  "Mark unmatched": "标为未匹配",
+  "Mark as unmatched?": "标为未匹配？",
+  "Marked as unmatched.": "已标为未匹配。",
+  "Unmatched": "未匹配",
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "成员将恢复为“未匹配”状态。手动设置的身份组规则将被清除，现有的 Discord 身份组和昵称保持不变。"
 }
