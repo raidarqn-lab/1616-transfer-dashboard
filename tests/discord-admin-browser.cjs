@@ -62,7 +62,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
  const linked={...account,id:'123456789012345679',username:'old',display:'Star',nickname:'Star',global_name:'Moon',state:'approved',ign:null,player_key:'b',manual:{Member:'grant'},roles:['dig']};
  const protectedUser={...linked,id:'123456789012345680',username:'staff',display:'Zed',player_key:null,state:'unmatched',protected:true,manual:{}};
- const data={allowed:true,players:[player,game],settings:{sync:false,nicknames:true},accounts:[account,linked,protectedUser],account,revision:1,events:[],
+ const banned={id:'130000000000000095',username:'blocked',display:'Example Banned',players:[{key:'blocked',name:'Blocked One'}]};
+ const data={allowed:true,bans:[banned],bansAt:new Date().toISOString(),canBan:true,players:[player,game],settings:{sync:false,nicknames:true},accounts:[account,linked,protectedUser],account,revision:1,events:[],
   linkedPhotos:{b:photo},catalog:['Tank Squad','Member','Nova Sapphire','Guest','dig'].map(name=>({managed:name!=='dig',name,count:2}))};
  await page.addInitScript(()=>{
   sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'master'}}));
@@ -70,6 +71,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  });
  await page.route('**/*',route=>{
   const req=route.request(),url=new URL(req.url());
+  if(url.hostname==='cdn.discordapp.com')return route.fulfill({body:Buffer.from(photo.split(',')[1],'base64'),contentType:'image/png'});
   if(url.hostname==='hub.test'){
    const file=path.resolve(process.cwd(),'.'+url.pathname);
    if(!file.startsWith(process.cwd()+'/')||!fs.existsSync(file))return route.abort();
@@ -81,6 +83,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const body=req.postDataJSON();
   if(body.action==='profile'){
    const p=body.playerKey===alt.key?alt:game;
+   if(body.playerKey==='blocked')return json({key:'blocked',details:banned.players[0],activity:[],discordBanned:true});
    return json({key:p.key,details:p,activity:[],linkedAccounts:[{...game,main:true},{...alt,main:false}]});
   }
   if(body.action==='hub-access')return json({displayName:'Example',role:'master',accountsManage:true,alliances:['NvSP']});
@@ -94,6 +97,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     const target=data.accounts.find(a=>a.id===body.id);
     assert.equal(body.report,'discord-admin');
     assert.equal(body.revision,target.revision);
+    target.discord_avatar='avatars/'+target.id+'/'+'c'.repeat(32)+'.png';
     target.quit_game=body.value.quit;target.quit_guest=body.value.guest;target.revision++;
     return json(data);
    }
@@ -104,6 +108,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    }
    if(body.command==='contacts'){
     const {query,page}=body.value;
+    if(query==='blocked')return json({allowed:true,contacts:banned.players});
     if(query==='error')return json({allowed:false});
     if(query===alt.name)return json({allowed:true,contacts:[alt]});
     if(!query)return json({allowed:true,contacts:page?[away]:[player],more:!page});
@@ -170,6 +175,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await returnButton.waitFor();
  assert.equal(await panel.locator('.fa-person').count(),1);
  assert(await panel.locator('.fa-profile .fa-quit-label').isVisible());
+ const quitPhoto=panel.locator('.fa-banner .fa-avatar:not([data-color]) img');
+ await quitPhoto.waitFor();
+ assert.equal(await quitPhoto.getAttribute('src'),'https://cdn.discordapp.com/avatars/'+account.id+'/'+'c'.repeat(32)+'.png?size=128');
  assert.equal(await panel.locator('[data-reviewing]').getAttribute('data-reviewing'),account.id);
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  await panel.locator('.fa-pane').screenshot({path:'/private/tmp/discord-quit-'+width+'.png'});
@@ -208,6 +216,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const results=panel.locator('.fa-contact-results');
  assert(await search.isVisible());
  assert.equal(await panel.locator('.fa-banner img').count(),0);
+ await search.fill('blocked');
+ await results.getByText('Banned',{exact:true}).waitFor();
+ assert(await results.locator('.fa-match').isDisabled());
+ await search.press('Escape');
  await panel.getByText('Browse all contacts',{exact:true}).click();
  await results.getByRole('button',{name:'Next'}).click();
  await results.getByText('Wayfarer').waitFor();
@@ -328,6 +340,26 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await panel.getByRole('button',{name:'Manage roles',exact:true}).click();
  await chooser.getByText('Follow roster').click();
  await roster.getByText('Automatic').waitFor();
+ const comparison=panel.locator('.fa-comparison');
+ const discordName=comparison.locator('a.fa-profile-link');
+ assert.equal(await discordName.getAttribute('href'),'https://discord.com/users/'+linked.id);
+ assert.equal(await discordName.getAttribute('target'),'_blank');
+ await comparison.getByRole('button',{name:game.name,exact:true}).click();
+ const drawer=page.locator('#directory-profile.discord-drawer[open]');
+ await drawer.locator('.record-linked-accounts').waitFor();
+ await page.evaluate(()=>Promise.all(document.querySelector('#directory-profile').getAnimations().map(a=>a.finished)));
+ assert(await drawer.evaluate(el=>Math.abs(el.getBoundingClientRect().right-innerWidth)<3));
+ await page.keyboard.press('Escape');
+ assert.equal(await panel.locator('[data-reviewing]').getAttribute('data-reviewing'),linked.id);
+ await panel.getByRole('button',{name:'Ban from Discord',exact:true}).click();
+ const banButton=chooser.getByRole('button',{name:'Ban from Discord',exact:true});
+ assert(await banButton.isDisabled());
+ await chooser.locator('.fa-ban-check input').fill(linked.nickname);
+ assert(await banButton.isDisabled());
+ await chooser.locator('.fa-ban-check input').fill(linked.username);
+ assert(await banButton.isEnabled());
+ await chooser.getByText('Cancel').click();
+ assert(!calls.some(c=>c.command==='ban'));
  await rows.nth(1).getByRole('button',{name:'Open profile'}).click();
  const profile=page.locator('#directory-profile[open]'),group=profile.locator('.record-linked-accounts');
  await group.getByText('Main & alternate accounts').waitFor();
@@ -381,6 +413,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert.equal(linked.player_key,null);
  await panel.getByRole('button',{name:'Activity',exact:true}).click();
  await panel.locator('.fa-activity').getByText('Player unlinked.',{exact:true}).waitFor();
+ await panel.locator('.fa-tabs button').filter({hasText:'Banned'}).click();
+ await panel.locator('.fa-ban-row').getByText('Blocked One').click();
+ await drawer.getByText('Banned from Discord',{exact:true}).waitFor();
+ await page.keyboard.press('Escape');
  await panel.locator('.fa-tabs button').filter({hasText:'Members'}).click();
  linked.state='guest';
  await panel.getByRole('button',{name:'Scan Discord'}).click();

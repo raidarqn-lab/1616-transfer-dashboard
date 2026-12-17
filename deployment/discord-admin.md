@@ -80,3 +80,9 @@ The Activity view shows recent decisions and bot attempts. Review failed prompts
 - Run `node --test tests/discord-admin.test.mjs tests/hub-loading.test.mjs tests/feedback-discord.test.mjs tests/portal-reminders.test.mjs`.
 - Run `node tests/discord-admin-postgres.mjs` with PGLITE_MODULE pointing to the installed PGlite module if needed.
 - Run `node tests/discord-admin-browser.cjs` with PLAYWRIGHT_MODULE and CHROME_BIN configured. Set DISCORD_PREVIEW to the generated preview file to also test the Arabic onboarding walkthrough. All browser requests to the Hub are intercepted fixtures.
+
+## Bans and profile photos
+
+Only the Nova Family Access integration role needs Ban Members. Keep Administrator off and the shared Bots role unchanged. The scheduled worker reads the complete Discord ban list by ID, without reasons, and preserves the last confirmed list if Discord is unavailable. A verified unban in Discord clears the marker on the next complete scan. The owner can review Banned, and only the owner can request a ban of a reachable, unprotected member by confirming their username. The worker checks the ID, username, join date, roles and authorization again, preserves messages, then verifies the live list. No automatic bans or name matching are involved.
+
+An active ban marks the associated player profiles and blocks both primary and alt approval. The two names in the member comparison open the Discord user by ID and the Hub record in a side panel. Quit game uses a Discord server avatar, global avatar or default avatar while the member is still in the server. Other cards keep the Hub photo rules.

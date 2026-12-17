@@ -5981,5 +5981,15 @@
   "Mark as unmatched?": "标为未匹配？",
   "Marked as unmatched.": "已标为未匹配。",
   "Unmatched": "未匹配",
-  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "成员将恢复为“未匹配”状态。手动设置的身份组规则将被清除，现有的 Discord 身份组和昵称保持不变。"
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "成员将恢复为“未匹配”状态。手动设置的身份组规则将被清除，现有的 Discord 身份组和昵称保持不变。",
+  "Banned": "已封禁",
+  "Banned from Discord": "已在 Discord 封禁",
+  "Search bans": "搜索封禁名单",
+  "Open Discord profile": "打开 Discord 个人资料",
+  "Ban from Discord": "在 Discord 封禁",
+  "Ban verified.": "已确认封禁。",
+  "Ban list unavailable. Showing the last verified list.": "无法获取封禁名单。当前显示上次确认的名单。",
+  "No matching accounts": "没有匹配的账号",
+  "Type the Discord username to confirm": "输入 Discord 用户名以确认",
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "此账号将被移出 Nova Family，封禁期间无法重新加入。已有消息将保留。"
 }

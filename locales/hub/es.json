@@ -5990,5 +5990,15 @@
   "Mark as unmatched?": "¿Marcar como sin vincular?",
   "Marked as unmatched.": "Se marcó como sin vincular.",
   "Unmatched": "Sin vincular",
-  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "El miembro vuelve a figurar como «Sin vincular». Se borran los ajustes manuales de roles y se conservan sus roles y su apodo de Discord."
+  "The member returns to Unmatched. This clears role overrides and keeps their Discord roles and nickname.": "El miembro vuelve a figurar como «Sin vincular». Se borran los ajustes manuales de roles y se conservan sus roles y su apodo de Discord.",
+  "Banned": "Bloqueado",
+  "Banned from Discord": "Bloqueado en Discord",
+  "Search bans": "Buscar bloqueos",
+  "Open Discord profile": "Abrir perfil de Discord",
+  "Ban from Discord": "Bloquear en Discord",
+  "Ban verified.": "Bloqueo verificado.",
+  "Ban list unavailable. Showing the last verified list.": "Lista de bloqueos no disponible. Se muestra la última lista verificada.",
+  "No matching accounts": "No hay cuentas que coincidan",
+  "Type the Discord username to confirm": "Escribe el nombre de usuario de Discord para confirmar",
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "La cuenta saldrá de Nova Family y no podrá volver mientras esté bloqueada. Los mensajes existentes se conservarán."
 }

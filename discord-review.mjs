@@ -4,7 +4,7 @@ const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text
 function value(text){const el=make('strong',text);el.dir='auto';el.translate=false;el.className='fa-literal';return el}
 function style(){
  if(document.querySelector('link[href*="discord-admin.css"]'))return;
- const link=make('link');link.href='./discord-admin.css?v=quit-guest-1';link.rel='stylesheet';document.head.append(link);
+ const link=make('link');link.href='./discord-admin.css?v=family-directory-1';link.rel='stylesheet';document.head.append(link);
 }
 export function watchDiscord(call,interval=60000,openContacts){
  const request=(command,extra={})=>call({action:'player-search',operation:'avr-policy',report:'discord-review',command,...extra});
@@ -52,7 +52,7 @@ export function reviewDialog(data,request,openContacts){
  const matches=suggestions(a,data.players);
  for(const p of [...matches,...data.players.filter(p=>!matches.some(m=>m.key===p.key))]){
   const option=new Option([p.reason,p.name,p.alliance,p.rank,p.uid||p.key].filter(Boolean).join(' · '),p.key);
-  option.translate=false;picker.append(option);
+  option.disabled=!!p.discordBanned;option.translate=false;picker.append(option);
  }
  const preview=make('div'),confirm=ui('label','fa-check'),box=make('input');box.type='checkbox';confirm.append(box,'I verified this player in game.');
  const msg=make('p');msg.setAttribute('role','status');
@@ -68,6 +68,7 @@ export function reviewDialog(data,request,openContacts){
  picker.onchange=()=>{
   const p=chosen();preview.replaceChildren();box.checked=false;approve.disabled=true;
   if(!p)return;
+  if(p.discordBanned){preview.append(make('strong','Banned from Discord'));return}
   const change=(data.approvedOnly?approvedPlan:plan)({...a,state:'approved',player_key:p.key,rename:true,overrides:{}},p,data.settings);
   preview.append(changes(change),make('p','Language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
   if(!data.settings.sync)preview.append(make('small','Discord sync is paused. Approval saves the link in the Hub.'));
@@ -76,9 +77,9 @@ export function reviewDialog(data,request,openContacts){
  if(matches.length===1&&matches[0].score>=2&&(!a.game_id||matches[0].uid===a.game_id)){
   picker.value=matches[0].key;picker.onchange();
  }
- box.onchange=()=>{approve.disabled=!box.checked||!chosen()};
+ box.onchange=()=>{approve.disabled=!box.checked||!chosen()||!!chosen().discordBanned};
  approve.onclick=async()=>{
-  const p=chosen();if(!p||!box.checked)return;
+  const p=chosen();if(!p||p.discordBanned||!box.checked)return;
   approve.disabled=box.disabled=picker.disabled=later.disabled=true;
   if(contacts)contacts.remove();
   try{

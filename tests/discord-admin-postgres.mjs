@@ -70,6 +70,7 @@ await db.exec(`create function nova_evidence_private.is_current_nvsp(p jsonb) re
 $$;`);
 await db.exec(await readFile(new URL('../supabase/migrations/20261217210924_nvsp_discord_squads.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261217212657_nova_family_scan_performance.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../supabase/migrations/20261217214828_nova_family_bans_and_photos.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
@@ -535,5 +536,74 @@ await tick();assert.deepEqual(categoriesHeld(),[]);
 assert.deepEqual(member.roles,[ids.Member,ids['Nova Sapphire'],dig]);
 member.roles.push(pins.Engineer);await noChanges(); // unrelated, after departure
 console.log('NvSP squad and profession checks passed');
+// Direct owner-only bans require the current username, snowflake, revision,
+// fresh hierarchy check and authorization. A nickname match has no effect.
+const {cleanup:moderate,memberAvatarPath}=await import('../supabase/functions/nova-family/sync.mjs');
+assert.equal(await run("select has_table_privilege('authenticated','nova_evidence_private.family_bans','select') r"),false);
+const hash='c'.repeat(32),otherId='130000000000000003';
+member.user.avatar=hash;member.avatar='a_'+hash;
+assert.equal(memberAvatarPath(member),'guilds/'+guild+'/users/'+id+'/avatars/a_'+hash+'.png');
+member.avatar=null;
+assert.equal(memberAvatarPath(member),'avatars/'+id+'/'+hash+'.png');
+assert.match(memberAvatarPath({user:{id,avatar:'https://example.invalid'}}),/^embed\/avatars\/[0-5]\.png$/);
+const otherPerson={...member,user:{id:otherId,username:'different'},nick:'Mary 2',roles:[]};
+const existing={id:'130000000000000005',username:'someone',global_name:'Mary 2'};
+const bans=[{user:existing,reason:'private'}],banWrites=[];
+let absent=false,unavailable=false;
+const banApi=async(path,method,body)=>{
+ if(path.includes('/bans?')){
+  if(unavailable)throw Error('unavailable');
+  return bans;
+ }
+ if(path.includes('/bans/')){
+  banWrites.push({path,method,body});absent=true;bans.push({user:member.user});return;
+ }
+ if(path.includes('/members?'))return absent?[otherPerson]:[member,otherPerson];
+ return api(path,method,body);
+};
+const deps={api:banApi,rpc:service,app,ids,approvedCapable:true};
+const checkBans=()=>cycle(deps,true);
+catalog.find(r=>r.id===app).permissions='402653188';
+await db.query('update nova_evidence_private.family_accounts set quit_game=true where id=$1',[id]);
+await checkBans();
+assert.equal((await getMary()).discord_avatar,memberAvatarPath(member));
+assert.equal((await hub('owner')).bans[0].players.length,0);
+assert(!JSON.stringify((await hub('owner')).bans).includes('private'));
+await db.query('update nova_evidence_private.family_accounts set quit_game=false where id=$1',[id]);
+await checkBans();
+assert.equal((await getMary()).discord_avatar,null);
+const inputBan={id,revision:(await getMary()).revision,value:{config:2,change:{id,username:'mary',confirmed:true}}};
+for(const who of ['second','officer'])assert.equal((await hub(who,'ban',inputBan)).allowed,false);
+assert.equal((await popup('owner','ban',inputBan)).allowed,false);
+for(const altered of [{id:otherId},{username:'wrong'},{confirmed:false},{delete_message_seconds:100}])
+ assert.equal((await hub('owner','ban',{...inputBan,value:{config:2,change:{...inputBan.value.change,...altered}}})).invalid,true);
+const doBan=async()=>{
+ const request=await hub('owner','ban',{...inputBan,revision:(await getMary()).revision});
+ assert(request.queued);
+ const ticket=await run('select ticket r from nova_evidence_private.family_jobs where id=$1',request.queued);
+ const job=await service('take',{cleanup:ticket});
+ assert.equal((await service('take',{cleanup:ticket})).ok,false);
+ return job;
+};
+const changed=await doBan();
+member.roles.push(ids.R4s);
+await moderate(deps,changed,true);
+assert.equal(banWrites.length,0);
+assert.equal((await hub('owner','ban',{...inputBan,revision:(await getMary()).revision})).conflict,true);
+member.roles.pop();await checkBans();
+const verifiedBan=await doBan();
+await moderate(deps,verifiedBan,true);
+assert.deepEqual(banWrites,[{path:'/guilds/'+guild+'/bans/'+id,method:'PUT',body:{delete_message_seconds:0}}]);
+const bannedView=await hub('owner');
+assert.equal((await hub('owner','progress',{value:{job:verifiedBan.job}})).outcome,'done');
+assert.equal(bannedView.accounts.some(a=>a.id===id),false);
+assert.deepEqual(bannedView.bans.find(b=>b.id===id).players.map(p=>p.key).sort(),['l','w']);
+assert.equal((await hub('owner','approve',{id:otherId,value:{player:'l'}})).discordBanned,true);
+assert.equal((await hub('owner','add_alt',{id:otherId,value:{player:'w'}})).discordBanned,true);
+const flagged=actor=>run("select public.nova_bounty_store('profile',$1)->'discordBanned' r",{staffEmail:actor,playerKey:'l'});
+assert.equal(await flagged('owner'),true);assert.equal(await flagged('unknown'),null);
+unavailable=true;await checkBans();assert.equal(await flagged('owner'),true);assert.equal((await hub('owner')).canBan,false);
+unavailable=false;bans.pop();await checkBans();assert.equal(await flagged('owner'),null);
+console.log('Discord ban safety, profile markers and Quit game avatars passed');
 console.log('Discord PostgreSQL checks passed including R4s, alts, automatic Guest, manual roles, reactivation and rejoining');
 }finally{await db.close()}
