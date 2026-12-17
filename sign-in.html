@@ -1,15 +1,122 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-hub-theme="light">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>1616 Leadership · Sign in</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f7f0e5;color:#34352f;font:16px/1.5 Arial,sans-serif;min-height:100dvh;display:grid;grid-template-rows:1fr auto;place-items:center;padding:24px}.panel{width:min(100%,560px);padding:32px;border:1px solid #e6d7c8;border-radius:20px;background:#fffaf2;box-shadow:0 10px 40px #54332d0a}.brand{color:#ad2337;font-size:32px;font-weight:bold}.eyebrow{letter-spacing:1.5px;color:#936b55;font-size:12px;margin-top:4px}h1{font-size:25px;margin:24px 0 8px}p{margin:10px 0}.muted{font-size:13px;color:#796e63}button{font:inherit;padding:12px 18px;border-radius:10px;border:1px solid #ad2337;background:#ad2337;color:white;cursor:pointer;width:100%;margin-top:12px}button:disabled{opacity:.55;cursor:wait}button.secondary{color:#ad2337;background:transparent}#status{padding-top:14px;overflow-wrap:anywhere}.status-error{color:#a62435}#signed-in{border-top:1px solid #e6d7c8;margin-top:20px;padding-top:12px}.identity{font-weight:bold;overflow-wrap:anywhere}.workspace-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.workspace-link{display:block;border:1px solid #dcc3b5;border-radius:14px;padding:18px;color:#34352f;background:#fffdf8;text-decoration:none}.workspace-link:hover,.workspace-link:focus-visible{border-color:#ad2337;box-shadow:0 0 0 3px #ad233720;outline:0}.workspace-link strong,.workspace-link span{display:block}.workspace-link strong{color:#ad2337;font-size:17px;margin-bottom:5px}.workspace-link span{font-size:13px;color:#796e63}@media(max-width:520px){.workspace-options{grid-template-columns:1fr}}[hidden]{display:none!important}
-label{display:grid;gap:6px;margin:14px 0;font-size:14px}input{width:100%;font:inherit;padding:12px;border:1px solid #bfa695;border-radius:8px;background:#fffdf8}#manual-sign-in{margin-top:20px}</style>
-<link rel="stylesheet" href="./project-credit.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>1616 Leadership Portal · Sign in</title>
+  <script src="./hub-theme.js"></script>
+  <link rel="stylesheet" href="./hub-theme.css">
+  <link rel="stylesheet" href="./project-credit.css">
+  <link rel="stylesheet" href="./sign-in.css?v=brands-2">
 </head>
 <body>
-<main class="panel"><div class="brand">❀ 1616</div><div class="eyebrow">R4 LEADERSHIP WORKSPACES</div><h1>Sign in to your workspace</h1><p>Use the username and password assigned by the owner, or continue with Google.</p><form id="manual-sign-in"><label>Username<input name="username" autocomplete="username" required pattern="[a-zA-Z0-9_]{3,32}"></label><label>Password<input name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="128"></label><button type="submit">Sign in with password</button><p class="muted">Forgot your password? Ask the owner to set a new one in Logins &amp; passwords.</p></form><button id="sign-in" disabled>Continue with Google</button><section id="signed-in" hidden><p class="identity" id="identity"></p><p class="muted">Choose the leadership workspace you are authorized to use.</p><div class="workspace-options"><a id="open-portal" class="workspace-link" href="./alliance-hub.html"><strong>Alliance Hub</strong><span>Bounties, events, announcements and Sapphire member administration.</span></a><a class="workspace-link" href="./live.html"><strong>Frontier Desk</strong><span>Private transfer applications, player records and transfer planning.</span></a></div><button id="check-sheet">Check Frontier Desk connection</button><button id="sign-out" class="secondary">Sign out</button></section><p id="status" role="status" aria-live="polite">Loading Google sign-in…</p><p class="muted">Alliance Hub and Frontier Desk permissions are managed separately.</p></main>
-<small class="project-credit" lang="en" dir="ltr" translate="no">A project led and developed by RaidARQN and SunnyHarry</small>
-<script type="module" src="./sign-in.js?v=seat-only-20261026"></script>
-</body></html>
+  <header>
+    <a class="brand" href="https://join1616.com/" dir="ltr" translate="no">
+      <span class="frontier">JOIN 1616 <span>S5</span></span>
+      <span class="sapphire"><img src="./assets/sign-in/nova.webp" alt="Nova" width="240" height="240">Sapphire</span>
+    </a>
+    <div class="language">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
+      <select id="language" aria-label="Interface language" translate="no" dir="ltr"></select>
+    </div>
+    <button id="sign-out" class="text-button" data-copy="out" hidden>Sign out</button>
+    <button id="hub-theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+      <span data-theme-label>Light</span>
+    </button>
+  </header>
+
+  <main>
+    <div id="entry">
+      <div class="welcome">
+        <p class="eyebrow" data-copy="portal">R4 Leadership Portal</p>
+        <h1 translate="no" dir="ltr">
+          <span class="frontier">Frontier 1616</span>
+          <span class="sapphire">Nova Sapphire</span>
+        </h1>
+        <div class="station" aria-hidden="true">
+          <img data-night="./assets/sign-in/frontier-station-sapphire.webp" src="./assets/sign-in/frontier-station.webp" alt="" width="1200" height="800" fetchpriority="high">
+        </div>
+      </div>
+      <section class="panel ticket" aria-labelledby="entry-title">
+        <h2 id="entry-title" data-copy="signIn" tabindex="-1">Sign in</h2>
+        <p id="instructions" data-copy="intro">Use your assigned account to continue.</p>
+        <form id="manual-sign-in" method="post">
+          <label for="username" data-copy="user">Username</label>
+          <div class="field">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
+            <input id="username" dir="ltr" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required pattern="[a-zA-Z0-9_]{3,32}" title="Use 3–32 letters, numbers or underscores.">
+          </div>
+          <label for="password" data-copy="password">Password</label>
+          <div class="field">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 1 1 10 0v3M12 15v2"/></svg>
+            <input id="password" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="128">
+            <button id="reveal" type="button" aria-label="Show password" aria-pressed="false">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>
+            </button>
+          </div>
+          <button class="action" type="submit"><span data-copy="signIn">Sign in</span> <span class="arrow" aria-hidden="true">→</span></button>
+        </form>
+        <div class="divider" data-copy="or">or</div>
+        <button class="action google" id="sign-in" disabled>
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+            <path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"/>
+            <path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/>
+            <path fill="#fbbc05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88Z"/>
+            <path fill="#ea4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.82 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/>
+          </svg>
+          <span data-copy="google">Continue with Google</span>
+        </button>
+        <details>
+          <summary data-copy="forgot">Forgot your password?</summary>
+          <span data-copy="reset">Ask the owner to reset it in Logins &amp; passwords.</span>
+        </details>
+      </section>
+    </div>
+
+    <section id="signed-in" hidden aria-labelledby="workspace-title">
+      <p class="eyebrow" translate="no" dir="ltr"><span class="frontier">Frontier 1616</span><span class="sapphire">Nova Sapphire</span></p>
+      <h1 id="workspace-title" data-copy="choose" tabindex="-1">Choose your workspace</h1>
+      <p id="identity"></p>
+      <div class="workspace-options">
+        <a class="ticket workspace-link" href="./live.html">
+          <div class="illustration poster">
+            <img data-night="./assets/sign-in/frontier-desk-sapphire.webp" src="./assets/sign-in/frontier-desk.webp" width="720" height="480" alt="" fetchpriority="low">
+          </div>
+          <h2 translate="no" dir="ltr">Frontier Desk</h2>
+          <span class="access" data-copy="recruit">Recruitment Team Only</span>
+          <p data-copy="desk">Review transfer applications, track recruits and confirm seats for incoming players.</p>
+          <span class="open"><span data-copy="open" data-name="Frontier Desk">Open Frontier Desk</span> <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+        <a id="open-portal" class="ticket workspace-link" href="./alliance-hub.html">
+          <div class="illustration monitor">
+            <img data-night="./assets/sign-in/alliance-hub-sapphire.webp" src="./assets/sign-in/alliance-hub.webp" width="720" height="480" alt="" fetchpriority="low">
+            <!-- Coordinates follow the perspective of the monitor in the original 1536 × 1024 engraving. -->
+            <svg class="graph" viewBox="0 0 1536 1024" aria-hidden="true">
+              <path fill="#004547" d="M713 116 1325 66 1304 507 688 488Z"/>
+              <g fill="#f5ac21">
+                <path d="M729 490l3-45 45-1-3 47Z"/><path d="M795 492l5-91 45-2-5 94Z"/>
+                <path d="M861 494l7-128 45-2-7 132Z"/><path d="M927 496l9-165 45-2-9 169Z"/>
+                <path d="M993 498l11-212 45-3-11 217Z"/><path d="M1059 500l12-240 45-3-12 245Z"/>
+                <path d="M1125 502l15-278 45-3-15 283Z"/><path d="M1191 504l17-321 45-3-17 326Z"/>
+              </g>
+              <path d="M724 156 705 491 1290 510" fill="none" stroke="#fff5df" stroke-width="8"/>
+              <polyline fill="none" stroke="#fff5df" stroke-width="16" points="736,415 828,326 886,348 971,241 1032,265 1128,164 1192,187 1288,103"/>
+              <path d="M1230 107 1306 86 1282 160Z" fill="#fff5df"/>
+            </svg>
+          </div>
+          <h2 translate="no" dir="ltr">Alliance Hub</h2>
+          <span class="access" data-copy="lead">NvSP Leadership Only</span>
+          <p data-copy="hub">Check alliance stats, manage members and bounties, and plan events and announcements.</p>
+          <span class="open"><span data-copy="open" data-name="Alliance Hub">Open Alliance Hub</span> <span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      </div>
+      <button id="check-sheet" data-copy="check" class="text-button">Check Frontier Desk connection</button>
+    </section>
+    <p id="status" role="status" aria-live="polite">Loading Google sign-in…</p>
+  </main>
+
+  <small class="project-credit" lang="en" dir="ltr" translate="no">A project led and developed by RaidARQN and SunnyHarry</small>
+  <script type="module" src="./sign-in.js?v=brands-2"></script>
+</body>
+</html>
