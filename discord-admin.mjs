@@ -34,6 +34,8 @@ export async function mountDiscord(host,call){
   noticeTimer=setTimeout(()=>notice.hidden=true,error?8000:4200);
  }
  const isLive=()=>data.writable&&data.settings.sync&&data.catalog.some(r=>r.managed);
+ const officersPaused=()=>data.catalog.some(r=>r.name==='R4s'&&!r.managed);
+ const officerNote='Leadership sync is paused. Manage R4 and R5 access in Discord.';
  const playerFor=a=>data.players.find(p=>p.key===a.player_key)||data.departures?.find(p=>p.key===a.player_key);
  const actualTeam=a=>playerFor(a)?.alliance||teamOf(a);
  const isDemo=host.hasAttribute('data-preview');
@@ -203,6 +205,7 @@ export async function mountDiscord(host,call){
    const hasChanges=!!(next.add.length||next.remove.length||next.nick);
    if(p||hasChanges||current?.departed){
     preview.append(changes(next));approve.disabled||=!!next.conflict;
+    if(officersPaused()&&['R4','R5'].includes(p?.rank))preview.append(hint(officerNote));
     if(!data.settings.nicknames)rename.firstElementChild.firstElementChild.textContent='Nickname sync paused';
     if(a.lang)lang.firstElementChild.firstElementChild.textContent='Save '+(languages[a.lang]||a.lang);
    }else preview.append(hint('Select a Hub player to preview membership and nickname changes.'));
@@ -221,7 +224,7 @@ export async function mountDiscord(host,call){
    if(yes||guest)detail.append(changes(plan(yes?proposed():{...a,state:'guest',manual:{}},p,data.settings)));
    if(yes&&a.lang&&a.state==='pending'&&langInput.checked)detail.append(hint('Preferred language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
    if(yes&&a.game_id&&a.game_id!==p.uid)detail.append(ui('p','fa-error','The submitted ID differs from this Hub record.'));
-   detail.append(hint(syncNote()));
+   detail.append(hint(yes&&officersPaused()&&['R4','R5'].includes(p.rank)?officerNote:syncNote()));
    confirmAction({heading,summary,detail,label,danger:!yes,verify:yes&&a.player_key!==p.key,submit:()=>request({command,id:a.id,revision:a.revision,
     value:{config:data.revision,...(yes?{player:p.key,version:p.version,rename:renameInput.checked,saveLanguage:!!a.lang&&a.state==='pending'&&langInput.checked}:{})}})});
   }
@@ -316,7 +319,9 @@ export async function mountDiscord(host,call){
   foot.append(action('Cancel',()=>d.close()),save);d.showModal();
  }
  function inventory(content){
-  const policy=div('fa-card fa-padding',title('Automatic assignments'),hint('Every alliance member gets Member and their alliance role. R4 and R5 also get both leadership roles.'));
+  const policy=div('fa-card fa-padding',title('Automatic assignments'),hint(officersPaused()?officerNote:'Every alliance member gets Member and their alliance role. R4 and R5 also get both leadership roles.'));
+  const bots=data.catalog.find(r=>r.name==='Bots');
+  if(bots?.botCount!=null)policy.append(div('fa-between',title('Nova Family Access'),chip(bots.accessBot?'In Bots':'Outside Bots',bots.accessBot?'green':'amber')));
   for(const tag of Object.keys(teams)){
    const base=defaults({alliance:tag,server:'1616',rank:'R3'}),leaders=defaults({alliance:tag,server:'1616',rank:'R4'}).slice(2);
    policy.append(div('fa-policy',title(tag),div('fa-line',hint('All members'),div('fa-flow',...base.map(n=>chip(n,'team')))),
@@ -328,7 +333,11 @@ export async function mountDiscord(host,call){
    items.replaceChildren();
    for(const r of data.catalog.filter(r=>r.name.toLowerCase().includes(input.value.toLowerCase()))){
     const b=action('',()=>go('all',r.name),null,'fa-role-line');
-    b.append(raw(r.name,'strong'),chip(r.managed?'Managed':'Read only',r.managed?'green':'neutral'),hint(String(r.count)),icon('next',15));items.append(b);
+    b.append(raw(r.name,'strong'),chip(r.managed?'Managed':'Read only',r.managed?'green':'neutral'));
+    if(r.botCount)b.append(hint(r.botCount+' 🤖'));
+    if(r.count||!r.botCount)b.append(hint(String(r.count)),icon('next',15));
+    else b.disabled=true;
+    items.append(b);
    }
    if(!items.children.length)items.append(hint(input.value?'No matching roles.':'Connect the bot to see server roles.'));
   }
