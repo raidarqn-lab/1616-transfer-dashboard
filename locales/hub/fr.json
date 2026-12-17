@@ -5950,5 +5950,10 @@
   "No matching Hub login. Check Logins & passwords.": "Aucun compte correspondant. Consultez Identifiants et mots de passe.",
   "Could not load Hub access. Try again.": "Impossible de charger les accès au Hub. Réessayez.",
   "Link Hub player": "Associer un joueur du Hub",
-  "Edit links": "Modifier les associations"
+  "Edit links": "Modifier les associations",
+  "Quit game": "A quitté le jeu",
+  "Mark active": "Marquer comme actif",
+  "Marked as active.": "Marqué comme actif.",
+  "Hidden from matching and approval requests.": "Masqué dans les suggestions de correspondance et les demandes d’approbation.",
+  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": "Masquer cette personne dans les suggestions de correspondance et les demandes d’approbation. Les liens et l’accès à Discord restent inchangés."
 }

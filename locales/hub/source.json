@@ -19320,5 +19320,21 @@
   ],
   "Edit links": [
     "discord-admin.mjs"
+  ],
+  "Quit game": [
+    "discord-admin.mjs",
+    "discord-review.mjs"
+  ],
+  "Mark active": [
+    "discord-admin.mjs"
+  ],
+  "Marked as active.": [
+    "discord-admin.mjs"
+  ],
+  "Hidden from matching and approval requests.": [
+    "discord-admin.mjs"
+  ],
+  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": [
+    "discord-admin.mjs"
   ]
 }

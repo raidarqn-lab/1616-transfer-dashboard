@@ -5950,5 +5950,10 @@
   "No matching Hub login. Check Logins & passwords.": "لا يوجد حساب مطابق. راجع تسجيل الدخول وكلمات المرور.",
   "Could not load Hub access. Try again.": "تعذر تحميل صلاحيات المركز. حاول مجددًا.",
   "Link Hub player": "ربط لاعب من المركز",
-  "Edit links": "تعديل الروابط"
+  "Edit links": "تعديل الروابط",
+  "Quit game": "ترك اللعبة",
+  "Mark active": "وضع علامة نشط",
+  "Marked as active.": "تم وضع علامة نشط.",
+  "Hidden from matching and approval requests.": "تم الإخفاء من اقتراحات المطابقة وطلبات الموافقة.",
+  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": "إخفاء هذا الشخص من اقتراحات المطابقة وطلبات الموافقة. ستبقى الروابط وصلاحيات Discord كما هي."
 }

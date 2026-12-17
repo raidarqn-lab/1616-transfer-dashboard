@@ -151,6 +151,10 @@ body.hub-page #admin-category-discord{padding:0!important;background:transparent
 .family-admin .fa-comparison .fa-tools{min-height:25px;color:var(--dim);gap:6px}
 .family-admin .fa-held{margin-block:13px 18px}
 .family-admin .fa-held small{margin-inline-end:4px}
+.family-admin .fa-held .fa-quit{margin-inline-start:auto}
+.family-admin .fa-return{margin-bottom:16px}
+.family-admin .fa-return small{flex:1 1 180px}
+.family-admin .fa-body>.fa-submitted{display:grid;gap:5px}
 .family-admin .fa-preview{padding:16px 18px 18px;border:1px solid var(--softline);border-radius:12px;background:color-mix(in srgb,var(--faint) 70%,transparent)}
 .family-admin .fa-line{gap:12px;min-height:24px;align-items:baseline}
 .family-admin .fa-line>small{flex:none;width:76px}
@@ -276,7 +280,7 @@ dialog.family-admin.fa-popup::backdrop{background:var(--portal-backdrop);backdro
  .family-admin .fa-mark{display:none}
  .family-admin .fa-banner{flex-wrap:wrap}
  .family-admin .fa-banner .fa-profile{min-width:90px}
- .family-admin .fa-profile .fa-chip{display:none}
+ .family-admin .fa-profile .fa-chip:not(.fa-quit-label){display:none}
  .family-admin .fa-manage svg,.family-admin .fa-actions button svg{display:none}
  .family-admin .fa-comparison .fa-section-title .fa-text{margin:0;padding:1px 3px;min-height:20px;font-size:11px!important}
  .family-admin .fa-comparison .fa-section-title h3{font-size:13px!important}

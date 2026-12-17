@@ -5950,5 +5950,10 @@
   "No matching Hub login. Check Logins & passwords.": "Không có tài khoản phù hợp. Xem Đăng nhập và mật khẩu.",
   "Could not load Hub access. Try again.": "Không tải được quyền truy cập Hub. Hãy thử lại.",
   "Link Hub player": "Liên kết người chơi Hub",
-  "Edit links": "Sửa liên kết"
+  "Edit links": "Sửa liên kết",
+  "Quit game": "Đã nghỉ chơi",
+  "Mark active": "Đánh dấu đang chơi",
+  "Marked as active.": "Đã đánh dấu đang chơi.",
+  "Hidden from matching and approval requests.": "Đã ẩn khỏi gợi ý ghép tài khoản và yêu cầu phê duyệt.",
+  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": "Ẩn người này khỏi gợi ý ghép tài khoản và yêu cầu phê duyệt. Các liên kết và quyền truy cập Discord không thay đổi."
 }

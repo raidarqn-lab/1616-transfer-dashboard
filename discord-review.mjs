@@ -4,7 +4,7 @@ const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text
 function value(text){const el=make('strong',text);el.dir='auto';el.translate=false;el.className='fa-literal';return el}
 function style(){
  if(document.querySelector('link[href*="discord-admin.css"]'))return;
- const link=make('link');link.href='./discord-admin.css?v=owner-links-1';link.rel='stylesheet';document.head.append(link);
+ const link=make('link');link.href='./discord-admin.css?v=quit-game-1';link.rel='stylesheet';document.head.append(link);
 }
 export function watchDiscord(call,interval=60000,openContacts){
  const request=(command,extra={})=>call({action:'player-search',operation:'avr-policy',report:'discord-review',command,...extra});
@@ -24,10 +24,10 @@ export function watchDiscord(call,interval=60000,openContacts){
   try{
    const response=await request('check');
    if(response.allowed===false){stop();return}
-   const next=response.pending?.find(a=>!onScreen(a)&&(deferred.get(a.id+':'+a.revision)||0)<Date.now());
+   const next=response.pending?.find(a=>!a.quit_game&&!onScreen(a)&&(deferred.get(a.id+':'+a.revision)||0)<Date.now());
    if(!next||!available())return;
    const data=await request('review',{id:next.id});
-   if(!data.allowed||!data.account||onScreen(data.account)||!available())return;
+   if(!data.allowed||!data.account||data.account.quit_game||onScreen(data.account)||!available())return;
    style();dialog=reviewDialog(data,request,openContacts);
    dialog.onclose=()=>{
     deferred.set(data.account.id+':'+data.account.revision,Date.now()+15*60000);dialog.remove();dialog=null;
@@ -57,7 +57,9 @@ export function reviewDialog(data,request,openContacts){
  const preview=make('div'),confirm=ui('label','fa-check'),box=make('input');box.type='checkbox';confirm.append(box,'I verified this player in game.');
  const msg=make('p');msg.setAttribute('role','status');
  const bar=div('fa-actions',later,approve);
- const contacts=openContacts?action('Search all Hub contacts',()=>{d.close();openContacts(a.id)},'search','fa-text'):null;
+ const contacts=openContacts?div('fa-tools',
+  action('Search all Hub contacts',()=>{d.close();openContacts(a.id)},'search','fa-text'),
+  action('Quit game',()=>{d.close();openContacts(a.id,'quit_game')},'pause','fa-text')):null;
  d.append(div('fa-modal-top',title,action('Close',()=>d.close(),'close','fa-icon fa-quiet')),
   div('fa-modal-body',identity,div('fa-summary fa-review-data',make('small','Submitted in Discord'),value(a.ign),
     raw([a.alliance,a.server,languages[a.lang],a.game_id].filter(Boolean).join(' · '),'small')),
