@@ -5974,5 +5974,14 @@
   "This also removes the automatic profile link unless a manual link depends on it.": "수동 연결에 필요한 경우를 제외하고 자동 프로필 연결도 삭제됩니다.",
   "This clears the Discord links. The player profiles stay linked.": "Discord 연결은 해제되지만 플레이어 프로필 간 연결은 유지됩니다.",
   "The linked alts will move to this main on their player profiles.": "연결된 부계정 프로필의 주 계정이 이 계정으로 변경됩니다.",
-  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Frontier Desk에서 주 계정과 부계정을 확인하세요. 플레이어를 찾을 수 없거나 이미 다른 주 계정에 연결되어 있습니다. 변경 사항을 저장하지 않았습니다."
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Frontier Desk에서 주 계정과 부계정을 확인하세요. 플레이어를 찾을 수 없거나 이미 다른 주 계정에 연결되어 있습니다. 변경 사항을 저장하지 않았습니다.",
+  "NvSP squad and profession": "NvSP 부대 및 직업",
+  "Only squad and profession roles sync for protected NvSP members.": "보호된 NvSP 멤버는 부대와 직업 역할만 동기화합니다.",
+  "Each NvSP player contributes their strongest squad and profession. Leaving NvSP removes those roles unless another link still qualifies.": "각 NvSP 계정의 최강 부대와 직업에 따라 역할을 부여합니다. NvSP를 떠나면 다른 연결 계정이 조건을 충족하는 경우에만 해당 역할이 유지됩니다.",
+  "Check missing or tied Passport values.": "패스포트에서 누락된 값이나 동점을 확인하세요.",
+  "Pause for this member": "이 멤버 일시 중지",
+  "Follow roster": "명단에 맞춰 동기화",
+  "A manual change pauses squad and profession sync for this member.": "수동으로 변경하면 이 멤버의 부대와 직업 동기화가 일시 중지됩니다.",
+  "Squad or profession sync failed.": "부대 또는 직업 동기화에 실패했습니다.",
+  "Guest also removes NvSP squad and profession roles.": "Guest로 전환하면 NvSP 부대 및 직업 역할도 제거됩니다."
 }

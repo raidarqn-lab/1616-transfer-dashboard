@@ -5974,5 +5974,14 @@
   "This also removes the automatic profile link unless a manual link depends on it.": "Die automatische Profilverknüpfung wird ebenfalls entfernt, sofern keine manuelle Verknüpfung davon abhängt.",
   "This clears the Discord links. The player profiles stay linked.": "Die Discord-Verknüpfungen werden entfernt. Die Spielerprofile bleiben verknüpft.",
   "The linked alts will move to this main on their player profiles.": "In den Profilen der verknüpften Zweitkonten erscheint künftig dieses Hauptkonto.",
-  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Prüfe die Haupt- und Zweitkonten in Frontier Desk. Ein Spieler ist nicht verfügbar oder bereits mit einem anderen Hauptkonto verknüpft. Keine Änderungen gespeichert."
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Prüfe die Haupt- und Zweitkonten in Frontier Desk. Ein Spieler ist nicht verfügbar oder bereits mit einem anderen Hauptkonto verknüpft. Keine Änderungen gespeichert.",
+  "NvSP squad and profession": "NvSP-Trupp und Beruf",
+  "Only squad and profession roles sync for protected NvSP members.": "Bei geschützten NvSP-Mitgliedern werden nur Trupp- und Berufsrollen synchronisiert.",
+  "Each NvSP player contributes their strongest squad and profession. Leaving NvSP removes those roles unless another link still qualifies.": "Jedes NvSP-Konto liefert seinen stärksten Trupp und Beruf. Beim Austritt entfallen diese Rollen, sofern kein anderes verknüpftes Konto dafür berechtigt ist.",
+  "Check missing or tied Passport values.": "Prüfe fehlende oder gleich hohe Werte im Spielerpass.",
+  "Pause for this member": "Für dieses Mitglied pausieren",
+  "Follow roster": "Mitgliederliste folgen",
+  "A manual change pauses squad and profession sync for this member.": "Eine manuelle Änderung pausiert die Trupp- und Berufssynchronisierung für dieses Mitglied.",
+  "Squad or profession sync failed.": "Trupp oder Beruf konnte nicht synchronisiert werden.",
+  "Guest also removes NvSP squad and profession roles.": "Guest entfernt auch NvSP-Trupp- und Berufsrollen."
 }

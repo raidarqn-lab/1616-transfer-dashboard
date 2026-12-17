@@ -65,6 +65,10 @@ begin
 end $$;
 `);
 await db.exec(await readFile(new URL('../supabase/migrations/20261217205117_nova_family_profile_alts.sql',import.meta.url),'utf8'));
+await db.exec(`create function nova_evidence_private.is_current_nvsp(p jsonb) returns boolean language sql immutable as $$
+ select p->>'server'='1616' and p->>'alliance'='NvSP' and p->>'deleted' is distinct from 'true' and nullif(p->>'mergedInto','') is null
+$$;`);
+await db.exec(await readFile(new URL('../supabase/migrations/20261217210924_nvsp_discord_squads.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
@@ -460,5 +464,75 @@ assert.deepEqual(member.roles.sort(),[ids.Guest,dig].sort());
 assert.equal((await popup('owner','check')).pending.length,0);
 member.joined_at=new Date(Date.parse(returning.joined_at)+1000).toISOString();member.roles=[];
 await tick();assert.deepEqual(member.roles,[ids.Guest]);
+// NvSP categories use only the current roster. Even protected staff have a
+// separate, tightly scoped claim. An alt contributes its own squad and job.
+const categories=['Tank Squad','Air Squad','Missile Squad','Mixed Squad','Engineer','War Leader'];
+const pins=Object.fromEntries(categories.map((name,i)=>[name,'15000000000000002'+i]));
+const strongest=squads=>run('select nova_evidence_private.family_strongest_squad($1) r',JSON.stringify(squads));
+assert.equal(await strongest([{type:'Tank',power:28},{type:'Aircraft',power:31}]),'Air Squad');
+assert.equal(await strongest([{type:'Mixed',power:56},{type:'Missile',power:52}]),'Mixed Squad');
+assert.equal(await strongest([{type:'Tank',power:42},{type:'Aircraft',power:42}]),null);
+assert.equal(await strongest([{type:'Tank',power:0},{type:'Tank',power:'100'},null]),null);
+assert.equal(await strongest([{type:'Tank',power:31},{type:'Tank',power:31}]),'Tank Squad');
+assert.equal(await run("select has_function_privilege('anon','nova_evidence_private.family_nvsp_plan(nova_evidence_private.family_accounts)','execute') r"),false);
+await db.query('update nova_evidence_private.family_config set nvsp_role_ids=$1',[pins]);
+for(const name of categories)catalog.push({name,id:pins[name],position:1,permissions:'0',managed:false});
+const updatePlayer=(key,alliance,squads,profession)=>db.query("update transfer_private.portal_records set payload=payload||$2::jsonb,revision=revision+1 where key=$1",[key,{alliance,memberIntake:{squads,profession}}]);
+await updatePlayer('l','NvSP',[{type:'Missile',power:39},{type:'Mixed',power:58}],'War Leader');
+await db.query("update nova_evidence_private.family_accounts set state='approved',player_key='l',profile_only=true,owner_link=true,quit_game=false,quit_guest=false where id=$1",[id]);
+member.roles=[ids.Member,ids['Nova Sapphire'],pins['Air Squad'],dig];member.nick='Unchanged';
+const categoriesHeld=()=>categories.filter(n=>member.roles.includes(pins[n]));
+const beforeCategories=writes.length;
+const noChanges=async()=>{const n=writes.length;await tick();assert.equal(writes.length,n)};
+catalog.at(-1).permissions='8';await noChanges();catalog.at(-1).permissions='0';
+const before=await getMary();
+assert.deepEqual(before.nvsp.wanted,['Mixed Squad','War Leader']);
+const claimArgs={kind:'nvsp',config:2,id,player:'l',revision:before.revision,nvspRoleIds:pins,change:before.nvsp.change};
+assert.equal((await service('claim',claimArgs)).ok,false); // stale, unsafe catalog
+await db.exec("update nova_evidence_private.family_config set settings=settings||'{\"sync\":false}'::jsonb");
+await noChanges();
+await db.exec("update nova_evidence_private.family_config set settings=settings||'{\"sync\":true}'::jsonb");
+for(const change of [{add:['Leader'],remove:[],nick:null},{...before.nvsp.change,nick:'no'},{add:[],remove:['Member'],nick:null}]){
+ assert.equal((await service('claim',{...claimArgs,change})).ok,false);
+}
+assert.equal((await service('claim',{...claimArgs,nvspRoleIds:{...pins,Engineer:ids.Member}})).ok,false);
+await tick();assert.deepEqual(categoriesHeld(),['Mixed Squad','War Leader']);assert.equal(writes.length,beforeCategories+3);
+assert.equal(member.nick,'Unchanged');await noChanges();
+await updatePlayer('l','NvSP',[{type:'Tank',power:44}],'Engineer');
+assert.equal((await service('claim',claimArgs)).ok,false);
+await tick();assert.deepEqual(categoriesHeld(),['Tank Squad','Engineer']);
+await updatePlayer('l','NvSP',[],null);await noChanges();
+await updatePlayer('w','NvSP',[{type:'Aircraft',power:52}],'War Leader');
+await db.query("insert into nova_evidence_private.family_alts(player_key,discord_id) values('w',$1)",[id]);
+await tick();assert.deepEqual(categoriesHeld(),['Tank Squad','Air Squad','Engineer','War Leader']);
+await updatePlayer('l','WaE',[],null);
+await tick();assert.deepEqual(categoriesHeld(),['Air Squad','War Leader']);
+const mode=async(who,manual)=>hub(who,'nvsp_mode',{id,revision:(await getMary()).revision,value:{manual,config:2}});
+assert.equal((await mode('officer',true)).allowed,false);
+assert.equal((await mode('owner',true)).allowed,true);
+await updatePlayer('w','NvSP',[{type:'Missile',power:51}],'Engineer');await noChanges();
+assert.equal((await mode('owner',false)).allowed,true);
+await tick();assert.deepEqual(categoriesHeld(),['Missile Squad','Engineer']);
+// The existing direct role workflow must pause only this member's
+// categories after Discord confirms the manual change.
+const manualJob=(await hub('owner','set_role',{id,revision:(await getMary()).revision,value:{config:2,
+ change:{name:'Engineer',roleId:pins.Engineer,permissions:'0',grant:false,confirmed:false}}})).queued;
+assert(manualJob);
+const jobTicket=await run('select ticket r from nova_evidence_private.family_jobs where id=$1',manualJob);
+assert.equal((await service('take',{cleanup:jobTicket})).command,'set_role');
+assert.equal((await service('authorize',{job:manualJob})).ok,true);
+await service('finish',{job:manualJob,outcome:'done'});
+assert.equal((await getMary()).nvsp_manual,true);
+member.roles=member.roles.filter(v=>v!==pins.Engineer);await noChanges();
+assert.equal((await mode('owner',false)).allowed,true);
+await tick();assert.deepEqual(categoriesHeld(),['Missile Squad','Engineer']);
+// A wrong previously assigned role and a correct preexisting assignment
+// must both be removed on departure. No grant history is needed.
+member.roles.push(pins['Mixed Squad']);
+await updatePlayer('w','BaDa',[],null);
+await tick();assert.deepEqual(categoriesHeld(),[]);
+assert.deepEqual(member.roles,[ids.Member,ids['Nova Sapphire'],dig]);
+member.roles.push(pins.Engineer);await noChanges(); // unrelated, after departure
+console.log('NvSP squad and profession checks passed');
 console.log('Discord PostgreSQL checks passed including R4s, alts, automatic Guest, manual roles, reactivation and rejoining');
 }finally{await db.close()}

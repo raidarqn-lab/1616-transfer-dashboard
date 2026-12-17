@@ -50,6 +50,11 @@ export async function mountDiscord(host,call,accessEditors){
  const playerFor=a=>data.players.find(p=>p.key===a.player_key)||data.linkedContacts?.find(p=>p.key===a.player_key)||data.departures?.find(p=>p.key===a.player_key);
  const profileOnlyFor=a=>!!(a.profile_only||a.protected&&!a.nickname_only);
  const profileNote='Profile only. Discord roles and nickname stay unchanged.';
+ const rosterNote='Only squad and profession roles sync for protected NvSP members.';
+ const rosterRoles=['Tank Squad','Air Squad','Missile Squad','Mixed Squad','Engineer','War Leader'];
+ const rosterTitle='NvSP squad and profession';
+ const rosterRule='Each NvSP player contributes their strongest squad and profession. Leaving NvSP removes those roles unless another link still qualifies.';
+ const protectedNote=(a,p)=>a.nvsp?.active||p?.alliance==='NvSP'?rosterNote:profileNote;
  const actualTeam=a=>playerFor(a)?.alliance||teamOf(a);
  const rolesForLinks=name=>roles.includes(name);
  const combined=a=>data.approvedOnly&&followsLinks(a,playerFor(a));
@@ -87,8 +92,8 @@ export async function mountDiscord(host,call,accessEditors){
   return a.result==='quit_guest failed'?'Guest change failed. Check Activity.':pendingGuest;
  };
  const syncNote=(a)=>{
-  if(a?.quit_game)return a.quit_guest?guestNote:manualNote;
-  if(a?.profile_only)return 'Profile only. Discord roles and nickname stay unchanged.';
+  if(a?.quit_game)return a.quit_guest?(a.nvsp_following?'Guest also removes NvSP squad and profession roles.':guestNote):manualNote;
+  if(a?.profile_only)return protectedNote(a);
   if(isDemo)return 'Preview only. Changes reset on reload.';
   if(!isLive())return 'Saved in the Hub. Confirm Discord changes separately.';
   if(!data.approvedOnly)return 'Discord updates on the next sync.';
@@ -169,8 +174,9 @@ export async function mountDiscord(host,call,accessEditors){
     else toast(!saved.quit_game?'Marked as active.':saved.quit_guest?guestStatus(saved):'Hidden from matching and approval requests.');
    }else if(!outcome&&body.command){
     const msg={roles:'Role preferences saved.',approve:'Player linked.',guest:'Guest access saved.',decline:'Request declined.',protect:'Management stopped.',settings:'Automation settings saved.'};
+    msg.nvsp_mode='Role preferences saved.';
     msg.add_alt='Alt linked on both player profiles.';msg.remove_alt='Alt removed.';
-    toast(linkMessage||(['add_alt','remove_alt','decline'].includes(body.command)?msg[body.command]:msg[body.command]+' '+syncNote(data.accounts.find(a=>a.id===body.id))));
+    toast(linkMessage||(['add_alt','remove_alt','decline','nvsp_mode'].includes(body.command)?msg[body.command]:msg[body.command]+' '+syncNote(data.accounts.find(a=>a.id===body.id))));
     if(['approve','guest','roles','add_alt','remove_alt'].includes(body.command)){
      if(view==='pending'||queue||state||role||team||query){
       const saved={view,queue,state,role,team,query};
@@ -322,8 +328,9 @@ export async function mountDiscord(host,call,accessEditors){
   function draw(){
    const diff=quitPlan({...a,quit_guest:input.checked});
    save.disabled=!!a.quit_game&&input.checked===a.quit_guest;
-   preview.replaceChildren(hint(input.checked?guestNote:manualNote));
+   preview.replaceChildren(hint(input.checked?(a.nvsp_following?'Guest also removes NvSP squad and profession roles.':guestNote):manualNote));
    if(input.checked){
+    if(a.nvsp_following)diff.remove.push(...a.roles.filter(r=>rosterRoles.includes(r)));
     preview.append(changes(diff));
     if(!isLive()&&(diff.add.length||diff.remove.length))preview.append(hint('Sync paused'));
    }
@@ -386,7 +393,7 @@ export async function mountDiscord(host,call,accessEditors){
   const proposal=()=>data.approvedOnly?approvedPlan(proposed(),p,data.settings):plan(proposed(),p,data.settings);
   const profileOnly=profileOnlyFor(a);
   const multi=a.state==='approved'&&Array.isArray(a.alts)&&(data.approvedOnly||isDemo);
-  const linkNote=a.quit_game?syncNote(a):profileOnly?profileNote:'The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.';
+  const linkNote=a.quit_game?syncNote(a):profileOnly?protectedNote(a,current):'The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.';
   let adding=multi;
   const options=div('fa-options',rename,lang);
   const linkedPlayers=div('fa-linked');
@@ -403,6 +410,7 @@ export async function mountDiscord(host,call,accessEditors){
    const label=remove?'Remove alt':swap?'Make primary':'Add alt';
    const detail=div('fa-confirm',raw('@'+a.username,'strong'),hint('Primary'),raw(primary?.name||a.player_key,'strong'),
     hint(linkNote));
+   if(player.alliance==='NvSP'||current?.alliance==='NvSP')detail.append(hint(rosterRule));
    detail.append(hint(remove?'This also removes the automatic profile link unless a manual link depends on it.':
     swap?'This account becomes the main on the linked player profiles.':'Both player profiles will show the main and alt.'));
    if(!profileOnly&&primary?.name){
@@ -447,6 +455,7 @@ export async function mountDiscord(host,call,accessEditors){
     row.append(identity,buttons);linkedPlayers.append(row);
    }
    linkedPlayers.append(hint(linkNote));
+   if(a.nvsp?.active)linkedPlayers.append(rosterSummary(a));
   }
   function paint(){
    const result=matches.find(x=>x.key===p?.key);
@@ -471,7 +480,7 @@ export async function mountDiscord(host,call,accessEditors){
    }
    if(profileOnly){
     approve.textContent='Link profile';approve.hidden=!!a.player_key&&p?.key===a.player_key;
-    rename.hidden=lang.hidden=true;preview.replaceChildren(hint(profileNote));return;
+    rename.hidden=lang.hidden=true;preview.replaceChildren(hint(protectedNote(a,p)));return;
    }
    rename.hidden||=!data.settings.nicknames||a.player_key!==p?.key;approve.hidden=false;
    preview.replaceChildren(div('fa-section-title',icon('shield',18),title('Access preview')));
@@ -525,11 +534,13 @@ export async function mountDiscord(host,call,accessEditors){
    const detail=div('fa-confirm',raw('@'+a.username+' · '+a.id,'strong'));
    if(yes&&!profileOnly||guest)detail.append(changes(yes?proposal():plan({...a,state:'guest',manual:{}},p,data.settings)));
    if(yes&&!profileOnly&&!p.contactOnly&&a.lang&&a.state==='pending'&&langInput.checked)detail.append(hint('Preferred language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
+   if(yes&&(p?.alliance==='NvSP'||a.nvsp?.active))detail.append(hint(rosterRule));
    if(yes&&a.game_id&&a.game_id!==p.uid)detail.append(ui('p','fa-error','The submitted ID differs from this Hub record.'));
+   if(guest&&a.nvsp_following)detail.append(hint('Guest also removes NvSP squad and profession roles.'));
    if(!yes&&a.alts?.length)detail.append(hint('This clears the Discord links. The player profiles stay linked.'));
    if(yes&&a.alts?.length&&a.player_key!==p.key)detail.append(hint('The linked alts will move to this main on their player profiles.'));
    if(yes&&!profileOnly&&proposal().add.includes('R4s'))detail.append(ui('p','fa-error','This role includes moderation or server management permissions.'));
-   detail.append(hint(profileOnly?'Profile only. Discord roles and nickname stay unchanged.':yes&&p.contactOnly&&!a.alts?.length?'No alliance access will be granted.':syncNote(yes?proposed():{...a,player_key:null})));
+   detail.append(hint(profileOnly?protectedNote(a,p):yes&&p.contactOnly&&!a.alts?.length?'No alliance access will be granted.':syncNote(yes?proposed():{...a,player_key:null})));
    if(yes&&!profileOnly&&isLive()&&proposal().nick)detail.append(hint('Approving this link will update the server nickname automatically.'));
    if(yes&&isLive()&&!data.settings.nicknames)detail.append(hint(nicknameNote));
    confirmAction({heading,summary,detail,label,danger:!yes,verify:yes&&a.player_key!==p.key,submit:()=>request({command,id:a.id,revision:a.revision,
@@ -648,6 +659,24 @@ export async function mountDiscord(host,call,accessEditors){
    }
   }catch{if(d.open)content.replaceChildren(hint('Could not load Hub access. Try again.'))}
  }
+ function rosterSummary(a,dialog){
+  const {wanted,change}=a.nvsp;
+  const ready=isLive()&&a.reachable&&!a.roles.includes('Guest');
+  const state=a.nvsp_manual?'Manual roles':!ready?'Sync paused':change.add.length||change.remove.length?'Pending':'Automatic';
+  const heading=div('fa-between',title(rosterTitle),ui('span','fa-chip '+(state==='Automatic'?'green':'neutral'),state));
+  const card=div('fa-policy fa-nvsp',heading,div('fa-line',div('fa-flow',...wanted.map(name=>chip(name,'team')))));
+  if(!wanted.some(n=>n.endsWith(' Squad'))||!wanted.some(n=>n==='Engineer'||n==='War Leader'))
+   card.append(hint('Check missing or tied Passport values.'));
+  if(dialog){
+   const manual=!a.nvsp_manual;
+   const label=manual?'Pause for this member':'Follow roster';
+   card.append(hint(rosterRule),action(label,()=>{
+    dialog.close();
+    request({command:'nvsp_mode',id:a.id,revision:a.revision,value:{config:data.revision,manual}});
+   },'settings','fa-text'));
+  }
+  return card;
+ }
  function serverRoles(a){
   const {d,body,foot}=modalBox('Manage roles',true),[bar,input]=search('Search roles');
   const list=div('fa-choices'),p=playerFor(a);
@@ -667,6 +696,8 @@ export async function mountDiscord(host,call,accessEditors){
     }
     detail.append(hint('This sets a rule until you switch it back to Auto.'),hint(syncNote(a)));
    }else detail.append(hint('Only the selected role will change. The player link stays the same.'));
+   if(a.nvsp?.active&&!a.nvsp_manual&&rosterRoles.includes(r.name))
+    detail.append(hint('A manual change pauses squad and profession sync for this member.'));
    if(r.privileged)detail.append(ui('p','fa-error','This role includes moderation or server management permissions.'));
    if(r.name==='dig')detail.append(hint('This changes the Discord role only. Passport dig preferences stay unchanged.'));
    confirmAction({heading:label,summary:scheduled?'Update a synced role':'This sends a change to Discord now.',detail,label,
@@ -693,6 +724,7 @@ export async function mountDiscord(host,call,accessEditors){
   }
   body.append(div('fa-owner',memberAvatar(a),div('',raw(a.display,'strong'),raw('@'+a.username,'small'))),
    hint('Choose one role to add or remove. No player link is required.'),bar,list);
+  if(a.nvsp?.active)bar.before(rosterSummary(a,d));
   if(a.quit_game)body.prepend(div('fa-summary',hint(syncNote(a)),action('Edit Guest rule',()=>{d.close();guestRule(a)},'settings','fa-text')));
   else if(!a.protected||combined(a))foot.append(action('Automatic role rules',()=>{d.close();roleEditor(a)},'settings','fa-text'));
   foot.append(action('Done',()=>d.close()));
@@ -779,13 +811,15 @@ export async function mountDiscord(host,call,accessEditors){
    policy.append(div('fa-policy',title(tag),div('fa-line',hint('All members'),div('fa-flow',...base.map(n=>chip(n,'team')))),
     div('fa-line',hint('R4 / R5'),div('fa-flow',...leaders.map(n=>chip(n,'green','plus'))))));
   }
+  if(data.approvedOnly)policy.append(div('fa-policy',title(rosterTitle),hint(rosterRule),
+   div('fa-line',div('fa-flow',...rosterRoles.map(name=>chip(name,'team'))))));
   policy.append(ui('p','fa-summary','Guest access is separate. Unverified ranks need review. Individual overrides take priority.'),action('Automation settings',settings,'settings'));
   const [bar,input]=search('Find a role'),items=div('fa-roles');
   function filter(){
    items.replaceChildren();
    for(const r of data.catalog.filter(r=>r.name.toLowerCase().includes(input.value.toLowerCase()))){
     const b=action('',()=>go('all',r.name),null,'fa-role-line');
-    b.append(raw(r.name,'strong'),chip(r.managed?'Synced':r.ownerAssignable?'Owner only':roleLimit(r),r.managed?'green':r.ownerAssignable?'team':'neutral'));
+    b.append(raw(r.name,'strong'),data.approvedOnly&&rosterRoles.includes(r.name)&&r.ownerAssignable?chip('NvSP','green'):chip(r.managed?'Synced':r.ownerAssignable?'Owner only':roleLimit(r),r.managed?'green':r.ownerAssignable?'team':'neutral'));
     if(r.botCount)b.append(hint(r.botCount+' 🤖'));
     if(r.count||!r.botCount)b.append(hint(String(r.count)),icon('next',15));
     else b.disabled=true;
@@ -800,6 +834,7 @@ export async function mountDiscord(host,call,accessEditors){
   const [bar,input]=search('Search activity','Search account or action'),list=div('fa-activity');
   content.append(div('fa-card fa-padding',div('fa-between',title('Recent activity'),bar),list));
   const names={set_role:'Owner role change',done:'Verified',failed:'Failed',stale:'Review required',unconfirmed:'Unconfirmed',approve:'Linked player',guest:'Set Guest',protect:'Stopped managing',roles:'Updated roles',request:'Requested access',decline:'Declined request',settings:'Changed settings',planned:'Planned sync'};
+  names.nvsp_mode='Role preferences saved.';names['nvsp sent']=rosterTitle;names['nvsp failed']='Squad or profession sync failed.';
   names.add_alt='Alt linked.';names.remove_alt='Alt removed.';
   names.quit_game='Quit game';names.quit_guest='Switch to Guest automatically';names.returned='Marked as active.';
   names['quit_guest failed']='Guest change failed. Check Activity.';names['quit_guest sent']='Guest change sent';

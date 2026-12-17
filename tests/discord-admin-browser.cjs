@@ -109,7 +109,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     if(!query)return json({allowed:true,contacts:page?[away]:[player],more:!page});
     return json({allowed:true,contacts:['Wayfarer','812345'].includes(query)?[away]:[]});
    }
-   if(body.command==='add_alt'){linked.alts=[alt];linked.follow_links=true;return json(data)}
+   if(body.command==='nvsp_mode'){linked.nvsp_manual=body.value.manual;return json(data)}
+   if(body.command==='add_alt'){
+    Object.assign(linked,{alts:[alt],follow_links:true,reachable:true,role_ids:[],nvsp:{active:true,wanted:['Engineer','Mixed Squad'],change:{add:[],remove:[],nick:null}}});
+    return json(data);
+   }
    if(body.command==='remove_alt'){linked.alts=[];return json(data)}
    if(body.command==='set_role')return json({queued:'example'});
    if(body.command==='link_status')return json({outcome:'verified'});
@@ -303,7 +307,19 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert(await rows.first().getByText('Moon Star').isVisible());
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
+ await panel.locator('.fa-status').waitFor({state:'hidden'});
  await panel.locator('.fa-linked').screenshot({path:'/private/tmp/discord-alts-'+width+'.png'});
+ const roster=panel.locator('.fa-nvsp');
+ await roster.getByText('Mixed Squad').waitFor();
+ assert(await roster.getByText('Engineer').isVisible());
+ assert(await roster.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ await panel.getByRole('button',{name:'Manage roles',exact:true}).click();
+ await chooser.getByText('Pause for this member').click();
+ await roster.getByText('Manual roles').waitFor();
+ assert.equal(calls.find(c=>c.command==='nvsp_mode').value.manual,true);
+ await panel.getByRole('button',{name:'Manage roles',exact:true}).click();
+ await chooser.getByText('Follow roster').click();
+ await roster.getByText('Automatic').waitFor();
  await rows.nth(1).getByRole('button',{name:'Open profile'}).click();
  const profile=page.locator('#directory-profile[open]'),group=profile.locator('.record-linked-accounts');
  await group.getByText('Main & alternate accounts').waitFor();

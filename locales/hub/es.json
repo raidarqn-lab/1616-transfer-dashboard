@@ -5974,5 +5974,14 @@
   "This also removes the automatic profile link unless a manual link depends on it.": "También se eliminará el vínculo automático entre perfiles, salvo que un vínculo manual dependa de él.",
   "This clears the Discord links. The player profiles stay linked.": "Se quitan los vínculos de Discord. Los perfiles siguen vinculados.",
   "The linked alts will move to this main on their player profiles.": "Los perfiles de las cuentas alternativas vinculadas pasarán a mostrar esta cuenta principal.",
-  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Revisa la cuenta principal y las alternativas en Frontier Desk. Un jugador no está disponible o ya está vinculado a otra cuenta principal. No se guardaron cambios."
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Revisa la cuenta principal y las alternativas en Frontier Desk. Un jugador no está disponible o ya está vinculado a otra cuenta principal. No se guardaron cambios.",
+  "NvSP squad and profession": "Escuadrón y profesión de NvSP",
+  "Only squad and profession roles sync for protected NvSP members.": "Para miembros protegidos de NvSP solo se sincronizan los roles de escuadrón y profesión.",
+  "Each NvSP player contributes their strongest squad and profession. Leaving NvSP removes those roles unless another link still qualifies.": "Cada jugador de NvSP aporta su escuadrón más fuerte y su profesión. Al salir de NvSP pierde esos roles salvo que otra cuenta vinculada los justifique.",
+  "Check missing or tied Passport values.": "Revisa los valores ausentes o empatados del Pasaporte.",
+  "Pause for this member": "Pausar para este miembro",
+  "Follow roster": "Seguir la plantilla",
+  "A manual change pauses squad and profession sync for this member.": "Un cambio manual pausa la sincronización de escuadrón y profesión para este miembro.",
+  "Squad or profession sync failed.": "Falló la sincronización de escuadrón o profesión.",
+  "Guest also removes NvSP squad and profession roles.": "El rol Guest también quita los roles de escuadrón y profesión de NvSP."
 }

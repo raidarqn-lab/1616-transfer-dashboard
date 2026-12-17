@@ -72,8 +72,19 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
  const restricted=snapshot.approvedOnly===true;
  if(restricted?!approvedCapable:!writable)return;
  const ordinary=['Member',...Object.values(teams)];
- const {accounts,players,settings,revision:config}=snapshot;
- let budget=6,refresh=false;
+ const {accounts,players,settings,revision:config,nvspRoleIds}=snapshot;
+ // Approved NvSP squad/profession roles are independent of membership
+ // automation and cannot expand the permissions of a protected staff link.
+ const categories=['Tank Squad','Air Squad','Missile Squad','Mixed Squad','Engineer','War Leader'];
+ const categoriesReady=restricted&&settings.sync&&canManageRoles&&staffAbove&&nvspRoleIds&&
+  Object.keys(nvspRoleIds).length===categories.length&&categories.every(name=>{
+   const id=nvspRoleIds[name],role=byId.get(id);
+   return snowflake(id)&&role?.name===name&&role.permissions==='0'&&!role.managed&&role.position<ceiling
+    &&catalog.filter(r=>r.name===name).length===1;
+  });
+ // A single category update can use multiple Discord role requests.
+ // Bound those requests as well as the number of members in a pass.
+ let budget=6,categoryWrites=8,refresh=false;
  for(const a of accounts){
   if(budget<=0)break;
   const live=people.get(a.id);
@@ -82,7 +93,7 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
   const combined=restricted&&followsLinks(a,player);
   const auth={id:a.id,config,revision:a.revision,version:player?.version,player:a.player_key,...(combined?{alts:a.alts}:{})};
   async function run(kind,change,fn){
-   if(!(await rpc('claim',{...auth,kind,change})).ok)return;
+   if(!(await rpc('claim',{...auth,kind,change,...(kind==='nvsp'?{nvspRoleIds}:{})})).ok)return;
    budget--;
    let managed;
    try{managed=await fn()}
@@ -92,6 +103,19 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
     return;
    }
    await rpc('result',{...auth,managed,change,result:kind+' sent'});
+  }
+  const category=a.nvsp?.change;
+  if(categoriesReady&&a.reachable&&category&&category.nick===null&&
+    Array.isArray(category.add)&&Array.isArray(category.remove)&&
+    (category.add.length||category.remove.length)&&
+    category.add.every(n=>categories.includes(n)&&!live.role_ids.includes(nvspRoleIds[n]))&&
+    category.remove.every(n=>categories.includes(n)&&live.role_ids.includes(nvspRoleIds[n]))){
+   const cost=category.add.length+category.remove.length;
+   if(cost>categoryWrites)continue;
+   categoryWrites-=cost;
+   await run('nvsp',category,()=>applyChange(category,nvspRoleIds));
+   // Do not reuse the member snapshot for another change in this pass.
+   continue;
   }
   if(a.quit_game){
    if(!a.quit_guest||!settings.sync||!safe||!canManageRoles||!a.reachable)continue;
@@ -123,7 +147,7 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
   if([...change.add,...change.remove].some(name=>!allowedRoles.includes(name)))continue;
   if(!change.add.length&&!change.remove.length&&!change.nick)continue;
   await run(combined?'linked':'sync',change,()=>applyChange(change));
-  async function applyChange(change){
+  async function applyChange(change,roleMap=ids){
    const member=path+'/members/'+a.id;
    const current=await api(member);
    if(current.user.bot||current.user.id!==a.id||Date.parse(current.joined_at)!==Date.parse(a.joined_at)||
@@ -131,8 +155,8 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
      JSON.stringify([...current.roles].sort())!==JSON.stringify(live.role_ids))throw Error('Member changed');
    refresh=restricted||a.quit_game;
    if(change.nick)await api(member,'PATCH',{nick:change.nick});
-   for(const name of change.remove)await api(member+'/roles/'+ids[name],'DELETE');
-   for(const name of change.add)await api(member+'/roles/'+ids[name],'PUT');
+   for(const name of change.remove)await api(member+'/roles/'+roleMap[name],'DELETE');
+   for(const name of change.add)await api(member+'/roles/'+roleMap[name],'PUT');
    if(change.add.includes('R4s'))return true;
    if(change.remove.includes('R4s'))return false;
   }
