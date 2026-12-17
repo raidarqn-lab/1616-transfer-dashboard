@@ -5948,5 +5948,7 @@
   "R4 and R5 access follows each owner-approved player.": "O acesso R4 e R5 segue cada jogador aprovado pelo dono.",
   "This clears the primary and all alt links.": "Isso remove todos os vínculos, inclusive o principal.",
   "No matching Hub login. Check Logins & passwords.": "Conta não encontrada. Verifique Logins e senhas.",
-  "Could not load Hub access. Try again.": "Não foi possível carregar o acesso ao Hub. Tente novamente."
+  "Could not load Hub access. Try again.": "Não foi possível carregar o acesso ao Hub. Tente novamente.",
+  "Link Hub player": "Vincular jogador do Hub",
+  "Edit links": "Editar vínculos"
 }

@@ -5948,5 +5948,7 @@
   "R4 and R5 access follows each owner-approved player.": "소유자가 승인한 각 플레이어의 R4 및 R5 권한을 반영합니다.",
   "This clears the primary and all alt links.": "주 계정과 모든 부계정 연결이 해제됩니다.",
   "No matching Hub login. Check Logins & passwords.": "일치하는 계정이 없습니다. 로그인 및 비밀번호를 확인하세요.",
-  "Could not load Hub access. Try again.": "허브 권한을 불러오지 못했습니다. 다시 시도하세요."
+  "Could not load Hub access. Try again.": "허브 권한을 불러오지 못했습니다. 다시 시도하세요.",
+  "Link Hub player": "허브 플레이어 연결",
+  "Edit links": "연결 수정"
 }

@@ -37,6 +37,7 @@ await db.exec(await readFile(new URL('../backend/discord-all-contacts.sql',impor
 await db.exec(await readFile(new URL('../backend/discord-link-sync.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../backend/discord-linked-photos.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261217092759_nova_family_player_links.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../supabase/migrations/20261217142217_nova_family_owner_profile_links.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
@@ -278,6 +279,22 @@ assert.equal((await hub('owner','approve',{...profile,value:{...profile.value,re
 const staffProfile=await hub('owner','approve',profile);
 assert.equal(staffProfile.passportHints.length,0);assert.equal((await getMary()).profile_only,true);
 const beforeProfile=writes.length;
+const extra={id,revision:(await getMary()).revision,value:{config:2,primary:'l',primaryVersion:'5',player:'w',version:'3'}};
+assert.equal((await hub('owner','add_alt',extra)).conflict,true);
+extra.value.profileOnly=true;
+assert.equal((await hub('second','add_alt',extra)).allowed,false);
+assert.equal((await popup('owner','add_alt',extra)).allowed,false);
+assert.equal((await hub('owner','add_alt',extra)).allowed,true);
+assert.equal((await getMary()).alts[0].key,'w');
+const promote={id,revision:(await getMary()).revision,value:{...extra.value,rename:false,swap:true,saveLanguage:false}};
+assert.equal((await hub('owner','approve',{...promote,value:{...promote.value,rename:true}})).conflict,true);
+assert.equal((await hub('owner','approve',promote)).allowed,true);
+assert.equal((await getMary()).player_key,'w');
+assert.equal((await getMary()).profile_only,true);
+assert.equal((await getMary()).rename,false);
+assert.equal((await hub('owner','remove_alt',{id,revision:(await getMary()).revision,
+ value:{config:2,primary:'w',player:'l',profileOnly:true}})).allowed,true);
+assert.deepEqual((await getMary()).alts,[]);
 member.nick='Protected';await tick();assert.equal(writes.length,beforeProfile);
 assert.equal(await run('select verified_id r from nova_evidence_private.dig_preferences'),id);
 console.log('Discord PostgreSQL checks passed including combined roles, promotion, demotion, profile links and primary swaps');

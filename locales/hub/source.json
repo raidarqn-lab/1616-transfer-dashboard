@@ -19314,5 +19314,11 @@
   ],
   "Could not load Hub access. Try again.": [
     "discord-admin.mjs"
+  ],
+  "Link Hub player": [
+    "discord-admin.mjs"
+  ],
+  "Edit links": [
+    "discord-admin.mjs"
   ]
 }

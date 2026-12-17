@@ -5939,5 +5939,7 @@
   "R4 and R5 access follows each owner-approved player.": "依擁有者核准的各玩家同步 R4 和 R5 權限。",
   "This clears the primary and all alt links.": "將清除主要帳號和所有分身連結。",
   "No matching Hub login. Check Logins & passwords.": "沒有符合的帳號。請查看登入與密碼。",
-  "Could not load Hub access. Try again.": "無法載入中心權限，請重試。"
+  "Could not load Hub access. Try again.": "無法載入中心權限，請重試。",
+  "Link Hub player": "連結中心玩家",
+  "Edit links": "編輯連結"
 }
