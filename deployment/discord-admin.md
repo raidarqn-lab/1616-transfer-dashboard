@@ -29,6 +29,12 @@ The owner can search every nondeleted, unmerged contact with a name. Suggestions
 
 ## Individual member review
 
+An approved member can have one primary player and multiple alts. The primary supplies the server nickname and photo. Adding an alt requires owner verification. Switching primary retains the previous primary as an alt. Removing a player drops only the Discord roles that no remaining player or explicit override supports. Hub logins and staff permissions stay with their original player IDs.
+
+Membership and alliance roles combine across the three current rosters. R4 and R5 contribute R4s and the officer role for their own alliance. The bot checks the configured role IDs, role positions and reviewed permissions before syncing. An unknown rank preserves existing officer roles for that alliance. Owner-approved links and later promotions from a verified R1–R3 rank can sync officer access. A leader's initial approval of an existing officer still needs owner review.
+
+The Passport filter shows verified Dig identities and matching handles as separate hints. Neither authorizes Discord access. Protected staff can have a profile-only link with no automatic Discord changes. Guest, Stop managing, departure and rejoin clear the associated alt links.
+
 Open Admin → Discord members. Scan Discord reads the current server roster. Search by server nickname, profile name, handle, in-game name, alias or ID. Suggested and No match help work through existing members without a verification form. Compare the server and IDs before approving a link. Approving a new link requests the exact game name as the server nickname. The verified message requires a fresh Discord nickname match. The separate Discord tab on a player record still controls dig alerts.
 
 Approve & link saves the Hub link. With automatic sync paused, Rename in Discord and Apply roles to Discord each require a separate confirmation. Clear nickname restores the Discord display name. Manage roles → Automatic role rules → Reset overrides clears the manual rules after you save. Check the resulting preview before applying roles. Back to results restores the previous filters.

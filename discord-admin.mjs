@@ -1,4 +1,4 @@
-import {languages,teams,defaults,plan,suggestions,clean,manualChange,approvedPlan} from './discord-policy.mjs?v=approved-1';
+import {languages,teams,defaults,roles,plan,suggestions,clean,manualChange,approvedPlan,followsLinks} from './discord-policy.mjs?v=alts-1';
 import {icon,ui,div,raw,action,field,toggle,chip,changes,search,modalBox,relative,avatar} from './discord-ui.mjs';
 import {playerImage,rosterPhotoUrl} from './roster-photo.mjs?v=profile-flags-1';
 const stateLabels={pending:'Pending',approved:'Approved',unmatched:'Unmatched',declined:'Declined',guest:'Guest'};
@@ -28,7 +28,7 @@ function confirmAction({heading,summary,detail,label,submit,danger,verify}){
  }
  foot.append(action('Cancel',()=>d.close()),ok);d.showModal();
 }
-export async function mountDiscord(host,call){
+export async function mountDiscord(host,call,accessEditors){
  host.classList.add('fa-shell');
  let data,view=host.hasAttribute('data-preview')?'pending':'all',busy=false,focused='',query='',state='',team='',role='',noticeTimer,activeList,queue='';
  let matchesById,linked,resume;
@@ -43,16 +43,24 @@ export async function mountDiscord(host,call){
  const isLive=()=>data.writable&&data.settings.sync&&data.catalog.some(r=>r.managed);
  const officersPaused=()=>data.approvedOnly||data.catalog.some(r=>r.name==='R4s'&&!r.managed);
  const pausedFor=p=>p?.contactOnly||officersPaused()&&['R4','R5'].includes(p?.rank);
- const officerNote='Officer roles stay protected from automatic changes.';
+ const officerNote='R4 and R5 access follows each owner-approved player.';
  const playerFor=a=>data.players.find(p=>p.key===a.player_key)||data.linkedContacts?.find(p=>p.key===a.player_key)||data.departures?.find(p=>p.key===a.player_key);
  const canLink=a=>!a.protected||data.approvedOnly&&a.nickname_only;
  const actualTeam=a=>playerFor(a)?.alliance||teamOf(a);
+ const rolesForLinks=name=>roles.includes(name);
+ const combined=a=>data.approvedOnly&&followsLinks(a,playerFor(a));
+ const rolePlan=(a,p,settings)=>combined(a)?approvedPlan(a,p,settings):plan(a,p,settings);
  const picks=a=>matchesById.get(a.id)||[];
+ const passportFor=a=>{
+  const rows=(data.passportHints||[]).filter(h=>h.id===a.id);
+  const verified=rows.filter(h=>h.verified);
+  return verified.length===1?verified[0]:rows.length===1?rows[0]:null;
+ };
  const heldBy=(a,p)=>p&&linked.get(p.key)?.id!==a.id&&linked.get(p.key);
  const isDemo=host.hasAttribute('data-preview');
  function memberAvatar(a){
   const face=avatar(a);
-  const source=a.state==='approved'&&a.player_key&&rosterPhotoUrl(data.linkedPhotos?.[a.player_key]);
+  const source=rosterPhotoUrl(a.state==='approved'?data.linkedPhotos?.[a.player_key]:passportFor(a)?.photo);
   if(source){
    const photo=playerImage(source);
    photo.addEventListener('load',()=>{delete face.dataset.color;face.replaceChildren(photo)},{once:true});
@@ -64,11 +72,12 @@ export async function mountDiscord(host,call){
  const approvedNote='Roles sync every minute for approved links to current alliance members.';
  const nicknameNote='Nicknames stay the same until you choose Rename in Discord.';
  const syncNote=(a)=>{
+  if(a?.profile_only)return 'Profile only. Discord roles and nickname stay unchanged.';
   if(isDemo)return 'Preview only. Changes reset on reload.';
   if(!isLive())return 'Saved in the Hub. Confirm Discord changes separately.';
   if(!data.approvedOnly)return 'Discord updates on the next sync.';
   if(a&&(!a.player_key||!playerFor(a)?.name))return 'Saved in the Hub. Confirm Discord changes separately.';
-  if(a&&(a.nickname_only||pausedFor(playerFor(a))))return data.settings.nicknames&&a.rename?'Only the server nickname will sync.':'Automatic role changes are off for this link.';
+  if(a&&!combined(a)&&(a.nickname_only||pausedFor(playerFor(a))))return data.settings.nicknames&&a.rename?'Only the server nickname will sync.':'Automatic role changes are off for this link.';
   return approvedNote;
  };
  window.addEventListener('nova-discord-linked',()=>{if(host.isConnected)request()});
@@ -114,11 +123,18 @@ export async function mountDiscord(host,call){
    }
    data=next;
    linked=new Map(data.accounts.filter(a=>a.player_key).map(a=>[a.player_key,a]));
-   matchesById=new Map(data.accounts.map(a=>[a.id,suggestions(a,data.players)]));
+   for(const account of data.accounts)for(const alt of account.alts||[])linked.set(alt.key,account);
+   matchesById=new Map(data.accounts.map(a=>{
+    const match=passportFor(a),rows=suggestions(a,data.players);
+    if(!match)return [a.id,rows];
+    const hint={...match.player,reason:match.verified?'Verified for Dig alerts':'Passport handle',score:match.verified?5:3};
+    return [a.id,[hint,...rows.filter(p=>p.key!==hint.key)].sort((x,y)=>y.score-x.score)];
+   }));
    if(!outcome&&body.command){
     const msg={roles:'Role preferences saved.',approve:'Player linked.',guest:'Guest access saved.',decline:'Request declined.',protect:'Management stopped.',settings:'Automation settings saved.'};
+    msg.add_alt='Alt linked.';msg.remove_alt='Alt removed.';
     toast(linkMessage||msg[body.command]+' '+(body.command==='decline'?'':syncNote(data.accounts.find(a=>a.id===body.id))));
-    if(['approve','guest','roles'].includes(body.command)){
+    if(['approve','guest','roles','add_alt','remove_alt'].includes(body.command)){
      if(view==='pending'||queue||state||role||team||query){
       const saved={view,queue,state,role,team,query};
       resume=()=>{
@@ -167,7 +183,7 @@ export async function mountDiscord(host,call){
   const pending=view==='pending',left=div('fa-left fa-card'),right=div('fa-detail fa-card'),list=div('fa-list');
   const needs=a=>!a.player_key&&!['guest','declined'].includes(a.state);
   const groups=[
-   ['','Everyone',()=>true],['suggested','Suggested',a=>needs(a)&&picks(a).length],
+   ['','Everyone',()=>true],['passport','Passport',a=>needs(a)&&passportFor(a)],['suggested','Suggested',a=>needs(a)&&!passportFor(a)&&picks(a).length],
    ['unknown','No match',a=>needs(a)&&!picks(a).length],['linked','Linked',a=>a.player_key],
    ['rename','Rename',a=>!pausedFor(playerFor(a))&&manualChange('rename',a,playerFor(a),data.settings)],
    ['custom','Overrides',a=>Object.keys(a.manual||{}).length],['locked','Protected',a=>a.protected]
@@ -228,9 +244,9 @@ export async function mountDiscord(host,call){
   function filter(){
    const match=searchFor(query);
    results=data.accounts.filter(a=>(pending?a.state==='pending':group(a))&&(!state||a.state===state)&&(!role||a.roles.includes(role))&&
-    (!team||team===actualTeam(a)||(!a.player_key&&picks(a).some(p=>p.alliance===team)))&&
+    (!team||team===actualTeam(a)||a.alts?.some(p=>p.alliance===team)||(!a.player_key&&picks(a).some(p=>p.alliance===team)))&&
     match([a.display,a.global_name,a.username,'@'+a.username,a.id,a.ign,a.game_id,actualTeam(a),languages[a.lang],...a.roles,
-     ...searchable(playerFor(a)),...picks(a).flatMap(searchable)]));
+     ...searchable(playerFor(a)),...(a.alts||[]).flatMap(searchable),...picks(a).flatMap(searchable)]));
    if(!pending)results.sort((a,b)=>a.display.localeCompare(b.display)||a.id.localeCompare(b.id));
    count.textContent=String(results.length);list.replaceChildren();right.replaceChildren();pager.hidden=!results.length;
    show.classList.toggle('filtered',!!(state||team||role));
@@ -239,8 +255,9 @@ export async function mountDiscord(host,call){
     const age=hint(relative(a.changed));age.title=a.changed?readable(a.changed):'';
     const meta=div('fa-person-meta',raw('@'+a.username),actualTeam(a)?chip(actualTeam(a),'team'):null);
     const p=playerFor(a)||picks(a)[0];
-    const tag=a.nickname_only?chip('Roles locked','neutral','shield'):a.protected?chip('Protected','neutral','shield'):needs(a)&&p?chip('Suggested','team'):statusChip(a.state);
+    const tag=a.player_key?statusChip(a.state):passportFor(a)?chip('Passport','team'):a.protected?chip('Protected','neutral','shield'):needs(a)&&p?chip('Suggested','team'):statusChip(a.state);
     const clue=!pending&&p?.name?div('fa-clue',icon(a.player_key?'link':'arrow',14),raw(joinText(p.name,p.alliance))):null;
+    if(clue&&a.alts?.length)clue.append(chip('+'+a.alts.length,'team'));
     b.append(memberAvatar(a),div('fa-person-info',div('fa-between',raw(a.display,'strong'),pending?age:tag),meta,clue));list.append(b);
    }
    if(!results.length){
@@ -284,11 +301,61 @@ export async function mountDiscord(host,call){
   const approve=action(a.state==='approved'?'Save link':'Approve & link',()=>decide('approve'),'check','primary');
   const proposed=()=>({...a,state:'approved',player_key:p?.key,rename:renameInput.checked,owner_link:true});
   const proposal=()=>data.approvedOnly?approvedPlan(proposed(),p,data.settings):plan(proposed(),p,data.settings);
+  const profileOnly=data.approvedOnly&&a.protected&&!a.nickname_only&&Array.isArray(a.alts)&&!a.follow_links;
+  const multi=a.state==='approved'&&!a.profile_only&&Array.isArray(a.alts)&&(data.approvedOnly||isDemo)&&canLink(a);
+  let adding=multi;
+  const options=div('fa-options',rename,lang);
+  const linkedPlayers=div('fa-linked');
   const lookup=contactSearch(a,matches,()=>p,chosen=>{
+   if(multi&&adding&&current?.name)return changeAlt('add_alt',chosen);
    p=chosen;renameInput.checked=p.key!==a.player_key||a.rename;paint();
    if(actions.isConnected)actions.scrollIntoView({block:'nearest'});
-  },active=>{comparison.hidden=active;preview.hidden=active;actions.hidden=active;options.hidden=active});
-  const options=div('fa-options',rename,lang);
+  },active=>{comparison.hidden=active;preview.hidden=active;actions.hidden=active;options.hidden=active;linkedPlayers.hidden=active});
+  function changeAlt(command,player){
+   const swap=command==='approve',remove=command==='remove_alt';
+   const alts=remove?a.alts.filter(x=>x.key!==player.key):swap?a.alts.map(x=>x.key===player.key?current:x):[...a.alts,player];
+   const primary=swap?player:current;
+   const next={...a,alts,player_key:primary?.key,owner_link:true,follow_links:true,rename:swap||a.rename};
+   const label=remove?'Remove alt':swap?'Make primary':'Add alt';
+   const detail=div('fa-confirm',raw('@'+a.username,'strong'),hint('Primary'),raw(primary?.name||a.player_key,'strong'),
+    hint('The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.'));
+   if(primary?.name){
+    const diff=approvedPlan(next,primary,data.settings);
+    detail.append(changes(diff));
+    if(diff.add.includes('R4s'))detail.append(ui('p','fa-error','This role includes moderation or server management permissions.'));
+   }
+   if(!isLive())detail.append(hint(syncNote(a)));
+   confirmAction({heading:label,summary:player.unavailable?player.key:nameInfo(player),label,detail,danger:remove,verify:!remove,
+    submit:()=>request({command,id:a.id,revision:a.revision,value:{config:data.revision,player:player.key,version:player.version,
+     primary:a.player_key,primaryVersion:current?.version,...(swap?{swap:true,rename:true,saveLanguage:false,contactOnly:!!player.contactOnly}:{})}})});
+  }
+  if(multi){
+   const add=action('Add alt',()=>mode(true),'plus'),replace=action('Replace primary',()=>mode(false),null,'fa-text');
+   const prompt=hint('');
+   function mode(alt){
+    adding=alt;p=current;renameInput.checked=a.rename;paint();
+    prompt.textContent=alt?'Add alt':'Replace primary';
+    add.setAttribute('aria-pressed',String(alt));replace.setAttribute('aria-pressed',String(!alt));
+    lookup.querySelector('input').focus();
+   }
+   adding=!!current?.name;
+   add.disabled=!adding;add.setAttribute('aria-pressed',String(adding));replace.setAttribute('aria-pressed',String(!adding));
+   prompt.textContent=adding?'Add alt':'Replace primary';
+   lookup.prepend(prompt);
+   linkedPlayers.append(div('fa-between',title('Linked players'),tools(replace,add)));
+   for(const [index,member] of [current||{key:a.player_key,unavailable:true},...a.alts].entries()){
+    const row=div('fa-link-row'),buttons=tools(),name=member.name||member.key;
+    const identity=div('fa-link-identity',tools(raw(name,'strong'),ui('span','fa-chip '+(index?'neutral':'team'),index?'Alt':'Primary')),
+     raw(joinText(member.alliance,member.server,member.rank,member.uid),'small'));
+    if(accessEditors&&member.name)buttons.append(action('Hub access',()=>playerAccess(member),null,'fa-text'));
+    if(index){
+     if(member.name&&current?.name)buttons.append(action('Make primary',()=>changeAlt('approve',member),null,'fa-text'));
+     buttons.append(action('Remove alt',()=>changeAlt('remove_alt',member),'minus','fa-icon fa-quiet'));
+    }
+    row.append(identity,buttons);linkedPlayers.append(row);
+   }
+   linkedPlayers.append(hint('The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.'));
+  }
   function paint(){
    const result=matches.find(x=>x.key===p?.key);
    const info=div('fa-section-title',icon('users',18),title('Hub player'));
@@ -316,6 +383,12 @@ export async function mountDiscord(host,call){
     if(!data.approvedOnly&&pausedFor(p))preview.append(hint(officerNote));
     if(a.lang)lang.firstElementChild.firstElementChild.textContent='Save '+(languages[a.lang]||a.lang);
    }else preview.append(hint('Select a Hub player to preview membership and nickname changes.'));
+   if(profileOnly){
+    approve.textContent='Link profile';approve.hidden=p?.key===a.player_key;
+    rename.hidden=lang.hidden=true;
+    preview.replaceChildren(hint('Profile only. Discord roles and nickname stay unchanged.'));
+    return;
+   }
    if(a.protected||isDemo)return;
    if(p&&p.key!==a.player_key){
     if(!isLive())preview.append(hint('Link this player first. Then confirm nickname and role changes separately.'));
@@ -328,7 +401,7 @@ export async function mountDiscord(host,call){
    if(a.state==='approved'&&p?.key===a.player_key)approve.hidden=!data.settings.nicknames;
    const direct=tools();
    for(const [kind,label] of [['rename','Rename in Discord'],['clear_nick','Clear nickname'],['apply','Apply roles to Discord']]){
-    if(kind==='apply'&&p&&p.key!==a.player_key)continue;
+    if(kind==='apply'&&(combined(a)||p&&p.key!==a.player_key))continue;
     if(current?.contactOnly)continue;
     if(kind==='clear_nick'&&isLive()&&data.settings.nicknames&&a.rename&&a.state==='approved')continue;
     const change=manualChange(kind,a,current,data.settings);
@@ -358,18 +431,22 @@ export async function mountDiscord(host,call){
    }[command];
    const detail=div('fa-confirm',raw('@'+a.username+' · '+a.id,'strong'));
    if(yes||guest)detail.append(changes(yes?proposal():plan({...a,state:'guest',manual:{}},p,data.settings)));
-   if(yes&&!p.contactOnly&&a.lang&&a.state==='pending'&&langInput.checked)detail.append(hint('Preferred language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
+   if(yes&&!profileOnly&&!p.contactOnly&&a.lang&&a.state==='pending'&&langInput.checked)detail.append(hint('Preferred language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
    if(yes&&a.game_id&&a.game_id!==p.uid)detail.append(ui('p','fa-error','The submitted ID differs from this Hub record.'));
-   detail.append(hint(yes&&p.contactOnly?'No alliance access will be granted.':syncNote(yes?proposed():{...a,player_key:null})));
+   if(!yes&&a.alts?.length)detail.append(hint('This clears the primary and all alt links.'));
+   if(yes&&proposal().add.includes('R4s'))detail.append(ui('p','fa-error','This role includes moderation or server management permissions.'));
+   detail.append(hint(profileOnly?'Profile only. Discord roles and nickname stay unchanged.':yes&&p.contactOnly&&!a.alts?.length?'No alliance access will be granted.':syncNote(yes?proposed():{...a,player_key:null})));
    if(yes&&isLive()&&proposal().nick)detail.append(hint('Approving this link will update the server nickname automatically.'));
    if(yes&&isLive()&&!data.settings.nicknames)detail.append(hint(nicknameNote));
    confirmAction({heading,summary,detail,label,danger:!yes,verify:yes&&a.player_key!==p.key,submit:()=>request({command,id:a.id,revision:a.revision,
-    value:{config:data.revision,...(yes?{player:p.key,version:p.version,contactOnly:!!p.contactOnly,rename:renameInput.checked,saveLanguage:!p.contactOnly&&!!a.lang&&a.state==='pending'&&langInput.checked}:{})}})});
+    value:{config:data.revision,...(yes?{player:p.key,version:p.version,contactOnly:!!p.contactOnly,profileOnly:!!profileOnly,rename:!profileOnly&&renameInput.checked,saveLanguage:!profileOnly&&!p.contactOnly&&!!a.lang&&a.state==='pending'&&langInput.checked}:{})}})});
   }
+  if(multi)details.append(linkedPlayers);
+  if(passportFor(a))details.append(hint(passportFor(a).verified?'Verified for Dig alerts':'Passport handle'));
   details.append(lookup,comparison,holder);
   if(a.result)details.append(hint('Last attempt · '+a.result));
-  if(!canLink(a)){details.append(hint(a.reachable?'Nickname protected. You can still manage lower roles.':'Protected account. You can look up a player and copy their game name. Changes require manual review in Discord.'));paint();return}
-  if(a.nickname_only)details.append(hint('Owner approval can sync the nickname. Roles change only through Manage roles.'));
+  if(!canLink(a)&&!profileOnly){details.append(hint(a.reachable?'Nickname protected. You can still manage lower roles.':'Protected account. You can look up a player and copy their game name. Changes require manual review in Discord.'));paint();return}
+  if(a.nickname_only)details.append(hint(officerNote));
   details.append(preview,options);paint();
   if(!a.protected&&a.state==='pending')actions.append(action('Decline',()=>decide('decline'),null,'fa-reject'));
   if(['approved','guest'].includes(a.state))actions.append(action('Stop managing',()=>decide('protect'),null,'fa-reject'));
@@ -402,10 +479,10 @@ export async function mountDiscord(host,call){
    for(const p of items){
     const b=action('',()=>{reset();choose(p)},null,'fa-match');
     const other=heldBy(a,p);
-    b.disabled=!!other;
+    b.disabled=!!other||linked.get(p.key)?.id===a.id;
     const badge=other?chip('@'+other.username+' · Linked','amber'):p.contactOnly?ui('span','fa-chip neutral','Contact only'):
      p.reason?chip(p.reason,p.score>=2?'green':'amber'):ui('span','fa-chip team','Current');
-    b.append(div('',raw(p.name,'strong'),raw(joinText(p.alliance,p.server,p.rank,p.uid||p.key),'small')),badge);
+    b.append(div('',raw(p.name,'strong'),raw(joinText(p.alliance,p.server,p.rank,p.uid||p.key),'small')),b.disabled&&!other?chip('Linked','green'):badge);
     b.setAttribute('aria-pressed',String(p.key===selected()?.key));list.append(b);
    }
    list.scrollTop=0;
@@ -445,19 +522,41 @@ export async function mountDiscord(host,call){
  function roleLimit(r){
   return r.integration?'Managed by Discord':r.aboveBot?'At or above the bot':'Read only';
  }
+ async function playerAccess(member){
+  const {d,body,foot}=modalBox('Hub access');
+  const content=div('fa-confirm',hint('Loading…'));
+  body.append(raw(nameInfo(member),'strong'),content);
+  foot.append(action('Close',()=>d.close()));d.showModal();
+  try{
+   const [logins,leaders]=await Promise.all([call({action:'hub-login-search',query:member.name}),
+    call({action:'hub-staff-list'}),accessEditors.ready()]);
+   if(!d.open)return;
+   // Never open a login or leadership editor on a fuzzy name match.
+   const accounts=logins.accounts.filter(x=>x.playerKey===member.key&&x.accountType!=='applicant_messenger');
+   content.replaceChildren();
+   if(!accounts.length)content.append(hint('No matching Hub login. Check Logins & passwords.'));
+   for(const account of accounts){
+    const leader=account.targetEmail&&leaders.staff.find(x=>x.email===account.targetEmail);
+    content.append(div('fa-between',account.username?raw('@'+account.username,'strong'):hint('No password login yet'),
+     action('Login & password',()=>{d.close();accessEditors.login(account)})));
+    if(leader)content.append(div('fa-between',raw(joinText(leader.displayName,leader.role,leader.status,...leader.alliances||[]),'strong'),
+     action('Leadership & Access',()=>{d.close();accessEditors.leadership(leader)})));
+   }
+  }catch{if(d.open)content.replaceChildren(hint('Could not load Hub access. Try again.'))}
+ }
  function serverRoles(a){
   const {d,body,foot}=modalBox('Manage roles',true),[bar,input]=search('Search roles');
   const list=div('fa-choices'),p=playerFor(a);
-  const follows=a.state==='approved'&&p?.name&&!a.protected&&!pausedFor(p);
+  const follows=combined(a)||a.state==='approved'&&p?.name&&!a.protected&&!pausedFor(p);
   const has=r=>a.role_ids.includes(r.id);
   const roles=[...data.catalog].sort((x,y)=>Number(y.ownerAssignable)-Number(x.ownerAssignable)||Number(has(y))-Number(has(x))||x.name.localeCompare(y.name));
   function edit(r){
-   const grant=!has(r),scheduled=!!(r.managed&&follows),label=grant?'Add role':'Remove role';
+   const grant=!has(r),scheduled=!!(combined(a)?rolesForLinks(r.name):r.managed&&follows),label=grant?'Add role':'Remove role';
    const change={roleId:r.id,name:r.name,permissions:r.permissions,grant,confirmed:!!r.privileged};
    const detail=div('fa-confirm',raw(joinText(a.display,'@'+a.username,a.id),'strong'),changes({add:grant?[r.name]:[],remove:grant?[]:[r.name]}));
    const manual={...a.manual,[r.name]:grant?'grant':'deny'};
    if(scheduled){
-    const next=plan({...a,manual},p,{...data.settings,nicknames:false});
+    const next=rolePlan({...a,manual},p,{...data.settings,nicknames:false});
     if(next.conflict||grant&&r.name==='Guest'){
      toast('Resolve Guest and membership rules first.',true);
      d.close();return;
@@ -468,7 +567,7 @@ export async function mountDiscord(host,call){
    if(r.name==='dig')detail.append(hint('This changes the Discord role only. Passport dig preferences stay unchanged.'));
    confirmAction({heading:label,summary:scheduled?'Update a synced role':'This sends a change to Discord now.',detail,label,
     danger:!grant||r.privileged,verify:r.privileged?'I reviewed the permissions and the selected member.':false,
-    submit:()=>{d.close();request({command:scheduled?'roles':'set_role',id:a.id,revision:a.revision,value:{config:data.revision,...(scheduled?{manual}:{change})}})}});
+    submit:()=>{d.close();request({command:scheduled?'roles':'set_role',id:a.id,revision:a.revision,value:{config:data.revision,...(scheduled?{manual,confirmed:!!r.privileged||rolesForLinks(r.name)}:{change})}})}});
   }
   function draw(){
    list.replaceChildren();
@@ -489,7 +588,7 @@ export async function mountDiscord(host,call){
   }
   body.append(div('fa-owner',memberAvatar(a),div('',raw(a.display,'strong'),raw('@'+a.username,'small'))),
    hint('Choose one role to add or remove. No player link is required.'),bar,list);
-  if(!a.protected)foot.append(action('Automatic role rules',()=>{d.close();roleEditor(a)},'settings','fa-text'));
+  if(!a.protected||combined(a))foot.append(action('Automatic role rules',()=>{d.close();roleEditor(a)},'settings','fa-text'));
   foot.append(action('Done',()=>d.close()));
   draw();input.oninput=draw;d.showModal();input.focus();
  }
@@ -497,7 +596,7 @@ export async function mountDiscord(host,call){
   const {d,body,foot}=modalBox('Automatic role rules',true),[bar,input]=search('Search roles');
   const manual={...a.manual},diff=div('fa-summary'),list=div('fa-choices'),current=playerFor(a);
   const save=action('Save role changes',()=>{
-   const changeset=plan({...a,manual},current,data.settings);
+   const changeset=rolePlan({...a,manual},current,data.settings);
    if(changeset.conflict)return;
    const detail=div('fa-confirm',...Object.keys({...a.manual,...manual}).filter(r=>manual[r]!==a.manual[r])
     .map(r=>div('fa-between',raw(r),chip(({grant:'Always grant',deny:'Never grant'})[manual[r]]||'Automatic','neutral'))),changes(changeset),hint(syncNote(a)));
@@ -505,14 +604,14 @@ export async function mountDiscord(host,call){
     submit:()=>{d.close();request({command:'roles',id:a.id,revision:a.revision,value:{config:data.revision,manual}})}});
   },null,'primary');
   function update(){
-   const change=plan({...a,manual},current,data.settings);
+   const change=rolePlan({...a,manual},current,data.settings);
    save.disabled=!!change.conflict||!Object.keys({...a.manual,...manual}).some(r=>manual[r]!==a.manual[r]);
    diff.replaceChildren(changes(change));
   }
   function draw(){
    list.replaceChildren();
    for(const r of data.catalog){
-    if(!r.managed||!r.name.toLowerCase().includes(input.value.toLowerCase().trim()))continue;
+    if(!r.managed||combined(a)&&!rolesForLinks(r.name)||!r.name.toLowerCase().includes(input.value.toLowerCase().trim()))continue;
     const held=a.roles.includes(r.name);
     const line=div('fa-role-line',div('',raw(r.name,'strong'),hint(held?'Assigned':'Not assigned')));
     if(r.managed){
@@ -595,6 +694,7 @@ export async function mountDiscord(host,call){
   const [bar,input]=search('Search activity','Search account or action'),list=div('fa-activity');
   content.append(div('fa-card fa-padding',div('fa-between',title('Recent activity'),bar),list));
   const names={set_role:'Owner role change',done:'Verified',failed:'Failed',stale:'Review required',unconfirmed:'Unconfirmed',approve:'Linked player',guest:'Set Guest',protect:'Stopped managing',roles:'Updated roles',request:'Requested access',decline:'Declined request',settings:'Changed settings',planned:'Planned sync'};
+  names.add_alt='Alt linked.';names.remove_alt='Alt removed.';
   function draw(){
    list.replaceChildren();
    for(const e of data.events){

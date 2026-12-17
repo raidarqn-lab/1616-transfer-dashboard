@@ -19260,5 +19260,59 @@
   ],
   "Contact search unavailable. Try again.": [
     "discord-admin.mjs"
+  ],
+  "Linked players": [
+    "discord-admin.mjs"
+  ],
+  "Add alt": [
+    "discord-admin.mjs"
+  ],
+  "Remove alt": [
+    "discord-admin.mjs"
+  ],
+  "Primary": [
+    "discord-admin.mjs"
+  ],
+  "Make primary": [
+    "discord-admin.mjs"
+  ],
+  "Replace primary": [
+    "discord-admin.mjs"
+  ],
+  "Hub access": [
+    "discord-admin.mjs"
+  ],
+  "Link profile": [
+    "discord-admin.mjs"
+  ],
+  "Verified for Dig alerts": [
+    "discord-admin.mjs"
+  ],
+  "Passport handle": [
+    "discord-admin.mjs"
+  ],
+  "Alt linked.": [
+    "discord-admin.mjs"
+  ],
+  "Alt removed.": [
+    "discord-admin.mjs"
+  ],
+  "The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.": [
+    "discord-admin.mjs"
+  ],
+  "Profile only. Discord roles and nickname stay unchanged.": [
+    "discord-admin.mjs"
+  ],
+  "R4 and R5 access follows each owner-approved player.": [
+    "discord-admin.mjs"
+  ],
+  "This clears the primary and all alt links.": [
+    "discord-admin.mjs"
+  ],
+  "No matching Hub login. Check Logins & passwords.": [
+    "discord-admin.mjs"
+  ],
+  "Could not load Hub access. Try again.": [
+    "discord-admin.mjs"
   ]
 }

@@ -1,5 +1,5 @@
 import {guild,welcome,snowflake} from './intake.mjs';
-import {roles,leadership,plan,manualChange,teams,approvedPlan} from '../../../discord-policy.mjs';
+import {roles,leadership,plan,manualChange,teams,approvedPlan,followsLinks} from '../../../discord-policy.mjs';
 
 // Kick, ban, Administrator, Manage Channels/Guild/Roles/Webhooks, Moderate Members.
 const dangerous=2n|4n|8n|16n|32n|268435456n|536870912n|(1n<<40n);
@@ -26,6 +26,12 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
  // Treat leadership as a unit. A read-only officer role holds promotions,
  // demotions, manual exceptions and nicknames for officers, not ordinary members.
  const leadersReady=safe&&officers.every(name=>reachable(byId.get(ids[name])));
+ // The pinned Nova Family R4s role includes moderation. Changes to its
+ // permissions or hierarchy require a new review before automatic grants.
+ const officerSync=safe&&canManageRoles&&officers.every(name=>{
+  const role=byId.get(ids[name]);
+  return role.position<ceiling&&role.permissions===(name==='R4s'?'8864262205734855':'0');
+ });
  const enabled=safe?mapped.filter(name=>leadersReady||!officers.includes(name)):[];
  const people=new Map(),botCounts=new Map();
  let after='0';
@@ -71,12 +77,13 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
  for(const a of accounts){
   if(budget<=0)break;
   const live=people.get(a.id);
-  if(!live||Date.parse(live.joined_at)!==Date.parse(a.joined_at))continue;
-  if((a.protected||live.protected)&&!(restricted&&a.nickname_only&&live.nickname_only&&a.owner_link))continue;
+  if(!live||a.profile_only||Date.parse(live.joined_at)!==Date.parse(a.joined_at))continue;
+  if((a.protected||live.protected)&&!(restricted&&a.nickname_only&&live.nickname_only&&(a.owner_link||a.follow_rank)))continue;
   const player=players.find(p=>p.key===a.player_key);
   if(restricted&&(a.state!=='approved'||!a.player_key||!player?.version||player.departed||
     (!player.contactOnly&&(player.server!=='1616'||!Object.hasOwn(teams,player.alliance)))))continue;
-  const auth={id:a.id,config,revision:a.revision,version:player?.version,player:a.player_key};
+  const combined=restricted&&followsLinks(a,player);
+  const auth={id:a.id,config,revision:a.revision,version:player?.version,player:a.player_key,...(combined?{alts:a.alts}:{})};
   async function run(kind,change,fn){
    if(!(await rpc('claim',{...auth,kind,change})).ok)return;
    budget--;
@@ -95,16 +102,18 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
    });
   }
   if(!settings.sync||!safe||budget<=0)continue;
-  const namesOnly=restricted&&(live.nickname_only||player.contactOnly||['R4','R5'].includes(player?.rank));
-  if(!namesOnly&&Object.keys(a.manual||{}).some(name=>!enabled.includes(name)))continue;
+  const namesOnly=restricted&&!combined&&(live.nickname_only||player.contactOnly||['R4','R5'].includes(player?.rank));
+  const allowedRoles=combined&&officerSync?[...ordinary,...officers,'Guest']:enabled;
+  if(!namesOnly&&Object.keys(a.manual||{}).some(name=>!allowedRoles.includes(name)))continue;
   const change=restricted?approvedPlan(a,player,settings):plan(a,player,settings);
   if(namesOnly&&(!a.owner_link||!change.nick||change.add.length||change.remove.length))continue;
-  if(restricted&&(change.add.some(name=>!ordinary.includes(name))||
+  if(combined&&(!officerSync&&(change.add.length||change.remove.length)))continue;
+  if(restricted&&!combined&&(change.add.some(name=>!ordinary.includes(name))||
     change.remove.some(name=>name!=='Guest'&&!ordinary.includes(name))))continue;
   if(!restricted&&!leadersReady&&['R4','R5'].includes(player?.rank))continue;
-  if([...change.add,...change.remove].some(name=>!enabled.includes(name)))continue;
+  if([...change.add,...change.remove].some(name=>!allowedRoles.includes(name)))continue;
   if(!change.add.length&&!change.remove.length&&!change.nick)continue;
-  await run('sync',change,async()=>{
+  await run(combined?'linked':'sync',change,async()=>{
    const member=path+'/members/'+a.id;
    const current=await api(member);
    if(current.user.bot||current.user.id!==a.id||Date.parse(current.joined_at)!==Date.parse(a.joined_at)||
@@ -151,7 +160,7 @@ export async function cleanup(deps,job,allowManual){
    const updated=(await scan(deps,true)).people.get(job.id);
    return finish(updated&&updated.joined_at===live.joined_at&&updated.role_ids.includes(roleId)===grant?'done':'unconfirmed');
   }
-  if(!safe||live.protected||a.protected)return finish('stale');
+  if(!safe||live.protected||a.protected||job.command==='apply'&&a.follow_links)return finish('stale');
   const player=snapshot.players.find(p=>p.key===a.player_key);
   if((player?.version??null)!==job.version||(!leadersReady&&['R4','R5'].includes(player?.rank)))return finish('stale');
   const change=manualChange(job.command,a,player,snapshot.settings);
