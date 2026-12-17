@@ -319,7 +319,7 @@ const {installAwaitingAcceptance}=await import('./awaiting-acceptance.js?v=alt-2
 const {organizationGroups,organizationBoardMarkup,bindOrganizationBoard,organizationGroupStyles,approvalExportStyles}=await import('./organization-groups.mjs?v=alt-20261105');
 const {installAllianceApprovalExport}=await import('./alliance-approval-dialog.mjs?v=3');
 const {renderApplicantToolkit,createAutomaticToolkitChecks}=await import('./applicant-toolkit-view.mjs?v=2');
-const LIVE=await import('./live-session.js?v=S5-1');if(!LIVE.user){location.replace(LIVE.landingPage||'./sign-in.html');return;}const BOOT=await LIVE.api('live.load',{deferContacts:true});
+const LIVE=await import('./live-session.js?v=remember-1');if(!LIVE.user){location.replace(LIVE.landingPage||'./sign-in.html');return;}const BOOT=await LIVE.api('live.load',{deferContacts:true});
 const {applicantMessage,installApplicantMessageCopy}=await import('./applicant-message.js?v=20261024');
 const stateSession=Math.random().toString(36).slice(2);
 const languageNames={en:'English',ko:'한국어',vi:'Tiếng Việt',de:'Deutsch',fr:'Français',pt:'Português',es:'Español'};

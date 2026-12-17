@@ -80,6 +80,17 @@ export function generateTemporaryPassword() {
 }
 
 export const AUTH_ORIGINS=['https://portal.join1616.com','https://nova.join1616.com','https://raidarqn-lab.github.io'];
+const portalOrigin='https://portal.join1616.com';
+const deviceKeyPattern=/^04[0-9a-f]{128}$/;
+const hexBytes=hex=>Uint8Array.from(hex.match(/../g),part=>parseInt(part,16));
+async function verifyBrowser({deviceId,deviceKey,nonce,signature}){
+ if(!deviceKeyPattern.test(deviceKey)||!/^[a-f0-9]{64}$/.test(nonce)||!/^[a-f0-9]{128}$/.test(signature))return false;
+ try{
+  const key=await crypto.subtle.importKey('raw',hexBytes(deviceKey),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  const message=new TextEncoder().encode('nova-portal-device-v1|'+deviceId+'|'+nonce);
+  return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,hexBytes(signature),message);
+ }catch{return false}
+}
 export async function passwordKey(password,salt){
  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:Uint8Array.from(salt.match(/../g),x=>parseInt(x,16)),iterations:600000},material,256);
@@ -162,6 +173,16 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     const result=await rpc(action,{staffEmail,playerKey:input.playerKey,version:input.version??null,reset:input.reset===true,...(username!==undefined?{username}:{}),salt,hash:await derive(temporaryPassword,salt)});
     return result.error?intakeReply(result):reply(200,{...result,temporaryPassword});
    }
+   if(action==='device-start'||action==='device-resume'){
+    const {deviceId,deviceKey,nonce}=input;
+    const denied=()=>reply(401,{error:'Please sign in again.'});
+    if(origin!==portalOrigin||typeof deviceId!=='string'||!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(deviceId))return denied();
+    if(action==='device-resume'&&!(await verifyBrowser(input)))return denied();
+    const result=await rpc(action,action==='device-start'?{deviceId}:{deviceId,deviceKey,nonce});
+    if(result.error==='try_later')return reply(429,{error:'Please try again later.'});
+    if(result.error||!(action==='device-start'?result.nonce:result.token))return denied();
+    return reply(200,result);
+   }
    if(action==='login'){
     const username=String(input.username||'').trim().toLowerCase(),password=input.password;
     if(!/^[a-z0-9_]{3,32}$/.test(username)||typeof password!=='string'||password.length<10||password.length>128)return reply(401,{error:'Check your username and password, or ask the owner to reset it.'});
@@ -170,7 +191,9 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     if(challenge.error==='try_later')return reply(429,{error:'Too many sign-in attempts. Try again in ten minutes.'});
     const hash=await derive(password,challenge.salt||'0'.repeat(64));
     if(!equalKey(hash,challenge.hash))return reply(401,{error:'Check your username and password, or ask the owner to reset it.'});
-    const result=await rpc('login-finish',{accountId:challenge.accountId,version:challenge.version});
+    const login={accountId:challenge.accountId,version:challenge.version};
+    if(origin===portalOrigin&&typeof input.deviceKey==='string'&&deviceKeyPattern.test(input.deviceKey))login.deviceKey=input.deviceKey;
+    const result=await rpc('login-finish',login);
     if(result.error||!result.token)return reply(401,{error:'Sign-in could not be completed. Try again.'});
     return reply(200,result);
    }

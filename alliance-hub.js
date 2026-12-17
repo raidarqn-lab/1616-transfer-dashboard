@@ -10,8 +10,8 @@ import {createWebsiteProfile} from './website-profile.js?v=leader-avatar-1';
 import './site-tutorial.js?v=zh-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=feedback-1';
-import {user,signOut} from './live-session-state.js?v=1';
-import {initialAccess,hubCall} from './hub-entry.mjs?v=1';
+import {user,signOut} from './live-session-state.js?v=remember-1';
+import {initialAccess,hubCall} from './hub-entry.mjs?v=remember-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
 const $=id=>document.getElementById(id);
@@ -67,7 +67,7 @@ deferSection('developer-access','./reviewer-access.mjs?v=1',module=>{
 deferSection('portal-updates','./hub-updates.mjs?v=7',module=>{
  updates=module.createUpdates($('hub-updates'),hubCall);
 });
-deferSection('feedback','./development-desk.mjs?v=desk-help-1',module=>{
+deferSection('feedback','./development-desk.mjs?v=remember-1',module=>{
  desk=module.createDesk(document.querySelector('[data-section="feedback"]'),hubCall);
 });
 deferSection('announcements','./member-notices.mjs?v=audience-1',module=>{

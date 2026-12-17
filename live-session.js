@@ -1,1 +1,1 @@
-export {user,api,landingPage,signOut} from './live-session-state.js?v=1';
+export {user,api,landingPage,signOut} from './live-session-state.js?v=remember-1';

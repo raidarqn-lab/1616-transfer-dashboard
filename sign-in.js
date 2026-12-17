@@ -1,6 +1,6 @@
-import { copy } from './sign-in-copy.mjs';
+import { copy } from './sign-in-copy.mjs?v=remember-1';
 import { HUB_LANGUAGE_KEY, HUB_LANGUAGES, preferredLanguage } from './hub-i18n-core.mjs?v=3';
-import { loginManual, logoutManual, getManualSession, manualUser } from './manual-session.js?v=leadership-20261025';
+import { loginManual, logoutManual, getManualSession, restoreManualSession, manualUser } from './manual-session.js?v=remember-1';
 import { firebaseConfig } from './firebase-config.js';
 import { createPortalTransport } from './supabase-transport.mjs';
 
@@ -13,8 +13,10 @@ const signedIn = byId('signed-in');
 const entry = byId('entry');
 const status = byId('status');
 const password = byId('password');
+const remember = byId('remember');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let googleAuth, sdk, currentUser;
+let tabOnly = false;
 let googleError = '';
 
 // Only return to known workspaces on this origin.
@@ -58,6 +60,7 @@ function renderTheme() {
 function renderIdentity() {
   const name = currentUser?.displayName || currentUser?.email;
   byId('identity').textContent = name ? t('identity', '\u2068' + name + '\u2069') : '';
+  if (currentUser && tabOnly) byId('identity').append(document.createElement('br'),t('tabOnly'));
 }
 function localize(next) {
   language = next;
@@ -162,8 +165,10 @@ manualForm.onsubmit = async event => {
   submit.disabled = googleButton.disabled = true;
   report('signing');
   try {
-    const session = await loginManual(manualForm.elements.username.value.trim().toLowerCase(), password.value);
+    const requested = remember.checked;
+    const session = await loginManual(manualForm.elements.username.value.trim().toLowerCase(), password.value, requested);
     manualForm.reset();
+    tabOnly = requested && !session.deviceId;
     showManualSession(session, true);
   } catch (error) {
     const reason = error.message;
@@ -197,6 +202,7 @@ byId('check-sheet').onclick = async event => {
 
 signOutButton.onclick = async () => {
   signOutButton.disabled = true;
+  remember.checked = tabOnly = false;
   try {
     await logoutManual();
     if (googleAuth?.currentUser) await sdk.signOut(googleAuth);
@@ -217,12 +223,14 @@ function explain(error) {
   }
 }
 
-// Refresh tab-scoped session state when returning via the browser’s back/forward cache.
+// Check for a sign-out in another workspace when navigating back.
 window.addEventListener('pageshow', event => {
   if (event.persisted) location.reload();
 });
 
-const session = getManualSession();
+submit.disabled = true;
+const session = await restoreManualSession();
+submit.disabled = false;
 if (session) showManualSession(session, false);
 
 // A slow or unavailable Google SDK must not block password sign-in.
@@ -239,7 +247,6 @@ try {
   sdk = authModule;
   googleAuth = sdk.getAuth(app.initializeApp(firebaseConfig));
   sdk.useDeviceLanguage(googleAuth);
-  await sdk.setPersistence(googleAuth, sdk.browserSessionPersistence);
   const provider = new sdk.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
   sdk.onAuthStateChanged(googleAuth, user => {
@@ -253,6 +260,7 @@ try {
     googleAuth.languageCode = language;
     report('finish');
     try {
+      await sdk.setPersistence(googleAuth, remember.checked ? sdk.browserLocalPersistence : sdk.browserSessionPersistence);
       await sdk.signInWithPopup(googleAuth, provider);
     } catch (error) {
       report(explain(error), true);

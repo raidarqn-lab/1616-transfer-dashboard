@@ -1,7 +1,7 @@
 import {sectionNames,sectionChoices} from './desk-categories.mjs?v=1';
 import {relationships,translationBox} from './desk-reports.mjs?v=1';
 import {priorities,tabs,drawPlan,drawList,issueCard,assignments,discussion} from './desk-planning.mjs?v=3';
-import {user} from './live-session-state.js?v=1';
+import {user} from './live-session-state.js?v=remember-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 const areas={transfer:'Transfer Application',passport:'Player Passport',hub:'Alliance Hub',frontier:'Frontier Desk',art:'Season 5 Artwork',other:'Other'};
 const reportSites={

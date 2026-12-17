@@ -7,7 +7,7 @@
   <script src="./hub-theme.js"></script>
   <link rel="stylesheet" href="./hub-theme.css">
   <link rel="stylesheet" href="./project-credit.css">
-  <link rel="stylesheet" href="./sign-in.css?v=brands-2">
+  <link rel="stylesheet" href="./sign-in.css?v=remember-1">
 </head>
 <body>
   <header>
@@ -55,6 +55,10 @@
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>
             </button>
           </div>
+          <label class="remember" for="remember">
+            <input type="checkbox" id="remember" aria-describedby="remember-hint">
+            <span><span data-copy="remember">Keep me signed in</span><small id="remember-hint" data-copy="trusted">Use only on a personal device.</small></span>
+          </label>
           <button class="action" type="submit"><span data-copy="signIn">Sign in</span> <span class="arrow" aria-hidden="true">→</span></button>
         </form>
         <div class="divider" data-copy="or">or</div>
@@ -117,6 +121,6 @@
   </main>
 
   <small class="project-credit" lang="en" dir="ltr" translate="no">A project led and developed by RaidARQN and SunnyHarry</small>
-  <script type="module" src="./sign-in.js?v=brands-2"></script>
+  <script type="module" src="./sign-in.js?v=remember-1"></script>
 </body>
 </html>
