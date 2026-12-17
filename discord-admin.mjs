@@ -71,11 +71,11 @@ export async function mountDiscord(host,call,accessEditors){
  };
  const heldBy=(a,p)=>p&&linked.get(p.key)?.id!==a.id&&linked.get(p.key);
  const isDemo=host.hasAttribute('data-preview');
- function memberAvatar(a){
+ function memberAvatar(a,discordOnly=false){
   const face=avatar(a);
-  const path=a.quit_game&&a.discord_avatar;
+  const path=(discordOnly||a.quit_game)&&a.discord_avatar;
   const discord=typeof path==='string'&&(/^(?:guilds\/1459979477693239328\/users\/\d{17,20}\/avatars|avatars\/\d{17,20})\/(?:a_)?[0-9a-f]{32}\.png$/.test(path)&&path.split('/').includes(a.id)||/^embed\/avatars\/[0-5]\.png$/.test(path));
-  const source=discord?'https://cdn.discordapp.com/'+path+'?size=128':rosterPhotoUrl(a.state==='approved'?data.linkedPhotos?.[a.player_key]:passportFor(a)?.photo);
+  const source=discord?'https://cdn.discordapp.com/'+path+'?size=128':discordOnly?null:rosterPhotoUrl(a.state==='approved'?data.linkedPhotos?.[a.player_key]:passportFor(a)?.photo);
   if(source){
    const photo=playerImage(source);
    photo.addEventListener('load',()=>{delete face.dataset.color;face.replaceChildren(photo)},{once:true});
@@ -237,11 +237,46 @@ export async function mountDiscord(host,call,accessEditors){
   if(view==='roles')return inventory(content);
   directory(content);
  }
- function discordProfile(a,label){
+ function nativeDiscordProfile(a,label){
   if(isDemo||!/^\d{17,20}$/.test(a.id))return raw(label,'strong');
-  const link=ui('a','fa-profile-link',raw(label,'strong'),icon('arrow',14));
+  const link=ui('a','fa-profile-link',label?raw(label,'strong'):ui('strong','','Open in Discord'),icon('arrow',14));
   link.href='https://discord.com/users/'+a.id;link.target='_blank';link.rel='noopener noreferrer';
   link.title='Open Discord profile';return link;
+ }
+ function discordProfile(a,label){
+  if(isDemo||!/^\d{17,20}$/.test(a.id))return raw(label,'strong');
+  const b=action('',()=>openDiscordDrawer(a),null,'fa-profile-link');
+  b.title='Open Discord profile';b.setAttribute('aria-haspopup','dialog');
+  b.append(raw(label,'strong'),icon('next',14));return b;
+ }
+ function copyDiscordId(a){
+  const copy=action('Copy Discord ID',async()=>{
+   try{await navigator.clipboard.writeText(a.id);toast('Discord ID copied.')}catch{toast('Discord ID · '+a.id)}
+  },'copy','fa-icon fa-quiet');
+  copy.title='Copy Discord ID · '+a.id;return copy;
+ }
+ function openDiscordDrawer(a){
+  const {d,body,foot}=modalBox('Discord profile');
+  d.classList.add('fa-discord-drawer');
+  const hero=div('fa-banner',memberAvatar(a,true),div('fa-profile',raw(a.display,'h3'),raw('@'+a.username)));
+  const fields=ui('dl','fa-discord-facts');
+  function fact(label,value,extra){
+   fields.append(div('',ui('dt','',label),ui('dd','',value?raw(value,'strong'):ui('strong','','None'),extra)));
+  }
+  fact('Display name',a.global_name);
+  fact('Server nickname',a.nickname);
+  if(a.joined_at&&Number.isFinite(Date.parse(a.joined_at))){
+   fact('Joined Nova Family',new Date(a.joined_at).toLocaleDateString(document.documentElement.lang||undefined,{dateStyle:'long'}));
+  }
+  fact('Discord ID',a.id,copyDiscordId(a));
+  body.append(hero,fields,div('fa-discord-section',
+   div('fa-section-title',icon('shield'),title('Current roles')),
+   a.roles.length?div('fa-flow',...a.roles.map(r=>chip(r,'neutral'))):hint('None')));
+  const players=[playerFor(a),...a.alts||[]].filter(p=>p?.name);
+  if(players.length)body.append(div('fa-discord-section',div('fa-section-title',icon('users'),title('Linked players')),
+   ...players.map(p=>div('fa-between',hubProfile(p),hint(joinText(p.alliance,p.server))))));
+  foot.append(nativeDiscordProfile(a));
+  d.showModal();
  }
  async function openProfile(member){
   try{
@@ -265,7 +300,7 @@ export async function mountDiscord(host,call,accessEditors){
    const match=searchFor(input.value);
    for(const b of data.bans){
     if(!match([b.id,b.username,'@'+b.username,b.display,...b.players.flatMap(p=>[p.name,p.key])]))continue;
-    const row=div('fa-ban-row',banMarker(),div('',discordProfile(b,b.display),raw('@'+b.username+' · '+b.id,'small')));
+    const row=div('fa-ban-row',banMarker(),div('',nativeDiscordProfile(b,b.display),raw('@'+b.username+' · '+b.id,'small')));
     for(const p of b.players)if(p.name)row.append(div('',hint('Hub player'),hubProfile(p)));
     list.append(row);
    }
@@ -281,7 +316,7 @@ export async function mountDiscord(host,call,accessEditors){
    d.close();request({command:'ban',id:a.id,revision:a.revision,value:{config:data.revision,change:{id:a.id,username:a.username,confirmed:true}}});
   },'shield','fa-danger');
   confirm.disabled=true;input.oninput=()=>confirm.disabled=input.value!==a.username;
-  body.append(div('fa-summary',discordProfile(a,a.global_name||a.username),raw('@'+a.username+' · '+a.id,'small')),
+  body.append(div('fa-summary',nativeDiscordProfile(a,a.global_name||a.username),raw('@'+a.username+' · '+a.id,'small')),
    hint('This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.'),
    ...[playerFor(a),...a.alts||[]].filter(p=>p?.name).map(p=>div('fa-tools',banMarker(),raw(p.name,'strong'))),
    ui('label','fa-ban-check','Type the Discord username to confirm',raw(a.username,'strong'),input));
@@ -405,10 +440,7 @@ export async function mountDiscord(host,call,accessEditors){
  }
  function review(root,a){
   const current=playerFor(a),media=div('fa-banner');
-  const copy=action('Copy Discord ID',async()=>{
-   try{await navigator.clipboard.writeText(a.id);toast('Discord ID copied.')}catch{toast('Discord ID · '+a.id)}
-  },'copy','fa-icon fa-quiet');
-  copy.title='Copy Discord ID · '+a.id;
+  const copy=copyDiscordId(a);
   const findPlayer=action(a.player_key?'Edit links':'Link Hub player',()=>{
    if(a.player_key&&linkedPlayers.isConnected){
     lookup.querySelector('.fa-contact-results:not([hidden]) .fa-icon')?.click();
@@ -420,7 +452,7 @@ export async function mountDiscord(host,call,accessEditors){
   },'link','fa-find-player');
   const memberActions=div('fa-member-actions',a.quit_game&&!a.player_key?null:findPlayer);
   if(a.reachable||!a.protected)memberActions.append(action('Manage roles',()=>a.reachable?serverRoles(a):roleEditor(a),'shield','fa-manage'));
-  media.append(memberAvatar(a),div('fa-profile',tools(raw(a.display,'h3'),statusChip(visibleState(a))),tools(raw('@'+a.username),copy)),memberActions);
+  media.append(memberAvatar(a),div('fa-profile',tools(ui('h3','',discordProfile(a,a.display)),statusChip(visibleState(a))),tools(raw('@'+a.username),copy)),memberActions);
   root.append(media);
   const details=div('fa-body');root.append(details);
   const submitted=div('fa-submitted',div('fa-section-title',icon('discord',19),title('Discord request')));

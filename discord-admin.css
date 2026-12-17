@@ -389,3 +389,43 @@ html[data-hub-theme] body.hub-page :is(#admin-category-discord,dialog.family-adm
 .family-admin .fa-choices button.fa-blocked:disabled{opacity:1;background:var(--portal-danger-surface);border-color:var(--portal-danger);flex-wrap:wrap}
 .family-admin .fa-ban-check{display:grid;gap:6px}
 .family-admin .fa-ban-check input{min-width:0;display:block;text-align:start;width:100%}
+
+/* The member drawer uses the server identity. The directory keeps its Hub photos. */
+.family-admin .fa-banner button.fa-profile-link,
+.family-admin .fa-banner button.fa-profile-link:hover:not(:disabled){
+ color:inherit;background:transparent;text-decoration:none;font:inherit!important;letter-spacing:inherit!important
+}
+.family-admin .fa-banner button.fa-profile-link:hover:not(:disabled){color:var(--portal-sun)}
+.family-admin .fa-banner .fa-profile-link strong{font:inherit}
+.family-admin .fa-banner .fa-profile-link svg{color:inherit}
+.family-admin .fa-banner .fa-profile-link:focus-visible{outline-color:var(--portal-stars)}
+dialog.family-admin.fa-popup.fa-discord-drawer{
+ inset:0 0 0 auto;margin:0;width:min(470px,100vw);box-sizing:border-box;max-width:100vw;
+ height:100dvh;max-height:100dvh;border-radius:18px 0 0 18px;overflow:hidden
+}
+dialog.family-admin.fa-popup.fa-discord-drawer[open]{display:flex;flex-direction:column}
+.fa-discord-drawer .fa-modal-body{
+ flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;
+ grid-template-columns:minmax(0,1fr);gap:20px
+}
+.family-admin.fa-discord-drawer .fa-banner{border-radius:13px;padding:20px;flex-wrap:nowrap}
+.family-admin.fa-discord-drawer .fa-profile{display:grid;gap:3px}
+.family-admin.fa-discord-drawer .fa-banner .fa-avatar{--size:64px}
+.fa-discord-drawer .fa-discord-facts{margin:0;display:grid;gap:14px}
+.fa-discord-drawer .fa-discord-facts dt{color:var(--dim);font-size:13px}
+.fa-discord-drawer .fa-discord-facts dd{margin:2px 0 0;display:flex;align-items:center;gap:6px}
+.fa-discord-drawer .fa-discord-facts .fa-icon{min-height:28px;width:28px;flex:none}
+.fa-discord-drawer .fa-discord-section{display:grid;gap:6px;padding-top:14px;border-top:1px solid var(--line)}
+.fa-discord-drawer .fa-discord-section .fa-between{flex-wrap:wrap;gap:2px 10px}
+.fa-discord-drawer .fa-discord-section .fa-chip{white-space:normal}
+.fa-discord-drawer .fa-actions a.fa-profile-link{
+ padding:12px 16px;justify-content:center;border-radius:10px;width:100%;
+ color:var(--paper);background:var(--brand);text-decoration:none
+}
+.fa-discord-drawer .fa-actions a.fa-profile-link:hover{text-decoration:underline}
+.fa-discord-drawer .fa-actions a.fa-profile-link svg{color:inherit}
+@media(max-width:470px){dialog.family-admin.fa-popup.fa-discord-drawer{border-radius:0}}
+@media(prefers-reduced-motion:no-preference){
+ dialog.family-admin.fa-popup.fa-discord-drawer[open]{animation:faDiscordSlide .25s cubic-bezier(.16,1,.3,1)}
+ @keyframes faDiscordSlide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+}

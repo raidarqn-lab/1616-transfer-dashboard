@@ -5991,5 +5991,10 @@
   "Ban list unavailable. Showing the last verified list.": "无法获取封禁名单。当前显示上次确认的名单。",
   "No matching accounts": "没有匹配的账号",
   "Type the Discord username to confirm": "输入 Discord 用户名以确认",
-  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "此账号将被移出 Nova Family，封禁期间无法重新加入。已有消息将保留。"
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "此账号将被移出 Nova Family，封禁期间无法重新加入。已有消息将保留。",
+  "Open in Discord": "在 Discord 中打开",
+  "Display name": "显示名称",
+  "Server nickname": "服务器昵称",
+  "Joined Nova Family": "加入 Nova Family 的日期",
+  "Current roles": "当前身份组"
 }

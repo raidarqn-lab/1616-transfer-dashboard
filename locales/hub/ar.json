@@ -6000,5 +6000,10 @@
   "Ban list unavailable. Showing the last verified list.": "قائمة الحظر غير متاحة. يتم عرض آخر قائمة تم التحقق منها.",
   "No matching accounts": "لا توجد حسابات مطابقة",
   "Type the Discord username to confirm": "أدخل اسم مستخدم Discord للتأكيد",
-  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "سيُزال هذا الحساب من Nova Family ولن يتمكن من العودة ما دام محظورًا. ستبقى الرسائل الحالية."
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "سيُزال هذا الحساب من Nova Family ولن يتمكن من العودة ما دام محظورًا. ستبقى الرسائل الحالية.",
+  "Open in Discord": "فتح في Discord",
+  "Display name": "اسم العرض",
+  "Server nickname": "الاسم المستعار في الخادم",
+  "Joined Nova Family": "تاريخ الانضمام إلى Nova Family",
+  "Current roles": "الأدوار الحالية"
 }

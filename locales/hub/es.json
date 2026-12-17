@@ -6000,5 +6000,10 @@
   "Ban list unavailable. Showing the last verified list.": "Lista de bloqueos no disponible. Se muestra la última lista verificada.",
   "No matching accounts": "No hay cuentas que coincidan",
   "Type the Discord username to confirm": "Escribe el nombre de usuario de Discord para confirmar",
-  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "La cuenta saldrá de Nova Family y no podrá volver mientras esté bloqueada. Los mensajes existentes se conservarán."
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "La cuenta saldrá de Nova Family y no podrá volver mientras esté bloqueada. Los mensajes existentes se conservarán.",
+  "Open in Discord": "Abrir en Discord",
+  "Display name": "Nombre visible",
+  "Server nickname": "Apodo del servidor",
+  "Joined Nova Family": "Se unió a Nova Family",
+  "Current roles": "Roles actuales"
 }

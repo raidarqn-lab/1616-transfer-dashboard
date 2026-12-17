@@ -6000,5 +6000,10 @@
   "Ban list unavailable. Showing the last verified list.": "차단 목록을 불러올 수 없어 마지막으로 확인한 목록을 표시합니다.",
   "No matching accounts": "일치하는 계정 없음",
   "Type the Discord username to confirm": "확인하려면 Discord 사용자명을 입력하세요",
-  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "이 계정은 Nova Family에서 내보내지며 차단이 해제될 때까지 다시 참여할 수 없습니다. 기존 메시지는 유지됩니다."
+  "This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.": "이 계정은 Nova Family에서 내보내지며 차단이 해제될 때까지 다시 참여할 수 없습니다. 기존 메시지는 유지됩니다.",
+  "Open in Discord": "Discord에서 열기",
+  "Display name": "표시 이름",
+  "Server nickname": "서버 별명",
+  "Joined Nova Family": "Nova Family 가입일",
+  "Current roles": "현재 역할"
 }
