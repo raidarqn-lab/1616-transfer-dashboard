@@ -5948,5 +5948,7 @@
   "R4 and R5 access follows each owner-approved player.": "تتبع صلاحيات R4 وR5 كل لاعب وافق عليه المالك.",
   "This clears the primary and all alt links.": "سيتم حذف روابط الحساب الرئيسي وكل الحسابات البديلة.",
   "No matching Hub login. Check Logins & passwords.": "لا يوجد حساب مطابق. راجع تسجيل الدخول وكلمات المرور.",
-  "Could not load Hub access. Try again.": "تعذر تحميل صلاحيات المركز. حاول مجددًا."
+  "Could not load Hub access. Try again.": "تعذر تحميل صلاحيات المركز. حاول مجددًا.",
+  "Link Hub player": "ربط لاعب من المركز",
+  "Edit links": "تعديل الروابط"
 }

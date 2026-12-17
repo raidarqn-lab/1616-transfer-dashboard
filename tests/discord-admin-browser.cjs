@@ -139,7 +139,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert.deepEqual(await panel.locator('.fa-preview .green').allTextContents(),['Member','Nova Sapphire','R4s','R4 Sapphire']);
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  const filter=name=>panel.locator('.fa-queues button').filter({hasText:name}).click();
- await filter('Protected');
+ await filter('Leadership');
  assert.equal(await panel.getByRole('button',{name:'Manage roles',exact:true}).count(),0);
  const chooser=page.locator('dialog[open]');
  await search.fill('MoonStar');
@@ -192,7 +192,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  data.linkedPhotos.b='data:image/png;base64,AAAA';
  await panel.getByRole('button',{name:'Scan Discord'}).click();
  await panel.locator('.fa-person .fa-avatar img').waitFor({state:'detached'});
- await filter('Protected');
+ await filter('Leadership');
  await panel.getByRole('button',{name:'Manage roles',exact:true}).click();
  await chooser.getByText('At or above the bot').waitFor();
  await chooser.getByRole('button',{name:'Add Moderator'}).click();
@@ -265,6 +265,28 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  await page.locator('#hub-language').selectOption('en');
  await page.locator('html[lang=en]').waitFor();
+ // A Discord R4 can be matched even when their in-game name is unrelated.
+ Object.assign(protectedUser,{username:'example_officer',state:'unmatched',player_key:null,protected:true,nickname_only:true,
+  roles:['R4s','R4 BaDa','Member','BaDa'],alliance:null,ign:null});
+ data.players.push({...game,key:'d',name:'Ocean View',uid:'222000',alliance:'BaDa',rank:null});
+ const initialApprovals=calls.filter(c=>c.command==='approve').length;
+ await page.goto('https://hub.test/alliance-hub.html?adminTab=discord&discordMember=example_officer#admin');
+ await results.getByText('Ocean View').waitFor();
+ assert.equal(await panel.locator('[data-reviewing]').getAttribute('data-reviewing'),protectedUser.id);
+ assert.equal(await panel.getByText('Protected',{exact:true}).count(),0);
+ await search.press('Escape');
+ await panel.getByRole('button',{name:'Link Hub player',exact:true}).click();
+ await results.getByText('Ocean View').waitFor();
+ assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
+ await panel.locator('.fa-pane').screenshot({path:'/private/tmp/discord-owner-link-'+width+'.png'});
+ await results.getByText('Ocean View').click();
+ await panel.getByRole('button',{name:'Approve & link'}).click();
+ await chooser.getByText('Ocean View',{exact:true}).waitFor();
+ assert.equal(await chooser.locator('.fa-changes .red').count(),0);
+ await chooser.getByText('Cancel').click();
+ assert.equal(calls.filter(c=>c.command==='approve').length,initialApprovals);
+ Object.assign(protectedUser,{state:'approved',player_key:away.key});
  await page.goto('https://hub.test/alliance-hub.html?contacts#home');
  await page.locator('dialog[open]').getByRole('button',{name:'Search all Hub contacts'}).click();
  await panel.locator('.fa-contact-search input:focus').waitFor();

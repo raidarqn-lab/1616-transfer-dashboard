@@ -4,7 +4,7 @@ const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text
 function value(text){const el=make('strong',text);el.dir='auto';el.translate=false;el.className='fa-literal';return el}
 function style(){
  if(document.querySelector('link[href*="discord-admin.css"]'))return;
- const link=make('link');link.href='./discord-admin.css?v=alts-1';link.rel='stylesheet';document.head.append(link);
+ const link=make('link');link.href='./discord-admin.css?v=owner-links-1';link.rel='stylesheet';document.head.append(link);
 }
 export function watchDiscord(call,interval=60000,openContacts){
  const request=(command,extra={})=>call({action:'player-search',operation:'avr-policy',report:'discord-review',command,...extra});

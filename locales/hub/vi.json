@@ -5948,5 +5948,7 @@
   "R4 and R5 access follows each owner-approved player.": "Quyền R4 và R5 theo từng người chơi được chủ sở hữu duyệt.",
   "This clears the primary and all alt links.": "Thao tác này xóa mọi liên kết chính và phụ.",
   "No matching Hub login. Check Logins & passwords.": "Không có tài khoản phù hợp. Xem Đăng nhập và mật khẩu.",
-  "Could not load Hub access. Try again.": "Không tải được quyền truy cập Hub. Hãy thử lại."
+  "Could not load Hub access. Try again.": "Không tải được quyền truy cập Hub. Hãy thử lại.",
+  "Link Hub player": "Liên kết người chơi Hub",
+  "Edit links": "Sửa liên kết"
 }
