@@ -34,6 +34,7 @@ await db.exec(await readFile(new URL('../backend/discord-r4-nicknames.sql',impor
 await db.exec(await readFile(new URL('../backend/discord-owner-roles.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../backend/discord-all-contacts.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../backend/discord-link-sync.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../backend/discord-linked-photos.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
@@ -44,6 +45,8 @@ const scan=members=>service('scan',{members,started:new Date(),catalog:[{name:'M
 assert.equal(await run("select has_function_privilege('anon','public.nova_family_service(text,jsonb)','execute') r"),false);
 assert.equal((await hub('officer')).allowed,false);
 assert.equal((await hub('owner')).settings.sync,false);
+await db.exec(`update transfer_private.portal_records set payload=payload||'{"avatarUrl":"https://lastwar-cdn.akamaized.net/current.png"}'::jsonb where key='a'`);
+assert.deepEqual((await hub('owner')).linkedPhotos,{});
 assert.equal((await service('submit',submit)).ok,true);
 const initial=await scan([m]);
 assert(!initial.accounts[0].newcomer);
@@ -52,11 +55,13 @@ assert.equal((await popup('other','check')).pending.length,0);
 assert.equal((await popup('officer','check')).pending.length,1);
 const ready=await popup('officer','review',{id});
 assert.equal(ready.players.length,2);
+assert.equal(ready.linkedPhotos,undefined);
 const review={id,revision:ready.account.revision,value:{config:1,player:'a',version:'2',saveLanguage:true,rename:true}};
 assert.equal((await popup('other','approve',review)).conflict,true);
 assert.equal((await popup('officer','approve',{...review,value:{...review.value,player:'w',version:'3'}})).allowed,false);
 assert.equal((await popup('officer','approve',{...review,value:{...review.value,overrides:{R4s:'grant'}}})).conflict,true);
 assert.equal((await popup('officer','approve',review)).ok,true);
+assert.deepEqual((await hub('owner')).linkedPhotos,{a:'https://lastwar-cdn.akamaized.net/current.png'});
 assert.equal((await popup('owner','approve',review)).conflict,true);
 assert.equal((await service('submit',{...submit,interaction:'130000000000000003'})).locked,true);
 const p=await run("select payload r from transfer_private.portal_records where key='a'");
@@ -161,7 +166,7 @@ assert.equal((await service('authorize',{job:one})).ok,true);
 assert.equal((await service('authorize',{job:one})).ok,false);
 await service('finish',{job:one,outcome:'done'});
 await db.exec(`insert into transfer_private.portal_records values
- ('away','players','{"name":"New Ocean","previousGameNames":["Old Tide"],"sourceUid":"789","server":"1620","alliance":"WaE"}',9),
+ ('away','players','{"name":"New Ocean","previousGameNames":["Old Tide"],"sourceUid":"789","server":"1620","alliance":"WaE","avatarUrl":"https://lastwar-cdn.akamaized.net/away.png"}',9),
  ('deleted','players','{"name":"Old Tide","deleted":true}',10),
  ('merged','players','{"name":"Old Tide","mergedInto":"away"}',10)`);
 const find={value:{query:'old tide',page:0}};
@@ -180,6 +185,8 @@ await db.exec('update nova_evidence_private.family_jobs set expires=now()');
 const external={id,revision:target.revision,value:{player:'away',version:'9',config:2,rename:true,contactOnly:true,saveLanguage:false}};
 const saved=await hub('owner','approve',external);
 assert.equal(saved.linkedContacts[0].key,'away');
+assert.equal(saved.linkedPhotos.away,'https://lastwar-cdn.akamaized.net/away.png');
+assert.equal(saved.linkedPhotos.a,undefined);
 assert.equal(await run('select ticket is not null r from nova_evidence_private.family_config'),true);
 assert.equal((await hub('owner','link_status',external)).outcome,'waiting');
 assert.equal((await hub('second','link_status',external)).allowed,false);

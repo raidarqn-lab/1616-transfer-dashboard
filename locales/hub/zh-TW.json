@@ -5915,5 +5915,11 @@
   "Approving this link will update the server nickname automatically.": "核准連結後將自動更新伺服器暱稱。",
   "Player linked. Discord nickname verified.": "玩家已連結，Discord 暱稱已確認。",
   "No alliance access will be granted.": "不會授予聯盟存取權。",
-  "Name, former name, ID, server or alliance": "名稱、曾用名、ID、伺服器或聯盟"
+  "Name, former name, ID, server or alliance": "名稱、曾用名、ID、伺服器或聯盟",
+  "Search all Hub contacts": "搜尋中心的所有聯絡人",
+  "Includes former members and transfers.": "包含前成員和已轉服的玩家。",
+  "Suggestions": "建議",
+  "No player selected.": "尚未選擇玩家。",
+  "Contact only": "僅聯絡人",
+  "Contact search unavailable. Try again.": "暫時無法搜尋聯絡人，請重試。"
 }

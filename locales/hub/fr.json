@@ -5924,5 +5924,11 @@
   "Approving this link will update the server nickname automatically.": "La validation du lien mettra à jour le surnom du serveur automatiquement.",
   "Player linked. Discord nickname verified.": "Joueur associé. Surnom Discord vérifié.",
   "No alliance access will be granted.": "Aucun accès à l’alliance ne sera accordé.",
-  "Name, former name, ID, server or alliance": "Nom, ancien nom, ID, serveur ou alliance"
+  "Name, former name, ID, server or alliance": "Nom, ancien nom, ID, serveur ou alliance",
+  "Search all Hub contacts": "Rechercher dans tous les contacts du Hub",
+  "Includes former members and transfers.": "Inclut les anciens membres et les joueurs transférés.",
+  "Suggestions": "Suggestions",
+  "No player selected.": "Aucun joueur sélectionné.",
+  "Contact only": "Contact uniquement",
+  "Contact search unavailable. Try again.": "Recherche de contacts indisponible. Réessayez."
 }

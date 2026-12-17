@@ -5924,5 +5924,11 @@
   "Approving this link will update the server nickname automatically.": "Duyệt liên kết sẽ tự động cập nhật biệt danh trên máy chủ.",
   "Player linked. Discord nickname verified.": "Đã liên kết và xác minh biệt danh Discord.",
   "No alliance access will be granted.": "Không cấp quyền truy cập liên minh.",
-  "Name, former name, ID, server or alliance": "Tên, tên cũ, ID, máy chủ hoặc liên minh"
+  "Name, former name, ID, server or alliance": "Tên, tên cũ, ID, máy chủ hoặc liên minh",
+  "Search all Hub contacts": "Tìm trong tất cả liên hệ trên Hub",
+  "Includes former members and transfers.": "Bao gồm thành viên cũ và người chơi đã chuyển đi.",
+  "Suggestions": "Gợi ý",
+  "No player selected.": "Chưa chọn người chơi.",
+  "Contact only": "Chỉ là liên hệ",
+  "Contact search unavailable. Try again.": "Chưa thể tìm liên hệ. Vui lòng thử lại."
 }

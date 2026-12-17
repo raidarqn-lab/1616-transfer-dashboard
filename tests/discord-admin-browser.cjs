@@ -57,10 +57,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const player={key:'a',version:'2',name:'R a í n ★',server:'1616',alliance:'NvSP',rank:'R4',uid:'112233',lang:'en'};
  const account={id:'123456789012345678',username:'sample',display:'Rain',ign:player.name,alliance:'NvSP',server:'1616',lang:'vi',state:'pending',revision:1,roles:['Guest'],overrides:{},manual:{},rename:true};
  const game={...player,key:'b',name:'Moon Star',rank:'R3',uid:'445566'};
+ const away={key:'other',uid:'812345',name:'Wayfarer',server:'1620',alliance:'Old',contactOnly:true,version:'5'};
+ const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
  const linked={...account,id:'123456789012345679',username:'old',display:'Star',nickname:'Star',global_name:'Moon',state:'approved',ign:null,player_key:'b',manual:{Member:'grant'},roles:['dig']};
  const protectedUser={...linked,id:'123456789012345680',username:'staff',display:'Zed',player_key:null,state:'unmatched',protected:true,manual:{}};
  const data={allowed:true,players:[player,game],settings:{sync:false,nicknames:true},accounts:[account,linked,protectedUser],account,revision:1,events:[],
-  catalog:['Tank Squad','Member','Nova Sapphire','Guest','dig'].map(name=>({managed:name!=='dig',name,count:2}))};
+  linkedPhotos:{b:photo},catalog:['Tank Squad','Member','Nova Sapphire','Guest','dig'].map(name=>({managed:name!=='dig',name,count:2}))};
  await page.addInitScript(()=>{
   sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'master'}}));
   localStorage.setItem('nova-portal-language','en');
@@ -80,10 +82,19 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   if(body.report?.startsWith('discord-')){
    calls.push(body);
    if(body.command==='check')return json({allowed:true,pending:[account]});
-   if(body.command==='contacts')return json({allowed:true,contacts:[{key:'other',uid:'812345',name:'Wayfarer',server:'1620',alliance:'Old',contactOnly:true,version:'5'}]});
+   if(body.command==='contacts'){
+    const {query,page}=body.value;
+    if(query==='error')return json({allowed:false});
+    if(!query)return json({allowed:true,contacts:page?[away]:[player],more:!page});
+    return json({allowed:true,contacts:['Wayfarer','812345'].includes(query)?[away]:[]});
+   }
    if(body.command==='set_role')return json({queued:'example'});
    if(body.command==='link_status')return json({outcome:'verified'});
-   if(body.command==='approve'&&body.report==='discord-admin')return json(data);
+   if(body.command==='approve'&&body.report==='discord-admin'){
+    Object.assign(protectedUser,{player_key:away.key,state:'approved',rename:true});
+    data.linkedContacts=[away];data.linkedPhotos.other=photo;
+    return json(data);
+   }
    if(body.command==='approve')return json({ok:true});
    if(body.command==='rename'){
     linked.display=linked.nickname=game.name;
@@ -108,19 +119,32 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.locator('dialog[open]').getByText('Save changes',{exact:true}).click();
  await page.getByText(/Role preferences saved/).waitFor();
  assert.equal(calls.at(-1).value.manual['Tank Squad'],'grant');
- await panel.getByText('Search All Players',{exact:true}).click();
- await page.locator('dialog[open] .fa-match').first().click();
+ const search=panel.getByRole('searchbox',{name:'Search all Hub contacts'});
+ const results=panel.locator('.fa-contact-results');
+ assert(await search.isVisible());
+ assert.equal(await panel.locator('.fa-banner img').count(),0);
+ await panel.getByText('Browse all contacts',{exact:true}).click();
+ await results.getByRole('button',{name:'Next'}).click();
+ await results.getByText('Wayfarer').waitFor();
+ assert(await panel.getByText('Approve & link').isHidden());
+ await results.getByRole('button',{name:'Previous'}).click();
+ await results.locator('.fa-match').first().click();
  assert.deepEqual(await panel.locator('.fa-preview .green').allTextContents(),['Member','Nova Sapphire','R4s','R4 Sapphire']);
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  const filter=name=>panel.locator('.fa-queues button').filter({hasText:name}).click();
  await filter('Protected');
  assert.equal(await panel.getByRole('button',{name:'Manage roles',exact:true}).count(),0);
- await panel.getByText('Search All Players').click();
  const chooser=page.locator('dialog[open]');
- await chooser.locator('input').fill('MoonStar');
- assert(await chooser.locator('.fa-match').isDisabled());
- await chooser.getByText('Cancel').click();
+ await search.fill('MoonStar');
+ await results.locator('.fa-match').waitFor();
+ assert(await results.locator('.fa-match').isDisabled());
+ await search.press('Escape');
  await filter('Linked');
+ const portrait=panel.locator('.fa-banner .fa-avatar:not([data-color]) img');
+ await portrait.waitFor();
+ assert.equal(await portrait.getAttribute('src'),photo);
+ assert.equal(await panel.locator('.fa-person .fa-avatar img').count(),1);
+ assert(await search.isVisible());
  await panel.getByRole('button',{name:'Manage roles',exact:true}).click();
  await chooser.getByText('Reset overrides').click();
  await chooser.getByText('Save role changes').click();
@@ -156,8 +180,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  Object.assign(protectedUser,{reachable:true,nickname_only:true,role_ids:[],roles:['R4s'],state:'unmatched',rename:false});
  data.catalog.push({id:'135000000000000000',name:'Moderator',permissions:'4',privileged:true,ownerAssignable:true});
  data.catalog.push({id:'135000000000000001',name:'Leader',aboveBot:true,ownerAssignable:false});
- data.linkedContacts=[];data.settings.nicknames=true;
+ data.settings.nicknames=true;
+ data.linkedPhotos.b='data:image/png;base64,AAAA';
  await panel.getByRole('button',{name:'Scan Discord'}).click();
+ await panel.locator('.fa-person .fa-avatar img').waitFor({state:'detached'});
  await filter('Protected');
  await panel.getByRole('button',{name:'Manage roles',exact:true}).click();
  await chooser.getByText('At or above the bot').waitFor();
@@ -170,15 +196,20 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const direct=calls.find(c=>c.command==='set_role');
  assert.equal(direct.id,protectedUser.id);assert.equal(direct.value.change.name,'Moderator');
  assert.equal(direct.value.change.grant,true);
- await panel.getByText('Search All Players').click();
- await chooser.locator('input').fill('Wayfarer');
- await chooser.getByText('Wayfarer',{exact:true}).click();
+ await search.fill('error');
+ await results.getByRole('button',{name:'Retry'}).waitFor();
+ await search.fill('812345');
+ await results.getByText('Wayfarer',{exact:true}).waitFor();
+ assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ await results.getByText('Wayfarer',{exact:true}).click();
  await panel.getByText('Approve & link').click();
  await chooser.getByText('No alliance access will be granted.').waitFor();
  await chooser.getByText(/update the server nickname automatically/).waitFor();
  await chooser.locator('input').check();
  await chooser.getByRole('button',{name:'Approve link'}).click();
  await page.getByText('Player linked. Discord nickname verified.').waitFor();
+ await portrait.waitFor();
+ assert.equal(await portrait.getAttribute('src'),photo);
  const approval=calls.find(c=>c.command==='approve'&&c.report==='discord-admin');
  assert.equal(approval.value.contactOnly,true);assert.equal(approval.value.rename,true);
  assert.equal(approval.value.saveLanguage,false);
@@ -187,6 +218,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
  await page.locator('#hub-language').selectOption('en');
  await page.locator('html[lang=en]').waitFor();
+ await page.goto('https://hub.test/alliance-hub.html?contacts#home');
+ await page.locator('dialog[open]').getByRole('button',{name:'Search all Hub contacts'}).click();
+ await panel.locator('.fa-contact-search input:focus').waitFor();
+ assert.equal(await panel.locator('[data-reviewing]').getAttribute('data-reviewing'),account.id);
+ await search.fill('Wayfarer');
+ await results.locator('.fa-match').waitFor();
+ assert(await results.locator('.fa-match').isDisabled());
  await page.goto('https://hub.test/alliance-hub.html?popup#home');
  const dialog=page.locator('dialog.fa-popup');
  await dialog.waitFor();await dialog.locator('select').selectOption('a');
