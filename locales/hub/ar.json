@@ -5974,5 +5974,14 @@
   "This also removes the automatic profile link unless a manual link depends on it.": "سيُزال أيضًا الربط التلقائي بين الملفين ما لم يعتمد عليه ربط يدوي.",
   "This clears the Discord links. The player profiles stay linked.": "ستُزال روابط Discord. ستظل ملفات اللاعبين مرتبطة.",
   "The linked alts will move to this main on their player profiles.": "ستعرض ملفات الحسابات البديلة المرتبطة هذا الحساب بوصفه الرئيسي.",
-  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "راجع الحسابات الرئيسية والبديلة في Frontier Desk. أحد اللاعبين غير متاح أو مرتبط بحساب رئيسي آخر. لم تُحفظ أي تغييرات."
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "راجع الحسابات الرئيسية والبديلة في Frontier Desk. أحد اللاعبين غير متاح أو مرتبط بحساب رئيسي آخر. لم تُحفظ أي تغييرات.",
+  "NvSP squad and profession": "فرقة ومهنة NvSP",
+  "Only squad and profession roles sync for protected NvSP members.": "تقتصر المزامنة لأعضاء NvSP المحميين على أدوار الفرقة والمهنة.",
+  "Each NvSP player contributes their strongest squad and profession. Leaving NvSP removes those roles unless another link still qualifies.": "يضيف كل حساب في NvSP دور أقوى فرقة ودور المهنة. تُزال هذه الأدوار عند مغادرة NvSP إلا إذا كان حساب مرتبط آخر لا يزال مؤهلاً.",
+  "Check missing or tied Passport values.": "تحقق من القيم المفقودة أو المتساوية في جواز اللاعب.",
+  "Pause for this member": "إيقاف مؤقت لهذا العضو",
+  "Follow roster": "اتباع قائمة الأعضاء",
+  "A manual change pauses squad and profession sync for this member.": "يوقف التعديل اليدوي مزامنة الفرقة والمهنة لهذا العضو مؤقتًا.",
+  "Squad or profession sync failed.": "تعذرت مزامنة الفرقة أو المهنة.",
+  "Guest also removes NvSP squad and profession roles.": "يزيل دور Guest أيضًا أدوار الفرقة والمهنة في NvSP."
 }

@@ -5965,5 +5965,14 @@
   "This also removes the automatic profile link unless a manual link depends on it.": "這也會移除自動建立的檔案連結，除非手動連結需要保留它。",
   "This clears the Discord links. The player profiles stay linked.": "將解除 Discord 連結，玩家檔案之間的連結會保留。",
   "The linked alts will move to this main on their player profiles.": "已連結的分身檔案將改為顯示此主帳號。",
-  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "請在 Frontier Desk 中檢查主帳號與分身。玩家無法使用或已連結其他主帳號。未儲存任何變更。"
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "請在 Frontier Desk 中檢查主帳號與分身。玩家無法使用或已連結其他主帳號。未儲存任何變更。",
+  "NvSP squad and profession": "NvSP 小隊與職業",
+  "Only squad and profession roles sync for protected NvSP members.": "受保護的 NvSP 成員僅同步小隊與職業身分組。",
+  "Each NvSP player contributes their strongest squad and profession. Leaving NvSP removes those roles unless another link still qualifies.": "每個 NvSP 帳號都會依最強小隊與職業分配身分組。離開 NvSP 後會移除這些身分組，除非其他連結帳號仍符合條件。",
+  "Check missing or tied Passport values.": "請檢查玩家護照中缺漏或並列的資料。",
+  "Pause for this member": "為此成員暫停",
+  "Follow roster": "跟隨成員名單",
+  "A manual change pauses squad and profession sync for this member.": "手動變更會暫停此成員的小隊與職業同步。",
+  "Squad or profession sync failed.": "小隊或職業同步失敗。",
+  "Guest also removes NvSP squad and profession roles.": "Guest 也會移除 NvSP 小隊與職業身分組。"
 }

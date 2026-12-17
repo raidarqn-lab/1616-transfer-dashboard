@@ -19393,5 +19393,32 @@
   ],
   "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": [
     "discord-admin.mjs"
+  ],
+  "NvSP squad and profession": [
+    "discord-admin.mjs"
+  ],
+  "Only squad and profession roles sync for protected NvSP members.": [
+    "discord-admin.mjs"
+  ],
+  "Each NvSP player contributes their strongest squad and profession. Leaving NvSP removes those roles unless another link still qualifies.": [
+    "discord-admin.mjs"
+  ],
+  "Check missing or tied Passport values.": [
+    "discord-admin.mjs"
+  ],
+  "Pause for this member": [
+    "discord-admin.mjs"
+  ],
+  "Follow roster": [
+    "discord-admin.mjs"
+  ],
+  "A manual change pauses squad and profession sync for this member.": [
+    "discord-admin.mjs"
+  ],
+  "Squad or profession sync failed.": [
+    "discord-admin.mjs"
+  ],
+  "Guest also removes NvSP squad and profession roles.": [
+    "discord-admin.mjs"
   ]
 }

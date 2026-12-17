@@ -5965,5 +5965,14 @@
   "This also removes the automatic profile link unless a manual link depends on it.": "这也会移除自动建立的档案关联，除非手动关联需要保留它。",
   "This clears the Discord links. The player profiles stay linked.": "将解除 Discord 关联，玩家档案之间的关联会保留。",
   "The linked alts will move to this main on their player profiles.": "已关联的小号档案将改为显示此主账号。",
-  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "请在 Frontier Desk 中检查主账号与小号。玩家不可用或已关联其他主账号。未保存任何更改。"
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "请在 Frontier Desk 中检查主账号与小号。玩家不可用或已关联其他主账号。未保存任何更改。",
+  "NvSP squad and profession": "NvSP 小队与职业",
+  "Only squad and profession roles sync for protected NvSP members.": "受保护的 NvSP 成员仅同步小队和职业身份组。",
+  "Each NvSP player contributes their strongest squad and profession. Leaving NvSP removes those roles unless another link still qualifies.": "每个 NvSP 账号都会按最强小队和职业分配身份组。离开 NvSP 后会移除这些身份组，除非其他关联账号仍符合条件。",
+  "Check missing or tied Passport values.": "请检查玩家护照中缺失或并列的数据。",
+  "Pause for this member": "为该成员暂停",
+  "Follow roster": "跟随成员名单",
+  "A manual change pauses squad and profession sync for this member.": "手动更改会暂停该成员的小队和职业同步。",
+  "Squad or profession sync failed.": "小队或职业同步失败。",
+  "Guest also removes NvSP squad and profession roles.": "Guest 也会移除 NvSP 小队和职业身份组。"
 }

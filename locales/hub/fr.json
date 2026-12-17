@@ -5974,5 +5974,14 @@
   "This also removes the automatic profile link unless a manual link depends on it.": "Le lien automatique entre les profils sera aussi supprimé, sauf si un lien manuel en dépend.",
   "This clears the Discord links. The player profiles stay linked.": "Les liens Discord seront supprimés. Les profils resteront associés.",
   "The linked alts will move to this main on their player profiles.": "Les profils des comptes secondaires associés indiqueront ce nouveau compte principal.",
-  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Vérifiez les comptes dans Frontier Desk. Un joueur est indisponible ou déjà associé à un autre compte principal. Aucune modification enregistrée."
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Vérifiez les comptes dans Frontier Desk. Un joueur est indisponible ou déjà associé à un autre compte principal. Aucune modification enregistrée.",
+  "NvSP squad and profession": "Escouade et profession NvSP",
+  "Only squad and profession roles sync for protected NvSP members.": "Pour les membres protégés de NvSP, seuls les rôles d’escouade et de profession sont synchronisés.",
+  "Each NvSP player contributes their strongest squad and profession. Leaving NvSP removes those roles unless another link still qualifies.": "Chaque joueur NvSP apporte son escouade la plus forte et sa profession. Ces rôles sont retirés au départ de NvSP, sauf si un autre compte lié y donne droit.",
+  "Check missing or tied Passport values.": "Vérifiez les valeurs manquantes ou à égalité dans le Passeport.",
+  "Pause for this member": "Suspendre pour ce membre",
+  "Follow roster": "Suivre l’effectif",
+  "A manual change pauses squad and profession sync for this member.": "Une modification manuelle suspend la synchronisation de l’escouade et de la profession de ce membre.",
+  "Squad or profession sync failed.": "Échec de la synchronisation de l’escouade ou de la profession.",
+  "Guest also removes NvSP squad and profession roles.": "Guest retire aussi les rôles d’escouade et de profession NvSP."
 }

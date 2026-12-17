@@ -57,6 +57,16 @@ Apply the nova_family_profile_alts migration after quit_guest. Add alt saves the
 
 Remove alt detaches the profile link created by Discord unless another manual link depends on it. Manually created links and ownership history remain. Stopping Discord management or leaving the server keeps the profile relationship. Profile edits never grant Discord roles. The migration fills in existing approved owner links and records changes in the normal portal transaction history.
 
+## NvSP squad and profession roles
+
+After nvsp_discord_squads, deploy the updated nova-family worker and pin the reviewed role IDs in the private family_config.nvsp_role_ids map. Match Tank Squad, Air Squad, Missile Squad, Mixed Squad, Engineer and War Leader exactly. Check family_nvsp_catalog against a fresh scan before changing the map and incrementing the config revision. A missing, duplicate, renamed, unreachable, integration-managed or elevated role suspends this rule. War Leader is a profession and has no staff privileges. Do not put these roles in the membership sync list.
+
+Each approved primary or alt currently on the NvSP roster contributes its highest positive Passport squad power and its exact Engineer or War Leader profession. Aircraft maps to Air Squad. Mixed competes normally. A tie between types or missing data preserves existing roles for that category. No guesses come from class levels, tags, nicknames or stale directory data.
+
+The owner authorized these six roles for protected profiles too. A separate claim verifies the current roster, Discord member revision, live role map, approved-only sync and the exact proposed changes. It cannot rename a member or change other roles. Leaving the last NvSP link removes the category roles, including preexisting assignments. Unrelated members never enter this rule. Stopping Discord management and the manual Quit game setting pause changes. The automatic Guest rule removes tracked category roles as well.
+
+In Admin → Discord, open a member to see the roster choices. Manage roles lets the owner pause or resume these two categories together. A confirmed direct edit of a category role pauses them until Follow roster is selected. Departure still removes them. Confirm the result after a fresh scan. Each poll handles up to six members and up to eight category role requests.
+
 ## General automation outside approved-only mode
 
 Each scheduled run checks a complete, paginated roster. The bot sends a language menu to new arrivals in the configured channel. It only mentions the intended person. Existing members can reuse a menu to request access. Submissions are private and bind to the signed interaction account. Open leadership sessions check for requests every minute and on returning to the tab. Later defers that request in this tab for 15 minutes. A verified, active R4/R5 leader can review requests tagged for their own assigned alliance. Unknown tags, guests and overrides go to the owner. Admin is restricted to the active master with account management. Review does not change the player's rank, server or alliance. A new approval can update the existing Passport language and its history.

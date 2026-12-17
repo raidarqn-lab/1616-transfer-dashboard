@@ -5974,5 +5974,14 @@
   "This also removes the automatic profile link unless a manual link depends on it.": "Liên kết hồ sơ tự động cũng sẽ bị xóa trừ khi có liên kết thủ công phụ thuộc vào nó.",
   "This clears the Discord links. The player profiles stay linked.": "Các liên kết Discord sẽ bị xóa. Hồ sơ người chơi vẫn liên kết với nhau.",
   "The linked alts will move to this main on their player profiles.": "Hồ sơ các tài khoản phụ đã liên kết sẽ hiển thị tài khoản chính này.",
-  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Kiểm tra tài khoản chính và phụ trong Frontier Desk. Một người chơi không khả dụng hoặc đã liên kết với tài khoản chính khác. Chưa lưu thay đổi nào."
+  "Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.": "Kiểm tra tài khoản chính và phụ trong Frontier Desk. Một người chơi không khả dụng hoặc đã liên kết với tài khoản chính khác. Chưa lưu thay đổi nào.",
+  "NvSP squad and profession": "Đội hình và nghề NvSP",
+  "Only squad and profession roles sync for protected NvSP members.": "Với thành viên NvSP được bảo vệ, chỉ đồng bộ vai trò đội hình và nghề.",
+  "Each NvSP player contributes their strongest squad and profession. Leaving NvSP removes those roles unless another link still qualifies.": "Mỗi tài khoản NvSP đóng góp đội hình mạnh nhất và nghề của mình. Khi rời NvSP, các vai trò này bị gỡ trừ khi một tài khoản liên kết khác vẫn đủ điều kiện.",
+  "Check missing or tied Passport values.": "Kiểm tra giá trị bị thiếu hoặc bằng nhau trong Hộ chiếu.",
+  "Pause for this member": "Tạm dừng cho thành viên này",
+  "Follow roster": "Theo danh sách",
+  "A manual change pauses squad and profession sync for this member.": "Thay đổi thủ công sẽ tạm dừng đồng bộ đội hình và nghề cho thành viên này.",
+  "Squad or profession sync failed.": "Không thể đồng bộ đội hình hoặc nghề.",
+  "Guest also removes NvSP squad and profession roles.": "Guest cũng gỡ vai trò đội hình và nghề NvSP."
 }
