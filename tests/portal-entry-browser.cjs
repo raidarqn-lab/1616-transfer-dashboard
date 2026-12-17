@@ -15,6 +15,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const root=path.resolve('.');
    await page.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());
+    if(url.pathname.endsWith('/assets/nova-transparent.png')&&process.env.NOVA_DARK_LOGO)return route.fulfill({path:process.env.NOVA_DARK_LOGO});
     if(url.pathname.endsWith('-illustrated.png'))illustrations.push(url.pathname);
     if(req.isNavigationRequest())documents.push(url.pathname);
     if(url.hostname==='portal.test'){
@@ -100,6 +101,29 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await page.locator(scenario==='error'?'#hub-access-status:not(:empty)':scenario==='deep'?'.tl-ledger':'.leadership-home').waitFor();
    assert.equal(await hidden.isVisible(),scenario==='desktop');
    assert.deepEqual(illustrations,[]);
+   if(scenario==='desktop'||scenario==='normal'){
+    const mobile=scenario==='normal';
+    if(mobile)await page.locator('#hub-panel').click();
+    const brand=hidden.locator('.brand');
+    await brand.waitFor();
+    const toggle=async theme=>{
+     await page.evaluate(()=>document.getElementById('hub-theme-toggle').click());
+     await page.locator('html[data-hub-theme="'+theme+'"]').waitFor({state:'attached'});
+    };
+    const light=brand.locator('.nova-on-light'),dark=brand.locator('.nova-on-dark');
+    assert.equal(await light.getAttribute('src'),'./assets/sign-in/nova.webp');
+    assert(await light.isVisible());assert(await dark.isHidden());
+    assert(await light.evaluate(async el=>{await el.decode();return el.naturalWidth===el.naturalHeight&&el.clientWidth===el.clientHeight}));
+    if(process.env.NOVA_DARK_LOGO)await brand.screenshot({path:'/private/tmp/nova-light-'+scenario+'.png',animations:'disabled'});
+    await toggle('dark');
+    assert(await light.isHidden());
+    assert.match(await dark.getAttribute('src'),/nova-transparent\.png$/);
+    if(!mobile)assert(await dark.isVisible());
+    if(process.env.NOVA_DARK_LOGO)await brand.screenshot({path:'/private/tmp/nova-dark-'+scenario+'.png',animations:'disabled'});
+    await toggle('light');
+    assert(await light.isVisible());assert(await dark.isHidden());
+    if(mobile)await page.locator('#hub-dismiss').click();
+   }
    if(scenario==='normal'){
     await page.evaluate(()=>document.querySelector('[data-hub-view="records"]').click());
     await page.locator('.all-players-grid tbody tr').waitFor();
