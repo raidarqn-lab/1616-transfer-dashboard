@@ -104,6 +104,16 @@ body.hub-page #admin-category-discord{padding:0!important;background:transparent
 .family-admin .fa-manage,.family-admin .fa-manage:hover:not(:disabled){background:color-mix(in srgb,var(--portal-night) 85%,transparent);border-color:color-mix(in srgb,var(--portal-stars) 50%,transparent);color:var(--portal-stars);backdrop-filter:blur(12px)}
 .family-admin .fa-manage:hover:not(:disabled){border-color:var(--portal-stars);background:var(--portal-night)}
 .family-admin .fa-body{padding:22px 26px 4px}
+.family-admin .fa-linked{display:grid;gap:10px;padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.family-admin .fa-linked .fa-between,.family-admin .fa-link-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.family-admin .fa-linked .fa-tools{gap:6px}
+.family-admin .fa-linked .fa-tools button{min-height:34px;padding:5px 8px}
+.family-admin .fa-linked button[aria-pressed=true]{color:var(--brand);border-color:var(--brand);background:var(--tint)}
+.family-admin .fa-link-row{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--faint)}
+.family-admin .fa-link-row .fa-link-identity{display:grid;gap:3px}
+.family-admin .fa-link-row .fa-tools button{padding-inline:4px}
+.family-admin .fa-contact-search>small:first-child{font-weight:650;color:var(--brand)}
+.family-admin .fa-confirm .fa-between{flex-wrap:wrap}
 .family-admin .fa-avatar img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .family-admin .fa-contact-search{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
 .family-admin .fa-contact-search .fa-between{flex-wrap:wrap;gap:4px 12px}

@@ -64,15 +64,19 @@ const accounts=players.map((p,i)=>{
 });
 const catalog=[...roles,'Tank Squad','Missile Squad','Air Squad','Nova Friends','Admin','dig'].map(name=>({name,managed:!['Admin','dig'].includes(name)}));
 const data={allowed:true,accounts,settings,revision:1,players,catalog,events:accounts.filter(a=>a.ign).map(a=>({subject:a.id,event:a.state==='pending'?'request':'approve',at:a.changed,detail:{name:a.ign,alliance:a.alliance}})),lastScan:new Date().toISOString()};
+for(const person of accounts)Object.assign(person,{alts:[],owner_link:person.state==='approved'});
 async function mock({id,command,value,revision}){
  const a=accounts.find(a=>a.id===id);
  if(a&&a.revision!==revision)return {conflict:true};
  if(command==='settings'){Object.assign(settings,value);data.revision++}
  if(a){
+  if(command==='add_alt'){a.alts.push(players.find(p=>p.key===value.player));a.follow_links=true}
+  if(command==='remove_alt')a.alts=a.alts.filter(p=>p.key!==value.player);
   if(command==='roles')a.manual=value.manual;
   if(command==='approve'){
    if(accounts.some(b=>b!==a&&b.player_key===value.player))return {duplicate:true};
-   Object.assign(a,{state:'approved',player_key:value.player,rename:value.rename});
+   if(value.swap)a.alts=a.alts.map(p=>p.key===value.player?players.find(x=>x.key===a.player_key):p);
+   Object.assign(a,{state:'approved',player_key:value.player,rename:value.rename,owner_link:true});
    if(value.saveLanguage)players.find(p=>p.key===value.player).lang=a.lang;
   }
   if(['guest','decline','protect'].includes(command))Object.assign(a,{state:command==='guest'?'guest':command==='decline'?'declined':'unmatched',manual:{},player_key:null});
@@ -81,7 +85,7 @@ async function mock({id,command,value,revision}){
  if(command)data.events.unshift({subject:id,event:command,actor:'Preview leader',at:new Date(),detail:value});
  if(settings.sync)for(const person of accounts){
   const p=players.find(p=>p.key===person.player_key);
-  const next=plan(person,p,settings);
+  const next=approvedPlan(person,p,settings);
   person.roles=[...person.roles.filter(r=>!next.remove.includes(r)),...next.add];
   if(next.nick)person.display=next.nick;
  }

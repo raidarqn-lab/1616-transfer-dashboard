@@ -113,14 +113,15 @@ deferSection('directory','./all-players.mjs?v=speed-1',module=>{
 });
 deferSection('records','./nova-bounty-review.js?v=zh-1',()=>{});
 // Admin also uses the records tools, but other views need no account editors.
+let editPlayerLogin;
 const openAdmin=createFeatureLoader(()=>Promise.all([
  existingFeatures.get('records')(),
- import('./manual-accounts-ui.js?v=loading-1'),
+ import('./manual-accounts-ui.js?v=alts-1'),
  import('./leader-invitations.js?v=portal-theme-1'),
  loadSectionStyles(document,'admin')
 ]),([,accounts,invitations])=>{
  invitations.setupLeaderInvitations({call:hubCall});
- accounts.setupManualAccounts({call:hubCall});
+ editPlayerLogin=accounts.setupManualAccounts({call:hubCall});
 });
 async function ensureExisting(feature,view=feature,destination=view){
  const open=view==='admin'?openAdmin:existingFeatures.get(feature);
@@ -494,7 +495,7 @@ async function enableSearch(open=false){
  void enableSearch();
  if(['master','alliance_admin','r4'].includes(access.role)){
   const contacts=access.accountsManage&&access.role==='master'?openDiscordContacts:null;
-  import('./discord-review.mjs?v=contact-match-1').then(m=>m.watchDiscord(hubCall,60000,contacts)).catch(()=>{});
+  import('./discord-review.mjs?v=alts-1').then(m=>m.watchDiscord(hubCall,60000,contacts)).catch(()=>{});
  }
  }catch(error){
   $('hub-access-status').textContent=error.message;
@@ -534,7 +535,9 @@ function organizeAdmin(){
    if(!panel.querySelector('.family-admin')){
     const host=document.createElement('div');host.className='family-admin';panel.append(host);
     host.textContent='Loading Nova Family…';
-    discordReady=import('./discord-admin.mjs?v=contact-match-1').then(m=>m.mountDiscord(host,hubCall)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
+    discordReady=import('./discord-admin.mjs?v=alts-1').then(m=>m.mountDiscord(host,hubCall,{
+     login:account=>editPlayerLogin(account),leadership:selectStaff,ready:openAdmin
+    })).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
    }
   }
   if(key==='portal-reminders'||key==='game-reminders'){

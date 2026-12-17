@@ -87,11 +87,40 @@ export function plan(account,player,settings){
  return next;
 }
 
+// The primary supplies the nickname. Each verified current roster row
+// contributes its own roles. Never infer an officer role from a Discord tag.
+export function followsLinks(a,p){
+ return a.state==='approved'&&!a.profile_only&&(a.owner_link||a.follow_rank)&&Array.isArray(a.alts)&&p?.key===a.player_key&&!p.departed&&
+  (a.follow_links||(!p.contactOnly&&(a.nickname_only||['R4','R5'].includes(p.rank))));
+}
+export function linkedPlan(a,p,settings){
+ const wanted=new Set(),preserve=new Set(),held=a.roles||[];
+ for(const member of [p,...a.alts]){
+  if(member.unavailable||member.contactOnly)continue;
+  const grants=defaults(member);
+  for(const name of grants)wanted.add(name);
+  if(grants.length&&!/^R[1-5]$/.test(member.rank)){
+   preserve.add('R4s');preserve.add(leadership[member.alliance]);
+  }
+ }
+ if(!wanted.size)preserve.add('Guest');
+ for(const role of preserve)if(held.includes(role))wanted.add(role);
+ for(const [role,rule] of Object.entries(a.manual||{})){
+  if(!roles.includes(role))continue;
+  if(rule==='grant')wanted.add(role);
+  if(rule==='deny')wanted.delete(role);
+ }
+ if(wanted.has('Guest')&&wanted.size>1)return {add:[],remove:[],nick:null,note:'Resolve the Guest and membership role conflict before syncing.',conflict:true};
+ const rename=settings.nicknames&&a.rename&&p.name!==a.nickname;
+ return {add:[...wanted].filter(r=>!held.includes(r)),remove:held.filter(r=>roles.includes(r)&&!wanted.has(r)),
+  nick:rename&&validName(p.name)?p.name:null,note:rename&&!validName(p.name)?'Check nickname length or characters':null};
+}
 // The worker and the confirmation dialog use the same officer policy.
 export function approvedPlan(a,p,settings){
  const held=note=>({add:[],remove:[],nick:null,note});
  if(a.state!=='approved'||!a.player_key||p?.key!==a.player_key||(!p.contactOnly&&!defaults(p).length)||p.departed)return held('Review membership before changing access');
  if(a.protected&&!a.nickname_only)return held('Protected account');
+ if(followsLinks(a,p))return linkedPlan(a,p,settings);
  if(a.nickname_only||p.contactOnly||['R4','R5'].includes(p.rank)){
   if(!a.owner_link)return held('Owner approval required');
   const next=held(p.contactOnly?'Outside the current roster. Linking changes the nickname only.':'Nickname only. All roles stay protected.');

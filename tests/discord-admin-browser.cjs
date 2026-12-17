@@ -57,6 +57,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const player={key:'a',version:'2',name:'R a í n ★',server:'1616',alliance:'NvSP',rank:'R4',uid:'112233',lang:'en'};
  const account={id:'123456789012345678',username:'sample',display:'Rain',ign:player.name,alliance:'NvSP',server:'1616',lang:'vi',state:'pending',revision:1,roles:['Guest'],overrides:{},manual:{},rename:true};
  const game={...player,key:'b',name:'Moon Star',rank:'R3',uid:'445566'};
+ const alt={...game,key:'c',name:'Mary Two',rank:'R4',alliance:'WaE',uid:'87654'};
  const away={key:'other',uid:'812345',name:'Wayfarer',server:'1620',alliance:'Old',contactOnly:true,version:'5'};
  const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
  const linked={...account,id:'123456789012345679',username:'old',display:'Star',nickname:'Star',global_name:'Moon',state:'approved',ign:null,player_key:'b',manual:{Member:'grant'},roles:['dig']};
@@ -79,15 +80,21 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
   const body=req.postDataJSON();
   if(body.action==='hub-access')return json({displayName:'Example',role:'master',accountsManage:true,alliances:['NvSP']});
+  if(body.action==='hub-login-search')return json({accounts:[{playerKey:'wrong',username:'not_mary'},
+   {playerKey:alt.key,playerName:alt.name,username:'mary_two',state:'active',targetEmail:'mary@example.invalid'}]});
+  if(body.action==='hub-staff-list')return json({staff:[{email:'mary@example.invalid',displayName:'Mary Two',role:'r4',status:'active',alliances:['WaE']}]});
   if(body.report?.startsWith('discord-')){
    calls.push(body);
    if(body.command==='check')return json({allowed:true,pending:[account]});
    if(body.command==='contacts'){
     const {query,page}=body.value;
     if(query==='error')return json({allowed:false});
+    if(query===alt.name)return json({allowed:true,contacts:[alt]});
     if(!query)return json({allowed:true,contacts:page?[away]:[player],more:!page});
     return json({allowed:true,contacts:['Wayfarer','812345'].includes(query)?[away]:[]});
    }
+   if(body.command==='add_alt'){linked.alts=[alt];linked.follow_links=true;return json(data)}
+   if(body.command==='remove_alt'){linked.alts=[];return json(data)}
    if(body.command==='set_role')return json({queued:'example'});
    if(body.command==='link_status')return json({outcome:'verified'});
    if(body.command==='approve'&&body.report==='discord-admin'){
@@ -181,6 +188,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  data.catalog.push({id:'135000000000000000',name:'Moderator',permissions:'4',privileged:true,ownerAssignable:true});
  data.catalog.push({id:'135000000000000001',name:'Leader',aboveBot:true,ownerAssignable:false});
  data.settings.nicknames=true;
+ Object.assign(linked,{alts:[],owner_link:true});
  data.linkedPhotos.b='data:image/png;base64,AAAA';
  await panel.getByRole('button',{name:'Scan Discord'}).click();
  await panel.locator('.fa-person .fa-avatar img').waitFor({state:'detached'});
@@ -213,6 +221,45 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const approval=calls.find(c=>c.command==='approve'&&c.report==='discord-admin');
  assert.equal(approval.value.contactOnly,true);assert.equal(approval.value.rename,true);
  assert.equal(approval.value.saveLanguage,false);
+ await filter('Linked');
+ const rows=panel.locator('.fa-link-row');
+ await panel.getByRole('button',{name:'Add alt',exact:true}).click();
+ await search.fill(alt.name);
+ await results.getByText(alt.name).click();
+ await chooser.getByText('R4 WaE',{exact:true}).waitFor();
+ await chooser.getByText('Nova Sapphire',{exact:true}).waitFor();
+ assert(await chooser.getByRole('button',{name:'Add alt',exact:true}).isDisabled());
+ await chooser.locator('input').check();
+ await chooser.getByRole('button',{name:'Add alt',exact:true}).click();
+ await rows.nth(1).waitFor();
+ assert.equal(calls.find(c=>c.command==='add_alt').value.primary,'b');
+ assert(await rows.first().getByText('Moon Star').isVisible());
+ assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
+ await panel.locator('.fa-linked').screenshot({path:'/private/tmp/discord-alts-'+width+'.png'});
+ await rows.nth(1).getByText('Hub access').click();
+ await chooser.getByText('@mary_two').waitFor();
+ assert.equal(await chooser.getByText('@not_mary').count(),0);
+ await chooser.getByText('Leadership & Access').click();
+ await page.locator('#admin-leader-dialog[open]').waitFor();
+ assert.equal(await page.locator('#hub-account-email').textContent(),'Mary Two');
+ await page.keyboard.press('Escape');
+ await rows.nth(1).getByText('Make primary').click();
+ await chooser.getByText('Nickname',{exact:true}).waitFor();
+ await chooser.getByText('Cancel').click();
+ await rows.nth(1).getByRole('button',{name:'Remove alt'}).click();
+ await chooser.getByRole('button',{name:'Remove alt'}).click();
+ await rows.nth(1).waitFor({state:'detached'});
+ assert.equal(calls.find(c=>c.command==='remove_alt').value.player,'c');
+ Object.assign(protectedUser,{alts:[],nickname_only:false,player_key:null,state:'unmatched'});
+ data.passportHints=[{id:protectedUser.id,player:alt,photo,verified:true}];
+ await panel.getByRole('button',{name:'Scan Discord'}).click();
+ await filter('Passport');
+ await portrait.waitFor();
+ await panel.getByRole('button',{name:'Link profile'}).click();
+ await chooser.getByText('Profile only. Discord roles and nickname stay unchanged.').waitFor();
+ await chooser.getByText('Cancel').click();
+ data.passportHints=[];Object.assign(protectedUser,{player_key:away.key,state:'approved'});
  await page.locator('#hub-language').selectOption('ar');
  await page.locator('html[dir=rtl]').waitFor();
  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
