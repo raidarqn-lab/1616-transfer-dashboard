@@ -69,6 +69,7 @@ await db.exec(`create function nova_evidence_private.is_current_nvsp(p jsonb) re
  select p->>'server'='1616' and p->>'alliance'='NvSP' and p->>'deleted' is distinct from 'true' and nullif(p->>'mergedInto','') is null
 $$;`);
 await db.exec(await readFile(new URL('../supabase/migrations/20261217210924_nvsp_discord_squads.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../supabase/migrations/20261217212657_nova_family_scan_performance.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
