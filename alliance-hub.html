@@ -51,6 +51,9 @@
       .hub-page .rail .hub-nav-reveal:focus-within>.hub-nav-group{animation-duration:0s;animation-delay:0s}
     }
     #hub-sidebar [data-hub-view][hidden]{display:none!important}
+    #hub-sidebar .brand .nova-on-light{display:block;width:48px;height:48px;border-radius:8px;flex:none}
+    html[data-hub-theme="dark"] #hub-sidebar .brand .nova-on-light,
+    html:not([data-hub-theme="dark"]) #hub-sidebar .brand .nova-on-dark{display:none}
     .hub-page main>footer{
       display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;
       max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin;
@@ -211,7 +214,8 @@
   <aside class="rail" id="hub-sidebar">
     <button id="hub-dismiss" type="button" aria-label="Hide sidebar">×</button>
     <a class="brand" href="./alliance-hub.html" aria-label="Alliance Hub for Leaders">
-      <img loading="lazy" decoding="async" src="https://raidarqn-lab.github.io/nova-sapphire/assets/nova-transparent.png" alt="Nova alliance">
+      <img class="nova-on-light" width="48" height="48" decoding="async" src="./assets/sign-in/nova.webp" alt="Nova alliance">
+      <img class="nova-on-dark" loading="lazy" decoding="async" src="https://raidarqn-lab.github.io/nova-sapphire/assets/nova-transparent.png" alt="Nova alliance">
       <strong>ALLIANCE<span>HUB</span></strong>
     </a>
     <div class="rail-label">LEADERSHIP · SERVER 1616</div>
