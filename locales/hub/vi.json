@@ -5955,5 +5955,13 @@
   "Mark active": "Đánh dấu đang chơi",
   "Marked as active.": "Đã đánh dấu đang chơi.",
   "Hidden from matching and approval requests.": "Đã ẩn khỏi gợi ý ghép tài khoản và yêu cầu phê duyệt.",
-  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": "Ẩn người này khỏi gợi ý ghép tài khoản và yêu cầu phê duyệt. Các liên kết và quyền truy cập Discord không thay đổi."
+  "Switch to Guest automatically": "Tự động chuyển sang Guest",
+  "Edit Guest rule": "Sửa quy tắc Guest",
+  "Guest confirmed": "Đã xác nhận Guest",
+  "Manual roles": "Vai trò thủ công",
+  "Guest change pending. Check Activity or scan Discord.": "Đang chờ chuyển sang Guest. Xem hoạt động hoặc quét Discord.",
+  "Guest change failed. Check Activity.": "Không thể chuyển sang Guest. Xem hoạt động.",
+  "Guest change sent": "Đã gửi yêu cầu chuyển sang Guest",
+  "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "Giữ các vai trò hiện tại. Dùng Quản lý vai trò để chỉnh sửa khi tạm dừng đồng bộ danh sách cho người này.",
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "Guest thay thế Member, vai trò liên minh và R4. Các vai trò khác, liên kết và biệt danh vẫn giữ nguyên."
 }

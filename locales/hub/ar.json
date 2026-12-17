@@ -5955,5 +5955,13 @@
   "Mark active": "وضع علامة نشط",
   "Marked as active.": "تم وضع علامة نشط.",
   "Hidden from matching and approval requests.": "تم الإخفاء من اقتراحات المطابقة وطلبات الموافقة.",
-  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": "إخفاء هذا الشخص من اقتراحات المطابقة وطلبات الموافقة. ستبقى الروابط وصلاحيات Discord كما هي."
+  "Switch to Guest automatically": "التبديل إلى Guest تلقائيًا",
+  "Edit Guest rule": "تعديل قاعدة Guest",
+  "Guest confirmed": "تم تأكيد Guest",
+  "Manual roles": "أدوار يدوية",
+  "Guest change pending. Check Activity or scan Discord.": "التبديل إلى Guest قيد الانتظار. راجع النشاط أو افحص Discord.",
+  "Guest change failed. Check Activity.": "تعذّر التبديل إلى Guest. راجع النشاط.",
+  "Guest change sent": "تم إرسال طلب التبديل إلى Guest",
+  "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": "احتفظ بالأدوار الحالية. استخدم إدارة الأدوار لتعديلها أثناء إيقاف مزامنة القائمة لهذا الشخص مؤقتًا.",
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": "يحل Guest محل Member وأدوار التحالف وR4. لن تتغير الأدوار الأخرى والروابط والألقاب."
 }

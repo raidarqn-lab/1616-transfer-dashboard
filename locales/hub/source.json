@@ -19334,7 +19334,31 @@
   "Hidden from matching and approval requests.": [
     "discord-admin.mjs"
   ],
-  "Hide this person from matching and approval requests. Links and Discord access stay unchanged.": [
+  "Switch to Guest automatically": [
+    "discord-admin.mjs"
+  ],
+  "Edit Guest rule": [
+    "discord-admin.mjs"
+  ],
+  "Guest confirmed": [
+    "discord-admin.mjs"
+  ],
+  "Manual roles": [
+    "discord-admin.mjs"
+  ],
+  "Guest change pending. Check Activity or scan Discord.": [
+    "discord-admin.mjs"
+  ],
+  "Guest change failed. Check Activity.": [
+    "discord-admin.mjs"
+  ],
+  "Guest change sent": [
+    "discord-admin.mjs"
+  ],
+  "Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.": [
+    "discord-admin.mjs"
+  ],
+  "Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.": [
     "discord-admin.mjs"
   ]
 }

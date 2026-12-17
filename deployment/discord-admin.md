@@ -8,7 +8,7 @@ For every bot we create for Nova Family, add its verified Discord app account to
 
 Check the bot's highest role before adding it. Discord applies the highest role across both the app's own role and shared roles. For a bot with Manage Roles, placing Bots above Admin or Leader can expose those roles. Review the order with the owner before expanding access. Keep Bots out of the player role mapping and exclude app accounts from player matching, welcome messages and nickname sync.
 
-The approved order from highest to lowest is Admin, Leader, Bots, R4s. Check this before assigning Bots to Nova Family Access. Keep the app's individual role below Bots. Officer assignments are held as a group whenever any officer role is privileged or out of reach. In approved-only mode, the owner can change reachable roles individually. Officer links never change roles automatically. Do not remove R4s moderation powers to enable sync. Ordinary membership and Guest changes can still be reviewed separately.
+The approved order from highest to lowest is Admin, Leader, Bots, R4s. Check this before assigning Bots to Nova Family Access. Keep the app's individual role below Bots. Officer changes require the reviewed permissions and role positions. In approved-only mode, the owner can change reachable roles individually. Do not remove R4s moderation powers to enable sync.
 
 ## Pairing and rollout
 
@@ -23,9 +23,17 @@ The approved order from highest to lowest is Admin, Leader, Bots, R4s. Check thi
 
 Nova Family uses the private approved_only flag. It is off in a fresh installation. Before enabling it, verify the single owner, bot identity, server, permission bits, role mappings, and review existing links. Enable the mode in the private configuration with sync and nicknames on, welcome and guest off, and increment the revision. Schedule a single one-minute poll as above. The approved-only mode has its own authorization in the database and does not need general background writes. FAMILY_WRITES set to disabled blocks both manual and automated changes.
 
-An approval or override wakes the bot immediately. A successful write triggers a fresh scan so the Hub can confirm the saved nickname. The recurring scan catches missed updates. Staff role changes, new grants of Guest, prompts and changes on unlinked records are excluded from this mode. Disabling role sync pauses scheduled changes including nicknames. Individual approvals and manual actions are audited.
+An approval or override wakes the bot immediately. A successful write triggers a fresh scan so the Hub can confirm the saved nickname or Guest access. The recurring scan catches missed updates. This mode excludes automatic staff changes and welcome prompts. Only an explicit Quit game rule can grant Guest automatically, including on unlinked records. Disabling role sync pauses scheduled changes including nicknames. Individual approvals and manual actions are audited.
 
-The owner can search every nondeleted, unmerged contact with a name. Suggestions prioritize the three current 1616 rosters. Searching includes other servers, previous names, aliases, contact keys and player IDs. Linking a contact outside these rosters can sync their nickname only. A current roster match is required for automatic membership. An officer needs owner approval for automatic nickname changes, and the Discord owner, staff roles and higher positions remain protected. Only the approved R4 permission set is eligible. Officers never receive automatic role edits.
+The owner can search every nondeleted, unmerged contact with a name. Suggestions prioritize the three current 1616 rosters. Searching includes other servers, previous names, aliases, contact keys and player IDs. Linking a contact outside these rosters can sync their nickname only. A current roster match is required for automatic membership. An officer needs owner approval for automatic nickname changes, and the Discord owner, staff roles and higher positions remain protected. Only the approved R4 permission set is eligible.
+
+## Quit game
+
+In Admin → Discord members, choose Quit game on a member or verification request. The owner can review the exact role changes before saving. Switch to Guest automatically is on for new selections. It removes only Member, the three alliance roles, R4s and their alliance officer roles. It preserves all other roles, linked players, nickname and Dig preferences. The status and rule follow the Discord ID across scans and rejoins.
+
+Turn the switch off to keep the roles currently on Discord and make changes with Manage roles. To change the choice later, open the Quit game filter and select Edit Guest rule. Either choice hides the person from matching and pauses roster rules. Mark active resumes normal matching and any eligible linked-player automation. It does not restore arbitrary past roles.
+
+Apply the quit_game and quit_guest migrations in order, then deploy the updated nova-family worker and Hub. Existing labels default to manual roles. A Guest change is confirmed when a scan observes Guest and none of the membership or officer roles.
 
 ## Individual member review
 
@@ -33,7 +41,7 @@ An approved member can have one primary player and multiple alts. The primary su
 
 Membership and alliance roles combine across the three current rosters. R4 and R5 contribute R4s and the officer role for their own alliance. The bot checks the configured role IDs, role positions and reviewed permissions before syncing. An unknown rank preserves existing officer roles for that alliance. Owner-approved links and later promotions from a verified R1–R3 rank can sync officer access. A leader's initial approval of an existing officer still needs owner review.
 
-The Passport filter shows verified Dig identities and matching handles as separate hints. Neither authorizes Discord access. Protected staff can have a profile-only link with no automatic Discord changes. Guest, Stop managing, departure and rejoin clear the associated alt links.
+The Passport filter shows verified Dig identities and matching handles as separate hints. Neither authorizes Discord access. Protected staff can have a profile-only link. Set Guest, Stop managing, departure and rejoin clear the associated alt links. Quit game keeps them.
 
 Open Admin → Discord members. Scan Discord reads the current server roster. Search by server nickname, profile name, handle, in-game name, alias or ID. Suggested and No match help work through existing members without a verification form. Compare the server and IDs before approving a link. Approving a new link requests the exact game name as the server nickname. The verified message requires a fresh Discord nickname match. The separate Discord tab on a player record still controls dig alerts.
 

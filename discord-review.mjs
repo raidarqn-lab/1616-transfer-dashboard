@@ -1,10 +1,10 @@
-import {languages,suggestions,plan,approvedPlan} from './discord-policy.mjs?v=alts-1';
+import {languages,suggestions,plan,approvedPlan} from './discord-policy.mjs?v=quit-guest-1';
 import {ui,div,raw,action,avatar,changes,icon} from './discord-ui.mjs';
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text||'';return el};
 function value(text){const el=make('strong',text);el.dir='auto';el.translate=false;el.className='fa-literal';return el}
 function style(){
  if(document.querySelector('link[href*="discord-admin.css"]'))return;
- const link=make('link');link.href='./discord-admin.css?v=quit-game-1';link.rel='stylesheet';document.head.append(link);
+ const link=make('link');link.href='./discord-admin.css?v=quit-guest-1';link.rel='stylesheet';document.head.append(link);
 }
 export function watchDiscord(call,interval=60000,openContacts){
  const request=(command,extra={})=>call({action:'player-search',operation:'avr-policy',report:'discord-review',command,...extra});

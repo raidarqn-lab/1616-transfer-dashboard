@@ -39,6 +39,7 @@ await db.exec(await readFile(new URL('../backend/discord-linked-photos.sql',impo
 await db.exec(await readFile(new URL('../supabase/migrations/20261217092759_nova_family_player_links.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261217142217_nova_family_owner_profile_links.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261217152117_nova_family_quit_game.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../supabase/migrations/20261217195638_nova_family_quit_guest.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
@@ -267,6 +268,53 @@ await tick();
 assert.deepEqual(held().sort(),['Member','WaE Alliance','Nova Sapphire','R4s','R4 WaE'].sort());
 assert.equal(member.nick,'Mary 1');assert.equal(writes.length,3);
 await tick();assert.equal(writes.length,3);
+// Owner approval of Guest supersedes all linked rosters, even on a current R4.
+const quitMode=async(quit,guest,who='owner',config=2)=>hub(who,'quit_game',{id,revision:(await getMary()).revision,value:{quit,guest,config}});
+const quitStatus=()=>hub('owner','quit_status',{id});
+assert.equal((await quitMode(true,true,'second')).allowed,false);
+assert.equal((await quitMode(true,true,'owner',1)).conflict,true);
+assert.equal((await quitMode(true,'true')).invalid,true);
+assert.equal((await quitMode(false,true)).invalid,true);
+const dig='150000000000000099';
+catalog.push({name:'dig',id:dig,permissions:'0',position:1});
+member.roles.push(dig);await tick();
+const original=await getMary();
+assert.equal((await quitMode(true,true)).events[0].event,'quit_guest');
+const pausedMary=await getMary();
+assert.equal(pausedMary.quit_guest,true);
+assert.deepEqual(pausedMary.alts,original.alts);
+assert.equal((await quitStatus()).outcome,'waiting');
+const retiredClaim={kind:'quit_guest',id,revision:pausedMary.revision,config:2};
+const exact={add:['Guest'],remove:pausedMary.roles.filter(r=>r!=='dig'),nick:null};
+for(const wrong of [{add:['Admin']},{add:['Member']},{remove:[...exact.remove,'dig']},{remove:[]},{nick:'Retired'}])
+ assert.equal((await service('claim',{...retiredClaim,change:{...exact,...wrong}})).ok,false);
+assert.equal((await service('claim',{...retiredClaim,revision:original.revision,change:exact})).ok,false);
+assert.equal((await service('claim',{...delta,revision:pausedMary.revision,change:{add:[],remove:[],nick:'Mary 1'}})).ok,false);
+officerRole.permissions='8';await tick();assert.equal(writes.length,3);
+officerRole.permissions='8864262205734855';
+await tick();
+assert.deepEqual(member.roles.sort(),[ids.Guest,dig].sort());
+assert.equal((await quitStatus()).outcome,'verified');
+assert.equal(member.nick,'Mary 1');
+assert.equal((await getMary()).player_key,'w');
+const afterGuest=writes.length;
+await tick();assert.equal(writes.length,afterGuest);
+const editMember=async()=>hub('owner','set_role',{id,revision:(await getMary()).revision,
+ value:{config:2,change:{roleId:ids.Member,name:'Member',permissions:'0',grant:true}}});
+assert.equal((await editMember()).invalid,true);
+assert.equal((await quitMode(true,false)).allowed,true);
+assert.equal((await quitStatus()).outcome,'stale');
+assert((await editMember()).queued);
+await db.exec('update nova_evidence_private.family_jobs set expires=now()');
+member.roles=[ids.Member,dig];member.nick='Manual';
+await tick();await tick();
+assert.equal(writes.length,afterGuest);
+assert.equal((await getMary()).quit_guest,false);
+assert.equal((await quitMode(false,false)).allowed,true);
+await tick();
+assert.deepEqual(held().sort(),['Member','WaE Alliance','Nova Sapphire','R4s','R4 WaE'].sort());
+assert.equal(member.nick,'Mary 1');assert(member.roles.includes(dig));
+member.roles=member.roles.filter(r=>r!==dig);
 await db.exec(`update transfer_private.portal_records set payload=payload||'{"name":"Alt renamed","allianceRank":"R5"}',revision=revision+1 where key='l'`);
 assert.equal((await service('claim',{...delta,revision:(await getMary()).revision,change:{add:['R4 Sapphire'],remove:[],nick:null}})).ok,false);
 await tick();assert(held().includes('R4 Sapphire'));assert.equal(member.nick,'Mary 1');
@@ -328,5 +376,15 @@ assert.equal((await service('submit',{...submit,...returning,interaction:'130000
 assert.equal((await popup('owner','check')).pending.length,0);
 assert.equal((await hub('owner','quit_game',{id,revision:(await getMary()).revision,value:{quit:false}})).events[0].event,'returned');
 assert.equal((await popup('owner','check')).pending.length,1);
-console.log('Discord PostgreSQL checks passed including combined roles, promotion, demotion, profile links, primary swaps and Quit game persistence');
+// The same switch also works without a player link.
+member.joined_at=returning.joined_at;member.roles=[ids.Member,ids.BaDa,dig];
+await tick();
+assert.equal((await getMary()).player_key,null);
+await quitMode(true,true);
+await tick();
+assert.deepEqual(member.roles.sort(),[ids.Guest,dig].sort());
+assert.equal((await popup('owner','check')).pending.length,0);
+member.joined_at=new Date(Date.parse(returning.joined_at)+1000).toISOString();member.roles=[];
+await tick();assert.deepEqual(member.roles,[ids.Guest]);
+console.log('Discord PostgreSQL checks passed including R4s, alts, automatic Guest, manual roles, reactivation and rejoining');
 }finally{await db.close()}

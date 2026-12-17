@@ -2,6 +2,13 @@
 export const teams={NvSP:'Nova Sapphire',WaE:'WaE Alliance',BaDa:'BaDa'};
 export const leadership={NvSP:'R4 Sapphire',WaE:'R4 WaE',BaDa:'R4 BaDa'};
 export const roles=['Member',...Object.values(teams),'R4s',...Object.values(leadership),'Guest'];
+// The owner may pause automatic changes instead. Never apply the saved
+// active-player grants or combine alt roles while the person is away.
+export function quitPlan(account){
+ const held=account.roles||[];
+ if(!account.quit_guest||account.state==='left')return {add:[],remove:[],nick:null};
+ return {add:held.includes('Guest')?[]:['Guest'],remove:held.filter(r=>r!=='Guest'&&roles.includes(r)),nick:null};
+}
 export const languages={en:'English',es:'Español',pt:'Português',fr:'Français',de:'Deutsch',ar:'العربية',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文'};
 export function defaults(player){
  if(!player||player.server!=='1616'||!Object.hasOwn(teams,player.alliance))return [];
@@ -60,6 +67,7 @@ export function suggestions(account,players){
 // A single confirmed action has a smaller scope than scheduled synchronization.
 export function manualChange(kind,a,p,settings){
  if(!a||a.protected||a.state==='left')return null;
+ if(a.quit_game&&kind==='apply')return null;
  if(kind==='rename'){
   const nick=p?.name;
   if(a.state!=='approved'||!nick||p.key!==a.player_key||!defaults(p).length||!validName(nick)||nick===a.display)return null;
@@ -74,6 +82,7 @@ export function manualChange(kind,a,p,settings){
 }
 
 export function plan(account,player,settings){
+ if(account.quit_game)return quitPlan(account);
  const next=baseline(account,player,settings);
  if(account.protected||account.state==='left')return next;
  for(const [name,rule] of Object.entries(account.manual||{})){
@@ -90,7 +99,7 @@ export function plan(account,player,settings){
 // The primary supplies the nickname. Each verified current roster row
 // contributes its own roles. Never infer an officer role from a Discord tag.
 export function followsLinks(a,p){
- return a.state==='approved'&&!a.profile_only&&(a.owner_link||a.follow_rank)&&Array.isArray(a.alts)&&p?.key===a.player_key&&!p.departed&&
+ return !a.quit_game&&a.state==='approved'&&!a.profile_only&&(a.owner_link||a.follow_rank)&&Array.isArray(a.alts)&&p?.key===a.player_key&&!p.departed&&
   (a.follow_links||(!p.contactOnly&&(a.nickname_only||['R4','R5'].includes(p.rank))));
 }
 export function linkedPlan(a,p,settings){
@@ -117,6 +126,7 @@ export function linkedPlan(a,p,settings){
 }
 // The worker and the confirmation dialog use the same officer policy.
 export function approvedPlan(a,p,settings){
+ if(a.quit_game)return quitPlan(a);
  const held=note=>({add:[],remove:[],nick:null,note});
  if(a.state!=='approved'||!a.player_key||p?.key!==a.player_key||(!p.contactOnly&&!defaults(p).length)||p.departed)return held('Review membership before changing access');
  if(a.protected&&!a.nickname_only)return held('Protected account');

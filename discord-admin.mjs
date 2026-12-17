@@ -1,4 +1,4 @@
-import {languages,teams,defaults,roles,plan,suggestions,clean,manualChange,approvedPlan,followsLinks} from './discord-policy.mjs?v=alts-1';
+import {languages,teams,defaults,roles,plan,suggestions,clean,manualChange,approvedPlan,followsLinks,quitPlan} from './discord-policy.mjs?v=quit-guest-1';
 import {icon,ui,div,raw,action,field,toggle,chip,changes,search,modalBox,relative,avatar} from './discord-ui.mjs';
 import {playerImage,rosterPhotoUrl} from './roster-photo.mjs?v=profile-flags-1';
 const stateLabels={pending:'Pending',approved:'Approved',unmatched:'Unmatched',declined:'Declined',guest:'Guest',quit_game:'Quit game'};
@@ -76,7 +76,18 @@ export async function mountDiscord(host,call,accessEditors){
  }
  const approvedNote='Roles sync every minute for approved links to current alliance members.';
  const nicknameNote='Nicknames stay the same until you choose Rename in Discord.';
+ const manualNote='Keep current roles. Use Manage roles to make changes while roster sync is paused for this person.';
+ const guestNote='Guest replaces Member, alliance and R4 roles. Other roles, links and nicknames stay unchanged.';
+ const pendingGuest='Guest change pending. Check Activity or scan Discord.';
+ const guestStatus=a=>{
+  if(!a?.quit_guest)return 'Manual roles';
+  const {add,remove}=quitPlan(a);
+  if(!add.length&&!remove.length)return 'Guest confirmed';
+  if(!isLive())return 'Sync paused';
+  return a.result==='quit_guest failed'?'Guest change failed. Check Activity.':pendingGuest;
+ };
  const syncNote=(a)=>{
+  if(a?.quit_game)return a.quit_guest?guestNote:manualNote;
   if(a?.profile_only)return 'Profile only. Discord roles and nickname stay unchanged.';
   if(isDemo)return 'Preview only. Changes reset on reload.';
   if(!isLive())return 'Saved in the Hub. Confirm Discord changes separately.';
@@ -110,7 +121,22 @@ export async function mountDiscord(host,call,accessEditors){
     toast(next.duplicate?'That player already has a Discord link. Check Members.':next.conflict?'This record changed. Refresh to review the latest version.':'Check the selected player and settings.',true);return;
    }
    if(!next.allowed||!Array.isArray(next.accounts)||!Array.isArray(next.players))throw Error();
-   if(body.command==='approve'&&body.value?.rename&&next.approvedOnly&&next.settings.nicknames&&next.settings.sync&&next.writable){
+   if(body.command==='quit_game'&&body.value.guest&&next.settings.sync&&next.writable&&!isDemo){
+    const saved=next.accounts.find(a=>a.id===body.id);
+    if(saved?.quit_guest&&(quitPlan(saved).add.length||quitPlan(saved).remove.length)){
+     toast('Checking Discord…');
+     try{
+      for(const delay of [1000,1800,2800]){
+       await new Promise(resolve=>setTimeout(resolve,delay));
+       const check=await send({command:'quit_status',id:body.id});
+       if(check.outcome!=='waiting')break;
+      }
+      const latest=await send({});
+      if(latest.allowed&&Array.isArray(latest.accounts))next=latest;
+     }catch{/* The owner preference is saved. A later scan will verify Discord. */}
+    }
+   }
+   if(body.command==='approve'&&body.value?.rename&&!next.accounts.find(a=>a.id===body.id)?.quit_game&&next.approvedOnly&&next.settings.nicknames&&next.settings.sync&&next.writable){
     toast('Player linked. Checking the server nickname…');
     linkMessage='Link saved. Nickname confirmation is pending.';
     try{
@@ -137,7 +163,9 @@ export async function mountDiscord(host,call,accessEditors){
     return [a.id,[hint,...rows.filter(p=>p.key!==hint.key)].sort((x,y)=>y.score-x.score)];
    }));
    if(!outcome&&body.command==='quit_game'){
-    toast(body.value.quit?'Hidden from matching and approval requests.':'Marked as active.');
+    const saved=data.accounts.find(a=>a.id===body.id);
+    if(!saved||saved.quit_game!==body.value.quit||saved.quit_guest!==body.value.guest)toast('Member or access changed. Review the latest record.',true);
+    else toast(!saved.quit_game?'Marked as active.':saved.quit_guest?guestStatus(saved):'Hidden from matching and approval requests.');
    }else if(!outcome&&body.command){
     const msg={roles:'Role preferences saved.',approve:'Player linked.',guest:'Guest access saved.',decline:'Request declined.',protect:'Management stopped.',settings:'Automation settings saved.'};
     msg.add_alt='Alt linked.';msg.remove_alt='Alt removed.';
@@ -194,7 +222,7 @@ export async function mountDiscord(host,call,accessEditors){
   const groups=[
    ['','Everyone',()=>true],['passport','Passport',a=>needs(a)&&passportFor(a)],['suggested','Suggested',a=>needs(a)&&!passportFor(a)&&picks(a).length],
    ['unknown','No match',a=>needs(a)&&!picks(a).length],['quit','Quit game',a=>a.quit_game],['linked','Linked',a=>a.player_key],
-   ['rename','Rename',a=>!pausedFor(playerFor(a))&&manualChange('rename',a,playerFor(a),data.settings)],
+   ['rename','Rename',a=>!a.quit_game&&!pausedFor(playerFor(a))&&manualChange('rename',a,playerFor(a),data.settings)],
    ['custom','Overrides',a=>Object.keys(a.manual||{}).length],['officers','Leadership',a=>a.protected]
   ];
   const group=groups.find(([id])=>queue===id)[2];
@@ -284,6 +312,25 @@ export async function mountDiscord(host,call,accessEditors){
   activeList=input;filter();
  }
  host.onkeydown=e=>{if(activeList&&e.key==='/'&&!e.target.matches('input,select,textarea')){e.preventDefault();activeList.focus()}};
+ const setQuit=(a,quit,guest)=>request({command:'quit_game',id:a.id,revision:a.revision,value:{config:data.revision,quit,guest}});
+ function guestRule(a){
+  const {d,body,foot}=modalBox(a.quit_game?'Edit Guest rule':'Quit game');
+  const [control,input]=toggle('Switch to Guest automatically',a.quit_game?!!a.quit_guest:true);
+  const preview=div('fa-summary');
+  const save=action(a.quit_game?'Save changes':'Quit game',()=>{d.close();setQuit(a,true,input.checked)},'check','primary');
+  function draw(){
+   const diff=quitPlan({...a,quit_guest:input.checked});
+   save.disabled=!!a.quit_game&&input.checked===a.quit_guest;
+   preview.replaceChildren(hint(input.checked?guestNote:manualNote));
+   if(input.checked){
+    preview.append(changes(diff));
+    if(!isLive()&&(diff.add.length||diff.remove.length))preview.append(hint('Sync paused'));
+   }
+  }
+  body.append(raw(joinText(a.display,'@'+a.username),'strong'),hint('Hidden from matching and approval requests.'),control,preview);
+  foot.append(action('Cancel',()=>d.close()),save);
+  input.onchange=draw;draw();d.showModal();
+ }
  function review(root,a){
   const current=playerFor(a),media=div('fa-banner');
   const copy=action('Copy Discord ID',async()=>{
@@ -312,15 +359,21 @@ export async function mountDiscord(host,call,accessEditors){
   const holder=div('fa-held',hint('Current roles'),...a.roles.map(r=>chip(r,'neutral')));
   if(!a.roles.length)holder.append(hint('None'));
   if(a.global_name&&a.global_name!==a.display)submitted.append(raw(a.global_name,'small'));
-  const changeStatus=()=>request({command:'quit_game',id:a.id,revision:a.revision,value:{quit:!a.quit_game}});
   if(a.quit_game){
-   details.append(div('fa-row fa-summary fa-return',hint('Hidden from matching and approval requests.'),
-    action('Mark active',changeStatus,'check','primary')));
+   const restore=()=>{
+    const submit=()=>setQuit(a,false,false);
+    if(!a.player_key||a.profile_only)return submit();
+    const active={...a,quit_game:false,quit_guest:false};
+    const diff=data.approvedOnly?approvedPlan(active,current,data.settings):plan(active,current,data.settings);
+    const detail=div('fa-confirm',hint(syncNote(active)),changes(diff));
+    if(diff.add.includes('R4s'))detail.append(ui('p','fa-error','This role includes moderation or server management permissions.'));
+    confirmAction({heading:'Mark active',summary:joinText(a.display,'@'+a.username),detail,label:'Mark active',submit});
+   };
+   details.append(div('fa-summary fa-return',div('',ui('strong','',guestStatus(a)),hint('Hidden from matching and approval requests.')),
+    tools(action('Edit Guest rule',()=>guestRule(a),'settings'),action('Mark active',restore,'check','primary'))));
    if(!a.player_key){details.append(submitted,holder);return}
   }else{
-   holder.append(action('Quit game',()=>confirmAction({heading:'Quit game',summary:joinText(a.display,'@'+a.username),
-    detail:hint('Hide this person from matching and approval requests. Links and Discord access stay unchanged.'),
-    label:'Quit game',submit:changeStatus}),'pause','fa-text fa-quit'));
+   holder.append(action('Quit game',()=>guestRule(a),'pause','fa-text fa-quit'));
   }
   const matches=picks(a),best=matches[0];
   let p=current?.departed?null:current;
@@ -332,7 +385,7 @@ export async function mountDiscord(host,call,accessEditors){
   const proposal=()=>data.approvedOnly?approvedPlan(proposed(),p,data.settings):plan(proposed(),p,data.settings);
   const profileOnly=profileOnlyFor(a);
   const multi=a.state==='approved'&&Array.isArray(a.alts)&&(data.approvedOnly||isDemo);
-  const linkNote=profileOnly?profileNote:'The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.';
+  const linkNote=a.quit_game?syncNote(a):profileOnly?profileNote:'The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.';
   let adding=multi;
   const options=div('fa-options',rename,lang);
   const linkedPlayers=div('fa-linked');
@@ -404,6 +457,9 @@ export async function mountDiscord(host,call,accessEditors){
     if(heldBy(a,best))match.append(hint('Linked to @'+linked.get(best.key).username));
    }
    approve.disabled=!p;rename.hidden=!p;lang.hidden=!a.lang||a.state!=='pending'||!p||!!p.contactOnly;
+   if(a.quit_game){
+    approve.hidden=!p||p.key===a.player_key;rename.hidden=lang.hidden=true;preview.replaceChildren(hint(syncNote(a)));return;
+   }
    if(profileOnly){
     approve.textContent='Link profile';approve.hidden=!!a.player_key&&p?.key===a.player_key;
     rename.hidden=lang.hidden=true;preview.replaceChildren(hint(profileNote));return;
@@ -473,11 +529,11 @@ export async function mountDiscord(host,call,accessEditors){
   if(passportFor(a))details.append(hint(passportFor(a).verified?'Verified for Dig alerts':'Passport handle'));
   details.append(lookup,comparison,holder);
   if(a.result)details.append(hint('Last attempt · '+a.result));
-  if(a.nickname_only&&!profileOnly)details.append(hint(officerNote));
+  if(!a.quit_game&&a.nickname_only&&!profileOnly)details.append(hint(officerNote));
   details.append(preview,options);paint();
   if(!a.protected&&a.state==='pending')actions.append(action('Decline',()=>decide('decline'),null,'fa-reject'));
   if(['approved','guest'].includes(a.state))actions.append(action('Stop managing',()=>decide('protect'),null,'fa-reject'));
-  if(!a.protected&&a.state!=='guest')actions.append(action('Set Guest',()=>decide('guest')));
+  if(!a.quit_game&&!a.protected&&a.state!=='guest')actions.append(action('Set Guest',()=>decide('guest')));
   actions.append(approve);root.append(actions);
  }
  function contactSearch(a,matches,selected,choose,setSearching){
@@ -585,7 +641,7 @@ export async function mountDiscord(host,call,accessEditors){
  function serverRoles(a){
   const {d,body,foot}=modalBox('Manage roles',true),[bar,input]=search('Search roles');
   const list=div('fa-choices'),p=playerFor(a);
-  const follows=!a.profile_only&&(combined(a)||a.state==='approved'&&p?.name&&!a.protected&&!pausedFor(p));
+  const follows=!a.quit_game&&!a.profile_only&&(combined(a)||a.state==='approved'&&p?.name&&!a.protected&&!pausedFor(p));
   const has=r=>a.role_ids.includes(r.id);
   const roles=[...data.catalog].sort((x,y)=>Number(y.ownerAssignable)-Number(x.ownerAssignable)||Number(has(y))-Number(has(x))||x.name.localeCompare(y.name));
   function edit(r){
@@ -616,7 +672,8 @@ export async function mountDiscord(host,call,accessEditors){
     const info=div('',raw(r.name,'strong'),hint(held?'Assigned':'Not assigned'));
     if(r.privileged&&r.ownerAssignable)info.append(hint('Elevated permissions'));
     const line=div('fa-role-line',info);
-    if(r.ownerAssignable){
+    if(a.quit_guest&&rolesForLinks(r.name))line.append(hint('Automatic'));
+    else if(r.ownerAssignable){
      const button=action(text,()=>edit(r),held?'minus':'plus',held?'fa-remove':'');
      button.setAttribute('aria-label',text+' '+r.name);line.append(button);
     }else line.append(hint(roleLimit(r)));
@@ -626,7 +683,8 @@ export async function mountDiscord(host,call,accessEditors){
   }
   body.append(div('fa-owner',memberAvatar(a),div('',raw(a.display,'strong'),raw('@'+a.username,'small'))),
    hint('Choose one role to add or remove. No player link is required.'),bar,list);
-  if(!a.protected||combined(a))foot.append(action('Automatic role rules',()=>{d.close();roleEditor(a)},'settings','fa-text'));
+  if(a.quit_game)body.prepend(div('fa-summary',hint(syncNote(a)),action('Edit Guest rule',()=>{d.close();guestRule(a)},'settings','fa-text')));
+  else if(!a.protected||combined(a))foot.append(action('Automatic role rules',()=>{d.close();roleEditor(a)},'settings','fa-text'));
   foot.append(action('Done',()=>d.close()));
   draw();input.oninput=draw;d.showModal();input.focus();
  }
@@ -733,7 +791,8 @@ export async function mountDiscord(host,call,accessEditors){
   content.append(div('fa-card fa-padding',div('fa-between',title('Recent activity'),bar),list));
   const names={set_role:'Owner role change',done:'Verified',failed:'Failed',stale:'Review required',unconfirmed:'Unconfirmed',approve:'Linked player',guest:'Set Guest',protect:'Stopped managing',roles:'Updated roles',request:'Requested access',decline:'Declined request',settings:'Changed settings',planned:'Planned sync'};
   names.add_alt='Alt linked.';names.remove_alt='Alt removed.';
-  names.quit_game='Quit game';names.returned='Marked as active.';
+  names.quit_game='Quit game';names.quit_guest='Switch to Guest automatically';names.returned='Marked as active.';
+  names['quit_guest failed']='Guest change failed. Check Activity.';names['quit_guest sent']='Guest change sent';
   function draw(){
    list.replaceChildren();
    for(const e of data.events){
