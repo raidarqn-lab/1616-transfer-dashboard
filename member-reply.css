@@ -25,7 +25,7 @@ body.hub-page dialog.member-reply{
 [data-topic="trains"]>.mr-scene{--scene-tint:var(--portal-art-trains);--scene-art:url("./notice-art/train.webp")}
 [data-topic="vs"]>.mr-scene{--scene-tint:var(--portal-art-rewards);--scene-art:url("./event-art/alliance-duel-vs.svg")}
 .mr-scene:before,.mr-scene:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
-.mr-scene:before{background:linear-gradient(90deg,var(--portal-night) 3%,var(--portal-night) 27%,transparent 58%),url("./event-art/reply-horizon.svg") right center / auto 124% no-repeat}
+.mr-scene:before{background:linear-gradient(90deg,var(--portal-night) 3%,var(--portal-night) 29%,color-mix(in srgb,var(--portal-night) 70%,transparent) 51%,transparent 68%),url("./event-art/reply-horizon.svg") right center / auto 124% no-repeat}
 .mr-scene:after{inset:1% 6% -4% 55%;background:var(--scene-art) center bottom/contain no-repeat;filter:drop-shadow(0 4px 4px var(--portal-art-shadow))}
 [data-topic="vs"]>.mr-scene:after{inset-block:5%}
 [data-topic="trains"]>.mr-scene:after{inset-block:4% -3%}
@@ -72,8 +72,8 @@ body.hub-page .member-reply .mr-preview p{white-space:pre-line;font:inherit;line
 @media(max-width:700px){
  .member-reply .mr-body{padding:12px}
  .mr-scene{min-height:114px;padding-block:17px}
- .mr-scene:before{background-size:100% 100%,auto 95%;background-position:center,72% bottom}
- .mr-scene:after{inset-inline:54% 3%;inset-block-start:19%}
+ .mr-scene:before{background-size:100% 100%,auto 95%;background-position:center,63% bottom}
+ .mr-scene:after{inset-inline:57% 3%;inset-block-start:19%}
  body.hub-page .mr-scene button{top:5px;inset-inline-end:6px;min-height:31px;padding:4px 10px;font-size:.8rem}
  body.hub-page .mr-scene h2#mr-heading{font-size:.7rem;letter-spacing:.1em}
  .mr-scene h2:before{width:16px;margin-inline-end:6px}
