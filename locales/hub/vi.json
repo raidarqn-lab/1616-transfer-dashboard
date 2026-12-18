@@ -6126,5 +6126,9 @@
   "Under": "Dưới mục tiêu",
   "Health": "Sức khỏe",
   "Health excuse": "Miễn vì sức khỏe",
-  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "Chọn Sức khỏe để miễn phạt lượt tàu cho ngày đó. Chọn Được bảo vệ để hủy. Điểm và cấp bậc không thay đổi."
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "Chọn Sức khỏe để miễn phạt lượt tàu cho ngày đó. Chọn Được bảo vệ để hủy. Điểm và cấp bậc không thay đổi.",
+  "Weekly average": "Trung bình tuần",
+  "4-week average": "Trung bình 4 tuần",
+  "Average per player": "Trung bình mỗi người",
+  "Completed weeks": "Tuần hoàn tất"
 }

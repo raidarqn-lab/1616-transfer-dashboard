@@ -1,3 +1,4 @@
+import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {inScoreService} from './score-service.mjs?v=1';
 import {VS_DAILY_MINIMUM as DAILY_TARGET} from './vs-performance.mjs?v=service-1';
 import {bindWeekProtection,protectionRule} from './vs-train-protection.mjs?v=weeks-1';
@@ -38,11 +39,11 @@ export function buildVsWeeks(activity=[],player={}){
   return {...week,recorded:recorded.length,dailyTotal:recorded.length?dailyTotal:null,total:reported??(recorded.length?dailyTotal:null),complete:reported!==null||recorded.length===6,totalSource:reported!==null?'reported':recorded.length===6?'daily':'partial',partialService:!inScoreService(player,week.start,{days:6}),below:recorded.filter(d=>!d.excused&&d.score<DAILY_TARGET).length};
  });
 }
-export function summarizeVsWeeks(weeks){
- const daily=weeks.flatMap(w=>w.days).filter(d=>!d.excused&&d.score!==null),complete=weeks.filter(w=>!w.partialService&&w.complete&&w.total!==null),met=daily.filter(d=>d.score>=DAILY_TARGET).length;
+export function summarizeVsWeeks(weeks,today='9999-12-31'){
+ const daily=weeks.flatMap(w=>w.days).filter(d=>d.date<=today&&!d.excused&&d.score!==null),complete=weeks.filter(w=>!w.partialService&&w.complete&&w.total!==null&&w.days[5].date<today),met=daily.filter(d=>d.score>=DAILY_TARGET).length;
  return {days:daily.length,average:daily.length?daily.reduce((sum,d)=>sum+d.score,0)/daily.length:null,best:daily.length?Math.max(...daily.map(d=>d.score)):null,met,rate:daily.length?Math.round(met/daily.length*100):null,weeklyAverage:complete.length?complete.reduce((sum,w)=>sum+w.total,0)/complete.length:null,completeWeeks:complete.length};
 }
-export function filterVsWeeks(weeks,{range='all',query='',status='all',today=new Date().toISOString().slice(0,10)}={}){
+export function filterVsWeeks(weeks,{range='all',query='',status='all',today=serverDay()}={}){
  const start=range==='all'?null:shift(monday(today),-(Number(range)-1)*7),words=query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
  return weeks.filter(w=>{
   if(start&&(w.start<start||w.start>monday(today)))return false;
@@ -51,7 +52,7 @@ export function filterVsWeeks(weeks,{range='all',query='',status='all',today=new
  });
 }
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node;};
-export function renderPlayerVs(root,full,{call,onProtectionSaved,today=new Date().toISOString().slice(0,10)}={}){
+export function renderPlayerVs(root,full,{call,onProtectionSaved,today=serverDay()}={}){
  const weeks=buildVsWeeks(full.activity,full),shell=el('section',null,'player-vs-dashboard');shell.setAttribute('aria-label','Alliance Duel performance');root.append(shell);
  const heading=el('div',null,'pvs-history-heading'),filters=el('button','Filter');
  const key=el('div',null,'pvs-key');
@@ -71,7 +72,7 @@ export function renderPlayerVs(root,full,{call,onProtectionSaved,today=new Date(
  filters.onclick=()=>toggleFilters(tools.hidden);toggleFilters(false);
  const summary=el('div',null,'pvs-summary'),basis=el('p',null,'pvs-basis'),list=el('div',null,'pvs-weeks'),panel=el('section',null,'pvs-record-panel'),more=el('button','Show more weeks','pvs-more');
  panel.hidden=true;panel.tabIndex=-1;panel.setAttribute('aria-label','Selected VS record');more.type='button';
- shell.append(panel,list,more,summary,basis);
+ shell.prepend(summary);shell.append(panel,list,more,basis);
  let visible=8,filtered=[];
  const recordDetails=(week,day,opener)=>{
   const record=day?.record||week.weekly,value=day?day.score:week.total;panel.replaceChildren();panel.hidden=false;
@@ -155,8 +156,19 @@ export function renderPlayerVs(root,full,{call,onProtectionSaved,today=new Date(
   return row;
  }
  function paint(){
-  filtered=filterVsWeeks(weeks,{range:range.value,query:search.value,status:status.value,today});const stats=summarizeVsWeeks(filtered);summary.replaceChildren();
-  for(const [label,value,note] of [['Average daily VS',compact(stats.average),stats.days+' recorded days'],['Best recorded day',compact(stats.best),'Daily scores only'],['Daily target met',stats.rate===null?'—':stats.rate+'%',stats.met+' of '+stats.days+' recorded days'],['Average complete week',compact(stats.weeklyAverage),stats.completeWeeks+' complete totals']]){const card=el('div',null,'pvs-stat'),number=el('strong',value);if(label.includes('Average')||label.includes('Best'))number.title=exact(label.includes('week')?stats.weeklyAverage:label.includes('Best')?stats.best:stats.average);card.append(el('span',label),number,el('small',note));summary.append(card);}
+  filtered=filterVsWeeks(weeks,{range:range.value,query:search.value,status:status.value,today});
+  const stats=summarizeVsWeeks(filtered,today);
+  summary.replaceChildren();
+  for(const [label,raw,note] of [
+   ['Weekly average',stats.weeklyAverage,'Completed weeks · '+stats.completeWeeks],
+   ['Average daily VS',stats.average,stats.days+' recorded days'],
+   ['Daily target met',stats.rate===null?'—':stats.rate+'%',stats.met+' of '+stats.days+' recorded days'],
+   ['Best recorded day',stats.best,'Daily scores only']
+  ]){
+   const card=el('div',null,'pvs-stat'),number=el('strong',typeof raw==='string'?raw:compact(raw));
+   if(typeof raw==='number')number.title=exact(raw);
+   card.append(el('span',label),number,el('small',note));summary.append(card);
+  }
   basis.textContent='Stats follow your filters. Missing scores are excluded; recorded zeroes count. Daily target: 7.2M.';
   panel.hidden=true;list.replaceChildren();
   if(!filtered.length){const empty=el('div',null,'pvs-empty');empty.append(el('h3',weeks.length?'No matching weeks':'No VS scores recorded yet'),el('p',weeks.length?'Try a different date, theme or filter.':'Recorded daily and weekly scores will appear here.'));if(weeks.length){const reset=el('button','Clear filters');reset.type='button';reset.onclick=()=>{search.value='';range.value='all';status.value='all';visible=8;paint();};empty.append(reset);}list.append(empty);}

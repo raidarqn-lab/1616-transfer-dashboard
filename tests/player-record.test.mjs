@@ -174,3 +174,14 @@ test('VS statistics retain pre-join raw results without treating them as missed 
  assert.equal(weeks[0].days[0].score,0);
  assert.equal(summarizeVsWeeks(weeks).days,1);
 });
+
+test('VS uses completed Monday–Saturday weeks and recorded days through server today',()=>{
+ const weeks=buildVsWeeks([vs('2026-12-07',45000000,'week'),vs('2026-12-14',51000000,'week'),
+  vs('2026-12-14',8000000),vs('2026-12-15',0),vs('2026-12-19',15000000)]);
+ const stats=summarizeVsWeeks(weeks,'2026-12-15');
+ assert.equal(stats.weeklyAverage,45000000);
+ assert.equal(stats.average,4000000);
+ assert.equal(stats.rate,50);
+ assert.equal(summarizeVsWeeks(weeks,'2026-12-19').completeWeeks,1);
+ assert.equal(summarizeVsWeeks(weeks,'2026-12-20').weeklyAverage,48000000);
+});

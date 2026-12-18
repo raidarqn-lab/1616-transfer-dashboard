@@ -222,6 +222,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const rescue=first.locator('.vs-rescue-button');
   await first.locator('.vs-over-badge').first().waitFor();
   await grid.locator('[data-mode=unset]').waitFor();
+  const summary=dialog.locator('.pvs-summary');
+  assert.deepEqual(await summary.locator('strong').allTextContents(),['58.65M','9.78M','89%','18.4M']);
+  assert(await summary.evaluate(el=>el.parentElement.firstElementChild===el));
   assert.equal(await first.locator('.pvs-day').count(),6);
   assert.equal(await rescue.count(),3);
   assert.equal(await first.locator('[data-state=missing]').count(),2);
@@ -245,6 +248,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await dialog.getByRole('button',{name:'Filter',exact:true}).click();
   await dialog.getByLabel('Search VS history').fill('2026-12-14');
   assert.equal(await grid.locator('.pvs-week').count(),1);
+  assert.equal(await summary.locator('strong').first().textContent(),'—');
   await dialog.getByLabel('Search VS history').fill('');
   await dialog.getByRole('button',{name:'Filter',exact:true}).click();
   await rescue.first().click();

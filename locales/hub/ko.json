@@ -6126,5 +6126,9 @@
   "Under": "미달",
   "Health": "건강",
   "Health excuse": "건강 사유 면제",
-  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "건강을 선택하면 해당 날짜의 열차 순번 페널티가 면제됩니다. 보호됨을 선택하면 취소됩니다. 점수와 계급은 그대로 유지됩니다."
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "건강을 선택하면 해당 날짜의 열차 순번 페널티가 면제됩니다. 보호됨을 선택하면 취소됩니다. 점수와 계급은 그대로 유지됩니다.",
+  "Weekly average": "주간 평균",
+  "4-week average": "4주 평균",
+  "Average per player": "플레이어당 평균",
+  "Completed weeks": "완료된 주"
 }

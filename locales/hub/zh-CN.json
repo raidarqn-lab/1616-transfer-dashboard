@@ -6117,5 +6117,9 @@
   "Under": "未达标",
   "Health": "健康",
   "Health excuse": "健康豁免",
-  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "选择“健康”可免除当天的列车轮值处罚。选择“受保护”可撤销。分数和军阶保持不变。"
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "选择“健康”可免除当天的列车轮值处罚。选择“受保护”可撤销。分数和军阶保持不变。",
+  "Weekly average": "周均分",
+  "4-week average": "近四周平均分",
+  "Average per player": "人均分",
+  "Completed weeks": "完整周数"
 }
