@@ -6070,5 +6070,15 @@
   "The Hub could not check this roster. Nothing was saved. Your export is still here. Try Review Changes again.": "无法检查名单。未保存任何更改。导出内容仍在，请重新检查更改。",
   "The Hub could not confirm the save. Your selection is still here. Retry Apply with the same selection to avoid duplicate changes.": "无法确认是否保存。已保留选择，请用相同选择重新应用以免重复更改。",
   "The public snapshot is unavailable. Only values in your roster export will be reviewed; missing photos and stats stay unchanged. Review the changes, then apply the selected players.": "公共数据暂不可用。仅检查导出名单，缺失的照片和统计数据将保持原样。检查更改后应用到所选玩家。",
-  "Roster saved. Reload the Hub to see the updated players.": "名单已保存。重新加载中心以查看更新后的玩家。"
+  "Roster saved. Reload the Hub to see the updated players.": "名单已保存。重新加载中心以查看更新后的玩家。",
+  "Legend · Train protection": "图例 · 列车保护",
+  "Protect from rotation penalties": "免除轮值处罚",
+  "Remove train protection": "取消列车保护",
+  "Train protection unavailable. Reload before changing a day.": "列车保护不可用。请刷新后再更改。",
+  "Tap + to protect one player for one day. If fewer than two days still count, the train rotation penalty is reversed.": "点击 + 可保护一名玩家一天。如果计入处罚的天数不足两天，列车轮值处罚将被撤销。",
+  "Tap the check to undo. Scores, rank reviews, award eligibility and bookings stay unchanged.": "点击对勾即可撤销保护。积分、军阶审核、获奖资格和已预约的车次不变。",
+  "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "同一节约周的周一至周四有两天超过 1400 万分才会触发处罚。低于 720 万分的记录也可以保护，但按现行规则不会触发轮值处罚。",
+  "VS protection history": "VS 保护记录",
+  "Excused by": "免罚人",
+  "Protection removed by": "取消保护者"
 }

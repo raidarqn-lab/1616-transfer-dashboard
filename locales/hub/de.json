@@ -6079,5 +6079,15 @@
   "The Hub could not check this roster. Nothing was saved. Your export is still here. Try Review Changes again.": "Prüfung fehlgeschlagen. Nichts gespeichert. Der Export ist noch da. Prüfe die Änderungen erneut.",
   "The Hub could not confirm the save. Your selection is still here. Retry Apply with the same selection to avoid duplicate changes.": "Speichern nicht bestätigt. Deine Auswahl bleibt erhalten. Wende sie unverändert erneut an, um Duplikate zu vermeiden.",
   "The public snapshot is unavailable. Only values in your roster export will be reviewed; missing photos and stats stay unchanged. Review the changes, then apply the selected players.": "Öffentliche Daten fehlen. Nur der Export wird geprüft. Fehlende Bilder und Werte bleiben unverändert. Prüfe die Änderungen und übernimm sie für die ausgewählten Spieler.",
-  "Roster saved. Reload the Hub to see the updated players.": "Liste gespeichert. Lade den Hub neu, um die aktualisierten Spieler zu sehen."
+  "Roster saved. Reload the Hub to see the updated players.": "Liste gespeichert. Lade den Hub neu, um die aktualisierten Spieler zu sehen.",
+  "Legend · Train protection": "Legende · Zugschutz",
+  "Protect from rotation penalties": "Vor Strafen in der Zugrotation schützen",
+  "Remove train protection": "Zugschutz entfernen",
+  "Train protection unavailable. Reload before changing a day.": "Zugschutz nicht verfügbar. Lade die Seite vor einer Änderung neu.",
+  "Tap + to protect one player for one day. If fewer than two days still count, the train rotation penalty is reversed.": "Tippe auf +, um einen Spieler für einen Tag zu schützen. Zählen danach weniger als zwei Tage, entfällt die Strafe in der Zugrotation.",
+  "Tap the check to undo. Scores, rank reviews, award eligibility and bookings stay unchanged.": "Tippe zum Rückgängigmachen auf das Häkchen. Punkte, Rangprüfungen, Preisberechtigung und Buchungen bleiben unverändert.",
+  "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "Die Strafe greift bei mehr als 14 Mio. Punkten an zwei Tagen von Montag bis Donnerstag derselben Sparwoche. Werte unter 7,2 Mio. können geschützt werden, führen derzeit aber zu keiner Rotationsstrafe.",
+  "VS protection history": "VS-Schutzverlauf",
+  "Excused by": "Entschuldigt von",
+  "Protection removed by": "Schutz entfernt von"
 }

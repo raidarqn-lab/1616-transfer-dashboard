@@ -3,7 +3,7 @@ import {departureDay,departureSlot} from './train-departures.mjs?v=swaps-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {trainLabel} from './train-schedule.mjs?v=rotation-vip-1';
 
-const stylesheet = new URL('./train-history.css?v=passengers-1', import.meta.url).href;
+const stylesheet = new URL('./train-history.css?v=vs-notes-1', import.meta.url).href;
 if (!document.querySelector('link[data-train-history]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
@@ -307,16 +307,58 @@ export function renderTrainHistory(root, rows, onPlayer, rides, loadManifest, on
   render();
 }
 
+// Request private actions only in the player's Trains tab. The server returns
+// no notes to anyone outside NvSP leadership. Never cache them in a profile.
+async function loadProtectionNotes(slot,call,playerKey){
+  try {
+    const result=await call({action:'hub-content-list',kind:'vs-train-protection',report:'player-notes',playerKey});
+    if(!slot.isConnected)return;
+    if(result?.playerKey!==String(playerKey)||!Array.isArray(result.notes)||!result.notes.length){
+      slot.remove();
+      return;
+    }
+    const panel=el('details',null,'th-private-notes');
+    panel.open=true;
+    const title=el('summary');
+    title.append(el('strong','VS protection history'),el('small','Leadership only'));
+    panel.append(title);
+    const list=el('ol');
+    for(const note of result.notes){
+      const row=el('li'),action=el('div'),day=el('bdi','VS · '+note.date);
+      if(note.score!=null)day.append(' · '+Number(note.score).toLocaleString());
+      day.translate=false;
+      const leader=el('bdi',note.leader);
+      leader.translate=false;
+      action.append(el('span',note.protected?'Excused by':'Protection removed by'),' ',leader);
+      const stamp=el('time',new Date(note.at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}));
+      stamp.dateTime=note.at;
+      row.append(day,action,stamp);
+      list.append(row);
+    }
+    panel.append(list);
+    slot.replaceChildren(panel);
+  } catch {
+    if(!slot.isConnected)return;
+    const retry=el('button','Retry');
+    retry.type='button';
+    retry.onclick=()=>{retry.disabled=true;void loadProtectionNotes(slot,call,playerKey);};
+    slot.replaceChildren(el('span','Notes could not be opened.'),retry);
+  }
+}
+
 export async function loadTrainHistory(root, call, playerKey) {
   const marker = el('p', 'Loading train history…');
-  root.append(marker);
+  const notes=el('div');
+  root.append(notes,marker);
+  void loadProtectionNotes(notes,call,playerKey);
   try {
     const [regular,passengers] = await Promise.allSettled([
       call({action:'train-history',playerKey}),
       call({action:'train-history',playerKey,report:'passenger-rides'})
     ]);
     if (!root.isConnected || marker.parentNode !== root) return;
-    root.replaceChildren(el('h2', 'Trains'));
+    root.prepend(el('h2', 'Trains'));
+    marker.remove();
     const rides=Array.isArray(passengers.value?.rides)?passengers.value.rides:null;
     const assignments=Array.isArray(regular.value)?regular.value.filter(row=>
       [row.playerKey,row.giftPlayerKey].some(k=>k!=null&&String(k)===String(playerKey))):[];

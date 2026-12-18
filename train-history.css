@@ -316,3 +316,19 @@ body.hub-page .train-stats .ts-list-head input[type=checkbox] {width:17px;height
   body.hub-page .train-stats .ts-roles button {font-size:13px;display:flex;flex-direction:column;padding:10px 7px}
   body.hub-page .train-stats .ts-columns button {flex-basis:16px;font-size:11px}
 }
+
+.th-private-notes {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+  color: var(--portal-text);
+  background: var(--portal-surface);
+  border: 1px solid var(--portal-border);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.th-private-notes summary {padding: 12px;cursor: pointer;color: var(--portal-accent);}
+.th-private-notes summary small {display: inline-block;margin-inline-start: 10px;}
+.th-private-notes ol {list-style: none;margin: 0;padding: 0;max-height: 22rem;overflow: auto;}
+.th-private-notes li {padding: 10px 14px;line-height: 1.5;border-top: 1px solid var(--portal-border);}
+.th-private-notes bdi {font-weight: 700;}
+.th-private-notes time, .th-private-notes summary small {color: var(--portal-muted);font-size: 13px;}

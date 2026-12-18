@@ -19,6 +19,11 @@ create function nova_evidence_private.vs_opponent_result(w date)returns jsonb la
  const resolution=await fs.readFile(new URL('../supabase/migrations/20261211073206_vs_resolve_unknown_destination.sql',import.meta.url),'utf8');await db.exec(resolution);await db.exec(resolution);
  const readSpeed=await fs.readFile(new URL('../supabase/migrations/20261216231019_portal_roster_reads.sql',import.meta.url),'utf8');
  await db.exec(readSpeed);await db.exec(readSpeed);
+ await db.exec('create table nova_evidence_private.avr_service(player_key text, started date, ended date)');
+ const service=await fs.readFile(new URL('../supabase/migrations/20261214025900_score_membership.sql',import.meta.url),'utf8');
+ await db.exec(service.split('-- Apply eligibility')[0]);
+ const dates=await fs.readFile(new URL('../supabase/migrations/20261218040413_vs_alliance_move_dates.sql',import.meta.url),'utf8');
+ await db.exec(dates);await db.exec(dates);
  const {week,today}=(await db.query("select date_trunc('week',now() at time zone 'UTC')::date::text week,(now() at time zone 'UTC')::date::text today")).rows[0];
  const priorSunday=new Date(Date.parse(week+'T00:00:00Z')-86400000).toISOString().slice(0,10);
  const call=async(action,args={})=>(await db.query('select public.nova_hub_store($1,$2) r',[action,{staffEmail:'leader@test.invalid',kind:'vs-membership',week,alliance:'NvSP',server:1616,...args}])).rows[0].r;
@@ -40,5 +45,44 @@ create function nova_evidence_private.vs_opponent_result(w date)returns jsonb la
  assert.equal((await db.query("select payload->>'alliance' a from transfer_private.portal_records where key='p1'")).rows[0].a,'B14K');
  assert.equal((await db.query('select count(*) n from nova_evidence_private.vs_membership_notes_audit')).rows[0].n,4);
  assert.equal((await db.query("select has_function_privilege('anon','nova_evidence_private.vs_membership_store(text,jsonb)','execute') allowed")).rows[0].allowed,false);
+ // A real database update can be earlier or later than a snapshot. Use the
+ // roster's game day, with no second observation or leader action required.
+ await db.exec(`insert into transfer_private.portal_records values('players','p2','{"sourceUid":"789","server":"1616","name":"Player","alliance":"NvSP"}')`);
+ const observation={operation:'observe',players:[{uid:'789',key:'p2',destination:'Other',destinationServer:'1616'}]};
+ const second=r=>r.notes.find(n=>n.key==='p2');
+ const first=second(await call('hub-content-save',observation));
+ assert.equal(first.events[0].confirmed,false);
+ await db.exec(`update transfer_private.portal_records set payload=payload||'{"alliance":"Other"}' where key='p2';
+ update transfer_private.portal_records set payload=payload||'{"updatedAt":"2030-01-01","allianceRank":"R2"}' where key='p2'`);
+ const changes=await db.query("select game_day=(now() at time zone 'Etc/GMT+2')::date correct from nova_evidence_private.vs_alliance_changes where player_key='p2'");
+ assert.deepEqual(changes.rows,[{correct:true}]);
+ // The game day is still Sunday for the first two hours of UTC Monday.
+ const changeDay=(await db.query("select least($1::date,(now() at time zone 'Etc/GMT+2')::date)::text d",[week])).rows[0].d;
+ await db.query("update nova_evidence_private.vs_alliance_changes set game_day=$1 where player_key='p2'",[changeDay]);
+ const automatic=second(await call('hub-content-list'));
+ assert.deepEqual(automatic.events,[{...first.events[0],date:changeDay,confirmed:true,source:'Alliance roster'}]);
+ assert.deepEqual(second(await call('hub-content-save',observation)),automatic);
+ const missing=(await db.query("select nova_evidence_private.vs_dated_events('p2','789','NvSP',1616,$1,$2::jsonb) e",[week,JSON.stringify([{...first.events[0],destination:null,destinationServer:null}])])).rows[0].e;
+ assert.deepEqual(missing,automatic.events);
+ const correction=second(await call('hub-content-save',{...observation,operation:'confirm',revision:first.revision,players:[{...observation.players[0],date:priorSunday}]}));
+ assert.equal(correction.events[0].date,priorSunday);
+ assert.equal(correction.events[0].source,'Leader confirmed');
+ assert.equal((await db.query("select has_table_privilege('anon','nova_evidence_private.vs_alliance_changes','select') allowed")).rows[0].allowed,false);
+
+ // Historical service records, followed by a return and explicit field history.
+ const dated=async(events,tag='NvSP',uid='123')=>(await db.query("select nova_evidence_private.vs_dated_events('p1',$1,$2,1616,'2026-09-07',$3::jsonb) events",[uid,tag,JSON.stringify(events)])).rows[0].events;
+ const event={date:'2026-09-10',destination:'B14K',confirmed:false};
+ await db.exec(`update transfer_private.portal_records set payload=payload||'{"server":"1616"}' where key='p1';
+ insert into nova_evidence_private.avr_service values ('p1','2026-09-01','2026-09-06'),('p1','2026-09-11',null)`);
+ const moves=await dated([event,{...event,date:'2026-09-12',destination:'NvSP'}]);
+ assert.deepEqual(moves.map(e=>e.date),['2026-09-06','2026-09-11']);
+ assert.deepEqual(await dated([event],'NvSP','wrong'),[event]);
+ assert.deepEqual(await dated([{...event,destinationServer:'1617'}]),[{...event,destinationServer:'1617'}]);
+ await db.exec(`update transfer_private.portal_records set payload=payload||'{"history":[
+ {"when":"2026-09-09T01:30:00Z","previousValues":{"alliance":"ABC"},"updatedValues":{"alliance":"B14K"}},
+ {"when":"2026-09-10T04:00:00Z","previousValues":{"alliance":"B14K"},"updatedValues":{"alliance":"B14K"}},
+ {"when":"2026-09-99T01:00:00Z","previousAlliance":"ABC","currentAlliance":"B14K"}]}' where key='p1'`);
+ assert.equal((await dated([event],'ABC'))[0].date,'2026-09-08');
+ assert.deepEqual((await dated([{...event,date:'2026-09-09',confirmed:true},event],'ABC'))[1],event);
  console.log('Passed: scoped authorization, exact IDs, idempotent observations, dated leader correction, revision conflicts, returns, audit, and no contact/score mutation.');
 }finally{await db.close();}

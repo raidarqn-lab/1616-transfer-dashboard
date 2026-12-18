@@ -101,6 +101,19 @@ test('Hold needs two distinct, eligible days over 14M in the same Monday–Thurs
  for(const one of [stale,{...stale,...firstDay},{...stale,...firstDay,date:'2027-01-01'}])
   assert.deepEqual(keys(rotationQueue({...context,holdOver:[one]})),['a','b','c']);
 });
+test('day protection can reverse a penalty or leave two other eligible days, without editing scores',()=>{
+ const week='2026-12-14',days={[week]:15e6,'2026-12-15':17e6,'2026-12-16':19e6,'2026-12-18':18e6};
+ const player={daily:{vs:{days}}};
+ const saved=new Map([[week,{protected:true}]]);
+ const flags=()=>holdOverDates('hold',week,player,undefined,saved);
+ assert.deepEqual(flags(),['2026-12-15','2026-12-16']);
+ saved.set('2026-12-15',{protected:true});
+ assert.deepEqual(flags(),[]);
+ saved.set(week,{protected:false});
+ assert.deepEqual(flags(),[week,'2026-12-16']);
+ assert.equal(days[week],15e6);
+});
+
 test('OVER forfeits one turn across weeks and cannot double-charge for another day',()=>{
  const breach={...firstDay,playerKey:'a',week:context.week,date:'2026-12-29',score:14_000_001};
  const holdOver=[breach,{...breach,date:'2026-12-31'},{...breach,playerKey:'vip'}];

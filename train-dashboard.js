@@ -9,7 +9,7 @@ import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
 import {inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainKey,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
-import {withDefaultVips,rotationQueue,fillRotation,rotationWarning,qualifiedHold} from './train-rotation.mjs?v=hold-two-1';
+import {withDefaultVips,rotationQueue,fillRotation,rotationWarning,qualifiedHold} from './train-rotation.mjs?v=protection-1';
 import {buildTrainMessage,departureFor} from './train-messages.mjs?v=gifts-1';
 import {renderTrainHistory} from './train-history.js?v=portal-theme-1';
 import {completionControl,rotationCompletionCandidates} from './train-attendance.mjs?v=swaps-1';
@@ -559,13 +559,33 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   body.append(e('h2','Alliance Rotation queue'),e('p','Order after the week of '+dateLabel(week)+'. Scheduled turns are reserved; the queue continues across months. Golden Hammer Awards, VIP seats and Awards trains never move this queue.','train-help'));
   body.append(e('p',overLabel,'train-help'));
   const toolbar=e('div',null,'train-queue-toolbar'),search=e('input'),count=e('span');search.type='search';search.placeholder='Find a member in the queue…';search.setAttribute('aria-label','Find a member in the rotation queue');toolbar.append(search,count);body.append(toolbar);
-  const table=e('table',null,'train-queue-table'),head=e('tr');for(const label of ['Position','Member','Rank','Last completed Rotation turn'])head.append(e('th',label));table.append(head);
+  const table=e('table',null,'train-queue-table train-rotation-queue'),head=e('tr');
+  // Keep table semantics when narrow screens lay out each row as a grid.
+  table.setAttribute('role','table');
+  head.setAttribute('role','row');
+  for(const label of ['Position','Member','Rank','Last completed Rotation turn']){
+   const th=e('th',label);th.scope='col';th.setAttribute('role','columnheader');head.append(th);
+  }
+  table.append(head);
   const matches=[];
-  queue.forEach((p,i)=>{const tr=e('tr'),name=e('td');name.append(button(p.name,()=>openPlayer(p)));if(p.holdOver){
+  queue.forEach((p,i)=>{
+   const tr=e('tr'),name=e('td'),profile=button(p.name,()=>openPlayer(p));
+   profile.translate=false;name.append(profile);
+   if(p.holdOver){
     name.append(' ',overBadge(p.holdOver),e('small',' '+overScores(p.holdOver)));
     name.append(' · ',e('small',p.pendingSkips?'Full rotation starts at next turn':'Back of queue for one full rotation'));
    }
-   const last=(data.history||[]).filter(h=>h.playerKey===p.key&&Number(h.slot)===2&&!isGoldenHammer(h)&&['completed','recorded'].includes(h.status)).map(h=>h.date).sort().at(-1);tr.append(e('td',i===0?'1 · Next':i+1),name,e('td',p.rank||'—'),e('td',last?dateLabel(last):'No completed turn recorded'));table.append(tr);matches.push({tr,name:p.name.toLocaleLowerCase()});});
+   const last=(data.history||[]).filter(h=>h.playerKey===p.key&&Number(h.slot)===2&&!isGoldenHammer(h)&&['completed','recorded'].includes(h.status)).map(h=>h.date).sort().at(-1);
+   const turn=e('td',last?dateLabel(last):'No completed turn recorded');
+   if(last){
+    const label=e('span','Last Rotation train','train-turn-label');
+    label.setAttribute('aria-hidden','true');turn.prepend(label);
+   }
+   tr.setAttribute('role','row');
+   tr.append(e('td',i===0?'1 · Next':i+1),name,e('td',p.rank||'—'),turn);
+   for(const cell of tr.cells)cell.setAttribute('role','cell');
+   table.append(tr);matches.push({tr,name:p.name.toLocaleLowerCase()});
+  });
   const update=()=>{const query=search.value.trim().toLocaleLowerCase();let shown=0;for(const item of matches){item.tr.hidden=!item.name.includes(query);if(!item.tr.hidden)shown++;}count.textContent=(query?shown+' of ':'')+queue.length+' eligible members · '+(data.players||[]).filter(p=>inLeadershipRotation(p)).length+' in Leadership Rotation';};search.oninput=update;update();body.append(table,e('p','Names are linked to the same player record, so a rename never creates an extra turn. Members rejoin the queue when they leave the Leadership Rotation.','train-help'));
  }
  async function reviewPublication(){
@@ -769,6 +789,12 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   const input=body.querySelector('.tl-preview textarea[data-suggested]');
   const row=input&&draft?.rows.find(r=>trainKey(r)===selectedSeat);
   if(row)input.value=reasonText(row);
+ });
+ // Keep an unsaved draft intact when the VS tab changes a rotation penalty.
+ window.addEventListener('nova-vs-protection',({detail:{playerKey,week:changedWeek,hold}})=>{
+  if(!draft)return;
+  data.holdOver=(data.holdOver||[]).filter(h=>h.playerKey!==playerKey||h.week!==changedWeek);
+  if(hold&&hold.date<=data.trainToday&&hold.date<=shift(week,6))data.holdOver.push(hold);
  });
  window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}guide=event.detail?.guide;if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;
   // A sidebar tab switch should be as immediate as the in-page controls.

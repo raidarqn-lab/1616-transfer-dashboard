@@ -9,7 +9,7 @@ try {
  create table nova_evidence_private.train_weeks(week date primary key,revision int,draft jsonb,published jsonb,author text,updated_at timestamptz default now());
  create table nova_evidence_private.train_settings(id boolean primary key,cooldown_days int,revision int);
  insert into nova_evidence_private.train_settings values(true,14,1);
- create table nova_evidence_private.train_audit(id serial,week date,author text,operation text,details jsonb);
+ create table nova_evidence_private.train_audit(id serial,week date,author text,operation text,details jsonb,created_at timestamptz default now());
  create table nova_evidence_private.hub_staff(email text,role text,alliances jsonb,status text);
  insert into nova_evidence_private.hub_staff values ('owner@test.invalid','master','[]','active'),('r4@test.invalid','r4','["NvSP"]','active'),('other@test.invalid','r4','["Other"]','active'),('revoked@test.invalid','r4','["NvSP"]','revoked');
  create table nova_evidence_private.member_links(account_id uuid,active boolean);
@@ -306,6 +306,68 @@ try {
  assert(!JSON.stringify(await call('member-trains')).includes('holdOver'));
  assert.equal((await db.query("select has_function_privilege('authenticated','nova_evidence_private.train_hold_over(date)','execute') h")).rows[0].h,false);
  console.log('PASS: Hold penalties require a second qualifying day, current corrections and staff-only visibility.');
+ {
+  await db.exec(`insert into nova_evidence_private.admin_identities values('r4@test.invalid','Rain'),('owner@test.invalid','Sky');
+   create function nova_evidence_private.avr_author(actor text) returns text language sql stable as $$
+    select coalesce((select display_name from nova_evidence_private.admin_identities where email=actor),'Leadership')$$;
+   create function public.nova_hub_store(action text,args jsonb) returns jsonb
+   language plpgsql security definer set search_path='' as $$begin return '{}'::jsonb;end;$$;`);
+  const migration=await fs.readFile(new URL('../supabase/migrations/20261218040933_vs_train_protection.sql',import.meta.url),'utf8');
+  await db.exec(migration);await db.exec(migration);
+  const week='2026-12-14',date='2026-12-17',asOf='2026-12-20';
+  const protection=async(params={},action='hub-content-save')=>(await db.query('select public.nova_hub_store($1,$2) result',[action,
+   {kind:'vs-train-protection',staffEmail:'r4@test.invalid',week,date,playerKey:'member',protected:true,revision:0,score:17000000,...params}])).rows[0].result;
+  const addDay=(day,score)=>db.query(`insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id)
+    values('member','vs','day',$1,$2,now()+interval '3 days',1)`,[day,score]);
+  await addDay(date,17000000);
+  assert.equal((await events(asOf)).length,1);
+  for(const staffEmail of ['other@test.invalid','revoked@test.invalid'])await assert.rejects(protection({staffEmail}),/Access denied/);
+  await assert.rejects(protection({score:18000000}),/eligible score/);
+  await assert.rejects(protection({date:'2026-12-15',score:13000000}),/eligible score/);
+  await assert.rejects(protection({date:'2026-12-16',score:0}),/eligible score/);
+  await assert.rejects(protection({date:'2026-12-18',playerKey:'other'}),/eligible score|recorded VS day/);
+  await assert.rejects(protection({date:'2026-12-20'}),/recorded VS day/);
+  const history=(params={})=>protection({week:null,report:'player-notes',...params},'hub-content-list');
+  const saved=await protection({leader:'Spoof',author:'Spoof'});
+  assert.equal(JSON.stringify(saved).includes('Rain'),false);
+  await db.exec("update nova_evidence_private.admin_identities set display_name='Renamed' where email='r4@test.invalid'");
+  for(const staffEmail of ['other@test.invalid','revoked@test.invalid',null])assert.deepEqual(await history({staffEmail}),{});
+  assert.deepEqual((await history({playerKey:'other'})).notes,[]);
+  await assert.rejects(history({playerKey:''}),/Choose a player/);
+  assert.deepEqual(saved.days,[{playerKey:'member',date,protected:true,revision:1}]);
+  assert.equal(saved.hold,null);
+  assert.deepEqual(await events(asOf),[]);
+  assert.deepEqual((await protection({},'hub-content-list')).days,saved.days);
+  await assert.rejects(protection({protected:false}),/latest protection/);
+  await addDay(date,19000000);
+  assert.deepEqual(await events(asOf),[],'the day stays protected after a corrected import');
+  await addDay('2026-12-16',16000000);
+  assert.equal((await events(asOf))[0].date,'2026-12-16','two other days still count');
+  await protection({date:'2026-12-14',score:15500000});
+  assert.deepEqual(await events(asOf),[]);
+  const restored=await protection({protected:false,revision:1,staffEmail:'owner@test.invalid'});
+  assert.equal(restored.hold.firstDate,'2026-12-16');
+  assert.equal(restored.hold.date,date);
+  assert.equal(restored.hold.score,19000000);
+  await addDay('2026-12-15',0);
+  await protection({date:'2026-12-15',score:0});
+  assert.equal((await events(asOf))[0].date,date);
+  const result=await call('train-load',{week:'2026-12-21'});
+  assert.equal(result.players.find(p=>p.key==='member').vsDays['2026-12-15'],0,'award inputs stay raw');
+  assert.equal((await db.query("select count(*)::int n from nova_evidence_private.train_audit where operation='vs-day-protection'")).rows[0].n,4);
+  assert.equal((await db.query("select has_table_privilege('authenticated','nova_evidence_private.vs_train_protection','select') allowed")).rows[0].allowed,false);
+  assert.equal((await db.query("select has_function_privilege('anon','nova_evidence_private.vs_train_protection_store(text,jsonb)','execute') allowed")).rows[0].allowed,false);
+  const log=await history({staffEmail:'owner@test.invalid'});
+  assert.equal(log.playerKey,'member');
+  assert.deepEqual(log.notes.map(n=>[n.leader,n.protected,n.date,n.score]),[
+   ['Renamed',true,'2026-12-15',0],['Sky',false,date,null],['Renamed',true,'2026-12-14',15500000],['Rain',true,date,17000000]]);
+  assert(log.notes.every(n=>Number.isFinite(Date.parse(n.at))));
+  for(const payload of [log,result,await call('member-trains'),await call('train-history',{playerKey:'member'})]){
+   if(payload===log)assert(!JSON.stringify(payload).includes('@'));
+   else assert(!JSON.stringify(payload).includes('Rain'));
+  }
+  console.log('PASS: VS day protection, undo, conflicts, corrected imports, third overage, low score, audit and unchanged award inputs.');
+ }
  const departureMigration=await fs.readFile(new URL('../supabase/migrations/20261214040000_train_departures.sql',import.meta.url),'utf8');
  await db.exec(departureMigration);await db.exec(departureMigration);
  {

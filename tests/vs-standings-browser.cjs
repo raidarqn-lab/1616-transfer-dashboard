@@ -8,6 +8,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date('2026-12-17T19:00:00Z'));
   const errors=[],opponent=Promise.withResolvers(),week='2026-12-14';
+  const protections=new Map(),changes=[];let rejectSave=false;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
   await page.route('**/*',async route=>{
@@ -27,10 +28,33 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await opponent.promise;
     return json({opponent:{tag:'Rival',server:1617},members:[]});
    }
-   if(body.kind==='vs-membership')return json({today:'2026-12-22',notes:[]});
+   if(body.kind==='vs-train-protection'&&body.report==='player-notes'){
+    assert.equal(body.action,'hub-content-list');
+    if(body.playerKey!=='Starter')return json({});
+    return json({playerKey:body.playerKey,notes:changes.slice().reverse().map(c=>({
+     leader:c.protected?'River':'Lake',at:'2026-12-17T18:30:00Z',date:c.date,protected:c.protected,score:c.protected?c.score:null
+    }))});
+   }
+   if(body.kind==='vs-train-protection'){
+    const {action,playerKey,date,protected:protect,revision}=body;
+    if(action==='hub-content-save'){
+     if(rejectSave)return json({error:'Conflict'});
+     changes.push(body);
+     protections.set(playerKey+date,{playerKey,date,protected:protect,revision:revision+1});
+    }
+    return json({today:'2026-12-17',days:[...protections.values()]});
+   }
+   if(body.kind==='vs-membership'){
+    assert.equal(body.action,'hub-content-list','opening the panel does not require saving a move');
+    const notes=body.alliance==='NvSP'?[
+     {uid:'123',key:'Scorer',name:'Scorer',revision:1,events:[{date:'2026-12-15',observedOn:'2026-12-17',destination:'BaDa',confirmed:true,source:'Alliance roster'}]},
+     {uid:'456',key:'Former',name:'Former',revision:1,events:[{date:'2026-12-16',observedOn:'2026-12-16',destination:'BaDa',confirmed:false}]}
+    ]:[];
+    return json({today:'2026-12-22',notes});
+   }
    if(body.action==='player-search'&&body.duelView&&body.week===week){
-    const sample=(name,alliance,start,end,points)=>({name,key:name,server:'1616',totalCount:4,
-     alliance,scoreService:[{start,end}],daily:{vs:{week,days:{[week]:points}}}});
+    const sample=(name,alliance,start,end,points)=>({name,key:name,sourceUid:name==='Scorer'?'123':name==='Former'?'456':undefined,server:'1616',totalCount:4,
+     alliance,scoreService:[{start,end}],daily:{vs:{week,days:name==='Starter'?{[week]:15000000,'2026-12-15':17000000,'2026-12-16':7200000,'2026-12-17':0,'2026-12-18':100}: {[week]:points}}}});
     return json([sample('Starter','NvSP',null,null,0),sample('Late','NvSP','2026-12-16',null,0),
      sample('Former','BaDa',null,week,0),sample('Scorer','BaDa',null,week,250)]);
    }
@@ -58,12 +82,92 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const players=await page.locator('.vs-performance-grid .roster-identity-name').allTextContents();
   assert.deepEqual(players.sort(),['Scorer','Starter']);
   assert.match(await page.locator('.vs-roster-tabs').innerText(),/NvSP · 2/);
+  const legend=page.locator('.vs-rescue details');
+  assert.equal(await legend.evaluate(e=>e.open),false);
+  await legend.locator('summary').click();
+  assert.match(await legend.innerText(),/14M/);
+  const row=page.locator('.vs-performance-grid tbody tr').filter({hasText:'Starter'});
+  const plus=row.locator('.vs-rescue-button');
+  assert.equal(await plus.count(),3,'two overages and a recorded zero, no missing, future or on-target scores');
+  const badge=row.locator('.vs-over-badge');
+  assert.equal(await badge.count(),2);
+  const before=await row.locator('.weekly-score').innerText();
+  await plus.first().click();
+  await row.locator('.vs-rescue-button[aria-pressed=true]').waitFor();
+  assert.equal(await badge.count(),0);
+  assert.equal(await plus.count(),3,'protect a single overage before the second day');
+  assert.equal(await row.locator('.weekly-score').innerText(),before);
+  assert.equal(changes[0].date,week);
+  assert.equal(changes[0].score,15000000);
+  assert.equal(changes[0].playerKey,'Starter');
+  assert.equal(changes[0].protected,true);
+  if(process.env.VS_SCREENSHOTS){
+   await legend.screenshot({path:process.env.VS_SCREENSHOTS+'-legend.png'});
+   await row.screenshot({path:process.env.VS_SCREENSHOTS+'-grid.png'});
+  }
+  await plus.first().click();
+  await badge.first().waitFor();
+  assert.equal(changes[1].revision,1);assert.equal(changes[1].protected,false);
+  assert.equal(await badge.count(),2);
+  await plus.last().click();
+  await row.locator('.vs-rescue-button[aria-pressed=true]').waitFor();
+  assert.equal(changes[2].score,0);
+  assert.equal(await badge.count(),2);
+  if(process.env.VS_SCREENSHOTS)await row.screenshot({path:process.env.VS_SCREENSHOTS+'-over.png'});
+  rejectSave=true;
+  await plus.first().click();
+  await legend.locator('..').getByText('Retry').click();
+  await row.locator('.vs-rescue-button[aria-disabled=false]').first().waitFor();
+  assert.equal(await badge.count(),2,'failed save never clears a penalty');
+  assert.equal(await plus.last().getAttribute('aria-pressed'),'true','reload restores saved protection');
+  rejectSave=false;
   for(const width of [1366,768,481,480,390,320]){
    await page.setViewportSize({width,height:920});
    await checkLayout();
+   assert(await plus.evaluateAll(buttons=>buttons.every(button=>{
+    const r=button.getBoundingClientRect(),cell=button.parentElement.getBoundingClientRect();
+    const score=button.parentElement.querySelector('.vs-score-cell-button').getBoundingClientRect();
+    return r.left>=score.right-1&&r.top>=cell.top-1&&r.top<cell.top+5&&r.right<=cell.right+1&&r.width>=30;
+   })),'rescue buttons stay in the top corner at '+width);
    if(process.env.VS_SCREENSHOTS&&[1366,390].includes(width))await stage.screenshot({path:process.env.VS_SCREENSHOTS+'-'+width+'.png'});
   }
+  const moves=page.locator('.vs-movement-panel');
+  await moves.getByText('2 alliance moves recorded.').waitFor();
+  assert.match(await moves.innerText(),/Alliance Roster · 2026-12-15/);
+  assert.match(await moves.innerText(),/First observed · 2026-12-16/);
+  assert.doesNotMatch(await moves.innerText(),/confirm move date|needs? R4/);
+  assert(await moves.evaluate(panel=>panel.scrollWidth<=panel.clientWidth+1));
+  const edit=moves.getByRole('button',{name:'Edit move'});
+  assert.equal(await edit.count(),2);
+  for(const [index,date] of ['2026-12-15','2026-12-16'].entries()){
+   await edit.nth(index).click();
+   const dialog=page.getByRole('dialog',{name:'Review alliance move'});
+   assert.equal(await dialog.locator('input[type=date]').inputValue(),date);
+   await dialog.getByRole('button',{name:'Close'}).click();
+  }
+  const openTrain=name=>page.evaluate(key=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:{key,name:key,alliance:'NvSP'}})),name);
+  await openTrain('Starter');
+  const dialog=page.locator('#directory-profile');
+  const log=dialog.locator('.th-private-notes');
+  await log.waitFor();
+  await dialog.locator('.train-history').waitFor();
+  assert.equal(await log.locator('li').count(),3);
+  assert.match(await log.locator('li').first().innerText(),/2026-12-17 · 0.*Excused by River/s);
+  assert.match(await log.locator('li').nth(1).innerText(),/2026-12-14.*Protection removed by Lake/s);
+  assert.match(await log.locator('li').last().innerText(),/15,000,000.*Excused by River/s);
+  assert(await log.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  if(process.env.VS_SCREENSHOTS)await log.screenshot({path:process.env.VS_SCREENSHOTS+'-notes.png'});
+  await dialog.evaluate(d=>d.close());
+  await openTrain('Scorer');
+  await dialog.locator('.train-history').waitFor();
+  assert.equal(await log.count(),0);
+  await dialog.evaluate(d=>d.close());
+  await page.evaluate(()=>window.NovaHubI18n.setLanguage('es'));
+  assert.match(await legend.innerText(),/Protección del tren/);
+  await page.evaluate(()=>window.NovaHubI18n.setLanguage('ar'));
+  assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+  assert(await legend.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   assert.deepEqual(errors,[]);
-  console.log('PASS: delayed opponent, six viewport sizes, Hold rules, notes and weekly standings');
+  console.log('PASS: delayed opponent, six viewport sizes, Hold rules, move dates, train protection, undo, failed save and weekly standings');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
