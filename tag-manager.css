@@ -237,7 +237,7 @@ body.hub-page :is(.tg,#directory-profile .tg,#tag-manager-admin .tg){
  }
  & .tg-tag-head:before{
   content:'';position:absolute;inset:0 0 0 auto;z-index:-1;border-radius:inherit;width:65%;
-  background:url('./event-art/tag-outpost.svg') right bottom / cover no-repeat;
+  background:url('./event-art/tag-outpost.svg?v=live-ce28946') right bottom / cover no-repeat;
   mask-image:linear-gradient(90deg,transparent,black 53%);
  }
  & .tg-tag-head .tg-dropdown{position:absolute;inset:13px 13px auto auto}
