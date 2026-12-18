@@ -7,7 +7,6 @@ import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
 import {setupR4Announcements} from './r4-announcements.mjs?v=entry-1';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=leader-avatar-1';
-import './site-tutorial.js?v=zh-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=feedback-1';
 import {user,signOut} from './live-session-state.js?v=remember-1';
@@ -15,6 +14,39 @@ import {initialAccess,hubCall} from './hub-entry.mjs?v=remember-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
 const $=id=>document.getElementById(id);
+const tutorialButton=$('hub-tutorial');
+function enableHubTutorial(){
+ tutorialButton.hidden=false;
+ tutorialButton.addEventListener('click',async()=>{
+  if(tutorialButton.hasAttribute('aria-busy'))return;
+  tutorialButton.setAttribute('aria-busy','true');
+  try{
+   const {openTutorial}=await import('./site-tutorial.js?v=hub-lessons-1');
+   openTutorial();
+  }catch{
+   $('hub-language-status').textContent=window.NovaHubI18n?.t('Try Again')||'Try Again';
+  }finally{tutorialButton.removeAttribute('aria-busy');}
+ });
+ document.addEventListener('click',async event=>{
+  const button=event.target.closest('[data-reply-practice]');
+  if(!button||button.hasAttribute('aria-busy'))return;
+  button.setAttribute('aria-busy','true');
+  try{
+   // Recheck the session even when the Hub has been open for a long time.
+   const current=await hubCall({action:'hub-access'});
+   if(!current?.role||current.allowed===false)throw Error();
+   const [training]=await Promise.all([
+    import('./hub-reply-practice.mjs?v=1'),loadSectionStyles(document,'reply-practice')
+   ]);
+   if(button.isConnected&&button.closest('dialog[open]'))await training.openPractice(button.dataset.replyPractice);
+  }catch{
+   const status=document.createElement('span');
+   status.setAttribute('role','status');status.textContent='This section could not be opened.';
+   button.after(status);
+   setTimeout(()=>status.remove(),5000);
+  }finally{button.removeAttribute('aria-busy');}
+ });
+}
 const lazyFeatures=new Map(),sources=new Map();
 const preparePage=createPageHints(document,sources,{
  connection:navigator.connection,resolve:source=>import.meta.resolve?.(source)??source
@@ -462,6 +494,7 @@ async function enableSearch(open=false){
  // again after authorization in case the destination has changed.
  if(user&&location.hash&&!developerViews.has(location.hash.slice(1)))preparePage(location.hash==='#records'?'directory':location.hash.slice(1));
  access=await initialAccess;
+ if(access?.role&&access.allowed!==false)enableHubTutorial();
  installAbsenceFlags(configureAbsences(hubCall));
  $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage);
  const checkDeveloper=()=>hubCall({action:'hub-content-list',kind:'development-desk',operation:'access'}).then(data=>{

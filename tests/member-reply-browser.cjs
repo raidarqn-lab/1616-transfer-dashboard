@@ -6,9 +6,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  try{
  const page=await browser.newPage({viewport:{width:1250,height:940}});
  page.setDefaultTimeout(6000);
+ let denied=false,trainingLoads=0;
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{
-  sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}}));
+  if(!location.search.includes('anonymous'))sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}}));
   Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}});
  });
  const player={name:'Mira',key:'sample',alliance:'NvSP',server:'1616',allianceRank:'R3'};
@@ -22,12 +23,16 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const planner={players:{100:{uid:'100',name:player.name,inAlliance:true}},events,settings:{fairness:{banScope:1}},revision:2,rosterRevision:1,version:1,audit:[]};
  await page.route('**/*',route=>{
   const request=route.request(),url=new URL(request.url());
+  if(url.hostname==='www.gstatic.com')return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},
+   body:'export const getApps=()=>[{}],getAuth=()=>({}),onAuthStateChanged=(_,cb)=>{queueMicrotask(()=>cb(null));return ()=>{}}'});
   if(url.hostname==='portal.test'){
+   if(url.pathname==='/hub-reply-practice.mjs')trainingLoads++;
    const file=path.resolve('.'+url.pathname);
    return file.startsWith(process.cwd()+'/')&&fs.existsSync(file)?route.fulfill({path:file}):route.abort();
   }
   if(request.method()!=='POST')return route.abort();
   const {action,kind,operation}=request.postDataJSON();
+  if(action==='hub-access'&&denied)return route.fulfill({status:403,json:{error:'Access denied'}});
   const json=action==='hub-access'?{displayName:'Officer',role:'r4',alliances:['NvSP'],events:true}:
    operation==='avr-history'?{allowed:true,today:'2026-12-17',players:[player]}:
    action==='hub-squad-history'?{current:{preferredLanguage:'es'}}:
@@ -38,8 +43,65 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   return route.fulfill({json});
  });
  const at=s=>page.locator(s);
- await page.goto('https://portal.test/alliance-hub.html#pvp');
+ const hub='https://portal.test/alliance-hub.html';
+ await page.goto(hub+'?anonymous#pvp');
+ await at('.hub-sign-in').waitFor();
+ assert.equal(await at('[data-reply-practice],.mr-training').count(),0);
+ assert.equal(await at('#hub-tutorial').isVisible(),false);
+ denied=true;
+ await page.goto(hub+'?denied#pvp');
+ await page.waitForFunction(()=>document.querySelector('#hub-access-status').textContent.includes('Access denied'));
+ assert.equal(await at('[data-reply-practice],.mr-training').count(),0);
+ assert.equal(trainingLoads,0);
+ denied=false;
+ await page.goto(hub+'#pvp');
+ await at('#hub-tutorial').click();
+ await at('.nt-practice').waitFor();
+ const guide=at('dialog.mr-training');
+ denied=true;
+ await at('.nt-practice').click();
+ await at('.nt-practice + [role=status]').waitFor();
+ assert.equal(await guide.count(),0);
+ assert.equal(trainingLoads,0);
+ denied=false;
+ await at('.nt-practice').click();
+ await guide.waitFor();
+ assert.equal(page.url(),hub+'#pvp');
+ const mode=guide.locator('#lesson-theme');
+ for(const theme of ['light','dark']){
+  if(theme==='dark')await mode.click();
+  await guide.locator('#guide[data-hub-theme='+theme+']').waitFor();
+  for(const width of [1250,375]){
+   await page.setViewportSize({width,height:920});
+   for(const topic of ['canyon','desert','trains','vs']){
+    await guide.locator('[data-mode='+topic+']').click();
+    if(topic==='canyon'&&process.env.REPLY_SAMPLE)await guide.screenshot({path:process.env.REPLY_SAMPLE+'-'+theme+width+'.png',animations:'disabled'});
+    assert(await guide.evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+    await guide.locator('#sample').click();
+    const example=at('.mr-preview p').last();
+    await example.waitFor();
+    assert.match(await example.textContent(),topic==='canyon'?/B sub/:topic==='desert'?/ran out/:/17,000,000/);
+    await page.keyboard.press('Escape');
+    await at('.member-reply').waitFor({state:'detached'});
+   }
+  }
+ }
+ await mode.click();
+ await guide.locator('#guide[data-hub-theme=light]').waitFor();
+ await page.setViewportSize({width:1250,height:940});
+ await guide.locator('[data-mode=canyon]').click();await guide.locator('#practice').click();
+ await at('.mr-players button').click();
+ await at('.mr-body select').last().selectOption('1');
+ assert.match(await at('.mr-preview p').last().textContent(),/suspension/);
+ await page.keyboard.press('Escape');
+ await guide.locator('#exit').click();
+ await guide.waitFor({state:'detached'});
+ await at('[data-tutorial=close]').click();
  await at('.lineup-bar .member-reply-open').click();
+ await at('.member-reply [data-reply-practice]').click();
+ await guide.waitFor();
+ await page.keyboard.press('Escape');
+ await guide.waitFor({state:'detached'});
  await at('.mr-players button').click();
  await at('.mr-preview article:nth-child(2)').waitFor();
  const area=at('.mr-fields select').first(),lang=at('.mr-fields select').last(),reason=at('.mr-body select').last();
@@ -95,12 +157,29 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert.equal(await area.inputValue(),'vs');
  await page.keyboard.press('Escape');
  await page.evaluate(member=>window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member}})),player);
+ const training=at('#directory-profile .mr-profile-actions [data-reply-practice]');
+ await training.waitFor();
+ assert.equal(await training.getAttribute('data-reply-practice'),'canyon');
+
+ await page.setViewportSize({width:1250,height:940});
+ await page.evaluate(()=>window.NovaHubI18n.setLanguage('en'));
+ for(const [tab,topic] of [['trains','trains'],['vs','vs'],['pvp','canyon'],['penalties','canyon'],['all','canyon']]){
+  await at('#directory-profile [role=tab][data-key='+tab+']').click();
+  await training.waitFor();
+  assert.equal(await training.getAttribute('data-reply-practice'),topic);
+  await training.click();
+  await guide.locator('#case[data-topic='+topic+']').waitFor();
+  await guide.locator('#exit').click();
+  await guide.waitFor({state:'detached'});
+  assert(await at('#directory-profile').isVisible());
+ }
+ if(process.env.REPLY_SAMPLE)await at('#directory-profile').screenshot({path:process.env.REPLY_SAMPLE+'-profile.png'});
  await at('#directory-profile .member-reply-open').click();
  await first.waitFor();
  assert.equal(await at('.mr-body bdi').first().textContent(),player.name);
  assert.equal(await area.inputValue(),'canyon');
  await reason.selectOption('2');assert.match(await last.textContent(),/what we recorded/);
  assert.deepEqual(errors,[]);
- console.log('PASS hub shortcuts, languages, clipboard, RTL, mobile and PNG');
+ console.log('PASS sign-out and denied access, five profile tabs, private training, themes, hub shortcuts, languages, clipboard, RTL, mobile and PNG');
  }finally{await browser.close();}
 })();
