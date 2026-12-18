@@ -39,12 +39,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  });
  const at=s=>page.locator(s);
  await page.goto('https://portal.test/alliance-hub.html#pvp');
- await at('#hub-tutorial').click();
- await at('.nt-practice').waitFor();
- assert.equal(await at('.nt-practice').getAttribute('href'),'./member-reply-training.html');
- await at('[data-tutorial=close]').click();
  await at('.lineup-bar .member-reply-open').click();
- assert.equal(await at('.member-reply .mr-scene a').getAttribute('href'),'./member-reply-training.html#canyon');
  await at('.mr-players button').click();
  await at('.mr-preview article:nth-child(2)').waitFor();
  const area=at('.mr-fields select').first(),lang=at('.mr-fields select').last(),reason=at('.mr-body select').last();
@@ -100,18 +95,6 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert.equal(await area.inputValue(),'vs');
  await page.keyboard.press('Escape');
  await page.evaluate(member=>window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member}})),player);
- const training=at('#directory-profile .mr-profile-actions a');
- await training.waitFor();
- assert.equal(await training.getAttribute('href'),'./member-reply-training.html#canyon');
- assert.equal(await training.getAttribute('rel'),'noopener noreferrer');
- await page.setViewportSize({width:1250,height:940});
- await page.evaluate(()=>window.NovaHubI18n.setLanguage('en'));
- for(const [tab,topic] of [['trains','trains'],['vs','vs'],['pvp','canyon'],['penalties','canyon'],['all','canyon']]){
-  await at('#directory-profile [role=tab][data-key='+tab+']').click();
-  await training.waitFor();
-  assert.equal(await training.getAttribute('href'),'./member-reply-training.html#'+topic);
- }
- if(process.env.REPLY_SAMPLE)await at('#directory-profile').screenshot({path:process.env.REPLY_SAMPLE+'-profile.png'});
  await at('#directory-profile .member-reply-open').click();
  await first.waitFor();
  assert.equal(await at('.mr-body bdi').first().textContent(),player.name);

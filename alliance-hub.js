@@ -7,6 +7,7 @@ import {installAbsenceFlags} from './member-absence-flags.mjs?v=server-utc2-1';
 import {setupR4Announcements} from './r4-announcements.mjs?v=entry-1';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createWebsiteProfile} from './website-profile.js?v=leader-avatar-1';
+import './site-tutorial.js?v=zh-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=feedback-1';
 import {user,signOut} from './live-session-state.js?v=remember-1';
@@ -14,17 +15,6 @@ import {initialAccess,hubCall} from './hub-entry.mjs?v=remember-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
 const $=id=>document.getElementById(id);
-const tutorialButton=$('hub-tutorial');
-tutorialButton.addEventListener('click',async()=>{
- if(tutorialButton.hasAttribute('aria-busy'))return;
- tutorialButton.setAttribute('aria-busy','true');
- try{
-  const {openTutorial}=await import('./site-tutorial.js?v=training-1');
-  openTutorial();
- }catch{
-  $('hub-language-status').textContent=window.NovaHubI18n?.t('Try Again')||'Try Again';
- }finally{tutorialButton.removeAttribute('aria-busy');}
-});
 const lazyFeatures=new Map(),sources=new Map();
 const preparePage=createPageHints(document,sources,{
  connection:navigator.connection,resolve:source=>import.meta.resolve?.(source)??source

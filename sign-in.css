@@ -184,7 +184,6 @@ details { text-align:center; margin-top:18px; font-size:15px }
 summary,.text-button { cursor:pointer; color:var(--portal-accent); font-weight:600; list-style:none }
 summary::-webkit-details-marker { display:none }
 summary:hover,.text-button:hover { text-decoration:underline; text-underline-offset:3px }
-.training-link { display:block; width:fit-content; margin:20px auto 0; padding:8px; text-align:center; font-weight:600; color:var(--portal-accent); text-underline-offset:4px }
 #status { text-align:center; max-width:560px; margin:auto; overflow-wrap:anywhere }
 #status:not(:empty) { margin-top:14px }
 .status-error { color:var(--portal-danger); background:var(--portal-danger-surface); padding:10px }

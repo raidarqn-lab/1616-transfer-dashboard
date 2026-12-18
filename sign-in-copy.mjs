@@ -1,7 +1,6 @@
 // Small local catalog so sign-in never waits for a full workspace language pack.
 export const copy = {
   "en": {
-    "training": "Member reply training",
     "remember": "Keep me signed in",
     "trusted": "Use only on a personal device.",
     "tabOnly": "This browser could only sign you in for this tab.",
@@ -42,7 +41,6 @@ export const copy = {
     "member": "Use your member login at nova.join1616.com/login.html."
   },
   "es": {
-    "training": "Práctica de respuestas a miembros",
     "remember": "Mantener mi sesión iniciada",
     "trusted": "Úsalo solo en un dispositivo personal.",
     "tabOnly": "Este navegador solo pudo iniciar sesión en esta pestaña.",
@@ -83,7 +81,6 @@ export const copy = {
     "member": "Usa tu cuenta de miembro en nova.join1616.com/login.html."
   },
   "pt": {
-    "training": "Treino de respostas a membros",
     "remember": "Manter minha sessão ativa",
     "trusted": "Use apenas em um dispositivo pessoal.",
     "tabOnly": "Este navegador só conseguiu manter a sessão nesta aba.",
@@ -124,7 +121,6 @@ export const copy = {
     "member": "Use sua conta de membro em nova.join1616.com/login.html."
   },
   "fr": {
-    "training": "Formation aux réponses aux membres",
     "remember": "Rester connecté",
     "trusted": "Uniquement sur un appareil personnel.",
     "tabOnly": "Ce navigateur n’a pu vous connecter que dans cet onglet.",
@@ -165,7 +161,6 @@ export const copy = {
     "member": "Utilisez votre compte membre sur nova.join1616.com/login.html."
   },
   "ar": {
-    "training": "تدريب على الرد على الأعضاء",
     "remember": "إبقائي مسجّل الدخول",
     "trusted": "استخدم هذا الخيار على جهازك الشخصي فقط.",
     "tabOnly": "تمكّن المتصفح من تسجيل دخولك في علامة التبويب هذه فقط.",
@@ -206,7 +201,6 @@ export const copy = {
     "member": "سجّل الدخول بحساب العضو على nova.join1616.com/login.html."
   },
   "zh-CN": {
-    "training": "成员回复练习",
     "remember": "保持登录状态",
     "trusted": "仅在个人设备上使用。",
     "tabOnly": "此浏览器只能在当前标签页中登录。",
@@ -247,7 +241,6 @@ export const copy = {
     "member": "请在 nova.join1616.com/login.html 使用成员账号登录。"
   },
   "zh-TW": {
-    "training": "成員回覆練習",
     "remember": "保持登入狀態",
     "trusted": "僅在個人裝置上使用。",
     "tabOnly": "此瀏覽器只能在目前分頁中登入。",
@@ -288,7 +281,6 @@ export const copy = {
     "member": "請至 nova.join1616.com/login.html 使用成員帳號登入。"
   },
   "vi": {
-    "training": "Thực hành trả lời thành viên",
     "remember": "Duy trì đăng nhập",
     "trusted": "Chỉ dùng trên thiết bị cá nhân.",
     "tabOnly": "Trình duyệt chỉ đăng nhập được trong thẻ này.",
@@ -329,7 +321,6 @@ export const copy = {
     "member": "Dùng tài khoản thành viên tại nova.join1616.com/login.html."
   },
   "ko": {
-    "training": "멤버 답변 연습",
     "remember": "로그인 상태 유지",
     "trusted": "개인 기기에서만 사용하세요.",
     "tabOnly": "이 브라우저에서는 이 탭에만 로그인할 수 있습니다.",
@@ -370,7 +361,6 @@ export const copy = {
     "member": "nova.join1616.com/login.html에서 회원 계정으로 로그인하세요."
   },
   "de": {
-    "training": "Antworten an Mitglieder üben",
     "remember": "Angemeldet bleiben",
     "trusted": "Nur auf einem persönlichen Gerät verwenden.",
     "tabOnly": "Die Anmeldung ist nur in diesem Tab möglich.",
