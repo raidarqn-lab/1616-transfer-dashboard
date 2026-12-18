@@ -1,3 +1,4 @@
+import {getAbsenceStore,openAbsenceEditor,absenceRange,absenceStatus,statusLabels,calendarIcon} from './member-absences.mjs?v=self-absence-2';
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;};
 export const fullNumber=value=>value===null||value===undefined||value===''||!Number.isFinite(Number(value))?'—':Math.round(Number(value)).toLocaleString();
 function recordDialog(root,title,backLabel,confirmLabel,cls){
@@ -137,7 +138,48 @@ export function alliancePicker(input,names){
   close();return !!value&&!name;
  };
 }
+export function renderRecordAbsences(root,member){
+ const store=getAbsenceStore();
+ const bar=el('div',null,'record-section-heading record-absence-heading');
+ bar.append(el('h2','Absences'));
+ const list=el('section',null,'record-absences');
+ root.replaceChildren(bar,list);
+ if(!store||store.error){
+  list.append(el('h3','Availability Unavailable'));
+  if(store){
+   const retry=el('button','Try Again');retry.type='button';retry.onclick=()=>store.refresh();
+   list.append(retry);
+  }
+  return;
+ }
+ if(!store.ready){list.append(el('p','Loading availability…'));return;}
+ function control(label,initialId){
+  const button=el('button',label);button.type='button';button.setAttribute('aria-haspopup','dialog');
+  button.onclick=()=>openAbsenceEditor({member,store,initialId});
+  return button;
+ }
+ if(store.canEdit){
+  const add=control('Add Absence',null);add.className='primary';add.prepend(calendarIcon());bar.append(add);
+ }else list.append(el('p','Your leadership access allows viewing only.'));
+ const history=store.history(member.key);
+ list.append(el('h3','Saved Absences ('+history.length+')'));
+ if(!history.length)list.append(el('p','No absences recorded for this member.'));
+ for(const record of history){
+  const row=el('article'),line=el('div'),state=absenceStatus(record);
+  const tag=el('span',statusLabels[state]);tag.dataset.state=state;
+  line.append(tag,el('strong',absenceRange(record)));
+  if(store.canEdit&&!record.cancelled)line.append(control('Edit',record.id));
+  row.append(line,el('p',record.reason));
+  if(record.notes){
+   const notes=el('p',record.notes,'record-absence-notes');notes.translate=false;row.append(notes);
+  }
+  const recorder=el('small','Recorded By '),name=el('bdi',record.recorderName||store.recorders.find(p=>String(p.key)===String(record.recorderKey))?.name||'Leadership');
+  name.translate=false;recorder.append(name);row.append(recorder);list.append(row);
+ }
+ list.append(el('small','Shows an Away flag across attendance views. Attendance and penalty decisions stay manual.'));
+}
 export function recordIcon(key){
+ if(key==='absences')return calendarIcon();
  const paths={stars:'M12 2l3 6.3 7 .9-5 4.9 1.2 7L12 18l-6.2 3.1 1.2-7-5-4.9 7-.9Z',ranking:'M3 20h18M5 16v-4h3v4M11 16V4h3v12M17 16V8h3v8',penalties:'M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6L12 2Z M12 7v5 M12 16h.01',all:'M4 3h16v18H4z M8 7h8 M8 11h8 M8 15h5',squads:'M3 4h18v16H3z M7 8h4v5H7z M14 8h4 M14 12h4 M7 16h11',vs:'m4 3 16 18 M20 3 4 21 M3 15l6 6 M15 21l6-6',donations:'M4 8h16v13H4z M3 5h18v4H3z M12 5v16 M12 5C3-3 1 8 12 5 M12 5c9-8 11 3 0 0',desert_storm:'M3 6h18 M5 10h14 M8 14h10 M10 18h4',canyon_storm:'m2 18 6-12 4 7 4-10 6 15H2',bounties:'M12 2v4 M12 18v4 M2 12h4 M18 12h4 M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',trains:'M6 3h12v14H6z M6 10h12 M12 3v7 M8 17l-3 4 M16 17l3 4 M8 14h1 M15 14h1',season:'M5 22V3h14l-3 5 3 5H5',contributions:'M3 21h18 M5 21V12h4v9 M10 21V7h4v14 M15 21V3h4v18',hr:'M8 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M2 21v-4a6 6 0 0 1 12 0v4 M16 5a3 3 0 0 1 0 6 M17 14a5 5 0 0 1 5 5v2',server_plans:'M4 3h16v18H4z M8 7h8 M8 12h8 M8 17h4',reports:'M4 3v18h18 M8 16l4-6 4 3 5-7'};
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[key]||paths.all);svg.append(path);return svg;
 }

@@ -76,7 +76,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await query.press('Enter');
    await results.getByRole('button',{name:'Open Sample Player profile'}).click();
    const absence=dialog.locator('.member-absence-control');
-   await absence.getByText('Add Absence').click();
+   const tab=dialog.getByRole('tab',{name:'Absences',exact:true});
+   await tab.click();
+   assert.equal(await tab.evaluate(el=>el.previousElementSibling.dataset.key),'discord');
+   const panel=dialog.getByRole('tabpanel',{name:'Absences'});
+   const add=panel.getByRole('button',{name:'Add Absence',exact:true});
+   await panel.getByText('No absences recorded for this member.').waitFor();
+   await add.click();
    const editor=page.locator('.member-absence-dialog[open]');
    await editor.getByLabel('Recorded By').selectOption('leader');
    await editor.getByLabel('Absence reason').selectOption('Sick');
@@ -85,6 +91,24 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await editor.getByText('Saved Absences (1)').waitFor();
    await editor.getByLabel('Close availability').click();
    await absence.getByText('Away').waitFor();
+   await panel.getByText('Away Now').waitFor();
+   await panel.getByText('Sick').waitFor();
+   if(process.env.PROFILE_PREVIEW)await page.screenshot({path:process.env.PROFILE_PREVIEW+'-history-'+filtered+'.png'});
+   await add.click();
+   await editor.getByRole('heading',{name:'Add Absence'}).waitFor();
+   assert.equal(await editor.getByLabel('Recorded By').inputValue(),'');
+   await editor.getByLabel('Close availability').click();
+   await panel.getByRole('button',{name:'Edit',exact:true}).click();
+   await editor.getByRole('heading',{name:'Edit Absence'}).waitFor();
+   assert.equal(await editor.getByLabel('Absence reason').inputValue(),'Sick');
+   await editor.getByLabel('Close availability').click();
+   await absence.click();
+   await editor.getByRole('heading',{name:'Edit Absence'}).waitFor();
+   await editor.getByLabel('Close availability').click();
+   for(const lang of ['es','ar','en']){
+    assert(await page.evaluate(l=>window.NovaHubI18n.setLanguage(l),lang));
+    assert(await dialog.locator('.player-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   }
    assert.equal(absences.length,1);
    await dialog.locator('#record-tab-discord').click();
    await dialog.locator('#pd-username:not([readonly])').waitFor();
@@ -165,6 +189,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    }
    await popup.getByRole('button',{name:'Confirm & save'}).click();
    await dialog.locator('.player-header').getByText(/\[BaDa\]/).waitFor();
+   await dialog.locator('.overview-edit').waitFor();
+   assert.equal(await dialog.locator('#record-tab-absences').count(),0);
    await dialog.locator('.player-close').click();
    assert.equal(saves.length,1);
    assert.deepEqual(saves[0].changes,{alliance:'BaDa'});

@@ -2,7 +2,7 @@ import {ABSENCE_REASONS,MAX_ABSENCE_NOTES,serverDay,absenceStatus,absencesForDay
 export {serverDay,absenceStatus,absencesForDay,absenceRange} from './member-absences-core.mjs?v=server-utc2-1';
 
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
-const statusLabels={away:'Away Now',upcoming:'Upcoming',past:'Past',cancelled:'Cancelled',unknown:'Dates Unavailable'};
+export const statusLabels={away:'Away Now',upcoming:'Upcoming',past:'Past',cancelled:'Cancelled',unknown:'Dates Unavailable'};
 let sharedStore=null;
 
 export function createAbsenceStore(call){
@@ -50,7 +50,7 @@ export function createAbsenceStore(call){
   if(result?.error)throw Error(result.error);
   const record=result?.record;
   if(result?.ok!==true||!record?.id||String(record.playerKey)!==String(key)||!Number.isSafeInteger(Number(record.revision))||Number(record.revision)<1)throw Error('The saved absence could not be verified. Reload before retrying.');
-  // A list requested before this mutation must not replace the newly saved record.
+  // Ignore older reads after a save.
   request++;pending=null;records=records.filter(item=>item.id!==record.id).concat(record);error='';notify();
   window.dispatchEvent(new CustomEvent('nova-member-absences-updated',{detail:{playerKey:record.playerKey,id:record.id}}));
   return record;
@@ -60,14 +60,18 @@ export function createAbsenceStore(call){
 export const configureAbsences=createAbsenceStore;
 export const getAbsenceStore=()=>sharedStore;
 
-function calendarIcon(){
+export function calendarIcon(){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('aria-hidden','true');
  for(const [tag,attrs] of [['rect',{x:3,y:5,width:18,height:16,rx:3}],['path',{d:'M7 3v4M17 3v4M3 11h18M8 15h2M14 15h2'}]]){const shape=document.createElementNS(ns,tag);for(const [name,value] of Object.entries(attrs))shape.setAttribute(name,value);svg.append(shape);}return svg;
+}
+// History is newest first.
+function currentOrNext(history){
+ return history.find(r=>absenceStatus(r)==='away')||history.filter(r=>absenceStatus(r)==='upcoming').at(-1)||null;
 }
 function describeAvailability(member,store){
  if(store.error)return {label:'Unavailable',state:'error',title:'Availability could not be refreshed. Open to retry.'};
  if(!store.ready)return {label:'',state:'loading',title:'Loading member availability…'};
- const history=store.history(member.key),active=history.find(record=>absenceStatus(record)==='away'),next=history.filter(record=>absenceStatus(record)==='upcoming').sort((a,b)=>a.start.localeCompare(b.start))[0],record=active||next;
+ const record=currentOrNext(store.history(member.key)),active=record&&absenceStatus(record)==='away';
  return record?{label:active?'Away':'Upcoming',state:active?'away':'upcoming',title:absenceRange(record)}:{label:'',state:'available',title:'Set availability dates'};
 }
 export function createAbsenceControl({member,store=getAbsenceStore(),onChanged,renderLabel}={}){
@@ -82,7 +86,7 @@ export function createAbsenceControl({member,store=getAbsenceStore(),onChanged,r
 }
 export const absenceBadge=(member,store,onChanged)=>createAbsenceControl({member,store,onChanged});
 
-export async function openAbsenceEditor({member,store=getAbsenceStore(),onSaved}={}){
+export async function openAbsenceEditor({member,store=getAbsenceStore(),onSaved,initialId}={}){
  if(!member?.key||!store)return;
  const dialog=el('dialog');dialog.className='member-absence-dialog';dialog.setAttribute('aria-label',`Availability for ${member.name}`);
  const heading=el('header'),identity=el('div'),avatar=el('span',String(member.name||'?').slice(0,2).toUpperCase()),titles=el('div'),eyebrow=el('small','NVSP · MEMBER AVAILABILITY'),name=el('h2',member.name),close=el('button','×');
@@ -94,7 +98,10 @@ export async function openAbsenceEditor({member,store=getAbsenceStore(),onSaved}
  async function notifySaved(record){try{await onSaved?.(record);}catch(err){console.warn('The absence was saved, but a surrounding view could not refresh',err);}}
  const dismiss=()=>{if(!busy)dialog.close();};close.onclick=dismiss;dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});dialog.addEventListener('close',()=>dialog.remove());
  function setBusy(value){busy=value;close.disabled=value;body.querySelectorAll('input,select,textarea,button').forEach(node=>node.disabled=value||node.dataset.readonly==='true');}
- function pickInitial(){const history=store.history(member.key);selected=history.find(record=>absenceStatus(record)==='away')||history.filter(record=>absenceStatus(record)==='upcoming').sort((a,b)=>a.start.localeCompare(b.start))[0]||null;}
+ function pickInitial(){
+  const history=store.history(member.key);
+  selected=initialId===undefined?currentOrNext(history):history.find(r=>r.id===initialId&&!r.cancelled)||null;
+ }
  async function reload(){body.replaceChildren(el('p','Loading availability…'));await store.refresh();if(!dialog.isConnected)return;pickInitial();draw();}
  function draw(){
   body.replaceChildren();

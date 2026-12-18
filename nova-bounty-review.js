@@ -15,7 +15,7 @@ import {readNvSPMoves} from './vs-week-roster.mjs?v=1';
 import {rosterIdentity,rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=profile-flags-1';
 import {profileStatsFromPassport} from './passport-edit-core.mjs?v=zh-1';
 import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview} from './donations-performance.mjs?v=service-1';
-import {recordIcon,recordMetrics,refineRecordOverview,canLeaveRecord,alliancePicker,confirmPlayerChanges} from './player-record-ui.mjs?v=1';
+import {recordIcon,renderRecordAbsences,recordMetrics,refineRecordOverview,canLeaveRecord,alliancePicker,confirmPlayerChanges} from './player-record-ui.mjs?v=1';
 import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {openPlayerScoreEditor,openDailyTotalEditor} from './vs-score-editor.mjs?v=donations-daily-1';
 import {VS_DAILY_MINIMUM} from './vs-performance.mjs?v=service-1';
@@ -448,7 +448,7 @@ function drawPlayerHR(body,profile,full){
 
 const playerTools={};
 export function configurePlayerTools(access,editors,hubCall){
- playerTools.absences=access.role==='master'||access.alliances?.includes('NvSP');
+ playerTools.absences=access.role==='master'||!Array.isArray(access.alliances)||access.alliances.includes('NvSP');
  playerTools.discord=editors?async(host,profile)=>{
   const [admin]=await Promise.all([import('./discord-admin.mjs?v=game-info-1'),loadSectionStyles(document,'discord')]);
   if(host.isConnected)await admin.mountDiscord(host,hubCall,editors,profile);
@@ -469,13 +469,15 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(Number(profile.server)>=1573&&Number(profile.server)<=1700){const tierBadge=el('span','Power class: loading…');badges.append(tierBadge);loadTiers().then(b=>{tierBadge.textContent='Power class: '+tierOf(powerOf(profile),b);tierBadge.title='LWServers THP bands · '+b.generatedAt.slice(0,10)+' · not a spending classification';});}
  let linksChanged=false;
  const sapphire=isNvSPMember(profile);
- if(sapphire&&playerTools.absences)badges.append(createAbsenceControl({member:profile,renderLabel(node,view,canEdit){
-  const label=view.state==='available'&&canEdit?'Add Absence':'Absences';
+ const showAbsences=sapphire&&playerTools.absences;
+ if(showAbsences)badges.append(createAbsenceControl({member:profile,renderLabel(node,view){
+  const label='Absences';
   node.append(el('span',label));
   if(view.label)node.append(el('strong',view.label));
   node.setAttribute('aria-label',label+' · '+profile.name+' · '+view.title);
+  if(body.dataset.section==='absences')renderRecordAbsences(body,profile);
  }}));
- const choices=[['all','Overview'],['squads','Passport'],...(sapphire||playerTools.discord?[['discord','Discord']]:[]),['vs','Alliance Duel'],['donations','Alliance Donations'],['meteorite','Meteorite'],...(document.querySelector('[data-hub-view="stars"]:not([hidden])')?[['stars','Alliance Stars']]:[]),['pvp','Canyon/Desert Storm'],...((full.bounties||[]).length?[['bounties','Legacy Bounties']]:[]),['trains','Trains'],['season','Season Events'],['contributions','Season Contributions'],['hr','Notes & Follow-Ups'],...(isNvSPMember(profile)?[['ranking','Ranking'],['penalties','Penalties']]:[]),['server_plans','Membership Plans'],['reports','Reports']];
+ const choices=[['all','Overview'],['squads','Passport'],...(sapphire||playerTools.discord?[['discord','Discord']]:[]),...(showAbsences?[['absences','Absences']]:[]),['vs','Alliance Duel'],['donations','Alliance Donations'],['meteorite','Meteorite'],...(document.querySelector('[data-hub-view="stars"]:not([hidden])')?[['stars','Alliance Stars']]:[]),['pvp','Canyon/Desert Storm'],...((full.bounties||[]).length?[['bounties','Legacy Bounties']]:[]),['trains','Trains'],['season','Season Events'],['contributions','Season Contributions'],['hr','Notes & Follow-Ups'],...(isNvSPMember(profile)?[['ranking','Ranking'],['penalties','Penalties']]:[]),['server_plans','Membership Plans'],['reports','Reports']];
  const facts=(label,values)=>{const section=el('section');section.className='player-info-card';section.append(el('h3',label));const list=el('dl');for(const [key,value] of values){const pair=el('div');const detail=el('dd',value===undefined||value===null||value===''?'Not recorded':String(value));if(value!=null&&value!==''&&['Player name','Translated name','Nicknames / aliases','Previous in-game names','Player UID','Alliance','Server','Home server'].includes(key))detail.setAttribute('translate','no');pair.append(el('dt',key),detail);list.append(pair);}section.append(list);return section;};
  const empty=(title,description)=>{const box=el('div');box.className='player-empty';box.append(el('h3',title),el('p',description));body.append(box);};
  const mountPvp=async(panel,overview)=>{
@@ -490,6 +492,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(key==='all'&&linksChanged)return showDirectoryProfile(profile,'all',matchContext);
  body.classList.remove('participation-reports');body.replaceChildren();for(const button of tabs.querySelectorAll('[role=tab]')){button.setAttribute('aria-selected',String(button.dataset.key===key));button.tabIndex=button.dataset.key===key?0:-1;}if(tabs.scrollWidth>tabs.clientWidth)tabs.querySelector('[aria-selected=true]')?.scrollIntoView({inline:'nearest',block:'nearest'});
  body.dataset.section=key;delete body.dataset.editing;body.scrollTop=0;body.setAttribute('aria-labelledby','record-tab-'+key);const name=choices.find(c=>c[0]===key)[1];body.append(el('h2',name));
+ if(key==='absences'){renderRecordAbsences(body,profile);return;}
  if(key==='discord'){
   if(playerTools.discord){
    const host=el('div');host.className='family-admin fa-record';body.append(host);
