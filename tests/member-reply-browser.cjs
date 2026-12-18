@@ -45,6 +45,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const area=at('.mr-fields select').first(),lang=at('.mr-fields select').last(),reason=at('.mr-body select').last();
  assert.equal(await lang.inputValue(),'es');
  await reason.selectOption('1');
+ assert.equal(await at('.mr-event').textContent(),'Canyon Storm');
+ assert.deepEqual(await at('.mr-stat strong').allTextContents(),['A','14','2']);
+ assert.deepEqual(await at('.mr-entry:first-child bdi').allTextContents(),['A/B','B']);
+ assert.deepEqual(await at('.mr-entry:last-child bdi').allTextContents(),['A','A']);
  const first=at('.mr-preview p').first(),last=at('.mr-preview p').last();
  assert.match(await last.textContent(),/2026-12-10.*B sub/);
  if(process.env.REPLY_SAMPLE)await at('.member-reply').screenshot({path:process.env.REPLY_SAMPLE+'-dialog.png'});
@@ -72,6 +76,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await area.selectOption(choice);await first.waitFor();
   assert.equal(await reason.inputValue(),'1');
   assert.match(await first.textContent(),/17,000,000/);
+  assert.deepEqual(await at('.mr-stat strong').allTextContents(),['14M','15,000,000','17,000,000','06:00']);
+  assert.equal(await at('.mr-entry').count(),0);
+  assert(await at('.member-reply').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
  }
  await page.keyboard.press('Escape');
  await page.goto('https://portal.test/alliance-hub.html?test=train#trains');

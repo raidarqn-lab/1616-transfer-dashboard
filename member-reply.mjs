@@ -24,11 +24,60 @@ function select(parent,label,options){
 function preserve(n){n.translate=false;return n;}
 const normalize=text=>text.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 
+// Keep registration and the assigned position separate, including either-team signups.
+function evidenceFor(selected,missed,unlinked){
+ const strip=node('div',null,'mr-evidence');
+ function tile(label,value,detail){
+  const card=node('div',null,'mr-stat');
+  card.append(node('small',label),preserve(node('strong',value)));
+  if(detail)card.append(node('small',detail));
+  strip.append(card);
+  return card;
+ }
+ const {target,count,perEvent,scores,reason}=selected;
+ if(unlinked)return node('p','No linked PvP player');
+ if(scores){
+  tile('Hold week limit','14M');
+  for(const [date,score] of scores)tile('Score',score.toLocaleString('en-US'),date);
+  tile('Rotation train','06:00','VS rotation delay');
+ }else if(reason==='rotation'||reason==='limit'){
+  tile('Rotation train','06:00');
+  tile('Hold week limit','14M');
+ }else if(reason==='awards'){
+  return node('div');
+ }else{
+  const rows=selected.missed||missed;
+  if(target?.signup)tile('Registered',target.signup,target.date);
+  if(count){
+   const duration=tile('No-show suspension',count);
+   duration.append(node('small',perEvent?(count===1?'Event':'Events'):(count===1?'day':'days')));
+  }
+  const total=tile('No-show',rows.length);
+  total.append(node('small','total'));
+  if(rows.length){
+   const history=node('div',null,'mr-history');
+   for(const row of rows.slice(0,3)){
+    const line=node('div',null,'mr-entry');
+    line.append(preserve(node('time',row.date)));
+    if(row.signup)line.append(node('span','Registered'),preserve(node('bdi',row.signup)));
+    if(row.team){
+     line.append(node('span','Team'),preserve(node('bdi',row.team,'mr-team')),node('span',row.lane==='start'?'Starter':'Substitute'));
+    }
+    history.append(line);
+   }
+   strip.append(history);
+  }
+ }
+ return strip;
+}
+
 export function openMemberReply(call,initial,playerKey){
  const dialog=node('dialog',null,'member-reply');
- const head=node('div',null,'mr-row'),title=node('h2','Member reply'),body=node('div',null,'mr-body');
+ const head=node('div',null,'mr-scene'),title=node('h2','Member reply'),body=node('div',null,'mr-body');
+ const eventName=node('div',topics[initial],'mr-event'),close=button('Close',()=>dialog.close());
  title.id='mr-heading';dialog.setAttribute('aria-labelledby',title.id);
- head.append(title,button('Close',()=>dialog.close()));
+ head.append(title,eventName,close);
+ dialog.dataset.topic=initial;
  dialog.append(head,body);document.body.append(dialog);
  let version=0,players,today,topic=initial;
  let updateReasons;
@@ -52,7 +101,7 @@ export function openMemberReply(call,initial,playerKey){
   }catch{error(body,start);}
  }
  function pick(){
-  version++;
+  version++;updateReasons=null;
   const input=node('input'),list=node('div',null,'mr-players');
   input.type='search';input.placeholder='Find an NvSP player';input.autocomplete='off';
   input.setAttribute('aria-label',input.placeholder);
@@ -82,6 +131,7 @@ export function openMemberReply(call,initial,playerKey){
   async function load(){
    const id=++version;
    topic=area.value;
+   dialog.dataset.topic=topic;eventName.textContent=topics[topic];
    updateReasons=language.onchange=null;
    result.replaceChildren(node('p','Loading…'));
    try{
@@ -106,21 +156,13 @@ export function openMemberReply(call,initial,playerKey){
     updateReasons();
     const delay=cases.findIndex(item=>item.reason==='hold');
     if(delay>=0)reason.selectedIndex=delay;
-    if(unlinked)result.append(node('p','No linked PvP player'));
-    else if(topic!=='vs'){
-     const evidence=node('div',null,'mr-evidence');
-     evidence.append(node('span','No-show'),preserve(node('b',missed.length)));
-     for(const m of missed.slice(0,3)){
-      const row=node('span');row.append(preserve(node('bdi',[m.date,m.team].filter(Boolean).join(' · '))));
-      if(m.lane)row.append(' ',node('span',m.lane==='start'?'Starter':'Substitute'));
-      evidence.append(row);
-     }
-     result.append(evidence);
-    }
+    const evidence=node('div');
+    result.append(evidence);
     const preview=node('div',null,'mr-preview'),actions=node('div',null,'mr-row'),status=node('small');
     status.setAttribute('role','status');result.append(node('small','Confirm the reason before sharing. Nothing is sent automatically.'),preview,actions);
     function paint(){
      const selected=cases[Number(reason.value)];
+     evidence.replaceChildren(evidenceFor(selected,missed,unlinked));
      const replies=[...new Set([language.value,'en'])].map(lang=>composeReply(selected,lang,player.name));
      preview.replaceChildren();status.textContent='';
      for(const reply of replies){
@@ -149,6 +191,7 @@ export function openMemberReply(call,initial,playerKey){
       finally{png.disabled=false;}
      });
      const rules=node('a','Rules');rules.href=replies[0].link;rules.target='_blank';rules.rel='noopener noreferrer';
+     png.className='mr-save';
      actions.replaceChildren(rules,status,png);
     }
     reason.onchange=language.onchange=paint;
