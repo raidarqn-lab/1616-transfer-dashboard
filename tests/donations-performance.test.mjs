@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {donationHistory,DONATION_WEEKLY_MINIMUM,donationWeekPerformance,donationWeekDates,mergeDonationScores} from '../donations-performance.mjs';
+import {donationAverages,donationHistory,DONATION_WEEKLY_MINIMUM,donationWeekPerformance,donationWeekDates,mergeDonationScores} from '../donations-performance.mjs';
 import {scoreBatchMatches} from '../score-workspace.mjs';
 const player=weeklyTotal=>({key:'one',daily:{donations:{weeklyTotal,days:{'2026-12-07':999999}}}});
 test('weekly minimum is 5000 times seven and includes Sunday',()=>{assert.equal(DONATION_WEEKLY_MINIMUM,35000);assert.equal(donationWeekDates('2026-12-07').at(-1),'2026-12-13');});
@@ -30,4 +30,21 @@ test('profile compares the latest weekly donation records to the roster goal',()
  ]);
  assert.equal(weeks[1].record,activity[0]);
  assert.deepEqual(donationHistory({}),[]);
+});
+
+test('selected week averages count recorded zeroes and omit missing and partial service',()=>{
+ const stats=[35000,42000,0,null].map(n=>donationWeekPerformance(player(n),'2026-12-14'));
+ stats.push(donationWeekPerformance({...player(40000),scoreService:[{start:'2026-12-16'}]},'2026-12-14'));
+ assert.equal(donationAverages(stats).count,3);
+ assert.equal(donationAverages(stats).average,77000/3);
+ assert.equal(donationAverages([]).average,null);
+});
+
+test('the rolling window uses four closed calendar weeks without backfilling gaps',()=>{
+ const rows=[['2027-01-04',90000],['2026-12-28',35000],['2026-12-07',0],['2026-11-30',55000]]
+  .map(([week,total])=>donationWeekPerformance(player(total),week));
+ assert.deepEqual(donationAverages(rows,{beforeWeek:'2027-01-04'}),
+  {average:30000,count:3,met:2,rate:67,recentAverage:17500,recentCount:2});
+ assert.deepEqual(donationAverages(rows,{beforeWeek:'2026-11-30'}),
+  {average:null,count:0,met:0,rate:null,recentAverage:null,recentCount:0});
 });

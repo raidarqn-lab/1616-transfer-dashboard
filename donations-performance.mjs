@@ -1,4 +1,5 @@
-import {scoreWeekLabel} from './score-week-navigation.mjs?v=dashboard-1';
+import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
+import {scoreWeekLabel,scoreWeekStart} from './score-week-navigation.mjs?v=dashboard-1';
 import {inScoreService} from './score-service.mjs?v=1';
 export const DONATION_DAILY_MINIMUM=5000;
 export const DONATION_WEEKLY_MINIMUM=DONATION_DAILY_MINIMUM*7;
@@ -40,12 +41,53 @@ function el(tag,text,cls){
  if(cls)node.className=cls;
  return node;
 }
-function overview(stats,history,onSelect){
+// Roster rows represent different players for one selected week. Profile
+// rows represent one player over time, excluding the open server week.
+export function donationAverages(rows,{beforeWeek}={}){
+ const eligible=rows.filter(row=>row.recorded&&row.status!=='excused'&&(!beforeWeek||row.week<beforeWeek));
+ const met=eligible.filter(row=>row.status==='met').length;
+ const mean=items=>items.length?items.reduce((sum,row)=>sum+row.total,0)/items.length:null;
+ const recent=beforeWeek?eligible.filter(row=>row.week>=shift(beforeWeek,-28)):[];
+ return {average:mean(eligible),count:eligible.length,met,rate:eligible.length?Math.round(met*100/eligible.length):null,
+  recentAverage:mean(recent),recentCount:recent.length};
+}
+
+function metric(label,number,note,average=false){
+ const item=el('div',null,'dn-metric');
+ const rounded=typeof number==='number'?Math.round(number):null;
+ const text=average&&number<DONATION_WEEKLY_MINIMUM&&rounded===DONATION_WEEKLY_MINIMUM?'<'+format(rounded):format(rounded);
+ const strong=el('strong',typeof number==='string'?number:text);
+ if(average&&number!=null){
+  item.dataset.result=number>=DONATION_WEEKLY_MINIMUM?'met':'below';
+  strong.title=format(number)+' · '+(number>=DONATION_WEEKLY_MINIMUM?labels.met:labels.below);
+ }
+ item.append(el('span',label),strong,el('small',note));
+ return item;
+}
+
+function donationSummary(stats,beforeWeek){
+ const totals=donationAverages(stats,{beforeWeek});
+ const group=el('div',null,'dn-metrics');
+ const goal=metric('Weekly Minimum',DONATION_WEEKLY_MINIMUM,'5,000 × 7 days · Monday–Sunday');
+ goal.classList.add('dn-goal');
+ if(beforeWeek){
+  const completed='Completed weeks · '+totals.count;
+  group.append(
+   metric('Weekly average',totals.average,completed,true),
+   metric('4-week average',totals.recentAverage,'Completed weeks · '+totals.recentCount+'/4',true),
+   metric('Weekly target met',totals.rate==null?null:totals.rate+'%',totals.count?totals.met+' / '+totals.count+' · Completed weeks':'Completed weeks · 0'),
+   goal
+  );
+ }else{
+  group.append(goal,metric('Average per player',totals.average,totals.count+' players',true));
+ }
+ return group;
+}
+
+function overview(stats,beforeWeek,onSelect){
+ const history=!!beforeWeek;
  const root=el('section',null,'dn-overview');
  root.setAttribute('aria-label',history?'Weekly donations':'NvSP donation overview');
- const goal=el('div',null,'dn-goal'),value=el('div');
- value.append(el('span','Weekly Minimum'),el('strong',format(DONATION_WEEKLY_MINIMUM)),el('small','5,000 × 7 days · Monday–Sunday'));
- goal.append(value);
  const breakdown=el('div',null,'dn-breakdown'),track=el('div',null,'dn-distribution'),filters=el('div',null,'dn-filters');
  track.setAttribute('aria-hidden','true');
  filters.setAttribute('role','group');filters.setAttribute('aria-label','Filter');
@@ -69,7 +111,7 @@ function overview(stats,history,onSelect){
   button.onclick=()=>select(status);
   filters.append(button);buttons.set(status,button);
  }
- breakdown.append(filters,track);root.append(goal,breakdown);
+ breakdown.append(filters,track);root.append(donationSummary(stats,beforeWeek),breakdown);
  return root;
 }
 
@@ -100,7 +142,7 @@ export function renderDonationOverview(stats,results){
  const rows=Array.from(results.querySelectorAll('.donation-weekly-grid tbody tr'));
  const count=results.querySelector('.view-count'),empty=el('p','No matching players','dn-empty');
  empty.hidden=rows.length>0;
- const root=overview(stats,false,status=>{
+ const root=overview(stats,null,status=>{
   let shown=0;
   for(const row of rows){
    row.hidden=status!=='all'&&row.dataset.tone!==status;
@@ -113,7 +155,7 @@ export function renderDonationOverview(stats,results){
 }
 
 export function renderPlayerDonations(body,full,details){
- const weeks=donationHistory(full);
+ const weeks=donationHistory(full),currentWeek=scoreWeekStart(serverDay());
  const section=el('section',null,'dn-history'),grid=el('div',null,'dn-weeks');
  const more=el('button','Show more weeks','dn-more');more.type='button';
  let selected='all',limit=8;
@@ -123,6 +165,7 @@ export function renderPlayerDonations(body,full,details){
   for(const stats of filtered.slice(0,limit)){
    const row=el('article',null,'dn-week'),info=details(stats.record);
    const date=el('time',scoreWeekLabel(stats.week));date.dateTime=stats.week;
+   if(stats.week===currentWeek)date.append(el('small','This Week','dn-current-week'));
    row.append(date,donationScore(stats),donationStatus(stats),info);
    grid.append(row);
   }
@@ -130,6 +173,6 @@ export function renderPlayerDonations(body,full,details){
   if(!weeks.length)grid.append(el('p','No confirmed activity yet','dn-empty'));
  }
  more.onclick=()=>{limit+=8;paint();};
- section.append(overview(weeks,true,status=>{selected=status;limit=8;paint();}),grid,more);
+ section.append(overview(weeks,currentWeek,status=>{selected=status;limit=8;paint();}),grid,more);
  body.append(section);paint();
 }

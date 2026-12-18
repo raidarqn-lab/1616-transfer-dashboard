@@ -6126,5 +6126,9 @@
   "Under": "Darunter",
   "Health": "Gesundheit",
   "Health excuse": "Krankheitsbedingte Ausnahme",
-  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "Wähle Gesundheit, um an diesem Tag Strafen bei der Zugrotation zu vermeiden. Wähle Geschützt, um dies rückgängig zu machen. Punkte und Ränge bleiben gleich."
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "Wähle Gesundheit, um an diesem Tag Strafen bei der Zugrotation zu vermeiden. Wähle Geschützt, um dies rückgängig zu machen. Punkte und Ränge bleiben gleich.",
+  "Weekly average": "Wochenschnitt",
+  "4-week average": "4-Wochen-Schnitt",
+  "Average per player": "Schnitt pro Spieler",
+  "Completed weeks": "Volle Wochen"
 }

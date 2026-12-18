@@ -770,15 +770,34 @@ body.hub-page :is(#directory-results,#directory-profile) .dn-overview{
  display:flex;gap:22px;flex-wrap:wrap;align-items:center;padding:16px 20px;margin:6px 0 14px;
  background:var(--portal-surface);border:1px solid var(--portal-border);border-radius:14px
 }
-body.hub-page :is(#directory-results,#directory-profile) .dn-goal{
- display:flex;align-items:center;gap:12px;color:var(--portal-text)
+.dn-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;min-width:0;flex:1 1 375px}
+body.hub-page #directory-profile .dn-metrics{grid-template-columns:repeat(4,minmax(0,1fr));flex-basis:100%}
+body.hub-page #directory-profile .dn-overview{gap:12px}
+.dn-history .dn-breakdown{border-top:1px solid var(--portal-border);padding-top:10px}
+body.hub-page :is(#directory-results,#directory-profile) .dn-metric{
+ display:grid;align-content:start;min-width:0;gap:2px;overflow-wrap:anywhere;
+ font-variant-numeric:tabular-nums;line-height:1.3;color:var(--portal-text)
 }
-.dn-goal::before{content:"";background:url('./event-art/alliance-donations-small.webp') center/contain no-repeat;width:70px;height:70px;flex:none}
-body.hub-page :is(#directory-results,#directory-profile) .dn-goal span{font-size:13px;font-weight:650}
-body.hub-page :is(#directory-results,#directory-profile) .dn-goal strong{
- display:block;font-size:29px!important;font-weight:750;color:var(--portal-accent)!important;line-height:1.15
+body.hub-page #directory-results .dn-goal::before{
+ content:"";background:url('./event-art/alliance-donations-small.webp') center/contain no-repeat;
+ width:54px;height:54px;grid-row:1/4;align-self:center;margin-inline-end:6px
 }
-body.hub-page :is(#directory-results,#directory-profile) .dn-goal small{font-size:12px;color:var(--portal-muted)}
+body.hub-page #directory-results .dn-goal{grid-template-columns:auto 1fr}
+body.hub-page :is(#directory-results,#directory-profile) .dn-metric span{font-size:13px!important;font-weight:650}
+body.hub-page :is(#directory-results,#directory-profile) .dn-metric strong{
+ font-size:23px!important;font-weight:750;color:var(--portal-accent)!important;line-height:1.2
+}
+body.hub-page :is(#directory-results,#directory-profile) .dn-metric[data-result=met] strong{color:var(--portal-success)!important}
+body.hub-page :is(#directory-results,#directory-profile) .dn-metric[data-result=below] strong{color:var(--portal-danger)!important}
+body.hub-page :is(#directory-results,#directory-profile) .dn-metric small{font-size:12px;color:var(--portal-muted)}
+@container (max-width:700px){
+ body.hub-page #directory-profile .dn-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.hub-page #directory-results .dn-goal::before{display:none}
+ body.hub-page #directory-results .dn-goal{grid-template-columns:1fr}
+}
+@container (max-width:500px){
+ body.hub-page :is(#directory-results,#directory-profile) .dn-metric strong{font-size:20px!important}
+}
 .dn-breakdown{flex:1 1 420px;min-width:0}
 .dn-filters{display:flex;gap:6px;align-items:stretch}
 .dn-distribution,.dn-track{display:flex;gap:2px;border-radius:6px;overflow:hidden;background:var(--portal-raised)}
@@ -860,6 +879,10 @@ body.hub-page #directory-profile .dn-week{
 }
 body.hub-page #directory-profile .dn-week+.dn-week{border-top:1px solid var(--portal-border)}
 body.hub-page #directory-profile .dn-week time{font-size:14px;font-weight:650}
+body.hub-page #directory-profile .dn-week .dn-current-week{
+ display:table;margin-top:3px;padding:2px 7px;border-radius:6px;background:var(--portal-selected);
+ color:var(--portal-accent);font-size:11px;font-weight:650
+}
 body.hub-page #directory-profile .dn-week details{min-width:0;overflow-wrap:anywhere}
 body.hub-page #directory-profile .dn-week summary{cursor:pointer;color:var(--portal-accent);font-size:13px;font-weight:600}
 body.hub-page #directory-profile .dn-week details[open]{grid-column:1/-1;padding:10px 14px;border-radius:8px;background:var(--portal-raised)}
@@ -870,7 +893,7 @@ body.hub-page #directory-profile button.dn-more[hidden]{display:none!important}
  .dn-filters{flex-wrap:wrap}
  body.hub-page :is(#directory-results,#directory-profile) .dn-filters button{display:flex;align-items:center;justify-content:space-between;flex:1 1 auto;gap:6px;padding:5px 7px}
  body.hub-page :is(#directory-results,#directory-profile) .dn-filters button strong{font-size:16px!important}
- .dn-goal::before{width:48px;height:48px}
+ body.hub-page #directory-results .dn-goal::before{display:none}
 }
 @container (max-width:760px){
  body.hub-page #directory-profile .dn-week{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px}

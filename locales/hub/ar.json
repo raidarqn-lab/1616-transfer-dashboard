@@ -6126,5 +6126,9 @@
   "Under": "أقل من الهدف",
   "Health": "صحة",
   "Health excuse": "عذر صحي",
-  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "اختر صحة لتجنب عقوبات تناوب القطار في هذا اليوم. اختر محمي لإلغاء الإعفاء. تبقى النقاط والرتب كما هي."
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "اختر صحة لتجنب عقوبات تناوب القطار في هذا اليوم. اختر محمي لإلغاء الإعفاء. تبقى النقاط والرتب كما هي.",
+  "Weekly average": "المتوسط الأسبوعي",
+  "4-week average": "متوسط 4 أسابيع",
+  "Average per player": "المتوسط لكل لاعب",
+  "Completed weeks": "أسابيع مكتملة"
 }

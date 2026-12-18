@@ -19867,5 +19867,19 @@
   ],
   "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": [
     "player-vs-dashboard.mjs"
+  ],
+  "Weekly average": [
+    "donations-performance.mjs",
+    "player-vs-dashboard.mjs"
+  ],
+  "4-week average": [
+    "donations-performance.mjs"
+  ],
+  "Average per player": [
+    "donations-performance.mjs"
+  ],
+  "Completed weeks": [
+    "donations-performance.mjs",
+    "player-vs-dashboard.mjs"
   ]
 }

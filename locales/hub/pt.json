@@ -6126,5 +6126,9 @@
   "Under": "Abaixo",
   "Health": "Saúde",
   "Health excuse": "Dispensa por saúde",
-  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "Selecione Saúde para evitar penalidades na rotação do trem nesse dia. Selecione Protegidos para desfazer. Pontuações e patentes não mudam."
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "Selecione Saúde para evitar penalidades na rotação do trem nesse dia. Selecione Protegidos para desfazer. Pontuações e patentes não mudam.",
+  "Weekly average": "Média semanal",
+  "4-week average": "Média de 4 semanas",
+  "Average per player": "Média por jogador",
+  "Completed weeks": "Semanas completas"
 }

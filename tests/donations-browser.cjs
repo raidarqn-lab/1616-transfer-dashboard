@@ -51,6 +51,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await page.setViewportSize({width:1366,height:870});
   };
   await page.mouse.move(0,0);
+  assert.deepEqual(await summary.locator('.dn-metric strong').allTextContents(),['35,000','31,994']);
   await sizes('main','#directory-results,.score-table-scroll,.dn-overview,.vs-controls');
   const filter=(root,tone)=>root.locator('.dn-filters button[data-tone='+tone+']').click();
   for(const [status,count] of [['below',3],['missing',2],['excused',1],['met',6],['all',12]]){
@@ -63,11 +64,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await table.locator('tbody tr').first().locator('td button').first().click();
   await dialog.locator('[data-section=donations]').waitFor();
   await page.mouse.move(0,0);
+  const metrics=dialog.locator('.dn-metric strong');
+  assert.deepEqual(await metrics.allTextContents(),['30,722','32,063','56%','35,000']);
+  assert.equal(await dialog.locator('.dn-current-week').count(),1);
   await sizes('player','.player-body,.dn-overview,.dn-week');
   assert.equal(await dialog.locator('.dn-week').count(),8);
   await dialog.locator('.dn-more').click();
   assert.equal(await dialog.locator('.dn-week').count(),10);
   await filter(dialog,'below');
+  assert.equal(await metrics.first().textContent(),'30,722','status filter preserves the overall average');
   assert.equal(await dialog.locator('.dn-week').count(),4);
   await dialog.locator('.dn-week summary').first().click();
   await dialog.getByText(/DNW-1/).waitFor();
@@ -83,6 +88,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.locator('#vs-edit-score').fill('35100');
   await page.getByRole('button',{name:'Save Score'}).click();
   await table.getByText('35,100',{exact:true}).waitFor();
+  assert.equal(await summary.locator('.dn-metric strong').last().textContent(),'32,305');
   await filter(summary,'met');
   assert.equal(await rows.count(),7);
   console.log('PASS donation summaries, filters, details, score edits, compact widths and RTL');
