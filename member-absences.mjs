@@ -70,10 +70,10 @@ function describeAvailability(member,store){
  const history=store.history(member.key),active=history.find(record=>absenceStatus(record)==='away'),next=history.filter(record=>absenceStatus(record)==='upcoming').sort((a,b)=>a.start.localeCompare(b.start))[0],record=active||next;
  return record?{label:active?'Away':'Upcoming',state:active?'away':'upcoming',title:absenceRange(record)}:{label:'',state:'available',title:'Set availability dates'};
 }
-export function createAbsenceControl({member,store=getAbsenceStore(),onChanged}={}){
+export function createAbsenceControl({member,store=getAbsenceStore(),onChanged,renderLabel}={}){
  const control=el('button');control.type='button';control.className='member-absence-control';
  if(!store){control.disabled=true;control.title='Availability is not connected';control.append(calendarIcon());return control;}
- const paint=node=>{const view=describeAvailability(member,store);node.dataset.state=view.state;node.replaceChildren(calendarIcon());if(view.label)node.append(el('span',view.label));node.title=view.title;node.setAttribute('aria-label',view.label==='Away'?`${member.name} is away: ${view.title}. Manage availability`:`Manage availability for ${member.name}. ${view.title}`);};
+ const paint=node=>{const view=describeAvailability(member,store);node.dataset.state=view.state;node.replaceChildren(calendarIcon());node.title=view.title;if(renderLabel)return renderLabel(node,view,store.canEdit);if(view.label)node.append(el('span',view.label));node.setAttribute('aria-label',view.label==='Away'?`${member.name} is away: ${view.title}. Manage availability`:`Manage availability for ${member.name}. ${view.title}`);};
  paint(control);control.onclick=()=>openAbsenceEditor({member,store,onSaved:onChanged});
  const reference=new WeakRef(control);let wasConnected=false;
  const unsubscribe=store.subscribe(()=>{const node=reference.deref();if(!node||(wasConnected&&!node.isConnected)){unsubscribe();return;}wasConnected ||= node.isConnected;paint(node);});

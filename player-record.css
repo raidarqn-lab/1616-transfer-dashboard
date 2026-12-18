@@ -25,7 +25,7 @@ body.hub-page #directory-profile .player-body{padding:20px 22px;overflow:auto;mi
 body.hub-page #directory-profile .player-body>h2{margin:0 0 12px;font-size:19px;}
 body.hub-page #directory-profile :is(.player-body p,dd,.player-info-card h3){font-size:13px;line-height:1.45;}
 body.hub-page #directory-profile :is(button,input,select){min-height:34px;}
-body.hub-page #directory-profile :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--portal-input,#fffdf7)!important;color:var(--portal-text,#342e27)!important;border:1px solid var(--portal-border,#bcb098)!important;border-radius:7px!important;font:13px/1.4 'Source Sans 3',system-ui,sans-serif!important;min-height:36px;}
+body.hub-page #directory-profile :is(input:not([type=checkbox]):not([type=radio]),textarea){background:var(--portal-input,#fffdf7)!important;color:var(--portal-text,#342e27)!important;border:1px solid var(--portal-border,#bcb098)!important;border-radius:7px!important;font:13px/1.4 'Source Sans 3',system-ui,sans-serif!important;min-height:36px;}
 body.hub-page #directory-profile :is(button,input,select,textarea):focus-visible{outline:2px solid var(--portal-accent,#07565b);outline-offset:3px;}
 body.hub-page #directory-profile :is(.primary,.record-save){background:var(--portal-primary,#07565b)!important;color:var(--portal-on-primary,#fffaf0)!important;border-color:var(--portal-border,#07565b)!important;font-weight:700;}
 body.hub-page #directory-profile .record-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;}
@@ -102,18 +102,12 @@ body.hub-page #directory-profile .record-save-bar{display:flex;justify-content:f
 body.hub-page #directory-profile .record-edit-status{margin-right:auto;font-size:12px;color:var(--portal-text,#6d604e);}
 body.hub-page #directory-profile form[data-record-dirty=true] .record-edit-status{color:var(--portal-warning,#805411);font-weight:700;}
 body.hub-page #directory-profile .record-save{min-width:120px;min-height:38px;border-radius:8px;}
-body.hub-page #directory-profile .overview-confirm{margin-top:12px;border:1px solid var(--portal-border,#9db5a6);background:var(--portal-surface,#eaf1e7);}
-body.hub-page #directory-profile .overview-confirm button{margin:5px 7px 0 0;}
 body.hub-page #directory-profile [hidden]{display:none!important;}
 body.hub-page #directory-profile .directory-attach{flex:none;margin:10px 20px;}
 @media(max-width:800px){body.hub-page #directory-profile .player-layout{grid-template-columns:155px minmax(0,1fr);}body.hub-page #directory-profile .player-body{padding:16px;}body.hub-page #directory-profile :is(.record-metrics,.passport-metrics){grid-template-columns:repeat(2,minmax(0,1fr));}body.hub-page #directory-profile .record-facts{grid-template-columns:1fr;}body.hub-page #directory-profile .passport-bases-layout{grid-template-columns:1fr;}body.hub-page #directory-profile .passport-turkey{max-width:none;}body.hub-page #directory-profile .passport-turkey img{height:70px;}}
 @media(max-width:600px){body.hub-page #directory-profile.player-profile-dialog{width:100vw;max-width:100vw;height:96dvh;max-height:96dvh;border-radius:14px 14px 0 0;margin:4dvh 0 0;}body.hub-page #directory-profile .player-header{padding:12px 14px;gap:8px;}body.hub-page #directory-profile .player-avatar{width:46px;height:46px;flex-basis:46px;border-radius:11px;}body.hub-page #directory-profile .player-header h2{font-size:20px;}body.hub-page #directory-profile .player-header small{font-size:8px;}body.hub-page #directory-profile .player-close{font-size:11px;padding:5px 8px;}body.hub-page #directory-profile .player-layout{display:flex;flex-direction:column;}body.hub-page #directory-profile .player-tabs[role=tablist]{flex:none;flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--portal-border,#ded3bc);gap:5px;}body.hub-page #directory-profile .player-tabs button{white-space:nowrap;min-height:38px;padding:8px 11px;font-size:12px;}body.hub-page #directory-profile .record-nav-group{display:none;}body.hub-page #directory-profile .player-body{flex:1;padding:14px;}body.hub-page #directory-profile .passport-squads{grid-template-columns:repeat(2,minmax(0,1fr));}body.hub-page #directory-profile .record-edit-grid{grid-template-columns:1fr;}body.hub-page #directory-profile .record-passport-link{padding:11px;gap:9px;}body.hub-page #directory-profile .record-passport-link>span:last-child{font-size:0;}body.hub-page #directory-profile .record-passport-link>span:last-child::after{content:'→';font-size:18px;}body.hub-page #directory-profile .record-save-bar{bottom:-14px;flex-wrap:wrap;}body.hub-page #directory-profile .record-save-bar .record-edit-status{flex-basis:100%;}body.hub-page #directory-profile .passport-view-tabs button{padding:7px 9px;font-size:11px;}body.hub-page #directory-profile .passport-metric>strong{font-size:20px;}}
 @media(prefers-reduced-motion:no-preference){body.hub-page #directory-profile[open]{animation:record-arrive .18s ease-out;}body.hub-page #directory-profile .passport-view{animation:record-arrive .16s ease-out;}@keyframes record-arrive{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
 body.hub-page #directory-profile .record-edit-grid :is(input,select,textarea){width:100%!important;max-width:none!important;}
-body.hub-page #directory-profile .player-body[data-editing=true]>:is(.record-metrics,.record-passport-link,.record-access){display:none;}
-body.hub-page #directory-profile .record-leave-warning{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--portal-warning-surface,#f0e5d0);border-bottom:1px solid var(--portal-border,#cab38a);flex:none;}
-body.hub-page #directory-profile .record-leave-warning strong{margin-right:auto;font-size:12px;}
-body.hub-page #directory-profile .record-leave-warning button{font-size:12px;}
 body.hub-page #directory-profile :is(.hr-composer,.plan-form)>button:not([type=button]){background:var(--portal-surface,#07565b);color:var(--portal-warning,#fffaf0);border-color:var(--portal-border,#07565b);min-height:38px;font-weight:700;}
 
 body.hub-page #directory-profile .record-edit-groups{display:grid;gap:18px;}
@@ -156,7 +150,6 @@ body.hub-page #directory-profile .player-body [role=status]:empty{display:none;}
 body.hub-page #directory-profile .hr-form>.record-save-bar{grid-column:1/-1;bottom:-20px;margin-top:0;padding:12px 0;}
 body.hub-page #directory-profile .hr-form .record-save{position:static;}
 body.hub-page #directory-profile .hr-summary{grid-template-columns:repeat(3,minmax(0,1fr));}
-body.hub-page #directory-profile select:not([multiple]):is(:not([size]),[size="1"]){appearance:none!important;-webkit-appearance:none!important;background-image:var(--hub-select-chevron)!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px 16px!important;padding-right:34px!important;}
 @media(max-width:600px){body.hub-page #directory-profile .hr-form>.record-save-bar{bottom:-14px;}body.hub-page #directory-profile .hr-summary>div{padding:10px 8px;}}
 
 body.hub-page #directory-profile .player-body>section>h2:first-child{display:none;}
@@ -284,7 +277,6 @@ body.hub-page #directory-profile .record-linked-accounts button:is(:hover,:focus
 body.hub-page #directory-profile .record-linked-accounts span:first-child{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--player-cyan)}
 body.hub-page #directory-profile .record-linked-accounts span:nth-child(2){flex:1;overflow-wrap:anywhere;white-space:normal}
 body.hub-page #directory-profile .record-linked-accounts small{display:block;font-size:12px;font-weight:400;color:var(--player-muted)}
-body.hub-page #directory-profile .player-body[data-editing=true]>.record-linked-accounts{display:none}
 
 body.hub-page #directory-profile.player-profile-dialog.discord-drawer{
  position:fixed;inset:0 0 0 auto;margin:0;width:min(970px,94vw);max-width:100vw;
@@ -298,4 +290,57 @@ body.hub-page #directory-profile .record-discord-ban{
 @media(prefers-reduced-motion:no-preference){
  body.hub-page #directory-profile.discord-drawer[open]{animation:discord-profile-enter .24s cubic-bezier(.2,.75,.2,1)}
  @keyframes discord-profile-enter{from{transform:translateX(100%)}to{transform:translateX(0)}}
+}
+
+/* Member availability stays visible when moving between profile sections. */
+body.hub-page #directory-profile .member-absence-control{
+ display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 9px;border-radius:8px;
+ color:var(--player-cyan);background:var(--portal-selected);font-size:12px;
+}
+#directory-profile .member-absence-control svg{width:16px;height:16px;flex:none}
+body.hub-page #directory-profile .member-absence-control strong{color:var(--portal-warning);font-size:11px}
+body.hub-page #directory-profile .member-absence-control[data-state=away]{background:var(--portal-warning-surface)}
+body.hub-page #directory-profile .player-body[data-editing=true]>:not(form){display:none}
+body.hub-page #directory-profile .player-body[data-editing=true]{scroll-padding-bottom:100px}
+body.hub-page #directory-profile .record-edit-grid .record-alliance-field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600}
+#directory-profile .record-alliance{position:relative;min-width:0}
+body.hub-page #directory-profile .record-edit-grid :is(input,textarea){padding:8px 10px}
+body.hub-page #directory-profile #record-alliance-input{
+ padding-inline-end:33px;background-image:var(--hub-select-chevron)!important;background-position:right 10px center!important;
+ background-size:16px 16px!important;background-repeat:no-repeat!important;cursor:pointer;
+}
+body.hub-page #directory-profile #record-alliance-input:dir(rtl){background-position:left 10px center!important}
+body.hub-page #directory-profile #record-alliance-input:focus{cursor:text}
+#directory-profile .record-options{
+ position:absolute;top:calc(100% + 5px);inset-inline:0;z-index:4;overflow:auto;overscroll-behavior:contain;
+ background:var(--portal-surface);border:1px solid var(--portal-control-border,var(--player-line));border-radius:10px;
+ padding:4px;box-shadow:0 6px 22px color-mix(in srgb,var(--portal-shadow) 15%,transparent);scrollbar-width:thin;
+}
+#directory-profile .record-options.above{top:auto;bottom:41px}
+#directory-profile .record-options [role=option]{cursor:pointer;font-size:13px;line-height:1.4;padding:9px 10px;border-radius:6px;overflow-wrap:anywhere}
+#directory-profile .record-options [aria-selected=true],#directory-profile .record-options [role=option]:hover{background:var(--portal-selected);color:var(--player-cyan);font-weight:700}
+#directory-profile .record-options [aria-disabled=true]{color:var(--player-muted);cursor:default}
+body.hub-page #directory-profile .overview-inline-actions .record-save-bar{flex-wrap:wrap;margin:14px -16px -16px;padding:10px 16px;border-radius:0 0 12px 12px}
+body.hub-page #directory-profile .record-save-bar .record-save-message{flex:1 1 200px;margin:0;font-size:12px}
+#directory-profile .record-save-message:empty{display:none}
+body.hub-page #directory-profile dialog.record-prompt{
+ width:min(460px,calc(100vw - 24px));max-height:85dvh;position:fixed;inset:0;margin:auto;
+ padding:0;overflow:hidden;border:1px solid var(--player-line);border-radius:16px;
+ background:var(--portal-surface);color:var(--player-text);box-shadow:0 12px 50px color-mix(in srgb,var(--portal-shadow) 25%,transparent);
+}
+#directory-profile dialog.record-prompt[open]{display:flex;flex-direction:column}
+#directory-profile .record-prompt::backdrop{background:var(--portal-backdrop,#142b3466);backdrop-filter:blur(2px)}
+body.hub-page #directory-profile .record-prompt h2{padding:20px 20px 10px;margin:0;font-size:20px}
+#directory-profile .record-prompt-content{overflow:auto;overscroll-behavior:contain;padding:0 20px 18px;overflow-wrap:anywhere}
+body.hub-page #directory-profile .record-prompt p{margin:4px 0 12px;font-size:14px}
+#directory-profile .record-change{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px 14px;border-top:1px solid var(--player-line);padding:12px 0;font-size:14px}
+#directory-profile .record-change strong{grid-column:1/-1;font-size:12px}
+#directory-profile .record-change bdi:first-of-type{color:var(--player-muted)}
+#directory-profile .record-change bdi:last-of-type{font-weight:700;color:var(--player-cyan)}
+body.hub-page #directory-profile .record-prompt .record-prompt-actions{display:flex;flex:none;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--player-line);background:var(--portal-surface)}
+body.hub-page #directory-profile .record-prompt button{margin:0;min-height:40px;border-radius:8px}
+@media(max-width:480px){
+ body.hub-page #directory-profile .record-prompt .record-prompt-actions{padding:10px}
+ body.hub-page #directory-profile .record-prompt .record-prompt-actions button{flex:1 1 115px;width:auto;min-width:0;white-space:normal}
+ #directory-profile .record-options [role=option]{padding:12px}
 }

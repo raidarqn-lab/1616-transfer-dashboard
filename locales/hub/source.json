@@ -19764,5 +19764,60 @@
   ],
   "Replace these unconfirmed observations with this move. The originals stay in the audit history.": [
     "vs-membership.mjs"
+  ],
+  "New alliance": [
+    "player-record-ui.mjs"
+  ],
+  "Absences": [
+    "nova-bounty-review.js"
+  ],
+  "Could not load Discord management.": [
+    "nova-bounty-review.js"
+  ],
+  "Not verified for Dig alerts": [
+    "player-discord.mjs"
+  ],
+  "Find Discord member": [
+    "discord-admin.mjs"
+  ],
+  "Username, display name or Discord ID": [
+    "discord-admin.mjs"
+  ],
+  "No Discord account linked": [
+    "discord-admin.mjs"
+  ],
+  "Select a Nova Family member to review the link.": [
+    "discord-admin.mjs"
+  ],
+  "Reviewing a possible match. No link saved.": [
+    "discord-admin.mjs"
+  ],
+  "Change account": [
+    "discord-admin.mjs"
+  ],
+  "Discord activity": [
+    "discord-admin.mjs"
+  ],
+  "Player links & access": [
+    "discord-admin.mjs"
+  ],
+  "This player is an alternate. Role changes affect the shared Discord account.": [
+    "discord-admin.mjs"
+  ],
+  "Sync active": [
+    "discord-admin.mjs"
+  ],
+  "Awaiting first scan": [
+    "discord-admin.mjs"
+  ],
+  "Last scan ⟦0⟧": [
+    "discord-admin.mjs"
+  ],
+  "Loading Nova Family…": [
+    "discord-admin.mjs",
+    "nova-bounty-review.js"
+  ],
+  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": [
+    "player-discord.mjs"
   ]
 }

@@ -111,8 +111,9 @@ deferSection('directory','./all-players.mjs?v=speed-1',module=>{
    window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member}}));
  }});
 });
-deferSection('records','./nova-bounty-review.js?v=zh-1',()=>{});
-// Admin also uses the records tools, but other views need no account editors.
+const canManageDiscord=()=>access?.accountsManage&&access.role==='master';
+const discordEditors={login:account=>editPlayerLogin(account),leadership:selectStaff,ready:()=>openAdmin()};
+deferSection('records','./nova-bounty-review.js?v=zh-1',m=>m.configurePlayerTools(access,canManageDiscord()?discordEditors:null,hubCall));
 let editPlayerLogin;
 const openAdmin=createFeatureLoader(()=>Promise.all([
  existingFeatures.get('records')(),
@@ -494,7 +495,7 @@ async function enableSearch(open=false){
  });
  void enableSearch();
  if(['master','alliance_admin','r4'].includes(access.role)){
-  const contacts=access.accountsManage&&access.role==='master'?openDiscordContacts:null;
+  const contacts=canManageDiscord()?openDiscordContacts:null;
   import('./discord-review.mjs?v=wae2-1').then(m=>m.watchDiscord(hubCall,60000,contacts)).catch(()=>{});
  }
  }catch(error){
@@ -518,7 +519,7 @@ window.addEventListener('nova-admin-name-changed',async()=>{const identity=await
 
 let discordReady;
 async function openDiscordContacts(id,command){
- // The tab is selected synchronously. Its directory can load independently of other admin tools.
+ // Select the tab before waiting for its directory.
  void show('admin',{tab:'discord'});
  const focusMember=await discordReady;
  if(activeView==='admin'&&!$('admin-category-discord').hidden)await focusMember?.(id,command);
@@ -530,14 +531,12 @@ function organizeAdmin(){
  const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['initiatives','Player Initiatives','Hard-save orders and season departure plans'],['portal-reminders','Portal Reminders','Manage private Sapphire Home alerts'],['game-reminders','In-Game Reminders','Prepare individual messages for Last War'],['discord','Discord members','Review Nova Family requests and manage Discord access']];
  const panels=configs.map(([key,label,description])=>{const panel=document.createElement('section');panel.id='admin-category-'+key;panel.className='admin-category-panel';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','admin-tab-'+key);const intro=document.createElement('p');intro.className='admin-category-description';intro.textContent=description;panel.append(intro);const button=document.createElement('button');button.id='admin-tab-'+key;button.type='button';button.textContent=label;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);button.onclick=()=>select(key);tabs.append(button);return panel;});
  const select=key=>{
-  if(key==='discord'&&access?.accountsManage&&access.role==='master'){
+  if(key==='discord'&&canManageDiscord()){
    const panel=$('admin-category-discord');
    if(!panel.querySelector('.family-admin')){
     const host=document.createElement('div');host.className='family-admin';panel.append(host);
     host.textContent='Loading Nova Family…';
-    discordReady=import('./discord-admin.mjs?v=game-info-1').then(m=>m.mountDiscord(host,hubCall,{
-     login:account=>editPlayerLogin(account),leadership:selectStaff,ready:openAdmin
-    })).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
+    discordReady=import('./discord-admin.mjs?v=game-info-1').then(m=>m.mountDiscord(host,hubCall,discordEditors)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
    }
   }
   if(key==='portal-reminders'||key==='game-reminders'){

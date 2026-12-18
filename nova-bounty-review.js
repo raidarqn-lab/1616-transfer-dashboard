@@ -15,7 +15,7 @@ import {readNvSPMoves} from './vs-week-roster.mjs?v=1';
 import {rosterIdentity,rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=profile-flags-1';
 import {profileStatsFromPassport} from './passport-edit-core.mjs?v=zh-1';
 import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview} from './donations-performance.mjs?v=service-1';
-import {recordIcon,recordMetrics,refineRecordOverview,canLeaveRecord} from './player-record-ui.mjs?v=1';
+import {recordIcon,recordMetrics,refineRecordOverview,canLeaveRecord,alliancePicker,confirmPlayerChanges} from './player-record-ui.mjs?v=1';
 import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {openPlayerScoreEditor,openDailyTotalEditor} from './vs-score-editor.mjs?v=donations-daily-1';
 import {VS_DAILY_MINIMUM} from './vs-performance.mjs?v=service-1';
@@ -28,7 +28,8 @@ import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeekl
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-daily-1';
 import {isNvSPMember,searchDonationPlayers,scopeDonationRows} from './donation-review.mjs?v=1';
 import {openVsPlayerPicker} from './vs-player-picker.mjs?v=weekly-retention-1';
-import {showPlayerDiscord} from './player-discord.mjs?v=3';
+import {showPlayerDiscord} from './player-discord.mjs?v=4';
+import {createAbsenceControl} from './member-absences.mjs?v=self-absence-2';
 import {loadPlayerSquads,fetchPlayerPassport,fetchRosterPassport,savePlayerPassport} from './player-squads.js?v=portal-theme-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {drawMembers,saveMemberRank,currentMembers,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=directory-ranks-1';
@@ -351,24 +352,34 @@ function editPlayerOverview(body,profile,full,onSaved){
  const fields=[['name','Player name'],['translatedName','Translated name'],['aliases','Nicknames / aliases'],['alliance','Alliance'],['server','Server'],['allianceRank','Portal rank'],['power','Hero power (M)'],['profession','Profession level'],['kills','Kills']];const inputs=new Map();
  for(const [key,label] of fields){const input=el(key==='aliases'?'textarea':key==='allianceRank'?'select':'input');input.setAttribute('aria-label',label);input.setAttribute('form',form.id);if(key==='aliases'){input.rows=3;input.maxLength=8050;input.placeholder='One nickname or alternate name per line';}else if(key==='allianceRank'){for(const rank of ['','R1','R2','R3',...(canDesignate?['R3+']:[]),'R4','R5']){const option=el('option',rank||'Not recorded');option.value=rank;input.append(option);}}else{input.type=['power','profession','kills'].includes(key)?'number':'text';input.maxLength=160;if(input.type==='number'){input.min='0';input.max='1000000000000000';input.step=key==='power'?'any':'1';}}input.value=key==='aliases'?(full.details?.aliases||[]).join('\n'):oldValue(key)??'';input.required=['name','server'].includes(key);if(key==='server')input.pattern='[0-9]{1,6}';const field=el('label',label);field.append(input);if(key==='aliases')field.className='record-alias-field';fieldGroups[['name','translatedName','aliases'].includes(key)?'Identity':['alliance','server','allianceRank'].includes(key)?'Alliance Membership':'Server Statistics'].append(field);inputs.set(key,input);}
  inputs.get('allianceRank').parentElement.append(el('small','Contacts uses the imported game rank when available. Portal rank is managed separately.'));
- const allianceInput=inputs.get('alliance'),normalizeAlliance=value=>value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
- const alliances=full.alliances||[],choices=el('datalist');choices.id='player-alliance-options';for(const name of alliances){const option=el('option');option.value=name;choices.append(option);}allianceInput.setAttribute('list',choices.id);allianceInput.placeholder='Search existing alliances';allianceInput.autocomplete='off';allianceInput.parentElement.append(choices);
- const addAlliance=el('button','Add new alliance'),allianceHint=el('small');addAlliance.type='button';allianceInput.parentElement.append(addAlliance,allianceHint);let newAlliance='';
- const checkAlliance=()=>{const value=allianceInput.value.trim(),existing=alliances.find(name=>normalizeAlliance(name)===normalizeAlliance(value));addAlliance.hidden=!value||!!existing;allianceHint.textContent=existing?`Existing alliance: ${existing}`:newAlliance===value?'New alliance selected; review changes to confirm.':'Choose a match, or explicitly add a new alliance.';return existing;};
- allianceInput.oninput=()=>{newAlliance='';checkAlliance();};allianceInput.onchange=()=>{const existing=checkAlliance();if(existing)allianceInput.value=existing;};addAlliance.onclick=()=>{if(normalizeAlliance(allianceInput.value).length<2||allianceInput.value.trim().length>40){allianceHint.textContent='Use 2–40 characters for the alliance name.';return;}newAlliance=allianceInput.value.trim();checkAlliance();};checkAlliance();
- const save=el('button','Save Changes'),cancel=el('button','Cancel');save.className='record-save primary';cancel.type='button';const stopEditing=()=>{
+ const checkAlliance=alliancePicker(inputs.get('alliance'),full.alliances);
+ const save=el('button','Review changes'),cancel=el('button','Cancel');save.className='record-save primary';cancel.type='button';const stopEditing=()=>{
   form.remove();delete body.dataset.editing;
   body.querySelector('.player-info-grid').hidden=false;
   const edit=body.querySelector('.overview-edit');edit.hidden=false;edit.focus();
  };
- cancel.onclick=()=>{if(canLeaveRecord(body,stopEditing))stopEditing();};const feedback=el('p');feedback.setAttribute('role','status');const actions=el('div');actions.className='record-save-bar';const unsaved=el('span','Editing Player Details');unsaved.className='record-edit-status';actions.append(unsaved,cancel,save);form.append(actions,feedback);body.querySelector('.player-info-grid').after(form);inputs.get('name').focus();
- form.onsubmit=async event=>{event.preventDefault();const existingAlliance=checkAlliance();if(existingAlliance)allianceInput.value=existingAlliance;else if(allianceInput.value.trim()&&newAlliance!==allianceInput.value.trim()){feedback.textContent='Choose an existing alliance or select Add new alliance first.';return;}const changes={},lines=[];for(const [key,label] of fields){const input=inputs.get(key),value=key==='aliases'?[...new Set(input.value.split('\n').map(v=>v.trim()).filter(Boolean))]:input.type==='number'?(input.value===''?null:Number(input.value)):input.value.trim(),old=oldValue(key)??(input.type==='number'?null:'');if(String(value??'')!==String(old??'')){changes[key]=value;lines.push(`${label}: ${old??'Not recorded'} → ${value??'Not recorded'}`);}}
- if(canDesignate&&Object.hasOwn(changes,'allianceRank'))changes.r3PlusRevision=full.r3PlusRevision;
- if(!lines.length){feedback.textContent='No changes to save.';return;}
- save.disabled=true;cancel.disabled=true;for(const input of inputs.values())input.disabled=true;
- const approved=await new Promise(resolve=>{const review=el('section');review.className='player-info-card overview-confirm';review.append(el('h3','Confirm shared player changes'),el('p','These changes will update the same player record used by the Alliance Hub and Transfer Hub.'));for(const line of lines)review.append(el('p',line));const yes=el('button','Save Changes'),no=el('button','Back to Editing');yes.className='primary record-save';yes.type=no.type='button';yes.onclick=()=>{review.remove();resolve(true);};no.onclick=()=>{review.remove();resolve(false);};review.append(yes,no);form.append(review);yes.focus();});
- for(const input of inputs.values())input.disabled=false;save.disabled=false;cancel.disabled=false;if(!approved)return;
- save.disabled=true;cancel.disabled=true;form.dataset.recordSaving='true';for(const input of inputs.values())input.disabled=true;feedback.textContent='Saving shared player record…';try{const saved=await call({action:'profile',playerKey:profile.key,profileOperation:'save',confirmed:true,allowNewAlliance:!!newAlliance,expectedRevision:full.revision,changes});candidateCache.clear();matchingRequest++;delete form.dataset.recordDirty;delete form.dataset.recordSaving;window.dispatchEvent(new CustomEvent('nova-roster-imported',{detail:{photosChanged:false}}));onSaved({...profile,...saved.details});suggestPageMatches();}catch(error){feedback.textContent='Not saved. If this player changed elsewhere, reopen the profile before trying again. '+error.message;}finally{delete form.dataset.recordSaving;for(const input of inputs.values())input.disabled=false;save.disabled=false;cancel.disabled=false;}};
+ cancel.onclick=()=>{if(canLeaveRecord(body,stopEditing))stopEditing();};const feedback=el('p');feedback.setAttribute('role','status');const actions=el('div');actions.className='record-save-bar';const unsaved=el('span','Editing Player Details');unsaved.className='record-edit-status';feedback.className='record-save-message';
+ actions.append(unsaved,feedback,cancel,save);form.append(actions);
+ body.querySelector('.player-info-grid').after(form);body.scrollTop=0;inputs.get('name').focus();
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(save.disabled)return;
+  const allowNewAlliance=checkAlliance();
+  if(allowNewAlliance===null)return;
+  const changes={},lines=[];
+  for(const [key,label] of fields){
+   const input=inputs.get(key),value=key==='aliases'?[...new Set(input.value.split('\n').map(v=>v.trim()).filter(Boolean))]:input.type==='number'?(input.value===''?null:Number(input.value)):input.value.trim();
+   const old=oldValue(key)??(input.type==='number'?null:'');
+   if(String(value??'')!==String(old??'')){
+    changes[key]=value;
+    lines.push({label:key==='alliance'&&allowNewAlliance?'New alliance':label,before:String(old??''),after:String(value??'')});
+   }
+  }
+  if(canDesignate&&Object.hasOwn(changes,'allianceRank'))changes.r3PlusRevision=full.r3PlusRevision;
+  if(!lines.length){delete form.dataset.recordDirty;unsaved.textContent='No changes to save.';return;}
+  feedback.textContent='';
+  if(!await confirmPlayerChanges(body,profile.name,lines)||!form.isConnected)return;
+  save.disabled=true;cancel.disabled=true;form.dataset.recordSaving='true';for(const input of inputs.values())input.disabled=true;feedback.textContent='Saving shared player record…';try{const saved=await call({action:'profile',playerKey:profile.key,profileOperation:'save',confirmed:true,allowNewAlliance,expectedRevision:full.revision,changes});candidateCache.clear();matchingRequest++;delete form.dataset.recordDirty;delete form.dataset.recordSaving;window.dispatchEvent(new CustomEvent('nova-roster-imported',{detail:{photosChanged:false}}));onSaved({...profile,...saved.details});suggestPageMatches();}catch(error){feedback.textContent='Not saved. If this player changed elsewhere, reopen the profile before trying again. '+error.message;}finally{delete form.dataset.recordSaving;for(const input of inputs.values())input.disabled=false;save.disabled=false;cancel.disabled=false;}};
 }
 
 function confirmPlanChange(title,lines){return new Promise(resolve=>{const dialog=el('dialog');dialog.className='strategy-dialog';dialog.setAttribute('aria-label',title);dialog.append(el('h2',title));for(const line of lines)dialog.append(el('p',line));const foot=el('footer'),cancel=el('button','Cancel'),save=el('button','Confirm & save');cancel.type=save.type='button';save.className='primary';cancel.onclick=()=>dialog.close();save.onclick=()=>{resolve(true);dialog.close();};dialog.onclose=()=>{resolve(false);dialog.remove();};foot.append(cancel,save);dialog.append(foot);document.body.append(dialog);dialog.showModal();});}
@@ -435,6 +446,14 @@ function drawPlayerHR(body,profile,full){
  void open();
 }
 
+const playerTools={};
+export function configurePlayerTools(access,editors,hubCall){
+ playerTools.absences=access.role==='master'||access.alliances?.includes('NvSP');
+ playerTools.discord=editors?async(host,profile)=>{
+  const [admin]=await Promise.all([import('./discord-admin.mjs?v=game-info-1'),loadSectionStyles(document,'discord')]);
+  if(host.isConnected)await admin.mountDiscord(host,hubCall,editors,profile);
+ }:null;
+}
 async function showDirectoryProfile(profile,initialTab='all',matchContext=null,fromDiscord=false){
  profileCache.set(profile.key,profile);const out=$('directory-profile');if(out.parentElement!==document.body)document.body.append(out);out.classList.toggle('discord-drawer',fromDiscord||(out.open&&out.classList.contains('discord-drawer')));out.replaceChildren();
  const header=el('header'),identity=el('div'),avatar=el('div',(profile.name||'?').trim().slice(0,1).toUpperCase()),title=el('div'),heading=el('h2',profile.name||'Player profile');header.className='player-header';identity.className='player-identity';avatar.className='player-avatar';const nameLine=el('div');nameLine.className='player-name-line';heading.setAttribute('translate','no');nameLine.append(heading);const paintFlag=value=>{nameLine.querySelector('.profile-flag-badge')?.remove();const badge=profileFlagBadge(value);if(badge)nameLine.append(badge);};paintFlag(profile.profileFlag);title.append(el('small','ALLIANCE HUB · PLAYER RECORD'),nameLine,el('p',`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}${directoryRank(profile)?' · '+directoryRank(profile):''}`));identity.append(avatar,title);header.append(identity);const close=el('button','Close ×');close.className='player-close';close.onclick=()=>{if(canLeaveRecord(out,()=>out.close()))out.close?out.close():out.replaceChildren();};out.oncancel=event=>{if(!canLeaveRecord(out,()=>out.close()))event.preventDefault();};out.oninput=event=>{const form=event.target.form;if(form){form.dataset.recordDirty='true';const state=form.querySelector('.record-edit-status');if(state)state.textContent='Unsaved Changes';}};header.append(close);out.append(header);out.setAttribute('aria-label',`${profile.name||'Player'} profile`);if(out.showModal&&!out.open)out.showModal();
@@ -447,7 +466,16 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   if(full.r3Plus===true)badges.prepend(r3PlusBadge());
   else if(typeof full.r3Plus!=='boolean')loadR3Plus(call).then(players=>{if(badges.isConnected&&players.some(p=>p.key===profile.key&&isR3Plus(p)))badges.prepend(r3PlusBadge());}).catch(()=>{});
  }
- if(Number(profile.server)>=1573&&Number(profile.server)<=1700){const tierBadge=el('span','Power class: loading…');badges.append(tierBadge);loadTiers().then(b=>{tierBadge.textContent='Power class: '+tierOf(powerOf(profile),b);tierBadge.title='LWServers THP bands · '+b.generatedAt.slice(0,10)+' · not a spending classification';});}const choices=[['all','Overview'],['squads','Passport'],...(isNvSPMember(profile)?[['discord','Discord']]:[]),['vs','Alliance Duel'],['donations','Alliance Donations'],['meteorite','Meteorite'],...(document.querySelector('[data-hub-view="stars"]:not([hidden])')?[['stars','Alliance Stars']]:[]),['pvp','Canyon/Desert Storm'],...((full.bounties||[]).length?[['bounties','Legacy Bounties']]:[]),['trains','Trains'],['season','Season Events'],['contributions','Season Contributions'],['hr','Notes & Follow-Ups'],...(isNvSPMember(profile)?[['ranking','Ranking'],['penalties','Penalties']]:[]),['server_plans','Membership Plans'],['reports','Reports']];
+ if(Number(profile.server)>=1573&&Number(profile.server)<=1700){const tierBadge=el('span','Power class: loading…');badges.append(tierBadge);loadTiers().then(b=>{tierBadge.textContent='Power class: '+tierOf(powerOf(profile),b);tierBadge.title='LWServers THP bands · '+b.generatedAt.slice(0,10)+' · not a spending classification';});}
+ let linksChanged=false;
+ const sapphire=isNvSPMember(profile);
+ if(sapphire&&playerTools.absences)badges.append(createAbsenceControl({member:profile,renderLabel(node,view,canEdit){
+  const label=view.state==='available'&&canEdit?'Add Absence':'Absences';
+  node.append(el('span',label));
+  if(view.label)node.append(el('strong',view.label));
+  node.setAttribute('aria-label',label+' · '+profile.name+' · '+view.title);
+ }}));
+ const choices=[['all','Overview'],['squads','Passport'],...(sapphire||playerTools.discord?[['discord','Discord']]:[]),['vs','Alliance Duel'],['donations','Alliance Donations'],['meteorite','Meteorite'],...(document.querySelector('[data-hub-view="stars"]:not([hidden])')?[['stars','Alliance Stars']]:[]),['pvp','Canyon/Desert Storm'],...((full.bounties||[]).length?[['bounties','Legacy Bounties']]:[]),['trains','Trains'],['season','Season Events'],['contributions','Season Contributions'],['hr','Notes & Follow-Ups'],...(isNvSPMember(profile)?[['ranking','Ranking'],['penalties','Penalties']]:[]),['server_plans','Membership Plans'],['reports','Reports']];
  const facts=(label,values)=>{const section=el('section');section.className='player-info-card';section.append(el('h3',label));const list=el('dl');for(const [key,value] of values){const pair=el('div');const detail=el('dd',value===undefined||value===null||value===''?'Not recorded':String(value));if(value!=null&&value!==''&&['Player name','Translated name','Nicknames / aliases','Previous in-game names','Player UID','Alliance','Server','Home server'].includes(key))detail.setAttribute('translate','no');pair.append(el('dt',key),detail);list.append(pair);}section.append(list);return section;};
  const empty=(title,description)=>{const box=el('div');box.className='player-empty';box.append(el('h3',title),el('p',description));body.append(box);};
  const mountPvp=async(panel,overview)=>{
@@ -458,9 +486,39 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   }catch{const retry=el('button','Try Again');retry.onclick=()=>mountPvp(panel,overview);panel.replaceChildren(retry);}
  };
  const penalties=isNvSPMember(profile)?preparePenaltyTab(call,profile.key):null;
- const draw=key=>{if(key==='desert_storm'||key==='canyon_storm')key='pvp';if(!choices.some(c=>c[0]===key))key='all';if(!canLeaveRecord(body,()=>draw(key)))return;body.classList.remove('participation-reports');body.replaceChildren();for(const button of tabs.querySelectorAll('[role=tab]')){button.setAttribute('aria-selected',String(button.dataset.key===key));button.tabIndex=button.dataset.key===key?0:-1;}if(tabs.scrollWidth>tabs.clientWidth)tabs.querySelector('[aria-selected=true]')?.scrollIntoView({inline:'nearest',block:'nearest'});
+ const draw=key=>{if(key==='desert_storm'||key==='canyon_storm')key='pvp';if(!choices.some(c=>c[0]===key))key='all';if(!canLeaveRecord(body,()=>draw(key)))return;
+ if(key==='all'&&linksChanged)return showDirectoryProfile(profile,'all',matchContext);
+ body.classList.remove('participation-reports');body.replaceChildren();for(const button of tabs.querySelectorAll('[role=tab]')){button.setAttribute('aria-selected',String(button.dataset.key===key));button.tabIndex=button.dataset.key===key?0:-1;}if(tabs.scrollWidth>tabs.clientWidth)tabs.querySelector('[aria-selected=true]')?.scrollIntoView({inline:'nearest',block:'nearest'});
  body.dataset.section=key;delete body.dataset.editing;body.scrollTop=0;body.setAttribute('aria-labelledby','record-tab-'+key);const name=choices.find(c=>c[0]===key)[1];body.append(el('h2',name));
- if(key==='discord'){const panel=el('div');body.append(panel);showPlayerDiscord(panel,profile.key,savePlayerPassport);return;}
+ if(key==='discord'){
+  if(playerTools.discord){
+   const host=el('div');host.className='family-admin fa-record';body.append(host);
+   const load=()=>{
+    host.textContent='Loading Nova Family…';
+    playerTools.discord(host,{key:profile.key,
+     open:member=>{
+      const next=()=>showDirectoryProfile({...member});
+      if(canLeaveRecord(out,next))next();
+     },
+     updated:({banned,linksChanged:changed})=>{
+      if(!heading.isConnected)return;
+      const warning=out.querySelector('.record-discord-ban');
+      if(banned===false)warning?.remove();
+      else if(banned&&!warning){const marker=el('strong','Banned from Discord');marker.className='record-discord-ban';header.after(marker);}
+      if(changed){passportRequest=null;linksChanged=true;}
+     }
+    }).catch(()=>{
+     const retry=el('button','Retry');retry.type='button';retry.onclick=load;
+     host.replaceChildren(el('p','Could not load Discord management.'),retry);
+    });
+   };
+   load();
+  }
+  if(sapphire){
+   const panel=el('div');body.append(panel);showPlayerDiscord(panel,profile.key,savePlayerPassport);
+  }
+  return;
+ }
  if(key==='squads'){const panel=el('div');body.append(panel);loadPlayerSquads(panel,profile.key,{read:readPassport,updated:record=>{passportRequest=record?Promise.resolve(record):null;if(record?.current){const stats=profileStatsFromPassport(record.current);Object.assign(profile,stats);Object.assign(full.details,stats);full.revision=record.playerRevision??full.revision;}}});return;}
  if(key==='pvp'){
   const panel=el('section');body.append(panel);mountPvp(panel);

@@ -98,14 +98,14 @@ export function showPlayerDiscord(panel,playerKey,request){
   const {requested,verified,pending,configured}=value;
   toggle.checked=requested;
   state.textContent=requested?'On':'Off';
-  linked.textContent=verified?'Discord linked':'Discord not linked';
+  linked.textContent=verified?'Verified for Dig alerts':'Not verified for Dig alerts';
   linked.dataset.linked=String(verified);
   const waiting=!verified||pending||!configured;
   sync.dataset.tone=waiting?'wait':requested?'active':'off';
   sync.textContent=!configured?'Discord setup is pending.':
    pending?'Syncing with Discord. Allow about a minute.':
    !verified?(requested?'Request saved. The member must verify Discord in Passport under Player Details → Dig alerts.':
-    'To link Discord, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.'):
+    'To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.'):
    requested?'Dig alerts are on.':'Dig alerts are off.';
  }
  name.oninput=event=>{
