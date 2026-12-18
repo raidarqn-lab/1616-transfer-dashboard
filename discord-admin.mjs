@@ -1,3 +1,4 @@
+import {canAskGameInfo,openGameInfo} from './discord-game-info.mjs?v=game-info-1';
 import {languages,teams,officerPlayer,defaults,roles,plan,suggestions,clean,manualChange,approvedPlan,followsLinks,quitPlan} from './discord-policy.mjs?v=wae2-1';
 import {icon,ui,div,raw,action,field,toggle,chip,changes,search,modalBox,relative,avatar} from './discord-ui.mjs';
 import {playerImage,rosterPhotoUrl} from './roster-photo.mjs?v=profile-flags-1';
@@ -71,6 +72,21 @@ export async function mountDiscord(host,call,accessEditors){
  };
  const heldBy=(a,p)=>p&&linked.get(p.key)?.id!==a.id&&linked.get(p.key);
  const isDemo=host.hasAttribute('data-preview');
+ function askInfo(selected){
+  openGameInfo({accounts:data.accounts,picks,selected,profile:nativeDiscordProfile,
+   call:value=>call({action:'player-search',operation:'avr-policy',report:'discord-admin',command:'game_info',value}),
+   review:(a,g)=>{
+    resume=null;view='all';focused=a.id;query=state=role=team=queue='';render();
+    const pane=host.querySelector('[data-reviewing]');
+    if(pane?.dataset.reviewing!==a.id)return;
+    const input=pane.querySelector('.fa-contact-search input');
+    if(input&&g.playing&&a.state==='unmatched'){
+     input.value=g.ign;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus({preventScroll:true});
+    }
+    pane.scrollIntoView({block:'nearest'});
+   }
+  });
+ }
  function memberAvatar(a,discordOnly=false){
   const face=avatar(a);
   const path=(discordOnly||a.quit_game)&&a.discord_avatar;
@@ -230,6 +246,7 @@ export async function mountDiscord(host,call,accessEditors){
    if(key==='pending')b.append(ui('span','fa-count',String(requests.length)));
    if(key==='all')b.append(ui('span','fa-count',String(data.accounts.length)));
    nav.append(b);
+   if(key==='pending'&&!isDemo)nav.append(action('Ask for game info',()=>askInfo(),'mail','fa-game-open'));
   }
   const content=div('fa-content');box.replaceChildren(head,nav,content);
   if(view==='bans')return banDirectory(content);
@@ -464,6 +481,7 @@ export async function mountDiscord(host,call,accessEditors){
   if(!a.roles.length)holder.append(hint('None'));
   if(data.canBan&&a.reachable&&!a.protected&&!isDemo)holder.append(action('Ban from Discord',()=>banMember(a),'shield','fa-ban-action'));
   if(a.global_name&&a.global_name!==a.display)submitted.append(raw(a.global_name,'small'));
+  if(!isDemo&&canAskGameInfo(a,picks))submitted.append(action('Ask for game info',()=>askInfo(a),'mail','fa-text fa-game-open'));
   if(a.quit_game){
    const restore=()=>{
     const submit=()=>setQuit(a,false,false);

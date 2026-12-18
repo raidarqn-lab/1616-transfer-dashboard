@@ -38,6 +38,7 @@ ${css}
 ${await inline('discord-policy.mjs')}
 ${await inline('discord-ui.mjs')}
 ${await inline('roster-photo.mjs')}
+${await inline('discord-game-info.mjs')}
 ${await inline('discord-admin.mjs')}
 ${await inline('discord-review.mjs')}
 ${intake}

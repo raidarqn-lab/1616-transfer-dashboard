@@ -19489,5 +19489,142 @@
   ],
   "Current roles": [
     "discord-admin.mjs"
+  ],
+  "Ask for game info": [
+    "discord-game-info.mjs"
+  ],
+  "Queued": [
+    "discord-game-info.mjs"
+  ],
+  "Sending…": [
+    "discord-game-info.mjs"
+  ],
+  "Awaiting reply": [
+    "discord-game-info.mjs"
+  ],
+  "Replied": [
+    "discord-game-info.mjs"
+  ],
+  "DM failed": [
+    "discord-game-info.mjs"
+  ],
+  "Delivery unconfirmed": [
+    "discord-game-info.mjs"
+  ],
+  "Closed": [
+    "discord-game-info.mjs"
+  ],
+  "Response tracker": [
+    "discord-game-info.mjs"
+  ],
+  "Could not update requests. Refresh before trying again.": [
+    "discord-game-info.mjs"
+  ],
+  "With alliance tag": [
+    "discord-game-info.mjs"
+  ],
+  "All unmatched": [
+    "discord-game-info.mjs"
+  ],
+  "Preview messages": [
+    "discord-game-info.mjs"
+  ],
+  "Choose unmatched members. Previewing does not send a message.": [
+    "discord-game-info.mjs"
+  ],
+  "Select visible": [
+    "discord-game-info.mjs"
+  ],
+  "Mark as sent": [
+    "discord-game-info.mjs"
+  ],
+  "Each link is private. Mark as sent after you DM this member yourself.": [
+    "discord-game-info.mjs"
+  ],
+  "Review bot DMs": [
+    "discord-game-info.mjs"
+  ],
+  "Send with Nova Family Access": [
+    "discord-game-info.mjs"
+  ],
+  "Only check members who explicitly agreed to receive this bot DM.": [
+    "discord-game-info.mjs"
+  ],
+  "Send one private DM to each of these members?": [
+    "discord-game-info.mjs"
+  ],
+  "Send bot DMs": [
+    "discord-game-info.mjs"
+  ],
+  "Still playing Last War?": [
+    "discord-game-info.mjs",
+    "game-info.html"
+  ],
+  "Still playing": [
+    "discord-game-info.mjs",
+    "game-info.html"
+  ],
+  "Stopped playing": [
+    "discord-game-info.mjs",
+    "game-info.html"
+  ],
+  "Exact in-game name": [
+    "discord-game-info.mjs",
+    "game-info.html"
+  ],
+  "Current alliance": [
+    "discord-game-info.mjs",
+    "game-info.html"
+  ],
+  "Save reply": [
+    "discord-game-info.mjs"
+  ],
+  "Review replies before linking. Replies never change access.": [
+    "discord-game-info.mjs"
+  ],
+  "No requests yet.": [
+    "discord-game-info.mjs"
+  ],
+  "Personal DM": [
+    "discord-game-info.mjs"
+  ],
+  "Recorded manually": [
+    "discord-game-info.mjs"
+  ],
+  "Private form": [
+    "discord-game-info.mjs"
+  ],
+  "Review member": [
+    "discord-game-info.mjs"
+  ],
+  "Record reply": [
+    "discord-game-info.mjs"
+  ],
+  "Revoke link": [
+    "discord-game-info.mjs"
+  ],
+  "This link is invalid, expired or already used.": [
+    "game-info.html",
+    "game-info.mjs"
+  ],
+  "Thanks! Your reply is ready for review.": [
+    "game-info.html",
+    "game-info.mjs"
+  ],
+  "Paste your name exactly as it appears in Last War. Enter a dash if you have no alliance.": [
+    "game-info.html",
+    "game-info.mjs"
+  ],
+  "Send reply": [
+    "game-info.html",
+    "game-info.mjs"
+  ],
+  "Only the Nova Family owner sees your reply. Your roles stay the same.": [
+    "game-info.html",
+    "game-info.mjs"
+  ],
+  "Could not send. Please try again.": [
+    "game-info.html",
+    "game-info.mjs"
   ]
 }

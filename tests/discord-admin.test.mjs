@@ -300,3 +300,57 @@ test('WaE2 grants membership at any rank and contributes independently of other 
  assert.deepEqual(approvedPlan(two,player,settings).add,['Member','Nova Sapphire','R4s','R4 Sapphire','WaE2']);
  assert.deepEqual(approvedPlan(two,second,settings).add,['Member','WaE2']);
 });
+
+import {deliverGameInfo,gameReply} from '../supabase/functions/nova-family/game-info.mjs';
+import {canAskGameInfo,gameTags} from '../discord-game-info.mjs';
+const replyToken='cb5bdc12-3b3b-4ffb-be72-08202c945445';
+test('Game info respects unresolved accounts and the alliance role labels',()=>{
+ const a={state:'unmatched',roles:['Member','Nova Sapphire','R4 Sapphire','WaE Alliance','WaE2']};
+ assert.deepEqual(gameTags(a),['NvSP','WaE','WaE2']);
+ assert.deepEqual(gameTags({roles:['Guest'],alliance:'[BaDa]'}),['BaDa']);
+ assert(canAskGameInfo(a,()=>[]));
+ for(const changed of [{quit_game:true},{player_key:'p'},{state:'pending'},{state:'guest'}])assert(!canAskGameInfo({...a,...changed},()=>[]));
+ assert(!canAskGameInfo(a,()=>[player]));
+});
+test('Game info only delivers an approved preview to one verified Discord account',async()=>{
+ const id='130000000000000042',joined_at='2026-05-01T00:00:00Z',username='midnight',room='130000000000000050';
+ const a={id,joined_at,username,state:'unmatched',revision:1,nickname:null,global_name:null,role_ids:[]};
+ const job={id,ok:true,revision:1,token:replyToken,message:'private preview',passport:false};
+ for(const [mode,result,expected] of [['ok','sent',1],['declined','failed',1],['timeout','unknown',1],
+  ['stale','closed',0],['passport','closed',0],['new match','closed',0],['quit','closed',0],['wrong room','failed',0],['canceled','closed',0]]){
+  let posts=0,finished;
+  const rpc=async(op,x)=>{
+   if(op==='info_next')return {...job,passport:mode==='passport'};
+   assert.equal(x.token,replyToken);assert.equal(x.id,id);
+   if(op==='info_check')return {ok:mode!=='canceled'};
+   assert.equal(op,'info_finish');finished=x.result;
+  };
+  const api=async(path,method,body)=>{
+   if(path==='/guilds/'+guild+'/members/'+id)return {joined_at,user:{id,username:mode==='stale'?'changed':username},roles:[]};
+   assert.equal(method,'POST');
+   if(path==='/users/@me/channels'){
+    assert.deepEqual(body,{recipient_id:id});
+    return {type:1,id:room,recipients:[{id:mode==='wrong room'?room:id}]};
+   }
+   assert.equal(path,'/channels/'+room+'/messages');posts++;
+   assert.equal(body.content,job.message);assert.deepEqual(body.allowed_mentions.parse,[]);assert(body.enforce_nonce);
+   if(mode==='declined')throw {status:403};
+   if(mode==='timeout')throw Error();
+   return {channel_id:room,id:'130000000000000051'};
+  };
+  await deliverGameInfo({api,rpc},{accounts:[{...a,quit_game:mode==='quit'}],players:mode==='new match'?[{name:username}]:[]},new Map([[id,a]]));
+  assert.equal(finished,result,mode);assert.equal(posts,expected,mode);
+ }
+});
+test('Public game info endpoint is write-only and discards operations and extra fields',async()=>{
+ const calls=[],rpc=async(...args)=>{calls.push(args);return {ok:calls.length===1}};
+ const submit=(body,origin='https://portal.join1616.com')=>gameReply(new Request('https://fixture.invalid/game-info',
+  {method:'POST',body:JSON.stringify(body),headers:{origin,'content-type':'application/json'}}),rpc);
+ const msg={token:replyToken,playing:true,alliance:'BaDa',ign:'Three  Stars'};
+ for(const patch of [{token:'x'},{playing:'true'},{alliance:''},{ign:'\n'},{ign:'   '},{ign:'x'.repeat(49)}])assert.equal((await submit({...msg,...patch})).status,400);
+ assert.equal((await submit(msg,'https://wrong.invalid')).status,403);
+ assert.equal((await submit({...msg,extra:'a'.repeat(2200)})).status,413);
+ assert.equal((await submit({...msg,op:'info_next',id:'someone'})).status,200);
+ assert.equal((await submit({...msg,playing:false})).status,410);
+ assert.deepEqual(calls,[['info_reply',msg],['info_reply',{token:replyToken,playing:false}]]);
+});

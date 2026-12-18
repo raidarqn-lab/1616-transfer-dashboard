@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://dycbjythqwumyzseskfh.supabase.co; script-src 'self'; style-src 'unsafe-inline'">
+<title>Last War · Nova Family</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f5ee;--paper:#fffef9;--ink:#142d36;--muted:#50656c;--teal:#155d61;--line:#d0dcd6;--tint:#e4f2ed;--on:#fff;--error:#932738}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1924;--paper:#142839;--ink:#f0f5fa;--muted:#adbfcb;--teal:#91e4d4;--line:#385362;--tint:#183e46;--on:#0b1a23;--error:#ffadb2}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 80% -15%,#407574,transparent 45%),linear-gradient(#12263c 240px,var(--bg) 240px);min-height:100vh;font:16px/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:558px;padding:clamp(24px,8vh,80px) 16px}
+header{display:flex;align-items:center;gap:10px;color:#fff;margin:0 5px 22px;font-size:18px}
+header svg{flex:none;color:#aff5df}
+header select{margin-inline-start:auto;max-width:42%;padding:8px;border-radius:10px;background:#162f41;color:#fff;border:1px solid #8aa5ae;font:inherit;font-size:15px}
+article{background:var(--paper);border-radius:24px;padding:clamp(22px,5vw,38px);box-shadow:0 16px 56px #08193418,0 2px 7px #08193410}
+small{color:var(--teal);font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(24px,6vw,32px);line-height:1.17;letter-spacing:-.025em;margin:10px 0 18px}
+p{font-size:15px;color:var(--muted);margin:14px 0 0}
+fieldset{display:grid;gap:11px;border:0;padding:0;margin:0}
+label{font-weight:620}
+.choice{display:flex;align-items:center;gap:12px;padding:13px 15px;cursor:pointer;border:1.5px solid var(--line);border-radius:13px}
+.choice:has(:checked){background:var(--tint);border-color:var(--teal)}
+input[type=radio]{accent-color:var(--teal);width:18px;height:18px;margin:0;flex:none}
+input[type=text]{font:inherit;margin:6px 0 0;width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:400}
+#details{display:grid;gap:14px;padding:8px 0}
+button{margin-top:8px;font:inherit;background:var(--teal);border:0;color:var(--on);border-radius:13px;min-height:49px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #459cd3;outline-offset:2px}
+#error{color:var(--error)}
+</style>
+<script type="module" src="./game-info.mjs?v=1"></script>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 32 32" width="33" height="33" aria-hidden="true"><path fill="currentColor" d="M13 3Q14 15 26 17Q14 18 13 31Q11 18 0 17Q11 15 13 3M25 0Q26 6 32 7Q26 8 25 14Q24 8 18 7Q24 6 25 0"/></svg><strong>Nova Family</strong><select aria-label="Language" id="lang"></select></header>
+<article>
+<small>Last War</small>
+<h1 id="title" aria-live="polite"></h1>
+<form hidden autocomplete="off">
+<fieldset aria-labelledby="title">
+<label class="choice"><input type="radio" value="yes" name="playing" required><span>Still playing</span></label>
+<label class="choice"><input type="radio" value="no" name="playing"><span>Stopped playing</span></label>
+<div id="details" hidden>
+<label><span>Exact in-game name</span><input type="text" id="ign" dir="auto" required maxlength="48" autocapitalize="off" spellcheck="false"></label>
+<label><span>Current alliance</span><input type="text" id="alliance" dir="auto" required maxlength="32" autocapitalize="off" spellcheck="false"></label>
+<p>Paste your name exactly as it appears in Last War. Enter a dash if you have no alliance.</p>
+</div>
+<button disabled type="submit">Send reply</button>
+</fieldset>
+<p>Only the Nova Family owner sees your reply. Your roles stay the same.</p>
+<p role="alert" id="error" hidden>Could not send. Please try again.</p>
+</form>
+<noscript>Please enable JavaScript to reply.</noscript>
+</article>
+</main>
+</body>
+</html>

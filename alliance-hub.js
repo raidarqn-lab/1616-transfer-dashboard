@@ -535,7 +535,7 @@ function organizeAdmin(){
    if(!panel.querySelector('.family-admin')){
     const host=document.createElement('div');host.className='family-admin';panel.append(host);
     host.textContent='Loading Nova Family…';
-    discordReady=import('./discord-admin.mjs?v=wae2-1').then(m=>m.mountDiscord(host,hubCall,{
+    discordReady=import('./discord-admin.mjs?v=game-info-1').then(m=>m.mountDiscord(host,hubCall,{
      login:account=>editPlayerLogin(account),leadership:selectStaff,ready:openAdmin
     })).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
    }

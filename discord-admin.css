@@ -429,3 +429,38 @@ dialog.family-admin.fa-popup.fa-discord-drawer[open]{display:flex;flex-direction
  dialog.family-admin.fa-popup.fa-discord-drawer[open]{animation:faDiscordSlide .25s cubic-bezier(.16,1,.3,1)}
  @keyframes faDiscordSlide{from{transform:translateX(100%)}to{transform:translateX(0)}}
 }
+
+/* Game information requests share the owner workspace's theme and controls. */
+.family-admin .fa-tabs{overflow-x:auto;scrollbar-width:thin}
+.family-admin .fa-tabs button{flex:none}
+dialog.family-admin.fa-popup.fa-game{width:min(690px,94vw);scrollbar-gutter:stable;overscroll-behavior:contain}
+.family-admin.fa-game .fa-modal-body{grid-template-columns:minmax(0,1fr);gap:13px}
+.family-admin.fa-game[aria-busy] .fa-modal-body{opacity:.62;cursor:progress}
+.family-admin.fa-game .fa-game-tabs{padding:14px 22px 0}
+.family-admin.fa-game>.fa-error{display:block;padding:12px 22px 0}
+.family-admin.fa-game .fa-game-tabs [aria-pressed=true]{background:var(--tint);border-color:var(--brand);color:var(--brand)}
+.family-admin.fa-game .fa-game-filters,.family-admin.fa-game .fa-game-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.family-admin.fa-game .fa-game-list,.family-admin.fa-game .fa-game-result{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.family-admin.fa-game .fa-game-list>small{display:block;padding:18px}
+.family-admin.fa-game .fa-game-person{display:flex;align-items:center;gap:12px;padding:11px 14px;transition:background .15s}
+.family-admin.fa-game label:has(input[type=checkbox]){cursor:pointer}
+.family-admin.fa-game input[type=checkbox]{appearance:auto;width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:var(--brand);cursor:pointer}
+.family-admin.fa-game .fa-game-person+.fa-game-person{border-top:1px solid var(--softline)}
+.family-admin.fa-game .fa-game-person:hover,.family-admin.fa-game .fa-game-person:has(:checked){background:var(--tint)}
+.family-admin.fa-game .fa-game-id{display:grid;gap:2px;flex:1}
+.family-admin.fa-game .fa-game-message{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--tint);color:var(--ink);margin:0;padding:17px;border-radius:5px 16px 16px;line-height:1.52;user-select:text}
+.family-admin.fa-game .fa-game-result{display:grid;gap:10px;padding:15px}
+.family-admin.fa-game .fa-game-result .fa-game-id{min-width:114px}
+.family-admin.fa-game .fa-game-result .fa-row{align-items:flex-start}
+.family-admin.fa-game .fa-game-result .fa-tools{font-size:13px}
+.family-admin.fa-game .fa-game-result strong{white-space:pre-wrap}
+.family-admin.fa-game .fa-game-result button{font-size:13px;min-height:36px}
+.family-admin.fa-game .fa-count{background:var(--tint);color:var(--brand)}
+@media(max-width:560px){
+ .family-admin.fa-game .fa-game-filters,.family-admin.fa-game .fa-game-fields{grid-template-columns:minmax(0,1fr)}
+ .family-admin.fa-game .fa-game-tabs,.family-admin.fa-game .fa-modal-body,.family-admin.fa-game .fa-actions{padding-inline:12px}
+ .family-admin.fa-game .fa-game-tabs button,.family-admin.fa-game .fa-actions button{padding-inline:8px!important;font-size:13px}
+ .family-admin.fa-game .fa-game-person{gap:8px;padding:11px}
+ .family-admin.fa-game .fa-game-person .fa-tools{max-width:32%}
+}
+.family-admin.fa-game button.primary .fa-count{background:color-mix(in srgb,var(--portal-on-primary) 16%,transparent)!important;color:var(--portal-on-primary)!important}
