@@ -470,3 +470,34 @@ dialog.family-admin.fa-popup.fa-game{width:min(690px,94vw);scrollbar-gutter:stab
  .family-admin.fa-game .fa-game-person .fa-tools{max-width:32%}
 }
 .family-admin.fa-game button.primary .fa-count{background:color-mix(in srgb,var(--portal-on-primary) 16%,transparent)!important;color:var(--portal-on-primary)!important}
+
+/* Single member view in the player record. */
+#directory-profile .fa-record{margin-bottom:16px}
+#directory-profile .fa-record .fa-record-tools{flex-wrap:wrap;margin-bottom:12px}
+#directory-profile .fa-record .fa-card+.fa-pane{margin-top:12px}
+#directory-profile .fa-record .fa-body{padding-block:16px 0}
+#directory-profile .fa-record .fa-discord-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(176px,100%),1fr));gap:12px;margin:0}
+#directory-profile .fa-record .fa-discord-facts>div{display:block;padding:0;border:0}
+#directory-profile .fa-record .fa-discord-facts dt{font-size:12px;width:auto;max-width:none}
+#directory-profile .fa-record .fa-discord-facts dd{display:flex;align-items:center;gap:5px;margin:3px 0 0;text-align:start;max-width:none}
+#directory-profile .fa-record .fa-record-links{border-top:1px solid var(--line);margin-top:12px}
+#directory-profile .fa-record .fa-record-history{border-bottom:1px solid var(--line)}
+body.hub-page #directory-profile .fa-record :is(.fa-record-history,.fa-record-links)>summary{padding:13px 0;font-weight:650;color:var(--brand);cursor:pointer}
+body.hub-page #directory-profile .fa-record button:is(.fa-icon,.fa-profile-link,.fa-text,.fa-reject){
+ background:transparent;border-color:transparent;color:var(--brand);padding:3px;min-height:30px;
+}
+body.hub-page #directory-profile .fa-record button.fa-profile-link{white-space:normal;text-align:start}
+body.hub-page #directory-profile .fa-record button:is(.fa-icon,.fa-text,.fa-profile-link):hover{background:var(--tint)}
+body.hub-page #directory-profile .fa-record :is(.fa-banner,.fa-status) button:is(.fa-icon,.fa-profile-link),
+body.hub-page #directory-profile .fa-record .fa-banner strong{color:var(--portal-stars);background:transparent}
+body.hub-page #directory-profile .fa-record button:is(.fa-ban-action,.fa-reject){color:var(--portal-danger)}
+body.hub-page #directory-profile .fa-record .fa-search input{padding-inline:37px 10px}
+#directory-profile .fa-record .fa-banner .fa-chip{display:inline-flex}
+#directory-profile .fa-record .fa-actions:has(>button:only-child[hidden]){display:none}
+@container access (max-width:500px){
+ #directory-profile .fa-record .fa-comparison{display:block}
+ #directory-profile .fa-record .fa-comparison .fa-bridge{display:none}
+ #directory-profile .fa-record .fa-comparison .fa-match-box{border:0;padding:10px 0!important}
+ #directory-profile .fa-record .fa-between{flex-wrap:wrap}
+ #directory-profile .fa-record .fa-choices button.fa-match{flex-wrap:wrap}
+}

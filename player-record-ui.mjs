@@ -1,11 +1,141 @@
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;};
 export const fullNumber=value=>value===null||value===undefined||value===''||!Number.isFinite(Number(value))?'—':Math.round(Number(value)).toLocaleString();
+function recordDialog(root,title,backLabel,confirmLabel,cls){
+ const dialog=el('dialog',null,'record-prompt '+cls);
+ dialog.setAttribute('aria-label',title);
+ const content=el('div',null,'record-prompt-content'),footer=el('div',null,'record-prompt-actions');
+ const back=el('button',backLabel),yes=el('button',confirmLabel,'primary record-save');
+ back.type=yes.type='button';
+ back.onclick=()=>dialog.close();
+ yes.onclick=()=>dialog.close('confirmed');
+ footer.append(back,yes);
+ dialog.append(el('h2',title),content,footer);
+ (root.closest('dialog')||root).append(dialog);
+ return {content,open:()=>new Promise(resolve=>{
+  dialog.onclose=()=>{dialog.remove();resolve(dialog.returnValue==='confirmed');};
+  dialog.showModal();
+ })};
+}
+export function confirmPlayerChanges(root,name,lines){
+ const {content,open}=recordDialog(root,'Review changes','Back to editing','Confirm & save','overview-confirm');
+ const who=el('strong',name);who.translate=false;
+ content.append(who,el('p','These changes will update the same player record used by the Alliance Hub and Transfer Hub.'));
+ for(const {label,before,after} of lines){
+  const row=el('div',null,'record-change'),old=el('bdi',before||'Not recorded'),next=el('bdi',after||'Not recorded');
+  if(before)old.translate=false;
+  if(after)next.translate=false;
+  row.append(el('strong',label),old,el('span','→'),next);
+  content.append(row);
+ }
+ return open();
+}
 export function canLeaveRecord(root,proceed){
- if(root.querySelector('form[data-record-saving="true"]'))return false;
+ if(root.querySelector('[data-record-saving="true"]'))return false;
  if(!root.querySelector('form[data-record-dirty="true"]'))return true;
- const dialog=root.closest('dialog')||root;dialog.querySelector('.record-leave-warning')?.remove();
- const warning=el('div',null,'record-leave-warning');warning.setAttribute('role','alert');warning.append(el('strong','You have unsaved changes.'));
- const keep=el('button','Keep Editing'),discard=el('button','Discard Changes');keep.type=discard.type='button';keep.className='primary';keep.onclick=()=>warning.remove();discard.onclick=()=>{root.querySelectorAll('form[data-record-dirty]').forEach(f=>delete f.dataset.recordDirty);warning.remove();proceed?.();};warning.append(keep,discard);dialog.querySelector('.player-header')?.after(warning);keep.focus();return false;
+ const {content,open}=recordDialog(root,'Discard unsaved changes?','Keep Editing','Discard Changes','record-discard');
+ content.append(el('p','You have unsaved changes.'));
+ open().then(discard=>{
+  if(!discard)return;
+  root.querySelectorAll('form[data-record-dirty]').forEach(f=>delete f.dataset.recordDirty);
+  proceed?.();
+ });
+ return false;
+}
+
+// Keep the original alliance text until a selection is made. Creating a new
+// alliance requires choosing the explicit option, even for a unique search.
+export function alliancePicker(input,names){
+ const normalize=value=>value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ const alliances=[...new Set([...(names||[]),input.value].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const existing=()=>alliances.find(name=>normalize(name)===normalize(input.value));
+ const wrap=el('div',null,'record-alliance'),list=el('div',null,'record-options');
+ const field=input.parentElement;
+ field.className='record-alliance-field';
+ input.id='record-alliance-input';field.htmlFor=input.id;
+ input.autocomplete='off';input.placeholder='Search existing alliances';input.spellcheck=false;
+ list.id='player-alliance-options';list.hidden=true;list.setAttribute('role','listbox');
+ list.setAttribute('aria-label','Search existing alliances');
+ input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');
+ input.setAttribute('aria-controls',list.id);
+ field.after(wrap);wrap.append(field,list);
+ let active=-1,added='';
+ function close(){
+  list.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;
+ }
+ function choose(option){
+  if(!option||option.getAttribute('aria-disabled')==='true')return;
+  input.value=option.dataset.value;
+  added=option.dataset.new==='true'?input.value:'';
+  input.setCustomValidity('');
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  close();input.focus();
+ }
+ function highlight(index){
+  list.children[active]?.setAttribute('aria-selected','false');
+  active=index;
+  const item=list.children[active];
+  if(!item)return;
+  item.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',item.id);
+  item.scrollIntoView({block:'nearest'});
+ }
+ function show(all=false){
+  list.replaceChildren();active=-1;input.removeAttribute('aria-activedescendant');
+  const text=input.value.trim(),query=all?'':normalize(text);
+  function option(label,value,isNew=false){
+   const row=el('div',label);row.id=list.id+'-'+list.children.length;
+   row.setAttribute('role','option');row.setAttribute('aria-selected','false');
+   row.dataset.value=value;row.dataset.new=String(isNew);
+   if(value)row.translate=false;
+   row.onclick=()=>choose(row);list.append(row);return row;
+  }
+  if(!query)option('No alliance','');
+  for(const name of alliances)if(normalize(name).includes(query))option(name,name);
+  if(!all&&text&&!existing()){
+   if(query.length>=2&&text.length<=40){
+    const add=option('',text,true);
+    add.translate=true;
+    const name=el('bdi',text);name.translate=false;
+    add.append(el('span','Add new alliance'),' · ',name);
+   }
+   else option('Use 2–40 characters for the alliance name.','').setAttribute('aria-disabled','true');
+  }
+  const rect=input.getBoundingClientRect(),body=input.closest('.player-body');
+  const below=body.querySelector('.record-save-bar').getBoundingClientRect().top-rect.bottom;
+  const above=rect.top-body.getBoundingClientRect().top;
+  const up=below<170&&above>below;
+  list.classList.toggle('above',up);
+  list.style.maxHeight=Math.max(80,Math.min(240,(up?above:below)-10))+'px';
+  list.hidden=false;list.scrollTop=0;input.setAttribute('aria-expanded','true');
+  if(all&&input.value)highlight([...list.children].findIndex(item=>item.dataset.value===input.value));
+ }
+ list.onmousedown=event=>event.preventDefault();
+ input.onclick=()=>{if(list.hidden){input.select();show(true);}else close();};
+ input.onblur=close;
+ input.addEventListener('input',event=>{
+  if(!event.isTrusted)return;
+  added='';input.setCustomValidity('');show();
+ });
+ input.onkeydown=event=>{
+  if(event.isComposing)return;
+  if(event.key==='Escape'&&!list.hidden){event.preventDefault();event.stopPropagation();close();return;}
+  if(event.key==='Enter'&&!list.hidden&&active>=0&&!event.repeat){event.preventDefault();choose(list.children[active]);return;}
+  if(!['ArrowDown','ArrowUp'].includes(event.key))return;
+  event.preventDefault();
+  if(list.hidden)show(true);
+  const n=list.children.length;
+  highlight(event.key==='ArrowDown'?(active+1)%n:active<=0?n-1:active-1);
+ };
+ close();
+ return ()=>{
+  const name=existing(),value=input.value.trim();
+  if(name)input.value=name;
+  else if(value&&added!==value){
+   const message='Choose an existing alliance or select Add new alliance first.';
+   input.setCustomValidity(window.NovaHubI18n?.t(message)||message);
+   input.reportValidity();show();return null;
+  }
+  close();return !!value&&!name;
+ };
 }
 export function recordIcon(key){
  const paths={stars:'M12 2l3 6.3 7 .9-5 4.9 1.2 7L12 18l-6.2 3.1 1.2-7-5-4.9 7-.9Z',ranking:'M3 20h18M5 16v-4h3v4M11 16V4h3v12M17 16V8h3v8',penalties:'M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6L12 2Z M12 7v5 M12 16h.01',all:'M4 3h16v18H4z M8 7h8 M8 11h8 M8 15h5',squads:'M3 4h18v16H3z M7 8h4v5H7z M14 8h4 M14 12h4 M7 16h11',vs:'m4 3 16 18 M20 3 4 21 M3 15l6 6 M15 21l6-6',donations:'M4 8h16v13H4z M3 5h18v4H3z M12 5v16 M12 5C3-3 1 8 12 5 M12 5c9-8 11 3 0 0',desert_storm:'M3 6h18 M5 10h14 M8 14h10 M10 18h4',canyon_storm:'m2 18 6-12 4 7 4-10 6 15H2',bounties:'M12 2v4 M12 18v4 M2 12h4 M18 12h4 M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',trains:'M6 3h12v14H6z M6 10h12 M12 3v7 M8 17l-3 4 M16 17l3 4 M8 14h1 M15 14h1',season:'M5 22V3h14l-3 5 3 5H5',contributions:'M3 21h18 M5 21V12h4v9 M10 21V7h4v14 M15 21V3h4v18',hr:'M8 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M2 21v-4a6 6 0 0 1 12 0v4 M16 5a3 3 0 0 1 0 6 M17 14a5 5 0 0 1 5 5v2',server_plans:'M4 3h16v18H4z M8 7h8 M8 12h8 M8 17h4',reports:'M4 3v18h18 M8 16l4-6 4 3 5-7'};
