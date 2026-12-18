@@ -37,7 +37,7 @@ export function plannerRequest(request,identity){
  if(type!=='save'||identity.role==='viewer'||!Number.isSafeInteger(revision)||!patch)throw Error('Access denied');
  return {action:'hub-content-save',kind:'nvsp-draft',revision,patch};
 }
-export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer,onTabChange}){
+export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer,onTabChange,onStormChange}){
  const section=document.createElement('section');
  section.className='hub-section pvp-workspace';section.dataset.section='pvp';section.hidden=true;
  const frame=document.createElement('iframe');
@@ -51,7 +51,18 @@ export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer,on
   frame.contentWindow.location.hash=pending;pending=null;
  }
  window.addEventListener('nova-pvp-target',({detail})=>{pending=profileRoute(detail);navigate();});
+ // Match the open lineup using only the id and mode already loaded for the planner.
+ const stormModes=new Map();
+ let lastStorm;
+ function syncStorm(){
+  const id=/^#\/(?:board|view|map)\/([^/?]+)/.exec(frame.contentWindow.location.hash)?.[1];
+  const mode=stormModes.get(id);
+  const current=mode&&id+':'+mode;
+  if(current!==lastStorm)onStormChange?.(mode,id);
+  lastStorm=current;
+ }
  function syncTab(){
+  syncStorm();
   const page=frame.contentWindow.location.hash.split('/')[1];
   onTabChange?.(page==='player'?'members':['view','map'].includes(page)?'board':page);
  }
@@ -81,6 +92,13 @@ export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer,on
     const result=await call(plannerRequest(data,profile()));
     if(!result||result.error||(data.type!=='inbox'&&!Number.isSafeInteger(result.revision)))throw Error('Planner unavailable');
     if(data.type==='inbox'&&data.operation==='key-create'&&result.key)result.endpoint=UPLOAD_ENDPOINT;
+    if(data.type!=='inbox'&&result.events){
+     stormModes.clear();
+     for(const [id,event] of Object.entries(result.events)){
+      if(['canyon','desert'].includes(event?.mode))stormModes.set(id,event.mode);
+     }
+     syncStorm();
+    }
     port1.postMessage({id:data.id,result});
     if(data.type==='save'&&data.patch.nicknameBase&&!result.conflict)
      window.dispatchEvent(new Event('nova-roster-imported'));

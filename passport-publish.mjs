@@ -1,4 +1,4 @@
-import {replyButton} from './member-reply-button.mjs?v=1';
+import {replyButton,replyTrainingButton} from './member-reply-button.mjs?v=1';
 import {setupPvpEvents as mountPlanner} from './pvp-events-beta.mjs?v=24h-1';
 
 const kind='passport-lineup';
@@ -45,21 +45,33 @@ function teamPreview(slot){
  return team;
 }
 export function setupPvpEvents(context){
- mountPlanner(context);
+ const picker=el('select',null,'mr-storm-topic');
+ picker.setAttribute('aria-label','Topic');
+ for(const [mode,name] of Object.entries(modes)){
+  const option=el('option',name);option.value=mode;picker.append(option);
+ }
+ const reply=replyButton(context.call,'canyon'),training=replyTrainingButton('canyon');
+ let board;
+ function selectStorm(mode){
+  if(mode===board?.mode)reply.dataset.replyEvent=board.id;
+  else delete reply.dataset.replyEvent;
+  if(!Object.hasOwn(modes,mode))return;
+  picker.value=mode;
+  reply.dataset.replyTopic=training.dataset.replyPractice=mode;
+ }
+ picker.onchange=()=>selectStorm(picker.value);
+ mountPlanner({...context,onStormChange(mode,id){
+  board=mode?{mode,id}:null;
+  selectStorm(mode||picker.value);
+ }});
  const section=document.querySelector('.pvp-workspace'),frame=section.querySelector('iframe');
- const bar=el('div',null,'lineup-bar');
+ const bar=el('div',null,'lineup-bar'),actions=el('div',null,'mr-storm-actions');
+ actions.append(picker,reply,training);
+ bar.append(actions);
  if(context.access.events===true){
   bar.append(el('strong','Player Passport'),button('Publish lineup',open,'lineup-primary'));
-  section.prepend(bar);
  }
- function addReply(){
-  if(!document.body.classList.contains('can-reply'))return;
-  window.removeEventListener('nova-navigation-updated',addReply);
-  bar.prepend(replyButton(context.call,'canyon'));
-  if(!bar.isConnected)section.prepend(bar);
- }
- window.addEventListener('nova-navigation-updated',addReply);
- addReply();
+ section.prepend(bar);
  function open(){
   const dialog=el('dialog',null,'lineup-publish'),title=el('h2','This week’s lineups');
   title.id='lineup-title';dialog.setAttribute('aria-labelledby',title.id);

@@ -37,20 +37,20 @@ export async function letterPNG(replies){
  function paper(y,h,fill,x=40){
   ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,width-2*x,h,20);ctx.fill();
  }
- function page({language,body,link},y,draw){
+ function page({language,body,link,letterRecord},y,draw){
   const rtl=language==='ar',[hello,title,rule,...rest]=body;
   const closing=rest.pop();
   if(draw)paper(y,draw-y-24,'#fffefa');
   y=block(PASSPORT_LANGUAGES[language],'bold 28px system-ui',blue,y+32,38,rtl);
   y=block(hello,'bold 40px system-ui',ink,y+12,56,rtl);
-  y=block(rule,'34px system-ui',ink,y+15,49,rtl);
   if(rest.length){
    const font='600 31px system-ui';
    ctx.font=font;
-   const record=rest[0],h=lines(ctx,record,width-216).length*46;
+   const record=letterRecord||rest[0],h=lines(ctx,record,width-216).length*46;
    paper(y+20,h+36,'#e8f3fb',80);
    y=block(record,font,ink,y+38,46,rtl,108)+18;
   }
+  y=block(rule,'34px system-ui',ink,y+15,49,rtl);
   y=block(closing,'33px system-ui',muted,y+20,47,rtl);
   return block(link,'600 25px system-ui',blue,y+18,40)+62;
  }

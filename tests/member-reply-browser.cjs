@@ -10,6 +10,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{
   if(!location.search.includes('anonymous'))sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}}));
+  window.drawn=[];
+  const paint=CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText=function(...args){
+   if(this.canvas.width===1120&&this.canvas.height>500)window.drawn.push(args[0]);
+   return paint.apply(this,args);
+  };
   Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}});
  });
  const player={name:'Mira',key:'sample',alliance:'NvSP',server:'1616',allianceRank:'R3'};
@@ -20,6 +26,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    teams:{A:{start:i===2?['100']:[],sub:[]},B:{start:[],sub:i===1?['100']:[]}},registrations:{100:i===1?null:'A'},noShows:i?['100']:[],manual:[],out:[],maps:{}};
   history.push({id,date,status:events[id].status,mode:'canyon',...(i?{team:i===1?'B':'A',lane:i===1?'sub':'start',presence:'noShow'}:{})});
  }
+ for(const date of ['2026-11-12','2026-11-19','2026-12-03']){
+  const id='played'+date;
+  events[id]={...events.example2,id,date,noShows:[],attended:['100']};
+  history.push({id,date,status:'done',mode:'canyon',presence:'attended',team:'A',lane:'start'});
+ }
+ events.desert1={...events.example0,id:'desert1',mode:'desert',date:'2026-12-18'};
+ history.push({id:'desert1',date:'2026-12-18',status:'locked',mode:'desert'});
  const planner={players:{100:{uid:'100',name:player.name,inAlliance:true}},events,settings:{fairness:{banScope:1}},revision:2,rosterRevision:1,version:1,audit:[]};
  await page.route('**/*',route=>{
   const request=route.request(),url=new URL(request.url());
@@ -91,12 +104,40 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.setViewportSize({width:1250,height:940});
  await guide.locator('[data-mode=canyon]').click();await guide.locator('#practice').click();
  await at('.mr-players button').click();
- await at('.mr-body select').last().selectOption('1');
+ assert.equal(await at('.mr-body select').last().inputValue(),'1');
  assert.match(await at('.mr-preview p').last().textContent(),/suspension/);
  await page.keyboard.press('Escape');
  await guide.locator('#exit').click();
  await guide.waitFor({state:'detached'});
  await at('[data-tutorial=close]').click();
+ async function eventTraining(location,topic){
+  const target=at(location+' [data-reply-practice]');
+  await target.click();
+  await guide.locator('#case[data-topic='+topic+']').waitFor();
+  await guide.locator('#exit').click();
+  await guide.waitFor({state:'detached'});
+ }
+ const stormTopic=at('.mr-storm-topic');
+ await eventTraining('.lineup-bar','canyon');
+ const frame=page.frameLocator('.pvp-workspace iframe');
+ await frame.locator('body').evaluate(body=>body.ownerDocument.defaultView.location.hash='#/board/desert1');
+ await page.waitForFunction(()=>document.querySelector('.mr-storm-topic').value==='desert');
+ await eventTraining('.lineup-bar','desert');
+ await at('.lineup-bar .member-reply-open').click();
+ await at('.mr-players button').click();
+ await at('.mr-preview article').first().waitFor();
+ assert.equal(await at('.mr-fields select').first().inputValue(),'desert');
+ await page.keyboard.press('Escape');
+ await at('.member-reply').waitFor({state:'detached'});
+ await frame.locator('body').evaluate(body=>body.ownerDocument.defaultView.location.hash='#/board/example0');
+ await page.waitForFunction(()=>document.querySelector('.mr-storm-topic').value==='canyon');
+ await page.setViewportSize({width:375,height:820});
+ await stormTopic.selectOption('desert');
+ await eventTraining('.lineup-bar','desert');
+ assert(await at('.lineup-bar').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ if(process.env.REPLY_SAMPLE)await at('.lineup-bar').screenshot({path:process.env.REPLY_SAMPLE+'-storm.png'});
+ await page.setViewportSize({width:1250,height:940});
+ await stormTopic.selectOption('canyon');
  await at('.lineup-bar .member-reply-open').click();
  await at('.member-reply [data-reply-practice]').click();
  await guide.waitFor();
@@ -106,19 +147,26 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await at('.mr-preview article:nth-child(2)').waitFor();
  const area=at('.mr-fields select').first(),lang=at('.mr-fields select').last(),reason=at('.mr-body select').last();
  assert.equal(await lang.inputValue(),'es');
- await reason.selectOption('1');
+ assert.equal(await reason.inputValue(),'1');
  assert.equal(await at('.mr-event').textContent(),'Canyon Storm');
  assert.deepEqual(await at('.mr-stat strong').allTextContents(),['A','14','2']);
  assert.deepEqual(await at('.mr-entry:first-child bdi').allTextContents(),['A/B','B']);
  assert.deepEqual(await at('.mr-entry:last-child bdi').allTextContents(),['A','A']);
  const first=at('.mr-preview p').first(),last=at('.mr-preview p').last();
  assert.match(await last.textContent(),/2026-12-10.*B sub/);
+ assert.match(await last.textContent(),/Attendance · 3\/5 \(60%\)/);
+ assert.match(await last.textContent(),/no-show on 2026-12-10 led to a suspension of 14 days/);
+ assert.match(await first.textContent(),/2026-11-05/);
  if(process.env.REPLY_SAMPLE)await at('.member-reply').screenshot({path:process.env.REPLY_SAMPLE+'-dialog.png'});
  await at('.mr-preview button').first().click();
  assert.equal(await page.evaluate(()=>window.copied),await first.textContent());
  const download=page.waitForEvent('download');
  await at('.mr-body .mr-row button').last().click();
  const image=await download;
+ const drawn=await page.evaluate(()=>window.drawn.join('\n'));
+ assert.match(drawn,/Attendance · 3\/5 \(60%\)/);
+ assert.match(drawn,/2026-12-10.*B sub/);
+ assert.match(drawn,/2026-11-05.*A titular/);
  assert((await image.path())&&fs.statSync(await image.path()).size>30000);
  if(process.env.REPLY_SAMPLE){
   await image.saveAs(process.env.REPLY_SAMPLE+'.png');
@@ -143,7 +191,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert(await at('.member-reply').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
  }
  await page.keyboard.press('Escape');
+ await page.clock.setFixedTime(new Date('2026-12-17T18:00:00Z'));
  await page.goto('https://portal.test/alliance-hub.html?test=train#trains');
+ await eventTraining('.train-hero-actions','trains');
+ if(process.env.REPLY_SAMPLE)await at('.train-hero-actions').screenshot({path:process.env.REPLY_SAMPLE+'-trains.png'});
  await at('.train-hero-actions .member-reply-open').click();
  await at('.mr-players button').click();await first.waitFor();
  assert.equal(await area.inputValue(),'trains');
@@ -151,7 +202,22 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await reason.selectOption('0');assert.match(await last.textContent(),/one full rotation/);
  await reason.selectOption('2');assert.match(await last.textContent(),/2026-12-09/);
  await page.keyboard.press('Escape');
+ await page.setViewportSize({width:1250,height:940});
+ await page.evaluate(()=>window.NovaHubI18n.setLanguage('en'));
+ const queue=at('[data-hub-shortcut=trains][data-hub-tab="Rotation queue"]');
+ if(!await queue.isVisible())await at('[data-hub-group=trains]').click();
+ await queue.click();
+ await at('.train-rotation-queue .member-reply-open').waitFor();
+ await eventTraining('.train-hero-actions','trains');
+ await at('.train-rotation-queue .member-reply-open').click();
+ await last.waitFor();
+ assert.match(await last.textContent(),/15,000,000/);
+ await page.keyboard.press('Escape');
+ await page.setViewportSize({width:360,height:780});
  await page.goto('https://portal.test/alliance-hub.html?test=vs#vs');
+ await at('.vs-more').click();
+ if(process.env.REPLY_SAMPLE)await at('.vs-tools').screenshot({path:process.env.REPLY_SAMPLE+'-vs.png'});
+ await eventTraining('.vs-tools','vs');
  await at('.vs-more').click();await at('.vs-tools .member-reply-open').click();
  await at('.mr-players button').click();await first.waitFor();
  assert.equal(await area.inputValue(),'vs');

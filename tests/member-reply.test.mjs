@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newBattle} from '../battle-core.mjs';
 import {PASSPORT_LANGUAGES} from '../passport-edit-core.mjs';
-import {stormCases,trainCases,composeReply} from '../member-reply-core.mjs';
+import {stormCases,trainCases,composeReply,defaultReplyIndex} from '../member-reply-core.mjs';
 import {replyCopy} from '../member-reply-copy.mjs';
 const today='2026-12-17';
 function fixtures(){
@@ -124,4 +124,51 @@ test('a booking later this week protects that train and defers the Hold penalty 
  assert.ok(trainCases('trains','p',data).cases.some(c=>c.reason==='hold'));
  hold.active=false;
  assert.ok(!trainCases('trains','p',data).cases.some(c=>c.reason==='hold'));
+});
+test('default reply uses the open lineup and confirmed attendance, never guesses why a seat was empty',()=>{
+ const {add,read}=fixtures();
+ const choose=(date=today,id)=>{const {cases}=read();return cases[defaultReplyIndex(cases,date,id)];};
+ assert.equal(choose().reason,'selection');
+ add('2026-11-05');
+ assert.equal(choose().reason,'record');
+ add('2026-12-10');
+ const played=add('2026-11-12');
+ played.row.presence='attended';played.e.noShows=[];played.e.attended=['7'];played.e.absences={};
+ add('2026-12-11','desert');
+ add('2026-11-19').row.conflict=true;
+ const next=add('2026-12-22','canyon',false);
+ const item=choose();
+ assert.equal(item.reason,'absence');
+ assert.equal(item.target.date,today);
+ assert.deepEqual(item.attendance,{played:1,total:3,rate:33});
+ assert.equal(choose(today,next.e.id).target.date,'2026-12-22');
+ assert.equal(choose(today,'different').reason,'record');
+ assert.equal(choose('2026-12-30').reason,'record');
+ const {text,letterRecord}=composeReply(item,'en','Mira');
+ for(const record of [text,letterRecord]){
+  assert.match(record,/Attendance · 1\/3 \(33%\)/);
+  assert.match(record,/Recorded no-shows · 2/);
+  assert.match(record,/2026-12-10 · Signed up for A\/B · A sub/);
+  assert.match(record,/2026-11-05/);
+  assert.doesNotMatch(record,/2026-12-11|2026-11-19|private/);
+ }
+});
+test('all languages retain a dated absence and role under 500 characters and three detailed rows in the letter',()=>{
+ const {add,read}=fixtures();
+ for(const date of ['2026-12-10','2026-11-12','2026-11-05','2026-10-01'])add(date);
+ const {cases}=read();
+ for(const lang of Object.keys(PASSPORT_LANGUAGES)){
+  const reply=composeReply(cases[defaultReplyIndex(cases,today)],lang,'🌟'.repeat(20));
+  assert.ok(reply.text.length<500,lang);
+  assert.match(reply.text,/2026-12-10/);
+  assert.ok(reply.text.includes(replyCopy[lang].sub));
+  assert.ok(reply.text.includes('0/4 (0%)'));
+  assert.doesNotMatch(reply.text,/\{date\}/);
+  for(const date of ['2026-12-10','2026-11-12','2026-11-05'])assert.ok(reply.letterRecord.includes(date));
+ }
+});
+test('trained Hold decision takes priority over a missed train, and a missed turn over general policy',()=>{
+ const cases=[{reason:'rotation'},{reason:'trainMiss'}];
+ assert.equal(defaultReplyIndex(cases,today),1);
+ cases.push({reason:'hold'});assert.equal(defaultReplyIndex(cases,today),2);
 });

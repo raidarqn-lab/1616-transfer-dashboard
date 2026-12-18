@@ -1,16 +1,17 @@
 import {initialAccess} from './hub-entry.mjs?v=remember-1';
-import {openMemberReply} from './member-reply.mjs?v=hub-lessons-1';
+import {openMemberReply} from './member-reply.mjs?v=dated-1';
 
 const player={key:'fixture',name:'Mira'},events={},history=[];
-function event(mode,date,lane,team,signup){
+function event(mode,date,lane,team,signup,presence='noShow'){
  const id='event'+history.length,status=lane?'done':'locked';
  const e=events[id]={id,mode,status,date,times:{A:'10:00',B:'20:00'},teams:{A:{start:[],sub:[]},B:{start:[],sub:[]}},noShows:[],registrations:{7:signup}};
- if(lane){e.teams[team][lane].push('7');e.noShows=['7'];}
- history.push({id,status,mode,date,...(lane?{team,lane,presence:'noShow'}:{})});
+ if(lane){e.teams[team][lane].push('7');e[presence==='attended'?'attended':'noShows']=['7'];}
+ history.push({id,status,mode,date,...(lane?{team,lane,presence}:{})});
 }
 event('canyon','2026-12-17',null,null,'A');
 event('canyon','2026-12-10','sub','B',null);
 event('canyon','2026-11-05','start','A','A');
+for(const date of ['2026-11-12','2026-11-19','2026-12-03'])event('canyon',date,'start','A','A','attended');
 event('desert','2026-12-18',null,null,'B');
 const fixtures={
  'player-search':{allowed:true,today:'2026-12-17',players:[player]},
@@ -21,7 +22,7 @@ const fixtures={
  'train-history':[{date:'2026-12-09',status:'no-show',playerKey:'fixture'}]
 };
 
-const storm='In Canyon/Desert Storm, use the button above the lineup board.';
+const storm='Above the lineup board, check the Storm selector and choose Member reply.';
 const hold={
  title:'Hold week · Dec 14–17',stats:[['14M','Daily limit'],['2','Days over'],['06:00','Rotation train']],
  sub:'Qualifying VS scores',rows:[['Dec 14','Monday','15,000,000','+1M'],['Dec 16','Wednesday','17,000,000','+3M']],
@@ -82,7 +83,7 @@ export async function openPractice(initial){
  }
  theme.onclick=()=>document.getElementById('hub-theme-toggle').click();
  $('#exit').onclick=()=>dialog.close();
- const styles=['./member-reply.css?v=hub-lessons-1','./hub-reply-practice.css?v=1'];
+ const styles=['./member-reply.css?v=reply-entry-1','./hub-reply-practice.css?v=1'];
  document.body.append(dialog);
  try{
   await Promise.all(styles.map(href=>new Promise((resolve,reject)=>{

@@ -30,15 +30,18 @@ function enableHubTutorial(){
  document.addEventListener('click',async event=>{
   const button=event.target.closest('[data-reply-practice]');
   if(!button||button.hasAttribute('aria-busy'))return;
+  const host=button.closest('dialog[open],.hub-section:not([hidden])');
+  if(!host)return;
+  const topic=button.dataset.replyPractice;
   button.setAttribute('aria-busy','true');
   try{
    // Recheck the session even when the Hub has been open for a long time.
    const current=await hubCall({action:'hub-access'});
    if(!current?.role||current.allowed===false)throw Error();
    const [training]=await Promise.all([
-    import('./hub-reply-practice.mjs?v=1'),loadSectionStyles(document,'reply-practice')
+    import('./hub-reply-practice.mjs?v=reply-entry-1'),loadSectionStyles(document,'reply-practice')
    ]);
-   if(button.isConnected&&button.closest('dialog[open]'))await training.openPractice(button.dataset.replyPractice);
+   if(button.isConnected&&host.matches('dialog[open],.hub-section:not([hidden])'))await training.openPractice(topic);
   }catch{
    const status=document.createElement('span');
    status.setAttribute('role','status');status.textContent='This section could not be opened.';
@@ -74,7 +77,7 @@ function registerFeature(view,exportName,source){
  }));
 }
 registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=planner-2');
-registerFeature('pvp','setupPvpEvents','./passport-publish.mjs?v=replies-1');
+registerFeature('pvp','setupPvpEvents','./passport-publish.mjs?v=reply-entry-1');
 registerFeature('hive','setupHive','./hive-planner.mjs?v=1');
 registerFeature('season','setupSeasonEvents','./season-events.js?v=season-badges-1');
 registerFeature('guidelines','setupAllianceGuidelines','./alliance-guidelines.js?v=editor-2');
