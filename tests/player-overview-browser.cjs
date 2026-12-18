@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
  try{
   for(const width of [1440,390,320]){
-   const page=await browser.newPage({viewport:{width,height:width<=390?844:920},reducedMotion:width<=390?'reduce':'no-preference'});
+   const page=await browser.newPage({hasTouch:width<400,viewport:{width,height:width<=390?844:920},reducedMotion:width<=390?'reduce':'no-preference'});
    page.setDefaultTimeout(6000);
    const player={key:'sample',name:'Summer Sky',server:'1616',alliance:'NvSP',allianceRank:'R4',power:162.8,gamePower:241573920,hqLevel:35,profession:93,professionType:'Engineer',kills:4291103,sourceUid:'10019879',vipLevel:18,preferredLanguage:'en',aliases:['Sunny','Sierra']};
    const errors=[],writes=[];
@@ -33,6 +33,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     if(body.action==='hub-squad-history')return json({history:[],current:null});
     if(body.action==='player-search'&&body.directoryView)return json({players:[player],totalCount:1});
     if(body.action==='profile'&&body.playerKey===player.key){
+     if(body.profileOperation==='player-tags'&&body.tagAction==='summary')return json({badges:[]});
      if(body.profileOperation==='save'){
       writes.push(body);
       if(writes.length===1)return json({error:'Connection lost'});
@@ -121,9 +122,65 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.equal(writes.length,2);
    assert.equal(writes[1].expectedRevision,42);
    assert.deepEqual(writes[1].changes,{aliases:['Sunny','Sky'],kills:987654});
+   const edit=key=>at('[data-edit="'+key+'"]');
+   assert.equal(await at('.pr-pencil').count(),9);
+   assert.equal(await at('[data-fact="Membership history"] .pr-pencil').count(),0);
+   const info=at('[data-help=aliases]');
+   await info.scrollIntoViewIfNeeded();
+   if(width<400)await info.tap();else await info.hover();
+   await at('[role=tooltip]').getByText(/saved alias/).waitFor();
+   await verify('help');
+   if(width<400){
+    await info.tap();
+    await at('.pr-tooltip').waitFor({state:'hidden'});
+   }else await page.keyboard.press('Escape');
+   assert(await dialog.isVisible());
+   await edit('aliases').click();
+   assert(await aliases.evaluate(e=>e.matches(':focus')));
+   assert(await save.isDisabled());
+   await aliases.fill('Sun\nSierra');
+   await verify('quick');
+   await edit('server').click();
+   await at('.record-discard').getByText('Keep Editing').click();
+   assert.equal(await aliases.inputValue(),'Sun\nSierra');
+   await save.click();
+   await at('.record-prompt .record-save').click();
+   await at('[data-fact="Nicknames / aliases"] .po-saved').waitFor();
+   assert.deepEqual(writes.at(-1).changes,{aliases:['Sun','Sierra']});
+   assert(await edit('aliases').evaluate(e=>e.matches(':focus')));
+   await edit('power').click();
+   await at('.pr-editor [data-field=power]').fill('177.25');
+   await verify('metric');
+   assert.equal(await dialog.evaluate(el=>el.scrollTop),0);
+   await save.click();await at('.record-prompt .record-save').click();
+   await at('.record-metrics .po-saved').waitFor();
+   assert.deepEqual(writes.at(-1).changes,{power:177.25});
+   await edit('alliance').click();
+   await at('.pr-editor [data-field=alliance]').click();
+   await at('.record-options').getByText('KOKO').click();
+   await at('.pr-editor').getByText('Cancel').click();
+   await at('.record-discard').getByText('Discard Changes').click();
+   await edit('allianceRank').click();
+   await at('.pr-editor select').selectOption('R2');
+   await verify('rank');
+   await at('#record-tab-donations').click();
+   await at('.record-discard').getByText('Discard Changes').click();
+   await at('[data-help=donations]').focus();
+   await at('[role=tooltip]').getByText(/weekly totals/).waitFor();
+   await page.keyboard.press('Escape');
+   await at('#record-tab-all').click();
    for(const language of ['ar','de','en']){
     assert(await page.evaluate(l=>window.NovaHubI18n.setLanguage(l),language));
     await verify(language);
+    const help=at('[data-help="Membership history"]');
+    await help.scrollIntoViewIfNeeded();
+    await help.click();
+    const tip=at('.pr-tooltip');
+    await tip.waitFor();
+    assert.equal((await tip.innerText()).startsWith('Shows when'),language==='en');
+    await verify('history-'+language);
+    await help.click();
+    await tip.waitFor({state:'hidden'});
     await search.fill(await page.evaluate(()=>window.NovaHubI18n.t('Headquarters')));
     await search.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.dataset.metric),'hqLevel');

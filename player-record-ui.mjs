@@ -1,3 +1,4 @@
+import {explainProfileSection} from './profile-guidance.mjs?v=tags-1';
 import {revealAlert} from './profile-alerts.mjs?v=1';
 import {getAbsenceStore,openAbsenceEditor,absenceRange,absenceStatus,statusLabels,calendarIcon} from './member-absences.mjs?v=self-absence-2';
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;};
@@ -102,7 +103,8 @@ export function alliancePicker(input,names){
    else option('Use 2–40 characters for the alliance name.','').setAttribute('aria-disabled','true');
   }
   const rect=input.getBoundingClientRect(),body=input.closest('.player-body');
-  const below=body.querySelector('.record-save-bar').getBoundingClientRect().top-rect.bottom;
+  const bottom=input.closest('.pr-editor')?body.getBoundingClientRect().bottom:body.querySelector('.record-save-bar').getBoundingClientRect().top;
+  const below=bottom-rect.bottom;
   const above=rect.top-body.getBoundingClientRect().top;
   const up=below<170&&above>below;
   list.classList.toggle('above',up);
@@ -143,8 +145,9 @@ export function renderRecordAbsences(root,member,alertId){
  const store=getAbsenceStore();
  const bar=el('div',null,'record-section-heading record-absence-heading');
  bar.append(el('h2','Absences'));
+ explainProfileSection(bar.firstChild,'absences','Absences');
  const list=el('section',null,'record-absences');
- root.replaceChildren(bar,list);
+ root.replaceChildren(...root.querySelectorAll(':scope > .pr-log-tabs'),bar,list);
  if(!store||store.error){
   list.append(el('h3','Availability Unavailable'));
   if(store){
@@ -187,6 +190,14 @@ export function recordIcon(key){
   moon:'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
   sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
   search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2 6 6 6',
+  log:'M5 3h15v18H5z M3 7h4m-4 5h4m-4 5h4M10 8h6m-6 4h6m-6 4h4',
+  folder:'M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18',
+  more:'M5 12h.01M12 12h.01M19 12h.01',chevron:'M6 9l6 6 6-6',
+  minus:'M5 12h14',plus:'M5 12h14M12 5v14',check:'M4 12l5 5L20 6',
+  refresh:'M3 12a9 9 0 0 1 15-6l3 3m0-6v6h-6M21 12a9 9 0 0 1-15 6l-3-3m0 6v-6h6',
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  trash:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  tags:'M3 4h9l9 9-8 8-10-10z M9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
   edit:'m15 5 4 4M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1z',
   close:'m6 6 12 12 M6 18 18 6',arrow:'M4 12h16m-6-6 6 6-6 6',
   chart:'M4 4v16h17 M9 15v-5m5 5V4m5 11V8',table:'M3 4h18v16H3z M3 9h18M3 14h18M10 9v11',
@@ -257,7 +268,7 @@ const synonyms={
  vs:'vs scores duel radar training health protection target points',donations:'weekly donate minimum',
  pvp:'pvp canyon desert storm attendance enrollment no show member reply training',trains:'train conductor rotation history',
  ranking:'avr rank loyalty',penalties:'flag yield discipline warnings deductions strikes shield violations',hr:'notes hr flag yield reminders follow up overdue',
- server_plans:'transfer hard save leaving departure',reports:'participation export download',stars:'awards'
+ tags:'membership plans transfer hard save leaving departure labels folders notes',reports:'participation export download',stars:'awards'
 };
 const destinations=[
  ['all','Edit Player Details','edit','edit save change'],
@@ -268,7 +279,7 @@ const destinations=[
  ['all','Game Power','gamePower'],['all','Headquarters','hqLevel','hq'],
  ['all','Account Access','access','login portal'],['squads','Growth Journal','growth'],
  ['squads','Planning & Alts','planning','alternate accounts'],
- ...['Player UID','Membership history','Previous in-game names','Preferred language','Home server','Alliance rank','Strongest hero power','VIP','Profession','Hard save'].map(k=>['all',k,'fact'])
+ ...['Player UID','Membership history','Previous in-game names','Preferred language','Home server','Alliance rank','Strongest hero power','VIP','Profession'].map(k=>['all',k,'fact'])
 ];
 const normalize=value=>value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}+]+/gu,' ').trim();
 export function profileMatches(choices,query,t=s=>s){
@@ -280,12 +291,13 @@ export function profileMatches(choices,query,t=s=>s){
   return {key,label,target,rank:name===term?0:name.startsWith(term)?1:name.includes(term)?2:3,text};
  }).filter(item=>words.every(word=>item.text.includes(word))).sort((a,b)=>a.rank-b.rank);
 }
-export function profileSearch(dialog,tabs,choices,groups,go){
+export function profileSearch(dialog,tabs,choices,groups,go,logTabs){
+ const visible=key=>[tabs,logTabs].some(bar=>bar?.querySelector('[data-key="'+key+'"]:not([hidden])'));
  const category=new Map();
  let group;
  for(const [key] of choices){
   if(groups[key])group=groups[key];
-  category.set(key,group);
+  category.set(key,['hr','absences','penalties'].includes(key)?'Member Log':group);
  }
  const wrap=el('div',null,'record-search'),input=el('input'),list=el('div',null,'record-results');
  input.type='search';input.placeholder='Search this profile';input.autocomplete='off';
@@ -311,7 +323,7 @@ export function profileSearch(dialog,tabs,choices,groups,go){
   row.scrollIntoView({block:'nearest'});
  }
  function show(){
-  const allowed=choices.filter(([key])=>tabs.querySelector('[data-key="'+key+'"]:not([hidden])'));
+  const allowed=choices.filter(([key])=>visible(key));
   const results=profileMatches(allowed,input.value,s=>window.NovaHubI18n?.t(s)||s);
   list.replaceChildren();input.removeAttribute('aria-activedescendant');
   results.forEach(({key,label,target},index)=>{
@@ -320,7 +332,7 @@ export function profileSearch(dialog,tabs,choices,groups,go){
    row.append(el('small',!target?category.get(key):key==='squads'?'Passport':editableTargets.has(target)?'Edit Player Details':'Overview'));
    row.onclick=()=>{
     close();input.value='';input.blur();
-    if(tabs.querySelector('[data-key="'+key+'"]:not([hidden])'))go(key,{target,label});
+    if(visible(key))go(key,{target,label});
    };
    list.append(row);
   });

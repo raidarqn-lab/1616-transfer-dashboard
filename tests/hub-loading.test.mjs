@@ -116,7 +116,7 @@ test('the initial document includes each canonical destination once, grouped und
  // These sections use the expanded sidebar instead of a second row of links.
  const destinations=id=>[...group(id).matchAll(/data-hub-tab="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(destinations('trains'),['Schedule','Rotation queue','History','Stats','Rules','Messages','Settings']);
- assert.deepEqual(destinations('admin'),['members','leadership','discord','initiatives','portal-reminders','game-reminders']);
+ assert.deepEqual(destinations('admin'),['members','leadership','discord','tags','portal-reminders','game-reminders']);
  assert.match(group('admin'),/data-hub-view="recruitment"/);
  assert.doesNotMatch(group('players'),/recruitment/);
  assert.match(group('performance'),/data-hub-view="vs".*?data-hub-view="donations"/s);

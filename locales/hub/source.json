@@ -1114,7 +1114,8 @@
     "nova-bounty-review.js"
   ],
   "Anticipated plans only. These do not approve or confirm a transfer.": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "profile-guidance.mjs"
   ],
   "Any condition (OR)": [
     "nova-bounty-review.js"
@@ -18070,7 +18071,8 @@
     "nova-bounty-review.js"
   ],
   "Contacts uses the imported game rank when available. Portal rank is managed separately.": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "profile-guidance.mjs"
   ],
   "Engine": [
     "train-cargo.mjs"
@@ -19943,5 +19945,304 @@
   ],
   "Follow-up without a deadline.": [
     "player-notes.mjs"
+  ],
+  "Add nicknames or short names, one per line. Leaders can find this player by any saved alias in the directory.": [
+    "profile-guidance.mjs"
+  ],
+  "A translation of the in-game name. Use aliases for nicknames.": [
+    "profile-guidance.mjs"
+  ],
+  "Former usernames help match older records to this player.": [
+    "profile-guidance.mjs"
+  ],
+  "Shows when the player left, was removed or rejoined an alliance. No entry means no event was recorded.": [
+    "profile-guidance.mjs"
+  ],
+  "Contacts shows the imported game rank when available. Edit the portal rank separately.": [
+    "profile-guidance.mjs"
+  ],
+  "An active order to save resources. See Membership Plans for dates.": [
+    "profile-guidance.mjs"
+  ],
+  "The unique game account number stays the same when the player changes names.": [
+    "profile-guidance.mjs"
+  ],
+  "The original server may differ from the current server.": [
+    "profile-guidance.mjs"
+  ],
+  "Enter total hero power in millions. For 162,800,000 enter 162.8.": [
+    "profile-guidance.mjs"
+  ],
+  "Enter the level of the current profession, not the HQ level.": [
+    "profile-guidance.mjs"
+  ],
+  "The palm appears during an absence and up to 14 days before it starts. Select it to see the dates.": [
+    "profile-guidance.mjs"
+  ],
+  "Flag a note to show a warning on the profile. Removing the flag keeps the note.": [
+    "profile-guidance.mjs"
+  ],
+  "Flag a deduction to highlight it on the profile. Removing the flag keeps the deduction.": [
+    "profile-guidance.mjs"
+  ],
+  "Compare recent and lifetime scores. Open a breakdown to see how activities and penalties affect rank.": [
+    "profile-guidance.mjs"
+  ],
+  "Select a day for details. A missing score is different from a recorded zero.": [
+    "profile-guidance.mjs"
+  ],
+  "Only weekly totals count toward the weekly goal. Daily entries are not added again.": [
+    "profile-guidance.mjs"
+  ],
+  "Compare attendance with enrollment history to check missed events.": [
+    "profile-guidance.mjs"
+  ],
+  "Use Growth Journal to compare snapshots and Planning & Alts to review alternate accounts.": [
+    "profile-guidance.mjs"
+  ],
+  "That name is already in use.": [
+    "tag-manager.mjs"
+  ],
+  "Unable to save. Refresh and try again.": [
+    "tag-manager.mjs"
+  ],
+  "Note for this player": [
+    "tag-manager.mjs"
+  ],
+  "Note unavailable": [
+    "tag-manager.mjs",
+    "alliance-hub.js"
+  ],
+  "Add tag": [
+    "tag-manager.mjs"
+  ],
+  "Link leadership note": [
+    "tag-manager.mjs"
+  ],
+  "Only visible to authorized leaders on this profile. Excluded from reports.": [
+    "tag-manager.mjs"
+  ],
+  "Search tags or folders": [
+    "tag-manager.mjs"
+  ],
+  "Tag removed": [
+    "tag-manager.mjs"
+  ],
+  "Note saved": [
+    "tag-manager.mjs",
+    "player-notes.mjs"
+  ],
+  "Tag added": [
+    "tag-manager.mjs"
+  ],
+  "Assigned tags": [
+    "tag-manager.mjs"
+  ],
+  "No tags assigned.": [
+    "tag-manager.mjs"
+  ],
+  "Remove tag": [
+    "tag-manager.mjs"
+  ],
+  "This will also remove the note for this player.": [
+    "tag-manager.mjs"
+  ],
+  "No more matching tags.": [
+    "tag-manager.mjs"
+  ],
+  "Create a tag in Admin first.": [
+    "tag-manager.mjs"
+  ],
+  "Tags unavailable. Check leadership access.": [
+    "tag-manager.mjs"
+  ],
+  "Player tags": [
+    "tag-manager.mjs",
+    "nova-bounty-review.js",
+    "player-overview.mjs"
+  ],
+  "Any selected tag": [
+    "tag-manager.mjs"
+  ],
+  "All selected tags": [
+    "tag-manager.mjs"
+  ],
+  "Match": [
+    "tag-manager.mjs",
+    "nova-bounty-review.js",
+    "all-players.mjs"
+  ],
+  "Export CSV": [
+    "tag-manager.mjs"
+  ],
+  "Reset": [
+    "tag-manager.mjs",
+    "alliance-hub.html",
+    "all-players.mjs"
+  ],
+  "Tagged players": [
+    "tag-manager.mjs"
+  ],
+  "Tag name": [
+    "tag-manager.mjs"
+  ],
+  "Description": [
+    "tag-manager.mjs",
+    "profile-guidance.mjs"
+  ],
+  "Folder": [
+    "tag-manager.mjs"
+  ],
+  "Edit tag": [
+    "tag-manager.mjs"
+  ],
+  "New tag": [
+    "tag-manager.mjs"
+  ],
+  "Save tag": [
+    "tag-manager.mjs"
+  ],
+  "Custom color": [
+    "tag-manager.mjs"
+  ],
+  "Hex color": [
+    "tag-manager.mjs"
+  ],
+  "No animation": [
+    "tag-manager.mjs"
+  ],
+  "Glow": [
+    "tag-manager.mjs"
+  ],
+  "Fade": [
+    "tag-manager.mjs"
+  ],
+  "Shine": [
+    "tag-manager.mjs"
+  ],
+  "Animation": [
+    "tag-manager.mjs",
+    "alliance-hub.js"
+  ],
+  "Search icons": [
+    "tag-manager.mjs"
+  ],
+  "Upload PNG": [
+    "tag-manager.mjs"
+  ],
+  "Use a transparent PNG, 64, 128 or 256 px square, up to 512 KB.": [
+    "tag-manager.mjs"
+  ],
+  "No matches": [
+    "tag-manager.mjs"
+  ],
+  "Tag color": [
+    "tag-manager.mjs"
+  ],
+  "Icon library": [
+    "tag-manager.mjs"
+  ],
+  "Transparent PNG · 64, 128 or 256 px · 512 KB": [
+    "tag-manager.mjs"
+  ],
+  "Add players": [
+    "tag-manager.mjs"
+  ],
+  "Search by name or alias": [
+    "tag-manager.mjs"
+  ],
+  "Unable to search. Try again.": [
+    "tag-manager.mjs"
+  ],
+  "Changes saved": [
+    "tag-manager.mjs",
+    "nova-bounty-review.js"
+  ],
+  "Folder name": [
+    "tag-manager.mjs"
+  ],
+  "Edit folder": [
+    "tag-manager.mjs"
+  ],
+  "New folder": [
+    "tag-manager.mjs"
+  ],
+  "Save folder": [
+    "tag-manager.mjs"
+  ],
+  "Parent folder": [
+    "tag-manager.mjs"
+  ],
+  "Delete tag": [
+    "tag-manager.mjs"
+  ],
+  "Delete folder": [
+    "tag-manager.mjs"
+  ],
+  "This removes this tag and all its player notes. Player records are kept.": [
+    "tag-manager.mjs"
+  ],
+  "All folders": [
+    "tag-manager.mjs"
+  ],
+  "Folders": [
+    "tag-manager.mjs"
+  ],
+  "Only empty folders can be deleted.": [
+    "tag-manager.mjs"
+  ],
+  "No matching tags.": [
+    "tag-manager.mjs"
+  ],
+  "Create a tag to group players.": [
+    "tag-manager.mjs"
+  ],
+  "Filter by tag": [
+    "tag-manager.mjs",
+    "nova-bounty-review.js",
+    "all-players.mjs"
+  ],
+  "Tag Manager": [
+    "tag-manager.mjs",
+    "alliance-hub.js",
+    "alliance-hub.html"
+  ],
+  "Tags": [
+    "tag-manager.mjs",
+    "nova-bounty-review.js"
+  ],
+  "Tag library": [
+    "tag-manager.mjs"
+  ],
+  "Member Log": [
+    "nova-bounty-review.js"
+  ],
+  "Organize player tags and run reports": [
+    "alliance-hub.js"
+  ],
+  "Sign-in and permission to view this note are required.": [
+    "player-notes.mjs"
+  ],
+  "Descriptions apply to everyone. Notes belong to one player and one tag.": [
+    "profile-guidance.mjs"
+  ],
+  "Manage tags and private notes": [
+    "player-overview.mjs"
+  ],
+  "Unable to load. Try again.": [
+    "nova-bounty-review.js",
+    "all-players.mjs"
+  ],
+  "No linked note": [
+    "tag-manager.mjs"
+  ],
+  "All icons": [
+    "tag-manager.mjs"
+  ],
+  "Icon category": [
+    "tag-manager.mjs"
+  ],
+  "Top level": [
+    "tag-manager.mjs"
   ]
 }

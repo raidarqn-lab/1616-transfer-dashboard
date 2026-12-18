@@ -720,3 +720,98 @@ body.hub-page #directory-profile.player-profile-dialog{
  body.hub-page #directory-profile.player-profile-dialog .profile-access-badges:has(.record-alert){display:flex}
  body.hub-page #directory-profile.player-profile-dialog .profile-access-badges>span{display:none}
 }
+
+/* Profile guidance and single-field edits */
+body.hub-page #directory-profile.player-profile-dialog {
+ /* Only the body and navigation scroll, including when the browser focuses a field. */
+ overflow:clip;
+ & .pr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ & button:is(.pr-pencil,.pr-info){
+  display:inline-grid!important;place-items:center;vertical-align:middle;flex:none;
+  width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;
+  padding:0!important;margin:0;border:0!important;box-shadow:none!important;border-radius:9px;
+  background:color-mix(in srgb,var(--player-cyan) 8%,var(--player-panel))!important;
+  color:var(--player-cyan)!important;cursor:pointer;line-height:1
+ }
+ & button.pr-info{width:25px!important;height:25px!important;margin-inline-start:3px;border-radius:50%;color:var(--player-muted)!important;background:transparent!important}
+ & button:is(.pr-info,.pr-pencil) svg{display:block;width:16px;height:16px;stroke-width:1.8}
+ & button:is(.pr-info,.pr-pencil):is(:hover,:focus-visible,[aria-expanded=true],[aria-describedby]){
+  color:var(--portal-on-primary)!important;background:var(--portal-primary)!important
+ }
+ & .pr-tooltip{
+  position:fixed;inset:auto;z-index:20;margin:0;box-sizing:border-box;pointer-events:auto;
+  width:max-content;max-width:min(310px,calc(100vw - 24px));max-height:45dvh;overflow:auto;
+  padding:12px 15px;border:1px solid var(--portal-control-border);border-radius:12px;
+  background:var(--player-panel);color:var(--player-text);text-align:start;
+  box-shadow:0 6px 24px color-mix(in srgb,var(--portal-shadow) 20%,transparent);
+  font:500 14px/1.45 var(--hub-font);overflow-wrap:anywhere;white-space:normal
+ }
+ & .record-facts dl>div{align-items:center;padding:6px 0;min-height:43px;box-sizing:border-box}
+ & .record-facts dl .pr-active{border-color:var(--player-cyan)}
+ & .record-facts dd.pr-value{display:flex;gap:8px;justify-content:flex-end;align-items:center;text-align:end}
+ & .pr-value span{min-width:0}
+ & .record-metric>.pr-pencil{position:absolute;inset-inline-end:10px;top:12px;z-index:2}
+ & .record-metric:has(.pr-pencil)>span{padding-inline-end:27px}
+ & .record-metric.pr-active{border-color:var(--player-cyan)}
+ & .record-facts dd:is(.pr-confirmed,.pr-editor-host),& .pr-editor-host{grid-column:1/-1;text-align:start;min-width:0}
+ & .record-facts dd.pr-confirmed{text-align:end}
+ & .pr-confirmed .po-saved{display:inline-block}
+ & .record-metrics>.po-saved{grid-column:1/-1}
+ & .pr-editor{
+  margin:0 0 6px;padding:13px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
+  border-radius:13px;border:1px solid color-mix(in srgb,var(--player-cyan) 26%,var(--po-line));
+  background:color-mix(in srgb,var(--player-cyan) 5%,var(--player-panel));scroll-margin-block:12px
+ }
+ & .pr-editor label{display:flex;position:relative;gap:6px;flex-direction:column;min-width:0;font-size:14px;font-weight:650;color:var(--player-text)}
+ & .pr-editor small{font-size:13px;font-weight:450;color:var(--player-muted)}
+ & .pr-editor :is(input,textarea,select){
+  box-sizing:border-box;width:100%!important;min-width:0;max-width:none!important;
+  border:1px solid var(--portal-control-border)!important;background-color:var(--portal-input)!important;
+  color:var(--player-text)!important;font:500 16px/1.4 var(--hub-font)!important;
+  min-height:42px;margin:0;padding:9px 12px
+ }
+ & .pr-editor select{padding-inline-end:35px}
+ & .pr-editor textarea{height:84px;resize:vertical}
+ & .pr-editor .record-save-bar{display:flex;position:static;flex-wrap:wrap;border:none;padding:0;margin:0;background:transparent;gap:8px}
+ & .pr-editor .record-save-message:not(:empty){flex-basis:100%;order:-1}
+ & .pr-editor .record-save-bar button{padding:8px 12px!important;min-width:0;flex:0 1 auto}
+ & .pr-editor .record-edit-status{font-size:13px}
+ & .pr-field{position:relative;min-width:0}
+ & .pr-field:has(.record-alias-field){grid-column:1/-1}
+ & .pr-field label>span{padding-inline-end:40px}
+ & .pr-field button.pr-info{position:absolute;inset-inline-end:13px;top:-3px}
+ @media(prefers-reduced-motion:no-preference){
+  & :is(.pr-editor,.pr-tooltip){animation:po-enter .16s ease-out}
+  & button:is(.pr-info,.pr-pencil){transition:background-color .16s ease,color .16s ease}
+ }
+}
+@container profile (max-width:560px){
+ body.hub-page #directory-profile.player-profile-dialog{
+  & .record-facts .player-info-card{padding:13px}
+  & .record-facts dl>div{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:6px}
+  & .record-facts .pr-value{gap:5px}
+  & .record-metric>.pr-pencil{inset-inline-end:6px;top:6px}
+  & .record-metric:has(.pr-pencil)>span>svg{display:none}
+  & .pr-editor{padding:10px}
+  & .pr-editor .record-edit-status{flex-basis:100%}
+  & .pr-editor .record-save-bar button{flex:1 1 auto}
+ }
+}
+
+body.hub-page #directory-profile.player-profile-dialog .pr-log-tabs{
+ position:sticky;top:0;z-index:6;box-shadow:0 0 0 6px var(--po-tint),0 -16px 0 6px var(--po-tint);
+ display:flex;align-items:stretch;gap:4px;width:fit-content;max-width:100%;margin:0 0 18px;padding:4px;
+ background:var(--player-panel);border:1px solid var(--po-line);border-radius:14px;
+ & button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:38px;text-align:center;padding:8px 13px;white-space:normal;font:650 14px/1.25 var(--hub-font);border:0;border-radius:10px;background:transparent;color:var(--player-muted)}
+ & [hidden]{display:none!important}
+ & button:hover{color:var(--player-cyan);background:var(--portal-selected)}
+ & button[aria-selected=true]{color:var(--portal-on-primary)!important;background:var(--portal-primary)!important}
+ & svg{width:17px;height:17px;flex:none}
+ & span{overflow-wrap:anywhere}
+ @container profile (max-width:560px){
+  width:100%;margin-bottom:12px;
+  & button{flex:1;flex-direction:column;font-size:12px;gap:4px;padding:7px 3px}
+ }
+}
+
+body.hub-page #directory-profile .player-body:has(>.pr-log-tabs){scroll-padding-block-start:85px}

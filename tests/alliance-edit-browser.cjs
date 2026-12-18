@@ -60,6 +60,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     }
     if(body.kind==='r3-plus')designations.push(body);
     if(body.action==='profile'&&body.playerKey===player.key&&!body.operation){
+     if(body.profileOperation==='player-tags'&&body.tagAction==='summary')return json({badges:[]});
      if(body.profileOperation==='save'){
       saves.push(body);
       Object.assign(player,body.changes);
@@ -77,9 +78,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await results.getByRole('button',{name:'Open Sample Player profile'}).click();
    const absence=dialog.locator('.alert-away');
    assert.equal(await absence.count(),0);
+   await dialog.locator('#record-tab-log').click();
    const tab=dialog.getByRole('tab',{name:'Absences',exact:true});
    await tab.click();
-   assert.equal(await tab.evaluate(el=>el.previousElementSibling.dataset.key),'discord');
+   assert.equal(await tab.evaluate(el=>el.previousElementSibling.dataset.key),'hr');
    const panel=dialog.getByRole('tabpanel',{name:'Absences'});
    const add=panel.getByRole('button',{name:'Add Absence',exact:true});
    await panel.getByText('No absences recorded for this member.').waitFor();

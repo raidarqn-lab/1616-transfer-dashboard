@@ -52,7 +52,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await page.goto('https://hub.test/alliance-hub.html#records');
    await page.getByRole('button',{name:'Open Summer Sky profile'}).click();
    const dialog=page.locator('#directory-profile');
-   await dialog.getByRole('tab',{name:'Notes & Follow-Ups'}).click();
+   await dialog.getByRole('tab',{name:'Member Log'}).click();
+   await dialog.getByRole('tab',{name:'Notes & Follow-Ups',selected:true}).waitFor();
    const root=dialog.locator('.player-notes');
    const click=name=>root.getByRole('button',{name,exact:true}).click();
    await root.getByText('Check return date').waitFor();
