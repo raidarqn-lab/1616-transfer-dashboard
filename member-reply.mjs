@@ -71,14 +71,26 @@ function evidenceFor(selected,missed,unlinked){
  return strip;
 }
 
-export function openMemberReply(call,initial,playerKey){
+export function openMemberReply(call,initial,playerKey,practice){
  const dialog=node('dialog',null,'member-reply');
  const head=node('div',null,'mr-scene'),title=node('h2','Member reply'),body=node('div',null,'mr-body');
  const eventName=node('div',topics[initial],'mr-event'),close=button('Close',()=>dialog.close());
  title.id='mr-heading';dialog.setAttribute('aria-labelledby',title.id);
  head.append(title,eventName,close);
  dialog.dataset.topic=initial;
- dialog.append(head,body);document.body.append(dialog);
+ const help=node('div',null,'mr-help');
+ const tutorial=node('a','Tutorial');
+ if(practice){
+  help.setAttribute('role','status');
+  help.append(node('strong','Practice only'),node('span',practice.hint(initial)));
+ }else{
+  tutorial.target='_blank';tutorial.rel='noopener noreferrer';
+  tutorial.href='./member-reply-training.html#'+initial;
+  head.append(tutorial);
+ }
+ dialog.append(head);
+ if(practice)dialog.append(help);
+ dialog.append(body);document.body.append(dialog);
  let version=0,players,today,topic=initial;
  let updateReasons;
  const localize=()=>updateReasons?.();
@@ -102,6 +114,7 @@ export function openMemberReply(call,initial,playerKey){
  }
  function pick(){
   version++;updateReasons=null;
+  if(practice)help.lastChild.textContent=practice.hint(topic);
   const input=node('input'),list=node('div',null,'mr-players');
   input.type='search';input.placeholder='Find an NvSP player';input.autocomplete='off';
   input.setAttribute('aria-label',input.placeholder);
@@ -131,6 +144,7 @@ export function openMemberReply(call,initial,playerKey){
   async function load(){
    const id=++version;
    topic=area.value;
+   if(!practice)tutorial.href='./member-reply-training.html#'+topic;
    dialog.dataset.topic=topic;eventName.textContent=topics[topic];
    updateReasons=language.onchange=null;
    result.replaceChildren(node('p','Loading…'));
@@ -154,14 +168,16 @@ export function openMemberReply(call,initial,playerKey){
      if(previous)reason.value=previous;
     };
     updateReasons();
-    const delay=cases.findIndex(item=>item.reason==='hold');
-    if(delay>=0)reason.selectedIndex=delay;
+    const preferredReason=practice?.example||'hold';
+    const index=cases.findIndex(item=>item.reason===preferredReason);
+    if(index>=0)reason.selectedIndex=index;
     const evidence=node('div');
     result.append(evidence);
     const preview=node('div',null,'mr-preview'),actions=node('div',null,'mr-row'),status=node('small');
     status.setAttribute('role','status');result.append(node('small','Confirm the reason before sharing. Nothing is sent automatically.'),preview,actions);
     function paint(){
      const selected=cases[Number(reason.value)];
+     if(practice)help.lastChild.textContent=practice.hint(topic,selected.reason);
      evidence.replaceChildren(evidenceFor(selected,missed,unlinked));
      const replies=[...new Set([language.value,'en'])].map(lang=>composeReply(selected,lang,player.name));
      preview.replaceChildren();status.textContent='';

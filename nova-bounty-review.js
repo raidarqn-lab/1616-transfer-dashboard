@@ -496,8 +496,15 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  body.classList.remove('participation-reports');body.replaceChildren();for(const button of tabs.querySelectorAll('[role=tab]')){button.setAttribute('aria-selected',String(button.dataset.key===key));button.tabIndex=button.dataset.key===key?0:-1;}if(tabs.scrollWidth>tabs.clientWidth)tabs.querySelector('[aria-selected=true]')?.scrollIntoView({inline:'nearest',block:'nearest'});
  body.dataset.section=key;delete body.dataset.editing;body.scrollTop=0;body.setAttribute('aria-labelledby','record-tab-'+key);const name=choices.find(c=>c[0]===key)[1];body.append(el('h2',name));
  if(key==='absences'){renderRecordAbsences(body,profile);return;}
- if(sapphire&&playerTools.replyButton&&['all','trains','vs','pvp','penalties'].includes(key)){
-  body.querySelector('h2').append(playerTools.replyButton(['trains','vs'].includes(key)?key:'canyon',profile));
+ if(['all','trains','vs','pvp','penalties'].includes(key)){
+  const topic=['trains','vs'].includes(key)?key:'canyon';
+  const actions=el('span'),training=el('a','Member reply training');
+  actions.className='mr-profile-actions';
+  training.href='./member-reply-training.html#'+topic;
+  training.target='_blank';training.rel='noopener noreferrer';
+  actions.append(training);
+  if(sapphire&&playerTools.replyButton)actions.append(playerTools.replyButton(topic,profile));
+  body.querySelector('h2').append(actions);
  }
  if(key==='discord'){
   if(playerTools.discord){
