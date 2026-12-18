@@ -6244,5 +6244,8 @@
   "No linked note": "Không liên kết ghi chú",
   "All icons": "Mọi biểu tượng",
   "Icon category": "Loại biểu tượng",
-  "Top level": "Cấp cao nhất"
+  "Top level": "Cấp cao nhất",
+  "Choose the language this player prefers for messages. Your own Hub language stays the same.": "Chọn ngôn ngữ người chơi muốn dùng khi nhận tin nhắn. Ngôn ngữ giao diện của bạn sẽ không thay đổi.",
+  "Saving this field also updates the player’s current Passport.": "Lưu trường này cũng cập nhật hộ chiếu hiện tại của người chơi.",
+  "Only leaders with permission to edit this player’s Passport can change this field.": "Chỉ lãnh đạo có quyền chỉnh sửa hộ chiếu của người chơi này mới có thể thay đổi trường này."
 }

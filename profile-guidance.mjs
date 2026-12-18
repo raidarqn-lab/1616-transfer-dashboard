@@ -1,5 +1,7 @@
 // Each hint is attached to a stable field or tab key, independent of the display language.
 const tips={
+ preferredLanguage:'Choose the language this player prefers for messages. Your own Hub language stays the same.',
+ passportLocked:'Only leaders with permission to edit this player’s Passport can change this field.',
  aliases:'Add nicknames or short names, one per line. Leaders can find this player by any saved alias in the directory.',
  translatedName:'A translation of the in-game name. Use aliases for nicknames.',
  'Previous in-game names':'Former usernames help match older records to this player.',
@@ -7,7 +9,7 @@ const tips={
  'Alliance rank':'Contacts shows the imported game rank when available. Edit the portal rank separately.',
  allianceRank:'Contacts uses the imported game rank when available. Portal rank is managed separately.',
  'Player UID':'The unique game account number stays the same when the player changes names.',
- 'Home server':'The original server may differ from the current server.',
+ homeServer:'The original server may differ from the current server.',
  power:'Enter total hero power in millions. For 162,800,000 enter 162.8.',
  profession:'Enter the level of the current profession, not the HQ level.',
  absences:'The palm appears during an absence and up to 14 days before it starts. Select it to see the dates.',

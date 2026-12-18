@@ -39,7 +39,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
       if(writes.length===1)return json({error:'Connection lost'});
       Object.assign(player,body.changes);
      }
-     return json({revision:42,details:player,hr,viewerName:'Willow',alliances:['NvSP','KOKO','NOVA'],activity:Array.from({length:65},(_,i)=>({metric:'vs',period:'day',date:day(-i),score:Math.round((1.15+.56*Math.sin(i*4)+.16*Math.cos(i))*1e7)})).concat(Array.from({length:9},(_,i)=>({metric:'donations',period:'week',date:day(-3-i*7),score:42000+Math.round(Math.cos(i)*12000)})))});
+     return json({revision:42,sharedPassport:width===390,canEditPassportFields:true,passportWinWin:true,details:player,hr,viewerName:'Willow',alliances:['NvSP','KOKO','NOVA'],activity:Array.from({length:65},(_,i)=>({metric:'vs',period:'day',date:day(-i),score:Math.round((1.15+.56*Math.sin(i*4)+.16*Math.cos(i))*1e7)})).concat(Array.from({length:9},(_,i)=>({metric:'donations',period:'week',date:day(-3-i*7),score:42000+Math.round(Math.cos(i)*12000)})))});
     }
     return json(body.action==='player-search'||body.action==='hub-content-list'?[]:{});
    });
@@ -123,8 +123,31 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.equal(writes[1].expectedRevision,42);
    assert.deepEqual(writes[1].changes,{aliases:['Sunny','Sky'],kills:987654});
    const edit=key=>at('[data-edit="'+key+'"]');
-   assert.equal(await at('.pr-pencil').count(),9);
+   assert.equal(await at('.pr-pencil').count(),16);
    assert.equal(await at('[data-fact="Membership history"] .pr-pencil').count(),0);
+   const language=at('[data-field=preferredLanguage]');
+   await edit('preferredLanguage').click();
+   assert.equal(await language.inputValue(),'en');
+   assert.equal(await language.locator('option').count(),width===390?11:12);
+   await language.selectOption('fr');
+   await verify('language');
+   await save.click();
+   await at('.record-prompt').getByText('Français',{exact:true}).waitFor();
+   await at('.record-prompt .record-save').click();
+   await at('[data-fact="Preferred language"] .po-saved').waitFor();
+   assert.deepEqual(writes.at(-1).changes,{preferredLanguage:'fr'});
+   await at('[data-fact="Preferred language"]').getByText('Français',{exact:true}).waitFor();
+   await find('language');
+   assert(await language.evaluate(e=>e.matches(':focus')));
+   assert.equal(await language.inputValue(),'fr');
+   await at('[data-field=professionType]').selectOption('War Leader');
+   const numeric={hqLevel:34,homeServer:1615,gamePower:345678912,vipLevel:19,strongestHeroPower:9876543};
+   for(const [key,value] of Object.entries(numeric))await at('[data-field='+key+']').fill(String(value));
+   await save.click();
+   if(width===390)await at('.record-prompt').getByText('Win Win unlocked').waitFor();
+   await at('.record-prompt .record-save').click();
+   await at('.po-saved').waitFor();
+   assert.deepEqual(writes.at(-1).changes,{...numeric,professionType:'War Leader'});
    const info=at('[data-help=aliases]');
    await info.scrollIntoViewIfNeeded();
    if(width<400)await info.tap();else await info.hover();
@@ -183,7 +206,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await tip.waitFor({state:'hidden'});
     await search.fill(await page.evaluate(()=>window.NovaHubI18n.t('Headquarters')));
     await search.press('Enter');
-    assert.equal(await page.evaluate(()=>document.activeElement.dataset.metric),'hqLevel');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.field),'hqLevel');
+    await at('.record-save-bar button:not(.record-save)').click();
    }
    await find('overview');
    if(width===1440){

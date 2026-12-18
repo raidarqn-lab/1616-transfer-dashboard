@@ -20244,5 +20244,14 @@
   ],
   "Top level": [
     "tag-manager.mjs"
+  ],
+  "Choose the language this player prefers for messages. Your own Hub language stays the same.": [
+    "profile-guidance.mjs"
+  ],
+  "Saving this field also updates the player’s current Passport.": [
+    "nova-bounty-review.js"
+  ],
+  "Only leaders with permission to edit this player’s Passport can change this field.": [
+    "profile-guidance.mjs"
   ]
 }

@@ -8,6 +8,9 @@ test('search routes can only reference visible sections, including translated la
  assert.equal(profileMatches(choices,'penalty').length,0);
  assert.equal(profileMatches(choices,'avr').length,0);
  assert.equal(profileMatches(choices,'alias')[0].target,'aliases');
+ for(const [query,field] of [['language','preferredLanguage'],['edit vip','vipLevel'],['home server','homeServer'],['hq','hqLevel'],['game power','gamePower'],['profession','professionType'],['strongest hero power','strongestHeroPower']]){
+  assert.equal(profileMatches(choices,query)[0].target,field);
+ }
  assert.equal(profileMatches(choices,'login')[0].target,'access');
  assert.equal(profileMatches(choices,'growth')[0].target,'growth');
  assert.equal(profileMatches(choices,'vs health')[0].key,'vs');
