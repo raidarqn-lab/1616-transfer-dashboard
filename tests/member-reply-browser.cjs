@@ -69,7 +69,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await area.selectOption('desert');
  await first.waitFor();assert.doesNotMatch(await first.textContent(),/2026-12-10/);
  for(const choice of ['trains','vs']){
-  await area.selectOption(choice);await first.waitFor();await reason.selectOption('1');
+  await area.selectOption(choice);await first.waitFor();
+  assert.equal(await reason.inputValue(),'1');
   assert.match(await first.textContent(),/17,000,000/);
  }
  await page.keyboard.press('Escape');
@@ -77,6 +78,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await at('.train-hero-actions .member-reply-open').click();
  await at('.mr-players button').click();await first.waitFor();
  assert.equal(await area.inputValue(),'trains');
+ assert.match(await last.textContent(),/17,000,000/);
+ await reason.selectOption('0');assert.match(await last.textContent(),/one full rotation/);
  await reason.selectOption('2');assert.match(await last.textContent(),/2026-12-09/);
  await page.keyboard.press('Escape');
  await page.goto('https://portal.test/alliance-hub.html?test=vs#vs');

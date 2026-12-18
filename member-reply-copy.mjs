@@ -8,9 +8,10 @@ export const replyCopy={
   absence:'We know it’s hard to sit out. Your last no-show led to a suspension of {period}. If you can’t attend, please let us know before we confirm the lineup so we can offer your spot to someone else.',
   space:'We ran out of places this time. Each team has 20 starters and 10 subs. You get top priority after fixed seats at your next sign-up, though a place isn’t guaranteed.',
   trainMiss:'We recorded a missed conductor turn. A no-show doesn’t count as a completed turn. Please let us know early if you can’t drive.',
-  rotation:'The regular train queue continues across months. A booked turn moves you to the back. VIP seats, gifts received and Golden Hammer awards don’t use your regular turn.',
+  rotation:'The queue carries over each month. Booking a regular turn moves you to the back.',
+  limit:'Over 14M VS on two days from Mon to Thu in the same Hold week sends you to the back of the 06:00 train queue for one full rotation. Excused days don’t count. If booked that week, you keep that train and the delay starts at your next regular turn.',shortEnd:'See an error? Tell us.',
   awards:'For Monday’s VS train, the highest eligible total wins a Win week. On a Save week you need 7.2M each day for six days. The lowest qualifying total wins.',
-  hold:'Your VS scores went over 14M on two unexcused days from Mon to Thu in one Hold week. That moves your 06:00 turn back one full rotation. You keep any train already booked that week.'
+  hold:'These two scores delayed your train turn.'
  },
  es:{
   hi:'¡Hola {name}! Gracias por preguntar.',end:'Si falta algo, avísanos y lo revisamos.',
@@ -20,9 +21,10 @@ export const replyCopy={
   absence:'Sabemos que es difícil quedarse fuera. Tu última ausencia sin aviso supuso una suspensión de {period}. Si no puedes asistir, avísanos antes de que confirmemos la alineación para poder ofrecer tu plaza a otra persona.',
   space:'Esta vez faltaron plazas. Hay 20 titulares y 10 suplentes por equipo. En tu próxima inscripción tendrás máxima prioridad tras las plazas fijas, sin garantía de plaza.',
   trainMiss:'Consta que faltaste a un turno de conducción. No cuenta como turno completado. Si no puedes conducir, avísanos con tiempo.',
-  rotation:'La cola del tren continúa de un mes a otro. Reservar turno te lleva al final. Los asientos VIP, los trenes recibidos de regalo y el Martillo de Oro no consumen tu turno regular.',
+  rotation:'La cola continúa cada mes. Reservar un turno regular te lleva al final.',
+  limit:'Superar 14 M en VS dos días de lunes a jueves en la misma semana de ahorro te lleva al final de la cola del tren de las 06:00 por una vuelta. Los días exentos no cuentan. Conservas la reserva de esa semana y la espera empieza en tu próximo turno.',shortEnd:'Avísanos si hay errores.',
   awards:'Para el tren VS del lunes, en semana de victoria gana el mayor total elegible. En semana de ahorro se exigen 7,2 M diarios los seis días y gana el menor total elegible.',
-  hold:'Superaste 14 M en VS dos días sin exención de lunes a jueves en la misma semana de ahorro. Tu turno de las 06:00 se retrasa una rotación completa. Conservas el tren ya reservado esa semana.'
+  hold:'Estas dos puntuaciones retrasaron tu turno.'
  },
  fr:{
   hi:'Bonjour {name} ! Merci pour ta question.',end:'Si tu vois une erreur, dis-le-nous et on vérifiera.',
@@ -32,9 +34,10 @@ export const replyCopy={
   absence:'Ta dernière absence sans préavis a entraîné une suspension de {period}. En cas d’empêchement, préviens-nous avant la confirmation des équipes pour qu’on puisse réattribuer ta place.',
   space:'Il manquait des places cette fois. Chaque équipe a 20 titulaires et 10 remplaçants. À ta prochaine inscription, tu auras la priorité après les places fixes, sans garantie de place.',
   trainMiss:'Une absence à ton tour de conduite a été enregistrée. Ce tour ne compte pas comme effectué. Préviens-nous au plus tôt en cas d’empêchement.',
-  rotation:'La file du train continue d’un mois à l’autre. Un tour réservé te place en fin de file. Les places VIP, les trains reçus en cadeau et le Marteau d’or ne prennent pas ton tour normal.',
+  rotation:'La file continue chaque mois. Une réservation normale te place en fin de file.',
+  limit:'Plus de 14 M en VS deux jours du lundi au jeudi d’une même semaine d’économie te remet en fin de file du train de 06:00 pour un tour complet. Les dispenses sont exclues. Tu gardes ta réservation de la semaine et le report débute à ton prochain tour.',shortEnd:'Une erreur ? Dis-le-nous.',
   awards:'Pour le train VS du lundi, le meilleur total admissible gagne en semaine de victoire. En semaine d’économie, il faut 7,2 M par jour pendant six jours. Le plus petit total admissible gagne.',
-  hold:'Tu as dépassé 14 M en VS deux jours sans dispense entre lundi et jeudi de la même semaine d’économie. Ton tour de 06:00 recule d’une rotation complète. Tu gardes le train déjà réservé cette semaine-là.'
+  hold:'Ces deux scores ont décalé ton tour.'
  },
  pt:{
   hi:'Olá {name}! Agradecemos a pergunta.',end:'Se algo estiver errado, avise para conferirmos.',
@@ -44,9 +47,10 @@ export const replyCopy={
   absence:'Sabemos que é difícil ficar de fora. Sua última falta sem aviso resultou em uma suspensão de {period}. Se não puder participar, avise antes de confirmarmos a escalação para podermos oferecer sua vaga a outra pessoa.',
   space:'Faltaram vagas desta vez. Cada equipe tem 20 titulares e 10 reservas. Na próxima inscrição você terá prioridade máxima após as vagas fixas, sem garantia de vaga.',
   trainMiss:'Registramos uma falta no seu turno de condução. O turno não conta como concluído. Se não puder conduzir, avise com antecedência.',
-  rotation:'A fila do trem continua de um mês para outro. A reserva leva você ao fim da fila. Assentos VIP, trens recebidos de presente e o Martelo de Ouro não usam seu turno normal.',
+  rotation:'A fila continua a cada mês. A reserva de um turno normal leva você ao fim.',
+  limit:'Passar de 14 M em VS em dois dias de segunda a quinta da mesma semana de economia leva você ao fim da fila do trem das 06:00 por uma volta. Dias dispensados não contam. Você mantém a reserva da semana e a espera começa no próximo turno.',shortEnd:'Avise se houver erro.',
   awards:'No trem VS de segunda, o maior total elegível vence na semana de vitória. Na de economia, é preciso fazer 7,2 M por dia nos seis dias. Vence o menor total elegível.',
-  hold:'Você passou de 14 M em VS em dois dias sem dispensa entre segunda e quinta da mesma semana de economia. Seu turno das 06:00 recua uma rotação completa. A reserva daquela semana é mantida.'
+  hold:'Estas duas pontuações adiaram seu turno.'
  },
  de:{
   hi:'Hallo {name}! Danke für deine Frage.',end:'Falls etwas fehlt, sag uns bitte Bescheid. Wir prüfen es gern.',
@@ -56,9 +60,10 @@ export const replyCopy={
   absence:'Du hast ohne Abmeldung gefehlt. Die Sperre dafür beträgt {period}. Sag uns bitte vor Bestätigung der Aufstellung ab, damit wir deinen Platz weitergeben können.',
   space:'Diesmal fehlte Platz. Jedes Team hat 20 Start- und 10 Ersatzplätze. Bei deiner nächsten Anmeldung hast du nach den festen Plätzen Vorrang. Ein Platz ist nicht garantiert.',
   trainMiss:'Wir haben eine verpasste Zugfahrt als Lokführer vermerkt. Sie zählt nicht als erledigte Fahrt. Bitte melde dich früh, falls du verhindert bist.',
-  rotation:'Die Zugliste läuft über den Monatswechsel weiter. Eine Buchung setzt dich ans Ende. VIP-Plätze, erhaltene Zuggeschenke und der Goldene Hammer verbrauchen deinen regulären Zug nicht.',
+  rotation:'Die Zugliste läuft jeden Monat weiter. Eine reguläre Buchung setzt dich ans Ende.',
+  limit:'Über 14 Mio. VS-Punkte an zwei Tagen von Mo bis Do derselben Sparwoche setzen dich für eine Runde ans Ende der 06:00-Zugliste. Befreite Tage zählen nicht. Eine Buchung der Woche bleibt. Dann wartest du ab deinem nächsten regulären Zug.',shortEnd:'Fehler? Sag uns Bescheid.',
   awards:'Beim VS-Zug am Montag gewinnt in der Siegwoche die höchste berechtigte Summe. In der Sparwoche sind an allen sechs Tagen je 7,2 Mio. nötig. Die niedrigste berechtigte Summe gewinnt.',
-  hold:'Du lagst in derselben Sparwoche zwischen Mo und Do an zwei Tagen ohne Ausnahme über 14 Mio. VS-Punkten. Dein 06:00-Zug verschiebt sich um eine volle Runde. Eine bestehende Buchung der Woche bleibt.'
+  hold:'Diese zwei Ergebnisse verzögern deinen Zug.'
  },
  id:{
   hi:'Halo {name}! Terima kasih sudah bertanya.',end:'Beri tahu kami jika ada yang keliru agar bisa kami cek.',
@@ -68,9 +73,10 @@ export const replyCopy={
   absence:'Karena absen tanpa kabar, kamu dilarang bermain selama {period}. Jika berhalangan, beri tahu kami sebelum susunan tim ditetapkan agar tempatmu bisa diberikan kepada anggota lain.',
   space:'Kali ini tempatnya kurang. Tiap tim punya 20 pemain inti dan 10 cadangan. Saat mendaftar lagi, kamu mendapat prioritas utama setelah slot tetap, tetapi tempat tidak dijamin.',
   trainMiss:'Kami mencatat kamu melewatkan giliran masinis. Giliran itu tidak dihitung selesai. Beri tahu kami lebih awal jika berhalangan.',
-  rotation:'Antrean kereta berlanjut tiap bulan. Pemesanan giliran memindahkanmu ke belakang. Kursi VIP, hadiah kereta yang diterima dan Palu Emas tidak memakai giliran regulermu.',
+  rotation:'Antrean berlanjut tiap bulan. Pesanan giliran reguler memindahkanmu ke belakang.',
+  limit:'Skor VS di atas 14 juta pada dua hari Senin–Kamis dalam satu minggu hemat memindahkanmu ke belakang antrean kereta 06:00 selama satu putaran. Hari bebas sanksi tidak dihitung. Pesanan minggu itu tetap aman dan masa tunggu dimulai pada giliran berikutnya.',shortEnd:'Ada kesalahan? Kabari kami.',
   awards:'Untuk kereta VS Senin, total tertinggi yang memenuhi syarat menang pada minggu menang. Pada minggu hemat, wajib 7,2 juta per hari selama enam hari. Total terendah yang memenuhi syarat menang.',
-  hold:'Skor VS kamu lebih dari 14 juta pada dua hari tanpa pengecualian antara Senin dan Kamis dalam satu minggu hemat. Giliran 06:00 mundur satu putaran penuh. Pesanan minggu itu tetap berlaku.'
+  hold:'Dua skor ini menunda giliranmu.'
  },
  vi:{
   hi:'Chào {name}! Cảm ơn bạn đã hỏi.',end:'Nếu có sai sót, hãy báo để chúng mình kiểm tra nhé.',
@@ -80,9 +86,10 @@ export const replyCopy={
   absence:'Chúng mình hiểu bạn buồn khi phải nghỉ. Lần vắng không báo gần nhất khiến bạn bị đình chỉ {period}. Nếu không thể tham gia, hãy báo cho chúng mình trước khi chốt đội hình để nhường chỗ cho thành viên khác nhé.',
   space:'Lần này không đủ chỗ. Mỗi đội có 20 suất chính và 10 dự bị. Lần đăng ký tới bạn được ưu tiên cao nhất sau các suất cố định nhưng không được đảm bảo có chỗ.',
   trainMiss:'Hệ thống ghi nhận bạn vắng lượt lái tàu. Lượt đó chưa được tính là hoàn thành. Nếu bận, bạn hãy báo sớm nhé.',
-  rotation:'Hàng đợi tàu tiếp tục qua tháng mới. Đặt lượt sẽ đưa bạn về cuối hàng. Ghế VIP, tàu được tặng và Búa Vàng không dùng lượt thường của bạn.',
+  rotation:'Hàng đợi tiếp tục qua tháng mới. Đặt lượt thường sẽ đưa bạn về cuối hàng.',
+  limit:'Vượt 14 triệu điểm VS hai ngày từ thứ Hai đến thứ Năm trong cùng tuần tiết kiệm sẽ đưa bạn về cuối hàng tàu 06:00 một vòng. Ngày được miễn không tính. Bạn giữ lượt đã đặt tuần đó và bắt đầu chờ từ lượt thường tiếp theo.',shortEnd:'Có sai sót hãy báo nhé.',
   awards:'Tàu VS thứ Hai dành cho tổng điểm hợp lệ cao nhất trong tuần thắng. Tuần tiết kiệm cần đạt 7,2 triệu mỗi ngày trong sáu ngày. Tổng điểm hợp lệ thấp nhất sẽ thắng.',
-  hold:'Bạn vượt 14 triệu điểm VS vào hai ngày không được miễn từ thứ Hai đến thứ Năm trong cùng tuần tiết kiệm. Lượt 06:00 lùi một vòng đầy đủ. Lượt đã đặt tuần đó vẫn giữ nguyên.'
+  hold:'Hai điểm số này khiến lượt tàu của bạn bị lùi.'
  },
  ko:{
   hi:'{name}님, 문의해 주셔서 감사합니다.',end:'기록이 다르면 알려 주세요. 다시 확인하겠습니다.',
@@ -92,9 +99,10 @@ export const replyCopy={
   absence:'이번에 함께하지 못해 아쉬우실 거예요. 최근 무단 불참으로 참가가 {period} 동안 제한됩니다. 참석이 어려우시면 다른 분께 자리를 드릴 수 있도록 명단을 확정하기 전에 알려 주세요.',
   space:'이번에는 자리가 부족했습니다. 팀당 선발 20명과 후보 10명입니다. 다음 신청 시 고정석 다음으로 최우선 배정되지만 자리가 보장되지는 않습니다.',
   trainMiss:'열차 운전 순번에 불참한 기록이 있습니다. 해당 순번은 완료로 처리되지 않습니다. 운전이 어려우면 미리 알려 주세요.',
-  rotation:'열차 대기열은 다음 달에도 이어집니다. 예약하면 맨 뒤로 이동합니다. VIP석, 선물 받은 열차와 황금 망치는 일반 순번을 소모하지 않습니다.',
+  rotation:'열차 대기열은 다음 달에도 이어집니다. 일반 순번을 예약하면 맨 뒤로 이동합니다.',
+  limit:'같은 절약 주간 월~목 중 이틀에 VS 1,400만 점을 초과하면 06:00 열차 대기열 맨 뒤로 이동해 한 바퀴 기다립니다. 면제일은 제외됩니다. 그 주에 이미 예약한 열차는 유지되며, 이 경우 다음 일반 순번부터 한 바퀴 기다립니다.',
   awards:'월요일 VS 열차는 승리 주간에는 자격을 갖춘 최고 총점자가 받습니다. 절약 주간에는 6일 내내 매일 720만 점 이상인 분 중 총점이 가장 낮은 분이 받습니다.',
-  hold:'같은 절약 주간 월~목 중 면제되지 않은 이틀에 VS 1,400만 점을 초과해 06:00 열차 순번이 한 바퀴 밀립니다. 그 주에 이미 예약한 열차는 유지됩니다.'
+  hold:'아래 이틀의 점수로 열차 순번이 밀렸습니다.'
  },
  ar:{
   hi:'مرحبًا {name}، شكرًا لسؤالك.',end:'إذا فاتنا شيء فأخبرنا لنراجع السجل معك.',
@@ -104,9 +112,10 @@ export const replyCopy={
   absence:'نقدّر صعوبة تفويت الفعالية. أدّى آخر غياب لك دون إشعار إلى إيقافك لمدة {period}. إذا تعذّر عليك الحضور، يرجى إبلاغنا قبل اعتماد التشكيلة حتى نتمكن من منح مقعدك لعضو آخر.',
   space:'لم تكفِ المقاعد هذه المرة. لكل فريق 20 أساسيًا و10 احتياط. عند تسجيلك القادم لك الأولوية بعد المقاعد الثابتة، دون ضمان مقعد.',
   trainMiss:'سجّلنا غيابك عن دور قيادة القطار. لا يُحسب الدور مكتملًا. يرجى إبلاغنا مبكرًا إذا تعذّر عليك الحضور.',
-  rotation:'يستمر طابور القطار من شهر لآخر. الحجز ينقلك إلى آخر الطابور. مقاعد VIP والقطارات التي تتلقاها هدية والمطرقة الذهبية لا تستهلك دورك العادي.',
+  rotation:'يستمر الطابور من شهر لآخر. حجز دور عادي ينقلك إلى آخر الطابور.',
+  limit:'تجاوز 14 مليون نقطة VS في يومين من الاثنين إلى الخميس من أسبوع توفير واحد ينقلك إلى آخر طابور قطار 06:00 لدورة كاملة. لا تُحسب أيام الإعفاء. إذا كان لديك حجز في ذلك الأسبوع، تحتفظ به ويبدأ الانتظار من دورك العادي التالي.',
   awards:'لقطار VS يوم الاثنين يفوز أعلى مجموع مؤهل في أسبوع الفوز. في أسبوع التوفير يجب بلوغ 7.2 مليون يوميًا طوال الأيام الستة ويفوز أقل مجموع مؤهل.',
-  hold:'تجاوزت 14 مليون نقطة VS في يومين دون إعفاء من الاثنين إلى الخميس في أسبوع توفير واحد. يتأخر دورك لقطار 06:00 دورة كاملة. تحتفظ بأي حجز سابق لذلك الأسبوع.'
+  hold:'تأخر دورك في القطار بسبب نتيجتي هذين اليومين.'
  },
  'zh-CN':{
   hi:'{name}，你好！谢谢你来询问。',end:'如有遗漏，请告诉我们，我们会再核对。',
@@ -116,9 +125,10 @@ export const replyCopy={
   absence:'我们理解这次不能参赛让你失望。你最近一次未提前通知就缺席，因此被禁赛 {period}。如无法参加，请在我们确认阵容前告诉我们，以便把名额让给其他成员。',
   space:'这次名额不足。每队有20名首发和10名替补。下次报名时，除固定席位外你享有最高优先权，但不能保证入选。',
   trainMiss:'记录显示你错过了一次列车驾驶轮值。该轮值不算完成。如有事不能到场，请尽早通知我们。',
-  rotation:'列车队列跨月延续。预约后会排到队尾。VIP席位、收到的赠送列车和金锤奖不会占用你的常规轮次。',
+  rotation:'列车队列跨月延续，预约常规轮次后会排到队尾。',
+  limit:'同一节省周周一至周四有两天VS超过1400万分，就会排到06:00列车队尾，等待一整轮。豁免日不计入。如果当周已预约，可保留该趟列车，从下次常规轮次开始等待一整轮。',
   awards:'周一的VS奖励列车在争胜周由符合资格且总分最高者获得。节省周需要连续六天每天至少720万分，符合资格且总分最低者获奖。',
-  hold:'同一节省周周一至周四有两天VS超过1400万分且未获豁免，因此你的06:00列车轮次顺延一整轮。当周已预约的列车保留。'
+  hold:'以下两天的分数导致你的列车轮次顺延。'
  },
  'zh-TW':{
   hi:'{name}，你好！謝謝你來詢問。',end:'如有遺漏，請告訴我們，我們會再核對。',
@@ -128,8 +138,9 @@ export const replyCopy={
   absence:'我們理解這次不能參賽讓你失望。你最近一次未事先通知就缺席，因此被禁賽 {period}。如無法參加，請在我們確認陣容前告訴我們，以便把名額讓給其他成員。',
   space:'這次名額不足。每隊有20名先發和10名替補。下次報名時，除固定席位外你享有最高優先權，但無法保證入選。',
   trainMiss:'紀錄顯示你錯過了一次列車駕駛輪值。該輪值不算完成。如有事無法到場，請儘早通知我們。',
-  rotation:'列車隊列跨月延續。預約後會排到隊尾。VIP座位、收到的贈送列車和金錘獎不會占用你的常規輪次。',
+  rotation:'列車隊列跨月延續，預約常規輪次後會排到隊尾。',
+  limit:'同一節省週週一至週四有兩天VS超過1400萬分，就會排到06:00列車隊尾，等待一整輪。豁免日不計入。如果當週已預約，可保留該趟列車，從下次常規輪次開始等待一整輪。',
   awards:'週一的VS獎勵列車在爭勝週由符合資格且總分最高者獲得。節省週需要連續六天每天至少720萬分，符合資格且總分最低者獲獎。',
-  hold:'同一節省週週一至週四有兩天VS超過1400萬分且未獲豁免，因此你的06:00列車輪次順延一整輪。當週已預約的列車保留。'
+  hold:'以下兩天的分數導致你的列車輪次順延。'
  }
 };

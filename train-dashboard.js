@@ -576,6 +576,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
    if(p.holdOver){
     name.append(' ',overBadge(p.holdOver),e('small',' '+overScores(p.holdOver)));
     name.append(' · ',e('small',p.pendingSkips?'Full rotation starts at next turn':'Back of queue for one full rotation'));
+    if(!practice)name.append(' ',replyButton(call,'trains',p));
    }
    const last=(data.history||[]).filter(h=>h.playerKey===p.key&&Number(h.slot)===2&&!isGoldenHammer(h)&&['completed','recorded'].includes(h.status)).map(h=>h.date).sort().at(-1);
    const turn=e('td',last?dateLabel(last):'No completed turn recorded');

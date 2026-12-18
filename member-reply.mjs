@@ -3,7 +3,7 @@ import {composeReply,readCases} from './member-reply-core.mjs';
 import {letterPNG} from './member-reply-export.mjs';
 
 const topics={canyon:'Canyon Storm',desert:'Desert Storm',trains:'Trains',vs:'VS'};
-const reasons={record:'History',absence:'No-show suspension',space:'No space',selection:'Selection rules',rotation:'Rotation queue',trainMiss:'No-show',awards:'Awards Train',hold:'VS rotation delay'};
+const reasons={limit:'Hold week limit',record:'History',absence:'No-show suspension',space:'No space',selection:'Selection rules',rotation:'Rotation queue',trainMiss:'No-show',awards:'Awards Train',hold:'VS rotation delay'};
 function node(tag,text,cls){
  const n=document.createElement(tag);
  if(text!=null)n.textContent=text;
@@ -104,6 +104,8 @@ export function openMemberReply(call,initial,playerKey){
      if(previous)reason.value=previous;
     };
     updateReasons();
+    const delay=cases.findIndex(item=>item.reason==='hold');
+    if(delay>=0)reason.selectedIndex=delay;
     if(unlinked)result.append(node('p','No linked PvP player'));
     else if(topic!=='vs'){
      const evidence=node('div',null,'mr-evidence');
