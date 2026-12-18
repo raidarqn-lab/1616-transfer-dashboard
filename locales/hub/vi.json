@@ -6110,5 +6110,15 @@
   "Awaiting first scan": "Đang chờ lần quét đầu tiên",
   "Last scan ⟦0⟧": "Lần quét gần nhất ⟦0⟧",
   "Loading Nova Family…": "Đang tải Nova Family…",
-  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "Để liên kết Discord với thông báo đào, thành viên cần bật thông báo trong Hộ chiếu → Thông tin người chơi. Chỉ có tên người dùng thì chưa đủ để được cấp quyền."
+  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "Để liên kết Discord với thông báo đào, thành viên cần bật thông báo trong Hộ chiếu → Thông tin người chơi. Chỉ có tên người dùng thì chưa đủ để được cấp quyền.",
+  "Member reply": "Trả lời thành viên",
+  "Topic": "Chủ đề",
+  "No-show suspension": "Đình chỉ do vắng mặt",
+  "No space": "Hết chỗ",
+  "Selection rules": "Quy tắc lựa chọn",
+  "VS rotation delay": "Lùi lượt do VS",
+  "Language unconfirmed. Check before copying.": "Chưa xác nhận ngôn ngữ. Kiểm tra trước khi sao chép.",
+  "Confirm the reason before sharing. Nothing is sent automatically.": "Xác nhận lý do trước khi chia sẻ. Không tự động gửi tin.",
+  "Copy the selected text manually.": "Sao chép thủ công văn bản đã chọn.",
+  "Could not create the image.": "Không thể tạo ảnh."
 }

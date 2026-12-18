@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newBattle} from '../battle-core.mjs';
+import {PASSPORT_LANGUAGES} from '../passport-edit-core.mjs';
+import {stormCases,trainCases,composeReply} from '../member-reply-core.mjs';
+import {replyCopy} from '../member-reply-copy.mjs';
+const today='2026-12-17';
+function fixtures(){
+ const events={},profile={uid:'7',events:[]};
+ const add=(date,mode='canyon',miss=true)=>{
+  const id='event'+profile.events.length;
+  const e=newBattle(id,mode,date,{A:'12:00',B:'20:00'});
+  events[id]=e;e.status=miss?'done':'locked';e.registrations['7']=null;
+  const row={id,mode,date,status:e.status};
+  if(miss){
+   e.teams.A.sub.push('7');e.noShows.push('7');
+   e.absences['7']={kind:'noShow',note:'private'};
+   Object.assign(row,{team:'A',lane:'sub',presence:'noShow'});
+  }
+  profile.events.push(row);return {e,row};
+ };
+ add(today,'canyon',false);
+ const draft={players:{7:{}},events,settings:{fairness:{banScope:1}}};
+ return {add,profile,draft,read:()=>stormCases('canyon',profile,draft,today)};
+}
+test('only linked, confirmed, same-mode no-shows count. Registration and assignment are distinct.',()=>{
+ const {add,read}=fixtures();
+ add('2026-12-10');add('2026-12-11','desert');add('2026-10-01');
+ add('2026-11-05').e.excluded=true;
+ add('2026-09-24').row.conflict=true;
+ add('2026-09-17').e.attended.push('7');
+ add('2026-09-10').row.score=250;
+ add('2026-09-03').row.presence='withdrew';
+ add('2026-08-27').row.status='planning';
+ add('2026-08-13');add('2026-08-13');
+ add('2026-08-06').e.absences['7'].kind='withdrew';
+ const {cases,missed}=read();
+ assert.equal(missed.length,2);
+ assert.deepEqual(cases.map(c=>c.reason),['selection','absence','record']);
+ const {text}=composeReply(cases[1],'en','Mira');
+ assert.match(text,/2026-12-10 · Signed up for A\/B · A sub/);
+ assert.match(text,/14 days/);assert.doesNotMatch(text,/private|2026-12-11/);
+ assert.match(text,/lang=en#rules-pvp-6$/);
+});
+test('expired suspensions, missing history, planning, seats and configurable event windows',()=>{
+ const {profile,draft,add,read}=fixtures();
+ add('2026-12-03');
+ assert.equal(read().cases[1].reason,'space');
+ assert.doesNotMatch(composeReply(read().cases[1],'en','Kai').text,/no-show/i);
+ draft.settings.fairness={banUnit:1,banEvents:1,banScope:1};
+ add('2026-12-04','desert');
+ assert.match(composeReply(read().cases[1],'en','Kai').text,/1 event\./);
+ draft.settings.fairness.banScope=0;
+ assert.equal(read().cases[1].reason,'space');
+ draft.events.event0.status=profile.events[0].status='planning';
+ assert.deepEqual(read().cases.map(c=>c.reason),['selection','record']);
+ draft.events.event0.teams.B.start.push('7');
+ assert.deepEqual(read().cases.map(c=>c.reason),['selection','record']);
+ profile.uid=null;assert.equal(read().unlinked,true);assert.equal(read().cases.length,1);
+});
+test('only the conductor has a no-show, using the actual departure day. Reversed and spent Holds stay out.',()=>{
+ const data={trainToday:today,history:[],players:[{key:'p'}],holdOver:[]};
+ const hold={week:'2026-12-14',firstDate:'2026-12-14',date:'2026-12-15',firstScore:15000000,score:16000000,playerKey:'p'};
+ data.holdOver.push(hold);
+ const row={playerKey:'p',status:'no-show',date:'2026-12-08',week:'2026-12-07',departureIndex:5};
+ const history=[row,{...row,giftPlayerKey:'other'},{...row,status:'excused'},{...row,status:'scheduled'}];
+ const {cases,missed}=trainCases('trains','p',data,history);
+ assert.deepEqual(missed,[{date:'2026-12-09'}]);assert.deepEqual(cases.map(c=>c.reason),['rotation','hold','trainMiss']);
+ assert.match(composeReply(cases[1],'en','A').text,/2026-12-14 · 15,000,000/);
+ hold.active=false;
+ assert.equal(trainCases('vs','p',data).cases.length,1);
+ hold.active=true;data.history.push({playerKey:'p',date:'2026-12-16',slot:2,status:'completed'});
+ data.trainToday='2026-12-30';data.history.push({playerKey:'p',date:'2026-12-29',slot:2,status:'completed'});
+ assert.equal(trainCases('vs','p',data).cases.length,1);
+});
+test('every Passport language includes a complete short rule, legible evidence and a direct localized link',()=>{
+ assert.deepEqual(Object.keys(replyCopy).sort(),Object.keys(PASSPORT_LANGUAGES).sort());
+ const missed=Array.from({length:200},()=>({date:'2026-12-10',signup:'A/B',team:'B',lane:'sub'}));
+ for(const lang of Object.keys(replyCopy)){
+  for(const [topic,reason] of [['canyon','selection'],['desert','absence'],['canyon','record'],['desert','space'],['trains','rotation'],['trains','trainMiss'],['vs','hold'],['vs','awards']]){
+   const {text,link}=composeReply({topic,reason,count:14,target:{date:today,signup:'A/B'},
+    missed:['absence','record','trainMiss'].includes(reason)?missed:[]},lang,'🌟'.repeat(20));
+   assert.ok(text.length<500,lang);assert.ok(text.endsWith(link));assert.doesNotMatch(text,/undefined|\{period\}|\{name\}/);
+   assert.equal(new URL(link).searchParams.get('lang'),lang);
+   if(reason==='absence'){assert.match(text,/200/);assert.match(text,/2026-12-10/);assert.match(text,/#rules-pvp-6$/);}
+  }
+ }
+});
+test('both attendance replies give the notice deadline and keep no-shows distinct from attendance',()=>{
+ const {add,read}=fixtures();
+ add('2026-12-10');
+ for(const item of read().cases.filter(c=>['record','absence'].includes(c.reason))){
+  const {text}=composeReply(item,'en','Mira');
+  assert.match(text,/let us know before we confirm the lineup/i);
+  assert.doesNotMatch(text,/counts as played/i);
+ }
+});

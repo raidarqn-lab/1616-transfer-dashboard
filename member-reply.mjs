@@ -1,0 +1,159 @@
+import {PASSPORT_LANGUAGES} from './passport-edit-core.mjs?v=zh-1';
+import {composeReply,readCases} from './member-reply-core.mjs';
+import {letterPNG} from './member-reply-export.mjs';
+
+const topics={canyon:'Canyon Storm',desert:'Desert Storm',trains:'Trains',vs:'VS'};
+const reasons={record:'History',absence:'No-show suspension',space:'No space',selection:'Selection rules',rotation:'Rotation queue',trainMiss:'No-show',awards:'Awards Train',hold:'VS rotation delay'};
+function node(tag,text,cls){
+ const n=document.createElement(tag);
+ if(text!=null)n.textContent=text;
+ if(cls)n.className=cls;
+ return n;
+}
+function button(label,fn){
+ const b=node('button',label);b.type='button';b.onclick=fn;return b;
+}
+function select(parent,label,options){
+ const field=node('label'),input=node('select');
+ field.append(node('span',label),input);parent.append(field);
+ for(const [value,text] of Object.entries(options)){
+  const opt=node('option',text);opt.value=value;input.append(opt);
+ }
+ return input;
+}
+function preserve(n){n.translate=false;return n;}
+const normalize=text=>text.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
+
+export function openMemberReply(call,initial,playerKey){
+ const dialog=node('dialog',null,'member-reply');
+ const head=node('div',null,'mr-row'),title=node('h2','Member reply'),body=node('div',null,'mr-body');
+ title.id='mr-heading';dialog.setAttribute('aria-labelledby',title.id);
+ head.append(title,button('Close',()=>dialog.close()));
+ dialog.append(head,body);document.body.append(dialog);
+ let version=0,players,today,topic=initial;
+ let updateReasons;
+ const localize=()=>updateReasons?.();
+ window.addEventListener('nova-language-change',localize);
+ dialog.onclose=()=>{version++;window.removeEventListener('nova-language-change',localize);dialog.remove();};
+ dialog.showModal();
+ function error(container,retry){
+  container.replaceChildren(node('p','Could not load the report.'),button('Retry',retry));
+ }
+ async function start(){
+  body.replaceChildren(node('p','Loading…'));
+  try{
+   const data=await call({action:'player-search',operation:'avr-history',leadership:true});
+   if(!dialog.open)return;
+   if(data?.allowed===false){body.replaceChildren(node('p','Access denied'));return;}
+   if(!data?.allowed||!data.today||!Array.isArray(data.players))throw Error();
+   players=data.players.map(({key,name})=>({key,name}));today=data.today;
+   const player=players.find(p=>p.key===playerKey);
+   if(player)show(player);else pick();
+  }catch{error(body,start);}
+ }
+ function pick(){
+  version++;
+  const input=node('input'),list=node('div',null,'mr-players');
+  input.type='search';input.placeholder='Find an NvSP player';input.autocomplete='off';
+  input.setAttribute('aria-label',input.placeholder);
+  body.replaceChildren(input,list);
+  input.oninput=()=>{
+   const matches=players.filter(p=>normalize(p.name).includes(normalize(input.value)));
+   list.replaceChildren(...matches.map(p=>preserve(button(p.name,()=>show(p)))));
+   if(!matches.length)list.append(node('p','No players found.'));
+  };
+  input.oninput();input.focus();
+ }
+ function show(player){
+  const identity=node('div',null,'mr-row'),fields=node('div',null,'mr-fields'),result=node('div');
+  identity.append(preserve(node('bdi',player.name)),button('Change player',pick));
+  const area=select(fields,'Topic',topics),language=preserve(select(fields,'Preferred language',PASSPORT_LANGUAGES));
+  area.value=topic;language.disabled=true;
+  body.replaceChildren(identity,fields,result);
+  area.focus();
+  let preference;
+  async function readLanguage(){
+   const record=await call({action:'hub-squad-history',playerKey:player.key}).catch(()=>null);
+   const preferred=record?.current?.preferredLanguage||record?.preferredLanguage;
+   if(preferred)return preferred;
+   const {details}=await call({action:'profile',playerKey:player.key});
+   return details?.preferredLanguage||details?.memberIntake?.preferredLanguage;
+  }
+  async function load(){
+   const id=++version;
+   topic=area.value;
+   updateReasons=language.onchange=null;
+   result.replaceChildren(node('p','Loading…'));
+   try{
+    preference??=readLanguage().catch(()=>null);
+    const [{cases,missed,unlinked},preferred]=await Promise.all([readCases(call,player.key,topic,today),preference]);
+    if(id!==version||!dialog.open)return;
+    result.replaceChildren();
+    const known=Object.hasOwn(PASSPORT_LANGUAGES,preferred);
+    if(language.disabled){language.value=known?preferred:'en';language.disabled=false;}
+    if(!known)result.append(node('small','Language unconfirmed. Check before copying.'));
+    const reason=select(result,'Reason',{});
+    updateReasons=()=>{
+     const previous=reason.value;
+     reason.replaceChildren();
+     for(const [i,item] of cases.entries()){
+      const label=reasons[item.reason],translated=window.NovaHubI18n?.t(label)||label;
+      const opt=preserve(node('option',[translated,item.target?.date,item.target?.signup,item.scores?.[0][0]].filter(Boolean).join(' · ')));
+      opt.value=String(i);reason.append(opt);
+     }
+     if(previous)reason.value=previous;
+    };
+    updateReasons();
+    if(unlinked)result.append(node('p','No linked PvP player'));
+    else if(topic!=='vs'){
+     const evidence=node('div',null,'mr-evidence');
+     evidence.append(node('span','No-show'),preserve(node('b',missed.length)));
+     for(const m of missed.slice(0,3)){
+      const row=node('span');row.append(preserve(node('bdi',[m.date,m.team].filter(Boolean).join(' · '))));
+      if(m.lane)row.append(' ',node('span',m.lane==='start'?'Starter':'Substitute'));
+      evidence.append(row);
+     }
+     result.append(evidence);
+    }
+    const preview=node('div',null,'mr-preview'),actions=node('div',null,'mr-row'),status=node('small');
+    status.setAttribute('role','status');result.append(node('small','Confirm the reason before sharing. Nothing is sent automatically.'),preview,actions);
+    function paint(){
+     const selected=cases[Number(reason.value)];
+     const replies=[...new Set([language.value,'en'])].map(lang=>composeReply(selected,lang,player.name));
+     preview.replaceChildren();status.textContent='';
+     for(const reply of replies){
+      const card=node('article'),bar=node('div',null,'mr-row'),message=preserve(node('p',reply.text));
+      message.lang=reply.language;message.dir=reply.language==='ar'?'rtl':'ltr';
+      const copy=button('Copy message',async()=>{
+       try{await navigator.clipboard.writeText(reply.text);copy.textContent='Copied';}
+       catch{
+        if(!message.isConnected)return;
+        const range=document.createRange();range.selectNodeContents(message);
+        const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+        status.textContent='Copy the selected text manually.';
+       }
+      });
+      bar.append(preserve(node('strong',PASSPORT_LANGUAGES[reply.language])),preserve(node('small',reply.text.length+' / 499')),copy);
+      card.append(bar,message);preview.append(card);
+     }
+     const png=button('Download PNG',async()=>{
+      png.disabled=true;
+      try{
+       const blob=await letterPNG(replies);
+       if(!png.isConnected||!dialog.open)return;
+       const a=node('a');a.href=URL.createObjectURL(blob);a.download='NvSP-'+selected.topic+'-'+today+'.png';a.click();
+       setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      }catch{status.textContent='Could not create the image.';}
+      finally{png.disabled=false;}
+     });
+     const rules=node('a','Rules');rules.href=replies[0].link;rules.target='_blank';rules.rel='noopener noreferrer';
+     actions.replaceChildren(rules,status,png);
+    }
+    reason.onchange=language.onchange=paint;
+    paint();
+   }catch{if(id===version)error(result,load);}
+  }
+  area.onchange=load;void load();
+ }
+ void start();
+}

@@ -1,3 +1,4 @@
+import {replyButton} from './member-reply-button.mjs?v=1';
 import {setupPvpEvents as mountPlanner} from './pvp-events-beta.mjs?v=24h-1';
 
 const kind='passport-lineup';
@@ -45,11 +46,20 @@ function teamPreview(slot){
 }
 export function setupPvpEvents(context){
  mountPlanner(context);
- if(context.access.events!==true)return;
  const section=document.querySelector('.pvp-workspace'),frame=section.querySelector('iframe');
  const bar=el('div',null,'lineup-bar');
- bar.append(el('strong','Player Passport'),button('Publish lineup',open,'lineup-primary'));
- section.prepend(bar);
+ if(context.access.events===true){
+  bar.append(el('strong','Player Passport'),button('Publish lineup',open,'lineup-primary'));
+  section.prepend(bar);
+ }
+ function addReply(){
+  if(!document.body.classList.contains('can-reply'))return;
+  window.removeEventListener('nova-navigation-updated',addReply);
+  bar.prepend(replyButton(context.call,'canyon'));
+  if(!bar.isConnected)section.prepend(bar);
+ }
+ window.addEventListener('nova-navigation-updated',addReply);
+ addReply();
  function open(){
   const dialog=el('dialog',null,'lineup-publish'),title=el('h2','This week’s lineups');
   title.id='lineup-title';dialog.setAttribute('aria-labelledby',title.id);

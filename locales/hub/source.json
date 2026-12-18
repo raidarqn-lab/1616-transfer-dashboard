@@ -19819,5 +19819,35 @@
   ],
   "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": [
     "player-discord.mjs"
+  ],
+  "Member reply": [
+    "member-reply-button.mjs"
+  ],
+  "Topic": [
+    "member-reply.mjs"
+  ],
+  "No-show suspension": [
+    "member-reply.mjs"
+  ],
+  "No space": [
+    "member-reply.mjs"
+  ],
+  "Selection rules": [
+    "member-reply.mjs"
+  ],
+  "VS rotation delay": [
+    "member-reply.mjs"
+  ],
+  "Language unconfirmed. Check before copying.": [
+    "member-reply.mjs"
+  ],
+  "Confirm the reason before sharing. Nothing is sent automatically.": [
+    "member-reply.mjs"
+  ],
+  "Copy the selected text manually.": [
+    "member-reply.mjs"
+  ],
+  "Could not create the image.": [
+    "member-reply.mjs"
   ]
 }

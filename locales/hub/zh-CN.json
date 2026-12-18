@@ -6101,5 +6101,15 @@
   "Awaiting first scan": "等待首次扫描",
   "Last scan ⟦0⟧": "上次扫描 ⟦0⟧",
   "Loading Nova Family…": "正在加载 Nova Family…",
-  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "要将 Discord 关联到挖掘提醒，成员须在护照的玩家详情中开启挖掘提醒。仅凭用户名无法获得权限。"
+  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "要将 Discord 关联到挖掘提醒，成员须在护照的玩家详情中开启挖掘提醒。仅凭用户名无法获得权限。",
+  "Member reply": "回复成员",
+  "Topic": "主题",
+  "No-show suspension": "缺席禁赛",
+  "No space": "名额不足",
+  "Selection rules": "选拔规则",
+  "VS rotation delay": "VS轮次顺延",
+  "Language unconfirmed. Check before copying.": "语言未确认，请在复制前核对。",
+  "Confirm the reason before sharing. Nothing is sent automatically.": "分享前请确认原因。不会自动发送。",
+  "Copy the selected text manually.": "请手动复制所选文字。",
+  "Could not create the image.": "无法生成图片。"
 }
