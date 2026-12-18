@@ -6089,5 +6089,8 @@
   "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "같은 절약 주간의 월요일부터 목요일 사이에 이틀 동안 각각 1,400만 점을 초과하면 페널티가 적용됩니다. 720만 점 미만도 보호할 수 있지만 현재 규칙상 순번 페널티는 없습니다.",
   "VS protection history": "VS 보호 기록",
   "Excused by": "면제 처리자",
-  "Protection removed by": "보호 해제자"
+  "Protection removed by": "보호 해제자",
+  "Alliance move history": "연맹 이동 기록",
+  "Earliest possible date": "가장 이른 날짜",
+  "Replace these unconfirmed observations with this move. The originals stay in the audit history.": "확인되지 않은 관측 기록을 이 이동으로 대체합니다. 원본은 감사 기록에 보관됩니다."
 }

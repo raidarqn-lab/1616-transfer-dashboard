@@ -649,14 +649,20 @@ test('VS move confirmation updates the home roster and a corrected date restores
   call:async r=>{requests.push(r);return response(r.players[0].date,true);}
  });
  await new Promise(resolve=>setImmediate(resolve));
- const row=()=>root.children[0].children[2].children[0];
+ const panel=root.children[0],history=root.children[1];
+ const pending=()=>panel.children[2].children[0],reviewed=()=>history.children[1].children[0];
+ const row=()=>pending()||reviewed();
  async function edit(date){
   row().children[2].onclick();
   const form=doc.body.children.at(-1).children[0];
   form.children.find(n=>n.textContent==='First affected game day').children[0].value=date;
   await form.onsubmit({preventDefault(){}});
  }
+ assert.equal(panel.hidden,false);
  await edit('2026-12-13');
+ assert.equal(pending(),undefined);
+ assert.equal(panel.hidden,true);
+ assert.equal(history.hidden,false);
  assert.equal(row().children[1].children.at(-1).textContent,'Excluded from this VS week');
  assert.equal(row().children[2].textContent,'Edit move');
  view.paint();

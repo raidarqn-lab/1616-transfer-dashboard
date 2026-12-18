@@ -6080,5 +6080,8 @@
   "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "同一节约周的周一至周四有两天超过 1400 万分才会触发处罚。低于 720 万分的记录也可以保护，但按现行规则不会触发轮值处罚。",
   "VS protection history": "VS 保护记录",
   "Excused by": "免罚人",
-  "Protection removed by": "取消保护者"
+  "Protection removed by": "取消保护者",
+  "Alliance move history": "联盟变动历史",
+  "Earliest possible date": "最早可选日期",
+  "Replace these unconfirmed observations with this move. The originals stay in the audit history.": "用本次变动替换这些未经确认的观察记录。原始记录将保留在审计日志中。"
 }

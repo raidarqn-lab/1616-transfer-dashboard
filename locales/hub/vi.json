@@ -6089,5 +6089,8 @@
   "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "Hình phạt áp dụng khi vượt 14 triệu điểm trong hai ngày từ thứ Hai đến thứ Năm của cùng tuần tiết kiệm. Có thể bảo vệ điểm dưới 7,2 triệu nhưng theo quy định hiện tại, mức này không bị phạt luân phiên.",
   "VS protection history": "Lịch sử bảo vệ VS",
   "Excused by": "Người miễn phạt",
-  "Protection removed by": "Người gỡ bảo vệ"
+  "Protection removed by": "Người gỡ bảo vệ",
+  "Alliance move history": "Lịch sử chuyển liên minh",
+  "Earliest possible date": "Ngày sớm nhất có thể",
+  "Replace these unconfirmed observations with this move. The originals stay in the audit history.": "Thay các ghi nhận chưa xác nhận này bằng lần chuyển này. Bản gốc vẫn được lưu trong nhật ký kiểm tra."
 }

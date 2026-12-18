@@ -24,6 +24,8 @@ create function nova_evidence_private.vs_opponent_result(w date)returns jsonb la
  await db.exec(service.split('-- Apply eligibility')[0]);
  const dates=await fs.readFile(new URL('../supabase/migrations/20261218040413_vs_alliance_move_dates.sql',import.meta.url),'utf8');
  await db.exec(dates);await db.exec(dates);
+ const review=await fs.readFile(new URL('../supabase/migrations/20261218043231_vs_move_review.sql',import.meta.url),'utf8');
+ await db.exec(review);await db.exec(review);
  const {week,today}=(await db.query("select date_trunc('week',now() at time zone 'UTC')::date::text week,(now() at time zone 'UTC')::date::text today")).rows[0];
  const priorSunday=new Date(Date.parse(week+'T00:00:00Z')-86400000).toISOString().slice(0,10);
  const call=async(action,args={})=>(await db.query('select public.nova_hub_store($1,$2) r',[action,{staffEmail:'leader@test.invalid',kind:'vs-membership',week,alliance:'NvSP',server:1616,...args}])).rows[0].r;
@@ -69,6 +71,16 @@ create function nova_evidence_private.vs_opponent_result(w date)returns jsonb la
  assert.equal(correction.events[0].source,'Leader confirmed');
  assert.equal((await db.query("select has_table_privilege('anon','nova_evidence_private.vs_alliance_changes','select') allowed")).rows[0].allowed,false);
 
+ await db.query("update nova_evidence_private.vs_membership_notes set events=$1 where uid='789'",[JSON.stringify(first.events)]);
+ // The previous move was first seen today but resolved to the earlier roster date.
+ // A same-day return on that resolved date must be accepted, not blocked by the raw sighting.
+ const returned=second(await call('hub-content-save',{...observation,players:[{...observation.players[0],destination:'NvSP'}]}));
+ const confirmReturn=date=>call('hub-content-save',{operation:'confirm',revision:returned.revision,players:[{...observation.players[0],destination:'NvSP',date,replaceSightings:true}]});
+ const beforeChange=new Date(Date.parse(changeDay+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+ await assert.rejects(confirmReturn(beforeChange),/confirmed move/);
+ const sameDay=second(await confirmReturn(changeDay));
+ assert.deepEqual(sameDay.events.map(e=>e.date),[changeDay,changeDay]);
+
  // Historical service records, followed by a return and explicit field history.
  const dated=async(events,tag='NvSP',uid='123')=>(await db.query("select nova_evidence_private.vs_dated_events('p1',$1,$2,1616,'2026-09-07',$3::jsonb) events",[uid,tag,JSON.stringify(events)])).rows[0].events;
  const event={date:'2026-09-10',destination:'B14K',confirmed:false};
@@ -84,5 +96,30 @@ create function nova_evidence_private.vs_opponent_result(w date)returns jsonb la
  {"when":"2026-09-99T01:00:00Z","previousAlliance":"ABC","currentAlliance":"B14K"}]}' where key='p1'`);
  assert.equal((await dated([event],'ABC'))[0].date,'2026-09-08');
  assert.deepEqual((await dated([{...event,date:'2026-09-09',confirmed:true},event],'ABC'))[1],event);
+ // Backdating a return past provisional sightings requires explicit approval.
+ const before=await call('hub-content-list');
+ const current=before.notes.find(n=>n.uid==='123');
+ const confirm=(date,replaceSightings)=>call('hub-content-save',{operation:'confirm',revision:current.revision,
+  players:[{key:'p1',uid:'123',destination:'NvSP',destinationServer:'1616',date,replaceSightings}]});
+ const saturday=new Date(Date.parse(priorSunday+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+ await assert.rejects(confirm(saturday,true),/confirmed move/);
+ await db.exec(`insert into transfer_private.portal_records values('players','p3','{"sourceUid":"333","name":"Return","alliance":"NvSP"}')`);
+ const third=result=>result.notes.find(n=>n.uid==='333');
+ const observe=destination=>call('hub-content-save',{operation:'observe',players:[{uid:'333',key:'p3',destination,destinationServer:'1616'}]});
+ await observe('B14K');await observe('NvSP');
+ const sightings=third(await observe('B14K'));
+ const backdate=replaceSightings=>call('hub-content-save',{operation:'confirm',revision:sightings.revision,
+  players:[{uid:'333',key:'p3',destination:'B14K',destinationServer:'1616',date:priorSunday,replaceSightings}]});
+ await assert.rejects(backdate(false),/conflicting observations/);
+ assert.deepEqual(third(await call('hub-content-list')),sightings);
+ const saved=third(await backdate(true));
+ assert.equal(saved.events.length,1);
+ assert.equal(saved.events[0].date,priorSunday);
+ assert.equal(saved.events[0].observedOn,today);
+ assert.ok(saved.events[0].reviewedAt);
+ assert.equal(saved.events[0].confirmed,true);
+ assert.deepEqual(third(await observe('B14K')),saved);
+ assert.deepEqual((await db.query("select previous->'events' as e from nova_evidence_private.vs_membership_notes_audit where next->>'uid'='333' order by id desc limit 1")).rows[0].e,sightings.events);
+ assert.equal(third(await observe('NvSP')).events.at(-1).confirmed,false);
  console.log('Passed: scoped authorization, exact IDs, idempotent observations, dated leader correction, revision conflicts, returns, audit, and no contact/score mutation.');
 }finally{await db.close();}

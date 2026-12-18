@@ -19755,5 +19755,14 @@
   ],
   "Protection removed by": [
     "train-history.js"
+  ],
+  "Alliance move history": [
+    "vs-membership.mjs"
+  ],
+  "Earliest possible date": [
+    "vs-membership.mjs"
+  ],
+  "Replace these unconfirmed observations with this move. The originals stay in the audit history.": [
+    "vs-membership.mjs"
   ]
 }
