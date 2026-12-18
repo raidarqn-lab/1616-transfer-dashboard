@@ -152,6 +152,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await panel.getByRole('button',{name:'Manage roles',exact:true}).waitFor();
  assert(await page.getByRole('tab',{name:'Discord members',exact:true}).isVisible());
  assert.equal(await panel.locator('.fa-person').count(),3);
+ // The page itself can fit even when an inner navigation strip scrolls sideways.
+ for(const w of width===1280?[1440,1024,820,768,width]:[430,360,320,width]){
+  await page.setViewportSize({width:w,height:870});
+  const overflow=await panel.evaluate(el=>{
+   const rows=[document.documentElement,el,...el.querySelectorAll('.fa-tabs,.fa-queues,.fa-grid,.fa-tabs button,.fa-queues button')];
+   return rows.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>[n.className,n.scrollWidth,n.clientWidth]);
+  });
+  assert.deepEqual(overflow,[], 'Discord controls should fit at '+w+'px');
+ }
  await page.evaluate(()=>Promise.all(document.querySelector('#admin-category-discord').getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
  await page.screenshot({path:'/private/tmp/discord-inhub-'+width+'.png',fullPage:true});
  assert.equal(await page.locator('dialog.fa-popup[open]').count(),0);
