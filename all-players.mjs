@@ -134,9 +134,16 @@ export function createAllPlayers({user,call,openProfile}){
    if(ticket===version){button.disabled=false;results.removeAttribute('aria-busy');}
   }
  }
+ // A profile save invalidates cached reads, but the visible rows also need
+ // a new query because a move can change filter matches and sort order.
+ const refresh=()=>void load(true,true);
  return {
-  close(){++version;button.disabled=false;results.removeAttribute('aria-busy');},
+  close(){
+   window.removeEventListener('nova-roster-imported',refresh);
+   ++version;button.disabled=false;results.removeAttribute('aria-busy');
+  },
   open(){
+   window.addEventListener('nova-roster-imported',refresh);
    window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{directory:true}}));
    const panel=form.closest('.directory-panel');
    panel.classList.remove('roster-members-panel');panel.classList.add('all-players-panel');

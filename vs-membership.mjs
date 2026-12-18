@@ -1,4 +1,4 @@
-import {nvspVsRoster} from './vs-week-roster.mjs?v=1';
+import {nvspVsStandings} from './vs-week-roster.mjs?v=1';
 import {opponentSnapshotUrl} from './vs-opponents.mjs?v=roster-photos-2';
 const normalized=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const same=(a,b)=>normalized(a)===normalized(b)||(normalized(b)==='nvsp'&&['novasapphire','nvspnovasapphire'].includes(normalized(a)));
@@ -36,7 +36,7 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
  function paint(){
   const home=teams.get('NvSP');
   if(!panel.isConnected||!home?.loaded)return;
-  const next=nvspVsRoster(ownPlayers,week,home.notes);
+  const next=nvspVsStandings(ownPlayers,week,home.notes);
   if(!roster||roster.length!==next.length||next.some((p,i)=>p!==roster[i])){
    roster=next;
    onOwnRoster?.(roster);

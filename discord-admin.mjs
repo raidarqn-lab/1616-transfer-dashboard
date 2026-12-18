@@ -1,3 +1,4 @@
+import {createDirectoryLookup} from './directory-lookup.mjs?v=1';
 import {canAskGameInfo,openGameInfo} from './discord-game-info.mjs?v=game-info-1';
 import {languages,teams,officerPlayer,defaults,roles,plan,suggestions,clean,manualChange,approvedPlan,followsLinks,quitPlan} from './discord-policy.mjs?v=wae2-1';
 import {icon,ui,div,raw,action,field,toggle,chip,changes,search,modalBox,relative,avatar} from './discord-ui.mjs';
@@ -669,6 +670,7 @@ export async function mountDiscord(host,call,accessEditors){
   if(!a.quit_game&&!a.protected&&a.state!=='guest')actions.append(action('Set Guest',()=>decide('guest')));
   actions.append(approve);root.append(actions);
  }
+ const lookupContacts=createDirectoryLookup();
  function contactSearch(a,matches,selected,choose,setSearching){
   const [bar,input]=search('Search all Hub contacts','Name, former name, ID, server or alliance');
   const list=div('fa-choices'),status=hint(''),pager=tools();
@@ -722,7 +724,8 @@ export async function mountDiscord(host,call,accessEditors){
    const local=()=>data.players.filter(p=>match([nameInfo(p),...searchable(p)]));
    if(isDemo){show(local(),'Current rosters');return}
    try{
-    const result=await call({action:'player-search',operation:'avr-policy',report:'discord-admin',command:'contacts',value:{query,page}});
+    const result=await lookupContacts(JSON.stringify([query,page]),()=>id===sequence&&root.isConnected,
+     ()=>call({action:'player-search',operation:'avr-policy',report:'discord-admin',command:'contacts',value:{query,page}}));
     if(id!==sequence||!root.isConnected)return;
     if(!result.allowed||!Array.isArray(result.contacts))throw Error();
     const rows=new Map(result.contacts.map(p=>[p.key,p]));

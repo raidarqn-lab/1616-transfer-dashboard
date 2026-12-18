@@ -1,5 +1,15 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {parseRoster,enrichRoster,rosterBookmark} from '../nvsp-roster-import.mjs';
+import {rosterRequestError} from '../nvsp-roster-refresh.mjs';
+test('roster errors distinguish a failed preview from an unconfirmed save',()=>{
+ for(const error of [Error('Unable to complete this request. Check your account access and selected screenshots, then retry.'),{name:'TimeoutError'},Error('The request took too long. Your draft is kept.')]){
+  assert.match(rosterRequestError(error,'preview'),/Nothing was saved.*Review Changes/);
+  assert.match(rosterRequestError(error,'apply'),/could not confirm.*same selection/);
+  assert.doesNotMatch(rosterRequestError(error,'apply'),/screenshots|Nothing was saved/);
+ }
+ const conflict='Records changed after preview. Review the import again';
+ assert.equal(rosterRequestError(Error(conflict),'apply'),conflict);
+});
 const at='2026-12-06T20:00:00Z',now=Date.parse(at),row={uid:'123456',name:'Member',rank:3,power:200000000,level:34,avatarUrl:'https://lastwar-cdn.akamaized.net/img/test.jpg'};
 const raw=(members=[row],patch={})=>JSON.stringify({nvspRoster:1,wz:1616,at,members,...patch});
 test('bookmark format validates identities and preserves missing measurements',()=>{const r=parseRoster(raw(),now);assert.equal(r.members[0].rank,'R3');assert.equal(r.members[0].uid,'123456');assert.equal(r.updateNames,false);assert.equal(parseRoster(raw([{...row,power:null,level:null}]),now).members[0].power,null);});

@@ -1,3 +1,4 @@
+import {createDirectoryLookup} from './directory-lookup.mjs?v=1';
 import {rosterIdentity} from './roster-photo.mjs?v=2';
 
 // Navigation comes from the authorized sidebar, including its translated tab labels.
@@ -67,6 +68,7 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
   const label=el=>window.NovaHubI18n?.attributeSource(el,'aria-label')||el.getAttribute('aria-label');
   return {id:view+'/'+(hubTab||''),link,group:label(group),title:label(link),view};
  });
+ const lookup=createDirectoryLookup();
  let tools=availableTools();
  const rules=tools.find(tool=>tool.id==='trains/Rules');
  const people=byId('hub-find-players'),toolsButton=byId('hub-find-tools');
@@ -142,7 +144,7 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
    status.textContent=tr('Loading…');
    timer=setTimeout(async()=>{
     try{
-     const data=await searchPlayers(q);
+     const data=await lookup(q,current,()=>searchPlayers(q));
      if(!current())return;
      const hits=playerHits(data,q);
      status.textContent=hits.length?'':tr('No players found.');

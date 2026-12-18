@@ -46,7 +46,7 @@ export function createWebsiteProfile({request}){
  // A late roster read must never overwrite a newer upload or removal.
  const refresh=()=>load(true).catch(()=>{});
  window.addEventListener('nova-roster-photos-refreshed',refresh);
- window.addEventListener('nova-roster-imported',refresh);
+ window.addEventListener('nova-roster-imported',event=>{if(event.detail?.photosChanged!==false)refresh();});
  async function open(){
   const w=words(),dialog=document.createElement('dialog');dialog.className='website-profile-dialog';
   dialog.lang=window.NovaHubI18n?.language||options.lang;
