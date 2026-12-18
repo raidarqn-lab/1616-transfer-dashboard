@@ -5936,7 +5936,7 @@
   "Alt removed.": "已解除分身連結。",
   "The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.": "主要帳號決定暱稱和頭像。Discord 身分組合併，中心權限獨立。",
   "Profile only. Discord roles and nickname stay unchanged.": "僅連結個人檔案，Discord 身分組和暱稱保持不變。",
-  "R4 and R5 access follows each owner-approved player.": "依擁有者核准的各玩家同步 R4 和 R5 權限。",
+  "R4 and R5 roles sync for owner-approved players in NvSP, WaE and BaDa.": "為 NvSP、WaE 和 BaDa 中經擁有者核准的玩家同步 R4 和 R5 身分組。",
   "This clears the primary and all alt links.": "將清除主要帳號和所有分身連結。",
   "No matching Hub login. Check Logins & passwords.": "沒有符合的帳號。請查看登入與密碼。",
   "Could not load Hub access. Try again.": "無法載入中心權限，請重試。",

@@ -434,6 +434,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await panel.getByText('Player unlinked.',{exact:true}).waitFor();
  assert.equal(calls.find(c=>c.command==='protect').id,linked.id);
  assert.equal(linked.player_key,null);
+ await panel.locator('.fa-tabs button').filter({hasText:'Roles & permissions'}).click();
+ const wae2=panel.locator('.fa-policy').filter({hasText:'WaE2'});
+ await wae2.getByText('Member',{exact:true}).waitFor();
+ assert.equal(await wae2.getByText('WaE2',{exact:true}).count(),2);
+ assert.equal(await wae2.locator('.fa-line').count(),1);
+ assert(!/WaE Alliance|R4|R5/.test(await wae2.innerText()));
  await panel.getByRole('button',{name:'Activity',exact:true}).click();
  await panel.locator('.fa-activity').getByText('Player unlinked.',{exact:true}).waitFor();
  await panel.locator('.fa-tabs button').filter({hasText:'Banned'}).click();

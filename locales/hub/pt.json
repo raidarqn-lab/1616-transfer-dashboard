@@ -5945,7 +5945,7 @@
   "Alt removed.": "Conta alternativa desvinculada.",
   "The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.": "A conta principal define apelido e foto. Os cargos do Discord se somam e o acesso ao Hub é individual.",
   "Profile only. Discord roles and nickname stay unchanged.": "Apenas perfil. Os cargos e o apelido do Discord não mudam.",
-  "R4 and R5 access follows each owner-approved player.": "O acesso R4 e R5 segue cada jogador aprovado pelo dono.",
+  "R4 and R5 roles sync for owner-approved players in NvSP, WaE and BaDa.": "Os cargos R4 e R5 são sincronizados para os jogadores de NvSP, WaE e BaDa aprovados pelo proprietário.",
   "This clears the primary and all alt links.": "Isso remove todos os vínculos, inclusive o principal.",
   "No matching Hub login. Check Logins & passwords.": "Conta não encontrada. Verifique Logins e senhas.",
   "Could not load Hub access. Try again.": "Não foi possível carregar o acesso ao Hub. Tente novamente.",

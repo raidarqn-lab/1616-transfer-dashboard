@@ -1,4 +1,4 @@
-import {languages,teams,defaults,roles,plan,suggestions,clean,manualChange,approvedPlan,followsLinks,quitPlan} from './discord-policy.mjs?v=quit-guest-1';
+import {languages,teams,officerPlayer,defaults,roles,plan,suggestions,clean,manualChange,approvedPlan,followsLinks,quitPlan} from './discord-policy.mjs?v=wae2-1';
 import {icon,ui,div,raw,action,field,toggle,chip,changes,search,modalBox,relative,avatar} from './discord-ui.mjs';
 import {playerImage,rosterPhotoUrl} from './roster-photo.mjs?v=profile-flags-1';
 const stateLabels={pending:'Pending',approved:'Approved',unmatched:'Unmatched',declined:'Declined',guest:'Guest',quit_game:'Quit game'};
@@ -46,8 +46,8 @@ export async function mountDiscord(host,call,accessEditors){
  }
  const isLive=()=>data.writable&&data.settings.sync&&data.catalog.some(r=>r.managed);
  const officersPaused=()=>data.approvedOnly||data.catalog.some(r=>r.name==='R4s'&&!r.managed);
- const pausedFor=p=>p?.contactOnly||officersPaused()&&['R4','R5'].includes(p?.rank);
- const officerNote='R4 and R5 access follows each owner-approved player.';
+ const pausedFor=p=>p?.contactOnly||officersPaused()&&officerPlayer(p);
+ const officerNote='R4 and R5 roles sync for owner-approved players in NvSP, WaE and BaDa.';
  const playerFor=a=>data.players.find(p=>p.key===a.player_key)||data.linkedContacts?.find(p=>p.key===a.player_key)||data.departures?.find(p=>p.key===a.player_key);
  const profileOnlyFor=a=>!!(a.profile_only||a.protected&&!a.nickname_only);
  const profileNote='Profile only. Discord roles and nickname stay unchanged.';
@@ -899,13 +899,13 @@ export async function mountDiscord(host,call,accessEditors){
   foot.append(action('Cancel',()=>d.close()),save);d.showModal();
  }
  function inventory(content){
-  const policy=div('fa-card fa-padding',title('Automatic assignments'),hint(officersPaused()?officerNote:'Every alliance member gets Member and their alliance role. R4 and R5 also get both leadership roles.'));
+  const policy=div('fa-card fa-padding',title('Automatic assignments'),hint(officerNote));
   const bots=data.catalog.find(r=>r.name==='Bots');
   if(bots?.botCount!=null)policy.append(div('fa-between',title('Nova Family Access'),chip(bots.accessBot?'In Bots':'Outside Bots',bots.accessBot?'green':'amber')));
   for(const tag of Object.keys(teams)){
    const base=defaults({alliance:tag,server:'1616',rank:'R3'}),leaders=defaults({alliance:tag,server:'1616',rank:'R4'}).slice(2);
    policy.append(div('fa-policy',title(tag),div('fa-line',hint('All members'),div('fa-flow',...base.map(n=>chip(n,'team')))),
-    div('fa-line',hint('R4 / R5'),div('fa-flow',...leaders.map(n=>chip(n,'green','plus'))))));
+    leaders.length?div('fa-line',hint('R4 / R5'),div('fa-flow',...leaders.map(n=>chip(n,'green','plus')))):null));
   }
   if(data.approvedOnly)policy.append(div('fa-policy',title(rosterTitle),hint(rosterRule),
    div('fa-line',div('fa-flow',...rosterRoles.map(name=>chip(name,'team'))))));

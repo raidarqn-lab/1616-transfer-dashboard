@@ -5945,7 +5945,7 @@
   "Alt removed.": "تم إلغاء ربط الحساب البديل.",
   "The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.": "يحدد الحساب الرئيسي الاسم والصورة. تُجمع أدوار ديسكورد وتظل صلاحيات المركز منفصلة.",
   "Profile only. Discord roles and nickname stay unchanged.": "الملف الشخصي فقط. تبقى أدوار ديسكورد والاسم دون تغيير.",
-  "R4 and R5 access follows each owner-approved player.": "تتبع صلاحيات R4 وR5 كل لاعب وافق عليه المالك.",
+  "R4 and R5 roles sync for owner-approved players in NvSP, WaE and BaDa.": "تتم مزامنة أدوار R4 وR5 للاعبي NvSP وWaE وBaDa الذين وافق عليهم المالك.",
   "This clears the primary and all alt links.": "سيتم حذف روابط الحساب الرئيسي وكل الحسابات البديلة.",
   "No matching Hub login. Check Logins & passwords.": "لا يوجد حساب مطابق. راجع تسجيل الدخول وكلمات المرور.",
   "Could not load Hub access. Try again.": "تعذر تحميل صلاحيات المركز. حاول مجددًا.",

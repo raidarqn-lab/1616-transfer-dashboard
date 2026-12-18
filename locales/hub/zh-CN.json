@@ -5936,7 +5936,7 @@
   "Alt removed.": "小号已解绑。",
   "The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.": "主账号决定昵称和头像。Discord 身份组合并，中心权限独立。",
   "Profile only. Discord roles and nickname stay unchanged.": "仅关联资料，Discord 身份组和昵称保持不变。",
-  "R4 and R5 access follows each owner-approved player.": "按所有者批准的各玩家同步 R4 和 R5 权限。",
+  "R4 and R5 roles sync for owner-approved players in NvSP, WaE and BaDa.": "为 NvSP、WaE 和 BaDa 中经所有者批准的玩家同步 R4 和 R5 身份组。",
   "This clears the primary and all alt links.": "将清除主账号和所有小号关联。",
   "No matching Hub login. Check Logins & passwords.": "没有匹配的账号。请查看登录和密码。",
   "Could not load Hub access. Try again.": "无法加载中心权限，请重试。",

@@ -1,5 +1,5 @@
 // Shared by the owner preview and the scheduled bot. Never infer permission from a name.
-export const teams={NvSP:'Nova Sapphire',WaE:'WaE Alliance',BaDa:'BaDa'};
+export const teams={NvSP:'Nova Sapphire',WaE:'WaE Alliance',BaDa:'BaDa',WaE2:'WaE2'};
 export const leadership={NvSP:'R4 Sapphire',WaE:'R4 WaE',BaDa:'R4 BaDa'};
 export const roles=['Member',...Object.values(teams),'R4s',...Object.values(leadership),'Guest'];
 // The owner may pause automatic changes instead. Never apply the saved
@@ -10,10 +10,13 @@ export function quitPlan(account){
  return {add:held.includes('Guest')?[]:['Guest'],remove:held.filter(r=>r!=='Guest'&&roles.includes(r)),nick:null};
 }
 export const languages={en:'English',es:'Español',pt:'Português',fr:'Français',de:'Deutsch',ar:'العربية',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文'};
+// WaE2 contributes membership at every rank. Only alliances with a
+// dedicated officer role can contribute the shared moderation role.
+export const officerPlayer=p=>Object.hasOwn(leadership,p?.alliance)&&['R4','R5'].includes(p?.rank);
 export function defaults(player){
  if(!player||player.server!=='1616'||!Object.hasOwn(teams,player.alliance))return [];
  const list=['Member',teams[player.alliance]];
- if(['R4','R5'].includes(player.rank))list.push('R4s',leadership[player.alliance]);
+ if(officerPlayer(player))list.push('R4s',leadership[player.alliance]);
  return list;
 }
 function baseline(account,player,settings){
@@ -25,11 +28,11 @@ function baseline(account,player,settings){
  }
  if(account.state!=='approved')return skipped('Awaiting a decision');
  if(player?.departed&&player.key===account.player_key)
-  return {add:held.includes('Guest')?[]:['Guest'],remove:held.filter(r=>roles.includes(r)&&r!=='Guest'),nick:null,note:'Transfer recorded outside the three alliances'};
+  return {add:held.includes('Guest')?[]:['Guest'],remove:held.filter(r=>roles.includes(r)&&r!=='Guest'),nick:null,note:'Transfer recorded outside the synced alliances'};
  if(!player||account.player_key!==player.key||!defaults(player).length)return skipped('Review membership before changing access');
  const desired=new Set(defaults(player));
  // A missing trusted rank cannot establish a promotion or demotion.
- const rankKnown=/^R[1-5]$/.test(player.rank);
+ const rankKnown=!Object.hasOwn(leadership,player.alliance)||/^R[1-5]$/.test(player.rank);
  const managed=rankKnown?roles:roles.filter(r=>r!=='R4s'&&r!==leadership[player.alliance]);
  const name=player.name,rename=settings.nicknames&&account.rename&&name!==(Object.hasOwn(account,'nickname')?account.nickname:account.display);
  return {add:[...desired].filter(r=>!held.includes(r)),remove:held.filter(r=>managed.includes(r)&&!desired.has(r)),
@@ -40,7 +43,7 @@ export const clean=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^\
 // Extra profile tags and numeric handle suffixes are clues only. Keep original
 // digits for exact comparisons (a number in a player name can be significant).
 function variants(value){
- const base=String(value||'').normalize('NFKC').replace(/^[\s\p{So}]*(?:\[[^\]]{1,8}\]|\([^)]{1,8}\)|(?:nvsp|wae|bada|nova|1616)\b)[\s|:_-]*/iu,'');
+ const base=String(value||'').normalize('NFKC').replace(/^[\s\p{So}]*(?:\[[^\]]{1,8}\]|\([^)]{1,8}\)|(?:nvsp|wae2?|bada|nova|1616)\b)[\s|:_-]*/iu,'');
  return [clean(base),clean(base.replace(/[\s._#-]*\d{2,5}$/u,''))].filter(x=>x.length>=3);
 }
 function near(a,b){
@@ -100,7 +103,7 @@ export function plan(account,player,settings){
 // contributes its own roles. Never infer an officer role from a Discord tag.
 export function followsLinks(a,p){
  return !a.quit_game&&a.state==='approved'&&!a.profile_only&&(a.owner_link||a.follow_rank)&&Array.isArray(a.alts)&&p?.key===a.player_key&&!p.departed&&
-  (a.follow_links||(!p.contactOnly&&(a.nickname_only||['R4','R5'].includes(p.rank))));
+  (a.follow_links||(!p.contactOnly&&(a.nickname_only||officerPlayer(p))));
 }
 export function linkedPlan(a,p,settings){
  const wanted=new Set(),preserve=new Set(),held=a.roles||[];
@@ -108,7 +111,7 @@ export function linkedPlan(a,p,settings){
   if(member.unavailable||member.contactOnly)continue;
   const grants=defaults(member);
   for(const name of grants)wanted.add(name);
-  if(grants.length&&!/^R[1-5]$/.test(member.rank)){
+  if(grants.length&&Object.hasOwn(leadership,member.alliance)&&!/^R[1-5]$/.test(member.rank)){
    preserve.add('R4s');preserve.add(leadership[member.alliance]);
   }
  }
@@ -131,7 +134,7 @@ export function approvedPlan(a,p,settings){
  if(a.state!=='approved'||!a.player_key||p?.key!==a.player_key||(!p.contactOnly&&!defaults(p).length)||p.departed)return held('Review membership before changing access');
  if(a.protected&&!a.nickname_only)return held('Protected account');
  if(followsLinks(a,p))return linkedPlan(a,p,settings);
- if(a.nickname_only||p.contactOnly||['R4','R5'].includes(p.rank)){
+ if(a.nickname_only||p.contactOnly||officerPlayer(p)){
   if(!a.owner_link)return held('Owner approval required');
   const next=held(p.contactOnly?'Outside the current roster. Linking changes the nickname only.':'Nickname only. All roles stay protected.');
   if(settings.nicknames&&a.rename&&p.name!==(Object.hasOwn(a,'nickname')?a.nickname:a.display)){
