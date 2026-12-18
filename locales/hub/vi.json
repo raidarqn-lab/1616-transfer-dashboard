@@ -5945,7 +5945,7 @@
   "Alt removed.": "Đã gỡ tài khoản phụ.",
   "The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.": "Tài khoản chính quyết định biệt danh và ảnh. Vai trò Discord được gộp. Quyền truy cập Hub vẫn riêng biệt.",
   "Profile only. Discord roles and nickname stay unchanged.": "Chỉ hồ sơ. Vai trò và biệt danh Discord không thay đổi.",
-  "R4 and R5 access follows each owner-approved player.": "Quyền R4 và R5 theo từng người chơi được chủ sở hữu duyệt.",
+  "R4 and R5 roles sync for owner-approved players in NvSP, WaE and BaDa.": "Đồng bộ vai trò R4 và R5 cho người chơi thuộc NvSP, WaE và BaDa đã được chủ sở hữu phê duyệt.",
   "This clears the primary and all alt links.": "Thao tác này xóa mọi liên kết chính và phụ.",
   "No matching Hub login. Check Logins & passwords.": "Không có tài khoản phù hợp. Xem Đăng nhập và mật khẩu.",
   "Could not load Hub access. Try again.": "Không tải được quyền truy cập Hub. Hãy thử lại.",

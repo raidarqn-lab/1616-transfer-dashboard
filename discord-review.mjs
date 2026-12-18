@@ -1,4 +1,4 @@
-import {languages,suggestions,plan,approvedPlan} from './discord-policy.mjs?v=quit-guest-1';
+import {languages,suggestions,plan,approvedPlan} from './discord-policy.mjs?v=wae2-1';
 import {ui,div,raw,action,avatar,changes,icon} from './discord-ui.mjs';
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text||'';return el};
 function value(text){const el=make('strong',text);el.dir='auto';el.translate=false;el.className='fa-literal';return el}

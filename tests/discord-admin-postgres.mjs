@@ -72,6 +72,7 @@ await db.exec(await readFile(new URL('../supabase/migrations/20261217210924_nvsp
 await db.exec(await readFile(new URL('../supabase/migrations/20261217212657_nova_family_scan_performance.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261217214828_nova_family_bans_and_photos.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261217221151_nova_discord_profile_avatar.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../supabase/migrations/20261218000413_nova_family_wae2_membership.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
@@ -280,6 +281,42 @@ const getMary=async()=>(await hub('owner')).accounts.find(x=>x.id===id);
 await db.exec(`update transfer_private.portal_records set payload=payload||'{"name":"Mary 1","allianceRank":"R4"}' where key='w';
  update transfer_private.portal_records set payload=payload||'{"name":"Mary 2","allianceRank":"R3"}' where key='l';`);
 await tick();
+// Use a transaction and a mocked Discord member to exercise the installed
+// WaE2 policy without carrying its profile or role changes into other tests.
+assert.equal(await run("select nova_evidence_private.family_team('[WaE2]') r"),'WaE2');
+assert.equal(await run("select nova_evidence_private.family_team('[WaE]') r"),'WaE');
+assert.deepEqual(await run(`select nova_evidence_private.family_quit_change('["Member","WaE2","dig"]') r`),
+ {add:['Guest'],remove:['Member','WaE2'],nick:null});
+const wae2Role=catalog.find(r=>r.name==='WaE2');
+const originalRoles=[...member.roles];
+await db.exec('begin');
+try{
+ await db.exec(`update transfer_private.portal_records set payload=payload||'{"alliance":"WaE2","allianceRank":"R5"}' where key='w'`);
+ member.roles=[ids.Guest];
+ await tick();
+ const roster=(await hub('owner')).players.find(p=>p.key==='w');
+ assert.equal(roster.alliance,'WaE2');
+ assert.equal(roster.rank,'R5');
+ assert.equal(await run("select not exists(select from jsonb_array_elements(nova_evidence_private.family_departures()) p where p->>'key'='w') r"),true);
+ const approved=await hub('owner','approve',{id,revision:(await getMary()).revision,value:{config:2,version:'3',player:'w',rename:false}});
+ const current=approved.accounts.find(a=>a.id===id);
+ const claim={kind:'sync',id,revision:current.revision,config:2,version:'3',player:'w'};
+ for(const role of ['WaE Alliance','R4s','R4 WaE','BaDa'])
+  assert.equal((await service('claim',{...claim,change:{add:[role],remove:[],nick:null}})).ok,false);
+ wae2Role.permissions='8';await tick();assert.equal(writes.length,0);
+ wae2Role.permissions='0';await tick();
+ const stack=()=>roles.filter(n=>member.roles.includes(ids[n]));
+ assert.deepEqual(stack(),['Member','WaE2']);
+ assert.equal(writes.length,3);
+ await tick();assert.equal(writes.length,3);
+ await db.exec(`update transfer_private.portal_records set payload=payload||'{"alliance":"WaE","allianceRank":"R2"}',revision=revision+1 where key='w'`);
+ await tick();assert.deepEqual(stack(),['Member','WaE Alliance']);
+ await db.exec(`update transfer_private.portal_records set payload=payload||'{"alliance":"WaE2","allianceRank":null}',revision=revision+1 where key='w'`);
+ await tick();assert.deepEqual(stack(),['Member','WaE2']);
+}finally{
+ await db.exec('rollback');
+ wae2Role.permissions='0';member.roles=[...originalRoles];writes.length=0;
+}
 const mary1=await hub('owner','approve',{id,revision:(await getMary()).revision,value:{config:2,version:'3',player:'w',rename:true}});
 const addAlt={id,revision:mary1.accounts.find(x=>x.id===id).revision,value:{config:2,primary:'w',primaryVersion:'3',version:'1',player:'l'}};
 assert.equal((await hub('second','add_alt',addAlt)).allowed,false);
@@ -337,7 +374,7 @@ try{
  assert.equal((await profileGroup('a'))[0].key,'w');
 }finally{await db.exec('rollback')}
 const delta={kind:'linked',id,revision:linkedMary.revision,config:2,version:'3',player:'w',alts:linkedMary.alts};
-for(const name of ['Admin','Guest','R4 Sapphire','R4 BaDa','BaDa'])
+for(const name of ['Admin','Guest','R4 Sapphire','R4 BaDa','BaDa','WaE2'])
  assert.equal((await service('claim',{...delta,change:{add:[name],remove:[],nick:null}})).ok,false);
 const held=()=>roles.filter(name=>member.roles.includes(ids[name]));
 const officerRole=catalog.find(r=>r.name==='R4s');
@@ -347,6 +384,15 @@ await tick();
 assert.deepEqual(held().sort(),['Member','WaE Alliance','Nova Sapphire','R4s','R4 WaE'].sort());
 assert.equal(member.nick,'Mary 1');assert.equal(writes.length,3);
 await tick();assert.equal(writes.length,3);
+// A WaE2 alt contributes membership while the other player retains WaE leadership.
+await db.exec('begin');
+try{
+ const oldRoles=[...member.roles];
+ await db.exec(`update transfer_private.portal_records set payload=payload||'{"alliance":"WaE2","allianceRank":"R4"}',revision=revision+1 where key='l'`);
+ await tick();
+ assert.deepEqual(held().sort(),['Member','WaE Alliance','WaE2','R4s','R4 WaE'].sort());
+ member.roles=oldRoles;writes.length=3;
+}finally{await db.exec('rollback')}
 // Owner approval of Guest supersedes all linked rosters, even on a current R4.
 const quitMode=async(quit,guest,who='owner',config=2)=>hub(who,'quit_game',{id,revision:(await getMary()).revision,value:{quit,guest,config}});
 const quitStatus=()=>hub('owner','quit_status',{id});

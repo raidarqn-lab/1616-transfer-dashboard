@@ -1,5 +1,5 @@
 import {guild,welcome,snowflake} from './intake.mjs';
-import {roles,leadership,plan,manualChange,teams,approvedPlan,followsLinks,quitPlan} from '../../../discord-policy.mjs';
+import {roles,leadership,officerPlayer,plan,manualChange,teams,approvedPlan,followsLinks,quitPlan} from '../../../discord-policy.mjs';
 
 // Kick, ban, Administrator, Manage Channels/Guild/Roles/Webhooks, Moderate Members.
 const dangerous=2n|4n|8n|16n|32n|268435456n|536870912n|(1n<<40n);
@@ -42,7 +42,7 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
  if(!Number.isFinite(ceiling)||bot.roles.some(id=>BigInt(byId.get(id).permissions)&8n))throw Error('Check bot hierarchy');
  const canManageRoles=bot.roles.some(id=>(BigInt(byId.get(id).permissions)&268435456n)!==0n);
  const canBan=bot.roles.some(id=>(BigInt(byId.get(id).permissions)&4n)!==0n);
- const extra=['Nova Friends','Transfer Applicant','Tank Squad','Air Squad','Missile Squad','Prospector','Archivist','WaE2'];
+ const extra=['Nova Friends','Transfer Applicant','Tank Squad','Air Squad','Missile Squad','Prospector','Archivist'];
  const mapped=[...roles,...extra.filter(name=>Object.hasOwn(ids,name))];
  const officers=['R4s',...Object.values(leadership)];
  const reachable=r=>!unsafe(r)&&r.position<ceiling;
@@ -50,7 +50,7 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
  const safe=staffAbove&&mapped.every(name=>{
   const r=byId.get(ids[name]);
   return snowflake(ids[name])&&r?.name===name&&!r.managed&&catalog.filter(x=>x.name===name).length===1
-   &&(officers.includes(name)||reachable(r));
+   &&(name!=='WaE2'||r.permissions==='0')&&(officers.includes(name)||reachable(r));
  });
  // Treat leadership as a unit. A read-only officer role holds promotions,
  // demotions, manual exceptions and nicknames for officers, not ordinary members.
@@ -166,7 +166,7 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
    });
   }
   if(!settings.sync||!safe||budget<=0)continue;
-  const namesOnly=restricted&&!combined&&(live.nickname_only||player.contactOnly||['R4','R5'].includes(player?.rank));
+  const namesOnly=restricted&&!combined&&(live.nickname_only||player.contactOnly||officerPlayer(player));
   const allowedRoles=combined&&officerSync?[...ordinary,...officers,'Guest']:enabled;
   if(!namesOnly&&Object.keys(a.manual||{}).some(name=>!allowedRoles.includes(name)))continue;
   const change=restricted?approvedPlan(a,player,settings):plan(a,player,settings);
@@ -174,7 +174,7 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
   if(combined&&(!officerSync&&(change.add.length||change.remove.length)))continue;
   if(restricted&&!combined&&(change.add.some(name=>!ordinary.includes(name))||
     change.remove.some(name=>name!=='Guest'&&!ordinary.includes(name))))continue;
-  if(!restricted&&!leadersReady&&['R4','R5'].includes(player?.rank))continue;
+  if(!restricted&&!leadersReady&&officerPlayer(player))continue;
   if([...change.add,...change.remove].some(name=>!allowedRoles.includes(name)))continue;
   if(!change.add.length&&!change.remove.length&&!change.nick)continue;
   await run(combined?'linked':'sync',change,()=>applyChange(change));
@@ -224,7 +224,7 @@ export async function cleanup(deps,job,allowManual){
    const {roleId,name,permissions,grant,confirmed}=job.change;
    const role=byId.get(roleId);
    const link=snapshot.players.find(p=>p.key===a.player_key);
-   const followsRoster=!a.quit_game&&a.state==='approved'&&!live.protected&&link&&!link.contactOnly&&!link.departed&&!['R4','R5'].includes(link.rank);
+   const followsRoster=!a.quit_game&&a.state==='approved'&&!live.protected&&link&&!link.contactOnly&&!link.departed&&!officerPlayer(link);
    if(!canManageRoles||!live.reachable||!a.reachable||!role||!snowflake(roleId)||roleId===guild||
     role.managed||role.position>=ceiling||role.name!==name||role.permissions!==permissions||(a.quit_guest&&roles.includes(name))||
     (unsafe(role)&&confirmed!==true)||(followsRoster&&enabled.includes(name))||
@@ -240,7 +240,7 @@ export async function cleanup(deps,job,allowManual){
   }
   if(!safe||live.protected||a.protected||job.command==='apply'&&a.follow_links)return finish('stale');
   const player=snapshot.players.find(p=>p.key===a.player_key);
-  if((player?.version??null)!==job.version||(!leadersReady&&['R4','R5'].includes(player?.rank)))return finish('stale');
+  if((player?.version??null)!==job.version||(!leadersReady&&officerPlayer(player)))return finish('stale');
   const change=manualChange(job.command,a,player,snapshot.settings);
   if(!change||!job.change||change.nick!==job.change.nick||['add','remove'].some(k=>
     JSON.stringify(change[k])!==JSON.stringify(job.change[k])||change[k].some(name=>!enabled.includes(name))))return finish('stale');

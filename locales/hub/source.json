@@ -19304,7 +19304,7 @@
   "Profile only. Discord roles and nickname stay unchanged.": [
     "discord-admin.mjs"
   ],
-  "R4 and R5 access follows each owner-approved player.": [
+  "R4 and R5 roles sync for owner-approved players in NvSP, WaE and BaDa.": [
     "discord-admin.mjs"
   ],
   "This clears the primary and all alt links.": [

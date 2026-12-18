@@ -5945,7 +5945,7 @@
   "Alt removed.": "Cuenta secundaria desvinculada.",
   "The primary sets the nickname and photo. Discord roles combine across players. Hub access stays separate.": "La cuenta principal define el apodo y la foto. Los roles de Discord se combinan y el acceso al Hub es individual.",
   "Profile only. Discord roles and nickname stay unchanged.": "Solo perfil. Los roles y el apodo de Discord no cambian.",
-  "R4 and R5 access follows each owner-approved player.": "El acceso R4 y R5 depende de cada jugador aprobado por el propietario.",
+  "R4 and R5 roles sync for owner-approved players in NvSP, WaE and BaDa.": "Los roles R4 y R5 se sincronizan para los jugadores de NvSP, WaE y BaDa aprobados por el propietario.",
   "This clears the primary and all alt links.": "Se eliminarán todos los vínculos, incluido el principal.",
   "No matching Hub login. Check Logins & passwords.": "No se encontró la cuenta. Revisa Accesos y contraseñas.",
   "Could not load Hub access. Try again.": "No se pudo cargar el acceso al Hub. Inténtalo de nuevo.",

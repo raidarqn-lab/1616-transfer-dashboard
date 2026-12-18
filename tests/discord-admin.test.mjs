@@ -267,7 +267,7 @@ test('privileged or unreachable R4s holds the full officer stack while ordinary 
   assert.equal(last.members.length,1);
   assert.equal(last.catalog.find(r=>r.name==='Bots').botCount,1);
   assert.equal(last.catalog.find(r=>r.name==='Bots').accessBot,true);
-  assert.deepEqual(last.catalog.filter(r=>r.managed).map(r=>r.name),['Member','Nova Sapphire','WaE Alliance','BaDa','Guest']);
+  assert.deepEqual(last.catalog.filter(r=>r.managed).map(r=>r.name),['Member','Nova Sapphire','WaE Alliance','BaDa','WaE2','Guest']);
   assert.deepEqual(writes.map(([method])=>method),['PATCH','PUT','PUT']);
   p.rank='R5';await run();assert.equal(writes.length,0);
   p.rank='R2';account.manual={'R4s':'grant'};await run();assert.equal(writes.length,0);
@@ -279,4 +279,24 @@ test('privileged or unreachable R4s holds the full officer stack while ordinary 
  await run();assert.equal(writes.length,0);assert(!last.catalog.some(r=>r.managed));
  catalog.pop();r4.name='Renamed';await run();
  assert.equal(writes.length,0);assert(!last.catalog.some(r=>r.managed));
+});
+
+test('WaE2 grants membership at any rank and contributes independently of other linked players',()=>{
+ const second={...player,alliance:'WaE2'};
+ const approved={...person,alts:[],owner_link:true,rename:false};
+ for(const rank of [null,'R1','R3','R4','R5']){
+  const p={...second,rank};
+  assert.deepEqual(defaults(p),['Member','WaE2']);
+  assert.deepEqual(approvedPlan(approved,p,settings),{add:['Member','WaE2'],remove:['Guest'],nick:null,note:null});
+ }
+ assert.deepEqual(defaults({...second,server:'1620'}),[]);
+ assert.deepEqual(approvedPlan({...approved,manual:{WaE2:'deny'}},second,settings).add,['Member']);
+ assert.deepEqual(approvedPlan({...approved,protected:true},second,settings).add,[]);
+ assert.deepEqual(approvedPlan({...approved,state:'pending'},second,settings).add,[]);
+ const active={...approved,roles:['Member','WaE2','dig']};
+ assert.deepEqual(approvedPlan(active,{...player,rank:'R2'},settings).remove,['WaE2']);
+ assert.deepEqual(approvedPlan({...active,quit_game:true,quit_guest:true},second,settings).remove,['Member','WaE2']);
+ const two={...approved,follow_links:true,alts:[{...second,key:'alt'}]};
+ assert.deepEqual(approvedPlan(two,player,settings).add,['Member','Nova Sapphire','R4s','R4 Sapphire','WaE2']);
+ assert.deepEqual(approvedPlan(two,second,settings).add,['Member','WaE2']);
 });
