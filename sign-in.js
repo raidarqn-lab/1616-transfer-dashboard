@@ -1,4 +1,4 @@
-import { copy } from './sign-in-copy.mjs?v=remember-1';
+import { copy } from './sign-in-copy.mjs?v=training-1';
 import { HUB_LANGUAGE_KEY, HUB_LANGUAGES, preferredLanguage } from './hub-i18n-core.mjs?v=3';
 import { loginManual, logoutManual, getManualSession, restoreManualSession, manualUser } from './manual-session.js?v=remember-1';
 import { firebaseConfig } from './firebase-config.js';

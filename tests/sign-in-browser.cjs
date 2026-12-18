@@ -82,6 +82,7 @@ const firebase = `
       await page.waitForSelector('#entry');
     };
     await visit();
+    assert.equal(await page.locator('.training-link').getAttribute('href'),'./member-reply-training.html');
     assert(!await page.isChecked('#remember'));
     await page.screenshot({path:'/private/tmp/remember-sign-in-phone.png',fullPage:true,animations:'disabled'});
     await page.setViewportSize({width:1340,height:880});
