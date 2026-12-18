@@ -1,0 +1,93 @@
+body.hub-page:not(.can-reply) .member-reply-open{display:none!important}
+body.hub-page .lineup-bar{flex-wrap:wrap}
+body.hub-page .lineup-bar strong{margin-inline-end:auto}
+body.hub-page #directory-profile .player-body>h2:has(.member-reply-open){
+ display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+@font-face{font-family:ReplyDisplay;src:url("./assets/sign-in/Anton-Regular.woff2") format("woff2");font-display:swap}
+body.hub-page dialog.member-reply{
+ width:min(970px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;overscroll-behavior:contain;margin:auto;
+ background:var(--portal-surface);color:var(--portal-text);border:1px solid var(--portal-control-border);
+ box-shadow:0 24px 90px var(--portal-art-shadow);border-radius:18px;padding:0;text-align:start;font:500 15px/1.42 var(--hub-font,system-ui)
+}
+.member-reply::backdrop{background:var(--portal-backdrop);backdrop-filter:blur(5px)}
+.member-reply .mr-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.member-reply .mr-body{padding:12px 20px 18px;overflow-wrap:anywhere}
+.member-reply .mr-body>.mr-row bdi{display:flex;align-items:center;gap:10px;font-weight:750;font-size:1.32rem}
+.member-reply .mr-body>.mr-row bdi:before{content:"";width:12px;height:16px;background:var(--portal-desk-gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%)}
+.mr-scene{
+ --scene-tint:var(--portal-art-general);--scene-art:url("./event-art/canyon-storm-small.webp");
+ isolation:isolate;position:relative;display:grid;align-content:center;overflow:hidden;
+ min-height:138px;padding:20px 42% 22px 3%;background:linear-gradient(105deg,var(--portal-night) 16%,var(--scene-tint) 70%,var(--portal-night));
+ border-bottom:3px solid var(--portal-desk-gold);color:var(--portal-stars)
+}
+[data-topic="desert"]>.mr-scene{--scene-tint:var(--portal-art-events);--scene-art:url("./event-art/desert-storm-small.webp")}
+[data-topic="trains"]>.mr-scene{--scene-tint:var(--portal-art-trains);--scene-art:url("./notice-art/train.webp")}
+[data-topic="vs"]>.mr-scene{--scene-tint:var(--portal-art-rewards);--scene-art:url("./event-art/alliance-duel-vs.svg")}
+.mr-scene:before,.mr-scene:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.mr-scene:before{background:linear-gradient(90deg,var(--portal-night) 3%,var(--portal-night) 29%,color-mix(in srgb,var(--portal-night) 70%,transparent) 51%,transparent 68%),url("./event-art/reply-horizon.svg") right center / auto 124% no-repeat}
+.mr-scene:after{inset:1% 6% -4% 55%;background:var(--scene-art) center bottom/contain no-repeat;filter:drop-shadow(0 4px 4px var(--portal-art-shadow))}
+[data-topic="vs"]>.mr-scene:after{inset-block:5%}
+[data-topic="trains"]>.mr-scene:after{inset-block:4% -3%}
+body.hub-page .mr-scene h2#mr-heading{color:var(--portal-sun);font:800 .82rem/1.25 var(--hub-font,system-ui);margin:0 0 7px;text-transform:uppercase!important;letter-spacing:.15em!important}
+.mr-scene h2:before{content:"";display:inline-block;width:24px;height:11px;margin-inline-end:10px;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px);transform:skew(-24deg)}
+.mr-event{font:400 clamp(2rem,5vw,3.45rem)/1.15 ReplyDisplay,Impact,sans-serif;letter-spacing:.018em;text-transform:uppercase;text-shadow:0 4px var(--portal-night);transform:skew(-5deg);overflow-wrap:anywhere}
+body.hub-page .member-reply button{white-space:normal;min-height:36px;cursor:pointer;border-radius:8px;padding:6px 13px;font-weight:650}
+body.hub-page .mr-scene button{position:absolute;inset:12px 12px auto auto;background:var(--portal-night);color:var(--portal-stars);border:1px solid var(--portal-sun)}
+[dir=rtl] .mr-scene{padding-inline:3% 42%}
+[dir=rtl] .mr-scene:before,[dir=rtl] .mr-scene:after{transform:scaleX(-1)}
+[dir=rtl] .mr-scene:after{inset-inline:55% 6%}
+[dir=rtl] .mr-scene button{right:auto;left:12px}
+.member-reply .mr-fields,.member-reply .mr-preview,.member-reply .mr-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.member-reply .mr-players{max-height:52dvh;overflow:auto;margin-top:12px;padding:3px;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+.member-reply .mr-players button{overflow-wrap:anywhere;text-align:start;border-inline-start:4px solid var(--portal-desk-gold)}
+body.hub-page .member-reply label{display:grid;gap:4px;min-width:0;margin-top:7px;font-size:.86rem;font-weight:650;color:var(--portal-muted)}
+body.hub-page .member-reply :is(select,input){min-width:0;width:100%;min-height:40px;font-size:16px;text-overflow:ellipsis}
+.mr-evidence{display:flex;flex-wrap:wrap;gap:2px;margin:12px 0 8px;overflow:hidden;border-radius:10px;background:var(--portal-border)}
+.mr-stat,.mr-history{display:grid;align-content:center;gap:3px;flex:1 1 auto;min-width:0;padding:12px 16px;background:var(--portal-selected)}
+.mr-stat{background:linear-gradient(120deg,var(--portal-night),var(--portal-art-general));text-align:center;justify-items:center}
+.mr-stat strong{font:400 1.8rem/1.13 ReplyDisplay,Impact,sans-serif;color:var(--portal-sun);letter-spacing:.025em}
+body.hub-page .mr-stat small{color:var(--portal-stars);font-size:.83rem;font-weight:650;line-height:1.2}
+.mr-entry{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap;font-size:.85rem;color:var(--portal-text)}
+.mr-entry time{font-weight:700;direction:ltr;margin-inline-end:auto;font-variant-numeric:tabular-nums}
+.mr-entry bdi{font-size:1rem;font-weight:800;margin-inline-end:6px}
+.mr-entry .mr-team{display:inline-grid;place-items:center;border-radius:5px;min-width:25px;padding:1px 5px;margin:0;background:var(--portal-primary);color:var(--portal-on-primary)}
+.mr-entry+.mr-entry{border-top:1px solid var(--portal-border);padding-top:4px}
+.member-reply .mr-preview{margin:10px 0 12px}
+.member-reply .mr-preview article{min-width:0;border:1px solid var(--portal-border);border-top:3px solid var(--portal-accent);border-radius:11px;padding:12px 15px;background:var(--portal-input)}
+.member-reply .mr-preview article:first-child{border-top-color:var(--portal-desk-gold)}
+.member-reply .mr-preview strong,.member-reply a{color:var(--portal-accent);font-weight:750}
+.member-reply .mr-preview strong{font-size:1.12rem}
+.member-reply small{color:var(--portal-muted);font-size:.83rem}
+body.hub-page .member-reply .mr-preview button{background:var(--portal-primary);color:var(--portal-on-primary);border:1px solid var(--portal-primary);margin-inline-start:auto}
+body.hub-page .member-reply .mr-save{background:var(--portal-sun);color:var(--portal-night);border:1px solid var(--portal-desk-gold);box-shadow:0 2px var(--portal-desk-gold)}
+body.hub-page .member-reply .mr-preview p{white-space:pre-line;font:inherit;line-height:1.45;margin:10px 0 0;user-select:text;color:var(--portal-text)}
+@media(prefers-reduced-motion:no-preference){
+ .member-reply[open] .mr-scene:after,.mr-evidence{animation:mr-arrive .23s ease-out}
+ .member-reply button{transition:transform .15s}
+ .member-reply button:hover{transform:translateY(-1px)}
+ .member-reply button:active{transform:translateY(1px)}
+ @keyframes mr-arrive{from{translate:0 6px}}
+}
+@media(max-width:700px){
+ .member-reply .mr-body{padding:12px}
+ .mr-scene{min-height:114px;padding-block:17px}
+ .mr-scene:before{background-size:100% 100%,auto 95%;background-position:center,63% bottom}
+ .mr-scene:after{inset-inline:57% 3%;inset-block-start:19%}
+ body.hub-page .mr-scene button{top:5px;inset-inline-end:6px;min-height:31px;padding:4px 10px;font-size:.8rem}
+ body.hub-page .mr-scene h2#mr-heading{font-size:.7rem;letter-spacing:.1em}
+ .mr-scene h2:before{width:16px;margin-inline-end:6px}
+ .member-reply .mr-fields{grid-template-columns:1fr 1fr;gap:8px}
+ .member-reply .mr-preview article{padding:10px}
+ .member-reply .mr-preview .mr-row{gap:6px}
+ .mr-stat{padding:10px 5px;flex:1 1 25%}
+ .mr-evidence:has(.mr-stat:nth-child(4)) .mr-stat{flex-basis:42%}
+ .mr-stat small{overflow-wrap:anywhere}
+ .mr-stat strong{max-width:100%}
+ .mr-scene{padding-inline-end:44%}
+ .mr-stat strong{font-size:1.42rem}
+ .mr-history{flex-basis:100%;padding:9px}
+ .mr-entry{gap:3px 5px;font-size:.79rem}
+ .mr-entry bdi{font-size:.9rem;margin:0}
+ .mr-entry time{flex-basis:100%}
+}

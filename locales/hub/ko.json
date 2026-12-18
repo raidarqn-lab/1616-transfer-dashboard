@@ -6110,5 +6110,15 @@
   "Awaiting first scan": "첫 스캔 대기 중",
   "Last scan ⟦0⟧": "마지막 스캔 ⟦0⟧",
   "Loading Nova Family…": "Nova Family 불러오는 중…",
-  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "발굴 알림용 Discord를 연결하려면 멤버가 여권의 플레이어 정보에서 발굴 알림을 켜야 합니다. 사용자명만으로는 권한이 부여되지 않습니다."
+  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "발굴 알림용 Discord를 연결하려면 멤버가 여권의 플레이어 정보에서 발굴 알림을 켜야 합니다. 사용자명만으로는 권한이 부여되지 않습니다.",
+  "Member reply": "멤버에게 답장",
+  "Topic": "주제",
+  "No-show suspension": "무단 불참으로 인한 참가 제한",
+  "No space": "자리 부족",
+  "Selection rules": "선발 규칙",
+  "VS rotation delay": "VS 순번 연기",
+  "Language unconfirmed. Check before copying.": "언어가 확인되지 않았습니다. 복사 전에 확인하세요.",
+  "Confirm the reason before sharing. Nothing is sent automatically.": "공유하기 전에 사유를 확인하세요. 자동으로 전송되지 않습니다.",
+  "Copy the selected text manually.": "선택한 텍스트를 직접 복사하세요.",
+  "Could not create the image.": "이미지를 만들 수 없습니다."
 }

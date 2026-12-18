@@ -6110,5 +6110,15 @@
   "Awaiting first scan": "بانتظار أول فحص",
   "Last scan ⟦0⟧": "آخر فحص ⟦0⟧",
   "Loading Nova Family…": "جارٍ تحميل Nova Family…",
-  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "لربط Discord بتنبيهات الحفر، يجب على العضو تفعيلها في جواز السفر ضمن تفاصيل اللاعب. اسم المستخدم وحده لا يمنح صلاحية الوصول."
+  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "لربط Discord بتنبيهات الحفر، يجب على العضو تفعيلها في جواز السفر ضمن تفاصيل اللاعب. اسم المستخدم وحده لا يمنح صلاحية الوصول.",
+  "Member reply": "رد للعضو",
+  "Topic": "الموضوع",
+  "No-show suspension": "إيقاف بسبب الغياب",
+  "No space": "لا توجد أماكن",
+  "Selection rules": "قواعد الاختيار",
+  "VS rotation delay": "تأجيل الدور بسبب VS",
+  "Language unconfirmed. Check before copying.": "اللغة غير مؤكدة. تحقق قبل النسخ.",
+  "Confirm the reason before sharing. Nothing is sent automatically.": "تأكد من السبب قبل المشاركة. لا يتم إرسال شيء تلقائيًا.",
+  "Copy the selected text manually.": "انسخ النص المحدد يدويًا.",
+  "Could not create the image.": "تعذّر إنشاء الصورة."
 }

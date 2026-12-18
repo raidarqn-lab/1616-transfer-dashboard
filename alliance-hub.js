@@ -42,7 +42,7 @@ function registerFeature(view,exportName,source){
  }));
 }
 registerFeature('shop','setupShopCalendar','./shop-calendar.js?v=planner-2');
-registerFeature('pvp','setupPvpEvents','./passport-publish.mjs?v=1');
+registerFeature('pvp','setupPvpEvents','./passport-publish.mjs?v=replies-1');
 registerFeature('hive','setupHive','./hive-planner.mjs?v=1');
 registerFeature('season','setupSeasonEvents','./season-events.js?v=season-badges-1');
 registerFeature('guidelines','setupAllianceGuidelines','./alliance-guidelines.js?v=editor-2');
@@ -474,10 +474,11 @@ async function enableSearch(open=false){
    window.dispatchEvent(new Event('nova-navigation-updated'));
   }
  }).catch(()=>{});
- // Only check visibility here. The ledger is loaded on demand and independently authorized.
+ // The ledger checks access again when opened.
  const checkAvr=()=>hubCall({action:'player-search',operation:'avr-history',leadership:true,accessOnly:true})
   .then(data=>{
    for(const link of privateLinks)link.hidden=data?.allowed!==true;
+   document.body.classList.toggle('can-reply',data?.allowed===true);
    if(data?.allowed===true)window.dispatchEvent(new Event('nova-navigation-updated'));
   }).catch(()=>{});
  // show() selects the section and sets its own loading state synchronously.

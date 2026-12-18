@@ -6110,5 +6110,15 @@
   "Awaiting first scan": "Esperando el primer análisis",
   "Last scan ⟦0⟧": "Último análisis ⟦0⟧",
   "Loading Nova Family…": "Cargando Nova Family…",
-  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "Para vincular Discord a los avisos de excavación, el miembro debe activarlos en Pasaporte → Datos del jugador. El nombre de usuario por sí solo no da acceso."
+  "To link Discord for dig alerts, the member must turn on Dig alerts in Passport under Player Details. A username alone cannot grant access.": "Para vincular Discord a los avisos de excavación, el miembro debe activarlos en Pasaporte → Datos del jugador. El nombre de usuario por sí solo no da acceso.",
+  "Member reply": "Responder al miembro",
+  "Topic": "Tema",
+  "No-show suspension": "Suspensión por ausencia",
+  "No space": "Sin espacio",
+  "Selection rules": "Reglas de selección",
+  "VS rotation delay": "Retraso de turno por VS",
+  "Language unconfirmed. Check before copying.": "Idioma sin confirmar. Compruébalo antes de copiar.",
+  "Confirm the reason before sharing. Nothing is sent automatically.": "Confirma el motivo antes de compartir. No se envía nada automáticamente.",
+  "Copy the selected text manually.": "Copia el texto seleccionado manualmente.",
+  "Could not create the image.": "No se pudo crear la imagen."
 }
