@@ -18,6 +18,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const protections=new Map(),changes=[];let rejectSave=false;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
+  await page.addInitScript(()=>localStorage.setItem('nova-roster-view-v1:fixture:vs',JSON.stringify({
+   hidden:['Mon','Thu'],filter:{mode:'all',children:[{field:'name',op:'eq',value:'Nonexistent'}]}
+  })));
   await page.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url());
    if(url.hostname==='hub.test'){
@@ -46,7 +49,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(body.profileOperation==='week-get')return json({mode:body.week===week?mode:body.week==='2026-11-30'?'unset':'win',note:'Leadership note '+ 'LongWord'.repeat(18)});
    if(body.kind==='vs-opponents'){
     await opponent.promise;
-    return json({opponent:{tag:'Rival',server:1617},members:[]});
+    return json({opponent:{tag:'Rival',server:1617},scoresIncluded:true,retrievedAt:'2026-12-17',members:[
+     {uid:'880',name:'Maple',daily:{vs:{days:{[week]:21000000,'2026-12-17':10450000}}}}
+    ]});
    }
    if(body.kind==='vs-train-protection'&&body.report==='player-notes'){
     assert.equal(body.action,'hub-content-list');
@@ -115,6 +120,23 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const players=await page.locator('.vs-performance-grid .roster-identity-name').allTextContents();
   assert.deepEqual(players.sort(),['Scorer','Starter']);
   assert.match(await page.locator('.vs-roster-tabs').innerText(),/NvSP · 2/);
+  const snapshot=page.locator('.vs-roster-stats'),picker=snapshot.locator('select');
+  const values=()=>snapshot.locator('strong').allTextContents();
+  const tabs=page.locator('.vs-roster-tabs button');
+  assert.equal(await page.locator('#directory-results .personal-view-tools').count(),0);
+  assert.equal(await page.locator('.vs-performance-grid thead th:visible').count(),9);
+  assert.equal(await picker.inputValue(),'2026-12-17');
+  assert.equal(await picker.locator('option').count(),4);
+  assert.deepEqual(await values(),['0','0','1','0','1']);
+  await tabs.nth(1).click();
+  assert.deepEqual(await values(),['10.45M','1','0','0']);
+  await tabs.nth(2).click();
+  assert.equal(await snapshot.isVisible(),false);
+  await tabs.first().click();
+  await picker.selectOption(week);
+  assert.deepEqual(await values(),['15M','1','0','0','1']);
+  await page.mouse.move(0,0);
+  if(process.env.ROSTER_PREVIEW)await page.screenshot({path:process.env.ROSTER_PREVIEW+'-desktop.png'});
   const legend=page.locator('.vs-legend');
   assert.equal(await legend.isVisible(),false);
   await page.locator('.vs-rescue>button').click();
@@ -158,6 +180,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   for(const width of [1366,768,481,480,390,320]){
    await page.setViewportSize({width,height:920});
    await checkLayout();
+   if(process.env.ROSTER_PREVIEW)await page.screenshot({path:process.env.ROSTER_PREVIEW+'-'+width+'.png'});
+   assert(await snapshot.evaluate(e=>{
+    const rect=e.getBoundingClientRect();
+    return e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll('strong,select')].every(node=>{
+     const box=node.getBoundingClientRect();
+     return box.width>0&&box.top>=rect.top-1&&box.bottom<=rect.bottom+1&&box.left>=rect.left-1&&box.right<=rect.right+1;
+    });
+   }),'roster summary fits at '+width);
    assert(await plus.evaluateAll(buttons=>buttons.every(button=>{
     const r=button.getBoundingClientRect(),cell=button.parentElement.getBoundingClientRect();
     const score=button.parentElement.querySelector('.vs-score-cell-button').getBoundingClientRect();

@@ -1,3 +1,5 @@
+import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
+import {vsScoreStatus} from './vs-performance.mjs?v=service-1';
 import {markMovementCell} from './vs-membership.mjs?v=3';
 import {inScoreService} from './score-service.mjs?v=1';
 import {rosterIdentity} from './roster-photo.mjs?v=2';
@@ -43,17 +45,82 @@ function resultIcon(state){
  const paths={win:'M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 1v7m-4 0h8',loss:'m12 3 8 4v5c0 4-4 7-8 9-4-2-8-5-8-9V7l8-4Zm-3 6 6 6m0-6-6 6',leading:'m6 15 6-6 6 6m-6-6v11M5 4h14',trailing:'m6 9 6 6 6-6m-6 6V4M5 20h14',awaiting:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 2'};
  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[state]);svg.append(path);return svg;
 }
+
+// Count each player once. A zero is a result, not a gap. A protected
+// score still counts toward the daily minimum, just like in the score grid.
+export function rosterDayStats(players,day){
+ let total=0,met=0,below=0,missing=0,excused=0;
+ for(const player of players){
+  const points=player.daily?.vs?.days?.[day];
+  const status=vsScoreStatus(points);
+  if(!inScoreService(player,day,{score:points})){excused++;continue;}
+  if(status==='missing'){missing++;continue;}
+  total+=Number(points);
+  if(status==='good')met++;else below++;
+ }
+ const recorded=met+below;
+ return {day,met,below,missing,excused,recorded,average:recorded?total/recorded:null};
+}
+
+function rosterStats(week){
+ const root=el('div'),picker=el('select'),strip=el('div'),metrics=el('div');
+ root.className='vs-roster-stats';strip.className='vs-stats-strip';metrics.className='vs-stat-values';
+ picker.setAttribute('aria-label','Game date');
+ metrics.setAttribute('role','status');metrics.setAttribute('aria-atomic','true');
+ strip.append(picker,metrics);root.append(strip);
+ const dates=weekDays(week);
+ let days=[],chosen='';
+ function paint(){
+  const row=days.find(d=>d.day===picker.value);
+  if(!row)return;
+  metrics.replaceChildren();
+  function add(label,value,tone){
+   const stat=el('div'),number=el('strong',value);
+   stat.dataset.tone=tone;
+   stat.append(el('span',label),number);metrics.append(stat);
+   return number;
+  }
+  const avg=row.average;
+  const compact=avg===null?'—':avg>=1e6?(avg/1e6).toLocaleString('en-US',{maximumFractionDigits:2})+'M':format(Math.round(avg));
+  const number=add('Average per player',compact,'average');
+  if(avg!==null)number.title=format(Math.round(avg))+' · '+row.recorded+' players';
+  add('Target met',row.met,'met');
+  add('Below target',row.below,'below');
+  add('Not recorded',row.missing,'missing');
+  if(row.excused)add('Excused',row.excused,'excused');
+ }
+ picker.onchange=()=>{chosen=picker.value;paint();};
+ function update(players){
+  const today=serverDay();
+  days=players?.length?dates.filter(day=>day<=today).map(day=>rosterDayStats(players,day)):[];
+  root.hidden=!days.length;
+  if(root.hidden)return;
+  const latest=days.findLast(d=>d.recorded)||days.at(-1);
+  picker.replaceChildren();
+  days.forEach(({day},i)=>{
+   const option=el('option',['Mon','Tue','Wed','Thu','Fri','Sat'][i]+' · '+day.slice(5));
+   option.value=day;picker.append(option);
+  });
+  picker.value=days.some(d=>d.day===chosen)?chosen:latest.day;
+  paint();
+ }
+ return {root,update};
+}
+
+
 export function mountVsComparison(root,{ownPlayers,ownPanel,week,query='',activeView='nvsp',onSelect,onStatus,onRosterPaint,onOpenPlayer,onOpenScore,onEditTotal,call}){
  const shell=el('section');shell.className='vs-matchup';shell.setAttribute('aria-label','Weekly alliance comparison');
  const tabs=el('div');tabs.className='vs-roster-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Alliance roster view');
  const opponentPanel=el('div'),comparePanel=el('div');const panels={nvsp:ownPanel,opponent:opponentPanel,compare:comparePanel},buttons={};let data=null,opponents=[],selected=activeView,finals=[],finalsReady=!call,finalsError='';
  const id='vs-view-'+week+'-'+Math.random().toString(36).slice(2,8);
  for(const [view,label]of [['nvsp','NvSP'],['opponent','Opponent'],['compare','Compare']]){const b=el('button',label);b.type='button';b.id=id+'-'+view+'-tab';b.setAttribute('role','tab');b.setAttribute('aria-controls',id+'-'+view);panels[view].id=id+'-'+view;panels[view].setAttribute('role','tabpanel');panels[view].setAttribute('aria-labelledby',b.id);b.onclick=()=>select(view);b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const keys=Object.keys(buttons),at=keys.indexOf(view),next=e.key==='Home'?0:e.key==='End'?2:(at+(e.key==='ArrowRight'?1:2))%3;select(keys[next]);buttons[keys[next]].focus();};tabs.append(b);buttons[view]=b;}
- shell.append(tabs,ownPanel,opponentPanel,comparePanel);root.append(shell);
+ const stats=rosterStats(week);
+ shell.append(tabs,stats.root,ownPanel,opponentPanel,comparePanel);root.append(shell);
  // Keep inactive rosters out of the DOM until the tab is actually used.
  let opponentDirty=true,comparisonDirty=true,loadingFinals=false;
  function select(view){
   selected=view;
+  stats.update(view==='nvsp'?ownPlayers:view==='opponent'?opponents:null);
   if(view==='opponent'&&opponentDirty){paintOpponent();opponentDirty=false;}
   if(view==='compare'&&comparisonDirty){
    comparisonDirty=false;

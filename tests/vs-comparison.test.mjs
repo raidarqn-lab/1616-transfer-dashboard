@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {weekDays,playerWeekTotal,allianceWeekSummary,matchesScoreSearch,opponentScorePlayers,dailyResult} from '../vs-comparison.mjs';
+import {rosterDayStats,weekDays,playerWeekTotal,allianceWeekSummary,matchesScoreSearch,opponentScorePlayers,dailyResult} from '../vs-comparison.mjs';
 const week='2026-12-07',player=(days={},weeklyTotal=null)=>({daily:{vs:{days,weeklyTotal}}});
 test('missing scores stay unknown; confirmed zero remains a score',()=>{assert.equal(playerWeekTotal(player(),week).total,null);assert.equal(playerWeekTotal(player({'2026-12-07':0}),week).total,0);assert.equal(allianceWeekSummary([player(),player()],week).total,null);assert.equal(allianceWeekSummary([player({'2026-12-07':0}),player()],week).recorded,1);});
 test('weekly screenshots replace daily sums and incomplete sums remain partial',()=>{const p=player({'2026-12-07':8,'2026-12-08':12},100);assert.deepEqual(playerWeekTotal(p,week),{total:100,complete:true});assert.deepEqual(playerWeekTotal(player(p.daily.vs.days),week),{total:20,complete:false});const all=allianceWeekSummary([p,player({'2026-12-07':5})],week);assert.equal(all.total,105);assert.equal(all.complete,1);assert.equal(all.days[0].total,13);assert.equal(all.days[0].recorded,2);assert.equal(all.days[2].total,null);});
@@ -57,4 +57,13 @@ test('NvSP Hold podium rewards target compliance over maximum scores, opponents 
  assert.equal(weeklyPodium(all,week,{mode:'hold',today:'2026-12-13'}).size,0);
  const friday=Object.fromEntries(weekDays(week).slice(0,5).map((d,i)=>[d,i===4?20000000:7200000]));
  const p={daily:{vs:{days:friday}}};assert.equal(weeklyPodium([p],week,{mode:'hold',today:'2026-12-18'}).get(p),1);
+});
+
+test('roster stats use the daily minimum and ignore gaps, service exceptions and weekly totals',()=>{
+ const rows=[0,7199999,'7200000',18000000,null,undefined,'',-1].map(n=>player({[week]:n},50000000));
+ rows.push({...player({[week]:8000000}),scoreService:[{start:'2026-12-08'}]});
+ assert.deepEqual(rosterDayStats(rows,week),{day:week,recorded:4,met:2,below:2,missing:4,excused:1,average:8099999.75});
+ const missing=rosterDayStats(rows,'2026-12-08');
+ assert.equal(missing.average,null);
+ assert.equal(missing.missing,9);
 });

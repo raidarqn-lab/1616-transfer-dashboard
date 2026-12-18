@@ -3,7 +3,7 @@ import {vsPopover} from './vs-popover.mjs?v=compact-1';
 import {loadSectionStyles} from './hub-feature-loader.mjs?v=6';
 import {directoryRank} from './directory-rank.mjs?v=1';
 import {profileFlagBadge} from './profile-flag-badge.mjs?v=2';
-import {drawViewTools,drawRecords,applyRosterVisibility,hardSaveCell,hardSaveMarker,exitCell,bindDirectorySearch} from './all-players.mjs?v=speed-1';
+import {drawViewTools,drawRecords,applyRosterVisibility,hardSaveMarker,bindDirectorySearch} from './all-players.mjs?v=speed-1';
 import {inScoreService} from './score-service.mjs?v=1';
 import {coverage,checkScoreOrder} from './score-coverage.mjs?v=scan-1';
 import {preparePenaltyTab} from './player-penalties.mjs?v=3';
@@ -23,7 +23,7 @@ import {VS_DAILY_MINIMUM} from './vs-performance.mjs?v=service-1';
 import {visibleReviewRows,reviewOverview,acceptReviewedReading} from './score-review-core.mjs?v=auto-scores-1';
 import {createScoreEvidenceDeck} from './score-review-evidence.mjs?v=continuous-2';
 import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore,assessRosterMatch} from './vs-auto-match.mjs?v=auto-scores-1';
-import {mountVsComparison,matchesScoreSearch,weeklyPodium} from './vs-comparison.mjs?v=hold-podium-1';
+import {mountVsComparison,matchesScoreSearch,weeklyPodium} from './vs-comparison.mjs?v=roster-stats-1';
 import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=roster-photos-2';
 import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeeklyPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=week-start-1';
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-daily-1';
@@ -664,27 +664,36 @@ function drawDuelStrategy(results,week,header){
  header.strategy.then(value=>{if(!box.isConnected)return;strategy=value;render();header.strategyReady=true;}).catch(()=>{box.replaceChildren(el('p','Weekly strategy could not be loaded. Refresh the roster to retry.'));});
  return box;
 }
-const rosterExtras=[['Alliance','alliance'],['Server','server'],['Hero power','power'],['Kills','kills'],['Profession level','profession']];
 const viewStorageKey=metric=>playerViewKey(user,metric);
-function rosterPreferences(){const fallback={hidden:[...rosterExtras.map(x=>x[0]),'Hard save','Anticipated leaving 1616'],filter:{mode:'all',children:[]}};try{const value=JSON.parse(localStorage.getItem(viewStorageKey(rosterMetric))||'null');return value&&Array.isArray(value.hidden)&&value.filter?.children?value:fallback;}catch{return fallback;}}
+function rosterPreferences(){const fallback={hidden:[],filter:{mode:'all',children:[]}};try{const value=JSON.parse(localStorage.getItem(viewStorageKey(rosterMetric))||'null');return value&&Array.isArray(value.hidden)&&value.filter?.children?value:fallback;}catch{return fallback;}}
 function saveRosterPreferences(prefs){try{localStorage.setItem(viewStorageKey(rosterMetric),JSON.stringify(prefs));}catch{}}
-function rosterFilterFields(){const common=[['name','Player name','text'],['allianceRank','Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['hardSave','Hard save','boolean'],['anticipatedExit','Anticipated leaving 1616','boolean'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number'],['weekly','Weekly total','number']];if(rosterMetric==='donations')return [...common,['target','Weekly target met','boolean']];return [...common,...['Mon','Tue','Wed','Thu','Fri','Sat'].map((day,i)=>['day'+i,day+' score','number']),['below','Days below 7,200,000','number'],['missing','Days not recorded','number']];}
-function rosterFilterValue(player,key){const summary=player.daily?.[rosterMetric];if(key==='weekly'){if(rosterMetric==='donations')return donationWeekPerformance(player,rosterWeek).total;if(summary?.weeklyTotal!=null)return Number(summary.weeklyTotal);const values=Object.values(summary?.days||{}).filter(v=>v!=null);return values.length?values.reduce((n,v)=>n+Number(v),0):null;}if(key==='target')return summary?.weeklyTotal==null?null:Number(summary.weeklyTotal)>=DONATION_WEEKLY_MINIMUM;if(key==='below'||key==='missing'){const values=Array.from({length:6},(_,i)=>rosterFilterValue(player,'day'+i));return key==='missing'?values.filter(v=>v==null).length:values.filter(v=>v!=null&&Number(v)<7200000).length;}if(/^day[0-6]$/.test(key)){const d=new Date(rosterWeek+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+Number(key.slice(3)));return summary?.days?.[d.toISOString().slice(0,10)]??null;}return player[key]??null;}
+function rosterFilterFields(){const common=[['name','Player name','text'],['allianceRank','Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['hardSave','Hard save','boolean'],['anticipatedExit','Anticipated leaving 1616','boolean'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number'],['weekly','Weekly total','number']];return [...common,['target','Weekly target met','boolean']];}
+function rosterFilterValue(player,key){
+ if(key==='weekly')return donationWeekPerformance(player,rosterWeek).total;
+ if(key==='target'){
+  const total=donationWeekPerformance(player,rosterWeek).total;
+  return total==null?null:total>=DONATION_WEEKLY_MINIMUM;
+ }
+ return player[key]??null;
+}
 function rosterMatches(player,node,depth=0){if(depth>3)return true;if(Array.isArray(node.children)){if(!node.children.length)return true;return node.mode==='any'?node.children.some(n=>rosterMatches(player,n,depth+1)):node.children.every(n=>rosterMatches(player,n,depth+1));}const field=rosterFilterFields().find(f=>f[0]===node.field);if(!field)return true;const value=rosterFilterValue(player,node.field),empty=value==null||value==='';if(node.op==='empty')return empty;if(node.op==='notempty')return !empty;if(empty)return false;const a=field[2]==='number'?Number(value):String(value).toLowerCase(),b=field[2]==='number'?Number(node.value):String(node.value??'').toLowerCase();return ({eq:()=>a===b,ne:()=>a!==b,contains:()=>String(a).includes(b),notcontains:()=>!String(a).includes(b),gt:()=>a>b,gte:()=>a>=b,lt:()=>a<b,lte:()=>a<=b}[node.op]||(()=>true))();}
-function drawRosterViewTools(results,players,prefs,config){
- const fields=(rosterMetric==='vs'?['Player','Rank','Hard save','Anticipated leaving 1616','Mon','Tue','Wed','Thu','Fri','Sat','Weekly total']:['Player','Rank','Hard save','Anticipated leaving 1616','Mon','Tue','Wed','Thu','Fri','Sat','Sun','Weekly total']);
- drawViewTools(results,prefs,{...config,columns:config.columns||[...fields,...rosterExtras.map(x=>x[0])],
+function drawDonationViewTools(results,prefs,config){
+ drawViewTools(results,prefs,{...config,
   filterFields:rosterFilterFields,save:saveRosterPreferences,
   reset:()=>{try{localStorage.removeItem(viewStorageKey(rosterMetric));}catch{}config.redraw();}});
 }
-function finishRosterTable(table,players,results,prefs,extras=rosterExtras){const heads=Array.from(table.querySelectorAll('th'));for(const th of heads)th.dataset.rosterColumn=th.firstChild?.textContent||th.textContent;const header=table.querySelector('tr');for(const [label] of extras){const th=el('th',label);th.dataset.rosterColumn=label;header.append(th);}const labels=Array.from(header.children).map(th=>th.dataset.rosterColumn);Array.from(table.querySelectorAll('tr')).slice(1).forEach((row,index)=>{const player=players[index];for(const [label,key] of extras)row.append(el('td',player[key]==null?'—':key==='kills'?formatScore(player[key]):player[key]));Array.from(row.children).forEach((cell,i)=>cell.dataset.rosterColumn=labels[i]);});Array.from(header.children).forEach((th,col)=>{const label=th.textContent,button=el('button');button.className='score-sort';button.type='button';button.setAttribute('aria-label','Sort by '+label);while(th.firstChild)button.append(th.firstChild);button.append(el('span',' ↕'));th.append(button);let descending=col!==0;button.onclick=()=>{const rows=[...table.querySelectorAll('tr')].filter(r=>r!==header),parent=rows[0]?.parentElement;if(!parent)return;table.querySelectorAll('th').forEach(h=>h.removeAttribute('aria-sort'));th.setAttribute('aria-sort',descending?'descending':'ascending');rows.sort((a,b)=>{const av=a.children[col]?.textContent.trim()||'',bv=b.children[col]?.textContent.trim()||'',an=Number(av.replaceAll(',','')),bn=Number(bv.replaceAll(',',''));const result=av&&bv&&Number.isFinite(an)&&Number.isFinite(bn)?an-bn:av.localeCompare(bv,undefined,{numeric:true});return descending?-result:result;});rows.forEach(r=>parent.append(r));descending=!descending;};});
- const scroll=el('div');scroll.className='score-table-scroll';scroll.tabIndex=0;scroll.setAttribute('aria-label','Player scores; scroll horizontally for more days');scroll.append(table);results.append(scroll);applyRosterVisibility(results,prefs);}
+function finishRosterTable(table,results,prefs){
+ const header=table.querySelector('tr');
+ const labels=Array.from(header.children,th=>th.firstChild?.textContent||th.textContent);
+ for(const row of table.rows)Array.from(row.cells).forEach((cell,i)=>cell.dataset.rosterColumn=labels[i]);
+ Array.from(header.children).forEach((th,col)=>{const label=th.textContent,button=el('button');button.className='score-sort';button.type='button';button.setAttribute('aria-label','Sort by '+label);while(th.firstChild)button.append(th.firstChild);button.append(el('span',' ↕'));th.append(button);let descending=col!==0;button.onclick=()=>{const rows=[...table.querySelectorAll('tr')].filter(r=>r!==header),parent=rows[0]?.parentElement;if(!parent)return;table.querySelectorAll('th').forEach(h=>h.removeAttribute('aria-sort'));th.setAttribute('aria-sort',descending?'descending':'ascending');rows.sort((a,b)=>{const av=a.children[col]?.textContent.trim()||'',bv=b.children[col]?.textContent.trim()||'',an=Number(av.replaceAll(',','')),bn=Number(bv.replaceAll(',',''));const result=av&&bv&&Number.isFinite(an)&&Number.isFinite(bn)?an-bn:av.localeCompare(bv,undefined,{numeric:true});return descending?-result:result;});rows.forEach(r=>parent.append(r));descending=!descending;};});
+ const scroll=el('div');scroll.className='score-table-scroll';scroll.tabIndex=0;scroll.setAttribute('aria-label','Player scores; scroll horizontally for more days');scroll.append(table);results.append(scroll);if(prefs)applyRosterVisibility(results,prefs);}
 
 async function refreshEditedVsScores(){clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();matchingRequest++;matchingRosterState.key='';renderedDirectoryKey='';await searchDirectory();}
 function editVsPlayerScore(player,date,alliance='NvSP',server='1616'){return openPlayerScoreEditor({call,player,date,alliance,server,metric:donationsOnly?'donations':'vs',onSaved:refreshEditedVsScores});}
 function drawWeeklyDonations(allPlayers,players,results,prefs){
  $('directory-status').textContent='';
- drawRosterViewTools(results,allPlayers,prefs,{columns:['Player','Rank','Weekly total','Status'],redraw:()=>searchDirectory(),count:players.length+' of '+allPlayers.length+' NvSP players'});
+ drawDonationViewTools(results,prefs,{columns:['Player','Rank','Weekly total','Status'],redraw:()=>searchDirectory(),count:players.length+' of '+allPlayers.length+' NvSP players'});
  const table=el('table');table.className='r4-table contacts-table roster-grid donation-weekly-grid';table.setAttribute('aria-label','Weekly alliance donations');
  const head=el('tr');for(const label of ['Player','Rank','Weekly total','Status'])head.append(el('th',label));const thead=el('thead');thead.append(head);table.append(thead);const tbody=el('tbody');
  for(const player of players){const stats=donationWeekPerformance(player,rosterWeek),row=el('tr'),name=el('td'),score=el('td'),status=el('td');
@@ -695,7 +704,7 @@ function drawWeeklyDonations(allPlayers,players,results,prefs){
  })}));
  status.append(donationStatus(stats));
  row.append(name,el('td',player.allianceRank||'—'),score,status);tbody.append(row);}
- table.append(tbody);finishRosterTable(table,players,results,prefs,[]);results.querySelector('.score-table-scroll').setAttribute('aria-label','Weekly alliance donations');
+ table.append(tbody);finishRosterTable(table,results,prefs);results.querySelector('.score-table-scroll').setAttribute('aria-label','Weekly alliance donations');
  renderDonationOverview(allPlayers.map(player=>donationWeekPerformance(player,rosterWeek)),results);
 }
 function mountDuelHeader(results,header){
@@ -715,11 +724,12 @@ function mountDuelHeader(results,header){
 }
 function drawRoster(players,results,performanceHistory={ready:true}){
  rosterMetric=donationsOnly?'donations':duelOnly?'vs':'members';
- const allPlayers=rosterMetric==='donations'?players.filter(isNvSPMember):players,prefs=rosterPreferences();
+ const allPlayers=rosterMetric==='donations'?players.filter(isNvSPMember):players;
  if(donationsOnly)scoreWorkspace.updateWeek(rosterWeek,allPlayers);
  document.querySelector('.directory-panel')?.classList.toggle('roster-members-panel',rosterMetric==='members');
  if(rosterMetric==='members'){$('directory-status').textContent='';drawMembers(allPlayers,results,{workspace:rosterWorkspace,element:el,openProfile:showDirectoryProfile,fetchPlayerPassport:fetchRosterPassport,designationCall:call,designationRead:performanceHistory.designationRead,onRosterSaved:async()=>{window.dispatchEvent(new Event('nova-roster-photos-refreshed'));clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();renderedDirectoryKey='';await searchDirectory();},vsHistory:performanceHistory.memberHistory,saveRank:async(member,rank)=>{const saved=await saveMemberRank(member,rank,call);clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();matchingRequest++;return saved;}});return;}
  if(donationsOnly){
+  const prefs=rosterPreferences();
   const visible=allPlayers.filter(p=>rosterMatches(p,prefs.filter)&&matchesScoreSearch(p,recordsQuery));
   drawWeeklyDonations(allPlayers,visible,results,prefs);return;
  }
@@ -746,18 +756,18 @@ function drawRoster(players,results,performanceHistory={ready:true}){
    }
    scoreWorkspace.updateWeek(week,eligible);
    ownPanel.replaceChildren();
-   drawVsTable(eligible,ownPanel,performanceHistory,prefs);
+   drawVsTable(eligible,ownPanel,performanceHistory);
   }
  });
  header.updateTeams=data=>{comparisonView?.setOpponent(data);movementView.setOpponent(data);};
  if(header.opponentReady)header.updateTeams(header.matchup);
 }
-function drawVsTable(allPlayers,results,performanceHistory,prefs){
+function drawVsTable(allPlayers,results,performanceHistory){
  let weeklyRanks=new Map();
  const rankUpdates=[];
  const updateRanks=()=>{weeklyRanks=performanceHistory.header.holdMode?weeklyPodium(allPlayers,rosterWeek,{mode:performanceHistory.header.holdMode,today:performanceHistory.today}):new Map();for(const update of rankUpdates)update();};
  updateRanks();
- const players=allPlayers.filter(p=>rosterMatches(p,prefs.filter)&&matchesScoreSearch(p,recordsQuery));
+ const players=allPlayers.filter(p=>matchesScoreSearch(p,recordsQuery));
  const flagUpdates=[],overUpdates=[];
  performanceHistory.header.updateProtection=()=>{for(const update of overUpdates)update();};
  performanceHistory.header.updateOver=()=>{performanceHistory.header.updateProtection();updateRanks();};
@@ -768,14 +778,14 @@ function drawVsTable(allPlayers,results,performanceHistory,prefs){
   for(const update of flagUpdates)update();
  };
  performanceHistory.update();
- const count=donationsOnly?7:6,minimum=VS_DAILY_MINIMUM;
+ const count=6,minimum=VS_DAILY_MINIMUM;
  const scoreKey=performanceHistory.header.context.querySelector('.vs-score-key');
  if(scoreKey)scoreKey.textContent=`Daily target: ${formatScore(minimum)} · Green: met · Red: below · —: unrecorded · Demote in rank: 2+ low days across this week + the previous week · Select a day’s score to view or edit`;
- drawRosterViewTools(results,allPlayers,prefs,{redraw:()=>searchDirectory(),count:players.length+' of '+allPlayers.length+' NvSP players'});const table=el('table');table.className='r4-table contacts-table roster-grid vs-performance-grid';const thead=el('thead'),head=el('tr');head.append(el('th','Player'),el('th','Rank'),el('th','Hard save'),el('th','Anticipated leaving 1616'));for(let i=0;i<count;i++){const d=new Date(rosterWeek+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const th=el('th',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]);th.append(el('small',d.toISOString().slice(5,10)));head.append(th);}head.append(el('th','Weekly total'));thead.append(head);table.append(thead);const tbody=el('tbody');
+ const table=el('table');table.className='r4-table contacts-table roster-grid vs-performance-grid';const thead=el('thead'),head=el('tr');head.append(el('th','Player'),el('th','Rank'));for(let i=0;i<count;i++){const d=new Date(rosterWeek+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const th=el('th',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]);th.append(el('small',d.toISOString().slice(5,10)));head.append(th);}head.append(el('th','Weekly total'));thead.append(head);table.append(thead);const tbody=el('tbody');
  for(const profile of players){const row=el('tr'),name=el('td'),open=rosterIdentity(profile,{flagBadge:profileFlagBadge(profile.profileFlag),protectName:true,weeklyRank:weeklyRanks.get(profile),onOpen:()=>showDirectoryProfile(profile,donationsOnly?'donations':'vs')});name.append(open);let identity=open;rankUpdates.push(()=>{const next=rosterIdentity(profile,{flagBadge:profileFlagBadge(profile.profileFlag),protectName:true,weeklyRank:weeklyRanks.get(profile),onOpen:()=>showDirectoryProfile(profile,donationsOnly?'donations':'vs')});identity.replaceWith(next);identity=next;});const rankSlot=el('span');name.append(rankSlot);const updateFlag=()=>{
    const flag=performanceHistory.flagFor(document,profile);
    rankSlot.replaceChildren(...(flag?[flag]:[]));
-  };flagUpdates.push(updateFlag);updateFlag();const membershipChanges=membershipLabels(profile.membershipEvents,rosterWeek);for(const text of membershipChanges){const change=el('small',text);change.className='membership-change';change.style.display='block';name.append(change);}if(duelOnly&&!membershipChanges.length&&!['nvsp','novasapphire','nvspnovasapphire'].includes(String(profile.alliance||'').toLowerCase().replace(/[^a-z0-9]/g,''))){const membership=el('small',`Now ${profile.alliance||'tagless'} · Retained for this VS week`);membership.style.display='block';name.append(membership);}row.append(name,el('td',profile.allianceRank||'—'),hardSaveCell(profile),exitCell(profile));const summary=profile.daily?.[rosterMetric];let total=0,confirmed=0;for(let i=0;i<count;i++){const d=new Date(rosterWeek+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const key=d.toISOString().slice(0,10),score=summary?.days?.[key],cell=el('td');if(score===undefined||score===null){cell.textContent='—';cell.className='score-missing';cell.title='Not confirmed';}else{const n=Number(score);total+=n;confirmed++;cell.textContent=formatScore(n);cell.className=n>=minimum?'score-good':'score-low';cell.title=n>=minimum?'At or above daily target':'Below daily target';}const edit=el('button',cell.textContent);edit.type='button';edit.className='vs-score-cell-button';edit.setAttribute('aria-label','Edit '+profile.name+' score for '+key);edit.onclick=()=>editVsPlayerScore(profile,key);cell.replaceChildren(edit);
+  };flagUpdates.push(updateFlag);updateFlag();const membershipChanges=membershipLabels(profile.membershipEvents,rosterWeek);for(const text of membershipChanges){const change=el('small',text);change.className='membership-change';change.style.display='block';name.append(change);}if(duelOnly&&!membershipChanges.length&&!['nvsp','novasapphire','nvspnovasapphire'].includes(String(profile.alliance||'').toLowerCase().replace(/[^a-z0-9]/g,''))){const membership=el('small',`Now ${profile.alliance||'tagless'} · Retained for this VS week`);membership.style.display='block';name.append(membership);}row.append(name,el('td',profile.allianceRank||'—'));const summary=profile.daily?.[rosterMetric];let total=0,confirmed=0;for(let i=0;i<count;i++){const d=new Date(rosterWeek+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const key=d.toISOString().slice(0,10),score=summary?.days?.[key],cell=el('td');if(score===undefined||score===null){cell.textContent='—';cell.className='score-missing';cell.title='Not confirmed';}else{const n=Number(score);total+=n;confirmed++;cell.textContent=formatScore(n);cell.className=n>=minimum?'score-good':'score-low';cell.title=n>=minimum?'At or above daily target':'Below daily target';}const edit=el('button',cell.textContent);edit.type='button';edit.className='vs-score-cell-button';edit.setAttribute('aria-label','Edit '+profile.name+' score for '+key);edit.onclick=()=>editVsPlayerScore(profile,key);cell.replaceChildren(edit);
  if(duelOnly){
   markMovementCell(cell,profile,'NvSP',key);
   if(!inScoreService(profile,key,{score})){
@@ -790,7 +800,7 @@ function drawVsTable(allPlayers,results,performanceHistory,prefs){
   totalCell.className='weekly-score score-missing';totalCell.title='Partial week · Excused';
   totalCell.append(el('small','Partial week · Excused'));
  }
- row.append(totalCell);tbody.append(row);}table.append(tbody);finishRosterTable(table,players,results,prefs);
+ row.append(totalCell);tbody.append(row);}table.append(tbody);finishRosterTable(table,results);
 }
 async function searchDirectory(event,returning=false){
  if($('records-page')&&!currentList)return;
