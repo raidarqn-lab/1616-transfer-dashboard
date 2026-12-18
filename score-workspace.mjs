@@ -35,12 +35,12 @@ export function installScoreWorkspace({call,load,openBatch,getContext,getWeek,on
  const attention=el('button','Needs Review'),allRows=el('button','All Rows');attention.id='score-needs-review';allRows.id='score-all-rows';for(const b of [attention,allRows])b.type='button';attention.setAttribute('aria-pressed','true');allRows.setAttribute('aria-pressed','false');attention.onclick=()=>window.dispatchEvent(new CustomEvent('score-review-filter',{detail:true}));allRows.onclick=()=>window.dispatchEvent(new CustomEvent('score-review-filter',{detail:false}));document.querySelector('.r4-filter').append(attention,allRows);
 
  // Use the same controls and handlers when switching between VS, donations
- // and the player directory. Only VS groups the infrequent actions in More.
+ // and the player directory. Both score views group secondary actions in More.
  const toolbar=el('section'),more=el('button','More'),tools=el('div');
  toolbar.className='vs-controls';more.className='vs-more';tools.className='vs-tools';
  const reports=weekNav.element.querySelector('.score-player-reports');
  const closeTools=vsPopover(more,tools,{end:true});
- function layoutVS(active){
+ function layoutScores(active){
   panel.classList.toggle('vs-workspace',active);
   closeTools();
   if(active){
@@ -61,7 +61,7 @@ export function installScoreWorkspace({call,load,openBatch,getContext,getWeek,on
    toolbar.remove();
   }
  }
- function configure(on){enabled=on;upload.hidden=!on;weekNav.element.hidden=!on;reportPanel.hidden=true;searchLabel.textContent=on?'Search Players':originalSearchLabel;searchInput.placeholder=on?'Name, alias, previous name or player ID':originalPlaceholder;const next=getContext().metric;if(next!==metric){metric=next;tab='scores';historyTicket++;}panel.classList.toggle('score-workspace',on);layoutVS(on&&metric==='vs');tabs.hidden=!on;review.hidden=history.hidden=true;search.hidden=false;count.hidden=false;results.hidden=false;if(on)select(tab);}
+ function configure(on){enabled=on;upload.hidden=!on;weekNav.element.hidden=!on;reportPanel.hidden=true;searchLabel.textContent=on?'Search Players':originalSearchLabel;searchInput.placeholder=on?'Name, alias, previous name or player ID':originalPlaceholder;const next=getContext().metric;if(next!==metric){metric=next;tab='scores';historyTicket++;}panel.classList.toggle('score-workspace',on);panel.classList.toggle('donations-workspace',on&&metric==='donations');layoutScores(on);tabs.hidden=!on;review.hidden=history.hidden=true;search.hidden=false;count.hidden=false;results.hidden=false;if(on)select(tab);}
  async function select(next){if(!enabled)return;tab=next;
   reports.hidden=tab!=='scores';
   more.setAttribute('aria-pressed',String(tab==='uploads'));for(const [key,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(key===tab));search.hidden=count.hidden=results.hidden=weekNav.element.hidden=tab!=='scores';reportPanel.hidden=true;pager.hidden=true;review.hidden=tab!=='uploads';history.hidden=tab!=='history';if(tab==='uploads'){const active=getContext().active;$('workspace').hidden=!active||!scoreBatchMatches(active,metric);document.querySelector('.r4-layout').classList.toggle('r4-show-queue',!active||!scoreBatchMatches(active,metric));await load();}if(tab==='history')await loadHistory();}

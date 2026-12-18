@@ -15,7 +15,7 @@ import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=week-sta
 import {readNvSPMoves} from './vs-week-roster.mjs?v=1';
 import {rosterIdentity,rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=profile-flags-1';
 import {profileStatsFromPassport} from './passport-edit-core.mjs?v=zh-1';
-import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview} from './donations-performance.mjs?v=service-1';
+import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview,renderPlayerDonations,donationScore,donationStatus} from './donations-performance.mjs?v=1';
 import {recordIcon,renderRecordAbsences,recordMetrics,refineRecordOverview,canLeaveRecord,alliancePicker,confirmPlayerChanges} from './player-record-ui.mjs?v=1';
 import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {openPlayerScoreEditor,openDailyTotalEditor} from './vs-score-editor.mjs?v=donations-daily-1';
@@ -492,6 +492,11 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   }catch{const retry=el('button','Try Again');retry.onclick=()=>mountPvp(panel,overview);panel.replaceChildren(retry);}
  };
  const penalties=isNvSPMember(profile)?preparePenaltyTab(call,profile.key):null;
+ const activityDetails=item=>{
+  const details=el('details');
+  details.append(el('summary','Full details'));const evidence=(full.bounties||[]).find(b=>b.bounty===item.bounty&&b.gameDate===item.date);details.append(profileLine('Source',item.bounty),profileLine('Record','Confirmed leaderboard score · no bounty reward for being listed'));if(evidence){details.append(profileLine('Screenshots',String(evidence.fileCount||0)),profileLine('Review status',evidence.state),profileLine('Reviewed',evidence.reviewedAt?new Date(evidence.reviewedAt).toLocaleString():'Not recorded'));if(evidence.reviewNote)details.append(el('p',evidence.reviewNote));}
+  return details;
+ };
  const draw=key=>{if(key==='desert_storm'||key==='canyon_storm')key='pvp';if(!choices.some(c=>c[0]===key))key='all';if(!canLeaveRecord(body,()=>draw(key)))return;
  if(key==='all'&&linksChanged)return showDirectoryProfile(profile,'all',matchContext);
  body.classList.remove('participation-reports');body.replaceChildren();for(const button of tabs.querySelectorAll('[role=tab]')){button.setAttribute('aria-selected',String(button.dataset.key===key));button.tabIndex=button.dataset.key===key?0:-1;}if(tabs.scrollWidth>tabs.clientWidth)tabs.querySelector('[aria-selected=true]')?.scrollIntoView({inline:'nearest',block:'nearest'});
@@ -564,6 +569,10 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
    if(body.isConnected&&body.dataset.section===key)return renderMeteoriteHistory(body,call,profile.key);
   }).catch(()=>{if(body.dataset.section===key)empty('Meteorite','Try Again');});return;
  }
+ if(key==='donations'){
+  renderPlayerDonations(body,{...full,scoreService:full.scoreService||profile.scoreService},activityDetails);
+  return;
+ }
  if(key==='vs'){
   renderPlayerVs(body,{...full,key:profile.key,name:profile.name,scoreService:full.scoreService||profile.scoreService},{
    call:sapphire&&playerTools.protect?call:null,
@@ -578,8 +587,8 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(key==='hr'){drawPlayerHR(body,profile,full);return;}
  if(key==='bounties'){drawPlayerBounties(body,full);return;}
  if(key==='all'){body.append(recordMetrics(profile));const edit=el('button','Edit Player Details');edit.className='overview-edit';edit.onclick=()=>{if(!body.querySelector('form'))editPlayerOverview(body,profile,full,updated=>showDirectoryProfile(updated,'all',matchContext));};body.append(edit);const grid=el('div');grid.className='player-info-grid';grid.append(facts('Player details',[['Player name',profile.name],['Translated name',profile.translatedName],['Preferred language',({en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',id:'Bahasa Indonesia'})[profile.preferredLanguage||profile.memberIntake?.preferredLanguage]],['Membership history',membershipLabels(profile.membershipEvents).join(' · ')],['Alliance',profile.alliance],['Alliance rank',directoryRank(profile)],['Hard save',profile.hardSave?(profile.hardSaveLabel||'Active hard-save order'):'No active order'],['Server',profile.server],['Nicknames / aliases',(profile.aliases||[]).join(' · ')],['Previous in-game names',(profile.previousGameNames||[]).filter(isPreviousMemberName).map(n=>typeof n==='string'?n:[n.name,n.date?new Date(n.date).toLocaleDateString():null].filter(Boolean).join(' · ')).join(' / ')]]),facts('Game statistics',[['Hero power (M)',profile.power],['Profession level',profile.profession],['Kills',profile.kills==null?null:formatScore(profile.kills)],['Player UID',profile.sourceUid],['HQ',profile.hqLevel],['Game power',profile.gamePower==null?null:formatScore(profile.gamePower)],['Profession',profile.professionType],['VIP',profile.vipLevel],['Strongest hero power',profile.strongestHeroPower==null?null:formatScore(profile.strongestHeroPower)],['Home server',profile.homeServer]]));body.append(grid);const hardSavePair=Array.from(grid.querySelectorAll('dl>div')).find(node=>node.querySelector('dt')?.textContent==='Hard save');if(profile.hardSave&&hardSavePair)hardSavePair.querySelector('dd').prepend(hardSaveMarker(profile),document.createTextNode(' '));refineRecordOverview(body,profile,full,()=>draw('squads'));const pvp=el('section');grid.before(pvp);mountPvp(pvp,()=>draw('pvp'));return;}
- else body.append(el('p',key==='vs'?'Daily target: 7,200,000 · Six play days each week':key==='donations'?'Weekly donation minimum: 35,000 · 5,000 × 7 days · Monday–Sunday':'Approved event results linked to this player.'));
- const rows=(full.activity||[]).filter(item=>(key==='all'||item.metric===key)&&(key!=='donations'||item.period==='week'));if(!rows.length){empty('No confirmed activity yet','Approved results will appear here. Pending screenshot submissions are kept in review until confirmed.');return;}const table=el('table');table.className='player-activity-table';const head=el('tr');for(const label of ['Event','Game date','Period','Score','Details'])head.append(el('th',label));table.append(head);for(const item of rows){const tr=el('tr');for(const value of [choices.find(c=>c[0]===item.metric)?.[1]||item.metric,item.date,item.period,formatScore(item.score)])tr.append(el('td',value));const cell=el('td'),details=el('details');details.append(el('summary','Full details'));const evidence=(full.bounties||[]).find(b=>b.bounty===item.bounty&&b.gameDate===item.date);details.append(profileLine('Source',item.bounty),profileLine('Record','Confirmed leaderboard score · no bounty reward for being listed'));if(evidence){details.append(profileLine('Screenshots',String(evidence.fileCount||0)),profileLine('Review status',evidence.state),profileLine('Reviewed',evidence.reviewedAt?new Date(evidence.reviewedAt).toLocaleString():'Not recorded'));if(evidence.reviewNote)details.append(el('p',evidence.reviewNote));}cell.append(details);tr.append(cell);table.append(tr);}body.append(table);};
+ else body.append(el('p','Approved event results linked to this player.'));
+ const rows=(full.activity||[]).filter(item=>key==='all'||item.metric===key);if(!rows.length){empty('No confirmed activity yet','Approved results will appear here. Pending screenshot submissions are kept in review until confirmed.');return;}const table=el('table');table.className='player-activity-table';const head=el('tr');for(const label of ['Event','Game date','Period','Score','Details'])head.append(el('th',label));table.append(head);for(const item of rows){const tr=el('tr');for(const value of [choices.find(c=>c[0]===item.metric)?.[1]||item.metric,item.date,item.period,formatScore(item.score)])tr.append(el('td',value));const cell=el('td');cell.append(activityDetails(item));tr.append(cell);table.append(tr);}body.append(table);};
  const groups={all:'Player',vs:'Activity',hr:'Leadership'};for(const [key,label] of choices){if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='pvp'?'desert_storm':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
  if(key==='penalties'||key==='ranking')penalties.gate(button);
  if(key==='pvp'){
@@ -674,16 +683,20 @@ function finishRosterTable(table,players,results,prefs,extras=rosterExtras){cons
 async function refreshEditedVsScores(){clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();matchingRequest++;matchingRosterState.key='';renderedDirectoryKey='';await searchDirectory();}
 function editVsPlayerScore(player,date,alliance='NvSP',server='1616'){return openPlayerScoreEditor({call,player,date,alliance,server,metric:donationsOnly?'donations':'vs',onSaved:refreshEditedVsScores});}
 function drawWeeklyDonations(allPlayers,players,results,prefs){
- results.append(renderDonationOverview(document,allPlayers,rosterWeek));
+ $('directory-status').textContent='';
  drawRosterViewTools(results,allPlayers,prefs,{columns:['Player','Rank','Weekly total','Status'],redraw:()=>searchDirectory(),count:players.length+' of '+allPlayers.length+' NvSP players'});
  const table=el('table');table.className='r4-table contacts-table roster-grid donation-weekly-grid';table.setAttribute('aria-label','Weekly alliance donations');
  const head=el('tr');for(const label of ['Player','Rank','Weekly total','Status'])head.append(el('th',label));const thead=el('thead');thead.append(head);table.append(thead);const tbody=el('tbody');
  for(const player of players){const stats=donationWeekPerformance(player,rosterWeek),row=el('tr'),name=el('td'),score=el('td'),status=el('td');
  name.append(rosterIdentity(player,{flagBadge:profileFlagBadge(player.profileFlag),protectName:true,onOpen:()=>showDirectoryProfile(player,'donations')}));
- const edit=el('button',stats.recorded?formatScore(stats.total):'Add total');edit.type='button';edit.className='vs-score-cell-button';edit.setAttribute('aria-label','Edit weekly donations for '+player.name);edit.onclick=()=>openPlayerScoreEditor({call,player,date:rosterWeek,alliance:'NvSP',server:'1616',metric:'donations',period:'week',onSaved:refreshEditedVsScores});score.append(edit);score.className=stats.status==='met'?'score-good':stats.status==='below'?'score-low':'score-missing';
- const badge=el('span',stats.status==='excused'?'Partial week · Excused':stats.status==='met'?'Target met':stats.status==='below'?'Below weekly target':'Not recorded');badge.className='donation-status';badge.dataset.status=stats.status;status.append(badge);
+ row.dataset.tone=stats.status;
+ score.append(donationScore(stats,{name:player.name,open:()=>openPlayerScoreEditor({
+  call,player,date:rosterWeek,alliance:'NvSP',server:'1616',metric:'donations',period:'week',onSaved:refreshEditedVsScores
+ })}));
+ status.append(donationStatus(stats));
  row.append(name,el('td',player.allianceRank||'—'),score,status);tbody.append(row);}
  table.append(tbody);finishRosterTable(table,players,results,prefs,[]);results.querySelector('.score-table-scroll').setAttribute('aria-label','Weekly alliance donations');
+ renderDonationOverview(allPlayers.map(player=>donationWeekPerformance(player,rosterWeek)),results);
 }
 function mountDuelHeader(results,header){
  const context=header.context=el('div');
