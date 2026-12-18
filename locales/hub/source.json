@@ -5544,7 +5544,8 @@
     "member-absences.mjs",
     "zombie-siege.mjs",
     "event-history.mjs",
-    "event-standings.mjs"
+    "event-standings.mjs",
+    "train-history.js"
   ],
   "Leadership only · Active benches override Core seats.": [
     "storm-penalties.js"
@@ -9580,7 +9581,8 @@
   "Retry": [
     "nova-bounty-review.js",
     "player-passport.mjs",
-    "vs-score-editor.mjs"
+    "vs-score-editor.mjs",
+    "train-history.js"
   ],
   "Retry Daily Totals": [
     "vs-comparison.mjs"
@@ -19709,7 +19711,8 @@
     "player-notes.mjs"
   ],
   "Notes could not be opened.": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "train-history.js"
   ],
   "The Hub could not check this roster. Nothing was saved. Your export is still here. Try Review Changes again.": [
     "nvsp-roster-refresh.mjs"
@@ -19722,5 +19725,35 @@
   ],
   "Roster saved. Reload the Hub to see the updated players.": [
     "nvsp-roster-refresh.mjs"
+  ],
+  "Legend · Train protection": [
+    "vs-train-protection.mjs"
+  ],
+  "Protect from rotation penalties": [
+    "vs-train-protection.mjs"
+  ],
+  "Remove train protection": [
+    "vs-train-protection.mjs"
+  ],
+  "Train protection unavailable. Reload before changing a day.": [
+    "vs-train-protection.mjs"
+  ],
+  "Tap + to protect one player for one day. If fewer than two days still count, the train rotation penalty is reversed.": [
+    "vs-train-protection.mjs"
+  ],
+  "Tap the check to undo. Scores, rank reviews, award eligibility and bookings stay unchanged.": [
+    "vs-train-protection.mjs"
+  ],
+  "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": [
+    "vs-train-protection.mjs"
+  ],
+  "VS protection history": [
+    "train-history.js"
+  ],
+  "Excused by": [
+    "train-history.js"
+  ],
+  "Protection removed by": [
+    "train-history.js"
   ]
 }

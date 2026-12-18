@@ -522,7 +522,7 @@ window.addEventListener('nova-vs-prepare',()=>{
  if(!renderedDuel||Date.now()-renderedDuel.opened>=30000)prepareDuelHeader(call,rosterWeek);
  void startDirectoryRead(call,'vs',user,rosterWeek).catch(()=>{});
 });
-import {holdOverDates} from './train-rotation.mjs?v=hold-two-1';
+import {mountTrainProtection} from './vs-train-protection.mjs?v=1';
 function drawDuelStrategy(results,week,header){
  const box=el('section');box.className='duel-strategy';box.setAttribute('aria-label','Weekly Alliance Duel strategy');box.append(el('span','Loading weekly strategy…'));results.append(box);
  let strategy;
@@ -588,6 +588,7 @@ function mountDuelHeader(results,header){
  const context=header.context=el('div');
  context.className='score-context-grid';
  results.append(context);
+ header.bindProtection=mountTrainProtection(context,header,call);
  drawWeekOpponent(context,{week:header.week,call,initialOpponent:header.opponent,
   strategyPanel:drawDuelStrategy(context,header.week,header),
   onLoaded:data=>{
@@ -644,7 +645,8 @@ function drawVsTable(allPlayers,results,performanceHistory,prefs){
  updateRanks();
  const players=allPlayers.filter(p=>rosterMatches(p,prefs.filter)&&matchesScoreSearch(p,recordsQuery));
  const flagUpdates=[],overUpdates=[];
- if(duelOnly)performanceHistory.header.updateOver=()=>{for(const update of overUpdates)update();updateRanks();};
+ performanceHistory.header.updateProtection=()=>{for(const update of overUpdates)update();};
+ performanceHistory.header.updateOver=()=>{performanceHistory.header.updateProtection();updateRanks();};
  const warning=el('div');warning.className='vs-rank-history-warning';warning.setAttribute('role','status');results.append(warning);
  performanceHistory.update=()=>{
   warning.replaceChildren();warning.hidden=performanceHistory.ready;
@@ -663,15 +665,8 @@ function drawVsTable(allPlayers,results,performanceHistory,prefs){
   if(!inScoreService(profile,key,{score})){
    cell.classList.remove('score-good','score-low');cell.classList.add('score-missing');
    edit.append(' · ',el('small','Excused'));cell.title='Excused';
-  }else if(i<4&&Number(score)>0){
-   const badge=el('span','OVER');badge.className='vs-over-badge';badge.translate=false;
-   const update=()=>{
-    const over=holdOverDates(performanceHistory.header.holdMode,performanceHistory.week,profile,performanceHistory.today).includes(key);
-    cell.classList.toggle('vs-over-cell',over);
-    cell.classList.toggle('score-good',!over&&Number(score)>=minimum);
-    if(over){edit.append(badge);edit.setAttribute('aria-label','OVER · '+profile.name+' · '+key+' · '+formatScore(Number(score)));}
-    else{badge.remove();edit.setAttribute('aria-label','Edit '+profile.name+' score for '+key);}
-   };
+  }else if(score!=null){
+   const update=performanceHistory.header.bindProtection(cell,edit,profile,key,score);
    overUpdates.push(update);update();
   }
  }

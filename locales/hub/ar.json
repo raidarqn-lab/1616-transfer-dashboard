@@ -6079,5 +6079,15 @@
   "The Hub could not check this roster. Nothing was saved. Your export is still here. Try Review Changes again.": "تعذر التحقق من القائمة. لم يُحفظ شيء. لا تزال بيانات التصدير هنا. أعد مراجعة التغييرات.",
   "The Hub could not confirm the save. Your selection is still here. Retry Apply with the same selection to avoid duplicate changes.": "تعذر تأكيد الحفظ. لا تزال اختياراتك هنا. أعد تطبيق الاختيارات نفسها لتجنب التكرار.",
   "The public snapshot is unavailable. Only values in your roster export will be reviewed; missing photos and stats stay unchanged. Review the changes, then apply the selected players.": "البيانات العامة غير متاحة. ستُراجع بيانات التصدير فقط وتبقى الصور والإحصاءات الناقصة دون تغيير. راجع التغييرات ثم طبّقها على اللاعبين المحددين.",
-  "Roster saved. Reload the Hub to see the updated players.": "تم حفظ القائمة. أعد تحميل البوابة لرؤية اللاعبين المحدّثين."
+  "Roster saved. Reload the Hub to see the updated players.": "تم حفظ القائمة. أعد تحميل البوابة لرؤية اللاعبين المحدّثين.",
+  "Legend · Train protection": "دليل الرموز · حماية القطار",
+  "Protect from rotation penalties": "الحماية من عقوبات التناوب",
+  "Remove train protection": "إزالة حماية القطار",
+  "Train protection unavailable. Reload before changing a day.": "حماية القطار غير متاحة. أعد تحميل الصفحة قبل تغيير أي يوم.",
+  "Tap + to protect one player for one day. If fewer than two days still count, the train rotation penalty is reversed.": "اضغط على + لحماية لاعب واحد ليوم واحد. تُلغى عقوبة تناوب القطار إذا بقي أقل من يومين محتسبين.",
+  "Tap the check to undo. Scores, rank reviews, award eligibility and bookings stay unchanged.": "اضغط على علامة الصح للتراجع. لا تتغير النقاط أو مراجعات الرتب أو أهلية الجوائز أو الحجوزات.",
+  "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "تتطلب العقوبة تجاوز 14 مليون نقطة في يومين من الاثنين إلى الخميس خلال أسبوع التوفير نفسه. يمكن حماية النتائج الأقل من 7.2 مليون، لكنها لا تؤدي إلى عقوبة تناوب وفق القواعد الحالية.",
+  "VS protection history": "سجل حماية VS",
+  "Excused by": "منح الإعفاء",
+  "Protection removed by": "ألغى الحماية"
 }

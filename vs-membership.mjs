@@ -2,6 +2,10 @@ import {nvspVsStandings} from './vs-week-roster.mjs?v=1';
 import {opponentSnapshotUrl} from './vs-opponents.mjs?v=roster-photos-2';
 const normalized=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const same=(a,b)=>normalized(a)===normalized(b)||(normalized(b)==='nvsp'&&['novasapphire','nvspnovasapphire'].includes(normalized(a)));
+function dateSource(event){
+ if(event.source==='Alliance roster')return 'Alliance Roster';
+ return event.confirmed?'Move date confirmed by leadership':'First observed';
+}
 export function movementForDay(note,day){
  return (note?.events||[]).map((e,i)=>({...e,i})).filter(e=>e.date<=day).sort((a,b)=>b.date.localeCompare(a.date)||b.i-a.i)[0]||null;
 }
@@ -50,11 +54,13 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
   }
   list.replaceChildren();let count=0,pending=0;
   for(const team of teams.values())for(const note of team.notes){
-   count++;const latest=note.events.at(-1),needsReview=!latest?.confirmed||!latest?.destination;if(needsReview)pending++;
+   count++;const latest=note.events.at(-1),needsReview=!latest?.destination;if(needsReview)pending++;
    const row=node('div');row.className='vs-movement-item';const identity=node('button',note.name);identity.type='button';identity.onclick=()=>onOpenPlayer?.(team.players.find(p=>String(p.sourceUid||p.uid)===note.uid)||{key:note.key,name:note.name});
-   const detail=node('span',movementLabel(latest,team.tag)+' · '+(latest.confirmed?'From '+latest.date:'First observed '+latest.observedOn+' · confirm move date'));
+   const detail=node('span',movementLabel(latest,team.tag));
+   const dated=node('small',dateSource(latest));dated.append(' · ',node('bdi',latest.date));
+   detail.append(dated);
    if(team===home&&!included.has(note.key)&&ownPlayers.some(p=>p.key===note.key)){
-    detail.append(node('br'),node('strong','Excluded from this VS week'));
+    detail.append(node('strong','Excluded from this VS week'));
    }
    const review=node('button',needsReview?'Review move':'Edit move');review.type='button';review.onclick=()=>edit(team,note);row.append(identity,detail,review);list.append(row);
   }
@@ -94,12 +100,12 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
  }
  function edit(team,note){
   const latest=note.events.at(-1),dialog=node('dialog');dialog.className='opponent-dialog';dialog.setAttribute('aria-label','Review alliance move');const form=node('form'),h=node('h2',note.name+' · Alliance move');
-  const description=node('p','Confirm the destination and the first game day outside '+team.tag+', including a move before this week. The note will appear on each affected day. Scores and weekly totals are preserved. If the date is uncertain, close this and keep it flagged.');
+  const description=node('p',dateSource(latest));description.append(' · ',node('bdi',latest.date));
   if(team.tag==='NvSP')description.append(node('br'),node('strong','Players who left NvSP by Monday are excluded from this VS week if they have no points and have not returned.'));
   const allianceLabel=node('label','Destination alliance'),alliance=node('input');alliance.required=true;alliance.maxLength=40;alliance.value=latest.destination||'';alliance.placeholder='Alliance tag, or Unaffiliated';allianceLabel.append(alliance);
   const serverLabel=node('label','Destination server'),server=node('input');server.type='number';server.min=1;server.max=999999;server.required=true;server.value=latest.destinationServer||team.server;serverLabel.append(server);
-  const dateLabel=node('label','First affected game day'),date=node('input');date.type='date';date.required=true;date.min='2020-01-01';date.max=new Date(Math.min(Date.now(),Date.parse(week+'T00:00:00Z')+6*86400000)).toISOString().slice(0,10);date.value=latest.confirmed?latest.date:'';dateLabel.append(date);
-  const feedback=node('p'),save=node('button','Confirm move'),close=node('button','Close');save.className='primary';close.type='button';close.onclick=()=>dialog.close();
+  const dateLabel=node('label','First affected game day'),date=node('input');date.type='date';date.required=true;date.min='2020-01-01';date.max=new Date(Math.min(Date.now(),Date.parse(week+'T00:00:00Z')+6*86400000)).toISOString().slice(0,10);date.value=latest.date;dateLabel.append(date);
+  const feedback=node('p'),save=node('button','Save changes'),close=node('button','Close');save.className='primary';close.type='button';close.onclick=()=>dialog.close();
   form.append(h,description,allianceLabel,serverLabel,dateLabel,feedback,save,close);form.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{const result=await request(team,{action:'hub-content-save',operation:'confirm',revision:note.revision,players:[{uid:note.uid,key:note.key,destination:alliance.value.trim(),destinationServer:server.value,date:date.value}]});if(result.error)throw Error(result.error);team.notes=result.notes;paint();dialog.close();}catch(error){feedback.textContent=error.message;}finally{save.disabled=false;}};
   dialog.append(form);dialog.onclose=()=>dialog.remove();doc.body.append(dialog);dialog.showModal();
  }
@@ -123,7 +129,7 @@ export function paintMovementCell(cell,event,team){
  const value=cell.querySelector('.vs-score-cell-button, .vs-score-value'),missing=cell.dataset.vsScoreMissing==='true';
  if(missing){value.textContent='—';value.removeAttribute('aria-description');}
  if(!event)return;
- const label=cell.ownerDocument.createElement('small');label.textContent=movementLabel(event,team);label.className='vs-day-movement';label.dataset.review=String(!event.confirmed||!event.destination);
- label.title=event.confirmed?'Move date confirmed by leadership':'First observed '+event.observedOn+'; exact move date needs confirmation';
+ const label=cell.ownerDocument.createElement('small');label.textContent=movementLabel(event,team);label.className='vs-day-movement';label.dataset.review=String(!event.destination);
+ label.title=dateSource(event);
  if(missing){value.replaceChildren(label);value.setAttribute('aria-description',label.textContent);}else cell.append(label);
 }

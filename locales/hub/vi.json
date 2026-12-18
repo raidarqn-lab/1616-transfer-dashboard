@@ -6079,5 +6079,15 @@
   "The Hub could not check this roster. Nothing was saved. Your export is still here. Try Review Changes again.": "Không kiểm tra được danh sách. Chưa lưu gì. Dữ liệu đã xuất vẫn còn ở đây. Hãy xem lại thay đổi lần nữa.",
   "The Hub could not confirm the save. Your selection is still here. Retry Apply with the same selection to avoid duplicate changes.": "Không xác nhận được việc lưu. Lựa chọn vẫn còn. Hãy áp dụng lại cùng lựa chọn để tránh trùng lặp.",
   "The public snapshot is unavailable. Only values in your roster export will be reviewed; missing photos and stats stay unchanged. Review the changes, then apply the selected players.": "Không có dữ liệu công khai. Chỉ kiểm tra danh sách đã xuất và giữ nguyên ảnh, chỉ số bị thiếu. Xem lại rồi áp dụng cho người chơi đã chọn.",
-  "Roster saved. Reload the Hub to see the updated players.": "Đã lưu danh sách. Tải lại Hub để xem người chơi đã cập nhật."
+  "Roster saved. Reload the Hub to see the updated players.": "Đã lưu danh sách. Tải lại Hub để xem người chơi đã cập nhật.",
+  "Legend · Train protection": "Chú thích · Bảo vệ lượt tàu",
+  "Protect from rotation penalties": "Miễn phạt luân phiên",
+  "Remove train protection": "Bỏ bảo vệ lượt tàu",
+  "Train protection unavailable. Reload before changing a day.": "Không thể dùng tính năng bảo vệ lượt tàu. Hãy tải lại trước khi thay đổi ngày.",
+  "Tap + to protect one player for one day. If fewer than two days still count, the train rotation penalty is reversed.": "Nhấn + để bảo vệ một người chơi trong một ngày. Nếu còn dưới hai ngày được tính, hình phạt luân phiên tàu sẽ được hủy.",
+  "Tap the check to undo. Scores, rank reviews, award eligibility and bookings stay unchanged.": "Nhấn dấu tích để hoàn tác. Điểm, việc xét hạng, điều kiện nhận thưởng và lịch đã đặt không thay đổi.",
+  "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "Hình phạt áp dụng khi vượt 14 triệu điểm trong hai ngày từ thứ Hai đến thứ Năm của cùng tuần tiết kiệm. Có thể bảo vệ điểm dưới 7,2 triệu nhưng theo quy định hiện tại, mức này không bị phạt luân phiên.",
+  "VS protection history": "Lịch sử bảo vệ VS",
+  "Excused by": "Người miễn phạt",
+  "Protection removed by": "Người gỡ bảo vệ"
 }

@@ -546,6 +546,15 @@ body.hub-page #directory-results .member-list-table .member-identity-text strong
 .roster-grid .vs-day-movement{display:block!important;white-space:normal;min-width:100px;max-width:155px;margin-top:6px;padding:5px 7px;border-radius:7px;background:var(--portal-surface,#e5ece4);color:var(--portal-text,#244e42);font:600 11px/1.35 system-ui;text-align:left}
 .roster-grid .vs-day-movement[data-review=true]{background:var(--portal-raised,#f5e6c5);color:var(--portal-warning,#6e4d1c)}
 .vs-movement-panel button{min-height:36px;padding:7px 12px;border:1px solid var(--portal-border,#bca777);border-radius:8px;background:var(--portal-surface,#fffaf0);color:var(--portal-accent,#07565b);font:600 14px/1.3 inherit}.opponent-dialog form>label{display:grid;gap:5px;margin:12px 0}
+.vs-movement-item>span>:is(small,strong){display:block}
+@media(max-width:600px){
+ .vs-movement-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+ .vs-movement-item>span{grid-area:2/1/3/-1;min-width:0;overflow-wrap:anywhere}
+ body.hub-page .vs-movement-panel button{min-height:44px!important;font-size:14px!important;overflow-wrap:anywhere}
+ body.hub-page .vs-movement-item>button:first-child{padding-inline:0!important;text-align:start;border:0;background:transparent;text-decoration:underline}
+ .vs-movement-panel>div:first-child{flex-wrap:wrap}
+}
+
 
 /* Weekly podium badges stay beside names in either full-roster ranking. */
 .roster-identity .vs-weekly-rank{display:inline-grid;place-items:center;flex:0 0 25px;width:25px;height:29px;border:1px solid currentColor;border-radius:8px 8px 12px 12px;font-size:14px;font-weight:900;line-height:1;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--portal-shadow,black) 44%,transparent);}
@@ -608,3 +617,34 @@ body.hub-page .score-workspace #directory-results .donation-weekly-grid{width:10
 .donation-status[data-status=below]{color:var(--portal-danger)}
 body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=teal]{background:var(--portal-primary)!important}
 body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=teal] :is(strong,span,small){color:var(--portal-on-primary)!important}
+
+/* One independent control per day. Leave the score itself available for editing. */
+.vs-rescue{grid-column:1/-1;min-width:0;border:1px solid var(--portal-border);border-radius:12px;background:var(--portal-surface)}
+.vs-rescue summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px;cursor:pointer;list-style:none}
+.vs-rescue summary::-webkit-details-marker{display:none}
+.vs-rescue summary::after{content:"";width:7px;height:7px;flex:none;margin-inline-start:auto;border-bottom:2px solid var(--portal-muted);border-right:2px solid var(--portal-muted);transform:rotate(45deg)}
+.vs-rescue details[open] summary::after{transform:rotate(225deg)}
+.vs-rescue p{display:flex;gap:10px;align-items:flex-start;margin:0;padding:4px 14px 10px;line-height:1.45}
+.vs-rescue [role=status]:not(:empty){display:flex;align-items:center;gap:10px;padding:6px 14px 12px;color:var(--portal-warning)}
+.vs-rescue-icon{
+ display:block;flex:none;box-sizing:border-box;width:22px;height:22px;
+ border:1.5px solid currentColor;border-radius:6px;color:var(--portal-success);background:var(--portal-success-surface);
+}
+.vs-rescue-icon.is-protected{
+ background:var(--portal-primary);border-color:var(--portal-primary);color:var(--portal-on-primary);
+}
+body.hub-page #directory-results .vs-performance-grid td:has(>.vs-rescue-button){
+ position:relative;padding-right:36px!important;
+}
+body.hub-page #directory-results .vs-performance-grid td button.vs-rescue-button{
+ position:absolute;inset:1px 1px auto auto;display:grid;place-items:center;
+ width:34px!important;min-width:0!important;height:34px!important;min-height:0!important;
+ padding:0!important;margin:0!important;background:transparent!important;border:none!important;
+ box-shadow:none!important;cursor:pointer;touch-action:manipulation;
+}
+.vs-rescue-button:is(:hover,:focus-visible) .vs-rescue-icon{outline:2px solid var(--portal-accent);outline-offset:2px}
+.vs-rescue-button[aria-disabled=true]{opacity:.55;cursor:wait}
+@media(pointer:coarse){
+ body.hub-page #directory-results .vs-performance-grid td:has(>.vs-rescue-button){padding-right:44px!important}
+ body.hub-page #directory-results .vs-performance-grid td button.vs-rescue-button{width:42px!important;height:42px!important}
+}

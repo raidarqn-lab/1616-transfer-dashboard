@@ -8,11 +8,15 @@ export function withDefaultVips(rows,defaultVip,enabled=true){
 // A penalty is a queue event, never a ride or an attendance record.
 // The second eligible server date triggers the flag. Re-importing a date
 // replaces its value and can never turn one over-cap day into two.
-export function holdOverDates(mode,week,profile,today='9999-12-31'){
+export function holdOverCandidate(mode,week,profile,date,today='9999-12-31'){
+ if(mode!=='hold'||!week||week<'2026-12-14'||date<week||date>dayAfter(week,3)||date>today)return false;
+ const score=profile.daily?.vs?.days?.[date];
+ return Number(score)>14_000_000&&inScoreService(profile,date,{score});
+}
+export function holdOverDates(mode,week,profile,today='9999-12-31',protection){
  if(mode!=='hold'||!week||week<'2026-12-14')return [];
- const days=profile.daily?.vs?.days||{};
  const dates=[0,1,2,3].map(day=>dayAfter(week,day)).filter(date=>
-  date<=today&&Number(days[date])>14_000_000&&inScoreService(profile,date,{score:days[date]}));
+  !protection?.get(date)?.protected&&holdOverCandidate(mode,week,profile,date,today));
  return dates.length>=2?dates:[];
 }
 const regular=r=>Number(r.slot)===2&&!isGoldenHammer(r)&&r.trainType!=='purchased'&&r.playerKey&&['scheduled','completed','recorded'].includes(r.status);

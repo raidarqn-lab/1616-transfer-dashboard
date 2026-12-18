@@ -6079,5 +6079,15 @@
   "The Hub could not check this roster. Nothing was saved. Your export is still here. Try Review Changes again.": "No se pudo revisar la lista. No se guardó nada. Tu exportación sigue aquí. Vuelve a revisar los cambios.",
   "The Hub could not confirm the save. Your selection is still here. Retry Apply with the same selection to avoid duplicate changes.": "No se pudo confirmar el guardado. Se conservó tu selección. Aplica la misma selección para evitar duplicados.",
   "The public snapshot is unavailable. Only values in your roster export will be reviewed; missing photos and stats stay unchanged. Review the changes, then apply the selected players.": "Los datos públicos no están disponibles. Solo se revisará tu exportación. Se conservarán las fotos y estadísticas ausentes. Revisa los cambios y aplícalos a los jugadores seleccionados.",
-  "Roster saved. Reload the Hub to see the updated players.": "Lista guardada. Recarga el Hub para ver los jugadores actualizados."
+  "Roster saved. Reload the Hub to see the updated players.": "Lista guardada. Recarga el Hub para ver los jugadores actualizados.",
+  "Legend · Train protection": "Leyenda · Protección del tren",
+  "Protect from rotation penalties": "Proteger de las penalizaciones de rotación",
+  "Remove train protection": "Quitar la protección del tren",
+  "Train protection unavailable. Reload before changing a day.": "La protección del tren no está disponible. Recarga antes de cambiar un día.",
+  "Tap + to protect one player for one day. If fewer than two days still count, the train rotation penalty is reversed.": "Pulsa + para proteger a un jugador durante un día. Si quedan menos de dos días que cuentan, se anula la penalización de rotación del tren.",
+  "Tap the check to undo. Scores, rank reviews, award eligibility and bookings stay unchanged.": "Pulsa la marca de verificación para deshacer. No cambian los puntos, la revisión de rango, los requisitos para premios ni las reservas.",
+  "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "La penalización requiere superar los 14 M en dos días de lunes a jueves de la misma semana de ahorro. Puedes proteger puntuaciones inferiores a 7,2 M, aunque actualmente no generan penalizaciones de rotación.",
+  "VS protection history": "Historial de protección de VS",
+  "Excused by": "Exención concedida por",
+  "Protection removed by": "Protección retirada por"
 }
