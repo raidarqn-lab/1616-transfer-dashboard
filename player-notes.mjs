@@ -1,5 +1,5 @@
-// Notes arrive with the authorized profile. Only creation and status changes
-// make requests. Never sort the original history or persist a draft locally.
+import {flagControl,revealAlert} from './profile-alerts.mjs?v=1';
+// Notes and flags arrive with the authorized profile. Keep draft text in the form only.
 const categories=['General','Attendance','Performance','Recognition','Conduct','Roster change'];
 // Keep the established API values while naming the action in the UI.
 const states=['Resolved','Open','In progress'];
@@ -71,7 +71,7 @@ function feedback(){
 function message(host,text,error=false){
  host.dataset.error=String(error);host.textContent=text;
 }
-export function mountPlayerNotes(root,{heading,profile,full,call,canLeaveRecord}){
+export function mountPlayerNotes(root,{heading,profile,full,call,canLeaveRecord,alerts,alertId}){
  const author=full.viewerName||'Leadership';
  const head=node('div','pn-head'),add=button('Add note','pn-primary');
  add.prepend(icon('add'));add.setAttribute('aria-controls','pn-editor');
@@ -91,9 +91,9 @@ export function mountPlayerNotes(root,{heading,profile,full,call,canLeaveRecord}
  hint.setAttribute('role','status');
  let autoFlag=false;
  function describeStatus(){
-  hint.textContent=initialStatus.value==='Resolved'?'Goes straight to history. Add a follow-up date to flag it.':
+  hint.textContent=initialStatus.value==='Resolved'?'Goes straight to history. Add a date to schedule a follow-up.':
    initialStatus.value==='In progress'?'Listed under Needs attention until you close it.':
-   due.value?'Follow-up due '+dayLabel(due.value)+'.':'Flagged for follow-up without a deadline.';
+   due.value?'Follow-up due '+dayLabel(due.value)+'.':'Follow-up without a deadline.';
  }
  initialStatus.onchange=()=>{
   autoFlag=false;
@@ -106,11 +106,16 @@ export function mountPlayerNotes(root,{heading,profile,full,call,canLeaveRecord}
   describeStatus();
  };
  fields.append(field('Category',category),field('Event date',eventDay),field('Status',initialStatus),field('Follow-up date (optional)',due));
+ const flag=node('input'),flagLabel=node('label','alert-compose');
+ flag.type='checkbox';flagLabel.append(flag,node('span','','Flag on profile'));
+ flagLabel.title='Show this entry in the profile banner';
  const actions=node('div','pn-actions'),cancel=button('Cancel','pn-quiet'),save=button('Save note','pn-primary');
  save.type='submit';
  const state=node('span','record-edit-status'),problem=feedback();
  actions.append(state,cancel,save);
- form.append(intro,field('Title',title),field('Notes',details),fields,hint,problem,actions);
+ form.append(intro,field('Title',title),field('Notes',details),fields,hint);
+ if(full.bannerFlagsEnabled)form.append(flagLabel);
+ form.append(problem,actions);
 
  const tools=node('div','pn-tools'),finder=node('div','pn-search'),search=node('input');
  search.type='search';search.placeholder='Search notes, titles or authors';search.setAttribute('aria-label',search.placeholder);
@@ -196,7 +201,9 @@ export function mountPlayerNotes(root,{heading,profile,full,call,canLeaveRecord}
     expanded.has(r.id)?expanded.delete(r.id):expanded.add(r.id);paint();
     if(animate)copy.animate([{height:from+'px'},{height:copy.scrollHeight+'px'}],{duration:220,easing:'ease-out'});
    };
-   paint();foot.append(more);
+   paint();
+   if(full.bannerFlagsEnabled)foot.append(flagControl({entry:r,source:'note',playerKey:profile.key,call,changed:alerts.paint,busy}));
+   foot.append(more);
    const error=feedback();card.append(foot,extra,error);
    status.onchange=()=>write({hrOperation:'status',entryId:r.id,revision:r.revision,status:status.value},error,status);
    if(r.id===highlight)row.classList.add('pn-changed');
@@ -235,6 +242,7 @@ export function mountPlayerNotes(root,{heading,profile,full,call,canLeaveRecord}
    if(!Array.isArray(result?.hr))throw Error('Save could not be confirmed. Reopen the profile to check.');
    const previous=full.hr||[];
    full.hr=result.hr;
+   alerts?.paint();
    const known=creating?new Set(previous.map(r=>r.id)):null;
    const id=creating?full.hr.find(r=>!known.has(r.id))?.id:request.entryId;
    message(error,'');
@@ -258,7 +266,11 @@ export function mountPlayerNotes(root,{heading,profile,full,call,canLeaveRecord}
    if(!input.value.trim()){input.setCustomValidity('Enter text before saving.');input.reportValidity();return;}
   }
   void write({hrOperation:'create',authorName:author,category:category.value,title:title.value.trim(),
-   details:details.value.trim(),eventDate:eventDay.value,status:initialStatus.value,followUp:due.value},problem);
+   details:details.value.trim(),eventDate:eventDay.value,status:initialStatus.value,followUp:due.value,
+   ...(full.bannerFlagsEnabled&&flag.checked?{flagOnProfile:true}:{})},problem);
  };
+ const target=alertId&&(full.hr||[]).find(r=>String(r.id)===alertId);
+ if(target)expanded.add(target.id);
  toggle(false,false);render();
+ if(target)revealAlert([...history.querySelectorAll('.pn-row')].find(row=>row.dataset.id===alertId));
 }

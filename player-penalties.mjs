@@ -1,3 +1,4 @@
+import {flagControl,alertRef,revealAlert} from './profile-alerts.mjs?v=1';
 const categories={
   event:'Dig or drone launch during MG, DS or another scheduled event',
   loss:'Avoidable alliance troop losses',
@@ -90,10 +91,11 @@ export function appendAttribution(copy,entry){
 
 // Scoped to one signed-in profile. The existing ledger enforces both staff
 // membership and R4/R5 rank on every read and write.
-export function preparePenaltyTab(call,playerKey){
+export function preparePenaltyTab(call,playerKey,onLedger=()=>{}){
   const read=()=>call({action:'player-search',operation:'avr-history',playerKey});
   const tabs=new Set();
   let writing,first=read().catch(()=>null),started=Date.now();
+  first.then(onLedger);
   return {
     gate(button){
       tabs.add(button);button.hidden=true;
@@ -108,7 +110,7 @@ export function preparePenaltyTab(call,playerKey){
           const [data,view]=await Promise.all([readRanking(),import('./player-ranking.mjs?v=1')]);
           if(!panel.isConnected)return;
           if(data?.allowed===false){
-            for(const tab of tabs)tab.hidden=true;
+            onLedger(null);for(const tab of tabs)tab.hidden=true;
             panel.replaceChildren(node('p','Access denied'));return;
           }
           if(!data?.allowed||!Array.isArray(data.timeline))throw Error();
@@ -120,11 +122,11 @@ export function preparePenaltyTab(call,playerKey){
       const readRanking=()=>call({action:'player-search',operation:'avr-history',playerKey,includeRanking:true});
       await load();
     },
-    async mount(panel){
+    async mount(panel,alertId){
       panel.className='penalty-panel';
       const active=()=>panel.isConnected;
       const deny=()=>{
-        for(const tab of tabs)tab.hidden=true;
+        onLedger(null);for(const tab of tabs)tab.hidden=true;
         if(active())panel.replaceChildren(node('p','Access denied'));
       };
       let epoch=0,ledger,selected,custom=false;
@@ -163,11 +165,26 @@ export function preparePenaltyTab(call,playerKey){
           item.dataset.state=state;item.title=categories[key];
           item.setAttribute('aria-label',categories[key]);mark.textContent=recorded?'✓':state==='available'?'+':'–';
         });
-        panel.querySelectorAll('.penalty-undo').forEach(b=>b.disabled=busy);
+        panel.querySelectorAll('.penalty-undo,.alert-toggle').forEach(b=>b.disabled=busy);
       }
       date.onchange=()=>{selected=date.value;custom=selected!==ledger.today;paintAvailability();};
+      function flag(entry){
+        return flagControl({entry,playerKey,source:'penalty',call,
+          busy(value){
+            panel.querySelectorAll('.alert-toggle,.penalty-undo').forEach(b=>b.disabled=value);
+            if(value)quick.forEach(({item})=>item.disabled=true);
+            else paintAvailability();
+          },
+          changed(){
+            panel.querySelectorAll('.alert-control').forEach(control=>control.refreshFlag());
+            onLedger(ledger);window.dispatchEvent(new Event('nova-penalty-updated'));
+          }
+        });
+      }
       function drawLedger(data){
-        ledger=data;date.max=data.today;
+        ledger=data;onLedger(data);date.max=data.today;
+        const byId=new Map(data.entries.map(e=>[alertRef(e),e]));
+        let target;
         if(!custom)selected=data.today;
         date.value=selected;
         const result=groupPenaltyWeeks(data.entries);
@@ -190,6 +207,11 @@ export function preparePenaltyTab(call,playerKey){
               const n=node('small',null,'penalty-repeat');n.append(node('span','Occurrence'),node('b',entry.occurrence));copy.append(n);
             }
             appendAttribution(copy,entry);
+            const ref=alertRef(entry);
+            if(!entry.reversed&&Object.hasOwn(entry,'flagToken')){
+              copy.append(flag(byId.get(ref)));
+              if(alertId===ref&&entry.flagToken){block.open=true;target=row;}
+            }
             row.append(formatted(entry.day),copy);
             if(entry.automatic)row.append(node('span','Automatic','penalty-auto'));
             else if(entry.reversed)row.append(node('span','Reversed','penalty-reversed'));
@@ -199,6 +221,7 @@ export function preparePenaltyTab(call,playerKey){
           timeline.append(block);
         });
         paintAvailability();
+        if(target){revealAlert(target);alertId=null;}
       }
       function undoButton(entry){
         const undo=button('Undo','penalty-undo',()=>save('avr-undo',{id:entry.id}));
@@ -218,7 +241,7 @@ export function preparePenaltyTab(call,playerKey){
         }catch{if(request===epoch)amount.textContent='—';}
       }
       async function save(operation,fields){
-        if(writing||!active())return;
+        if(writing||!active()||panel.querySelector('[data-record-saving=true]'))return;
         if(operation==='avr-add'&&penaltyState(fields.category,fields.day,ledger.today,ledger.entries)!=='available')return;
         const action=call({action:'save-review',operation,playerKey,...fields});
         writing=action;paintAvailability();status.replaceChildren(node('span','Saving…'));
@@ -228,12 +251,15 @@ export function preparePenaltyTab(call,playerKey){
           if(!data?.allowed||!Array.isArray(data.entries))throw Error();
           if(data.changed)window.dispatchEvent(new Event('nova-penalty-updated'));
           void refreshRating(true);
-          if(!active())return;
+          if(!active()){onLedger(data);return;}
           drawLedger(data);
           status.replaceChildren(node('span',data.changed?'Saved':'No changes'));
           if(operation==='avr-add'){
             const entry=data.entries.find(r=>!r.reversed&&r.category===fields.category&&r.day===fields.day);
-            if(entry&&data.changed)status.append(node('span',categories[entry.category]),formatted(entry.day),undoButton(entry));
+            if(entry&&data.changed){
+              status.append(node('span',categories[entry.category]),formatted(entry.day),undoButton(entry));
+              if(Object.hasOwn(entry,'flagToken'))status.append(flag(entry));
+            }
           }else if(data.changed)status.replaceChildren(node('span','Reversed'));
         }catch{
           // A lost response can follow a committed save. Re-read before any retry.

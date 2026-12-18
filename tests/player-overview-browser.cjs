@@ -1,0 +1,142 @@
+// Run from the repository root. All Hub requests stay in the browser fixture.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ try{
+  for(const width of [1440,390,320]){
+   const page=await browser.newPage({viewport:{width,height:width<=390?844:920},reducedMotion:width<=390?'reduce':'no-preference'});
+   page.setDefaultTimeout(6000);
+   const player={key:'sample',name:'Summer Sky',server:'1616',alliance:'NvSP',allianceRank:'R4',power:162.8,gamePower:241573920,hqLevel:35,profession:93,professionType:'Engineer',kills:4291103,sourceUid:'10019879',vipLevel:18,preferredLanguage:'en',aliases:['Sunny','Sierra']};
+   const errors=[],writes=[];
+   const today=Date.parse('2026-12-17T18:00:00Z');
+   await page.clock.setFixedTime(new Date(today));
+   const day=n=>new Date(today+n*86400000).toISOString().slice(0,10);
+   const hr=[{status:'Open',follow_up:day(-1)},{status:'Resolved',follow_up:day(-3)}];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
+   await page.route('**/*',route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(url.hostname==='hub.test'){
+     const file=path.resolve('.'+url.pathname);
+     if(!file.startsWith(process.cwd()+path.sep)||!fs.existsSync(file))return route.abort();
+     return route.fulfill({path:file});
+    }
+    if(req.method()==='OPTIONS')return route.fulfill({headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'}});
+    if(req.method()!=='POST')return route.abort();
+    const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
+    const body=req.postDataJSON();
+    if(body.kind==='nvsp-player')return json({uid:1,events:[{mode:'canyon',status:'done',presence:'attended',score:4320}]});
+    if(body.kind==='member-absences')return json({canEdit:true,records:[],recorders:[]});
+    if(body.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
+
+    if(body.action==='hub-squad-history')return json({history:[],current:null});
+    if(body.action==='player-search'&&body.directoryView)return json({players:[player],totalCount:1});
+    if(body.action==='profile'&&body.playerKey===player.key){
+     if(body.profileOperation==='save'){
+      writes.push(body);
+      if(writes.length===1)return json({error:'Connection lost'});
+      Object.assign(player,body.changes);
+     }
+     return json({revision:42,details:player,hr,viewerName:'Willow',alliances:['NvSP','KOKO','NOVA'],activity:Array.from({length:65},(_,i)=>({metric:'vs',period:'day',date:day(-i),score:Math.round((1.15+.56*Math.sin(i*4)+.16*Math.cos(i))*1e7)})).concat(Array.from({length:9},(_,i)=>({metric:'donations',period:'week',date:day(-3-i*7),score:42000+Math.round(Math.cos(i)*12000)})))});
+    }
+    return json(body.action==='player-search'||body.action==='hub-content-list'?[]:{});
+   });
+   if(width===390)await page.addInitScript(()=>localStorage.setItem('nova-portal-theme','dark'));await page.goto('https://hub.test/alliance-hub.html#records');
+   await page.getByRole('button',{name:'Open Summer Sky profile'}).click();
+   const dialog=page.locator('#directory-profile');
+   await dialog.locator('.overview-edit').waitFor();
+   const at=s=>dialog.locator(s),search=at('.record-search input'),save=at('.record-save-bar .record-save');
+   const find=async query=>{await search.fill(query);await search.press('Enter');};
+   async function verify(id){
+    await page.waitForTimeout(280);
+    if(process.env.PROFILE_PREVIEW)await dialog.screenshot({path:process.env.PROFILE_PREVIEW+'-'+id+width+'.png'});
+    const overflow=await dialog.evaluate(e=>[e,...e.querySelectorAll('.player-body,.player-layout,.po-board,.po-head,.po-table,.record-save-bar,.record-edit-grid,.record-search')]
+      .filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>el.className));
+    assert.deepEqual(overflow,[],id);
+   }
+   await verify('home');
+   const mode=width===390?'dark':'light';
+   for(const target of [mode==='dark'?'light':'dark',mode]){
+    await at('.record-theme:visible').click();
+    await page.locator('html[data-hub-theme='+target+']').waitFor();
+    await verify(target);
+   }
+   assert.equal(await at('.po-column').count(),6);
+   assert.match(await at('.po-due').innerText(),/Overdue 1/);
+   await at('.po-column').first().focus();
+   await at('.po-tooltip').getByText(/Radar Training/).waitFor();
+   await at('.po-column').first().press('Escape');
+   await at('.po-toggle [data-view=table]').click();
+   assert.equal(await at('.po-table tbody tr').count(),6);
+   await verify('table');
+   await at('.po-tools select').first().selectOption('weekly');
+   assert.equal(await at('.po-table tbody tr').count(),6);
+   await at('.po-tools select').first().selectOption('donations');
+   await at('.po-tools select').last().selectOption('6');
+   assert.equal(await at('.po-table tbody tr').count(),3);
+   await at('.po-link').click();
+   await at('[data-section=donations]').waitFor();
+   await verify('donations');
+   await page.keyboard.press('/');
+   await at('.record-results').waitFor();
+   assert.equal(await at('.record-results').getByText('Penalties').count(),0);
+   await search.press('Escape');
+   if(width<760){
+    await at('.record-browse').click();
+    await at('.record-results').getByText('Overview',{exact:true}).click();
+   }else await find('overview');
+   await at('.po-table').waitFor();
+   await search.fill('rank');await verify('search');
+   await search.fill('penalties');
+   await at('.record-results').getByText('No results').waitFor();
+   await find('growth');
+   await at('#passport-view-growth[aria-selected=true]').waitFor();
+   await find('uid');
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.fact),'Player UID');
+   await find('alias');
+   const aliases=at('[data-field=aliases]');
+   assert(await aliases.evaluate(e=>e.matches(':focus')));
+   assert(await save.isDisabled());
+   await aliases.fill('Sunny');
+   assert(await save.isEnabled());
+   await aliases.fill('Sunny\nSierra');
+   assert(await save.isDisabled());
+   await aliases.fill('Sunny\nSky');
+   await find('kills');
+   assert.equal(await aliases.inputValue(),'Sunny\nSky');
+   await at('[data-field=kills]').fill('987654');
+   assert.equal(await at('.record-changed').count(),2);
+   await verify('edit');
+   await find('trains');
+   await at('.record-discard').getByText('Keep Editing').click();
+   await save.click();
+   assert.equal(await at('.record-change').count(),2);await verify('review');
+   await at('.record-prompt .record-save').click();
+   await dialog.getByText(/Not saved\. If this player/).waitFor();
+   assert.equal(await aliases.inputValue(),'Sunny\nSky');
+   await save.click();
+   await at('.record-prompt .record-save').click();
+   await at('.po-saved').waitFor();
+   assert.equal(writes.length,2);
+   assert.equal(writes[1].expectedRevision,42);
+   assert.deepEqual(writes[1].changes,{aliases:['Sunny','Sky'],kills:987654});
+   for(const language of ['ar','de','en']){
+    assert(await page.evaluate(l=>window.NovaHubI18n.setLanguage(l),language));
+    await verify(language);
+    await search.fill(await page.evaluate(()=>window.NovaHubI18n.t('Headquarters')));
+    await search.press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.metric),'hqLevel');
+   }
+   await find('overview');
+   if(width===1440){
+    for(const size of [1024,900,768]){
+     await page.setViewportSize({width:size,height:768});await verify('tablet'+size);
+    }
+   }
+   assert.deepEqual(errors,[]);
+   await page.close();
+   console.log('PASS: profile navigation, chart, table, edit, save retry and translations at '+width);
+  }
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
