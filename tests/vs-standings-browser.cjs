@@ -8,7 +8,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date('2026-12-17T19:00:00Z'));
   const errors=[],opponent=Promise.withResolvers(),week='2026-12-14';
-  let rejectMove=true;
+  let rejectMove=true,mode='hold';
   const homeNotes=[
    {uid:'123',key:'Scorer',name:'Scorer',revision:1,events:[{date:'2026-12-15',observedOn:'2026-12-17',destination:'BaDa',confirmed:true,source:'Alliance roster'}]},
    {uid:'456',key:'Former',name:'Former',revision:2,events:[
@@ -30,7 +30,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
    const body=req.postDataJSON();
    if(body.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
-   if(body.profileOperation==='week-get')return json({mode:'hold',note:'Leadership note '+ 'LongWord'.repeat(18)});
+   if(body.profileOperation==='week-get')return json({mode,note:'Leadership note '+ 'LongWord'.repeat(18)});
    if(body.kind==='vs-opponents'){
     await opponent.promise;
     return json({opponent:{tag:'Rival',server:1617},members:[]});
@@ -73,19 +73,28 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   });
   await page.goto('https://hub.test/alliance-hub.html#vs',{waitUntil:'domcontentloaded'});
   const stage=page.locator('.vs-rivalry-stage');
-  await stage.getByText(/Hold weeks\./).waitFor();
+  const plan=page.locator('.vs-plan'),rules=page.locator('.vs-rules');
+  await plan.waitFor();
   async function checkLayout(){
-   const boxes=await stage.evaluate(root=>{
-    const rect=e=>{const {top,bottom,left,right}=e.getBoundingClientRect();return {top,bottom,left,right,clipped:e.scrollWidth>e.clientWidth+1};};
-    return {banner:rect(root),actions:rect(root.querySelector('.strategy-actions')),rules:[...root.querySelectorAll('.duel-strategy>p')].map(rect)};
+   const boxes=await page.locator('.score-opponent').evaluate(root=>{
+    const rect=q=>{const e=root.querySelector(q),{top,bottom,left,right,width,height}=e.getBoundingClientRect();return {top,bottom,left,right,width,height};};
+    return {banner:rect('.vs-rivalry-stage'),mark:rect('.vs-rivalry-versus'),name:rect('.own strong'),enemy:rect('.opponent strong'),flag:rect('.vs-plan'),settings:rect('.vs-rescue>button')};
    });
-   assert.equal(boxes.rules.length,3);
-   let bottom=boxes.actions.bottom;
-   for(const rule of boxes.rules){
-    assert(rule.top>=bottom-1&&rule.bottom<=boxes.banner.bottom+1&&!rule.clipped,JSON.stringify(boxes));
-    bottom=rule.bottom;
+   const {banner,mark,name,flag,settings,enemy}=boxes;
+   assert(Math.abs((mark.left+mark.right-banner.left-banner.right)/2)<2&&mark.height>=26,JSON.stringify(boxes));
+   assert(mark.top<name.bottom&&mark.bottom>name.top,JSON.stringify(boxes));
+   assert(flag.top>=banner.top&&flag.bottom<=banner.bottom,JSON.stringify(boxes));
+   for(const control of [flag,settings])for(const team of [name,enemy]){
+    assert(control.bottom<=team.top||control.right<=team.left||control.left>=team.right,JSON.stringify(boxes));
    }
+   assert(await page.locator('.vs-controls').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   }
+  await plan.hover();
+  await rules.waitFor();
+  assert.match(await rules.innerText(),/Hold weeks/);
+  assert.match(await rules.innerText(),/Win week/);
+  await page.keyboard.press('Escape');
+  await rules.waitFor({state:'hidden'});
   await checkLayout();
   opponent.resolve();
   await stage.getByText('Rival',{exact:true}).waitFor();
@@ -93,9 +102,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const players=await page.locator('.vs-performance-grid .roster-identity-name').allTextContents();
   assert.deepEqual(players.sort(),['Scorer','Starter']);
   assert.match(await page.locator('.vs-roster-tabs').innerText(),/NvSP · 2/);
-  const legend=page.locator('.vs-rescue details');
-  assert.equal(await legend.evaluate(e=>e.open),false);
-  await legend.locator('summary').click();
+  const legend=page.locator('.vs-legend');
+  assert.equal(await legend.isVisible(),false);
+  await page.locator('.vs-rescue>button').click();
+  await legend.waitFor();
   assert.match(await legend.innerText(),/14M/);
   const row=page.locator('.vs-performance-grid tbody tr').filter({hasText:'Starter'});
   const plus=row.locator('.vs-rescue-button');
@@ -127,7 +137,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   if(process.env.VS_SCREENSHOTS)await row.screenshot({path:process.env.VS_SCREENSHOTS+'-over.png'});
   rejectSave=true;
   await plus.first().click();
-  await legend.locator('..').getByText('Retry').click();
+  await page.locator('.vs-protection-status').getByText('Retry').click();
   await row.locator('.vs-rescue-button[aria-disabled=false]').first().waitFor();
   assert.equal(await badge.count(),2,'failed save never clears a penalty');
   assert.equal(await plus.last().getAttribute('aria-pressed'),'true','reload restores saved protection');
@@ -144,6 +154,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   }
   const moves=page.locator('.vs-movement-panel');
   await moves.getByText('1 move needs R4 / leader review.').waitFor();
+  assert.equal(await moves.evaluate(e=>e.open),false);
+  await moves.locator('summary').click();
   assert.doesNotMatch(await moves.innerText(),/Scorer/);
   assert.match(await moves.innerText(),/First observed · 2026-12-16/);
   assert(await moves.evaluate(panel=>panel.scrollWidth<=panel.clientWidth+1));
@@ -197,11 +209,57 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await dialog.locator('.train-history').waitFor();
   assert.equal(await log.count(),0);
   await dialog.evaluate(d=>d.close());
+  await page.locator('.vs-more').click();
+  await page.locator('.vs-tools .score-upload-action').waitFor();
+  await page.locator('.vs-tools .score-player-reports').click();
+  await page.locator('.score-report-panel').waitFor();
+  await page.locator('.vs-manage-opponent').click();
+  await page.getByRole('button',{name:'Change Opponent',exact:true}).waitFor();
+  await page.keyboard.press('Escape');
+  await plan.click();
+  await rules.waitFor();
+  assert(await rules.evaluate(e=>e.getBoundingClientRect().right<=innerWidth));
+  await rules.locator('.vs-plan-edit').click();
+  await page.locator('.strategy-dialog').waitFor();
+  await page.keyboard.press('Escape');
   await page.evaluate(()=>window.NovaHubI18n.setLanguage('es'));
+  await page.locator('.vs-rescue>button').click();
+  await legend.waitFor();
   assert.match(await legend.innerText(),/Protección del tren/);
   await page.evaluate(()=>window.NovaHubI18n.setLanguage('ar'));
   assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
   assert(await legend.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await page.evaluate(()=>window.NovaHubI18n.setLanguage('en'));
+  mode='win';
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:1366,height:900});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('.vs-rivalry-stage[data-thunderstrike="playing"]').waitFor();
+  await page.locator('.vs-rivalry-stage[data-thunderstrike="complete"]').waitFor();
+  assert.equal(await page.locator('.vs-rivalry-versus').evaluate(el=>el.style.scale),'');
+  await checkLayout();
+  assert.match(await plan.innerText(),/win week/i);
+  await page.keyboard.press('Tab');
+  await plan.focus();
+  await rules.waitFor();
+  assert.match(await rules.innerText(),/Hold \/ Save/);
+  assert.doesNotMatch(await rules.innerText(),/Hold weeks\./);
+  await page.keyboard.press('Escape');
+  await page.locator('.score-tabs button').last().click();
+  await page.locator('.score-history').waitFor();
+  await page.locator('.score-tabs button').first().click();
+  await plan.waitFor();
+  await page.locator('.score-week-label').click();
+  await page.locator('.score-week-picker').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#directory-query').fill('Starter');
+  await page.locator('#directory-search [type=submit]').click();
+  await page.locator('.vs-performance-grid tbody tr').filter({hasText:'Scorer'}).waitFor({state:'detached'});
+  await page.locator('.vs-performance-grid tbody tr').filter({hasText:'Starter'}).waitFor();
+  assert.equal(await page.locator('.vs-performance-grid tbody tr').count(),1);
+  await page.locator('#directory-search [data-clear-directory]').click();
+  await page.locator('.vs-performance-grid tbody tr').nth(1).waitFor();
+  await page.locator('.vs-rivalry-stage[data-thunderstrike="complete"]').waitFor({timeout:800});
   assert.deepEqual(errors,[]);
   console.log('PASS: delayed opponent, six viewport sizes, Hold rules, move dates, train protection, undo, failed save and weekly standings');
  }finally{await browser.close();}

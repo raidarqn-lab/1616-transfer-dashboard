@@ -1,3 +1,4 @@
+import {vsPopover} from './vs-popover.mjs?v=compact-1';
 import {rosterPhotoUrl} from './roster-photo.mjs?v=1';
 import {opponentBookmark,opponentLookupUrl} from './vs-roster-bookmark.mjs?v=photos-1';
 import {mountThunderstrike} from './vs-thunderstrike.mjs?v=1';
@@ -37,41 +38,60 @@ export function opponentMatchingRoster(data){if(!data?.opponent||!data.members?.
 function rivalryBanner(opponent){
  const stage=el('div');stage.className='vs-rivalry-stage';stage.setAttribute('role','group');stage.setAttribute('aria-label',opponent?'NvSP versus '+opponent.tag:'Loading this week’s opponent…');
  const team=(tag,server,side)=>{const node=el('span');node.className='vs-rivalry-team '+side;node.append(el('strong',tag),el('small',server?'Server '+server:'Loading…'));return node;};
- const gap=el('span');gap.setAttribute('aria-hidden','true');
+
  const versus=el('span','VS');versus.className='vs-rivalry-versus';versus.setAttribute('aria-hidden','true');
- stage.append(team('NvSP','1616','own'),gap,team(opponent?.tag||'…',opponent?.server,'opponent'),versus);return stage;
+ stage.append(team('NvSP','1616','own'),team(opponent?.tag||'…',opponent?.server,'opponent'),versus);return stage;
 }
+// Searches rebuild the header inside the same results panel. Only animate
+// when the matchup changes, including navigation to a different week.
+const displayedMatchup=new WeakMap();
 export function drawWeekOpponent(root,{week,call,onSaved,onLoaded,strategyPanel,initialOpponent}){
- const box=el('section');box.className='score-opponent';box.setAttribute('aria-label','Weekly VS Opponent');root.append(box);let data,lastMatchup='',stopThunderstrike=()=>{};
+ const box=el('section');box.className='score-opponent';box.setAttribute('aria-label','Weekly VS Opponent');root.append(box);let data,stopThunderstrike=()=>{};
+ const workspace=root.parentElement||root;
+ const legend=root.querySelector('.vs-rescue');
+ function controls(){
+  const bar=el('div');bar.className='vs-match-tools';
+  if(strategyPanel)bar.append(strategyPanel);
+  if(legend)bar.append(legend);
+  return bar;
+ }
  async function refresh(){
   const initial=initialOpponent;initialOpponent=null;
   // Reserve the real banner and let the plan appear while the opponent loads.
-  const pending=rivalryBanner(null),head=el('header');
-  head.append(el('small','THIS WEEK’S MATCHUP'));
+  const pending=rivalryBanner(null),head=controls();
   box.classList.add('has-rivalry');
   box.replaceChildren(head,pending);
-  if(strategyPanel)pending.append(strategyPanel);
+
   try{
    data=await getWeekOpponent(initial?()=>initial:call,week);
   }catch(e){
    box.classList.remove('has-rivalry');
    const retry=el('button','Retry Opponent Setup');retry.onclick=refresh;
-   box.replaceChildren(el('p',e.message),retry);
-   if(strategyPanel)box.append(strategyPanel);
+   box.replaceChildren(controls(),el('p',e.message),retry);
    return;
   }
   if(box.isConnected)paint();
  }
  function paint(){
   stopThunderstrike();box.replaceChildren();box.classList.toggle('has-rivalry',!!data.opponent);
-  const head=el('header'),titles=el('div');titles.append(el('small',data.opponent?'THIS WEEK’S MATCHUP':'THIS WEEK’S OPPONENT'));
-  if(!data.opponent)titles.append(el('h3','Set This Week’s Opponent'));
-  const edit=el('button',data.opponent?'Change Opponent':'Set Opponent');edit.type='button';edit.onclick=()=>editOpponent();head.append(titles,edit);box.append(head);
+  const head=controls();
+  const edit=el('button',data.opponent?'Change Opponent':'Set Opponent');edit.type='button';edit.onclick=()=>editOpponent();box.append(head);
   if(data.opponent){
-   const banner=rivalryBanner(data.opponent),matchup=JSON.stringify([week,data.opponent.server,data.opponent.tag]);box.append(banner);if(strategyPanel)banner.append(strategyPanel);stopThunderstrike=mountThunderstrike(banner,{animate:matchup!==lastMatchup});lastMatchup=matchup;
+   const banner=rivalryBanner(data.opponent),matchup=JSON.stringify([week,data.opponent.server,data.opponent.tag]);box.append(banner);
+   stopThunderstrike=mountThunderstrike(banner,{animate:matchup!==displayedMatchup.get(workspace)});
+   displayedMatchup.set(workspace,matchup);
    const linked=data.members.filter(p=>p.linkState==='linked').length,info=el('p',data.members.length?(linked===data.members.length?data.members.length+' opponent players ready':data.members.length+' players · '+linked+' linked contacts'):'Import the opponent roster to match screenshots.');
-   const refresh=el('button',data.members.length?'Refresh Roster':'Import Roster');refresh.type='button';refresh.onclick=()=>importRoster();const foot=el('div');foot.className='score-opponent-footer';foot.append(info,refresh);box.append(foot);
-  }else {box.append(el('p','One opponent per week. Previous weeks keep their own setup and roster.'));if(strategyPanel)box.append(strategyPanel);}
+   const refresh=el('button',data.members.length?'Refresh Roster':'Import Roster');refresh.type='button';refresh.onclick=()=>importRoster();const foot=el('div'),manage=el('button','Opponent');
+   foot.className='vs-tools';manage.className='vs-manage-opponent';manage.title='Opponent';
+   foot.append(info,edit,refresh);
+   head.append(manage,foot);vsPopover(manage,foot,{end:true});
+   if(!data.members.length||linked!==data.members.length){
+    const notice=el('div');notice.className='vs-roster-alert';notice.append(info);
+    if(!data.members.length)notice.append(refresh);
+    box.append(notice);
+   }
+
+  }else {head.append(edit);box.append(el('p','One opponent per week. Previous weeks keep their own setup and roster.'));}
   onLoaded?.(data);
  }
 

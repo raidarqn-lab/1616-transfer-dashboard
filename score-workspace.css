@@ -494,28 +494,13 @@ body.hub-page dialog.vs-score-editor #vs-edit-score{--hub-field-font-size:20px;-
 body.hub-page dialog.vs-score-editor .vs-editor-form footer{flex-direction:row!important;flex-wrap:nowrap!important}
 @media(max-width:600px){body.hub-page dialog.vs-score-editor{--hub-field-font-size:16px;--hub-control-height:44px}}
 
-/* A compact Season 5 matchup with the selected Thunderstrike entrance. */
-body.hub-page .score-context-grid:has(.has-rivalry){grid-template-columns:minmax(0,1.45fr) minmax(220px,1fr)}
-body.hub-page .score-context-grid .score-opponent.has-rivalry{padding:11px 12px 9px!important;position:relative;overflow:hidden;border-color:var(--portal-border,#c5b38e)!important;box-shadow:0 3px 0 var(--portal-shadow,#e8ddc4),0 7px 18px color-mix(in srgb,var(--portal-shadow,black) 4%,transparent);background:var(--portal-surface,#fff8e8)!important}
-body.hub-page .has-rivalry>header{position:relative;z-index:1}
-body.hub-page .has-rivalry>header small{font-weight:700;letter-spacing:.12em!important;font-size:10px!important}
-body.hub-page .score-context-grid .has-rivalry button{margin:0!important}
-body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{display:grid;grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);align-items:center;gap:6px;isolation:isolate;position:relative;margin:10px 0 0!important;padding:17px 9px!important;min-height:124px;box-sizing:border-box;border:1px solid var(--portal-border,#c8c7a8);border-radius:11px;background:linear-gradient(103deg,var(--portal-vs-home,#d5e9dd) 0%,var(--portal-vs-home,#d5e9dd) 34%,var(--portal-vs-center,#fff0bd) 49%,var(--portal-vs-center,#fff0bd) 52%,var(--portal-vs-away,#ecd3ac) 72%,var(--portal-vs-away,#ecd3ac) 100%);overflow:hidden}
+body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(58px,9vw,116px) minmax(0,1fr);align-items:center;gap:6px;isolation:isolate;position:relative;margin:0!important;padding:14px 6px!important;min-height:116px;box-sizing:border-box;border:1px solid var(--portal-border,#c8c7a8);border-radius:11px;background:linear-gradient(103deg,var(--portal-vs-home,#d5e9dd) 0%,var(--portal-vs-home,#d5e9dd) 34%,var(--portal-vs-center,#fff0bd) 49%,var(--portal-vs-center,#fff0bd) 52%,var(--portal-vs-away,#ecd3ac) 72%,var(--portal-vs-away,#ecd3ac) 100%);overflow:hidden}
 body.hub-page .vs-rivalry-stage::before{content:'';position:absolute;inset:5px;border:1px solid var(--portal-border,#fffaf0b3);border-radius:7px;z-index:3;pointer-events:none}
 body.hub-page .vs-thunderstrike{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;z-index:1}
 body.hub-page .vs-rivalry-team{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;min-width:0;position:relative;z-index:2}
-body.hub-page .vs-rivalry-team strong{font-family:'Bevan',Georgia,serif!important;font-size:clamp(23px,2.6vw,34px)!important;font-weight:400!important;line-height:1.15!important;letter-spacing:-.035em;color:var(--portal-accent,#07565b)!important;overflow-wrap:anywhere;text-shadow:0 2px 0 color-mix(in srgb,var(--portal-canvas,#fff8e8) 65%,transparent)}
+body.hub-page .vs-rivalry-team strong{font-family:'Bevan',Georgia,serif!important;font-size:clamp(22px,4vw,44px)!important;font-weight:800!important;line-height:1.15!important;letter-spacing:-.035em;color:var(--portal-accent,#07565b)!important;overflow-wrap:anywhere;text-shadow:0 2px 0 color-mix(in srgb,var(--portal-canvas,#fff8e8) 65%,transparent)}
 body.hub-page .vs-rivalry-team.opponent strong{color:var(--portal-warning,#76502e)!important}
 body.hub-page .vs-rivalry-team small{font-family:var(--hub-font,'Source Sans 3',sans-serif)!important;font-size:11px!important;font-weight:600!important;line-height:1.2!important;letter-spacing:.02em;color:var(--portal-text,#6b5843)!important}
-body.hub-page .vs-rivalry-versus{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:3;background:var(--portal-surface,#fff5db);color:var(--portal-accent,#07565b)!important;border-radius:3px;padding:3px 5px;font-family:'Source Sans 3',sans-serif;font-size:12px!important;font-weight:800;line-height:1!important;letter-spacing:.14em}
-body.hub-page .has-rivalry .score-opponent-footer{margin-top:9px;gap:8px}
-body.hub-page .has-rivalry .score-opponent-footer p{color:var(--portal-text,#6b5843)!important;font-size:11px!important}
-body.hub-page .score-context-grid:has(.has-rivalry) .duel-strategy{display:flex;flex-direction:column;justify-content:center}
-@media(max-width:900px) and (min-width:701px){body.hub-page .score-context-grid:has(.has-rivalry){grid-template-columns:minmax(0,1.5fr) minmax(170px,1fr)}body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);padding-inline:5px;gap:2px}body.hub-page .vs-rivalry-team strong{font-size:25px!important}}
-@media(max-width:700px){body.hub-page .score-context-grid:has(.has-rivalry){grid-template-columns:1fr}body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{min-height:132px}body.hub-page .vs-rivalry-team strong{font-size:30px!important}}
-@media(max-width:380px){body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);padding-inline:3px;gap:2px}body.hub-page .vs-rivalry-team strong{font-size:25px!important}}
-
-
 .donation-dashboard{margin:0 0 18px}.donation-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.donation-metric{padding:15px 17px;border:1px solid var(--portal-border,#dbcfb6);border-radius:12px;background:var(--portal-surface,#fffaf0);display:flex;flex-direction:column;gap:6px}.donation-metric span{font-size:12px;font-weight:650;color:var(--portal-text,#6b5843)}.donation-metric strong{font-size:29px;line-height:1.15;color:var(--portal-accent,#07565b);font-variant-numeric:tabular-nums}.donation-metric small{font-size:11px;color:var(--portal-text,#6b5843)}.donation-metric[data-tone=teal]{background:var(--portal-surface,#07565b);border-color:var(--portal-border,#07565b)}.donation-metric[data-tone=teal] :is(strong,span,small){color:var(--portal-warning,#fff8e8)}.donation-metric[data-tone=sage]{background:var(--portal-surface,#e6eddf)}.donation-metric[data-tone=rose]{background:var(--portal-surface,#f5e8df)}.donation-metric[data-tone=rose] strong{color:var(--portal-danger,#993c31)}.donation-legend{font-size:12px;color:var(--portal-text,#6b5843);margin:12px 0 0}@media(max-width:760px){.donation-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.donation-metric{padding:12px}}
 body.hub-page .donation-metric strong{color:var(--portal-accent,#07565b)!important;font-size:29px!important;line-height:1.15!important}body.hub-page .donation-metric span,body.hub-page .donation-metric small{color:var(--portal-text,#6b5843)!important}body.hub-page .donation-metric[data-tone=teal] :is(strong,span,small){color:var(--portal-warning,#fff8e8)!important}body.hub-page .donation-metric[data-tone=rose] strong{color:var(--portal-danger,#993c31)!important}
 body.hub-page #directory-results .donation-dashboard .donation-metric strong{color:var(--portal-accent,#07565b)!important;font-size:29px!important;line-height:1.15!important}body.hub-page #directory-results .donation-dashboard .donation-metric span{color:var(--portal-text,#6b5843)!important;font-size:12px!important}body.hub-page #directory-results .donation-dashboard .donation-metric small{color:var(--portal-text,#6b5843)!important;font-size:11px!important}body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=teal] :is(strong,span,small){color:var(--portal-warning,#fff8e8)!important}body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=rose] strong{color:var(--portal-danger,#993c31)!important}
@@ -546,7 +531,7 @@ body.hub-page #directory-results .member-list-table .member-identity-text strong
 .opponent-dialog .vs-move-conflicts label{display:flex;align-items:center;gap:10px;cursor:pointer}
 body.hub-page .opponent-dialog .vs-move-conflicts input[type=checkbox]{width:20px!important;height:20px!important;min-height:20px!important;flex:none}
 .vs-movement-panel{grid-column:1/-1;padding:16px 20px;border:1px solid var(--portal-border,#c4b28e);border-radius:16px;background:var(--portal-surface,#f6f2e5);color:var(--portal-text,#243e3c)}
-.vs-movement-panel>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}.vs-movement-panel p{margin:8px 0;font-size:14px}
+
 .vs-movement-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--portal-border,#d8cbb0);flex-wrap:wrap}.vs-movement-item span{flex:1;min-width:180px;font-size:14px}
 .roster-grid .vs-day-movement{display:block!important;white-space:normal;min-width:100px;max-width:155px;margin-top:6px;padding:5px 7px;border-radius:7px;background:var(--portal-surface,#e5ece4);color:var(--portal-text,#244e42);font:600 11px/1.35 system-ui;text-align:left}
 .roster-grid .vs-day-movement[data-review=true]{background:var(--portal-raised,#f5e6c5);color:var(--portal-warning,#6e4d1c)}
@@ -557,7 +542,7 @@ body.hub-page .opponent-dialog .vs-move-conflicts input[type=checkbox]{width:20p
  .vs-movement-item>span{grid-area:2/1/3/-1;min-width:0;overflow-wrap:anywhere}
  body.hub-page :is(.vs-movement-panel,.vs-movement-history) button{min-height:44px!important;font-size:14px!important;overflow-wrap:anywhere}
  body.hub-page .vs-movement-item>button:first-child{padding-inline:0!important;text-align:start;border:0;background:transparent;text-decoration:underline}
- .vs-movement-panel>div:first-child{flex-wrap:wrap}
+
 }
 
 
@@ -568,54 +553,6 @@ body.hub-page .opponent-dialog .vs-move-conflicts input[type=checkbox]{width:20p
 .roster-identity .vs-weekly-rank-3{color:var(--portal-text,#64371f);background:linear-gradient(135deg,var(--portal-surface,#f9e0cd),var(--portal-surface,#d9a780));}
 .vs-score-cell-button .vs-day-movement{margin:0;text-align:left;white-space:normal;}
 
-/* Victory Pennant: the saved weekly plan shares the full-width matchup. */
-body.hub-page .score-context-grid{grid-template-columns:minmax(0,1fr)!important}
-body.hub-page .strategy-pennant{display:flex;align-items:center;gap:9px;min-width:0}
-body.hub-page .strategy-pennant svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-body.hub-page .strategy-pennant>div{min-width:0}
-body.hub-page .strategy-pennant span{display:block;font-size:10px;font-weight:700;letter-spacing:.1em}
-body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);grid-template-rows:auto minmax(104px,auto) auto;gap:0;padding:0!important;min-height:220px}
-body.hub-page .vs-rivalry-stage .vs-rivalry-team{grid-row:2;margin:22px 10px 28px}
-body.hub-page .vs-rivalry-stage .vs-rivalry-team.own{grid-column:1}
-body.hub-page .vs-rivalry-stage .vs-rivalry-team.opponent{grid-column:3}
-body.hub-page .vs-rivalry-stage>span[aria-hidden=true]:not(.vs-rivalry-versus){grid-area:2/2}
-body.hub-page .vs-rivalry-stage .vs-rivalry-versus{position:relative;bottom:auto;left:auto;transform:none;grid-area:2/2;align-self:end;justify-self:center;margin-bottom:22px}
-body.hub-page .vs-rivalry-stage .vs-rivalry-team strong{font-size:clamp(30px,4vw,46px)!important}
-body.hub-page .score-context-grid .vs-rivalry-stage .duel-strategy,
-body.hub-page .score-context-grid .vs-rivalry-stage .strategy-strip,
-body.hub-page .score-context-grid .vs-rivalry-stage .strategy-identity{display:contents!important}
-body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant{grid-area:1/1/2/4;justify-self:start;z-index:3;max-width:calc(100% - 18px);box-sizing:border-box;margin:14px 0 0;padding:10px 30px 10px 15px;background:var(--portal-primary);color:var(--portal-on-primary);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%)}
-body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant :is(span,strong){color:inherit!important;background:transparent!important}
-body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant .strategy-badge{display:block;width:auto;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:2px 0 0!important;font-size:22px!important;font-weight:800!important;line-height:1.2!important;text-transform:uppercase;white-space:normal;overflow-wrap:anywhere}
-body.hub-page .score-context-grid .vs-rivalry-stage :is(.strategy-description,.strategy-actions,.strategy-leadership-note){position:relative;z-index:2;background:var(--portal-surface)!important;color:var(--portal-text)!important;min-width:0;box-sizing:border-box}
-body.hub-page .score-context-grid .vs-rivalry-stage .strategy-description{grid-area:3/1/4/3;align-self:stretch;display:flex;align-items:center;padding:12px!important;font-size:12px!important;line-height:1.45!important}
-body.hub-page .score-context-grid .vs-rivalry-stage .strategy-actions{grid-area:3/3;display:flex;align-items:center;justify-content:flex-end;padding:10px 12px}
-body.hub-page .score-context-grid .vs-rivalry-stage .strategy-actions button{height:auto!important;min-height:34px!important;max-width:100%;white-space:normal;line-height:1.3;padding:6px 10px!important}
-/* Only the loading/error message shares the pennant slot. The strategy uses
-   display:contents here, so each rule needs its own full-width grid row. */
-body.hub-page .vs-rivalry-stage .duel-strategy> :is(span,p):only-child{grid-area:1/1/2/4;z-index:2;padding:12px;margin:0;font-size:12px}
-body.hub-page .score-context-grid .vs-rivalry-stage .duel-strategy>p:not(:only-child){
- grid-column:1/-1;align-self:stretch;min-width:0;z-index:2;box-sizing:border-box;
- margin:0;padding:10px 16px 12px;border-top:1px solid var(--portal-border,#d9c49b);
- background:var(--portal-surface,#fff8e8);color:var(--portal-text,#392c23);
- font-size:13px;line-height:1.5;overflow-wrap:anywhere
-}
-html[dir=rtl] body.hub-page .vs-rivalry-stage .strategy-pennant{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,14px 50%);padding-inline:15px 30px}
-@media(max-width:480px){
- body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)}
- body.hub-page .vs-rivalry-stage .vs-rivalry-team{margin-inline:5px}
- body.hub-page .vs-rivalry-stage .vs-rivalry-team strong{font-size:30px!important}
- body.hub-page .score-context-grid .vs-rivalry-stage .strategy-description{grid-area:3/1/4/4;padding-bottom:4px!important}
- body.hub-page .score-context-grid .vs-rivalry-stage .strategy-actions{grid-area:4/1/5/4;padding-top:4px}
-}
-
-@media(max-width:380px){
- body.hub-page .vs-rivalry-stage .vs-rivalry-team strong{font-size:25px!important}
- body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant{gap:7px;padding-inline:10px 24px}
- body.hub-page .vs-rivalry-stage .strategy-pennant svg{width:18px;height:18px}
- body.hub-page .score-context-grid .vs-rivalry-stage .strategy-pennant .strategy-badge{font-size:18px!important}
-}
-
 body.hub-page .score-workspace #directory-results .donation-weekly-grid{width:100%;min-width:440px}
 .donation-status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650;background:var(--portal-raised);color:var(--portal-muted)}
 .donation-status[data-status=met]{color:var(--portal-success)}
@@ -624,13 +561,7 @@ body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=
 body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=teal] :is(strong,span,small){color:var(--portal-on-primary)!important}
 
 /* One independent control per day. Leave the score itself available for editing. */
-.vs-rescue{grid-column:1/-1;min-width:0;border:1px solid var(--portal-border);border-radius:12px;background:var(--portal-surface)}
-.vs-rescue summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px;cursor:pointer;list-style:none}
-.vs-rescue summary::-webkit-details-marker{display:none}
-.vs-rescue summary::after{content:"";width:7px;height:7px;flex:none;margin-inline-start:auto;border-bottom:2px solid var(--portal-muted);border-right:2px solid var(--portal-muted);transform:rotate(45deg)}
-.vs-rescue details[open] summary::after{transform:rotate(225deg)}
-.vs-rescue p{display:flex;gap:10px;align-items:flex-start;margin:0;padding:4px 14px 10px;line-height:1.45}
-.vs-rescue [role=status]:not(:empty){display:flex;align-items:center;gap:10px;padding:6px 14px 12px;color:var(--portal-warning)}
+.vs-protection-status:not(:empty){display:flex;align-items:center;gap:10px;padding:6px 14px 12px;color:var(--portal-warning)}
 .vs-rescue-icon{
  display:block;flex:none;box-sizing:border-box;width:22px;height:22px;
  border:1.5px solid currentColor;border-radius:6px;color:var(--portal-success);background:var(--portal-success-surface);
@@ -652,4 +583,192 @@ body.hub-page #directory-results .vs-performance-grid td button.vs-rescue-button
 @media(pointer:coarse){
  body.hub-page #directory-results .vs-performance-grid td:has(>.vs-rescue-button){padding-right:44px!important}
  body.hub-page #directory-results .vs-performance-grid td button.vs-rescue-button{width:42px!important;height:42px!important}
+}
+
+/* Alliance Duel: one command row, one matchup, then the scores. */
+body.hub-page .directory-panel.vs-workspace{padding:14px 16px!important;container:duel / inline-size}
+.vs-controls,.vs-match-tools{display:flex;align-items:center;min-width:0;gap:10px;flex-wrap:wrap}
+body.hub-page .vs-workspace .vs-controls{margin:0 0 12px}
+body.hub-page .vs-workspace .vs-controls :is(.score-page-heading,.score-tabs,.score-week-toolbar){
+ margin:0!important;padding:0!important;border:0;min-width:0;gap:4px
+}
+body.hub-page .vs-controls .score-page-heading h2{font-size:20px!important;line-height:1.2;letter-spacing:-.025em}
+body.hub-page .vs-workspace .vs-controls .score-tabs{gap:2px;padding:3px!important;border-radius:10px;background:var(--portal-raised)}
+body.hub-page .vs-workspace .vs-controls .score-tabs button{
+ flex:none;min-height:32px!important;height:32px!important;padding:0 13px!important;background:transparent;border:0;font-size:13px!important;box-shadow:none
+}
+body.hub-page .vs-controls .score-week-toolbar{flex-wrap:nowrap}
+body.hub-page .vs-controls .score-week-toolbar button{min-height:36px!important;height:36px!important;padding-inline:10px!important}
+body.hub-page .vs-controls .score-week-toolbar .score-week-label{min-width:0;flex:1}
+body.hub-page .vs-controls .score-week-switcher>button:not(.score-week-label)>span,
+body.hub-page .vs-controls .score-week-label small,body.hub-page .vs-controls .score-current-week:disabled{display:none}
+body.hub-page .vs-controls .score-week-picker{left:0;max-width:calc(100vw - 56px)}
+body.hub-page .vs-controls .directory-search:not([hidden]){
+ display:flex!important;align-items:center;position:relative;flex:1 1 192px;max-width:360px;min-width:0;margin-inline-start:auto!important;gap:0
+}
+body.hub-page .vs-controls .directory-search label{min-width:0;display:block;flex:1}
+body.hub-page .vs-controls #directory-query{width:100%!important;min-width:0;padding-inline:35px 32px!important;background:var(--portal-input)!important;border:1px solid var(--portal-control-border)!important;box-shadow:none!important}
+body.hub-page .vs-controls #directory-search button{
+ position:absolute;top:0;inset-inline-start:0;display:flex;align-items:center;justify-content:center;width:34px!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important;color:var(--portal-accent)!important;font-size:0!important
+}
+.vs-controls [type=submit]::before{content:'';width:10px;height:10px;border:2px solid currentColor;border-radius:50%;transform:translate(-1px,-1px)}
+.vs-controls [type=submit]::after{content:'';position:absolute;width:7px;height:2px;background:currentColor;transform:translate(6px,6px) rotate(45deg)}
+body.hub-page .vs-controls #directory-search [data-clear-directory]{inset-inline-start:auto;inset-inline-end:0}
+.vs-controls [data-clear-directory]::before{content:'×';font-size:21px;line-height:1}
+body.hub-page .vs-controls #directory-search:has(input:placeholder-shown) [data-clear-directory]{display:none}
+body.hub-page .vs-controls .vs-more{margin-inline-start:auto;padding:0 12px!important;white-space:nowrap}
+.vs-more::after{content:'';display:inline-block;vertical-align:middle;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;margin-inline-start:9px;transform:translateY(-2px) rotate(45deg)}
+.vs-more[aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
+body.hub-page .vs-workspace #directory-status.vs-player-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0!important}
+body.hub-page .vs-workspace .score-context-grid{grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
+body.hub-page .vs-workspace .score-context-grid .score-opponent{padding:0!important;border:0!important;box-shadow:none!important;overflow:visible}
+body.hub-page .vs-workspace .vs-matchup{margin-top:10px}
+body.hub-page .vs-workspace .vs-match-tools{gap:6px;padding:0 0 8px;border-radius:0}
+body.hub-page .vs-workspace .vs-match-tools .duel-strategy{display:contents!important}
+body.hub-page .vs-workspace .vs-match-tools button{
+ margin:0!important;min-height:32px!important;height:auto!important;border:1px solid transparent!important;padding:5px 9px!important;box-shadow:none!important;
+ color:var(--portal-accent)!important;background:transparent!important;font-weight:600;font-size:13px!important;white-space:normal;line-height:1.3
+}
+body.hub-page .vs-workspace .vs-match-tools button:is(:hover,[aria-expanded=true]){background:var(--portal-raised)!important}
+body.hub-page .vs-workspace .has-rivalry{position:relative}
+body.hub-page .vs-workspace .has-rivalry .vs-match-tools{
+ position:absolute;inset:10px 0 auto;z-index:4;padding-inline-end:12px;justify-content:flex-end;box-sizing:border-box;align-items:flex-start
+}
+body.hub-page .vs-workspace .vs-match-tools button.vs-plan{
+ display:inline-flex;align-items:center;gap:7px;padding:7px 23px 7px 12px!important;letter-spacing:.04em;text-transform:uppercase;
+ margin-inline-end:auto!important;text-align:start;color:var(--portal-on-primary)!important;background:var(--portal-primary)!important;
+ border-radius:0!important;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%)
+}
+html[dir=rtl] body.hub-page .vs-workspace .vs-match-tools button.vs-plan{padding-inline:12px 23px!important;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,10px 50%)}
+body.hub-page .vs-workspace .vs-plan :is(span,small,strong,sup){color:inherit!important;background:transparent!important}
+body.hub-page .vs-workspace .vs-plan strong{font-size:17px!important;font-weight:800;line-height:1.15}
+body.hub-page .vs-workspace .vs-plan small{display:block;font-size:9px!important;font-weight:700;letter-spacing:.12em;margin-bottom:2px}
+.vs-plan svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vs-plan sup{font-size:16px;line-height:1;margin-inline-start:3px}
+.vs-plan:focus-visible{outline:2px solid currentColor!important;outline-offset:-5px}
+.vs-rules>div:first-child,.vs-roster-alert{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.vs-protection-status:empty{display:none}
+.vs-protection-status{order:1}
+body.hub-page .vs-workspace .vs-match-tools :is(.vs-rescue>button,.vs-leader-note,.vs-manage-opponent){
+ display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px!important;padding:0!important;
+ border:1px solid var(--portal-border)!important;background:var(--portal-surface)!important;font-size:0!important
+}
+.vs-leader-note::before,.vs-manage-opponent::before{content:'';width:18px;height:18px;background:currentColor;mask:var(--vs-icon) center/contain no-repeat}
+.vs-leader-note{--vs-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-linecap='round' stroke-width='2'%3E%3Cpath d='M4 3h16v13l-5 5H4z M15 21v-5h5M8 8h8M8 12h5'/%3E%3C/svg%3E")}
+.vs-manage-opponent{--vs-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-linecap='round' stroke-width='2'%3E%3Cpath d='M4 7h3m6 0h7M4 17h8m6 0h2'/%3E%3Ccircle cx='10' cy='7' r='3'/%3E%3Ccircle cx='15' cy='17' r='3'/%3E%3C/svg%3E")}
+body.hub-page .vs-workspace .vs-match-tools .vs-rescue>button{gap:0}
+body.hub-page .vs-workspace .vs-match-tools .vs-rescue>button span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+body.hub-page .vs-workspace .vs-match-tools .vs-rescue>button svg{width:19px;height:19px}
+body.hub-page .vs-workspace .vs-match-tools .vs-rules .vs-plan-edit{border-color:var(--portal-border)!important}
+body.hub-page .vs-workspace .vs-match-tools .vs-leader-note{font-size:0!important;color:var(--portal-warning)!important;background:var(--portal-warning-surface)!important}
+
+.vs-match-tools .vs-rescue,.vs-rescue>button{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.vs-rescue>button .vs-rescue-icon{height:17px;width:17px;border-radius:5px}
+.vs-legend p{display:flex;gap:9px;align-items:flex-start}
+body.hub-page .vs-rivalry-stage .own{grid-area:1/1}
+body.hub-page .vs-rivalry-stage .opponent{grid-area:1/3}
+body.hub-page .vs-rivalry-stage .vs-rivalry-versus{
+ grid-area:1/2;justify-self:center;position:relative;z-index:3;direction:ltr;
+ font:900 clamp(28px,4.2vw,52px)/1 'Source Sans 3',system-ui,sans-serif!important;letter-spacing:-.07em;
+ transform:skew(-10deg) rotate(-6deg);padding-inline-end:.07em;
+ color:var(--portal-accent)!important;-webkit-text-stroke:5px var(--portal-surface);paint-order:stroke fill;
+ text-shadow:0 4px 0 var(--portal-surface),0 6px 0 var(--portal-warning),0 7px 14px var(--portal-border)
+}
+body.hub-page .vs-workspace .vs-popover{
+ position:fixed;inset:auto;margin:0!important;box-sizing:border-box;width:min(380px,calc(100vw - 20px));max-height:min(75dvh,520px);
+ overflow:auto;overscroll-behavior:contain;white-space:normal;overflow-wrap:anywhere;
+ padding:16px!important;border-radius:14px;border:1px solid var(--portal-border)!important;background:var(--portal-surface)!important;color:var(--portal-text)!important;
+ box-shadow:0 9px 30px color-mix(in srgb,var(--portal-text) 18%,transparent);font-size:13px;line-height:1.5;text-align:start
+}
+body.hub-page .vs-workspace .vs-popover:not(:popover-open){display:none!important}
+body.hub-page .vs-workspace .vs-popover p{margin:9px 0 0!important;padding:0;font-size:13px!important;line-height:1.5}
+body.hub-page .vs-workspace .vs-popover h3{margin:0!important;color:var(--portal-accent)!important}
+.vs-rules [data-active]{display:grid;gap:2px;padding:7px 10px!important;border-radius:7px}
+.vs-rules [data-active=true]{background:var(--portal-raised)}
+.vs-rules small{display:block;margin-block:8px;border-block-end:1px solid var(--portal-border);padding-block-end:10px}
+body.hub-page .vs-workspace .vs-tools:popover-open{width:min(240px,calc(100vw - 20px));display:grid;gap:3px;padding:6px!important}
+body.hub-page .vs-workspace .vs-tools p{margin:0!important;padding:8px 10px}
+body.hub-page .vs-workspace .vs-tools.vs-popover button{
+ text-align:start;min-height:40px!important;background:transparent!important;color:var(--portal-text)!important;box-shadow:none!important;border:0!important;margin:0!important;padding:8px 12px!important;white-space:normal
+}
+body.hub-page .vs-workspace .vs-tools.vs-popover button:hover{background:var(--portal-raised)!important}
+body.hub-page .vs-workspace .vs-movement-panel{padding:0 12px;border-radius:9px}
+body.hub-page .vs-workspace .vs-movement-panel>summary{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer;list-style:none}
+.vs-movement-panel>summary::-webkit-details-marker{display:none}
+.vs-movement-panel>summary strong{white-space:nowrap}
+body.hub-page .vs-movement-panel>summary span{color:var(--portal-warning)!important;font-size:13px}
+.vs-movement-panel>summary::after{content:'';flex:none;margin-inline-start:auto;border:solid currentColor;border-width:0 1.5px 1.5px 0;width:7px;height:7px;transform:rotate(45deg)}
+.vs-movement-panel[open]>summary::after{transform:rotate(225deg)}
+.vs-movement-panel>button{margin-block:6px!important}
+body.hub-page .vs-workspace .vs-movement-item{padding:5px 0}
+body.hub-page .vs-workspace .vs-movement-item span{font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ .vs-popover:popover-open{animation:vs-reveal .16s ease-out}
+ .vs-controls button,.vs-match-tools button,.vs-roster-tabs button,.vs-more::after{transition:background-color .16s ease,color .16s ease,transform .16s ease}
+ @keyframes vs-reveal{from{opacity:0;translate:0 4px}to{opacity:1;translate:0}}
+}
+@container duel (max-width:900px){
+ body.hub-page .vs-workspace .vs-controls .score-week-toolbar{order:4}
+ body.hub-page .vs-controls .directory-search:not([hidden]){order:5;max-width:none}
+ body.hub-page .vs-workspace .vs-controls .score-page-heading{flex:1 0 45%}
+}
+@container duel (max-width:600px){
+ body.hub-page .vs-workspace .vs-controls{gap:6px}
+ body.hub-page .vs-workspace .vs-controls .score-page-heading{flex:1 0 65%}
+ body.hub-page .vs-workspace .vs-controls .score-tabs{order:3}
+ body.hub-page .vs-workspace .vs-controls .score-tabs button{padding-inline:8px!important}
+ body.hub-page .vs-controls .directory-search:not([hidden]){order:3;flex:1 1 115px}
+ body.hub-page .vs-workspace .vs-controls .score-week-toolbar button{height:40px!important;min-height:40px!important}
+ body.hub-page .vs-workspace .vs-controls .score-week-toolbar .score-current-week{max-width:92px;white-space:normal;padding-inline:5px!important}
+ body.hub-page .vs-workspace .vs-controls .score-week-toolbar{width:100%;gap:4px}
+ body.hub-page .vs-workspace .vs-controls .score-week-switcher{flex:1;width:auto}
+
+ body.hub-page .vs-controls #directory-query{font-size:16px!important;min-height:42px!important}
+ body.hub-page .vs-controls #directory-search button{height:42px!important}
+ body.hub-page .vs-workspace .vs-match-tools{gap:2px}
+ body.hub-page .vs-workspace .has-rivalry .vs-match-tools{padding-inline-end:8px}
+ body.hub-page .vs-workspace .vs-match-tools button{min-height:38px!important;font-size:12px!important}
+ body.hub-page .vs-workspace .vs-match-tools button.vs-plan{gap:3px;padding:5px 15px 5px 7px!important}
+ body.hub-page .vs-workspace .vs-plan strong{font-size:13px!important}
+ body.hub-page .vs-workspace .vs-plan svg{width:14px}
+ body.hub-page .vs-workspace .vs-movement-panel>summary{min-height:42px;gap:6px}
+ body.hub-page .vs-workspace .vs-movement-panel>summary strong{display:none}
+ body.hub-page .vs-workspace .vs-rivalry-stage .vs-rivalry-team strong{font-size:clamp(21px,7cqw,30px)!important}
+}
+
+body.hub-page .vs-workspace .vs-plan>span{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:0 1px;align-items:baseline;min-width:0
+}
+body.hub-page .vs-workspace .vs-plan small{grid-column:1/-1;line-height:1.1}
+body.hub-page .vs-workspace .vs-plan strong{display:inline!important;overflow-wrap:anywhere}
+body.hub-page .vs-workspace .vs-plan sup{align-self:start;position:static!important}
+body.hub-page .vs-workspace .vs-match-tools .vs-plan{max-width:min(210px,calc(100% - 120px));min-width:0}
+body.hub-page .vs-workspace .vs-match-tools :is(.vs-rescue>button,.vs-leader-note,.vs-manage-opponent){flex:none}
+body.hub-page .vs-workspace .vs-match-tools .duel-strategy>:is(span,p):only-child{margin-inline-end:auto;max-width:50%;font-size:12px}
+body.hub-page .vs-workspace .vs-controls .directory-search button::before{position:absolute;top:50%;left:50%;transform:translate(-56%,-56%)}
+body.hub-page .vs-workspace .vs-controls #directory-query:placeholder-shown{padding-inline-end:5px!important}
+body.hub-page .vs-workspace .vs-controls .directory-search button::after{top:50%;left:50%;transform:translate(3px,5px) rotate(45deg)}
+@container duel (min-width:961px){
+ body.hub-page .vs-workspace .score-context-grid .has-rivalry .vs-rivalry-stage{padding-inline:18%!important}
+}
+@container duel (max-width:380px){
+ body.hub-page .vs-workspace .vs-controls .score-page-heading h2{font-size:17px!important}
+ body.hub-page .vs-workspace .vs-controls .score-page-heading{flex:1 0 55%}
+ body.hub-page .vs-workspace .vs-controls .score-tabs button{padding-inline:7px!important}
+ body.hub-page .vs-workspace .vs-plan strong{font-size:12px!important}
+}
+
+/* Let a translated pennant grow without covering either alliance. */
+@container duel (max-width:960px){
+ body.hub-page .vs-workspace .score-opponent.has-rivalry{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(84px,auto)}
+ body.hub-page .vs-workspace .has-rivalry .vs-match-tools{position:relative;inset:auto;grid-area:1/1;padding-block:8px 0}
+ body.hub-page .vs-workspace .score-context-grid .has-rivalry .vs-rivalry-stage{
+  grid-area:1/1/3/2;grid-template-rows:subgrid;row-gap:0;min-height:0;padding-block:0!important
+ }
+ body.hub-page .vs-workspace .vs-rivalry-stage :is(.vs-rivalry-team,.vs-rivalry-versus){grid-row:2}
+}
+@container duel (max-width:300px){
+ body.hub-page .vs-workspace .vs-match-tools button.vs-plan{padding-inline:6px 14px!important;gap:2px;letter-spacing:0}
+ body.hub-page .vs-workspace .vs-match-tools .vs-plan svg{width:12px}
+ body.hub-page .vs-workspace .vs-controls .score-tabs button{padding-inline:5px!important}
 }

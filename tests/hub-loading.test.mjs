@@ -470,7 +470,7 @@ test('editor saves, rejected reads, explicit refreshes and expired previews cann
 test('the banner has a visible home team while loading and delivers the actual opponent without waiting for scores',async t=>{
  const doc=duelFixture(),previous=globalThis.document,make=doc.createElement;
  doc.createElement=tag=>Object.assign(make(tag),{
-  classList:{add(){},remove(){},toggle(){}},
+  classList:{add(){},remove(){},toggle(){}},addEventListener(){},
   prepend(...children){this.children.unshift(...children);},getContext(){return null;}
  });
  globalThis.document=doc;
@@ -484,12 +484,12 @@ test('the banner has a visible home team while loading and delivers the actual o
  const team=side=>stage().children.find(n=>n.className==='vs-rivalry-team '+side).children[0].textContent;
  assert.equal(team('own'),'NvSP');
  assert.equal(team('opponent'),'…');
- assert.ok(stage().children.includes(plan));
+ assert.ok(box.children.find(n=>n.className==='vs-match-tools').children.includes(plan));
  assert.equal(loaded.length,0);
  const matchup={opponent:{tag:'Other',server:1605},members:[]};
  finish(matchup);await new Promise(resolve=>setImmediate(resolve));
  assert.equal(team('opponent'),'Other');
- assert.ok(stage().children.includes(plan));
+ assert.ok(box.children.find(n=>n.className==='vs-match-tools').children.includes(plan));
  assert.deepEqual(loaded,[matchup]);
 });
 
@@ -650,7 +650,7 @@ test('VS move confirmation updates the home roster and a corrected date restores
  });
  await new Promise(resolve=>setImmediate(resolve));
  const panel=root.children[0],history=root.children[1];
- const pending=()=>panel.children[2].children[0],reviewed=()=>history.children[1].children[0];
+ const pending=()=>panel.children[1].children[0],reviewed=()=>history.children[1].children[0];
  const row=()=>pending()||reviewed();
  async function edit(date){
   row().children[2].onclick();
