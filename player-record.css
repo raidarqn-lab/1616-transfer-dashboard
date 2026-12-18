@@ -344,3 +344,19 @@ body.hub-page #directory-profile .record-prompt button{margin:0;min-height:40px;
  body.hub-page #directory-profile .record-prompt .record-prompt-actions button{flex:1 1 115px;width:auto;min-width:0;white-space:normal}
  #directory-profile .record-options [role=option]{padding:12px}
 }
+
+/* Player → Absences */
+body.hub-page #directory-profile .record-absence-heading{flex-wrap:wrap}
+body.hub-page #directory-profile .record-absence-heading button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 15px;border-radius:9px}
+#directory-profile .record-absence-heading svg{width:17px;height:17px;flex:none}
+#directory-profile .record-absences{padding:16px;border:1px solid var(--player-line);border-radius:12px;overflow-wrap:anywhere}
+body.hub-page #directory-profile .record-absences h3{margin:0 0 12px;font-size:16px}
+#directory-profile .record-absences article{border-top:1px solid var(--player-line);padding:14px 0}
+#directory-profile .record-absences article>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#directory-profile .record-absences button{margin-inline-start:auto}
+#directory-profile .record-absences [data-state]{border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;background:var(--portal-raised);color:var(--player-muted)}
+#directory-profile .record-absences [data-state=away]{background:var(--portal-warning-surface);color:var(--portal-warning)}
+#directory-profile .record-absences [data-state=upcoming]{background:var(--portal-selected);color:var(--player-cyan)}
+body.hub-page #directory-profile .record-absences p{margin:6px 0 8px}
+#directory-profile .record-absence-notes{white-space:pre-wrap}
+#directory-profile .record-absences>small{display:block;border-top:1px solid var(--player-line);padding-top:12px;font-size:12px}
