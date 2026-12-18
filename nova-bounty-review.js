@@ -10,7 +10,7 @@ import {preparePenaltyTab} from './player-penalties.mjs?v=3';
 import {createStormPanel} from './player-pvp-loader.mjs?v=1';
 import {startDirectoryRead,prepareDuelHeader,discardDuelHeader,startDuelHeader,clearDirectoryCache,readDirectory,directoryRequest,mondayOf,playerViewKey,readPreferences} from './hub-directory-data.mjs?v=directory-ranks-1';
 import {createVsHistoryState} from './vs-history-loading.mjs?v=service-1';
-import {renderPlayerVs} from './player-vs-dashboard.mjs?v=service-1';
+import {renderPlayerVs} from './player-vs-dashboard.mjs?v=weeks-1';
 import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=week-start-1';
 import {readNvSPMoves} from './vs-week-roster.mjs?v=1';
 import {rosterIdentity,rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=profile-flags-1';
@@ -449,6 +449,7 @@ function drawPlayerHR(body,profile,full){
 
 const playerTools={};
 export function configurePlayerTools(access,editors,hubCall){
+ playerTools.protect=access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP'));
  playerTools.absences=access.role==='master'||!Array.isArray(access.alliances)||access.alliances.includes('NvSP');
  playerTools.replyButton=(topic,member)=>replyButton(hubCall,topic,member);
  scoreWorkspace.tools.append(playerTools.replyButton('vs'));
@@ -565,7 +566,16 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
    if(body.isConnected&&body.dataset.section===key)return renderMeteoriteHistory(body,call,profile.key);
   }).catch(()=>{if(body.dataset.section===key)empty('Meteorite','Try Again');});return;
  }
- if(key==='vs'){renderPlayerVs(body,{...full,scoreService:full.scoreService||profile.scoreService});return;}
+ if(key==='vs'){
+  renderPlayerVs(body,{...full,key:profile.key,name:profile.name,scoreService:full.scoreService||profile.scoreService},{
+   call:sapphire&&playerTools.protect?call:null,
+   onProtectionSaved(week,response){
+    const header=renderedDuel?.history.header;
+    if(header?.week===week)header.receiveProtection?.(response);
+   }
+  });
+  return;
+ }
  if(key==='server_plans'){drawServerPlans(body,profile,full);return;}
  if(key==='hr'){drawPlayerHR(body,profile,full);return;}
  if(key==='bounties'){drawPlayerBounties(body,full);return;}
@@ -597,7 +607,7 @@ window.addEventListener('nova-vs-prepare',()=>{
  if(!renderedDuel||Date.now()-renderedDuel.opened>=30000)prepareDuelHeader(call,rosterWeek);
  void startDirectoryRead(call,'vs',user,rosterWeek).catch(()=>{});
 });
-import {mountTrainProtection} from './vs-train-protection.mjs?v=compact-1';
+import {mountTrainProtection} from './vs-train-protection.mjs?v=weeks-1';
 function drawDuelStrategy(results,week,header){
  const box=el('section');box.className='duel-strategy';box.setAttribute('aria-label','Weekly Alliance Duel strategy');box.append(el('span','Loading weekly strategy…'));results.append(box);
  let strategy;
