@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,donationWeekDates,mergeDonationScores} from '../donations-performance.mjs';
+import {donationHistory,DONATION_WEEKLY_MINIMUM,donationWeekPerformance,donationWeekDates,mergeDonationScores} from '../donations-performance.mjs';
 import {scoreBatchMatches} from '../score-workspace.mjs';
 const player=weeklyTotal=>({key:'one',daily:{donations:{weeklyTotal,days:{'2026-12-07':999999}}}});
 test('weekly minimum is 5000 times seven and includes Sunday',()=>{assert.equal(DONATION_WEEKLY_MINIMUM,35000);assert.equal(donationWeekDates('2026-12-07').at(-1),'2026-12-13');});
@@ -15,4 +15,19 @@ test('any partial membership week is excused without losing the recorded total',
   assert.equal(partial.status,'excused');assert.equal(partial.total,total);assert.equal(partial.remaining,null);
   assert.equal(donationWeekPerformance(p,'2026-12-14').status,total===null?'missing':'below');
  }
+});
+
+test('profile compares the latest weekly donation records to the roster goal',()=>{
+ const record=(date,score)=>({metric:'donations',period:'week',date,score});
+ const activity=[
+  record('2026-12-13',35000),record('2026-12-07',100),
+  record('2026-12-14',0),record('2026-11-30',5000),record('2026-02-30',9000),
+  {...record('2026-12-21',35000),metric:'vs'},{...record('2026-12-21',35000),period:'day'}
+ ];
+ const weeks=donationHistory({activity,scoreService:[{start:'2026-12-04'}]});
+ assert.deepEqual(weeks.map(s=>[s.week,s.total,s.status,s.remaining]),[
+  ['2026-12-14',0,'below',35000],['2026-12-07',35000,'met',0],['2026-11-30',5000,'excused',null]
+ ]);
+ assert.equal(weeks[1].record,activity[0]);
+ assert.deepEqual(donationHistory({}),[]);
 });

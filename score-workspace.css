@@ -501,9 +501,6 @@ body.hub-page .vs-rivalry-team{display:flex;flex-direction:column;gap:6px;align-
 body.hub-page .vs-rivalry-team strong{font-family:'Bevan',Georgia,serif!important;font-size:clamp(22px,4vw,44px)!important;font-weight:800!important;line-height:1.15!important;letter-spacing:-.035em;color:var(--portal-accent,#07565b)!important;overflow-wrap:anywhere;text-shadow:0 2px 0 color-mix(in srgb,var(--portal-canvas,#fff8e8) 65%,transparent)}
 body.hub-page .vs-rivalry-team.opponent strong{color:var(--portal-warning,#76502e)!important}
 body.hub-page .vs-rivalry-team small{font-family:var(--hub-font,'Source Sans 3',sans-serif)!important;font-size:11px!important;font-weight:600!important;line-height:1.2!important;letter-spacing:.02em;color:var(--portal-text,#6b5843)!important}
-.donation-dashboard{margin:0 0 18px}.donation-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.donation-metric{padding:15px 17px;border:1px solid var(--portal-border,#dbcfb6);border-radius:12px;background:var(--portal-surface,#fffaf0);display:flex;flex-direction:column;gap:6px}.donation-metric span{font-size:12px;font-weight:650;color:var(--portal-text,#6b5843)}.donation-metric strong{font-size:29px;line-height:1.15;color:var(--portal-accent,#07565b);font-variant-numeric:tabular-nums}.donation-metric small{font-size:11px;color:var(--portal-text,#6b5843)}.donation-metric[data-tone=teal]{background:var(--portal-surface,#07565b);border-color:var(--portal-border,#07565b)}.donation-metric[data-tone=teal] :is(strong,span,small){color:var(--portal-warning,#fff8e8)}.donation-metric[data-tone=sage]{background:var(--portal-surface,#e6eddf)}.donation-metric[data-tone=rose]{background:var(--portal-surface,#f5e8df)}.donation-metric[data-tone=rose] strong{color:var(--portal-danger,#993c31)}.donation-legend{font-size:12px;color:var(--portal-text,#6b5843);margin:12px 0 0}@media(max-width:760px){.donation-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.donation-metric{padding:12px}}
-body.hub-page .donation-metric strong{color:var(--portal-accent,#07565b)!important;font-size:29px!important;line-height:1.15!important}body.hub-page .donation-metric span,body.hub-page .donation-metric small{color:var(--portal-text,#6b5843)!important}body.hub-page .donation-metric[data-tone=teal] :is(strong,span,small){color:var(--portal-warning,#fff8e8)!important}body.hub-page .donation-metric[data-tone=rose] strong{color:var(--portal-danger,#993c31)!important}
-body.hub-page #directory-results .donation-dashboard .donation-metric strong{color:var(--portal-accent,#07565b)!important;font-size:29px!important;line-height:1.15!important}body.hub-page #directory-results .donation-dashboard .donation-metric span{color:var(--portal-text,#6b5843)!important;font-size:12px!important}body.hub-page #directory-results .donation-dashboard .donation-metric small{color:var(--portal-text,#6b5843)!important;font-size:11px!important}body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=teal] :is(strong,span,small){color:var(--portal-warning,#fff8e8)!important}body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=rose] strong{color:var(--portal-danger,#993c31)!important}
 
 /* Consistent, readable player identities in both VS rosters. */
 .roster-grid .roster-identity{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:3px 0;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:left;white-space:normal;vertical-align:middle}
@@ -553,12 +550,6 @@ body.hub-page .opponent-dialog .vs-move-conflicts input[type=checkbox]{width:20p
 .roster-identity .vs-weekly-rank-3{color:var(--portal-text,#64371f);background:linear-gradient(135deg,var(--portal-surface,#f9e0cd),var(--portal-surface,#d9a780));}
 .vs-score-cell-button .vs-day-movement{margin:0;text-align:left;white-space:normal;}
 
-body.hub-page .score-workspace #directory-results .donation-weekly-grid{width:100%;min-width:440px}
-.donation-status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:650;background:var(--portal-raised);color:var(--portal-muted)}
-.donation-status[data-status=met]{color:var(--portal-success)}
-.donation-status[data-status=below]{color:var(--portal-danger)}
-body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=teal]{background:var(--portal-primary)!important}
-body.hub-page #directory-results .donation-dashboard .donation-metric[data-tone=teal] :is(strong,span,small){color:var(--portal-on-primary)!important}
 
 /* One independent control per day. Leave the score itself available for editing. */
 .vs-protection-status:not(:empty){display:flex;align-items:center;gap:10px;padding:6px 14px 12px;color:var(--portal-warning)}
@@ -772,3 +763,142 @@ body.hub-page .vs-workspace .vs-controls .directory-search button::after{top:50%
  body.hub-page .vs-workspace .vs-match-tools .vs-plan svg{width:12px}
  body.hub-page .vs-workspace .vs-controls .score-tabs button{padding-inline:5px!important}
 }
+
+/* Weekly donation progress, shared by the roster and player record. */
+body.hub-page :is(#directory-results,#directory-profile) :is(.dn-history,.dn-overview){container-type:inline-size;min-width:0}
+body.hub-page :is(#directory-results,#directory-profile) .dn-overview{
+ display:flex;gap:22px;flex-wrap:wrap;align-items:center;padding:16px 20px;margin:6px 0 14px;
+ background:var(--portal-surface);border:1px solid var(--portal-border);border-radius:14px
+}
+body.hub-page :is(#directory-results,#directory-profile) .dn-goal{
+ display:flex;align-items:center;gap:12px;color:var(--portal-text)
+}
+.dn-goal::before{content:"";background:url('./event-art/alliance-donations-small.webp') center/contain no-repeat;width:70px;height:70px;flex:none}
+body.hub-page :is(#directory-results,#directory-profile) .dn-goal span{font-size:13px;font-weight:650}
+body.hub-page :is(#directory-results,#directory-profile) .dn-goal strong{
+ display:block;font-size:29px!important;font-weight:750;color:var(--portal-accent)!important;line-height:1.15
+}
+body.hub-page :is(#directory-results,#directory-profile) .dn-goal small{font-size:12px;color:var(--portal-muted)}
+.dn-breakdown{flex:1 1 420px;min-width:0}
+.dn-filters{display:flex;gap:6px;align-items:stretch}
+.dn-distribution,.dn-track{display:flex;gap:2px;border-radius:6px;overflow:hidden;background:var(--portal-raised)}
+.dn-distribution{height:9px;margin-top:12px}
+.dn-distribution span,.dn-track span{background:var(--dn-fill)}
+:is(.dn-overview [data-tone],.dn-status,.dn-score)[data-tone=met]{
+ --dn-fill:var(--portal-success);--dn-ink:var(--portal-success);--dn-wash:var(--portal-success-surface)
+}
+:is(.dn-overview [data-tone],.dn-status,.dn-score)[data-tone=below]{
+ --dn-fill:var(--portal-danger);--dn-ink:var(--portal-danger);--dn-wash:var(--portal-danger-surface)
+}
+:is(.dn-overview [data-tone],.dn-status,.dn-score)[data-tone=missing]{
+ --dn-fill:var(--portal-control-border);--dn-ink:var(--portal-muted);--dn-wash:var(--portal-raised)
+}
+:is(.dn-overview [data-tone],.dn-status,.dn-score)[data-tone=excused]{
+ --dn-fill:var(--portal-purple);--dn-ink:var(--portal-purple);--dn-wash:color-mix(in srgb,var(--portal-purple) 10%,var(--portal-surface))
+}
+body.hub-page :is(#directory-results,#directory-profile) .dn-filters button{
+ display:grid;justify-items:start;align-content:space-between;gap:2px;flex:1;min-width:0;padding:7px 9px;
+ background:transparent!important;color:var(--portal-text)!important;border:1px solid transparent;border-radius:9px;
+ font-size:13px!important;text-align:start;line-height:1.25;box-shadow:none;white-space:normal;overflow-wrap:anywhere
+}
+body.hub-page :is(#directory-results,#directory-profile) .dn-filters button:is(:hover:not(:disabled),[aria-pressed=true]){
+ background:var(--dn-wash,var(--portal-selected))!important;border-color:var(--dn-ink,var(--portal-accent))!important
+}
+body.hub-page :is(#directory-results,#directory-profile) .dn-filters button strong{font-size:21px!important;color:var(--dn-ink,var(--portal-accent))!important}
+body.hub-page :is(#directory-results,#directory-profile) .dn-filters button span{font-size:13px!important;font-weight:550;color:var(--portal-text)!important}
+.dn-filters button:not([data-tone=all]) span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:5px;background:var(--dn-fill)}
+body.hub-page :is(#directory-results,#directory-profile) .dn-score{
+ display:flex;align-items:center;gap:14px;min-width:0;font-variant-numeric:tabular-nums
+}
+body.hub-page :is(#directory-results,#directory-profile) .dn-score .dn-number{
+ flex:none;min-width:65px;line-height:1.25;font-size:16px!important;color:var(--dn-ink)!important;
+ text-align:end;font-weight:700;font-variant-numeric:tabular-nums
+}
+body.hub-page #directory-results .donation-weekly-grid .dn-score button.dn-number{
+ display:inline-flex;justify-content:flex-end;align-items:center;gap:8px;
+ min-width:100px;min-height:36px;padding:5px 8px;border:1px solid transparent;border-radius:8px;
+ background:transparent!important;box-shadow:none;color:var(--dn-ink)!important
+}
+body.hub-page #directory-results .donation-weekly-grid .dn-score button.dn-number::after{
+ content:"";width:11px;height:11px;background:currentColor;opacity:.72;
+ clip-path:polygon(0 100%,5% 72%,76% 1%,99% 24%,28% 95%)
+}
+body.hub-page #directory-results .donation-weekly-grid .dn-score button:is(:hover,:focus-visible),
+body.hub-page #directory-results .donation-weekly-grid .dn-score[data-tone=missing] button.dn-number{
+ background:var(--portal-selected)!important;border-color:var(--portal-border);color:var(--portal-accent)!important
+}
+body.hub-page #directory-results .donation-weekly-grid .dn-score[data-tone=missing] button.dn-number{font-size:13px!important;justify-content:center;white-space:normal}
+.dn-score .dn-track{height:8px;flex:1;min-width:24px}
+.dn-score .dn-track>span{border-radius:6px}
+.dn-score:is([data-tone=excused],[data-tone=missing]) .dn-track{background:transparent;border-top:1px dashed var(--portal-border);height:0}
+body.hub-page :is(#directory-results,#directory-profile) .dn-status{
+ display:inline-flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;line-height:1.3;padding:5px 10px;
+ border-radius:8px;font-size:13px;font-weight:650;color:var(--dn-ink)!important;background:var(--dn-wash)!important;
+ text-align:center;white-space:normal;justify-self:start
+}
+body.hub-page :is(#directory-results,#directory-profile) .dn-status small{font-size:12px;color:inherit!important;font-weight:650}
+.dn-status[data-tone=met]::before{content:"✓";font-weight:bold}
+.dn-empty{padding:12px;text-align:center;color:var(--portal-muted)}
+body.hub-page .donations-workspace #directory-results{container:dn-roster / inline-size}
+body.hub-page .donations-workspace #directory-results .donation-weekly-grid{min-width:0;width:100%;table-layout:fixed!important}
+body.hub-page .donations-workspace #directory-results .donation-weekly-grid :is(th,td){
+ min-width:0!important;max-width:none!important;text-align:start;padding:8px 14px!important;
+ white-space:normal;overflow-wrap:anywhere
+}
+body.hub-page .donations-workspace #directory-results .donation-weekly-grid :is(th,td):first-child{width:26%;text-align:start}
+body.hub-page .donations-workspace #directory-results .donation-weekly-grid :is(th,td):nth-child(2){width:9%;text-align:center}
+body.hub-page .donations-workspace #directory-results .donation-weekly-grid :is(th,td):last-child{width:23%}
+body.hub-page .donations-workspace #directory-results .donation-weekly-grid tr th:nth-child(n){background:var(--portal-raised)!important}
+body.hub-page .donations-workspace #directory-results .donation-weekly-grid tr:hover td{background:var(--portal-selected)!important}
+body.hub-page .donations-workspace #directory-results .donation-weekly-grid .roster-identity-name{font-size:14px!important;font-weight:650}
+.donation-weekly-grid .roster-identity-photo{flex-basis:34px;height:34px;width:34px;border-radius:10px}
+body.hub-page .donations-workspace #directory-results .donation-weekly-grid [hidden]{display:none!important}
+body.hub-page #directory-profile .dn-weeks{border:1px solid var(--portal-border);border-radius:12px}
+body.hub-page #directory-profile .dn-week{
+ display:grid;gap:16px;align-items:center;grid-template-columns:1.1fr 1.85fr 1fr .7fr;padding:14px 16px;
+ background:transparent;border:0;border-radius:0;margin:0
+}
+body.hub-page #directory-profile .dn-week+.dn-week{border-top:1px solid var(--portal-border)}
+body.hub-page #directory-profile .dn-week time{font-size:14px;font-weight:650}
+body.hub-page #directory-profile .dn-week details{min-width:0;overflow-wrap:anywhere}
+body.hub-page #directory-profile .dn-week summary{cursor:pointer;color:var(--portal-accent);font-size:13px;font-weight:600}
+body.hub-page #directory-profile .dn-week details[open]{grid-column:1/-1;padding:10px 14px;border-radius:8px;background:var(--portal-raised)}
+body.hub-page #directory-profile .dn-week details p{margin:6px 0}
+body.hub-page #directory-profile button.dn-more{width:100%;margin-top:12px}
+body.hub-page #directory-profile button.dn-more[hidden]{display:none!important}
+@container (max-width:600px){
+ .dn-filters{flex-wrap:wrap}
+ body.hub-page :is(#directory-results,#directory-profile) .dn-filters button{display:flex;align-items:center;justify-content:space-between;flex:1 1 auto;gap:6px;padding:5px 7px}
+ body.hub-page :is(#directory-results,#directory-profile) .dn-filters button strong{font-size:16px!important}
+ .dn-goal::before{width:48px;height:48px}
+}
+@container (max-width:760px){
+ body.hub-page #directory-profile .dn-week{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px}
+ body.hub-page #directory-profile .dn-week .dn-score{grid-column:1/-1;grid-row:2}
+ body.hub-page #directory-profile .dn-week .dn-status{grid-column:2;grid-row:1;justify-self:end;max-width:145px}
+ body.hub-page #directory-profile .dn-week details{grid-column:1/-1}
+ body.hub-page #directory-profile .dn-week summary{padding:6px 0}
+}
+@container dn-roster (max-width:720px){
+ body.hub-page .donations-workspace #directory-results .donation-weekly-grid :is(thead,tbody){display:block}
+ body.hub-page .donations-workspace #directory-results .donation-weekly-grid tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:10px;border-bottom:1px solid var(--portal-border)}
+ body.hub-page .donations-workspace #directory-results .donation-weekly-grid tr :is(th,td):nth-child(n){
+  position:static;width:auto;min-width:0;padding:0!important;white-space:normal;background:transparent!important;border:0
+ }
+ body.hub-page .donations-workspace #directory-results .donation-weekly-grid tr td:nth-child(3){grid-column:1/-1;grid-row:2}
+ body.hub-page .donations-workspace #directory-results .personal-view-tools{gap:6px;margin-block:8px}
+ body.hub-page .donations-workspace #directory-results .personal-view-tools>small:first-child{display:none}
+ body.hub-page .donations-workspace #directory-results .personal-view-tools :is(button,summary){padding:5px 8px!important;font-size:12px!important}
+ body.hub-page .donations-workspace #directory-results .personal-view-tools .view-count{margin-inline-start:0}
+ body.hub-page .donations-workspace #directory-results .donation-weekly-grid tr th:nth-child(n){text-align:center;font-size:12px!important}
+ body.hub-page .donations-workspace #directory-results .dn-filters button span{font-size:12px!important}
+ body.hub-page .donations-workspace #directory-results .donation-weekly-grid .dn-score button.dn-number{min-height:42px}
+ body.hub-page .donations-workspace #directory-results .donation-weekly-grid tbody tr{padding-block:8px;gap:2px 6px}
+ body.hub-page .donations-workspace #directory-results .donation-weekly-grid thead tr{grid-template-columns:1fr .85fr 1.45fr 1fr;background:var(--portal-raised)}
+ body.hub-page .donations-workspace #directory-results .donation-weekly-grid .dn-status{max-width:112px;font-size:12px}
+ body.hub-page .donations-workspace #directory-results .donation-weekly-grid .roster-identity-photo{display:none}
+}
+@container (max-width:860px){
+ body.hub-page :is(#directory-results,#directory-profile) .dn-overview{gap:10px;padding:12px}
+}
+body.hub-page .donations-workspace .vs-tools :is([data-reply-topic="vs"],[data-reply-practice="vs"]){display:none!important}
