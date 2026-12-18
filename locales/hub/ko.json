@@ -6121,5 +6121,10 @@
   "Confirm the reason before sharing. Nothing is sent automatically.": "공유하기 전에 사유를 확인하세요. 자동으로 전송되지 않습니다.",
   "Copy the selected text manually.": "선택한 텍스트를 직접 복사하세요.",
   "Could not create the image.": "이미지를 만들 수 없습니다.",
-  "Member reply training": "멤버 답변 연습"
+  "Member reply training": "멤버 답변 연습",
+  "Hold": "비축",
+  "Under": "미달",
+  "Health": "건강",
+  "Health excuse": "건강 사유 면제",
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "건강을 선택하면 해당 날짜의 열차 순번 페널티가 면제됩니다. 보호됨을 선택하면 취소됩니다. 점수와 계급은 그대로 유지됩니다."
 }

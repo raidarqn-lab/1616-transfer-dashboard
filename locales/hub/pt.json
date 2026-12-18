@@ -6121,5 +6121,10 @@
   "Confirm the reason before sharing. Nothing is sent automatically.": "Confirme o motivo antes de compartilhar. Nada é enviado automaticamente.",
   "Copy the selected text manually.": "Copie o texto selecionado manualmente.",
   "Could not create the image.": "Não foi possível criar a imagem.",
-  "Member reply training": "Treino de respostas a membros"
+  "Member reply training": "Treino de respostas a membros",
+  "Hold": "Poupar",
+  "Under": "Abaixo",
+  "Health": "Saúde",
+  "Health excuse": "Dispensa por saúde",
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "Selecione Saúde para evitar penalidades na rotação do trem nesse dia. Selecione Protegidos para desfazer. Pontuações e patentes não mudam."
 }

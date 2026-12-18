@@ -24,22 +24,31 @@ function icon(active){
  return symbol;
 }
 
+export const protectionRule='A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.';
+
 // Each instance belongs to one VS header. Keep exceptions separate from the
 // shared score cache used by rank review, the podium and the Awards train.
 export function mountTrainProtection(root,header,call){
- const {week}=header;
  const wrap=node('section',null,'vs-rescue'),legend=node('div',null,'vs-legend'),summary=node('button');
  summary.title='Legend · Train protection';summary.append(icon(false),node('span','Legend · Train protection'));
  vsPopover(summary,legend,{end:true});
- const rule=node('p','A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.');
+ const rule=node('p',protectionRule);
  const add=node('p'),undo=node('p');
  add.append(icon(false),node('span','Tap + to protect one player for one day. If fewer than two days still count, the train rotation penalty is reversed.'));
  undo.append(icon(true),node('span','Tap the check to undo. Scores, rank reviews, award eligibility and bookings stay unchanged.'));
  legend.append(node('strong','Legend · Train protection'),add,undo,rule,node('p',null,'vs-score-key'));
  const status=node('div');status.setAttribute('role','status');
  status.className='vs-protection-status';wrap.append(summary,legend);root.append(wrap,status);
+ const bind=bindWeekProtection(status,header,call);
+ void header.loadProtection();
+ return bind;
+}
+
+// The roster and the player record share eligibility, revisions and undo.
+export function bindWeekProtection(status,header,call){
+ const {week}=header;
  const days=new Map();
- let today,ready=false,saving=false;
+ let today,ready=false,saving=false,readId=0;
  const request=extra=>call({action:'hub-content-list',kind:'vs-train-protection',week,...extra});
  function accept(response){
   if(!Array.isArray(response?.days)||!response.today)throw Error('Invalid protection response');
@@ -57,7 +66,12 @@ export function mountTrainProtection(root,header,call){
  }
  async function load(){
   status.replaceChildren();
-  try{accept(await request());}catch{fail();}
+  const id=++readId;
+  try{
+   const response=await request();
+   if(id!==readId)return;
+   accept(response);
+  }catch{if(id===readId)fail();}
   header.updateProtection?.();
  }
  async function toggle(playerKey,date,score){
@@ -70,6 +84,7 @@ export function mountTrainProtection(root,header,call){
    accept(response);
    if(days.get(playerKey)?.get(date)?.protected!==protect)throw Error('Protection not saved');
    status.replaceChildren();
+   header.onProtectionSaved?.(response);
    window.dispatchEvent(new CustomEvent('nova-vs-protection',{detail:{playerKey,week,hold:response.hold}}));
   }catch{
    fail();
@@ -77,7 +92,12 @@ export function mountTrainProtection(root,header,call){
   }
   finally{saving=false;header.updateProtection?.();}
  }
- void load();
+ header.loadProtection=load;
+ header.receiveProtection=response=>{
+  if(saving)return;
+  readId++;
+  accept(response);status.replaceChildren();header.updateProtection?.();
+ };
  return function bind(cell,edit,profile,date,score){
   let button;
   const badge=node('span','OVER','vs-over-badge');badge.translate=false;
@@ -86,7 +106,7 @@ export function mountTrainProtection(root,header,call){
    const records=days.get(profile.key),active=records?.get(date)?.protected===true;
    const low=vsScoreStatus(score)==='low';
    const high=holdOverCandidate(header.holdMode,week,profile,date,today);
-   const over=high&&holdOverDates(header.holdMode,week,profile,today,records).includes(date);
+   const over=today!=null&&high&&holdOverDates(header.holdMode,week,profile,today,records).includes(date);
    cell.classList.toggle('vs-over-cell',over);
    cell.classList.toggle('score-good',!over&&vsScoreStatus(score)==='good');
    if(over){if(!edit.contains(badge))edit.append(badge);edit.setAttribute('aria-label','OVER · '+editLabel);}
@@ -101,9 +121,11 @@ export function mountTrainProtection(root,header,call){
    }
    if(button.getAttribute('aria-pressed')!==String(active)){
     button.replaceChildren(icon(active));
+    if(header.playerView)button.append(node('span',active?'Protected':'Health'));
     button.setAttribute('aria-pressed',String(active));
     const label=active?'Remove train protection':'Protect from rotation penalties';
-    button.title=label;button.setAttribute('aria-label',label+' · '+profile.name+' · '+date);
+    button.title=label;
+    button.setAttribute('aria-label',(header.playerView?(active?'Protected · ':'Health · '):'')+label+' · '+profile.name+' · '+date);
    }
    button.disabled=!ready;
    button.setAttribute('aria-disabled',String(!ready||saving));

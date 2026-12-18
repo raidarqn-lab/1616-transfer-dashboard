@@ -19852,5 +19852,20 @@
   ],
   "Member reply training": [
     "nova-bounty-review.js"
+  ],
+  "Hold": [
+    "player-vs-dashboard.mjs"
+  ],
+  "Under": [
+    "player-vs-dashboard.mjs"
+  ],
+  "Health": [
+    "vs-train-protection.mjs"
+  ],
+  "Health excuse": [
+    "player-vs-dashboard.mjs"
+  ],
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": [
+    "player-vs-dashboard.mjs"
   ]
 }
