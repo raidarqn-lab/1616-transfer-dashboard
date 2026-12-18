@@ -925,3 +925,64 @@ body.hub-page #directory-profile button.dn-more[hidden]{display:none!important}
  body.hub-page :is(#directory-results,#directory-profile) .dn-overview{gap:10px;padding:12px}
 }
 body.hub-page .donations-workspace .vs-tools :is([data-reply-topic="vs"],[data-reply-practice="vs"]){display:none!important}
+
+/* The daily roster snapshot shares the line with the alliance switcher. */
+body.hub-page .vs-workspace .vs-matchup{
+ display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px
+}
+body.hub-page .vs-workspace .vs-matchup>[role=tabpanel]{flex:0 0 100%;min-width:0;box-sizing:border-box}
+body.hub-page .vs-workspace .vs-matchup>.vs-roster-tabs{margin:0}
+body.hub-page .vs-workspace .vs-roster-stats{
+ flex:1 1 550px;min-width:0;container:vs-stats / inline-size
+}
+body.hub-page .vs-workspace .vs-roster-stats[hidden]{display:none!important}
+body.hub-page #directory-results .vs-stats-strip{
+ display:flex;gap:16px;align-items:center;justify-content:flex-end;min-width:0
+}
+body.hub-page #directory-results .vs-stats-strip select{
+ width:auto!important;min-width:0;max-width:100%;height:36px;min-height:36px;
+ color:var(--portal-accent)!important;background-color:var(--portal-surface)!important;
+ border:1px solid var(--portal-border);border-radius:9px;padding-block:5px;padding-inline:10px 28px;
+ font-size:13px!important;font-weight:650;cursor:pointer
+}
+body.hub-page #directory-results .vs-stat-values{
+ display:flex;align-items:stretch;gap:0;font-variant-numeric:tabular-nums;min-width:0
+}
+body.hub-page #directory-results .vs-stat-values>div{
+ display:grid;align-content:space-between;gap:2px;min-width:0;line-height:1.2;
+ border-inline-start:1px solid var(--portal-border);padding-inline:clamp(8px,1.6cqi,20px)
+}
+body.hub-page #directory-results .vs-stat-values>div:last-child{padding-inline-end:0}
+body.hub-page #directory-results .vs-stat-values>div>span{
+ color:var(--portal-muted)!important;font-weight:550;font-size:12px!important;overflow-wrap:anywhere
+}
+body.hub-page #directory-results .vs-stat-values>div>strong{
+ color:var(--portal-muted)!important;font-size:17px!important;font-weight:750
+}
+body.hub-page #directory-results .vs-stat-values [data-tone=average]>strong{color:var(--portal-accent)!important}
+body.hub-page #directory-results .vs-stat-values [data-tone=met]>strong{color:var(--portal-success)!important}
+body.hub-page #directory-results .vs-stat-values [data-tone=below]>strong{color:var(--portal-danger)!important}
+@container vs-stats (max-width:680px){
+ body.hub-page #directory-results .vs-stats-strip{gap:9px;justify-content:space-between}
+ body.hub-page #directory-results .vs-stat-values{flex:auto;justify-content:space-between}
+ body.hub-page #directory-results .vs-stat-values>div{padding-inline:7px;flex:auto}
+}
+@container vs-stats (max-width:490px){
+ body.hub-page #directory-results .vs-stats-strip{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 0;align-items:stretch;
+  padding:10px;border:1px solid var(--portal-border);border-radius:10px
+ }
+ body.hub-page #directory-results .vs-stats-strip select{grid-column:span 3;align-self:center;justify-self:start;padding-inline:6px 21px!important;font-size:12px!important}
+ body.hub-page #directory-results .vs-stat-values{display:contents}
+ body.hub-page #directory-results .vs-stat-values>div{grid-column:span 2}
+ body.hub-page #directory-results .vs-stat-values>div:first-child{grid-column:span 3;text-align:end;border:0;padding:0}
+ body.hub-page #directory-results .vs-stat-values>div:nth-child(2){border:0;padding-inline-start:0}
+ body.hub-page #directory-results .vs-stat-values>div>strong{font-size:16px!important}
+ body.hub-page #directory-results .vs-stats-strip:has([data-tone=excused]){grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.hub-page #directory-results .vs-stats-strip:has([data-tone=excused]) :is(select,[data-tone=average]){grid-column:span 2}
+ body.hub-page #directory-results .vs-stat-values:has([data-tone=excused])>div:not(:first-child){grid-column:span 1}
+}
+@container vs-stats (max-width:305px){
+ body.hub-page #directory-results .vs-stat-values:has([data-tone=excused])>div:not(:first-child){grid-column:span 2}
+ body.hub-page #directory-results .vs-stat-values>div:nth-child(4):not(:last-child){border:0;padding-inline-start:0}
+}
