@@ -1,4 +1,4 @@
-import {replyButton} from './member-reply-button.mjs?v=1';
+import {replyButton,replyTrainingButton} from './member-reply-button.mjs?v=1';
 import {vsPopover} from './vs-popover.mjs?v=compact-1';
 import {loadSectionStyles} from './hub-feature-loader.mjs?v=6';
 import {directoryRank} from './directory-rank.mjs?v=1';
@@ -451,7 +451,7 @@ const playerTools={};
 export function configurePlayerTools(access,editors,hubCall){
  playerTools.absences=access.role==='master'||!Array.isArray(access.alliances)||access.alliances.includes('NvSP');
  playerTools.replyButton=(topic,member)=>replyButton(hubCall,topic,member);
- scoreWorkspace.tools.append(playerTools.replyButton('vs'));
+ scoreWorkspace.tools.append(playerTools.replyButton('vs'),replyTrainingButton('vs'));
  playerTools.discord=editors?async(host,profile)=>{
   const [admin]=await Promise.all([import('./discord-admin.mjs?v=game-info-1'),loadSectionStyles(document,'discord')]);
   if(host.isConnected)await admin.mountDiscord(host,hubCall,editors,profile);
@@ -498,11 +498,9 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(key==='absences'){renderRecordAbsences(body,profile);return;}
  if(['all','trains','vs','pvp','penalties'].includes(key)){
   const topic=['trains','vs'].includes(key)?key:'canyon';
-  const actions=el('span'),training=el('button','Member reply training');
+  const actions=el('span');
   actions.className='mr-profile-actions';
-  training.type='button';training.dataset.replyPractice=topic;
-  training.setAttribute('aria-haspopup','dialog');
-  actions.append(training);
+  actions.append(replyTrainingButton(topic));
   if(sapphire&&playerTools.replyButton)actions.append(playerTools.replyButton(topic,profile));
   body.querySelector('h2').append(actions);
  }

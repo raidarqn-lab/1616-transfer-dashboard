@@ -21,7 +21,7 @@ const fixtures={
  'train-history':[{date:'2026-12-09',status:'no-show',playerKey:'fixture'}]
 };
 
-const storm='In Canyon/Desert Storm, use the button above the lineup board.';
+const storm='Above the lineup board, check the Storm selector and choose Member reply.';
 const hold={
  title:'Hold week · Dec 14–17',stats:[['14M','Daily limit'],['2','Days over'],['06:00','Rotation train']],
  sub:'Qualifying VS scores',rows:[['Dec 14','Monday','15,000,000','+1M'],['Dec 16','Wednesday','17,000,000','+3M']],
@@ -82,7 +82,7 @@ export async function openPractice(initial){
  }
  theme.onclick=()=>document.getElementById('hub-theme-toggle').click();
  $('#exit').onclick=()=>dialog.close();
- const styles=['./member-reply.css?v=hub-lessons-1','./hub-reply-practice.css?v=1'];
+ const styles=['./member-reply.css?v=reply-entry-1','./hub-reply-practice.css?v=1'];
  document.body.append(dialog);
  try{
   await Promise.all(styles.map(href=>new Promise((resolve,reject)=>{

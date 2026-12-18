@@ -1,6 +1,17 @@
 body.hub-page:not(.can-reply) .member-reply-open{display:none!important}
 body.hub-page .lineup-bar{flex-wrap:wrap}
 body.hub-page .lineup-bar strong{margin-inline-end:auto}
+.mr-storm-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}
+body.hub-page .lineup-bar .mr-storm-topic{width:auto;max-width:100%;font-size:.9rem;min-height:36px}
+body.hub-page .mr-storm-actions button{white-space:normal;min-height:36px}
+body.hub-page :is(.mr-storm-actions,[data-section=trains] .train-hero-actions) button[data-reply-practice]{color:var(--portal-accent);background:var(--portal-selected)}
+@media(max-width:700px){
+ .mr-storm-actions{width:100%}
+ body.hub-page .train-hero-actions:has([data-reply-practice]){flex-basis:100%}
+ body.hub-page .train-hero-actions:has([data-reply-practice]) button{flex:1 1 43%}
+ body.hub-page .lineup-bar .mr-storm-topic{width:100%;font-size:16px}
+ body.hub-page .lineup-bar .mr-storm-actions button{flex:1 1 auto;padding:5px 7px}
+}
 body.hub-page #directory-profile .player-body>h2:has(.mr-profile-actions){
  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
 }
