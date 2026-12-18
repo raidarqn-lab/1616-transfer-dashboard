@@ -6089,5 +6089,8 @@
   "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "تتطلب العقوبة تجاوز 14 مليون نقطة في يومين من الاثنين إلى الخميس خلال أسبوع التوفير نفسه. يمكن حماية النتائج الأقل من 7.2 مليون، لكنها لا تؤدي إلى عقوبة تناوب وفق القواعد الحالية.",
   "VS protection history": "سجل حماية VS",
   "Excused by": "منح الإعفاء",
-  "Protection removed by": "ألغى الحماية"
+  "Protection removed by": "ألغى الحماية",
+  "Alliance move history": "سجل تغييرات التحالف",
+  "Earliest possible date": "أقرب تاريخ مسموح به",
+  "Replace these unconfirmed observations with this move. The originals stay in the audit history.": "استبدال هذه الملاحظات غير المؤكدة بهذا الانتقال. تبقى الملاحظات الأصلية في سجل التدقيق."
 }

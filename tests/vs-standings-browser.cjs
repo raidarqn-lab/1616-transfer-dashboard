@@ -8,6 +8,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date('2026-12-17T19:00:00Z'));
   const errors=[],opponent=Promise.withResolvers(),week='2026-12-14';
+  let rejectMove=true;
+  const homeNotes=[
+   {uid:'123',key:'Scorer',name:'Scorer',revision:1,events:[{date:'2026-12-15',observedOn:'2026-12-17',destination:'BaDa',confirmed:true,source:'Alliance roster'}]},
+   {uid:'456',key:'Former',name:'Former',revision:2,events:[
+    {date:'2026-12-14',destination:'NvSP',confirmed:false},
+    {date:'2026-12-16',observedOn:'2026-12-16',destination:'BaDa',confirmed:false}]}
+  ];
   const protections=new Map(),changes=[];let rejectSave=false;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
@@ -45,11 +52,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     return json({today:'2026-12-17',days:[...protections.values()]});
    }
    if(body.kind==='vs-membership'){
-    assert.equal(body.action,'hub-content-list','opening the panel does not require saving a move');
-    const notes=body.alliance==='NvSP'?[
-     {uid:'123',key:'Scorer',name:'Scorer',revision:1,events:[{date:'2026-12-15',observedOn:'2026-12-17',destination:'BaDa',confirmed:true,source:'Alliance roster'}]},
-     {uid:'456',key:'Former',name:'Former',revision:1,events:[{date:'2026-12-16',observedOn:'2026-12-16',destination:'BaDa',confirmed:false}]}
-    ]:[];
+    const notes=body.alliance==='NvSP'?homeNotes:[];
+    if(body.action==='hub-content-save'){
+     assert.equal(body.operation,'confirm');
+     const [player]=body.players,note=notes.find(n=>n.key===player.key);
+     assert.equal(note.revision,body.revision);
+     if(rejectMove)return json({error:'Conflict'});
+     assert.equal(player.replaceSightings,true);
+     note.events=[{...player,confirmed:true,source:'Leader confirmed'}];note.revision++;
+    }
     return json({today:'2026-12-22',notes});
    }
    if(body.action==='player-search'&&body.duelView&&body.week===week){
@@ -132,19 +143,43 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(process.env.VS_SCREENSHOTS&&[1366,390].includes(width))await stage.screenshot({path:process.env.VS_SCREENSHOTS+'-'+width+'.png'});
   }
   const moves=page.locator('.vs-movement-panel');
-  await moves.getByText('2 alliance moves recorded.').waitFor();
-  assert.match(await moves.innerText(),/Alliance Roster · 2026-12-15/);
+  await moves.getByText('1 move needs R4 / leader review.').waitFor();
+  assert.doesNotMatch(await moves.innerText(),/Scorer/);
   assert.match(await moves.innerText(),/First observed · 2026-12-16/);
-  assert.doesNotMatch(await moves.innerText(),/confirm move date|needs? R4/);
   assert(await moves.evaluate(panel=>panel.scrollWidth<=panel.clientWidth+1));
-  const edit=moves.getByRole('button',{name:'Edit move'});
-  assert.equal(await edit.count(),2);
-  for(const [index,date] of ['2026-12-15','2026-12-16'].entries()){
-   await edit.nth(index).click();
-   const dialog=page.getByRole('dialog',{name:'Review alliance move'});
-   assert.equal(await dialog.locator('input[type=date]').inputValue(),date);
-   await dialog.getByRole('button',{name:'Close'}).click();
-  }
+  const history=page.locator('.vs-movement-history');
+  assert.equal(await history.evaluate(e=>e.open),false);
+  assert(await history.evaluate(e=>!!(document.querySelector('.vs-matchup').compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)));
+  await moves.getByRole('button',{name:'Review move'}).click();
+  const moveDialog=page.getByRole('dialog',{name:'Review alliance move'});
+  const date=moveDialog.locator('input[type=date]'),confirm=moveDialog.getByRole('button',{name:'Confirm move'});
+  assert.equal(await date.inputValue(),'2026-12-16');
+  await date.fill('2026-12-13');
+  const checkbox=moveDialog.getByRole('checkbox');
+  await checkbox.waitFor();
+  assert.match(await moveDialog.innerText(),/Returned to NvSP · 2026-12-14/);
+  assert.equal(await moveDialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  await confirm.click();
+  assert.equal(await checkbox.evaluate(el=>el.validity.valueMissing),true);
+  await checkbox.check();
+  await confirm.click();
+  await moveDialog.getByText('Conflict',{exact:true}).waitFor();
+  assert.equal(await moves.locator('.vs-movement-item').count(),1);
+  rejectMove=false;
+  await confirm.click();
+  await moves.waitFor({state:'hidden'});
+  await moveDialog.waitFor({state:'hidden'});
+  await history.locator('summary').click();
+  assert.match(await history.innerText(),/Alliance Roster · 2026-12-15/);
+  assert.match(await history.innerText(),/Move date confirmed by leadership · 2026-12-13/);
+  await history.getByRole('button',{name:'Edit move'}).last().click();
+  assert.equal(await date.inputValue(),'2026-12-13');
+  await moveDialog.getByRole('button',{name:'Close'}).click();
+  await page.reload({waitUntil:'domcontentloaded'});
+  await history.locator('summary').waitFor();
+  assert.equal(await moves.isVisible(),false);
+  assert.equal(await history.locator('.vs-movement-item').count(),2);
+  assert.equal(await history.evaluate(e=>e.open),false);
   const openTrain=name=>page.evaluate(key=>window.dispatchEvent(new CustomEvent('nova-train-player',{detail:{key,name:key,alliance:'NvSP'}})),name);
   await openTrain('Starter');
   const dialog=page.locator('#directory-profile');

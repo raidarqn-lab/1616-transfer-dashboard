@@ -107,3 +107,10 @@ test('confirmed dates, not a later return or an unrelated ID, decide Monday memb
  const later={...player,membershipEvents:[{type:'readmitted',alliance:'NvSP',date:'2026-12-15'}]};
  assert.deepEqual(nvspVsStandings([unknown,later,player],monday),[player]);
 });
+
+test('a reviewed correction ignores a stale snapshot but allows a new move',()=>{
+ const notes=[{uid:'123',events:[{destination:'OTHER',confirmed:true,reviewedAt:new Date(now).toISOString()}]}];
+ assert.deepEqual(detectAllianceMoves([player],[fresh],'NvSP',1616,notes,now),[]);
+ const updated={...fresh,lastConfirmedAt:{seconds:now/1000+60}};
+ assert.equal(detectAllianceMoves([player],[updated],'NvSP',1616,notes,now+60000)[0].destination,'TEST');
+});

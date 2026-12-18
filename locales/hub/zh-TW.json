@@ -6080,5 +6080,8 @@
   "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "同一節約週的週一至週四有兩天超過 1400 萬分才會觸發處罰。低於 720 萬分的紀錄也可以保護，但依現行規則不會觸發輪值處罰。",
   "VS protection history": "VS 保護紀錄",
   "Excused by": "免罰人",
-  "Protection removed by": "取消保護者"
+  "Protection removed by": "取消保護者",
+  "Alliance move history": "聯盟異動紀錄",
+  "Earliest possible date": "最早可選日期",
+  "Replace these unconfirmed observations with this move. The originals stay in the audit history.": "以此次異動取代這些尚未確認的觀察紀錄。原始紀錄會保留在稽核日誌中。"
 }

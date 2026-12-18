@@ -540,17 +540,22 @@ body.hub-page #directory-results .member-list-table .member-identity-text strong
 }
 .roster-grid .roster-identity:focus-visible{outline:2px solid var(--portal-accent,#07565b);outline-offset:3px;border-radius:12px}
 
+.vs-movement-history{grid-column:1/-1;margin-block:12px}
+.vs-movement-history summary{cursor:pointer;padding-block:10px;font-weight:600}
+.vs-movement-history p:empty,.vs-movement-panel[hidden],.vs-movement-history[hidden],.vs-move-conflicts[hidden]{display:none!important}
+.opponent-dialog .vs-move-conflicts label{display:flex;align-items:center;gap:10px;cursor:pointer}
+body.hub-page .opponent-dialog .vs-move-conflicts input[type=checkbox]{width:20px!important;height:20px!important;min-height:20px!important;flex:none}
 .vs-movement-panel{grid-column:1/-1;padding:16px 20px;border:1px solid var(--portal-border,#c4b28e);border-radius:16px;background:var(--portal-surface,#f6f2e5);color:var(--portal-text,#243e3c)}
 .vs-movement-panel>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}.vs-movement-panel p{margin:8px 0;font-size:14px}
 .vs-movement-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--portal-border,#d8cbb0);flex-wrap:wrap}.vs-movement-item span{flex:1;min-width:180px;font-size:14px}
 .roster-grid .vs-day-movement{display:block!important;white-space:normal;min-width:100px;max-width:155px;margin-top:6px;padding:5px 7px;border-radius:7px;background:var(--portal-surface,#e5ece4);color:var(--portal-text,#244e42);font:600 11px/1.35 system-ui;text-align:left}
 .roster-grid .vs-day-movement[data-review=true]{background:var(--portal-raised,#f5e6c5);color:var(--portal-warning,#6e4d1c)}
-.vs-movement-panel button{min-height:36px;padding:7px 12px;border:1px solid var(--portal-border,#bca777);border-radius:8px;background:var(--portal-surface,#fffaf0);color:var(--portal-accent,#07565b);font:600 14px/1.3 inherit}.opponent-dialog form>label{display:grid;gap:5px;margin:12px 0}
+:is(.vs-movement-panel,.vs-movement-history) button{min-height:36px;padding:7px 12px;border:1px solid var(--portal-border,#bca777);border-radius:8px;background:var(--portal-surface,#fffaf0);color:var(--portal-accent,#07565b);font:600 14px/1.3 inherit}.opponent-dialog form>label{display:grid;gap:5px;margin:12px 0}
 .vs-movement-item>span>:is(small,strong){display:block}
 @media(max-width:600px){
  .vs-movement-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
  .vs-movement-item>span{grid-area:2/1/3/-1;min-width:0;overflow-wrap:anywhere}
- body.hub-page .vs-movement-panel button{min-height:44px!important;font-size:14px!important;overflow-wrap:anywhere}
+ body.hub-page :is(.vs-movement-panel,.vs-movement-history) button{min-height:44px!important;font-size:14px!important;overflow-wrap:anywhere}
  body.hub-page .vs-movement-item>button:first-child{padding-inline:0!important;text-align:start;border:0;background:transparent;text-decoration:underline}
  .vs-movement-panel>div:first-child{flex-wrap:wrap}
 }

@@ -6089,5 +6089,8 @@
   "A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.": "Die Strafe greift bei mehr als 14 Mio. Punkten an zwei Tagen von Montag bis Donnerstag derselben Sparwoche. Werte unter 7,2 Mio. können geschützt werden, führen derzeit aber zu keiner Rotationsstrafe.",
   "VS protection history": "VS-Schutzverlauf",
   "Excused by": "Entschuldigt von",
-  "Protection removed by": "Schutz entfernt von"
+  "Protection removed by": "Schutz entfernt von",
+  "Alliance move history": "Allianzwechsel im Verlauf",
+  "Earliest possible date": "Frühestmögliches Datum",
+  "Replace these unconfirmed observations with this move. The originals stay in the audit history.": "Diese unbestätigten Beobachtungen durch diesen Wechsel ersetzen. Die Originale bleiben im Prüfprotokoll erhalten."
 }
