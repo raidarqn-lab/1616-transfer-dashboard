@@ -7,6 +7,35 @@ export function readNvSPMoves(call,week){
 const home=tag=>['nvsp','novasapphire','nvspnovasapphire'].includes(String(tag||'').toLowerCase().replace(/[^a-z0-9]/g,''));
 const returned=event=>home(event.destination)&&String(event.destinationServer||1616)==='1616';
 
+// This is a display rule only. Keep the wider matching pool below so that a
+// new member's first screenshot can put them in the standings.
+export function nvspVsStandings(players,week,notes=[]){
+ const byKey=new Map(notes.map(note=>[note.key,note]));
+ const nextMonday=new Date(Date.parse(week+'T00:00:00Z')+7*86400000).toISOString().slice(0,10);
+ return players.filter(player=>{
+  const vs=player.daily?.vs;
+  if((!vs?.week||vs.week===week)&&Number(vs?.weeklyTotal)>0)return true;
+  if(Object.entries(vs?.days||{}).some(([day,value])=>day>=week&&day<nextMonday&&Number(value)>0))return true;
+
+  // Only a verified move for this exact player can override service dates.
+  const note=byKey.get(player.key);
+  const move=note?.uid===String(player.sourceUid||player.uid||player.key)
+   ?note.events.findLast(e=>e.confirmed&&e.destination&&e.date<=week):null;
+  const periods=player.scoreService||[];
+  const monday=periods.find(p=>(!p.start||p.start<=week)&&(!p.end||p.end>week));
+  if(move&&!(monday?.start>move.date))return returned(move);
+  if(periods.length)return !!monday;
+
+  // Legacy records may have dated membership events but no service periods.
+  const events=(player.membershipEvents||[]).filter(e=>home(e.alliance)&&['left','removed','readmitted'].includes(e.type))
+   .sort((a,b)=>a.date.localeCompare(b.date));
+  const last=events.findLast(e=>e.date<=week);
+  if(last)return last.type==='readmitted';
+  if(events.length)return events[0].type!=='readmitted';
+  return (player.alliance===undefined||home(player.alliance))&&String(player.server||1616)==='1616';
+ });
+}
+
 export function nvspVsRoster(players,week,notes){
  const byKey=new Map(notes.map(n=>[n.key,n]));
  const sunday=new Date(Date.parse(week+'T00:00:00Z')+6*86400000).toISOString().slice(0,10);

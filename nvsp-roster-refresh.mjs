@@ -1,4 +1,13 @@
 import {parseRoster,enrichRoster,rosterBookmark,SNAPSHOT_URL} from './nvsp-roster-import.mjs?v=snapshot-3';
+export function rosterRequestError(error,operation){
+ const message=String(error?.message||'');
+ const generic=!message||/selected screenshots|request timed out|request took too long/i.test(message)||
+  ['TimeoutError','AbortError'].includes(error?.name);
+ if(!generic)return message;
+ return operation==='preview'
+  ?'The Hub could not check this roster. Nothing was saved. Your export is still here. Try Review Changes again.'
+  :'The Hub could not confirm the save. Your selection is still here. Retry Apply with the same selection to avoid duplicate changes.';
+}
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 const labels={name:'Game Name',avatarUrl:'Photo',hqLevel:'HQ',power:'Hero Power (M)',gamePower:'Total Power',kills:'Kills',profession:'Profession Level',allianceRank:'Rank',sourceUid:'Player ID',server:'Server',alliance:'Alliance'};
 const display=(key,value)=>value==null?'—':key==='avatarUrl'?'Photo':typeof value==='number'?value.toLocaleString(undefined,{maximumFractionDigits:2}):String(value);
@@ -13,7 +22,7 @@ export function addRosterRefresh(controls,{call,onSaved,onReviewRecord}){
 }
 function openRefresh({call,onSaved,onReviewRecord}){
  const dialog=el('dialog');dialog.className='nvsp-roster-refresh';dialog.setAttribute('aria-label','Refresh NvSP Roster');document.body.append(dialog);
- let busy=false,prepared=null,preview=null;
+ let busy=false,prepared=null,preview=null,snapshot=null,snapshotAt=0;
  const header=el('header'),titles=el('div'),eyebrow=el('small','NVSP · ROSTER'),heading=el('h2','Refresh Roster'),close=el('button','×');close.type='button';close.setAttribute('aria-label','Close Roster Refresh');titles.append(eyebrow,heading);header.append(titles,close);
  const content=el('div');content.className='nvsp-refresh-content';const status=el('p');status.className='nvsp-refresh-status';status.setAttribute('role','status');
  const footer=el('footer'),back=el('button','Cancel'),review=el('button','Review Changes');back.type=review.type='button';review.className='primary';footer.append(back,review);dialog.append(header,content,status,footer);
@@ -34,12 +43,24 @@ function openRefresh({call,onSaved,onReviewRecord}){
   try{prepared=parseRoster(input.value);prepared.updateNames=names.checked;}catch(error){status.textContent=error.message;return;}
   setBusy(true);status.textContent='Checking player IDs, profile photos and available stats…';let snapshotWarning='';
   try{
-   try{const response=await fetch(SNAPSHOT_URL,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error();prepared=enrichRoster(prepared,await response.json());}catch{snapshotWarning='The public snapshot is unavailable. Only values in your roster export will be reviewed; missing photos and stats stay unchanged. ';}
+   try{
+    // A recheck always reads live Hub records. Only reuse the public stats
+    // within this dialog so a retry needn't redownload the whole server.
+    if(!snapshot||Date.now()-snapshotAt>=60000){
+     const response=await fetch(SNAPSHOT_URL,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+     if(!response.ok)throw Error();
+     snapshot=await response.json();snapshotAt=Date.now();
+    }
+    prepared=enrichRoster(prepared,snapshot);
+   }catch{
+    snapshot=null;
+    snapshotWarning='The public snapshot is unavailable. Only values in your roster export will be reviewed; missing photos and stats stay unchanged. ';
+   }
    const result=await call({action:'hub-content-save',kind:'nvsp-roster-refresh',operation:'preview',import:prepared});
    if(result.error)throw Error(result.error);if(!Array.isArray(result.rows)||!result.digest)throw Error('The import preview is unavailable.');
    preview=result;
    paintPreview();status.textContent=snapshotWarning+'Review the changes, then apply the selected players.';
-  }catch(error){status.textContent=error.message;}finally{setBusy(false);if(preview)updateSelection();}
+  }catch(error){status.textContent=rosterRequestError(error,'preview');}finally{setBusy(false);if(preview)updateSelection();}
  }
  let selected=new Set();
  function updateSelection(){review.textContent=`Apply ${selected.size} Selected`;review.disabled=busy||selected.size===0;}
@@ -80,7 +101,7 @@ function openRefresh({call,onSaved,onReviewRecord}){
   setBusy(true);status.textContent='Saving selected changes…';
   try{const result=await call({action:'hub-content-save',kind:'nvsp-roster-refresh',operation:'apply',import:prepared,expectedDigest:preview.digest,selected:[...selected]});if(result.error)throw Error(result.error);if(!result.ok)throw Error('The import could not be verified.');
    content.replaceChildren(el('h3','Roster Updated'),el('p',`${result.updated} profiles updated · ${result.added} members added`));status.textContent='Saved to the Alliance Hub. Reload any Passport or Hub pages already open to see the refreshed photos. Ranks, R3+, nicknames and assignments were preserved.';preview=null;review.hidden=true;back.textContent='Done';back.onclick=guardClose;await onSaved?.();
-  }catch(error){status.textContent=error.message+' Your selection is retained; retrying the same import will not duplicate a successful save.';}finally{setBusy(false);if(preview)updateSelection();}
+  }catch(error){status.textContent=preview?rosterRequestError(error,'apply'):'Roster saved. Reload the Hub to see the updated players.';}finally{setBusy(false);if(preview)updateSelection();}
  }
  inputView();dialog.showModal();input.focus();
 }

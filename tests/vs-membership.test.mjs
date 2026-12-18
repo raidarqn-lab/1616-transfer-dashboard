@@ -81,3 +81,29 @@ test('a positive daily or weekly result, a return or readmission preserves the m
   assert.deepEqual(nvspVsRoster([p],monday,[noteFor(move)]),[p]);
  }
 });
+
+import {nvspVsStandings} from '../vs-week-roster.mjs';
+test('standings require Monday membership or points in the selected week, independent of score matching',()=>{
+ const member={...player,scoreService:[{start:null,end:null}]};
+ const joined={...player,key:'joined',scoreService:[{start:'2026-12-16',end:null}]};
+ const left={...player,key:'left',alliance:'BaDa',scoreService:[{start:null,end:monday}]};
+ const otherWeek={...left,key:'prior',daily:{vs:{week:'2026-12-07',weeklyTotal:900,days:{'2026-12-12':900,'2026-12-21':800}}}};
+ const weekly={...left,key:'weekly',daily:{vs:{week:monday,weeklyTotal:'500'}}};
+ const daily={...joined,key:'daily',daily:{vs:{week:monday,weeklyTotal:0,days:{'2026-12-16':30}}}};
+ const zero={...joined,key:'zero',daily:{vs:{week:monday,weeklyTotal:0,days:{[monday]:0}}}};
+ const during={...left,key:'during',scoreService:[{start:null,end:'2026-12-16'}]};
+ const players=[member,joined,left,otherWeek,weekly,daily,zero,during],before=structuredClone(players);
+ assert.deepEqual(nvspVsStandings(players,monday),[member,weekly,daily,during]);
+ assert.deepEqual(nvspVsStandings([joined],'2026-12-21'),[joined]);
+ assert.deepEqual(nvspVsRoster(players,monday,[]),before);
+ assert.deepEqual(players,before);
+});
+test('confirmed dates, not a later return or an unrelated ID, decide Monday membership',()=>{
+ const back={date:'2026-12-16',confirmed:true,destination:'NvSP'};
+ assert.deepEqual(nvspVsStandings([player],monday,[noteFor(move,back)]),[]);
+ assert.deepEqual(nvspVsStandings([player],monday,[noteFor(move,{...back,date:monday})]),[player]);
+ assert.deepEqual(nvspVsStandings([player],monday,[{...noteFor(move),uid:'unrelated'}]),[player]);
+ const unknown={...player,alliance:'BaDa'};
+ const later={...player,membershipEvents:[{type:'readmitted',alliance:'NvSP',date:'2026-12-15'}]};
+ assert.deepEqual(nvspVsStandings([unknown,later,player],monday),[player]);
+});

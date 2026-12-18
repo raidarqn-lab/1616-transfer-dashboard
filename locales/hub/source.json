@@ -19626,5 +19626,101 @@
   "Could not send. Please try again.": [
     "game-info.html",
     "game-info.mjs"
+  ],
+  "Follow-up": [
+    "player-notes.mjs"
+  ],
+  "What happened? What should the next leader know?": [
+    "player-notes.mjs"
+  ],
+  "Dates affected, availability and agreed return date…": [
+    "player-notes.mjs"
+  ],
+  "What happened, discussion and agreed follow-up…": [
+    "player-notes.mjs"
+  ],
+  "Adding as": [
+    "player-notes.mjs"
+  ],
+  "New note": [
+    "player-notes.mjs"
+  ],
+  "Short summary": [
+    "player-notes.mjs"
+  ],
+  "Goes straight to history. Add a follow-up date to flag it.": [
+    "player-notes.mjs"
+  ],
+  "Listed under Needs attention until you close it.": [
+    "player-notes.mjs"
+  ],
+  "Follow-up due ⟦0⟧.": [
+    "player-notes.mjs"
+  ],
+  "Flagged for follow-up without a deadline.": [
+    "player-notes.mjs"
+  ],
+  "Follow-up date (optional)": [
+    "player-notes.mjs"
+  ],
+  "Filter by status": [
+    "player-notes.mjs"
+  ],
+  "Filter by category": [
+    "player-notes.mjs"
+  ],
+  "Status for ⟦0⟧": [
+    "player-notes.mjs"
+  ],
+  "Due today": [
+    "player-notes.mjs"
+  ],
+  "Read full note": [
+    "player-notes.mjs"
+  ],
+  "Needs attention": [
+    "player-notes.mjs"
+  ],
+  "Note history": [
+    "player-notes.mjs"
+  ],
+  "No matching notes": [
+    "player-notes.mjs"
+  ],
+  "No notes yet": [
+    "player-notes.mjs"
+  ],
+  "Add a note to start this player’s history.": [
+    "player-notes.mjs"
+  ],
+  "Save could not be confirmed. Reopen the profile to check.": [
+    "player-notes.mjs"
+  ],
+  "Note saved.": [
+    "player-notes.mjs"
+  ],
+  "Status updated.": [
+    "player-notes.mjs"
+  ],
+  "Enter text before saving.": [
+    "player-notes.mjs"
+  ],
+  "⟦0⟧ overdue": [
+    "player-notes.mjs"
+  ],
+  "Notes could not be opened.": [
+    "nova-bounty-review.js"
+  ],
+  "The Hub could not check this roster. Nothing was saved. Your export is still here. Try Review Changes again.": [
+    "nvsp-roster-refresh.mjs"
+  ],
+  "The Hub could not confirm the save. Your selection is still here. Retry Apply with the same selection to avoid duplicate changes.": [
+    "nvsp-roster-refresh.mjs"
+  ],
+  "The public snapshot is unavailable. Only values in your roster export will be reviewed; missing photos and stats stay unchanged. Review the changes, then apply the selected players.": [
+    "nvsp-roster-refresh.mjs"
+  ],
+  "Roster saved. Reload the Hub to see the updated players.": [
+    "nvsp-roster-refresh.mjs"
   ]
 }

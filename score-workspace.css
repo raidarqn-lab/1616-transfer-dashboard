@@ -577,8 +577,15 @@ body.hub-page .score-context-grid .vs-rivalry-stage :is(.strategy-description,.s
 body.hub-page .score-context-grid .vs-rivalry-stage .strategy-description{grid-area:3/1/4/3;align-self:stretch;display:flex;align-items:center;padding:12px!important;font-size:12px!important;line-height:1.45!important}
 body.hub-page .score-context-grid .vs-rivalry-stage .strategy-actions{grid-area:3/3;display:flex;align-items:center;justify-content:flex-end;padding:10px 12px}
 body.hub-page .score-context-grid .vs-rivalry-stage .strategy-actions button{height:auto!important;min-height:34px!important;max-width:100%;white-space:normal;line-height:1.3;padding:6px 10px!important}
-body.hub-page .score-context-grid .vs-rivalry-stage .strategy-leadership-note{grid-area:4/1/5/4;padding:0 12px 12px!important;margin:0!important;white-space:pre-wrap;overflow-wrap:anywhere}
-body.hub-page .vs-rivalry-stage .duel-strategy> :is(span,p){grid-area:1/1/2/4;z-index:2;padding:12px;margin:0;font-size:12px}
+/* Only the loading/error message shares the pennant slot. The strategy uses
+   display:contents here, so each rule needs its own full-width grid row. */
+body.hub-page .vs-rivalry-stage .duel-strategy> :is(span,p):only-child{grid-area:1/1/2/4;z-index:2;padding:12px;margin:0;font-size:12px}
+body.hub-page .score-context-grid .vs-rivalry-stage .duel-strategy>p:not(:only-child){
+ grid-column:1/-1;align-self:stretch;min-width:0;z-index:2;box-sizing:border-box;
+ margin:0;padding:10px 16px 12px;border-top:1px solid var(--portal-border,#d9c49b);
+ background:var(--portal-surface,#fff8e8);color:var(--portal-text,#392c23);
+ font-size:13px;line-height:1.5;overflow-wrap:anywhere
+}
 html[dir=rtl] body.hub-page .vs-rivalry-stage .strategy-pennant{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,14px 50%);padding-inline:15px 30px}
 @media(max-width:480px){
  body.hub-page .score-context-grid .has-rivalry .vs-rivalry-stage{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)}
@@ -586,7 +593,6 @@ html[dir=rtl] body.hub-page .vs-rivalry-stage .strategy-pennant{clip-path:polygo
  body.hub-page .vs-rivalry-stage .vs-rivalry-team strong{font-size:30px!important}
  body.hub-page .score-context-grid .vs-rivalry-stage .strategy-description{grid-area:3/1/4/4;padding-bottom:4px!important}
  body.hub-page .score-context-grid .vs-rivalry-stage .strategy-actions{grid-area:4/1/5/4;padding-top:4px}
- body.hub-page .score-context-grid .vs-rivalry-stage .strategy-leadership-note{grid-area:5/1/6/4}
 }
 
 @media(max-width:380px){

@@ -9,7 +9,7 @@ export function rosterPhotoUrl(value){
 const photos=new Map();
 let generation=0;
 export function clearPhotos(){generation++;photos.clear();}
-globalThis.addEventListener?.('nova-roster-imported',clearPhotos);
+globalThis.addEventListener?.('nova-roster-imported',event=>{if(event.detail?.photosChanged!==false)clearPhotos();});
 export function playerImage(source,doc=document,lazy=true){
  const cached=photos.get(source),version=generation;
  const image=cached?cached.cloneNode():doc.createElement('img');
