@@ -1,3 +1,4 @@
+import {deliverGameInfo} from './game-info.mjs';
 import {guild,welcome,snowflake} from './intake.mjs';
 import {roles,leadership,officerPlayer,plan,manualChange,teams,approvedPlan,followsLinks,quitPlan} from '../../../discord-policy.mjs';
 
@@ -191,6 +192,9 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
    if(change.add.includes('R4s'))return true;
    if(change.remove.includes('R4s'))return false;
   }
+ }
+ if(snapshot.infoPending&&settings.sync&&approvedCapable&&budget>0){
+  try{await deliverGameInfo({api,rpc},snapshot,people)}catch{/* Never retry an ambiguous delivery. */}
  }
  if(refresh)await scan({api,rpc,app,channel,ids,writable,approvedCapable},true);
 }

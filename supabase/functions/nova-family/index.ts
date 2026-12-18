@@ -1,4 +1,5 @@
 import {signed,snowflake,guild} from './intake.mjs';
+import {gameReply} from './game-info.mjs';
 import {scan,cleanup} from './sync.mjs';
 
 const env=(key:string)=>Deno.env.get(key)||'';
@@ -19,6 +20,7 @@ async function api(path:string,method='GET',body?:unknown){
 }
 Deno.serve(async req=>{
  const stop=(status:number)=>new Response(null,{status});
+ if(new URL(req.url).pathname.endsWith('/game-info'))return gameReply(req,rpc);
  if(req.method!=='POST')return stop(405);
  if(!snowflake(app)||!/^[0-9a-f]{64}$/i.test(key))return stop(503);
  if(Number(req.headers.get('content-length'))>65536)return stop(413);
