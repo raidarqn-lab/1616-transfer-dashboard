@@ -6121,5 +6121,10 @@
   "Confirm the reason before sharing. Nothing is sent automatically.": "Xác nhận lý do trước khi chia sẻ. Không tự động gửi tin.",
   "Copy the selected text manually.": "Sao chép thủ công văn bản đã chọn.",
   "Could not create the image.": "Không thể tạo ảnh.",
-  "Member reply training": "Thực hành trả lời thành viên"
+  "Member reply training": "Thực hành trả lời thành viên",
+  "Hold": "Tích trữ",
+  "Under": "Dưới mục tiêu",
+  "Health": "Sức khỏe",
+  "Health excuse": "Miễn vì sức khỏe",
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "Chọn Sức khỏe để miễn phạt lượt tàu cho ngày đó. Chọn Được bảo vệ để hủy. Điểm và cấp bậc không thay đổi."
 }

@@ -30,7 +30,20 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
    const body=req.postDataJSON();
    if(body.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
-   if(body.profileOperation==='week-get')return json({mode,note:'Leadership note '+ 'LongWord'.repeat(18)});
+   if(body.kind==='member-absences')return json({canEdit:true,records:[],recorders:[]});
+   if(body.action==='profile'&&body.includeActivity&&body.playerKey==='Scorer'){
+    return json({details:{server:'1616',alliance:'BaDa'},activity:[{metric:'vs',period:'day',score:500,date:week}]});
+   }
+   if(body.action==='profile'&&body.includeActivity&&body.playerKey==='Starter'){
+    const scores=[
+     [15,17,7.2,0],[8.23,6.31,9.43,10.12,18.4,17.71],[11,7.94,9.55,8.28,7.52,9.04],
+     [7.2,8.65,9.28,7.199999,10.21,11.57],[10.72,9.64,7.59,9.11,7.85,12.06]
+    ];
+    return json({details:{server:'1616',alliance:'NvSP',allianceRank:'R3'},activity:scores.flatMap((days,i)=>days.map((score,j)=>({
+     metric:'vs',period:'day',score:Math.round(score*1e6),date:new Date(Date.parse(week)+(j-7*i)*86400000).toISOString().slice(0,10)
+    })))});
+   }
+   if(body.profileOperation==='week-get')return json({mode:body.week===week?mode:body.week==='2026-11-30'?'unset':'win',note:'Leadership note '+ 'LongWord'.repeat(18)});
    if(body.kind==='vs-opponents'){
     await opponent.promise;
     return json({opponent:{tag:'Rival',server:1617},members:[]});
@@ -204,10 +217,64 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.match(await log.locator('li').last().innerText(),/15,000,000.*Excused by River/s);
   assert(await log.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   if(process.env.VS_SCREENSHOTS)await log.screenshot({path:process.env.VS_SCREENSHOTS+'-notes.png'});
+  await dialog.getByRole('tab',{name:'Alliance Duel',exact:true}).click();
+  const grid=dialog.locator('.pvs-grid'),first=grid.locator('.pvs-week').first();
+  const rescue=first.locator('.vs-rescue-button');
+  await first.locator('.vs-over-badge').first().waitFor();
+  await grid.locator('[data-mode=unset]').waitFor();
+  assert.equal(await first.locator('.pvs-day').count(),6);
+  assert.equal(await rescue.count(),3);
+  assert.equal(await first.locator('[data-state=missing]').count(),2);
+  assert.equal(await first.locator('[data-state=below]').count(),1);
+  assert.equal(await rescue.last().getAttribute('aria-pressed'),'true');
+  assert.equal(await grid.locator('[data-mode=win]').count(),3);
+  assert.equal(await grid.locator('.vs-over-badge').count(),2);
+  assert.match(await grid.locator('.pvs-week').nth(3).innerText(),/<7.2M/);
+  const prior=page.viewportSize();
+  await page.mouse.move(0,0);
+  for(const width of [1366,900,390,320]){
+   await page.setViewportSize({width,height:870});
+   if(process.env.PROFILE_DUEL_PREVIEW)await page.screenshot({path:process.env.PROFILE_DUEL_PREVIEW+'-player-'+width+'.png'});
+   assert(await dialog.locator('.player-body').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   assert(await grid.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  }
+  for(const lang of ['es','ar','de','en']){
+   assert(await page.evaluate(l=>window.NovaHubI18n.setLanguage(l),lang));
+   assert(await grid.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  }
+  await dialog.getByRole('button',{name:'Filter',exact:true}).click();
+  await dialog.getByLabel('Search VS history').fill('2026-12-14');
+  assert.equal(await grid.locator('.pvs-week').count(),1);
+  await dialog.getByLabel('Search VS history').fill('');
+  await dialog.getByRole('button',{name:'Filter',exact:true}).click();
+  await rescue.first().click();
+  await first.locator('.vs-over-badge').first().waitFor({state:'detached'});
+  assert.equal(await badge.count(),0,'player protection recalculates the main VS board');
+  assert.equal(changes.at(-1).revision,2);
+  assert.equal(changes.at(-1).score,15000000);
+  assert.equal(changes.at(-1).playerKey,'Starter');
+  await rescue.first().click();
+  await badge.first().waitFor();
+  assert.equal(changes.at(-1).protected,false);
+  assert.equal(changes.at(-1).revision,3);
+  await first.locator('.pvs-day').first().click();
+  await dialog.getByText('15,000,000',{exact:true}).waitFor();
+  await dialog.getByText('Close details',{exact:true}).click();
+  rejectSave=true;
+  await rescue.last().click();
+  await grid.getByText('Retry').click();
+  await first.locator('.vs-rescue-button[aria-disabled=false]').first().waitFor();
+  assert.equal(await rescue.last().getAttribute('aria-pressed'),'true');
+  rejectSave=false;
+  await page.setViewportSize(prior);
   await dialog.evaluate(d=>d.close());
   await openTrain('Scorer');
   await dialog.locator('.train-history').waitFor();
   assert.equal(await log.count(),0);
+  await dialog.getByRole('tab',{name:'Alliance Duel',exact:true}).click();
+  await grid.locator('[data-state=below]').waitFor();
+  assert.equal(await grid.locator('.vs-rescue-button').count(),0,'no NvSP protection controls outside the alliance');
+  assert.equal(await dialog.locator('.pvs-help').count(),0);
   await dialog.evaluate(d=>d.close());
   await page.locator('.vs-more').click();
   await page.locator('.vs-tools .score-upload-action').waitFor();
@@ -261,6 +328,6 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.locator('.vs-performance-grid tbody tr').nth(1).waitFor();
   await page.locator('.vs-rivalry-stage[data-thunderstrike="complete"]').waitFor({timeout:800});
   assert.deepEqual(errors,[]);
-  console.log('PASS: delayed opponent, six viewport sizes, Hold rules, move dates, train protection, undo, failed save and weekly standings');
+  console.log('PASS: delayed opponent, six viewport sizes, Hold rules, move dates, train protection, undo, failed save, player Duel grid and weekly standings');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

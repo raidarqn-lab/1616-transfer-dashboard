@@ -6112,5 +6112,10 @@
   "Confirm the reason before sharing. Nothing is sent automatically.": "分享前請確認原因。不會自動傳送。",
   "Copy the selected text manually.": "請手動複製所選文字。",
   "Could not create the image.": "無法產生圖片。",
-  "Member reply training": "成員回覆練習"
+  "Member reply training": "成員回覆練習",
+  "Hold": "儲備",
+  "Under": "未達標",
+  "Health": "健康",
+  "Health excuse": "健康豁免",
+  "Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.": "選擇「健康」可免除當天的列車輪值處罰。選擇「受保護」可撤銷。分數和軍階維持不變。"
 }
