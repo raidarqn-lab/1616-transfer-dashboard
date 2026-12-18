@@ -6244,5 +6244,8 @@
   "No linked note": "Sin nota vinculada",
   "All icons": "Todos los iconos",
   "Icon category": "Categoría de iconos",
-  "Top level": "Nivel superior"
+  "Top level": "Nivel superior",
+  "Choose the language this player prefers for messages. Your own Hub language stays the same.": "Elige el idioma que el jugador prefiere para los mensajes. El idioma de tu interfaz no cambia.",
+  "Saving this field also updates the player’s current Passport.": "Al guardar este campo se actualiza también el pasaporte actual del jugador.",
+  "Only leaders with permission to edit this player’s Passport can change this field.": "Solo los líderes con permiso para editar el pasaporte de este jugador pueden modificar este campo."
 }

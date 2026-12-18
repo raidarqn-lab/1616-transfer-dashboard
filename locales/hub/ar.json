@@ -6244,5 +6244,8 @@
   "No linked note": "لا توجد ملاحظة مرتبطة",
   "All icons": "كل الأيقونات",
   "Icon category": "فئة الأيقونة",
-  "Top level": "المستوى الأعلى"
+  "Top level": "المستوى الأعلى",
+  "Choose the language this player prefers for messages. Your own Hub language stays the same.": "اختر اللغة التي يفضلها اللاعب للرسائل. لن تتغير لغة واجهتك.",
+  "Saving this field also updates the player’s current Passport.": "يؤدي حفظ هذا الحقل أيضًا إلى تحديث جواز اللاعب الحالي.",
+  "Only leaders with permission to edit this player’s Passport can change this field.": "يمكن فقط للقادة المخوّلين بتعديل جواز هذا اللاعب تغيير هذا الحقل."
 }

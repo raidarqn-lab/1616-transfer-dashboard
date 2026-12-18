@@ -1,4 +1,4 @@
-import {explainProfileSection} from './profile-guidance.mjs?v=tags-1';
+import {explainProfileSection} from './profile-guidance.mjs?v=fields-2';
 import {revealAlert} from './profile-alerts.mjs?v=1';
 import {getAbsenceStore,openAbsenceEditor,absenceRange,absenceStatus,statusLabels,calendarIcon} from './member-absences.mjs?v=self-absence-2';
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;};
@@ -279,7 +279,9 @@ const destinations=[
  ['all','Game Power','gamePower'],['all','Headquarters','hqLevel','hq'],
  ['all','Account Access','access','login portal'],['squads','Growth Journal','growth'],
  ['squads','Planning & Alts','planning','alternate accounts'],
- ...['Player UID','Membership history','Previous in-game names','Preferred language','Home server','Alliance rank','Strongest hero power','VIP','Profession'].map(k=>['all',k,'fact'])
+ ['all','Preferred language','preferredLanguage','language spoken'],['all','Home server','homeServer'],
+ ['all','VIP','vipLevel'],['all','Profession','professionType','engineer war leader'],['all','Strongest hero power','strongestHeroPower'],
+ ...['Player UID','Membership history','Previous in-game names','Alliance rank'].map(k=>['all',k,'fact'])
 ];
 const normalize=value=>value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}+]+/gu,' ').trim();
 export function profileMatches(choices,query,t=s=>s){
@@ -360,10 +362,13 @@ export function profileSearch(dialog,tabs,choices,groups,go,logTabs){
   }
  };
 }
-export const editableTargets=new Set(['edit','name','translatedName','aliases','server','alliance','allianceRank','power','profession','kills']);
+export const editableTargets=new Set(['edit','name','translatedName','aliases','server','alliance','allianceRank','power','profession','kills','preferredLanguage','homeServer','vipLevel','professionType','strongestHeroPower','gamePower','hqLevel']);
 export function locateField(body,{target,label}){
  if(editableTargets.has(target)){
-  if(!body.dataset.editing)body.querySelector('.overview-edit').click();
+  if(!body.dataset.editing){
+   if(target!=='edit'&&!body.querySelector('[data-edit="'+target+'"]'))return locateField(body,{target:'fact',label});
+   body.querySelector('.overview-edit').click();
+  }
   const field=body.querySelector('[data-field="'+(target==='edit'?'name':target)+'"]');
   field?.focus();field?.scrollIntoView({block:'center'});return;
  }

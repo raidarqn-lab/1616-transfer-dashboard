@@ -6235,5 +6235,8 @@
   "No linked note": "未关联备注",
   "All icons": "全部图标",
   "Icon category": "图标类别",
-  "Top level": "顶层"
+  "Top level": "顶层",
+  "Choose the language this player prefers for messages. Your own Hub language stays the same.": "选择这位玩家接收消息时偏好的语言。你的界面语言不会改变。",
+  "Saving this field also updates the player’s current Passport.": "保存此字段也会更新玩家当前的护照。",
+  "Only leaders with permission to edit this player’s Passport can change this field.": "只有有权编辑该玩家护照的管理人员才能更改此字段。"
 }
