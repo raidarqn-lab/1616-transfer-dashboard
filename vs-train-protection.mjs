@@ -1,3 +1,4 @@
+import {vsPopover} from './vs-popover.mjs?v=compact-1';
 import {vsScoreStatus} from './vs-performance.mjs?v=service-1';
 import {holdOverCandidate,holdOverDates} from './train-rotation.mjs?v=protection-1';
 
@@ -27,15 +28,16 @@ function icon(active){
 // shared score cache used by rank review, the podium and the Awards train.
 export function mountTrainProtection(root,header,call){
  const {week}=header;
- const wrap=node('section',null,'vs-rescue'),legend=node('details'),summary=node('summary');
- summary.append(icon(false),node('strong','Legend · Train protection'));
+ const wrap=node('section',null,'vs-rescue'),legend=node('div',null,'vs-legend'),summary=node('button');
+ summary.title='Legend · Train protection';summary.append(icon(false),node('span','Legend · Train protection'));
+ vsPopover(summary,legend,{end:true});
  const rule=node('p','A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.');
  const add=node('p'),undo=node('p');
  add.append(icon(false),node('span','Tap + to protect one player for one day. If fewer than two days still count, the train rotation penalty is reversed.'));
  undo.append(icon(true),node('span','Tap the check to undo. Scores, rank reviews, award eligibility and bookings stay unchanged.'));
- legend.append(summary,add,undo,rule);
+ legend.append(node('strong','Legend · Train protection'),add,undo,rule,node('p',null,'vs-score-key'));
  const status=node('div');status.setAttribute('role','status');
- wrap.append(legend,status);root.append(wrap);
+ status.className='vs-protection-status';wrap.append(summary,legend);root.append(wrap,status);
  const days=new Map();
  let today,ready=false,saving=false;
  const request=extra=>call({action:'hub-content-list',kind:'vs-train-protection',week,...extra});

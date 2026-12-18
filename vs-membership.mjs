@@ -34,9 +34,9 @@ export function detectAllianceMoves(players,snapshot,team,server,notes=[],now=Da
 }
 export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPlayer,initialMoves,onOwnRoster}){
  const doc=root.ownerDocument,node=(tag,text)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
- const panel=node('section');panel.className='vs-movement-panel';panel.hidden=true;panel.setAttribute('aria-label','Alliance moves and leader follow-up');
- const heading=node('div'),title=node('strong','Alliance moves'),check=node('button','Check alliance moves');check.type='button';heading.append(title,check);
- const status=node('p','Checking this week’s alliance moves…'),list=node('div');status.setAttribute('role','status');panel.append(heading,status,list);root.append(panel);
+ const panel=node('details');panel.className='vs-movement-panel';panel.hidden=true;panel.setAttribute('aria-label','Alliance moves and leader follow-up');
+ const heading=node('summary'),title=node('strong','Alliance moves'),check=node('button','Check alliance moves');check.type='button';
+ const status=node('span','Checking this week’s alliance moves…'),list=node('div');status.setAttribute('role','status');heading.append(title,status);panel.append(heading,list);root.append(panel);
  const history=node('details'),summary=node('summary','Alliance move history'),reviewed=node('div');
  const historyStatus=node('p');historyStatus.setAttribute('role','status');
  history.className='vs-movement-history';history.append(summary,reviewed,historyStatus);
@@ -79,7 +79,7 @@ export function mountVsMembership(root,{scopeRoot,week,call,ownPlayers,onOpenPla
   const failed=[...teams.values()].some(t=>t.error);
   panel.hidden=!pending;
   history.hidden=done===0&&pending>0;
-  const controls=pending?heading:history;
+  const controls=pending?panel:history;
   if(check.parentNode!==controls)controls.append(check);
   if(!pending&&failed)history.open=true;
   if(!checking.size){

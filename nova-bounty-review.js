@@ -1,3 +1,4 @@
+import {vsPopover} from './vs-popover.mjs?v=compact-1';
 import {loadSectionStyles} from './hub-feature-loader.mjs?v=6';
 import {directoryRank} from './directory-rank.mjs?v=1';
 import {profileFlagBadge} from './profile-flag-badge.mjs?v=2';
@@ -522,7 +523,7 @@ window.addEventListener('nova-vs-prepare',()=>{
  if(!renderedDuel||Date.now()-renderedDuel.opened>=30000)prepareDuelHeader(call,rosterWeek);
  void startDirectoryRead(call,'vs',user,rosterWeek).catch(()=>{});
 });
-import {mountTrainProtection} from './vs-train-protection.mjs?v=1';
+import {mountTrainProtection} from './vs-train-protection.mjs?v=compact-1';
 function drawDuelStrategy(results,week,header){
  const box=el('section');box.className='duel-strategy';box.setAttribute('aria-label','Weekly Alliance Duel strategy');box.append(el('span','Loading weekly strategy…'));results.append(box);
  let strategy;
@@ -533,13 +534,31 @@ function drawDuelStrategy(results,week,header){
   box.replaceChildren();box.dataset.mode=strategy.mode;
   header.holdMode=strategy.mode;
   header.updateOver?.();
-  const top=el('div'),identity=el('div'),pennant=el('div'),title=el('div'),badge=el('strong',labels[strategy.mode]),copy=el('span',descriptions[strategy.mode]),actions=el('div'),edit=el('button',strategy.mode==='unset'?'Set strategy':'Change');
-  top.className='strategy-strip';identity.className='strategy-identity';pennant.className='strategy-pennant';badge.className='strategy-badge';copy.className='strategy-description';actions.className='strategy-actions';
-  const flag=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');flag.setAttribute('viewBox','0 0 24 24');flag.setAttribute('aria-hidden','true');path.setAttribute('d','M4 22V3m0 0c4-4 8 4 12 0v10c-4 4-8-4-12 0');flag.append(path);
-  title.append(el('span','WEEKLY PLAN'),badge);pennant.append(flag,title);identity.append(pennant,copy);edit.type='button';edit.setAttribute('aria-label','Change weekly strategy');edit.onclick=editStrategy;actions.append(edit);top.append(identity,actions);box.append(top);
-  if(strategy.mode==='hold')box.append(el('p','Podium 1–3: closest to 7.2M per day while meeting every elapsed daily target and staying at or below 14M Monday–Thursday. Missing or excused days are not ranked; opponents remain ranked by highest score.'));
-  if(strategy.mode==='hold'&&week>='2026-12-14')box.append(el('p','Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.'));
-  if(strategy.note){const note=el('p',strategy.note);note.className='strategy-leadership-note';box.append(note);}
+  const plan=el('button'),rules=el('div'),edit=el('button',strategy.mode==='unset'?'Set strategy':'Change');
+  plan.className='vs-plan strategy-pennant';rules.className='vs-rules';edit.className='vs-plan-edit';
+  const star=el('sup','∗');star.setAttribute('aria-hidden','true');
+  const flag=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  flag.setAttribute('viewBox','0 0 24 24');flag.setAttribute('aria-hidden','true');
+  path.setAttribute('d','M4 22V3m0 0c4-4 8 4 12 0v10c-4 4-8-4-12 0');flag.append(path);
+  const caption=el('span');caption.append(el('small','WEEKLY PLAN'),el('strong',labels[strategy.mode]),star);
+  plan.append(flag,caption);
+  edit.type='button';edit.setAttribute('aria-label','Change weekly strategy');edit.title='Change weekly strategy';edit.onclick=editStrategy;
+  box.append(plan,rules);
+  vsPopover(plan,rules,{hover:true});
+  const heading=el('div');heading.append(el('h3','Weekly strategy'),edit);rules.append(heading);
+  for(const mode of ['hold','win']){
+   const line=el('p');line.dataset.active=String(strategy.mode===mode);
+   line.append(el('strong',labels[mode]),el('span',descriptions[mode]));rules.append(line);
+  }
+  rules.append(el('small','Daily minimum stays at 7,200,000 in both modes.'));
+  if(strategy.mode==='hold')rules.append(el('p','Podium 1–3: closest to 7.2M per day while meeting every elapsed daily target and staying at or below 14M Monday–Thursday. Missing or excused days are not ranked; opponents remain ranked by highest score.'));
+  if(strategy.mode==='hold'&&week>='2026-12-14')rules.append(el('p','Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.'));
+  if(strategy.note){
+   const note=el('button','Leadership note'),content=el('div');
+   note.className='vs-leader-note';note.title='Leadership note';content.className='vs-note-body';
+   content.append(el('strong','Leadership note'),el('p',strategy.note));
+   box.append(note,content);vsPopover(note,content,{hover:true});
+  }
  };
  const editStrategy=()=>{
  const dialog=el('dialog');dialog.className='strategy-dialog';dialog.setAttribute('aria-label','Set weekly Alliance Duel strategy');document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove());
@@ -621,7 +640,7 @@ function drawRoster(players,results,performanceHistory={ready:true}){
    if(!comparisonView){
     comparisonView=mountVsComparison(results,{ownPlayers:eligible,ownPanel,week,query:recordsQuery,activeView:vsRosterView,
      onRosterPaint:()=>movementView.paint(),onSelect:view=>{vsRosterView=view;},
-     onStatus:text=>{performanceHistory.status=text;$('directory-status').textContent=text;},
+     onStatus:text=>{performanceHistory.status=text;$('directory-status').classList.add('vs-player-count');$('directory-status').textContent=text;},
      onOpenPlayer:profile=>showDirectoryProfile(profile,'vs'),call,
      onOpenScore:(player,date)=>editVsPlayerScore(player,date,player.alliance,player.server),
      onEditTotal:args=>openDailyTotalEditor({call,...args,onSaved:refreshEditedVsScores})});
@@ -654,7 +673,9 @@ function drawVsTable(allPlayers,results,performanceHistory,prefs){
   for(const update of flagUpdates)update();
  };
  performanceHistory.update();
- const count=donationsOnly?7:6,minimum=VS_DAILY_MINIMUM;results.append(el('p',`Daily target: ${formatScore(minimum)} · Green: met · Red: below · —: unrecorded · Demote in rank: 2+ low days across this week + the previous week · Select a day’s score to view or edit`));
+ const count=donationsOnly?7:6,minimum=VS_DAILY_MINIMUM;
+ const scoreKey=performanceHistory.header.context.querySelector('.vs-score-key');
+ if(scoreKey)scoreKey.textContent=`Daily target: ${formatScore(minimum)} · Green: met · Red: below · —: unrecorded · Demote in rank: 2+ low days across this week + the previous week · Select a day’s score to view or edit`;
  drawRosterViewTools(results,allPlayers,prefs,{redraw:()=>searchDirectory(),count:players.length+' of '+allPlayers.length+' NvSP players'});const table=el('table');table.className='r4-table contacts-table roster-grid vs-performance-grid';const thead=el('thead'),head=el('tr');head.append(el('th','Player'),el('th','Rank'),el('th','Hard save'),el('th','Anticipated leaving 1616'));for(let i=0;i<count;i++){const d=new Date(rosterWeek+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const th=el('th',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]);th.append(el('small',d.toISOString().slice(5,10)));head.append(th);}head.append(el('th','Weekly total'));thead.append(head);table.append(thead);const tbody=el('tbody');
  for(const profile of players){const row=el('tr'),name=el('td'),open=rosterIdentity(profile,{flagBadge:profileFlagBadge(profile.profileFlag),protectName:true,weeklyRank:weeklyRanks.get(profile),onOpen:()=>showDirectoryProfile(profile,donationsOnly?'donations':'vs')});name.append(open);let identity=open;rankUpdates.push(()=>{const next=rosterIdentity(profile,{flagBadge:profileFlagBadge(profile.profileFlag),protectName:true,weeklyRank:weeklyRanks.get(profile),onOpen:()=>showDirectoryProfile(profile,donationsOnly?'donations':'vs')});identity.replaceWith(next);identity=next;});const rankSlot=el('span');name.append(rankSlot);const updateFlag=()=>{
    const flag=performanceHistory.flagFor(document,profile);
@@ -678,6 +699,7 @@ function drawVsTable(allPlayers,results,performanceHistory,prefs){
 }
 async function searchDirectory(event,returning=false){
  if($('records-page')&&!currentList)return;
+ $('directory-status').classList.remove('vs-player-count');
  const requestId=++directoryRequestId;event?.preventDefault();if(event){recordsPage=0;recordsQuery=clean($('directory-query').value);}
  const button=$('directory-search').querySelector('button'),results=$('directory-results');button.disabled=true;results.setAttribute('aria-busy','true');if(!rosterOnly&&$('records-page'))$('records-page').parentElement.hidden=true;$('directory-status').textContent='Loading player records…';$('directory-profile').replaceChildren();
  try{const prefs=readPreferences(user),request=directoryRequest({prefs,query:recordsQuery,page:recordsPage,week:rosterWeek,rosterOnly,duelOnly,donationsOnly});const key=JSON.stringify(request);if(renderedDirectoryKey!==key){results.replaceChildren();renderedDirectoryKey='';renderedRoster=null;renderedPlayers=null;renderedDuel=null;}else $('directory-status').textContent='Refreshing player records…';
@@ -703,6 +725,7 @@ async function searchDirectory(event,returning=false){
  let data=memberList?await loadCurrentRoster(call,{force:!!event}):await loadDirectory(request,!!event);
  if(requestId!==directoryRequestId)return;
  if(reusable&&renderedDuel?.data===data){
+  $('directory-status').classList.add('vs-player-count');
   $('directory-status').textContent=renderedDuel.history.status;
   return;
  }
