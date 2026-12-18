@@ -64,3 +64,7 @@ body.hub-page .pen-desk button.pen-person {padding:0;min-height:26px;font-weight
   .pen-desk article>:last-child {grid-column:2;grid-row:1}
   .pen-grid-tiles {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.pen-desk .alert-control{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pen-desk .alert-control .alert-toggle{display:inline-flex;align-items:center;gap:6px;border-radius:8px;font-size:12px;padding:6px 10px}
+.pen-desk .alert-control .alert-toggle[aria-pressed=true]{background:var(--portal-warning-surface)!important;color:var(--portal-warning)!important}
+.pen-desk .alert-toggle svg{width:17px;height:17px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}

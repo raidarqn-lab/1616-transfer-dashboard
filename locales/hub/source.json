@@ -19881,5 +19881,67 @@
   "Completed weeks": [
     "donations-performance.mjs",
     "player-vs-dashboard.mjs"
+  ],
+  "Search this profile": [
+    "player-record-ui.mjs"
+  ],
+  "Sections": [
+    "player-record-ui.mjs"
+  ],
+  "Chart": [
+    "player-overview.mjs"
+  ],
+  "Table": [
+    "player-overview.mjs"
+  ],
+  "View history": [
+    "player-overview.mjs"
+  ],
+  "Leader tools": [
+    "player-overview.mjs"
+  ],
+  "Profile saved.": [
+    "nova-bounty-review.js"
+  ],
+  "Previous in-game names": [
+    "nova-bounty-review.js"
+  ],
+  "Active hard-save order": [
+    "player-overview.mjs"
+  ],
+  "Score type": [
+    "player-overview.mjs"
+  ],
+  "No complete weeks yet": [
+    "player-overview.mjs"
+  ],
+  "Weekly totals require a reported total or six daily scores.": [
+    "player-overview.mjs"
+  ],
+  "Flagged": [
+    "profile-alerts.mjs"
+  ],
+  "Flag on profile": [
+    "profile-alerts.mjs",
+    "player-notes.mjs"
+  ],
+  "Remove flag": [
+    "profile-alerts.mjs"
+  ],
+  "Flagged entries": [
+    "profile-alerts.mjs"
+  ],
+  "Show this entry in the profile banner": [
+    "profile-alerts.mjs",
+    "player-notes.mjs"
+  ],
+  "Flag not confirmed. Reopen the profile to check.": [
+    "profile-alerts.mjs"
+  ],
+  "Goes straight to history. Add a date to schedule a follow-up.": [
+    "player-notes.mjs"
+  ],
+  "Follow-up without a deadline.": [
+    "player-notes.mjs"
   ]
 }

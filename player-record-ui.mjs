@@ -1,3 +1,4 @@
+import {revealAlert} from './profile-alerts.mjs?v=1';
 import {getAbsenceStore,openAbsenceEditor,absenceRange,absenceStatus,statusLabels,calendarIcon} from './member-absences.mjs?v=self-absence-2';
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;};
 export const fullNumber=value=>value===null||value===undefined||value===''||!Number.isFinite(Number(value))?'—':Math.round(Number(value)).toLocaleString();
@@ -138,7 +139,7 @@ export function alliancePicker(input,names){
   close();return !!value&&!name;
  };
 }
-export function renderRecordAbsences(root,member){
+export function renderRecordAbsences(root,member,alertId){
  const store=getAbsenceStore();
  const bar=el('div',null,'record-section-heading record-absence-heading');
  bar.append(el('h2','Absences'));
@@ -175,17 +176,41 @@ export function renderRecordAbsences(root,member){
   }
   const recorder=el('small','Recorded By '),name=el('bdi',record.recorderName||store.recorders.find(p=>String(p.key)===String(record.recorderKey))?.name||'Leadership');
   name.translate=false;recorder.append(name);row.append(recorder);list.append(row);
+  if(alertId&&alertId===record.id)revealAlert(row);
  }
  list.append(el('small','Shows an Away flag across attendance views. Attendance and penalty decisions stay manual.'));
 }
 export function recordIcon(key){
  if(key==='absences')return calendarIcon();
- const paths={stars:'M12 2l3 6.3 7 .9-5 4.9 1.2 7L12 18l-6.2 3.1 1.2-7-5-4.9 7-.9Z',ranking:'M3 20h18M5 16v-4h3v4M11 16V4h3v12M17 16V8h3v8',penalties:'M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6L12 2Z M12 7v5 M12 16h.01',all:'M4 3h16v18H4z M8 7h8 M8 11h8 M8 15h5',squads:'M3 4h18v16H3z M7 8h4v5H7z M14 8h4 M14 12h4 M7 16h11',vs:'m4 3 16 18 M20 3 4 21 M3 15l6 6 M15 21l6-6',donations:'M4 8h16v13H4z M3 5h18v4H3z M12 5v16 M12 5C3-3 1 8 12 5 M12 5c9-8 11 3 0 0',desert_storm:'M3 6h18 M5 10h14 M8 14h10 M10 18h4',canyon_storm:'m2 18 6-12 4 7 4-10 6 15H2',bounties:'M12 2v4 M12 18v4 M2 12h4 M18 12h4 M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',trains:'M6 3h12v14H6z M6 10h12 M12 3v7 M8 17l-3 4 M16 17l3 4 M8 14h1 M15 14h1',season:'M5 22V3h14l-3 5 3 5H5',contributions:'M3 21h18 M5 21V12h4v9 M10 21V7h4v14 M15 21V3h4v18',hr:'M8 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M2 21v-4a6 6 0 0 1 12 0v4 M16 5a3 3 0 0 1 0 6 M17 14a5 5 0 0 1 5 5v2',server_plans:'M4 3h16v18H4z M8 7h8 M8 12h8 M8 17h4',reports:'M4 3v18h18 M8 16l4-6 4 3 5-7'};
+ const paths={
+  all:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  moon:'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
+  search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2 6 6 6',
+  edit:'m15 5 4 4M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1z',
+  close:'m6 6 12 12 M6 18 18 6',arrow:'M4 12h16m-6-6 6 6-6 6',
+  chart:'M4 4v16h17 M9 15v-5m5 5V4m5 11V8',table:'M3 4h18v16H3z M3 9h18M3 14h18M10 9v11',
+  power:'M14 2 4 14h7l-1 8 10-13h-7z',gamePower:'M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6L12 2Z M8 13l4-4 4 4',
+  kills:'m4 3 4 1 11 12-3 3L4 7z M14 20l6-6m-2 4 3 3M14 7l2-3 5-1-1 4-3 3M4 14l6 6m-4-2-3 3m5-5 2-2',
+  hqLevel:'M3 21V7h4v4h3V7h4v4h3V7h4v14z M10 21v-5h4v5 M12 7V2l5 2-5 1',
+  meteorite:'M4 12a5.7 5.7 0 1 0 8 8L22 4l-7 4 2-6Z M10 15a2 2 0 1 0-4 0 2 2 0 1 0 4 0',
+  discord:'M3 4h18v13H9l-6 4Z M7 9h10m-10 4h6',
+  stars:'M12 2l3 6.3 7 .9-5 4.9 1.2 7L12 18l-6.2 3.1 1.2-7-5-4.9 7-.9Z',ranking:'M3 20h18M5 16v-4h3v4M11 16V4h3v12M17 16V8h3v8',penalties:'M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6L12 2Z M12 7v5 M12 16h.01',squads:'M3 4h18v16H3z M7 8h4v5H7z M14 8h4 M14 12h4 M7 16h11',vs:'m4 3 16 18 M20 3 4 21 M3 15l6 6 M15 21l6-6',donations:'M4 8h16v13H4z M3 5h18v4H3z M12 5v16 M12 5C3-3 1 8 12 5 M12 5c9-8 11 3 0 0',desert_storm:'M3 6h18 M5 10h14 M8 14h10 M10 18h4',canyon_storm:'m2 18 6-12 4 7 4-10 6 15H2',bounties:'M12 2v4 M12 18v4 M2 12h4 M18 12h4 M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',trains:'M6 3h12v14H6z M6 10h12 M12 3v7 M8 17l-3 4 M16 17l3 4 M8 14h1 M15 14h1',season:'M5 22V3h14l-3 5 3 5H5',contributions:'M3 21h18 M5 21V12h4v9 M10 21V7h4v14 M15 21V3h4v18',hr:'M8 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M2 21v-4a6 6 0 0 1 12 0v4 M16 5a3 3 0 0 1 0 6 M17 14a5 5 0 0 1 5 5v2',server_plans:'M4 3h16v18H4z M8 7h8 M8 12h8 M8 17h4',reports:'M4 3v18h18 M8 16l4-6 4 3 5-7'};
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[key]||paths.all);svg.append(path);return svg;
 }
 export function recordMetrics(profile){
  const row=el('div',null,'record-metrics');
- for(const [label,value,note] of [['Total Hero Power',profile.power==null?null:Number(profile.power)*1e6,'Server record'],['Game Power',profile.gamePower,'Overall power'],['Kills',profile.kills,'Recorded total'],['Headquarters',profile.hqLevel,'HQ level']]){const card=el('div',null,'record-metric');card.append(el('span',label),el('strong',fullNumber(value)),el('small',note));row.append(card);}return row;
+ for(const [key,label,value] of [
+  ['power','Total Hero Power',profile.power==null||profile.power===''?null:Number(profile.power)*1e6],
+  ['gamePower','Game Power',profile.gamePower],['kills','Kills',profile.kills],['hqLevel','Headquarters',profile.hqLevel]
+ ]){
+  const card=el('div',null,'record-metric'),caption=el('span',label);
+  card.dataset.metric=key;
+  caption.prepend(recordIcon(key));
+  card.append(caption,el('strong',fullNumber(value)),recordIcon(key));
+  row.append(card);
+ }
+ return row;
 }
 function linkedAccounts(root,profile,accounts){
  if(!Array.isArray(accounts)||accounts.length<2||!accounts.some(p=>p.key===profile.key))return;
@@ -215,12 +240,143 @@ function linkedAccounts(root,profile,accounts){
  }
  section.append(list);return section;
 }
-export function refineRecordOverview(root,profile,full,openPassport){
- const heading=root.querySelector(':scope > h2'),edit=root.querySelector('.overview-edit'),toolbar=el('div',null,'record-section-heading');heading.before(toolbar);toolbar.append(heading,edit);
+export function refineRecordOverview(root,profile,full){
+ const heading=root.querySelector(':scope > h2'),edit=root.querySelector('.overview-edit'),toolbar=el('div',null,'record-section-heading');heading.before(toolbar);edit.prepend(recordIcon('edit'));edit.classList.add('primary');toolbar.append(heading,edit);
  const grid=root.querySelector('.player-info-grid');grid.classList.add('record-facts');
  // Key statistics are shown once, in the visual summary above.
  for(const pair of grid.querySelectorAll('dl>div')){const label=pair.querySelector('dt')?.textContent;if(['Hero power (M)','Kills','HQ','Game power'].includes(label))pair.remove();if(pair.querySelector('dd')?.textContent==='Not recorded')pair.classList.add('record-unreported');}
  const related=linkedAccounts(root,profile,full.linkedAccounts);if(related)grid.before(related);
- const passport=el('button',null,'record-passport-link');passport.type='button';const copy=el('span');copy.append(el('strong','Player Passport'),el('small','Squads, owned bases, coupons, growth & planning'));passport.append(recordIcon('squads'),copy,el('span','Explore →'));passport.onclick=openPassport;root.insertBefore(passport,grid);
  const access=el('details',null,'record-access');access.append(el('summary','Account Access'));const p=full.portalAccess;access.append(el('p',`Alliance Hub: ${p?.linked?p.allianceHub:'Not linked'} · Transfer Portal: ${p?.linked?p.transferPortal:'Not linked'}`));root.append(access);
+}
+
+// Build results only from tabs available to this viewer. Field names and routes
+// are stable even when the Hub translates the rendered labels.
+const synonyms={
+ all:'overview stats statistics',squads:'squad tank missile aircraft base skins turkey coupons gifts',
+ discord:'username roles family account links',absences:'away availability leave vacation sick holiday palm',
+ vs:'vs scores duel radar training health protection target points',donations:'weekly donate minimum',
+ pvp:'pvp canyon desert storm attendance enrollment no show member reply training',trains:'train conductor rotation history',
+ ranking:'avr rank loyalty',penalties:'flag yield discipline warnings deductions strikes shield violations',hr:'notes hr flag yield reminders follow up overdue',
+ server_plans:'transfer hard save leaving departure',reports:'participation export download',stars:'awards'
+};
+const destinations=[
+ ['all','Edit Player Details','edit','edit save change'],
+ ['all','Player name','name'],['all','Translated name','translatedName'],
+ ['all','Nicknames / aliases','aliases','nickname alias'],['all','Alliance','alliance','tag'],
+ ['all','Server','server','warzone wz'],['all','Portal rank','allianceRank','r3+ rank'],
+ ['all','Hero power (M)','power','thp total hero power'],['all','Profession level','profession'],['all','Kills','kills'],
+ ['all','Game Power','gamePower'],['all','Headquarters','hqLevel','hq'],
+ ['all','Account Access','access','login portal'],['squads','Growth Journal','growth'],
+ ['squads','Planning & Alts','planning','alternate accounts'],
+ ...['Player UID','Membership history','Previous in-game names','Preferred language','Home server','Alliance rank','Strongest hero power','VIP','Profession','Hard save'].map(k=>['all',k,'fact'])
+];
+const normalize=value=>value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}+]+/gu,' ').trim();
+export function profileMatches(choices,query,t=s=>s){
+ const term=normalize(query),words=term.split(' '),tabs=new Map(choices);
+ const items=choices.map(([key,label])=>[key,label,'',synonyms[key]]);
+ if(term)items.push(...destinations.filter(([key])=>tabs.has(key)));
+ return items.map(([key,label,target,aliases=''])=>{
+  const name=normalize(t(label)),text=normalize([name,label,aliases,t(tabs.get(key)),editableTargets.has(target)?'edit':''].join(' '));
+  return {key,label,target,rank:name===term?0:name.startsWith(term)?1:name.includes(term)?2:3,text};
+ }).filter(item=>words.every(word=>item.text.includes(word))).sort((a,b)=>a.rank-b.rank);
+}
+export function profileSearch(dialog,tabs,choices,groups,go){
+ const category=new Map();
+ let group;
+ for(const [key] of choices){
+  if(groups[key])group=groups[key];
+  category.set(key,group);
+ }
+ const wrap=el('div',null,'record-search'),input=el('input'),list=el('div',null,'record-results');
+ input.type='search';input.placeholder='Search this profile';input.autocomplete='off';
+ list.id='profile-destinations';list.setAttribute('role','listbox');
+ for(const [key,value] of Object.entries({role:'combobox','aria-label':input.placeholder,'aria-controls':list.id,'aria-autocomplete':'list','aria-keyshortcuts':'/'}))input.setAttribute(key,value);
+ const browse=el('button','Sections','record-browse');
+ browse.type='button';browse.setAttribute('aria-haspopup','listbox');browse.setAttribute('aria-controls',list.id);
+ browse.prepend(recordIcon('all'));
+ wrap.append(recordIcon('search'),input,el('kbd','/'),browse,list);
+ dialog.querySelector('.record-window-actions').before(wrap);
+ let active=0;
+ function close(){
+  list.hidden=true;input.setAttribute('aria-expanded','false');browse.setAttribute('aria-expanded','false');
+  input.removeAttribute('aria-activedescendant');
+ }
+ function select(i){
+  const options=list.querySelectorAll('[role=option]');
+  if(!options.length)return;
+  options[active]?.setAttribute('aria-selected','false');
+  active=(i+options.length)%options.length;
+  const row=options[active];row.setAttribute('aria-selected','true');
+  input.setAttribute('aria-activedescendant',row.id);
+  row.scrollIntoView({block:'nearest'});
+ }
+ function show(){
+  const allowed=choices.filter(([key])=>tabs.querySelector('[data-key="'+key+'"]:not([hidden])'));
+  const results=profileMatches(allowed,input.value,s=>window.NovaHubI18n?.t(s)||s);
+  list.replaceChildren();input.removeAttribute('aria-activedescendant');
+  results.forEach(({key,label,target},index)=>{
+   const row=el('div');row.id='profile-result-'+index;row.setAttribute('role','option');
+   row.append(recordIcon(editableTargets.has(target)?'edit':key),el('span',label));
+   row.append(el('small',!target?category.get(key):key==='squads'?'Passport':editableTargets.has(target)?'Edit Player Details':'Overview'));
+   row.onclick=()=>{
+    close();input.value='';input.blur();
+    if(tabs.querySelector('[data-key="'+key+'"]:not([hidden])'))go(key,{target,label});
+   };
+   list.append(row);
+  });
+  if(!results.length){const empty=el('p','No results');empty.setAttribute('role','status');list.append(empty);}
+  list.hidden=false;list.scrollTop=0;input.setAttribute('aria-expanded','true');
+  browse.setAttribute('aria-expanded',String(document.activeElement===browse));select(0);
+ }
+ close();
+ list.onmousedown=e=>e.preventDefault();
+ input.onfocus=input.oninput=show;input.onclick=()=>{if(list.hidden)show();};
+ input.onblur=browse.onblur=close;
+ browse.onclick=()=>{
+  if(!list.hidden){close();return;}
+  browse.focus();input.value='';show();
+ };
+ input.onkeydown=browse.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();close();input.value='';return;}
+  if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(list.hidden)show();else select(active+(e.key==='ArrowDown'?1:-1));}
+  if(e.key==='Enter'&&!list.hidden){e.preventDefault();list.querySelector('[aria-selected=true]')?.click();}
+ };
+ dialog.onkeydown=e=>{
+  if(e.key==='/'&&e.target.closest('dialog')===dialog&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest('input,select,textarea,[contenteditable],dialog.record-prompt')){
+   e.preventDefault();input.focus();input.select();show();
+  }
+ };
+}
+export const editableTargets=new Set(['edit','name','translatedName','aliases','server','alliance','allianceRank','power','profession','kills']);
+export function locateField(body,{target,label}){
+ if(editableTargets.has(target)){
+  if(!body.dataset.editing)body.querySelector('.overview-edit').click();
+  const field=body.querySelector('[data-field="'+(target==='edit'?'name':target)+'"]');
+  field?.focus();field?.scrollIntoView({block:'center'});return;
+ }
+ let node;
+ if(target==='access'){node=body.querySelector('.record-access');node.open=true;}
+ else if(target==='fact')node=[...body.querySelectorAll('[data-fact]')].find(n=>n.dataset.fact===label);
+ else node=body.querySelector('[data-metric="'+target+'"]');
+ if(!node)return;
+ node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'center'});
+}
+
+// Use the Hub's own theme action so persistence and other open tabs stay in sync.
+export function profileActions(close){
+ const actions=el('div',null,'record-window-actions');
+ const toggle=document.getElementById('hub-theme-toggle');
+ if(toggle){
+  for(const [mode,icon] of [['dark','moon'],['light','sun']]){
+   const button=el('button',null,'record-theme');
+   button.type='button';button.dataset.mode=mode;
+   button.title='Switch to '+mode+' mode';button.setAttribute('aria-label',button.title);
+   button.append(recordIcon(icon));
+   button.onclick=()=>toggle.click();
+   actions.append(button);
+  }
+ }
+ actions.append(close);
+ return actions;
 }

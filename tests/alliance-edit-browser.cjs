@@ -75,7 +75,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await query.fill('Sample');
    await query.press('Enter');
    await results.getByRole('button',{name:'Open Sample Player profile'}).click();
-   const absence=dialog.locator('.member-absence-control');
+   const absence=dialog.locator('.alert-away');
+   assert.equal(await absence.count(),0);
    const tab=dialog.getByRole('tab',{name:'Absences',exact:true});
    await tab.click();
    assert.equal(await tab.evaluate(el=>el.previousElementSibling.dataset.key),'discord');
@@ -102,9 +103,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await editor.getByRole('heading',{name:'Edit Absence'}).waitFor();
    assert.equal(await editor.getByLabel('Absence reason').inputValue(),'Sick');
    await editor.getByLabel('Close availability').click();
+   await dialog.locator('#record-tab-all').click();
    await absence.click();
-   await editor.getByRole('heading',{name:'Edit Absence'}).waitFor();
-   await editor.getByLabel('Close availability').click();
+   await panel.locator('.alert-destination').getByText('Sick').waitFor();
+   assert.equal(await editor.isVisible(),false);
    for(const lang of ['es','ar','en']){
     assert(await page.evaluate(l=>window.NovaHubI18n.setLanguage(l),lang));
     assert(await dialog.locator('.player-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));

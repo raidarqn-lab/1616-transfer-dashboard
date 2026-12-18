@@ -1,3 +1,4 @@
+import {flagControl} from './profile-alerts.mjs?v=1';
 import {shortcuts,incidentName,penaltyState,symbol,formatted,appendAttribution} from './player-penalties.mjs?v=6';
 
 const normalize=value=>String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
@@ -107,7 +108,11 @@ export function setupLeadershipPenalties({call,openPlayer}){
         const reason=el(e.reversed?'s':'strong',incidentName(e.category));
         copy.append(player,reason);
         if(e.value!=null)copy.append(el('small',Number(e.value).toLocaleString(document.documentElement.lang||'en')));
-        appendAttribution(copy,e);row.append(formatted(e.day,true),copy);
+        appendAttribution(copy,e);
+        if(!e.reversed&&Object.hasOwn(e,'flagToken')){
+          copy.append(flagControl({entry:e,source:'penalty',playerKey:e.playerKey,call,busy:lock}));
+        }
+        row.append(formatted(e.day,true),copy);
         row.append(e.automatic||e.reversed?el('span',e.automatic?'Automatic':'Reversed','pen-badge'):undo(e));
         list.append(row);
       }
