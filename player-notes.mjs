@@ -203,7 +203,18 @@ export function mountPlayerNotes(root,{heading,profile,full,call,canLeaveRecord,
    };
    paint();
    if(full.bannerFlagsEnabled)foot.append(flagControl({entry:r,source:'note',playerKey:profile.key,call,changed:alerts.paint,busy}));
-   foot.append(more);
+   const link=button('Copy link','pn-more pn-copy-link');
+   link.title='Sign-in and permission to view this note are required.';
+   link.onclick=async()=>{
+    const url=new URL('./alliance-hub.html',location.href);
+    url.searchParams.set('note',r.id);url.hash='records';
+    try{
+     await navigator.clipboard.writeText(url.href);
+     link.textContent='Copied';setTimeout(()=>link.textContent='Copy link',2200);
+    }catch{window.prompt(trCopy(),url.href);}
+   };
+   function trCopy(){return window.NovaHubI18n?.t('Copy link')||'Copy link';}
+   foot.append(link,more);
    const error=feedback();card.append(foot,extra,error);
    status.onchange=()=>write({hrOperation:'status',entryId:r.id,revision:r.revision,status:status.value},error,status);
    if(r.id===highlight)row.classList.add('pn-changed');

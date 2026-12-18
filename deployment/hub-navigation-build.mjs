@@ -25,7 +25,7 @@ export const sidebarGroups=[
  ['season-data',null,'season-data',seasonViews],
  ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines']],
  ['developer','Developer Tools','feedback',['feedback','portal-updates','developer-access']],
- ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['discord','Discord members','feedback'],['initiatives','Player Initiatives','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines']]]
+ ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['discord','Discord members','feedback'],['tags','Tag Manager','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines']]]
 ];
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 function button(target,label,icon){

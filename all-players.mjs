@@ -2,7 +2,7 @@ import {directoryRank} from './directory-rank.mjs?v=1';
 import {profileFlagBadge} from './profile-flag-badge.mjs?v=2';
 import {createProfileFlagSelect,createDirectorySortSelect} from './profile-flag-controls.mjs?v=2';
 import {rosterIdentity} from './roster-photo.mjs?v=profile-flags-1';
-import {readDirectory,directoryRequest,playerViewKey,readPreferences} from './hub-directory-data.mjs?v=directory-ranks-1';
+import {readDirectory,directoryRequest,playerViewKey,readPreferences} from './hub-directory-data.mjs?v=tag-library-1';
 
 const $=id=>document.getElementById(id);
 const el=(tag,text,className)=>{
@@ -11,34 +11,6 @@ const el=(tag,text,className)=>{
  if(className)node.className=className;
  return node;
 };
-let hintSequence=0,activeHintHide=null;
-function attachPlayerHint(marker,heading,detail){
- marker.classList.add('player-hint-trigger');marker.tabIndex=0;
- marker.setAttribute('aria-label',heading+': '+detail);
- let tip=null,hovered=false,focused=false,leaveTimer=null;
- const hide=()=>{clearTimeout(leaveTimer);if(activeHintHide===hide)activeHintHide=null;if(tip){tip.remove();tip=null;}marker.removeAttribute('aria-describedby');window.removeEventListener('scroll',dismiss,true);window.removeEventListener('resize',dismiss);document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside,true);};
- const dismiss=()=>{hovered=false;focused=false;hide();};
- const escape=event=>{if(event.key==='Escape')dismiss();};
- const outside=event=>{if(!marker.contains(event.target)&&!tip?.contains(event.target))dismiss();};
- const leave=()=>{clearTimeout(leaveTimer);leaveTimer=setTimeout(()=>{if(!hovered&&!focused)hide();},120);};
- const show=()=>{
-  clearTimeout(leaveTimer);if(tip)return;activeHintHide?.();activeHintHide=hide;tip=el('div');tip.className='player-hint'+(marker.classList.contains('vs-rank-review-flag')?' vs-rank-review-hint':'');tip.id='player-hint-'+(++hintSequence);tip.setAttribute('role','tooltip');tip.append(el('strong',heading),el('span',detail));
-  (marker.closest('dialog')||document.body).append(tip);marker.setAttribute('aria-describedby',tip.id);
-  const box=marker.getBoundingClientRect(),size=tip.getBoundingClientRect(),gap=8;
-  const left=Math.max(gap,Math.min(box.left+box.width/2-size.width/2,window.innerWidth-size.width-gap));
-  const top=box.top-size.height-gap>=gap?box.top-size.height-gap:Math.min(box.bottom+gap,window.innerHeight-size.height-gap);
-  tip.style.left=left+'px';tip.style.top=Math.max(gap,top)+'px';
-  tip.onpointerenter=()=>{hovered=true;};tip.onpointerleave=()=>{hovered=false;leave();};
-  window.addEventListener('scroll',dismiss,true);window.addEventListener('resize',dismiss);document.addEventListener('keydown',escape);document.addEventListener('pointerdown',outside,true);
- };
- marker.onpointerenter=()=>{hovered=true;show();};marker.onpointerleave=event=>{hovered=!!tip?.contains(event.relatedTarget);leave();};
- marker.onfocus=()=>{focused=true;show();};marker.onblur=()=>{focused=false;leave();};
- marker.onclick=()=>{focused=true;show();};
- return marker;
-}
-export function exitCell(profile){const cell=el('td');cell.className='exit-column';if(profile.anticipatedExit){const icon=el('span');icon.className='exit-marker';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M10 3H4v18h6M14 8l5 4-5 4M8 12h11');svg.append(path);icon.append(svg);attachPlayerHint(icon,'Anticipated departure','Expected to leave server 1616; not confirmed.'+(profile.exitLabel?' '+profile.exitLabel+'.':''));cell.append(icon);}else cell.append(el('span','—'));return cell;}
-export function hardSaveMarker(profile){const marker=el('span',profile.hardSave?'H':'—');marker.className=profile.hardSave?'hard-save-marker':'hard-save-empty';if(profile.hardSave)attachPlayerHint(marker,'Hard save','Conserve resources.'+(profile.hardSaveLabel?' '+profile.hardSaveLabel+'.':''));else marker.setAttribute('aria-label','No hard save order recorded');return marker;}
-export function hardSaveCell(profile){const cell=el('td');cell.className='hard-save-column';cell.append(hardSaveMarker(profile));return cell;}
 export function drawViewTools(results,prefs,config){
  const fieldsForFilter=config.filterFields,save=config.save,redraw=config.redraw;
  const tools=el('div');tools.className='personal-view-tools';tools.append(el('small','YOUR VIEW'));const filters=el('details'),columns=el('details'),reset=el('button','Reset my view');filters.className=columns.className='view-popover';filters.append(el('summary',prefs.filter.children.length?'Filter · active':'Filter'));columns.append(el('summary','Columns'));const form=el('form');form.className='filter-builder';let draft=JSON.parse(JSON.stringify(prefs.filter));
@@ -52,8 +24,8 @@ export function applyRosterVisibility(results,prefs){
   if(cell.hidden!==hide)cell.hidden=hide;
  }
 }
-const recordColumns=['Player name','Rank','Alliance','Server','Hero power','Kills','Profession level','Hard save','Anticipated leaving 1616'];
-const recordFields=()=>[['name','Player name','text'],['profileFlag','Profile flag','profileFlag'],['allianceRank','Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number'],['hardSave','Hard save','boolean'],['anticipatedExit','Anticipated leaving 1616','boolean']];
+const recordColumns=['Player name','Rank','Alliance','Server','Hero power','Kills','Profession level'];
+const recordFields=()=>[['name','Player name','text'],['profileFlag','Profile flag','profileFlag'],['allianceRank','Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number']];
 export function drawRecords(players,total,results,prefs,{user,recordsPage,setPage,showDirectoryProfile}){
  const recordViewKey=()=>playerViewKey(user,'all-players');
 
@@ -80,7 +52,7 @@ function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),J
   name.append(rosterIdentity(profile,{flagBadge:profileFlagBadge(profile.profileFlag),protectName:true,onOpen:()=>showDirectoryProfile(profile)}));
   const displayRank=directoryRank(profile),badge=el('span',displayRank||'—');badge.className='record-rank';if(['R4','R5'].includes(displayRank))badge.dataset.leader='true';if(!displayRank)badge.classList.add('record-unknown');rank.append(badge);
   alliance.append(el('span',profile.alliance||'Unknown','record-alliance'));server.append(el('span',profile.server||'—','record-server'));
-  row.append(name,rank,alliance,server,numeric(profile.power,{millions:true}),numeric(profile.kills,{compact:true}),numeric(profile.profession),hardSaveCell(profile),exitCell(profile));
+  row.append(name,rank,alliance,server,numeric(profile.power,{millions:true}),numeric(profile.kills,{compact:true}),numeric(profile.profession));
   Array.from(row.children).forEach((cell,i)=>cell.dataset.rosterColumn=recordColumns[i]);tbody.append(row);
  }
  const wrap=el('div');wrap.className='records-table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Player directory table, scroll for more columns');wrap.append(table);results.append(wrap);applyRosterVisibility(results,prefs);
@@ -104,7 +76,7 @@ export function bindDirectorySearch(submit,reset){
  form.onsubmit=submit;
 }
 
-export function createAllPlayers({user,call,openProfile}){
+export function createAllPlayers({user,call,openProfile,canTag}){
  let query='',page=0,version=0,rendered=null;
  const results=$('directory-results'),status=$('directory-status'),form=$('directory-search');
  const button=form.querySelector('button'),pager=$('records-page').parentElement;
@@ -126,6 +98,14 @@ export function createAllPlayers({user,call,openProfile}){
    if(returning&&rendered===data&&results.querySelector('.all-players-grid'))return;
    results.replaceChildren();
    drawRecords(data.players,total,results,prefs,{user,recordsPage:page,setPage,showDirectoryProfile:openProfile});
+   if(canTag){
+    const b=el('button','Filter by tag','tg-directory');b.type='button';
+    b.onclick=async()=>{
+     try{(await import('./tag-manager.mjs?v=1')).openTagReport(call,p=>openProfile(p,true));}
+     catch{status.textContent='Unable to load. Try again.';}
+    };
+    results.querySelector('.personal-view-tools').append(b);
+   }
    rendered=data;
   }catch(error){
    if(ticket!==version)return;

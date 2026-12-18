@@ -153,7 +153,7 @@ export function performanceCard(full,profile,open,preferences){
  ranges();return card;
 }
 
-export function buildOverview(root,profile,full,open,preferences){
+export function buildOverview(root,profile,full,open,preferences,loadTags){
  const board=el('div',null,'po-board'),links=el('section',null,'po-links');
  links.append(el('h3','Leader tools'));
  const shortcut=(key,label,detail)=>{
@@ -172,11 +172,10 @@ export function buildOverview(root,profile,full,open,preferences){
  if(late)follow.classList.add('po-due');
  const passport=shortcut('squads','Player Passport',el('small','Squads, owned bases, coupons, growth & planning'));
  passport.classList.add('record-passport-link');
- const plans=el('small');
- if(profile.hardSave)plans.append(el('span','Active hard-save order'));
- if(profile.anticipatedExit)plans.append(profile.hardSave?' · ':'',el('span','Anticipated leaving 1616'));
- if(!plans.childElementCount)plans.append(el('span','Hard save'),' · ',el('span','No active order'));
- shortcut('server_plans','Membership Plans',plans);
+ if(loadTags){
+  const detail=el('small','Manage tags and private notes');
+  shortcut('tags','Player tags',detail);loadTags(detail);
+ }
  const actions=root.querySelector('.mr-profile-actions');
  if(actions)links.append(actions);
  board.append(performanceCard(full,profile,open,preferences),links);

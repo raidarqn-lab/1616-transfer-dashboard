@@ -23,7 +23,16 @@ export function readDirectory(call,request,force=false){
 export function mondayOf(value=new Date()){const d=new Date(value);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
 
 export const playerViewKey=(user,metric)=>'nova-roster-view-v1:'+String(user?.uid||user?.email||'signed-out')+':'+metric;
-export function readPreferences(user){const fallback={hidden:['Hard save','Anticipated leaving 1616'],filter:{mode:'all',children:[]},pageSize:25,sort:'name'};try{const v=JSON.parse(localStorage.getItem(playerViewKey(user,'all-players')));return v&&Array.isArray(v.hidden)&&Array.isArray(v.filter?.children)?{...fallback,...v,pageSize:[25,50,100].includes(v.pageSize)?v.pageSize:25,sort:['name','server','alliance','profileFlag','allianceRank'].includes(v.sort)?v.sort:'name',direction:v.direction==='desc'?'desc':'asc'}:fallback;}catch{return fallback;}}
+// Old saved views can contain S4-only rules that no longer have editor controls.
+export function withoutPlanFilters(group){
+ return {...group,children:group.children.flatMap(child=>{
+  if(['hardSave','anticipatedExit'].includes(child.field))return [];
+  if(!Array.isArray(child.children))return [child];
+  const next=withoutPlanFilters(child);
+  return next.children.length?[next]:[];
+ })};
+}
+export function readPreferences(user){const fallback={hidden:[],filter:{mode:'all',children:[]},pageSize:25,sort:'name'};try{const v=JSON.parse(localStorage.getItem(playerViewKey(user,'all-players')));return v&&Array.isArray(v.hidden)&&Array.isArray(v.filter?.children)?{...fallback,...v,filter:withoutPlanFilters(v.filter),pageSize:[25,50,100].includes(v.pageSize)?v.pageSize:25,sort:['name','server','alliance','profileFlag','allianceRank'].includes(v.sort)?v.sort:'name',direction:v.direction==='desc'?'desc':'asc'}:fallback;}catch{return fallback;}}
 
 // Both the fast first read and subsequent searches use the same cache key.
 export function directoryRequest({prefs,query='',page=0,week=mondayOf(),rosterOnly=false,duelOnly=false,donationsOnly=false}){

@@ -140,10 +140,10 @@ deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.s
 for(const mode of ['squads','kills'])deferSection(mode,'./player-growth.mjs?v=1',module=>module.setupPlayerGrowth({call:hubCall,mode,root:document.querySelector('[data-section="'+mode+'"]'),openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records',mode)&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}}));
 let directoryView,profileRequest=0;
 deferSection('directory','./all-players.mjs?v=speed-1',module=>{
- directoryView=module.createAllPlayers({user,call:hubCall,openProfile:async member=>{
+ directoryView=module.createAllPlayers({user,call:hubCall,canTag:access.accountsManage||access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP')),openProfile:async (member,tags=false)=>{
   const selection=++profileRequest,request=viewRequest;
   if(await ensureExisting('records','records')&&selection===profileRequest&&request===viewRequest)
-   window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member}}));
+   window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member,tags}}));
  }});
 });
 const canManageDiscord=()=>access?.accountsManage&&access.role==='master';
@@ -258,7 +258,7 @@ async function show(view,options={}){
  activeView=view;
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  sidebar.select(view,options.tab);
- if(options.tab&&view==='admin')$('admin-tab-'+options.tab)?.click();
+
  if(options.fromSidebar&&matchMedia('(max-width:620px)').matches&&!document.body.classList.contains('hub-panel-hidden')){
   setPanel(false);
  }
@@ -313,7 +313,21 @@ async function show(view,options={}){
  }
  if(view==='records'){
   if(cold&&!await ensureExisting('directory','records'))return;
-  if(request===viewRequest)return directoryView.open();
+  if(request===viewRequest){
+   const listing=directoryView.open();
+   const url=new URL(location.href),noteId=url.searchParams.get('note');
+   if(!noteId)return listing;
+   url.searchParams.delete('note');history.replaceState(history.state,'',url);
+   await listing;
+   if(request!==viewRequest)return;
+   try{
+    if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(noteId))throw Error();
+    const {playerKey}=await hubCall({action:'profile',profileOperation:'player-tags',tagAction:'resolve-note',linkedNote:noteId});
+    if(!playerKey)throw Error();
+    if(request===viewRequest&&await ensureExisting('records','records')&&request===viewRequest)
+     window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member:{key:playerKey},noteId}}));
+   }catch{if(request===viewRequest)$('directory-status').textContent='Note unavailable';}
+  }
   return;
  }
  const pairs=cold&&view==='winwin'?hubCall({action:'hub-win-win-list'}):null;
@@ -347,7 +361,8 @@ async function show(view,options={}){
  }
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));
  if(view==='admin'){const target=new URLSearchParams(location.search).get('adminTab');
-  if(!options.tab&&['portal-reminders','game-reminders','discord'].includes(target))$('admin-tab-'+target)?.click();
+  if(options.tab)$('admin-tab-'+options.tab)?.click();
+  else if(['portal-reminders','game-reminders','discord','tags'].includes(target))$('admin-tab-'+target)?.click();
   loadStaff();window.dispatchEvent(new Event('nova-initiatives-open'));}
  const reports=$('siege-results');
  reports.replaceChildren();
@@ -565,9 +580,10 @@ async function openDiscordContacts(id,command){
 function organizeAdmin(){
  const root=document.querySelector('[data-section="admin"]'),layout=root.querySelector('.hub-admin-layout'),cards=[...layout.children];
  const tabs=document.createElement('div');tabs.className='admin-category-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Administration categories');
- const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['initiatives','Player Initiatives','Hard-save orders and season departure plans'],['portal-reminders','Portal Reminders','Manage private Sapphire Home alerts'],['game-reminders','In-Game Reminders','Prepare individual messages for Last War'],['discord','Discord members','Review Nova Family requests and manage Discord access']];
+ const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['tags','Tag Manager','Organize player tags and run reports'],['portal-reminders','Portal Reminders','Manage private Sapphire Home alerts'],['game-reminders','In-Game Reminders','Prepare individual messages for Last War'],['discord','Discord members','Review Nova Family requests and manage Discord access']];
  const panels=configs.map(([key,label,description])=>{const panel=document.createElement('section');panel.id='admin-category-'+key;panel.className='admin-category-panel';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','admin-tab-'+key);const intro=document.createElement('p');intro.className='admin-category-description';intro.textContent=description;panel.append(intro);const button=document.createElement('button');button.id='admin-tab-'+key;button.type='button';button.textContent=label;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);button.onclick=()=>select(key);tabs.append(button);return panel;});
  const select=key=>{
+  if(key==='tags'&&access?.accountsManage)window.dispatchEvent(new Event('nova-tag-admin'));
   if(key==='discord'&&canManageDiscord()){
    const panel=$('admin-category-discord');
    if(!panel.querySelector('.family-admin')){
@@ -594,7 +610,7 @@ function organizeAdmin(){
  const create=document.createElement('details');create.className='admin-secondary-task';const createTitle=document.createElement('summary');createTitle.textContent='Add a new member login';create.append(createTitle,cards[0]);panels[0].append(memberGrid,create);
  const leaderGrid=document.createElement('div');leaderGrid.className='admin-leader-grid';leaderGrid.append(cards[1],cards[2]);const identities=document.createElement('details');identities.className='admin-secondary-task';const identityTitle=document.createElement('summary');identityTitle.textContent='Manage names shown on notes & entries';identities.append(identityTitle,$('admin-identities'));
  cards[1].querySelector('h2').textContent='Leadership accounts';cards[2].classList.add('admin-permission-editor');panels[1].append($('hub-admin-status'),leaderGrid,identities,root.querySelector('.hub-admin-note'));
- panels[2].append($('player-initiatives-admin'));layout.replaceWith(...panels);root.querySelector('.hub-overview').after(tabs);select('members');
+ panels[2].append($('tag-manager-admin'));layout.replaceWith(...panels);root.querySelector('.hub-overview').after(tabs);select('members');
 }
 organizeAdmin();
 
