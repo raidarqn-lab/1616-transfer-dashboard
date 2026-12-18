@@ -70,3 +70,17 @@ html[data-hub-theme] {
  --portal-track-bed:linear-gradient(#64864c,#94b16c 20%,#998762 21% 85%,#799854 86%,#94b66b);
  --portal-rail-steel:#b8ae97;
 }
+
+/* Illustrated training pages */
+html[data-hub-theme="light"]{
+ --lesson-page:var(--portal-canvas);--lesson-glow:var(--portal-selected);--lesson-card:var(--portal-surface);
+ --lesson-board:#f2f7ec;--lesson-stat:var(--portal-surface);--lesson-line:#b6c9bd;
+ --lesson-ink:var(--portal-night);--lesson-copy:#365559;--lesson-teal:var(--portal-accent);
+ --lesson-gold:#87500e;--lesson-badge:#cfebe3
+}
+html[data-hub-theme="dark"]{
+ --lesson-page:#04131f;--lesson-glow:#124b59;--lesson-card:#09202d;
+ --lesson-board:#103141;--lesson-stat:#061f2b;--lesson-line:#375664;
+ --lesson-ink:var(--portal-stars);--lesson-copy:#bbd5df;--lesson-teal:#88e6dc;
+ --lesson-gold:var(--portal-sun);--lesson-badge:#164653
+}
