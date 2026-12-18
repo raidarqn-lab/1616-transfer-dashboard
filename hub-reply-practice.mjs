@@ -1,16 +1,17 @@
 import {initialAccess} from './hub-entry.mjs?v=remember-1';
-import {openMemberReply} from './member-reply.mjs?v=hub-lessons-1';
+import {openMemberReply} from './member-reply.mjs?v=dated-1';
 
 const player={key:'fixture',name:'Mira'},events={},history=[];
-function event(mode,date,lane,team,signup){
+function event(mode,date,lane,team,signup,presence='noShow'){
  const id='event'+history.length,status=lane?'done':'locked';
  const e=events[id]={id,mode,status,date,times:{A:'10:00',B:'20:00'},teams:{A:{start:[],sub:[]},B:{start:[],sub:[]}},noShows:[],registrations:{7:signup}};
- if(lane){e.teams[team][lane].push('7');e.noShows=['7'];}
- history.push({id,status,mode,date,...(lane?{team,lane,presence:'noShow'}:{})});
+ if(lane){e.teams[team][lane].push('7');e[presence==='attended'?'attended':'noShows']=['7'];}
+ history.push({id,status,mode,date,...(lane?{team,lane,presence}:{})});
 }
 event('canyon','2026-12-17',null,null,'A');
 event('canyon','2026-12-10','sub','B',null);
 event('canyon','2026-11-05','start','A','A');
+for(const date of ['2026-11-12','2026-11-19','2026-12-03'])event('canyon',date,'start','A','A','attended');
 event('desert','2026-12-18',null,null,'B');
 const fixtures={
  'player-search':{allowed:true,today:'2026-12-17',players:[player]},

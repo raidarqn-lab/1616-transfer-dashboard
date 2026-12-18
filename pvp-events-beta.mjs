@@ -58,7 +58,7 @@ export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer,on
   const id=/^#\/(?:board|view|map)\/([^/?]+)/.exec(frame.contentWindow.location.hash)?.[1];
   const mode=stormModes.get(id);
   const current=mode&&id+':'+mode;
-  if(current&&current!==lastStorm)onStormChange?.(mode);
+  if(current!==lastStorm)onStormChange?.(mode,id);
   lastStorm=current;
  }
  function syncTab(){

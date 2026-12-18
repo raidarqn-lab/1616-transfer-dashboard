@@ -1,5 +1,5 @@
 import {PASSPORT_LANGUAGES} from './passport-edit-core.mjs?v=zh-1';
-import {composeReply,readCases} from './member-reply-core.mjs';
+import {composeReply,readCases,defaultReplyIndex} from './member-reply-core.mjs';
 import {letterPNG} from './member-reply-export.mjs';
 
 const topics={canyon:'Canyon Storm',desert:'Desert Storm',trains:'Trains',vs:'VS'};
@@ -71,7 +71,7 @@ function evidenceFor(selected,missed,unlinked){
  return strip;
 }
 
-export function openMemberReply(call,initial,playerKey,practice){
+export function openMemberReply(call,initial,playerKey,practice,eventId){
  const dialog=node('dialog',null,'member-reply');
  const head=node('div',null,'mr-scene'),title=node('h2','Member reply'),body=node('div',null,'mr-body');
  const eventName=node('div',topics[initial],'mr-event'),close=button('Close',()=>dialog.close());
@@ -162,15 +162,14 @@ export function openMemberReply(call,initial,playerKey,practice){
      reason.replaceChildren();
      for(const [i,item] of cases.entries()){
       const label=reasons[item.reason],translated=window.NovaHubI18n?.t(label)||label;
-      const opt=preserve(node('option',[translated,item.target?.date,item.target?.signup,item.scores?.[0][0]].filter(Boolean).join(' · ')));
+      const opt=preserve(node('option',[translated,item.target?.date,item.target?.signup,item.scores?.[0][0],!item.target&&item.missed?.[0]?.date].filter(Boolean).join(' · ')));
       opt.value=String(i);reason.append(opt);
      }
      if(previous)reason.value=previous;
     };
     updateReasons();
-    const preferredReason=practice?.example||'hold';
-    const index=cases.findIndex(item=>item.reason===preferredReason);
-    if(index>=0)reason.selectedIndex=index;
+    const example=practice?.example&&cases.findIndex(item=>item.reason===practice.example);
+    reason.selectedIndex=example>=0?example:defaultReplyIndex(cases,today,initial===topic?eventId:null);
     const evidence=node('div');
     result.append(evidence);
     const preview=node('div',null,'mr-preview'),actions=node('div',null,'mr-row'),status=node('small');

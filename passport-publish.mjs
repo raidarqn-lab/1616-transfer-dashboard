@@ -51,13 +51,19 @@ export function setupPvpEvents(context){
   const option=el('option',name);option.value=mode;picker.append(option);
  }
  const reply=replyButton(context.call,'canyon'),training=replyTrainingButton('canyon');
+ let board;
  function selectStorm(mode){
+  if(mode===board?.mode)reply.dataset.replyEvent=board.id;
+  else delete reply.dataset.replyEvent;
   if(!Object.hasOwn(modes,mode))return;
   picker.value=mode;
   reply.dataset.replyTopic=training.dataset.replyPractice=mode;
  }
  picker.onchange=()=>selectStorm(picker.value);
- mountPlanner({...context,onStormChange:selectStorm});
+ mountPlanner({...context,onStormChange(mode,id){
+  board=mode?{mode,id}:null;
+  selectStorm(mode||picker.value);
+ }});
  const section=document.querySelector('.pvp-workspace'),frame=section.querySelector('iframe');
  const bar=el('div',null,'lineup-bar'),actions=el('div',null,'mr-storm-actions');
  actions.append(picker,reply,training);
