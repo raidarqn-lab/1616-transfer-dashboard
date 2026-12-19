@@ -11,3 +11,16 @@ import {loadFullPortalRoster} from '../vs-import-core.mjs';
 import {opponentRequestError} from '../vs-opponents.mjs';
 test('roster failures identify the operation and preserve actionable validation messages',()=>{const generic=Error('Unable to complete this request. Check your account access and selected screenshots, then retry.');assert.match(opponentRequestError(generic,'preview'),/Retry Review Roster/);assert.match(opponentRequestError(generic,'import'),/could not confirm the roster import/);assert.doesNotMatch(opponentRequestError(generic,'import'),/screenshots/);assert.equal(opponentRequestError(Error('Another leader changed this week. Reload before saving.'),'import'),'Another leader changed this week. Reload before saving.');});
 test('full roster loader retrieves all directory pages instead of quick-search 30',async()=>{const players=Array.from({length:100},(_,i)=>({key:String(i),name:'Player '+i,alliance:'NvSP',server:'1616'}));const calls=[];const roster=await loadFullPortalRoster(async args=>{calls.push(args);return {totalCount:100,players:players.slice(args.page*50,(args.page+1)*50)};});assert.equal(roster.members.length,100);assert.equal(calls.length,2);assert.ok(calls.every(c=>c.directoryView));await assert.rejects(()=>loadFullPortalRoster(async()=>({totalCount:100,players:[]})),/incomplete/);});
+
+import {waitingForScout} from '../vs-opponents.mjs';
+test('only unfilled current and next opponents are watched across the Monday server reset',()=>{
+ const data={opponent:{server:1610,tag:'Test'},revision:1,members:[]};
+ const before=new Date('2026-12-21T01:59:59Z'),after=new Date('2026-12-21T02:00:00Z');
+ assert.equal(waitingForScout(data,'2026-12-14',before),true);
+ assert.equal(waitingForScout(data,'2026-12-14',after),false);
+ assert.equal(waitingForScout(data,'2026-12-21',before),true);
+ assert.equal(waitingForScout(data,'2026-12-28',before),false);
+ for(const extra of [{retrievedAt:'2026-12-19'},{opponent:null},{opponent:{server:1616}},{revision:undefined}]){
+  assert.equal(waitingForScout({...data,...extra},'2026-12-21',before),false);
+ }
+});

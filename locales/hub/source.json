@@ -20714,5 +20714,14 @@
   ],
   "Likes": [
     "player-record-ui.mjs"
+  ],
+  "With Nova Scout connected, open the full alliance member list in the game. New player IDs get general contacts.": [
+    "vs-opponents.mjs"
+  ],
+  "Synced by Nova Scout": [
+    "vs-opponents.mjs"
+  ],
+  "Waiting for the opponent roster.": [
+    "vs-comparison.mjs"
   ]
 }
