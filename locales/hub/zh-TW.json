@@ -6328,6 +6328,13 @@
   "Under 10 minutes": "不到 10 分鐘",
   "Upcoming shield expiries": "即將到期的護盾",
   "Upcoming shield expiry": "護盾即將到期",
-  "Other servers": "其他伺服器",
-  "Name, UID, alliance or server": "名稱、UID、聯盟或伺服器"
+  "Welcome prompt": "歡迎訊息",
+  "Ask new arrivals to choose a language and submit their game details.": "請新成員選擇語言並提交遊戲資訊。",
+  "Automation settings": "自動化設定",
+  "Review automation": "檢查自動化設定",
+  "Apply settings": "套用設定",
+  "Automation settings saved.": "已儲存自動化設定。",
+  "Check that new members can see the welcome channel.": "請確認新成員可以看到歡迎頻道。",
+  "Check the welcome channel and the bot’s permission to view and send messages.": "請檢查歡迎頻道以及機器人查看與傳送訊息的權限。",
+  "Check the Discord app, verification key and interactions endpoint.": "請檢查 Discord 應用程式、驗證金鑰和互動端點網址。"
 }

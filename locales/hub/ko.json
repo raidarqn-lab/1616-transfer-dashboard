@@ -6337,6 +6337,13 @@
   "Under 10 minutes": "10분 미만",
   "Upcoming shield expiries": "곧 만료되는 보호막",
   "Upcoming shield expiry": "보호막 만료 임박",
-  "Other servers": "다른 서버",
-  "Name, UID, alliance or server": "이름, UID, 연맹 또는 서버"
+  "Welcome prompt": "환영 메시지",
+  "Ask new arrivals to choose a language and submit their game details.": "새로 가입한 회원에게 언어를 선택하고 게임 정보를 제출하도록 안내합니다.",
+  "Automation settings": "자동화 설정",
+  "Review automation": "자동화 검토",
+  "Apply settings": "설정 적용",
+  "Automation settings saved.": "자동화 설정이 저장되었습니다.",
+  "Check that new members can see the welcome channel.": "새 회원이 환영 채널을 볼 수 있는지 확인하세요.",
+  "Check the welcome channel and the bot’s permission to view and send messages.": "환영 채널과 봇의 메시지 보기 및 보내기 권한을 확인하세요.",
+  "Check the Discord app, verification key and interactions endpoint.": "Discord 앱, 인증 키, 상호작용 엔드포인트 URL을 확인하세요."
 }

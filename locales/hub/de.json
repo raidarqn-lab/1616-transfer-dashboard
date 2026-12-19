@@ -6337,6 +6337,13 @@
   "Under 10 minutes": "Unter 10 Minuten",
   "Upcoming shield expiries": "Bald ablaufende Schilde",
   "Upcoming shield expiry": "Schild läuft bald ab",
-  "Other servers": "Andere Server",
-  "Name, UID, alliance or server": "Name, UID, Allianz oder Server"
+  "Welcome prompt": "Willkommensnachricht",
+  "Ask new arrivals to choose a language and submit their game details.": "Neue Mitglieder bitten, eine Sprache zu wählen und ihre Spieldaten zu senden.",
+  "Automation settings": "Automatisierungseinstellungen",
+  "Review automation": "Automatisierung prüfen",
+  "Apply settings": "Einstellungen anwenden",
+  "Automation settings saved.": "Automatisierungseinstellungen gespeichert.",
+  "Check that new members can see the welcome channel.": "Prüfe, ob neue Mitglieder den Willkommenskanal sehen können.",
+  "Check the welcome channel and the bot’s permission to view and send messages.": "Prüfe den Willkommenskanal und ob der Bot Nachrichten lesen und senden darf.",
+  "Check the Discord app, verification key and interactions endpoint.": "Prüfe die Discord-App, den Verifizierungsschlüssel und die Interaktions-URL."
 }
