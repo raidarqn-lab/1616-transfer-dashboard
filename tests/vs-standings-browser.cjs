@@ -4,7 +4,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
  try{
-  const page=await browser.newPage({viewport:{width:1366,height:920},reducedMotion:'reduce'});
+  const page=await browser.newPage({locale:'en-US',viewport:{width:1366,height:920},reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('nova-portal-language','en'));
+  let probes=0,reads=0,minute=1;
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date('2026-12-17T19:00:00Z'));
   const errors=[],opponent=Promise.withResolvers(),week='2026-12-14';
@@ -33,6 +35,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
    const body=req.postDataJSON();
    if(body.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
+   if(body.kind==='vs-sync-status'){
+    probes++;
+    return json({week:body.week,latest:{day:'2026-12-17',observedAt:'2026-12-17T17:00:00Z',importedAt:'2026-12-17T17:0'+minute+':00Z',partial:false}});
+   }
    if(body.kind==='member-absences')return json({canEdit:true,records:[],recorders:[]});
    if(body.action==='profile'&&body.includeActivity&&body.playerKey==='Scorer'){
     return json({details:{server:'1616',alliance:'BaDa'},activity:[{metric:'vs',period:'day',score:500,date:week}]});
@@ -82,6 +88,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     return json({today:'2026-12-22',notes});
    }
    if(body.action==='player-search'&&body.duelView&&body.week===week){
+    reads++;
     const sample=(name,alliance,start,end,points)=>({name,key:name,sourceUid:name==='Scorer'?'123':name==='Former'?'456':undefined,server:'1616',totalCount:4,
      alliance,scoreService:[{start,end}],daily:{vs:{week,days:name==='Starter'?{[week]:15000000,'2026-12-15':17000000,'2026-12-16':7200000,'2026-12-17':0,'2026-12-18':100}: {[week]:points}}}});
     return json([sample('Starter','NvSP',null,null,0),sample('Late','NvSP','2026-12-16',null,0),
@@ -361,6 +368,35 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.locator('#directory-search [data-clear-directory]').click();
   await page.locator('.vs-performance-grid tbody tr').nth(1).waitFor();
   await page.locator('.vs-rivalry-stage[data-thunderstrike="complete"]').waitFor({timeout:800});
+  const bar=page.locator('.vs-sync');
+  await bar.getByText(/VS observed/).waitFor();
+  assert.equal(await bar.getByRole('checkbox').isChecked(),false);
+  const readsBefore=reads;
+  await bar.getByRole('button').click();
+  await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
+  assert.ok(reads>readsBefore);
+  await page.clock.install({time:new Date('2026-12-17T19:00:00Z')});
+  await bar.getByRole('checkbox').check();
+  const probed=probes,reloaded=reads;
+  await page.clock.fastForward(120001);
+  await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
+  assert.equal(probes,probed+1);
+  assert.equal(reads,reloaded);
+  minute++;
+  await page.clock.fastForward(120001);
+  await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
+  assert.ok(reads>reloaded);
+  await page.setViewportSize({width:360,height:740});
+  assert.ok(await bar.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));
+  await bar.getByRole('checkbox').uncheck();
+  const stopped=probes;
+  await page.clock.fastForward(120001);
+  assert.equal(probes,stopped);
+  await bar.getByRole('checkbox').check();
+  await page.evaluate(()=>window.dispatchEvent(new Event('nova-vs-close')));
+  assert.equal(await bar.isVisible(),false);
+  await page.clock.fastForward(120001);
+  assert.equal(probes,stopped);
   assert.deepEqual(errors,[]);
   console.log('PASS: delayed opponent, six viewport sizes, Hold rules, move dates, train protection, undo, failed save, player Duel grid and weekly standings');
  }finally{await browser.close();}
