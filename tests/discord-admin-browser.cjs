@@ -279,7 +279,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await panel.getByRole('button',{name:'Settings',exact:true}).click();
  assert(await chooser.getByRole('switch',{name:'Role sync'}).isChecked());
  assert(!(await chooser.getByRole('switch',{name:'Nickname sync'}).isChecked()));
- assert.equal(await chooser.getByRole('switch').count(),2);
+ assert.equal(await chooser.getByRole('switch').count(),3);
+ assert(!(await chooser.getByRole('switch',{name:'Welcome prompt'}).isChecked()));
+ assert.equal(await chooser.getByRole('switch',{name:'Guest while waiting'}).count(),0);
  await chooser.getByText('Cancel').click();
  await filter('Suggested');
  await panel.getByText('Approve & link').click();
