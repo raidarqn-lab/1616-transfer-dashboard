@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  try{
   const page=await browser.newPage({locale:'en-US',viewport:{width:1366,height:920},reducedMotion:'reduce'});
   await page.addInitScript(()=>localStorage.setItem('nova-portal-language','en'));
-  let probes=0,reads=0,minute=1;
+  let probes=0,reads=0,minute=1,scoutReady=false,opponentReads=0;
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date('2026-12-17T19:00:00Z'));
   const errors=[],opponent=Promise.withResolvers(),week='2026-12-14';
@@ -55,8 +55,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(body.profileOperation==='week-get')return json({mode:body.week===week?mode:body.week==='2026-11-30'?'unset':'win',note:'Leadership note '+ 'LongWord'.repeat(18)});
    if(body.kind==='vs-opponents'){
     await opponent.promise;
-    return json({opponent:{tag:'Rival',server:1617},scoresIncluded:true,retrievedAt:'2026-12-17',members:[
-     {uid:'880',name:'Maple',daily:{vs:{days:{[week]:21000000,'2026-12-17':10450000}}}}
+    assert.equal(body.action,'hub-content-list');
+    opponentReads++;
+    if(!scoutReady)return json({week:body.week,revision:1,opponent:{tag:'Rival',server:1617},members:[]});
+    return json({week:body.week,revision:2,rosterSource:'scout',opponent:{tag:'Rival',server:1617},scoresIncluded:true,retrievedAt:'2026-12-17',members:[
+     {uid:'880',name:'Maple',linkState:'linked',contactKey:'Maple',daily:{vs:{days:{[week]:21000000,'2026-12-17':10450000}}}}
     ]});
    }
    if(body.kind==='vs-train-protection'&&body.report==='player-notes'){
@@ -124,6 +127,19 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   opponent.resolve();
   await stage.getByText('Rival',{exact:true}).waitFor();
   await page.locator('.vs-performance-grid .roster-identity-name').first().waitFor();
+  const awaiting=page.locator('.vs-roster-alert');
+  await awaiting.getByText(/With Nova Scout/).waitFor();
+  assert.equal(await awaiting.getByRole('button',{name:'Import Roster'}).count(),1);
+  await page.locator('.vs-roster-tabs button').nth(1).click();
+  await page.getByText('Waiting for the opponent roster.').first().waitFor();
+  scoutReady=true;
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await page.locator('.vs-opponent-grid').getByText('Maple',{exact:true}).waitFor();
+  await awaiting.waitFor({state:'detached'});
+  const finished=opponentReads;
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await page.locator('.vs-roster-tabs button').first().click();
+  assert.equal(opponentReads,finished);
   const players=await page.locator('.vs-performance-grid .roster-identity-name').allTextContents();
   assert.deepEqual(players.sort(),['Scorer','Starter']);
   assert.match(await page.locator('.vs-roster-tabs').innerText(),/NvSP · 2/);
