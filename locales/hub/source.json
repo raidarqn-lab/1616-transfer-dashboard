@@ -20318,5 +20318,196 @@
   ],
   "Dates reflect portal records (UTC).": [
     "player-photos.mjs"
+  ],
+  "Alliance overview": [
+    "alliance-hub.html",
+    "hub-navigation.mjs",
+    "hub-overview.mjs"
+  ],
+  "Customize": [
+    "hub-overview.mjs"
+  ],
+  "Customize overview": [
+    "hub-overview.mjs"
+  ],
+  "Pin, resize and reorder widgets for this browser.": [
+    "hub-overview.mjs"
+  ],
+  "Reset to default": [
+    "hub-overview.mjs"
+  ],
+  "Compact": [
+    "hub-overview.mjs"
+  ],
+  "Wide": [
+    "hub-overview.mjs"
+  ],
+  "Full width": [
+    "hub-overview.mjs"
+  ],
+  "Available widgets": [
+    "hub-overview.mjs"
+  ],
+  "Pin at least one widget.": [
+    "hub-overview.mjs"
+  ],
+  "Quick reports": [
+    "hub-overview.mjs"
+  ],
+  "Changes only last until you reload.": [
+    "hub-overview.mjs"
+  ],
+  "View report": [
+    "hub-overview.mjs"
+  ],
+  "Wins / losses": [
+    "hub-overview.mjs"
+  ],
+  "Days recorded": [
+    "hub-overview.mjs"
+  ],
+  "Opponent not set": [
+    "hub-overview.mjs"
+  ],
+  "VS by player": [
+    "hub-overview-data.mjs"
+  ],
+  "7.2M per day": [
+    "hub-overview.mjs"
+  ],
+  "35,000 per week": [
+    "hub-overview.mjs"
+  ],
+  "No published departures": [
+    "hub-overview.mjs"
+  ],
+  "Weekly trains": [
+    "hub-overview-data.mjs"
+  ],
+  "Check conflicting events": [
+    "hub-overview.mjs"
+  ],
+  "No upcoming time set": [
+    "hub-overview.mjs"
+  ],
+  "Set the lineup": [
+    "hub-overview.mjs"
+  ],
+  "Published to Passport": [
+    "hub-overview.mjs"
+  ],
+  "Review lineup": [
+    "hub-overview.mjs"
+  ],
+  "On ban": [
+    "hub-overview-data.mjs"
+  ],
+  "Lineups": [
+    "hub-overview.mjs"
+  ],
+  "Post with image": [
+    "hub-overview.mjs"
+  ],
+  "All caught up": [
+    "hub-overview.mjs"
+  ],
+  "Review queue": [
+    "hub-overview.mjs"
+  ],
+  "Rank unavailable": [
+    "hub-overview.mjs"
+  ],
+  "No upcoming events": [
+    "hub-overview.mjs"
+  ],
+  "Next 14 days": [
+    "hub-overview.mjs"
+  ],
+  "Last 28 days": [
+    "hub-overview.mjs"
+  ],
+  "Open or added in the last 28 days": [
+    "hub-overview.mjs"
+  ],
+  "Penalty": [
+    "hub-overview.mjs"
+  ],
+  "All": [
+    "hub-overview.mjs"
+  ],
+  "Pending requests and unmatched arrivals in the last 7 days.": [
+    "hub-overview.mjs"
+  ],
+  "Registered without a seat": [
+    "hub-overview.mjs"
+  ],
+  "Export the lineup image from the Draft Board and attach it to the announcement.": [
+    "hub-overview.mjs"
+  ],
+  "Copy list": [
+    "hub-overview.mjs"
+  ],
+  "Copy failed": [
+    "hub-overview.mjs"
+  ],
+  "At target": [
+    "hub-overview.mjs"
+  ],
+  "Above target": [
+    "hub-overview.mjs"
+  ],
+  "Incomplete": [
+    "hub-overview.mjs"
+  ],
+  "Weekly pace uses 7.2M per eligible day through today, Monday to Saturday. Check low days separately.": [
+    "hub-overview.mjs"
+  ],
+  "Low days": [
+    "hub-overview.mjs"
+  ],
+  "Over 14M": [
+    "hub-overview.mjs"
+  ],
+  "Rotation delay": [
+    "hub-overview.mjs"
+  ],
+  "Two unprotected days over 14M from Monday to Thursday trigger a rotation delay.": [
+    "hub-overview.mjs"
+  ],
+  "Check eligibility today or on a scheduled Storm date.": [
+    "hub-overview.mjs"
+  ],
+  "Eligible again": [
+    "hub-overview.mjs"
+  ],
+  "Events remaining": [
+    "hub-overview.mjs"
+  ],
+  "No active bans": [
+    "hub-overview.mjs"
+  ],
+  "Discord arrivals": [
+    "hub-overview-data.mjs"
+  ],
+  "Next trains": [
+    "hub-overview-data.mjs"
+  ],
+  "Meteorite standings": [
+    "hub-overview-data.mjs"
+  ],
+  "Upcoming events": [
+    "hub-overview-data.mjs"
+  ],
+  "Recent penalties": [
+    "hub-overview-data.mjs"
+  ],
+  "Conduct notes": [
+    "hub-overview-data.mjs"
+  ],
+  "Repeated withdrawal": [
+    "hub-overview-data.mjs"
+  ],
+  "Starter layouts": [
+    "hub-overview.mjs"
   ]
 }
