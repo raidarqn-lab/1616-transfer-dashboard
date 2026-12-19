@@ -1,0 +1,137 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {sampleAccess,sampleRead,sampleNow} from './fixtures/hub-overview.mjs';
+import {catalogue,starterLayout,layoutFor,overviewReader,serverInstant,trainWeek,discordQueue,stormSchedule,nextStorm,bansFor} from '../hub-overview-data.mjs';
+import {vsRows} from '../hub-overview-scores.mjs';
+import {newBattle} from '../battle-core.mjs';
+const week='2026-12-14',today='2026-12-17',now=Date.parse(sampleNow);
+const reader=(props={})=>overviewReader({call:sampleRead,access:sampleAccess,now,force:true,...props});
+const planner=()=>sampleRead({kind:'nvsp-draft'});
+const train=()=>sampleRead({action:'train-load',week});
+test('Each stored layout is rechecked against current permissions and valid widths',()=>{
+ const c=catalogue({...sampleAccess,role:'r4'});
+ assert.deepEqual(layoutFor(JSON.stringify([{id:'discord'},{id:'conduct'},{id:'vs',size:99},{id:'vs'},{id:'trains',size:3},{id:'unknown'}]),c),
+  [{id:'vs',size:1},{id:'trains',size:3}]);
+ assert.deepEqual(layoutFor('invalid',c),c.defaults);
+ assert.deepEqual(layoutFor('[]',c),c.defaults);
+ assert.equal(catalogue(sampleAccess,true).available.length,15);
+ assert.ok(!starterLayout('lead',c).some(item=>['discord','conduct','penalties'].includes(item.id)));
+ assert.deepEqual(starterLayout('trains',c)[0],{id:'week',size:2});
+ assert.deepEqual(catalogue({role:'r4',alliances:['WaE']},true).available,['events']);
+});
+test('Unpinned private reports cannot start a read without access',async()=>{
+ let count=0;
+ const r=reader({access:{role:'r4',alliances:['NvSP']},canReview:()=>false,call:()=>{count++;}});
+ for(const id of ['penalties','conduct','discord','unknown'])await assert.rejects(r.get(id));
+ assert.equal(count,0);
+});
+test('All pending requests precede recent unmatched users. Ignore linked, quit and old unmatched accounts',()=>{
+ const accounts=['pending','unmatched','approved','unmatched','pending','unmatched'].map((state,i)=>({state,id:i,joined_at:i<2?'2026-12-05':sampleNow,quit_game:i===5}));
+ const result=discordQueue({allowed:true,accounts},now);
+ assert.deepEqual(result.rows.map(a=>a.id),[4,0,3]);
+ assert.equal(result.pending,2);
+ assert.throws(()=>discordQueue({allowed:false,accounts},now));
+});
+test('Published train times respect swaps, gifts and the fixed server clock',()=>{
+ const data=train(),rows=data.published.rows;
+ Object.assign(rows[0],{departureIndex:3,giftPlayerKey:'m4'});rows[3].departureIndex=0;
+ const trips=trainWeek(data,week).trips;
+ assert.equal(trips[0].name,'Kestrel');
+ assert.equal(trips[3].name,'Lemon Drop');
+ assert.equal(trips[3].at,Date.parse('2026-12-15T08:00Z'));
+ rows[3].departureIndex=1;assert.throws(()=>trainWeek(data,week));
+ delete data.published;data.draft={rows};assert.deepEqual(trainWeek(data,week),{trips:[],draft:true});
+});
+test('Sunday after the second train rolls to the next published week without changing this week’s board',async()=>{
+ const calls=[],r=reader({now:serverInstant('2026-12-20','06:01'),call:b=>{calls.push(b.week);return sampleRead(b);}});
+ const [next,board]=await Promise.all([r.get('trains'),r.get('week')]);
+ assert.deepEqual(calls,[week,'2026-12-21']);
+ assert.equal(next.trips[0].date,'2026-12-21');
+ assert.equal(board.trips[0].date,week);
+ assert.equal(reader({now:Date.parse('2026-12-21T01:59Z')}).week,week);
+});
+test('One read powers each pair of planners. Current seat bans use the event mode and event date',async()=>{
+ const kinds=[],r=reader({call:b=>{kinds.push(b.kind);return sampleRead(b);}});
+ const [cs,ds]=await Promise.all([r.get('canyon'),r.get('desert'),r.get('bans')]);
+ assert.deepEqual(kinds,['nvsp-draft','passport-lineup']);
+ assert.equal(cs.storm.published,true);assert.equal(ds.storm.published,false);
+ assert.equal(cs.storm.blocked.length,0);assert.equal(ds.storm.blocked.length,2);
+ assert.equal(nextStorm(stormSchedule(planner()),'canyon',serverInstant(today,'12:00')).next.team,'B');
+ assert.equal(nextStorm(stormSchedule(planner()),'canyon',serverInstant(today,'20:00')),null);
+});
+test('Ban end is exclusive and conflicts are never double-counted',()=>{
+ const p=planner();p.players['8'].inAlliance=false;
+ assert.equal(bansFor(stormSchedule(p),'2026-12-24').length,1);
+ assert.equal(bansFor(stormSchedule(p),'2026-12-25').length,0);
+ p.events.duplicate=p.events.old;
+ assert.equal(stormSchedule(p).conflicts,2);
+ assert.equal(bansFor(stormSchedule(p),today).length,0);
+});
+test('Only repeated seated withdrawals escalate, with scheduled events consuming the ban in scope',()=>{
+ const make=(mode,date)=>newBattle(date,mode,date,{A:'12:00'});
+ const events=[make('canyon','2026-12-01'),make('desert','2026-12-02'),make('canyon','2026-12-05'),make('desert','2026-12-06'),make('desert','2026-12-07')];
+ for(const event of events.slice(0,2)){
+  event.status='done';event.teams.A.sub.push('a');event.absences={a:{kind:'withdrew'},b:{kind:'withdrew'}};
+ }
+ const s={events,players:{a:{name:'A'},b:{name:'B'}},rules:{banScope:1,banUnit:1,banEvents:2}};
+ assert.equal(bansFor(s,'2026-12-02').length,0);
+ assert.deepEqual(bansFor(s,'2026-12-06').map(b=>[b.id,b.left]),[['a',2]]);
+ assert.equal(bansFor(s,'2026-12-07')[0].left,1);
+ assert.equal(bansFor(s,'2026-12-08').length,0);
+ s.rules.warnEscalate=0;assert.equal(bansFor(s,'2026-12-06').length,0);
+});
+test('VS separates absent readings, zero, join-day exemptions, low days and weekly finals',()=>{
+ const profile=(values,weeklyTotal,scoreService)=>({key:'a',scoreService,daily:{vs:{days:values,weeklyTotal}}});
+ const tuesday='2026-12-15';
+ const check=p=>vsRows([p],week,tuesday,'hold')[0];
+ assert.equal(check(profile({[week]:0})).status,'missing');
+ assert.equal(check(profile({[week]:0,[tuesday]:0})).status,'below');
+ assert.equal(check(profile({[tuesday]:0},undefined,[{start:tuesday}])).status,'excused');
+ assert.equal(check(profile({[week]:7200000,[tuesday]:7200000,[today]:9100000})).status,'met');
+ const uneven=check(profile({[week]:15000000,[tuesday]:0}));
+ assert.equal(uneven.status,'above');assert.deepEqual(uneven.below,[tuesday]);
+ const final=profile({},43200000);
+ assert.equal(check(final).status,'missing');
+ assert.equal(vsRows([final],week,'2026-12-19','win')[0].status,'met');
+});
+test('Protected days do not count toward the Hold rotation delay',()=>{
+ const player={key:'test',daily:{vs:{days:{[week]:15000000,[today]:15000000}}}};
+ const check=(mode,...entries)=>vsRows([player],week,today,mode,entries)[0];
+ assert.equal(check('hold').flagged,true);assert.equal(check('win').flagged,false);
+ const row=check('hold',{playerKey:'test',date:week,protected:true});
+ assert.deepEqual(row.protectedDays,[week]);assert.equal(row.flagged,false);assert.equal(row.total,30000000);
+});
+test('VS final overrides, incomplete days, donation totals and paging retain their distinct meanings',async()=>{
+ let active=0,max=0;
+ const calls=[],r=reader({call:async b=>{calls.push(b);max=Math.max(max,++active);await new Promise(resolve=>setTimeout(resolve,2));active--;return sampleRead(b);}});
+ const [vs,targets,donations]=await Promise.all(['vs','targets','donations'].map(id=>r.get(id)));
+ assert.ok(max<=4);assert.equal(calls.filter(b=>b.duelView).length,2);
+ assert.equal(targets.rows.length,46);assert.equal(donations.rows.length,46);
+ assert.deepEqual([vs.wins,vs.losses],[2,1]);assert.equal(vs.own.days[0].total,762312000);
+ assert.equal(vs.results[3].final,false);
+ assert.deepEqual(donations.rows.slice(2,5).map(r=>r.status),['missing','met','below']);
+});
+test('Failed reads can retry, and a closed dashboard cannot start further calls',async()=>{
+ let count=0;
+ const r=reader({call:b=>++count===1?{error:'offline'}:sampleRead(b)});
+ await assert.rejects(r.get('meteorite'));
+ assert.equal((await r.get('meteorite')).rows.length,2);
+ r.close();await assert.rejects(r.get('week'));assert.equal(count,2);
+});
+
+import {readFileSync} from 'node:fs';
+test('Hub and embedded planner never allow direct game service requests',()=>{
+ for(const page of ['alliance-hub.html','vendor/nvsp/index.html']){
+  const html=readFileSync(new URL('../'+page,import.meta.url),'utf8');
+  const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+  assert.ok(policy&&html.indexOf(policy)<html.indexOf('<script'));
+  for(const type of ['connect-src','img-src']){
+   const rule=policy.split(';').map(r=>r.trim()).find(r=>r.startsWith(type+' '));
+   assert.ok(rule);
+   const origins=rule.split(/\s+/).slice(1);
+   assert.ok(origins.every(v=>["'self'",'data:','blob:'].includes(v)||/^https:\/\/[^*]+/.test(v)));
+   if(type==='connect-src')assert.doesNotMatch(rule,/lastwar|akamaized|wsrv\.nl/i);
+   else assert.deepEqual(origins.filter(v=>/lastwar|akamaized/i.test(v)),['https://lastwar-cdn.akamaized.net']);
+  }
+ }
+});

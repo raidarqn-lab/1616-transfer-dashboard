@@ -91,14 +91,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await page.evaluate(()=>document.querySelector('[data-hub-view="events"]').click());
     await page.locator('#event-add').waitFor();
     content.resolve();
-    await page.locator('.leadership-empty').waitFor({state:'attached'});
+    await page.locator('#hub-overview').waitFor({state:'hidden'});
     assert(await page.locator('#event-add').isVisible());
     await page.evaluate(()=>document.querySelector('[data-hub-view="home"]').click());
     await page.locator('.leadership-empty').waitFor();
     assert.equal(kinds.filter(k=>k==='r4-announcements').length,1);
    }
    assert.equal(await page.locator('#nova-entry a').isVisible(),false);
-   await page.locator(scenario==='error'?'#hub-access-status:not(:empty)':scenario==='deep'?'.tl-ledger':'.leadership-home').waitFor();
+   await page.locator(scenario==='error'?'#hub-access-status:not(:empty)':scenario==='deep'?'.tl-ledger':scenario==='slow'?'.leadership-home':'#hub-overview .ov-grid').waitFor();
    assert.equal(await hidden.isVisible(),scenario==='desktop');
    assert.deepEqual(illustrations,[]);
    if(scenario==='desktop'||scenario==='normal'){
