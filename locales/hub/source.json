@@ -20253,5 +20253,38 @@
   ],
   "Only leaders with permission to edit this player’s Passport can change this field.": [
     "profile-guidance.mjs"
+  ],
+  "Last seen at": [
+    "scout-profile.mjs"
+  ],
+  "No unique player UID": [
+    "scout-profile.mjs"
+  ],
+  "View location history": [
+    "scout-profile.mjs"
+  ],
+  "Show older sightings": [
+    "scout-profile.mjs"
+  ],
+  "Last seen": [
+    "scout-profile.mjs"
+  ],
+  "Reopen this profile to check location access.": [
+    "scout-profile.mjs"
+  ],
+  "Could not refresh locations. Try again.": [
+    "scout-profile.mjs"
+  ],
+  "Not seen": [
+    "scout-profile.mjs"
+  ],
+  "Hide location history": [
+    "scout-profile.mjs"
+  ],
+  "In-game locations": [
+    "scout-profile.mjs"
+  ],
+  "Newest first": [
+    "scout-profile.mjs"
   ]
 }

@@ -6247,5 +6247,16 @@
   "Top level": "Cấp cao nhất",
   "Choose the language this player prefers for messages. Your own Hub language stays the same.": "Chọn ngôn ngữ người chơi muốn dùng khi nhận tin nhắn. Ngôn ngữ giao diện của bạn sẽ không thay đổi.",
   "Saving this field also updates the player’s current Passport.": "Lưu trường này cũng cập nhật hộ chiếu hiện tại của người chơi.",
-  "Only leaders with permission to edit this player’s Passport can change this field.": "Chỉ lãnh đạo có quyền chỉnh sửa hộ chiếu của người chơi này mới có thể thay đổi trường này."
+  "Only leaders with permission to edit this player’s Passport can change this field.": "Chỉ lãnh đạo có quyền chỉnh sửa hộ chiếu của người chơi này mới có thể thay đổi trường này.",
+  "Last seen at": "Vị trí gần nhất",
+  "No unique player UID": "Không có UID người chơi duy nhất",
+  "View location history": "Xem lịch sử vị trí",
+  "Show older sightings": "Hiện các lần ghi nhận trước",
+  "Last seen": "Lần thấy gần nhất",
+  "Reopen this profile to check location access.": "Mở lại hồ sơ này để kiểm tra quyền xem vị trí.",
+  "Could not refresh locations. Try again.": "Không thể cập nhật vị trí. Vui lòng thử lại.",
+  "Not seen": "Chưa thấy",
+  "Hide location history": "Ẩn lịch sử vị trí",
+  "In-game locations": "Vị trí trong trò chơi",
+  "Newest first": "Mới nhất trước"
 }

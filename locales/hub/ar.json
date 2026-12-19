@@ -6247,5 +6247,16 @@
   "Top level": "المستوى الأعلى",
   "Choose the language this player prefers for messages. Your own Hub language stays the same.": "اختر اللغة التي يفضلها اللاعب للرسائل. لن تتغير لغة واجهتك.",
   "Saving this field also updates the player’s current Passport.": "يؤدي حفظ هذا الحقل أيضًا إلى تحديث جواز اللاعب الحالي.",
-  "Only leaders with permission to edit this player’s Passport can change this field.": "يمكن فقط للقادة المخوّلين بتعديل جواز هذا اللاعب تغيير هذا الحقل."
+  "Only leaders with permission to edit this player’s Passport can change this field.": "يمكن فقط للقادة المخوّلين بتعديل جواز هذا اللاعب تغيير هذا الحقل.",
+  "Last seen at": "آخر موقع معروف",
+  "No unique player UID": "لا يوجد معرّف فريد للاعب",
+  "View location history": "عرض سجل المواقع",
+  "Show older sightings": "عرض المواقع الأقدم",
+  "Last seen": "آخر ظهور",
+  "Reopen this profile to check location access.": "أعد فتح هذا الملف للتحقق من صلاحية عرض المواقع.",
+  "Could not refresh locations. Try again.": "تعذّر تحديث المواقع. حاول مرة أخرى.",
+  "Not seen": "لم يُرصد بعد",
+  "Hide location history": "إخفاء سجل المواقع",
+  "In-game locations": "المواقع داخل اللعبة",
+  "Newest first": "الأحدث أولًا"
 }

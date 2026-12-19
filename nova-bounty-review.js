@@ -18,6 +18,7 @@ import {rosterIdentity,rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=pr
 import {profileStatsFromPassport,PASSPORT_LANGUAGES} from './passport-edit-core.mjs?v=zh-1';
 import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview,renderPlayerDonations,donationScore,donationStatus} from './donations-performance.mjs?v=1';
 import {buildOverview} from './player-overview.mjs?v=tags-1';
+import {addLocationHistory} from './scout-profile.mjs?v=1.0.0';
 import {profileActions,profileSearch,editableTargets,locateField,recordIcon,renderRecordAbsences,recordMetrics,refineRecordOverview,canLeaveRecord,alliancePicker,confirmPlayerChanges} from './player-record-ui.mjs?v=1';
 import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {openPlayerScoreEditor,openDailyTotalEditor} from './vs-score-editor.mjs?v=donations-daily-1';
@@ -814,6 +815,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(key==='all'){body.append(recordMetrics(profile));const edit=el('button','Edit Player Details');edit.className='overview-edit';body.append(edit);const grid=el('div');grid.className='player-info-grid';grid.append(facts('Player details',[['Player name',profile.name],['Translated name',profile.translatedName],['Preferred language',PASSPORT_LANGUAGES[profile.preferredLanguage]],['Membership history',membershipLabels(profile.membershipEvents).join(' · ')],['Alliance',profile.alliance],['Alliance rank',directoryRank(profile)],['Portal rank',full.r3Plus?'R3+':full.details?.allianceRank],['Server',profile.server],['Nicknames / aliases',(profile.aliases||[]).join(' · ')],['Previous in-game names',(profile.previousGameNames||[]).filter(isPreviousMemberName).map(n=>typeof n==='string'?n:[n.name,n.date?new Date(n.date).toLocaleDateString():null].filter(Boolean).join(' · ')).join(' / ')]]),facts('Game statistics',[['Hero power (M)',profile.power],['Profession level',profile.profession],['Kills',profile.kills==null?null:formatScore(profile.kills)],['Player UID',profile.sourceUid],['HQ',profile.hqLevel],['Game power',profile.gamePower==null?null:formatScore(profile.gamePower)],['Profession',professionName(profile.professionType)],['VIP',profile.vipLevel],['Strongest hero power',profile.strongestHeroPower==null?null:formatScore(profile.strongestHeroPower)],['Home server',profile.homeServer]]));body.append(grid);refineRecordOverview(body,profile,full);
  const pencils=profilePencils(body,profile,full,(updated,field)=>showDirectoryProfile(updated,'all',matchContext,false,field));
  buildOverview(body,profile,full,draw,preferences,playerTools.tags&&loadTagSummary);
+ addLocationHistory(body,profile,full,call);
  async function loadTagSummary(detail){
   try{
    tagSummary??=call({action:'profile',profileOperation:'player-tags',tagAction:'summary',playerKey:profile.key}).catch(error=>{tagSummary=null;throw error;});

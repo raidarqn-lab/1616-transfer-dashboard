@@ -6247,5 +6247,16 @@
   "Top level": "Racine",
   "Choose the language this player prefers for messages. Your own Hub language stays the same.": "Choisissez la langue préférée du joueur pour les messages. La langue de votre interface reste inchangée.",
   "Saving this field also updates the player’s current Passport.": "Enregistrer ce champ met aussi à jour le passeport actuel du joueur.",
-  "Only leaders with permission to edit this player’s Passport can change this field.": "Seuls les responsables autorisés à modifier le passeport de ce joueur peuvent changer ce champ."
+  "Only leaders with permission to edit this player’s Passport can change this field.": "Seuls les responsables autorisés à modifier le passeport de ce joueur peuvent changer ce champ.",
+  "Last seen at": "Dernière position connue",
+  "No unique player UID": "Aucun UID de joueur unique",
+  "View location history": "Voir l’historique des positions",
+  "Show older sightings": "Afficher les observations précédentes",
+  "Last seen": "Dernière observation",
+  "Reopen this profile to check location access.": "Rouvrez ce profil pour vérifier votre accès aux positions.",
+  "Could not refresh locations. Try again.": "Impossible d’actualiser les positions. Réessayez.",
+  "Not seen": "Aucune observation",
+  "Hide location history": "Masquer l’historique des positions",
+  "In-game locations": "Positions dans le jeu",
+  "Newest first": "Plus récentes en premier"
 }

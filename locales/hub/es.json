@@ -6247,5 +6247,16 @@
   "Top level": "Nivel superior",
   "Choose the language this player prefers for messages. Your own Hub language stays the same.": "Elige el idioma que el jugador prefiere para los mensajes. El idioma de tu interfaz no cambia.",
   "Saving this field also updates the player’s current Passport.": "Al guardar este campo se actualiza también el pasaporte actual del jugador.",
-  "Only leaders with permission to edit this player’s Passport can change this field.": "Solo los líderes con permiso para editar el pasaporte de este jugador pueden modificar este campo."
+  "Only leaders with permission to edit this player’s Passport can change this field.": "Solo los líderes con permiso para editar el pasaporte de este jugador pueden modificar este campo.",
+  "Last seen at": "Última ubicación",
+  "No unique player UID": "No hay un UID de jugador único",
+  "View location history": "Ver historial de ubicaciones",
+  "Show older sightings": "Mostrar ubicaciones anteriores",
+  "Last seen": "Última vez visto",
+  "Reopen this profile to check location access.": "Vuelve a abrir este perfil para comprobar el acceso a las ubicaciones.",
+  "Could not refresh locations. Try again.": "No se pudieron actualizar las ubicaciones. Inténtalo de nuevo.",
+  "Not seen": "Sin avistamientos",
+  "Hide location history": "Ocultar historial de ubicaciones",
+  "In-game locations": "Ubicaciones en el juego",
+  "Newest first": "Más recientes primero"
 }
