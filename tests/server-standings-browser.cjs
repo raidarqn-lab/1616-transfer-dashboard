@@ -1,0 +1,90 @@
+// Static files and synthetic reads only. Reject all unhandled routes before any network traffic.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
+  args:['--disable-background-networking','--disable-component-update','--no-first-run','--host-resolver-rules=MAP * ~NOTFOUND']});
+ try{
+  for(const width of [1440,390,320]){
+   const page=await browser.newPage({serviceWorkers:'block',hasTouch:width<400,viewport:{width,height:width<400?844:960},reducedMotion:'reduce'});
+   page.setDefaultTimeout(7000);
+   const errors=[],now=Date.parse('2026-12-17T18:00:00Z');
+   const player={key:'sample',name:'Summer Sky',server:'1616',alliance:'NvSP',allianceRank:'R4',power:162.8,gamePower:241573920,hqLevel:35,kills:4291103,sourceUid:'10019879',totalCount:1};
+   let denied=false,empty=false;
+   const snapshot=b=>{
+    const members=b.board==='members';
+    const captures=[0,1].map(i=>new Date(now-i*86400000).toISOString());
+    const teams=[{id:'test1',tag:'TN',name:'Northstar'},{id:'test2',tag:'LA',name:'Light'}];
+    const results=Array.from({length:members?92:100},(_,i)=>{
+     const name=['Summer Sky','Onyx','Artemis','Northwind','Marea','Raven','Evergreen','Amber Dawn','Tundra','Arcadia'][i]||'Pilot '+(i+1);
+     const score=(b.board==='kills'?4291103:253728017)-i*27115;
+     return {name:b.allianceId==='test2'?'West '+i:name,key:!i?'sample':undefined,tag:members?'':['TN','LA','NvSP','W'][i%4],score,rank:i+1,role:members?i?3:5:null,hq:i===3?null:35-i%4,
+      previousScore:i===3?null:score-[11009,9011,5321,-421,0,-3700][i%6],previousRank:i===3?null:i<6?[1,3,2,4,6,5][i]:i+1};
+    });
+    return denied?{allowed:false}:{allowed:true,board:b.board,captures:empty?[]:captures,observedAt:b.capturedAt||captures[0],previousAt:b.capturedAt?null:captures[1],alliances:teams,allianceId:b.allianceId||teams[0].id,results:empty?[]:results};
+   };
+   await page.clock.setFixedTime(new Date(now));
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
+   await page.route('**/*',route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(url.origin==='https://hub.test'){
+     const file=path.resolve('.'+url.pathname);
+     if(!file.startsWith(process.cwd()+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
+     return route.fulfill({path:file});
+    }
+    if(req.method()==='OPTIONS')return route.fulfill({headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'}});
+    if(req.method()!=='POST')return route.abort();
+    const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
+    const b=req.postDataJSON();
+    if(b.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
+    if(b.action==='hub-squad-history')return json({history:[],current:null,scoutStats:null});
+    if(b.operation==='server-standings')return json(snapshot(b));
+    if(b.action==='player-search')return json(b.directoryView?{players:[player],totalCount:1}:[player]);
+    if(b.action==='profile')return json({details:player,revision:1,hr:[],activity:[],badges:[],alliances:['NvSP']});
+    if(b.kind==='member-absences')return json({canEdit:false,records:[],recorders:[]});
+    if(b.action==='hub-content-list')return json(b.kind==='r3-plus'?{kind:'r3-plus',players:[]}:[]);
+    return json({});
+   });
+   try{
+    const visit=async key=>{
+     await page.goto('https://hub.test/alliance-hub.html?view='+key+'#'+key);
+     const panel=page.locator('[data-section="'+key+'"] .sr-shell');
+     await panel.locator('tbody tr').first().waitFor();
+     return panel;
+    };
+    async function check(root,name,n){
+     assert.equal(await root.locator('tbody tr').count(),n);
+     assert.deepEqual(await root.evaluate(el=>[el,...el.querySelectorAll('.sr-nav,.sr-picker,.sr-podium,.sr-tools,.sr-list,td')].filter(n=>n.scrollWidth>n.clientWidth+2).slice(0,4).map(n=>[n.tagName,n.innerText.slice(0,11),n.className,n.clientWidth,n.scrollWidth,getComputedStyle(n).width,getComputedStyle(n.parentElement).gridTemplateColumns])),[]);
+     if(process.env.PROFILE_PREVIEW)await page.screenshot({path:process.env.PROFILE_PREVIEW+name+width+'.png'});
+    }
+    const top=await visit('server-top-100');await check(top,'top',100);
+    await page.locator('#hub-theme-toggle').click();await check(top,'top-alt',100);
+    await top.locator('input').fill('Onyx');assert.equal(await top.locator('tbody tr').count(),1);
+    await top.locator('input').fill('');
+    for(const k of ['thp','hero_power','alliance_kills','alliance_power','hq','overlord','total_power','kills']){
+     await top.locator('[data-board="'+k+'"]').click();await top.locator('tbody tr').first().waitFor();
+     assert.equal(await top.locator('[aria-pressed="true"]').getAttribute('data-board'),k);
+    }
+    await top.locator('select').selectOption({index:2});
+    await top.locator('tbody tr').first().waitFor();
+    assert.doesNotMatch(await top.locator('.sr-status').innerText(),/Compared with/);
+    await top.locator('tbody button').first().click();
+    await page.locator('#directory-profile #record-tab-kills').waitFor();
+    const roster=await visit('alliance-members');await check(roster,'members',92);
+    await page.locator('#hub-theme-toggle').click();await check(roster,'members-alt',92);
+    await roster.locator('.sr-tools select').selectOption('5');
+    assert.equal(await roster.locator('tbody tr').count(),1);
+    await roster.locator('select').first().selectOption('test2');
+    await roster.locator('tbody').getByText('West 0',{exact:true}).waitFor();
+    empty=true;await roster.locator('.sr-refresh').click();await roster.locator('.sr-empty').waitFor();
+    denied=true;await roster.locator('.sr-refresh').click();await roster.getByText('Leader access required').waitFor();
+    assert.deepEqual(errors,[]);console.log('Top 100, movements, linked profiles, filters, alliances and no-access states passed at',width);
+   }catch(e){
+    console.error(errors,(await page.locator('body').innerText()).slice(-650));
+    if(process.env.PROFILE_PREVIEW)await page.screenshot({path:process.env.PROFILE_PREVIEW+'error'+width+'.png'});
+    throw e;
+   }finally{await page.close();}
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

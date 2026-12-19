@@ -3,6 +3,8 @@ export const hubNavigation={
  'developer-access':['Access','<path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>'],
  'portal-updates':['Portal updates','<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/>'],
  feedback:['Development Desk','<path d="M4 3h16v14H9l-5 4V3ZM8 8h8m-8 4h5"/>'],
+ 'server-top-100':['Server Top 100','<path d="M3 20h18M4 17V9h5v8m0 0V4h6v13m0 0v-6h5v6"/>'],
+ 'alliance-members':['Alliance members','<circle cx="9" cy="8" r="4"/><path d="M2 21v-3c0-6 14-6 14 0v3M16 4a4 4 0 0 1 0 8m2 3q4 0 4 6"/>'],
  squads:['Squads','<path d="M3 20h18M5 16v-5h3v5m3 0V4h3v12m3 0V8h3v8"/>'],
  'total-power':['Total Individual Power','<path d="M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6L12 2Z M8 13l4-4 4 4M12 9v8"/>'],
  kills:['Kills','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5"/>'],
