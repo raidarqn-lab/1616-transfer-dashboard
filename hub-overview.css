@@ -162,12 +162,28 @@
  background:var(--portal-surface);border:1px solid var(--portal-border);border-inline-start:4px solid var(--portal-accent);
  border-radius:12px;padding:13px 17px;gap:5px
 }
-#hub-overview .sh-header{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 14px}
+#hub-overview .sh-header{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px}
 #hub-overview .sh-header h2{font-size:17px}
-#hub-overview .sh-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 22px;max-height:300px;overflow:auto;margin:6px 0}
-#hub-overview .sh-group h3{color:var(--portal-muted);font-size:13px;margin:4px 0}
-#hub-overview .sh-group ul{list-style:none;padding:0;margin:0}
-#hub-overview .sh-group li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--portal-border);min-height:38px}
+#hub-overview .sh-watch{container:shields / inline-size}
+#hub-overview .sh-watch [hidden]{display:none}
+#hub-overview .sh-header input.sh-search{width:min(100%,300px)!important;max-width:none!important;min-width:0;margin-inline-start:auto}
+#hub-overview .sh-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 22px;margin:6px 0}
+#hub-overview .sh-top{display:flex;align-items:center;gap:7px;min-height:42px;margin-bottom:4px}
+#hub-overview .sh-group h3{font-size:15px;margin:0}
+#hub-overview .sh-count{color:var(--portal-accent);background:var(--portal-selected);border-radius:10px;padding:1px 7px;font-size:12px;font-weight:700}
+#hub-overview .sh-alliance{width:auto;max-width:55%;margin-inline-start:auto;--hub-field-font-size:13px}
+#hub-overview .sh-group ul{list-style:none;padding:0;margin:0;max-height:240px;overflow:auto}
+#hub-overview .sh-group li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--portal-border);min-height:40px}
+#hub-overview .sh-player{display:flex;align-items:baseline;gap:0 7px;min-width:0;flex-wrap:wrap}
+#hub-overview .sh-player>*{min-width:0}
+#hub-overview .sh-clock{flex:none}
+@container shields (max-width:829px){
+ #hub-overview .sh-groups{grid-template-columns:minmax(0,1fr)}
+ #hub-overview .sh-top{min-height:32px}
+}
+@container shields (max-width:635px){
+ #hub-overview .sh-header input.sh-search{width:100%!important;margin-top:4px}
+}
 #hub-overview button.sh-link{background:transparent;color:var(--portal-accent);border:0;padding:4px 0;text-align:start;justify-content:start;min-width:0;font-size:15px}
 #hub-overview button.sh-link:hover{text-decoration:underline}
 #hub-overview .sh-clock{font:700 15px/1.4 ui-monospace,monospace;background:var(--portal-warning-surface);color:var(--portal-warning);border-radius:6px;padding:3px 8px}
