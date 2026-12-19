@@ -6249,5 +6249,14 @@
   "Not seen": "尚未發現",
   "Hide location history": "隱藏位置歷程",
   "In-game locations": "遊戲內位置",
-  "Newest first": "最新優先"
+  "Newest first": "最新優先",
+  "Photo history": "頭像記錄",
+  "Photo unavailable": "相片無法顯示",
+  "Compare photos": "比較相片",
+  "Earlier": "先前",
+  "Replaced": "已更換",
+  "Newer photo": "較新的相片",
+  "Older photo": "較早的相片",
+  "Choose another photo to compare with the pinned one.": "請選擇另一張相片與已釘選的相片比較。",
+  "Dates reflect portal records (UTC).": "日期以入口網站記錄為準 (UTC)。"
 }

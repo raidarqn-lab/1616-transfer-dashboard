@@ -6258,5 +6258,14 @@
   "Not seen": "관측 기록 없음",
   "Hide location history": "위치 기록 숨기기",
   "In-game locations": "게임 내 위치",
-  "Newest first": "최신순"
+  "Newest first": "최신순",
+  "Photo history": "프로필 사진 기록",
+  "Photo unavailable": "사진을 볼 수 없습니다",
+  "Compare photos": "사진 비교",
+  "Earlier": "이전",
+  "Replaced": "교체일",
+  "Newer photo": "더 최근 사진",
+  "Older photo": "더 이전 사진",
+  "Choose another photo to compare with the pinned one.": "고정된 사진과 비교할 다른 사진을 선택하세요.",
+  "Dates reflect portal records (UTC).": "포털에 기록된 날짜입니다 (UTC)."
 }

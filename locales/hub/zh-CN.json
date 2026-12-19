@@ -6249,5 +6249,14 @@
   "Not seen": "尚未发现",
   "Hide location history": "隐藏位置历史",
   "In-game locations": "游戏内位置",
-  "Newest first": "最新优先"
+  "Newest first": "最新优先",
+  "Photo history": "头像历史",
+  "Photo unavailable": "照片不可用",
+  "Compare photos": "对比照片",
+  "Earlier": "之前",
+  "Replaced": "已更换",
+  "Newer photo": "较新的照片",
+  "Older photo": "较早的照片",
+  "Choose another photo to compare with the pinned one.": "请选择另一张照片与固定照片对比。",
+  "Dates reflect portal records (UTC).": "日期以门户记录为准 (UTC)。"
 }

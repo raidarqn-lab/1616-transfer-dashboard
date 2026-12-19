@@ -6258,5 +6258,14 @@
   "Not seen": "Chưa thấy",
   "Hide location history": "Ẩn lịch sử vị trí",
   "In-game locations": "Vị trí trong trò chơi",
-  "Newest first": "Mới nhất trước"
+  "Newest first": "Mới nhất trước",
+  "Photo history": "Lịch sử ảnh",
+  "Photo unavailable": "Ảnh không khả dụng",
+  "Compare photos": "So sánh ảnh",
+  "Earlier": "Trước đây",
+  "Replaced": "Đã thay",
+  "Newer photo": "Ảnh mới hơn",
+  "Older photo": "Ảnh cũ hơn",
+  "Choose another photo to compare with the pinned one.": "Chọn ảnh khác để so sánh với ảnh đã ghim.",
+  "Dates reflect portal records (UTC).": "Ngày ghi nhận trên cổng thông tin (UTC)."
 }

@@ -6258,5 +6258,14 @@
   "Not seen": "لم يُرصد بعد",
   "Hide location history": "إخفاء سجل المواقع",
   "In-game locations": "المواقع داخل اللعبة",
-  "Newest first": "الأحدث أولًا"
+  "Newest first": "الأحدث أولًا",
+  "Photo history": "سجل الصور",
+  "Photo unavailable": "الصورة غير متاحة",
+  "Compare photos": "مقارنة الصور",
+  "Earlier": "سابقة",
+  "Replaced": "تم الاستبدال",
+  "Newer photo": "صورة أحدث",
+  "Older photo": "صورة أقدم",
+  "Choose another photo to compare with the pinned one.": "اختر صورة أخرى لمقارنتها بالصورة المثبتة.",
+  "Dates reflect portal records (UTC).": "التواريخ حسب سجلات البوابة (UTC)."
 }
