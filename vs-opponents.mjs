@@ -1,3 +1,5 @@
+import {mondayOf} from './hub-directory-data.mjs?v=tag-library-1';
+import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {vsPopover} from './vs-popover.mjs?v=compact-1';
 import {rosterPhotoUrl} from './roster-photo.mjs?v=1';
 import {opponentBookmark,opponentLookupUrl} from './vs-roster-bookmark.mjs?v=photos-1';
@@ -35,6 +37,11 @@ export async function refreshOpponentPhotos(roster,fetcher=fetch){
 }
 export async function getWeekOpponent(call,week){const data=await call({action:'hub-content-list',kind:'vs-opponents',week});if(data.error)throw Error(data.error);if(!Array.isArray(data.members))throw Error('Opponent setup is unavailable.');return data;}
 export function opponentMatchingRoster(data){if(!data?.opponent||!data.members?.length)return null;return {tag:data.opponent.tag,server:data.opponent.server,retrievedAt:data.retrievedAt,members:data.members.map(p=>({...p,key:p.contactKey||'',sourceUid:p.uid,preferredMatchingName:p.name,matchingNames:[p.contactName,...(p.aliases||[]).map(n=>typeof n==='string'?n:n.name)].filter(Boolean)}))};}
+export function waitingForScout(data,week,now=new Date()){
+ if(!data?.opponent||data.opponent.server===1616||data.retrievedAt||!Number.isSafeInteger(data.revision))return false;
+ const monday=mondayOf(serverDay(now));
+ return week===monday||week===new Date(Date.parse(monday)+7*86400000).toISOString().slice(0,10);
+}
 function rivalryBanner(opponent){
  const stage=el('div');stage.className='vs-rivalry-stage';stage.setAttribute('role','group');stage.setAttribute('aria-label',opponent?'NvSP versus '+opponent.tag:'Loading this week’s opponent…');
  const team=(tag,server,side)=>{const node=el('span');node.className='vs-rivalry-team '+side;node.append(el('strong',tag),el('small',server?'Server '+server:'Loading…'));return node;};
@@ -72,7 +79,39 @@ export function drawWeekOpponent(root,{week,call,onSaved,onLoaded,strategyPanel,
   }
   if(box.isConnected)paint();
  }
+ // Recheck only an unfilled, visible week. A delayed read cannot replace a
+ // newly saved matchup or interrupt a manual review.
+ let stopWaiting=()=>{};
+ function watchEmptyWeek(expected){
+  let busy=false;
+  const visible=()=>box.isConnected&&!document.hidden&&location.hash==='#vs'&&
+    !box.closest('[hidden]')&&!document.querySelector('dialog[open]');
+  async function check(){
+   if(!box.isConnected||!waitingForScout(expected,week))return stop();
+   if(busy||!visible())return;
+   busy=true;
+   try{
+    const next=await getWeekOpponent(call,week);
+    if(data===expected&&visible()&&next.week===week&&next.revision>expected.revision){
+     data=next;paint();onSaved?.();
+    }
+   }catch{ /* Keep the manual import available during an interrupted read. */ }
+   finally{busy=false;}
+  }
+  const timer=setInterval(check,20000);
+  document.addEventListener('visibilitychange',check);
+  window.addEventListener('focus',check);
+  function stop(){
+   clearInterval(timer);
+   document.removeEventListener('visibilitychange',check);
+   window.removeEventListener('focus',check);
+  }
+  return stop;
+ }
  function paint(){
+  stopWaiting();
+  const waiting=waitingForScout(data,week);
+  if(waiting)stopWaiting=watchEmptyWeek(data);
   stopThunderstrike();box.replaceChildren();box.classList.toggle('has-rivalry',!!data.opponent);
   const head=controls();
   const edit=el('button',data.opponent?'Change Opponent':'Set Opponent');edit.type='button';edit.onclick=()=>editOpponent();box.append(head);
@@ -80,13 +119,14 @@ export function drawWeekOpponent(root,{week,call,onSaved,onLoaded,strategyPanel,
    const banner=rivalryBanner(data.opponent),matchup=JSON.stringify([week,data.opponent.server,data.opponent.tag]);box.append(banner);
    stopThunderstrike=mountThunderstrike(banner,{animate:matchup!==displayedMatchup.get(workspace)});
    displayedMatchup.set(workspace,matchup);
-   const linked=data.members.filter(p=>p.linkState==='linked').length,info=el('p',data.members.length?(linked===data.members.length?data.members.length+' opponent players ready':data.members.length+' players · '+linked+' linked contacts'):'Import the opponent roster to match screenshots.');
+   const linked=data.members.filter(p=>p.linkState==='linked').length,info=el('p',waiting?'With Nova Scout connected, open the full alliance member list in the game. New player IDs get general contacts.':data.members.length?(linked===data.members.length?data.members.length+' opponent players ready':data.members.length+' players · '+linked+' linked contacts'):'Import the opponent roster to match screenshots.');
    const refresh=el('button',data.members.length?'Refresh Roster':'Import Roster');refresh.type='button';refresh.onclick=()=>importRoster();const foot=el('div'),manage=el('button','Opponent');
    foot.className='vs-tools';manage.className='vs-manage-opponent';manage.title='Opponent';
+   if(data.rosterSource==='scout')foot.append(el('strong','Synced by Nova Scout'));
    foot.append(info,edit,refresh);
    head.append(manage,foot);vsPopover(manage,foot,{end:true});
-   if(!data.members.length||linked!==data.members.length){
-    const notice=el('div');notice.className='vs-roster-alert';notice.append(info);
+   if(waiting||!data.members.length||linked!==data.members.length){
+    const notice=el('div');notice.className='vs-roster-alert';notice.setAttribute('role','status');notice.append(info);
     if(!data.members.length)notice.append(refresh);
     box.append(notice);
    }
