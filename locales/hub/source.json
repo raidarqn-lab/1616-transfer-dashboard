@@ -2405,7 +2405,8 @@
     "vs-opponents.mjs",
     "vs-player-picker.mjs",
     "vs-screenshot-import.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "player-photos.mjs"
   ],
   "Close Roster Refresh": [
     "nvsp-roster-refresh.mjs"
@@ -3148,7 +3149,8 @@
     "win-win.js"
   ],
   "Current": [
-    "season-contributions.js"
+    "season-contributions.js",
+    "player-photos.mjs"
   ],
   "Current & upcoming": [
     "shop-calendar.js"
@@ -3636,7 +3638,8 @@
     "alliance-hub.html",
     "nvsp-roster-refresh.mjs",
     "r4-responsibilities.mjs",
-    "score-week-navigation.mjs"
+    "score-week-navigation.mjs",
+    "player-photos.mjs"
   ],
   "Download": [
     "player-reports.js"
@@ -8116,7 +8119,8 @@
     "r4-announcements.mjs"
   ],
   "Pinned": [
-    "r4-announcements.mjs"
+    "r4-announcements.mjs",
+    "player-photos.mjs"
   ],
   "Piranha": [
     "season-events-core.js"
@@ -9086,7 +9090,8 @@
   "Recorded": [
     "season-contributions.js",
     "train-history.js",
-    "vs-comparison.mjs"
+    "vs-comparison.mjs",
+    "player-photos.mjs"
   ],
   "Recorded By": [
     "member-absences.mjs"
@@ -20253,5 +20258,32 @@
   ],
   "Only leaders with permission to edit this player’s Passport can change this field.": [
     "profile-guidance.mjs"
+  ],
+  "Photo history": [
+    "player-photos.mjs"
+  ],
+  "Photo unavailable": [
+    "player-photos.mjs"
+  ],
+  "Compare photos": [
+    "player-photos.mjs"
+  ],
+  "Earlier": [
+    "player-photos.mjs"
+  ],
+  "Replaced": [
+    "player-photos.mjs"
+  ],
+  "Newer photo": [
+    "player-photos.mjs"
+  ],
+  "Older photo": [
+    "player-photos.mjs"
+  ],
+  "Choose another photo to compare with the pinned one.": [
+    "player-photos.mjs"
+  ],
+  "Dates reflect portal records (UTC).": [
+    "player-photos.mjs"
   ]
 }

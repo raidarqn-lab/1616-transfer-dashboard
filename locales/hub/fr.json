@@ -6247,5 +6247,14 @@
   "Top level": "Racine",
   "Choose the language this player prefers for messages. Your own Hub language stays the same.": "Choisissez la langue préférée du joueur pour les messages. La langue de votre interface reste inchangée.",
   "Saving this field also updates the player’s current Passport.": "Enregistrer ce champ met aussi à jour le passeport actuel du joueur.",
-  "Only leaders with permission to edit this player’s Passport can change this field.": "Seuls les responsables autorisés à modifier le passeport de ce joueur peuvent changer ce champ."
+  "Only leaders with permission to edit this player’s Passport can change this field.": "Seuls les responsables autorisés à modifier le passeport de ce joueur peuvent changer ce champ.",
+  "Photo history": "Historique des photos",
+  "Photo unavailable": "Photo indisponible",
+  "Compare photos": "Comparer les photos",
+  "Earlier": "Avant",
+  "Replaced": "Remplacée le",
+  "Newer photo": "Photo plus récente",
+  "Older photo": "Photo plus ancienne",
+  "Choose another photo to compare with the pinned one.": "Sélectionnez une autre photo à comparer à celle épinglée.",
+  "Dates reflect portal records (UTC).": "Dates enregistrées sur le portail (UTC)."
 }

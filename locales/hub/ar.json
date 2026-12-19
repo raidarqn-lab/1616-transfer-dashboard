@@ -6247,5 +6247,14 @@
   "Top level": "المستوى الأعلى",
   "Choose the language this player prefers for messages. Your own Hub language stays the same.": "اختر اللغة التي يفضلها اللاعب للرسائل. لن تتغير لغة واجهتك.",
   "Saving this field also updates the player’s current Passport.": "يؤدي حفظ هذا الحقل أيضًا إلى تحديث جواز اللاعب الحالي.",
-  "Only leaders with permission to edit this player’s Passport can change this field.": "يمكن فقط للقادة المخوّلين بتعديل جواز هذا اللاعب تغيير هذا الحقل."
+  "Only leaders with permission to edit this player’s Passport can change this field.": "يمكن فقط للقادة المخوّلين بتعديل جواز هذا اللاعب تغيير هذا الحقل.",
+  "Photo history": "سجل الصور",
+  "Photo unavailable": "الصورة غير متاحة",
+  "Compare photos": "مقارنة الصور",
+  "Earlier": "سابقة",
+  "Replaced": "تم الاستبدال",
+  "Newer photo": "صورة أحدث",
+  "Older photo": "صورة أقدم",
+  "Choose another photo to compare with the pinned one.": "اختر صورة أخرى لمقارنتها بالصورة المثبتة.",
+  "Dates reflect portal records (UTC).": "التواريخ حسب سجلات البوابة (UTC)."
 }

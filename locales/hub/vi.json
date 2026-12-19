@@ -6247,5 +6247,14 @@
   "Top level": "Cấp cao nhất",
   "Choose the language this player prefers for messages. Your own Hub language stays the same.": "Chọn ngôn ngữ người chơi muốn dùng khi nhận tin nhắn. Ngôn ngữ giao diện của bạn sẽ không thay đổi.",
   "Saving this field also updates the player’s current Passport.": "Lưu trường này cũng cập nhật hộ chiếu hiện tại của người chơi.",
-  "Only leaders with permission to edit this player’s Passport can change this field.": "Chỉ lãnh đạo có quyền chỉnh sửa hộ chiếu của người chơi này mới có thể thay đổi trường này."
+  "Only leaders with permission to edit this player’s Passport can change this field.": "Chỉ lãnh đạo có quyền chỉnh sửa hộ chiếu của người chơi này mới có thể thay đổi trường này.",
+  "Photo history": "Lịch sử ảnh",
+  "Photo unavailable": "Ảnh không khả dụng",
+  "Compare photos": "So sánh ảnh",
+  "Earlier": "Trước đây",
+  "Replaced": "Đã thay",
+  "Newer photo": "Ảnh mới hơn",
+  "Older photo": "Ảnh cũ hơn",
+  "Choose another photo to compare with the pinned one.": "Chọn ảnh khác để so sánh với ảnh đã ghim.",
+  "Dates reflect portal records (UTC).": "Ngày ghi nhận trên cổng thông tin (UTC)."
 }
