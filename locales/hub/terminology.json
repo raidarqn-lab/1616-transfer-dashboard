@@ -262,13 +262,13 @@
       "قائمة انتظار التجنيد"
     ],
     "Alliance Duel / VS": [
-      "Duelo de alianzas / VS",
-      "Duelo de alianças / VS",
-      "Duel d’alliances / VS",
+      "Duelo de Alianza / VS",
+      "Duelo de Alianças / VS",
+      "Duel des alliances / VS",
       "Allianzduell / VS",
       "연맹 대결 / VS",
-      "Đối kháng liên minh / VS",
-      "مبارزة التحالفات / VS"
+      "Đối Quyết Liên Minh / VS",
+      "مبارزة التحالف / VS"
     ],
     "Season Events": [
       "Eventos de temporada",
@@ -280,13 +280,13 @@
       "فعاليات الموسم"
     ],
     "Season Contributions": [
-      "Contribuciones de temporada",
-      "Contribuições da temporada",
-      "Contributions de saison",
+      "Contribuciones de Temporada",
+      "Contribuições de Temporada",
+      "Contributions de Saison",
       "Saisonbeiträge",
-      "시즌 기여",
-      "Đóng góp mùa",
-      "مساهمات الموسم"
+      "시즌 공헌",
+      "Cống Hiến Mùa Giải",
+      "مساهمة الموسم"
     ],
     "End of Season Review": [
       "Revisión de fin de temporada",
@@ -330,7 +330,7 @@
       "⟦0⟧ places de conducteur à attribuer",
       "Noch ⟦0⟧ Zugführerplätze offen",
       "차장 자리 ⟦0⟧개 미배정",
-      "Còn ⟦0⟧ vị trí lái tàu",
+      "Còn ⟦0⟧ vị trí Tàu Trưởng",
       "لا تزال ⟦0⟧ مقاعد قيادة شاغرة"
     ],
     "⟦0⟧ conductor seat still open": [
@@ -339,7 +339,7 @@
       "⟦0⟧ place de conducteur à attribuer",
       "Noch ⟦0⟧ Zugführerplatz offen",
       "차장 자리 ⟦0⟧개 미배정",
-      "Còn ⟦0⟧ vị trí lái tàu",
+      "Còn ⟦0⟧ vị trí Tàu Trưởng",
       "لا يزال ⟦0⟧ مقعد قيادة شاغرًا"
     ],
     "Edit VIP": [
@@ -356,18 +356,18 @@
       "Condutores de hoje",
       "Conducteurs du jour",
       "Heutige Zugführer",
-      "오늘의 차장",
-      "Người lái tàu hôm nay",
-      "قادة قطارات اليوم"
+      "오늘의 열차 차장",
+      "Tàu Trưởng hôm nay",
+      "رؤساء قطارات اليوم"
     ],
     "Conductor": [
       "Conductor",
       "Condutor",
       "Conducteur",
       "Zugführer",
-      "차장",
-      "Người lái tàu",
-      "قائد القطار"
+      "열차 차장",
+      "Tàu Trưởng",
+      "رئيس القطار"
     ],
     "Schedule week": [
       "Semana del horario",
@@ -392,9 +392,9 @@
       "Atribuir condutor",
       "Désigner un conducteur",
       "Zugführer zuweisen",
-      "차장 배정",
-      "Chọn người lái tàu",
-      "تعيين قائد القطار"
+      "열차 차장 배정",
+      "Chỉ định Tàu Trưởng",
+      "تعيين رئيس القطار"
     ],
     "Alliance Rotation": [
       "Rotación de la alianza",
