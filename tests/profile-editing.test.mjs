@@ -43,6 +43,7 @@ test('Only actual field changes enable Save and Cancel, including aliases and re
  const ctx=vm.createContext({editing:true,active:0,aliasDraft:[],binderBaseline:'',pages:{querySelector:selector=>selector==='[data-binder-error]'?message:{querySelectorAll:()=>fields}},profile:{querySelector:selector=>selector==='[data-header-save]'?save:cancel}});
  vm.runInContext(draftSource,ctx);ctx.binderBaseline=ctx.binderSnapshot();
  ctx.syncBinderActions();assert.equal(ctx.binderHasChanges(),false);assert.equal(save.disabled,true);assert.equal(cancel.disabled,true);
+ fields[0].getAttribute=()=> 'Spielername';assert.equal(ctx.binderHasChanges(),false);
  fields[0].value='Dhewap new';ctx.syncBinderActions();assert.equal(save.disabled,false);assert.equal(cancel.disabled,false);assert.equal(message.textContent,'Unsaved changes');
  fields[0].value='Dhewap';ctx.syncBinderActions();assert.equal(save.disabled,true);
  ctx.aliasDraft.push('Another name');assert.equal(ctx.binderHasChanges(),true);ctx.aliasDraft.pop();
