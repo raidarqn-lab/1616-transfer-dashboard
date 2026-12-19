@@ -4,7 +4,7 @@ import {hubNavigation,seasonViews} from '../hub-navigation.mjs';
 
 // A string uses the canonical route. Tuples deep-link to a workspace's own tabs.
 export const sidebarGroups=[
- ['news','Announcements','home',['home','announcements']],
+ ['news','Home','overview',['overview','home','announcements']],
  ['players','Players','records',['roster','records']],
  ['performance','Alliance Performance','vs',['vs','donations','stars']],
  // PvP and PvE are separate groups. Their links still open the events workspace tabs (view 'events').
