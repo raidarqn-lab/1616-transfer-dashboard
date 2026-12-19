@@ -34,7 +34,33 @@ async function readBans(api){
  }
  return null;
 }
-export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCapable=false},readOnly=false){
+// Include @everyone, aggregate role overwrites, then the member overwrite.
+function channelPermissions(room,catalog,roles,member){
+ const held=[guild,...roles];
+ let bits=catalog.filter(r=>held.includes(r.id)).reduce((p,r)=>p|BigInt(r.permissions),0n);
+ for(const group of [[guild],roles,[member]]){
+  let allow=0n,deny=0n;
+  for(const o of room.permission_overwrites||[]){
+   if(!group.includes(o.id))continue;
+   allow|=BigInt(o.allow);deny|=BigInt(o.deny);
+  }
+  bits=(bits&~deny)|allow;
+ }
+ return bits;
+}
+export async function welcomeHealth(api,{room,key,endpoint},catalog,bot){
+ try{
+  const app=await api('/applications/@me');
+  if(app.id!==bot.user.id||app.verify_key!==key)return 'identity';
+  if(!app.interactions_endpoint_url)return 'unset';
+  if(app.interactions_endpoint_url.replace(/\/$/,'')!==endpoint)return 'endpoint';
+  if(room.guild_id!==guild||![0,5].includes(room.type))return 'channel';
+  const view=1024n,send=2048n;
+  if((channelPermissions(room,catalog,bot.roles,bot.user.id)&(view|send))!==(view|send))return 'permissions';
+  return (channelPermissions(room,catalog,[],null)&view)?'ready':'visibility';
+ }catch{return 'unknown'}
+}
+export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCapable=false,inspect},readOnly=false){
  const started=new Date().toISOString();
  const server=await api(path),catalog=await api(path+'/roles'),bot=await api(path+'/members/'+app);
  if(server.id!==guild||bot.user.id!==app||!bot.user.bot)throw Error('Wrong server or bot');
@@ -94,7 +120,8 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
  }
  // A permissions or pagination failure must not erase known bans or interrupt roles.
  const bans=canBan?await readBans(api).catch(()=>null):null;
- const snapshot=await rpc('scan',{writable,approvedCapable,canBan,bans,bansComplete:Array.isArray(bans),members:[...people.values()],started,catalog:catalog.filter(r=>r.id!==guild)
+ const welcomeStatus=inspect&&!readOnly?await welcomeHealth(api,inspect,catalog,bot):undefined;
+ const snapshot=await rpc('scan',{welcomeStatus,writable,approvedCapable,canBan,bans,bansComplete:Array.isArray(bans),members:[...people.values()],started,catalog:catalog.filter(r=>r.id!==guild)
   .map(r=>({id:r.id,name:r.name,count:[...people.values()].filter(m=>m.roles.includes(r.name)).length,
    managed:enabled.includes(r.name),privileged:unsafe(r),aboveBot:r.position>=ceiling,
    permissions:r.permissions,integration:!!r.managed,ownerAssignable:canManageRoles&&!r.managed&&r.position<ceiling,
@@ -159,13 +186,16 @@ export async function scan({api,rpc,app,channel,ids={},writable=false,approvedCa
    continue;
   }
   if(a.profile_only||(a.protected||live.protected)&&!(restricted&&a.nickname_only&&live.nickname_only&&(a.owner_link||a.follow_rank)))continue;
-  if(restricted&&(a.state!=='approved'||!a.player_key||!player?.version||player.departed||
-    (!player.contactOnly&&(player.server!=='1616'||!Object.hasOwn(teams,player.alliance)))))continue;
-  if(!restricted&&settings.welcome&&a.newcomer&&!a.prompted&&a.state==='unmatched'){
+  // A prompt never authorizes a role or nickname. The private claim
+  // checks the activation time and atomically consumes this arrival.
+  if(settings.welcome===true&&a.newcomer&&!a.prompted&&a.state==='unmatched'&&!a.player_key&&
+    !a.protected&&!live.protected&&!Object.keys(a.manual||{}).length&&snowflake(channel)){
    await run('welcome',{channel},async()=>{
     await api('/channels/'+channel+'/messages','POST',{...welcome(a.id),nonce:a.id,enforce_nonce:true});
    });
   }
+  if(restricted&&(a.state!=='approved'||!a.player_key||!player?.version||player.departed||
+    (!player.contactOnly&&(player.server!=='1616'||!Object.hasOwn(teams,player.alliance)))))continue;
   if(!settings.sync||!safe||budget<=0)continue;
   const namesOnly=restricted&&!combined&&(live.nickname_only||player.contactOnly||officerPlayer(player));
   const allowedRoles=combined&&officerSync?[...ordinary,...officers,'Guest']:enabled;

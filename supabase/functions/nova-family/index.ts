@@ -39,7 +39,8 @@ Deno.serve(async req=>{
   }
   const room=await api('/channels/'+channel);
   if(room.guild_id!==guild)return stop(403);
-  await scan(deps);
+  const inspect=job.inspectWelcome?{room,key,endpoint:env('SUPABASE_URL')+'/functions/v1/nova-family'}:undefined;
+  await scan({...deps,inspect});
   return stop(204);
  }catch{return stop(503)}
 });

@@ -6338,5 +6338,14 @@
   "Upcoming shield expiries": "Escudos prestes a expirar",
   "Upcoming shield expiry": "Escudo prestes a expirar",
   "Other servers": "Outros servidores",
-  "Name, UID, alliance or server": "Nome, UID, aliança ou servidor"
+  "Name, UID, alliance or server": "Nome, UID, aliança ou servidor",
+  "Welcome prompt": "Mensagem de boas-vindas",
+  "Ask new arrivals to choose a language and submit their game details.": "Peça aos novos membros que escolham um idioma e enviem seus dados do jogo.",
+  "Automation settings": "Configurações de automação",
+  "Review automation": "Revisar automação",
+  "Apply settings": "Aplicar configurações",
+  "Automation settings saved.": "Configurações de automação salvas.",
+  "Check that new members can see the welcome channel.": "Confira se os novos membros conseguem ver o canal de boas-vindas.",
+  "Check the welcome channel and the bot’s permission to view and send messages.": "Confira o canal de boas-vindas e as permissões do bot para ver e enviar mensagens.",
+  "Check the Discord app, verification key and interactions endpoint.": "Confira o aplicativo do Discord, a chave de verificação e a URL de interações."
 }

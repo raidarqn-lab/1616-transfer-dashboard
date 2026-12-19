@@ -565,7 +565,7 @@ async function enableSearch(open=false){
  void enableSearch();
  if(['master','alliance_admin','r4'].includes(access.role)){
   const contacts=canManageDiscord()?openDiscordContacts:null;
-  import('./discord-review.mjs?v=overview-1').then(m=>m.watchDiscord(hubCall,60000,contacts)).catch(()=>{});
+  import('./discord-review.mjs?v=join-1').then(m=>m.watchDiscord(hubCall,60000,contacts)).catch(()=>{});
  }
  }catch(error){
   $('hub-access-status').textContent=error.message;

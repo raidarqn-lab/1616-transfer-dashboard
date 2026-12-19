@@ -143,10 +143,10 @@ test('new welcome only, pinned role IDs, no writes in preview or on unsafe role 
  await scan({...deps,writable:false});assert.equal(writes.length,0);
  await scan(deps);assert.deepEqual(writes.map(x=>x[1]),['PATCH','PUT','PUT','PUT','PUT']);
  writes.length=0;catalog[0].permissions='8';await scan(deps);assert.equal(writes.length,0);
- account.state='unmatched';account.newcomer=false;await scan(deps);assert.equal(writes.length,0);
+ account.state='unmatched';account.player_key=null;account.newcomer=false;await scan(deps);assert.equal(writes.length,0);
  account.newcomer=true;await scan(deps);assert.equal(writes.length,1);assert.deepEqual(writes[0][2].allowed_mentions.users,[id]);
 });
-test('approved-only mode requires a current link and never welcomes, promotes or changes a guest or unrelated role',async()=>{
+test('approved-only mode isolates newcomer prompts from membership, manual overrides and guest changes',async()=>{
  const ids=Object.fromEntries(roles.map((name,i)=>[name,'15000000000000000'+i]));
  const catalog=roles.map(name=>({name,id:ids[name],position:2,permissions:'0'}));
  catalog.push({name:'Bots',id:app,permissions:'0',position:10});
@@ -171,6 +171,17 @@ test('approved-only mode requires a current link and never welcomes, promotes or
   Object.assign(a,{state,manual:{Member:'grant'},player_key:null});await run();
  }
  Object.assign(a,{state:'approved',manual:{}});await run();
+ Object.assign(a,{state:'unmatched',manual:{},prompted:false});
+ cfg.sync=false;cfg.guest=false;cfg.welcome=false;await run();
+ cfg.welcome=true;await run(false);
+ a.protected=true;await run();a.protected=false;
+ a.quit_game=true;await run();a.quit_game=false;
+ a.prompted=true;await run();a.prompted=false;
+ assert.deepEqual(writes,[]);assert.deepEqual(claims,[]);
+ await run();
+ assert.deepEqual(writes.splice(0),[['POST','/channels/'+channel+'/messages']]);
+ assert.deepEqual(claims.splice(0).map(c=>[c.kind,c.change]),[['welcome',{channel}]]);
+ a.state='approved';cfg.sync=true;
  a.player_key='p';a.protected=true;await run();a.protected=false;
  p.departed=true;await run();p.departed=false;
  p.server='1620';await run();p.server='1616';
@@ -353,4 +364,26 @@ test('Public game info endpoint is write-only and discards operations and extra 
  assert.equal((await submit({...msg,op:'info_next',id:'someone'})).status,200);
  assert.equal((await submit({...msg,playing:false})).status,410);
  assert.deepEqual(calls,[['info_reply',msg],['info_reply',{token:replyToken,playing:false}]]);
+});
+
+test('welcome pairing checks app, channel and overwrites without posting',async()=>{
+ const {welcomeHealth}=await import('../supabase/functions/nova-family/sync.mjs');
+ const endpoint='https://example.invalid/functions/v1/nova-family',key='a'.repeat(64);
+ const room={guild_id:guild,type:0,permission_overwrites:[]};
+ const bot={user:{id:app},roles:['bot']},catalog=[{id:guild,permissions:'1024'},{id:'bot',permissions:'2048'}];
+ const application={id:app,verify_key:key,interactions_endpoint_url:endpoint};
+ const reads=[];
+ const check=()=>welcomeHealth(async(...args)=>{reads.push(args);return application},{room,endpoint,key},catalog,bot);
+ assert.equal(await check(),'ready');
+ room.permission_overwrites.push({id:guild,allow:'0',deny:'1024'},{id:'bot',allow:'1024',deny:'0'});
+ assert.equal(await check(),'visibility');
+ room.permission_overwrites.push({id:app,allow:'0',deny:'2048'});
+ assert.equal(await check(),'permissions');
+ application.interactions_endpoint_url=null;
+ assert.equal(await check(),'unset');
+ application.interactions_endpoint_url=endpoint+'-other';
+ assert.equal(await check(),'endpoint');
+ application.id='unrelated';
+ assert.equal(await check(),'identity');
+ for(const args of reads)assert.deepEqual(args,['/applications/@me']);
 });

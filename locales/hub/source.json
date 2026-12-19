@@ -20533,5 +20533,32 @@
   ],
   "Name, UID, alliance or server": [
     "hub-shields.mjs"
+  ],
+  "Welcome prompt": [
+    "discord-admin.mjs"
+  ],
+  "Ask new arrivals to choose a language and submit their game details.": [
+    "discord-admin.mjs"
+  ],
+  "Automation settings": [
+    "discord-admin.mjs"
+  ],
+  "Review automation": [
+    "discord-admin.mjs"
+  ],
+  "Apply settings": [
+    "discord-admin.mjs"
+  ],
+  "Automation settings saved.": [
+    "discord-admin.mjs"
+  ],
+  "Check that new members can see the welcome channel.": [
+    "discord-admin.mjs"
+  ],
+  "Check the welcome channel and the bot’s permission to view and send messages.": [
+    "discord-admin.mjs"
+  ],
+  "Check the Discord app, verification key and interactions endpoint.": [
+    "discord-admin.mjs"
   ]
 }

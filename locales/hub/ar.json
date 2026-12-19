@@ -6338,5 +6338,14 @@
   "Upcoming shield expiries": "الدروع التي توشك على الانتهاء",
   "Upcoming shield expiry": "قرب انتهاء الدرع",
   "Other servers": "السيرفرات الأخرى",
-  "Name, UID, alliance or server": "الاسم أو معرّف اللاعب أو التحالف أو السيرفر"
+  "Name, UID, alliance or server": "الاسم أو معرّف اللاعب أو التحالف أو السيرفر",
+  "Welcome prompt": "رسالة الترحيب",
+  "Ask new arrivals to choose a language and submit their game details.": "اطلب من الأعضاء الجدد اختيار لغة وإرسال بياناتهم في اللعبة.",
+  "Automation settings": "إعدادات الأتمتة",
+  "Review automation": "مراجعة الأتمتة",
+  "Apply settings": "تطبيق الإعدادات",
+  "Automation settings saved.": "تم حفظ إعدادات الأتمتة.",
+  "Check that new members can see the welcome channel.": "تأكد من أن الأعضاء الجدد يمكنهم رؤية قناة الترحيب.",
+  "Check the welcome channel and the bot’s permission to view and send messages.": "تحقق من قناة الترحيب وصلاحيات البوت لعرض الرسائل وإرسالها.",
+  "Check the Discord app, verification key and interactions endpoint.": "تحقق من تطبيق Discord ومفتاح التحقق وعنوان URL للتفاعلات."
 }

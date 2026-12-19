@@ -134,7 +134,9 @@ test('Hub and embedded planner never allow direct game service requests',()=>{
    const rule=policy.split(';').map(r=>r.trim()).find(r=>r.startsWith(type+' '));
    assert.ok(rule);
    const origins=rule.split(/\s+/).slice(1);
-   assert.ok(origins.every(v=>["'self'",'data:','blob:'].includes(v)||/^https:\/\/[^*]+/.test(v)));
+   const realtime='wss://dycbjythqwumyzseskfh.supabase.co/realtime/v1/websocket';
+   assert.deepEqual(origins.filter(v=>v.startsWith('wss:')),page==='alliance-hub.html'&&type==='connect-src'?[realtime]:[]);
+   assert.ok(origins.every(v=>v===realtime||["'self'",'data:','blob:'].includes(v)||/^https:\/\/[^*]+/.test(v)));
    if(type==='connect-src')assert.doesNotMatch(rule,/lastwar|akamaized|wsrv\.nl/i);
    else assert.deepEqual(origins.filter(v=>/lastwar|akamaized/i.test(v)),['https://lastwar-cdn.akamaized.net']);
   }

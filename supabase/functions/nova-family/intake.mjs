@@ -15,7 +15,7 @@ const copy={
  'zh-TW':['加入 Nova Family','遊戲暱稱','伺服器編號','聯盟或訪客','玩家 ID（選填）','申請已送交管理團隊，正在等待核准。','請確認資料後再試。','帳號已經審核，如需更改請聯絡管理團隊。','無法確認是否傳送成功，請聯絡管理團隊。']
 };
 export function welcome(id){
- return {content:(id?'<@'+id+'> ':'')+'**Nova Family**   🌐',allowed_mentions:{parse:[],users:id?[id]:[]},
+ return {content:(id?'<@'+id+'> ':'')+'Welcome to **Nova Family**! Choose your language below to open the private join form. Leadership will review your request.',allowed_mentions:{parse:[],users:id?[id]:[]},
  components:[{type:1,components:[{type:3,custom_id:'nova:language',placeholder:'🌐  Language · Idioma · 언어 · 语言 · اللغة',min_values:1,max_values:1,
  options:Object.entries(languages).map(([value,label])=>({value,label,description:copy[value][0]}))}]}]};
 }

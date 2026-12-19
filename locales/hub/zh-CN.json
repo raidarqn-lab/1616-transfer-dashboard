@@ -6329,5 +6329,14 @@
   "Upcoming shield expiries": "即将到期的护盾",
   "Upcoming shield expiry": "护盾即将到期",
   "Other servers": "其他服务器",
-  "Name, UID, alliance or server": "名称、UID、联盟或服务器"
+  "Name, UID, alliance or server": "名称、UID、联盟或服务器",
+  "Welcome prompt": "欢迎消息",
+  "Ask new arrivals to choose a language and submit their game details.": "请新成员选择语言并提交游戏信息。",
+  "Automation settings": "自动化设置",
+  "Review automation": "检查自动化设置",
+  "Apply settings": "应用设置",
+  "Automation settings saved.": "已保存自动化设置。",
+  "Check that new members can see the welcome channel.": "请确认新成员可以看到欢迎频道。",
+  "Check the welcome channel and the bot’s permission to view and send messages.": "请检查欢迎频道以及机器人查看和发送消息的权限。",
+  "Check the Discord app, verification key and interactions endpoint.": "请检查 Discord 应用、验证密钥和交互端点网址。"
 }

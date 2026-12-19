@@ -75,6 +75,14 @@ await db.exec(await readFile(new URL('../supabase/migrations/20261217221151_nova
 await db.exec(await readFile(new URL('../supabase/migrations/20261218000413_nova_family_wae2_membership.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261218013346_nova_family_game_info.sql',import.meta.url),'utf8'));
 await db.exec(await readFile(new URL('../supabase/migrations/20261218014651_nova_game_info_stalled_link.sql',import.meta.url),'utf8'));
+await db.exec(`
+create schema realtime;
+create table realtime.signals(payload jsonb,event text,topic text,private boolean);
+create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$
+ insert into realtime.signals values($1,$2,$3,$4)
+$$;
+`);
+await db.exec(await readFile(new URL('../supabase/migrations/20261219214254_nova_family_welcome_review.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
@@ -153,11 +161,17 @@ try{
 await db.exec(`update transfer_private.portal_records set payload=payload||'{"avatarUrl":"https://lastwar-cdn.akamaized.net/current.png"}'::jsonb where key='a'`);
 assert.deepEqual((await hub('owner')).linkedPhotos,{});
 assert.equal((await service('submit',submit)).ok,true);
+assert.equal(await run('select count(*)::int r from realtime.signals'),0);
 const initial=await scan([m]);
 assert(!initial.accounts[0].newcomer);
 assert.equal((await service('submit',submit)).ok,true);
 assert.equal((await popup('other','check')).pending.length,0);
 assert.equal((await popup('officer','check')).pending.length,1);
+const signals=(await db.query('select * from realtime.signals')).rows;
+assert.deepEqual(signals,[{payload:{},event:'check',topic:(await popup('owner','check')).topic,private:false},
+ {payload:{},event:'check',topic:(await popup('officer','check')).topic,private:false}]);
+assert.equal(new Set([...signals.map(s=>s.topic),(await popup('other','check')).topic]).size,3);
+assert.equal((await popup('stranger','check')).topic,undefined);
 const ready=await popup('officer','review',{id});
 assert.equal(ready.players.length,2);
 assert.equal(ready.linkedPhotos,undefined);
@@ -217,6 +231,53 @@ assert.equal((await hub('owner','roles',edit)).invalid,true);
 edit.value.manual={Member:'deny'};
 assert.equal((await popup('officer','roles',edit)).allowed,false);
 assert.equal((await hub('owner','roles',edit)).accounts[0].manual.Member,'deny');
+// In approved-only mode the owner can enable the form without enabling
+// roles. A scheduled scan, never an approval or a DM, prompts a new arrival.
+await db.exec('begin');
+try{
+ await db.exec('update nova_evidence_private.family_config set approved_only=true');
+ await db.exec('select nova_evidence_private.poll_family()');
+ const takeScan=async()=>service('start',{ticket:await run('select ticket r from nova_evidence_private.family_config')});
+ assert.deepEqual(await takeScan(),{ok:true,inspectWelcome:true});
+ await service('scan',{members:[m],started:new Date(),catalog:[],welcomeStatus:'ready'});
+ assert.equal((await hub('owner')).welcomeHealth.status,'ready');
+ await db.exec('select nova_evidence_private.poll_family()');
+ assert.deepEqual(await takeScan(),{ok:true,inspectWelcome:false});
+ const settings={welcome:true,guest:false,sync:false,nicknames:false};
+ const config=(await hub('owner','settings',{revision:1,value:settings})).revision;
+ assert.equal(config,2);
+ const arrival={...m,id:'130000000000000089',joined_at:new Date(Date.now()+1000).toISOString()};
+ const channel='130000000000000099';
+ const roster=approvedCapable=>service('scan',{members:[m,arrival],started:new Date(),catalog:[],approvedCapable});
+ const account=(await roster(false)).accounts.find(a=>a.id===arrival.id);
+ const job={kind:'welcome',config,id:arrival.id,revision:account.revision,change:{channel}};
+ assert.equal((await service('claim',job)).ok,false);
+ await roster(true);
+ for(const bad of [{change:{}},{change:{channel,add:['Guest']}},{kind:'sync'},{config:1},{revision:0}]){
+  assert.equal((await service('claim',{...job,...bad})).ok,false);
+ }
+ assert.equal((await service('claim',job)).ok,true);
+ assert.equal((await service('claim',job)).ok,false);
+ assert.equal((await popup('owner','check')).pending.length,0);
+ const form={...submit,...arrival,interaction:'130000000000000090',alliance:'WaE2'};
+ await db.exec('truncate realtime.signals');
+ assert.equal((await service('submit',form)).ok,true);
+ const pending=await popup('owner','check');
+ assert.deepEqual((await db.query('select topic from realtime.signals')).rows,[{topic:pending.topic}]);
+ assert.equal(pending.pending[0].id,arrival.id);
+ assert.equal((await popup('other','check')).pending.length,0);
+ assert.equal((await popup('owner','review',{id:arrival.id})).account.ign,form.ign);
+ await db.exec('drop function realtime.send(jsonb,text,text,boolean)');
+ assert.equal((await service('submit',{...form,interaction:'130000000000000091'})).ok,true);
+ const updated=await popup('owner','check');
+ assert.ok(updated.pending[0].revision>pending.pending[0].revision);
+ const paused=await hub('owner','settings',{revision:config,value:{...settings,welcome:false}});
+ assert.equal(paused.settings.welcome,false);
+ arrival.joined_at=new Date(Date.now()+2000).toISOString();
+ const rejoined=(await roster(true)).accounts.find(a=>a.id===arrival.id);
+ assert.equal(rejoined.newcomer,false);
+ assert.equal((await service('claim',{...job,revision:rejoined.revision,config:paused.revision})).ok,false);
+}finally{await db.exec('rollback')}
 const switches={welcome:true,sync:true,guest:true,nicknames:true};
 const cfg=await hub('owner','settings',{revision:1,value:switches});
 assert.deepEqual(cfg.settings,switches);
@@ -238,10 +299,10 @@ await scan([m]);
 assert.equal((await service('claim',sync)).ok,false);
 await db.exec('update nova_evidence_private.family_config set approved_only=false');
 const newMember={...m,id:'130000000000000009',joined_at:new Date(Date.now()+60000).toISOString()};
-const batch=await scan([m,newMember]);
+const batch=await service('scan',{members:[m,newMember],started:new Date(),catalog:[],writable:true});
 const first=batch.accounts.find(x=>x.id===newMember.id);
 assert.equal(first.newcomer,true);
-const job={kind:'welcome',config:2,id:first.id,revision:first.revision,change:{}};
+const job={kind:'welcome',config:2,id:first.id,revision:first.revision,change:{channel:'130000000000000099'}};
 assert.equal((await service('claim',job)).ok,true);
 assert.equal((await service('claim',job)).ok,false);
 assert.equal((await service('claim',{...job,id:m.id,revision:batch.accounts.find(x=>x.id===id).revision})).ok,false);
