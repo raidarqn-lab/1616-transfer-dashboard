@@ -6330,5 +6330,11 @@
   "Recent penalties": "최근 제재",
   "Conduct notes": "행동 기록",
   "Repeated withdrawal": "반복 철회",
-  "Starter layouts": "시작 레이아웃"
+  "Starter layouts": "시작 레이아웃",
+  "No observed shields expire in the next 10 minutes.": "관측된 보호막 중 10분 이내에 만료되는 보호막이 없습니다.",
+  "Scout estimates can change when a shield is renewed or removed.": "보호막이 갱신되거나 해제되면 Scout의 예상 시간이 달라질 수 있습니다.",
+  "Shield updates unavailable. Retrying…": "보호막 정보를 불러올 수 없습니다. 다시 시도 중…",
+  "Under 10 minutes": "10분 미만",
+  "Upcoming shield expiries": "곧 만료되는 보호막",
+  "Upcoming shield expiry": "보호막 만료 임박"
 }

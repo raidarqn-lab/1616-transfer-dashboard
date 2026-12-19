@@ -6321,5 +6321,11 @@
   "Recent penalties": "近期處分",
   "Conduct notes": "行為記錄",
   "Repeated withdrawal": "多次退出",
-  "Starter layouts": "初始版面配置"
+  "Starter layouts": "初始版面配置",
+  "No observed shields expire in the next 10 minutes.": "已觀察到的護盾中，沒有將在 10 分鐘內到期的護盾。",
+  "Scout estimates can change when a shield is renewed or removed.": "延長或移除護盾後，Scout 的預估時間可能會改變。",
+  "Shield updates unavailable. Retrying…": "暫時無法更新護盾資訊。正在重試…",
+  "Under 10 minutes": "不到 10 分鐘",
+  "Upcoming shield expiries": "即將到期的護盾",
+  "Upcoming shield expiry": "護盾即將到期"
 }

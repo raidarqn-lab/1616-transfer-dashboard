@@ -20509,5 +20509,23 @@
   ],
   "Starter layouts": [
     "hub-overview.mjs"
+  ],
+  "No observed shields expire in the next 10 minutes.": [
+    "hub-shields.mjs"
+  ],
+  "Scout estimates can change when a shield is renewed or removed.": [
+    "hub-shields.mjs"
+  ],
+  "Shield updates unavailable. Retrying…": [
+    "hub-shields.mjs"
+  ],
+  "Under 10 minutes": [
+    "hub-shields.mjs"
+  ],
+  "Upcoming shield expiries": [
+    "hub-shields.mjs"
+  ],
+  "Upcoming shield expiry": [
+    "hub-shields.mjs"
   ]
 }

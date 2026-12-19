@@ -6330,5 +6330,11 @@
   "Recent penalties": "Sanctions récentes",
   "Conduct notes": "Notes de conduite",
   "Repeated withdrawal": "Retrait répété",
-  "Starter layouts": "Dispositions de départ"
+  "Starter layouts": "Dispositions de départ",
+  "No observed shields expire in the next 10 minutes.": "Aucun bouclier observé n’expire dans les 10 prochaines minutes.",
+  "Scout estimates can change when a shield is renewed or removed.": "Les estimations de Scout peuvent changer si un bouclier est renouvelé ou retiré.",
+  "Shield updates unavailable. Retrying…": "Mises à jour des boucliers indisponibles. Nouvelle tentative…",
+  "Under 10 minutes": "Moins de 10 minutes",
+  "Upcoming shield expiries": "Boucliers bientôt expirés",
+  "Upcoming shield expiry": "Expiration prochaine du bouclier"
 }
