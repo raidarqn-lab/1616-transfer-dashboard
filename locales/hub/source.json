@@ -20528,6 +20528,12 @@
   "Upcoming shield expiry": [
     "hub-shields.mjs"
   ],
+  "Other servers": [
+    "hub-shields.mjs"
+  ],
+  "Name, UID, alliance or server": [
+    "hub-shields.mjs"
+  ],
   "Welcome prompt": [
     "discord-admin.mjs"
   ],
