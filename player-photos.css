@@ -1,0 +1,139 @@
+/* Shared between the player card and Frontier Desk. Keep the gallery out of
+   either profile's scrolling pane and inherit the active palette. */
+:is(.ph-inline,.ph-viewer){
+ --ph-ink:var(--portal-text,var(--profile-ink,#233c39));
+ --ph-sub:var(--portal-muted,#586762);
+ --ph-accent:var(--portal-accent,#13595b);
+ --ph-line:var(--portal-border,var(--profile-line,#dbd6c9));
+ --ph-paper:var(--portal-surface,var(--profile-paper,#fffcf4));
+ --ph-tint:var(--portal-selected,#e1eee7);
+ --ph-gold:var(--portal-warning,#936416);
+ --ph-wash:var(--portal-raised,#f1eee4);
+ color:var(--ph-ink);
+}
+:is(.ph-inline,.ph-viewer) *{box-sizing:border-box}
+:is(.ph-inline,.ph-viewer) svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[data-photo-view]{position:relative;cursor:zoom-in;isolation:isolate}
+[data-photo-view]:focus-visible{outline:3px solid var(--portal-sun,#e9b655);outline-offset:4px}
+[data-photo-view]::after{
+ content:'';position:absolute;inset-inline-end:8%;bottom:8%;width:10px;height:10px;
+ border:2px solid var(--portal-surface,#fffdf7);border-radius:3px;box-shadow:-3px -3px 0 -1px var(--portal-accent,#13595b),-4px -4px 0 0 var(--portal-surface,#fffdf7);
+ background:var(--portal-accent,#13595b);pointer-events:none
+}
+:is(#transfer-mock,#directory-profile) .ph-inline{
+ border-top:1px solid var(--ph-line);padding-block-start:9px;margin-block-start:10px;min-width:0
+}
+#transfer-mock .profile-popup [data-workspace-section] .ph-inline{
+ margin-top:18px;padding:14px 0;max-width:100%
+}
+:is(#transfer-mock,#directory-profile) .ph-inline button,
+body dialog.ph-viewer button{
+ appearance:none;display:inline-flex;gap:7px;align-items:center;justify-content:center;
+ color:var(--ph-accent)!important;background:transparent!important;border:1px solid transparent!important;
+ border-radius:10px;box-shadow:none!important;cursor:pointer;min-width:0;min-height:38px;
+ font:inherit;font-size:13px;font-weight:650;line-height:1.3;text-align:start;
+ margin:0;padding:0;white-space:normal;letter-spacing:normal;text-transform:none;transform:none!important
+}
+:is(#transfer-mock,#directory-profile) .ph-inline .ph-link{
+ width:100%;justify-content:flex-start;font-size:14px
+}
+:is(#transfer-mock,#directory-profile) .ph-link svg:last-child{margin-inline-start:auto;width:15px}
+[dir=rtl] .ph-link svg:last-child{transform:rotate(180deg)}
+.ph-count{background:var(--ph-tint);border-radius:12px;min-width:22px;padding:2px 6px;text-align:center;font-size:12px}
+.ph-preview,.ph-roll{display:flex;gap:8px;min-width:0;padding:5px 3px;align-items:start}
+:is(#transfer-mock,#directory-profile) .ph-inline .ph-thumb,body dialog.ph-viewer .ph-thumb{
+ flex-direction:column;flex:0 1 65px;font-size:11px;font-weight:550;text-align:center;line-height:1.35;
+ color:var(--ph-sub)!important;gap:5px;border:0!important
+}
+#transfer-mock .profile-popup .ph-inline .ph-thumb{flex-basis:86px}
+:is(#transfer-mock,#directory-profile) .ph-inline .ph-current,body dialog.ph-viewer .ph-current{color:var(--ph-accent)!important;font-weight:750}
+.ph-picture{
+ display:grid;place-items:center;align-content:center;gap:6px;aspect-ratio:1;overflow:hidden;
+ width:100%;background:var(--ph-wash);border-radius:10px;color:var(--ph-sub)
+}
+.ph-picture img{display:block;object-fit:cover;width:100%;height:100%;min-height:0;min-width:0}
+.ph-thumb .ph-picture{box-shadow:0 0 0 1px var(--ph-line)}
+.ph-thumb:is(:hover,[aria-pressed=true]) .ph-picture,.ph-preview .ph-current .ph-picture{
+ outline:2px solid var(--ph-accent);outline-offset:1px
+}
+.ph-thumb.ph-pinned .ph-picture{outline:2px solid var(--ph-gold);outline-offset:1px}
+.ph-date{overflow-wrap:anywhere}
+body dialog.ph-viewer{
+ box-sizing:border-box;position:fixed;inset:0;max-width:calc(100vw - 20px);width:530px;
+ max-height:94dvh;height:fit-content;padding:20px;margin:auto;overflow:auto;overscroll-behavior:contain;
+ border:1px solid var(--ph-line);border-radius:22px;background:var(--ph-paper);color:var(--ph-ink);
+ box-shadow:0 20px 60px color-mix(in srgb,var(--portal-shadow,#0b282c) 28%,transparent);
+ font:500 14px/1.4 "Source Sans 3",system-ui,sans-serif
+}
+body dialog.ph-viewer.ph-pair{width:770px}
+dialog.ph-viewer::backdrop{background:var(--portal-backdrop,#162825b8);backdrop-filter:blur(4px)}
+html:has(dialog.ph-viewer[open]){overflow:hidden}
+.ph-head,.ph-rail,.ph-status,.ph-stamp{display:flex;align-items:center;gap:10px}
+.ph-title{flex:1 1 auto;min-width:0}
+body dialog.ph-viewer h2{font:700 21px/1.18 "Source Sans 3",system-ui,sans-serif;margin:0;color:var(--ph-ink);letter-spacing:-.025em}
+.ph-title bdi{display:block;color:var(--ph-sub);overflow-wrap:anywhere;margin-block-start:3px}
+body dialog.ph-viewer :is(.ph-close,.ph-arrow,.ph-compare){flex:none;padding:9px;border-color:var(--ph-line)!important}
+body dialog.ph-viewer .ph-compare{padding-inline:12px;max-width:44%;text-align:center}
+body dialog.ph-viewer .ph-compare[aria-pressed=true]{
+ background:var(--portal-primary,#13595b)!important;color:var(--portal-on-primary,#fffdf7)!important;border-color:transparent!important
+}
+body dialog.ph-viewer :is(.ph-close,.ph-arrow,.ph-compare):enabled:hover{background:var(--ph-tint)!important;color:var(--ph-accent)!important}
+body dialog.ph-viewer button:disabled{cursor:default;opacity:.55}
+body dialog.ph-viewer .ph-pinned:disabled{opacity:1}
+:is(#transfer-mock,#directory-profile) .ph-inline button:focus-visible,body dialog.ph-viewer button:focus-visible{
+ outline:2px solid var(--ph-accent)!important;outline-offset:3px
+}
+.ph-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:16px 0 12px}
+.ph-pair .ph-stage{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ph-stage figure{margin:0;min-width:0}
+.ph-stage .ph-picture{aspect-ratio:1;max-height:42dvh;border-radius:15px;text-align:center;overflow-wrap:anywhere}
+.ph-stage img{object-fit:contain;max-height:42dvh}
+.ph-stage .ph-missing svg{height:30px;width:30px}
+.ph-stage figcaption{padding:12px 4px 0;overflow-wrap:anywhere}
+.ph-status{color:var(--ph-accent);gap:6px;flex-wrap:wrap;font-size:13px}
+.ph-pin{color:var(--ph-gold);border-inline-start:1px solid var(--ph-line);padding-inline-start:7px}
+.ph-id{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap;margin:3px 0}
+.ph-id bdi:first-child{font-weight:700;font-size:17px}
+.ph-id bdi+bdi,.ph-stamp,.ph-note{color:var(--ph-sub);font-size:12px}
+.ph-stamp{gap:0 6px;flex-wrap:wrap}
+.ph-rail{border-top:1px solid var(--ph-line);padding-top:10px;gap:8px;justify-content:space-between}
+.ph-roll{flex:1;overflow:auto;overscroll-behavior-x:contain;scrollbar-width:thin;justify-content:safe center}
+body dialog.ph-viewer .ph-roll .ph-thumb{flex:0 0 62px}
+body dialog.ph-viewer :is(.ph-note,.ph-hint){text-align:center;font-size:12px;line-height:1.4;margin:10px 0 0}
+body dialog.ph-viewer .ph-hint{color:var(--ph-accent);background:var(--ph-tint);padding:8px 12px;margin:0 0 12px;border-radius:9px}
+@media(max-width:540px){
+ body dialog.ph-viewer{padding:14px;border-radius:17px}
+ .ph-stage{gap:9px;margin-top:12px}
+ .ph-stage figcaption{padding-inline:1px}
+ .ph-head{gap:7px}
+ body dialog.ph-viewer h2{font-size:18px}
+ body dialog.ph-viewer .ph-compare{padding-inline:7px;font-size:12px;max-width:40%}
+ .ph-pair .ph-id bdi:first-child{font-size:15px}
+ .ph-rail{gap:5px}
+ body dialog.ph-viewer .ph-roll .ph-thumb{flex-basis:53px}
+}
+@media(max-width:370px){
+ .ph-head .ph-compare svg{display:none}
+ .ph-preview{gap:6px}
+}
+/* Both shells define a minimum field width and button padding. Keep the
+   thumbnail grid independent of those form rules, including translated text. */
+:is(#directory-profile,#transfer-mock) .ph-inline .ph-thumb,html body dialog.ph-viewer .ph-thumb{
+ padding:0!important;min-width:0!important;min-height:0!important;background:transparent!important;
+ font-size:11px!important;line-height:1.3!important;overflow:visible!important
+}
+:is(#directory-profile,#transfer-mock) .ph-inline .ph-date,html body dialog.ph-viewer .ph-date{
+ font:600 11px/1.3 system-ui,sans-serif!important;display:block;width:100%;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis;letter-spacing:normal!important
+}
+html body dialog.ph-viewer button.ph-compare{font-size:13px!important}
+html body dialog.ph-viewer .ph-compare[aria-pressed=true]{
+ background-color:var(--portal-primary,#13595b)!important;color:var(--portal-on-primary,#fffdf7)!important
+}
+html body dialog.ph-viewer .ph-compare[aria-pressed=true]:hover{color:var(--ph-accent)!important;background-color:var(--ph-tint)!important}
+.ph-inline .ph-link:hover span:first-of-type{text-decoration:underline;text-underline-offset:3px}
+.ph-roll .ph-thumb{position:relative}
+@media(max-width:480px){
+ html body dialog.ph-viewer button.ph-compare{font-size:12px!important;padding:8px!important}
+ .ph-pair .ph-id{display:grid;gap:0;font-size:12px}
+}

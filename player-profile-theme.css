@@ -181,3 +181,11 @@
 
 /* Keep the dashboard toolbar behind an open player dialog. */
 body:has(.profile-popup.captain-profile:not([hidden])) .live-save-bar{z-index:90;}
+
+/* Keep translated profile controls clear of the history pane on small screens. */
+@media(max-width:600px){
+ #transfer-mock .captain-profile .captain-profile-footer .profile-record-meta{flex:1 1 150px}
+ #transfer-mock .captain-profile .captain-profile-actions{max-width:100%;flex-wrap:wrap}
+ #transfer-mock .captain-profile .lead-brief button{flex-shrink:0;max-width:48%;white-space:normal;padding-inline:8px}
+ #transfer-mock .captain-profile .lead-brief h3 span{min-width:0;overflow-wrap:anywhere}
+}
