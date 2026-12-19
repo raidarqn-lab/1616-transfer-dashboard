@@ -6238,5 +6238,16 @@
   "Top level": "頂層",
   "Choose the language this player prefers for messages. Your own Hub language stays the same.": "選擇這位玩家接收訊息時偏好的語言。你的介面語言不會改變。",
   "Saving this field also updates the player’s current Passport.": "儲存此欄位也會更新玩家目前的護照。",
-  "Only leaders with permission to edit this player’s Passport can change this field.": "只有有權編輯該玩家護照的管理人員才能變更此欄位。"
+  "Only leaders with permission to edit this player’s Passport can change this field.": "只有有權編輯該玩家護照的管理人員才能變更此欄位。",
+  "Last seen at": "最後出現位置",
+  "No unique player UID": "沒有唯一的玩家 UID",
+  "View location history": "查看位置歷程",
+  "Show older sightings": "顯示更早的紀錄",
+  "Last seen": "最後出現",
+  "Reopen this profile to check location access.": "請重新開啟此檔案以檢查位置存取權限。",
+  "Could not refresh locations. Try again.": "無法重新整理位置。請重試。",
+  "Not seen": "尚未發現",
+  "Hide location history": "隱藏位置歷程",
+  "In-game locations": "遊戲內位置",
+  "Newest first": "最新優先"
 }
