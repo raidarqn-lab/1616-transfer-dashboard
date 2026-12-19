@@ -213,7 +213,7 @@ export function recordMetrics(profile){
  const row=el('div',null,'record-metrics');
  for(const [key,label,value] of [
   ['power','Total Hero Power',profile.power==null||profile.power===''?null:Number(profile.power)*1e6],
-  ['gamePower','Game Power',profile.gamePower],['kills','Kills',profile.kills],['hqLevel','Headquarters',profile.hqLevel]
+  ['gamePower','Total Individual Power',profile.gamePower],['kills','Kills',profile.kills],['hqLevel','Headquarters',profile.hqLevel]
  ]){
   const card=el('div',null,'record-metric'),caption=el('span',label);
   card.dataset.metric=key;
@@ -268,6 +268,7 @@ const synonyms={
  vs:'vs scores duel radar training health protection target points',donations:'weekly donate minimum',
  pvp:'pvp canyon desert storm attendance enrollment no show member reply training',trains:'train conductor rotation history',
  ranking:'avr rank loyalty',penalties:'flag yield discipline warnings deductions strikes shield violations',hr:'notes hr flag yield reminders follow up overdue',
+ kills:'kills history cumulative change growth', 'total-power':'total individual power troops game power change history',
  tags:'membership plans transfer hard save leaving departure labels folders notes',reports:'participation export download',stars:'awards'
 };
 const destinations=[

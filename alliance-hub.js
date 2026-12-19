@@ -151,7 +151,7 @@ deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.s
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
 }));
-for(const mode of ['squads','kills'])deferSection(mode,'./player-growth.mjs?v=1',module=>module.setupPlayerGrowth({call:hubCall,mode,root:document.querySelector('[data-section="'+mode+'"]'),openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records',mode)&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}}));
+for(const mode of ['squads','kills','total-power'])deferSection(mode,'./player-growth.mjs?v=intel-1',module=>module.setupPlayerGrowth({call:hubCall,mode,root:document.querySelector('[data-section="'+mode+'"]'),openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records',mode)&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member,mode}}));}}));
 let directoryView,profileRequest=0;
 deferSection('directory','./all-players.mjs?v=speed-1',module=>{
  directoryView=module.createAllPlayers({user,call:hubCall,canTag:access.accountsManage||access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP')),openProfile:async (member,tags=false)=>{
@@ -369,7 +369,7 @@ async function show(view,options={}){
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
  if(view==='meteorite')window.dispatchEvent(new CustomEvent('nova-meteorite-open',{detail:{tab:options.tab}}));
- if(['squads','kills'].includes(view))window.dispatchEvent(new Event('nova-'+view+'-open'));
+ if(['squads','kills','total-power'].includes(view))window.dispatchEvent(new Event('nova-'+view+'-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains'){
   const detail={tab:options.tab,guide:options.guide,switchTab:!changed&&options.fromSidebar&&!!options.tab};

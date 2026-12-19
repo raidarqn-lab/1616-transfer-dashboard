@@ -673,6 +673,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   ...(sapphire?[['penalties','Penalties']]:[]),
   ...(playerTools.tags?[['tags','Player tags']]:[]),
   ['vs','Alliance Duel'],['donations','Alliance Donations'],
+  ['kills','Kill history'],...(sapphire?[['total-power','Total Individual Power']]:[]),
   ...(sapphire?[['ranking','Ranking']]:[]),['reports','Reports'],
   ['pvp','Canyon/Desert Storm'],['trains','Trains'],['meteorite','Meteorite'],
   ['season','Season Events'],['contributions','Season Contributions'],
@@ -757,6 +758,21 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   }
   return;
  }
+ if(key==='kills'||key==='total-power'){
+  const panel=el('section');panel.className='intel-profile';body.append(panel);
+  const load=async(force=false)=>{
+   if(force)passportRequest=null;
+   panel.replaceChildren(el('p','Loading history…'));
+   try{
+    const [module,record]=await Promise.all([import('./player-intel-history.mjs?v=1'),readPassport()]);
+    if(panel.isConnected)module.renderIntelHistory(panel,record,key,()=>load(true));
+   }catch{
+    const retry=el('button','Try again');retry.type='button';retry.onclick=()=>load(true);
+    panel.replaceChildren(el('p','Could not load this history.'),retry);
+   }
+  };
+  load();return;
+ }
  if(key==='squads'){const panel=el('div');body.append(panel);loadPlayerSquads(panel,profile.key,{read:readPassport,updated:record=>{passportRequest=record?Promise.resolve(record):null;if(record?.current){const stats=profileStatsFromPassport(record.current);
   if(record.current.preferredLanguage)stats.preferredLanguage=record.current.preferredLanguage;
   if(record.current.profession)stats.professionType=record.current.profession;
@@ -821,6 +837,22 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  const pencils=profilePencils(body,profile,full,(updated,field)=>showDirectoryProfile(updated,'all',matchContext,false,field));
  buildOverview(body,profile,full,draw,preferences,playerTools.tags&&loadTagSummary);
  addLocationHistory(body,profile,full,call);
+ // Keep editable directory values separate from the timestamped Scout readings.
+ for(const [field,section] of [['kills','kills'],['gamePower','total-power']]){
+  if(!choices.some(([id])=>id===section))continue;
+  const card=body.querySelector('.record-metric[data-metric="'+field+'"]');
+  if(!card)continue;
+  const link=el('button','View history');link.className='intel-link';link.type='button';
+  link.append(recordIcon('arrow'));link.onclick=()=>draw(section);card.append(link);
+  if(sapphire)readPassport().then(({scoutStats})=>{
+   if(!link.isConnected)return;
+   const latest=field==='kills'?scoutStats?.kills?.at(-1):scoutStats?.totalPower;
+   const at=Date.parse(latest?.observedAt);
+   if(!Number.isSafeInteger(latest?.value)||!Number.isFinite(at)||at>Date.now())return;
+   link.replaceChildren('Scout · '+latest.value.toLocaleString(),recordIcon('arrow'));
+   link.title=new Date(at).toLocaleString();
+  }).catch(()=>{});
+ }
  async function loadTagSummary(detail){
   try{
    tagSummary??=call({action:'profile',profileOperation:'player-tags',tagAction:'summary',playerKey:profile.key}).catch(error=>{tagSummary=null;throw error;});
@@ -848,7 +880,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  }
  return;}
  };
- const groups={all:'Player',log:'Leadership',vs:'Performance',pvp:'Events'};for(const [key,label] of choices){const bar=logKeys.has(key)?logTabs:tabs;if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='pvp'?'desert_storm':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
+ const groups={all:'Player',log:'Leadership',vs:'Performance',pvp:'Events'};for(const [key,label] of choices){const bar=logKeys.has(key)?logTabs:tabs;if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='pvp'?'desert_storm':key==='total-power'?'gamePower':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
  if(key==='penalties'||key==='ranking')penalties.gate(button);
  if(key==='pvp'){
   const prepare=()=>{if(body.dataset.section!=='pvp')storm.warm();};
@@ -1402,7 +1434,7 @@ window.addEventListener('nova-rankings-player-open',event=>{if(user&&event.detai
 window.addEventListener('nova-penalties-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile({...event.detail.member},'penalties');});
 window.addEventListener('nova-stars-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,'stars');});
 window.addEventListener('nova-meteorite-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,'meteorite');});
-window.addEventListener('nova-coupon-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,'squads');});
+window.addEventListener('nova-coupon-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,['kills','total-power'].includes(event.detail.mode)?event.detail.mode:'squads');});
 
 
 document.documentElement.dataset.hubRecordsReady='true';
