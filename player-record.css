@@ -448,6 +448,14 @@ body.hub-page #directory-profile.player-profile-dialog {
  & [data-metric=gamePower]{--tone:var(--portal-desk-violet);--ink-color:var(--portal-purple)}
  & [data-metric=kills]{--tone:var(--portal-desk-red);--ink-color:var(--portal-danger)}
  & [data-metric=hqLevel]{--tone:var(--portal-desk-gold);--ink-color:var(--portal-warning)}
+ & [data-metric=giftLevel]{--tone:var(--portal-desk-green);--ink-color:var(--portal-success)}
+ & [data-metric=likes]{--tone:var(--portal-comet);--ink-color:var(--portal-accent)}
+ & .record-metric>.record-observed{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;position:relative;
+  color:var(--player-muted);font-size:12px;line-height:1.45;margin-top:8px;font-variant-numeric:tabular-nums
+ }
+ & .record-observed bdi{color:var(--ink-color);font-weight:700}
+ & .record-observed time{unicode-bidi:isolate}
  & .record-metric>span{position:relative;display:flex;align-items:center;gap:9px;font-size:13px;color:var(--player-muted);font-weight:600}
  & .record-metric span svg{width:29px;height:29px;flex:none;padding:5px;color:var(--ink-color);stroke-width:1.9;border-radius:9px;background:color-mix(in srgb,var(--tone) 16%,var(--player-panel))}
  & .record-metric>svg{position:absolute;width:95px;height:95px;inset-inline-end:-20px;bottom:-21px;transform:rotate(-12deg);color:var(--tone);opacity:.16;stroke-width:1.2}
@@ -577,6 +585,9 @@ body.hub-page #directory-profile.player-profile-dialog {
   & :is(.po-shortcut,.overview-edit,.record-metric,.pp-link):hover{transform:translateY(-2px);box-shadow:0 4px 12px color-mix(in srgb,var(--portal-shadow) 10%,transparent)}
  }
 }
+@container profile (width > 795px){
+ body.hub-page #directory-profile.player-profile-dialog .record-metrics.has-scout{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @container profile (max-width:795px){
  body.hub-page #directory-profile.player-profile-dialog{
   & .po-board{grid-template-columns:1fr}
@@ -594,6 +605,10 @@ body.hub-page #directory-profile.player-profile-dialog {
   & .record-metric span svg{width:24px;height:24px}
   & .record-metric>strong{font-size:clamp(17px,5.6cqi,22px);margin-top:auto;padding-top:6px}
   & .record-metric>svg{width:68px;height:68px}
+  & .has-scout .record-metric>svg{opacity:.1}
+  & .has-scout .record-metric>strong{margin-top:0}
+  & .has-scout .record-metric:nth-child(-n+2)>span{min-height:2.8em}
+  & .has-scout .record-metric>.record-observed{font-size:11px}
   & .record-section-heading{gap:6px;margin-bottom:12px}
   & .record-section-heading h2{font-size:20px}
   & .overview-edit{padding:8px 11px}

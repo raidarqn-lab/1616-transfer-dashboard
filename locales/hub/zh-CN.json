@@ -6383,5 +6383,7 @@
   "Could not load standings.": "无法加载排行榜。",
   "No member lists captured yet.": "尚未采集成员列表。",
   "Waiting for a complete Top 100 ranking.": "等待完整的前100名排行榜。",
-  "Highest HQ": "最高总部等级"
+  "Highest HQ": "最高总部等级",
+  "Gift level": "礼物等级",
+  "Likes": "点赞数"
 }

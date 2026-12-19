@@ -13,7 +13,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const series=values=>values.map((value,i)=>({value,observedAt:new Date(now-(values.length-1-i)*86400000).toISOString(),rank:i+1}));
    const powerHistory=series([242611040,244532421,245993276,242075300,243091230,245560026,248080230,249512546,251659002,252831600,231800050,233123847,237864090,241573920]);
    const kills=series([4021343,4029081,4032796,4057110,4092374,4105127,4126789,4134763,4179023,4192983,4238931,4279124,4281332,4291103]);
-   let stats={kills,powerHistory,totalPower:powerHistory.at(-1)};
+   let stats={kills,powerHistory,totalPower:powerHistory.at(-1),
+    giftLevel:series([12])[0],likes:{value:16892,observedAt:kills[3].observedAt}};
    await page.clock.setFixedTime(new Date(now));
    page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
@@ -54,12 +55,32 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     assert.match(await dialog.locator('.ih-stats').innerText(),/241,573,920/);
     assert.match(await dialog.locator('.ih-stats').innerText(),/-21,031,550/);
     await capture('power');
+    const overview=async()=>{
+     await dialog.locator('#record-tab-all').click();
+     await dialog.locator('[data-metric=likes]:not([aria-busy])').waitFor();
+     assert.equal(await dialog.locator('.record-metric').count(),6);
+     assert.equal(await dialog.locator('[data-metric=giftLevel] strong').innerText(),'12');
+     assert.equal(await dialog.locator('[data-metric=likes] strong').innerText(),'16,892');
+     assert.equal(await dialog.locator('[data-metric=likes] time').getAttribute('datetime'),kills[3].observedAt);
+     assert.equal(await dialog.locator('.record-observed').count(),2);
+     assert.equal(await dialog.locator('[data-metric=giftLevel] button,[data-metric=likes] button').count(),0);
+     // Decorative watermark icons intentionally extend past the card. The text must fit.
+     const overflow=await dialog.locator('.record-metrics,.record-metric>strong,.record-observed,.record-metric>span').evaluateAll(ns=>
+      ns.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>[n.className,n.textContent,n.clientWidth,n.scrollWidth]));
+     assert.deepEqual(overflow,[]);
+    };
+    await overview();await capture('overview');
+    const search=dialog.locator('.record-search input');
+    await search.fill('Gift level');await search.press('Enter');
+    await dialog.locator('[data-metric=giftLevel]:focus').waitFor();
+    await dialog.locator('#record-tab-total-power').click();await graph.waitFor();
     await graph.press('Home');
     assert.match(await dialog.locator('.ih-readout').innerText(),/242,611,040/);
     await dialog.locator('.intel-profile .po-toggle button').first().click();
     assert.equal(await graph.getAttribute('aria-valuemax'),'8');
     await dialog.locator('.record-theme:visible').click();
     await capture('power-alt');
+    await overview();await capture('overview-alt');
     await dialog.locator('#record-tab-kills').click();
     await graph.waitFor();
     assert.match(await dialog.locator('.ih-stats').innerText(),/4,291,103/);
@@ -70,10 +91,19 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     const refresh=dialog.locator('.intel-profile .po-link');
     await refresh.click();
     await dialog.locator('.ih-note').filter({hasText:/Counter decreased/}).first().waitFor();
-    stats={kills:series([0])};await refresh.click();
+    stats={kills:series([0]),likes:series([0])[0]};await refresh.click();
     await dialog.getByText(/First reading saved/).first().waitFor();
+    await dialog.locator('#record-tab-all').click();
+    await dialog.locator('[data-metric=likes]:not([aria-busy])').waitFor();
+    assert.equal(await dialog.locator('[data-metric=likes] strong').innerText(),'0');
+    assert.equal(await dialog.locator('[data-metric=giftLevel] small').innerText(),'No readings yet');
+    await capture('partial');await dialog.locator('#record-tab-kills').click();
     stats=null;await refresh.click();
     await dialog.locator('.ih-empty').waitFor();
+    await dialog.locator('#record-tab-all').click();
+    await dialog.locator('[data-metric=likes]:not([aria-busy])').waitFor();
+    assert.equal(await dialog.locator('[data-metric=likes] strong').innerText(),'—');
+    assert.equal(await dialog.locator('[data-metric=giftLevel] strong').innerText(),'—');
     assert.deepEqual(errors,[]);console.log('History graph, roster, keyboard, themes, dates, reset and empty state passed at',width);
    }catch(e){
     console.error(errors,(await page.locator('body').innerText()).slice(-650));

@@ -20708,5 +20708,11 @@
   ],
   "Highest HQ": [
     "server-standings.mjs"
+  ],
+  "Gift level": [
+    "player-record-ui.mjs"
+  ],
+  "Likes": [
+    "player-record-ui.mjs"
   ]
 }
