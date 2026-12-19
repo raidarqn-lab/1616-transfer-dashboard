@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Nova Scout · Alliance Hub</title>
+<script>
+const incoming = location.hash, invalidPage = !!location.search || window.self !== window.top;
+history.replaceState(null,'',location.pathname);
+</script>
+<style>
+@font-face{font-family:Source;src:url(./assets/sign-in/SourceSans3-Regular.woff2)}
+@font-face{font-family:Source;src:url(./assets/sign-in/SourceSans3-Semibold.woff2);font-weight:600 900}
+:root{--ink:#332f27;--detail:#526052;--bg:#f8f4ea;--paper:#fffdf7;--line:#deded2;--accent:#07565b;--tint:#e3efeb;--on:#fffdf7}
+@media(prefers-color-scheme:dark){:root{--ink:#eaf2ff;--detail:#b8c9eb;--bg:#050a18;--paper:#0e1f4a;--line:#354c76;--accent:#53daf0;--tint:#17375d;--on:#03222b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Source,system-ui,sans-serif}
+main{width:min(93%,550px);margin:9vh auto;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 44px #05132e0c;background:var(--paper)}
+header{display:flex;align-items:center;gap:16px;padding:36px 6%;background:linear-gradient(90deg,#082b37 12%,#082b37cb 47%,transparent),url(./event-art/reply-horizon.svg) right bottom/auto 100% no-repeat,#146b6e;color:#fffdf7}
+header img{width:66px;height:66px;border:2px solid #ffcf81;border-radius:19px}
+h1,h2{margin:0;letter-spacing:-.035em;font:800 26px/1.2 system-ui,sans-serif;overflow-wrap:anywhere}
+header span{color:#ffcf81;font-weight:600;font-size:16px}
+section{padding:6%}small{font:700 12px system-ui,sans-serif;letter-spacing:.11em;color:var(--detail);text-transform:uppercase}
+h2{margin-top:7px}p{color:var(--detail);margin:15px 0}
+#facts{background:var(--tint);border-radius:12px;padding:18px;margin-top:20px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+strong{display:block;font:800 28px/1.4 system-ui,sans-serif;letter-spacing:-.025em;color:var(--accent)}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-top:20px}
+button,a{font:650 17px Source,system-ui,sans-serif;cursor:pointer;color:var(--accent);text-underline-offset:3px}
+button,.action{padding:12px 18px;border:0;border-radius:10px;background:var(--accent);color:var(--on);text-decoration:none}
+button:disabled{opacity:.64;cursor:wait}
+</style>
+</head>
+<body>
+<main>
+<header><img src="./assets/sign-in/nova.webp" alt=""><div><h1>Nova Scout</h1><span>Alliance Hub · Leadership</span></div></header>
+<section>
+<small>Member Log</small>
+<h2 id="player">Review a sighting</h2>
+<div id="facts" hidden><small id="zone"></small><strong id="position"></strong><div id="time"></div><div id="uid"></div></div>
+<p id="status" role="status">In Nova Scout, select a player and choose Map to UID to review their last known location here.</p>
+<nav>
+<button type="button" id="save" hidden>Save to Member Log</button>
+<a class="action" id="signin" href="./sign-in.html" hidden>Sign in</a>
+<a class="action" id="note" hidden>Open saved note</a>
+<a href="./alliance-hub.html">Alliance Hub</a>
+</nav>
+</section>
+</main>
+<script type="module">
+class ReviewError extends Error {}
+function readSighting(hash,now=Date.now()/1000){
+ const match=/^#uid=(\d{1,32})&server=([1-9]\d{0,5})&x=(0|[1-9]\d{0,2})&y=(0|[1-9]\d{0,2})&at=([1-9]\d{9})$/.exec(hash);
+ if(!match || !/[1-9]/.test(match[1])) throw new ReviewError('This link is incomplete. Choose a sighting in Nova Scout.');
+ const [,uid,server,x,y,at]=match;
+ if(+at>now+60 || +at<now-7*86400) throw new ReviewError('Choose a sighting from the past seven days.');
+ return {uid,server:+server,x:+x,y:+y,at:+at};
+}
+function assertLeader(access){
+ if(!access || access.allowed===false || access.error ||
+    !(access.role==='master' || (['alliance_admin','r4'].includes(access.role) &&
+      Array.isArray(access.alliances) && access.alliances.includes('NvSP')))){
+  throw new ReviewError('Sign in with an authorized Nova Sapphire leadership account, then reopen this sighting from Scout.');
+ }
+}
+function noteFor(s){
+ const observed=new Date(s.at*1000).toISOString();
+ return {title:'Nova Scout · Last seen · S'+s.server,
+    details:'UID '+s.uid+' · S'+s.server+' · X '+s.x+' Y '+s.y+'\nObserved '+observed,
+    category:'General',eventDate:new Date(s.at*1000-7200000).toISOString().slice(0,10),
+    followUp:'',status:'Resolved'};
+}
+async function review(call,access,s){
+ assertLeader(access);
+ const result=await call({action:'player-search',query:s.uid});
+ const players=Array.isArray(result)?result:result?.players;
+ if(result?.error || !Array.isArray(players)) throw new ReviewError('Player lookup failed. Reopen this sighting to try again.');
+ const hits=players.filter(p=>(p?.sourceUid??p?.uid)===s.uid);
+ if(!hits.length)throw new ReviewError('No accessible Hub profile has this exact UID. The sighting stays in Scout.');
+ if(hits.length!==1 || typeof hits[0].key!=='string' || !hits[0].key.trim())
+  throw new ReviewError('The Hub needs one unique profile for this UID. Nothing was saved.');
+ const player=hits[0];
+ const full=await call({action:'profile',playerKey:player.key,includeActivity:true});
+ if(full?.error || full?.key!==player.key || !Array.isArray(full.hr) ||
+    [full.sourceUid,full.details?.sourceUid].some(id=>id!=null && id!==s.uid))
+   throw new ReviewError('The Hub could not verify this player’s Member Log. Nothing was saved.');
+ const note=noteFor(s);
+ for(const prior of full.hr){
+  if(prior?.title!==note.title || typeof prior.details!=='string' || !prior.details.startsWith('UID '+s.uid+' · S'+s.server+' · '))continue;
+  if(Date.parse(prior.details.split('\nObserved ')[1])>=s.at*1000)
+   throw new ReviewError('This Member Log already has a sighting at the same time or later on that server.');
+ }
+ return {key:player.key,name:player.name||s.uid,author:full.viewerName||'Leadership',note};
+}
+async function saveReviewed(call,hash,previous){
+ const s=readSighting(hash);
+ const fresh=await review(call,await call({action:'hub-access'}),s);
+ if(fresh.key!==previous.key || fresh.name!==previous.name || fresh.author!==previous.author)
+  throw new ReviewError('The profile or account changed. Review it again in Scout.');
+ const saved=await call({action:'profile',playerKey:fresh.key,hrOperation:'create',authorName:fresh.author,...fresh.note});
+ const entry=Array.isArray(saved?.hr) && saved.hr.find(n=>n?.title===fresh.note.title && n.details===fresh.note.details);
+ if(saved?.error || !entry?.id)throw new Error('unconfirmed');
+ return entry.id;
+}
+const el=id=>document.getElementById(id);
+const say=text=>{el('status').textContent=text};
+async function openSighting(){
+ if(invalidPage || !incoming)return;
+ let signedIn=false;
+ try{
+  const s=readSighting(incoming);
+  say('Checking leadership access…');
+  const {initialAccess,hubCall}=await import('./hub-entry.mjs?v=remember-1');
+  const access=await initialAccess;
+  assertLeader(access);
+  signedIn=true;
+  say('Looking up the exact player UID…');
+  const match=await review(hubCall,access,s);
+  el('player').textContent=match.name;
+  el('zone').textContent='Last seen · Server '+s.server;
+  el('position').textContent='X '+s.x+'   Y '+s.y;
+  el('time').textContent=new Date(s.at*1000).toLocaleString()+' (local)';
+  el('uid').textContent='UID '+s.uid;
+  el('facts').hidden=false;
+  say('Check this against Scout. Saving adds one closed note to this player’s leadership Member Log as '+match.author+'.');
+  const button=el('save');
+  button.hidden=false;
+  button.onclick=async event=>{
+   if(button.disabled || !event.isTrusted || window.self!==window.top)return;
+   button.disabled=true;
+   say('Checking the profile and saving…');
+   try{
+    const id=await saveReviewed(hubCall,incoming,match);
+    el('note').href='./alliance-hub.html?note='+encodeURIComponent(id)+'#records';
+    el('note').hidden=false;
+    say('Sighting saved to the Member Log.');
+   }catch(e){
+    say(e instanceof ReviewError?e.message:'Save could not be confirmed. Check the Member Log before trying again.');
+   }finally{button.hidden=true}
+  };
+ }catch(e){
+  if(!signedIn && !(e instanceof ReviewError && !e.message.startsWith('Sign in')))el('signin').hidden=false;
+  say(e instanceof ReviewError?e.message:signedIn?'Could not open that profile. Check your connection and reopen the sighting.':'Sign in to the Portal, then choose Map to UID again in Scout.');
+ }
+}
+window.addEventListener('pagehide',()=>{el('save').disabled=true;el('facts').hidden=true;el('player').textContent='Review a sighting';say('Reopen the sighting from Scout.');});
+void openSighting();
+</script>
+</body>
+</html>
