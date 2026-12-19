@@ -70,6 +70,7 @@ function illustration(id){
 export function createOverview(root,context){
  const {access,uid,openDiscord,navigate}=context;
  let catalog=catalogue(access,context.canReview?.());
+ const shieldFilters={search:''};
  const key='nova-hub-overview-v1:'+uid;
  let current,layout,dialog,refreshTimer,warning,updateChoices,stopShields;
  window.addEventListener('nova-navigation-updated',()=>{
@@ -199,7 +200,7 @@ export function createOverview(root,context){
     watch.dataset.widget=id;watch.dataset.size=size;
     watch.setAttribute('aria-label',widgetNames[id]);
     grid.append(watch);
-    stopShields=watchShields(watch,context.call,{openRecord:context.openRecord});
+    stopShields=watchShields(watch,context.call,{openRecord:context.openRecord,filters:shieldFilters});
     continue;
    }
    const content=box('ov-body',message('Loading…')),foot=box('ov-links');

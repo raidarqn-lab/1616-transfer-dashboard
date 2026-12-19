@@ -1,3 +1,4 @@
+import {allianceTag} from './alliance-names.mjs?v=1';
 // No local cache or bearer tokens. Both surfaces use the same authorized Hub read.
 const title='Upcoming shield expiries',profileTitle='Upcoming shield expiry';
 const note='Scout estimates can change when a shield is renewed or removed.';
@@ -18,13 +19,19 @@ function valid(r){
   Number.isInteger(r.server)&&r.server>0&&r.server<1e6&&typeof r.name==='string'&&
   Number.isSafeInteger(r.seen)&&r.seen>0&&Number.isSafeInteger(r.until)&&r.until<4102444800&&r.until*1e6>r.seen;
 }
+const groupIndex=row=>row.nvsp?0:row.server===1616?1:2;
+function alliance(row){
+ if(row.nvsp)return 'NvSP';
+ const tag=typeof row.alliance==='string'?allianceTag(row.alliance.trim()):'';
+ return !tag||/^unknown$/i.test(tag)?'Unknown':tag;
+}
 export function visibleShields(rows,now,profile){
  if(!Number.isFinite(now))return [];
  return rows.filter(r=>{
   if(!valid(r))return false;
   const ms=r.until*1000-now;
   return ms>0&&(profile?r.nvsp&&r.key===profile.key&&r.uid===profile.uid&&ms<=1800000:ms<600000);
- }).sort((a,b)=>a.server-b.server||a.until-b.until||a.uid.localeCompare(b.uid));
+ }).sort((a,b)=>groupIndex(a)-groupIndex(b)||a.until-b.until||a.server-b.server||a.uid.localeCompare(b.uid));
 }
 export function remaining(until,now){
  const s=Math.max(0,Math.ceil((until*1000-now)/1000));
@@ -37,54 +44,106 @@ function read(call){
  return pending;
 }
 function clock(r){
- const time=data('time','sh-clock');time.dir='ltr';
+ const time=data('time','sh-clock');time.dataset.until=r.until;time.dir='ltr';
  time.dateTime=new Date(r.until*1000).toISOString();
  time.title=new Date(r.until*1000).toLocaleString()+' · S'+r.server;
  return time;
 }
-function show(panel,rows,profile,openRecord,failed){
- const times=[];
- panel.hidden=!!profile&&!rows.length;
- panel.replaceChildren();
- if(panel.hidden)return times;
- const header=element('div','sh-header');
- header.append(element(profile?'strong':'h2','',tr(profile?profileTitle:title)));
- panel.append(header);
- if(!rows.length){
-  header.append(element('small','',tr(failed?error:empty)));
-  return times;
- }
- if(profile){
-  const row=rows[0],timer=clock(row);
-  header.append(data('bdi','sh-server','S'+row.server),timer);
-  times.push(timer);
- }else{
-  header.append(element('small','',tr('Under 10 minutes')));
-  const groups=element('div','sh-groups');panel.append(groups);
-  let server,list;
-  for(const row of rows){
-   if(row.server!==server){
-    server=row.server;
-    const section=element('section','sh-group');list=element('ul','');
-    section.append(data('h3','sh-server','S'+server),list);groups.append(section);
-   }
-   const item=element('li',''),timer=clock(row),name=data('bdi','',row.name);
-   if(row.key){
-    const button=element('button','sh-link');
-    button.type='button';button.append(name);button.title='UID '+row.uid;
-    button.onclick=()=>openRecord({key:row.key,name:row.name});
-    item.append(button);
-   }else item.append(name);
-   item.append(timer);list.append(item);times.push(timer);
-  }
- }
- panel.append(element('small','sh-note',tr(note)));
- return times;
+function playerItem(row,openRecord,timers){
+ const item=element('li',''),timer=clock(row),name=data('bdi','',row.name);
+ const player=element('div','sh-player');
+ if(row.key){
+  const button=element('button','sh-link');
+  button.type='button';button.append(name);button.title='UID '+row.uid;
+  button.onclick=()=>openRecord({key:row.key,name:row.name});
+  player.append(button);
+ }else player.append(name);
+ const tag=alliance(row);
+ if(!row.nvsp)player.append(data('small','sh-tag',tag==='Unknown'?tr(tag):tag));
+ if(row.server!==1616)player.append(data('small','sh-server','S'+row.server));
+ item.append(player,timer);timers.push(timer);
+ return item;
 }
-export function watchShields(panel,call,{profile,openRecord}={}){
+
+// Keep the actual controls mounted during countdown ticks, typing and polling.
+function overview(panel,openRecord,filters,redraw){
+ const header=element('div','sh-header'),hint=element('small','');
+ const search=element('input','sh-search');
+ search.type='search';search.autocomplete='off';search.value=filters.search;
+ search.placeholder=tr('Name, UID, alliance or server');
+ search.setAttribute('aria-label',search.placeholder);
+ search.oninput=()=>{filters.search=search.value;redraw();};
+ header.append(element('h2','',tr(title)),hint,search);
+ const groups=element('div','sh-groups'),footer=element('small','sh-note',tr(note));
+ panel.replaceChildren(header,groups,footer);
+ const sections=['NvSP','S1616',tr('Other servers')].map((label,i)=>{
+  const section=element('section','sh-group'),top=element('div','sh-top');
+  const count=data('span','sh-count'),list=element('ul',''),message=element('small','sh-empty');
+  top.append(data('h3','',label),count);
+  const select=i?element('select','sh-alliance'):null;
+  if(select){
+   select.setAttribute('aria-label',tr('Alliance')+' · '+label);
+   select.onchange=()=>{filters[i]=select.selectedOptions[0].dataset.tag||'';redraw();};
+   top.append(select);
+  }
+  section.append(top,list,message);groups.append(section);
+  return {select,count,list,message};
+ });
+ return (rows,failed)=>{
+  const timers=[],terms=filters.search.trim().toLowerCase().split(/\s+/);
+  hint.textContent=tr(failed?error:rows.length?'Under 10 minutes':empty);
+  groups.hidden=footer.hidden=!rows.length;
+  search.hidden=!rows.length&&!filters.search&&document.activeElement!==search;
+  if(!rows.length){
+   for(const {list} of sections)list.replaceChildren();
+   return timers;
+  }
+  for(const [i,{select,count,list,message}] of sections.entries()){
+   const all=rows.filter(r=>groupIndex(r)===i),selected=filters[i]||'';
+   if(select){
+    const tags=new Map();
+    for(const r of all){const tag=alliance(r);tags.set(tag.toLowerCase(),tag);}
+    if(selected&&!tags.has(selected.toLowerCase()))tags.set(selected.toLowerCase(),selected);
+    const choices=[...tags.values()].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+    if(select.dataset.choices!==JSON.stringify(choices)){
+     select.dataset.choices=JSON.stringify(choices);
+     select.replaceChildren(...['',...choices].map(tag=>{
+      const opt=data('option','',tag==='Unknown'?tr(tag):tag||tr('All alliances'));
+      opt.dataset.tag=tag;opt.value=tag.toLowerCase();return opt;
+     }));
+    }
+    select.value=selected.toLowerCase();
+    select.disabled=!choices.length;
+   }
+   const shown=all.filter(r=>{
+    const tag=alliance(r).toLowerCase();
+    if(selected&&tag!==selected.toLowerCase())return false;
+    const text=[r.name,r.uid,tag,'S'+r.server].join(' ').toLowerCase();
+    return terms.every(term=>text.includes(term));
+   });
+   count.textContent=String(shown.length);
+   message.hidden=!!shown.length;
+   message.textContent=tr(all.length?'No matches':'None');
+   list.replaceChildren(...shown.map(r=>playerItem(r,openRecord,timers)));
+  }
+  return timers;
+ };
+}
+function showProfile(panel,row){
+ panel.hidden=!row;
+ panel.replaceChildren();
+ if(!row)return [];
+ const header=element('div','sh-header'),timer=clock(row);
+ header.append(element('strong','',tr(profileTitle)),data('bdi','sh-server','S'+row.server),timer);
+ panel.append(header,element('small','sh-note',tr(note)));
+ return [timer];
+}
+export function watchShields(panel,call,{profile,openRecord,filters={search:''}}={}){
  panel.hidden=true;
  let snapshot=null,at=0,updated=0,version=0,loading=false,stopped=false,drawn=null,timers=[];
+ let update;
  function clear(){
+  update=null;
   snapshot=null;drawn=null;timers=[];panel.hidden=true;panel.replaceChildren();
  }
  function stop(){
@@ -101,11 +160,20 @@ export function watchShields(panel,call,{profile,openRecord}={}){
   const now=snapshot.nowMs+performance.now()-at;
   const rows=visibleShields(snapshot.rows,now,profile);
   const signature=JSON.stringify([snapshot.failed,rows,document.documentElement.lang]);
-  if(signature!==drawn){timers=show(panel,rows,profile,openRecord,snapshot.failed);drawn=signature;}
-  timers.forEach((time,i)=>{
-   time.textContent=remaining(rows[i].until,now);
-   time.classList.toggle('sh-urgent',rows[i].until*1000-now<=120000);
-  });
+  if(signature!==drawn){
+   if(profile)timers=showProfile(panel,rows[0]);
+   else{
+    panel.hidden=false;
+    update??=overview(panel,openRecord,filters,()=>{drawn=null;draw();});
+    timers=update(rows,snapshot.failed);
+   }
+   drawn=signature;
+  }
+  for(const time of timers){
+   const until=Number(time.dataset.until);
+   time.textContent=remaining(until,now);
+   time.classList.toggle('sh-urgent',until*1000-now<=120000);
+  }
  }
  async function refresh(){
   if(loading||stopped)return;

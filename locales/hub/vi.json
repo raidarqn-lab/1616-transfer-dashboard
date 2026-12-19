@@ -6336,5 +6336,7 @@
   "Shield updates unavailable. Retrying…": "Không thể cập nhật khiên. Đang thử lại…",
   "Under 10 minutes": "Dưới 10 phút",
   "Upcoming shield expiries": "Các khiên sắp hết hạn",
-  "Upcoming shield expiry": "Khiên sắp hết hạn"
+  "Upcoming shield expiry": "Khiên sắp hết hạn",
+  "Other servers": "Máy chủ khác",
+  "Name, UID, alliance or server": "Tên, UID, liên minh hoặc máy chủ"
 }

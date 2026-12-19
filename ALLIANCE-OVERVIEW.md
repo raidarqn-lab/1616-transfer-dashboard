@@ -20,6 +20,7 @@ Keep **VS by player**, **Weekly donations**, **On ban**, **Weekly trains** and *
 
 | Widget | Decision it supports | What to check |
 | --- | --- | --- |
+| Upcoming shield expiries | Whose shield may expire in the next ten minutes? | Check NvSP first, then the rest of S1616 and other servers. Each group shows the soonest expiry first. Search by name, UID, alliance or server. The two alliance filters work independently. Unknown means there is no usable tag. |
 | Weekly VS | Are we on track for the selected strategy? | Home and opponent totals, daily bars, plan and wins/losses. A lead today can change. Only decided days count toward wins and losses. |
 | VS by player | Who needs a check-in? | Compare totals against 7.2M per eligible day through today, Monday to Saturday. Look at low days even when a player's total is above pace. Missing scores and excused days have separate filters. |
 | Weekly donations | Who still has a gap to the weekly goal? | Compare confirmed weekly totals to 35,000. A partial service week can be excused. A recorded zero is different from an absent upload. Midweek gaps are progress indicators. |

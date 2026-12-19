@@ -6336,5 +6336,7 @@
   "Shield updates unavailable. Retrying…": "Datos de escudos no disponibles. Reintentando…",
   "Under 10 minutes": "Menos de 10 minutos",
   "Upcoming shield expiries": "Escudos a punto de caducar",
-  "Upcoming shield expiry": "Escudo a punto de caducar"
+  "Upcoming shield expiry": "Escudo a punto de caducar",
+  "Other servers": "Otros servidores",
+  "Name, UID, alliance or server": "Nombre, UID, alianza o servidor"
 }
