@@ -20560,5 +20560,97 @@
   ],
   "Check the Discord app, verification key and interactions endpoint.": [
     "discord-admin.mjs"
+  ],
+  "Total Individual Power": [
+    "alliance-hub.html",
+    "hub-navigation.mjs",
+    "nova-bounty-review.js",
+    "player-growth.mjs",
+    "player-record-ui.mjs"
+  ],
+  "Kill history": [
+    "nova-bounty-review.js"
+  ],
+  "Counter decreased": [
+    "player-growth.mjs",
+    "player-intel-history.mjs"
+  ],
+  "Largest drop": [
+    "player-growth.mjs",
+    "player-intel-history.mjs"
+  ],
+  "Largest gain": [
+    "player-growth.mjs",
+    "player-intel-history.mjs"
+  ],
+  "Net change": [
+    "player-growth.mjs",
+    "player-intel-history.mjs"
+  ],
+  "Reading history": [
+    "player-intel-history.mjs"
+  ],
+  "Reading": [
+    "player-intel-history.mjs"
+  ],
+  "Observed": [
+    "player-intel-history.mjs"
+  ],
+  "Total kills": [
+    "player-intel-history.mjs"
+  ],
+  "No readings yet": [
+    "player-intel-history.mjs"
+  ],
+  "No readings in this period": [
+    "player-intel-history.mjs"
+  ],
+  "Choose a longer range.": [
+    "player-intel-history.mjs"
+  ],
+  "First reading saved. A second reading will start the graph.": [
+    "player-intel-history.mjs"
+  ],
+  "History starts with the first recorded total.": [
+    "player-intel-history.mjs"
+  ],
+  "Counter decreased. Net change is unavailable across this interval.": [
+    "player-intel-history.mjs"
+  ],
+  "Includes the last reading before the selected period.": [
+    "player-intel-history.mjs"
+  ],
+  "Previous page": [
+    "player-intel-history.mjs"
+  ],
+  "Next page": [
+    "player-intel-history.mjs"
+  ],
+  "7d": [
+    "player-intel-history.mjs"
+  ],
+  "30d": [
+    "player-intel-history.mjs"
+  ],
+  "90d": [
+    "player-intel-history.mjs"
+  ],
+  "Loading history…": [
+    "nova-bounty-review.js"
+  ],
+  "Could not load this history.": [
+    "nova-bounty-review.js"
+  ],
+  "Comparisons require two dated readings. Missing values stay blank.": [
+    "player-growth.mjs",
+    "player-intel-history.mjs"
+  ],
+  "Compare dated Scout readings. Select a player to see power drops and recoveries.": [
+    "player-growth.mjs",
+    "player-intel-history.mjs"
+  ],
+  "Scout readings and earlier Passport reports. Select a player to see kill history.": [
+    "player-growth.mjs",
+    "player-intel-history.mjs"
   ]
 }
