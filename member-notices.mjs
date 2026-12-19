@@ -348,7 +348,7 @@ export function setupMemberNotices({call,upload,invalidate}){
   panel.onclose=()=>panel.remove();
   panel.append(title,help,stack,status,bar);root.append(panel);draw();panel.showModal();
  }
- function compose(item){
+ function compose(item,seed){
   if(busy||loading)return;
   const dialog=el('dialog','notice-composer');
   dialog.setAttribute('aria-labelledby','notice-heading');
@@ -410,7 +410,7 @@ export function setupMemberNotices({call,upload,invalidate}){
    choice.append(radio,icon(id),el('span','',name));find('.notice-topics').append(choice);
   }
   find('.notice-preview strong').prepend(icon('view'));
-  fields.category.value=noticeCategory(payload.announcementCategory);
+  fields.category.value=noticeCategory(seed?.category??payload.announcementCategory);
   find('.notice-file-icon').append(icon('picture'));
   find('#notice-size').textContent=imageRule;
   const image=setupImage(form,payload,()=>{dirty=true;});
@@ -431,7 +431,7 @@ export function setupMemberNotices({call,upload,invalidate}){
   find('[value=published]').textContent=published?'Publish changes':'Publish announcement';
   find('[value=published]').prepend(icon('send'));
   if(published)find('[value=draft]').textContent='Return to draft';
-  fields.title.value=item?.title||'';fields.body.value=item?.body||'';
+  fields.title.value=item?.title||seed?.title||'';fields.body.value=item?.body||seed?.body||'';
   fields.priority.value=priorityOf(item||{});
   find('[value=published]').hidden=!forMembers(item);
   function preview(){
@@ -501,5 +501,8 @@ export function setupMemberNotices({call,upload,invalidate}){
  }
  add.disabled=false;add.onclick=()=>compose();search.oninput=paint;
  reload.onclick=()=>{if(!busy)refresh();};
- return ()=>refresh();
+ return async seed=>{
+  await refresh();
+  if(seed&&!root.hidden)compose(null,seed);
+ };
 }
