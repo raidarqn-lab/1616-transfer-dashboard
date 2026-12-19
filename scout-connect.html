@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'self' https://www.gstatic.com/firebasejs/ https://apis.google.com; frame-src https://transfer-portal-53aa4.firebaseapp.com https://accounts.google.com; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://dycbjythqwumyzseskfh.supabase.co/functions/v1/nova-scout-feed; img-src data:">
+  <title>Connect Nova Scout · Nova Sapphire</title>
+  <link rel="icon" href="data:,">
+  <script type="module" src="./scout-connect.mjs"></script>
+  <style>
+    :root {color-scheme:dark;--cyan:#53e9f0;--ice:#ebf8ff;--muted:#afc7dd;--line:#294965;--lime:#c2ef72}
+    * {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body {margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(16px,4.5vw,52px) 16px;
+      font:16px/1.48 system-ui,sans-serif;color:var(--ice);background-color:#060e1c;
+      background-image:radial-gradient(ellipse at 28% 8%,#16497e70,transparent 54%),radial-gradient(ellipse at 94% 93%,#01586445,transparent 45%)}
+    body::before {content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+      background-image:radial-gradient(#a9e3ff70 0.7px,transparent 1px),radial-gradient(#c5fbff4d 0.6px,transparent 1px);
+      background-size:93px 89px,61px 71px;background-position:0 0,23px 38px}
+    main {width:min(100%,490px);min-width:0}
+    header,.account,.actions,.scope {display:flex;align-items:center;gap:12px}
+    header {margin:0 2px 18px;color:var(--cyan)}
+    .brand,.caption {text-transform:uppercase;font-size:12px;font-weight:760;letter-spacing:.14em}
+    .brand {font-size:14px;color:var(--ice);letter-spacing:.115em}
+    header span {display:block}
+    .brand + span {font-size:13px;color:var(--muted)}
+    .card {overflow:hidden;position:relative;border:1px solid #345472;border-radius:18px;background:linear-gradient(135deg,#102740,#0b192b 60%);padding:clamp(20px,6vw,34px);box-shadow:0 26px 70px #010a1880}
+    .card::before {content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(105deg,#23a9ff,#3de6ed 45%,#bee74e)}
+    h1 {font-size:clamp(26px,6vw,34px);letter-spacing:-.04em;line-height:1.16;margin:0 0 14px}
+    p {margin:0;color:var(--muted);font-size:15px}
+    .scope {font-size:13px;font-weight:650;color:var(--cyan);gap:9px;margin-bottom:9px}
+    .scope::before {content:"";width:16px;height:10px;transform:skew(-18deg);background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 6px)}
+    .account {justify-content:space-between;gap:4px 15px;flex-wrap:wrap;padding:16px 0 0;font-size:14px}
+    .account bdi {min-width:0;overflow-wrap:anywhere}
+    .comparison {margin:20px 0 16px;text-align:center;background:#051525;border:1px solid #285671;padding:14px 8px;border-radius:10px}
+    .comparison .caption {display:block;color:var(--muted)}
+    #code {display:block;color:var(--cyan);font:700 clamp(24px,7.8vw,36px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;margin:5px 0 0;white-space:pre}
+    label {display:flex;gap:11px;font-size:15px;cursor:pointer;align-items:flex-start}
+    input {accent-color:var(--cyan);flex:none;width:19px;height:19px;margin:2px 0}
+    button {font:inherit;font-size:15px;font-weight:680;color:var(--ice);cursor:pointer;background:none;border:1px solid #446380;border-radius:8px;min-height:46px;padding:10px 16px}
+    .actions {margin-top:21px;flex-wrap:wrap;gap:9px}
+    .primary {flex:1 1 auto;background:var(--cyan);border-color:transparent;color:#032039}
+    button:disabled {cursor:default;opacity:.48}
+    button:enabled:hover {border-color:var(--cyan);background:#163453}
+    .primary:enabled:hover {background:#90f9fc}
+    .link,.link:enabled:hover {border:0;padding:4px 0;min-height:32px;color:var(--cyan);font-size:14px;background:none}
+    .link:enabled:hover {text-decoration:underline}
+    :focus-visible {outline:3px solid var(--lime);outline-offset:4px}
+    #status:not(:empty) {margin-top:16px}
+    #status[data-state="error"],noscript p {color:#ffb7a9}
+    #status[data-state="done"] {color:var(--lime)}
+    footer {display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);margin:17px 6px 0}
+    footer svg {flex:none;margin-top:2px}
+    @media(max-width:370px){.actions button {width:100%}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <svg aria-hidden="true" width="43" height="43" viewBox="0 0 44 44" fill="none">
+        <path d="M22 1 40 11.5v21L22 43 4 32.5v-21Z" fill="#102b46" stroke="#3b7998"/>
+        <path d="M22 5 26 18 38 22 26 26 22 39 18 26 6 22 18 18Z" fill="currentColor"/>
+        <path d="M22 5 22 22 18 18ZM38 22H22L26 18ZM22 39V22L26 26ZM6 22H22L18 26Z" fill="#e9fbff"/>
+        <circle cx="22" cy="22" r="3.5" fill="#082139"/>
+      </svg>
+      <div><span class="brand">Nova Sapphire</span><span>Alliance Hub · 1616</span></div>
+    </header>
+    <section class="card" aria-labelledby="title">
+      <h1 id="title">Connect Nova Scout</h1>
+      <div id="request" hidden>
+        <div class="scope">Read only · Up to 12 hours</div>
+        <p>Only active NvSP leaders and master administrators can connect. This Mac can read each player’s last seen location by UID and server, including players outside the roster. This grants no upload or full history access.</p>
+        <div id="account" class="account" hidden>
+          <bdi id="identity"></bdi>
+          <button type="button" class="link" id="switch">Switch Google account</button>
+        </div>
+        <div class="comparison">
+          <span class="caption">Match this code on your Mac</span>
+          <code id="code"></code>
+        </div>
+        <label id="confirmation" hidden>
+          <input id="match" type="checkbox" autocomplete="off">
+          <span>I started this connection in Nova Scout on my Mac and both codes match.</span>
+        </label>
+        <div class="actions">
+          <button type="button" class="primary" id="google" hidden>Sign in with Google</button>
+          <button type="button" class="primary" id="approve" hidden disabled>Connect my Mac</button>
+          <button type="button" id="cancel">Cancel</button>
+        </div>
+      </div>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true">Checking the connection request…</p>
+      <noscript><p>Enable JavaScript and reopen this request from Nova Scout on your Mac.</p></noscript>
+    </section>
+    <footer id="safety">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="m10 1 7 3v5q0 6-7 10-7-4-7-10V4Z"/><path d="m6 10 2.5 2.5L14 7"/>
+      </svg>
+      <span>Only approve a request you opened yourself. If someone sent you this link or the codes differ, close this tab.</span>
+    </footer>
+  </main>
+</body>
+</html>
