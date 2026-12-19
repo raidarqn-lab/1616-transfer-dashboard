@@ -55,6 +55,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(failing&&body.operation==='meteorite')return route.fulfill({headers,status:503,json:{error:'offline'}});
    if(restricted&&body.action==='hub-access')return route.fulfill({headers,json:{role:'r4',alliances:['NvSP'],events:true,announcements:false}});
    if(restricted&&body.operation==='avr-history')return route.fulfill({headers,json:{allowed:false}});
+   if(body.profileOperation==='scout-shields')return route.fulfill({headers,json:{allowed:true,rows:[],nowMs:Date.parse(sampleNow)}});
    const json=sampleRead(body);
    return route.fulfill({headers,json});
   });
@@ -98,7 +99,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.deepEqual(rejected,['connect-src','img-src']);
    assert.ok(!sent.includes('game-service.invalid'));
   }
-  assert.equal(await root.locator('[data-widget]').count(),6);
+  assert.equal(await root.locator('[data-widget]').count(),7);
   assert.equal(await root.locator('.ov-card .ov-message').count(),0);
   assert.equal(calls.filter(b=>b.kind==='nvsp-draft').length,1);
   assert.equal(calls.filter(b=>b.kind==='passport-lineup').length,1);
@@ -128,8 +129,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await click(d,'Canyon/Desert Storm');
   assert.equal(await d.locator('.ov-choice').first().getAttribute('data-id'),'canyon');
   await click(d,'Cancel');
-  assert.equal(await root.locator('[data-widget]').first().getAttribute('data-widget'),'vs');
+  assert.equal(await root.locator('[data-widget]').first().getAttribute('data-widget'),'shields');
   await click(root,'Customize');
+  await click(d.locator('[data-id="shields"]'),'Unpin');
   await click(d.locator('[data-id="trains"]'),'Wide');
   await click(d.locator('[data-id="trains"]'),'Move up');
   await click(d.locator('[data-id="discord"]'),'Unpin');
