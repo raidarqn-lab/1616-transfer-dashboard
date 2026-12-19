@@ -6336,5 +6336,7 @@
   "Shield updates unavailable. Retrying…": "Mises à jour des boucliers indisponibles. Nouvelle tentative…",
   "Under 10 minutes": "Moins de 10 minutes",
   "Upcoming shield expiries": "Boucliers bientôt expirés",
-  "Upcoming shield expiry": "Expiration prochaine du bouclier"
+  "Upcoming shield expiry": "Expiration prochaine du bouclier",
+  "Other servers": "Autres serveurs",
+  "Name, UID, alliance or server": "Nom, UID, alliance ou serveur"
 }

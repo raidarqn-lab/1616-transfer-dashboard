@@ -6327,5 +6327,7 @@
   "Shield updates unavailable. Retrying…": "暂时无法更新护盾信息。正在重试…",
   "Under 10 minutes": "不足 10 分钟",
   "Upcoming shield expiries": "即将到期的护盾",
-  "Upcoming shield expiry": "护盾即将到期"
+  "Upcoming shield expiry": "护盾即将到期",
+  "Other servers": "其他服务器",
+  "Name, UID, alliance or server": "名称、UID、联盟或服务器"
 }

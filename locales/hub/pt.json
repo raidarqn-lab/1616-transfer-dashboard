@@ -6336,5 +6336,7 @@
   "Shield updates unavailable. Retrying…": "Dados dos escudos indisponíveis. Tentando novamente…",
   "Under 10 minutes": "Menos de 10 minutos",
   "Upcoming shield expiries": "Escudos prestes a expirar",
-  "Upcoming shield expiry": "Escudo prestes a expirar"
+  "Upcoming shield expiry": "Escudo prestes a expirar",
+  "Other servers": "Outros servidores",
+  "Name, UID, alliance or server": "Nome, UID, aliança ou servidor"
 }
