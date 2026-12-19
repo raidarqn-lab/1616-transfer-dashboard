@@ -75,3 +75,21 @@ test('planner builds retain localized starter and substitute totals and averages
   if(language!=='en')assert.ok(!labels.includes('Avg subs'),language);
  }
 });
+
+test('train roles and event labels use the in-game sense in every Hub language', async()=>{
+ const {readFileSync}=await import('node:fs');
+ // Offline spot checks from locale 23781. IDs 458542, 370027, 458079 and alliance_star_name_10002.
+ const conductor={es:'Conductor',pt:'Condutor',fr:'Conducteur',de:'Zugführer',vi:'Tàu Trưởng',
+  ko:'열차 차장',ar:'رئيس القطار','zh-CN':'列车长','zh-TW':'列車長'};
+ for(const language of Object.keys(HUB_LANGUAGES).filter(c=>c!=='en')){
+  const catalog=JSON.parse(readFileSync(new URL('../locales/hub/'+language+'.json',import.meta.url),'utf8'));
+  const t=createTranslator(catalog,{language});
+  assert.equal(t('Conductor'),conductor[language]);
+  const description=t('Conductor: Player789');
+  assert.ok(description.includes(conductor[language])&&description.includes('Player789'),language);
+  if(language==='de')assert.equal(t('Radar Training'),'Radaraufgaben');
+  if(language==='ko')assert.equal(t('Mercenary Factory'),'용병소');
+  if(language==='zh-TW')assert.equal(t('Alliance Champion'),'同盟對決之星');
+  if(language==='ar')assert.equal(t('Train'),'قطار');
+ }
+});
