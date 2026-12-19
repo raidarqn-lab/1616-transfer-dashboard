@@ -980,6 +980,13 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
    ['nicknames','Nickname sync','Use the in-game name on approved accounts that allow it. Requires role sync.']
   ];
   body.append(ui('p','fa-summary',data.approvedOnly?'Approved links only':syncNote()));
+  const health=data.welcomeHealth;
+  if(health&&health.status!=='ready'){
+   const message=health.status==='visibility'?'Check that new members can see the welcome channel.':
+    ['channel','permissions'].includes(health.status)?'Check the welcome channel and the bot’s permission to view and send messages.':
+    'Check the Discord app, verification key and interactions endpoint.';
+   body.append(ui('p','fa-summary',message));
+  }
   const save=action('Save settings',()=>{
    const value=Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.checked]));
    const edits=options.filter(([k])=>value[k]!==data.settings[k]);
@@ -989,7 +996,7 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
   save.disabled=true;
   for(const [key,text,description] of options){
    const [el,input]=toggle(text,data.settings[key],description);inputs[key]=input;body.append(el);
-   if(data.approvedOnly&&['welcome','guest'].includes(key))el.hidden=input.disabled=true;
+   if(data.approvedOnly&&key==='guest')el.hidden=input.disabled=true;
    input.onchange=()=>save.disabled=!options.some(([k])=>inputs[k].checked!==data.settings[k]);
   }
   foot.append(action('Cancel',()=>d.close()),save);d.showModal();

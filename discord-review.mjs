@@ -1,3 +1,4 @@
+import {reviewSignals} from './discord-review-live.mjs?v=1';
 import {languages,suggestions,plan,approvedPlan} from './discord-policy.mjs?v=wae2-1';
 import {ui,div,raw,action,avatar,changes,icon} from './discord-ui.mjs';
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text||'';return el};
@@ -9,38 +10,73 @@ function style(){
 export function watchDiscord(call,interval=60000,openContacts){
  const request=(command,extra={})=>call({action:'player-search',operation:'avr-policy',report:'discord-review',command,...extra});
  const deferred=new Map();
- let checking=false,dialog,stopped=false;
- const available=()=>!stopped&&!document.hidden&&!document.querySelector('dialog[open]')&&
+ let checking=false,dialog,stopped=false,waiting=false,again=false,timer;
+ const signals=reviewSignals(()=>{
+  if(checking)again=true;
+  else schedule(100);
+ });
+ const available=()=>!stopped&&!document.hidden&&!dialog&&!document.querySelector('dialog[open]')&&
   !document.activeElement?.matches('input,textarea,select,[contenteditable=true]');
  const onScreen=a=>{
-  const overview=document.querySelector('#hub-overview [data-requests]');
-  if(overview?.getClientRects().length&&overview.dataset.requests.split(' ').includes(a.id+':'+a.revision))return true;
+  // An overview summary is not an open review. Only suppress requests
+  // already loaded in the visible Discord management directory.
   const tabs=document.querySelector('#admin-category-discord [data-requests]');
   if(tabs?.getClientRects().length&&tabs.dataset.requests.split(' ').includes(a.id+':'+a.revision))return true;
   const pane=document.querySelector('#admin-category-discord [data-reviewing]');
   return pane?.getClientRects().length&&pane.dataset.reviewing===a.id&&pane.dataset.revision===String(a.revision);
  };
+ function schedule(delay){
+  if(stopped||document.hidden)return;
+  clearTimeout(timer);
+  timer=setTimeout(check,delay);
+ }
  async function check(){
-  if(checking||!available())return;
-  checking=true;
+  if(stopped||document.hidden)return;
+  if(checking){again=true;return}
+  checking=true;waiting=false;
   try{
+   if(!available()){waiting=true;return}
    const response=await request('check');
+   if(stopped||document.hidden)return;
    if(response.allowed===false){stop();return}
+   signals.listen(response.topic);
    const next=response.pending?.find(a=>!a.quit_game&&!onScreen(a)&&(deferred.get(a.id+':'+a.revision)||0)<Date.now());
-   if(!next||!available())return;
+   if(!next)return;
+   if(!available()){waiting=true;return}
    const data=await request('review',{id:next.id});
-   if(!data.allowed||!data.account||data.account.quit_game||onScreen(data.account)||!available())return;
+   if(!data.allowed||!data.account||data.account.quit_game||onScreen(data.account))return;
+   if(!available()){waiting=true;return}
    style();dialog=reviewDialog(data,request,openContacts);
    dialog.onclose=()=>{
     deferred.set(data.account.id+':'+data.account.revision,Date.now()+15*60000);dialog.remove();dialog=null;
+    schedule(200);
    };
    document.body.append(dialog);dialog.showModal();
   }catch{/* A failed background check must never block Hub navigation. */}
-  finally{checking=false}
+  finally{
+   checking=false;
+   schedule(again?100:signals.connected?interval:Math.min(interval,10000));
+   again=false;
+  }
  }
- const timer=setInterval(check,interval),initial=setTimeout(check,1500);
- function stop(){stopped=true;clearTimeout(initial);clearInterval(timer);document.removeEventListener('visibilitychange',check);dialog?.close()}
- document.addEventListener('visibilitychange',check);
+ function visible(){
+  if(document.hidden){clearTimeout(timer);signals.close()}
+  else schedule(0);
+ }
+ function resume(){if(waiting)schedule(200)}
+ function stop(){
+  stopped=true;clearTimeout(timer);signals.close();
+  document.removeEventListener('visibilitychange',visible);
+  document.removeEventListener('focusout',resume);
+  document.removeEventListener('close',resume,true);
+  window.removeEventListener('online',visible);
+  dialog?.close();
+ }
+ document.addEventListener('visibilitychange',visible);
+ document.addEventListener('focusout',resume);
+ document.addEventListener('close',resume,true);
+ window.addEventListener('online',visible);
+ schedule(500);
  return {check,stop};
 }
 export function reviewDialog(data,request,openContacts){
