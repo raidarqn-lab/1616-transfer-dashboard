@@ -13,6 +13,8 @@ export function watchDiscord(call,interval=60000,openContacts){
  const available=()=>!stopped&&!document.hidden&&!document.querySelector('dialog[open]')&&
   !document.activeElement?.matches('input,textarea,select,[contenteditable=true]');
  const onScreen=a=>{
+  const overview=document.querySelector('#hub-overview [data-requests]');
+  if(overview?.getClientRects().length&&overview.dataset.requests.split(' ').includes(a.id+':'+a.revision))return true;
   const tabs=document.querySelector('#admin-category-discord [data-requests]');
   if(tabs?.getClientRects().length&&tabs.dataset.requests.split(' ').includes(a.id+':'+a.revision))return true;
   const pane=document.querySelector('#admin-category-discord [data-reviewing]');

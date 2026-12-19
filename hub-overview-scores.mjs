@@ -1,0 +1,91 @@
+import {directoryRequest,readDirectory} from './hub-directory-data.mjs?v=1';
+import {readNvSPMoves,nvspVsStandings} from './vs-week-roster.mjs?v=1';
+import {allianceWeekSummary,applyDailyFinals,dailyResult,opponentScorePlayers,weekDays} from './vs-comparison.mjs?v=roster-stats-1';
+import {VS_DAILY_MINIMUM,vsScoreStatus} from './vs-performance.mjs?v=service-1';
+import {holdOverCandidate,holdOverDates} from './train-rotation.mjs?v=protection-1';
+import {inScoreService} from './score-service.mjs?v=1';
+import {isNvSPMember} from './donation-review.mjs?v=1';
+import {mergeDonationScores,donationWeekPerformance} from './donations-performance.mjs?v=1';
+
+// Use the score grid's service dates, including join-day exemptions. A weekly
+// surplus cannot erase a low day. Protection only changes train eligibility.
+export function vsRows(players,week,today,mode,protections=[]){
+ const days=weekDays(week).filter(date=>date<=today);
+ const byKey=new Map();
+ for(const entry of protections){
+  if(!byKey.has(entry.playerKey))byKey.set(entry.playerKey,new Map());
+  byKey.get(entry.playerKey).set(entry.date,entry);
+ }
+ return players.map(player=>{
+  const values=player.daily?.vs?.days||{},protection=byKey.get(player.key);
+  const eligible=days.filter(date=>inScoreService(player,date,{score:values[date]}));
+  const missing=eligible.filter(date=>vsScoreStatus(values[date])==='missing');
+  const below=eligible.filter(date=>vsScoreStatus(values[date])==='low');
+  const over=eligible.filter(date=>holdOverCandidate(mode,week,player,date,today));
+  const flagged=holdOverDates(mode,week,player,today,protection).length>0;
+  const recorded=eligible.filter(d=>!missing.includes(d));
+  const target=eligible.length*VS_DAILY_MINIMUM;
+  // A weekly-only upload can settle a full week, never individual days.
+  const finalWeek=days.length===6&&vsScoreStatus(player.daily?.vs?.weeklyTotal)!=='missing';
+  const total=finalWeek?Number(player.daily.vs.weeklyTotal):
+   recorded.length?recorded.reduce((sum,d)=>sum+Number(values[d]),0):null;
+  const status=!eligible.length?'excused':total===null||missing.length&&!finalWeek?'missing':
+   total<target?'below':total===target?'met':'above';
+  return {name:player.name,key:player.key,total,target,status,values,missing,below,over,flagged,
+   protectedDays:over.filter(d=>protection?.get(d)?.protected)};
+ });
+}
+
+export function matchup(players,week,today,rival,finals){
+ const summarize=(rows,tag,server)=>applyDailyFinals(allianceWeekSummary(rows,week),finals,tag,server);
+ const own=summarize(players,'NvSP','1616'),opponent=rival.opponent;
+ const other=opponent?summarize(opponentScorePlayers(rival),opponent.tag,opponent.server):null;
+ const results=own.days.map((d,i)=>other?dailyResult(d,other.days[i],own.count,other.count,today):null);
+ return {own,other,opponent,results,wins:results.filter(r=>r?.state==='win').length,losses:results.filter(r=>r?.state==='loss').length};
+}
+
+async function roster(call,week,duelOnly,force){
+ const request=directoryRequest({week,rosterOnly:true,duelOnly,donationsOnly:!duelOnly});
+ const players=await readDirectory(call,request,force);
+ if(!Array.isArray(players)||!players.length||players.some(p=>!p.key||p.totalCount!=null&&Number(p.totalCount)!==players.length)
+  ||new Set(players.map(p=>p.key)).size!==players.length)throw Error('Incomplete roster');
+ return players;
+}
+export function scoreReader({call,once,today,force}){
+ function duel(week){
+  return once('duel:'+week,async()=>{
+   const [rows,moves]=await Promise.all([roster(call,week,true,force),readNvSPMoves(call,week)]);
+   if(!Array.isArray(moves.notes)||rows.some(p=>p.daily?.vs?.week&&p.daily.vs.week!==week))throw Error('Incomplete week');
+   return nvspVsStandings(rows,week,moves.notes);
+  });
+ }
+ const strategy=week=>once('strategy:'+week,async()=>{
+  const plan=await call({action:'profile',profileOperation:'week-get',week});
+  if(!['hold','win','unset'].includes(plan.mode))throw Error('Missing plan');
+  return plan.mode;
+ });
+ const list=(kind,week)=>call({action:'hub-content-list',kind,week,operation:'week'});
+ return {
+  async vs(week){
+   const [rows,rival,summary,mode]=await Promise.all([duel(week),
+    call({action:'hub-content-list',kind:'vs-opponents',week}),list('vs-score-editor',week),strategy(week)]);
+   if(!Array.isArray(rival.members)||!Array.isArray(summary.finals)||summary.week!==week)throw Error('Incomplete matchup');
+   return {...matchup(rows,week,today,rival,summary.finals),mode};
+  },
+  async targets(week){
+   const [players,mode]=await Promise.all([duel(week),strategy(week)]);
+   const protection=mode==='hold'?await call({action:'hub-content-list',kind:'vs-train-protection',week}):{days:[]};
+   if(!Array.isArray(protection.days))throw Error('Missing protections');
+   return {mode,rows:vsRows(players,week,today,mode,protection.days)};
+  },
+  async donations(week){
+   const [members,totals]=await Promise.all([roster(call,week,false,force),list('donation-score-editor',week)]);
+   if(totals.week!==week)throw Error('Incorrect week');
+   const players=mergeDonationScores(members.filter(isNvSPMember),totals);
+   return {rows:players.map(player=>{
+    const {total,minimum:target,status}=donationWeekPerformance(player,week);
+    return {name:player.name,key:player.key,total,target,status:status==='met'&&total>target?'above':status};
+   })};
+  }
+ };
+}

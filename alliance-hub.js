@@ -95,7 +95,21 @@ function deferSection(view,source,initialize){
 }
 const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
 const developerViews=new Set(['feedback','portal-updates','developer-access']);
-let refreshNotices,desk,updates,reviewerAccess;
+let refreshNotices,desk,updates,reviewerAccess,overview;
+deferSection('overview','./hub-overview.mjs?v=1',module=>{
+ overview=module.createOverview($('hub-overview'),{
+  call:hubCall,access,uid:user.uid||user.email,openDiscord:openDiscordContacts,
+  canReview:()=>!document.querySelector('[data-hub-view="penalties"]').hidden,
+  openRecord:async({key,name,noteId},penalty)=>{
+   const request=viewRequest;
+   if(await ensureExisting('records','overview')&&request===viewRequest)
+    window.dispatchEvent(new CustomEvent(penalty?'nova-penalties-player-open':'nova-search-player-open',
+     {detail:{member:{key,name},noteId}}));
+  },
+  events:async force=>scheduledEvents(await readContent(force)),
+  navigate:(view,options)=>show(view,{...options,fromSidebar:true})
+ });
+});
 deferSection('developer-access','./reviewer-access.mjs?v=1',module=>{
  reviewerAccess=module.createAccess(document.querySelector('[data-section="developer-access"]'),hubCall);
 });
@@ -105,7 +119,7 @@ deferSection('portal-updates','./hub-updates.mjs?v=7',module=>{
 deferSection('feedback','./development-desk.mjs?v=remember-1',module=>{
  desk=module.createDesk(document.querySelector('[data-section="feedback"]'),hubCall);
 });
-deferSection('announcements','./member-notices.mjs?v=audience-1',module=>{
+deferSection('announcements','./member-notices.mjs?v=overview-1',module=>{
  refreshNotices=module.setupMemberNotices({call:hubCall,upload:uploadAnnouncementImage,invalidate:()=>contentCache.clear()});
 });
 deferSection('recruitment','./recruitment-waitlist.mjs?v=privacy-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take}));
@@ -250,6 +264,7 @@ async function show(view,options={}){
  if(changed&&activeView==='records')directoryView?.close();
  if(activeView&&changed)positions.set(activeView,window.scrollY);
  if(changed&&activeView==='developer-access')reviewerAccess?.close();
+ if(changed&&activeView==='overview')overview?.close();
  if(changed&&activeView==='feedback')desk?.close();
  if(changed&&activeView==='portal-updates')updates?.close();
  if(changed&&activeView==='avr')window.dispatchEvent(new Event('nova-avr-close'));
@@ -336,6 +351,7 @@ async function show(view,options={}){
   if(!await ensureExisting(feature,view==='admin'?view:feature,view)||request!==viewRequest)return;
  }
  if(['roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
+ if(view==='overview')return overview.open();
  if(view==='home')return loadAnnouncements();
  if(view==='developer-access')return reviewerAccess.open();
  if(view==='feedback')return desk.open();
@@ -390,7 +406,7 @@ async function show(view,options={}){
    });
   }).catch(()=>{if(request===viewRequest)reports.textContent='Could not load the report.';});
  }
- if(view==='announcements')return refreshNotices();
+ if(view==='announcements')return refreshNotices(options.notice);
  if(view==='events'){
   await loadContent(false);
   if(options.eventId&&request===viewRequest){
@@ -460,7 +476,7 @@ function fillContent(item){const form=$('event-editor');form.dataset.id=item.id;
 const scheduledEvents=content=>content.filter(item=>item.kind==='event'&&!item.payload?.pvpEvent&&!item.payload?.pvpRoster&&!item.payload?.hivePlan&&!item.payload?.shopEvent&&!item.payload?.stormPlan&&!item.payload?.dsCore&&!item.payload?.dsPenalties&&!item.payload?.seasonEvent&&!item.payload?.seasonAvailability);
 const contentCache=createReadCache({limit:1});
 let contentRequest=0;
-const readContent=()=>contentCache.load('schedule',()=>hubCall({action:'hub-content-list'}));
+const readContent=(force=false)=>contentCache.load('schedule',()=>hubCall({action:'hub-content-list'}),{force});
 async function loadContent(force=true){
  const request=++contentRequest;
  if(force)contentCache.clear();
@@ -536,7 +552,7 @@ async function enableSearch(open=false){
  // Slow content must not block navigation or hide a later selection on error.
  const needsDeveloper=developerViews.has(location.hash.slice(1));
  if(needsDeveloper)await checkDeveloper();
- const opening=show(location.hash.slice(1)||'home');
+ const opening=show(location.hash.slice(1)||'overview');
  const firstRequest=viewRequest;
  // Give the active section priority over optional sidebar visibility reads.
  const secondary=()=>{if(!needsDeveloper)void checkDeveloper();void checkAvr();};
@@ -548,7 +564,7 @@ async function enableSearch(open=false){
  void enableSearch();
  if(['master','alliance_admin','r4'].includes(access.role)){
   const contacts=canManageDiscord()?openDiscordContacts:null;
-  import('./discord-review.mjs?v=wae2-1').then(m=>m.watchDiscord(hubCall,60000,contacts)).catch(()=>{});
+  import('./discord-review.mjs?v=overview-1').then(m=>m.watchDiscord(hubCall,60000,contacts)).catch(()=>{});
  }
  }catch(error){
   $('hub-access-status').textContent=error.message;
@@ -572,7 +588,7 @@ window.addEventListener('nova-admin-name-changed',async()=>{const identity=await
 let discordReady;
 async function openDiscordContacts(id,command){
  // Select the tab before waiting for its directory.
- void show('admin',{tab:'discord'});
+ await show('admin',{tab:'discord',fromSidebar:true});
  const focusMember=await discordReady;
  if(activeView==='admin'&&!$('admin-category-discord').hidden)await focusMember?.(id,command);
 }
