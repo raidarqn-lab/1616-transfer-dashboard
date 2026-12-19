@@ -1,5 +1,5 @@
 import {watchShields} from './hub-shields.mjs?v=1';
-import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,bansFor} from './hub-overview-data.mjs?v=1';
+import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,bansFor} from './hub-overview-data.mjs?v=shield-widget-1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {scoreWeekLabel} from './score-week-navigation.mjs?v=dashboard-1';
@@ -84,7 +84,7 @@ export function createOverview(root,context){
  try{layout=layoutFor(localStorage.getItem(key),catalog);}catch{layout=layoutFor(null,catalog);}
  function save(next){
   layout=next;
-  try{localStorage.setItem(key,JSON.stringify(next));warning=false;}catch{warning=true;}
+  try{localStorage.setItem(key,JSON.stringify({version:2,widgets:next}));warning=false;}catch{warning=true;}
   render();
  }
  function dismiss(){updateChoices=null;dialog?.close();dialog?.remove();dialog=null;}
@@ -184,21 +184,24 @@ export function createOverview(root,context){
   }
   if(!catalog.nvsp)reports.append(button('Event schedule',()=>go('events','schedule'),'','week'),button('All Players',()=>go('records'),'','targets'));
   reports.append(box('ov-time',span('Server time'),raw('UTC−2')));
-  stopShields?.();
   root.replaceChildren(header,reports);
-  if(access.role==='master'||(['r4','alliance_admin'].includes(access.role)&&catalog.nvsp)){
-   const watch=el('section','sh-watch');
-   root.append(watch);
-   stopShields=watchShields(watch,context.call,{openRecord:context.openRecord});
-  }
   if(warning)root.append(message('Changes only last until you reload.'));
   root.append(grid);
   renderGrid();
  }
  function renderGrid(){
   const reader=current,grid=root.querySelector('.ov-grid');
+  stopShields?.();stopShields=null;
   grid.replaceChildren();
   for(const {id,size} of layout){
+   if(id==='shields'){
+    const watch=el('section','ov-card sh-watch');
+    watch.dataset.widget=id;watch.dataset.size=size;
+    watch.setAttribute('aria-label',widgetNames[id]);
+    grid.append(watch);
+    stopShields=watchShields(watch,context.call,{openRecord:context.openRecord});
+    continue;
+   }
    const content=box('ov-body',message('Loading…')),foot=box('ov-links');
    const title=el('h2','',widgetNames[id]);title.id='ov-'+id;
    const caption=box('ov-caption');

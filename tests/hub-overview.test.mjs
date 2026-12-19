@@ -11,10 +11,15 @@ const train=()=>sampleRead({action:'train-load',week});
 test('Each stored layout is rechecked against current permissions and valid widths',()=>{
  const c=catalogue({...sampleAccess,role:'r4'});
  assert.deepEqual(layoutFor(JSON.stringify([{id:'discord'},{id:'conduct'},{id:'vs',size:99},{id:'vs'},{id:'trains',size:3},{id:'unknown'}]),c),
-  [{id:'vs',size:1},{id:'trains',size:3}]);
+  [{id:'shields',size:3},{id:'vs',size:1},{id:'trains',size:3}]);
+ assert.deepEqual(c.defaults[0],{id:'shields',size:3});
+ const custom=[{id:'vs',size:2}];
+ assert.deepEqual(layoutFor(JSON.stringify({version:2,widgets:custom}),c),custom);
+ assert.ok(!catalogue({role:'member',alliances:['NvSP']}).available.includes('shields'));
+ assert.ok(catalogue({role:'alliance_admin',alliances:['NvSP']}).available.includes('shields'));
  assert.deepEqual(layoutFor('invalid',c),c.defaults);
  assert.deepEqual(layoutFor('[]',c),c.defaults);
- assert.equal(catalogue(sampleAccess,true).available.length,15);
+ assert.equal(catalogue(sampleAccess,true).available.length,16);
  assert.ok(!starterLayout('lead',c).some(item=>['discord','conduct','penalties'].includes(item.id)));
  assert.deepEqual(starterLayout('trains',c)[0],{id:'week',size:2});
  assert.deepEqual(catalogue({role:'r4',alliances:['WaE']},true).available,['events']);
@@ -22,7 +27,7 @@ test('Each stored layout is rechecked against current permissions and valid widt
 test('Unpinned private reports cannot start a read without access',async()=>{
  let count=0;
  const r=reader({access:{role:'r4',alliances:['NvSP']},canReview:()=>false,call:()=>{count++;}});
- for(const id of ['penalties','conduct','discord','unknown'])await assert.rejects(r.get(id));
+ for(const id of ['penalties','conduct','discord','shields','unknown'])await assert.rejects(r.get(id));
  assert.equal(count,0);
 });
 test('All pending requests precede recent unmatched users. Ignore linked, quit and old unmatched accounts',()=>{

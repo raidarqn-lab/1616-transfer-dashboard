@@ -26,7 +26,7 @@ const firebase = `
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on('pageerror', error => errors.push(error));
-    let role = 'r4', offline = false, deviceKey, resumes=0;
+    let role = 'r4', offline = false, hubAccess = false, deviceKey, resumes=0;
     const deviceId='12345678-1234-1234-1234-123456789012',deviceExpiresAt='2099-02-01';
     const fixture={role:'r4',id:'test',leaderEmail:'user@example.test',playerName:'Demo'};
     await page.route('**/*', route => {
@@ -46,7 +46,14 @@ const firebase = `
         return route.fulfill({contentType:'text/javascript', body});
       }
       if (!url.hostname.endsWith('.supabase.co')) return route.abort();
+      const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'};
+      if (request.method()==='OPTIONS') return route.fulfill({headers});
       const {action,username,idToken} = request.postDataJSON();
+      if (action==='hub-access') {
+        const token=request.headers()['x-portal-token'];
+        assert.ok(token==='google'||token?.startsWith('np_'));
+        return route.fulfill({headers,json:hubAccess?{role:'r4',allowed:true}:{allowed:false}});
+      }
       if (action === 'connection.check') {
         return route.fulfill({json:{ok:true,data:{role:idToken === 'google' ? 'google' : 'manual'}}});
       }
@@ -180,6 +187,23 @@ const firebase = `
     await page.waitForSelector('#signed-in');
     assert.equal(await page.evaluate(()=>window.persistence),'local');
     await logout();
+
+    // Normal leader entry skips the workspace picker, even on a remembered device.
+    hubAccess = true;
+    const overview = origin + '/alliance-hub.html#overview';
+    await visit();
+    await page.click('#sign-in');
+    await page.waitForURL(overview);
+    await visit();
+    await page.check('#remember');
+    await login();
+    await page.waitForURL(overview);
+    await page.evaluate(()=>sessionStorage.clear());
+    await visit();
+    await page.waitForURL(overview);
+    await visit('?returnTo=' + encodeURIComponent('/alliance-hub.html#records'));
+    await page.waitForURL(origin + '/alliance-hub.html#records');
+    await page.evaluate(()=>{sessionStorage.clear();localStorage.clear();});
 
     offline = true;
     await visit('?returnTo=' + encodeURIComponent('/live.html?key=1#page'));
