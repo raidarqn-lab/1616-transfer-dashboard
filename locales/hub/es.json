@@ -6394,5 +6394,8 @@
   "Waiting for a complete Top 100 ranking.": "Esperando la clasificación completa de los 100 primeros.",
   "Highest HQ": "Mayor nivel del CG",
   "Gift level": "Nivel de regalo",
-  "Likes": "Me gusta"
+  "Likes": "Me gusta",
+  "With Nova Scout connected, open the full alliance member list in the game. New player IDs get general contacts.": "Con Nova Scout conectado, abre la lista completa de miembros de la alianza en el juego. Se crea un contacto general por cada ID nuevo.",
+  "Synced by Nova Scout": "Sincronizado por Nova Scout",
+  "Waiting for the opponent roster.": "Esperando la lista del rival."
 }
