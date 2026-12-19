@@ -156,3 +156,18 @@
  .ov-when{display:grid;grid-template-columns:auto;gap:0}
  .ov-foot .ov-reset{margin-inline-end:0}
 }
+
+#hub-overview .sh-watch:not([hidden]){
+ background:var(--portal-surface);border:1px solid var(--portal-border);border-inline-start:4px solid var(--portal-accent);
+ border-radius:12px;padding:13px 17px;margin:0 0 16px
+}
+#hub-overview .sh-header{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 14px}
+#hub-overview .sh-header h2{font-size:17px}
+#hub-overview .sh-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 22px;max-height:300px;overflow:auto;margin:6px 0}
+#hub-overview .sh-group h3{color:var(--portal-muted);font-size:13px;margin:4px 0}
+#hub-overview .sh-group ul{list-style:none;padding:0;margin:0}
+#hub-overview .sh-group li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--portal-border);min-height:38px}
+#hub-overview button.sh-link{background:transparent;color:var(--portal-accent);border:0;padding:4px 0;text-align:start;justify-content:start;min-width:0;font-size:15px}
+#hub-overview button.sh-link:hover{text-decoration:underline}
+#hub-overview .sh-clock{font:700 15px/1.4 ui-monospace,monospace;background:var(--portal-warning-surface);color:var(--portal-warning);border-radius:6px;padding:3px 8px}
+#hub-overview .sh-clock.sh-urgent{background:var(--portal-danger-surface);color:var(--portal-danger)}

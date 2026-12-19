@@ -1,3 +1,4 @@
+import {watchShields} from './hub-shields.mjs?v=1';
 // Render only the server-authorized projection for this exact profile.
 function node(tag,text,cls){
  const n=document.createElement(tag);
@@ -35,6 +36,9 @@ export function addLocationHistory(body,profile,full,call){
  if(full.scout.unlinked){latest.textContent='No unique player UID';return}
  let page=checkedPage(full,key,uid);
  if(!page){box.remove();return}
+ const alert=node('section',null,'sh-watch');
+ box.prepend(alert);
+ watchShields(alert,call,{profile:{key,uid}});
  const formatter=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:'UTC'});
  function location(r){
   const group=node('div',null,'scout-place'),date=new Date(Math.floor(r.at/1000));
