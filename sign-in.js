@@ -2,6 +2,7 @@ import { copy } from './sign-in-copy.mjs?v=remember-1';
 import { HUB_LANGUAGE_KEY, HUB_LANGUAGES, preferredLanguage } from './hub-i18n-core.mjs?v=3';
 import { loginManual, logoutManual, getManualSession, restoreManualSession, manualUser } from './manual-session.js?v=remember-1';
 import { firebaseConfig } from './firebase-config.js';
+import { bountyConnection } from './nova-bounty-config.js';
 import { createPortalTransport } from './supabase-transport.mjs';
 
 const byId = id => document.getElementById(id);
@@ -126,10 +127,38 @@ function playChart() {
 byId('open-portal').addEventListener('pointerenter', playChart);
 byId('open-portal').addEventListener('focus', playChart);
 
-function showUser(user, animate = false) {
-  if (user && returnTarget) {
-    location.replace(returnTarget);
-    return;
+// A portal account can be restricted to another workspace. Check the signed-in
+// identity before sending it to the Hub. The destination rechecks access as usual.
+async function canEnterHub(user) {
+  try {
+    const token = await user.getIdToken();
+    const response = await fetch(bountyConnection.endpoint, {
+      method: 'POST', redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(8000),
+      headers: {'Content-Type':'application/json', apikey:bountyConnection.anonKey, 'X-Portal-Token':token},
+      body: JSON.stringify({action:'hub-access'})
+    });
+    if (!response.ok) return false;
+    const grant = await response.json();
+    return grant?.allowed !== false && ['master','alliance_admin','r4'].includes(grant?.role);
+  } catch {
+    return false;
+  }
+}
+
+let signInAttempt = 0;
+async function showUser(user, animate = false) {
+  const attempt = ++signInAttempt;
+  if (user) {
+    if (returnTarget) {
+      location.replace(returnTarget);
+      return;
+    }
+    const authorized = await canEnterHub(user);
+    if (attempt !== signInAttempt) return;
+    if (authorized) {
+      location.replace('./alliance-hub.html#overview');
+      return;
+    }
   }
   currentUser = user;
   const update = () => {
@@ -157,7 +186,7 @@ function showUser(user, animate = false) {
 function showManualSession(session, animate) {
   if (session.user.role === 'leadership_report') return location.replace('./leadership-report.html');
   if (session.user.role === 'applicant_messenger') return location.replace('./seat-confirmations.html');
-  showUser(manualUser(session), animate);
+  return showUser(manualUser(session), animate);
 }
 
 manualForm.onsubmit = async event => {
@@ -169,7 +198,7 @@ manualForm.onsubmit = async event => {
     const session = await loginManual(manualForm.elements.username.value.trim().toLowerCase(), password.value, requested);
     manualForm.reset();
     tabOnly = requested && !session.deviceId;
-    showManualSession(session, true);
+    await showManualSession(session, true);
   } catch (error) {
     const reason = error.message;
     if (reason === copy.en.invalid) report('invalid', true);
@@ -253,7 +282,10 @@ try {
     googleButton.disabled = submit.disabled;
     if (getManualSession()) return;
     if (user || currentUser) showUser(user, true);
-    else if (!submit.disabled && !status.classList.contains('status-error')) report('');
+    else {
+      signInAttempt++;
+      if (!submit.disabled && !status.classList.contains('status-error')) report('');
+    }
   }, error => googleUnavailable(explain(error)));
   googleButton.onclick = async () => {
     googleButton.disabled = submit.disabled = true;

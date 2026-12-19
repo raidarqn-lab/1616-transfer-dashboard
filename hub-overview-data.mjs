@@ -7,7 +7,7 @@ import {conductorKey} from './train-gifts.mjs?v=1';
 import {selectAnnouncements} from './r4-announcements.mjs?v=entry-1';
 
 export const widgetNames={
- vs:'Weekly VS',targets:'VS by player',donations:'Weekly donations',discord:'Discord arrivals',
+ shields:'Upcoming shield expiries',vs:'Weekly VS',targets:'VS by player',donations:'Weekly donations',discord:'Discord arrivals',
  trains:'Next trains',week:'Weekly trains',canyon:'Canyon Storm',desert:'Desert Storm',
  bans:'On ban',meteorite:'Meteorite standings',events:'Upcoming events',news:'R4 announcements',
  absences:'Absences',penalties:'Recent penalties',conduct:'Conduct notes'
@@ -15,26 +15,31 @@ export const widgetNames={
 export function catalogue(access,canReview=false){
  const owner=access.role==='master'&&access.accountsManage===true;
  const nvsp=access.role==='master'||access.alliances?.includes('NvSP')===true;
- const available=nvsp?Object.keys(widgetNames).filter(id=>(owner||id!=='discord')&&(canReview||!['penalties','conduct'].includes(id))):['events'];
+ const shields=nvsp&&['master','r4','alliance_admin'].includes(access.role);
+ const available=nvsp?Object.keys(widgetNames).filter(id=>(shields||id!=='shields')&&(owner||id!=='discord')&&(canReview||!['penalties','conduct'].includes(id))):['events'];
  const defaults=nvsp?['vs',owner?'discord':'absences','trains','canyon','desert','meteorite']:['events'];
- return {available,defaults:defaults.map(id=>({id,size:1})),nvsp,owner};
+ if(shields)defaults.unshift('shields');
+ return {available,defaults:defaults.map(id=>({id,size:id==='shields'?3:1})),nvsp,owner};
 }
 export function starterLayout(name,catalog){
  const ids={
-  lead:['discord','absences','conduct','penalties','bans','targets','donations','vs','news'],
+  lead:['shields','discord','absences','conduct','penalties','bans','targets','donations','vs','news'],
   trains:['week','trains','targets','vs','absences'],
-  storms:['canyon','desert','bans','events','absences']
+  storms:['canyon','desert','bans','shields','events','absences']
  }[name];
  if(!catalog.nvsp||!Array.isArray(ids))return layoutFor(null,catalog);
- return ids.filter(id=>catalog.available.includes(id)).map(id=>({id,size:['week','events'].includes(id)?2:1}));
+ return ids.filter(id=>catalog.available.includes(id)).map(id=>({id,size:id==='shields'?3:['week','events'].includes(id)?2:1}));
 }
 export function layoutFor(raw,{available,defaults}){
  try{
   const seen=new Set(),result=[];
-  for(const item of JSON.parse(raw)){
+  const saved=JSON.parse(raw),legacy=Array.isArray(saved);
+  for(const item of legacy?saved:saved?.version===2?saved.widgets:[]){
    if(!available.includes(item?.id)||seen.has(item.id))continue;
    seen.add(item.id);result.push({id:item.id,size:[1,2,3].includes(item.size)?item.size:1});
   }
+  // Layouts saved before shields were configurable had the full-width panel.
+  if(legacy&&result.length&&available.includes('shields')&&!seen.has('shields'))result.unshift({id:'shields',size:3});
   if(result.length)return result;
  }catch{}
  return defaults.map(item=>({...item}));
@@ -209,7 +214,7 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
  }
  return {today,week,now,
   get(id,start=week){
-   if(closed||!catalogue(access,canReview?.()).available.includes(id))return Promise.reject(Error('Unavailable'));
+   if(closed||id==='shields'||!catalogue(access,canReview?.()).available.includes(id))return Promise.reject(Error('Unavailable'));
    return once(id+':'+start,()=>load(id,start));
   },
   close(){closed=true;reads.clear();for(const task of tasks.splice(0))task.reject(Error('Closed'));}
