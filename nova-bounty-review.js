@@ -27,6 +27,7 @@ import {visibleReviewRows,reviewOverview,acceptReviewedReading} from './score-re
 import {createScoreEvidenceDeck} from './score-review-evidence.mjs?v=continuous-2';
 import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore,assessRosterMatch} from './vs-auto-match.mjs?v=auto-scores-1';
 import {mountVsComparison,matchesScoreSearch,weeklyPodium} from './vs-comparison.mjs?v=roster-stats-1';
+import {mountVsSync} from './vs-sync.mjs?v=2';
 import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=roster-photos-2';
 import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeeklyPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=week-start-1';
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-daily-1';
@@ -1065,8 +1066,20 @@ function drawVsTable(allPlayers,results,performanceHistory){
  }
  row.append(totalCell);tbody.append(row);}table.append(tbody);finishRosterTable(table,results);
 }
-async function searchDirectory(event,returning=false){
+const vsSync=$('records-page')&&mountVsSync({
+ call,active:()=>currentList==='vs'&&location.hash==='#vs'&&playerTools.protect,
+ editing:auto=>$('directory-results').hasAttribute('aria-busy')||!!document.querySelector('dialog[open]')||
+  (auto&&!!document.querySelector('.directory-panel :is(details[open],textarea:focus,select:focus,input:focus:not([type=checkbox]),[contenteditable=true]:focus)')),
+ refresh:async()=>{
+  const expected=directoryRequestId+1;
+  clearDirectoryCache();profileCache.clear();candidateCache.clear();matchingRequest++;matchingRosterState.key='';
+  await searchDirectory(null,false,true);
+  return directoryRequestId===expected&&renderedDuel?.syncRequest===expected;
+ }
+});
+async function searchDirectory(event,returning=false,syncRefresh=false){
  if($('records-page')&&!currentList)return;
+ if(duelOnly&&playerTools.protect)vsSync?.open(rosterWeek);
  $('directory-status').classList.remove('vs-player-count');
  const requestId=++directoryRequestId;event?.preventDefault();if(event){recordsPage=0;recordsQuery=clean($('directory-query').value);}
  const button=$('directory-search').querySelector('button'),results=$('directory-results');button.disabled=true;results.setAttribute('aria-busy','true');if(!rosterOnly&&$('records-page'))$('records-page').parentElement.hidden=true;$('directory-status').textContent='Loading player records…';$('directory-profile').replaceChildren();
@@ -1092,6 +1105,7 @@ async function searchDirectory(event,returning=false){
  designationRead?.catch(()=>{}); // The user can leave before the roster arrives.
  let data=memberList?await loadCurrentRoster(call,{force:!!event}):await loadDirectory(request,!!event);
  if(requestId!==directoryRequestId)return;
+ if(syncRefresh&&(!duelOnly||location.hash!=='#vs'||document.hidden||document.querySelector('dialog[open]')))return;
  if(reusable&&renderedDuel?.data===data){
   $('directory-status').classList.add('vs-player-count');
   $('directory-status').textContent=renderedDuel.history.status;
@@ -1124,7 +1138,7 @@ async function searchDirectory(event,returning=false){
    loadWeek,isCurrent:()=>renderedDuel?.history===performanceHistory});
   Object.assign(performanceHistory,history);
   history.onChange=()=>{Object.assign(performanceHistory,history);performanceHistory.update?.();};
-  renderedDuel={data,history:performanceHistory,query:recordsQuery,opened:Date.now()};
+  renderedDuel={data,history:performanceHistory,query:recordsQuery,opened:Date.now(),syncRequest:requestId};
   void history.start();
  }
  // Leave an early banner connected so the lightning animation runs only once.

@@ -262,6 +262,7 @@ async function show(view,options={}){
  measureList(view,request);
  const changed=activeView!==view;
  if(changed&&activeView==='records')directoryView?.close();
+ if(changed&&activeView==='vs')window.dispatchEvent(new Event('nova-vs-close'));
  if(activeView&&changed)positions.set(activeView,window.scrollY);
  if(changed&&activeView==='developer-access')reviewerAccess?.close();
  if(changed&&activeView==='overview')overview?.close();
