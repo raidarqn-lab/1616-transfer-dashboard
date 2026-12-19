@@ -6258,5 +6258,14 @@
   "Not seen": "Noch nicht gesehen",
   "Hide location history": "Standortverlauf ausblenden",
   "In-game locations": "Standorte im Spiel",
-  "Newest first": "Neueste zuerst"
+  "Newest first": "Neueste zuerst",
+  "Photo history": "Fotoverlauf",
+  "Photo unavailable": "Foto nicht verfügbar",
+  "Compare photos": "Fotos vergleichen",
+  "Earlier": "Früher",
+  "Replaced": "Ersetzt",
+  "Newer photo": "Neueres Foto",
+  "Older photo": "Älteres Foto",
+  "Choose another photo to compare with the pinned one.": "Wähle ein anderes Foto zum Vergleich mit dem angehefteten Bild.",
+  "Dates reflect portal records (UTC).": "Im Portal erfasste Daten (UTC)."
 }

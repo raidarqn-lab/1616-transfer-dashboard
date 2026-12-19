@@ -54,6 +54,7 @@ const loadStormHistory=async(...args)=>(await import('./storm-profile.js?v=porta
 const loadTrainHistory=async(...args)=>(await import('./train-history.js?v=portal-theme-1')).loadTrainHistory(...args);
 const renderReports=async(...args)=>(await import('./player-reports.js?v=directory-ranks-1')).renderReports(...args);
 import {user} from './live-session.js?v=shared-1';
+import {attachPhotos} from './player-photos.mjs?v=1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 import {createLeaderboardOcr,mergeNativeNameReadings} from './nova-bounty-ocr.js?v=native-names-1';
 
@@ -637,7 +638,7 @@ export function configurePlayerTools(access,editors,hubCall){
  }:null;
 }
 async function showDirectoryProfile(profile,initialTab='all',matchContext=null,fromDiscord=false,saved=false,initialJump=null){
- profileCache.set(profile.key,profile);const out=$('directory-profile');out.profileAlerts?.dispose();if(out.parentElement!==document.body)document.body.append(out);out.classList.toggle('discord-drawer',fromDiscord||(out.open&&out.classList.contains('discord-drawer')));out.replaceChildren();
+ profileCache.set(profile.key,profile);const out=$('directory-profile');out.profileAlerts?.dispose();out.photos?.dispose();if(out.parentElement!==document.body)document.body.append(out);out.classList.toggle('discord-drawer',fromDiscord||(out.open&&out.classList.contains('discord-drawer')));out.replaceChildren();
  const header=el('header'),identity=el('div'),avatar=el('div',(profile.name||'?').trim().slice(0,1).toUpperCase()),title=el('div'),heading=el('h2',profile.name||'Player profile');header.className='player-header';identity.className='player-identity';avatar.className='player-avatar';const nameLine=el('div');nameLine.className='player-name-line';heading.setAttribute('translate','no');heading.title=heading.textContent;nameLine.append(heading);const paintFlag=value=>{nameLine.querySelector('.profile-flag-badge')?.remove();const badge=profileFlagBadge(value);if(badge)nameLine.append(badge);};paintFlag(profile.profileFlag);title.append(nameLine,el('p',`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}`));
  identity.append(avatar,title);header.append(identity);
  const close=el('button');close.className='player-close';close.setAttribute('aria-label','Close');close.append(recordIcon('close'));
@@ -658,6 +659,8 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   else if(typeof full.r3Plus!=='boolean')loadR3Plus(call).then(players=>{if(badges.isConnected&&players.some(p=>p.key===profile.key&&isR3Plus(p)))badges.prepend(r3PlusBadge());}).catch(()=>{});
  }
  if(Number(profile.server)>=1573&&Number(profile.server)<=1700){const tierBadge=el('span','Power class: loading…');badges.append(tierBadge);loadTiers().then(b=>{tierBadge.textContent='Power class: '+tierOf(powerOf(profile),b);tierBadge.title='LWServers THP bands · '+b.generatedAt.slice(0,10)+' · not a spending classification';});}
+ const photos=out.photos=attachPhotos({avatar,key:profile.key,name:profile.name,user});
+ out.onclose=()=>{if(!out.open)out.photos?.dispose();};
  let linksChanged=false,tagSummary;
  const sapphire=isNvSPMember(profile);
  const showAbsences=sapphire&&playerTools.absences;
@@ -813,6 +816,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(key==='hr'){drawPlayerHR(body,profile,full,alerts,jump?.alertId);return;}
  if(key==='bounties'){drawPlayerBounties(body,full);return;}
  if(key==='all'){body.append(recordMetrics(profile));const edit=el('button','Edit Player Details');edit.className='overview-edit';body.append(edit);const grid=el('div');grid.className='player-info-grid';grid.append(facts('Player details',[['Player name',profile.name],['Translated name',profile.translatedName],['Preferred language',PASSPORT_LANGUAGES[profile.preferredLanguage]],['Membership history',membershipLabels(profile.membershipEvents).join(' · ')],['Alliance',profile.alliance],['Alliance rank',directoryRank(profile)],['Portal rank',full.r3Plus?'R3+':full.details?.allianceRank],['Server',profile.server],['Nicknames / aliases',(profile.aliases||[]).join(' · ')],['Previous in-game names',(profile.previousGameNames||[]).filter(isPreviousMemberName).map(n=>typeof n==='string'?n:[n.name,n.date?new Date(n.date).toLocaleDateString():null].filter(Boolean).join(' · ')).join(' / ')]]),facts('Game statistics',[['Hero power (M)',profile.power],['Profession level',profile.profession],['Kills',profile.kills==null?null:formatScore(profile.kills)],['Player UID',profile.sourceUid],['HQ',profile.hqLevel],['Game power',profile.gamePower==null?null:formatScore(profile.gamePower)],['Profession',professionName(profile.professionType)],['VIP',profile.vipLevel],['Strongest hero power',profile.strongestHeroPower==null?null:formatScore(profile.strongestHeroPower)],['Home server',profile.homeServer]]));body.append(grid);refineRecordOverview(body,profile,full);
+ photos.mount(grid.querySelector('.player-info-card'));
  const pencils=profilePencils(body,profile,full,(updated,field)=>showDirectoryProfile(updated,'all',matchContext,false,field));
  buildOverview(body,profile,full,draw,preferences,playerTools.tags&&loadTagSummary);
  addLocationHistory(body,profile,full,call);
