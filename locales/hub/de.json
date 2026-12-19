@@ -6392,5 +6392,7 @@
   "Could not load standings.": "Rangliste konnte nicht geladen werden.",
   "No member lists captured yet.": "Noch keine Mitgliederlisten erfasst.",
   "Waiting for a complete Top 100 ranking.": "Warten auf die vollständige Top 100.",
-  "Highest HQ": "Höchste HQ-Stufe"
+  "Highest HQ": "Höchste HQ-Stufe",
+  "Gift level": "Geschenkstufe",
+  "Likes": "Likes"
 }

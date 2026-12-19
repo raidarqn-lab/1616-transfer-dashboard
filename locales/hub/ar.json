@@ -6392,5 +6392,7 @@
   "Could not load standings.": "تعذر تحميل الترتيب.",
   "No member lists captured yet.": "لم تُسجّل أي قائمة أعضاء بعد.",
   "Waiting for a complete Top 100 ranking.": "بانتظار الترتيب الكامل لأفضل 100.",
-  "Highest HQ": "أعلى مستوى مقر"
+  "Highest HQ": "أعلى مستوى مقر",
+  "Gift level": "مستوى الهدية",
+  "Likes": "الإعجابات"
 }

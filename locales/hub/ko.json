@@ -6392,5 +6392,7 @@
   "Could not load standings.": "순위를 불러오지 못했습니다.",
   "No member lists captured yet.": "아직 기록된 멤버 목록이 없습니다.",
   "Waiting for a complete Top 100 ranking.": "상위 100명 전체 순위를 기다리는 중입니다.",
-  "Highest HQ": "최고 본부 레벨"
+  "Highest HQ": "최고 본부 레벨",
+  "Gift level": "선물 레벨",
+  "Likes": "좋아요"
 }

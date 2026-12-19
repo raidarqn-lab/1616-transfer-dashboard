@@ -6392,5 +6392,7 @@
   "Could not load standings.": "Não foi possível carregar a classificação.",
   "No member lists captured yet.": "Ainda não há listas de membros.",
   "Waiting for a complete Top 100 ranking.": "Aguardando a classificação completa dos 100 melhores.",
-  "Highest HQ": "Maior nível do QG"
+  "Highest HQ": "Maior nível do QG",
+  "Gift level": "Nível de presente",
+  "Likes": "Curtidas"
 }
