@@ -204,21 +204,48 @@ export function recordIcon(key){
   power:'M14 2 4 14h7l-1 8 10-13h-7z',gamePower:'M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6L12 2Z M8 13l4-4 4 4',
   kills:'m4 3 4 1 11 12-3 3L4 7z M14 20l6-6m-2 4 3 3M14 7l2-3 5-1-1 4-3 3M4 14l6 6m-4-2-3 3m5-5 2-2',
   hqLevel:'M3 21V7h4v4h3V7h4v4h3V7h4v14z M10 21v-5h4v5 M12 7V2l5 2-5 1',
+  giftLevel:'M4 10v11h16V10M2.5 6.5h19V10h-19zM12 6.5V21M12 6.5C12 4 10 2 8 2a2.25 2.25 0 0 0 0 4.5h8A2.25 2.25 0 0 0 16 2c-2 0-4 2-4 4.5Z',
+  likes:'M7.5 10 12 5.5V2a3 3 0 0 1 3 3v4h4.2a2 2 0 0 1 2 2.5l-1.7 7A3.3 3.3 0 0 1 16 21H7.5M2.5 10h5v11h-5z',
   meteorite:'M4 12a5.7 5.7 0 1 0 8 8L22 4l-7 4 2-6Z M10 15a2 2 0 1 0-4 0 2 2 0 1 0 4 0',
   discord:'M3 4h18v13H9l-6 4Z M7 9h10m-10 4h6',
   stars:'M12 2l3 6.3 7 .9-5 4.9 1.2 7L12 18l-6.2 3.1 1.2-7-5-4.9 7-.9Z',ranking:'M3 20h18M5 16v-4h3v4M11 16V4h3v12M17 16V8h3v8',penalties:'M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6L12 2Z M12 7v5 M12 16h.01',squads:'M3 4h18v16H3z M7 8h4v5H7z M14 8h4 M14 12h4 M7 16h11',vs:'m4 3 16 18 M20 3 4 21 M3 15l6 6 M15 21l6-6',donations:'M4 8h16v13H4z M3 5h18v4H3z M12 5v16 M12 5C3-3 1 8 12 5 M12 5c9-8 11 3 0 0',desert_storm:'M3 6h18 M5 10h14 M8 14h10 M10 18h4',canyon_storm:'m2 18 6-12 4 7 4-10 6 15H2',bounties:'M12 2v4 M12 18v4 M2 12h4 M18 12h4 M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',trains:'M6 3h12v14H6z M6 10h12 M12 3v7 M8 17l-3 4 M16 17l3 4 M8 14h1 M15 14h1',season:'M5 22V3h14l-3 5 3 5H5',contributions:'M3 21h18 M5 21V12h4v9 M10 21V7h4v14 M15 21V3h4v18',hr:'M8 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M2 21v-4a6 6 0 0 1 12 0v4 M16 5a3 3 0 0 1 0 6 M17 14a5 5 0 0 1 5 5v2',server_plans:'M4 3h16v18H4z M8 7h8 M8 12h8 M8 17h4',reports:'M4 3v18h18 M8 16l4-6 4 3 5-7'};
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[key]||paths.all);svg.append(path);return svg;
 }
-export function recordMetrics(profile){
+const profileReadings=[['giftLevel','Gift level'],['likes','Likes']];
+export function profileValue(key,reading,now=Date.now()){
+ const at=Date.parse(reading?.observedAt),n=reading?.value;
+ if(!Number.isSafeInteger(n)||typeof reading?.observedAt!=='string'||!Number.isFinite(at)||at>now||
+   !(key==='giftLevel'?n>=1&&n<=1000:key==='likes'&&n>=0&&n<1e12))return null;
+ return {at,value:n};
+}
+export function recordMetrics(profile,readScout){
  const row=el('div',null,'record-metrics');
+ if(readScout)row.classList.add('has-scout');
  for(const [key,label,value] of [
   ['power','Total Hero Power',profile.power==null||profile.power===''?null:Number(profile.power)*1e6],
-  ['gamePower','Total Individual Power',profile.gamePower],['kills','Kills',profile.kills],['hqLevel','Headquarters',profile.hqLevel]
+  ['gamePower','Total Individual Power',profile.gamePower],['kills','Kills',profile.kills],['hqLevel','Headquarters',profile.hqLevel],
+  ...(readScout?profileReadings:[])
  ]){
   const card=el('div',null,'record-metric'),caption=el('span',label);
   card.dataset.metric=key;
   caption.prepend(recordIcon(key));
-  card.append(caption,el('strong',fullNumber(value)),recordIcon(key));
+  const total=el('strong',fullNumber(value));
+  card.append(caption,total,recordIcon(key));
+  if(profileReadings.some(([field])=>field===key)){
+   const source=el('small','Loading…','record-observed');
+   card.append(source);card.setAttribute('aria-busy','true');
+   readScout().then(({scoutStats})=>{
+    if(!card.isConnected)return;
+    const reading=profileValue(key,scoutStats?.[key]);
+    if(!reading){source.textContent=scoutStats&&!scoutStats[key]?'No readings yet':'Unavailable';return;}
+    const when=new Date(reading.at),locale=document.documentElement.lang||undefined;
+    total.textContent=reading.value.toLocaleString(locale);
+    const stamp=el('time',when.toLocaleString(locale,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',
+      year:when.getFullYear()===new Date().getFullYear()?undefined:'numeric'}));
+    stamp.dateTime=when.toISOString();stamp.title=when.toLocaleString(locale);
+    source.replaceChildren(el('bdi','Scout'),stamp);
+   }).catch(()=>{source.textContent='Unavailable';}).finally(()=>card.removeAttribute('aria-busy'));
+  }
   row.append(card);
  }
  return row;
@@ -288,7 +315,10 @@ const normalize=value=>value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'
 export function profileMatches(choices,query,t=s=>s){
  const term=normalize(query),words=term.split(' '),tabs=new Map(choices);
  const items=choices.map(([key,label])=>[key,label,'',synonyms[key]]);
- if(term)items.push(...destinations.filter(([key])=>tabs.has(key)));
+ if(term){
+  items.push(...destinations.filter(([key])=>tabs.has(key)));
+  if(tabs.has('all')&&tabs.has('total-power'))items.push(...profileReadings.map(([field,label])=>['all',label,field,'Scout']));
+ }
  return items.map(([key,label,target,aliases=''])=>{
   const name=normalize(t(label)),text=normalize([name,label,aliases,t(tabs.get(key)),editableTargets.has(target)?'edit':''].join(' '));
   return {key,label,target,rank:name===term?0:name.startsWith(term)?1:name.includes(term)?2:3,text};
