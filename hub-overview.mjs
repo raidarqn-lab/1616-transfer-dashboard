@@ -1,3 +1,4 @@
+import {watchShields} from './hub-shields.mjs?v=1';
 import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,bansFor} from './hub-overview-data.mjs?v=1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
@@ -70,7 +71,7 @@ export function createOverview(root,context){
  const {access,uid,openDiscord,navigate}=context;
  let catalog=catalogue(access,context.canReview?.());
  const key='nova-hub-overview-v1:'+uid;
- let current,layout,dialog,refreshTimer,warning,updateChoices;
+ let current,layout,dialog,refreshTimer,warning,updateChoices,stopShields;
  window.addEventListener('nova-navigation-updated',()=>{
   const next=catalogue(access,context.canReview?.());
   if(next.available.length===catalog.available.length)return;
@@ -159,7 +160,7 @@ export function createOverview(root,context){
   refreshTimer=setInterval(checkClock,30000);
  }
  function close(){
-  dismiss();clearInterval(refreshTimer);current?.close();current=null;root.replaceChildren();
+  stopShields?.();dismiss();clearInterval(refreshTimer);current?.close();current=null;root.replaceChildren();
  }
  function checkClock(){
   if(!current||dialog||document.hidden||root.hidden||root.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))return;
@@ -183,7 +184,13 @@ export function createOverview(root,context){
   }
   if(!catalog.nvsp)reports.append(button('Event schedule',()=>go('events','schedule'),'','week'),button('All Players',()=>go('records'),'','targets'));
   reports.append(box('ov-time',span('Server time'),raw('UTC−2')));
+  stopShields?.();
   root.replaceChildren(header,reports);
+  if(access.role==='master'||(['r4','alliance_admin'].includes(access.role)&&catalog.nvsp)){
+   const watch=el('section','sh-watch');
+   root.append(watch);
+   stopShields=watchShields(watch,context.call,{openRecord:context.openRecord});
+  }
   if(warning)root.append(message('Changes only last until you reload.'));
   root.append(grid);
   renderGrid();

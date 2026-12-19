@@ -1,0 +1,69 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+(async()=>{
+ const {sampleNow,sampleRead}=await import('./fixtures/hub-overview.mjs');
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ try{
+ for(const width of [1280,360]){
+  const page=await browser.newPage({viewport:{width,height:880}});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message.slice(0,300)));
+  page.setDefaultTimeout(7000);
+  await page.addInitScript(()=>{
+   sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'overview',leaderEmail:'sample@example.invalid',role:'master'}}));
+   localStorage.setItem('nova-portal-language','en');
+  });
+  await page.clock.install({time:new Date(sampleNow)});
+  const t=Date.parse(sampleNow)/1000;
+  const row=(uid,name,server,left,nvsp=false)=>({uid,name,server,key:'m'+uid,seen:(t-100)*1e6,until:t+left,nvsp});
+  let rows=[row('1','Aurora',1616,320,true),row('2','Eclipse',1616,70),row('3','River Song',1598,231),row('4','Far away',1616,1100,true)];
+  let allowed=true,calls=0;
+  await page.route('**/*',route=>{
+   const req=route.request(),url=new URL(req.url());
+   if(url.hostname==='hub.test'){
+    const file=path.resolve('.'+url.pathname);
+    if(!file.startsWith(process.cwd()+path.sep)||!fs.existsSync(file))return route.abort();
+    return route.fulfill({path:file});
+   }
+   if(url.pathname.endsWith('nova-transparent.png'))return route.fulfill({path:path.resolve('./vendor/nvsp/nova-blue.png')});
+   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'};
+   if(req.method()==='OPTIONS')return route.fulfill({headers});
+   if(req.method()!=='POST')return route.abort();
+   const b=req.postDataJSON();
+   if(b.profileOperation==='scout-shields'){calls++;return route.fulfill({headers,json:allowed?{allowed,rows,nowMs:t*1000}:{allowed}});}
+   if(b.action==='profile'&&b.playerKey==='m1'&&!b.profileOperation)return route.fulfill({headers,json:{key:'m1',name:'Aurora',alliance:'NvSP',server:'1616',details:{sourceUid:'1',name:'Aurora'},scout:{uid:'1',rows:[{id:'12',at:(t-100)*1e6,server:1616,x:2,y:3}],more:false}}});
+   return route.fulfill({headers,json:sampleRead(b)});
+  });
+  try{
+   await page.goto('https://hub.test/alliance-hub.html');
+   const home=page.locator('#hub-overview .sh-watch'),profile=page.locator('#directory-profile .sh-watch');
+   await home.getByText('Aurora').waitFor();
+   assert.deepEqual(await home.locator('h3').allTextContents(),['S1598','S1616']);
+   assert.deepEqual(await home.locator('button').allTextContents(),['River Song','Eclipse','Aurora']);
+   assert.ok(await home.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+   if(process.env.SHIELD_PREVIEW)await home.screenshot({path:path.join(process.env.SHIELD_PREVIEW,'shields-'+width+'.png')});
+   await home.getByText('Aurora').click();
+   await profile.locator('time').waitFor();
+   assert.equal(await profile.locator('time').textContent(),'05:20');
+   if(process.env.SHIELD_PREVIEW)await profile.screenshot({path:path.join(process.env.SHIELD_PREVIEW,'profile-'+width+'.png')});
+   rows=[row('1','Aurora',1616,1250,true)];
+   await page.clock.fastForward(18000);
+   await home.getByText('No observed shields',{exact:false}).waitFor({state:'attached'});
+   await profile.getByText('20:50').waitFor();
+   rows=[row('1','Aurora',1616,2,true)];
+   await page.clock.fastForward(18000);
+   await profile.getByText('00:02').waitFor();
+   await page.clock.fastForward(3000);
+   await profile.waitFor({state:'hidden'});
+   assert.equal(await home.locator('time').count(),0);
+   allowed=false;
+   await page.clock.fastForward(18000);
+   await home.waitFor({state:'hidden'});
+   assert.ok(calls>=4);
+   assert.deepEqual(errors,[]);
+   console.log('Passed Hub overview, profile, renewal, expiry and revocation at '+width);
+  }catch(e){console.error(errors,calls,(await page.locator('#directory-profile').innerText().catch(()=>''))?.slice(0,220));throw e;}
+  finally{await page.close();}
+ }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

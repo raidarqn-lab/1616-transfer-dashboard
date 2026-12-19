@@ -6321,5 +6321,11 @@
   "Recent penalties": "近期处罚",
   "Conduct notes": "行为记录",
   "Repeated withdrawal": "多次退出",
-  "Starter layouts": "初始布局"
+  "Starter layouts": "初始布局",
+  "No observed shields expire in the next 10 minutes.": "已观察到的护盾中，没有将在 10 分钟内到期的护盾。",
+  "Scout estimates can change when a shield is renewed or removed.": "续期或移除护盾后，Scout 的预计时间可能会改变。",
+  "Shield updates unavailable. Retrying…": "暂时无法更新护盾信息。正在重试…",
+  "Under 10 minutes": "不足 10 分钟",
+  "Upcoming shield expiries": "即将到期的护盾",
+  "Upcoming shield expiry": "护盾即将到期"
 }

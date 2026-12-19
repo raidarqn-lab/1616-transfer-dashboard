@@ -6330,5 +6330,11 @@
   "Recent penalties": "Aktuelle Strafen",
   "Conduct notes": "Verhaltensnotizen",
   "Repeated withdrawal": "Wiederholte Abmeldung",
-  "Starter layouts": "Startlayouts"
+  "Starter layouts": "Startlayouts",
+  "No observed shields expire in the next 10 minutes.": "Kein beobachteter Schild läuft in den nächsten 10 Minuten ab.",
+  "Scout estimates can change when a shield is renewed or removed.": "Die Schätzung von Scout kann sich ändern, wenn ein Schild erneuert oder entfernt wird.",
+  "Shield updates unavailable. Retrying…": "Schilddaten nicht verfügbar. Neuer Versuch…",
+  "Under 10 minutes": "Unter 10 Minuten",
+  "Upcoming shield expiries": "Bald ablaufende Schilde",
+  "Upcoming shield expiry": "Schild läuft bald ab"
 }

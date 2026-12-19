@@ -6330,5 +6330,11 @@
   "Recent penalties": "Penalidades recentes",
   "Conduct notes": "Notas de conduta",
   "Repeated withdrawal": "Desistência repetida",
-  "Starter layouts": "Layouts iniciais"
+  "Starter layouts": "Layouts iniciais",
+  "No observed shields expire in the next 10 minutes.": "Nenhum escudo observado expira nos próximos 10 minutos.",
+  "Scout estimates can change when a shield is renewed or removed.": "As estimativas do Scout podem mudar se um escudo for renovado ou removido.",
+  "Shield updates unavailable. Retrying…": "Dados dos escudos indisponíveis. Tentando novamente…",
+  "Under 10 minutes": "Menos de 10 minutos",
+  "Upcoming shield expiries": "Escudos prestes a expirar",
+  "Upcoming shield expiry": "Escudo prestes a expirar"
 }

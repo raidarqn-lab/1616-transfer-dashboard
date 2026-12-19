@@ -6330,5 +6330,11 @@
   "Recent penalties": "Hình phạt gần đây",
   "Conduct notes": "Ghi chú hành vi",
   "Repeated withdrawal": "Rút lui nhiều lần",
-  "Starter layouts": "Bố cục mẫu"
+  "Starter layouts": "Bố cục mẫu",
+  "No observed shields expire in the next 10 minutes.": "Không có khiên nào đã quan sát sẽ hết hạn trong 10 phút tới.",
+  "Scout estimates can change when a shield is renewed or removed.": "Ước tính của Scout có thể thay đổi khi khiên được gia hạn hoặc gỡ bỏ.",
+  "Shield updates unavailable. Retrying…": "Không thể cập nhật khiên. Đang thử lại…",
+  "Under 10 minutes": "Dưới 10 phút",
+  "Upcoming shield expiries": "Các khiên sắp hết hạn",
+  "Upcoming shield expiry": "Khiên sắp hết hạn"
 }

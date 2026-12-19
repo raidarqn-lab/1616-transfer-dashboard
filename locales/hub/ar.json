@@ -6330,5 +6330,11 @@
   "Recent penalties": "العقوبات الأخيرة",
   "Conduct notes": "ملاحظات السلوك",
   "Repeated withdrawal": "انسحاب متكرر",
-  "Starter layouts": "تخطيطات أولية"
+  "Starter layouts": "تخطيطات أولية",
+  "No observed shields expire in the next 10 minutes.": "لا تنتهي صلاحية أي درع مرصود خلال الدقائق العشر القادمة.",
+  "Scout estimates can change when a shield is renewed or removed.": "قد تتغير تقديرات Scout عند تجديد الدرع أو إزالته.",
+  "Shield updates unavailable. Retrying…": "تحديثات الدروع غير متاحة. جارٍ إعادة المحاولة…",
+  "Under 10 minutes": "أقل من 10 دقائق",
+  "Upcoming shield expiries": "الدروع التي توشك على الانتهاء",
+  "Upcoming shield expiry": "قرب انتهاء الدرع"
 }
