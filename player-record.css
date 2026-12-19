@@ -815,3 +815,82 @@ body.hub-page #directory-profile.player-profile-dialog .pr-log-tabs{
 }
 
 body.hub-page #directory-profile .player-body:has(>.pr-log-tabs){scroll-padding-block-start:85px}
+
+/* The history panels share the profile palette, chart controls and type scale. */
+body.hub-page #directory-profile.player-profile-dialog .intel-profile{
+ --ih-ink:var(--portal-accent);
+ color:var(--player-text);font-variant-numeric:tabular-nums;min-width:0;
+ &[data-metric=total-power]{--ih-ink:var(--portal-purple)}
+ & :is(.ih-card,.ih-log){background:var(--player-panel);border:1px solid var(--po-line);box-shadow:var(--po-shadow);border-radius:16px;padding:18px 21px;margin-top:15px;min-width:0}
+ & .ih-head,& .ih-pager,& .ih-dates,& .ih-readout{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ & .ih-head h3{font-size:16px;letter-spacing:-.02em!important;color:var(--player-text);margin:0}
+ & .po-toggle button{min-width:49px}
+ & .po-toggle [aria-pressed=true]{color:var(--ih-ink)}
+ & .ih-stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;align-items:end;margin:21px 0 24px}
+ & .ih-stats>div+div{padding-inline-start:20px;border-inline-start:1px solid var(--po-line)}
+ & .ih-stats small{display:block;font-size:12px;color:var(--player-muted);font-weight:550;margin-bottom:5px}
+ & .ih-stats strong{font-size:clamp(17px,2.55cqi,25px);letter-spacing:-.035em;line-height:1.2}
+ & .ih-stats>div:first-child strong{font-size:clamp(20px,3.3cqi,32px);color:var(--ih-ink)}
+ & [data-trend=up]{color:var(--portal-success)!important}
+ & [data-trend=down]{color:var(--portal-danger)!important}
+ & .ih-chart{direction:ltr;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;font-size:11px;color:var(--player-muted)}
+ & .ih-axis{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding-block:2px}
+ & .ih-surface{position:relative;height:clamp(148px,22cqi,204px);touch-action:pan-y;cursor:crosshair;color:var(--ih-ink);background:repeating-linear-gradient(to top,var(--po-line) 0 1px,transparent 1px 25%);border-bottom:1px solid var(--po-line)}
+ & .ih-surface:focus-visible{outline:2px solid var(--portal-accent);outline-offset:5px}
+ & .ih-surface svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+ & .ih-dot,& .ih-marker{position:absolute;border-radius:50%;background:var(--ih-ink);width:5px;height:5px;transform:translate(-50%,-50%);pointer-events:none}
+ & .ih-marker{height:11px;width:11px;border:2px solid var(--player-panel);box-shadow:0 0 0 4px color-mix(in srgb,var(--ih-ink) 18%,transparent)}
+ & .ih-cursor{position:absolute;inset-block:0;border-inline-start:1px dashed var(--ih-ink);opacity:.6}
+ & .ih-dates{grid-column:2}
+ & .ih-readout{grid-column:1/-1;justify-content:start;background:var(--po-tint);border-radius:9px;font-size:12px;padding:10px 13px;margin-top:6px;gap:5px 14px}
+ & .ih-readout strong{color:var(--player-text);font-size:14px;margin-inline-start:auto}
+ & .ih-log table{width:100%;border-collapse:collapse;table-layout:auto;margin-top:9px;font-size:13px}
+ & .ih-log :is(th,td){width:auto;text-align:end;padding:11px 7px;color:var(--player-text);font:inherit;font-weight:600;border:0;border-bottom:1px solid var(--po-line);background:none;white-space:normal;vertical-align:middle}
+ & .ih-log tr>:first-child{padding-inline-start:0;text-align:start}
+ & .ih-log tr>:last-child{padding-inline-end:0}
+ & .ih-log tbody tr:last-child>*{border-bottom:none}
+ & .ih-log thead th,& .ih-log time,& .ih-pager,& .ih-note,& .ih-empty{font-size:12px;font-weight:500;color:var(--player-muted)}
+ & .ih-log time{margin-inline-start:12px}
+ & .ih-source{background:var(--po-tint);color:var(--player-muted);font-size:11px;border-radius:6px;padding:4px 8px}
+ & .ih-pager button{min-height:30px;width:30px;background:var(--po-tint);border:0;border-radius:8px;color:var(--player-text);font-size:18px;padding:0}
+ & .ih-pager button:disabled{opacity:.45}
+ & .ih-pager[hidden]{display:none}
+ & .ih-empty{display:grid;place-items:center;gap:7px;text-align:center;padding:40px 0}
+ & .ih-empty svg{color:var(--ih-ink);width:32px}
+ & .ih-empty strong{color:var(--player-text);font-size:16px}
+}
+@container profile (max-width:590px){
+ body.hub-page #directory-profile.player-profile-dialog .intel-profile{
+  & :is(.ih-card,.ih-log){margin-top:10px;padding:13px}
+  & .ih-stats{grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+  & .ih-stats>div:first-child{grid-column:1/-1}
+  & .ih-stats>div:first-child strong{font-size:25px}
+  & .ih-stats>div+div{border:0;padding:0}
+  & .ih-stats strong{font-size:clamp(13px,4.7cqi,18px)}
+  & .po-toggle button{min-width:36px}
+  & .ih-chart{font-size:10px;gap:5px 7px}
+  & .ih-log :is(th,td){padding:9px 3px;font-size:clamp(10px,3.15cqi,12px)}
+  & .ih-log time{display:block;font-size:10px;margin:3px 0 0}
+  & .ih-source{font-size:10px;padding:3px}
+  & .ih-readout{padding:8px;font-size:11px}
+ }
+}
+body.hub-page #directory-profile.player-profile-dialog .record-metric .intel-link{
+ display:inline-flex;position:relative;align-items:center;gap:5px;align-self:start;
+ font-size:12px;font-weight:650;color:var(--player-cyan);margin-top:6px;padding:0;
+ min-height:24px;background:none;border:0
+}
+body.hub-page #directory-profile.player-profile-dialog .record-metric .intel-link svg{width:14px;height:14px}
+@container profile (max-width:450px){
+ body.hub-page #directory-profile.player-profile-dialog .intel-profile{
+  & .ih-log table,& .ih-log tbody{display:block;min-width:0;width:100%}
+  & .ih-log thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  & .ih-log tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-top:1px solid var(--po-line);padding:9px 0;row-gap:4px}
+  & .ih-log tbody tr>*{border:0;padding:0;width:auto;min-width:0;overflow-wrap:anywhere;font-size:12px}
+  & .ih-log tbody tr>:last-child{grid-area:2/1;text-align:start}
+  & .ih-log tbody tr>:nth-child(2){font-size:14px}
+  & .ih-log tbody tr>:nth-child(3){grid-area:2/2}
+ }
+}
+body.hub-page #directory-profile.player-profile-dialog .intel-profile .ih-period{font-size:11px;line-height:1.4;margin:6px 0 0}
+body.hub-page #directory-profile.player-profile-dialog .intel-profile .ih-stats{align-items:start}
