@@ -20652,5 +20652,61 @@
   "Scout readings and earlier Passport reports. Select a player to see kill history.": [
     "player-growth.mjs",
     "player-intel-history.mjs"
+  ],
+  "Alliance & Player Intel": [
+    "alliance-hub.html"
+  ],
+  "Server Top 100": [
+    "alliance-hub.html",
+    "hub-navigation.mjs",
+    "server-standings.mjs"
+  ],
+  "Alliance Power": [
+    "server-standings.mjs"
+  ],
+  "Alliance Kills": [
+    "server-standings.mjs"
+  ],
+  "Individual Power": [
+    "server-standings.mjs"
+  ],
+  "Headquarters Level": [
+    "server-standings.mjs"
+  ],
+  "Individual Kills": [
+    "server-standings.mjs"
+  ],
+  "Strongest Hero Power": [
+    "server-standings.mjs"
+  ],
+  "Overlord Stage": [
+    "server-standings.mjs"
+  ],
+  "Rank change": [
+    "server-standings.mjs"
+  ],
+  "Stage ID": [
+    "server-standings.mjs"
+  ],
+  "Leader access required": [
+    "server-standings.mjs"
+  ],
+  "Capture": [
+    "server-standings.mjs"
+  ],
+  "Compared with": [
+    "server-standings.mjs"
+  ],
+  "Could not load standings.": [
+    "server-standings.mjs"
+  ],
+  "No member lists captured yet.": [
+    "server-standings.mjs"
+  ],
+  "Waiting for a complete Top 100 ranking.": [
+    "server-standings.mjs"
+  ],
+  "Highest HQ": [
+    "server-standings.mjs"
   ]
 }
