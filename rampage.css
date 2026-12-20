@@ -456,6 +456,9 @@ body.hub-page .hub-report.rp {
  & .rp-follow-home{padding-inline-start:10px;border-inline-start:1px solid var(--portal-border)}
  & .rp-follow-body{padding:0 var(--rp-inset) 16px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
  & .rp-follow-context,& .rp-follow-body p,& .rp-follow-note{font-size:13px;color:var(--portal-muted);margin:0}
+ & .rp-follow-body .rp-follow-caution{
+  background:var(--portal-warning-surface);color:var(--portal-warning);border-inline-start:4px solid var(--rp-gold);
+  border-radius:8px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.45;text-wrap:pretty}
  & .rp-follow-context time,& .rp-follow-progress{direction:ltr;unicode-bidi:isolate}
  & .rp-follow-context strong,& .rp-follow-source b,& .rp-follow-progress{color:var(--report-ink)}
  & .rp-follow-source{margin-inline-start:auto}
