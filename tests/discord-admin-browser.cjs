@@ -1,7 +1,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
  if(process.env.DISCORD_PREVIEW){
   const page=await browser.newPage({viewport:{width:1140,height:900}});
@@ -88,7 +88,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(body.playerKey==='blocked')return json({key:'blocked',details:banned.players[0],activity:[],discordBanned:true});
    return json({key:p.key,details:p,activity:[],linkedAccounts:[{...game,main:true},{...alt,main:false}]});
   }
-  if(body.action==='hub-access')return json({displayName:'Example',role:'master',accountsManage:true,alliances:['NvSP']});
+  if(body.kind==='raid-only')return json({allowed:true,tools:[]});
+  if(body.action==='hub-access')return json({displayName:'Example',role:'master',accountsManage:true,raidOnly:true,alliances:['NvSP']});
   if(body.action==='hub-login-search')return json({accounts:[{playerKey:'wrong',username:'not_mary'},
    {playerKey:alt.key,playerName:alt.name,username:'mary_two',state:'active',targetEmail:'mary@example.invalid'}]});
   if(body.action==='hub-staff-list')return json({staff:[{email:'mary@example.invalid',displayName:'Mary Two',role:'r4',status:'active',alliances:['WaE']}]});
@@ -150,7 +151,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.goto('https://hub.test/alliance-hub.html?adminTab=discord#admin');
  const panel=page.locator('#admin-category-discord');
  await panel.getByRole('button',{name:'Manage roles',exact:true}).waitFor();
- assert(await page.getByRole('tab',{name:'Discord members',exact:true}).isVisible());
+ assert.equal(new URL(page.url()).hash,'#raid-discord');
+ assert.equal(await page.locator('#admin-tab-discord').count(),0);
+ assert.equal(await page.locator('#hub-sub-raid-only [data-hub-view="raid-discord"]').getAttribute('aria-current'),'page');
  assert.equal(await panel.locator('.fa-person').count(),3);
  // The page itself can fit even when an inner navigation strip scrolls sideways.
  for(const w of width===1280?[1440,1024,820,768,width]:[430,360,320,width]){

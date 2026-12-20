@@ -6496,5 +6496,9 @@
   "Member passwords are managed separately.": "Mật khẩu thành viên được quản lý riêng.",
   "Manage Alliance Hub and Transfer access for regular leaders.": "Quản lý quyền truy cập Trung tâm Liên minh và Cổng Chuyển máy chủ cho lãnh đạo thông thường.",
   "Only the owner can appoint or remove Admins.": "Chỉ chủ sở hữu mới có thể bổ nhiệm hoặc bãi nhiệm quản trị viên.",
-  "Enable Alliance Hub to grant Admin access.": "Bật Trung tâm Liên minh để cấp quyền quản trị."
+  "Enable Alliance Hub to grant Admin access.": "Bật Trung tâm Liên minh để cấp quyền quản trị.",
+  "Raid Only": "Chỉ dành cho Raid",
+  "Private tools": "Công cụ riêng tư",
+  "Your private tools will appear here.": "Các công cụ riêng tư của bạn sẽ xuất hiện ở đây.",
+  "Admin tools are included with active Master access.": "Tài khoản Master đang hoạt động có sẵn các công cụ quản trị."
 }

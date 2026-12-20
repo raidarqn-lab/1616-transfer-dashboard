@@ -341,6 +341,7 @@ const fresh=await service('scan',{members:[{...r4,role_ids:[],reachable:true}],s
 const single={id,revision:fresh.accounts[0].revision,value:{config:2,change:{roleId:moderator.id,name:moderator.name,permissions:moderator.permissions,grant:true}}};
 assert.equal((await hub('owner','set_role',single)).invalid,true);
 single.value.change.confirmed=true;
+await (await import('./master-hub-tools-postgres.mjs')).testMasterTools({db,hub,run,single});
 assert.equal((await hub('second','set_role',single)).allowed,false);
 assert.equal((await popup('officer','set_role',single)).allowed,false);
 const one=(await hub('owner','set_role',single)).queued;

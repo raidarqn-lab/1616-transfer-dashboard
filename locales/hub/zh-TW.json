@@ -6487,5 +6487,9 @@
   "Member passwords are managed separately.": "成員密碼另行管理。",
   "Manage Alliance Hub and Transfer access for regular leaders.": "管理一般指揮官的聯盟中心和轉服入口網站存取權限。",
   "Only the owner can appoint or remove Admins.": "只有擁有者才能指派或移除管理員。",
-  "Enable Alliance Hub to grant Admin access.": "請先啟用聯盟中心，再授予管理員權限。"
+  "Enable Alliance Hub to grant Admin access.": "請先啟用聯盟中心，再授予管理員權限。",
+  "Raid Only": "僅限 Raid",
+  "Private tools": "專屬工具",
+  "Your private tools will appear here.": "你的專屬工具將顯示在這裡。",
+  "Admin tools are included with active Master access.": "已啟用的主管理員帳號自動擁有管理工具權限。"
 }

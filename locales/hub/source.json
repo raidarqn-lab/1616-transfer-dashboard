@@ -21032,5 +21032,19 @@
   ],
   "Enable Alliance Hub to grant Admin access.": [
     "leadership-access.mjs"
+  ],
+  "Raid Only": [
+    "alliance-hub.html",
+    "hub-navigation.mjs",
+    "raid-only.mjs"
+  ],
+  "Private tools": [
+    "alliance-hub.html"
+  ],
+  "Your private tools will appear here.": [
+    "raid-only.mjs"
+  ],
+  "Admin tools are included with active Master access.": [
+    "leadership-access.mjs"
   ]
 }

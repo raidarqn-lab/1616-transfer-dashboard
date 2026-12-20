@@ -18,7 +18,7 @@ const isActive = item=>item.status==='active';
 const isMaster = item=>item.role==='master';
 const isOwner = item=>!!item?.accountsManage;
 const enabled = item=>isActive(item)||item.transferAccess;
-const matchesFilter = (item,filter)=>filter==='admin'?isOwner(item)||item.leadershipAdmin:
+const matchesFilter = (item,filter)=>filter==='admin'?isActive(item)&&(isMaster(item)||item.leadershipAdmin):
  filter==='transfer'?item.transferAccess:filter==='active'?enabled(item):!enabled(item);
 
 export function parseAlliances(text){
@@ -323,7 +323,7 @@ export function mountLeadership(panel,{call,members,owner}){
    },'la-row');
    const info=element('span','la-row-info');
    info.append(literal(nameOf(item),'la-name'),isActive(item)?literal(labelTags(item.alliances||[])||'—','la-tags'):element('span','la-tags',item.transferAccess?'Transfer only':'Revoked'));
-   const badge=element('span','la-rank',isOwner(item)?'Owner':item.leadershipAdmin?'Admin':isMaster(item)?'Master':!isActive(item)?'':item.role==='r4'?'R4 / R5':'Manager');
+   const badge=element('span','la-rank',isOwner(item)?'Owner':isMaster(item)?'Master':item.leadershipAdmin?'Admin':!isActive(item)?'':item.role==='r4'?'R4 / R5':'Manager');
    btn.setAttribute('aria-current',String(selected?.email===item.email));
    btn.append(avatar(item),info);
    if(badge.textContent)btn.append(badge);
@@ -377,7 +377,7 @@ export function mountLeadership(panel,{call,members,owner}){
   meta.hidden=!item;
   if(item){
    if(locked)meta.append(element('span','la-rank','Owner'));
-   if(item.leadershipAdmin)meta.append(element('span','la-rank','Admin'));
+   if(!isMaster(item)&&item.leadershipAdmin)meta.append(element('span','la-rank','Admin'));
    meta.append(rosterLogin(item.email)?element('span','','Roster login'):literal(item.email));
   }
   $('leader-login-fields').hidden=!!item;
@@ -417,7 +417,7 @@ export function mountLeadership(panel,{call,members,owner}){
   }
  }
  function read(){
-  const data={...before,hubAccess:checked(hub),leadershipAdmin:owner&&!isOwner(editing)&&checked(hub)&&checked(admin),role:role.value,alliances:parseAlliances(tags.value),accountsManage:before?.accountsManage||false,
+  const data={...before,hubAccess:checked(hub),leadershipAdmin:before?.role==='master'?before.leadershipAdmin:owner&&!isOwner(editing)&&checked(hub)&&checked(admin),role:role.value,alliances:parseAlliances(tags.value),accountsManage:before?.accountsManage||false,
    transferAccess:checked(transfer)};
   if(!data.hubAccess){
    const original=before||permissions({role:'r4',alliances:['NvSP']});
@@ -431,9 +431,11 @@ export function mountLeadership(panel,{call,members,owner}){
   $('la-hub-fields').hidden=!data.hubAccess;
   for(const [key] of tools)$('hub-'+key).disabled=!data.hubAccess||isOwner(editing);
   $('la-state').textContent=data.hubAccess?'Enabled':'Disabled';
-  admin.disabled=!data.hubAccess||isOwner(editing)||!owner;
+  const master=data.role==='master';
+  if(master)setChecked(admin,data.hubAccess);
+  admin.disabled=master||!data.hubAccess||!owner;
   $('la-admin-state').textContent=checked(admin)?'Enabled':'Disabled';
-  if(!isOwner(editing))$('la-admin-info').textContent=data.hubAccess?
+  if(!isOwner(editing))$('la-admin-info').textContent=master?'Admin tools are included with active Master access.':data.hubAccess?
    'Manage Alliance Hub and Transfer access for regular leaders.':'Enable Alliance Hub to grant Admin access.';
   $('la-chips').replaceChildren(...data.alliances.map(key=>literal(allianceTag(key))));
   if(!data.alliances.length)$('la-chips').textContent='No alliance assigned';

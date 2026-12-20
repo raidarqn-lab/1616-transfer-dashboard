@@ -96,7 +96,7 @@ test('read cache shares requests, expires snapshots and never recaches responses
 
 import {sidebarMarkup,sidebarGroups} from '../deployment/hub-navigation-build.mjs';
 import {hubNavigation,seasonViews,setupSidebar} from '../hub-navigation.mjs';
-test('the initial document includes each canonical destination once, grouped under twelve disclosures',async()=>{
+test('the initial document includes each canonical destination once, grouped under thirteen disclosures',async()=>{
  const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
  const rail=sidebarMarkup();
  assert.ok(html.includes(rail));
@@ -104,7 +104,7 @@ test('the initial document includes each canonical destination once, grouped und
   Object.keys(hubNavigation).filter(key=>key!=='season-data').sort());
  const orders=[...rail.matchAll(/--hub-nav-order:(\d+)/g)].map(m=>Number(m[1]));
  assert.deepEqual(orders,sidebarGroups.map((_,index)=>index));
- assert.equal(orders.length,12);
+ assert.equal(orders.length,13);
  assert.match(rail,/class="hub-nav-group" [^>]*hidden>\s*<button data-hub-group="developer"/);
  assert.match(rail,/data-hub-view="feedback" hidden/);
  for(const [,id] of rail.matchAll(/aria-controls="([^"]+)"/g)){
@@ -116,7 +116,7 @@ test('the initial document includes each canonical destination once, grouped und
  // These sections use the expanded sidebar instead of a second row of links.
  const destinations=id=>[...group(id).matchAll(/data-hub-tab="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(destinations('trains'),['Schedule','Rotation queue','History','Stats','Rules','Messages','Settings']);
- assert.deepEqual(destinations('admin'),['members','leadership','discord','tags','portal-reminders','game-reminders','lw-field-legend']);
+ assert.deepEqual(destinations('admin'),['members','leadership','tags','portal-reminders','game-reminders','lw-field-legend']);
  assert.match(group('admin'),/data-hub-view="recruitment"/);
  assert.doesNotMatch(group('players'),/recruitment/);
  assert.match(group('performance'),/data-hub-view="vs".*?data-hub-view="donations"/s);
@@ -154,8 +154,12 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  const sidebar=setupSidebar({querySelectorAll:q=>q==='[data-hub-group]'?groups:links},(...args)=>opened.push(args),()=>false,view=>hints.push(view));
  const expanded=()=>groups.filter(g=>!g.nextElementSibling.hidden).map(g=>g.dataset.hubGroup);
  const current=()=>links.filter(b=>b['aria-current']==='page').map(b=>b.dataset.hubTab||b.dataset.hubView);
+ const discord=links.find(b=>b.dataset.hubView==='raid-discord');
+ const raid=links.find(b=>b.dataset.hubView==='raid-only');
+ sidebar.allowRaid(false);
+ assert.ok(discord.hidden&&raid.hidden&&groups.at(-1).parentElement.hidden);
  sidebar.allowAdmin(false);
- assert.ok(groups.at(-1).parentElement.hidden&&links.find(b=>b.dataset.hubView==='admin').hidden);
+ assert.ok(groups.find(g=>g.dataset.hubGroup==='admin').parentElement.hidden&&links.find(b=>b.dataset.hubView==='admin').hidden);
  sidebar.select('contributions');
  assert.deepEqual(expanded(),['season-data']);
  const intel=groups.find(g=>g.dataset.hubGroup==='intel');
@@ -170,7 +174,10 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  sidebar.tabChanged('trains','History');assert.deepEqual(current(),['History']);
  sidebar.select('winwin');assert.deepEqual(expanded(),['intel']);
  sidebar.tabChanged('trains','Rules');assert.deepEqual(current(),['winwin']);
- sidebar.allowAdmin(true);assert.equal(groups.at(-1).parentElement.hidden,false);
+ sidebar.allowAdmin(true);assert.equal(groups.find(g=>g.dataset.hubGroup==='admin').parentElement.hidden,false);
+ assert.ok(discord.hidden&&raid.hidden&&groups.at(-1).parentElement.hidden);
+ sidebar.allowRaid(true);assert.ok(!discord.hidden&&!raid.hidden&&!groups.at(-1).parentElement.hidden);
+ sidebar.select('raid-only');assert.deepEqual(expanded(),['raid-only']);
  sidebar.select('recruitment');assert.deepEqual(expanded(),['admin']);
  sidebar.select('pvp');sidebar.tabChanged('pvp','members');assert.deepEqual(current(),['members']);
  assert.ok(links.find(b=>b.dataset.hubTab==='members').closest('.hub-event-menu').open);

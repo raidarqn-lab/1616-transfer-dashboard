@@ -25,7 +25,8 @@ export const sidebarGroups=[
  ['season-data',null,'season-data',seasonViews],
  ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines']],
  ['developer','Developer Tools','feedback',['feedback','portal-updates','developer-access']],
- ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['discord','Discord members','feedback'],['tags','Tag Manager','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines'],['lw-field-legend','LW Field Legend','guidelines']]]
+ ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['tags','Tag Manager','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines'],['lw-field-legend','LW Field Legend','guidelines']]],
+ ['raid-only',null,'raid-only',['raid-discord','raid-only']]
 ];
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 function button(target,label,icon){
@@ -38,6 +39,7 @@ function groupMarkup([key,label,icon,children],index){
  const target='data-hub-group="'+key+'" aria-controls="'+id+'" aria-expanded="false"';
  const trigger=button(target,label??hubNavigation[key][0],icon);
  const links=children.map((child,i)=>{
+  if(key==='raid-only')return button('data-hub-view="'+child+'" hidden',child==='raid-only'?'Private tools':hubNavigation[child][0],child);
   if(key==='developer')return button('data-hub-view="'+child+'" hidden',hubNavigation[child][0],child);
   if(typeof child==='string')return button('data-hub-view="'+child+'"',hubNavigation[child][0],child);
   if(child.links){
@@ -56,7 +58,7 @@ function groupMarkup([key,label,icon,children],index){
   const attr=i===0?'data-hub-view':'data-hub-shortcut';
   return button(`${attr}="${key}" data-hub-tab="${escape(tab)}"`,name,symbol);
  });
- return `      <div class="hub-nav-group" style="--hub-nav-order:${index}"${(key==='admin'||key==='developer')?' hidden':''}>
+ return `      <div class="hub-nav-group" style="--hub-nav-order:${index}"${(key==='admin'||key==='developer'||key==='raid-only')?' hidden':''}>
         ${trigger}
         <div class="hub-submenu" id="${id}" hidden>
           ${links.join('\n          ')}

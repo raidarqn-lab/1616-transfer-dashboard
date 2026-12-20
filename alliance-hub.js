@@ -173,18 +173,28 @@ deferSection('directory','./all-players.mjs?v=speed-1',module=>{
    window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member,tags}}));
  }});
 });
-const canManageDiscord=()=>access?.accountsManage&&access.role==='master';
+// Role membership opens the tools. Ownership and delegated access stay independent.
+const masterTools=()=>access?.role==='master'&&access.allowed!==false;
+const raidTools=()=>masterTools()&&access.accountsManage===true&&access.raidOnly===true;
 const discordEditors={login:account=>editPlayerLogin(account),leadership:item=>leadership.open(item),ready:()=>openAdmin()};
-deferSection('records','./nova-bounty-review.js?v=zh-1',m=>m.configurePlayerTools(access,canManageDiscord()?discordEditors:null,hubCall));
+deferSection('records','./nova-bounty-review.js?v=zh-1',m=>m.configurePlayerTools(access,raidTools()?discordEditors:null,hubCall));
 let editPlayerLogin,leadership;
 const openAdmin=createFeatureLoader(()=>Promise.all([
- access.accountsManage?existingFeatures.get('records')():null,
- access.accountsManage?import('./manual-accounts-ui.js?v=leadership-1'):null,
+ masterTools()?existingFeatures.get('records')():null,
+ access.accountsManage?import('./manual-accounts-ui.js?v=leadership-1'):
+  masterTools()?import('./member-intake-admin.js?v=leadership-1'):null,
  import('./leadership-access.mjs?v=admin-access-1'),
  loadSectionStyles(document,'admin')
 ]),([,accounts,leaders])=>{
  let members;
- if(accounts)editPlayerLogin=accounts.setupManualAccounts({call:hubCall,onMemberTools:tools=>{members=tools}});
+ if(accounts?.setupManualAccounts)editPlayerLogin=accounts.setupManualAccounts({call:hubCall,onMemberTools:tools=>{members=tools}});
+ else if(accounts){
+  const panel=$('admin-category-members');
+  panel.replaceChildren();
+  $('admin-member-dialog').remove();
+  $('admin-create-member-dialog').remove();
+  accounts.mountMemberIntakeAdmin(panel,hubCall);
+ }
  leadership=leaders.mountLeadership($('admin-category-leadership'),{call:hubCall,members,owner:access.accountsManage===true});
 });
 async function ensureExisting(feature,view=feature,destination=view){
@@ -217,7 +227,7 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...option
  const feature=view==='records'?'directory':featureFor(view);
  if(!(existingFeatures.get(feature)||lazyFeatures.get(feature))?.ready())preparePage(feature);
 },group=>{
- if(group==='admin'&&access?.accountsManage&&canPrepare(navigator.connection)&&!existingFeatures.get('recruitment').ready())waitlist.prepare();
+ if(group==='admin'&&masterTools()&&canPrepare(navigator.connection)&&!existingFeatures.get('recruitment').ready())waitlist.prepare();
 });
 let access=null,content=[];
 
@@ -271,8 +281,14 @@ async function show(view,options={}){
  if(view==='bounties'||view==='score-review')view='vs';
  if(!user){location.href=signInUrl();return;}
  if(!access)return;
- if(view==='admin'&&!access.accountsManage){
-  if(!access.leadershipAdmin)view='overview';
+ // Existing bookmarks and overview links must pass the same private checks.
+ if(view==='admin'&&(options.tab||new URLSearchParams(location.search).get('adminTab'))==='discord'){
+  view='raid-discord';
+  options={...options,tab:undefined};
+ }
+ if((view==='raid-only'||view==='raid-discord')&&!raidTools())view='overview';
+ if(view==='admin'&&!masterTools()){
+  if(access.leadershipAdmin!==true)view='overview';
   else options={...options,tab:'leadership'};
  }
  if(developerViews.has(view)&&document.querySelector('[data-hub-view="'+view+'"]').hidden)view='home';
@@ -282,6 +298,8 @@ async function show(view,options={}){
  if(changed&&activeView==='records')directoryView?.close();
  if(changed&&activeView==='vs')window.dispatchEvent(new Event('nova-vs-close'));
  if(activeView&&changed)positions.set(activeView,window.scrollY);
+ if(changed&&activeView==='raid-discord')$('admin-category-discord').replaceChildren();
+ if(changed&&activeView==='raid-only')$('raid-tools').replaceChildren();
  if(changed&&activeView==='developer-access')reviewerAccess?.close();
  if(changed&&activeView==='overview')overview?.close();
  if(changed&&activeView==='feedback')desk?.close();
@@ -371,6 +389,7 @@ async function show(view,options={}){
   if(!await ensureExisting(feature,view==='admin'?view:feature,view)||request!==viewRequest)return;
  }
  if(['roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
+ if(view==='raid-only'||view==='raid-discord')return openRaidTools(request,view);
  if(view==='overview')return overview.open();
  if(view==='home')return loadAnnouncements();
  if(view==='developer-access')return reviewerAccess.open();
@@ -398,9 +417,9 @@ async function show(view,options={}){
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));
  if(view==='admin'){const target=new URLSearchParams(location.search).get('adminTab');
   if(options.tab)$('admin-tab-'+options.tab)?.click();
-  else if(['members','leadership','portal-reminders','game-reminders','discord','tags','lw-field-legend'].includes(target))$('admin-tab-'+target)?.click();
+  else if(['members','leadership','portal-reminders','game-reminders','tags','lw-field-legend'].includes(target))$('admin-tab-'+target)?.click();
   else $('admin-tab-leadership').click();
-  if(access.accountsManage)window.dispatchEvent(new Event('nova-initiatives-open'));}
+  if(masterTools())window.dispatchEvent(new Event('nova-initiatives-open'));}
  const reports=$('siege-results');
  reports.replaceChildren();
  if(view==='events'){
@@ -529,12 +548,13 @@ async function enableSearch(open=false){
  access=await initialAccess;
  if(access?.role&&access.allowed!==false)enableHubTutorial();
  installAbsenceFlags(configureAbsences(hubCall));
- $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(access.accountsManage||access.leadershipAdmin===true);
- if(!access.accountsManage){
+ $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(masterTools()||access.leadershipAdmin===true);
+ sidebar.allowRaid(raidTools());
+ if(!access.accountsManage)$('admin-identities').remove();
+ if(!masterTools()){
   for(const link of document.querySelectorAll('#hub-sub-admin button'))link.hidden=link.dataset.hubTab!=='leadership';
   document.querySelector('.admin-category-tabs').hidden=true;
   $('admin-category-members').hidden=true;
-  $('admin-identities').remove();
  }
  const checkDeveloper=()=>hubCall({action:'hub-content-list',kind:'development-desk',operation:'access'}).then(data=>{
   if(data?.allowed===true||data?.manager===true){
@@ -568,7 +588,7 @@ async function enableSearch(open=false){
  });
  void enableSearch();
  if(['master','alliance_admin','r4'].includes(access.role)){
-  const contacts=canManageDiscord()?openDiscordContacts:null;
+  const contacts=raidTools()?openDiscordContacts:null;
   import('./discord-review.mjs?v=join-1').then(m=>m.watchDiscord(hubCall,60000,contacts)).catch(()=>{});
  }
  }catch(error){
@@ -590,16 +610,61 @@ paintEventType();
 
 window.addEventListener('nova-admin-name-changed',async()=>{const identity=await hubCall({action:'hub-access'});$('hub-identity').textContent=identity.displayName||'Leadership';$('hub-master-name').textContent=identity.displayName||'Leadership';leadership?.refresh();});
 
-let discordReady;
+let discordReady,discordHost;
 async function openDiscordContacts(id,command){
- // Select the tab before waiting for its directory.
- await show('admin',{tab:'discord',fromSidebar:true});
+ if(!raidTools())return;
+ await show('raid-discord',{fromSidebar:true});
  const focusMember=await discordReady;
- if(activeView==='admin'&&!$('admin-category-discord').hidden)await focusMember?.(id,command);
+ if(activeView==='raid-discord'&&raidTools()&&discordHost?.isConnected)await focusMember?.(id,command);
 }
-// Organize existing controls without changing account or initiative permissions.
+// Recheck on every entry, including when returning to an already loaded directory.
+async function openRaidTools(request,view){
+ const discord=view==='raid-discord';
+ const panel=discord?$('admin-category-discord'):$('raid-tools');
+ panel.replaceChildren();
+ const status=document.createElement('p');
+ status.setAttribute('role','status');
+ status.textContent='Opening this section…';
+ panel.append(status);
+ try{
+  const index=await hubCall({action:'hub-content-list',kind:'raid-only',operation:'index'});
+  if(request!==viewRequest)return;
+  if(index?.allowed!==true||!Array.isArray(index.tools))throw Error();
+  if(discord){
+   const [module]=await Promise.all([import('./discord-admin.mjs?v=game-info-1'),openAdmin()]);
+   if(request!==viewRequest)return;
+   if(!discordHost){
+    discordHost=document.createElement('div');
+    discordHost.className='family-admin';
+    discordHost.textContent='Loading Nova Family…';
+    panel.replaceChildren(discordHost);
+    discordReady=module.mountDiscord(discordHost,hubCall,discordEditors);
+   }else panel.replaceChildren(discordHost);
+   await discordReady;
+   return;
+  }
+  const {mountRaidTools}=await import('./raid-only.mjs?v=1');
+  if(request===viewRequest)mountRaidTools(panel,index.tools);
+ }catch(error){
+  if(request!==viewRequest)return;
+  panel.replaceChildren();
+  if(discord){discordHost=null;discordReady=null;}
+  if(error.confirmed){
+   access.raidOnly=false;
+   sidebar.allowRaid(false);
+   window.dispatchEvent(new Event('nova-navigation-updated'));
+   return show('overview');
+  }
+  status.textContent='This section could not be opened.';
+  const retry=document.createElement('button');
+  retry.type='button';retry.textContent='Try again';
+  retry.onclick=()=>show(view);
+  panel.append(status,retry);
+ }
+}
+
 async function openFieldLegend(panel){
- if(activeView!=='admin'||!access?.accountsManage||panel.firstChild)return;
+ if(activeView!=='admin'||!masterTools()||panel.firstChild)return;
  const status=document.createElement('p');
  status.setAttribute('role','status');
  status.textContent='Opening this section…';
@@ -609,7 +674,7 @@ async function openFieldLegend(panel){
    import('./lw-field-legend.mjs?v=1'),
    hubCall({action:'hub-content-list',kind:'lw-field-legend'})
   ]);
-  if(!status.isConnected||activeView!=='admin'||!access?.accountsManage)return;
+  if(!status.isConnected||activeView!=='admin'||!masterTools())return;
   const host=document.createElement('div');
   mountLegend(host,data);
   status.replaceWith(host);
@@ -625,24 +690,16 @@ async function openFieldLegend(panel){
 function organizeAdmin(){
  const root=document.querySelector('[data-section="admin"]'),layout=root.querySelector('.hub-admin-layout'),cards=[...layout.children];
  const tabs=document.createElement('div');tabs.className='admin-category-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Administration categories');
- const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['tags','Tag Manager','Organize player tags and run reports'],['portal-reminders','Portal Reminders','Manage private Sapphire Home alerts'],['game-reminders','In-Game Reminders','Prepare individual messages for Last War'],['discord','Discord members','Review Nova Family requests and manage Discord access'],['lw-field-legend','LW Field Legend','']];
+ const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['tags','Tag Manager','Organize player tags and run reports'],['portal-reminders','Portal Reminders','Manage private Sapphire Home alerts'],['game-reminders','In-Game Reminders','Prepare individual messages for Last War'],['lw-field-legend','LW Field Legend','']];
  const panels=configs.map(([key,label,description])=>{const panel=document.createElement('section');panel.id='admin-category-'+key;panel.className='admin-category-panel';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','admin-tab-'+key);const intro=document.createElement('p');intro.className='admin-category-description';intro.textContent=description;if(description)panel.append(intro);const button=document.createElement('button');button.id='admin-tab-'+key;button.type='button';button.textContent=label;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);button.onclick=()=>select(key);tabs.append(button);return panel;});
  const legend=panels[configs.findIndex(([id])=>id==='lw-field-legend')];
  const select=key=>{
-  if(access&&!access.accountsManage&&key!=='leadership')return;
+  if(access&&!masterTools()&&key!=='leadership')return;
   $('hub-admin-status').hidden=key==='lw-field-legend';
   if(key==='lw-field-legend')void openFieldLegend(legend);
   else legend.replaceChildren();
   if(key==='leadership')leadership?.refresh();
-  if(key==='tags'&&access?.accountsManage)window.dispatchEvent(new Event('nova-tag-admin'));
-  if(key==='discord'&&canManageDiscord()){
-   const panel=$('admin-category-discord');
-   if(!panel.querySelector('.family-admin')){
-    const host=document.createElement('div');host.className='family-admin';panel.append(host);
-    host.textContent='Loading Nova Family…';
-    discordReady=import('./discord-admin.mjs?v=game-info-1').then(m=>m.mountDiscord(host,hubCall,discordEditors)).catch(()=>{host.textContent='Could not open Discord. Reload the Hub to try again.';});
-   }
-  }
+  if(key==='tags'&&masterTools())window.dispatchEvent(new Event('nova-tag-admin'));
   if(key==='portal-reminders'||key==='game-reminders'){
    const panel=panels[configs.findIndex(([id])=>id===key)];
    let host=panel.querySelector('.reminder-host');

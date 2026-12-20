@@ -1,7 +1,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
  for(const width of [1280,390]){
   const page=await browser.newPage({viewport:{width,height:830},colorScheme:width===390?'dark':'light'});
@@ -29,7 +29,8 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
    const json=data=>route.fulfill({json:data,headers});
    const b=req.postDataJSON();
    if(url.pathname.endsWith('/nova-family/game-info')){replies.push(b);return json({ok:true})}
-   if(b.action==='hub-access')return json({displayName:'Example',role:'master',accountsManage:true,alliances:['NvSP']});
+   if(b.kind==='raid-only')return json({allowed:true,tools:[]});
+   if(b.action==='hub-access')return json({displayName:'Example',role:'master',accountsManage:true,raidOnly:true,alliances:['NvSP']});
    if(b.command==='check')return json({allowed:true,pending:[]});
    if(b.command==='contacts')return json({allowed:true,contacts:[]});
    if(b.command==='game_info'){

@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
  const {sampleRead}=await import('./fixtures/hub-overview.mjs');
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
  for(const width of [1280,390]){
   const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block'});
@@ -43,6 +43,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(req.method()==='OPTIONS')return route.fulfill({headers});
    if(req.method()!=='POST')return route.abort();
    const body=req.postDataJSON();
+   if(body.action==='hub-access')return route.fulfill({headers,json:{...sampleRead(body),raidOnly:true}});
+   if(body.kind==='raid-only')return route.fulfill({headers,json:{allowed:true,tools:[]}});
    if(body.report==='discord-admin')return route.fulfill({headers,json:{allowed:true,approvedOnly:true,writable:true,
     accounts:[],catalog:[],events:[],players:[],settings:{welcome:true,guest:false,sync:true,nicknames:true},
     welcomeHealth:{status:'visibility'},revision:1}});
