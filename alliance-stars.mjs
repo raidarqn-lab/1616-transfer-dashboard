@@ -119,6 +119,42 @@ function stats(labels,values){
  });
  return bar;
 }
+// Load a winner's private Hub photos only once per account and only when
+// visible. Never request an image from a game host or match a name alone.
+let visiblePhotos,loading=0;
+const queue=[],lookups=new Map();
+function pump(){
+ while(loading<3&&queue.length){
+  const {pic,row}=queue.shift();
+  if(!pic.isConnected)continue;
+  loading++;
+  (async()=>{
+   const [{user},gallery]=await Promise.all([import('./live-session-state.js?v=remember-1'),import('./player-photos.mjs?v=1')]);
+   if(!user||!pic.isConnected)return;
+   let cached=lookups.get(row.key);
+   if(!cached||cached.user!==user||Date.now()-cached.time>300000){
+    if(lookups.size>=100)lookups.delete(lookups.keys().next().value);
+    cached={user,time:Date.now(),rows:gallery.loadPhotos(user,row.key,new AbortController().signal)};
+    lookups.set(row.key,cached);
+   }
+   const rows=await cached.rows;
+   if(pic.isConnected)gallery.displayCopy(pic,gallery.matchingCopy(rows,row.name));
+  })().catch(()=>lookups.delete(row.key)).finally(()=>{loading--;pump();});
+ }
+}
+const pendingPhotos=new WeakMap();
+function whenVisible(pic,row){
+ if(!row.key||row.linked===false||typeof IntersectionObserver==='undefined')return;
+ visiblePhotos??=new IntersectionObserver(items=>{
+  for(const {target,isIntersecting} of items){
+   if(!isIntersecting&&target.isConnected)continue;
+   visiblePhotos.unobserve(target);
+   if(isIntersecting)queue.push({pic:target,row:pendingPhotos.get(target)});
+  }
+  pump();
+ });
+ pendingPhotos.set(pic,row);visiblePhotos.observe(pic);
+}
 function person(r,unit,openPlayer){
  const line=el('div',null,'as-person'),amount=el('span',null,'as-amount');
  if(openPlayer){
@@ -128,6 +164,7 @@ function person(r,unit,openPlayer){
    const pic=literal('span',Array.from(r.name)[0],'as-photo'),url=rosterPhotoUrl(r.avatarUrl);
    pic.setAttribute('aria-hidden','true');
    if(url.startsWith('data:')){const image=playerImage(url);image.onerror=()=>image.remove();pic.append(image);}
+   else whenVisible(pic,r);
    button.append(pic);
   }
   button.append(literal('bdi',r.name));
@@ -240,6 +277,7 @@ export function setupStars({call,openPlayer}){
    tools.append(toggle,select,field);
    body.replaceChildren(summary,tools,accountNote(),results);
    function draw(){
+    visiblePhotos?.disconnect();queue.length=0;
     results.replaceChildren();
     const filtered=all.filter(r=>!award||r.award===award);
     const totals=winners(filtered);

@@ -34,7 +34,7 @@ export function cleanPhotos(rows){
   return [{...row,url,copy}];
  });
 }
-async function loadPhotos(user,key,signal){
+export async function loadPhotos(user,key,signal){
  const response=await fetch(origin+'/functions/v1/player-photos',{
   method:'POST',credentials:'omit',redirect:'error',cache:'no-store',
   headers:{apikey:config.anonKey,'Content-Type':'application/json','X-Portal-Token':await user.getIdToken()},
@@ -44,19 +44,31 @@ async function loadPhotos(user,key,signal){
  if(!response.ok)throw Error('photos');
  return cleanPhotos((await response.json()).photos);
 }
+// Only private, short-lived Storage copies may supply an image. Labels are
+// compared exactly and a former owner cannot inherit a later profile photo.
+export function matchingCopy(rows,name,until=null){
+ const limit=until?Date.parse(until):Infinity;
+ const match=rows.find(r=>r.copy&&r.name===name&&(!until||(r.recorded&&Date.parse(r.recorded)<=limit)));
+ return match?.copy||'';
+}
+export function displayCopy(node,url){
+ if(!url||!url.startsWith(origin+galleryPath)||!(/^[a-f0-9-]{36}\?token=/.test(url.slice((origin+galleryPath).length))))return;
+ const img=el('img');img.alt='';img.referrerPolicy='no-referrer';img.decoding='async';
+ img.onload=()=>{if(node.isConnected){node.replaceChildren(img);node.title='';}};
+ img.src=url;
+}
 function picture(row,large=false){
  const frame=el('span','ph-picture'),img=el('img');
  img.alt='';img.referrerPolicy='no-referrer';img.decoding='async';
  if(!large)img.loading='lazy';
  img.onerror=()=>{
-  if(img.src!==row.url){img.src=row.url;return;}
   frame.classList.add('ph-missing');frame.title='Photo unavailable';
   if(!large){frame.setAttribute('role','img');frame.setAttribute('aria-label','Photo unavailable');}
   frame.replaceChildren(icon('missing'));
   if(large)frame.append(el('span',null,'Photo unavailable'));
   frame.closest('dialog')?.localizePhoto?.(frame);
  };
- img.src=row.copy||row.url;frame.append(img);return frame;
+ frame.append(img);if(row.copy)img.src=row.copy;else img.onerror();return frame;
 }
 function date(value,short=false){
  if(!value||!Number.isFinite(Date.parse(value)))return '';
@@ -210,5 +222,6 @@ export function attachPhotos({avatar,key,name,user,enabled=true,localize}){
    render();
   }catch{if(!signal.aborted)dispose();}
  }
- void load();return api;
+ api.available=load().then(()=>signal.aborted?[]:rows.filter(r=>r.copy));
+ return api;
 }

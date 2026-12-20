@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {photoHandler} from '../supabase/functions/player-photos/handler.mjs';
-import {cleanPhotos} from '../player-photos.mjs';
+import {cleanPhotos,matchingCopy} from '../player-photos.mjs';
 
 const url='https://example.supabase.co',service='sb_secret_fixture',ticket='5f4d10dd-2bba-4506-8202-b11b5766d6e3';
 const origin='https://portal.join1616.com',source='https://lastwar-cdn.akamaized.net/a.jpg';
@@ -84,4 +84,17 @@ test('an expired or reused ticket gets no work',async()=>{
  const handle=handler(target=>{calls.push(target);return response(null);});
  assert.equal((await handle(worker())).status,403);
  assert.deepEqual(calls,[url+'/rest/v1/rpc/nova_photo_claim']);
+});
+
+test('owners see archived photos only for matching names and times',()=>{
+ const rows=[
+  {copy:'new',name:'Pine',recorded:'2026-06-01'},
+  {copy:'other',name:'Oak',recorded:'2026-02-01'},
+  {copy:'earlier',name:'Pine',recorded:'2026-01-01'}
+ ];
+ assert.equal(matchingCopy(rows,'Pine','2026-03-01'),'earlier');
+ assert.equal(matchingCopy(rows,'Pine'),'new');
+ assert.equal(matchingCopy(rows,'Elm'),'');
+ assert.equal(matchingCopy([{name:'Pine',url:source}],'Pine'),'');
+ assert.equal(matchingCopy([{name:'Pine',copy:'undated'}],'Pine','2026-03-01'),'');
 });

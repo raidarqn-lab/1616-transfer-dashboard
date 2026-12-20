@@ -1,3 +1,4 @@
+import {matchingCopy,displayCopy} from './player-photos.mjs?v=1';
 // An account can span several people. The server issues a separate profile ID
 // for every confirmed handoff and returns only non-sensitive profile facts.
 const tr=s=>window.NovaHubI18n?.t(s)||s;
@@ -34,18 +35,26 @@ function facts(host,values){
  }
  if(dl.childElementCount)host.append(dl);
 }
-function formerProfile(row,history){
+function ownerPicture(line,photos,name,until){
+ if(!photos)return;
+ photos.then(rows=>{
+  const src=matchingCopy(rows,name,until);
+  if(!src||!line.isConnected)return;
+  const node=el('span',null,'owner-picture');line.prepend(node);displayCopy(node,src);
+ });
+}
+function formerProfile(row,history,photos){
  const details=el('details',null,'owner-profile'),title=el('summary','Former owner profile');
  details.id='former-'+row.owner;
- title.append(' · ',literal(row.name));details.append(title,el('strong',labels.passed));
+ ownerPicture(title,photos,row.name,row.seen||row.recorded);title.append(' · ',literal(row.name));details.append(title,el('strong',labels.passed));
  const s=row.snapshot||{},names=[...new Set(history.filter(x=>x.owner===row.owner).map(x=>x.name))];
  facts(details,[['Previous in-game names',names.join(' · ')],['Server',s.server],['Alliance',s.alliance],
   ['HQ',s.hq],['Power',s.power],['Kills',s.kills],['Profession',s.profession],
   ['Last updated',stamp(s.asOf)],['Name change',stamp(row.seen)],['Recorded',stamp(row.recorded)]]);
  return details;
 }
-export function attachOwnership({call,key,badges,open}){
- let active=null,data,rev=0;
+export function attachOwnership({call,key,badges,photos,open}){
+ let active=null,data,rev=0,failed=false;
  const banner=button('Account Ownership',open);banner.className='owner-flag';banner.hidden=true;badges.append(banner);
  function draw(d){
   data=d;
@@ -57,12 +66,21 @@ export function attachOwnership({call,key,badges,open}){
   if(d.unavailable||!d.version){box.append(el('p','A unique account ID is required.'));return;}
   const card=el('section',null,'owner-card');
   card.append(byline(d.name),el('strong',labels[d.status]||'Current owner'));
+  const retired=d.status!=='current'?d.history?.[0]:null;
+  ownerPicture(card.firstChild,photos,d.name,retired?.recorded);
   facts(card,[['Server',d.server],['Alliance',d.alliance]]);
+  if(retired){
+   const s=retired.snapshot||{};
+   facts(card,[['HQ',s.hq],['Power',s.power],['Kills',s.kills],['Last updated',stamp(s.asOf)]]);
+  }
   box.append(card);
   const controls=el('div',null,'owner-actions'),review=el('section',null,'owner-card');
   const buttons=d.change?['same','passed']:d.status==='current'?['stale','deleted','quit']:['returned'];
   if(d.change){
    review.append(el('h3','Review name change'),byline(d.change.before,d.change.after));
+   const pair=review.querySelectorAll('strong');
+   ownerPicture(pair[0],photos,d.change.before,d.change.seen);
+   ownerPicture(pair[1],photos,d.change.after);
    facts(review,[['Name change',stamp(d.change.seen)]]);
   }else if(d.editable)review.append(el('h3',d.status==='current'?'Record retirement':'Account Ownership'));
   const ask=k=>{
@@ -89,7 +107,7 @@ export function attachOwnership({call,key,badges,open}){
    for(const row of d.history){
     const line=el('article',null,'owner-card');line.append(byline(row.name,row.next),el('strong',labels[row.decision]));
     facts(line,[['Recorded',stamp(row.recorded)]]);
-    if(row.decision==='passed')line.append(formerProfile(row,d.history));
+    if(row.decision==='passed')line.append(formerProfile(row,d.history,photos));
     box.append(line);
    }
   }
@@ -97,13 +115,12 @@ export function attachOwnership({call,key,badges,open}){
  async function refresh(){
   const id=++rev;
   try{const d=await read(call,{playerKey:key});if(id===rev&&badges.isConnected)draw(d);}
-  catch{if(id===rev&&active?.isConnected)active.replaceChildren(button('Try again',refresh));}
+  catch{if(id===rev){failed=true;data=null;if(active?.isConnected)active.replaceChildren(button('Try again',refresh));}}
  }
  refresh();
  return host=>{
   active=el('div',null,'owner-stack');host.append(active);
-  if(data)draw(data);else active.append(el('p','Loading…'));
-  refresh();
+  if(data){draw(data);refresh();}else if(failed)active.append(button('Try again',refresh));else active.append(el('p','Loading…'));
  };
 }
 export function openOwnershipQueue(call,onOpen,container=document.body){
