@@ -8390,7 +8390,7 @@
   "Portal access": [
     "alliance-hub.js"
   ],
-  "Portal ranks · changes save automatically": [
+  "Rank edits save automatically. Scout updates take priority.": [
     "alliance-members.mjs"
   ],
   "Position": [
@@ -8850,7 +8850,8 @@
     "zombie-siege.mjs",
     "event-history.mjs",
     "train-stats.mjs",
-    "event-standings.mjs"
+    "event-standings.mjs",
+    "player-record-ui.mjs"
   ],
   "Rank Not Recorded": [
     "coupons-dashboard.mjs"
@@ -18103,10 +18104,7 @@
   "Rank (R5–R1)": [
     "profile-flag-controls.mjs"
   ],
-  "Portal rank": [
-    "nova-bounty-review.js"
-  ],
-  "Contacts uses the imported game rank when available. Portal rank is managed separately.": [
+  "Scout updates this rank across the Hub. A verified Scout rank replaces manual edits.": [
     "nova-bounty-review.js",
     "profile-guidance.mjs"
   ],
@@ -20006,9 +20004,6 @@
     "profile-guidance.mjs"
   ],
   "Shows when the player left, was removed or rejoined an alliance. No entry means no event was recorded.": [
-    "profile-guidance.mjs"
-  ],
-  "Contacts shows the imported game rank when available. Edit the portal rank separately.": [
     "profile-guidance.mjs"
   ],
   "An active order to save resources. See Membership Plans for dates.": [
