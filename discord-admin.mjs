@@ -132,7 +132,7 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
   try{
    const previousPlayer=body.command==='protect'&&data.accounts.find(a=>a.id===body.id)?.player_key;
    const send=payload=>call({action:'player-search',operation:'avr-policy',report:'discord-admin',...payload});
-   let next=await send(body),outcome,linkMessage;
+   let next=await send(body),outcome,linkMessage,quitUpdate;
    if(next.inProgress){toast('A Discord update is in progress. Try again shortly.',true);return}
    if(next.queued){
     toast('Checking Discord…');
@@ -197,7 +197,8 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
    if(!outcome&&body.command==='quit_game'){
     const saved=data.accounts.find(a=>a.id===body.id);
     if(!saved||saved.quit_game!==body.value.quit||saved.quit_guest!==body.value.guest)toast('Member or access changed. Review the latest record.',true);
-    else toast(!saved.quit_game?'Marked as active.':saved.quit_guest?guestStatus(saved):'Hidden from matching and approval requests.');
+    else if(!saved.quit_game)toast('Marked as active.');
+    else quitUpdate=saved;
    }else if(!outcome&&body.command){
     const msg={roles:'Role preferences saved.',approve:'Player linked.',guest:'Guest access saved.',decline:'Request declined.',protect:unlinkResult(previousPlayer),settings:'Automation settings saved.'};
     msg.nvsp_mode='Role preferences saved.';
@@ -222,6 +223,16 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
      linksChanged:['approve','guest','protect','add_alt','remove_alt','ban'].includes(body.command)});
    }
    render();
+   if(quitUpdate){
+    // The selected member already shows this result. A second notice can cover Manage roles.
+    const pane=box.querySelector('[data-reviewing]');
+    const summary=!profile&&pane?.dataset.reviewing===quitUpdate.id&&pane.querySelector('.fa-return');
+    if(summary){
+     clearTimeout(noticeTimer);
+     notice.hidden=true;
+     summary.scrollIntoView({block:'nearest'});
+    }else toast(quitUpdate.quit_guest?guestStatus(quitUpdate):'Hidden from matching and approval requests.');
+   }
   }catch{
    box.replaceChildren(div('fa-empty',title('Discord is unavailable'),hint('Check your Hub connection and owner access.'),action('Retry',()=>request(),'refresh')));
   }finally{box.inert=false;busy=false;box.removeAttribute('aria-busy');delete host.dataset.recordSaving}
@@ -554,7 +565,9 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
     if(diff.add.includes('R4s'))detail.append(ui('p','fa-error','This role includes moderation or server management permissions.'));
     confirmAction({heading:'Mark active',summary:joinText(a.display,'@'+a.username),detail,label:'Mark active',submit});
    };
-   details.append(div('fa-summary fa-return',div('',ui('strong','',guestStatus(a)),hint('Hidden from matching and approval requests.')),
+   const status=div('',ui('strong','',guestStatus(a)),hint('Hidden from matching and approval requests.'));
+   status.setAttribute('role','status');
+   details.append(div('fa-summary fa-return',status,
     tools(action('Edit Guest rule',()=>guestRule(a),'settings'),action('Mark active',restore,'check','primary'))));
    if(!a.player_key){details.append(submitted);if(!profile)details.append(holder);return}
   }else{
