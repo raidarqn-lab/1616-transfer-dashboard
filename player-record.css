@@ -967,3 +967,6 @@ body.hub-page #directory-profile.player-profile-dialog {
 .owner-profile{border-top:1px solid var(--portal-border);padding-top:10px}
 .owner-profile[open] summary,.owner-profile dl{margin-block:12px}
 .owner-flag[hidden]{display:none!important}
+
+.owner-picture img{display:inline-block;inline-size:44px;block-size:44px;object-fit:cover;vertical-align:middle;border-radius:12px;margin-inline-end:8px}
+.owner-picture:empty{display:none}
