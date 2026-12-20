@@ -1,0 +1,135 @@
+/* These reports load on demand. The profile dialog is a sibling of the
+   directory heading and results, so it retains its own control geometry. */
+body.hub-page :is(.hub-report,.all-players-panel) {
+ --report-line:color-mix(in srgb,var(--portal-border) 75%,var(--portal-surface));
+ --report-tint:color-mix(in srgb,var(--portal-raised) 52%,var(--portal-surface));
+ --report-shadow:0 2px 5px color-mix(in srgb,var(--portal-shadow) 5%,transparent);
+ --report-ink:var(--portal-night);
+ --report-accent:var(--portal-desk-teal);
+}
+html[data-hub-theme=dark] body.hub-page :is(.hub-report,.all-players-panel) {
+ --report-ink:var(--portal-ice);
+ --report-accent:var(--portal-cyan);
+}
+body.hub-page .hub-report {
+ --hub-control-height:40px;--hub-field-font-size:14px;--hub-control-radius:10px;--hub-select-radius:10px;--hub-select-height:40px;
+ --hub-field-surface:var(--portal-input);--hub-select-background:var(--portal-input);
+ color:var(--portal-text);min-inline-size:0;container:report / inline-size;
+ font:400 15px/1.4 var(--hub-font,system-ui,sans-serif);font-variant-numeric:tabular-nums;
+ & * {box-sizing:border-box;min-inline-size:0}
+ & :is(button,summary,input,select) {font-family:inherit;letter-spacing:normal;text-transform:none;margin:0}
+ & :is(button,summary) {cursor:pointer}
+ & :is(button:disabled,input:disabled) {opacity:.55;cursor:default}
+ & :is(input[type=checkbox]) {inline-size:17px!important;block-size:17px!important;flex:none;accent-color:var(--portal-primary);cursor:pointer}
+ & .report-mast {
+  position:relative;display:flex;align-items:center;min-block-size:156px;isolation:isolate;
+  padding:20px clamp(20px,2.5cqi,36px);margin-block-end:16px;border-radius:18px;
+  background:var(--portal-surface);box-shadow:inset 0 0 0 1px var(--report-line),var(--report-shadow);
+ }
+ & .report-mast:has(details[open]) {z-index:12}
+ & .report-vista {
+  color:var(--portal-night);--sky:var(--portal-vs-home);--haze:var(--portal-sun);--light:var(--portal-stars);
+  --ridge:var(--portal-desk-gold);--rock:var(--portal-art-events);--mid:var(--portal-art-general);--fire:var(--portal-desk-orange);
+  stroke:none;stroke-width:0;background:linear-gradient(170deg,var(--sky),var(--haze) 65%,var(--light));
+  display:block;position:absolute;inset-block:0;inset-inline-end:0;width:min(64%,720px);height:100%;border-radius:inherit;
+  mask-image:linear-gradient(90deg,transparent,currentColor 39%);z-index:-1;pointer-events:none
+ }
+ & .report-vista:dir(rtl) {transform:scaleX(-1)}
+ & .report-title {width:fit-content;max-inline-size:55%}
+ & .report-title h2 {
+  font:760 clamp(28px,3.45cqi,42px)/1.08 var(--hub-font,system-ui)!important;
+  letter-spacing:-.035em!important;color:var(--report-ink)!important;text-align:start!important;
+  float:none!important;text-transform:none!important;padding:0;margin:5px 0 14px!important;overflow-wrap:anywhere
+ }
+ & .report-label {display:flex;align-items:center;gap:7px;color:var(--portal-accent);font-size:12px;line-height:1.2;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+ & .report-dates {position:relative;max-inline-size:100%;width:fit-content;margin:0;padding:0;background:none;border:0}
+ & .report-dates summary {
+  display:flex;align-items:center;gap:10px;list-style:none;border:1px solid var(--portal-control-border);
+  background:var(--portal-input);color:var(--portal-text);border-radius:10px;padding:8px 12px;
+  min-block-size:40px;font-weight:630;font-size:14px;line-height:1.2
+ }
+ & .report-dates summary::-webkit-details-marker {display:none}
+ & .report-dates summary svg {color:var(--portal-accent)}
+ & .report-dates summary b {border-radius:6px;padding-inline:5px;background:var(--portal-selected);color:var(--portal-accent)}
+ & .report-dates[open] summary svg:last-child {transform:rotate(180deg)}
+ & .report-menu {
+  position:absolute;inset-inline-start:0;inset-block-start:calc(100% + 6px);z-index:5;
+  width:min(342px,100cqi - 38px);padding:14px;border:1px solid var(--portal-border);border-radius:14px;
+  box-shadow:0 8px 30px color-mix(in srgb,var(--portal-shadow) 18%,transparent);background:var(--portal-surface);
+  display:grid;gap:8px;max-block-size:min(65dvh,460px);overflow:auto;
+ }
+ & .report-menu>div:not(.report-options) {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+ & .report-menu>div:last-child {justify-content:flex-end}
+ & .report-menu button,.report-message button {
+  font-size:14px;line-height:1.2;font-weight:630;background:var(--report-tint);color:var(--portal-accent);
+  padding:7px 12px;min-height:36px;border:1px solid transparent;border-radius:8px;box-shadow:none;height:auto;white-space:normal
+ }
+ & .report-menu button:hover {border-color:var(--portal-accent)}
+ & .report-options {overflow:auto;min-block-size:60px;border-block:1px solid var(--report-line);padding-block:5px}
+ & .report-options label {display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px 6px;font-size:14px;line-height:1.25;font-weight:550;color:var(--portal-text)}
+ & .report-options label:has(:checked),& .report-options label:hover {background:var(--portal-selected);border-radius:7px}
+ & .report-card,& .report-tools {border:1px solid var(--portal-border);border-radius:16px;box-shadow:var(--report-shadow);background:var(--portal-surface)}
+ & .report-tools {display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:15px 18px}
+ & .report-card>.report-tools {border:0;box-shadow:none}
+ & .report-find {display:flex;align-items:center;position:relative;flex:1 1 210px;max-inline-size:340px;margin-inline-start:auto}
+
+ & .report-find svg {position:absolute;inset-inline-start:12px;pointer-events:none;color:var(--portal-muted)}
+ & .report-switch {display:flex;align-items:stretch;gap:3px;padding:4px;background:var(--report-tint);border-radius:11px}
+ & .report-switch button {
+  display:flex;gap:7px;align-items:center;justify-content:center;flex:auto;
+  height:auto;min-height:34px;padding:6px 13px;font-size:14px;font-weight:640;line-height:1.22;
+  border-radius:8px;background:transparent;color:var(--portal-muted);border:1px solid transparent;box-shadow:none;white-space:normal
+ }
+ & .report-switch button:hover {color:var(--portal-accent)}
+ & .report-switch button[aria-pressed=true] {background:var(--portal-surface)!important;border-color:var(--report-line)!important;box-shadow:0 1px 4px color-mix(in srgb,var(--portal-shadow) 10%,transparent)}
+ & .report-table {width:100%;border-spacing:0;border:0;border-collapse:separate;background:none;font-size:15px;line-height:1.32;margin:0}
+ & .report-table :is(th,td) {padding:12px 20px;border:0;text-align:start;vertical-align:middle}
+ & .report-table th {background:var(--report-tint);font-size:12px;letter-spacing:.065em;text-transform:uppercase;color:var(--portal-muted);font-weight:700}
+ & .report-table td {border-top:1px solid var(--report-line)}
+ & .report-table tr:hover td {background:var(--report-tint)}
+ & .report-table :is(th,td):last-child {text-align:end}
+ & .report-link {background:none!important;color:var(--portal-accent)!important;border:0!important;padding:0!important;box-shadow:none!important;
+  font:680 15px/1.3 var(--hub-font,system-ui);text-align:start;height:auto;min-height:28px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ & .report-link:hover {text-decoration:underline;text-underline-offset:3px}
+ & :is(.report-message,.report-empty) {display:grid;justify-items:center;text-align:center;padding:34px 12px;gap:14px;margin:0;color:var(--portal-muted);font-size:15px}
+ & p.report-note {font-size:14px;color:var(--portal-muted);padding:0 18px 12px;margin:0}
+}
+html[data-hub-theme=dark] body.hub-page .hub-report .report-vista {
+ color:var(--portal-midnight);--sky:var(--portal-sapphire);--haze:var(--portal-comet);--light:var(--portal-ice);
+ --ridge:var(--portal-day-blue);--rock:var(--portal-sapphire);--mid:var(--portal-day-blue);--fire:var(--portal-cyan)
+}
+body.hub-page :is(.hub-report,.all-players-panel) .report-icon {
+ display:block;width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;
+ stroke-linejoin:round;stroke-linecap:round;flex:none;pointer-events:none
+}
+body.hub-page :is(.hub-report,.all-players-panel) .report-bar {
+ display:inline-block;block-size:7px;background:var(--report-tint);border-radius:8px;overflow:hidden;vertical-align:middle
+}
+body.hub-page :is(.hub-report,.all-players-panel) .report-bar>span {display:block;height:100%;border-radius:inherit;background:var(--report-accent)}
+@container report (max-width:850px) {
+ body.hub-page .hub-report .report-tools {padding:12px;gap:10px}
+ body.hub-page .hub-report .report-find {max-inline-size:none}
+ body.hub-page .hub-report .report-vista {width:55%}
+}
+@container report (max-width:620px) {
+ body.hub-page .hub-report {
+  --hub-field-font-size:16px;
+  & .report-mast {min-block-size:138px;padding:16px;margin-block-end:12px;border-radius:14px}
+  & .report-vista {width:63%;mask-image:linear-gradient(90deg,transparent 19%,currentColor 61%);object-position:center}
+  & .report-vista use {transform:translateX(-50px)}
+  & .report-title {max-inline-size:100%;width:100%}
+  & .report-title h2 {font-size:clamp(22px,6.4cqi,28px)!important;max-inline-size:57%;margin-block-end:12px!important}
+  & .report-label {font-size:11px;letter-spacing:.065em;max-inline-size:65%}
+  & .report-dates summary {padding:8px;gap:6px;font-size:13px}
+  & .report-switch {width:100%}
+  & .report-switch button {padding:7px 5px;font-size:13px;flex:1;gap:4px}
+  & .report-table :is(th,td) {padding:11px 10px}
+  & .report-table th {font-size:11px;letter-spacing:.025em}
+  & .report-table td {font-size:14px}
+ }
+}
+
+/* The shell's legacy text field rules include ID selectors and !important. */
+body.hub-page main .hub-report :is(.report-find,#directory-search) input:is([type=search],#directory-query) {
+ width:100%!important;max-width:none!important;height:40px!important;padding-inline:38px 12px!important;box-shadow:none!important;line-height:1.2;transition:none!important
+}

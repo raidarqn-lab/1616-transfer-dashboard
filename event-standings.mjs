@@ -1,3 +1,6 @@
+import {scoreTable} from './meteorite.mjs?v=1';
+import {node,literal,action,finder,heading} from './hub-reports.mjs?v=1';
+import {eventPicker} from './report-events.mjs?v=1';
 // Immutable event snapshots. Never used for attendance, rotations, ratings or awards.
 export const sections = [
  ['schedule','Event schedule'], ['mg',"Marshall's Guard (MG)"], ['siege','Zombie Siege'], ['street','Street Rush'], ['desert','Desert Storm'],
@@ -22,6 +25,7 @@ export function periodStart(days,now=Date.now()){
  return d.toISOString().slice(0,10);
 }
 export function mountStandings(root,category,data,ui,filter,onChange=()=>{}) {
+ if(category==='meteorite')return meteoriteReports(root,data,ui);
  const {el,grid,fmt,stats,button,identity,openPlayer}=ui;
  const {reports,profiles={}}=data;
  const personal=category==='boss';
@@ -30,7 +34,7 @@ export function mountStandings(root,category,data,ui,filter,onChange=()=>{}) {
  const card=el('section',null,'hub-card siege-report event-history standings-card');
  const header=el('div',null,'standings-title');
  const art=el('img',null,'event-art');art.alt='';art.decoding='async';art.onerror=()=>art.remove();
- const slug={street:'street-rush',desert:'desert-storm',canyon:'canyon-storm',meteorite:'meteorite',boss:'code-boss'};
+ const slug={street:'street-rush',desert:'desert-storm',canyon:'canyon-storm',boss:'code-boss'};
  art.src='./event-art/'+slug[category]+'-small.webp';
  header.append(art,el('h2',title),el('small','Leadership only'));
  const filters=el('div',null,'siege-filters'), output=el('div');
@@ -103,7 +107,6 @@ export function mountStandings(root,category,data,ui,filter,onChange=()=>{}) {
   output.replaceChildren();
   const note=personal ? 'Personal mails and tool rankings (NvSP players). These do not affect alliance scoring.' :
     roster ? 'Selection only. This roster does not confirm attendance.' :
-    kind==='meteorite' ? 'Only the players listed in the report are shown.' :
     canyon ? 'Player scores include battle, tactics and cooperation. Match totals cover both sides.' :
     'Dates use server mail time.';
   output.append(el('p',note,'standings-note'));
@@ -116,21 +119,13 @@ export function mountStandings(root,category,data,ui,filter,onChange=()=>{}) {
   if(current && storm && !roster){
    items.push(['Results',current.meta.won?'Win':'Loss'],['Score',fmt(current.meta.home)+' / '+fmt(current.meta.away)]);
   }
-  if(current && category==='meteorite')items.push(['Alliance',fmt(current.meta.total)+' · #'+current.meta.rank]);
   if(current && roster)items.push(['Event date',current.meta.match]);
   output.append(stats(items));
-  if(current?.meta.awards?.length){
-   const details=el('details');
-   details.append(el('summary','MVP'));
-   const categories={killScoreMvp:'Kills',collectScoreMvp:'Gathering',occupyScoreMvp:'Occupation',brokeScoreMvp:'Destruction'};
-   details.append(grid(['MVP','Player','Alliance','Score'],current.meta.awards.map(a=>
-    [categories[a.category]||a.category,identity(a.name),identity(a.tag),fmt(a.score)])));
-   output.append(details);
-  }
+  if(current?.meta.awards?.length)output.append(awardBreakdown(current.meta.awards,ui));
   const headers=[...(allDates?['Event date']:[]),...(category==='boss'?['Code Boss']:[]),
     ...(ranks.length?['Rank']:[]),'Player',...(kind==='server'||canyon?['Alliance']:[]),
     ...(roster?['Level','Power','Army power','State code']:canyon?['Battle','Tactics','Cooperation']:[]),
-    ...(kind==='meteorite'?['MVP']:[]),...(roster?[]:[street?'Distance':category==='boss'?'Damage':'Score'])];
+    ...(roster?[]:[street?'Distance':category==='boss'?'Damage':'Score'])];
   const entries=rows.map(row=>{
    const {p,report}=row;
    const values=[];
@@ -141,7 +136,6 @@ export function mountStandings(root,category,data,ui,filter,onChange=()=>{}) {
    if(kind==='server'||canyon)values.push(identity(p.tag));
    if(roster)values.push(fmt(p.level),fmt(p.power),fmt(p.army),String(p.state));
    if(canyon)values.push(fmt(p.battle),fmt(p.tactics),fmt(p.cooperation));
-   if(kind==='meteorite')values.push(p.mvp?'MVP':'—');
    if(!roster){
     const cell=el('div',null,'standings-measure');
     const track=el('span'),bar=el('i');
@@ -154,4 +148,68 @@ export function mountStandings(root,category,data,ui,filter,onChange=()=>{}) {
   output.append(grid(headers,entries));
  }
  initial();
+}
+
+function awardBreakdown(awards,{el,grid,identity,fmt}){
+ const details=el('details');
+ details.append(el('summary','MVP'));
+ const categories={killScoreMvp:'Kills',collectScoreMvp:'Gathering',occupyScoreMvp:'Occupation',brokeScoreMvp:'Destruction'};
+ details.append(grid(['MVP','Player','Alliance','Score'],awards.map(a=>
+  [categories[a.category]||a.category,identity(a.name),identity(a.tag),fmt(a.score)])));
+ return details;
+}
+
+// Archived mail reports use their own player ranks, send times and MVP flags.
+// Only the controls and score table are shared with round standings.
+function meteoriteReports(root,{reports,profiles={}},ui){
+ const {openPlayer,fmt}=ui;
+ const panel=node('div',null,'hub-report meteor-board meteor-archive'),control=node('div');
+ const card=node('div',null,'report-card'),tools=node('div',null,'report-tools'),output=node('div');
+ const choices=reports.filter(r=>r.kind==='meteorite').map((report,i)=>({id:String(i),report}));
+ const describe=({report})=>literal('span',report.day+' · '+report.time);
+ let selected=choices.slice(0,1).map(c=>c.id),query='';
+ const field=finder('Find a player',value=>{query=value;draw();});
+ const clear=action('Clear Filters',()=>{
+  query='';field.querySelector('input').value='';setDates([choices[0].id]);
+ });
+ const stats=node('div',null,'meteor-stats');
+ function setDates(ids){
+  selected=ids;
+  eventPicker({control,choices,selected,describe,label:'Event date',load:setDates});draw();
+ }
+ function draw(){
+  const chosen=choices.filter(item=>selected.includes(item.id));
+  const hits=selectRows(chosen.map(item=>item.report),profiles,{kind:'meteorite',query});
+  stats.replaceChildren();output.replaceChildren();
+  const best=hits.reduce((n,{p})=>Math.max(n,p.score),0);
+  const rank=hits.reduce((n,{p})=>Math.min(n,p.rank),Infinity);
+  for(const [label,value] of [['Reports',chosen.length],['Players',new Set(hits.map(r=>r.p.uid)).size],
+   ['Best rank',hits.length?'#'+fmt(rank):'—'],['Best score',hits.length?fmt(best):'—']]){
+    const item=node('div');item.append(literal('strong',value),node('span',label));stats.append(item);
+  }
+  for(const item of chosen){
+   const {report}=item;
+   const group=node('section',null,'meteor-day'),head=node('h3'),{total,rank}=report.meta;
+   head.append(describe(item),literal('span','NvSP  '+(rank?'#'+fmt(rank):'—')+'  ·  '+fmt(total)));
+   group.append(head);
+   if(report.meta.awards?.length)group.append(awardBreakdown(report.meta.awards,ui));
+   const rows=hits.filter(hit=>hit.report===report).map(({p,profile})=>({
+    ...p,name:profile?.name||p.name,previous:profile?.name&&profile.name!==p.name?p.name:'',key:profile?.key
+   }));
+   group.append(rows.length?scoreTable(rows,{openPlayer,archive:true,max:Math.max(...report.rows.map(r=>r.score))}):node('p','No matching entries.','report-empty'));
+   output.append(group);
+  }
+ }
+ panel.append(heading('meteor','Event results','Meteorite Iron War',control));
+ root.replaceChildren(panel);
+ // On phones the history tabs scroll independently of the page.
+ const nav=root.previousElementSibling,tab=nav?.querySelector('[data-kind=meteorite]');
+ if(tab&&nav.clientWidth&&nav.scrollWidth>nav.clientWidth){
+  const box=tab.getBoundingClientRect(),rail=nav.getBoundingClientRect();
+  nav.scrollBy({left:box.left+box.width/2-rail.left-rail.width/2});
+ }
+ if(!choices.length){panel.append(node('p','No results yet.','report-empty'));return;}
+ tools.append(node('span','Leadership only'),field,clear);
+ card.append(tools,node('p','Only the players listed in the report are shown.','report-note'),output);
+ panel.append(stats,card);setDates(selected);
 }

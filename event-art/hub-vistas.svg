@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 740 180">
+ <!-- A shared frontier panorama, inked with the current portal palette. -->
+ <defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(26)">
+   <path d="M1 0v5" stroke="currentColor" stroke-width="1.3" opacity=".32"/>
+  </pattern>
+  <path id="spark" d="M0-9 1.5-2 7 0 1.5 1.6 0 9-1.6 1.6-7 0-1.6-2Z"/>
+  <g id="cactus" fill="currentColor">
+   <path d="M-4 0-5-20q-14-2-14-12v-11q3-6 6 0v9q0 6 8 7v-29q5-9 9 0v19q6-1 7-8v-7q3-5 6 0v10q0 11-13 12L3 0Z"/>
+   <path fill="var(--light)" d="M-4-54v25l2-17v-10Zm-14 13v9l2-10Z"/>
+  </g>
+  <g id="land">
+
+   <g fill="var(--light)">
+    <circle cx="464" cy="106" r="79"/>
+    <g fill="none" stroke="var(--light)">
+     <circle cx="464" cy="106" r="86" opacity=".9"/><circle cx="464" cy="106" r="90" opacity=".3"/>
+     <path opacity=".7" d="M128 156Q324 3 586 19T763 40M274 0q258-57 466 128" stroke-dasharray="3 5"/>
+    </g>
+    <path d="m45 62 77-5 25-7 39-1 34-11 31-2 20 4 14 9 18 1 7 5 72 3-97 2-70-2Z
+    m155 19 50-6 38-2 15-7 44 1 9-4 10 7 74 2-101 6-76 2Z
+    m315-22 41-6 13-9 31-4 20-13 39-3 24 8 14 11 55-2v9l-106-1-41 8Z" opacity=".56"/>
+    <use xlink:href="#spark" x="326" y="31"/><use xlink:href="#spark" x="690" y="20"/>
+    <use xlink:href="#spark" x="579" y="66"/><use xlink:href="#spark" x="214" y="21"/>
+    <circle cx="355" cy="42" r="2"/><circle cx="379" cy="13" r="1.7"/><circle cx="608" cy="13" r="2"/>
+   </g>
+   <path fill="var(--ridge)" d="m0 122 120-9 71-12 28-15 29 1 12-13 16 2 15 18 44 9 17-6 25-1 7-11 14-3 5 7 9-1 12 16 22 4 9-4 6-12 7 2 5-14 11-1 6 22 17 4 27-19 24 3 21-13 38 2 26-8 97 13v82H0Z"/>
+   <path fill="var(--haze)" d="m306 110 89-3 18 5 42 2 37-7 91-2-33 26-143 11Z"/>
+   <path fill="var(--rock)" d="M0 124 162 94l61 4 45 16 38-9 8-11 12-6 9-19 4-1 4-10 20 1 7 7 2 21 8 10 2 11 31 8 38 7 47-5 23-11 14-1 5-9 9-1 3-11 22 1 5 12 24-11 34-4 24-24 79 19v104H0Z"/>
+   <path fill="var(--haze)" d="m344 60 18 1 5 8 1 22 9 9 3 9-24-12 5-8-8 2-1-17-5 19-5-7 4-12Zm201 40 12-13 7 1-5 7 1 9-7 4 2-14Z"/>
+   <path fill="var(--light)" d="m373 115 80 7 47-6-36 9-31 5 38 1 18 5-17 10-88 15 9-11 70-13-57-5 10-6Z"/>
+   <path fill="var(--mid)" d="M0 102 133 87l76-13 10-14 27 1 9 17 18 1 6 20 30 18 105 19-84 19 175-12 65-23 29-17 8-4 4-24 6-3 4-23 9-1 2-10 29-1 6 22 8 3 5 17 11 1 5 14 44 15v71H0Z"/>
+   <path fill="var(--rock)" d="m634 40 27-1-16 9-8 46-17 11 9-21-13 10 9-23-1-17 11-2Zm28 11 6 15 6-1-3 21-12 15 6-19ZM250 79l-7 16 9 11 2-16 12 14-3-21Z"/>
+   <path fill="url(#hatch)" d="m637 97 14-51 5 19 2 23-15 17-32 10Z"/>
+   <path fill="currentColor" d="m0 181 88-29 52 2 42-29 16-4 11-13 19-4 14 4 12 16 49 16 38 16 94-7 66-15 64 1 22-11 25 3 49-17 30 1 13-14 36-9v93Z"/>
+   <path fill="var(--mid)" d="m379 173 49-19 73-15 23-1-34 8-17 14-33 2-22 9 32 3Z"/>
+   <path fill="var(--haze)" d="m465 150 26-10 42-3-36 7-14 8 7-7Z"/>
+   <use xlink:href="#cactus" transform="translate(693 124) scale(1.2)"/>
+   <use xlink:href="#cactus" transform="translate(279 139) scale(.76)"/>
+   <use xlink:href="#cactus" transform="translate(593 134) scale(.45)"/>
+   <path fill="currentColor" d="m318 154-19-19 16 9-4-19 11 20 10-12-5 20Zm347-40-16-20 13 10-1-23 8 21 11-9-9 23Z"/>
+  </g>
+  <g id="fall">
+   <path fill="var(--fire)" d="M-27-14q8-17 41-21l84-7-24 7 176 5-80 9 15 6 119 8-111 12 18 5-118 9 28 5-99 10q-65 7-49-48Z"/>
+   <path fill="var(--haze)" d="M-25-10q9-22 48-20l97 1-27 7 87 6-26 6 66 5-131 9 48 4-82 12 20 4-53 7q-60 7-47-41Z"/>
+   <path fill="var(--light)" d="M-23-19 4-30l53 3-15 5 42 4-27 5 64 9-88 14 27 3-52 17-25-9-12-22ZM123 15l64-3-50 6ZM46-39l57-6-41 7Z"/>
+   <path fill="currentColor" d="M-26-16-5-27l17 4 13 9 4 18-9 16L0 27l-18-7-11-17Z"/>
+   <path fill="var(--rock)" d="M-26-15-5-25l17 4-10 9-12-3-8 10-9 6Zm20 20 7-9 22-8 3 14-14 9-6 12-9 2 4-14Z"/>
+   <path fill="var(--fire)" d="m-22-6 9-11 10 3 10-8-8 11-10-3Zm14 23 3-10L6 1l3-8 12-6-10 8v9L-1 9Z"/>
+  </g>
+  <g id="rider">
+   <path fill="currentColor" d="m-17 0 6-29-3-13-5 13-4-4 6-25 11-7 1-5-5-6q-19-5-8-7l8-1 3-10 11 1 4 10 12 2-6 4-7 1-3 11 15 8 5 25-6 2-6-14 3 24 5 21H8L1-25-7 0Z"/>
+   <path fill="var(--rock)" d="m-7-65 12 5 8-1-12 7Zm-9 9 9-5-6 7-7 15Zm6-25 16-2-12-2Z"/>
+  </g>
+ </defs>
+ <g id="meteor">
+  <use xlink:href="#land"/>
+  <use xlink:href="#fall" transform="translate(450 72) rotate(-23) scale(1.19)"/>
+  <use xlink:href="#fall" transform="translate(373 41) rotate(-23) scale(.23)"/>
+  <use xlink:href="#fall" transform="translate(549 67) rotate(-23) scale(.28)"/>
+  <path fill="var(--fire)" d="m508 83 72-32-60 30Zm-24-64 84-36-58 28Zm109 7 80-37-65 33Z"/>
+ </g>
+ <g id="players">
+  <use xlink:href="#land"/>
+  <path fill="currentColor" d="m346 169 31-21 27-8 15-14 27-3 12-4 55 1 39 12 65 28Z"/>
+  <path fill="var(--mid)" d="m385 146 43-16 57-7-42 12-10 8 4-7Z"/>
+  <use xlink:href="#rider" transform="translate(424 133) scale(-.83 .83)"/>
+  <use xlink:href="#rider" transform="translate(470 124) scale(1.12)"/>
+  <use xlink:href="#rider" transform="translate(516 132) scale(.91)"/>
+  <path stroke="currentColor" stroke-width="3" d="m544 149-14-136"/>
+  <path fill="var(--fire)" d="M531 16c28-18 51 16 79 2l-14 14 13 12c-35 14-47-14-75 1Z"/>
+  <use xlink:href="#spark" x="554" y="27" fill="var(--light)"/>
+ </g>
+ <g id="stars">
+  <use xlink:href="#land"/>
+  <g transform="translate(459 81)">
+   <g fill="var(--rock)" stroke="var(--light)" stroke-width="2">
+    <path d="m-41-6-101-37 19 26 84 28-72-18 16 19 66 11-52-2 18 13 48-4ZM41-6l101-37-19 26-84 28 72-18-16 19-66 11 52-2-18 13-48-4Z"/>
+   </g>
+   <circle r="58" fill="currentColor" stroke="var(--fire)" stroke-width="4"/>
+   <circle r="50" fill="var(--mid)" stroke="var(--light)" stroke-width="2" stroke-dasharray="2 4"/>
+   <path fill="var(--fire)" stroke="var(--light)" stroke-width="3" stroke-linejoin="round" d="m0-60 18 37 42 6-31 29 8 42L0 34l-37 20 8-42-31-29 42-6Z"/>
+   <path fill="var(--light)" d="M0 1v-61l-18 37Zm0 0 60-18-42-6Zm0 0 37 53-8-42Zm0 0-37 53L0 34Zm0 0-60-18 31 29Z"/>
+   <use xlink:href="#spark" transform="translate(-86 -46) scale(1.6)" fill="var(--light)"/>
+   <use xlink:href="#spark" transform="translate(78 -55) scale(1.1)" fill="var(--light)"/>
+  </g>
+ </g>
+</svg>

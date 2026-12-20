@@ -1,0 +1,210 @@
+// Run from the dashboard root. All assets and POST responses are served in memory.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const names=['Aether Vale','Aspen','Atlas','Bluebird','Cinder','Cobalt','Delta','Elio','Emerald','Fern','Golden Hour','Halley','Harbor','Iris','Juniper','Kepler','Lyra','Meridian','Nimbus','Orion','Pearl','Quinn','Rio','Sage','Vega','Willow'];
+const tags=['SOL','NvSP','LUNA','VLR','ONYX','ARC','ZEN','DUSK','VEIL','LYRA'];
+const teams=['Solaris','Nova Sapphire','Lunar Legion','Valour','Onyx Rising','Arcadia','Zenith','Dusk Raiders','Veil of Dawn','Lyra'];
+const people=names.map((name,i)=>({name,key:'p'+i,server:String(i%3?1616:1611),alliance:tags[i%4],allianceRank:'R'+(i%5+1),
+ profileFlag:['FR','CA','GB','AU','US','KR','DE','JP','BR'][i%9],power:i===5?null:Math.round((.2+Math.abs(Math.sin(i+3)))*27825)/100,kills:1002000+i*4567436,profession:88-i%12}));
+const dates=['2026-12-17','2026-12-10','2026-12-03'];
+function meteor(date=dates[0]){
+ const results=[];
+ for(const round of [1,2]){
+  for(const board of ['alliance','player']){
+   for(const [i,tag] of tags.entries()){
+    const rank=(i+round-1+dates.indexOf(date))%tags.length+1;
+    results.push({date,round,board,rank,tag,name:board==='alliance'?teams[i]:names[i],
+     ...(board==='player'?{key:i===5?null:'p'+i,server:'1616',score:rank<=3?(2.68-rank*.43).toFixed(2)+'M':(1044-rank*89.13).toFixed(2)+'K'}:{score:String(1579200-rank*113825-round*56025)})});
+   }
+  }
+ }
+ return {allowed:true,dates,results};
+}
+const events=[{event:32,week:'2026-12-07'},{event:31,week:'2026-11-30',inferred:true},{event:30}];
+function ceremony(event=32){
+ const results=[];
+ for(const [i,award] of ['mvp','rush','duel','arena','desert','crusher','healer','destroyer','grind','exercise','assist','sponsor','fire','shining'].entries()){
+  for(let slot=1;slot<=(i%3?1:3);slot++){
+   const id=(i%5===0?2:i%8)+slot+32-Number(event);
+   results.push({award,slot,key:'p'+id,name:names[id],event:Number(event),value:[9580,4032,1,3,134200,302512,240358,7830,3210,137645601,218,32193,235,82495][i]});
+  }
+ }
+ return {allowed:true,events,event:Number(event),results};
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
+ try{
+  for(const width of [1440,390,320,990]){
+   const page=await browser.newPage({viewport:{width,height:width<600?844:960},reducedMotion:'reduce',serviceWorkers:'block'});
+   const errors=[],requests=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   page.setDefaultTimeout(5000);
+   await page.addInitScript(()=>{
+    sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'example@example.invalid',role:'master'}}));
+    localStorage.setItem('nova-portal-language','en');
+    localStorage.setItem('nova-portal-theme','light');
+   });
+   await page.route('**/*',route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(url.hostname==='hub.test'){
+     const file=path.resolve('.'+url.pathname);
+     if(!file.startsWith(process.cwd()+path.sep)||!fs.existsSync(file))return route.abort();
+     return route.fulfill({path:file});
+    }
+    // The remote sidebar mark is unavailable offline. Use the bundled Hub mark.
+    if(url.pathname.endsWith('/assets/nova-transparent.png'))return route.fulfill({path:'assets/sign-in/nova.webp'});
+    if(req.method()==='OPTIONS')return route.fulfill({headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'}});
+    if(req.method()!=='POST')return route.abort();
+    const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
+    const body=req.postDataJSON();requests.push(body);
+    if(body.action==='hub-access')return json({displayName:'Kestrel',role:'master',accountsManage:true,alliances:['NvSP']});
+    if(body.report==='standings-meteorite')return json({allowed:true,profiles:{'36':{name:'Cedar',key:'p0'}},reports:['19:00','11:00'].map((time,index)=>({
+     day:dates[0],time,kind:'meteorite',meta:{total:123456+index*8000,rank:index+1},
+     rows:names.slice(0,9).map((name,i)=>({uid:String(i+36),tag:'NvSP',name,rank:i+1,mvp:!i,score:9808-i*845+index}))
+    }))});
+    if(body.operation==='meteorite')return json(meteor(body.eventDay));
+    if(body.kind==='nvsp-stars')return json(ceremony(body.event));
+    if(body.directoryView){
+     const filtered=people.filter(p=>p.name.toLowerCase().includes(body.query.toLowerCase()));
+     return json({players:filtered.slice(body.page*body.pageSize,(body.page+1)*body.pageSize),totalCount:filtered.length});
+    }
+    return json([]);
+   });
+   const at=selector=>page.locator(selector);
+   const go=key=>page.evaluate(key=>document.querySelector('[data-hub-view="'+key+'"]').click(),key);
+   const shot=async name=>{
+    await page.evaluate(async()=>{
+     await document.fonts.ready;
+     await Promise.all(document.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished.catch(()=>{})));
+    });
+    const spills=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.hub-report,.report-mast,.report-tools,.as-grid,.as-card,.meteor-day,.records-table-wrap,.personal-view-tools')]
+     .filter(n=>n.clientWidth&&n.scrollWidth>n.clientWidth+2).map(n=>[n.className,n.clientWidth,n.scrollWidth]));
+    assert.deepEqual(spills,[],name+' '+width+' '+JSON.stringify(spills));
+    const overlaps=await page.evaluate(()=>Array.from(document.querySelectorAll('.meteor-day summary')).some(row=>{
+     const bar=row.querySelector('.report-bar').getBoundingClientRect(),text=row.querySelector('bdi').getBoundingClientRect();
+     return bar.right>text.left&&bar.left<text.right&&bar.bottom>text.top&&bar.top<text.bottom;
+    }));
+    assert(!overlaps,'Score and bar overlap in '+name+' '+width);
+    if(process.env.REPORT_PREVIEW)await page.screenshot({path:path.join(process.env.REPORT_PREVIEW,name+'-'+width+'.png')});
+   };
+   const theme=async mode=>{
+    await page.evaluate(()=>document.querySelector('#hub-theme-toggle').click());
+    await at('html[data-hub-theme="'+mode+'"]').waitFor({state:'attached'});
+   };
+   async function pair(name){
+    await shot(name);
+    await theme('dark');await shot(name+'-dark');await theme('light');
+   }
+   async function compare(root){
+    const dates=at(root+' .report-dates');
+    await dates.locator('summary').click();
+    if(root==='.meteor-board')await shot('event-picker');
+    await dates.getByText('Clear',{exact:true}).click();
+    assert(await dates.locator('button.primary').isDisabled());
+    await dates.locator('input').nth(0).check();
+    await dates.locator('input').nth(1).check();
+    await dates.locator('button.primary').click();
+    await dates.locator('summary b').waitFor();
+    assert.equal(await dates.locator('summary b').textContent(),'2');
+    await dates.locator('summary').click();
+    await dates.getByText('All events',{exact:true}).click();
+    await page.keyboard.press('Escape');
+    assert.equal(await dates.locator('summary b').textContent(),'2');
+   }
+   await page.goto('https://hub.test/alliance-hub.html#meteorite');
+   await at('.meteor-board tbody tr').first().waitFor();
+   await pair('meteorite');
+   const round=at('.meteor-rounds button').nth(1);
+   await round.click();
+   await at('.meteor-board [data-choice=player]').click();
+   await at('.meteor-board .report-find input').fill('Aspen');
+   assert.equal(await at('.meteor-day .meteor-rank').textContent(),'#3');
+   assert.equal(await at('.meteor-day bdi').textContent(),'1.39M');
+   await compare('.meteor-board');
+   assert.equal(await at('.meteor-day .meteor-rank').count(),2);
+   assert.equal(await at('.meteor-day .meteor-rank').nth(1).textContent(),'#4');
+   await shot('meteorite-compare');
+   await at('.meteor-board .report-find input').fill('');
+   await at('.meteor-only input').check();
+   assert.equal(await at('.meteor-day tbody tr').count(),2);
+   await at('.meteor-only input').uncheck();
+   await at('.meteor-board [data-choice=alliance]').click();
+   await at('.meteor-day summary').first().click();
+   await pair('meteorite-events');
+   await page.evaluate(()=>document.querySelector('[data-hub-shortcut=events][data-hub-tab=meteorite]').click());
+   await at('.meteor-archive tbody').waitFor();
+   await pair('results');
+   await compare('.meteor-archive');
+   await at('.meteor-archive .report-find input').fill(names[0]);
+   assert.equal(await at('.meteor-archive .meteor-mvp').count(),2);
+   assert.deepEqual(await at('.meteor-archive tbody .report-link').allTextContents(),['Cedar','Cedar']);
+   await at('.meteor-archive .report-tools button').click();
+   assert.equal(await at('.meteor-archive tbody').count(),1);
+   await go('stars');
+   await at('.as-grid .as-card').first().waitFor();
+   await pair('stars');
+   await compare('.as-board');
+   assert.equal(await at('.hub-report .as-stats strong').first().textContent(),'28');
+   await at('.as-board .report-find input').fill('Cobalt');
+   assert(await at('.as-grid [data-award=mvp] details[open]').count()>0);
+   await at('.as-board .report-find input').fill('');
+   await at('.as-board [data-choice=winners]').click();
+   await pair('stars-compare');
+   await at('.as-leaders summary').first().click();
+   assert(await at('.as-leaders details[open]>div').first().isVisible());
+   await at('.as-board .report-tools select').selectOption('mvp');
+   assert.equal(await at('.as-leaders tbody tr').count(),2);
+   await go('records');
+   await at('.all-players-grid tbody tr').first().waitFor();
+   await pair('players');
+   assert.equal(await at('.all-players-grid tbody tr').count(),25);
+   assert((await at('.roster-identity-name').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)))>=14);
+   await at('.personal-view-tools summary').first().click();
+   await at('.filter-builder').getByText('+ Add condition',{exact:true}).click();
+   await at('.filter-condition select').first().selectOption('power');
+   await at('.filter-condition select').last().selectOption('gte');
+   await at('.filter-condition input').fill('150');
+   await pair('player-filter');
+   await at('.filter-builder').getByText('Apply filters',{exact:true}).click();
+   await at('#directory-results:not([aria-busy]) .all-players-grid').waitFor();
+   assert.equal(requests.filter(r=>r.directoryView).at(-1).filter.children[0].value,'150');
+   await at('.records-reset').click();
+   await at('#directory-results:not([aria-busy]) .all-players-grid').waitFor();
+   await at('.personal-view-tools summary').last().click();
+   await at('.view-column-options input[aria-label="Kills"]').click();
+   assert(!await at('.all-players-grid td[data-roster-column=Kills]').first().isVisible());
+   await page.keyboard.press('Escape');
+   await at('#directory-query').fill('Aspen');
+   await at('#directory-search button.primary').click();
+   await at('#directory-results:not([aria-busy]) .all-players-grid').waitFor();
+   assert.equal(await at('.roster-identity-name').textContent(),'Aspen');
+   await at('[data-clear-directory]').click();
+   await at('#directory-results:not([aria-busy]) .all-players-grid').waitFor();
+   await at('.records-pagination').getByRole('button',{name:'Next',exact:true}).click();
+   await at('#directory-results:not([aria-busy]) .all-players-grid').waitFor();
+   assert.equal(await at('.roster-identity-name').first().textContent(),'Willow');
+   assert.equal(requests.filter(r=>r.directoryView).at(-1).page,1);
+   await shot('players-page');
+   await at('.records-pagination').getByRole('button',{name:'First',exact:true}).click();
+   await at('#directory-results:not([aria-busy]) .all-players-grid').waitFor();
+   if(width===390||width===1440){
+    for(const lang of ['de','ar']){
+     await at('#hub-language').selectOption(lang);
+     await at('html[lang="'+lang+'"]').waitFor({state:'attached'});
+     await shot('players-'+lang);
+     await go('stars');
+     await at('.as-leaders').waitFor();
+     await shot('stars-'+lang);
+     await go('meteorite');
+     await at('.meteor-day summary').first().waitFor();
+     await shot('meteorite-'+lang);
+     await go('records');
+     await at('.all-players-grid tbody tr').first().waitFor();
+    }
+   }
+   assert.deepEqual(errors,[]);
+   await page.close();
+   console.log('Passed at',width);
+  }
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

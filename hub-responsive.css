@@ -330,25 +330,25 @@ html[dir=rtl] #hub-topbar .hub-times{background:linear-gradient(-100deg,var(--po
 #hub-hits .roster-identity+small {margin-inline-start:auto;text-align:end;max-width:38%;flex-shrink:0;font-size:13px}
 
 /* Nested event destinations stay within the existing Events disclosure. */
-#hub-sub-events .hub-event-menu{min-width:0;margin:0;padding:0;border:0;background:none}
-#hub-sub-events .hub-event-menu summary{
+:is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu{min-width:0;margin:0;padding:0;border:0;background:none}
+:is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu summary{
  display:flex;align-items:center;gap:9px;padding:7px 6px;min-height:36px;cursor:pointer;
  color:var(--portal-text);font-size:13px;font-weight:650;list-style:none;border-radius:8px;
 }
-#hub-sub-events .hub-event-menu summary::-webkit-details-marker{display:none}
-#hub-sub-events .hub-event-menu summary svg{flex:0 0 15px;width:15px;height:15px}
-#hub-sub-events .hub-event-menu summary span{overflow-wrap:anywhere}
-#hub-sub-events .hub-event-menu summary::after{
+:is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu summary::-webkit-details-marker{display:none}
+:is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu summary svg{flex:0 0 15px;width:15px;height:15px}
+:is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu summary span{overflow-wrap:anywhere}
+:is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu summary::after{
  content:"";flex:0 0 6px;height:6px;margin-inline-start:auto;margin-inline-end:5px;
  border-inline-end:1.6px solid currentColor;border-block-end:1.6px solid currentColor;transform:rotate(-45deg);
 }
-[dir=rtl] #hub-sub-events .hub-event-menu:not([open]) summary::after{transform:rotate(45deg)}
-#hub-sub-events .hub-event-menu[open] summary::after{transform:rotate(45deg)}
-[dir=rtl] #hub-sub-events .hub-event-menu[open] summary::after{transform:rotate(-45deg)}
-#hub-sub-events .hub-event-menu summary:hover,#hub-sub-events .hub-event-menu:has(.active) summary{
+[dir=rtl] :is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu:not([open]) summary::after{transform:rotate(45deg)}
+:is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu[open] summary::after{transform:rotate(45deg)}
+[dir=rtl] :is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu[open] summary::after{transform:rotate(-45deg)}
+:is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu summary:hover,:is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu:has(.active) summary{
  color:var(--portal-accent);background:var(--portal-raised);
 }
-#hub-sub-events .hub-event-menu summary:focus-visible{outline:2px solid var(--portal-accent)}
+:is(#hub-sub-pvp-events,#hub-sub-pve-events) .hub-event-menu summary:focus-visible{outline:2px solid var(--portal-accent)}
 #hub-sidebar .hub-event-menu button{padding-inline-start:21px;width:100%}
 #hub-sidebar .hub-event-menu button span{font-size:12px}
 /* Personal account menu (name, avatar, chevron) */
@@ -408,10 +408,7 @@ body.hub-page:is(.hub-panel-hidden,.hub-collapsed) #hub-sidebar ~ .workspace .tr
 }
 /* Only hide other destination rows while the expanded sidebar is available. */
 @media(min-width:621px){
- body.hub-page:not(.hub-collapsed,.hub-panel-hidden) #hub-sidebar ~ .workspace :is(
-  .hub-section[data-section=events] #siege-results > .standings-nav,
-  .hub-section[data-section=meteorite] .meteor-tools > button
- ){display:none!important}
+ body.hub-page:not(.hub-collapsed,.hub-panel-hidden) #hub-sidebar ~ .workspace .hub-section[data-section=events] #siege-results > .standings-nav{display:none!important}
 }
 
 /* Keep headings and actions together without squeezing dates, search or status. */
