@@ -52,6 +52,7 @@ function ceremony(event=32){
    });
    await page.route('**/*',route=>{
     const req=route.request(),url=new URL(req.url());
+    if(url.pathname.startsWith('/storage/v1/object/sign/nova-player-photos/game/'))return route.fulfill({path:'assets/sign-in/nova.webp'});
     if(url.hostname==='hub.test'){
      const file=path.resolve('.'+url.pathname);
      if(!file.startsWith(process.cwd()+path.sep)||!fs.existsSync(file))return route.abort();
@@ -69,11 +70,16 @@ function ceremony(event=32){
      rows:names.slice(0,9).map((name,i)=>({uid:String(i+36),tag:'NvSP',name,rank:i+1,mvp:!i,score:9808-i*845+index}))
     }))});
     if(body.operation==='meteorite')return json(meteor(body.eventDay));
+    if(url.pathname.endsWith('/functions/v1/player-photos')){
+     const copy=url.origin+'/storage/v1/object/sign/nova-player-photos/game/80000000-2222-4444-8888-123456789012?token=fixture';
+     const archived=(name,current)=>({slot:1,recorded:'2026-01-01',name,copy,current,url:'https://lastwar-cdn.akamaized.net/offline-only.png'});
+     return json({photos:[archived(people.find(p=>p.key===body.playerKey)?.name,true),archived('Alder',false)]});
+    }
     if(body.action==='profile')return json({details:people[1],activity:[],hr:[],bounties:[]});
     if(body.kind==='account-ownership'){
      if(!body.playerKey)return json({total:1,items:[{key:'p1',label:'Aspen',before_name:'Alder',after_name:'Aspen',pending:true,server:'1616'}]});
      if(body.action==='hub-content-save')ownership={editable:true,name:'Aspen',version:'y',status:'current',
-      history:[{decision:'passed',name:'Alder',owner:'first',next:'Aspen',snapshot:{server:'1616',hq:'31'}}]};
+      history:[{decision:'passed',name:'Alder',recorded:'2026-11-01',owner:'first',next:'Aspen',snapshot:{server:'1616',hq:'31'}}]};
      return json(ownership);
     }
     if(body.kind==='nvsp-stars')return json(ceremony(body.event));
@@ -155,6 +161,8 @@ function ceremony(event=32){
    assert.equal(await at('.meteor-archive tbody').count(),1);
    await go('stars');
    await at('.as-grid .as-card').first().waitFor();
+   await at('.as-card .as-photo img').first().waitFor();
+   assert((await at('.as-card .as-photo img').first().getAttribute('src')).includes('/object/sign/nova-player-photos/'));
    await pair('stars');
    const archive=at('.as-calendar');
    await archive.locator('summary').click();
@@ -184,6 +192,7 @@ function ceremony(event=32){
    await at('.personal-view-tools').getByText('Account Ownership',{exact:true}).click();
    await at('.owner-list button').first().click();
    const owner=at('.owner-stack');
+   await owner.locator('.owner-picture img').first().waitFor();
    await owner.getByText('Same user with new name').click();
    await owner.getByText('Cancel').click();
    assert.equal(requests.filter(r=>r.action==='hub-content-save').length,0);
@@ -191,6 +200,7 @@ function ceremony(event=32){
    await owner.getByText('Confirm',{exact:true}).click();
    await owner.locator('summary').click();
    await owner.getByText('31',{exact:true}).waitFor();
+   await owner.locator('.owner-profile .owner-picture img').waitFor();
    assert.equal(requests.filter(r=>r.action==='hub-content-save').at(-1).decision,'passed');
    assert(await owner.evaluate(n=>n.scrollWidth<=n.clientWidth+2));
    await at('#directory-profile .player-close').click();
