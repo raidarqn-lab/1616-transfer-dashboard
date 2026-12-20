@@ -41,6 +41,7 @@ function ceremony(event=32){
   for(const width of [1440,390,320,990]){
    const page=await browser.newPage({viewport:{width,height:width<600?844:960},reducedMotion:'reduce',serviceWorkers:'block'});
    const errors=[],requests=[];
+   let bucket='pending';
    let ownership={editable:true,name:'Alder',status:'current',version:'x',history:[],server:'1616',
     change:{before:'Alder',after:'Aspen',origin:'scout'}};
    page.on('pageerror',e=>errors.push(e.message));
@@ -76,6 +77,21 @@ function ceremony(event=32){
      return json({photos:[archived(people.find(p=>p.key===body.playerKey)?.name,true),archived('Alder',false)]});
     }
     if(body.action==='profile')return json({details:people[1],activity:[],hr:[],bounties:[]});
+    if(body.kind==='account-ownership'&&body.operation==='reconcile'){
+     const summary={id:'name-1',key:'p1',uid:'8123456789',shared:true,previous:'Alder',following:'Aspen',latest:'Aspen',server:'1616',alliance:'SOL',seen:'2026-11-01T04:00:00Z'};
+     if(body.action==='hub-content-save'){
+      assert.equal(body.version,'revision-'+bucket);
+      bucket=body.decision==='later'?'later':'reviewed';
+      return json({saved:true,decision:body.decision});
+     }
+     if(body.caseId)return json({...summary,origin:'history',version:'revision-'+bucket,bucket,decision:bucket==='reviewed'?'passed':null,
+      previousFacts:{server:'1611',alliance:'ARC',hq:30,power:102430110,kills:1227227,source:'archive',observed:'2026-08-02T02:00:00Z'},
+      nextFacts:{server:'1616',alliance:'SOL',hq:31,power:140520052,kills:1710223,source:'Scout',observed:'2026-12-03T02:00:00Z'},
+      steps:[{before:'Elm',after:'Alder',origin:'history',decision:'same'},{before:'Alder',after:'Aspen',current:true,origin:'scout',seen:summary.seen}],
+      archive:[{name:'Aspen',server:'1616'},{name:'Alder',server:'1611',archived:true}],moves:[]});
+     const match=body.query!=='missing';
+     return json({pending:0,later:0,reviewed:0,[bucket]:match?1:0,items:body.filter===bucket&&match?[summary]:[]});
+    }
     if(body.kind==='account-ownership'){
      if(body.playerKeys)return json({statuses:body.playerKeys.includes('p0')?[{key:'p0',name:people[0].name,ownerName:'Vale',status:'deleted',decision:'deleted'}]:[]});
      if(!body.playerKey)return json({total:1,items:[{key:'p1',label:'Aspen',before_name:'Alder',after_name:'Aspen',pending:true,server:'1616'}]});
@@ -262,6 +278,41 @@ function ceremony(event=32){
    await shot('players-page');
    await at('.records-pagination').getByRole('button',{name:'First',exact:true}).click();
    await at('#directory-results:not([aria-busy]) .all-players-grid').waitFor();
+   await page.evaluate(()=>document.querySelector('[data-hub-shortcut="admin"][data-hub-tab="ownership"]').click());
+   const recon=at('.reconcile');
+   await recon.locator('.rc-row').first().waitFor();
+   await recon.getByRole('searchbox').fill('missing');
+   await recon.locator('.rc-rows .rc-empty').filter({hasText:'No results'}).waitFor();
+   await recon.getByRole('searchbox').fill('8123456789');
+   await recon.getByRole('searchbox').press('Enter');
+   await recon.getByRole('checkbox').check();
+   await recon.locator('.rc-row').first().click();
+   await recon.locator('.rc-compare').waitFor();
+   assert.equal(await recon.locator('.rc-step').textContent(),'Aspen');
+   assert.equal(await recon.locator('.rc-evidence').count(),2);
+   await recon.locator('.rc-evidence img').first().waitFor();
+   assert(await recon.evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+   await recon.scrollIntoViewIfNeeded();
+   if(process.env.STATUS_PREVIEW)await recon.screenshot({path:path.join(process.env.STATUS_PREVIEW,'recon-'+width+'.png')});
+   await recon.locator('summary').click();
+   assert.equal(await recon.locator('.rc-proof').count(),4);
+   await recon.locator('summary').click();
+   const hit=word=>recon.locator('.rc-actions').getByRole('button',{name:word,exact:true}).click();
+   await hit('Same user with new name');await hit('Cancel');
+   assert.equal(requests.filter(r=>r.action==='hub-content-save'&&r.operation==='reconcile').length,0);
+   await hit('Review later');await hit('Confirm');
+   await recon.locator('.rc-notice').filter({hasText:'Saved'}).waitFor();
+   await recon.locator('.rc-tabs button').nth(1).click();
+   await recon.locator('.rc-row').first().click();
+   await hit('New user with different name');await hit('Confirm');
+   await recon.locator('.rc-notice').filter({hasText:'Saved'}).waitFor();
+   await recon.locator('.rc-tabs button').nth(2).click();
+   await recon.locator('.rc-row').first().click();
+   await recon.locator('.rc-saved').waitFor();
+   assert.equal(await recon.locator('.rc-actions button').count(),0);
+   assert.deepEqual(requests.filter(r=>r.action==='hub-content-save'&&r.operation==='reconcile').map(r=>r.decision),['later','passed']);
+   await go('records');
+   await at('.all-players-grid tbody tr').first().waitFor();
    if(width===390||width===1440){
     for(const lang of ['de','ar']){
      await at('#hub-language').selectOption(lang);

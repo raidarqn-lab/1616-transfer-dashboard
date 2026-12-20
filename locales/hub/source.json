@@ -13503,7 +13503,8 @@
     "r4-announcements.mjs"
   ],
   "What happened?": [
-    "season-events.js"
+    "season-events.js",
+    "ownership-reconciliation.mjs"
   ],
   "What is the plan?": [
     "nova-bounty-review.js"
@@ -21304,5 +21305,52 @@
   ],
   "Reported": [
     "account-ownership.mjs"
+  ],
+  "Ownership Reconciliation": [
+    "ownership-reconciliation.mjs",
+    "alliance-hub.js",
+    "alliance-hub.html"
+  ],
+  "Compare names on the same player ID. The latest capture comes last.": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Review later": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Capture history": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Name, player ID, alliance or server": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Shared player ID": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Multiple records only": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Capture order is uncertain. Check the records before deciding.": [
+    "ownership-reconciliation.mjs"
+  ],
+  "This records your finding only. Both profiles stay separate.": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Both records stay with one owner.": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Keep records separate": [
+    "ownership-reconciliation.mjs"
+  ],
+  "No pending changes": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Same player": [
+    "ownership-reconciliation.mjs"
+  ],
+  "New owner": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Records": [
+    "ownership-reconciliation.mjs"
   ]
 }

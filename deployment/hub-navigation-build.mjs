@@ -25,7 +25,7 @@ export const sidebarGroups=[
  ['season-data',null,'season-data',seasonViews],
  ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines']],
  ['developer','Developer Tools','feedback',['feedback','portal-updates','developer-access']],
- ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['tags','Tag Manager','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines'],['lw-field-legend','LW Field Legend','guidelines']]],
+ ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['ownership','Ownership Reconciliation','roster'],['tags','Tag Manager','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines'],['lw-field-legend','LW Field Legend','guidelines']]],
  ['raid-only',null,'raid-only',['raid-discord','raid-only']]
 ];
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');

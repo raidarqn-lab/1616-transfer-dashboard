@@ -6574,5 +6574,20 @@
   "No alliance changes recorded.": "尚无转盟记录。",
   "Change status": "更改状态",
   "Manual": "手动",
-  "Reported": "据报"
+  "Reported": "据报",
+  "Ownership Reconciliation": "账号归属核对",
+  "Compare names on the same player ID. The latest capture comes last.": "对比同一玩家 ID 下的名字。最新记录排在最后。",
+  "Review later": "稍后审核",
+  "Capture history": "采集历史",
+  "Name, player ID, alliance or server": "姓名、玩家 ID、联盟或服务器",
+  "Shared player ID": "相同玩家 ID",
+  "Multiple records only": "仅显示有多条档案的 ID",
+  "Capture order is uncertain. Check the records before deciding.": "采集顺序不确定。请先核对记录再决定。",
+  "This records your finding only. Both profiles stay separate.": "仅记录你的判断。两份档案仍然独立。",
+  "Both records stay with one owner.": "两条记录仍归同一人。",
+  "Keep records separate": "保持档案独立",
+  "No pending changes": "没有待审核的变更",
+  "Same player": "同一玩家",
+  "New owner": "新主人",
+  "Records": "记录"
 }

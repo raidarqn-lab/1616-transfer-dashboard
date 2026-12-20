@@ -294,7 +294,7 @@ async function show(view,options={}){
  if(developerViews.has(view)&&document.querySelector('[data-hub-view="'+view+'"]').hidden)view='home';
  measureList(view,request);
  const changed=activeView!==view;
- if(changed&&activeView==='admin')$('admin-category-lw-field-legend').replaceChildren();
+ if(changed&&activeView==='admin'){stopReconciliation();$('admin-category-lw-field-legend').replaceChildren();}
  if(changed&&activeView==='records')directoryView?.close();
  if(changed&&activeView==='vs')window.dispatchEvent(new Event('nova-vs-close'));
  if(activeView&&changed)positions.set(activeView,window.scrollY);
@@ -417,7 +417,7 @@ async function show(view,options={}){
  if(view==='shop')window.dispatchEvent(new Event('nova-shop-open'));
  if(view==='admin'){const target=new URLSearchParams(location.search).get('adminTab');
   if(options.tab)$('admin-tab-'+options.tab)?.click();
-  else if(['members','leadership','portal-reminders','game-reminders','tags','lw-field-legend'].includes(target))$('admin-tab-'+target)?.click();
+  else if(['members','leadership','ownership','portal-reminders','game-reminders','tags','lw-field-legend'].includes(target))$('admin-tab-'+target)?.click();
   else $('admin-tab-leadership').click();
   if(masterTools())window.dispatchEvent(new Event('nova-initiatives-open'));}
  const reports=$('siege-results');
@@ -687,15 +687,40 @@ async function openFieldLegend(panel){
   panel.append(retry);
  }
 }
+let reconciliation;
+function stopReconciliation(){
+ reconciliation?.abort();reconciliation=null;
+ $('admin-category-ownership')?.replaceChildren();
+}
+async function openReconciliation(panel){
+ if(activeView!=='admin'||!masterTools()||panel.firstChild)return;
+ const controller=reconciliation=new AbortController();
+ const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Opening this section…';panel.append(status);
+ try{
+  const {mountReconciliation}=await import('./ownership-reconciliation.mjs?v=1');
+  if(controller.signal.aborted||activeView!=='admin'||!masterTools())return;
+  mountReconciliation(panel,{user,call:hubCall,signal:controller.signal,openProfile:async member=>{
+   const request=viewRequest;
+   if(await ensureExisting('records','records')&&request===viewRequest&&!controller.signal.aborted)
+    window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member,tags:'ownership'}}));
+  }});
+ }catch{
+  if(controller.signal.aborted)return;
+  const retry=document.createElement('button');retry.type='button';retry.textContent='Try again';
+  retry.onclick=()=>{stopReconciliation();openReconciliation(panel);};panel.replaceChildren(retry);
+ }
+}
 function organizeAdmin(){
  const root=document.querySelector('[data-section="admin"]'),layout=root.querySelector('.hub-admin-layout'),cards=[...layout.children];
  const tabs=document.createElement('div');tabs.className='admin-category-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Administration categories');
- const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['tags','Tag Manager','Organize player tags and run reports'],['portal-reminders','Portal Reminders','Manage private Sapphire Home alerts'],['game-reminders','In-Game Reminders','Prepare individual messages for Last War'],['lw-field-legend','LW Field Legend','']];
+ const configs=[['members','Logins & passwords','Member logins, usernames and account recovery'],['leadership','Leadership & Access','Leadership accounts, author names and portal permissions'],['ownership','Ownership Reconciliation',''],['tags','Tag Manager','Organize player tags and run reports'],['portal-reminders','Portal Reminders','Manage private Sapphire Home alerts'],['game-reminders','In-Game Reminders','Prepare individual messages for Last War'],['lw-field-legend','LW Field Legend','']];
  const panels=configs.map(([key,label,description])=>{const panel=document.createElement('section');panel.id='admin-category-'+key;panel.className='admin-category-panel';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','admin-tab-'+key);const intro=document.createElement('p');intro.className='admin-category-description';intro.textContent=description;if(description)panel.append(intro);const button=document.createElement('button');button.id='admin-tab-'+key;button.type='button';button.textContent=label;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);button.onclick=()=>select(key);tabs.append(button);return panel;});
  const legend=panels[configs.findIndex(([id])=>id==='lw-field-legend')];
  const select=key=>{
   if(access&&!masterTools()&&key!=='leadership')return;
-  $('hub-admin-status').hidden=key==='lw-field-legend';
+  $('hub-admin-status').hidden=key==='lw-field-legend'||key==='ownership';
+  if(key==='ownership')void openReconciliation($('admin-category-ownership'));
+  else stopReconciliation();
   if(key==='lw-field-legend')void openFieldLegend(legend);
   else legend.replaceChildren();
   if(key==='leadership')leadership?.refresh();
@@ -717,7 +742,7 @@ function organizeAdmin(){
  const detailWrap=document.createElement('div');detailWrap.append(memberEmpty,cards[2]);memberGrid.append(cards[1],detailWrap);
  const create=document.createElement('details');create.className='admin-secondary-task';const createTitle=document.createElement('summary');createTitle.textContent='Add a new member login';create.append(createTitle,cards[0]);panels[0].append(memberGrid,create);
  panels[1].replaceChildren($('admin-identities'));
- panels[2].append($('tag-manager-admin'));layout.replaceWith(...panels);root.querySelector('.hub-overview').after(tabs);select('members');
+ panels[configs.findIndex(([id])=>id==='tags')].append($('tag-manager-admin'));layout.replaceWith(...panels);root.querySelector('.hub-overview').after(tabs);select('members');
 }
 organizeAdmin();
 
