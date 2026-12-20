@@ -155,7 +155,7 @@ deferSection('alliance-tech','./alliance-tech.mjs?v=1',module=>module.setupAllia
  openDonations:()=>show('donations',{fromSidebar:true})
 }));
 for(const view of ['server-top-100','alliance-members']){
- deferSection(view,'./server-standings.mjs?v=2',module=>module.setupServerStandings({
+ deferSection(view,'./server-standings.mjs?v=3',module=>module.setupServerStandings({
   view,call:hubCall,root:document.querySelector('[data-section="'+view+'"]'),
   openPlayer:async(member,mode)=>{
    const request=viewRequest;
