@@ -53,7 +53,7 @@ html[data-hub-theme="dark"]{--portal-over:#ffd2a3;--portal-over-surface:#763600}
 /* Announcement artwork and high-contrast text on the illustrated masthead. */
 html[data-hub-theme] {
  --portal-night:#082b37;--portal-stars:#fffdf5;--portal-sun:#ffcf81;
- --portal-day-blue:#0954a1;--portal-midnight:#0b1423;--portal-sapphire:#082b50;--portal-cyan:#27dde8;--portal-ice:#f4f8fc;
+ --portal-day-blue:#0954a1;--portal-day-green:#256b36;--portal-lime:#b5dd4a;--portal-midnight:#0b1423;--portal-sapphire:#082b50;--portal-cyan:#27dde8;--portal-ice:#f4f8fc;
  --portal-radial:#ffe9ae30;--portal-ray:#fff4cb0b;--portal-art-shadow:#06131d55;
  --portal-art-general:#207d79;--portal-art-events:#ab5034;--portal-art-trains:#245e81;
  --portal-art-rewards:#70426e;--portal-art-reminders:#715337;

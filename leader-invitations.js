@@ -1,40 +1,92 @@
-export function setupLeaderInvitations({call}) {
- const card=document.getElementById('hub-staff-filter').closest('.hub-card');
+// A link is generated only after the owner confirms one eligible player.
+// Closing the dialog clears the one-time link from the page.
+export function setupLeaderInvitations({call,host}){
+ const dialog=host.closest('dialog');
  const section=document.createElement('section');
- section.className='admin-secondary-task';section.style.padding='20px';
- section.innerHTML='<h3>Create an access link</h3><p>Invite a current NvSP R4/R5 to the Alliance Hub. Choose a player, create their private link, then copy it to share with them.</p><p>Single use · Expires in 48 hours · Google sign-in required. Includes leadership tools; Admin and Transfer Portal access are separate.</p><button type="button" class="primary">Choose a leader to invite</button><div aria-live="polite"></div>';
- card.prepend(section);
- const review=section.querySelector('button'),out=section.querySelector('div');
- review.onclick=async()=>{
-  review.disabled=true;out.textContent='Checking current leadership…';
-  try {
-   const players=await call({action:'hub-leader-invite-list'});out.replaceChildren();
-   for(const player of players){
-    const row=document.createElement('div');row.style.cssText='padding:14px 0;border-bottom:1px solid var(--portal-border,#36505d);display:flex;gap:12px;align-items:center;flex-wrap:wrap';
-    const name=document.createElement('strong');name.textContent=player.name+' · '+player.rank;name.style.flex='1';row.append(name);
-    if(player.hasAccess){const status=document.createElement('span');status.textContent='Already has access';row.append(status);}
-    else {
-     const create=document.createElement('button');create.type='button';create.textContent='Create access link';create.setAttribute('aria-label','Create access link for '+player.name);row.append(create);
-     const result=document.createElement('div');result.style.width='100%';row.append(result);
-     create.onclick=()=>{
-      result.replaceChildren();const prompt=document.createElement('p');prompt.textContent='Create a 48-hour Alliance Hub invitation for '+player.name+'? This replaces any unused link for this player.';
-      const confirm=document.createElement('button');confirm.type='button';confirm.className='primary';confirm.textContent='Confirm & create link';
-      const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>result.replaceChildren();result.append(prompt,confirm,cancel);
-      confirm.onclick=async()=>{
-       confirm.disabled=true;cancel.disabled=true;create.disabled=true;
-       try {
-        const links=await call({action:'hub-leader-invite-create',playerKey:player.playerKey,confirmed:true});
-        const link=links.find(r=>r.name===player.name);if(!link)throw Error('This player is no longer eligible or already has access. Refresh the leader list.');
-        result.replaceChildren();const input=document.createElement('input');input.readOnly=true;input.style.width='100%';input.value=location.origin+'/leader-invite.html#invite='+link.token;input.setAttribute('aria-label','Invitation for '+player.name);
-        const copy=document.createElement('button');copy.type='button';copy.textContent='Copy link';copy.onclick=async()=>{try{await navigator.clipboard.writeText(input.value);copy.textContent='Copied';}catch{input.select();copy.textContent='Select and copy the link';}};
-        const hint=document.createElement('p');hint.textContent='Share privately with '+player.name+'. Copy it before leaving this page; saved links cannot be retrieved.';result.append(input,copy,hint);create.textContent='Replace access link';
-       }catch(error){result.textContent=error.message;}finally{create.disabled=false;}
-      };
-     };
-    }
-    out.append(row);
-   }
-   if(!players.length)out.textContent='No current NvSP R4/R5 players found. Check their ranks in All Players.';
-  }catch(error){out.textContent=error.message;}finally{review.disabled=false;}
+ section.className='la-invitations';
+ section.innerHTML=`<p>Invite a current NvSP R4/R5 to the Alliance Hub. Choose a player, create their private link, then copy it to share with them.</p>
+  <p class="la-link-note">One use within 48 hours. Google sign-in required. Admin and Transfer Portal access stay separate.</p>
+  <div role="status"></div>`;
+ host.append(section);
+ const out=section.querySelector('[role=status]');
+ const close=dialog.querySelector('.la-modal-title button');
+ let generation=0;
+ const button=(text,handler,cls='')=>{
+  const node=document.createElement('button');
+  node.type='button';node.className=cls;node.textContent=text;node.onclick=handler;
+  return node;
  };
+ dialog.addEventListener('cancel',event=>{if(close.disabled)event.preventDefault()});
+ dialog.addEventListener('close',()=>{generation++;out.replaceChildren()});
+
+ function row(player){
+  const holder=document.createElement('div');
+  holder.className='la-invite-row';
+  const name=document.createElement('strong');
+  name.textContent=player.name+' · '+player.rank;
+  name.translate=false;
+  name.dir='auto';
+  holder.append(name);
+  if(player.hasAccess){
+   const active=document.createElement('span');
+   active.className='la-success';
+   active.textContent='Already has access';
+   holder.append(active);
+   return holder;
+  }
+  const result=document.createElement('div');
+  result.className='la-result';
+  const create=button('Create access link',()=>{
+   const prompt=document.createElement('p');
+   prompt.textContent=`Create a 48-hour Alliance Hub invitation for ${player.name}? This replaces any unused link for this player.`;
+   const cancel=button('Cancel',()=>{result.replaceChildren();create.disabled=false;create.focus()});
+   const confirm=button('Confirm & create link',async()=>{
+    const controls=[...dialog.querySelectorAll('button:enabled')];
+    for(const node of controls)node.disabled=true;
+    try{
+     const links=await call({action:'hub-leader-invite-create',playerKey:player.playerKey,confirmed:true});
+     const matches=links.filter(r=>r.name===player.name&&r.token);
+     if(matches.length!==1)throw Error('This player is no longer eligible or already has access. Refresh the leader list.');
+     const input=document.createElement('input');
+     input.readOnly=true;
+     input.value=location.origin+'/leader-invite.html#invite='+matches[0].token;
+     input.setAttribute('aria-label','Invitation for '+player.name);
+     const copy=button('Copy link',async()=>{
+      try{await navigator.clipboard.writeText(input.value);copy.textContent='Copied'}
+      catch{input.select();copy.textContent='Select and copy the link'}
+     },'primary');
+     const hint=document.createElement('p');
+     hint.textContent=`Share privately with ${player.name}. Copy it before leaving this page; saved links cannot be retrieved.`;
+     result.replaceChildren(input,copy,hint);
+     create.textContent='Replace access link';
+     copy.focus();
+    }catch(error){result.textContent=error.message}
+    finally{
+     for(const node of controls)node.disabled=false;
+     create.disabled=false;
+    }
+   },'primary');
+   create.disabled=true;
+   result.replaceChildren(prompt,confirm,cancel);
+   cancel.focus();
+  });
+  create.setAttribute('aria-label','Create access link for '+player.name);
+  holder.append(create,result);
+  return holder;
+ }
+
+ async function open(){
+  const current=++generation;
+  if(!dialog.open)dialog.showModal();
+  out.textContent='Checking current leadership…';
+  try{
+   const players=await call({action:'hub-leader-invite-list'});
+   if(current!==generation)return;
+   out.replaceChildren(...players.map(row));
+   if(!players.length)out.textContent='No current NvSP R4/R5 players found. Check their ranks in All Players.';
+  }catch(error){
+   if(current===generation)out.replaceChildren(error.message,button('Try again',open));
+  }
+ }
+ return open;
 }

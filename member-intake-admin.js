@@ -39,5 +39,11 @@ export function mountMemberIntakeAdmin(panel,call){
  const countMessage=()=>{const value=dialog.querySelector('textarea').value;const count=dialog.querySelector('[data-count]');count.hidden=false;count.textContent=value.length+' / 500 characters'+(value.length>500?' — shorten the message before copying.':'');dialog.querySelector('[data-copy]').disabled=!value.trim()||value.length>500;};dialog.querySelector('textarea').oninput=countMessage;
  dialog.querySelector('[data-copy]').onclick=async()=>{const value=dialog.querySelector('textarea').value;if(!value.trim()||value.length>500){countMessage();return;}try{await navigator.clipboard.writeText(dialog.querySelector('textarea').value);dialog.querySelector('[data-status]').textContent='Invitation copied.';}catch{dialog.querySelector('textarea').select();dialog.querySelector('[data-status]').textContent='Select and copy the message above.';}};
  window.addEventListener('nova-initiatives-open',load);
+ // Leadership uses this same version-checked member invitation, never the
+ // manual leadership password form, which can change the sign-in identity.
+ return {invite(account,afterClose){
+  open(account);
+  dialog.addEventListener('close',afterClose,{once:true});
+ },refresh:load};
 }
 
