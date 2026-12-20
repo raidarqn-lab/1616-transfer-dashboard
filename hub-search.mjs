@@ -35,7 +35,10 @@ export function playerHits(players,query){
 export function readPins(raw,tools){
  try{
   const ids=JSON.parse(raw);
-  if(Array.isArray(ids))return [...new Set(ids)].filter(id=>tools.some(tool=>tool.id===id)).slice(0,4);
+  if(Array.isArray(ids)){
+   const routes=ids.map(id=>id==='admin/lw-field-legend'?'lw-field-legend/':id);
+   return [...new Set(routes)].filter(id=>tools.some(tool=>tool.id===id)).slice(0,4);
+  }
  }catch{}
  return [];
 }

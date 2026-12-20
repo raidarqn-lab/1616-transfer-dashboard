@@ -35,12 +35,7 @@ export async function testMasterTools({db,hub,run,single}){
    create function public.nova_hub_store(action text,args jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
    begin
     if action='hub-content-list' and args->>'kind'='nvsp-alliance-tech' then return '[]'; end if;
-    if action='hub-content-list' and args->>'kind'='lw-field-legend' then
-     if not exists(select from nova_evidence_private.hub_staff h
-      where h.email=lower(args->>'staffEmail') and h.status='active' and h.accounts_manage)
-      then raise exception 'Access denied' using errcode='42501';end if;
-     return '{"legend":true}';
-    end if;
+    if action='hub-content-list' and args->>'kind'='vs-sync-status' then return '{}'; end if;
     return '{}';
    end $$;
    revoke all on function public.nova_hub_store(text,jsonb) from public;
@@ -52,6 +47,10 @@ export async function testMasterTools({db,hub,run,single}){
   await db.exec(intake.slice(intake.indexOf('create or replace function nova_evidence_private.member_intake_action'),intake.indexOf('do $$declare definition text; injection')));
   await db.exec('revoke all on function public.nova_manual_accounts(text,jsonb) from public;grant execute on function public.nova_manual_accounts(text,jsonb) to service_role;');
   const digest=sig=>run('select md5(prosrc) r from pg_proc where oid=$1::regprocedure',sig);
+  const legendSchema=await source('supabase/migrations/20261220004109_lw_field_legend.sql');
+  await db.exec(legendSchema.replace('78cd11ecaa4bedee762dd8b394ef7efb',await digest('public.nova_hub_store(text,jsonb)')));
+  await db.exec(`insert into nova_evidence_private.lw_field_legend(payload) values
+   ('{"fields":[],"codes":[],"meta":{},"sources":[],"suggestions":{},"legend":true}')`);
   const prior=await source('supabase/migrations/20261220015424_leadership_permissions.sql');
   await db.exec(prior.replace('946bb4b85d660b70382540d66ebc9115',await digest('public.nova_hub_store(text,jsonb)')));
   await db.exec("update nova_evidence_private.hub_staff set leadership_admin=true where email='other'");
@@ -82,6 +81,19 @@ export async function testMasterTools({db,hub,run,single}){
   assert.deepEqual(await api('second','hub-access'),{role:'master',raidOnly:false,accountsManage:false,leadershipAdmin:false});
   assert.equal((await api('second','hub-content-list',legend)).legend,true);
   await denied(()=>api('other','hub-content-list',legend));
+  await db.exec(await source('supabase/migrations/20261220215955_leadership_lw_field_legend.sql'));
+  await db.exec('savepoint legend_roles');
+  await db.exec(`insert into nova_evidence_private.hub_staff(email,role,status,accounts_manage,alliances)
+   values('alliance','alliance_admin','active',false,'["NvSP"]'),('member','member','active',false,'[]')`);
+  for(const actor of ['owner','second','other','OFFICER','alliance'])
+   assert.equal((await api(actor,'hub-content-list',legend)).legend,true);
+  for(const actor of ['member','missing',null])
+   await denied(()=>api(actor,'hub-content-list',{...legend,role:'master',leadershipAdmin:true}));
+  await db.exec("update nova_evidence_private.hub_staff set access_suspended=true where email='alliance'");
+  await denied(()=>api('alliance','hub-content-list',legend));
+  await denied(()=>api('officer','hub-content-list',raid));
+  await denied(()=>api('officer','hub-staff-list'));
+  await db.exec('rollback to legend_roles;release legend_roles');
   assert.deepEqual((await api('second','hub-staff-list')).staff.map(s=>s.email),['officer']);
   await denied(()=>api('second','hub-staff-save',{email:'regular@example.invalid',leadershipAdmin:true,expectedVersion:null}));
   const credentials={hash:'a'.repeat(64),salt:'b'.repeat(64),username:'member_test',reason:'Fixture reset'};

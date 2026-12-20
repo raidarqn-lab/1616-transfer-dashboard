@@ -116,7 +116,9 @@ test('the initial document includes each canonical destination once, grouped und
  // These sections use the expanded sidebar instead of a second row of links.
  const destinations=id=>[...group(id).matchAll(/data-hub-tab="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(destinations('trains'),['Schedule','Rotation queue','History','Stats','Rules','Messages','Settings']);
- assert.deepEqual(destinations('admin'),['members','leadership','ownership','tags','portal-reminders','game-reminders','lw-field-legend']);
+ assert.deepEqual(destinations('admin'),['members','leadership','ownership','tags','portal-reminders','game-reminders']);
+ assert.doesNotMatch(group('admin'),/lw-field-legend/);
+ assert.match(group('leadership'),/data-hub-view="lw-field-legend"[^>]*aria-label="LW Field Legend"/);
  assert.match(group('admin'),/data-hub-view="recruitment"/);
  assert.doesNotMatch(group('players'),/recruitment/);
  assert.match(group('performance'),/data-hub-view="vs".*?data-hub-view="donations"/s);
@@ -162,6 +164,8 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  assert.ok(discord.hidden&&raid.hidden&&groups.at(-1).parentElement.hidden);
  sidebar.allowAdmin(false);
  assert.ok(groups.find(g=>g.dataset.hubGroup==='admin').parentElement.hidden&&links.find(b=>b.dataset.hubView==='admin').hidden);
+ sidebar.select('lw-field-legend');
+ assert.deepEqual(expanded(),['leadership']);assert.deepEqual(current(),['lw-field-legend']);
  sidebar.select('contributions');
  assert.deepEqual(expanded(),['season-data']);
  const intel=groups.find(g=>g.dataset.hubGroup==='intel');
@@ -333,6 +337,9 @@ test('favourites are limited to distinct available routes even with corrupt or r
  assert.deepEqual(readPins('bad data',tools),[]);
  assert.deepEqual(readPins('{"admin":true}',tools),[]);
  assert.deepEqual(readPins('["admin","roster","roster","vs","trains","home","events"]',tools),['roster','vs','trains','home']);
+ const legend='["admin/lw-field-legend","lw-field-legend/"]';
+ assert.deepEqual(readPins(legend,tools),[]);
+ assert.deepEqual(readPins(legend,[{id:'lw-field-legend/'}]),['lw-field-legend/']);
 });
 test('searchable member guide headings link to the same topic and section in every language',async()=>{
  const book=JSON.parse(await fs.readFile(new URL('../member-guides.json',import.meta.url),'utf8'));
