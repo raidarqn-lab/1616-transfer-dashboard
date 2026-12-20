@@ -77,10 +77,17 @@ function ceremony(event=32){
     }
     if(body.action==='profile')return json({details:people[1],activity:[],hr:[],bounties:[]});
     if(body.kind==='account-ownership'){
+     if(body.playerKeys)return json({statuses:body.playerKeys.includes('p0')?[{key:'p0',name:people[0].name,ownerName:'Vale',status:'deleted',decision:'deleted'}]:[]});
      if(!body.playerKey)return json({total:1,items:[{key:'p1',label:'Aspen',before_name:'Alder',after_name:'Aspen',pending:true,server:'1616'}]});
-     if(body.action==='hub-content-save')ownership={editable:true,name:'Aspen',version:'y',status:'current',
-      history:[{decision:'passed',name:'Alder',recorded:'2026-11-01',owner:'first',next:'Aspen',snapshot:{server:'1616',hq:'31'}}]};
-     return json(ownership);
+     if(body.action==='hub-content-save'){
+      const decision=body.decision,transfer=decision==='passed';
+      ownership={editable:true,name:'Aspen',version:'y',status:transfer||decision==='returned'?'current':decision,
+       history:[{decision,name:transfer?'Alder':'Aspen',recorded:transfer?'2026-11-01':'2026-12-18',owner:transfer?'first':'second',next:transfer?'Aspen':null,snapshot:{server:'1616',hq:'31'}},...ownership.history]};
+     }
+     return json({...ownership,directory:'Aspen',moves:[
+      {before:'ARC',after:'NvSP',source:'Scout',server:'1616',observed:'2026-12-11T01:05:00Z'},
+      {before:'SOL',after:'ARC',source:'LWServers',observed:'2026-10-01T08:05:00Z'},
+      {before:'ZEN',after:'SOL',source:'Reported'},{after:'ZEN',source:'Reported',uncertain:true}]});
     }
     if(body.kind==='nvsp-stars')return json(ceremony(body.event));
     if(body.directoryView){
@@ -188,6 +195,7 @@ function ceremony(event=32){
    assert.equal(await at('.as-leaders tbody tr').count(),2);
    await go('records');
    await at('.all-players-grid tbody tr').first().waitFor();
+   await at('.record-status').filter({hasText:'Vale'}).waitFor();
    await pair('players');
    await at('.personal-view-tools').getByText('Account Ownership',{exact:true}).click();
    await at('.owner-list button').first().click();
@@ -203,6 +211,26 @@ function ceremony(event=32){
    await owner.locator('.owner-profile .owner-picture img').waitFor();
    assert.equal(requests.filter(r=>r.action==='hub-content-save').at(-1).decision,'passed');
    assert(await owner.evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+   const banner=at('.player-stamp');
+   assert.equal(await banner.textContent(),'Account transferred');
+   assert.equal(await banner.getAttribute('data-retired'),'false');
+   assert.equal(await owner.locator('.event-meta time').first().textContent(),'Dec 10, 2026');
+   assert.equal(await owner.locator('.history-earlier .owner-names strong').first().textContent(),'ZEN ?');
+   assert.equal(await owner.locator('.player-event[data-kind=alliance]').count(),2);
+   await owner.locator('summary').click();
+   for(const [decision,label] of [['stale','Retired – Stale'],['sold','Retired – Sold account'],['deleted','Retired – Deleted'],['returned','Returned to game']]){
+    await owner.locator('select').selectOption(decision);
+    await owner.getByText('Confirm',{exact:true}).click();
+    await banner.getByText(label,{exact:true}).waitFor();
+    assert.equal(await banner.getAttribute('data-retired'),String(decision!=='returned'));
+    await at('.record-status').filter({hasText:label}).first().waitFor({state:'attached'});
+    assert(await at('.player-header').evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+    if(decision==='stale'&&process.env.STATUS_PREVIEW)await page.screenshot({path:path.join(process.env.STATUS_PREVIEW,'status-'+width+'.png')});
+   }
+   await owner.getByRole('button',{name:'Alliance history',exact:true}).click();
+   assert.equal(await owner.locator('.player-event:visible').count(),2);
+   await owner.getByRole('button',{name:'Account Ownership',exact:true}).click();
+   assert.equal(await owner.locator('.player-event[data-kind=alliance]:visible').count(),0);
    await at('#directory-profile .player-close').click();
    assert.equal(await at('.all-players-grid tbody tr').count(),25);
    assert((await at('.roster-identity-name').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)))>=14);
