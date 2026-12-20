@@ -909,3 +909,35 @@ body.hub-page #directory-profile.player-profile-dialog .record-metric .intel-lin
 }
 body.hub-page #directory-profile.player-profile-dialog .intel-profile .ih-period{font-size:11px;line-height:1.4;margin:6px 0 0}
 body.hub-page #directory-profile.player-profile-dialog .intel-profile .ih-stats{align-items:start}
+
+body.hub-page #directory-profile.player-profile-dialog {
+ & .record-metric>.scout-source {
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;position:relative;
+  color:var(--player-muted);font-size:12px;line-height:1.45;margin-top:8px;font-variant-numeric:tabular-nums
+ }
+ & .scout-source bdi{color:var(--ink-color);font-weight:700}
+ & .scout-source span{flex-basis:100%}
+ & .scout-profile{
+  padding:12px 17px;margin-bottom:16px;border-radius:16px;
+  background:var(--player-panel);border:1px solid var(--po-line);box-shadow:var(--po-shadow)
+ }
+ & .scout-heading,& .scout-heading small,& .scout-refresh{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+ & .scout-heading h3{font-size:16px;color:var(--player-text);margin:0}
+ & .scout-heading small,& .scout-profile dt,& .scout-profile time{font-size:12px;color:var(--player-muted)}
+ & .scout-heading small{overflow-wrap:anywhere}
+ & .scout-profile .scout-refresh{gap:5px;padding:6px 0;min-height:30px;background:none;border:0;color:var(--player-cyan);font-size:13px;font-weight:650;margin-inline-start:auto}
+ & .scout-refresh svg{width:15px;height:15px}
+ & .scout-profile dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:13px 18px;border-top:1px solid var(--po-line);padding:12px 0 2px;margin:9px 0 0}
+ & .scout-profile dl:empty{display:none}
+ & .scout-profile dl>div{display:block;padding:0;border:0;min-width:0}
+ & .scout-profile dt{max-width:none;overflow-wrap:anywhere}
+ & .scout-profile dd{max-width:none;text-align:start;margin:4px 0 0;font-size:15px;font-weight:650;color:var(--player-text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+}
+@container profile (max-width:600px) {
+ body.hub-page #directory-profile.player-profile-dialog {
+  & .scout-profile{padding:10px 12px}
+  & .scout-heading small{order:1;flex-basis:100%}
+  & .scout-profile dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  & .scout-source,& .scout-profile dt,& .scout-heading small,& .scout-profile time{font-size:11px}
+ }
+}

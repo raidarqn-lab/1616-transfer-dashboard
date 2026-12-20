@@ -19,7 +19,7 @@ import {profileStatsFromPassport,PASSPORT_LANGUAGES} from './passport-edit-core.
 import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview,renderPlayerDonations,donationScore,donationStatus} from './donations-performance.mjs?v=1';
 import {buildOverview} from './player-overview.mjs?v=tags-1';
 import {addLocationHistory} from './scout-profile.mjs?v=1.0.0';
-import {profileActions,profileSearch,editableTargets,locateField,recordIcon,renderRecordAbsences,recordMetrics,refineRecordOverview,canLeaveRecord,alliancePicker,confirmPlayerChanges} from './player-record-ui.mjs?v=1';
+import {profileActions,profileSearch,editableTargets,locateField,recordIcon,renderRecordAbsences,recordMetrics,attachScoutProfile,refineRecordOverview,canLeaveRecord,alliancePicker,confirmPlayerChanges} from './player-record-ui.mjs?v=1';
 import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {openPlayerScoreEditor,openDailyTotalEditor} from './vs-score-editor.mjs?v=donations-daily-1';
 import {VS_DAILY_MINIMUM} from './vs-performance.mjs?v=service-1';
@@ -629,6 +629,7 @@ function drawPlayerHR(body,profile,full,alerts,alertId){
 const playerTools={};
 export function configurePlayerTools(access,editors,hubCall){
  playerTools.protect=access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP'));
+ playerTools.scout=playerTools.protect||(access.role==='alliance_admin'&&access.alliances?.includes('NvSP'));
  playerTools.tags=!!(playerTools.protect||access.accountsManage);
  playerTools.absences=access.role==='master'||!Array.isArray(access.alliances)||access.alliances.includes('NvSP');
  playerTools.replyButton=(topic,member)=>replyButton(hubCall,topic,member);
@@ -673,7 +674,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   ...(sapphire?[['penalties','Penalties']]:[]),
   ...(playerTools.tags?[['tags','Player tags']]:[]),
   ['vs','Alliance Duel'],['donations','Alliance Donations'],
-  ['kills','Kill history'],...(sapphire?[['total-power','Total Individual Power']]:[]),
+  ['kills','Kill history'],...(playerTools.scout?[['total-power','Total Individual Power']]:[]),
   ...(sapphire?[['ranking','Ranking']]:[]),['reports','Reports'],
   ['pvp','Canyon/Desert Storm'],['trains','Trains'],['meteorite','Meteorite'],
   ['season','Season Events'],['contributions','Season Contributions'],
@@ -832,7 +833,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  }
  if(key==='hr'){drawPlayerHR(body,profile,full,alerts,jump?.alertId);return;}
  if(key==='bounties'){drawPlayerBounties(body,full);return;}
- if(key==='all'){body.append(recordMetrics(profile,sapphire?readPassport:null));const edit=el('button','Edit Player Details');edit.className='overview-edit';body.append(edit);const grid=el('div');grid.className='player-info-grid';grid.append(facts('Player details',[['Player name',profile.name],['Translated name',profile.translatedName],['Preferred language',PASSPORT_LANGUAGES[profile.preferredLanguage]],['Membership history',membershipLabels(profile.membershipEvents).join(' · ')],['Alliance',profile.alliance],['Alliance rank',directoryRank(profile)],['Portal rank',full.r3Plus?'R3+':full.details?.allianceRank],['Server',profile.server],['Nicknames / aliases',(profile.aliases||[]).join(' · ')],['Previous in-game names',(profile.previousGameNames||[]).filter(isPreviousMemberName).map(n=>typeof n==='string'?n:[n.name,n.date?new Date(n.date).toLocaleDateString():null].filter(Boolean).join(' · ')).join(' / ')]]),facts('Game statistics',[['Hero power (M)',profile.power],['Profession level',profile.profession],['Kills',profile.kills==null?null:formatScore(profile.kills)],['Player UID',profile.sourceUid],['HQ',profile.hqLevel],['Game power',profile.gamePower==null?null:formatScore(profile.gamePower)],['Profession',professionName(profile.professionType)],['VIP',profile.vipLevel],['Strongest hero power',profile.strongestHeroPower==null?null:formatScore(profile.strongestHeroPower)],['Home server',profile.homeServer]]));body.append(grid);refineRecordOverview(body,profile,full);
+ if(key==='all'){body.append(recordMetrics(profile,playerTools.scout));const edit=el('button','Edit Player Details');edit.className='overview-edit';body.append(edit);const grid=el('div');grid.className='player-info-grid';grid.append(facts('Player details',[['Player name',profile.name],['Translated name',profile.translatedName],['Preferred language',PASSPORT_LANGUAGES[profile.preferredLanguage]],['Membership history',membershipLabels(profile.membershipEvents).join(' · ')],['Alliance',profile.alliance],['Alliance rank',directoryRank(profile)],['Portal rank',full.r3Plus?'R3+':full.details?.allianceRank],['Server',profile.server],['Nicknames / aliases',(profile.aliases||[]).join(' · ')],['Previous in-game names',(profile.previousGameNames||[]).filter(isPreviousMemberName).map(n=>typeof n==='string'?n:[n.name,n.date?new Date(n.date).toLocaleDateString():null].filter(Boolean).join(' · ')).join(' / ')]]),facts('Game statistics',[['Hero power (M)',profile.power],['Profession level',profile.profession],['Kills',profile.kills==null?null:formatScore(profile.kills)],['Player UID',profile.sourceUid],['HQ',profile.hqLevel],['Game power',profile.gamePower==null?null:formatScore(profile.gamePower)],['Profession',professionName(profile.professionType)],['VIP',profile.vipLevel],['Strongest hero power',profile.strongestHeroPower==null?null:formatScore(profile.strongestHeroPower)],['Home server',profile.homeServer]]));body.append(grid);refineRecordOverview(body,profile,full);
  photos.mount(grid.querySelector('.player-info-card'));
  const pencils=profilePencils(body,profile,full,(updated,field)=>showDirectoryProfile(updated,'all',matchContext,false,field));
  buildOverview(body,profile,full,draw,preferences,playerTools.tags&&loadTagSummary);
@@ -844,17 +845,11 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   if(!card)continue;
   const link=el('button','View history');link.className='intel-link';link.type='button';
   link.append(recordIcon('arrow'));link.onclick=()=>draw(section);card.append(link);
-  if(sapphire)readPassport().then(({scoutStats})=>{
-   if(!link.isConnected)return;
-   const latest=field==='kills'?scoutStats?.kills?.at(-1):scoutStats?.totalPower;
-   const at=Date.parse(latest?.observedAt);
-   if(!Number.isSafeInteger(latest?.value)||!Number.isFinite(at)||at>Date.now())return;
-   const current=profile[field];
-   if(current==null||current===''||Number(current)!==latest.value)
-    link.replaceChildren('Scout · '+latest.value.toLocaleString(),recordIcon('arrow'));
-   link.title=new Date(at).toLocaleString();
-  }).catch(()=>{});
  }
+ if(playerTools.scout)attachScoutProfile(body,profile,force=>{
+  if(force)passportRequest=null;
+  return readPassport();
+ });
  async function loadTagSummary(detail){
   try{
    tagSummary??=call({action:'profile',profileOperation:'player-tags',tagAction:'summary',playerKey:profile.key}).catch(error=>{tagSummary=null;throw error;});
