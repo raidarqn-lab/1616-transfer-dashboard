@@ -8281,7 +8281,9 @@
   "Player history": [
     "season-events.js",
     "storm-planner.js",
-    "event-history.mjs"
+    "event-history.mjs",
+    "account-ownership.mjs",
+    "nova-bounty-review.js"
   ],
   "Player initiatives": [
     "alliance-hub.html",
@@ -15827,7 +15829,8 @@
     "battle-planner.mjs"
   ],
   "Unconfirmed": [
-    "battle-planner.mjs"
+    "battle-planner.mjs",
+    "account-ownership.mjs"
   ],
   "Withdrew": [
     "battle-planner.mjs"
@@ -18795,7 +18798,8 @@
     "desk-planning.mjs"
   ],
   "Timeline": [
-    "desk-planning.mjs"
+    "desk-planning.mjs",
+    "account-ownership.mjs"
   ],
   "All priorities": [
     "development-desk.mjs"
@@ -21236,7 +21240,8 @@
     "account-ownership.mjs"
   ],
   "Returned to game": [
-    "account-ownership.mjs"
+    "account-ownership.mjs",
+    "player-status.mjs"
   ],
   "Record retirement": [
     "account-ownership.mjs"
@@ -21248,6 +21253,55 @@
     "account-ownership.mjs"
   ],
   "This keeps the Hub profile and its history.": [
+    "account-ownership.mjs"
+  ],
+  "Retired – Stale": [
+    "player-status.mjs"
+  ],
+  "Retired – Sold account": [
+    "player-status.mjs"
+  ],
+  "Retired – Deleted": [
+    "player-status.mjs"
+  ],
+  "Retired": [
+    "player-status.mjs"
+  ],
+  "Account transferred": [
+    "account-ownership.mjs",
+    "player-status.mjs"
+  ],
+  "Name changed": [
+    "player-status.mjs"
+  ],
+  "Sold to a new owner": [
+    "account-ownership.mjs"
+  ],
+  "Move first observed": [
+    "account-ownership.mjs"
+  ],
+  "Alliance first observed": [
+    "account-ownership.mjs"
+  ],
+  "Move dates show when a change was first observed in server time.": [
+    "account-ownership.mjs"
+  ],
+  "Alliance history": [
+    "account-ownership.mjs"
+  ],
+  "Move dates unknown": [
+    "account-ownership.mjs"
+  ],
+  "No alliance changes recorded.": [
+    "account-ownership.mjs"
+  ],
+  "Change status": [
+    "account-ownership.mjs"
+  ],
+  "Manual": [
+    "account-ownership.mjs"
+  ],
+  "Reported": [
     "account-ownership.mjs"
   ]
 }

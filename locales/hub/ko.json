@@ -6567,5 +6567,21 @@
   "Record retirement": "은퇴 기록",
   "A unique account ID is required.": "고유 계정 ID가 필요합니다.",
   "This saves a separate former owner profile. Awards stay with the game account.": "이전 소유자의 프로필을 별도로 저장합니다. 수상 기록은 게임 계정에 남습니다.",
-  "This keeps the Hub profile and its history.": "허브 프로필과 기록이 유지됩니다."
+  "This keeps the Hub profile and its history.": "허브 프로필과 기록이 유지됩니다.",
+  "Retired – Stale": "은퇴 – 장기 미접속",
+  "Retired – Sold account": "은퇴 – 계정 판매",
+  "Retired – Deleted": "은퇴 – 계정 삭제",
+  "Retired": "은퇴",
+  "Account transferred": "계정 양도",
+  "Name changed": "이름 변경",
+  "Sold to a new owner": "새 소유자에게 판매",
+  "Move first observed": "이동 최초 확인",
+  "Alliance first observed": "연맹 최초 확인",
+  "Move dates show when a change was first observed in server time.": "이동 날짜는 서버 시간 기준으로 변경이 처음 확인된 날입니다.",
+  "Alliance history": "연맹 이력",
+  "Move dates unknown": "이동 날짜 미상",
+  "No alliance changes recorded.": "기록된 연맹 이동이 없습니다.",
+  "Change status": "상태 변경",
+  "Manual": "수동",
+  "Reported": "제보"
 }

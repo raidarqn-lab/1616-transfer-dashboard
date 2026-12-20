@@ -970,3 +970,57 @@ body.hub-page #directory-profile.player-profile-dialog {
 
 .owner-picture img{display:inline-block;inline-size:44px;block-size:44px;object-fit:cover;vertical-align:middle;border-radius:12px;margin-inline-end:8px}
 .owner-picture:empty{display:none}
+
+/* The identity, stamp and window controls each keep their own space. */
+body.hub-page #directory-profile.player-profile-dialog {
+ & .player-stamp[hidden],& .owner-flag[hidden]{display:none!important}
+ & .owner-flag,& .player-stamp{
+  background:color-mix(in srgb,var(--portal-night) 90%,transparent);color:var(--portal-stars);
+  border:1px solid var(--po-glass);cursor:pointer;font-size:12px;line-height:1.3;
+  min-height:27px;padding:4px 9px;border-radius:8px;white-space:normal;overflow-wrap:anywhere
+ }
+ & .player-stamp{max-inline-size:clamp(116px,15vw,190px);padding:9px 14px}
+ & .player-stamp[data-retired=true]{
+  border:4px double currentColor;transform:rotate(-5deg);color:var(--portal-sun);
+  font-size:14px;letter-spacing:.055em;text-transform:uppercase;font-weight:800
+ }
+ & .player-stamp strong,& .player-stamp bdi{color:inherit!important}
+ & .player-stamp bdi{display:block;text-transform:none;letter-spacing:normal;color:var(--portal-stars)}
+ & .player-stamp:hover,& .owner-flag:hover{border-color:var(--portal-sun);background:var(--portal-art-general)}
+ & .owner-stack{grid-template-columns:minmax(0,1fr)}
+ & .owner-card{grid-template-columns:minmax(0,1fr);gap:9px}
+ & .owner-current{display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px}
+ & .owner-caption{font-size:13px;font-weight:600;padding:4px 8px;background:var(--po-tint);border-radius:6px}
+ & .owner-current .owner-actions{margin-inline-start:auto;max-width:100%}
+ & .owner-card dl{gap:8px 16px;padding:0;margin:0}
+ & .owner-card dl>div{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-inline-size:4em;max-inline-size:100%}
+ & .owner-card dl dt{inline-size:auto;max-inline-size:100%;overflow-wrap:normal}
+ & .owner-card dl dd{margin:0;overflow-wrap:anywhere}
+ & .owner-card .owner-confirm{max-width:100%}
+ & .history-track [hidden]{display:none!important}
+ & .history-track [aria-pressed=true]{background:var(--portal-primary);color:var(--portal-on-primary)}
+ & .owner-actions select{width:auto;max-width:100%;font-size:14px;cursor:pointer;min-height:38px}
+ & .history-track :is(p,h4){margin:0;font-size:14px}
+ & .history-track p{color:var(--portal-muted)}
+ & .player-events{margin:8px 0 0;padding:0;list-style:none}
+ & .player-event{position:relative;margin-inline-start:6px;padding:0 0 18px 18px;padding-inline:20px 0;display:grid;gap:6px}
+ & .player-event:not(:last-child){border-inline-start:2px solid var(--portal-border)}
+ & .player-event:last-child{padding-bottom:2px;border-inline-start:2px solid transparent}
+ & .player-event::before{content:"";position:absolute;inset-inline-start:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--portal-primary);box-shadow:0 0 0 3px var(--portal-surface)}
+ & .player-event[data-kind=ownership]::before{background:var(--portal-accent);border-radius:2px;transform:rotate(45deg)}
+ & .event-meta,& .event-source{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:13px;color:var(--portal-muted)}
+ & .event-meta time{font-weight:700;color:var(--portal-text)}
+ & .event-source span{border:1px solid var(--portal-border);padding:2px 8px;border-radius:7px}
+ & .history-earlier{display:grid;gap:6px;border-top:1px solid var(--portal-border);padding-top:12px}
+ & .history-earlier small{font-size:12px;color:var(--portal-muted)}
+ & .former-stamp{display:inline-block;color:var(--portal-danger);border:3px double;border-radius:6px;padding:3px 8px;font-size:13px}
+}
+@media(max-width:760px){
+ body.hub-page #directory-profile.player-profile-dialog .player-stamp{
+  grid-area:2/1/3/-1;justify-self:start;max-inline-size:100%;min-height:30px;padding:4px 10px
+ }
+ body.hub-page #directory-profile.player-profile-dialog .player-stamp[data-retired=true]{font-size:12px;transform:rotate(-1.5deg)}
+ body.hub-page #directory-profile.player-profile-dialog .player-stamp bdi{display:inline;margin-inline-start:8px}
+ body.hub-page #directory-profile.player-profile-dialog .player-header:has(.player-stamp:not([hidden])) .record-search{grid-row:3/4}
+ body.hub-page #directory-profile.player-profile-dialog .owner-card{padding:12px}
+}

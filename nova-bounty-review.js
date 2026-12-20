@@ -671,7 +671,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  const sapphire=isNvSPMember(profile);
  const showAbsences=sapphire&&playerTools.absences;
  const choices=[
-  ['all','Overview'],...(playerTools.scout?[['ownership','Account Ownership']]:[]),['squads','Passport'],
+  ['all','Overview'],...(playerTools.scout?[['ownership','Player history']]:[]),['squads','Passport'],
   ...(sapphire||playerTools.discord?[['discord','Discord']]:[]),
   ['log','Member Log'],['hr','Notes & Follow-Ups'],
   ...(showAbsences?[['absences','Absences']]:[]),
@@ -705,7 +705,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  const logKeys=new Set(['hr','absences','penalties']);
  const logTabs=el('div');logTabs.className='pr-log-tabs';
  logTabs.setAttribute('role','tablist');logTabs.setAttribute('aria-label','Member Log');
- const ownership=playerTools.scout?attachOwnership({call,key:profile.key,badges,photos:photos.available,open:()=>draw('ownership')}):null;
+ const ownership=playerTools.scout?attachOwnership({call,key:profile.key,header,badges,photos:photos.available,open:()=>draw('ownership')}):null;
  const draw=(key,jump=null)=>{
  if(key==='log')key='hr';
  if(key==='desert_storm'||key==='canyon_storm')key='pvp';if(!choices.some(c=>c[0]===key))key='all';
@@ -1181,7 +1181,7 @@ async function searchDirectory(event,returning=false,syncRefresh=false){
   results.replaceChildren();
   if(duelOnly)mountDuelHeader(results,performanceHistory.header);
  }
- renderedDirectoryKey=key;document.querySelector('.records-toolbar')?.setAttribute('hidden','');if(rosterOnly){results.classList.add('roster-results');results.classList.remove('all-players-results');$('directory-status').textContent=duelOnly?'Checking this week’s alliance moves…':`${data.length} NvSP players`;drawRoster(data,results,performanceHistory);renderedRoster=memberList?data:null;if($('records-page'))$('records-page').parentElement.hidden=true;return;}results.classList.remove('roster-results');results.classList.add('all-players-results');if(!Array.isArray(data.players))throw new Error('Directory update is not available yet. Please refresh shortly.');const total=Number(data.totalCount)||0,pages=Math.max(1,Math.ceil(total/prefs.pageSize));if(recordsPage>=pages){recordsPage=pages-1;return searchDirectory();}$('directory-status').textContent=`${total.toLocaleString()} matching players`;drawRecords(data.players,total,results,prefs,{user,recordsPage,showDirectoryProfile,setPage:page=>{recordsPage=page;searchDirectory();}});
+ renderedDirectoryKey=key;document.querySelector('.records-toolbar')?.setAttribute('hidden','');if(rosterOnly){results.classList.add('roster-results');results.classList.remove('all-players-results');$('directory-status').textContent=duelOnly?'Checking this week’s alliance moves…':`${data.length} NvSP players`;drawRoster(data,results,performanceHistory);renderedRoster=memberList?data:null;if($('records-page'))$('records-page').parentElement.hidden=true;return;}results.classList.remove('roster-results');results.classList.add('all-players-results');if(!Array.isArray(data.players))throw new Error('Directory update is not available yet. Please refresh shortly.');const total=Number(data.totalCount)||0,pages=Math.max(1,Math.ceil(total/prefs.pageSize));if(recordsPage>=pages){recordsPage=pages-1;return searchDirectory();}$('directory-status').textContent=`${total.toLocaleString()} matching players`;drawRecords(data.players,total,results,prefs,{user,recordsPage,showDirectoryProfile,readStatuses:playerTools.scout?call:null,setPage:page=>{recordsPage=page;searchDirectory();}});
  if(playerTools.tags){
   const button=el('button','Filter by tag');button.type='button';button.className='tg-directory';
   button.prepend(recordIcon('tags'));button.onclick=async()=>{
