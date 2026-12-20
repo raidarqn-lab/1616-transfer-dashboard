@@ -6496,5 +6496,9 @@
   "Member passwords are managed separately.": "Les mots de passe des membres sont gérés séparément.",
   "Manage Alliance Hub and Transfer access for regular leaders.": "Gérer l’accès des responsables non administrateurs au hub d’alliance et au portail de transfert.",
   "Only the owner can appoint or remove Admins.": "Seul le propriétaire peut nommer ou révoquer des administrateurs.",
-  "Enable Alliance Hub to grant Admin access.": "Activez le hub d’alliance pour accorder les droits d’administration."
+  "Enable Alliance Hub to grant Admin access.": "Activez le hub d’alliance pour accorder les droits d’administration.",
+  "Raid Only": "Réservé à Raid",
+  "Private tools": "Outils privés",
+  "Your private tools will appear here.": "Vos outils privés apparaîtront ici.",
+  "Admin tools are included with active Master access.": "Les comptes Master actifs incluent les outils d’administration."
 }

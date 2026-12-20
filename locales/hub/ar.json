@@ -6496,5 +6496,9 @@
   "Member passwords are managed separately.": "تُدار كلمات مرور الأعضاء بشكل منفصل.",
   "Manage Alliance Hub and Transfer access for regular leaders.": "إدارة وصول القادة العاديين إلى مركز التحالف وبوابة الانتقال.",
   "Only the owner can appoint or remove Admins.": "المالك وحده يستطيع تعيين المشرفين أو عزلهم.",
-  "Enable Alliance Hub to grant Admin access.": "فعّل مركز التحالف لمنح صلاحيات المشرف."
+  "Enable Alliance Hub to grant Admin access.": "فعّل مركز التحالف لمنح صلاحيات المشرف.",
+  "Raid Only": "حصريًا لـ Raid",
+  "Private tools": "أدوات خاصة",
+  "Your private tools will appear here.": "ستظهر أدواتك الخاصة هنا.",
+  "Admin tools are included with active Master access.": "تشمل صلاحيات حساب Master النشط أدوات الإدارة."
 }
