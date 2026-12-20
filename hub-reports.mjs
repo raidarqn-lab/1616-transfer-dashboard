@@ -13,6 +13,7 @@ export function action(text,run,cls){
  const button=node('button',text,cls);button.type='button';button.onclick=run;return button;
 }
 const paths={
+ bell:'M6 10a6 6 0 0 1 12 0c0 3.4 1 5.1 2.5 7H3.5C5 15.1 6 13.4 6 10ZM10 20a2.4 2.4 0 0 0 4 0M12 2v2',
  calendar:'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM7 2v5m10-5v5M3 10h18m-13 5h2m4 0h2',
  down:'m6 9 6 6 6-6',search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
  filter:'M3 5h18M6 12h12M9 19h6',columns:'M3 4h18v16H3zM9 4v16m6-16v16',

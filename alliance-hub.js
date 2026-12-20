@@ -1,5 +1,5 @@
 import {createReadCache} from './hub-read-cache.mjs?v=1';
-import {hubNavigation,seasonViews,setupSidebar} from './hub-navigation.mjs?v=1';
+import {hubNavigation,seasonViews,setupSidebar,setupBossArea} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor,createFirstRead,canPrepare} from './hub-feature-loader.mjs?v=6';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
 import {configureAbsences} from './member-absences.mjs?v=self-absence-2';
@@ -140,6 +140,23 @@ deferSection('rankings','./leadership-rankings.mjs?v=4',module=>module.setupRank
 deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLeadershipPenalties({call:hubCall,
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','penalties')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-penalties-player-open',{detail:{member}}));}
 }));
+deferSection('rampage','./rampage.mjs?v=2',module=>module.setupRampage({
+ root:document.querySelector('[data-section="rampage"]'),call:hubCall,
+ onTabChange:tab=>{
+  sidebar.tabChanged('rampage',tab);
+  bossArea('rampage',tab,rampageAllowed);
+  const url=new URL(location.href);
+  url.searchParams.delete('eventTab');
+  if(tab==='reminders')url.searchParams.set('bossView','reminders');
+  else url.searchParams.delete('bossView');
+  history.replaceState(null,'',url);
+ },
+ openPlayer:async member=>{
+  const request=viewRequest;
+  if(await ensureExisting('records','rampage')&&request===viewRequest)
+   window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));
+ }
+}));
 deferSection('meteorite','./meteorite.mjs?v=event-menus-1',module=>module.setupMeteorite({call:hubCall,onTabChange:tab=>sidebar.tabChanged('meteorite',tab),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','meteorite')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-meteorite-player-open',{detail:{member}}));}
 }));
@@ -231,7 +248,8 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...option
 },group=>{
  if(group==='admin'&&masterTools()&&canPrepare(navigator.connection)&&!existingFeatures.get('recruitment').ready())waitlist.prepare();
 });
-let access=null,content=[];
+let access=null,content=[],rampageAllowed=false;
+const bossArea=setupBossArea($('hub-boss-tabs'),(view,tab)=>show(view,{tab}));
 
 function setStatus(message,error=false){const node=$('hub-admin-status');node.textContent=message;node.classList.toggle('error',error);document.querySelectorAll('.admin-dialog-status').forEach(n=>{n.textContent=message;n.classList.toggle('error',error);});}
 function signInUrl(){return './sign-in.html?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);}
@@ -283,6 +301,13 @@ async function show(view,options={}){
  if(view==='bounties'||view==='score-review')view='vs';
  if(!user){location.href=signInUrl();return;}
  if(!access)return;
+ if(view==='events'&&!options.tab&&!options.fromSidebar&&!options.eventId){
+  const target=new URLSearchParams(location.search).get('eventTab');
+  if(['boss','boss-39','boss-64','boss-87'].includes(target))options={...options,tab:target};
+ }
+ if(view==='rampage'&&!rampageAllowed)view='overview';
+ if(view==='rampage'&&!options.tab&&new URLSearchParams(location.search).get('bossView')==='reminders')
+  options={...options,tab:'reminders'};
  // Existing bookmarks and overview links must pass the same private checks.
  if(view==='admin'&&(options.tab||new URLSearchParams(location.search).get('adminTab'))==='discord'){
   view='raid-discord';
@@ -298,6 +323,7 @@ async function show(view,options={}){
  const changed=activeView!==view;
  if(changed&&activeView==='admin'){stopReconciliation();$('admin-category-lw-field-legend').replaceChildren();}
  if(changed&&activeView==='records')directoryView?.close();
+ if(changed&&activeView==='rampage')window.dispatchEvent(new Event('nova-rampage-close'));
  if(changed&&activeView==='vs')window.dispatchEvent(new Event('nova-vs-close'));
  if(activeView&&changed)positions.set(activeView,window.scrollY);
  if(changed&&activeView==='raid-discord')$('admin-category-discord').replaceChildren();
@@ -313,6 +339,10 @@ async function show(view,options={}){
  activeView=view;
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  sidebar.select(view,options.tab);
+ bossArea(view,options.tab,rampageAllowed);
+ if(view!=='rampage'&&location.search.includes('bossView=')){
+  const url=new URL(location.href);url.searchParams.delete('bossView');history.replaceState(null,'',url);
+ }
 
  if(options.fromSidebar&&matchMedia('(max-width:620px)').matches&&!document.body.classList.contains('hub-panel-hidden')){
   setPanel(false);
@@ -408,6 +438,7 @@ async function show(view,options={}){
  if(view==='rankings')window.dispatchEvent(new Event('nova-rankings-open'));
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
+ if(view==='rampage')window.dispatchEvent(new CustomEvent('nova-rampage-open',{detail:{tab:options.tab}}));
  if(view==='meteorite')window.dispatchEvent(new CustomEvent('nova-meteorite-open',{detail:{tab:options.tab}}));
  if(view==='alliance-members')window.dispatchEvent(new CustomEvent('nova-alliance-members-open',{detail:options.roster}));
  if(view==='server-top-100')window.dispatchEvent(new CustomEvent('nova-server-top-100-open',{detail:{resume:options.resume}}));
@@ -444,6 +475,7 @@ async function show(view,options={}){
     const schedule=kind==='schedule';
     setScheduleVisible(schedule);
     sidebar.tabChanged('events',kind);
+    bossArea('events',kind,rampageAllowed);
     const url=new URL(location.href);
     if(schedule)url.searchParams.delete('eventTab');else url.searchParams.set('eventTab',kind);
     history.replaceState(null,'',url);
@@ -553,6 +585,8 @@ async function enableSearch(open=false){
  if(access?.role&&access.allowed!==false)enableHubTutorial();
  installAbsenceFlags(configureAbsences(hubCall));
  $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(masterTools()||access.leadershipAdmin===true);
+ rampageAllowed=masterTools()||(access.allowed!==false&&['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP')===true);
+ $('hub-rampage-menu').hidden=!rampageAllowed;
  sidebar.allowRaid(raidTools());
  if(!access.accountsManage)$('admin-identities').remove();
  if(!masterTools()){
