@@ -9,11 +9,15 @@ const rows=[
  {slot:1,key:'a',award:'assist',name:'Old Name',value:203},
  {slot:1,key:'b',award:'arena',name:'Player B',value:1}
 ];
-test('14 award glyphs have distinct IDs, artwork and translated explanations',async()=>{
- for(const i of [0,1,2,4])assert.equal(new Set(stars.map(a=>a[i])).size,14);
- for(const lang of ['ar','de','es','fr','ko','pt','vi']){
+test('recorded and rotating awards have distinct IDs, the original glyphs and translated labels',async()=>{
+ const original=stars.filter(a=>!a[0].startsWith('star'));
+ for(const i of [0,1,2,4])assert.equal(new Set(original.map(a=>a[i])).size,14);
+ assert.equal(new Set(stars.map(a=>a[0])).size,58);
+ assert.equal(stars.find(a=>a[0]==='star90004')[2],'Donation points');
+ assert.equal(stars.find(a=>a[0]==='star10001')[3],'#');
+ for(const lang of ['ar','de','es','fr','ko','pt','vi','zh-CN','zh-TW']){
   const map=JSON.parse(await readFile(new URL('../locales/hub/'+lang+'.json',import.meta.url),'utf8'));
-  for(const [,title,description] of stars){assert.ok(map[title]);assert.ok(map[description]);}
+  for(const [,title,description] of stars){assert.ok(map[title]);if(description)assert.ok(map[description],description);}
  }
 });
 test('featured players and tied values never earn extra stars',()=>{
