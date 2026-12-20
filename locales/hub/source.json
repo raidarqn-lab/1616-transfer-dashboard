@@ -20921,5 +20921,116 @@
   ],
   "Refresh Scout profile": [
     "player-record-ui.mjs"
+  ],
+  "Alliances": [
+    "leadership-access.mjs"
+  ],
+  "Alliance tags": [
+    "leadership-access.mjs"
+  ],
+  "Could not verify the linked player.": [
+    "leadership-access.mjs"
+  ],
+  "Not on the current NvSP roster": [
+    "leadership-access.mjs"
+  ],
+  "Invite by link": [
+    "leadership-access.mjs"
+  ],
+  "Add leader": [
+    "leadership-access.mjs"
+  ],
+  "Search name or alliance": [
+    "leadership-access.mjs"
+  ],
+  "Account status": [
+    "leadership-access.mjs"
+  ],
+  "Leader’s portal sign-in email": [
+    "leadership-access.mjs"
+  ],
+  "Separate alliance tags with commas.": [
+    "leadership-access.mjs"
+  ],
+  "Access to private transfer operations.": [
+    "leadership-access.mjs"
+  ],
+  "Member Hub": [
+    "leadership-access.mjs"
+  ],
+  "Entry names & player links": [
+    "leadership-access.mjs"
+  ],
+  "R4 / R5": [
+    "leadership-access.mjs"
+  ],
+  "Manager": [
+    "leadership-access.mjs"
+  ],
+  "Roster login": [
+    "leadership-access.mjs"
+  ],
+  "Roster logins cannot use the Transfer Portal.": [
+    "leadership-access.mjs"
+  ],
+  "Restore Alliance Hub access": [
+    "leadership-access.mjs"
+  ],
+  "Link a player after adding the leader.": [
+    "leadership-access.mjs"
+  ],
+  "Password active": [
+    "leadership-access.mjs"
+  ],
+  "Password disabled": [
+    "leadership-access.mjs"
+  ],
+  "Manage login": [
+    "leadership-access.mjs"
+  ],
+  "This password may also sign the leader into other portals.": [
+    "leadership-access.mjs"
+  ],
+  "Google sign-in and leadership permissions are managed separately.": [
+    "leadership-access.mjs"
+  ],
+  "This closes all password sessions for this login. Google sign-in is separate.": [
+    "leadership-access.mjs"
+  ],
+  "This leader already has an account.": [
+    "leadership-access.mjs"
+  ],
+  "One use within 48 hours. Google sign-in required. Admin and Transfer Portal access stay separate.": [
+    "leader-invitations.js"
+  ],
+  "Create a 48-hour Alliance Hub invitation for ⟦0⟧? This replaces any unused link for this player.": [
+    "leader-invitations.js"
+  ],
+  "Transfer": [
+    "leadership-access.mjs"
+  ],
+  "Transfer only": [
+    "leadership-access.mjs"
+  ],
+  "Master": [
+    "leadership-access.mjs"
+  ],
+  "Revoke access": [
+    "leadership-access.mjs"
+  ],
+  "Alliance manager": [
+    "leadership-access.mjs"
+  ],
+  "Member passwords are managed separately.": [
+    "leadership-access.mjs"
+  ],
+  "Manage Alliance Hub and Transfer access for regular leaders.": [
+    "leadership-access.mjs"
+  ],
+  "Only the owner can appoint or remove Admins.": [
+    "leadership-access.mjs"
+  ],
+  "Enable Alliance Hub to grant Admin access.": [
+    "leadership-access.mjs"
   ]
 }
