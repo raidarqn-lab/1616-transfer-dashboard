@@ -15,7 +15,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const kills=series([4021343,4029081,4032796,4057110,4092374,4105127,4126789,4134763,4179023,4192983,4238931,4279124,4281332,4291103]);
    let stats={kills,powerHistory,totalPower:powerHistory.at(-1),
     giftLevel:series([12])[0],likes:{value:16892,observedAt:kills[3].observedAt}};
-   await page.clock.setFixedTime(new Date(now));
+   await page.clock.install({time:new Date(now)});
    page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
    await page.route('**/*',route=>{
@@ -104,7 +104,50 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await dialog.locator('[data-metric=likes]:not([aria-busy])').waitFor();
     assert.equal(await dialog.locator('[data-metric=likes] strong').innerText(),'—');
     assert.equal(await dialog.locator('[data-metric=giftLevel] strong').innerText(),'—');
-    assert.deepEqual(errors,[]);console.log('History graph, roster, keyboard, themes, dates, reset and empty state passed at',width);
+    // An authorized leader opens another alliance's profile from Hub search.
+    await dialog.locator('.player-close').click();
+    Object.assign(player,{key:'guest',name:'Frost Hąwk',sourceUid:'10020030',alliance:'WIND',server:width===390?'1627':'1616'});
+    const observedAt=kills.at(-1).observedAt;
+    const fields=Object.fromEntries(Object.entries({
+     name:player.name,tag:player.alliance,role:4,sourceServer:1621,hq:36,professionType:101,professionLevel:99,
+     power:250000123,kills:5123456,likes:8746,giftLevel:10,armyPower:123456789,peakPower:265870900,
+     troopLosses:98007,wins:198,losses:24,scouts:526
+    }).map(([k,value])=>[k,{value,observedAt}]));
+    fields.armyPower.observedAt=kills[1].observedAt;
+    stats={profile:{uid:player.sourceUid,server:Number(player.server),fields},likes:fields.likes,giftLevel:fields.giftLevel,
+      totalPower:fields.power,powerHistory:[fields.power],kills:[fields.kills]};
+    await page.evaluate(member=>window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member}})),player);
+    const panel=dialog.locator('.scout-profile');
+    await panel.getByText('Frost Hąwk').waitFor();
+    const metric=key=>dialog.locator('[data-metric="'+key+'"] strong').innerText();
+    assert.equal(await metric('likes'),'8,746');assert.equal(await metric('giftLevel'),'10');
+    assert.equal(await metric('gamePower'),'250,000,123');assert.equal(await metric('kills'),'5,123,456');
+    assert.equal(await metric('hqLevel'),'36');
+    assert.match(await dialog.locator('[data-metric=gamePower] .scout-source').innerText(),/241,573,920/);
+    assert.equal(await panel.locator('dd').count(),12);
+    assert.equal(await panel.locator('[data-scout-field=professionType] dd').innerText(),'Engineer');
+    assert.equal(await panel.locator('[data-scout-field=armyPower] time').getAttribute('datetime'),kills[1].observedAt);
+    assert.match(await panel.innerText(),new RegExp('S'+player.server+' · UID '+player.sourceUid));
+    assert.equal(await dialog.locator('#record-tab-penalties,#record-tab-ranking').count(),0);
+    assert.equal(await dialog.locator('#record-tab-total-power').count(),1);
+    await capture('outside');
+    assert.deepEqual(await panel.locator('dd').evaluateAll(ns=>ns.filter(n=>n.clientHeight>32).map(n=>n.textContent)),[]);
+    if(process.env.PROFILE_PREVIEW)await panel.screenshot({path:process.env.PROFILE_PREVIEW+'details'+width+'.png'});
+    assert.deepEqual(await dialog.locator('.scout-profile,.scout-profile dl,.scout-profile dd,.scout-source').evaluateAll(ns=>
+     ns.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.className)),[]);
+    stats.likes=fields.likes={value:0,observedAt};
+    await panel.locator('.scout-refresh').click();
+    await dialog.locator('[data-metric=likes] strong').getByText('0',{exact:true}).waitFor();
+    stats.likes=fields.likes={value:23,observedAt};
+    await page.clock.fastForward(31000);
+    await dialog.locator('[data-metric=likes] strong').getByText('23',{exact:true}).waitFor();
+    stats=null;
+    await panel.locator('.scout-refresh').click();
+    await panel.getByText('Unavailable').waitFor();
+    assert.equal(await panel.locator('dd').count(),0);
+    assert.equal(await metric('gamePower'),'241,573,920');
+    assert.equal(await metric('likes'),'—');
+    assert.deepEqual(errors,[]);console.log('Cross-alliance profile, refresh, history graph, roster, keyboard, themes, dates, reset and empty state passed at',width);
    }catch(e){
     console.error(errors,(await page.locator('body').innerText()).slice(-650));
     if(process.env.PROFILE_PREVIEW)await page.screenshot({path:process.env.PROFILE_PREVIEW+'error'+width+'.png'});

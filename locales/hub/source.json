@@ -20900,5 +20900,26 @@
   ],
   "On this page": [
     "all-players.mjs"
+  ],
+  "Source server": [
+    "player-record-ui.mjs"
+  ],
+  "Peak power": [
+    "player-record-ui.mjs"
+  ],
+  "Troops lost": [
+    "player-record-ui.mjs"
+  ],
+  "Scouts": [
+    "player-record-ui.mjs"
+  ],
+  "Directory": [
+    "player-record-ui.mjs"
+  ],
+  "Scout profile": [
+    "player-record-ui.mjs"
+  ],
+  "Refresh Scout profile": [
+    "player-record-ui.mjs"
   ]
 }
