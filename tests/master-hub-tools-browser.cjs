@@ -7,6 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   for(const width of [1440,390]){
    const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
    let role='master',owner=false,delegate=false,allowRaid=false,raidReads=0;
+   let legendReads=0,denyLegend=false;
    const errors=[];
    await ctx.route('**/*',route=>{
     const req=route.request(),url=new URL(req.url());
@@ -27,7 +28,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      raidReads++;
      return allowRaid?json({allowed:true,tools:[]}):json({error:'Access denied'},403);
     }
-    if(body.kind==='lw-field-legend')return json({fields:[],codes:[],sources:[],suggestions:{fields:[],codes:[]},meta:{unique:0,contexts:0,version:'1',codes:0,inspected:'2026-01-01'}});
+    if(body.kind==='lw-field-legend'){
+     legendReads++;
+     assert.equal(body.action,'hub-content-list');
+     if(denyLegend)return json({error:'Access denied'},403);
+     return json({fields:[],codes:[],sources:[],suggestions:{fields:[],codes:[]},meta:{unique:0,contexts:0,version:'1',codes:0,inspected:'2026-01-01'}});
+    }
     if(body.kind==='recruitment-waitlist')return json({entries:[],priorityOrder:[],orderRevision:1,canEdit:true});
     if(body.report==='portal-reminders')return json({allowed:true,settings:{},templates:{},players:[],revision:1});
     if(body.report==='discord-admin')return json({allowed:true,settings:{},accounts:[],catalog:[],events:[],players:[],bans:[],departures:[],revision:1});
@@ -51,6 +57,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    };
    const overview=()=>at('[data-section="overview"]:not([hidden])').waitFor({state:'attached'});
    const raidGroup=at('[data-hub-group="raid-only"]');
+   const legend=at('#hub-sub-leadership [data-hub-view="lw-field-legend"]');
+   const openLegend=async()=>{
+    await nav('leadership');
+    await legend.click();
+    await at('#hub-field-legend #intro').waitFor();
+    assert.equal(await legend.getAttribute('aria-current'),'page');
+    assert.equal(new URL(page.url()).hash,'#lw-field-legend');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   };
    await goto('master','raid-only');
    await overview();
    assert(await raidGroup.isHidden());
@@ -59,18 +74,21 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.equal(await at('#hub-favourites button').count(),0);
    await nav('admin');
    assert.equal(await at('#hub-sub-admin button:visible').count(),7);
+   assert.equal(await at('#admin-tab-lw-field-legend,[data-hub-tab="lw-field-legend"]').count(),0);
+   assert.equal(legendReads,0);
+   await openLegend();
    for(const [tab,selector] of [
     ['members','.member-intake-admin tbody button'],
     ['leadership','.la-row'],
     ['tags','#tag-manager-admin .tg-manager h2'],
     ['portal-reminders','#admin-category-portal-reminders [role=switch]'],
     ['game-reminders','#admin-category-game-reminders textarea'],
-    ['lw-field-legend','#admin-category-lw-field-legend #intro'],
     ['recruitment','#recruitment-waitlist .rw-empty']
    ]){
     await nav('admin');
     await at('#hub-sub-admin '+(tab==='recruitment'?'[data-hub-view="recruitment"]':'[data-hub-tab="'+tab+'"]')).click();
     await at(selector).first().waitFor();
+    assert.equal(await at('#hub-field-legend > *').count(),0);
     if(tab==='leadership')for(const id of ['#la-admin-card','#la-names','#la-add','#la-invite'])assert(await at(id).isHidden());
    }
    for(const [id,view] of [['private','raid-discord'],['legacy&adminTab=discord','admin']]){
@@ -91,6 +109,33 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await overview();
    assert(await at('[data-hub-group="admin"]').isHidden());
    assert(await raidGroup.isHidden());
+   await openLegend();
+   assert.equal(legendReads,2);
+   assert(await at('[data-section="admin"]').isHidden());
+   await nav('news');
+   await at('[data-hub-view="overview"]').click();
+   await overview();
+   assert.equal(await at('#hub-field-legend > *').count(),0);
+   denyLegend=true;
+   await nav('leadership');
+   await legend.click();
+   await at('#hub-field-legend button').waitFor();
+   assert.equal(await at('#hub-field-legend #intro').count(),0);
+   denyLegend=false;
+   await at('#hub-field-legend button').click();
+   await at('#hub-field-legend #intro').waitFor();
+   role='alliance_admin';
+   await goto('legacy&adminTab=lw-field-legend','admin');
+   await at('#hub-field-legend #intro').waitFor();
+   assert.equal(new URL(page.url()).hash,'#lw-field-legend');
+   assert(!new URL(page.url()).searchParams.has('adminTab'));
+   assert.equal(legendReads,5);
+   role='member';
+   await goto('no-leadership','lw-field-legend');
+   await overview();
+   await nav('leadership');
+   assert(await legend.isHidden());
+   assert.equal(legendReads,5);
    role='master';owner=allowRaid=true;
    await goto('owner','raid-only');
    await at('#raid-tools h1').waitFor();
