@@ -218,13 +218,13 @@ export function profileValue(key,reading,now=Date.now()){
    !(key==='giftLevel'?n>=1&&n<=1000:key==='likes'&&n>=0&&n<1e12))return null;
  return {at,value:n};
 }
-export function recordMetrics(profile,readScout){
+export function recordMetrics(profile,showScout){
  const row=el('div',null,'record-metrics');
- if(readScout)row.classList.add('has-scout');
+ if(showScout)row.classList.add('has-scout');
  for(const [key,label,value] of [
   ['power','Total Hero Power',profile.power==null||profile.power===''?null:Number(profile.power)*1e6],
   ['gamePower','Total Individual Power',profile.gamePower],['kills','Kills',profile.kills],['hqLevel','Headquarters',profile.hqLevel],
-  ...(readScout?profileReadings:[])
+  ...(showScout?profileReadings:[])
  ]){
   const card=el('div',null,'record-metric'),caption=el('span',label);
   card.dataset.metric=key;
@@ -234,21 +234,103 @@ export function recordMetrics(profile,readScout){
   if(profileReadings.some(([field])=>field===key)){
    const source=el('small','Loading…','record-observed');
    card.append(source);card.setAttribute('aria-busy','true');
-   readScout().then(({scoutStats})=>{
-    if(!card.isConnected)return;
-    const reading=profileValue(key,scoutStats?.[key]);
-    if(!reading){source.textContent=scoutStats&&!scoutStats[key]?'No readings yet':'Unavailable';return;}
-    const when=new Date(reading.at),locale=document.documentElement.lang||undefined;
-    total.textContent=reading.value.toLocaleString(locale);
-    const stamp=el('time',when.toLocaleString(locale,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',
-      year:when.getFullYear()===new Date().getFullYear()?undefined:'numeric'}));
-    stamp.dateTime=when.toISOString();stamp.title=when.toLocaleString(locale);
-    source.replaceChildren(el('bdi','Scout'),stamp);
-   }).catch(()=>{source.textContent='Unavailable';}).finally(()=>card.removeAttribute('aria-busy'));
   }
   row.append(card);
  }
  return row;
+}
+const scoutFields=[
+ ['name','Player name'],['tag','Alliance'],['role','Alliance rank'],['sourceServer','Source server'],
+ ['professionType','Profession'],['professionLevel','Profession level'],['armyPower','Army power'],
+ ['peakPower','Peak power'],['wins','Wins'],['losses','Losses'],['troopLosses','Troops lost'],['scouts','Scouts']
+];
+function observedTime(at){
+ const when=new Date(at),locale=document.documentElement.lang||undefined;
+ const stamp=el('time',when.toLocaleString(locale,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',
+   year:when.getFullYear()===new Date().getFullYear()?undefined:'numeric'}));
+ stamp.dateTime=when.toISOString();stamp.title=when.toLocaleString(locale);
+ return stamp;
+}
+function scoutReading(item){
+ const at=Date.parse(item?.observedAt),value=item?.value;
+ if(!Number.isFinite(at)||at>Date.now()||!Number.isSafeInteger(value)||value<0||value>=1e12)return null;
+ return {at,value};
+}
+function scoutDetail(key,item){
+ if(key==='name'||key==='tag'){
+  const at=Date.parse(item?.observedAt);
+  return Number.isFinite(at)&&at<=Date.now()&&typeof item.value==='string'&&item.value.trim()?{at,text:item.value}:null;
+ }
+ const reading=scoutReading(item);
+ if(!reading)return null;
+ const {at,value}=reading;
+ const text=key==='professionType'?({101:'Engineer',102:'War Leader'})[value]:
+  key==='role'?'R'+value:key==='sourceServer'?String(value):fullNumber(value);
+ return text?{at,text}:null;
+}
+export function attachScoutProfile(body,profile,read){
+ const row=body.querySelector('.record-metrics');
+ const panel=el('section',null,'scout-profile'),heading=el('div',null,'scout-heading');
+ const summary=el('small','Loading…'),refresh=el('button','Refresh','scout-refresh'),facts=el('dl');
+ refresh.type='button';refresh.prepend(recordIcon('refresh'));refresh.setAttribute('aria-label','Refresh Scout profile');
+ heading.append(el('h3','Scout profile'),summary,refresh);panel.append(heading,facts);row.after(panel);
+ const render=stats=>{
+  const saved=stats?.profile,fields=saved?.fields;
+  for(const [key] of profileReadings){
+   const card=row.querySelector('[data-metric="'+key+'"]'),reading=profileValue(key,stats?.[key]);
+   card.querySelector('strong').textContent=reading?fullNumber(reading.value):'—';
+   const source=card.querySelector('small');
+   if(reading)source.replaceChildren(el('bdi','Scout'),observedTime(reading.at));
+   else source.textContent=stats&&!stats[key]?'No readings yet':'Unavailable';
+   card.removeAttribute('aria-busy');
+  }
+  for(const [key,item] of [['gamePower',stats?.totalPower],['kills',stats?.kills?.at(-1)],['hqLevel',fields?.hq]]){
+   const card=row.querySelector('[data-metric="'+key+'"]'),total=card.querySelector('strong');
+   const latest=scoutReading(item),directory=profile[key];
+   card.querySelector('.scout-source')?.remove();
+   total.textContent=fullNumber(latest?.value??directory);
+   if(!latest)continue;
+   const note=el('small',null,'scout-source');
+   note.append(el('bdi','Scout'),observedTime(latest.at));
+   if(directory!=null&&directory!==''&&Number(directory)!==latest.value)
+    note.append(el('span','Directory · '+fullNumber(directory)));
+   total.after(note);
+  }
+  facts.replaceChildren();
+  const captured=scoutReading(fields?.power);
+  if(!captured){
+   summary.textContent=stats?'No readings yet':'Unavailable';return;
+  }
+  const identity=el('bdi','S'+saved.server+' · UID '+saved.uid);identity.translate=false;
+  summary.replaceChildren(identity,observedTime(captured.at));
+  for(const [key,label] of scoutFields){
+   const detail=scoutDetail(key,fields[key]);if(!detail)continue;
+   const cell=el('div'),value=el('dd',detail.text);
+   cell.dataset.scoutField=key;
+   if(['name','tag','sourceServer'].includes(key))value.translate=false;
+   cell.append(el('dt',label),value);
+   if(detail.at!==captured.at)cell.append(observedTime(detail.at));
+   facts.append(cell);
+  }
+ };
+ // Refresh only the visible Hub overview. Never touch an edit or another player.
+ const current=()=>panel.isConnected&&body.closest('dialog')?.open;
+ let timer;
+ async function load(force){
+  clearTimeout(timer);
+  if(!current())return;
+  if(!force||(!document.hidden&&!body.querySelector('form'))){
+   refresh.disabled=true;
+   try{
+    const {scoutStats}=await read(force);
+    if(current())render(scoutStats);
+   }catch{if(current())render(null);}
+   finally{refresh.disabled=false;}
+  }
+  if(current())timer=setTimeout(()=>load(true),30000);
+ }
+ refresh.onclick=()=>load(true);
+ load(false);
 }
 function linkedAccounts(root,profile,accounts){
  if(!Array.isArray(accounts)||accounts.length<2||!accounts.some(p=>p.key===profile.key))return;
