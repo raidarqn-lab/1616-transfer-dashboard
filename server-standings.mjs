@@ -33,9 +33,10 @@ function trend(value,places=false){
 }
 export function setupServerStandings({view,root,call,openPlayer}){
  const members=view==='alliance-members';
- let board=members?'members':'kills',team='',data=null,request=0,busy=false,timer;
+ let board=members?'members':'kills',server=1616,team='',data=null,request=0,busy=false,timer;
  const shell=node('div',null,'sr-shell'),hero=node('header'),heading=node('div');
- heading.append(literal('small','NOVA SCOUT  /  1616','sr-kicker'),node('h1',members?'Alliance members':'Server Top 100'));
+ const kicker=literal('small','','sr-kicker');
+ heading.append(kicker,node('h1',members?'Alliance members':'Server Top 100'));
  const refresh=button('Refresh',()=>load(dates.value),'sr-refresh');
  hero.append(heading,refresh);
  const nav=node('div',null,'sr-nav');
@@ -46,7 +47,12 @@ export function setupServerStandings({view,root,call,openPlayer}){
   });
   tab.dataset.board=key;nav.append(tab);
  }
- const picker=node('div',null,'sr-picker'),teams=node('select'),dates=node('select');
+ const picker=node('div',null,'sr-picker'),servers=node('select'),teams=node('select'),dates=node('select');
+ servers.onchange=()=>{
+   server=Number(servers.value);team='';teams.replaceChildren();dates.replaceChildren();
+   search.value='';role.value='';load();
+ };
+ picker.append(label('Server',servers));
  dates.onchange=()=>load(dates.value);
  teams.onchange=()=>{team=teams.value;search.value='';role.value='';load();};
  if(members)picker.append(label('Alliance',teams));
@@ -78,7 +84,8 @@ export function setupServerStandings({view,root,call,openPlayer}){
   if(members){
    const highest=results.reduce((v,r)=>Math.max(v,r.hq||0),0);
    const leader=results.find(r=>r.role===5);
-   for(const [text,value] of [['Members',num.format(results.length)],['Total Individual Power',num.format(results.reduce((t,r)=>t+r.score,0))],['Highest HQ',highest||'—'],['R5',leader?.name||'—']]){
+   const total=results.every(r=>Number.isSafeInteger(r.score))?num.format(results.reduce((t,r)=>t+r.score,0)):'—';
+   for(const [text,value] of [['Members',num.format(results.length)],['Total Individual Power',total],['Highest HQ',highest||'—'],['R5',leader?.name||'—']]){
     const item=node('article');item.append((text==='R5'?literal:node)('small',text),literal('strong',value));summary.append(item);
    }
   }else for(const r of results.slice(0,3)){
@@ -99,8 +106,8 @@ export function setupServerStandings({view,root,call,openPlayer}){
   for(const col of columns){const th=node('th',col);th.scope='col';line.append(th);}
   head.append(line);table.append(head,body);
   for(const r of rows){
-   const tr=node('tr'),pos=literal('td','#'+r.rank),who=node('td'),value=literal('td',num.format(r.score),'sr-number');
-   if(r.tag==='NvSP')tr.className='sr-home';
+   const tr=node('tr'),pos=literal('td','#'+r.rank),who=node('td'),value=literal('td',Number.isSafeInteger(r.score)?num.format(r.score):'—','sr-number');
+   if(server===1616&&r.tag==='NvSP')tr.className='sr-home';
    who.append(identity(r));tr.append(pos,who);
    if(members){
     for(const [curr,prev,prefix] of [[r.role,r.previousRole,'R'],[r.hq,r.previousHQ,'']]){
@@ -119,27 +126,32 @@ export function setupServerStandings({view,root,call,openPlayer}){
  async function load(at='',auto=false){
   const ticket=++request;
   clearTimeout(timer);busy=true;
+  kicker.textContent='NOVA SCOUT  /  '+server;
   for(const t of nav.children)t.setAttribute('aria-pressed',String(t.dataset.board===board));
   if(!auto){
-   data=null;content.hidden=true;status.replaceChildren(node('span','Loading…'));dates.disabled=true;
+   data=null;content.hidden=true;status.replaceChildren(node('span','Loading…'));dates.disabled=teams.disabled=true;
   }
   try{
-   const next=await call({action:'player-search',operation:'server-standings',board,allianceId:team||undefined,capturedAt:at||undefined});
+   const next=await call({action:'player-search',operation:'server-standings',server,board,allianceId:team||undefined,capturedAt:at||undefined});
    if(ticket!==request)return;
    if(next?.allowed===false){
     data=null;picker.hidden=content.hidden=true;status.replaceChildren(node('p','Leader access required','sr-empty'));return;
    }
-   if(!next?.allowed||next.board!==board||!Array.isArray(next.results)||!Array.isArray(next.captures))throw Error();
+   if(!next?.allowed||next.board!==board||next.server!==server||!Array.isArray(next.results)||!Array.isArray(next.captures)||
+      !Array.isArray(next.servers)||!next.servers.includes(server)||!next.servers.every(n=>Number.isSafeInteger(n)&&n>0&&n<1000000))throw Error();
+   servers.replaceChildren(...next.servers.map(n=>option(String(n),String(n),true)));
+   servers.value=String(server);
    if(members){
     team=next.allianceId||'';
     teams.replaceChildren(...(next.alliances||[]).map(a=>option([a.tag?'['+a.tag+']':'',a.name||''].filter(Boolean).join(' ')||'#'+a.id.slice(0,8),a.id,true)));
     teams.value=team;
+    teams.disabled=!teams.options.length;
    }
    const same=auto&&data&&next.observedAt===data.observedAt&&data.previousAt===next.previousAt;
    data=next;
    dates.replaceChildren(option('Latest',''),...next.captures.map(t=>option(stamp(t),t,true)));
    dates.value=at;dates.disabled=!data.captures.length;
-   picker.hidden=!data.captures.length&&(!members||!team);
+   picker.hidden=false;
    status.replaceChildren();
    content.hidden=!data.results.length;
    if(content.hidden){
@@ -154,7 +166,7 @@ export function setupServerStandings({view,root,call,openPlayer}){
   }catch{
    if(ticket===request){
     status.replaceChildren(node('span','Could not load standings.'),button('Try again',()=>load(at)));
-    if(!auto)picker.hidden=true;
+    if(!auto)picker.hidden=!servers.options.length;
    }
   }finally{
    if(ticket===request){

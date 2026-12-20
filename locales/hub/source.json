@@ -11137,6 +11137,7 @@
     "alliance-hub.html",
     "nova-bounty-review.js",
     "nvsp-roster-refresh.mjs",
+    "server-standings.mjs",
     "vs-opponents.mjs",
     "vs-player-picker.mjs"
   ],
