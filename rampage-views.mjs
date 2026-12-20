@@ -33,7 +33,7 @@ function metric(label,value,run){
 export function schedule(data,boards,choose,active){
  const strip=el('ol',null,'rp-schedule');
  strip.setAttribute('aria-label','Boss schedule');
- const ranked=boards.filter(s=>s.boss!=null).map(s=>({reading:s,monster:rankingInfo(s,data).boss?.monster}));
+ const ranked=boards.filter(s=>s.boss!=null&&scopeId(s)!=='0').map(s=>({reading:s,monster:rankingInfo(s,data).boss?.monster}));
  const showCoverage=ranked.length&&ranked.every(r=>r.monster&&r.reading.period==='player');
  for(const {time,name,heroes,monster} of lineupFor(data).encounters){
   const item=el('li');
@@ -82,7 +82,7 @@ export function boardPicker(ids,active,boards,data,choose,identify){
  group.append(coverage);
  for(const id of ids){
   const reading=boards.find(s=>scopeId(s)===id);
-  const {label,source}=rankingInfo(reading??(id==='event'?{}:{boss:id}),data);
+  const {label,source}=rankingInfo(reading??(id==='event'?{}:{boss:id,period:boards[0]?.period}),data);
   const control=action(null,()=>{if(id!==active)choose(id);},'rp-board');
   control.append(el('span',label));
   if(source)control.append(el('small',source,'rp-origin'));
