@@ -73,7 +73,7 @@ function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),J
  for(const profile of players){
   const row=el('tr'),name=el('td'),rank=el('td'),alliance=el('td'),server=el('td');
   // Only embedded images can be displayed without contacting the game CDN.
-  const identity={name:profile.name,avatarUrl:profile.avatarUrl?.startsWith?.('data:')?profile.avatarUrl:null};
+  const identity={name:profile.retiredName||profile.name,avatarUrl:profile.avatarUrl?.startsWith?.('data:')?profile.avatarUrl:null};
   name.append(rosterIdentity(identity,{flagBadge:profileFlagBadge(profile.profileFlag),protectName:true,onOpen:()=>showDirectoryProfile(profile)}));
   const displayRank=directoryRank(profile),badge=el('span',displayRank||'—');badge.className='record-rank';if(['R4','R5'].includes(displayRank))badge.dataset.leader='true';if(!displayRank)badge.classList.add('record-unknown');rank.append(badge);
   alliance.append(profile.alliance?literal('span',profile.alliance,'record-alliance'):el('span','Unknown','record-unknown'));
