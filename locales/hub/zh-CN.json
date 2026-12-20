@@ -6558,5 +6558,21 @@
   "Record retirement": "登记退游",
   "A unique account ID is required.": "需要唯一的账号 ID。",
   "This saves a separate former owner profile. Awards stay with the game account.": "将单独保存前持有人的资料。奖项仍归游戏账号所有。",
-  "This keeps the Hub profile and its history.": "保留 Hub 资料及其历史记录。"
+  "This keeps the Hub profile and its history.": "保留 Hub 资料及其历史记录。",
+  "Retired – Stale": "已退游 – 账号闲置",
+  "Retired – Sold account": "已退游 – 账号已售",
+  "Retired – Deleted": "已退游 – 账号已删除",
+  "Retired": "已退游",
+  "Account transferred": "账号已转让",
+  "Name changed": "已改名",
+  "Sold to a new owner": "已卖给新主人",
+  "Move first observed": "首次观察到转盟",
+  "Alliance first observed": "首次观察到联盟",
+  "Move dates show when a change was first observed in server time.": "转盟日期为按服务器时间首次观察到变动的日期。",
+  "Alliance history": "联盟历史",
+  "Move dates unknown": "转盟日期未知",
+  "No alliance changes recorded.": "尚无转盟记录。",
+  "Change status": "更改状态",
+  "Manual": "手动",
+  "Reported": "据报"
 }

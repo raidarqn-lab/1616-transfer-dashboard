@@ -6567,5 +6567,21 @@
   "Record retirement": "Ghi nhận nghỉ chơi",
   "A unique account ID is required.": "Cần mã tài khoản duy nhất.",
   "This saves a separate former owner profile. Awards stay with the game account.": "Lưu hồ sơ riêng cho chủ cũ. Giải thưởng vẫn thuộc tài khoản trò chơi.",
-  "This keeps the Hub profile and its history.": "Hồ sơ Hub và lịch sử vẫn được giữ lại."
+  "This keeps the Hub profile and its history.": "Hồ sơ Hub và lịch sử vẫn được giữ lại.",
+  "Retired – Stale": "Đã nghỉ – tài khoản không hoạt động",
+  "Retired – Sold account": "Đã nghỉ – đã bán tài khoản",
+  "Retired – Deleted": "Đã nghỉ – đã xóa tài khoản",
+  "Retired": "Đã nghỉ",
+  "Account transferred": "Đã chuyển chủ tài khoản",
+  "Name changed": "Đã đổi tên",
+  "Sold to a new owner": "Đã bán cho chủ mới",
+  "Move first observed": "Lần đầu ghi nhận chuyển liên minh",
+  "Alliance first observed": "Lần đầu ghi nhận liên minh",
+  "Move dates show when a change was first observed in server time.": "Ngày chuyển là ngày đầu tiên ghi nhận thay đổi theo giờ máy chủ.",
+  "Alliance history": "Lịch sử liên minh",
+  "Move dates unknown": "Chưa rõ ngày chuyển",
+  "No alliance changes recorded.": "Chưa ghi nhận thay đổi liên minh nào.",
+  "Change status": "Đổi trạng thái",
+  "Manual": "Thủ công",
+  "Reported": "Theo thông tin được cung cấp"
 }

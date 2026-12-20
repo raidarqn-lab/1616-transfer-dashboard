@@ -6567,5 +6567,21 @@
   "Record retirement": "تسجيل الاعتزال",
   "A unique account ID is required.": "يلزم معرّف حساب فريد.",
   "This saves a separate former owner profile. Awards stay with the game account.": "يُحفظ ملف مستقل للمالك السابق. تبقى الجوائز مع حساب اللعبة.",
-  "This keeps the Hub profile and its history.": "يبقى ملف المركز وسجله محفوظين."
+  "This keeps the Hub profile and its history.": "يبقى ملف المركز وسجله محفوظين.",
+  "Retired – Stale": "معتزل – حساب خامل",
+  "Retired – Sold account": "معتزل – باع الحساب",
+  "Retired – Deleted": "معتزل – حساب محذوف",
+  "Retired": "معتزل",
+  "Account transferred": "انتقلت ملكية الحساب",
+  "Name changed": "تغيّر الاسم",
+  "Sold to a new owner": "بيع لمالك جديد",
+  "Move first observed": "أول رصد للانتقال",
+  "Alliance first observed": "أول رصد للتحالف",
+  "Move dates show when a change was first observed in server time.": "تُظهر التواريخ أول رصد للانتقال بتوقيت الخادم.",
+  "Alliance history": "سجل التحالفات",
+  "Move dates unknown": "تواريخ الانتقال غير معروفة",
+  "No alliance changes recorded.": "لم تُسجّل تغييرات في التحالف.",
+  "Change status": "تغيير الحالة",
+  "Manual": "يدوي",
+  "Reported": "حسب الإفادة"
 }

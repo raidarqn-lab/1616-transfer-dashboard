@@ -6567,5 +6567,21 @@
   "Record retirement": "Spielende erfassen",
   "A unique account ID is required.": "Eine eindeutige Konto-ID ist erforderlich.",
   "This saves a separate former owner profile. Awards stay with the game account.": "Ein separates Profil des früheren Inhabers wird gespeichert. Auszeichnungen bleiben beim Spielkonto.",
-  "This keeps the Hub profile and its history.": "Das Hub-Profil und sein Verlauf bleiben erhalten."
+  "This keeps the Hub profile and its history.": "Das Hub-Profil und sein Verlauf bleiben erhalten.",
+  "Retired – Stale": "Aufgehört – inaktiv",
+  "Retired – Sold account": "Aufgehört – Konto verkauft",
+  "Retired – Deleted": "Aufgehört – Konto gelöscht",
+  "Retired": "Aufgehört",
+  "Account transferred": "Konto übergeben",
+  "Name changed": "Name geändert",
+  "Sold to a new owner": "An neuen Inhaber verkauft",
+  "Move first observed": "Wechsel erstmals beobachtet",
+  "Alliance first observed": "Allianz erstmals beobachtet",
+  "Move dates show when a change was first observed in server time.": "Das Datum zeigt, wann der Wechsel erstmals beobachtet wurde (Serverzeit).",
+  "Alliance history": "Allianzverlauf",
+  "Move dates unknown": "Wechseldaten unbekannt",
+  "No alliance changes recorded.": "Keine Allianzwechsel erfasst.",
+  "Change status": "Status ändern",
+  "Manual": "Manuell",
+  "Reported": "Gemeldet"
 }

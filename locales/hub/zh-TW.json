@@ -6558,5 +6558,21 @@
   "Record retirement": "登記退遊",
   "A unique account ID is required.": "需要唯一的帳號 ID。",
   "This saves a separate former owner profile. Awards stay with the game account.": "將另存前持有人的資料。獎項仍屬於遊戲帳號。",
-  "This keeps the Hub profile and its history.": "保留 Hub 資料及其歷史記錄。"
+  "This keeps the Hub profile and its history.": "保留 Hub 資料及其歷史記錄。",
+  "Retired – Stale": "已退遊 – 帳號閒置",
+  "Retired – Sold account": "已退遊 – 帳號已售",
+  "Retired – Deleted": "已退遊 – 帳號已刪除",
+  "Retired": "已退遊",
+  "Account transferred": "帳號已轉讓",
+  "Name changed": "已改名",
+  "Sold to a new owner": "已賣給新主人",
+  "Move first observed": "首次觀察到轉盟",
+  "Alliance first observed": "首次觀察到聯盟",
+  "Move dates show when a change was first observed in server time.": "轉盟日期為依伺服器時間首次觀察到變動的日期。",
+  "Alliance history": "聯盟歷史",
+  "Move dates unknown": "轉盟日期未知",
+  "No alliance changes recorded.": "尚無轉盟紀錄。",
+  "Change status": "變更狀態",
+  "Manual": "手動",
+  "Reported": "據報"
 }
