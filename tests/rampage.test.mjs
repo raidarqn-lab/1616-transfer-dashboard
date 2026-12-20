@@ -75,6 +75,21 @@ test('only recognized scoped evidence can change the lineup, never a UUID, a tim
  assert.equal(selectReading(data,'player','123'),undefined);
 });
 
+test('individual totals and alliance totals keep their tab names outside the three boss slots',()=>{
+ const overall=data.snapshots.find(s=>s.boss==='0'),alliance=data.snapshots.find(s=>s.period==='alliance');
+ const three=[2343001,2341001,2342001].map((monster,i)=>({...board,monster,boss:String(71+i),observed:710+i}));
+ const day={...data,snapshots:[overall,alliance,...three]};
+ assert.equal(scopeLabel(overall,day),'Individual Ranking');
+ assert.equal(scopeLabel(alliance,day),'Alliance Ranking');
+ assert.equal(scopeLabel({...overall,boss:undefined},day),'Event board');
+ assert.equal(rankingInfo(overall,day).editable,undefined);
+ assert.equal(selectReading(day,'player'),overall);
+ assert.equal(selectReading(day,'alliance'),alliance);
+ assert.deepEqual(boardIds(day,'player'),['0','72','73','71']);
+ assert.equal(exportData(day,overall,players,catalog,false).scope,'Individual Ranking');
+ assert.equal(scopeLabel(selectReading(day,'player','73'),day),'Oni Samurai · Aircraft heroes');
+});
+
 test('only a unique same-day spawn is estimated and the time never verifies a monster',()=>{
  const midnight=Date.UTC(2026,11,20,2)/1000;
  const a={...board,observed:midnight+5*3600},b={...board,boss:'71',observed:midnight+6*3600};
