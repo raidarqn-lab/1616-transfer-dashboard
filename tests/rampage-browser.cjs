@@ -95,17 +95,27 @@ function payload(req){
    const bossPage=key=>at('#hub-boss-tabs [data-boss-page="'+key+'"]');
    assert.equal(await at('#hub-boss-tabs button').count(),2);
    assert.equal(await bossPage('player').getAttribute('aria-pressed'),'true');
+   const checkCaution=async()=>{
+    const caution=at('.rp-follow-caution');
+    assert.match(await caution.innerText(),/They may have hit below the cutoff\./);
+    assert.ok(await caution.evaluate(el=>{
+     const style=getComputedStyle(el);
+     return Number(style.fontWeight)>=600&&style.backgroundColor!=='rgba(0, 0, 0, 0)'&&el.scrollWidth<=el.clientWidth;
+    }));
+   };
    await at('[data-choice=reminders]').click();
    await at('section.rp-follow .rp-follow-list').waitFor();
    assert.equal(await at('.rp-table').count(),0);
    assert.equal(await at('[data-hub-tab=reminders]').getAttribute('aria-current'),'page');
    assert.equal(await at('.rp-follow-list li').count(),31);
+   await checkCaution();
    await shot('hit-tab');
    await bossPage('player').click();
    await at('.rp-table').waitFor();
    const pending=at('.rp-follow .rp-count');
    assert.equal(await pending.textContent(),'31');
    await at('.rp-follow summary').click();await at('.rp-follow-list').waitFor();
+   await checkCaution();
    assert.equal(await at('.rp-follow-list li').count(),31);
    await at('.rp-follow-tools input').fill('#20');
    assert.equal(await at('.rp-follow-list li').count(),1);
@@ -234,6 +244,7 @@ function payload(req){
     assert.ok(await page.evaluate(()=>window.copied.includes('Plague Marauder')));
     await at('.rp-follow-context select').selectOption('all');
     assert.equal(await pending.textContent(),'30');
+    await checkCaution();
     await shot('all-boss-reminders');
     await at('.rp-follow summary').click();
     await at('.rp-options select').first().selectOption('2026-12-06');
