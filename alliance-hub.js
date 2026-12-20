@@ -151,6 +151,10 @@ deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.s
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
 }));
+deferSection('alliance-tech','./alliance-tech.mjs?v=1',module=>module.setupAllianceTech({
+ root:document.querySelector('[data-section="alliance-tech"]'),call:hubCall,
+ openDonations:()=>show('donations',{fromSidebar:true})
+}));
 for(const view of ['server-top-100','alliance-members']){
  deferSection(view,'./server-standings.mjs?v=1',module=>module.setupServerStandings({
   view,call:hubCall,root:document.querySelector('[data-section="'+view+'"]'),
@@ -281,6 +285,7 @@ async function show(view,options={}){
  if(changed&&activeView==='portal-updates')updates?.close();
  if(changed&&activeView==='avr')window.dispatchEvent(new Event('nova-avr-close'));
  if(changed&&activeView==='rankings')window.dispatchEvent(new Event('nova-rankings-close'));
+ if(changed&&activeView==='alliance-tech')window.dispatchEvent(new Event('nova-alliance-tech-close'));
  if(changed&&activeView==='penalties')window.dispatchEvent(new Event('nova-penalties-close'));
  activeView=view;
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
@@ -380,7 +385,7 @@ async function show(view,options={}){
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
  if(view==='meteorite')window.dispatchEvent(new CustomEvent('nova-meteorite-open',{detail:{tab:options.tab}}));
- if(['squads','kills','total-power','server-top-100','alliance-members'].includes(view))window.dispatchEvent(new Event('nova-'+view+'-open'));
+ if(['squads','kills','total-power','server-top-100','alliance-members','alliance-tech'].includes(view))window.dispatchEvent(new Event('nova-'+view+'-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains'){
   const detail={tab:options.tab,guide:options.guide,switchTab:!changed&&options.fromSidebar&&!!options.tab};
