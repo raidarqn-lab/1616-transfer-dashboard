@@ -144,12 +144,14 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
     next=await send({});
     const ok=outcome==='done';
     if(ok&&body.command==='ban')view='bans';
-    toast(ok?(body.command==='ban'?'Ban verified.':body.command==='rescan'?'Discord members refreshed.':'Discord change verified.'):
+    const verified={kick:'Member removed from Nova Family.',ban:'Ban verified.',rescan:'Discord members refreshed.'};
+    toast(ok?(verified[body.command]||'Discord change verified.'):
      outcome==='stale'?'Member or access changed. Review the latest record.':'Could not confirm the result. Scan Discord before trying again.',!ok);
    }
    if(next.discordBanned){toast('Banned from Discord',true);return}
    if(next.profileConflict){toast('Check Main & alternate accounts in Frontier Desk. A player is unavailable or already linked to a different main. No changes saved.',true);return}
    if(next.conflict||next.duplicate||next.invalid){
+    if(body.command==='kick'){toast('Member or access changed. Review the latest record.',true);return}
     toast(next.duplicate?'That player already has a Discord link. Check Members.':next.conflict?'This record changed. Refresh to review the latest version.':'Check the selected player and settings.',true);return;
    }
    if(!next.allowed||!Array.isArray(next.accounts)||!Array.isArray(next.players))throw Error();
@@ -220,7 +222,7 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
     focused='';
     if(body.command)window.dispatchEvent(new Event('nova-discord-linked'));
     profile.updated?.({banned:Array.isArray(data.bans)?bannedPlayer(profile.key):undefined,
-     linksChanged:['approve','guest','protect','add_alt','remove_alt','ban'].includes(body.command)});
+     linksChanged:['approve','guest','protect','add_alt','remove_alt','kick','ban'].includes(body.command)});
    }
    render();
    if(quitUpdate){
@@ -390,17 +392,19 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
   }
   input.oninput=draw;draw();
  }
- function banMember(a){
-  const {d,body,foot}=modalBox('Ban from Discord');
-  const input=ui('input');input.autocomplete='off';input.spellcheck=false;input.dir='ltr';
-  const confirm=action('Ban from Discord',()=>{
-   if(input.value!==a.username)return;
-   d.close();request({command:'ban',id:a.id,revision:a.revision,value:{config:data.revision,change:{id:a.id,username:a.username,confirmed:true}}});
-  },'shield','fa-danger');
+ function removeMember(a,command){
+  const kick=command==='kick',label=kick?'Kick from Discord':'Ban from Discord',config=data.revision;
+  const {d,body,foot}=modalBox(label);
+  const input=ui('input');input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.dir='ltr';
+  const confirm=action(label,()=>{
+   if(input.value!==a.username||!d.open)return;
+   d.close();request({command,id:a.id,revision:a.revision,value:{config,change:{id:a.id,username:a.username,confirmed:true}}});
+  },kick?'minus':'shield','fa-danger');
   confirm.disabled=true;input.oninput=()=>confirm.disabled=input.value!==a.username;
-  body.append(div('fa-summary',nativeDiscordProfile(a,a.global_name||a.username),raw('@'+a.username+' · '+a.id,'small')),
-   hint('This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.'),
-   ...[playerFor(a),...a.alts||[]].filter(p=>p?.name).map(p=>div('fa-tools',banMarker(),raw(p.name,'strong'))),
+  body.append(div('fa-summary',nativeDiscordProfile(a,a.display||a.username),raw('@'+a.username+' · '+a.id,'small')),
+   hint(kick?'This removes the member from Nova Family and clears their Discord links. They can rejoin with an invite. Existing messages stay.':
+    'This account will be removed from Nova Family and cannot rejoin while banned. Existing messages stay.'),
+   ...[playerFor(a),...a.alts||[]].filter(p=>p?.name).map(p=>div('fa-tools',kick?icon('link'):banMarker(),raw(p.name,'strong'))),
    ui('label','fa-ban-check','Type the Discord username to confirm',raw(a.username,'strong'),input));
   foot.append(action('Cancel',()=>d.close()),confirm);d.showModal();input.focus();
  }
@@ -546,7 +550,13 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
   const match=div('fa-match-box'),comparison=div('fa-comparison',submitted,div('fa-bridge',icon('link',16)),match);
   const holder=div('fa-held',hint('Current roles'),...a.roles.map(r=>chip(r,'neutral')));
   if(!a.roles.length)holder.append(hint('None'));
-  if(data.canBan&&a.reachable&&!a.protected&&!isDemo)holder.append(action('Ban from Discord',()=>banMember(a),'shield','fa-ban-action'));
+  if(a.reachable&&!a.protected&&!isDemo){
+   const kick=action('Kick from Discord',()=>removeMember(a,'kick'),'minus','fa-reject');
+   kick.disabled=data.canKick!==true;
+   holder.append(kick);
+   if(data.canBan)holder.append(action('Ban from Discord',()=>removeMember(a,'ban'),'shield','fa-ban-action'));
+   if(kick.disabled)holder.append(hint('Give Nova Family Access the Kick Members permission, then scan Discord.'));
+  }
   if(a.global_name&&a.global_name!==a.display)submitted.append(raw(a.global_name,'small'));
   if(!isDemo&&canAskGameInfo(a,picks))submitted.append(action('Ask for game info',()=>askInfo(a),'mail','fa-text fa-game-open'));
   if(profile){
@@ -1046,7 +1056,7 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
   const [bar,input]=search('Search activity','Search account or action'),list=div('fa-activity');
   content.append(div('fa-card fa-padding',div('fa-between',title('Recent activity'),bar),list));
   const names={set_role:'Owner role change',done:'Verified',failed:'Failed',stale:'Review required',unconfirmed:'Unconfirmed',approve:'Linked player',guest:'Set Guest',roles:'Updated roles',request:'Requested access',decline:'Declined request',settings:'Changed settings',planned:'Planned sync'};
-  names.ban='Ban from Discord';
+  names.kick='Kick from Discord';names.ban='Ban from Discord';
   names.nvsp_mode='Role preferences saved.';names['nvsp sent']=rosterTitle;names['nvsp failed']='Squad or profession sync failed.';
   names.add_alt='Alt linked.';names.remove_alt='Alt removed.';
   names.quit_game='Quit game';names.quit_guest='Switch to Guest automatically';names.returned='Marked as active.';
@@ -1055,7 +1065,8 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
    list.replaceChildren();
    for(const e of data.events||[]){
     if(subject&&e.subject!==subject)continue;
-    const a=data.accounts.find(a=>a.id===e.subject),name=a?.display||e.subject||'Nova Family',event=e.event==='protect'?unlinkResult(e.detail?.previous):names[e.event]||e.event;
+    const a=data.accounts.find(a=>a.id===e.subject),username=e.detail?.change?.username;
+    const name=a?.display||(username?'@'+username:e.subject)||'Nova Family',event=e.event==='protect'?unlinkResult(e.detail?.previous):names[e.event]||e.event;
     if(!joinText(name,a?.username,e.actor,event,e.subject).toLowerCase().includes(input.value.trim().toLowerCase()))continue;
     const summary=ui('summary','fa-event',a?memberAvatar(a):icon('settings'),div('',raw(name,'strong'),hint(event)),hint(readable(e.at)),icon('down'));
     list.append(ui('details','',summary,div('fa-summary',raw(e.actor||(e.event==='request'?'Discord member':'Discord bot')),raw(JSON.stringify(e.detail,null,2),'pre'))));
