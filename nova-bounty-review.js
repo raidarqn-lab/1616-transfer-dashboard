@@ -1,3 +1,4 @@
+import {attachOwnership,openOwnershipQueue} from './account-ownership.mjs?v=1';
 import {profileHelp,explainProfileSection} from './profile-guidance.mjs?v=fields-2';
 import {replyButton,replyTrainingButton} from './member-reply-button.mjs?v=1';
 import {vsPopover} from './vs-popover.mjs?v=compact-1';
@@ -667,7 +668,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  const sapphire=isNvSPMember(profile);
  const showAbsences=sapphire&&playerTools.absences;
  const choices=[
-  ['all','Overview'],['squads','Passport'],
+  ['all','Overview'],...(playerTools.scout?[['ownership','Account Ownership']]:[]),['squads','Passport'],
   ...(sapphire||playerTools.discord?[['discord','Discord']]:[]),
   ['log','Member Log'],['hr','Notes & Follow-Ups'],
   ...(showAbsences?[['absences','Absences']]:[]),
@@ -701,6 +702,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  const logKeys=new Set(['hr','absences','penalties']);
  const logTabs=el('div');logTabs.className='pr-log-tabs';
  logTabs.setAttribute('role','tablist');logTabs.setAttribute('aria-label','Member Log');
+ const ownership=playerTools.scout?attachOwnership({call,key:profile.key,badges,open:()=>draw('ownership')}):null;
  const draw=(key,jump=null)=>{
  if(key==='log')key='hr';
  if(key==='desert_storm'||key==='canyon_storm')key='pvp';if(!choices.some(c=>c[0]===key))key='all';
@@ -799,6 +801,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   const panel=el('section');body.append(panel);
   if(key==='ranking')penalties.ranking(panel);else penalties.mount(panel,jump?.alertId);return;
  }
+ if(key==='ownership'){ownership(body);return;}
  if(key==='stars'){
   const panel=el('section','Loading…');body.append(panel);
   import('./alliance-stars.mjs?v=1').then(module=>module.playerStars(panel,call,profile.key))
@@ -877,7 +880,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  }
  return;}
  };
- const groups={all:'Player',log:'Leadership',vs:'Performance',pvp:'Events'};for(const [key,label] of choices){const bar=logKeys.has(key)?logTabs:tabs;if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='pvp'?'desert_storm':key==='total-power'?'gamePower':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
+ const groups={all:'Player',log:'Leadership',vs:'Performance',pvp:'Events'};for(const [key,label] of choices){const bar=logKeys.has(key)?logTabs:tabs;if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='ownership'?'log':key==='pvp'?'desert_storm':key==='total-power'?'gamePower':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
  if(key==='penalties'||key==='ranking')penalties.gate(button);
  if(key==='pvp'){
   const prepare=()=>{if(body.dataset.section!=='pvp')storm.warm();};
@@ -1184,6 +1187,11 @@ async function searchDirectory(event,returning=false,syncRefresh=false){
   };
   results.querySelector('.personal-view-tools').append(button);
  }
+ if(playerTools.scout){
+  const review=el('button','Account Ownership');review.type='button';
+  review.onclick=()=>openOwnershipQueue(call,player=>showDirectoryProfile(player,'ownership'));
+  results.querySelector('.personal-view-tools')?.append(review);
+ }
  renderedPlayers=data;
  }catch(error){if(requestId===directoryRequestId)$('directory-status').textContent=error.message;}finally{if(requestId===directoryRequestId){button.disabled=false;results.removeAttribute('aria-busy');results.closest('[data-section]')?.removeAttribute('data-list-pending');}}
 }
@@ -1426,7 +1434,7 @@ function setScoreTab(tab){scoreWorkspace.select(tab);}
 window.addEventListener('score-review-filter',event=>{setScoreReviewFilter(!!event.detail);renderPages();renderRows();});
 
 
-window.addEventListener('nova-search-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,event.detail.noteId?'hr':event.detail.tags?'tags':'all',null,!!event.detail.fromDiscord,false,event.detail.noteId?{alertId:event.detail.noteId}:null);});
+window.addEventListener('nova-search-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,event.detail.noteId?'hr':event.detail.tags==='ownership'?'ownership':event.detail.tags?'tags':'all',null,!!event.detail.fromDiscord,false,event.detail.noteId?{alertId:event.detail.noteId}:null);});
 window.addEventListener('nova-rankings-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile({...event.detail.member},'ranking');});
 window.addEventListener('nova-penalties-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile({...event.detail.member},'penalties');});
 window.addEventListener('nova-stars-player-open',event=>{if(user&&event.detail?.member?.key)showDirectoryProfile(event.detail.member,'stars');});

@@ -158,7 +158,12 @@ export function createAllPlayers({user,call,openProfile,canTag}){
      catch{status.textContent='Unable to load. Try again.';}
     };
     b.prepend(icon('tag'));
-    results.querySelector('.records-reset').before(b);
+    const review=el('button','Account Ownership','tg-directory');review.type='button';
+    review.onclick=async()=>{
+     try{(await import('./account-ownership.mjs?v=1')).openOwnershipQueue(call,p=>openProfile(p,'ownership'));}
+     catch{status.textContent='Unable to load. Try again.';}
+    };
+    results.querySelector('.records-reset').before(b,review);
    }
    rendered=data;
   }catch(error){

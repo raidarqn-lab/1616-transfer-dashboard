@@ -21046,5 +21046,208 @@
   ],
   "Admin tools are included with active Master access.": [
     "leadership-access.mjs"
+  ],
+  "Winners only": [
+    "alliance-stars.mjs"
+  ],
+  "Date only": [
+    "alliance-stars.mjs"
+  ],
+  "Estimated week": [
+    "alliance-stars.mjs"
+  ],
+  "Open an event in Records while Scout is running to add its winners.": [
+    "alliance-stars.mjs"
+  ],
+  "Alliance Exercise": [
+    "alliance-stars.mjs"
+  ],
+  "Donation points": [
+    "alliance-stars.mjs"
+  ],
+  "Alliance help": [
+    "alliance-stars.mjs"
+  ],
+  "Rush coins": [
+    "alliance-stars.mjs"
+  ],
+  "Resources": [
+    "alliance-stars.mjs"
+  ],
+  "Diamonds": [
+    "alliance-stars.mjs"
+  ],
+  "Total": [
+    "alliance-stars.mjs"
+  ],
+  "3v3 Brawl Star": [
+    "alliance-stars.mjs"
+  ],
+  "Guardian Defender": [
+    "alliance-stars.mjs"
+  ],
+  "Devil Trainer": [
+    "alliance-stars.mjs"
+  ],
+  "Gift Giver": [
+    "alliance-stars.mjs"
+  ],
+  "Gather Fanatic": [
+    "alliance-stars.mjs"
+  ],
+  "Doom Elite Slayer": [
+    "alliance-stars.mjs"
+  ],
+  "Best Manager": [
+    "alliance-stars.mjs"
+  ],
+  "Good Helper": [
+    "alliance-stars.mjs"
+  ],
+  "Excavator Radar": [
+    "alliance-stars.mjs"
+  ],
+  "Gold Prospector": [
+    "alliance-stars.mjs"
+  ],
+  "Fan Favorite": [
+    "alliance-stars.mjs"
+  ],
+  "S1 Big Shot": [
+    "alliance-stars.mjs"
+  ],
+  "Stronghold Cleaner": [
+    "alliance-stars.mjs"
+  ],
+  "Venom": [
+    "alliance-stars.mjs"
+  ],
+  "Super Spreader": [
+    "alliance-stars.mjs"
+  ],
+  "Needle Master": [
+    "alliance-stars.mjs"
+  ],
+  "S2 Big Shot": [
+    "alliance-stars.mjs"
+  ],
+  "Stronghold Tamer": [
+    "alliance-stars.mjs"
+  ],
+  "Little Sun": [
+    "alliance-stars.mjs"
+  ],
+  "Ice Sculptor": [
+    "alliance-stars.mjs"
+  ],
+  "S3 Big Shot": [
+    "alliance-stars.mjs"
+  ],
+  "Stronghold Gold Seeker": [
+    "alliance-stars.mjs"
+  ],
+  "S3 Millionaire": [
+    "alliance-stars.mjs"
+  ],
+  "Bandage Master": [
+    "alliance-stars.mjs"
+  ],
+  "Sandworm Hunter": [
+    "alliance-stars.mjs"
+  ],
+  "S4 Big Shot": [
+    "alliance-stars.mjs"
+  ],
+  "Oni Slayer": [
+    "alliance-stars.mjs"
+  ],
+  "S4 Millionaire": [
+    "alliance-stars.mjs"
+  ],
+  "Power Bank": [
+    "alliance-stars.mjs"
+  ],
+  "Blood Night Lighthouse": [
+    "alliance-stars.mjs"
+  ],
+  "S5 Investment Master": [
+    "alliance-stars.mjs"
+  ],
+  "S5 Sharpshooter": [
+    "alliance-stars.mjs"
+  ],
+  "S5 Trade Specialist": [
+    "alliance-stars.mjs"
+  ],
+  "S5 Millionaire": [
+    "alliance-stars.mjs"
+  ],
+  "S6 Fishing Master": [
+    "alliance-stars.mjs"
+  ],
+  "S6 Beneath the Ruins": [
+    "alliance-stars.mjs"
+  ],
+  "S6 Commendation": [
+    "alliance-stars.mjs"
+  ],
+  "S6 Millionaire": [
+    "alliance-stars.mjs"
+  ],
+  "Wins follow game accounts. Names, owners and alliances may have changed since the ceremony.": [
+    "alliance-stars.mjs"
+  ],
+  "Account Ownership": [
+    "account-ownership.mjs",
+    "nova-bounty-review.js",
+    "all-players.mjs"
+  ],
+  "Current owner": [
+    "account-ownership.mjs"
+  ],
+  "Ownership history": [
+    "account-ownership.mjs"
+  ],
+  "Former owner profile": [
+    "account-ownership.mjs"
+  ],
+  "Review name change": [
+    "account-ownership.mjs"
+  ],
+  "Name change": [
+    "account-ownership.mjs"
+  ],
+  "Same user with new name": [
+    "account-ownership.mjs"
+  ],
+  "New user with different name": [
+    "account-ownership.mjs"
+  ],
+  "RETIRED FROM GAME & PASSED ACCOUNT": [
+    "account-ownership.mjs"
+  ],
+  "RETIRED FROM GAME (ACCOUNT STALE)": [
+    "account-ownership.mjs"
+  ],
+  "RETIRED FROM GAME & DELETED": [
+    "account-ownership.mjs"
+  ],
+  "RETIRED FROM GAME": [
+    "account-ownership.mjs"
+  ],
+  "Returned to game": [
+    "account-ownership.mjs"
+  ],
+  "Record retirement": [
+    "account-ownership.mjs"
+  ],
+  "A unique account ID is required.": [
+    "account-ownership.mjs"
+  ],
+  "This saves a separate former owner profile. Awards stay with the game account.": [
+    "account-ownership.mjs"
+  ],
+  "This keeps the Hub profile and its history.": [
+    "account-ownership.mjs"
   ]
 }

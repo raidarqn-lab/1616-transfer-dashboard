@@ -29,7 +29,11 @@ function ceremony(event=32){
    results.push({award,slot,key:'p'+id,name:names[id],event:Number(event),value:[9580,4032,1,3,134200,302512,240358,7830,3210,137645601,218,32193,235,82495][i]});
   }
  }
- return {allowed:true,events,event:Number(event),results};
+ if(Number(event)===30){
+  results.splice(0,results.length,{event:30,award:'star90004',name:'Past player',value:64000,slot:1,key:'no-match',linked:false});
+ }
+ const calendar=[...events.map(e=>({...e,source:e.event===30?'history':'ceremony'})),{event:29,week:'2026-11-16',source:null}];
+ return {allowed:true,events:calendar.slice(0,3),event:Number(event),results,calendar};
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
@@ -37,6 +41,8 @@ function ceremony(event=32){
   for(const width of [1440,390,320,990]){
    const page=await browser.newPage({viewport:{width,height:width<600?844:960},reducedMotion:'reduce',serviceWorkers:'block'});
    const errors=[],requests=[];
+   let ownership={editable:true,name:'Alder',status:'current',version:'x',history:[],server:'1616',
+    change:{before:'Alder',after:'Aspen',origin:'scout'}};
    page.on('pageerror',e=>errors.push(e.message));
    page.setDefaultTimeout(5000);
    await page.addInitScript(()=>{
@@ -63,6 +69,13 @@ function ceremony(event=32){
      rows:names.slice(0,9).map((name,i)=>({uid:String(i+36),tag:'NvSP',name,rank:i+1,mvp:!i,score:9808-i*845+index}))
     }))});
     if(body.operation==='meteorite')return json(meteor(body.eventDay));
+    if(body.action==='profile')return json({details:people[1],activity:[],hr:[],bounties:[]});
+    if(body.kind==='account-ownership'){
+     if(!body.playerKey)return json({total:1,items:[{key:'p1',label:'Aspen',before_name:'Alder',after_name:'Aspen',pending:true,server:'1616'}]});
+     if(body.action==='hub-content-save')ownership={editable:true,name:'Aspen',version:'y',status:'current',
+      history:[{decision:'passed',name:'Alder',owner:'first',next:'Aspen',snapshot:{server:'1616',hq:'31'}}]};
+     return json(ownership);
+    }
     if(body.kind==='nvsp-stars')return json(ceremony(body.event));
     if(body.directoryView){
      const filtered=people.filter(p=>p.name.toLowerCase().includes(body.query.toLowerCase()));
@@ -143,6 +156,17 @@ function ceremony(event=32){
    await go('stars');
    await at('.as-grid .as-card').first().waitFor();
    await pair('stars');
+   const archive=at('.as-calendar');
+   await archive.locator('summary').click();
+   assert.equal(await archive.locator('button').count(),3);
+   assert.equal(await archive.getByText('Date only').count(),1);
+   await archive.getByText('#30',{exact:true}).click();
+   await at('[data-award=star90004]').first().waitFor();
+   assert.equal(await at('.as-card button.as-name').count(),0);
+   await shot('stars-history');
+   await archive.locator('summary').click();
+   await archive.locator('button').first().click();
+   await at('.as-grid [data-award=mvp]').first().waitFor();
    await compare('.as-board');
    assert.equal(await at('.hub-report .as-stats strong').first().textContent(),'28');
    await at('.as-board .report-find input').fill('Cobalt');
@@ -157,6 +181,19 @@ function ceremony(event=32){
    await go('records');
    await at('.all-players-grid tbody tr').first().waitFor();
    await pair('players');
+   await at('.personal-view-tools').getByText('Account Ownership',{exact:true}).click();
+   await at('.owner-list button').first().click();
+   const owner=at('.owner-stack');
+   await owner.getByText('Same user with new name').click();
+   await owner.getByText('Cancel').click();
+   assert.equal(requests.filter(r=>r.action==='hub-content-save').length,0);
+   await owner.getByText('New user with different name').click();
+   await owner.getByText('Confirm',{exact:true}).click();
+   await owner.locator('summary').click();
+   await owner.getByText('31',{exact:true}).waitFor();
+   assert.equal(requests.filter(r=>r.action==='hub-content-save').at(-1).decision,'passed');
+   assert(await owner.evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+   await at('#directory-profile .player-close').click();
    assert.equal(await at('.all-players-grid tbody tr').count(),25);
    assert((await at('.roster-identity-name').first().evaluate(n=>parseFloat(getComputedStyle(n).fontSize)))>=14);
    await at('.personal-view-tools summary').first().click();

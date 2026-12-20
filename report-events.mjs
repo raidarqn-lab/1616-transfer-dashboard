@@ -59,7 +59,7 @@ export function eventHistory({control,body,label,read,options,describe,render}){
  };
  function paint(){
   eventPicker({control,choices,selected,describe,label,load});
-  render(choices.filter(e=>selected.includes(e.id)).map(e=>({...e,rows:loaded.get(e.id).results})));
+  render(choices.filter(e=>selected.includes(e.id)).map(e=>({...e,rows:loaded.get(e.id).results})),load);
  }
  async function load(ids){
   const current=++ticket,active=()=>current===ticket;

@@ -14,3 +14,11 @@ select nova_evidence_private.import_stars($1::integer,$2::date,$3::boolean,$4::t
 ```
 
 5. Verify the number of featured players, winners and results. Check a player with multiple awards in the portal. Existing ceremonies remain available from the event selector.
+
+## Passive Scout updates
+
+The private stats publisher accepts an Alliance Star calendar, ceremony results and winner-only history. The authenticated report retains reviewed recordings, and uses the game calendar to verify event weeks in server time. Event numbers are edition numbers. A date in the calendar is insufficient to infer any winner. The picker and train award suggestions only use editions with results.
+
+The detail view distinguishes winners, other featured players and unlinked historical names. A unique active match by game UID enables the profile link. Ambiguous or missing matches stay unlinked. Calendar and award records are confined to the private Hub. Keep all player data out of the site and fixtures.
+
+Run the reports browser fixture with local Playwright and Chrome. It intercepts all page requests and uses fictitious events and identities.

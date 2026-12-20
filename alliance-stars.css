@@ -100,3 +100,11 @@ body.hub-page .hub-report.as-board {
   & .as-leaders .report-bar {display:none}
  }
 }
+
+.as-calendar {margin:10px 0;color:var(--portal-muted);font-size:14px}
+.as-calendar summary {color:var(--portal-accent);font-weight:650;cursor:pointer}
+.as-calendar .as-dates {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 18px;max-height:42vh;overflow:auto;padding:0 6px}
+.as-dates>div {display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:10px;border-top:1px solid var(--as-line);flex-wrap:wrap}
+.as-dates .report-link {text-align:start;white-space:normal}
+.as-dates small {font-size:13px}
+.as-name:not(button) {color:var(--portal-text);font-weight:600;max-width:100%}
