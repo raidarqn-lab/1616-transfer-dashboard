@@ -84,13 +84,15 @@ function ceremony(event=32){
       bucket=body.decision==='later'?'later':'reviewed';
       return json({saved:true,decision:body.decision});
      }
+     const sparse={...summary,id:'name-2',previous:'VeryLongEarlierPlayerHandleForTesting',following:'Linden',latest:'Linden',seen:null};
+     if(body.caseId===sparse.id)return json({...sparse,version:'sparse-only',bucket,origin:'history',archive:[],steps:[]});
      if(body.caseId)return json({...summary,origin:'history',version:'revision-'+bucket,bucket,decision:bucket==='reviewed'?'passed':null,
       previousFacts:{server:'1611',alliance:'ARC',hq:30,power:102430110,kills:1227227,source:'archive',observed:'2026-08-02T02:00:00Z'},
       nextFacts:{server:'1616',alliance:'SOL',hq:31,power:140520052,kills:1710223,source:'Scout',observed:'2026-12-03T02:00:00Z'},
       steps:[{before:'Elm',after:'Alder',origin:'history',decision:'same'},{before:'Alder',after:'Aspen',current:true,origin:'scout',seen:summary.seen}],
       archive:[{name:'Aspen',server:'1616'},{name:'Alder',server:'1611',archived:true}],moves:[]});
      const match=body.query!=='missing';
-     return json({pending:0,later:0,reviewed:0,[bucket]:match?1:0,items:body.filter===bucket&&match?[summary]:[]});
+     return json({pending:0,later:0,reviewed:0,[bucket]:match?1:0,items:body.filter===bucket&&match?[body.scope==='undated'?sparse:summary]:[]});
     }
     if(body.kind==='account-ownership'){
      if(body.playerKeys)return json({statuses:body.playerKeys.includes('p0')?[{key:'p0',name:people[0].name,ownerName:'Vale',status:'deleted',decision:'deleted'}]:[]});
@@ -285,15 +287,54 @@ function ceremony(event=32){
    await recon.locator('.rc-rows .rc-empty').filter({hasText:'No results'}).waitFor();
    await recon.getByRole('searchbox').fill('8123456789');
    await recon.getByRole('searchbox').press('Enter');
+   const sort=recon.getByRole('combobox',{name:'Sort by'}),scope=recon.getByRole('combobox',{name:'Filter',exact:true});
+   await sort.selectOption('oldest');await scope.selectOption('undated');
+   await recon.locator('[data-id="name-2"]').click();
+   await recon.locator('.rc-warning').first().waitFor();
+   assert.equal(await recon.locator('.rc-absent').count(),2);
+   assert(await recon.locator('[data-mode="chart"]').isDisabled());
+   if(await recon.locator('.rc-back').isVisible())await recon.locator('.rc-back').click();
+   await recon.locator('.rc-clear').click();
+   await recon.locator('[data-id="name-1"]').waitFor();
+   assert.equal(await sort.inputValue(),'priority');assert.equal(await scope.inputValue(),'all');
+   await sort.selectOption('oldest');await scope.selectOption('multi');
    await recon.getByRole('checkbox').check();
    await recon.locator('.rc-row').first().click();
    await recon.locator('.rc-compare').waitFor();
+   assert.equal(requests.filter(r=>r.operation==='reconcile'&&!r.caseId).at(-1).scope,'multi');
+   assert.equal(requests.filter(r=>r.operation==='reconcile'&&!r.caseId).at(-1).sort,'oldest');
    assert.equal(await recon.locator('.rc-step').textContent(),'Aspen');
    assert.equal(await recon.locator('.rc-evidence').count(),2);
    await recon.locator('.rc-evidence img').first().waitFor();
    assert(await recon.evaluate(n=>n.scrollWidth<=n.clientWidth+2));
    await recon.scrollIntoViewIfNeeded();
-   if(process.env.STATUS_PREVIEW)await recon.screenshot({path:path.join(process.env.STATUS_PREVIEW,'recon-'+width+'.png')});
+   const checkWidth=async where=>{
+    const spills=await recon.evaluate(n=>[n,...n.querySelectorAll('.rc-rows,.rc-menus,.rc-person,.rc-mode,.rc-matrix,.rc-chart,.rc-actions,.rc-row,.rc-case-head,.rc-view-tools,.rc-top,.rc-tabs,.rc-menu')].filter(t=>t.clientWidth&&t.scrollWidth>t.clientWidth+2).map(t=>[t.className,t.clientWidth,t.scrollWidth]));
+    assert.deepEqual(spills,[],where+' '+width+' '+JSON.stringify(spills));
+   };
+   const reconShot=async label=>{
+    await checkWidth(label);
+    if(process.env.STATUS_PREVIEW)await recon.screenshot({path:path.join(process.env.STATUS_PREVIEW,label+'-'+width+'.png')});
+   };
+   await reconShot('recon');
+   const view=mode=>recon.locator('[data-mode="'+mode+'"]').click();
+   await view('table');
+   assert.equal(await recon.locator('.rc-matrix tbody tr').count(),5);
+   assert.equal(await recon.locator('.rc-matrix tbody tr').first().locator('td').last().textContent(),'31');
+   await reconShot('table');
+   await theme('dark');await view('chart');
+   assert.equal(await recon.locator('.rc-bars').count(),3);
+   assert.equal(await recon.locator('.rc-bars').first().locator('.rc-bar span').last().evaluate(n=>n.style.width),'100%');
+   await reconShot('chart');
+   await view('cards');await recon.locator('.rc-evidence img').first().waitFor();
+   await reconShot('cards-dark');await theme('light');
+   if(width===390||width===1440){
+    await recon.getByRole('button',{name:'Open profile',exact:true}).click();
+    await at('#directory-profile .owner-stack').waitFor();
+    await at('#directory-profile .player-close').click();
+    await recon.locator('.rc-compare').waitFor();
+   }
+
    await recon.locator('summary').click();
    assert.equal(await recon.locator('.rc-proof').count(),4);
    await recon.locator('summary').click();
@@ -310,6 +351,13 @@ function ceremony(event=32){
    await recon.locator('.rc-row').first().click();
    await recon.locator('.rc-saved').waitFor();
    assert.equal(await recon.locator('.rc-actions button').count(),0);
+   if(width===390||width===1440){
+    for(const lang of ['de','ar','en']){
+     await at('#hub-language').selectOption(lang);
+     await at('html[lang="'+lang+'"]').waitFor({state:'attached'});
+     await checkWidth('reconciliation '+lang);
+    }
+   }
    assert.deepEqual(requests.filter(r=>r.action==='hub-content-save'&&r.operation==='reconcile').map(r=>r.decision),['later','passed']);
    await go('records');
    await at('.all-players-grid tbody tr').first().waitFor();
