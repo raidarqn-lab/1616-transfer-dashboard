@@ -6583,5 +6583,20 @@
   "No alliance changes recorded.": "Chưa ghi nhận thay đổi liên minh nào.",
   "Change status": "Đổi trạng thái",
   "Manual": "Thủ công",
-  "Reported": "Theo thông tin được cung cấp"
+  "Reported": "Theo thông tin được cung cấp",
+  "Ownership Reconciliation": "Đối chiếu chủ tài khoản",
+  "Compare names on the same player ID. The latest capture comes last.": "So sánh các tên cùng ID người chơi. Bản ghi mới nhất ở cuối.",
+  "Review later": "Xem lại sau",
+  "Capture history": "Lịch sử ghi nhận",
+  "Name, player ID, alliance or server": "Tên, ID, liên minh hoặc máy chủ",
+  "Shared player ID": "Cùng ID người chơi",
+  "Multiple records only": "Chỉ hiện ID có nhiều hồ sơ",
+  "Capture order is uncertain. Check the records before deciding.": "Chưa rõ thứ tự ghi nhận. Hãy kiểm tra hồ sơ trước khi quyết định.",
+  "This records your finding only. Both profiles stay separate.": "Chỉ lưu kết luận của bạn. Hai hồ sơ vẫn tách biệt.",
+  "Both records stay with one owner.": "Cả hai hồ sơ vẫn thuộc về một chủ.",
+  "Keep records separate": "Giữ hồ sơ riêng biệt",
+  "No pending changes": "Không có thay đổi chờ duyệt",
+  "Same player": "Cùng người chơi",
+  "New owner": "Chủ mới",
+  "Records": "Hồ sơ"
 }

@@ -6583,5 +6583,20 @@
   "No alliance changes recorded.": "Keine Allianzwechsel erfasst.",
   "Change status": "Status ändern",
   "Manual": "Manuell",
-  "Reported": "Gemeldet"
+  "Reported": "Gemeldet",
+  "Ownership Reconciliation": "Kontoinhaber abgleichen",
+  "Compare names on the same player ID. The latest capture comes last.": "Vergleiche Namen zur selben Spieler-ID. Die neueste Aufnahme steht am Ende.",
+  "Review later": "Später prüfen",
+  "Capture history": "Erfassungsverlauf",
+  "Name, player ID, alliance or server": "Name, Spieler-ID, Allianz oder Server",
+  "Shared player ID": "Gleiche Spieler-ID",
+  "Multiple records only": "Nur Mehrfacheinträge",
+  "Capture order is uncertain. Check the records before deciding.": "Die Reihenfolge ist unklar. Prüfe vor der Entscheidung die Einträge.",
+  "This records your finding only. Both profiles stay separate.": "Nur deine Einschätzung wird gespeichert. Beide Profile bleiben getrennt.",
+  "Both records stay with one owner.": "Beide Einträge bleiben beim selben Inhaber.",
+  "Keep records separate": "Einträge getrennt lassen",
+  "No pending changes": "Keine offenen Änderungen",
+  "Same player": "Derselbe Spieler",
+  "New owner": "Neuer Inhaber",
+  "Records": "Einträge"
 }

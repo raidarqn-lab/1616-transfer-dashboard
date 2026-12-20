@@ -6583,5 +6583,20 @@
   "No alliance changes recorded.": "لم تُسجّل تغييرات في التحالف.",
   "Change status": "تغيير الحالة",
   "Manual": "يدوي",
-  "Reported": "حسب الإفادة"
+  "Reported": "حسب الإفادة",
+  "Ownership Reconciliation": "مراجعة ملكية الحسابات",
+  "Compare names on the same player ID. The latest capture comes last.": "قارن الأسماء لمعرّف اللاعب نفسه. يظهر أحدث رصد في النهاية.",
+  "Review later": "مراجعة لاحقًا",
+  "Capture history": "سجل الرصد",
+  "Name, player ID, alliance or server": "الاسم أو معرّف اللاعب أو التحالف أو الخادم",
+  "Shared player ID": "معرّف لاعب مشترك",
+  "Multiple records only": "سجلات متعددة فقط",
+  "Capture order is uncertain. Check the records before deciding.": "ترتيب الرصد غير مؤكد. راجع السجلات قبل اتخاذ القرار.",
+  "This records your finding only. Both profiles stay separate.": "سيُسجّل استنتاجك فقط. سيبقى الملفان منفصلين.",
+  "Both records stay with one owner.": "يبقى السجلّان لمالك واحد.",
+  "Keep records separate": "إبقاء السجلّين منفصلين",
+  "No pending changes": "لا تغييرات معلقة",
+  "Same player": "اللاعب نفسه",
+  "New owner": "مالك جديد",
+  "Records": "السجلات"
 }

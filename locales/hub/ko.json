@@ -6583,5 +6583,20 @@
   "No alliance changes recorded.": "기록된 연맹 이동이 없습니다.",
   "Change status": "상태 변경",
   "Manual": "수동",
-  "Reported": "제보"
+  "Reported": "제보",
+  "Ownership Reconciliation": "계정 소유권 대조",
+  "Compare names on the same player ID. The latest capture comes last.": "같은 플레이어 ID의 이름을 비교하세요. 최신 기록이 마지막에 표시됩니다.",
+  "Review later": "나중에 검토",
+  "Capture history": "수집 이력",
+  "Name, player ID, alliance or server": "이름, 플레이어 ID, 연맹 또는 서버",
+  "Shared player ID": "동일한 플레이어 ID",
+  "Multiple records only": "여러 기록이 있는 경우만",
+  "Capture order is uncertain. Check the records before deciding.": "수집 순서가 불확실합니다. 결정 전에 기록을 확인하세요.",
+  "This records your finding only. Both profiles stay separate.": "판단 결과만 기록됩니다. 두 프로필은 별도로 유지됩니다.",
+  "Both records stay with one owner.": "두 기록 모두 같은 소유자에게 유지됩니다.",
+  "Keep records separate": "기록을 별도로 유지",
+  "No pending changes": "대기 중인 변경 사항 없음",
+  "Same player": "같은 플레이어",
+  "New owner": "새 소유자",
+  "Records": "기록"
 }
