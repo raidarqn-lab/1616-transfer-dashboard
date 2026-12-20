@@ -2,10 +2,15 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
+ const {allianceLabel}=await import('../server-standings.mjs');
+ assert.equal(allianceLabel({id:'12345678',tag:'MiXe',name:'Stars'}),'[MiXe] Stars');
+ assert.equal(allianceLabel({id:'12345678',leader:'Hawk',count:80}),'R5 · Hawk · 80');
+ assert.equal(allianceLabel({id:'12345678',first:'Cloud'}),'Cloud');
+ assert.equal(allianceLabel({id:'12345678'}),'—');
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
   args:['--disable-background-networking','--disable-component-update','--no-first-run','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
-  for(const width of [1440,390,320]){
+  for(const width of [1440,1155,768,390,320]){
    const page=await browser.newPage({serviceWorkers:'block',hasTouch:width<400,viewport:{width,height:width<400?844:960},reducedMotion:'reduce'});
    page.setDefaultTimeout(7000);
    const errors=[],now=Date.parse('2026-12-17T18:00:00Z');
@@ -16,7 +21,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     const away=b.server===1610;
     if(away)assert((!b.allianceId||b.allianceId==='remote')&&!b.capturedAt);
     const captures=[0,1].map(i=>new Date(now-i*86400000).toISOString());
-    const teams=[{id:'test1',tag:'TN',name:'Northstar'},{id:'test2',tag:'LA',name:'Light'}];
+    const teams=[{id:'test1',tag:'NoVa',name:'Northstar'},{id:'test2',tag:'LA',name:'Light'},
+      ...['SeaS','7GS','HeRo','North','TN','B14X','MiXe','Dusk'].map(tag=>({tag,id:'fixture-'+tag}))];
     const results=Array.from({length:members?92:100},(_,i)=>{
      const name=['Summer Sky','Onyx','Artemis','Northwind','Marea','Raven','Evergreen','Amber Dawn','Tundra','Arcadia'][i]||'Pilot '+(i+1);
      const score=(b.board==='kills'?4291103:253728017)-i*27115;
@@ -24,7 +30,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
       previousScore:i===3?null:score-[11009,9011,5321,-421,0,-3700][i%6],previousRank:i===3?null:i<6?[1,3,2,4,6,5][i]:i+1};
     });
     if(away){
-     teams.splice(0,2,{id:'remote',tag:'W',name:'West'});
+     teams.splice(0,teams.length,{id:'remote',tag:'W',name:'West'});
      results[0]={...results[0],name:'Visitor',tag:'NvSP',key:undefined};
      if(members)delete results.at(-1).score;
     }
@@ -63,6 +69,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     async function check(root,name,n){
      assert.equal(await root.locator('tbody tr').count(),n);
      assert.deepEqual(await root.evaluate(el=>[el,...el.querySelectorAll('.sr-nav,.sr-picker,.sr-podium,.sr-tools,.sr-list,td')].filter(n=>n.scrollWidth>n.clientWidth+2).slice(0,4).map(n=>[n.tagName,n.innerText.slice(0,11),n.className,n.clientWidth,n.scrollWidth,getComputedStyle(n).width,getComputedStyle(n.parentElement).gridTemplateColumns])),[]);
+     assert(await root.locator('.sr-search input').evaluate(e=>parseFloat(getComputedStyle(e).paddingInlineStart)>=32));
      if(process.env.PROFILE_PREVIEW)await page.screenshot({path:process.env.PROFILE_PREVIEW+name+width+'.png'});
     }
     const top=await visit('server-top-100');await check(top,'top',100);
@@ -85,16 +92,30 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await page.locator('#directory-profile #record-tab-kills').waitFor();
     const roster=await visit('alliance-members');await check(roster,'members',92);
     await page.locator('#hub-theme-toggle').click();await check(roster,'members-alt',92);
+    assert.equal(await roster.locator('.sr-choice select option:checked').innerText(),'[NoVa] Northstar');
+    assert.equal(await roster.locator('.sr-alliance-tag').textContent(),'[NoVa]');
+    if(await roster.locator('.sr-shortcuts').isVisible()){
+      assert(await roster.locator('.sr-choice').evaluate(e=>e.offsetHeight<55));
+      if(width===1155&&process.env.PROFILE_PREVIEW){
+       await roster.locator('.sr-choice select').click();
+       await page.screenshot({path:process.env.PROFILE_PREVIEW+'choice.png'});
+       await page.keyboard.press('Escape');
+      }
+      await roster.locator('.sr-shortcuts').getByText('LA',{exact:true}).click();
+      await roster.locator('tbody').getByText('West 0',{exact:true}).waitFor();
+      await roster.locator('.sr-choice select').selectOption('test1');
+      await roster.locator('tbody tr').first().waitFor();
+    }
     await roster.locator('.sr-tools select').selectOption('5');
     assert.equal(await roster.locator('tbody tr').count(),1);
-    await roster.locator('.sr-picker select').nth(1).selectOption('test2');
+    await roster.locator('.sr-choice select').selectOption('test2');
     await roster.locator('tbody').getByText('West 0',{exact:true}).waitFor();
     await roster.locator('.sr-picker select').first().selectOption('1610');
     await roster.locator('tbody').getByText('Visitor',{exact:true}).waitFor();
     assert.equal(await roster.locator('tbody tr').count(),92);
     assert.equal(await roster.locator('.sr-summary strong').nth(1).textContent(),'—');
     assert.equal(await roster.locator('.sr-number').last().textContent(),'—');
-    assert.equal(await roster.locator('.sr-picker select').nth(1).inputValue(),'remote');
+    assert.equal(await roster.locator('.sr-choice select').inputValue(),'remote');
     empty=true;await roster.locator('.sr-refresh').click();await roster.locator('.sr-empty').waitFor();
     assert(await roster.locator('.sr-picker select').first().isVisible());
     denied=true;await roster.locator('.sr-refresh').click();await roster.getByText('Leader access required').waitFor();
