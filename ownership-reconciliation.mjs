@@ -2,7 +2,8 @@ import {icon} from './hub-reports.mjs?v=1';
 import {loadPhotos} from './player-photos.mjs?v=1';
 import {syncStatus} from './player-status.mjs?v=1';
 
-import {el,tr,raw,btn,dates,number,sources,labels,decisionLabel,identity,names,skyline,comparison} from './ownership-evidence.mjs?v=1';
+import {el,tr,raw,btn,dates,number,sources,labels,decisionLabel,identity,names,skyline,comparison} from './ownership-evidence.mjs?v=2';
+import {nameChain,orderPanel,orderEditor,reviewHistory} from './ownership-order.mjs?v=1';
 
 function menu(label,choices,update){
  const box=el('label','rc-menu'),select=el('select');
@@ -14,8 +15,9 @@ function menu(label,choices,update){
 }
 function evidence(d){
  const more=el('details','rc-more');
+ const captures=d.steps?.some(s=>s.capture)?d.steps.map(s=>s.capture||s):null;
  more.append(el('summary','', 'Capture history'));
- for(const [label,rows] of [['Records',d.archive],['Name change',d.steps],['Alliance history',d.moves]]){
+ for(const [label,rows] of [['Records',d.archive],['Name change',d.steps],['Original evidence',captures],['Alliance history',d.moves]]){
   if(!rows?.length)continue;
   more.append(el('h4','',label));
   for(const row of rows){
@@ -25,7 +27,7 @@ function evidence(d){
    const meta=el('span','rc-meta');
    if(source)meta.append(el('span','',sources[source]||source));
    if(row.alliance||row.server)meta.append(raw([row.alliance,row.server?'#'+row.server:''].filter(Boolean).join(' · ')));
-   meta.append(raw(dates(row.observed||row.seen)));
+   if(row.origin!=='manual-order')meta.append(raw(dates(row.observed||row.seen)));
    if(row.decision)meta.append(el('strong','',labels[row.decision]));
    line.append(meta);more.append(line);
   }
@@ -40,7 +42,7 @@ export function mountReconciliation(host,{user,call,signal,openProfile}){
  const request=(args,save=false)=>call({action:save?'hub-content-save':'hub-content-list',kind:'account-ownership',operation:'reconcile',...args});
  const tabs={},filters={pending:'Pending',later:'Review later',reviewed:'Reviewed'};
  notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
- intro.append(el('h2','','Ownership Reconciliation'),el('p','','Compare names on the same player ID. The latest capture comes last.'));
+ intro.append(el('h2','','Ownership Reconciliation'),el('p','','Review each name change in order, from oldest to newest.'));
  title.append(skyline(),intro);
  const refresh=btn('Refresh',()=>load(selected),'rc-quiet rc-refresh','reset');
  for(const [key,label] of Object.entries(filters)){
@@ -89,10 +91,14 @@ export function mountReconciliation(host,{user,call,signal,openProfile}){
   if(!prefer)present(false);
   for(const [key,tab] of Object.entries(tabs))tab.setAttribute('aria-pressed',String(filter===key));
   try{
-   const data=await request({query:search.value.trim(),filter,page,shared:shared.checked,sort:sort.select.value,scope:scope.select.value});
+   const focusCase=prefer.startsWith('name-')?prefer:undefined;
+   const data=await request({query:search.value.trim(),filter,page,shared:shared.checked,sort:sort.select.value,scope:scope.select.value,focusCase});
    if(signal.aborted||rev!==listRev)return;
    if(!Array.isArray(data?.items))throw Error('Review list');
    const total=data[filter],last=Math.max(0,Math.ceil(total/20)-1);
+   if(focusCase&&Number.isInteger(data.focusPage)&&data.focusPage!==page&&data.focusPage>=0&&data.focusPage<=last){
+    page=data.focusPage;return load(prefer,message);
+   }
    if(page>last){page=last;return load('',message);}
    for(const [key,tab] of Object.entries(tabs))tab.lastChild.textContent=number(data[key]);
    rows.removeAttribute('aria-busy');rows.replaceChildren();
@@ -108,12 +114,14 @@ export function mountReconciliation(host,{user,call,signal,openProfile}){
     if(item.shared)meta.append(el('span','rc-source','Shared player ID'));
     const rowDate=filter==='pending'?item.seen:item.reviewed_at;
     const preview=el('span','rc-row-time');
-    preview.append(icon('calendar'),raw(dates(rowDate,true),'','time'));
+    if(filter==='pending'&&item.origin==='manual-order')preview.append(el('span','rc-source','Manual order'));
+    else preview.append(icon('calendar'),raw(dates(rowDate,true),'','time'));
     if(item.conflict)preview.append(el('span','rc-conflict','Conflicting records'));
     else if(item.remaining>1&&filter!=='reviewed')preview.append(el('span','rc-source','Multiple changes'));
-    line.append(names(item.previous,item.following),meta,preview);
+    const full=item.names?.length>2;
+    line.append(full?nameChain(item.names,item.step,true):names(item.previous,item.following),meta,preview);
     if(filter==='reviewed')line.append(el('span','rc-result',decisionLabel(item,item.decision)));
-    row.replaceChildren(identity(item.following),line,icon('next'));rows.append(row);
+    row.replaceChildren(identity(full?item.latest:item.following),line,icon('next'));rows.append(row);
    }
    const prev=btn('Previous',()=>{page--;load();},'rc-quiet','previous'),next=btn('Next',()=>{page++;load();},'rc-quiet','next');
    prev.disabled=page===0;next.disabled=page>=last;
@@ -140,19 +148,42 @@ export function mountReconciliation(host,{user,call,signal,openProfile}){
    render(d,photos);
   }catch{if(!signal.aborted&&rev===caseRev)failure(detail,()=>select(item,true));}
  }
+ async function save(d,fields,panel){
+  if(saving||signal.aborted)return;
+  saving=true;clearTimeout(timer);root.inert=true;root.setAttribute('aria-busy','true');
+  let result;
+  try{result=await request({caseId:d.id,version:d.version,...fields},true);}
+  catch{/* Retry requires a fresh read, including after an interrupted response. */}
+  finally{saving=false;root.inert=false;root.removeAttribute('aria-busy');}
+  if(signal.aborted)return;
+  if(!result?.saved){
+   panel.replaceChildren(el('p','rc-error','Unable to save. Reload the review if another reviewer changed it.'),btn('Refresh',()=>load(d.uid),'rc-quiet','reset'));return;
+  }
+  if(result.profileDecision)syncStatus({...result,decision:result.profileDecision});
+  await load(fields.nameOrder?d.id:d.uid,'Saved');
+ }
  function render(d,photos){
   const head=el('div','rc-case-head'),id=el('div','rc-id'),actions=el('div','rc-actions');
   id.append(el('small','','Player ID'),raw(d.uid,'','strong'));
   head.append(btn('Back',()=>{present(false);rows.querySelector('[aria-current=true]')?.focus();},'rc-back rc-quiet','previous'),id);
   if(!d.conflict)head.append(btn('Open profile',()=>openProfile({key:d.key,name:d.archive?.find(a=>!a.archived)?.name||d.latest}),'rc-quiet','player'));
 
-  const steps=el('div','rc-chain');steps.setAttribute('dir','ltr');
-  if(d.steps?.length>1){
-   steps.append(raw(d.steps[0].before,d.steps[0].current?'rc-step-from':''));
-   for(const [i,s] of d.steps.entries()){steps.append(icon('next'),raw(s.after,s.current?'rc-step':d.steps[i+1]?.current?'rc-step-from':''));}
-  }
-  detail.replaceChildren(head,steps,comparison(d,photos));
-  if(!d.seen||(d.origin==='duplicate'&&!d.previousFacts?.observed)||(d.previousFacts?.observed&&d.nextFacts?.observed&&Date.parse(d.previousFacts.observed)>=Date.parse(d.nextFacts.observed)))
+  const order=orderPanel(d,(names,locked)=>{
+   const cancel=()=>{render(d,photos);detail.querySelector('.rc-reorder')?.focus();};
+   const editor=orderEditor(names,locked,cancel,nameOrder=>save(d,{decision:'reorder',nameOrder},editor),d.recordings);
+   detail.replaceChildren(head,editor,evidence(d));
+   editor.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  },()=>{
+   const back=()=>{render(d,photos);detail.querySelector('.rc-review')?.focus();};
+   const review=reviewHistory(d,back);
+   review.onkeydown=e=>{if(e.key==='Escape')back();};
+   detail.replaceChildren(head,review,evidence(d));
+   review.querySelector('button').focus({preventScroll:true});
+  });
+  detail.replaceChildren(head);
+  if(order)detail.append(order);
+  detail.append(comparison(d,photos));
+  if(d.origin!=='manual-order'&&(!d.seen||(d.origin==='duplicate'&&!d.previousFacts?.observed)||(d.previousFacts?.observed&&d.nextFacts?.observed&&Date.parse(d.previousFacts.observed)>=Date.parse(d.nextFacts.observed))))
    detail.append(el('p','rc-warning','Capture order is uncertain. Check the records before deciding.'));
   if(d.conflict)detail.append(el('p','rc-warning','This records your finding only. Both profiles stay separate.'));
   detail.append(actions,evidence(d));
@@ -172,20 +203,7 @@ export function mountReconciliation(host,{user,call,signal,openProfile}){
   };
   const confirm=k=>{
    const impact=k==='later'?'Review later':d.conflict||k==='separate'?'This records your finding only. Both profiles stay separate.':k==='same'?'Both records stay with one owner.':'This saves a separate former owner profile. Awards stay with the game account.';
-   const ok=btn('Confirm',async()=>{
-    if(saving||signal.aborted)return;
-    saving=true;clearTimeout(timer);root.inert=true;root.setAttribute('aria-busy','true');
-    let result;
-    try{result=await request({caseId:d.id,version:d.version,decision:k},true);}
-    catch{/* Retry requires a fresh read, including after an interrupted response. */}
-    finally{saving=false;root.inert=false;root.removeAttribute('aria-busy');}
-    if(signal.aborted)return;
-    if(!result?.saved){
-     actions.replaceChildren(el('p','rc-error','Unable to save. Reload the review if another reviewer changed it.'),btn('Refresh',()=>load(d.uid),'rc-quiet','reset'));return;
-    }
-    if(result.profileDecision)syncStatus({...result,decision:result.profileDecision});
-    await load(d.uid,'Saved');
-   },'rc-confirm','check');
+   const ok=btn('Confirm',()=>save(d,{decision:k},actions),'rc-confirm','check');
    const back=btn('Cancel',()=>{choose();actions.querySelector('[data-choice="'+k+'"]')?.focus();},'rc-quiet');
    actions.replaceChildren(el('h3','',decisionLabel(d,k)),names(d.previous,d.following));
    if(k!=='later')actions.append(el('p','',impact));

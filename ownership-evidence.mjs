@@ -22,7 +22,10 @@ export const number=n=>Number(n||0).toLocaleString(document.documentElement.lang
 export const dates=(value,short=false)=>value&&Number.isFinite(Date.parse(value))?
  new Date(Date.parse(value)-7200000).toLocaleString(document.documentElement.lang||'en',
  {dateStyle:'medium',...(short?{}:{timeStyle:'short'}),timeZone:'UTC'}):tr('Not recorded');
-export const sources={history:'Previous in-game names',directory:'Player profile',scout:'Nova Scout',Scout:'Nova Scout',archive:'Archive',duplicate:'Shared player ID','confirmed-pair':'Shared player ID'};
+export const sources={
+ 'scout-profile':'Nova Scout profile','scout-map':'Nova Scout map',merge:'Duplicate merge',
+ 'lwservers-roster':'LWServers roster import',application:'Application review',roster:'Season roster import',
+ Hub:'Alliance Hub','manual-order':'Manual order',history:'Previous in-game names',directory:'Player profile',scout:'Nova Scout',Scout:'Nova Scout',archive:'Archive',duplicate:'Shared player ID','confirmed-pair':'Shared player ID'};
 export const labels={same:'Same user with new name',passed:'New user with different name',sold_passed:'Sold to a new owner',later:'Review later',separate:'Keep records separate'};
 export const decisionLabel=(d,choice)=>d.previous===d.following&&choice==='same'?'Same player':d.previous===d.following&&choice==='passed'?'New owner':labels[choice];
 
@@ -143,13 +146,21 @@ export function comparison(d,photos){
  switcher.setAttribute('role','group');switcher.setAttribute('aria-label',tr('View'));
  const hasNumbers=fields.some(([,k])=>data.some(info=>has(info[k])));
  const names=[d.previous,d.following];
- const stages=['Earlier',d.latest===d.following&&!d.conflict?'Latest':'Next'];
+ const current=d.steps?.findIndex(s=>s.current)??-1;
+ const recorded=current<0?[]:d.recordings?.slice(current,current+2)||[];
+ for(const [i,record] of recorded.entries()){
+  if(record?.name===names[i]&&!data[i].source)data[i]={...data[i],source:record.source,observed:record.observed};
+ }
+ const latest=current<0?d.latest===d.following:current===d.steps.length-1;
+ const stages=['Earlier',latest&&!d.conflict?'Latest':'Next'];
  let mode;
  try{mode=localStorage.getItem(viewKey);}catch{}
  if(!modes.some(([key])=>mode===key)||mode==='chart'&&!hasNumbers)mode='cards';
  function draw(){
   const people=data.map((info,i)=>{
-   const card=profile(names[i],info,stages[i],photos,i?null:d.seen,names[0]!==names[1]&&!!(i||d.seen));
+   const repeated=d.recordings?.filter(r=>r.name===names[i]).length>1;
+   const until=repeated?recorded[i]?.observed:i?null:d.seen;
+   const card=profile(names[i],info,stages[i],photos,until,names[0]!==names[1]&&!!(until||i&&!repeated));
    card.dataset.label=stages[i];return card;
   });
   for(const b of switcher.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
@@ -165,6 +176,8 @@ export function comparison(d,photos){
   switcher.append(b);
  }
  const change=el('div','rc-observation');
- change.append(el('span','rc-source',sources[d.origin]||d.origin),raw(dates(d.seen),'','time'),el('small','','Server time'));
+ change.append(el('span','rc-source',sources[d.origin]||d.origin));
+ const stamp=d.origin==='manual-order'?d.orderedAt:d.seen||recorded[0]?.observed;
+ if(stamp||d.origin!=='manual-order')change.append(raw(dates(stamp),'','time'),el('small','','Server time'));
  tools.append(change,switcher);box.append(tools,content);draw();return box;
 }

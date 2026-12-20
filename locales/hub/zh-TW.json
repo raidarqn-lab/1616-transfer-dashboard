@@ -6576,7 +6576,6 @@
   "Manual": "手動",
   "Reported": "據報",
   "Ownership Reconciliation": "帳號歸屬核對",
-  "Compare names on the same player ID. The latest capture comes last.": "比對同一玩家 ID 下的名字。最新紀錄排在最後。",
   "Review later": "稍後審核",
   "Capture history": "擷取歷史",
   "Name, player ID, alliance or server": "姓名、玩家 ID、聯盟或伺服器",
@@ -6597,5 +6596,16 @@
   "Name changes": "名稱變更",
   "Same name": "同名",
   "Oldest first": "最早優先",
-  "No stats in this capture": "本次擷取無數據"
+  "No stats in this capture": "本次擷取無數據",
+  "Review each name change in order, from oldest to newest.": "依時間從早到晚逐一核對每次改名。",
+  "Reorder names": "調整名字順序",
+  "Manual order": "手動排序",
+  "Drag names from oldest to newest. The last name is the latest.": "拖曳名字，依時間從早到晚排列。最後一個是最新的名字。",
+  "Identical names cannot be next to each other.": "相同的名字不能相鄰。",
+  "Nova Scout profile": "Nova Scout 個人資料",
+  "Nova Scout map": "Nova Scout 地圖",
+  "Duplicate merge": "合併重複紀錄",
+  "LWServers roster import": "從 LWServers 匯入名單",
+  "Application review": "申請審核",
+  "Season roster import": "賽季名單匯入"
 }

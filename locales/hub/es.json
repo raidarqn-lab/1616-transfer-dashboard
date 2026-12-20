@@ -6585,7 +6585,6 @@
   "Manual": "Manual",
   "Reported": "Según testimonios",
   "Ownership Reconciliation": "Revisión de titularidad",
-  "Compare names on the same player ID. The latest capture comes last.": "Compara nombres con el mismo ID de jugador. La captura más reciente aparece al final.",
   "Review later": "Revisar después",
   "Capture history": "Historial de capturas",
   "Name, player ID, alliance or server": "Nombre, ID, alianza o servidor",
@@ -6606,5 +6605,16 @@
   "Name changes": "Cambios de nombre",
   "Same name": "Mismo nombre",
   "Oldest first": "Más antiguos primero",
-  "No stats in this capture": "Sin estadísticas en esta captura"
+  "No stats in this capture": "Sin estadísticas en esta captura",
+  "Review each name change in order, from oldest to newest.": "Revisa cada cambio de nombre en orden, del más antiguo al más reciente.",
+  "Reorder names": "Reordenar nombres",
+  "Manual order": "Orden manual",
+  "Drag names from oldest to newest. The last name is the latest.": "Arrastra los nombres del más antiguo al más reciente. El último es el más reciente.",
+  "Identical names cannot be next to each other.": "Dos nombres idénticos no pueden ir seguidos.",
+  "Nova Scout profile": "Perfil de Nova Scout",
+  "Nova Scout map": "Mapa de Nova Scout",
+  "Duplicate merge": "Fusión de duplicados",
+  "LWServers roster import": "Importación de miembros de LWServers",
+  "Application review": "Revisión de solicitud",
+  "Season roster import": "Importación de la lista de temporada"
 }

@@ -790,7 +790,8 @@
     "hub-navigation.mjs"
   ],
   "Alliance Hub": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "ownership-evidence.mjs"
   ],
   "Alliance Hub Admin": [
     "alliance-hub.html"
@@ -1588,7 +1589,8 @@
     "nvsp-roster-refresh.mjs",
     "season-availability.js",
     "site-tutorial.js",
-    "train-tour.mjs"
+    "train-tour.mjs",
+    "ownership-order.mjs"
   ],
   "Back to Editing": [
     "nova-bounty-review.js"
@@ -1779,7 +1781,9 @@
     "vs-score-editor.mjs",
     "website-profile.js",
     "win-win.js",
-    "train-gifts.mjs"
+    "train-gifts.mjs",
+    "ownership-reconciliation.mjs",
+    "ownership-order.mjs"
   ],
   "Cancel Absence": [
     "member-absences.mjs"
@@ -3396,7 +3400,8 @@
   "Date not recorded": [
     "member-absences-core.mjs",
     "storm-planner.js",
-    "win-win.js"
+    "win-win.js",
+    "ownership-order.mjs"
   ],
   "Date unavailable": [
     "recruitment-waitlist-core.mjs"
@@ -5463,7 +5468,9 @@
   ],
   "Latest": [
     "r4-announcements.mjs",
-    "event-history.mjs"
+    "event-history.mjs",
+    "ownership-order.mjs",
+    "ownership-evidence.mjs"
   ],
   "Latest first": [
     "train-history.js",
@@ -6387,13 +6394,15 @@
     "vs-membership.mjs"
   ],
   "Move down": [
-    "recruitment-waitlist.mjs"
+    "recruitment-waitlist.mjs",
+    "ownership-order.mjs"
   ],
   "Move to Trash": [
     "storm-planner.js"
   ],
   "Move up": [
-    "recruitment-waitlist.mjs"
+    "recruitment-waitlist.mjs",
+    "ownership-order.mjs"
   ],
   "Move ⟦0⟧ down": [
     "recruitment-waitlist.mjs"
@@ -7238,7 +7247,9 @@
     "season-events-core.js",
     "season-events.js",
     "squad-history.js",
-    "train-history.js"
+    "train-history.js",
+    "ownership-order.mjs",
+    "ownership-evidence.mjs"
   ],
   "Not reported": [
     "passport-editor.mjs",
@@ -7822,7 +7833,8 @@
     "backend/r4-responsibilities-selected-nvsp.sql"
   ],
   "Original evidence": [
-    "alliance-hub.html"
+    "alliance-hub.html",
+    "ownership-reconciliation.mjs"
   ],
   "Original file ⟦0⟧ of ⟦1⟧": [
     "nova-bounty-review.js"
@@ -8079,7 +8091,8 @@
   ],
   "Pending": [
     "season-events.js",
-    "season-review.js"
+    "season-review.js",
+    "ownership-order.mjs"
   ],
   "Pending review": [
     "nova-bounty-review.js"
@@ -9674,7 +9687,8 @@
     "r4-responsibilities.mjs"
   ],
   "Review History": [
-    "score-workspace.mjs"
+    "score-workspace.mjs",
+    "ownership-order.mjs"
   ],
   "Review Roster": [
     "vs-opponents.mjs"
@@ -11164,7 +11178,9 @@
     "zombie-siege.mjs",
     "event-history.mjs",
     "train-passenger-history.mjs",
-    "train-history.js"
+    "train-history.js",
+    "ownership-order.mjs",
+    "ownership-evidence.mjs"
   ],
   "Server time · ⟦0⟧ → ⟦1⟧": [
     "shop-calendar-core.js"
@@ -15929,7 +15945,8 @@
     "player-pvp.mjs"
   ],
   "Locked": [
-    "player-pvp.mjs"
+    "player-pvp.mjs",
+    "ownership-order.mjs"
   ],
   "Field Hospital": [
     "player-pvp.mjs"
@@ -17423,7 +17440,8 @@
     "member-notices.mjs"
   ],
   "Reorder": [
-    "member-notices.mjs"
+    "member-notices.mjs",
+    "ownership-order.mjs"
   ],
   "Reorder announcements": [
     "member-notices.mjs"
@@ -17432,7 +17450,8 @@
     "member-notices.mjs"
   ],
   "Save order": [
-    "member-notices.mjs"
+    "member-notices.mjs",
+    "ownership-order.mjs"
   ],
   "Announcement order saved.": [
     "member-notices.mjs"
@@ -21221,7 +21240,9 @@
     "account-ownership.mjs"
   ],
   "Name change": [
-    "account-ownership.mjs"
+    "account-ownership.mjs",
+    "ownership-reconciliation.mjs",
+    "ownership-order.mjs"
   ],
   "Same user with new name": [
     "account-ownership.mjs"
@@ -21311,12 +21332,10 @@
     "alliance-hub.js",
     "alliance-hub.html"
   ],
-  "Compare names on the same player ID. The latest capture comes last.": [
-    "ownership-reconciliation.mjs"
-  ],
   "Review later": [
     "ownership-reconciliation.mjs",
-    "ownership-evidence.mjs"
+    "ownership-evidence.mjs",
+    "ownership-order.mjs"
   ],
   "Capture history": [
     "ownership-reconciliation.mjs"
@@ -21377,6 +21396,40 @@
     "ownership-reconciliation.mjs"
   ],
   "No stats in this capture": [
+    "ownership-evidence.mjs"
+  ],
+  "Review each name change in order, from oldest to newest.": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Reorder names": [
+    "ownership-order.mjs"
+  ],
+  "Manual order": [
+    "ownership-evidence.mjs",
+    "ownership-reconciliation.mjs"
+  ],
+  "Drag names from oldest to newest. The last name is the latest.": [
+    "ownership-order.mjs"
+  ],
+  "Identical names cannot be next to each other.": [
+    "ownership-order.mjs"
+  ],
+  "Nova Scout profile": [
+    "ownership-evidence.mjs"
+  ],
+  "Nova Scout map": [
+    "ownership-evidence.mjs"
+  ],
+  "Duplicate merge": [
+    "ownership-evidence.mjs"
+  ],
+  "LWServers roster import": [
+    "ownership-evidence.mjs"
+  ],
+  "Application review": [
+    "ownership-evidence.mjs"
+  ],
+  "Season roster import": [
     "ownership-evidence.mjs"
   ]
 }
