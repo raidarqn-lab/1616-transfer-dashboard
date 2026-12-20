@@ -18,6 +18,9 @@ export const sidebarGroups=[
   {label:"Marshall's Guard (MG)",icon:'stars',links:[['mg','Latest','rankings'],['mg-all','Player history','records']]},
   {label:'Zombie Siege',icon:'season',links:[['siege','Latest','rankings'],['siege-all','Player history','records']]},
   {label:'Street Rush',icon:'rankings',links:[['street','Alliance','roster'],['street-server','Server top 100','rankings']]},
+  {label:hubNavigation.rampage[0],icon:'rampage',restricted:true,links:[
+   ['player','Individual Ranking','records','rampage'],['reminders','Hit reminders','announcements','rampage'],
+   ['alliance','Alliance Ranking','rankings','rampage'],['rewards','Ranking Rewards','stars','rampage']]},
   {label:'Code Boss',icon:'review',links:[['boss','All codes','review'],...[39,64,87].map(code=>['boss-'+code,'#'+code,'rankings'])]}]],
  ['trains',null,'trains',[['Schedule','Schedule','events'],['Rotation queue','Rotation queue','records'],['History','History','season-data'],['Stats','Stats','review'],['Rules','Rules','guidelines'],['Messages','Messages','announcements'],['Settings','Settings','admin']]],
  ['intel','Alliance & Player Intel','coupons',['server-top-100','alliance-members','alliance-tech','squads','kills','total-power','coupons','winwin']],
@@ -49,7 +52,7 @@ function groupMarkup([key,label,icon,children],index){
     const attr=view!=='events'&&index===0?'data-hub-view':'data-hub-shortcut';
     return button(`${attr}="${view}" data-hub-tab="${escape(tab)}"`,name,symbol);
    });
-   return `<details class="hub-event-menu">${heading}
+   return `<details class="hub-event-menu"${child.restricted?' id="hub-'+escape(icon)+'-menu" hidden':''}>${heading}
             ${items.join('\n            ')}
           </details>`;
   }
