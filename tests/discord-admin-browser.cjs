@@ -65,7 +65,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  linked.joined_at='2026-02-14T12:00:00Z';
  const protectedUser={...linked,id:'123456789012345680',username:'staff',display:'Zed',player_key:null,state:'unmatched',protected:true,manual:{}};
  const banned={id:'130000000000000095',username:'blocked',display:'Example Banned',players:[{key:'blocked',name:'Blocked One'}]};
- const data={allowed:true,bans:[banned],bansAt:new Date().toISOString(),canBan:true,players:[player,game],settings:{sync:false,nicknames:true},accounts:[account,linked,protectedUser],account,revision:1,events:[],
+ const data={allowed:true,bans:[banned],bansAt:new Date().toISOString(),canBan:true,canKick:true,players:[player,game],settings:{sync:false,nicknames:true},accounts:[account,linked,protectedUser],account,revision:1,events:[],
   linkedPhotos:{b:photo},catalog:['Tank Squad','Member','Nova Sapphire','Guest','dig'].map(name=>({managed:name!=='dig',name,count:2}))};
  await page.addInitScript(()=>{
   sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'master'}}));
@@ -132,6 +132,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    }
    if(body.command==='remove_alt'){linked.alts=[];return json(data)}
    if(body.command==='set_role')return json({queued:'example'});
+   if(body.command==='kick'){
+    assert.equal(body.id,linked.id);
+    assert.equal(body.revision,linked.revision);
+    assert.deepEqual(body.value,{config:data.revision,change:{id:linked.id,username:linked.username,confirmed:true}});
+    data.accounts=data.accounts.filter(a=>a.id!==body.id);
+    data.events.unshift({event:'kick',subject:body.id,detail:{change:body.value.change},at:new Date().toISOString()});
+    return json({queued:'example-kick'});
+   }
    if(body.command==='link_status')return json({outcome:'verified'});
    if(body.command==='approve'&&body.report==='discord-admin'){
     Object.assign(protectedUser,{player_key:away.key,state:'approved',rename:true});
@@ -397,6 +405,21 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  assert(await banButton.isEnabled());
  await chooser.getByText('Cancel').click();
  assert(!calls.some(c=>c.command==='ban'));
+ const kickButton=panel.getByRole('button',{name:'Kick from Discord',exact:true});
+ const kickConfirm=chooser.getByRole('button',{name:'Kick from Discord',exact:true});
+ await kickButton.click();
+ assert(await kickConfirm.isDisabled());
+ await chooser.getByText(/rejoin with an invite/).waitFor();
+ assert.equal(await chooser.locator('.fa-banned').count(),0);
+ await chooser.getByText(alt.name,{exact:true}).waitFor();
+ await chooser.locator('.fa-ban-check input').fill(linked.nickname);
+ assert(await kickConfirm.isDisabled());
+ await chooser.locator('.fa-ban-check input').fill(linked.username);
+ assert(await kickConfirm.isEnabled());
+ assert(await chooser.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+ await chooser.screenshot({path:'/private/tmp/discord-kick-'+width+'.png'});
+ await chooser.getByText('Cancel').click();
+ assert(!calls.some(c=>c.command==='kick'));
  await rows.nth(1).getByRole('button',{name:'Open profile'}).click();
  const profile=page.locator('#directory-profile[open]'),group=profile.locator('.record-linked-accounts');
  await group.getByText('Main & alternate accounts').waitFor();
@@ -470,6 +493,25 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await chooser.getByText('Mark as unmatched?',{exact:true}).waitFor();
  await chooser.getByRole('button',{name:'Mark unmatched',exact:true}).click();
  await panel.getByText('Marked as unmatched.',{exact:true}).waitFor();
+ data.canKick=false;
+ await panel.getByRole('button',{name:'Scan Discord'}).click();
+ await panel.getByText(/Kick Members permission/).waitFor();
+ assert(await kickButton.isDisabled());
+ data.canKick=true;data.canBan=false;
+ await panel.getByRole('button',{name:'Scan Discord'}).click();
+ await kickButton.click();
+ await chooser.locator('.fa-ban-check input').fill(linked.username);
+ await kickConfirm.click();
+ await panel.getByText('Member removed from Nova Family.',{exact:true}).waitFor();
+ assert.equal(calls.filter(c=>c.command==='kick').length,1);
+ assert(!calls.some(c=>c.command==='ban'));
+ assert.equal(await panel.locator('.fa-tabs button').filter({hasText:'Members'}).locator('.fa-count').textContent(),'2');
+ assert.equal(await panel.locator('.fa-person').filter({hasText:'@old'}).count(),0);
+ await panel.getByRole('button',{name:'Activity',exact:true}).click();
+ await panel.locator('.fa-activity').getByText('Kick from Discord',{exact:true}).waitFor();
+ await panel.locator('.fa-activity').getByText('@old',{exact:true}).waitFor();
+ await panel.locator('.fa-tabs button').filter({hasText:'Members'}).click();
+ data.canBan=true;
  await filter('Everyone');
  Object.assign(protectedUser,{alts:[],nickname_only:false,player_key:null,state:'unmatched'});
  data.passportHints=[{id:protectedUser.id,player:alt,photo,verified:true}];
@@ -493,6 +535,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.goto('https://hub.test/alliance-hub.html?adminTab=discord&discordMember=example_officer#admin');
  await results.getByText('Ocean View').waitFor();
  assert.equal(await panel.locator('[data-reviewing]').getAttribute('data-reviewing'),protectedUser.id);
+ assert.equal(await kickButton.count(),0);
  assert.equal(await panel.getByText('Protected',{exact:true}).count(),0);
  await search.press('Escape');
  await panel.getByRole('button',{name:'Link Hub player',exact:true}).click();

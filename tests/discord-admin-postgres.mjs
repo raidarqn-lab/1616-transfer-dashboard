@@ -83,6 +83,7 @@ create function realtime.send(jsonb,text,text,boolean) returns void language sql
 $$;
 `);
 await db.exec(await readFile(new URL('../supabase/migrations/20261219214254_nova_family_welcome_review.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../supabase/migrations/20261220201833_nova_family_kick_member.sql',import.meta.url),'utf8'));
 const run=async(sql,...params)=>(await db.query(sql,params)).rows[0].r;
 const hub=(staffEmail,command='read',args={},report='discord-admin')=>run('select nova_evidence_private.avr_settings($1) r',{staffEmail,operation:'avr-policy',report,command,...args});
 const popup=(who,cmd,body)=>hub(who,cmd,body,'discord-review');
@@ -750,6 +751,99 @@ await db.query('update nova_evidence_private.family_accounts set quit_game=false
 await checkBans();
 assert.equal((await getMary()).discord_avatar,memberAvatarPath(member));
 const inputBan={id,revision:(await getMary()).revision,value:{config:2,change:{id,username:'mary',confirmed:true}}};
+// Run the entire kick flow with a local Discord fixture. Keep the linked
+// primary and alt for the existing ban tests by rolling this section back.
+await db.exec('begin');
+const botRole=catalog.find(r=>r.id===app),originalPermissions=botRole.permissions;
+try{
+ const removals=[],target='/guilds/'+guild+'/members/'+id;
+ let present=true,verify=true,latest=member;
+ const kickDeps={...deps,api:async(path,method,body)=>{
+  if(method){
+   removals.push({path,method,body});
+   if(verify)present=false;
+   return;
+  }
+  if(path.includes('/members?'))return present?[member,otherPerson]:[otherPerson];
+  if(path===target)return latest;
+  return banApi(path);
+ }};
+ const kickScan=()=>cycle(kickDeps,true);
+ const kick=async()=>hub('owner','kick',{...inputBan,revision:(await getMary()).revision});
+ const takeKick=async()=>{
+  const {queued}=await kick();assert(queued);
+  const ticket=await run('select ticket r from nova_evidence_private.family_jobs where id=$1',queued);
+  const job=await service('take',{cleanup:ticket});
+  assert.equal(job.command,'kick');
+  assert.equal((await service('take',{cleanup:ticket})).ok,false);
+  return job;
+ };
+ const outcome=async job=>(await hub('owner','progress',{value:{job:job.job}})).outcome;
+ assert.equal((await hub('owner')).canKick,false);
+ assert.equal((await kick()).invalid,true); // Ban Members alone is insufficient.
+ botRole.permissions='402653186'; // Kick Members without Ban Members.
+ await kickScan();
+ const snapshot=await hub('owner');
+ assert.equal(snapshot.canKick,true);assert.equal(snapshot.canBan,false);
+ for(const who of ['second','officer'])assert.equal((await hub(who,'kick',inputBan)).allowed,false);
+ assert.equal((await popup('owner','kick',inputBan)).allowed,false);
+ for(const altered of [{username:'Mary 2'},{id:otherId},{confirmed:false},{roleId:dig},{ban:true}])
+  assert.equal((await hub('owner','kick',{...inputBan,value:{config:2,change:{...inputBan.value.change,...altered}}})).invalid,true);
+ assert.equal((await hub('owner','kick',{...inputBan,revision:0})).conflict,true);
+ await db.exec("update nova_evidence_private.family_config set last_scan=now()-interval '6 minutes'");
+ assert.equal((await kick()).invalid,true);
+ await kickScan();
+ const revoked=await takeKick();
+ botRole.permissions=originalPermissions;
+ await moderate(kickDeps,revoked,true);
+ assert.equal(await outcome(revoked),'stale');
+ botRole.permissions='402653186';await kickScan();
+ const protectedJob=await takeKick();
+ member.roles.push(ids.R4s);
+ await moderate(kickDeps,protectedJob,true);
+ assert.equal(await outcome(protectedJob),'stale');assert.equal((await kick()).conflict,true);
+ member.roles.pop();await kickScan();
+ const disabled=await takeKick();
+ await moderate(kickDeps,disabled,false);assert.equal(await outcome(disabled),'stale');
+ // A departure/rejoin, changed roles or username between the scan and
+ // individual member read invalidates the original confirmation.
+ for(const changed of [{joined_at:'2027-01-01T00:00:00Z'},{roles:[]},{user:{id,username:'changed'}},{user:{...member.user,bot:true}}]){
+  const job=await takeKick();latest={...member,...changed};
+  await moderate(kickDeps,job,true);assert.equal(await outcome(job),'stale');
+ }
+ latest=member;
+ const lostAccess=await takeKick();
+ await db.exec("update nova_evidence_private.hub_staff set accounts_manage=false where email='owner'");
+ await moderate(kickDeps,lostAccess,true);
+ await db.exec("update nova_evidence_private.hub_staff set accounts_manage=true where email='owner'");
+ assert.equal(await outcome(lostAccess),'stale');assert.deepEqual(removals,[]);
+ verify=false;
+ const uncertain=await takeKick();
+ await moderate(kickDeps,uncertain,true);
+ assert.equal(await outcome(uncertain),'unconfirmed');assert.equal(removals.length,1);
+ assert.equal((await getMary()).player_key,'l');
+ verify=true;
+ const confirmed=await takeKick(),profileLinks=await links();
+ await moderate(kickDeps,confirmed,true);
+ assert.equal(await outcome(confirmed),'done');
+ assert.deepEqual(removals,Array(2).fill({path:target,method:'DELETE',body:undefined}));
+ assert.equal(await getMary(),undefined);
+ const removed=await hub('owner');
+ assert(removed.accounts.some(a=>a.id===otherId));
+ assert(!removed.bans.some(b=>b.id===id));
+ assert(removed.events.some(e=>e.subject===id&&e.event==='kick'&&e.actor==='owner'));
+ assert.equal(await run('select count(*)::int r from nova_evidence_private.family_alts where discord_id=$1',id),0);
+ assert.deepEqual(await links(),profileLinks);
+ assert.equal((await service('authorize',{job:confirmed.job})).ok,false);
+ const rejoined={...member,joined_at:new Date(Date.parse(member.joined_at)+60000).toISOString()};
+ await cycle({...kickDeps,api:(path,...rest)=>path.includes('/members?')?[rejoined,otherPerson]:kickDeps.api(path,...rest)},true);
+ const back=await getMary();
+ assert.equal(back.state,'unmatched');assert.equal(back.player_key,null);
+ assert.equal(removals.length,2);
+ console.log('Discord kicks passed including permission changes, single-use authorization, verification and rejoining');
+}finally{
+ botRole.permissions=originalPermissions;await db.exec('rollback');
+}
 for(const who of ['second','officer'])assert.equal((await hub(who,'ban',inputBan)).allowed,false);
 assert.equal((await popup('owner','ban',inputBan)).allowed,false);
 for(const altered of [{id:otherId},{username:'wrong'},{confirmed:false},{delete_message_seconds:100}])
