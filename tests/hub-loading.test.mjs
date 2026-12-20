@@ -123,9 +123,11 @@ test('the initial document includes each canonical destination once, grouped und
  const menus=id=>[...group(id).matchAll(/<summary aria-label="([^"]+)"/g)].map(m=>m[1]);
  for(const id of ['pvp-events','pve-events'])assert.doesNotMatch(group(id),/donations|Personal VS|data-hub-view="vs"/);
  assert.deepEqual(menus('pvp-events'),['Canyon/Desert Storm','Meteorite']);
- assert.deepEqual(menus('pve-events'),["Marshall's Guard (MG)",'Zombie Siege','Street Rush','Code Boss']);
+ assert.deepEqual(menus('pve-events'),["Marshall's Guard (MG)",'Zombie Siege','Street Rush','Rampage Bosses','Code Boss']);
  for(const tab of ['board','members','stats','desert','canyon','desert-roster','alliance','player','meteorite'])assert.ok(group('pvp-events').includes('data-hub-tab="'+tab+'"'),tab);
- for(const tab of ['mg','mg-all','siege','siege-all','street','street-server','boss','boss-39','boss-64','boss-87'])assert.ok(group('pve-events').includes('data-hub-tab="'+tab+'"'),tab);
+ assert.match(group('pve-events'),/id="hub-rampage-menu" hidden.*?data-hub-view="rampage".*?Hit reminders/s);
+ assert.deepEqual(destinations('pve-events').slice(-8),['player','reminders','alliance','rewards','boss','boss-39','boss-64','boss-87']);
+ for(const tab of ['mg','mg-all','siege','siege-all','street','street-server'])assert.ok(group('pve-events').includes('data-hub-tab="'+tab+'"'),tab);
  assert.match(group('planning'),/data-hub-view="hive".*?data-hub-view="shop".*?data-hub-view="events" data-hub-tab="schedule"[^>]*aria-label="Event schedule"/s);
  assert.deepEqual(seasonViews,['season','contributions','review']);
  const season=rail.split('id="hub-season-nav"')[1].split('</div>')[0];
@@ -184,6 +186,8 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  sidebar.select('events');assert.deepEqual(current(),['schedule']);
  sidebar.select('events','siege');assert.deepEqual(expanded(),['pve-events']);assert.deepEqual(current(),['siege']);
  sidebar.select('events','canyon');assert.deepEqual(expanded(),['pvp-events']);assert.deepEqual(current(),['canyon']);
+ sidebar.select('rampage','reminders');assert.deepEqual(expanded(),['pve-events']);assert.deepEqual(current(),['reminders']);
+ sidebar.select('events','boss-64');assert.deepEqual(expanded(),['pve-events']);assert.deepEqual(current(),['boss-64']);
  sidebar.select('events','schedule');assert.deepEqual(expanded(),['planning']);assert.deepEqual(current(),['schedule']);
 });
 
