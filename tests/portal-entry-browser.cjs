@@ -11,6 +11,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    page.on('pageerror',e=>errors.push(e.message));
    const scripts=Promise.withResolvers(),access=Promise.withResolvers(),content=Promise.withResolvers();
    const requested=Promise.withResolvers(),loading=Promise.withResolvers();
+   const profileBundle=Promise.withResolvers(),profileRead=Promise.withResolvers();
+   let fullReads=0;
    await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1', JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
    const root=path.resolve('.');
    await page.route('**/*',async route=>{
@@ -23,16 +25,21 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      const file=path.resolve(root,'.'+url.pathname);
      if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
      if(url.pathname==='/alliance-hub.js')await scripts.promise;
+     if(scenario==='desktop'&&url.pathname==='/nova-bounty-review.js')await profileBundle.promise;
      return route.fulfill({path:file});
     }
     if(req.method()!=='POST')return route.abort();
     const {action,kind}=req.postDataJSON();
     calls.push(action);kinds.push(kind);
+    if(action==='profile'&&req.postDataJSON().includeActivity){
+     fullReads++;profileRead.resolve();
+     return route.fulfill({json:{details:{key:'sample',name:'Test Player'},hr:[],activity:[],badges:[]}});
+    }
     if(action==='hub-access'){
      requested.resolve();
      await access.promise;
      if(scenario==='error')return route.fulfill({status:403,json:{error:'Access denied'}});
-     return route.fulfill({json:{displayName:'Fixture',role:'r4',alliances:['NvSP'],accountsManage:scenario==='desktop'}});
+     return route.fulfill({json:{displayName:'Fixture',role:scenario==='desktop'?'master':'r4',alliances:['NvSP'],accountsManage:scenario==='desktop'}});
     }
     if(action==='player-search'&&req.postDataJSON().directoryView){
      return route.fulfill({json:{players:[{key:'sample',name:'Test Player',server:'1616'}],totalCount:1}});
@@ -152,7 +159,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await page.locator('#directory-search button.primary').click();
     await page.locator('#directory-results:not([aria-busy]) .all-players-grid').waitFor();
     await page.locator('.all-players-grid .roster-identity').click();
-    await page.locator('#directory-profile[open]').waitFor();
+    await Promise.race([profileRead.promise,page.waitForTimeout(3000).then(()=>{throw Error('Player read waited for the records module');})]);
+    assert.equal(await page.locator('#directory-profile[open]').count(),0);
+    profileBundle.resolve();
+    await page.locator('#directory-profile[open] #record-tab-all').waitFor();
+    assert.equal(fullReads,1);
     await page.keyboard.press('Escape');
     await select('roster');
     await page.waitForFunction(()=>!document.querySelector('[data-section="records"]').hasAttribute('aria-busy'));

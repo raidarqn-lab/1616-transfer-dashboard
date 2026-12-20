@@ -4,6 +4,7 @@ import {createReadCache} from './hub-read-cache.mjs?v=1';
 const directoryCache=createReadCache();
 export function clearDirectoryCache(){
  directoryCache.clear();
+ if(typeof window!=='undefined')window.dispatchEvent(new Event('nova-scores-changed'));
  discardDuelHeader();
 }
 export function readDirectory(call,request,force=false){

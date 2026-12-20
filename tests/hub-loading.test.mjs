@@ -688,3 +688,11 @@ test('VS move confirmation updates the home roster and a corrected date restores
  assert.deepEqual(rows,[[player],[],[player]]);
  assert.deepEqual(requests.map(r=>[r.operation,r.week,r.alliance]),[['confirm',week,'NvSP'],['confirm',week,'NvSP']]);
 });
+test('Hub excludes remote game images, proxies and external roster snapshot reads',async()=>{
+ const read=name=>fs.readFile(new URL('../'+name,import.meta.url),'utf8');
+ const policy=(await read('alliance-hub.html')).match(/Content-Security-Policy" content="([^"]+)"/)[1];
+ assert.doesNotMatch(policy,/lastwar|lwservers|wsrv\.nl/i);
+ assert.match(policy,/img-src 'self' data: blob: https:\/\/[^ ]+\.supabase\.co/);
+ assert.doesNotMatch(await read('nvsp-roster-refresh.mjs'),/fetch\(SNAPSHOT_URL/);
+ assert.doesNotMatch(await read('vs-opponents.mjs'),/await refreshOpponentPhotos\(prepared\)/);
+});

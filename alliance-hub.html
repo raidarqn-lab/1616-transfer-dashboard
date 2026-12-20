@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- Hub data comes from the portal and published snapshots. Never contact game services. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com/firebasejs/ https://apis.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://join1616.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' blob: https://transfer-portal-53aa4.firebaseapp.com https://accounts.google.com; connect-src 'self' data: blob: https://dycbjythqwumyzseskfh.supabase.co wss://dycbjythqwumyzseskfh.supabase.co/realtime/v1/websocket https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://www.googleapis.com https://www.gstatic.com https://api.github.com https://lwservers.com/data/snapshots/ https://cdn.jsdelivr.net https://join1616.com https://nova.join1616.com https://raidarqn-lab.github.io https://cdn.discordapp.com; img-src 'self' data: blob: https://dycbjythqwumyzseskfh.supabase.co https://join1616.com https://nova.join1616.com https://raidarqn-lab.github.io https://cdn.discordapp.com https://lh3.googleusercontent.com https://lastwar-cdn.akamaized.net https://wsrv.nl">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com/firebasejs/ https://apis.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://join1616.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' blob: https://transfer-portal-53aa4.firebaseapp.com https://accounts.google.com; connect-src 'self' data: blob: https://dycbjythqwumyzseskfh.supabase.co wss://dycbjythqwumyzseskfh.supabase.co/realtime/v1/websocket https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://www.googleapis.com https://www.gstatic.com https://api.github.com https://cdn.jsdelivr.net https://join1616.com https://nova.join1616.com https://raidarqn-lab.github.io https://cdn.discordapp.com; img-src 'self' data: blob: https://dycbjythqwumyzseskfh.supabase.co https://join1616.com https://nova.join1616.com https://raidarqn-lab.github.io https://cdn.discordapp.com https://lh3.googleusercontent.com">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="preload" as="image" href="./vendor/nvsp/nova-blue.png" fetchpriority="high">
   <style>
@@ -97,7 +97,7 @@
     "./account-ownership.mjs?v=1": "./account-ownership.mjs?v=linked-owner-1",
     "./report-events.mjs?v=1": "./report-events.mjs?v=ceremony-2",
     "./alliance-stars.mjs?v=1": "./alliance-stars.mjs?v=archive-1",
-    "./hub-overview.mjs?v=1": "./hub-overview.mjs?v=shield-groups-1",
+    "./hub-overview.mjs?v=1": "./hub-overview.mjs?v=loading-1",
     "./hub-shields.mjs?v=1": "./hub-shields.mjs?v=groups-1",
     "./scout-profile.mjs?v=1.0.0": "./scout-profile.mjs?v=shields-1",
     "./rampage-model.mjs?v=1": "./rampage-model.mjs?v=rank-labels-1",
@@ -111,12 +111,12 @@
     "./vs-score-editor.mjs?v=donations-daily-1": "./vs-score-editor.mjs?v=donation-35",
     "./donations-performance.mjs?v=1": "./donations-performance.mjs?v=averages-1",
     "./player-record-ui.mjs?v=1": "./player-record-ui.mjs?v=scout-rank-1",
-    "./hub-search.mjs?v=directory-2": "./hub-search.mjs?v=linked-owner-1",
+    "./hub-search.mjs?v=directory-2": "./hub-search.mjs?v=loading-1",
     "./discord-admin.mjs?v=game-info-1": "./discord-admin.mjs?v=discord-kick-1",
     "./all-players.mjs?v=speed-1": "./all-players.mjs?v=linked-owner-1",
-    "./nvsp-roster-refresh.mjs?v=snapshot-4": "./nvsp-roster-refresh.mjs?v=notes-ddeeb8b",
+    "./nvsp-roster-refresh.mjs?v=snapshot-4": "./nvsp-roster-refresh.mjs?v=loading-1",
     "./player-notes.mjs?v=1": "./player-notes.mjs?v=tags-1",
-    "./nova-bounty-review.js?v=zh-1": "./nova-bounty-review.js?v=scout-rank-1",
+    "./nova-bounty-review.js?v=zh-1": "./nova-bounty-review.js?v=loading-1",
     "./hub-roster-data.mjs?v=batch-1": "./hub-roster-data.mjs?v=roster-loads-1",
     "./website-profile.js?v=leader-avatar-1": "./website-profile.js?v=roster-loads-1",
     "./roster-avr.mjs?v=loyalty-1": "./roster-avr.mjs?v=policy-1",
@@ -128,8 +128,9 @@
     "./vs-membership.mjs?v=3": "./vs-membership.mjs?v=duel-compact-1",
     "./vs-membership.mjs?v=week-start-1": "./vs-membership.mjs?v=duel-compact-1",
     "./vs-week-roster.mjs?v=1": "./vs-week-roster.mjs?v=notes-ddeeb8b",
-    "./hub-directory-data.mjs?v=1": "./hub-directory-data.mjs?v=tag-library-1",
-    "./vs-opponents.mjs?v=roster-photos-2": "./vs-opponents.mjs?v=scout-week-1",
+    "./hub-directory-data.mjs?v=1": "./hub-directory-data.mjs?v=loading-1",
+    "./hub-directory-data.mjs?v=tag-library-1": "./hub-directory-data.mjs?v=loading-1",
+    "./vs-opponents.mjs?v=roster-photos-2": "./vs-opponents.mjs?v=loading-1",
     "./vs-thunderstrike.mjs?v=1": "./vs-thunderstrike.mjs?v=duel-compact-1",
     "./member-absence-flags.mjs?v=server-utc2-1": "./member-absence-flags.mjs?v=visible-1",
     "./member-absence-flags.mjs?v=20261206": "./member-absence-flags.mjs?v=visible-1",
@@ -178,7 +179,7 @@
   <link rel="stylesheet" data-hub-style="feedback developer-access" data-href="./development-desk.css?v=desk-help-1">
   <script src="./hub-theme.js?v=admin-8e350b7"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=admin-8e350b7">
-  <link rel="modulepreload" href="./alliance-hub.js?v=leadership-legend-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=loading-1">
   <link rel="stylesheet" data-hub-style="records" data-href="./vs-sync.css?v=2">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=flag-tools-1">
@@ -631,7 +632,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=leadership-legend-1"></script>
+  <script type="module" src="./alliance-hub.js?v=loading-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

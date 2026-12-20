@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {sampleAccess,sampleRead,sampleNow} from './fixtures/hub-overview.mjs';
-import {catalogue,starterLayout,layoutFor,overviewReader,serverInstant,trainWeek,discordQueue,stormSchedule,nextStorm,bansFor} from '../hub-overview-data.mjs';
+import {catalogue,starterLayout,layoutFor,overviewReader,recentScores,serverInstant,trainWeek,discordQueue,stormSchedule,nextStorm,bansFor} from '../hub-overview-data.mjs';
 import {vsRows} from '../hub-overview-scores.mjs';
 import {newBattle} from '../battle-core.mjs';
 const week='2026-12-14',today='2026-12-17',now=Date.parse(sampleNow);
@@ -137,8 +137,32 @@ test('Hub and embedded planner never allow direct game service requests',()=>{
    const realtime='wss://dycbjythqwumyzseskfh.supabase.co/realtime/v1/websocket';
    assert.deepEqual(origins.filter(v=>v.startsWith('wss:')),page==='alliance-hub.html'&&type==='connect-src'?[realtime]:[]);
    assert.ok(origins.every(v=>v===realtime||["'self'",'data:','blob:'].includes(v)||/^https:\/\/[^*]+/.test(v)));
-   if(type==='connect-src')assert.doesNotMatch(rule,/lastwar|akamaized|wsrv\.nl/i);
-   else assert.deepEqual(origins.filter(v=>/lastwar|akamaized/i.test(v)),['https://lastwar-cdn.akamaized.net']);
+   assert.doesNotMatch(rule,/lastwar|akamaized|lwservers|wsrv\.nl/i);
   }
  }
+});
+
+test('quick returns reuse validated scores and recheck private reports, force and edits invalidate',async()=>{
+ let time=0;
+ const recent=recentScores(()=>time),calls=[];
+ const open=force=>reader({recent,force,call:body=>{calls.push(body);return sampleRead(body);}});
+ async function visit(force=false){
+  const session=open(force);
+  await Promise.all(['vs','meteorite','absences'].map(id=>session.get(id)));
+  session.close();
+ }
+ await visit();await visit();
+ const count=()=>calls.filter(b=>b.operation==='meteorite').length;
+ assert.equal(count(),1);
+ assert.equal(calls.filter(b=>b.kind==='vs-opponents').length,1);
+ assert.equal(calls.filter(b=>b.profileOperation==='overview-absences').length,2);
+ await visit(true);assert.equal(count(),2);
+ time=20000;await visit();assert.equal(count(),3);
+ recent.clear();await visit();assert.equal(count(),4);
+ const job=Promise.withResolvers();
+ const old=recent.read('vs',week,today,()=>job.promise);
+ recent.clear();job.resolve('stale');await old;
+ assert.equal(await recent.read('vs',week,today,()=>1),1);
+ await assert.rejects(recent.read('targets',week,today,async()=>{throw Error('offline');}));
+ assert.equal(await recent.read('targets',week,today,()=>2),2);
 });

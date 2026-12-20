@@ -30,6 +30,7 @@ function press(group,key,value){
 export function setupServerStandings({view,root,call,openPlayer,openRoster,returnToBoard}){
  const members=view==='alliance-members';
  let board=members?'members':'kills',server=1616,team='',data=null,request=0,busy=false,timer;
+ let loadedAt=0;
  let mode=readMode(view),direction=1;
  const shell=node('div',null,'sr-shell'+(members?' sr-members':' sr-rankings'));
  const hero=node('div',null,'sr-heading'),picker=node('div',null,'sr-picker');
@@ -216,10 +217,10 @@ export function setupServerStandings({view,root,call,openPlayer,openRoster,retur
       (members&&team&&next.allianceId!==team))throw Error();
    setOptions(dates,[['','Latest'],...next.captures.map(t=>[t,stamp(t),true])],at);
    dates.disabled=!next.captures.length;picker.hidden=false;
-   present(next,auto);
+   present(next,auto);loadedAt=Date.now();
   }catch{
    if(ticket===request){
-    picker.hidden=false;
+    loadedAt=0;picker.hidden=false;
     message.replaceChildren(node('span','Could not load standings.'),button('Try again',()=>load(at)));
    }
   }finally{
@@ -238,6 +239,16 @@ export function setupServerStandings({view,root,call,openPlayer,openRoster,retur
   if(!back.hidden){
    server=event.detail.server;team=event.detail.allianceId;reset();
   }
-  load(!members&&event.detail?.resume?dates.value:'');
+  const at=!members&&event.detail?.resume?dates.value:'';
+  if(!event.detail?.allianceId&&dates.value===at){
+   if(busy)return;
+   const age=Date.now()-loadedAt;
+   if(data&&age>=0&&age<30000){
+    clearTimeout(timer);
+    if(!at)timer=setTimeout(check,30000-age);
+    return;
+   }
+  }
+  load(at);
  });
 }
