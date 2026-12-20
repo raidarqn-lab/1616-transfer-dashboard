@@ -39,9 +39,12 @@ function ceremony(event=32){
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
   for(const width of [1440,390,320,990]){
-   const page=await browser.newPage({viewport:{width,height:width<600?844:960},reducedMotion:'reduce',serviceWorkers:'block'});
+   const page=await browser.newPage({viewport:{width,height:width<600?844:960},hasTouch:width===390,reducedMotion:'reduce',serviceWorkers:'block'});
    const errors=[],requests=[];
-   let bucket='pending';
+   let records=[{name:'Alder',source:'merge',observed:'2026-10-01T04:00:00Z',also:[{source:'Hub',observed:'2026-09-01T04:00:00Z'}]},
+    {name:'Birch',source:'lwservers-roster'},{name:'Alder',source:'scout-map',observed:'2026-11-01T06:00:00Z'},
+    {name:'Cedar',source:'scout-profile',observed:'2026-12-01T04:00:00Z'}];
+   let bucket='pending',ordered=['Alder','Birch','Alder','Cedar'],orderVersion=1;
    let ownership={editable:true,name:'Alder',status:'current',version:'x',history:[],server:'1616',
     change:{before:'Alder',after:'Aspen',origin:'scout'}};
    page.on('pageerror',e=>errors.push(e.message));
@@ -79,13 +82,33 @@ function ceremony(event=32){
     if(body.action==='profile')return json({details:people[1],activity:[],hr:[],bounties:[]});
     if(body.kind==='account-ownership'&&body.operation==='reconcile'){
      const summary={id:'name-1',key:'p1',uid:'8123456789',shared:true,previous:'Alder',following:'Aspen',latest:'Aspen',server:'1616',alliance:'SOL',seen:'2026-11-01T04:00:00Z'};
+     if(body.caseId==='name-order'||body.scope==='changed'){
+      const before=ordered[0],after=ordered[1],latest=ordered.at(-1);
+      const item={...summary,id:'name-order',names:ordered,previous:before,following:after,latest,step:1,remaining:ordered.length-1};
+      if(!body.caseId){
+       const paged=orderVersion>1;
+       return json({pending:paged?21:1,later:0,reviewed:0,focusPage:paged&&body.focusCase===item.id?1:null,
+        items:[paged&&body.page===0?summary:item]});
+      }
+      if(body.action==='hub-content-save'){
+       assert.equal(body.version,'order-'+orderVersion);assert.equal(body.decision,'reorder');
+       assert.deepEqual(body.nameOrder,[1,4,2,3]);
+       records=body.nameOrder.map(i=>records[i-1]);ordered=body.nameOrder.map(i=>ordered[i-1]);orderVersion++;
+       return json({saved:true,decision:'reorder'});
+      }
+      return json({...item,version:'order-'+orderVersion,bucket:'pending',canReorder:true,recordings:records,orderedAt:orderVersion>1?'2026-12-02T00:00:00Z':null,
+       origin:orderVersion===1?'history':'manual-order',steps:ordered.slice(1).map((name,i)=>({
+        before:ordered[i],after:name,current:i===0,origin:orderVersion===1?'history':'manual-order',
+        capture:orderVersion>1&&!i?{before:'Alder',after:'Birch',origin:'history'}:null
+       }))});
+     }
      if(body.action==='hub-content-save'){
       assert.equal(body.version,'revision-'+bucket);
       bucket=body.decision==='later'?'later':'reviewed';
       return json({saved:true,decision:body.decision});
      }
-     const sparse={...summary,id:'name-2',previous:'VeryLongEarlierPlayerHandleForTesting',following:'Linden',latest:'Linden',seen:null};
-     if(body.caseId===sparse.id)return json({...sparse,version:'sparse-only',bucket,origin:'history',archive:[],steps:[]});
+     const sparse={...summary,id:'name-2',previous:'VeryLongEarlierPlayerHandleForTesting',following:'Linden',latest:'Linden',seen:null,names:['VeryLongEarlierPlayerHandleForTesting','Linden','Cedar','Linden'],step:1};
+     if(body.caseId===sparse.id)return json({...sparse,version:'sparse-only',bucket,origin:'history',archive:[],canReorder:true,steps:sparse.names.slice(1).map((after,i)=>({before:sparse.names[i],after,current:!i}))});
      if(body.caseId)return json({...summary,origin:'history',version:'revision-'+bucket,bucket,decision:bucket==='reviewed'?'passed':null,
       previousFacts:{server:'1611',alliance:'ARC',hq:30,power:102430110,kills:1227227,source:'archive',observed:'2026-08-02T02:00:00Z'},
       nextFacts:{server:'1616',alliance:'SOL',hq:31,power:140520052,kills:1710223,source:'Scout',observed:'2026-12-03T02:00:00Z'},
@@ -293,7 +316,88 @@ function ceremony(event=32){
    await recon.locator('.rc-warning').first().waitFor();
    assert.equal(await recon.locator('.rc-absent').count(),2);
    assert(await recon.locator('[data-mode="chart"]').isDisabled());
-   if(await recon.locator('.rc-back').isVisible())await recon.locator('.rc-back').click();
+   assert.deepEqual(await recon.locator('.rc-stage').allTextContents(),['Earlier','Next']);
+   const returnToList=async()=>{if(await recon.locator('.rc-back').isVisible())await recon.locator('.rc-back').click();};
+   const reorder=recon.getByRole('button',{name:'Reorder',exact:true});
+   const editor=recon.locator('.rc-editor'),saveOrder=editor.getByRole('button',{name:'Save order'});
+   await reorder.click();
+   assert(await saveOrder.isDisabled());
+   assert(await editor.evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+   await page.keyboard.press('Escape');
+   await returnToList();
+   await scope.selectOption('changed');
+   const orderCase=recon.locator('[data-id="name-order"]');
+   await orderCase.waitFor();
+   assert.deepEqual(await orderCase.locator('.rc-trail bdi').allTextContents(),ordered);
+   await orderCase.click();
+   await reorder.waitFor();
+   const chain=recon.locator('.rc-chain');
+   assert.deepEqual(await chain.locator('bdi').allTextContents(),ordered);
+   assert.equal(await chain.locator('.rc-occurrence:last-child small').textContent(),'Latest');
+   assert(await chain.locator('.rc-latest').evaluate(b=>b.offsetHeight<26));
+   assert.equal(await recon.locator('.rc-order-title bdi').textContent(),'1 / 3');
+   if(process.env.STATUS_PREVIEW)await recon.screenshot({path:path.join(process.env.STATUS_PREVIEW,'sequence-'+width+'.png')});
+   const historyButton=recon.getByRole('button',{name:'Review History',exact:true});
+   await historyButton.click();
+   assert.equal(await recon.locator('.rc-actions, .rc-reorder, .rc-sort-row').count(),0);
+   assert.deepEqual(await recon.locator('.rc-record-entry .rc-source').allTextContents(),
+     ['Duplicate merge','Alliance Hub','LWServers roster import','Nova Scout map','Nova Scout profile']);
+   assert.equal(await recon.locator('.rc-record-entry').count(),4);
+   assert.equal(await recon.locator('.rc-record-entry time').count(),4);
+   assert.equal(await recon.locator('.rc-record-entry').nth(1).locator('small').textContent(),'Date not recorded');
+   if(process.env.STATUS_PREVIEW)await recon.screenshot({path:path.join(process.env.STATUS_PREVIEW,'review-'+width+'.png')});
+   await recon.locator('.rc-history .rc-review').click();
+   await reorder.click();
+   assert.equal(await recon.locator('.rc-actions').count(),0);
+   const handles=editor.locator('.rc-handle');
+   await editor.locator('.rc-up').nth(2).click();
+   assert(await saveOrder.isDisabled());
+   await editor.locator('.rc-error').waitFor();
+   await editor.getByRole('button',{name:'Cancel'}).click();
+   assert.deepEqual(await chain.locator('bdi').allTextContents(),ordered);
+   assert.equal(requests.filter(r=>r.decision==='reorder').length,0);
+   await reorder.click();
+   if(width===1440||width===990){
+    await handles.nth(3).dragTo(handles.nth(1));
+   }else if(width===390){
+    await editor.scrollIntoViewIfNeeded();
+    const client=await page.context().newCDPSession(page);
+    const source=await handles.nth(3).boundingBox(),target=await handles.nth(1).boundingBox();
+    const touch=(type,y)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:source.x+8,y}]:[]});
+    await touch('touchStart',source.y+15);
+    await touch('touchMove',source.y-18);
+    await touch('touchMove',target.y+15);
+    await touch('touchEnd');await client.detach();
+   }else{
+    await editor.locator('.rc-up').nth(3).focus();
+    await page.keyboard.press('Enter');await page.keyboard.press('Space');
+   }
+   assert.deepEqual(await editor.locator('.rc-trail bdi').allTextContents(),['Alder','Cedar','Birch','Alder']);
+   assert.deepEqual(await editor.locator('.rc-handle .rc-source').allTextContents(),
+     ['Duplicate merge','Alliance Hub','Nova Scout profile','LWServers roster import','Nova Scout map']);
+   assert(await editor.evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+   if(process.env.STATUS_PREVIEW)await recon.screenshot({path:path.join(process.env.STATUS_PREVIEW,'editor-'+width+'.png')});
+   if(width===390||width===1440){
+    for(const lang of ['de','ar','en']){
+     await at('#hub-language').selectOption(lang);
+     await at('html[lang="'+lang+'"]').waitFor({state:'attached'});
+     assert(await editor.evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+     assert.deepEqual(await editor.locator('.rc-trail bdi').allTextContents(),['Alder','Cedar','Birch','Alder']);
+    }
+   }
+   await saveOrder.click();
+   await recon.locator('.rc-observation').filter({hasText:'Manual order'}).waitFor();
+   assert.equal(requests.filter(r=>r.focusCase==='name-order').at(-1).page,1);
+   assert.deepEqual(await chain.locator('bdi').allTextContents(),['Alder','Cedar','Birch','Alder']);
+   assert.deepEqual(await recon.locator('.rc-player').allTextContents(),['Alder','Cedar']);
+   assert.deepEqual(await chain.locator('.rc-source').allTextContents(),['Duplicate merge','Nova Scout profile','LWServers roster import','Nova Scout map']);
+   await historyButton.click();
+   assert.equal(await recon.locator('.rc-history>.rc-stamp .rc-source').textContent(),'Manual order');
+   await page.keyboard.press('Escape');
+   assert.equal(await recon.locator('.rc-warning').count(),0);
+   await recon.locator('summary').click();
+   await recon.getByText('Original evidence',{exact:true}).waitFor();
+   await returnToList();
    await recon.locator('.rc-clear').click();
    await recon.locator('[data-id="name-1"]').waitFor();
    assert.equal(await sort.inputValue(),'priority');assert.equal(await scope.inputValue(),'all');
@@ -340,7 +444,7 @@ function ceremony(event=32){
    await recon.locator('summary').click();
    const hit=word=>recon.locator('.rc-actions').getByRole('button',{name:word,exact:true}).click();
    await hit('Same user with new name');await hit('Cancel');
-   assert.equal(requests.filter(r=>r.action==='hub-content-save'&&r.operation==='reconcile').length,0);
+   assert.deepEqual(requests.filter(r=>r.action==='hub-content-save'&&r.operation==='reconcile').map(r=>r.decision),['reorder']);
    await hit('Review later');await hit('Confirm');
    await recon.locator('.rc-notice').filter({hasText:'Saved'}).waitFor();
    await recon.locator('.rc-tabs button').nth(1).click();
@@ -350,7 +454,7 @@ function ceremony(event=32){
    await recon.locator('.rc-tabs button').nth(2).click();
    await recon.locator('.rc-row').first().click();
    await recon.locator('.rc-saved').waitFor();
-   assert.equal(await recon.locator('.rc-actions button').count(),0);
+   assert.equal(await recon.locator('.rc-actions button').count(),0);assert.equal(await reorder.count(),0);
    if(width===390||width===1440){
     for(const lang of ['de','ar','en']){
      await at('#hub-language').selectOption(lang);
@@ -358,7 +462,7 @@ function ceremony(event=32){
      await checkWidth('reconciliation '+lang);
     }
    }
-   assert.deepEqual(requests.filter(r=>r.action==='hub-content-save'&&r.operation==='reconcile').map(r=>r.decision),['later','passed']);
+   assert.deepEqual(requests.filter(r=>r.action==='hub-content-save'&&r.operation==='reconcile').map(r=>r.decision),['reorder','later','passed']);
    await go('records');
    await at('.all-players-grid tbody tr').first().waitFor();
    if(width===390||width===1440){
