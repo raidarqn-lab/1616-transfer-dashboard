@@ -1,3 +1,4 @@
+import {paintStatus,syncStatus,statusLabel} from './player-status.mjs?v=1';
 import {matchingCopy,displayCopy} from './player-photos.mjs?v=1';
 // An account can span several people. The server issues a separate profile ID
 // for every confirmed handoff and returns only non-sensitive profile facts.
@@ -17,10 +18,10 @@ function button(label,fn){
 const labels={
  same:'Same user with new name',passed:'RETIRED FROM GAME & PASSED ACCOUNT',
  stale:'RETIRED FROM GAME (ACCOUNT STALE)',deleted:'RETIRED FROM GAME & DELETED',
- quit:'RETIRED FROM GAME',returned:'Returned to game'
+ sold:'Retired – Sold account',sold_passed:'Retired – Sold account',quit:'RETIRED FROM GAME',returned:'Returned to game'
 };
-const choice=k=>k==='passed'?'New user with different name':labels[k];
-const stamp=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleDateString(document.documentElement.lang||'en',{dateStyle:'medium'}):'';
+const choice=k=>k==='passed'?'New user with different name':k==='sold_passed'?'Sold to a new owner':k==='same'?labels.same:statusLabel(k);
+const stamp=v=>v&&Number.isFinite(Date.parse(v))?new Date(Date.parse(v)-(v.length>10?7200000:0)).toLocaleDateString(document.documentElement.lang||'en',{dateStyle:'medium',timeZone:'UTC'}):'';
 const read=(call,args)=>call({action:'hub-content-list',kind:'account-ownership',...args});
 function byline(a,b){
  const n=el('div',null,'owner-names');n.append(literal(a,'strong'));
@@ -46,44 +47,120 @@ function ownerPicture(line,photos,name,until){
 function formerProfile(row,history,photos){
  const details=el('details',null,'owner-profile'),title=el('summary','Former owner profile');
  details.id='former-'+row.owner;
- ownerPicture(title,photos,row.name,row.seen||row.recorded);title.append(' · ',literal(row.name));details.append(title,el('strong',labels.passed));
+ ownerPicture(title,photos,row.name,row.seen||row.recorded);title.append(' · ',literal(row.name));const mark=el('strong',labels[row.decision],'former-stamp');details.append(title,mark);
  const s=row.snapshot||{},names=[...new Set(history.filter(x=>x.owner===row.owner).map(x=>x.name))];
  facts(details,[['Previous in-game names',names.join(' · ')],['Server',s.server],['Alliance',s.alliance],
   ['HQ',s.hq],['Power',s.power],['Kills',s.kills],['Profession',s.profession],
   ['Last updated',stamp(s.asOf)],['Name change',stamp(row.seen)],['Recorded',stamp(row.recorded)]]);
  return details;
 }
-export function attachOwnership({call,key,badges,photos,open}){
+const handoff=k=>k==='passed'||k==='sold_passed';
+function timeline(box,d,photos){
+ const events=[],unknown=[];
+ for(const row of d.moves||[]){
+  if(!row.observed){unknown.push(row);continue;}
+  const node=el('li',null,'player-event');
+  node.dataset.kind='alliance';
+  const from=row.source==='Scout'?'Nova Scout':row.source;
+  const meta=el('div',null,'event-meta');
+  meta.append(el('span',row.before?'Move first observed':'Alliance first observed'),literal(stamp(row.observed),'time'));
+  const detail=el('div',null,'event-source');
+  detail.append(el('span',from));if(row.server)detail.append(literal('#'+row.server));
+  node.append(meta,byline(row.before||row.after,row.before?row.after:null),detail);
+  events.push({at:row.observed,node});
+ }
+ for(const row of d.history||[]){
+  const node=el('li',null,'player-event'),meta=el('div',null,'event-meta');
+  node.dataset.kind='ownership';
+  meta.append(el('span','Recorded'),literal(stamp(row.recorded),'time'));
+  node.append(meta,byline(row.name,row.next),el('strong',handoff(row.decision)?'Account transferred':labels[row.decision]));
+  if(handoff(row.decision))node.append(formerProfile(row,d.history,photos));
+  else if(row.seen)facts(node,[['Name change',stamp(row.seen)]]);
+  events.push({at:row.recorded,node});
+ }
+ const track=el('section',null,'owner-card history-track');
+ track.append(el('h3','Timeline'));
+ if(events.length){
+  const list=el('ol',null,'player-events');
+  for(const e of events.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)))list.append(e.node);
+  if(events.some(e=>e.node.dataset.kind==='alliance'))track.append(el('p','Move dates show when a change was first observed in server time.'));
+  if(events.length>5&&d.moves?.length&&d.history?.length){
+   const tools=el('div',null,'owner-actions');
+   const filters=[['','All'],['alliance','Alliance history'],['ownership','Account Ownership']];
+   for(const [kind,label] of filters){
+    const target=button(label,()=>{
+     for(const b of tools.children)b.setAttribute('aria-pressed',String(b===target));
+     for(const e of events)e.node.hidden=!!kind&&e.node.dataset.kind!==kind;
+     const earlier=track.querySelector('.history-earlier');
+     if(earlier)earlier.hidden=kind==='ownership';
+    });
+    target.setAttribute('aria-pressed',String(!kind));tools.append(target);
+   }
+   track.append(tools);
+  }
+  track.append(list);
+ }
+ if(unknown.length){
+  const earlier=el('div',null,'history-earlier'),chain=el('div',null,'owner-names');
+  earlier.append(el('h4','Alliance history'),el('p','Move dates unknown'));
+  let last;
+  for(const row of unknown.reverse()){
+   if(row.before&&last!==row.before)chain.append(literal(row.before,'strong'));
+   if(chain.childElementCount)chain.append(' → ');
+   const tag=literal(row.after,'strong');
+   chain.append(tag);
+   if(row.uncertain){tag.append(' ?');chain.append(el('small','Unconfirmed'));}
+   last=row.after;
+  }
+  earlier.append(chain);
+  for(const source of new Set(unknown.map(r=>r.source)))earlier.append(el('small',source==='Scout'?'Nova Scout':source));
+  track.append(earlier);
+ }
+ if(!d.moves?.length)track.append(el('p','No alliance changes recorded.'));
+ box.append(track);
+}
+export function attachOwnership({call,key,header,badges,photos,open}){
  let active=null,data,rev=0,failed=false;
- const banner=button('Account Ownership',open);banner.className='owner-flag';banner.hidden=true;badges.append(banner);
+ const banner=button('Player history',open),edit=button('Change status',()=>{
+  open();
+  active?.querySelector('.owner-actions :is(select,button)')?.focus();
+ });
+ banner.className='player-stamp';banner.hidden=true;header.querySelector('.player-identity').after(banner);
+ edit.className='owner-flag';edit.hidden=true;badges.append(edit);
  function draw(d){
   data=d;
-  const title=labels[d.status]||(d.change?'Review name change':d.history?.length?'Account Ownership':'');
-  banner.hidden=!title;banner.textContent=tr(title||'Account Ownership');
+  const current={key,status:d.status,decision:d.history?.[0]?.decision,name:d.directory,ownerName:d.name};
+  paintStatus(banner,current);
+  if(!d.unavailable&&d.version)syncStatus(current);
+  edit.hidden=!d.change&&!d.editable;
+  edit.textContent=tr(d.change?'Review name change':'Change status');
   const box=active;
   if(!box?.isConnected)return;
   box.replaceChildren();
-  if(d.unavailable||!d.version){box.append(el('p','A unique account ID is required.'));return;}
-  const card=el('section',null,'owner-card');
-  card.append(byline(d.name),el('strong',labels[d.status]||'Current owner'));
-  const retired=d.status!=='current'?d.history?.[0]:null;
+  if(d.unavailable||!d.version){box.append(el('p','A unique account ID is required.'));timeline(box,d,photos);return;}
+  const card=el('section',null,'owner-card owner-current');
+  const caption=byline(d.name);
+  caption.append(el('span',statusLabel(d.status)||'Current owner','owner-caption'));card.append(caption);
+  const retired=d.status!=='current'?d.history?.find(r=>r.decision===d.status):null;
   ownerPicture(card.firstChild,photos,d.name,retired?.recorded);
-  facts(card,[['Server',d.server],['Alliance',d.alliance]]);
+  const details=[['Server',d.server],['Alliance',d.alliance]];
   if(retired){
    const s=retired.snapshot||{};
-   facts(card,[['HQ',s.hq],['Power',s.power],['Kills',s.kills],['Last updated',stamp(s.asOf)]]);
+   details.push(['HQ',s.hq],['Power',s.power],['Kills',s.kills],['Last updated',stamp(s.asOf)]);
   }
-  box.append(card);
+  facts(card,details);box.append(card);
   const controls=el('div',null,'owner-actions'),review=el('section',null,'owner-card');
-  const buttons=d.change?['same','passed']:d.status==='current'?['stale','deleted','quit']:['returned'];
+  const buttons=d.change?['same','passed',...(d.status==='sold'?[]:['sold_passed'])]:
+   ['sold','deleted','stale','quit',...(d.status==='current'?[]:['returned'])].filter(k=>k!==d.status);
   if(d.change){
    review.append(el('h3','Review name change'),byline(d.change.before,d.change.after));
    const pair=review.querySelectorAll('strong');
    ownerPicture(pair[0],photos,d.change.before,d.change.seen);
    ownerPicture(pair[1],photos,d.change.after);
    facts(review,[['Name change',stamp(d.change.seen)]]);
-  }else if(d.editable)review.append(el('h3',d.status==='current'?'Record retirement':'Account Ownership'));
+  }
   const ask=k=>{
+   rev++;
    const confirm=el('div',null,'owner-confirm'),yes=button('Confirm',async()=>{
     confirm.querySelectorAll('button').forEach(b=>b.disabled=true);box.dataset.recordSaving='true';
     try{
@@ -93,24 +170,25 @@ export function attachOwnership({call,key,badges,photos,open}){
     finally{delete box.dataset.recordSaving;}
    });
    confirm.append(el('strong',choice(k)),byline(d.name,d.change?.after));
-   if(k==='passed')confirm.append(el('p',labels.passed),el('p','This saves a separate former owner profile. Awards stay with the game account.'));
-   if(['stale','quit','deleted'].includes(k))confirm.append(el('p','This keeps the Hub profile and its history.'));
+   if(handoff(k))confirm.append(el('p',labels[d.status==='sold'?'sold':k]),el('p','This saves a separate former owner profile. Awards stay with the game account.'));
+   if(['sold','stale','quit','deleted'].includes(k))confirm.append(el('p','This keeps the Hub profile and its history.'));
    confirm.append(yes,button('Cancel',()=>draw(d)));controls.replaceChildren(confirm);yes.focus();
   };
   if(d.editable){
-   for(const k of buttons)controls.append(button(choice(k),()=>ask(k)));
-   review.append(controls);
-  }
-  if(review.childElementCount)box.append(review);
-  if(d.history?.length){
-   box.append(el('h3','Ownership history'));
-   for(const row of d.history){
-    const line=el('article',null,'owner-card');line.append(byline(row.name,row.next),el('strong',labels[row.decision]));
-    facts(line,[['Recorded',stamp(row.recorded)]]);
-    if(row.decision==='passed')line.append(formerProfile(row,d.history,photos));
-    box.append(line);
+   if(d.change){
+    for(const k of buttons)controls.append(button(choice(k),()=>ask(k)));
+    review.append(controls);
+   }else{
+    const select=el('select');
+    select.setAttribute('aria-label',tr('Change status'));
+    const lead=el('option','Change status');lead.value='';lead.disabled=true;lead.selected=true;select.append(lead);
+    for(const k of buttons){const option=el('option',choice(k));option.value=k;select.append(option);}
+    select.onchange=()=>ask(select.value);
+    controls.append(select);card.append(controls);
    }
   }
+  if(review.childElementCount)box.append(review);
+  timeline(box,d,photos);
  }
  async function refresh(){
   const id=++rev;
@@ -120,7 +198,7 @@ export function attachOwnership({call,key,badges,photos,open}){
  refresh();
  return host=>{
   active=el('div',null,'owner-stack');host.append(active);
-  if(data){draw(data);refresh();}else if(failed)active.append(button('Try again',refresh));else active.append(el('p','Loading…'));
+  if(data){draw(data);}else if(failed)active.append(button('Try again',refresh));else active.append(el('p','Loading…'));
  };
 }
 export function openOwnershipQueue(call,onOpen,container=document.body){
@@ -144,7 +222,7 @@ export function openOwnershipQueue(call,onOpen,container=document.body){
    list.replaceChildren();
    if(!items.length)list.append(el('p','No results'));
    for(const item of items){
-    const row=button('',()=>{dialog.close();onOpen({key:item.key,name:item.label,server:item.server,alliance:item.alliance});});
+    const row=button('',()=>{dialog.close();onOpen({key:item.key,name:item.directory||item.label,server:item.server,alliance:item.alliance});});
     row.append(item.pending?byline(item.before_name,item.after_name):byline(item.label),
      literal([item.alliance,item.server,stamp(item.seen||item.recorded)].filter(Boolean).join(' · ')));
     if(!item.pending)row.append(el('small',labels[item.decision]));

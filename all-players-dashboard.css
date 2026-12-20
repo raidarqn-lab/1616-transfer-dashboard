@@ -182,3 +182,12 @@ body.hub-page .all-players-panel .records-pagination label select {width:78px!im
  body.hub-page .directory-panel.all-players-panel #directory-results .filter-condition>button {grid-column:2;grid-row:1}
  body.hub-page .directory-panel.all-players-panel #directory-results .filter-group {padding:7px}
 }
+
+.all-players-grid .record-status[hidden]{display:none!important}
+.all-players-grid .record-status{
+ display:block;inline-size:fit-content;max-inline-size:100%;margin-top:4px;border:1px solid var(--portal-border);
+ padding:2px 7px;border-radius:6px;font-size:11px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;
+ color:var(--portal-muted)
+}
+.all-players-grid .record-status[data-retired=true]{color:var(--portal-danger);border:3px double currentColor}
+.all-players-grid .record-status bdi{margin-inline-start:6px}

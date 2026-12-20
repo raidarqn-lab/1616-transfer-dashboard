@@ -1,3 +1,4 @@
+import {loadStatuses} from './player-status.mjs?v=1';
 import {bar,heading,icon,literal} from './hub-reports.mjs?v=1';
 import {directoryRank} from './directory-rank.mjs?v=1';
 import {profileFlagBadge} from './profile-flag-badge.mjs?v=2';
@@ -27,7 +28,7 @@ export function applyRosterVisibility(results,prefs){
 }
 const recordColumns=['Player name','Rank','Alliance','Server','Hero power','Kills','Profession level'];
 const recordFields=()=>[['name','Player name','text'],['profileFlag','Profile flag','profileFlag'],['allianceRank','Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number']];
-export function drawRecords(players,total,results,prefs,{user,recordsPage,setPage,showDirectoryProfile}){
+export function drawRecords(players,total,results,prefs,{user,recordsPage,setPage,showDirectoryProfile,readStatuses}){
  const recordViewKey=()=>playerViewKey(user,'all-players');
 
 function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),JSON.stringify(prefs));}catch{}}
@@ -84,6 +85,7 @@ function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),J
   });
   tbody.append(row);
  }
+ void loadStatuses(readStatuses,players,tbody);
  const wrap=el('div');wrap.className='records-table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Player directory table, scroll for more columns');wrap.append(table);results.append(wrap);applyRosterVisibility(results,prefs);
  if(!players.length){wrap.hidden=true;const empty=el('div',null,'records-empty');empty.append(el('h3','No players found'),el('p','Try another name, alliance or server, or reset your filters.'));results.append(empty);}
  const pages=Math.max(1,Math.ceil(total/prefs.pageSize)),pager=$('records-page').parentElement;pager.hidden=false;pager.classList.add('records-pagination');pager.replaceChildren();
@@ -150,7 +152,7 @@ export function createAllPlayers({user,call,openProfile,canTag}){
    status.textContent=total===1?'1 player':total.toLocaleString()+' matching players';
    if(returning&&rendered===data&&results.querySelector('.all-players-grid'))return;
    results.replaceChildren();
-   drawRecords(data.players,total,results,prefs,{user,recordsPage:page,setPage,showDirectoryProfile:openProfile});
+   drawRecords(data.players,total,results,prefs,{user,recordsPage:page,setPage,showDirectoryProfile:openProfile,readStatuses:canTag?call:null});
    if(canTag){
     const b=el('button','Filter by tag','tg-directory');b.type='button';
     b.onclick=async()=>{
