@@ -5621,7 +5621,8 @@
     "alliance-tech.mjs",
     "event-schedule.js",
     "event-standings.mjs",
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "rampage-views.mjs"
   ],
   "Level ⟦0⟧": [
     "event-schedule.js"
@@ -8244,7 +8245,8 @@
     "recruitment-waitlist.mjs"
   ],
   "Player ID": [
-    "nvsp-roster-refresh.mjs"
+    "nvsp-roster-refresh.mjs",
+    "rampage-views.mjs"
   ],
   "Player Initiatives": [
     "alliance-hub.html",
@@ -16142,7 +16144,8 @@
   ],
   "Automatic": [
     "leadership-penalties.mjs",
-    "player-penalties.mjs"
+    "player-penalties.mjs",
+    "rampage-views.mjs"
   ],
   "No DM response": [
     "player-penalties.mjs"
@@ -21329,7 +21332,8 @@
     "account-ownership.mjs"
   ],
   "Manual": [
-    "account-ownership.mjs"
+    "account-ownership.mjs",
+    "rampage-model.mjs"
   ],
   "Reported": [
     "account-ownership.mjs"
@@ -21438,5 +21442,384 @@
   ],
   "Season roster import": [
     "ownership-evidence.mjs"
+  ],
+  "Individual Ranking": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Alliance Ranking": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Damage Ranking": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Individual Ranking Rewards": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Rampage Bosses": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Resource Choice Chest (SR)": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Resource Choice Chest (SSR)": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Ranking Rewards": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Export": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Preparing…": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Boss": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Based on total damage across all bosses.": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "No standings recorded for this view yet.": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Name, tag, ID or #rank": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Alliance, tag, ID or #rank": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Filters": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Lowest damage": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Name": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Alliance damage": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "NvSP rank": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Alliance ID": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Boss leaders": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "of leading damage": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Rank band": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs"
+  ],
+  "Oni Dōji": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Oni Samurai": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Oni Tengu": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Commander": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Quantity": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "S4 off-season": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Tank heroes": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Aircraft heroes": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Missile vehicle heroes": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Recorded rankings": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "No snapshot": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Event board": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Boss ranks are for reference only.": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Leaderboard rank": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "All rank bands": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Name, tag or ID": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Alliance or ID": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Top 10": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Tag": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Individual damage": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Filtered standings": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Item ID": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Item type": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "From rank": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "To rank": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Rewards per commander": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Private snapshot": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Light mode": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Use these heroes": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Plague Ringmaster": [
+    "rampage-model.mjs"
+  ],
+  "Plague Ravager": [
+    "rampage-model.mjs"
+  ],
+  "Plague Marauder": [
+    "rampage-model.mjs"
+  ],
+  "Boss schedule": [
+    "rampage.mjs",
+    "rampage-views.mjs",
+    "rampage-model.mjs",
+    "rampage-export.mjs"
+  ],
+  "Ranking guide": [
+    "rampage-views.mjs"
+  ],
+  "The schedule shows server time and recommended heroes. Select an underlined boss to see its ranking.": [
+    "rampage-views.mjs"
+  ],
+  "Rewards use total damage across all three bosses. A single ranking shows the reward bands for reference.": [
+    "rampage-views.mjs"
+  ],
+  "THP Top 50": [
+    "rampage-reminders.mjs"
+  ],
+  "Hit reminders": [
+    "rampage-reminders.mjs"
+  ],
+  "Copy names": [
+    "rampage-reminders.mjs"
+  ],
+  "Copy reminder": [
+    "rampage-reminders.mjs"
+  ],
+  "Reminded": [
+    "rampage-reminders.mjs"
+  ],
+  "All recorded rankings": [
+    "rampage-reminders.mjs"
+  ],
+  "Tick after reminding. Checks stay in this view only.": [
+    "rampage-reminders.mjs"
+  ],
+  "No complete server THP ranking is available for this view.": [
+    "rampage-reminders.mjs"
+  ],
+  "These players haven’t appeared in the selected rankings. They may have hit below the cutoff.": [
+    "rampage-reminders.mjs"
+  ],
+  "Everyone in the THP top 50 has appeared.": [
+    "rampage-reminders.mjs"
+  ],
+  "Hi ⟦0⟧! If you haven’t already, please hit ⟦1⟧ when you can. Thanks!": [
+    "rampage-reminders.mjs"
+  ],
+  "Hi ⟦0⟧! If you haven’t already, please hit the Rampage Bosses when you can. Thanks!": [
+    "rampage-reminders.mjs"
+  ],
+  "Reminder draft": [
+    "rampage-export.mjs"
+  ],
+  "Bosses": [
+    "deployment/hub-navigation-build.mjs",
+    "alliance-hub.html"
+  ],
+  "Boss type": [
+    "rampage-views.mjs"
+  ],
+  "Estimated from schedule": [
+    "rampage-model.mjs"
+  ],
+  "Unidentified boss": [
+    "rampage-model.mjs"
+  ],
+  "Schedule estimates use the first sighting. You can change an unconfirmed boss for this view. The event board covers no specific boss.": [
+    "rampage-views.mjs"
+  ],
+  "Saved boss rankings": [
+    "rampage-views.mjs"
+  ],
+  "No saved ranking": [
+    "rampage-views.mjs"
   ]
 }
