@@ -767,6 +767,7 @@
     "r4-activities.mjs"
   ],
   "Alliance Donations": [
+    "alliance-tech.mjs",
     "hub-navigation.mjs",
     "nova-bounty-review.js",
     "player-ranking.mjs",
@@ -2389,8 +2390,11 @@
   "Close": [
     "alliance-hub.html",
     "alliance-hub.js",
+    "alliance-tech.mjs",
     "enhanced-name-review.js",
+    "event-history.mjs",
     "leadership-rankings.mjs",
+    "player-photos.mjs",
     "score-review-evidence.mjs",
     "season-availability.js",
     "season-contributions.js",
@@ -2404,9 +2408,7 @@
     "vs-membership.mjs",
     "vs-opponents.mjs",
     "vs-player-picker.mjs",
-    "vs-screenshot-import.mjs",
-    "event-history.mjs",
-    "player-photos.mjs"
+    "vs-screenshot-import.mjs"
   ],
   "Close Roster Refresh": [
     "nvsp-roster-refresh.mjs"
@@ -5609,9 +5611,10 @@
   ],
   "Level": [
     "alliance-hub.html",
+    "alliance-tech.mjs",
     "event-schedule.js",
-    "nova-bounty-review.js",
-    "event-standings.mjs"
+    "event-standings.mjs",
+    "nova-bounty-review.js"
   ],
   "Level ⟦0⟧": [
     "event-schedule.js"
@@ -5854,14 +5857,15 @@
   ],
   "Loading…": [
     "alliance-members.mjs",
+    "alliance-tech.mjs",
     "avr-policy.mjs",
     "coupon-data.mjs",
     "coupons-dashboard.mjs",
+    "event-history.mjs",
     "leadership-penalties.mjs",
     "leadership-rankings.mjs",
     "player-penalties.mjs",
-    "zombie-siege.mjs",
-    "event-history.mjs"
+    "zombie-siege.mjs"
   ],
   "Lock a Core seat for ⟦0⟧ in DS Group ⟦1⟧?": [
     "storm-core-roster.js"
@@ -9173,6 +9177,7 @@
     "storm-core.js"
   ],
   "Refresh": [
+    "alliance-tech.mjs",
     "coupons-dashboard.mjs",
     "event-schedule.js",
     "leadership-penalties.mjs",
@@ -11387,6 +11392,7 @@
     "alliance-hub.js"
   ],
   "Since": [
+    "alliance-tech.mjs",
     "win-win.js"
   ],
   "Since ⟦0⟧": [
@@ -13444,6 +13450,7 @@
     "player-vs-dashboard.mjs"
   ],
   "Weekly donations": [
+    "alliance-tech.mjs",
     "avr-policy.mjs",
     "player-reports.js"
   ],
@@ -18840,6 +18847,7 @@
     "desk-planning.mjs"
   ],
   "List": [
+    "alliance-tech.mjs",
     "desk-planning.mjs"
   ],
   "Report": [
@@ -20594,12 +20602,14 @@
     "player-intel-history.mjs"
   ],
   "Observed": [
+    "alliance-tech.mjs",
     "player-intel-history.mjs"
   ],
   "Total kills": [
     "player-intel-history.mjs"
   ],
   "No readings yet": [
+    "alliance-tech.mjs",
     "player-intel-history.mjs"
   ],
   "No readings in this period": [
@@ -20723,5 +20733,157 @@
   ],
   "Waiting for the opponent roster.": [
     "vs-comparison.mjs"
+  ],
+  "Development": [
+    "alliance-tech.mjs"
+  ],
+  "War": [
+    "alliance-tech.mjs"
+  ],
+  "Tree": [
+    "alliance-tech.mjs"
+  ],
+  "Research progress": [
+    "alliance-tech.mjs"
+  ],
+  "Technology": [
+    "alliance-tech.mjs"
+  ],
+  "Max level": [
+    "alliance-tech.mjs"
+  ],
+  "Points donated": [
+    "alliance-tech.mjs"
+  ],
+  "Points left": [
+    "alliance-tech.mjs"
+  ],
+  "Point target": [
+    "alliance-tech.mjs"
+  ],
+  "Points gained": [
+    "alliance-tech.mjs"
+  ],
+  "Current effect": [
+    "alliance-tech.mjs"
+  ],
+  "Next level": [
+    "alliance-tech.mjs"
+  ],
+  "Requires level 1": [
+    "alliance-tech.mjs"
+  ],
+  "points": [
+    "alliance-tech.mjs"
+  ],
+  "members recorded": [
+    "alliance-tech.mjs"
+  ],
+  "No donation scores yet.": [
+    "alliance-tech.mjs"
+  ],
+  "Closest to target": [
+    "alliance-tech.mjs"
+  ],
+  "Weekly donations are unavailable.": [
+    "alliance-tech.mjs"
+  ],
+  "Alliance Tech is unavailable.": [
+    "alliance-tech.mjs"
+  ],
+  "Auto Rally": [
+    "alliance-tech-core.mjs"
+  ],
+  "Quick Construction": [
+    "alliance-tech-core.mjs"
+  ],
+  "Great Helper": [
+    "alliance-tech-core.mjs"
+  ],
+  "Quick Gathering": [
+    "alliance-tech-core.mjs"
+  ],
+  "Iron Output": [
+    "alliance-tech-core.mjs"
+  ],
+  "Food Output": [
+    "alliance-tech-core.mjs"
+  ],
+  "Coin Output": [
+    "alliance-tech-core.mjs"
+  ],
+  "Quick Research": [
+    "alliance-tech-core.mjs"
+  ],
+  "Senior Scientist": [
+    "alliance-tech-core.mjs"
+  ],
+  "Iron Protection": [
+    "alliance-tech-core.mjs"
+  ],
+  "Food Protection": [
+    "alliance-tech-core.mjs"
+  ],
+  "Coin Protection": [
+    "alliance-tech-core.mjs"
+  ],
+  "Quick Crafting": [
+    "alliance-tech-core.mjs"
+  ],
+  "Expert Blacksmith": [
+    "alliance-tech-core.mjs"
+  ],
+  "Veteran Craftsman": [
+    "alliance-tech-core.mjs"
+  ],
+  "Unit Load Capacity": [
+    "alliance-tech-core.mjs"
+  ],
+  "Quick Training": [
+    "alliance-tech-core.mjs"
+  ],
+  "Expert Trainer": [
+    "alliance-tech-core.mjs"
+  ],
+  "World Interception": [
+    "alliance-tech-core.mjs"
+  ],
+  "Rapid Siege": [
+    "alliance-tech-core.mjs"
+  ],
+  "Quick Garrison": [
+    "alliance-tech-core.mjs"
+  ],
+  "Troop Movement": [
+    "alliance-tech-core.mjs"
+  ],
+  "Rallied HP": [
+    "alliance-tech-core.mjs"
+  ],
+  "Rallied Attack": [
+    "alliance-tech-core.mjs"
+  ],
+  "Rallied Defense": [
+    "alliance-tech-core.mjs"
+  ],
+  "Expert Nurse": [
+    "alliance-tech-core.mjs"
+  ],
+  "Garrison HP": [
+    "alliance-tech-core.mjs"
+  ],
+  "Garrison Attack": [
+    "alliance-tech-core.mjs"
+  ],
+  "Garrison Defense": [
+    "alliance-tech-core.mjs"
+  ],
+  "Drill Ground Expansion": [
+    "alliance-tech-core.mjs"
+  ],
+  "Alliance Tech": [
+    "alliance-hub.html",
+    "alliance-tech.mjs",
+    "hub-navigation.mjs"
   ]
 }
