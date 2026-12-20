@@ -31,14 +31,27 @@ function trend(value,places=false){
  if(!value)return literal('span',places?'–':'0','sr-shift');
  return literal('span',(places?(value>0?'▲ ':'▼ '):(value>0?'+':'−'))+num.format(Math.abs(value)),'sr-shift '+(value>0?'sr-up':'sr-down'));
 }
+// Keep opaque IDs only as selection keys. Tag casing and names are game data.
+export function allianceLabel(a){
+ const parts=[a.tag?'['+a.tag+']':'',a.name].filter(Boolean);
+ if(parts.length)return parts.join(' ');
+ return [a.leader?'R5 · '+a.leader:a.first,a.count].filter(Boolean).join(' · ')||'—';
+}
+function glyph(path,cls){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ const line=document.createElementNS(svg.namespaceURI,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('class',cls);line.setAttribute('d',path);svg.append(line);return svg;
+}
 export function setupServerStandings({view,root,call,openPlayer}){
  const members=view==='alliance-members';
  let board=members?'members':'kills',server=1616,team='',data=null,request=0,busy=false,timer;
- const shell=node('div',null,'sr-shell'),hero=node('header'),heading=node('div');
+ const shell=node('div',null,'sr-shell'),hero=node('div',null,'sr-heading'),heading=node('div');
  const kicker=literal('small','','sr-kicker');
  heading.append(kicker,node('h1',members?'Alliance members':'Server Top 100'));
  const refresh=button('Refresh',()=>load(dates.value),'sr-refresh');
- hero.append(heading,refresh);
+ refresh.prepend(glyph('M20 10a8 8 0 1 0-.6 6M20 4v6h-6','sr-glyph'));
+ hero.append(heading);
  const nav=node('div',null,'sr-nav');
  if(!members)for(const [key,text]of boards){
   const tab=button(text,()=>{
@@ -55,21 +68,61 @@ export function setupServerStandings({view,root,call,openPlayer}){
  picker.append(label('Server',servers));
  dates.onchange=()=>load(dates.value);
  teams.onchange=()=>{team=teams.value;search.value='';role.value='';load();};
- if(members)picker.append(label('Alliance',teams));
- picker.append(label('Capture',dates));
+ const banner=node('div',null,'sr-banner'),choice=label('Alliance',teams);
+ const teamName=literal('bdi','','sr-alliance-name'),badge=literal('bdi','','sr-alliance-tag');
+ const shortcuts=node('div',null,'sr-shortcuts');
+ choice.className='sr-choice';
+ choice.append(glyph('M12 2L21 5V11C21 16 17 20 12 22C7 20 3 16 3 11V5Z M12 6L13.4 10.6L18 12L13.4 13.4L12 18L10.6 13.4L6 12L10.6 10.6Z','sr-glyph sr-crest'),
+    badge,teamName,glyph('M6 9L12 15L18 9','sr-glyph sr-chevron'));
+ teams.setAttribute('aria-label','Alliance');
+ choice.hidden=banner.hidden=shortcuts.hidden=true;
+ picker.append(label('Capture',dates),refresh);
  const status=node('div',null,'sr-status');status.setAttribute('role','status');
  const summary=node('div',null,'sr-summary'),tools=node('div',null,'sr-tools'),search=node('input'),role=node('select');
  const count=literal('span','','sr-count'),title=node('h2');
  role.append(option('All ranks',''));
  for(let i=5;i>=1;i--)role.append(option('R'+i,String(i),true));
  role.setAttribute('aria-label','Alliance rank');role.onchange=draw;
- search.type='search';search.placeholder='Search players or alliances';search.setAttribute('aria-label',search.placeholder);
+ search.id=members?'sr-members-search':'sr-top-search';search.type='search';search.placeholder=members?'Search members':'Search players or alliances';search.setAttribute('aria-label',search.placeholder);
  search.oninput=draw;
- tools.append(title,count);if(members)tools.append(role);tools.append(search);
+ const field=node('div',null,'sr-search');
+ field.append(glyph('M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21','sr-glyph'),search);
+ tools.append(title,count);if(members)tools.append(role);tools.append(field);
  const tableWrap=node('div',null,'sr-list'),content=node('div',null,'sr-content');
- content.append(summary,tools,tableWrap);
- shell.append(hero);if(!members)shell.append(nav);
- shell.append(picker,status,content);root.replaceChildren(shell);
+ shell.append(hero,picker);
+ if(members){
+   // The server and capture controls share a row with the heading. The
+   // alliance switcher, timestamps and summary share the banner below.
+   shell.classList.add('sr-members');
+   banner.append(choice,status,summary);
+   shell.append(banner,shortcuts);
+ }else{
+   shell.append(nav,status);
+   content.append(summary);
+ }
+ content.append(tools,tableWrap);shell.append(content);root.replaceChildren(shell);
+ function showTeams(alliances){
+   const active=alliances.find(a=>a.id===team);
+   teams.replaceChildren(...alliances.map(a=>option(allianceLabel(a),a.id,true)));
+   teams.value=team;teams.disabled=choice.hidden=!active;
+   badge.textContent=active?.tag?'['+active.tag+']':'';
+   teamName.textContent=active?.name||(!active?.tag&&active?allianceLabel(active):'');
+   const tags=alliances.filter(a=>a.tag).sort((a,b)=>a.tag.localeCompare(b.tag));
+   shortcuts.hidden=tags.length<2||tags.length>12||tags.length!==alliances.length||
+     new Set(tags.map(a=>a.tag)).size!==tags.length;
+   if(shortcuts.hidden){shortcuts.replaceChildren();return;}
+   // Keep focus on a shortcut across background refreshes.
+   if(!tags.every((a,i)=>shortcuts.children[i]?.value===a.id&&shortcuts.children[i].textContent===a.tag)||
+       tags.length!==shortcuts.children.length){
+     shortcuts.replaceChildren(...tags.map(a=>{
+       const tab=button(a.tag,()=>{if(team!==a.id){teams.value=a.id;teams.onchange();}},'sr-team');
+       tab.translate=false;tab.value=a.id;return tab;
+     }));
+   }
+   for(const [i,tab] of Array.from(shortcuts.children).entries()){
+     tab.title=allianceLabel(tags[i]);tab.setAttribute('aria-pressed',String(tab.value===team));
+   }
+ }
  const identity=r=>{
   const el=node('div',null,'sr-person');
   const name=r.key?button(r.name,()=>openPlayer({key:r.key,name:r.name},board==='kills'?'kills':['members','total_power'].includes(board)?'total-power':undefined),'sr-link'):literal('bdi',r.name);
@@ -86,7 +139,7 @@ export function setupServerStandings({view,root,call,openPlayer}){
    const leader=results.find(r=>r.role===5);
    const total=results.every(r=>Number.isSafeInteger(r.score))?num.format(results.reduce((t,r)=>t+r.score,0)):'—';
    for(const [text,value] of [['Members',num.format(results.length)],['Total Individual Power',total],['Highest HQ',highest||'—'],['R5',leader?.name||'—']]){
-    const item=node('article');item.append((text==='R5'?literal:node)('small',text),literal('strong',value));summary.append(item);
+    const item=node('div');item.append((text==='R5'?literal:node)('small',text),literal('strong',value));summary.append(item);
    }
   }else for(const r of results.slice(0,3)){
    const card=node('article',null,'sr-podium'),info=node('div');
@@ -99,7 +152,7 @@ export function setupServerStandings({view,root,call,openPlayer}){
  function draw(){
   if(!data)return;
   const rows=selectRankings(data.results,search.value,role.value);
-  count.textContent=num.format(rows.length)+' / '+num.format(data.results.length);
+  count.textContent=num.format(rows.length)+(rows.length===data.results.length?'':' / '+num.format(data.results.length));
   const alliance=board.startsWith('alliance_');
   const table=node('table'),head=node('thead'),line=node('tr'),body=node('tbody');
   const columns=members?['#','Player','Alliance rank','HQ','Individual Power','Change']:['Rank',alliance?'Alliance':'Player','Rank change',board==='overlord'?'Stage ID':'Score','Change'];
@@ -111,7 +164,9 @@ export function setupServerStandings({view,root,call,openPlayer}){
    who.append(identity(r));tr.append(pos,who);
    if(members){
     for(const [curr,prev,prefix] of [[r.role,r.previousRole,'R'],[r.hq,r.previousHQ,'']]){
-     const cell=literal('td',curr?prefix+curr:'—');
+     const cell=node('td');
+     if(prefix)cell.append(literal('span',prefix+curr,'sr-role sr-r'+curr));
+     else cell.append(literal('span',curr||'—'));
      if(prev&&curr&&prev!==curr)cell.append(trend(curr-prev));
      tr.append(cell);
     }
@@ -126,26 +181,28 @@ export function setupServerStandings({view,root,call,openPlayer}){
  async function load(at='',auto=false){
   const ticket=++request;
   clearTimeout(timer);busy=true;
-  kicker.textContent='NOVA SCOUT  /  '+server;
+  kicker.textContent='NOVA SCOUT';
   for(const t of nav.children)t.setAttribute('aria-pressed',String(t.dataset.board===board));
   if(!auto){
+   if(members){
+     banner.hidden=false;summary.hidden=true;choice.hidden=true;shortcuts.hidden=true;
+   }
    data=null;content.hidden=true;status.replaceChildren(node('span','Loading…'));dates.disabled=teams.disabled=true;
   }
   try{
    const next=await call({action:'player-search',operation:'server-standings',server,board,allianceId:team||undefined,capturedAt:at||undefined});
    if(ticket!==request)return;
    if(next?.allowed===false){
-    data=null;picker.hidden=content.hidden=true;status.replaceChildren(node('p','Leader access required','sr-empty'));return;
+    if(members)banner.hidden=false;
+    data=null;picker.hidden=content.hidden=choice.hidden=shortcuts.hidden=true;summary.hidden=members;status.replaceChildren(node('p','Leader access required','sr-empty'));return;
    }
    if(!next?.allowed||next.board!==board||next.server!==server||!Array.isArray(next.results)||!Array.isArray(next.captures)||
       !Array.isArray(next.servers)||!next.servers.includes(server)||!next.servers.every(n=>Number.isSafeInteger(n)&&n>0&&n<1000000))throw Error();
    servers.replaceChildren(...next.servers.map(n=>option(String(n),String(n),true)));
    servers.value=String(server);
    if(members){
-    team=next.allianceId||'';
-    teams.replaceChildren(...(next.alliances||[]).map(a=>option([a.tag?'['+a.tag+']':'',a.name||''].filter(Boolean).join(' ')||'#'+a.id.slice(0,8),a.id,true)));
-    teams.value=team;
-    teams.disabled=!teams.options.length;
+    banner.hidden=false;team=next.allianceId||'';
+    showTeams(next.alliances||[]);
    }
    const same=auto&&data&&next.observedAt===data.observedAt&&data.previousAt===next.previousAt;
    data=next;
@@ -153,7 +210,7 @@ export function setupServerStandings({view,root,call,openPlayer}){
    dates.value=at;dates.disabled=!data.captures.length;
    picker.hidden=false;
    status.replaceChildren();
-   content.hidden=!data.results.length;
+   summary.hidden=content.hidden=!data.results.length;
    if(content.hidden){
     status.append(node('p',members?'No member lists captured yet.':'Waiting for a complete Top 100 ranking.','sr-empty'));return;
    }
@@ -166,7 +223,7 @@ export function setupServerStandings({view,root,call,openPlayer}){
   }catch{
    if(ticket===request){
     status.replaceChildren(node('span','Could not load standings.'),button('Try again',()=>load(at)));
-    if(!auto)picker.hidden=!servers.options.length;
+    if(!auto){picker.hidden=false;summary.hidden=members;if(members)banner.hidden=false;}
    }
   }finally{
    if(ticket===request){
