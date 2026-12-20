@@ -17,7 +17,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const player={key:'sample',name:'Summer Sky',server:'1616',alliance:'NvSP',allianceRank:'R4',power:162.8,gamePower:241573920,hqLevel:35,kills:4291103,sourceUid:'10019879',totalCount:1};
    let denied=false,empty=false;
    const snapshot=b=>{
-    const members=b.board==='members';
+    const members=b.board==='members',alliances=b.board.startsWith('alliance_');
     const away=b.server===1610;
     if(away)assert((!b.allianceId||b.allianceId==='remote')&&!b.capturedAt);
     const captures=[0,1].map(i=>new Date(now-i*86400000).toISOString());
@@ -26,7 +26,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     const results=Array.from({length:members?92:100},(_,i)=>{
      const name=['Summer Sky','Onyx','Artemis','Northwind','Marea','Raven','Evergreen','Amber Dawn','Tundra','Arcadia'][i]||'Pilot '+(i+1);
      const score=(b.board==='kills'?4291103:253728017)-i*27115;
-     return {name:b.allianceId==='test2'?'West '+i:name,key:!i?'sample':undefined,tag:members?'':['TN','LA','NvSP','W'][i%4],score,rank:i+1,role:members?i?3:5:null,hq:i===3?null:35-i%4,
+     return {name:b.allianceId==='test2'?'West '+i:name,key:!i&&!alliances?'sample':undefined,rosterId:alliances&&!away&&i===1?'test2':undefined,tag:members?'':['TN','LA','NvSP','W'][i%4],score,rank:i+1,role:members?i?3:5:null,hq:i===3?null:35-i%4,
+      professionType:i===3?null:i%2?101:102,professionLevel:i===3?null:93-i%9,
+      kills:i===3?null:4155221-i*1119,previousKills:4108192-i*1119,previousHQ:i===2?32:undefined,
       previousScore:i===3?null:score-[11009,9011,5321,-421,0,-3700][i%6],previousRank:i===3?null:i<6?[1,3,2,4,6,5][i]:i+1};
     });
     if(away){
@@ -67,29 +69,57 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      return panel;
     };
     async function check(root,name,n){
-     assert.equal(await root.locator('tbody tr').count(),n);
-     assert.deepEqual(await root.evaluate(el=>[el,...el.querySelectorAll('.sr-nav,.sr-picker,.sr-podium,.sr-tools,.sr-list,td')].filter(n=>n.scrollWidth>n.clientWidth+2).slice(0,4).map(n=>[n.tagName,n.innerText.slice(0,11),n.className,n.clientWidth,n.scrollWidth,getComputedStyle(n).width,getComputedStyle(n.parentElement).gridTemplateColumns])),[]);
+     assert.equal(await root.locator('tbody tr,.sr-chart-line,.sr-tile').count(),n);
+     assert.deepEqual(await root.evaluate(el=>[el,...el.querySelectorAll('.sr-nav,.sr-picker,.sr-podium,.sr-tools,.sr-list,.sr-modes,.sr-sort,.sr-filters,.sr-stat,.sr-chart-line,.sr-tile,td')].filter(n=>n.scrollWidth>n.clientWidth+2).slice(0,4).map(n=>[n.tagName,n.innerText.slice(0,11),n.className,n.clientWidth,n.scrollWidth,getComputedStyle(n).width,getComputedStyle(n.parentElement).gridTemplateColumns])),[]);
      assert(await root.locator('.sr-search input').evaluate(e=>parseFloat(getComputedStyle(e).paddingInlineStart)>=32));
      if(process.env.PROFILE_PREVIEW)await page.screenshot({path:process.env.PROFILE_PREVIEW+name+width+'.png'});
+    }
+    async function switchBoard(root,key){
+     const picker=root.locator('.sr-board-picker select');
+     if(await picker.isVisible())await picker.selectOption(key);
+     else await root.locator('[data-board="'+key+'"]').click();
+     await root.locator('tbody tr').first().waitFor();
+     assert.equal(await picker.inputValue(),key);
     }
     const top=await visit('server-top-100');await check(top,'top',100);
     await page.locator('#hub-theme-toggle').click();await check(top,'top-alt',100);
     await top.locator('input').fill('Onyx');assert.equal(await top.locator('tbody tr').count(),1);
     await top.locator('input').fill('');
     for(const k of ['thp','hero_power','alliance_kills','alliance_power','hq','overlord','total_power','kills']){
-     await top.locator('[data-board="'+k+'"]').click();await top.locator('tbody tr').first().waitFor();
-     assert.equal(await top.locator('[aria-pressed="true"]').getAttribute('data-board'),k);
+     await switchBoard(top,k);
+     assert.equal(await top.locator('[data-board][aria-pressed="true"]').getAttribute('data-board'),k);
     }
+    await top.locator('[data-mode="Chart"]').click();await check(top,'top-chart',100);
+    await top.locator('[data-mode="Visual"]').click();await check(top,'top-visual',100);
+    await top.locator('[data-mode="Table"]').click();
     await top.locator('select').first().selectOption('1610');
     await top.locator('tbody').getByText('Visitor',{exact:true}).waitFor();
     assert.equal(await top.locator('.sr-home').count(),0);
     await top.locator('select').first().selectOption('1616');
     await top.locator('tbody button').first().waitFor();
-    await top.locator('select').last().selectOption({index:2});
+    await top.locator('.sr-picker select').last().selectOption({index:2});
     await top.locator('tbody tr').first().waitFor();
     assert.doesNotMatch(await top.locator('.sr-status').innerText(),/Compared with/);
-    await top.locator('tbody button').first().click();
+    await top.locator('tbody [data-column=score] button').first().click();
     await page.locator('#directory-profile #record-tab-kills').waitFor();
+    await page.keyboard.press('Escape');await page.locator('#directory-profile').waitFor({state:'hidden'});
+    const board=await visit('server-top-100');
+    await switchBoard(board,'alliance_power');
+    assert.equal(await board.locator('tbody button').count(),1);
+    await board.locator('.sr-picker select').last().selectOption({index:2});
+    await board.locator('tbody tr').first().waitFor();
+    await board.locator('input').fill('[LA]');
+    await board.locator('tbody button').filter({hasText:'Onyx'}).click();
+    const linked=page.locator('.sr-members');
+    await linked.locator('tbody').getByText('West 0',{exact:true}).waitFor();
+    assert.equal(await linked.locator('.sr-choice select').inputValue(),'test2');
+    await linked.locator('.sr-stat .sr-link').click();await page.locator('#directory-profile').waitFor();
+    await page.keyboard.press('Escape');await page.locator('#directory-profile').waitFor({state:'hidden'});
+    await linked.locator('.sr-return').click();
+    await board.locator('tbody tr').first().waitFor();
+    assert.equal(await board.locator('input').inputValue(),'[LA]');
+    assert.equal(await board.locator('tbody tr').count(),25);
+    assert.equal(await board.locator('.sr-picker select').last().inputValue(),new Date(now-86400000).toISOString());
     const roster=await visit('alliance-members');await check(roster,'members',92);
     await page.locator('#hub-theme-toggle').click();await check(roster,'members-alt',92);
     assert.equal(await roster.locator('.sr-choice select option:checked').innerText(),'[NoVa] Northstar');
@@ -106,7 +136,27 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
       await roster.locator('.sr-choice select').selectOption('test1');
       await roster.locator('tbody tr').first().waitFor();
     }
-    await roster.locator('.sr-tools select').selectOption('5');
+    if(await roster.locator('thead').isVisible()){
+     await roster.locator('th[data-column=kills] button').click();
+     assert.equal(await roster.locator('th[data-column=kills]').getAttribute('aria-sort'),'descending');
+    }
+    await roster.locator('.sr-search input').fill('impossible-name');
+    await roster.locator('.sr-content > .sr-clear').click();
+    await roster.locator('.sr-filter').click();
+    await roster.locator('.sr-filters select').nth(1).selectOption('101');
+    await roster.locator('.sr-sort select').selectOption('kills');
+    await roster.locator('[data-mode="Chart"]').click();
+    await roster.locator('.sr-caption select').selectOption('kills');
+    await check(roster,'chart',45);
+    await roster.locator('.sr-reverse').click();
+    assert.equal(await roster.locator('.sr-chart-line .sr-place').first().textContent(),'#92');
+    await roster.locator('[data-mode="Visual"]').click();
+    await check(roster,'visual',45);
+    await roster.locator('.sr-search input').fill('#2');assert.equal(await roster.locator('.sr-tile').count(),1);
+    await roster.locator('[data-mode="Table"]').click();
+    assert.equal(await roster.locator('tbody .sr-place').first().textContent(),'#2');
+    await roster.locator('.sr-filters .sr-clear').click();
+    await roster.locator('.sr-filters select').first().selectOption('5');
     assert.equal(await roster.locator('tbody tr').count(),1);
     await roster.locator('.sr-choice select').selectOption('test2');
     await roster.locator('tbody').getByText('West 0',{exact:true}).waitFor();
@@ -119,6 +169,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     empty=true;await roster.locator('.sr-refresh').click();await roster.locator('.sr-empty').waitFor();
     assert(await roster.locator('.sr-picker select').first().isVisible());
     denied=true;await roster.locator('.sr-refresh').click();await roster.getByText('Leader access required').waitFor();
+    assert.equal(await roster.locator('tbody tr,.sr-stat,.sr-choice option').count(),0);
     assert.deepEqual(errors,[]);console.log('Top 100, movements, linked profiles, filters, alliances and no-access states passed at',width);
    }catch(e){
     console.error(errors,(await page.locator('body').innerText()).slice(-650));
