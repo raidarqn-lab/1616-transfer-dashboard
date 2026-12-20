@@ -56,11 +56,12 @@ export function reminderPanel(data,reading,boards,state,openPlayer,dedicated=fal
   }else context.append(el('strong',label));
   const stampAt=all?Math.max(...boards.map(s=>s.observed)):reading.observed;
   context.append(literal('time',stamp(stampAt)),box('rp-follow-source',el('b','THP'),literal('time',stamp(data.thp.observed))));
-  body.append(context,el('p','These players haven’t appeared in the selected rankings. They may have hit below the cutoff.'));
+  body.append(context);
   if(!rows.length){
    body.append(el('strong','Everyone in the THP top 50 has appeared.'));
    return;
   }
+  body.append(el('p','These players haven’t appeared in the selected rankings. They may have hit below the cutoff.','rp-follow-caution'));
   const tags=[...new Set(rows.map(r=>r.tag).filter(Boolean))].sort((a,b)=>a==='NvSP'?-1:b==='NvSP'?1:a.localeCompare(b));
   if(!tags.includes(state.tag))state.tag='';
   const list=el('ol',null,'rp-follow-list'),status=el('span',null,'rp-copy-status');
