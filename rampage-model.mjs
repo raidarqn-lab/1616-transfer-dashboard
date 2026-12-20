@@ -74,6 +74,10 @@ function scheduled(data,id){
  if(outcomes.size===1)return [...outcomes][0];
 }
 export function rankingInfo(s,data){
+ // In Damage Ranking the player's explicit zero scope is the overall
+ // Individual Ranking. The unscoped alliance board is a separate report.
+ if(s?.period==='player'&&s.boss==='0')return {label:'Individual Ranking'};
+ if(s?.period==='alliance'&&s.boss==null)return {label:'Alliance Ranking'};
  if(s?.boss==null)return {label:'Event board'};
  const known=encounterFor(s);
  if(known)return {boss:known,label:describe(known)};
@@ -93,7 +97,7 @@ export function boardIds(data,period){
   if(s.period===period)ids.add(scopeId(s));
  }
  const times=new Map(readings(data,period).map(s=>[scopeId(s),rankingInfo(s,data).boss?.time]));
- const order=id=>id==='event'?'':times.get(id)??'unknown';
+ const order=id=>id==='event'?'':id==='0'?'!':times.get(id)??'unknown';
  return [...ids].sort((a,b)=>order(a).localeCompare(order(b))||a.length-b.length||a.localeCompare(b));
 }
 export function scopeLabel(s,data){
@@ -107,7 +111,7 @@ export function readings(data,period){
 export function selectReading(data,period,id){
  const options=readings(data,period);
  if(id!=null)return options.find(s=>scopeId(s)===id);
- return options.find(s=>s.boss==null)??options[0];
+ return options.find(s=>s.boss==null)??options.find(s=>period==='player'&&s.boss==='0')??options[0];
 }
 export function rankingRows(data,reading){
  const alliance=selectReading(data,'alliance',reading&&scopeId(reading))??selectReading(data,'alliance','event');
