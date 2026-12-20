@@ -1,3 +1,5 @@
+import {node as el,literal,action,bar,heading,icon,finder,switcher} from './hub-reports.mjs?v=1';
+import {eventHistory} from './report-events.mjs?v=1';
 import {rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=2';
 
 // Each glyph is drawn in a 24-unit field. Award IDs stay stable across locales.
@@ -17,13 +19,6 @@ export const stars=[
  ['shining','Shining Star','Largest increase in enemy units defeated compared with last week.','Increase','M14 2l2.4 5.6L22 10l-5.6 2.4L14 18l-2.4-5.6L6 10l5.6-2.4ZM2 16l3-3m-1 8 5-5m0 6 2-2'],
  ['mvp','MVP','Most performance points in the Alliance Star Ceremony.','Performance points','M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v4m-5 2h10M10 8l1.5 1.5L15 6']
 ];
-const el=(tag,text,cls)=>{
- const n=document.createElement(tag);
- if(text!=null)n.textContent=text;
- if(cls)n.className=cls;
- return n;
-};
-const literal=(tag,text,cls)=>{const n=el(tag,text,cls);n.translate=false;return n;};
 const t=s=>window.NovaHubI18n?.t(s)||s;
 const normalize=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const read=(call,args)=>call({action:'hub-content-list',kind:'nvsp-stars',...args});
@@ -74,8 +69,9 @@ function person(r,unit,openPlayer){
  if(openPlayer){
   const button=el('button',null,'as-name');button.type='button';
   if(r.slot===1){
-   const pic=el('span',Array.from(r.name)[0],'as-photo'),url=rosterPhotoUrl(r.avatarUrl);
-   if(url){const image=playerImage(url);image.onerror=()=>image.remove();pic.append(image);}
+   const pic=literal('span',Array.from(r.name)[0],'as-photo'),url=rosterPhotoUrl(r.avatarUrl);
+   pic.setAttribute('aria-hidden','true');
+   if(url.startsWith('data:')){const image=playerImage(url);image.onerror=()=>image.remove();pic.append(image);}
    button.append(pic);
   }
   button.append(literal('bdi',r.name));
@@ -102,44 +98,96 @@ function error(root,retry){
  const b=el('button','Try Again');b.type='button';b.onclick=retry;
  root.replaceChildren(el('p','Could not load awards.'),b);
 }
-export function setupStars({call,openPlayer}){
- const root=document.querySelector('[data-section="stars"]');
- let version=0,selected,render;
- async function load(event){
-  const ticket=++version;render=null;
-  root.replaceChildren(el('p','Loading…'));
-  try{
-   const data=await read(call,{event});
-   if(ticket!==version)return;
-   if(!data.allowed){root.replaceChildren(el('p','Leadership only'));return;}
-   if(!data.results.length){root.replaceChildren(el('p','No results yet.'));return;}
-   selected=data.event;
-   const wrap=el('div',null,'as-board'),head=el('div',null,'as-tools'),search=el('input'),select=el('select'),grid=el('div',null,'as-grid');
-   const title=el('div');title.append(el('small','NvSP'),el('h2','Alliance Stars'));
-   select.setAttribute('aria-label','Ceremony');
-   for(const e of data.events){const option=literal('option',eventText(e));option.value=e.event;select.append(option);}
-   select.value=String(selected);select.onchange=()=>load(select.value);
-   search.type='search';search.placeholder='Find a player or award';search.setAttribute('aria-label',search.placeholder);
-   head.append(title,select,search);wrap.append(head);
-   if(data.events.find(e=>e.event===selected)?.inferred)wrap.append(el('small','Week estimated from Alliance Duel standings.'));
-   wrap.append(stats(['Stars awarded','Winners','Multiple wins'],winners(data.results)),grid);
-   root.replaceChildren(wrap);
-   render=()=>{
-    grid.replaceChildren();
-    for(const category of [stars.at(-1),...stars.slice(0,-1)]){
-     const rows=data.results.filter(r=>r.award===category[0]).sort((a,b)=>a.slot-b.slot);
-     if(!rows.length||!matches(category,rows,search.value,t))continue;
-     const item=card(category,rows,openPlayer);
-     if(!matches(category,rows.slice(0,1),search.value,t))item.querySelector('details').open=true;
-     grid.append(item);
-    }
-    if(!grid.children.length)grid.append(el('p','No results'));
-   };
-   search.oninput=render;render();
-  }catch{if(ticket===version)error(root,()=>load(event));}
+// Count only ceremony winners. Player keys survive renames and identical
+// display names. Keep the newest selected entry as the display identity.
+export function winnerTotals(rows){
+ const byPlayer=new Map();
+ for(const row of rows){
+  if(row.slot!==1)continue;
+  if(!byPlayer.has(row.key))byPlayer.set(row.key,{player:row,wins:[],mvp:0});
+  const total=byPlayer.get(row.key);
+  total.wins.push(row);
+  if(row.award==='mvp')total.mvp++;
  }
- window.addEventListener('nova-stars-open',()=>load(selected));
- window.addEventListener('nova-language-change',()=>{if(!root.hidden)render?.();});
+ return [...byPlayer.values()].sort((a,b)=>b.wins.length-a.wins.length||b.mvp-a.mvp||a.player.name.localeCompare(b.player.name));
+}
+const categories=[stars.at(-1),...stars.slice(0,-1)];
+const awardFor=id=>stars.find(star=>star[0]===id);
+function winnerTable(rows,query,openPlayer){
+ const leaders=winnerTotals(rows),max=leaders[0]?.wins.length;
+ const table=el('table',null,'report-table as-leaders'),head=table.createTHead().insertRow(),body=table.createTBody();
+ for(const title of ['Player','Awards','MVP wins','Stars awarded']){
+  const th=el('th',title);th.scope='col';head.append(th);
+ }
+ for(const {player,wins,mvp} of leaders){
+  if(!wins.some(r=>matches(awardFor(r.award),[r],query,t)))continue;
+  const row=body.insertRow(),name=row.insertCell(),titles=row.insertCell(),count=row.insertCell(),score=row.insertCell();
+  const link=action(player.current||player.name,()=>openPlayer({key:player.key,name:player.current||player.name}),'report-link');
+  link.translate=false;name.append(link);
+  const history=el('details'),toggle=el('summary'),entries=el('div');
+  toggle.append(el('span',awardFor(wins[0].award)[1]));
+  if(wins.length>1)toggle.append(literal('small',' +'+(wins.length-1)));
+  for(const r of wins){
+   const entry=el('div');
+   entry.append(literal('bdi','#'+r.event+' · '),el('span',awardFor(r.award)[1]));
+   entries.append(entry);
+  }
+  history.append(toggle,entries);titles.append(history);
+  count.append(literal('bdi',mvp));score.append(bar(wins.length,max),literal('strong',wins.length));
+ }
+ return body.children.length?table:el('p','No results','report-empty');
+}
+export function setupStars({call,openPlayer}){
+ const root=document.querySelector('[data-section="stars"]'),wrap=el('div',null,'hub-report as-board');
+ const control=el('div'),body=el('div');
+ wrap.append(heading('stars','Alliance Performance','Alliance Stars',control),body);root.replaceChildren(wrap);
+ let query='',award='',view='awards';
+ const load=eventHistory({
+  control,body,label:'Ceremony',read:event=>read(call,{event}),
+  options:data=>data.events.map(item=>({...item,id:String(item.event)})),
+  describe:item=>literal('span',eventText(item)),
+  render(events){
+   const all=events.flatMap(e=>e.rows),tools=el('div',null,'report-tools'),results=el('div',null,'as-results');
+   const summary=stats(['Stars awarded','Winners','Multiple wins'],winners(all));
+   ['stars','trophy','medal'].forEach((id,i)=>summary.children[i].prepend(icon(id)));
+   const select=el('select');select.setAttribute('aria-label','Awards');
+   for(const [id,name] of [['','All awards'],...categories]){
+    const option=el('option',name);option.value=id;select.append(option);
+   }
+   select.value=award;select.onchange=()=>{award=select.value;draw();};
+   const field=finder('Find a player or award',value=>{query=value;draw();});field.querySelector('input').value=query;
+   const toggle=switcher([['awards','Awards','medal'],['winners','Winners','players']],view,next=>{view=next;draw();});
+   tools.append(toggle,select,field);
+   body.replaceChildren(summary,tools,results);
+   function draw(){
+    results.replaceChildren();
+    const filtered=all.filter(r=>!award||r.award===award);
+    const totals=winners(filtered);
+    summary.querySelectorAll('strong').forEach((value,i)=>value.textContent=totals[i]);
+    if(view==='winners'){
+     results.append(winnerTable(filtered,query,openPlayer));return;
+    }
+    for(const event of events){
+     const grid=el('div',null,'as-grid');
+     for(const category of categories){
+      if(award&&category[0]!==award)continue;
+      const entries=event.rows.filter(r=>r.award===category[0]).sort((a,b)=>a.slot-b.slot);
+      if(!entries.length||!matches(category,entries,query,t))continue;
+      const item=card(category,entries,openPlayer);
+      if(!matches(category,entries.slice(0,1),query,t))item.querySelector('details').open=true;
+      grid.append(item);
+     }
+     if(!grid.children.length)continue;
+     if(events.length>1)results.append(literal('h3',eventText(event),'as-date'));
+     if(event.inferred)results.append(el('p','Week estimated from Alliance Duel standings.','report-note'));
+     results.append(grid);
+    }
+    if(!results.children.length)results.append(el('p','No results','report-empty'));
+   }
+   draw();
+  }
+ });
+ window.addEventListener('nova-stars-open',load);
 }
 export async function playerStars(root,call,playerKey){
  root.className='as-board as-history';root.replaceChildren(el('p','Loading…'));

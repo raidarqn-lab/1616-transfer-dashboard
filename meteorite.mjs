@@ -1,81 +1,142 @@
-const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
-const fmt=new Intl.NumberFormat();
-function literal(tag,text){const node=el(tag,text);node.translate=false;return node;}
-function button(text,run){const node=el('button',text);node.type='button';node.onclick=run;return node;}
-const read=(call,params)=>call({action:'player-search',operation:'meteorite',...params}).then(data=>{
-  if(!data?.allowed||!Array.isArray(data.results))throw Error();
-  return data;
-});
+import {node as el,literal,action as button,bar,heading,icon,finder,switcher} from './hub-reports.mjs?v=1';
+import {eventHistory} from './report-events.mjs?v=1';
+
+const read=(call,params)=>call({action:'player-search',operation:'meteorite',...params});
 export function selectStandings(rows,round,board,query=''){
-  const search=query.trim().toLowerCase();
-  return rows.filter(r=>r.round===round&&r.board===board&&
-    [r.tag,r.name,r.server].some(value=>String(value||'').toLowerCase().includes(search))).sort((a,b)=>a.rank-b.rank);
+ const search=query.trim().toLowerCase().replace(/^#/,'');
+ return rows.filter(r=>r.round===round&&r.board===board&&
+  [r.tag,r.name,r.server].some(value=>String(value||'').toLowerCase().includes(search))).sort((a,b)=>a.rank-b.rank);
 }
 export function missingRanks(rows){
-  const places=new Set(rows.map(r=>r.rank));
-  return Array.from({length:Math.max(0,...places)},(_,i)=>i+1).filter(rank=>!places.has(rank));
+ const places=new Set(rows.map(r=>r.rank));
+ return Array.from({length:Math.max(0,...places)},(_,i)=>i+1).filter(rank=>!places.has(rank));
+}
+// Bar lengths are relative to the highest recorded score in the same
+// board and round. Never add rounded individual scores or re-rank a search.
+export function scoreValue(score){
+ const match=/^(\d+(?:\.\d+)?)([KM])?$/.exec(score);
+ return match?Number(match[1])*({K:1e3,M:1e6}[match[2]]||1):0;
+}
+const homeRow=r=>r.tag==='NvSP';
+const dateLabel=({id})=>literal('span',new Intl.DateTimeFormat(document.documentElement.lang||'en',{
+ month:'short',day:'numeric',year:'numeric',timeZone:'UTC'
+}).format(new Date(id+'T00:00:00Z')));
+const points=r=>r.board==='player'?r.score:BigInt(r.score).toLocaleString(document.documentElement.lang||'en');
+function rounds(events,round,change){
+ const group=el('div',null,'meteor-rounds');
+ for(const n of [1,2]){
+  const pick=button(null,()=>{
+   for(const other of group.children)other.setAttribute('aria-pressed',String(other===pick));
+   change(n);
+  });
+  const results=events.map(e=>selectStandings(e.rows,n,'alliance').find(homeRow)).filter(Boolean);
+  const title=el('span',null,'round-title');
+  title.append(el('span',n===1?'Round 1':'Round 2'),icon('check'));
+  pick.setAttribute('aria-pressed',String(n===round));
+  const line=el('span',null,'round-data');
+  line.append(literal('b','NvSP'));
+  if(events.length===1){
+   const r=results[0];
+   line.append(literal('strong',r?'#'+r.rank:'—'),literal('span',r?points(r):'—'),el('small','Points'));
+  }else{
+   line.append(literal('strong',results.length?'#'+Math.min(...results.map(r=>r.rank)):'—'),el('small','Best rank'),
+    literal('span',results.length+' / '+events.length),el('small','Events'));
+  }
+  pick.append(title,line);group.append(pick);
+ }
+ return group;
+}
+function standings(rows,{board,round,query,home,openPlayer}){
+ const alliance=board==='alliance',all=selectStandings(rows,round,board);
+ const visible=selectStandings(rows,round,board,query).filter(r=>!home||homeRow(r));
+ const missing=missingRanks(all),max=Math.max(0,...all.map(r=>scoreValue(r.score)));
+ const fragment=document.createDocumentFragment();
+ if(missing.length){
+  const note=el('p',null,'report-note');
+  note.append(el('span','Ranks missing from the upload'),literal('b',' · '+missing.join(', ')));fragment.append(note);
+ }
+ if(!visible.length){
+  fragment.append(el('p',all.length?'No results':'No confirmed activity yet','report-empty'));
+  return fragment;
+ }
+ fragment.append(scoreTable(visible,{alliance,max,openPlayer}));return fragment;
+}
+export function scoreTable(visible,{alliance=false,archive=false,max,openPlayer}){
+ const table=el('table',null,'report-table'),thead=table.createTHead(),head=thead.insertRow(),body=table.createTBody();
+ for(const label of ['Rank',alliance?'Alliance':'Player','Score']){
+  const th=el('th',label);th.scope='col';head.append(th);
+ }
+ for(const r of visible){
+  const row=body.insertRow(),rank=row.insertCell(),identity=row.insertCell(),score=row.insertCell();
+  row.classList.toggle('meteor-home',!archive&&homeRow(r));
+  const place=literal('span','#'+r.rank,'meteor-rank');place.dataset.place=r.rank;rank.append(place);
+  const name=r.key?button(r.name,()=>openPlayer({key:r.key,name:r.name}),'report-link'):literal('strong',r.name);
+  name.translate=false;
+  identity.append(name);
+  if(archive){
+   name.title=r.uid;
+   if(r.previous)identity.append(literal('small',r.previous));
+   if(r.mvp)identity.append(el('small','MVP','meteor-mvp'));
+  }else identity.append(literal('small','['+r.tag+']'+(r.server?'  ·  #'+r.server:'')));
+  const value=el('div',null,'meteor-score');
+  value.append(bar(scoreValue(r.score),max),literal('bdi',points(r)));score.append(value);
+ }
+ return table;
 }
 export function setupMeteorite({call,openPlayer,onTabChange}){
-  const root=document.querySelector('[data-section="meteorite"]');
-  const panel=el('section'),head=el('div'),date=el('select'),summary=el('div'),tools=el('div'),search=el('input'),results=el('div');
-  panel.className='panel meteor-board';head.className='meteor-head';tools.className='meteor-tools';summary.className='meteor-rounds';
-  date.setAttribute('aria-label','Server date');date.onchange=()=>load(date.value);
-  head.append(el('h2','Meteorite Iron War'),date);
-  let version=0,rows=[],round=1,board='alliance';
-  const alliance=button('Alliance standings',()=>switchBoard('alliance'));
-  const players=button('Individual standings',()=>switchBoard('player'));
-  function switchBoard(next){board=next;onTabChange?.(board);search.value='';draw();}
-  search.type='search';search.placeholder='Search players or alliances';search.setAttribute('aria-label',search.placeholder);
-  search.oninput=draw;tools.append(alliance,players,search);
-  panel.append(head,summary,tools,results);root.replaceChildren(panel);
-  function draw(){
-    for(const [i,b] of [...summary.children].entries())b.setAttribute('aria-pressed',String(i+1===round));
-    alliance.setAttribute('aria-pressed',String(board==='alliance'));players.setAttribute('aria-pressed',String(board==='player'));
+ const root=document.querySelector('[data-section="meteorite"]'),panel=el('div',null,'hub-report meteor-board');
+ const control=el('div'),body=el('div');
+ panel.append(heading('meteor','PvP','Meteorite Iron War',control),body);root.replaceChildren(panel);
+ let round=1,board='alliance',query='',home=false,observer;
+ const load=eventHistory({
+  control,body,label:'Server date',read:eventDay=>read(call,{eventDay}),describe:dateLabel,
+  options:data=>data.dates.map(id=>({id})),
+  render(events){
+   const card=el('div',null,'report-card'),tools=el('div',null,'report-tools'),results=el('div');
+   function draw(){
     results.replaceChildren();
-    const isAlliance=board==='alliance',all=selectStandings(rows,round,board),missing=missingRanks(all);
-    if(missing.length){
-      const note=el('p');note.append(el('span','Ranks missing from the upload'),literal('b',' · '+missing.join(', ')));results.append(note);
+    if(board==='player')results.append(el('p','Scores use the precision shown in game. Select a linked name to open its profile.','report-note'));
+    // With several days selected, align NvSP's scores on a common scale.
+    // Expand any date for its board. Searching exposes all matching entries.
+    const days=events.map(event=>({...event,homeRow:selectStandings(event.rows,round,'alliance').find(homeRow)}));
+    const max=Math.max(0,...days.map(e=>scoreValue(e.homeRow?.score)));
+    for(const event of days){
+     const comparing=days.length>1;
+     const group=el(comparing?'details':'section',null,'meteor-day');
+     if(comparing){
+      const label=el('summary'),r=event.homeRow;
+      label.append(icon('down'),dateLabel(event),literal('b',r?'NvSP  #'+r.rank:'NvSP  —'),
+       bar(scoreValue(r?.score),max),literal('bdi',r?points(r):'—'));
+      group.append(label);
+      group.open=Boolean(query.trim()||home);
+     }
+     group.append(standings(event.rows,{round,board,query,home,openPlayer}));results.append(group);
     }
-    if(!isAlliance)results.append(el('p','Scores use the precision shown in game. Select a linked name to open its profile.'));
-    const table=el('table'),thead=el('thead'),h=el('tr'),body=el('tbody');
-    for(const label of ['Rank',isAlliance?'Alliance':'Player','Score']){
-      const th=el('th',label);th.scope='col';h.append(th);
-    }
-    thead.append(h);table.append(thead,body);
-    for(const r of selectStandings(rows,round,board,search.value)){
-      const tr=el('tr'),identity=el('td'),tag=literal('small','['+r.tag+']'+(r.server?' #'+r.server:''));
-      const name=r.key?button(r.name,()=>openPlayer({key:r.key,name:r.name})):literal('strong',r.name);
-      name.translate=false;identity.append(name,tag);tr.classList.toggle('meteor-home',r.tag==='NvSP');
-      tr.append(literal('td','#'+r.rank),identity,literal('td',isAlliance?fmt.format(Number(r.score)):r.score));body.append(tr);
-    }
-    results.append(body.children.length?table:el('p','No results'));
+
+   }
+   const toggle=switcher([['alliance','Alliance standings','alliance'],['player','Individual standings','player']],board,next=>{
+    board=next;onTabChange?.(board);draw();
+   });
+   const field=finder('Search players or alliances',value=>{query=value;draw();});
+   const search=field.querySelector('input');
+   search.value=query;
+   const fitSearch=()=>{search.placeholder=field.clientWidth<290?'Search':'Search players or alliances';};
+   observer?.disconnect();observer=new ResizeObserver(fitSearch);observer.observe(field);
+   const only=el('label',null,'meteor-only'),box=el('input');box.type='checkbox';box.checked=home;box.setAttribute('aria-label','NvSP only');
+   box.onchange=()=>{home=box.checked;draw();};only.append(box,literal('span','NvSP'));
+   tools.append(toggle,only,field);card.append(tools,results);
+   body.replaceChildren(rounds(events,round,n=>{round=n;draw();}),card);draw();
   }
-  async function load(eventDay){
-    const request=++version;results.replaceChildren(el('p','Loading…'));summary.replaceChildren();tools.hidden=true;
-    try{
-      const data=await read(call,{eventDay});if(request!==version)return;
-      rows=data.results;date.replaceChildren(...data.dates.map(d=>literal('option',d)));
-      date.value=eventDay||data.dates[0]||'';search.value='';
-      if(!rows.length){results.replaceChildren(el('p','No confirmed activity yet'));return;}
-      for(const n of [1,2]){
-        const home=rows.find(r=>r.board==='alliance'&&r.round===n&&r.tag==='NvSP');
-        const pick=button('',()=>{round=n;draw();});
-        pick.append(el('span',n===1?'Round 1':'Round 2'),literal('b',home?'NvSP  #'+home.rank:'NvSP  —'),literal('strong',home?fmt.format(Number(home.score)):'—'));
-        summary.append(pick);
-      }
-      tools.hidden=false;draw();
-    }catch{if(request===version)results.replaceChildren(button('Try Again',()=>load(eventDay)));}
-  }
-  window.addEventListener('nova-meteorite-open',({detail})=>{
-    if(['player','alliance'].includes(detail?.tab))board=detail.tab;
-    onTabChange?.(board);
-    load(date.value||undefined);
-  });
+ });
+ window.addEventListener('nova-meteorite-open',({detail})=>{
+  if(['player','alliance'].includes(detail?.tab))board=detail.tab;
+  onTabChange?.(board);load();
+ });
 }
 export async function renderMeteoriteHistory(body,call,playerKey){
   const panel=el('section');panel.className='player-info-card';panel.append(el('p','Loading…'));body.append(panel);
   try{
-    const {results}=await read(call,{playerKey});if(!panel.isConnected)return;
+    const {allowed,results}=await read(call,{playerKey});if(!allowed||!Array.isArray(results))throw Error();if(!panel.isConnected)return;
     panel.replaceChildren();
     if(!results.length){panel.append(el('p','No confirmed activity yet'));return;}
     panel.append(el('h3','Meteorite Iron War'));

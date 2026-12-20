@@ -1,3 +1,4 @@
+import {bar,heading,icon,literal} from './hub-reports.mjs?v=1';
 import {directoryRank} from './directory-rank.mjs?v=1';
 import {profileFlagBadge} from './profile-flag-badge.mjs?v=2';
 import {createProfileFlagSelect,createDirectorySortSelect} from './profile-flag-controls.mjs?v=2';
@@ -34,34 +35,66 @@ function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),J
  const redraw=()=>{setPage(0);};
  drawViewTools(results,prefs,{filterFields:recordFields,columns:recordColumns,save:saveRecordPreferences,redraw,reset:()=>{try{localStorage.removeItem(recordViewKey());}catch{}redraw();},count:`${total.toLocaleString()} matching players`});
  const tools=results.querySelector('.personal-view-tools'),label=el('label','Sort '),sort=createDirectorySortSelect(prefs,values=>{Object.assign(prefs,values);saveRecordPreferences(prefs);redraw();});label.append(sort);tools.append(label);
- const viewCount=tools.querySelector('.view-count');viewCount.textContent=`${total.toLocaleString()} players`;tools.querySelector(':scope > small').textContent='TABLE VIEW';
+ tools.querySelector('.view-count').remove();
+ tools.querySelector(':scope > small').remove();
+ const [filter,columns]=tools.querySelectorAll('summary');
+ filter.prepend(icon('filter'));columns.prepend(icon('columns'));
+ const reset=tools.querySelector(':scope > button');reset.prepend(icon('reset'));reset.className='records-reset';
+ if(prefs.filter.children.length)filter.classList.add('has-filter');
+ tools.append(reset);
+ tools.onfocusout=event=>{
+  if(event.relatedTarget&&!tools.contains(event.relatedTarget))tools.querySelectorAll('details').forEach(d=>d.open=false);
+ };
  tools.querySelectorAll('details').forEach(detail=>{detail.ontoggle=()=>{if(detail.open)tools.querySelectorAll('details').forEach(other=>{if(other!==detail)other.open=false;});};});
  tools.onkeydown=event=>{if(event.key==='Escape'){const open=tools.querySelector('details[open]');if(open){open.open=false;open.querySelector('summary').focus();event.stopPropagation();}}};
- const table=el('table');table.className='r4-table contacts-table all-players-grid';table.setAttribute('aria-label','Player directory');
+ const table=el('table');table.className='all-players-grid';table.setAttribute('aria-label','Player directory');
  const caption=el('caption','Player directory — select a player to open their profile');caption.className='records-sr-only';table.append(caption);
  const thead=el('thead'),head=el('tr'),tbody=el('tbody');
- for(const label of recordColumns){const th=el('th',label==='Profession level'?'Profession':label);th.scope='col';th.dataset.rosterColumn=label;if(label==='Profession level')th.append(el('small','Level'));head.append(th);}thead.append(head);table.append(thead,tbody);
+ for(const label of recordColumns){const th=el('th',label==='Profession level'?'Profession':label);th.scope='col';th.dataset.rosterColumn=label;if(label==='Profession level')th.append(el('small','Level'));
+  if(label==='Hero power'){
+   const note=el('small','On this page','power-context');
+   note.title='Relative to the highest hero power on this page';th.append(note);
+  }
+  head.append(th);}thead.append(head);table.append(thead,tbody);
+ const maxPower=Math.max(0,...players.map(p=>Number(p.power)||0));
  const numeric=(value,{millions=false,compact=false}={})=>{
   const cell=el('td');cell.className='record-number';
   if(value==null||value===''||!Number.isFinite(Number(value))){cell.textContent='—';cell.classList.add('record-unknown');cell.title='Not recorded';return cell;}
   const n=Number(value);cell.title=millions?n.toLocaleString('en-US',{maximumFractionDigits:6})+' million':n.toLocaleString('en-US');
-  cell.textContent=millions?n.toLocaleString('en-US',{maximumFractionDigits:2})+'M':compact&&n>=1e6?(n/1e6).toLocaleString('en-US',{maximumFractionDigits:2})+'M':n.toLocaleString('en-US');return cell;
+  cell.textContent=millions?n.toLocaleString('en-US',{maximumFractionDigits:2})+'M':compact&&n>=1e6?(n/1e6).toLocaleString('en-US',{maximumFractionDigits:2})+'M':n.toLocaleString('en-US');
+  if(millions){
+   const amount=el('span',cell.textContent,'power-amount');
+   const meter=bar(n,maxPower);meter.title='Relative to the highest hero power on this page';
+   cell.replaceChildren(meter,amount);
+  }
+  return cell;
  };
  for(const profile of players){
   const row=el('tr'),name=el('td'),rank=el('td'),alliance=el('td'),server=el('td');
-  name.append(rosterIdentity(profile,{flagBadge:profileFlagBadge(profile.profileFlag),protectName:true,onOpen:()=>showDirectoryProfile(profile)}));
+  // Only embedded images can be displayed without contacting the game CDN.
+  const identity={name:profile.name,avatarUrl:profile.avatarUrl?.startsWith?.('data:')?profile.avatarUrl:null};
+  name.append(rosterIdentity(identity,{flagBadge:profileFlagBadge(profile.profileFlag),protectName:true,onOpen:()=>showDirectoryProfile(profile)}));
   const displayRank=directoryRank(profile),badge=el('span',displayRank||'—');badge.className='record-rank';if(['R4','R5'].includes(displayRank))badge.dataset.leader='true';if(!displayRank)badge.classList.add('record-unknown');rank.append(badge);
-  alliance.append(el('span',profile.alliance||'Unknown','record-alliance'));server.append(el('span',profile.server||'—','record-server'));
+  alliance.append(profile.alliance?literal('span',profile.alliance,'record-alliance'):el('span','Unknown','record-unknown'));
+  server.append(literal('span',profile.server?'#'+String(profile.server).replace(/^#/,''):'—','record-server'));
   row.append(name,rank,alliance,server,numeric(profile.power,{millions:true}),numeric(profile.kills,{compact:true}),numeric(profile.profession));
-  Array.from(row.children).forEach((cell,i)=>cell.dataset.rosterColumn=recordColumns[i]);tbody.append(row);
+  Array.from(row.children).forEach((cell,i)=>{
+   cell.dataset.rosterColumn=recordColumns[i];
+   if(i>0)cell.prepend(el('small',recordColumns[i],'record-mobile-label'));
+  });
+  tbody.append(row);
  }
  const wrap=el('div');wrap.className='records-table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Player directory table, scroll for more columns');wrap.append(table);results.append(wrap);applyRosterVisibility(results,prefs);
  if(!players.length){wrap.hidden=true;const empty=el('div',null,'records-empty');empty.append(el('h3','No players found'),el('p','Try another name, alliance or server, or reset your filters.'));results.append(empty);}
  const pages=Math.max(1,Math.ceil(total/prefs.pageSize)),pager=$('records-page').parentElement;pager.hidden=false;pager.classList.add('records-pagination');pager.replaceChildren();
- const pageButton=(text,page,disabled)=>{const b=el('button',text);b.type='button';b.disabled=disabled;b.onclick=()=>{setPage(page);};return b;};
+ const pageButton=(text,page,disabled)=>{
+  const b=el('button',null,'records-step');b.type='button';b.disabled=disabled;b.title=text;
+  b.append(icon(text.toLowerCase()),el('span',text,'records-sr-only'));b.onclick=()=>setPage(page);return b;
+ };
  const sizeLabel=el('label','Rows per page '),size=el('select');size.setAttribute('aria-label','Rows per page');for(const n of [25,50,100]){const o=el('option',String(n));o.value=n;size.append(o);}size.value=prefs.pageSize;size.onchange=()=>{prefs.pageSize=Number(size.value);saveRecordPreferences(prefs);redraw();};sizeLabel.append(size);
- const pageLabel=el('label','Page '),page=el('input');page.type='number';page.min=1;page.max=pages;page.value=recordsPage+1;page.setAttribute('aria-label','Go to page');const go=el('button','Go');go.type='button';go.onclick=()=>{if(!page.reportValidity())return;setPage(Number(page.value)-1);};page.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go.click();}};pageLabel.append(page,document.createTextNode(` of ${pages.toLocaleString()}`));const marker=el('span');marker.id='records-page';marker.textContent=total?`${(recordsPage*prefs.pageSize+1).toLocaleString()}–${Math.min(total,(recordsPage+1)*prefs.pageSize).toLocaleString()} of ${total.toLocaleString()}`:'0 players';
- pager.append(sizeLabel,marker,pageButton('First',0,recordsPage===0),pageButton('Previous',recordsPage-1,recordsPage===0),pageLabel,go,pageButton('Next',recordsPage+1,recordsPage>=pages-1),pageButton('Last',pages-1,recordsPage>=pages-1));
+ const pageLabel=el('label','Page '),page=el('input');page.type='number';page.required=true;page.min=1;page.max=pages;page.value=recordsPage+1;page.setAttribute('aria-label','Go to page');const go=el('button','Go');go.type='button';go.onclick=()=>{if(!page.reportValidity())return;setPage(Number(page.value)-1);};page.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go.click();}};pageLabel.append(page,literal('bdi',' / '+pages.toLocaleString()));const marker=literal('bdi');marker.id='records-page';marker.textContent=total?`${(recordsPage*prefs.pageSize+1).toLocaleString()}–${Math.min(total,(recordsPage+1)*prefs.pageSize).toLocaleString()} / ${total.toLocaleString()}`:'0';
+ pager.append(sizeLabel,marker);
+ if(pages>1)pager.append(pageButton('First',0,recordsPage===0),pageButton('Previous',recordsPage-1,recordsPage===0),pageLabel,go,pageButton('Next',recordsPage+1,recordsPage>=pages-1),pageButton('Last',pages-1,recordsPage>=pages-1));
 }
 
 // The same form is used for the directory, roster and weekly scores.
@@ -80,10 +113,30 @@ export function createAllPlayers({user,call,openProfile,canTag}){
  let query='',page=0,version=0,rendered=null;
  const results=$('directory-results'),status=$('directory-status'),form=$('directory-search');
  const button=form.querySelector('button'),pager=$('records-page').parentElement;
+ const panel=form.closest('.directory-panel'),head=panel.querySelector('.directory-heading'),title=$('directory-title');
+ const input=$('directory-query');
+ // The roster and score pages own these same nodes outside All Players.
+ function mountDirectory(){
+  if(head.querySelector('.report-mast'))return;
+  const mast=heading('players','Player directory',title,form);
+  mast.querySelector('.report-label span').replaceWith(status);
+  head.classList.add('hub-report');head.prepend(mast);
+  input.before(icon('search'));button.prepend(icon('search'));
+ }
+ function unmountDirectory(){
+  const mast=head.querySelector('.report-mast');if(!mast)return;
+  form.classList.remove('has-query');
+  form.querySelectorAll('.report-icon').forEach(svg=>svg.remove());
+  form.querySelector('[data-clear-directory]')?.removeAttribute('title');
+  results.querySelectorAll('.view-popover[open]').forEach(details=>details.open=false);
+  head.classList.remove('hub-report');mast.replaceWith(title);
+  panel.querySelector('.records-toolbar').before(form,status);
+ }
  const setPage=next=>{page=next;return load();};
  async function load(force=false,returning=false){
   const ticket=++version,prefs=readPreferences(user);
   const request=directoryRequest({prefs,query,page});
+  form.classList.toggle('has-query',Boolean(query));
   button.disabled=true;
   results.setAttribute('aria-busy','true');
   status.textContent='Loading player records…';
@@ -94,7 +147,7 @@ export function createAllPlayers({user,call,openProfile,canTag}){
    if(!Array.isArray(data?.players))throw Error('Directory update is not available yet. Please refresh shortly.');
    const total=Number(data.totalCount)||0,last=Math.max(0,Math.ceil(total/prefs.pageSize)-1);
    if(page>last)return setPage(last);
-   status.textContent=total.toLocaleString()+' matching players';
+   status.textContent=total===1?'1 player':total.toLocaleString()+' matching players';
    if(returning&&rendered===data&&results.querySelector('.all-players-grid'))return;
    results.replaceChildren();
    drawRecords(data.players,total,results,prefs,{user,recordsPage:page,setPage,showDirectoryProfile:openProfile});
@@ -104,7 +157,8 @@ export function createAllPlayers({user,call,openProfile,canTag}){
      try{(await import('./tag-manager.mjs?v=1')).openTagReport(call,p=>openProfile(p,true));}
      catch{status.textContent='Unable to load. Try again.';}
     };
-    results.querySelector('.personal-view-tools').append(b);
+    b.prepend(icon('tag'));
+    results.querySelector('.records-reset').before(b);
    }
    rendered=data;
   }catch(error){
@@ -119,13 +173,14 @@ export function createAllPlayers({user,call,openProfile,canTag}){
  const refresh=()=>void load(true,true);
  return {
   close(){
+   unmountDirectory();
    window.removeEventListener('nova-roster-imported',refresh);
    ++version;button.disabled=false;results.removeAttribute('aria-busy');
   },
   open(){
    window.addEventListener('nova-roster-imported',refresh);
    window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{directory:true}}));
-   const panel=form.closest('.directory-panel');
+   mountDirectory();
    panel.classList.remove('roster-members-panel');panel.classList.add('all-players-panel');
    panel.querySelector('.records-toolbar').hidden=true;
    $('directory-title').textContent='All Players';
@@ -135,6 +190,8 @@ export function createAllPlayers({user,call,openProfile,canTag}){
    bindDirectorySearch(event=>{
     event.preventDefault();page=0;query=$('directory-query').value.trim();void load(true);
    },()=>{query='';void setPage(0);});
+   const clear=form.querySelector('[data-clear-directory]');
+   if(!clear.querySelector('svg')){clear.prepend(icon('close'));clear.title='Clear search';}
    return load(false,true);
   }
  };
