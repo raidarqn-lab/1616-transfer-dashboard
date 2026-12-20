@@ -25,8 +25,9 @@ export async function searchDirectoryPlayers(call,query){
 // Keep authorized alias and former-name matches even if the current name differs.
 export function playerHits(players,query){
  const q=normalize(query);
- const score=({name})=>{
-  const current=normalize(name);
+ const score=({name,retiredName})=>{
+  const current=normalize(retiredName||name);
+  if(retiredName&&normalize(name)===q)return 0;
   if(!q)return 0;
   return current===q?0:current.startsWith(q)?1:current.includes(q)?2:3;
  };
@@ -152,8 +153,10 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
      const hits=playerHits(data,q);
      status.textContent=hits.length?'':tr('No players found.');
      for(const person of hits){
-      const hint=[person.alliance,person.server].filter(Boolean).join(' · ');
-      addHit(list,rosterIdentity(person),hint,async event=>{
+      const hint=[person.retiredName&&person.name,person.alliance,person.server].filter(Boolean).join(' · ');
+      // Keep edits and every profile lookup bound to the original directory record.
+      const identity={name:person.retiredName||person.name,avatarUrl:person.avatarUrl?.startsWith?.('data:')?person.avatarUrl:null};
+      addHit(list,rosterIdentity(identity,{protectName:true}),hint,async event=>{
        const button=event.currentTarget;
        if(!current()||button.disabled||opening)return;
        opening=true;button.disabled=true;status.textContent=tr('Loading…');

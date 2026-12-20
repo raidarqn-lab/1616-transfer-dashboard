@@ -1,4 +1,5 @@
 import {paintStatus,syncStatus,statusLabel} from './player-status.mjs?v=1';
+import {canLeaveRecord} from './player-record-ui.mjs?v=1';
 import {matchingCopy,displayCopy} from './player-photos.mjs?v=1';
 // An account can span several people. The server issues a separate profile ID
 // for every confirmed handoff and returns only non-sensitive profile facts.
@@ -119,6 +120,26 @@ function timeline(box,d,photos){
  if(!d.moves?.length)track.append(el('p','No alliance changes recorded.'));
  box.append(track);
 }
+// A historical profile can navigate to the buyer without borrowing the
+// account ID. Only navigate to a server-verified counterpart, by record key.
+function linkedOwner(box,key,link,header){
+ if(!link?.key||link.key===key||!link.name)return;
+ const panel=el('section',null,'owner-card'),actions=el('div',null,'owner-actions');
+ panel.append(el('h3',link.former?'Sold to a new owner':'Former owner profile'));
+ const names=byline(link.former?link.historicalName:link.name,link.former?link.name:link.currentName);
+ panel.append(names);
+ if(link.former)facts(panel,[['Alliance',link.historicalAlliance],['Status',link.inactive&&tr('Inactive')]]);
+ const target=button('Open profile',()=>{
+  const dialog=header.closest('dialog');
+  if(!dialog?.open||!target.isConnected)return;
+  const {key,name,server,alliance}=link;
+  const go=()=>{
+   if(dialog.open&&target.isConnected)window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member:{key,name,server,alliance}}}));
+  };
+  if(canLeaveRecord(dialog,go))go();
+ });
+ target.append(' · ',literal(link.name));actions.append(target);panel.append(actions);box.append(panel);
+}
 export function attachOwnership({call,key,header,badges,photos,open}){
  let active=null,data,rev=0,failed=false;
  const banner=button('Player history',open),edit=button('Change status',()=>{
@@ -130,13 +151,25 @@ export function attachOwnership({call,key,header,badges,photos,open}){
  function draw(d){
   data=d;
   const current={key,status:d.status,decision:d.history?.[0]?.decision,name:d.directory,ownerName:d.name};
-  paintStatus(banner,current);
+  const heading=header.querySelector('.player-name-line h2');
+  const showRetired=['deleted','stale','quit'].includes(d.status)&&d.name&&d.name!==d.directory;
+  if(heading&&d.directory&&(showRetired||heading.dataset.retired)){
+   if(showRetired)heading.dataset.retired="true";else delete heading.dataset.retired;
+   heading.textContent=showRetired?d.name:d.directory;
+   heading.title=showRetired?d.name+' · '+d.directory:d.directory;
+  }
+  paintStatus(banner,showRetired?{...current,ownerName:d.directory,name:d.name}:current);
   if(!d.unavailable&&d.version)syncStatus(current);
   edit.hidden=!d.change&&!d.editable;
   edit.textContent=tr(d.change?'Review name change':'Change status');
   const box=active;
   if(!box?.isConnected)return;
   box.replaceChildren();
+  if(d.linkedProfile?.former){
+   linkedOwner(box,key,d.linkedProfile,header);
+   if(d.moves?.length)timeline(box,d,photos);
+   return;
+  }
   if(d.unavailable||!d.version){box.append(el('p','A unique account ID is required.'));timeline(box,d,photos);return;}
   const card=el('section',null,'owner-card owner-current');
   const caption=byline(d.name);
@@ -188,6 +221,7 @@ export function attachOwnership({call,key,header,badges,photos,open}){
    }
   }
   if(review.childElementCount)box.append(review);
+  if(d.linkedProfile)linkedOwner(box,key,{...d.linkedProfile,currentName:d.directory},header);
   timeline(box,d,photos);
  }
  async function refresh(){
