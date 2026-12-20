@@ -6598,5 +6598,13 @@
   "No pending changes": "Không có thay đổi chờ duyệt",
   "Same player": "Cùng người chơi",
   "New owner": "Chủ mới",
-  "Records": "Hồ sơ"
+  "Records": "Hồ sơ",
+  "Cards": "Thẻ",
+  "Missing date": "Thiếu ngày",
+  "Conflicting records": "Hồ sơ mâu thuẫn",
+  "Multiple changes": "Nhiều thay đổi",
+  "Name changes": "Đổi tên",
+  "Same name": "Trùng tên",
+  "Oldest first": "Cũ nhất trước",
+  "No stats in this capture": "Lần ghi nhận này không có chỉ số"
 }

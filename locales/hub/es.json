@@ -6598,5 +6598,13 @@
   "No pending changes": "No hay cambios pendientes",
   "Same player": "Mismo jugador",
   "New owner": "Nuevo titular",
-  "Records": "Registros"
+  "Records": "Registros",
+  "Cards": "Tarjetas",
+  "Missing date": "Sin fecha",
+  "Conflicting records": "Registros en conflicto",
+  "Multiple changes": "Varios cambios",
+  "Name changes": "Cambios de nombre",
+  "Same name": "Mismo nombre",
+  "Oldest first": "Más antiguos primero",
+  "No stats in this capture": "Sin estadísticas en esta captura"
 }

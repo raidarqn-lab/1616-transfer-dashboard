@@ -6598,5 +6598,13 @@
   "No pending changes": "لا تغييرات معلقة",
   "Same player": "اللاعب نفسه",
   "New owner": "مالك جديد",
-  "Records": "السجلات"
+  "Records": "السجلات",
+  "Cards": "بطاقات",
+  "Missing date": "تاريخ غير متوفر",
+  "Conflicting records": "سجلات متعارضة",
+  "Multiple changes": "تغييرات متعددة",
+  "Name changes": "تغييرات الاسم",
+  "Same name": "نفس الاسم",
+  "Oldest first": "الأقدم أولاً",
+  "No stats in this capture": "لا إحصاءات في هذا الرصد"
 }

@@ -6589,5 +6589,13 @@
   "No pending changes": "没有待审核的变更",
   "Same player": "同一玩家",
   "New owner": "新主人",
-  "Records": "记录"
+  "Records": "记录",
+  "Cards": "卡片",
+  "Missing date": "缺少日期",
+  "Conflicting records": "记录冲突",
+  "Multiple changes": "多次变更",
+  "Name changes": "名称变更",
+  "Same name": "同名",
+  "Oldest first": "最早优先",
+  "No stats in this capture": "本次采集无数据"
 }
