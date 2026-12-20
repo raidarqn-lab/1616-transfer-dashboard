@@ -89,6 +89,14 @@ The Activity view shows recent decisions and bot attempts. Review failed prompts
 - Run `node tests/discord-admin-postgres.mjs` with PGLITE_MODULE pointing to the installed PGlite module if needed.
 - Run `node tests/discord-admin-browser.cjs` and `node tests/discord-review-live-browser.cjs` with PLAYWRIGHT_MODULE and CHROME_BIN configured. Set DISCORD_PREVIEW to the generated preview file to also test the Arabic onboarding walkthrough. All browser requests to the Hub are intercepted fixtures.
 
+## Kick a member
+
+Apply the nova_family_kick_member migration, deploy the updated nova-family worker and publish the Hub and its language files. In Nova Family → Server Settings → Roles → Nova Family Access → Permissions, enable **Kick Members** for the integration role only. Keep Administrator off and the shared Bots role unchanged. Choose **Scan Discord** in the Hub to refresh permissions. A kick works independently of the ban list.
+
+In **Raid Only → Discord members**, select one member, choose **Kick from Discord**, check the username and ID, then type the exact Discord username to confirm. The pinned owner can do this for reachable, unprotected members, including guests and people marked Quit game. There is no automatic inactivity rule. The worker rechecks the membership, roles and permissions before removal and verifies absence on a fresh scan. If the result is unclear, scan again before deciding whether to retry.
+
+Existing messages and Hub player profiles remain. Departure clears the Discord account's primary and alternate player links. A kicked member can return with an invite and needs a new review. See Activity for the request and outcome.
+
 ## Bans and profile photos
 
 Only the Nova Family Access integration role needs Ban Members. Keep Administrator off and the shared Bots role unchanged. The scheduled worker reads the complete Discord ban list by ID, without reasons, and preserves the last confirmed list if Discord is unavailable. A verified unban in Discord clears the marker on the next complete scan. The owner can review Banned, and only the owner can request a ban of a reachable, unprotected member by confirming their username. The worker checks the ID, username, join date, roles and authorization again, preserves messages, then verifies the live list. No automatic bans or name matching are involved.
