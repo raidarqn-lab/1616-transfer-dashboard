@@ -941,3 +941,29 @@ body.hub-page #directory-profile.player-profile-dialog {
   & .scout-source,& .scout-profile dt,& .scout-heading small,& .scout-profile time{font-size:11px}
  }
 }
+
+/* Ownership review and retired profiles follow the portal palette. */
+.owner-queue[open]{display:flex;flex-direction:column;width:min(46rem,94vw);max-height:85dvh;padding:clamp(12px,3vw,24px);background:var(--portal-surface);color:var(--portal-text);border:1px solid var(--portal-border);border-radius:18px;gap:14px}
+.owner-queue::backdrop{background:var(--portal-backdrop)}
+.owner-queue :is(header,footer),.owner-actions,.owner-names,.owner-confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.owner-queue :is(header,footer){justify-content:space-between}
+.owner-queue h2,.owner-card :is(h3,p){margin:0}
+.owner-queue input{min-width:7em;max-width:100%;flex:1}
+.owner-queue :is(button,input),.owner-actions button,button.owner-flag{border-radius:10px;min-height:36px;padding:8px 12px;border:1px solid var(--portal-border);background:var(--portal-surface);color:inherit;white-space:normal;overflow-wrap:anywhere}
+.owner-queue button,.owner-actions button,button.owner-flag,.owner-profile summary{cursor:pointer;font-weight:650}
+.owner-queue [aria-pressed=true],.owner-confirm button:first-of-type{background:var(--portal-primary);color:var(--portal-on-primary)}
+.owner-queue button:disabled{opacity:.5;cursor:default}
+.owner-list{overflow:auto;overscroll-behavior:contain;display:grid;gap:6px}
+.owner-list button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;text-align:start;padding:12px}
+.owner-list button:hover,.owner-actions button:hover,.owner-flag:hover{border-color:var(--portal-accent)}
+.owner-list button>span{font-size:.8rem;font-weight:500}
+.owner-stack,.owner-card{display:grid;gap:12px;overflow-wrap:anywhere}
+.owner-card{padding:16px;border:1px solid var(--portal-border);border-radius:14px;background:var(--portal-surface)}
+.owner-card dl{display:flex;gap:12px 28px;flex-wrap:wrap;margin:0}
+.owner-card dt{font-size:12px;opacity:.8}
+.owner-card dd{margin:2px 0 0;font-weight:650}
+.owner-card .owner-names{font-size:1.1rem}
+.owner-confirm :is(p,div){flex-basis:100%}
+.owner-profile{border-top:1px solid var(--portal-border);padding-top:10px}
+.owner-profile[open] summary,.owner-profile dl{margin-block:12px}
+.owner-flag[hidden]{display:none!important}

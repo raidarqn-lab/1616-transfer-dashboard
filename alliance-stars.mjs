@@ -1,5 +1,5 @@
 import {node as el,literal,action,bar,heading,icon,finder,switcher} from './hub-reports.mjs?v=1';
-import {eventHistory} from './report-events.mjs?v=1';
+import {eventHistory} from './report-events.mjs?v=ceremony-2';
 import {rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=2';
 
 // Each glyph is drawn in a 24-unit field. Award IDs stay stable across locales.
@@ -19,6 +19,57 @@ export const stars=[
  ['shining','Shining Star','Largest increase in enemy units defeated compared with last week.','Increase','M14 2l2.4 5.6L22 10l-5.6 2.4L14 18l-2.4-5.6L6 10l5.6-2.4ZM2 16l3-3m-1 8 5-5m0 6 2-2'],
  ['mvp','MVP','Most performance points in the Alliance Star Ceremony.','Performance points','M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v4m-5 2h10M10 8l1.5 1.5L15 6']
 ];
+// Additional rotating and seasonal awards use a common medal. Keep the
+// original IDs for recordings and train awards, including the kills variant.
+const rotating=[
+ ["star10001","3v3 Brawl Star","","#"],
+ ["star20001","Guardian Defender","","Wins"],
+ ["star20003","Devil Trainer","","Units"],
+ ["star30001","Gift Giver","","Total"],
+ ["star30002","Gather Fanatic","","Resources"],
+ ["star30004","Doom Elite Slayer","","Total"],
+ ["star40000","Best Manager","","Points"],
+ ["star40002","Good Helper","","Assists"],
+ ["star50000","Excavator Radar","","Total"],
+ ["star50001","Gold Prospector","","Total"],
+ ["star50002","Fan Favorite","","Likes"],
+ ["star70101","S1 Big Shot","","Total"],
+ ["star70102","Stronghold Cleaner","","Total"],
+ ["star70103","Venom","","Total"],
+ ["star70104","Super Spreader","","Total"],
+ ["star70105","Needle Master","","Total"],
+ ["star70201","S2 Big Shot","","Total"],
+ ["star70202","Stronghold Tamer","","Total"],
+ ["star70203","Little Sun","","Total"],
+ ["star70204","Ice Sculptor","","Total"],
+ ["star70301","S3 Big Shot","","Total"],
+ ["star70302","Stronghold Gold Seeker","","Total"],
+ ["star70303","S3 Millionaire","","Diamonds"],
+ ["star70304","Bandage Master","","Total"],
+ ["star70305","Sandworm Hunter","","Total"],
+ ["star70401","S4 Big Shot","","Total"],
+ ["star70402","Oni Slayer","","Total"],
+ ["star70403","S4 Millionaire","","Diamonds"],
+ ["star70404","Power Bank","","Total"],
+ ["star70405","Blood Night Lighthouse","","Total"],
+ ["star70407","Rush Master","","Rush coins"],
+ ["star70501","S5 Investment Master","","Total"],
+ ["star70502","S5 Sharpshooter","","Wins"],
+ ["star70503","S5 Trade Specialist","","Total"],
+ ["star70504","S5 Millionaire","","Diamonds"],
+ ["star70601","S6 Fishing Master","","Total"],
+ ["star70602","S6 Beneath the Ruins","","Wins"],
+ ["star70603","S6 Commendation","","Points"],
+ ["star70604","S6 Millionaire","","Diamonds"],
+ ["star90001","Shining Star","Alliance Exercise","Increase"],
+ ["star90002","Shining Star","Desert Storm","Increase"],
+ ["star90004","Shining Star","Donation points","Increase"],
+ ["star90005","Shining Star","Alliance help","Increase"],
+ ["star90006","Shining Star","Fires","Increase"]
+];
+const medalPath='M7 2H3l5 8m9-8h4l-5 8M12 7a7 7 0 1 0 .01 14A7 7 0 0 0 12 7Zm0 3 1 3h3l-2.5 2 1 3-2.5-2-2.5 2 1-3L8 13h3z';
+stars.splice(stars.length-1,0,...rotating.map(a=>[...a,medalPath]));
+const accountNote=()=>el('p','Wins follow game accounts. Names, owners and alliances may have changed since the ceremony.','report-note');
 const t=s=>window.NovaHubI18n?.t(s)||s;
 const normalize=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const read=(call,args)=>call({action:'hub-content-list',kind:'nvsp-stars',...args});
@@ -41,7 +92,11 @@ export function playerStats(rows){
 }
 export function matches(category,rows,query,translate=s=>s){
  const q=normalize(query);
- return !q||[category[1],translate(category[1]),...rows.flatMap(r=>[r.name,r.current])].some(s=>s&&normalize(s).includes(q));
+ return !q||[category[1],translate(category[1]),category[2],translate(category[2]),...rows.flatMap(r=>[r.name,r.current])].some(s=>s&&normalize(s).includes(q));
+}
+function awardTitle(a){
+ const extra=a[0].startsWith('star900')?a[2]:a[0]==='star70407'?a[3]:'';
+ return t(a[1])+(extra?' · '+t(extra):'');
 }
 function eventText(event){
  let title='#'+event.event;
@@ -67,7 +122,8 @@ function stats(labels,values){
 function person(r,unit,openPlayer){
  const line=el('div',null,'as-person'),amount=el('span',null,'as-amount');
  if(openPlayer){
-  const button=el('button',null,'as-name');button.type='button';
+  const button=el(r.linked===false?'span':'button',null,'as-name');
+  if(r.linked!==false)button.type='button';
   if(r.slot===1){
    const pic=literal('span',Array.from(r.name)[0],'as-photo'),url=rosterPhotoUrl(r.avatarUrl);
    pic.setAttribute('aria-hidden','true');
@@ -75,17 +131,17 @@ function person(r,unit,openPlayer){
    button.append(pic);
   }
   button.append(literal('bdi',r.name));
-  button.onclick=()=>openPlayer({key:r.key,name:r.current||r.name});
+  if(r.linked!==false)button.onclick=()=>openPlayer({key:r.key,name:r.current||r.name});
   line.append(button);
  }else line.append(el('span',r.slot===1?'Winner':'Also featured'));
- amount.append(literal('bdi',(unit==='#'?'#':r.award==='shining'?'+':'')+r.value.toLocaleString(document.documentElement.lang||'en')));
+ amount.append(literal('bdi',(unit==='#'?'#':r.award==='shining'||r.award.startsWith('star900')?'+':'')+r.value.toLocaleString(document.documentElement.lang||'en')));
  if(unit!=='#')amount.append(' ',el('small',unit));
  line.append(amount);return line;
 }
 function card([id,name,description,unit,path],rows,openPlayer){
  const article=el('article',null,'as-card'),head=el('div',null,'as-head'),copy=el('div');
  article.dataset.award=id;
- copy.append(el('h3',name),el('p',description));head.append(medal(path),copy);article.append(head);
+ copy.append(el('h3',name));if(description)copy.append(el('p',description));head.append(medal(path),copy);article.append(head);
  article.append(person(rows[0],unit,openPlayer));
  if(rows.length>1){
   const details=el('details');details.append(el('summary','Also featured'));
@@ -122,10 +178,10 @@ function winnerTable(rows,query,openPlayer){
  for(const {player,wins,mvp} of leaders){
   if(!wins.some(r=>matches(awardFor(r.award),[r],query,t)))continue;
   const row=body.insertRow(),name=row.insertCell(),titles=row.insertCell(),count=row.insertCell(),score=row.insertCell();
-  const link=action(player.current||player.name,()=>openPlayer({key:player.key,name:player.current||player.name}),'report-link');
+  const link=player.linked===false?literal('bdi',player.name):action(player.name,()=>openPlayer({key:player.key,name:player.name}),'report-link');
   link.translate=false;name.append(link);
   const history=el('details'),toggle=el('summary'),entries=el('div');
-  toggle.append(el('span',awardFor(wins[0].award)[1]));
+  toggle.append(literal('span',awardTitle(awardFor(wins[0].award))));
   if(wins.length>1)toggle.append(literal('small',' +'+(wins.length-1)));
   for(const r of wins){
    const entry=el('div');
@@ -139,26 +195,50 @@ function winnerTable(rows,query,openPlayer){
 }
 export function setupStars({call,openPlayer}){
  const root=document.querySelector('[data-section="stars"]'),wrap=el('div',null,'hub-report as-board');
- const control=el('div'),body=el('div');
- wrap.append(heading('stars','Alliance Performance','Alliance Stars',control),body);root.replaceChildren(wrap);
- let query='',award='',view='awards';
+ const control=el('div'),body=el('div'),archive=el('details',null,'as-calendar');
+ wrap.append(heading('stars','Alliance Performance','Alliance Stars',control),archive,body);root.replaceChildren(wrap);
+ archive.hidden=true;
+ let query='',award='',view='awards',selectEvent;
  const load=eventHistory({
   control,body,label:'Ceremony',read:event=>read(call,{event}),
-  options:data=>data.events.map(item=>({...item,id:String(item.event)})),
+  options(data){
+   archive.replaceChildren();
+   archive.hidden=!data.calendar?.length;
+   if(!archive.hidden){
+    const summary=el('summary','Event history');
+    summary.append(literal('strong',' · '+data.events.length+' / '+data.calendar.length));
+    const list=el('div',null,'as-dates');
+    for(const item of data.calendar){
+     const line=el('div'),state=el('small',!item.source?'Date only':item.source==='history'?'Winners only':'Results');
+     const label=literal('span',eventText(item));
+     if(item.source){
+      const link=action('',()=>{archive.open=false;award='';query='';selectEvent(String(item.event));},'report-link');
+      link.append(label);line.append(link);
+     }else line.append(label);
+     line.append(state);list.append(line);
+    }
+    archive.append(summary,el('p','Open an event in Records while Scout is running to add its winners.','report-note'),list);
+   }
+   return data.events.map(item=>({...item,id:String(item.event)}));
+  },
   describe:item=>literal('span',eventText(item)),
-  render(events){
+  render(events,choose){
+   selectEvent=id=>choose([id]);
    const all=events.flatMap(e=>e.rows),tools=el('div',null,'report-tools'),results=el('div',null,'as-results');
    const summary=stats(['Stars awarded','Winners','Multiple wins'],winners(all));
    ['stars','trophy','medal'].forEach((id,i)=>summary.children[i].prepend(icon(id)));
    const select=el('select');select.setAttribute('aria-label','Awards');
-   for(const [id,name] of [['','All awards'],...categories]){
-    const option=el('option',name);option.value=id;select.append(option);
+   if(award&&!all.some(r=>r.award===award))award='';
+   for(const category of [['','All awards'],...categories]){
+    const id=category[0];
+    if(id&&!all.some(r=>r.award===id))continue;
+    const option=literal('option',awardTitle(category));option.value=id;select.append(option);
    }
    select.value=award;select.onchange=()=>{award=select.value;draw();};
    const field=finder('Find a player or award',value=>{query=value;draw();});field.querySelector('input').value=query;
    const toggle=switcher([['awards','Awards','medal'],['winners','Winners','players']],view,next=>{view=next;draw();});
    tools.append(toggle,select,field);
-   body.replaceChildren(summary,tools,results);
+   body.replaceChildren(summary,tools,accountNote(),results);
    function draw(){
     results.replaceChildren();
     const filtered=all.filter(r=>!award||r.award===award);
@@ -179,7 +259,8 @@ export function setupStars({call,openPlayer}){
      }
      if(!grid.children.length)continue;
      if(events.length>1)results.append(literal('h3',eventText(event),'as-date'));
-     if(event.inferred)results.append(el('p','Week estimated from Alliance Duel standings.','report-note'));
+     if(event.inferred)results.append(el('p',event.source==='ceremony'?'Estimated week':'Week estimated from Alliance Duel standings.','report-note'));
+     if(event.source==='history')results.append(el('p','Winners only','report-note'));
      results.append(grid);
     }
     if(!results.children.length)results.append(el('p','No results','report-empty'));
@@ -187,7 +268,7 @@ export function setupStars({call,openPlayer}){
    draw();
   }
  });
- window.addEventListener('nova-stars-open',load);
+ window.addEventListener('nova-stars-open',()=>{archive.hidden=true;archive.open=false;archive.replaceChildren();load();});
 }
 export async function playerStars(root,call,playerKey){
  root.className='as-board as-history';root.replaceChildren(el('p','Loading…'));
@@ -197,10 +278,11 @@ export async function playerStars(root,call,playerKey){
   if(!data.allowed){root.replaceChildren(el('p','Leadership only'));return;}
   if(!data.results.length){root.replaceChildren(el('p','No results yet.'));return;}
   root.replaceChildren(stats(['Lifetime stars','MVP wins','Most won'],playerStats(data.results)));
+  root.append(accountNote());
   for(const event of data.events){
    const group=el('section',null,'as-week'),title=literal('h3',eventText(event));
    group.append(title);
-   if(event.inferred)group.append(el('small','Week estimated from Alliance Duel standings.'));
+   if(event.inferred)group.append(el('small',event.source==='ceremony'?'Estimated week':'Week estimated from Alliance Duel standings.'));
    for(const r of data.results.filter(row=>row.event===event.event)){
     const category=stars.find(a=>a[0]===r.award);
     if(category)group.append(card(category,[r]));
