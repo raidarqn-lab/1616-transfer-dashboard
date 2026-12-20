@@ -155,12 +155,14 @@ deferSection('alliance-tech','./alliance-tech.mjs?v=1',module=>module.setupAllia
  openDonations:()=>show('donations',{fromSidebar:true})
 }));
 for(const view of ['server-top-100','alliance-members']){
- deferSection(view,'./server-standings.mjs?v=3',module=>module.setupServerStandings({
+ deferSection(view,'./server-standings.mjs?v=4',module=>module.setupServerStandings({
   view,call:hubCall,root:document.querySelector('[data-section="'+view+'"]'),
+  openRoster:target=>show('alliance-members',{roster:target}),
+  returnToBoard:()=>show('server-top-100',{resume:true}),
   openPlayer:async(member,mode)=>{
    const request=viewRequest;
    if(await ensureExisting('records',view)&&request===viewRequest)
-    window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member,mode}}));
+    window.dispatchEvent(new CustomEvent(mode?'nova-coupon-player-open':'nova-search-player-open',{detail:{member,mode}}));
   }
  }));
 }
@@ -407,7 +409,9 @@ async function show(view,options={}){
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
  if(view==='meteorite')window.dispatchEvent(new CustomEvent('nova-meteorite-open',{detail:{tab:options.tab}}));
- if(['squads','kills','total-power','server-top-100','alliance-members','alliance-tech'].includes(view))window.dispatchEvent(new Event('nova-'+view+'-open'));
+ if(view==='alliance-members')window.dispatchEvent(new CustomEvent('nova-alliance-members-open',{detail:options.roster}));
+ if(view==='server-top-100')window.dispatchEvent(new CustomEvent('nova-server-top-100-open',{detail:{resume:options.resume}}));
+ if(['squads','kills','total-power','alliance-tech'].includes(view))window.dispatchEvent(new Event('nova-'+view+'-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains'){
   const detail={tab:options.tab,guide:options.guide,switchTab:!changed&&options.fromSidebar&&!!options.tab};
