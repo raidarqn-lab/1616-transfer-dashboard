@@ -6585,7 +6585,6 @@
   "Manual": "Thủ công",
   "Reported": "Theo thông tin được cung cấp",
   "Ownership Reconciliation": "Đối chiếu chủ tài khoản",
-  "Compare names on the same player ID. The latest capture comes last.": "So sánh các tên cùng ID người chơi. Bản ghi mới nhất ở cuối.",
   "Review later": "Xem lại sau",
   "Capture history": "Lịch sử ghi nhận",
   "Name, player ID, alliance or server": "Tên, ID, liên minh hoặc máy chủ",
@@ -6606,5 +6605,16 @@
   "Name changes": "Đổi tên",
   "Same name": "Trùng tên",
   "Oldest first": "Cũ nhất trước",
-  "No stats in this capture": "Lần ghi nhận này không có chỉ số"
+  "No stats in this capture": "Lần ghi nhận này không có chỉ số",
+  "Review each name change in order, from oldest to newest.": "Xem xét từng lần đổi tên theo thứ tự từ cũ nhất đến mới nhất.",
+  "Reorder names": "Sắp xếp lại tên",
+  "Manual order": "Thứ tự thủ công",
+  "Drag names from oldest to newest. The last name is the latest.": "Kéo các tên theo thứ tự từ cũ nhất đến mới nhất. Tên cuối cùng là tên mới nhất.",
+  "Identical names cannot be next to each other.": "Không thể đặt hai tên giống nhau cạnh nhau.",
+  "Nova Scout profile": "Hồ sơ Nova Scout",
+  "Nova Scout map": "Bản đồ Nova Scout",
+  "Duplicate merge": "Gộp bản ghi trùng",
+  "LWServers roster import": "Nhập danh sách từ LWServers",
+  "Application review": "Xét duyệt đơn",
+  "Season roster import": "Nhập danh sách mùa"
 }
