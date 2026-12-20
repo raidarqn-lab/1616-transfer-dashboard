@@ -9,6 +9,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    page.setDefaultTimeout(6000);
    const player={key:'sample',name:'Summer Sky',server:'1616',alliance:'NvSP',allianceRank:'R4',power:162.8,gamePower:241573920,hqLevel:35,profession:93,professionType:'Engineer',kills:4291103,sourceUid:'10019879',vipLevel:18,preferredLanguage:'en',aliases:['Sunny','Sierra']};
    const errors=[],writes=[];
+   // A newly verified rank may be visible before the next database pass.
+   const observed=width===320?'R3':width===390?'R2':'R4';
+   const rankLabel=width===320?'R3+':observed;
    const today=Date.parse('2026-12-17T18:00:00Z');
    await page.clock.setFixedTime(new Date(today));
    const day=n=>new Date(today+n*86400000).toISOString().slice(0,10);
@@ -39,7 +42,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
       if(writes.length===1)return json({error:'Connection lost'});
       Object.assign(player,body.changes);
      }
-     return json({revision:42,sharedPassport:width===390,canEditPassportFields:true,passportWinWin:true,details:player,hr,viewerName:'Willow',alliances:['NvSP','KOKO','NOVA'],activity:Array.from({length:65},(_,i)=>({metric:'vs',period:'day',date:day(-i),score:Math.round((1.15+.56*Math.sin(i*4)+.16*Math.cos(i))*1e7)})).concat(Array.from({length:9},(_,i)=>({metric:'donations',period:'week',date:day(-3-i*7),score:42000+Math.round(Math.cos(i)*12000)})))});
+     return json({revision:42,directoryAllianceRank:observed,r3Plus:width===320,r3PlusRevision:1,sharedPassport:width===390,canEditPassportFields:true,passportWinWin:true,details:player,hr,viewerName:'Willow',alliances:['NvSP','KOKO','NOVA'],activity:Array.from({length:65},(_,i)=>({metric:'vs',period:'day',date:day(-i),score:Math.round((1.15+.56*Math.sin(i*4)+.16*Math.cos(i))*1e7)})).concat(Array.from({length:9},(_,i)=>({metric:'donations',period:'week',date:day(-3-i*7),score:42000+Math.round(Math.cos(i)*12000)})))});
     }
     return json(body.action==='player-search'||body.action==='hub-content-list'?[]:{});
    });
@@ -183,8 +186,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await at('.record-options').getByText('KOKO').click();
    await at('.pr-editor').getByText('Cancel').click();
    await at('.record-discard').getByText('Discard Changes').click();
+   assert.equal(await at('[data-fact="Alliance rank"],[data-fact="Portal rank"]').count(),0);
+   assert.equal(await at('[data-fact="Rank"]').count(),1);
+   assert.equal(await at('[data-fact="Rank"] dd > span').first().innerText(),rankLabel);
    await edit('allianceRank').click();
-   await at('.pr-editor select').selectOption('R2');
+   assert.equal(await at('.pr-editor select').inputValue(),rankLabel);
+   await at('.pr-editor').getByText(/Scout updates this rank/).waitFor();
+   await at('.pr-editor select').selectOption('R1');
    await verify('rank');
    await at('#record-tab-donations').click();
    await at('.record-discard').getByText('Discard Changes').click();

@@ -1,4 +1,4 @@
-import {explainProfileSection} from './profile-guidance.mjs?v=fields-2';
+import {explainProfileSection} from './profile-guidance.mjs?v=scout-rank-1';
 import {revealAlert} from './profile-alerts.mjs?v=1';
 import {getAbsenceStore,openAbsenceEditor,absenceRange,absenceStatus,statusLabels,calendarIcon} from './member-absences.mjs?v=self-absence-2';
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(className)n.className=className;return n;};
@@ -384,7 +384,7 @@ const destinations=[
  ['all','Edit Player Details','edit','edit save change'],
  ['all','Player name','name'],['all','Translated name','translatedName'],
  ['all','Nicknames / aliases','aliases','nickname alias'],['all','Alliance','alliance','tag'],
- ['all','Server','server','warzone wz'],['all','Portal rank','allianceRank','r3+ rank'],
+ ['all','Server','server','warzone wz'],['all','Rank','allianceRank','r3+ rank'],
  ['all','Hero power (M)','power','thp total hero power'],['all','Profession level','profession'],['all','Kills','kills'],
  ['all','Game Power','gamePower'],['all','Headquarters','hqLevel','hq'],
  ['all','Account Access','access','login portal'],['squads','Growth Journal','growth'],

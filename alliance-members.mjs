@@ -314,7 +314,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   search.oninput = render;rank.onchange=render;flag.onchange=render;sort.onchange=()=>{const [field,direction]=sort.value.split(':');changeSort(field,direction||(field==='name'?'asc':'desc'));};
   controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel,flagLabel,sortLabel);
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:async(...args)=>{clearPhotos();return onRosterSaved?.(...args);},onReviewRecord:record=>openProfile(record,'all')});
-  const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Portal ranks · changes save automatically' : 'Saved membership · Server 1616'));
+  const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Rank edits save automatically. Scout updates take priority.' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render(true);
   let ratingRequest=0;
   card.addEventListener('nova-penalty-saved',event=>void loadRatings(event.detail));
