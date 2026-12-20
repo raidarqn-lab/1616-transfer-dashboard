@@ -2,12 +2,35 @@ import {loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {loadCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {currentMembers,knownMemberNames,previousMemberNames,memberIdentity} from './alliance-members.mjs?v=response-1';
 import {createPassportReader} from './coupon-data.mjs?v=1';
+import {createReadCache} from './hub-read-cache.mjs?v=1';
 import {playerGrowth,summarizeGrowth,sortGrowth,growthRank} from './player-growth-core.mjs?v=intel-1';
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node;};
 const labels={reset:'Counter decreased',growing:'Growing',declining:'Decreasing',unchanged:'No change',baseline:'Needs baseline',missing:'Not reported',error:'Unavailable',loading:'Loading…'};
-const fmt=value=>value==null?'—':new Intl.NumberFormat(undefined,{maximumFractionDigits:1,notation:Math.abs(value)>=1e6?'compact':'standard'}).format(value);
+const compact=new Intl.NumberFormat(undefined,{maximumFractionDigits:1,notation:'compact'});
+const regular=new Intl.NumberFormat(undefined,{maximumFractionDigits:1});
+const fmt=value=>value==null?'—':(Math.abs(value)>=1e6?compact:regular).format(value);
 const signed=value=>value==null?'—':(value>0?'+':'')+fmt(value);
 const date=value=>value?new Date(value).toLocaleDateString(): '—';
+// All three metrics use the same history response. Share only their inputs,
+// with one short-lived reader per authorized Hub instance.
+const readers=new WeakMap();
+function growthReader(call){
+ if(!readers.has(call)){
+  const ranks=createReadCache();
+  const histories=createPassportReader(async key=>{
+   const data=await call({action:'hub-squad-history',playerKey:key});
+   if(!data||data.error||!Array.isArray(data.history))throw Error();
+   const fields=row=>row&&({squads:row.squads,kills:row.kills,updatedAt:row.updatedAt});
+   return {
+    current:fields(data.current),
+    history:data.history.map(row=>({savedAt:row.savedAt,data:fields(row.data)})),
+    scoutStats:{kills:data.scoutStats?.kills,powerHistory:data.scoutStats?.powerHistory}
+   };
+  });
+  readers.set(call,{ranks,histories});
+ }
+ return readers.get(call);
+}
 export function setupPlayerGrowth({call,openPlayer,root,mode='squads'}){
  const power=mode==='total-power',intel=power||mode==='kills';
  const heading=power?'Total Individual Power':mode==='kills'?'Kills':'Squads';
@@ -27,7 +50,7 @@ export function setupPlayerGrowth({call,openPlayer,root,mode='squads'}){
  const group=select('Group by',[['','No grouping'],['rank','Rank'],['state','Growth status']],'');
  const summary=el('div',null,'growth-summary'),status=el('p',null,'growth-status'),results=el('div',null,'growth-results');status.setAttribute('role','status');root.append(summary,status,results);
  root.append(el('p',intel?'Comparisons require two dated readings. Missing values stay blank.':'Only players with two dated reports are compared. Missing values are not zero. Dates show the actual comparison interval; a decrease can reflect a correction or changed squad setup.','growth-note'));
- const reader=createPassportReader(key=>call({action:'hub-squad-history',playerKey:String(key)}));
+ let source;
  let records=[],loading=false,loadedAt=0,request=0;
  function rows(){const query=search.value.trim().normalize('NFKC').toLocaleLowerCase();return records.map(item=>playerGrowth(item.member,item.record,{metric:metric.value,days:Number(period.value),status:item.status})).filter(row=>{
   const p=row.member;return (!rank.value||growthRank(p)===rank.value)&&(!state.value||row.state===state.value)&&(!query||[p.name,p.sourceUid,...knownMemberNames(p),...previousMemberNames(p)].some(x=>String(x||'').normalize('NFKC').toLocaleLowerCase().includes(query)));
@@ -65,16 +88,58 @@ export function setupPlayerGrowth({call,openPlayer,root,mode='squads'}){
   }
   if(!ordered.length)results.append(el('p',loading?'Loading player records…':'No players match these filters.'));
  }
+ function stop(){
+  ++request;loading=false;refresh.disabled=false;root.removeAttribute('aria-busy');
+ }
  async function load(force=false){
-  if(loading||!force&&Date.now()-loadedAt<30000)return;loading=true;refresh.disabled=true;root.setAttribute('aria-busy','true');const version=++request;status.textContent='Loading the current NvSP roster…';
-  try{const [roster,designations]=await Promise.all([loadCurrentRoster(call,{force}),loadR3Plus(call)]);const plus=new Map(designations.map(p=>[String(p.key),p.r3Plus===true]));const members=currentMembers(roster).map(p=>({...p,r3Plus:plus.get(String(p.key))===true}));records=members.map(member=>({member,record:null,status:'loading'}));paint();let completed=0;
-   await Promise.allSettled(records.map(async item=>{try{item.record=await reader.read(item.member.key,{force});item.status='ready';}catch{item.status='error';}if(version!==request)return;completed++;status.textContent=completed+' / '+records.length;if(completed%8===0)paint();}));
-   loadedAt=Date.now();const errors=records.filter(r=>r.status==='error').length;status.textContent=errors?'Some player reports could not be loaded. Refresh to retry.':'Updated '+new Date(loadedAt).toLocaleTimeString();
-  }catch(error){status.textContent=error.message;loadedAt=0;}
-  finally{loading=false;refresh.disabled=false;root.removeAttribute('aria-busy');paint();}
+  if(loading||root.hidden)return;
+  if(force)readers.delete(call);
+  const reader=growthReader(call);
+  if(source===reader&&loadedAt&&Date.now()-loadedAt<30000)return;
+  source=reader;loadedAt=0;loading=true;refresh.disabled=true;root.setAttribute('aria-busy','true');
+  const version=++request;
+  const current=()=>version===request&&!root.hidden;
+  status.textContent='Loading the current NvSP roster…';
+  try{
+   const [roster,designations]=await Promise.all([
+    loadCurrentRoster(call,{force}),reader.ranks.load('ranks',()=>loadR3Plus(call))
+   ]);
+   if(!current())return;
+   const plus=new Map(designations.map(p=>[String(p.key),p.r3Plus===true]));
+   records=currentMembers(roster).map(p=>({
+    member:{...p,r3Plus:plus.get(String(p.key))===true},record:null,status:'loading'
+   }));
+   paint();
+   let index=0,completed=0,lastPaint=performance.now();
+   // Only start work for visible sections. On a quick switch, the next view
+   // can join the four active reads without waiting behind an entire roster.
+   async function worker(){
+    while(current()&&index<records.length){
+     const item=records[index++];
+     try{item.record=await reader.histories.read(item.member.key);item.status='ready';}
+     catch{item.status='error';}
+     if(!current())return;
+     completed++;
+     if(completed%8===0&&performance.now()-lastPaint>200){
+      status.textContent=completed+' / '+records.length;paint();lastPaint=performance.now();
+     }
+    }
+   }
+   await Promise.all(Array.from({length:Math.min(4,records.length)},worker));
+   if(!current())return;
+   const errors=records.some(r=>r.status==='error');
+   if(!errors)loadedAt=Date.now();
+   status.textContent=errors?'Some player reports could not be loaded. Refresh to retry.':'Updated '+new Date(loadedAt).toLocaleTimeString();
+  }catch(error){if(current())status.textContent=error.message;}
+  finally{if(version===request){stop();if(!root.hidden)paint();}}
  }
  refresh.onclick=()=>load(true);for(const input of [search,metric,period,rank,state,sort,group])input.addEventListener(input===search?'input':'change',paint);
  window.addEventListener('nova-'+mode+'-open',()=>load());
- for(const event of ['nova-passport-saved','nova-roster-imported'])window.addEventListener(event,()=>{loadedAt=0;if(!root.hidden)load(true);});
+ window.addEventListener('nova-'+mode+'-close',stop);
+ for(const event of ['nova-passport-saved','nova-roster-imported'])window.addEventListener(event,()=>{
+  if(source===readers.get(call))readers.delete(call);
+  stop();loadedAt=0;
+  if(!root.hidden)void load();
+ });
  return {load};
 }

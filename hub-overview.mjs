@@ -1,5 +1,5 @@
 import {watchShields} from './hub-shields.mjs?v=1';
-import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,bansFor} from './hub-overview-data.mjs?v=shield-widget-1';
+import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor} from './hub-overview-data.mjs?v=loading-1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {scoreWeekLabel} from './score-week-navigation.mjs?v=dashboard-1';
@@ -70,6 +70,9 @@ function illustration(id){
 export function createOverview(root,context){
  const {access,uid,openDiscord,navigate}=context;
  let catalog=catalogue(access,context.canReview?.());
+ const recent=recentScores();
+ for(const name of ['nova-scores-changed','nova-roster-imported','nova-passport-saved','nova-vs-protection','nova-penalty-updated','pagehide'])
+  window.addEventListener(name,recent.clear);
  const shieldFilters={search:''};
  const key='nova-hub-overview-v1:'+uid;
  let current,layout,dialog,refreshTimer,warning,updateChoices,stopShields;
@@ -155,7 +158,7 @@ export function createOverview(root,context){
  }
 
  function open(force=false){
-  current?.close();current=overviewReader({...context,force});
+  current?.close();current=overviewReader({...context,force,recent});
   render();
   clearInterval(refreshTimer);
   refreshTimer=setInterval(checkClock,30000);

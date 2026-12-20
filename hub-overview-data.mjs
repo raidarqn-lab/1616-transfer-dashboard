@@ -129,9 +129,31 @@ export function bansFor({events,players,rules},date){
  return [...bans.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
 
+// Only completed score projections may follow a quick trip to another section.
+// Queues, live operations, permissions and private reports stay with the open view.
+export function recentScores(clock=Date.now){
+ const saved=new Map();
+ let generation=0;
+ return {
+  clear(){generation++;saved.clear();},
+  async read(id,start,today,load){
+   if(!['vs','targets','donations','meteorite'].includes(id))return load();
+   const key=[id,start,today].join('/'),hit=saved.get(key);
+   if(hit&&clock()-hit.at<20000)return hit.value;
+   const version=generation,value=await load();
+   if(generation===version){
+    if(saved.size>=8&&!saved.has(key))saved.delete(saved.keys().next().value);
+    saved.set(key,{at:clock(),value});
+   }
+   return value;
+  }
+ };
+}
+
 // One bounded queue per open dashboard. A report and all pinned cards
 // share their reads. Closing the view drops the queue and private results.
-export function overviewReader({call,access,events,canReview,now=Date.now(),force=false}){
+export function overviewReader({call,access,events,canReview,now=Date.now(),force=false,recent=recentScores()}){
+ if(force)recent.clear();
  const today=serverDay(now),week=scoreWeekStart(today);
  const tasks=[],reads=new Map();
  let active=0,closed=false;
@@ -215,7 +237,11 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
  return {today,week,now,
   get(id,start=week){
    if(closed||id==='shields'||!catalogue(access,canReview?.()).available.includes(id))return Promise.reject(Error('Unavailable'));
-   return once(id+':'+start,()=>load(id,start));
+   return once(id+':'+start,()=>recent.read(id,start,today,async()=>{
+    const value=await load(id,start);
+    if(closed)throw Error('Closed');
+    return value;
+   }));
   },
   close(){closed=true;reads.clear();for(const task of tasks.splice(0))task.reject(Error('Closed'));}
  };

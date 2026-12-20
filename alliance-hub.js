@@ -99,12 +99,7 @@ deferSection('overview','./hub-overview.mjs?v=1',module=>{
  overview=module.createOverview($('hub-overview'),{
   call:hubCall,access,uid:user.uid||user.email,openDiscord:openDiscordContacts,
   canReview:()=>!document.querySelector('[data-hub-view="penalties"]').hidden,
-  openRecord:async({key,name,noteId},penalty)=>{
-   const request=viewRequest;
-   if(await ensureExisting('records','overview')&&request===viewRequest)
-    window.dispatchEvent(new CustomEvent(penalty?'nova-penalties-player-open':'nova-search-player-open',
-     {detail:{member:{key,name},noteId}}));
-  },
+  openRecord:({key,name,noteId},penalty)=>openPlayer('overview',{key,name},penalty?'penalties':noteId?'hr':'all',noteId),
   events:async force=>scheduledEvents(await readContent(force)),
   navigate:(view,options)=>show(view,{...options,fromSidebar:true})
  });
@@ -126,19 +121,15 @@ deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({
  call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab),
  loadRoster:async()=> (await import('./hub-roster-data.mjs?v=batch-1')).loadCurrentRoster(hubCall),
- openProfile:async (person,overview)=>{
-  const request=viewRequest, member={key:person.key,name:person.name};
-  if(member.key&&await ensureExisting('records','trains')&&request===viewRequest)
-   window.dispatchEvent(overview?new CustomEvent('nova-search-player-open',{detail:{member}}):new CustomEvent('nova-train-player',{detail:member}));
- }
+ openProfile:(person,overview)=>openPlayer('trains',{key:person.key,name:person.name},overview?'all':'trains')
 }));
 deferSection('avr','./avr-policy.mjs?v=4',module=>module.setupAvrPolicy({call:hubCall,back:()=>show('rankings')}));
 window.addEventListener('nova-avr-guide-request',()=>show('avr'));
 deferSection('rankings','./leadership-rankings.mjs?v=4',module=>module.setupRankings({call:hubCall,
- openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','rankings')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-rankings-player-open',{detail:{member}}));}
+ openPlayer:member=>openPlayer('rankings',{...member},'ranking')
 }));
 deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLeadershipPenalties({call:hubCall,
- openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','penalties')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-penalties-player-open',{detail:{member}}));}
+ openPlayer:member=>openPlayer('penalties',{...member},'penalties')
 }));
 deferSection('rampage','./rampage.mjs?v=2',module=>module.setupRampage({
  root:document.querySelector('[data-section="rampage"]'),call:hubCall,
@@ -151,53 +142,64 @@ deferSection('rampage','./rampage.mjs?v=2',module=>module.setupRampage({
   else url.searchParams.delete('bossView');
   history.replaceState(null,'',url);
  },
- openPlayer:async member=>{
-  const request=viewRequest;
-  if(await ensureExisting('records','rampage')&&request===viewRequest)
-   window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));
- }
+ openPlayer:member=>openPlayer('rampage',member,'squads')
 }));
 deferSection('meteorite','./meteorite.mjs?v=event-menus-1',module=>module.setupMeteorite({call:hubCall,onTabChange:tab=>sidebar.tabChanged('meteorite',tab),
- openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','meteorite')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-meteorite-player-open',{detail:{member}}));}
+ openPlayer:member=>openPlayer('meteorite',member,'meteorite')
 }));
 deferSection('stars','./alliance-stars.mjs?v=1',module=>module.setupStars({call:hubCall,
- openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','stars')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-stars-player-open',{detail:{member}}));}
+ openPlayer:member=>openPlayer('stars',member,'stars')
 }));
 deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.setupCoupons({call:hubCall,
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
- openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records','coupons')&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member}}));}
+ openPlayer:member=>openPlayer('coupons',member,'squads')
 }));
 deferSection('alliance-tech','./alliance-tech.mjs?v=1',module=>module.setupAllianceTech({
  root:document.querySelector('[data-section="alliance-tech"]'),call:hubCall,
  openDonations:()=>show('donations',{fromSidebar:true})
 }));
 for(const view of ['server-top-100','alliance-members']){
- deferSection(view,'./server-standings.mjs?v=4',module=>module.setupServerStandings({
+ deferSection(view,'./server-standings.mjs?v=loading-1',module=>module.setupServerStandings({
   view,call:hubCall,root:document.querySelector('[data-section="'+view+'"]'),
   openRoster:target=>show('alliance-members',{roster:target}),
   returnToBoard:()=>show('server-top-100',{resume:true}),
-  openPlayer:async(member,mode)=>{
-   const request=viewRequest;
-   if(await ensureExisting('records',view)&&request===viewRequest)
-    window.dispatchEvent(new CustomEvent(mode?'nova-coupon-player-open':'nova-search-player-open',{detail:{member,mode}}));
-  }
+  openPlayer:(member,mode)=>openPlayer(view,member,mode?intelTab(mode):'all')
  }));
 }
-for(const mode of ['squads','kills','total-power'])deferSection(mode,'./player-growth.mjs?v=intel-1',module=>module.setupPlayerGrowth({call:hubCall,mode,root:document.querySelector('[data-section="'+mode+'"]'),openPlayer:async member=>{const request=viewRequest;if(await ensureExisting('records',mode)&&request===viewRequest)window.dispatchEvent(new CustomEvent('nova-coupon-player-open',{detail:{member,mode}}));}}));
-let directoryView,profileRequest=0;
+const intelTab=mode=>['kills','total-power'].includes(mode)?mode:'squads';
+for(const mode of ['squads','kills','total-power'])deferSection(mode,'./player-growth.mjs?v=loading-1',module=>module.setupPlayerGrowth({
+ call:hubCall,mode,root:document.querySelector('[data-section="'+mode+'"]'),
+ openPlayer:member=>openPlayer(mode,member,intelTab(mode))
+}));
+let directoryView,profileRequest=0,showPlayer;
+// Start exactly one selected player's request alongside the records bundle.
+// The promise belongs to this click only. A save, retry or later visit reads anew.
+async function preparePlayer(member,view){
+ const selection=++profileRequest,request=viewRequest,key=member.key;
+ if(!user||!key||!access?.role||access.allowed===false)return;
+ const read=hubCall({action:'profile',playerKey:key,includeActivity:true});
+ read.catch(()=>{}); // Loading may fail or a different selection may win.
+ if(view){
+  if(!await ensureExisting('records',view))return;
+ }else await existingFeatures.get('records')();
+ if(selection!==profileRequest||request!==viewRequest||key!==member.key)return;
+ return (tab='all',noteId)=>showPlayer(member,tab,noteId,read);
+}
+async function openPlayer(view,member,tab,noteId){
+ const open=await preparePlayer(member,view);
+ if(open)return open(tab,noteId);
+}
 deferSection('directory','./all-players.mjs?v=speed-1',module=>{
- directoryView=module.createAllPlayers({user,call:hubCall,canTag:access.accountsManage||access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP')),openProfile:async (member,tags=false)=>{
-  const selection=++profileRequest,request=viewRequest;
-  if(await ensureExisting('records','records')&&selection===profileRequest&&request===viewRequest)
-   window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member,tags}}));
- }});
+ directoryView=module.createAllPlayers({user,call:hubCall,canTag:access.accountsManage||access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP')),
+  openProfile:(member,tags)=>openPlayer('records',member,tags==='ownership'?'ownership':tags?'tags':'all')
+ });
 });
 // Role membership opens the tools. Ownership and delegated access stay independent.
 const masterTools=()=>access?.role==='master'&&access.allowed!==false;
 const canReadLegend=()=>access?.allowed!==false&&['master','alliance_admin','r4'].includes(access?.role);
 const raidTools=()=>masterTools()&&access.accountsManage===true&&access.raidOnly===true;
 const discordEditors={login:account=>editPlayerLogin(account),leadership:item=>leadership.open(item),ready:()=>openAdmin()};
-deferSection('records','./nova-bounty-review.js?v=zh-1',m=>m.configurePlayerTools(access,raidTools()?discordEditors:null,hubCall));
+deferSection('records','./nova-bounty-review.js?v=zh-1',m=>{showPlayer=m.configurePlayerTools(access,raidTools()?discordEditors:null,hubCall);});
 let editPlayerLogin,leadership;
 const openAdmin=createFeatureLoader(()=>Promise.all([
  masterTools()?existingFeatures.get('records')():null,
@@ -237,7 +239,16 @@ startHubClocks();
 const sections=[...document.querySelectorAll('.hub-section')];
 const privateLinks=document.querySelectorAll('[data-hub-view="stars"],[data-hub-view="penalties"],[data-hub-view="rankings"],[data-hub-view="avr"]');
 for(const link of privateLinks)link.hidden=true;
-const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>show(view,{...options,fromSidebar:true}),()=>{
+const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>{
+ // A second tap must not start another load or reset filters and drafts.
+ // Sub-tabs, links to specific items and retries still use the full route.
+ if(view===activeView&&location.hash==='#'+view&&!options.tab&&!options.guide&&!options.eventId&&
+    !['admin','raid-only','raid-discord','lw-field-legend','developer-access'].includes(view)){
+  if(mobile.matches)setPanel(false);
+  return;
+ }
+ return show(view,{...options,fromSidebar:true});
+},()=>{
  if(!document.body.classList.contains('hub-collapsed'))return false;
  $('hub-collapse').click();
  return true;
@@ -330,6 +341,7 @@ async function show(view,options={}){
  if(changed&&activeView==='admin')stopReconciliation();
  if(changed&&activeView==='lw-field-legend')$('hub-field-legend').replaceChildren();
  if(changed&&activeView==='records')directoryView?.close();
+ if(changed&&['squads','kills','total-power'].includes(activeView))window.dispatchEvent(new Event('nova-'+activeView+'-close'));
  if(changed&&activeView==='rampage')window.dispatchEvent(new Event('nova-rampage-close'));
  if(changed&&activeView==='vs')window.dispatchEvent(new Event('nova-vs-close'));
  if(activeView&&changed)positions.set(activeView,window.scrollY);
@@ -476,8 +488,7 @@ async function show(view,options={}){
    if(request!==viewRequest)return;
    const selected=options.eventId?'schedule':options.tab||(!options.fromSidebar&&new URLSearchParams(location.search).get('eventTab'));
    return module.mountEventHistory(reports,hubCall,async member=>{
-    if(await ensureExisting('records','events')&&request===viewRequest)
-     window.dispatchEvent(new CustomEvent('nova-rankings-player-open',{detail:{member}}));
+    if(request===viewRequest)await openPlayer('events',{...member},'ranking');
    },selected,kind=>{
     if(request!==viewRequest)return;
     const schedule=kind==='schedule';
@@ -576,7 +587,7 @@ async function enableSearch(open=false){
  try{
   const {setupHubSearch,searchDirectoryPlayers}=await import('./hub-search.mjs?v=directory-2');
   setupHubSearch({uid:user.uid||user.email,searchPlayers:query=>searchDirectoryPlayers(hubCall,query),
-  prepareRecord:()=>existingFeatures.get('records')(),
+  prepareRecord:member=>preparePlayer(member),
   events:async()=>scheduledEvents(await readContent()).filter(item=>item.status==='published')});
   if(open)trigger.click();
  }catch{

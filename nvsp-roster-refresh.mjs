@@ -1,4 +1,4 @@
-import {parseRoster,enrichRoster,rosterBookmark,SNAPSHOT_URL} from './nvsp-roster-import.mjs?v=snapshot-3';
+import {parseRoster,rosterBookmark} from './nvsp-roster-import.mjs?v=snapshot-3';
 export function rosterRequestError(error,operation){
  const message=String(error?.message||'');
  const generic=!message||/selected screenshots|request timed out|request took too long/i.test(message)||
@@ -22,7 +22,7 @@ export function addRosterRefresh(controls,{call,onSaved,onReviewRecord}){
 }
 function openRefresh({call,onSaved,onReviewRecord}){
  const dialog=el('dialog');dialog.className='nvsp-roster-refresh';dialog.setAttribute('aria-label','Refresh NvSP Roster');document.body.append(dialog);
- let busy=false,prepared=null,preview=null,snapshot=null,snapshotAt=0;
+ let busy=false,prepared=null,preview=null;
  const header=el('header'),titles=el('div'),eyebrow=el('small','NVSP · ROSTER'),heading=el('h2','Refresh Roster'),close=el('button','×');close.type='button';close.setAttribute('aria-label','Close Roster Refresh');titles.append(eyebrow,heading);header.append(titles,close);
  const content=el('div');content.className='nvsp-refresh-content';const status=el('p');status.className='nvsp-refresh-status';status.setAttribute('role','status');
  const footer=el('footer'),back=el('button','Cancel'),review=el('button','Review Changes');back.type=review.type='button';review.className='primary';footer.append(back,review);dialog.append(header,content,status,footer);
@@ -41,25 +41,13 @@ function openRefresh({call,onSaved,onReviewRecord}){
  function inputView(){content.replaceChildren(...inputNodes);back.textContent='Cancel';back.onclick=guardClose;review.textContent='Review Changes';review.onclick=previewImport;prepared=preview=null;setBusy(false);}
  async function previewImport(){
   try{prepared=parseRoster(input.value);prepared.updateNames=names.checked;}catch(error){status.textContent=error.message;return;}
-  setBusy(true);status.textContent='Checking player IDs, profile photos and available stats…';let snapshotWarning='';
+  setBusy(true);status.textContent='Checking player IDs, profile photos and available stats…';
+  // Review the roster as supplied. Keep missing values from the Portal.
   try{
-   try{
-    // A recheck always reads live Hub records. Only reuse the public stats
-    // within this dialog so a retry needn't redownload the whole server.
-    if(!snapshot||Date.now()-snapshotAt>=60000){
-     const response=await fetch(SNAPSHOT_URL,{cache:'no-store',signal:AbortSignal.timeout(15000)});
-     if(!response.ok)throw Error();
-     snapshot=await response.json();snapshotAt=Date.now();
-    }
-    prepared=enrichRoster(prepared,snapshot);
-   }catch{
-    snapshot=null;
-    snapshotWarning='The public snapshot is unavailable. Only values in your roster export will be reviewed; missing photos and stats stay unchanged. ';
-   }
    const result=await call({action:'hub-content-save',kind:'nvsp-roster-refresh',operation:'preview',import:prepared});
    if(result.error)throw Error(result.error);if(!Array.isArray(result.rows)||!result.digest)throw Error('The import preview is unavailable.');
    preview=result;
-   paintPreview();status.textContent=snapshotWarning+'Review the changes, then apply the selected players.';
+   paintPreview();status.textContent='Review the changes, then apply the selected players.';
   }catch(error){status.textContent=rosterRequestError(error,'preview');}finally{setBusy(false);if(preview)updateSelection();}
  }
  let selected=new Set();

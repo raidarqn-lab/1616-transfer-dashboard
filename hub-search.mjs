@@ -158,10 +158,11 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
        if(!current()||button.disabled||opening)return;
        opening=true;button.disabled=true;status.textContent=tr('Loading…');
        try{
-        await prepareRecord();
+        const open=await prepareRecord(person);
         if(!current())return;
+        if(!open){opening=false;button.disabled=false;status.textContent='';return;}
         dialog.close();
-        window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member:person}}));
+        open();
        }catch{if(current()){opening=false;button.disabled=false;status.textContent=tr('Try again');}}
       });
      }
