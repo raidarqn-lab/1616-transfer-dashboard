@@ -697,7 +697,7 @@ async function openReconciliation(panel){
  const controller=reconciliation=new AbortController();
  const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Opening this section…';panel.append(status);
  try{
-  const {mountReconciliation}=await import('./ownership-reconciliation.mjs?v=1');
+  const {mountReconciliation}=await import('./ownership-reconciliation.mjs?v=2');
   if(controller.signal.aborted||activeView!=='admin'||!masterTools())return;
   mountReconciliation(panel,{user,call:hubCall,signal:controller.signal,openProfile:async member=>{
    const request=viewRequest;

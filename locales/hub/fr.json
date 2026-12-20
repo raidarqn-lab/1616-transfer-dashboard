@@ -6598,5 +6598,13 @@
   "No pending changes": "Aucun changement en attente",
   "Same player": "Même joueur",
   "New owner": "Nouveau propriétaire",
-  "Records": "Enregistrements"
+  "Records": "Enregistrements",
+  "Cards": "Cartes",
+  "Missing date": "Date manquante",
+  "Conflicting records": "Entrées contradictoires",
+  "Multiple changes": "Changements multiples",
+  "Name changes": "Changements de nom",
+  "Same name": "Même nom",
+  "Oldest first": "Du plus ancien au plus récent",
+  "No stats in this capture": "Aucune statistique relevée"
 }

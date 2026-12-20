@@ -6598,5 +6598,13 @@
   "No pending changes": "대기 중인 변경 사항 없음",
   "Same player": "같은 플레이어",
   "New owner": "새 소유자",
-  "Records": "기록"
+  "Records": "기록",
+  "Cards": "카드",
+  "Missing date": "날짜 미상",
+  "Conflicting records": "기록 불일치",
+  "Multiple changes": "여러 변경 사항",
+  "Name changes": "이름 변경",
+  "Same name": "동일한 이름",
+  "Oldest first": "오래된 순",
+  "No stats in this capture": "이 기록에 능력치가 없습니다"
 }

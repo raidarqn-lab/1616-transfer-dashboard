@@ -21315,7 +21315,8 @@
     "ownership-reconciliation.mjs"
   ],
   "Review later": [
-    "ownership-reconciliation.mjs"
+    "ownership-reconciliation.mjs",
+    "ownership-evidence.mjs"
   ],
   "Capture history": [
     "ownership-reconciliation.mjs"
@@ -21324,7 +21325,8 @@
     "ownership-reconciliation.mjs"
   ],
   "Shared player ID": [
-    "ownership-reconciliation.mjs"
+    "ownership-reconciliation.mjs",
+    "ownership-evidence.mjs"
   ],
   "Multiple records only": [
     "ownership-reconciliation.mjs"
@@ -21339,18 +21341,42 @@
     "ownership-reconciliation.mjs"
   ],
   "Keep records separate": [
-    "ownership-reconciliation.mjs"
+    "ownership-evidence.mjs"
   ],
   "No pending changes": [
     "ownership-reconciliation.mjs"
   ],
   "Same player": [
-    "ownership-reconciliation.mjs"
+    "ownership-evidence.mjs"
   ],
   "New owner": [
-    "ownership-reconciliation.mjs"
+    "ownership-evidence.mjs"
   ],
   "Records": [
     "ownership-reconciliation.mjs"
+  ],
+  "Cards": [
+    "ownership-evidence.mjs"
+  ],
+  "Missing date": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Conflicting records": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Multiple changes": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Name changes": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Same name": [
+    "ownership-reconciliation.mjs"
+  ],
+  "Oldest first": [
+    "ownership-reconciliation.mjs"
+  ],
+  "No stats in this capture": [
+    "ownership-evidence.mjs"
   ]
 }
