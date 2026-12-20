@@ -20885,5 +20885,20 @@
     "alliance-hub.html",
     "alliance-tech.mjs",
     "hub-navigation.mjs"
+  ],
+  "Awards": [
+    "alliance-stars.mjs"
+  ],
+  "All awards": [
+    "alliance-stars.mjs"
+  ],
+  "NvSP only": [
+    "meteorite.mjs"
+  ],
+  "Relative to the highest hero power on this page": [
+    "all-players.mjs"
+  ],
+  "On this page": [
+    "all-players.mjs"
   ]
 }
