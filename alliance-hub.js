@@ -146,7 +146,7 @@ deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLe
  openPlayer:member=>openPlayer('penalties',{...member},'penalties')
 }));
 let rewardView,seasonalView;
-deferSection('seasonal','./seasonal-events.mjs?v=standings-2',module=>{
+deferSection('seasonal','./seasonal-events.mjs?v=items-3',module=>{
  seasonalView=module.showChristmas(document.querySelector('[data-section="seasonal"]'),hubCall,
    member=>openPlayer('seasonal',member,'all'));
 });
