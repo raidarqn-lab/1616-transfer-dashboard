@@ -22216,6 +22216,21 @@
   "Only this username’s password will change. Its current sessions will close.": [
     "member-intake-admin.js"
   ],
+  "Delete access": [
+    "leadership-access.mjs"
+  ],
+  "Delete leadership access?": [
+    "leadership-access.mjs"
+  ],
+  "This permanently removes Alliance Hub and Transfer Portal access for all listed logins and cancels pending leadership invitations. Member accounts, passwords and history are kept.": [
+    "leadership-access.mjs"
+  ],
+  "Delete permanently": [
+    "leadership-access.mjs"
+  ],
+  "Leadership access deleted.": [
+    "leadership-access.mjs"
+  ],
   "Dig Rewards": [
     "reward-claims.mjs",
     "alliance-hub.html",
