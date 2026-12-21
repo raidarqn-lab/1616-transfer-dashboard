@@ -322,6 +322,34 @@ try {
  const concealed=await write(toggle);
  assert.equal(first(concealed,manualId).name,'Pagination 00');
  assert.equal((await write(toggle)).replayed,true);
+ // Compare the optimized lookup with the full projection on the same private queue.
+ const searchMigration=await readFile(new URL('../supabase/migrations/20261221094900_recruitment_contact_search.sql',import.meta.url),'utf8');
+ const names=[
+  {name:'  Frost  ',nickname:'Ice',translatedName:'Étoile',previousName:'Old Star',
+   aliases:['Polar',{name:'雪 Fox'},'FROST',null,'New Contact'],previousGameNames:[{name:'Starling'},'Past %_']},
+  {name:'Frostfall',aliases:'Invalid',previousGameNames:{name:'Wrong'},nickname:{name:'Wrong'}},
+  {name:'Frost'}, {name:'A Frost'}, {name:'Another',aliases:['Frost']},
+  {name:'New   Contact',nickname:'Ice'}, {name:'x'.repeat(121),nickname:'Ice'}, {name:123,nickname:'Ice'},
+  {name:'Ice',mergedInto:'other'}, {name:'Ice',deleted:true}, {name:'Ice',server:1617}
+ ];
+ for(const [i,payload] of names.entries())await db.query(
+  "insert into transfer_private.portal_records values('players',$1,$2)",['cold-'+i,{server:1616,...payload}]);
+ await db.exec(`update transfer_private.portal_records set payload=payload||'{"aliases":["Protected alias"]}' where key='page-0'`);
+ const searches=[
+  [''],['',{page:1}],['Pagination',other],['Pagination',{...other,page:1}],['Pagination',{page:2}],
+  ['Protected alias',other],['Protected alias',{staffEmail:'second@test.invalid'}],['Protected alias'],
+  ...['froSt','ICE','étoile','Old Star','polar','雪','Starling','%_','New Contact','Wrong','no match'].map(q=>[q])
+ ];
+ const original=[];
+ for(const args of searches)original.push(await contacts(...args));
+ await db.exec(searchMigration);
+ for(const [i,args] of searches.entries())assert.deepEqual(await contacts(...args),original[i]);
+ assert.deepEqual((await contacts('Frost')).contacts.map(c=>c.playerKey),['cold-0','cold-2','cold-1','cold-3','cold-4']);
+ assert.deepEqual((await contacts('Protected alias',other)).contacts,[]);
+ await error(contacts('Frost',{staffEmail:'revoked@test.invalid'}),/leadership/);
+ await db.exec(`update transfer_private.portal_records set payload=payload||'{"nickname":"Changed"}' where key='cold-0'`);
+ assert.equal((await contacts('Changed')).contacts[0].playerKey,'cold-0');
+ assert.deepEqual((await contacts('Ice')).contacts,[]);
  assert.equal((await contacts('Pagination 00')).contacts[0].waitingEntryId,manualId);
  assert.deepEqual((await contacts('Pagination 00',other)).contacts,[]);
  await error(create({...other,playerKey:'page-0'}),/unavailable/);
@@ -333,8 +361,11 @@ try {
  }
  await write({operation:'archive',id:manualId,revision:7,status:'withdrawn'});
  assert.equal(first(await view(),manualId).masked,true);
+ assert.deepEqual((await contacts('Protected alias',other)).contacts,[]);
  await write({operation:'restore',id:manualId,revision:8});
  await db.exec(migration);
+ await db.exec(searchMigration);
+ await db.exec(searchMigration);
  assert.deepEqual(first(await view(),privateId),masked);
  assert.equal(first(await view(),manualId).name,first(afterHide,manualId).name);
  await error(write({...toggle,mutationId:randomUUID(),privateName:false}),/changed/);
@@ -343,6 +374,23 @@ try {
  assert.equal(first(await view(),manualId).notes.length,1);
  assert.equal((await db.query(`select count(*)::int n from pg_proc where proname like 'recruitment_waitlist_%' and
    (has_function_privilege('anon',oid,'execute') or has_function_privilege('authenticated',oid,'execute'))`)).rows[0].n,0);
+ // Count full profile builds instead of timing CI. The lookahead row only sets hasMore.
+ await db.exec(`begin;
+  create temporary sequence profile_calls minvalue 0 start 0;
+  alter function nova_evidence_private.recruitment_waitlist_contact(text,jsonb) rename to project_contact;
+  create function nova_evidence_private.recruitment_waitlist_contact(player_key text,p jsonb)
+  returns jsonb language plpgsql as $$
+  begin
+   perform nextval('pg_temp.profile_calls');
+   return nova_evidence_private.project_contact(player_key,p);
+  end $$;`);
+ for(const [query,page,total] of [['absent',0,0],['Pagination',0,50],['Pagination',1,5],['Pagination',2,0]]){
+  await db.exec('alter sequence pg_temp.profile_calls restart with 0');
+  assert.equal((await contacts(query,{page})).contacts.length,total);
+  assert.equal((await db.query("select nextval('pg_temp.profile_calls')::int n")).rows[0].n,total);
+ }
+ await db.exec('rollback');
+ console.log('PASS: contact search matches full results and builds one profile per returned player.');
  console.log('PASS: owner-only privacy, placeholders, contact lookup, duplicate prevention, archive, retries, stale edits and unmasking.');
  console.log('PASS: manual/confidential creation, edits and validation; no automatic contact links or profile leakage; explicit later linking; contact search and current-1616 access; immutable links and duplicates; legacy migration and receipts; revisions/retries, priority, notes, archive/restore, audit, private privileges and unchanged roster/train data.');
 } finally {await db.close();}
