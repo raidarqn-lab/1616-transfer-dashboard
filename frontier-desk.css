@@ -1,6 +1,8 @@
 /* Frontier Desk: presentation only. Keep table geometry, filter controls,
    semantic status/seat colours, permissions and application behaviour intact. */
-@import url('https://fonts.googleapis.com/css2?family=Bevan&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+@font-face{font-family:Bevan;src:url(assets/sign-in/bevan-Bevan-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:'Source Sans 3';src:url(assets/sign-in/SourceSans3-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:'Source Sans 3';src:url(assets/sign-in/SourceSans3-Semibold.woff2) format("woff2");font-weight:600 900;font-display:swap}
 :root{--fd-ink:#133f42;--fd-nav:#093e43;--fd-paper:#f7f3e9;--fd-surface:#fffdf6;--fd-gold:#cf9b3d;--fd-line:#ded8ca;--fd-muted:#647270;--fd-soft:#ebe7db}
 body{background:var(--fd-paper);color:var(--fd-ink)}
 #transfer-mock{--tm-accent:var(--fd-ink);--tm-panel:var(--fd-surface);--tm-line:var(--fd-line);background:var(--fd-paper);color:var(--fd-ink);border-radius:0;font-family:'Source Sans 3',Arial,sans-serif}
