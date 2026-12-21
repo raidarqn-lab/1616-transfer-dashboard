@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
-const credit = 'A project led and developed by RaidARQN and SunnyHarry';
+const credit = 'A project led and developed by LWVibeCodeCrew';
 const pages = [
   'alliance-hub.html',
   'applicant-messenger.html',
