@@ -17,6 +17,29 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    await page.clock.setFixedTime(new Date(sampleNow));
    await page.addInitScript(phone=>{
     window.entrances=[];
+    // Sample the rendered handoff. Starting an animation behind the logo
+    // doesn't tell us whether the reader can see it.
+    window.phases=[];
+    function sample(){
+     const title=document.querySelector('.ov-title h1');
+     const mark=document.querySelector('#nova-entry img');
+     if(title&&mark&&getComputedStyle(mark).visibility==='hidden'){
+      phases.push([title,document.querySelector('.ov-reports'),document.querySelector('.ov-card-head')]
+       .map(n=>Number(getComputedStyle(n).opacity)));
+     }
+     if(phases.length<45)requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+    // A chart first rendered below the fold must not show full-size bars
+    // while it waits for intersection, then erase them.
+    const observe=IntersectionObserver.prototype.observe;
+    IntersectionObserver.prototype.observe=function(node){
+     if(node.matches('.ov-bars')&&!window.revealChart){
+      window.revealChart=()=>observe.call(this,node);
+      return;
+     }
+     return observe.call(this,node);
+    };
     const animate=Element.prototype.animate;
     Element.prototype.animate=function(frames,options){
      if(options?.id?.startsWith('hub-enter'))entrances.push([options.id,this.closest('[data-widget]')?.dataset.widget]);
@@ -76,6 +99,16 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    assert.equal(initial.filter(id=>id==='vs').length,1);
    assert.equal(initial.filter(id=>id==='meteorite').length,1);
    assert.ok(!initial.includes('shields'));
+   const chart=root.locator('.ov-bars .ov-bar i:not(.ov-none)').first();
+   await page.waitForFunction(()=>window.revealChart&&phases.length>=4);
+   const phases=await page.evaluate(()=>window.phases);
+   assert(phases.some(([title,reports,card])=>title<.7&&reports<.55&&card<.45),'the loading screen concealed the entrance');
+   assert.equal(await chart.evaluate(n=>n.getBoundingClientRect().height),0,'a complete chart flashed before it started drawing');
+   await page.evaluate(()=>revealChart());
+   await page.waitForFunction(()=>entrances.some(([id])=>id==='hub-enter-bar'));
+   await chart.evaluate(n=>Promise.all(n.getAnimations().map(a=>a.finished)));
+   assert(await chart.evaluate(n=>n.getBoundingClientRect().height>0));
+   const titles=await page.evaluate(()=>entrances.filter(([id])=>id==='hub-enter-title').length);
    console.log(JSON.stringify({mobile,peak,requests:calls.length,fixtureMs:Date.now()-start,order:calls}));
    assert.ok(peak<=4,'Shield and dashboard requests exceed the startup limit');
    assert.equal(count('nvsp-draft'),1);assert.equal(count('passport-lineup'),1);
@@ -111,9 +144,13 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    await page.evaluate(()=>document.querySelector('[data-hub-view=home]').click());
    await root.waitFor({state:'hidden'});held.resolve();held=null;
    await page.locator('.leadership-home').waitFor();
+   const beforeReturn=await page.evaluate(()=>entrances.length);
    await page.evaluate(()=>document.querySelector('[data-hub-view=overview]').click());
    await ready();
    assert.deepEqual(await reveals(),initial,'returning to an open session must not replay prior results');
+   assert(await page.evaluate(i=>entrances.slice(i).some(([id])=>id==='hub-enter-title'),beforeReturn),
+    'a new navigation still needs a visible handoff');
+   assert(titles>0);
    expired=true;await hit(refresh);
    await page.locator('#hub-access-status a').waitFor();
    assert.equal(await root.locator('.ov-card').count(),0);
@@ -123,6 +160,7 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    await page.emulateMedia({reducedMotion:'reduce'});
    await page.reload();await ready();
    assert.deepEqual(await page.evaluate(()=>entrances),[]);
+   assert(await chart.evaluate(n=>n.getBoundingClientRect().height>0),'reduced motion must show the final values immediately');
    assert.deepEqual(errors,[]);
    await page.close();
   }

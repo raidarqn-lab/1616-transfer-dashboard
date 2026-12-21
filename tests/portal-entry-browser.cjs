@@ -12,6 +12,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const scripts=Promise.withResolvers(),access=Promise.withResolvers(),content=Promise.withResolvers();
    const requested=Promise.withResolvers(),loading=Promise.withResolvers();
    const profileBundle=Promise.withResolvers(),profileRead=Promise.withResolvers();
+   const eventBundle=Promise.withResolvers(),accountBundle=Promise.withResolvers();
    let fullReads=0,trainFailure=0;
    if(scenario==='deep')await page.clock.setFixedTime(new Date('2026-12-17T12:00:00Z'));
    await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1', JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
@@ -27,6 +28,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
      if(url.pathname==='/alliance-hub.js')await scripts.promise;
      if(scenario==='desktop'&&url.pathname==='/nova-bounty-review.js')await profileBundle.promise;
+     if(scenario==='slow'&&url.pathname==='/event-history.mjs')await eventBundle.promise;
+     if(['normal','desktop'].includes(scenario)&&url.pathname==='/account-menu.mjs')await accountBundle.promise;
      return route.fulfill({path:file});
     }
     if(req.method()!=='POST')return route.abort();
@@ -123,10 +126,23 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.equal(await orbit.evaluate(el=>el.getAnimations({subtree:true}).length),0);
    if(scenario==='slow'){
     assert(!kinds.includes('member-absences'));
+    await page.evaluate(()=>{
+     window.eventTitles=0;
+     const animate=Element.prototype.animate;
+     Element.prototype.animate=function(frames,options){
+      if(options?.id==='hub-enter-title'&&this.closest('[data-section=events]'))eventTitles++;
+      return animate.call(this,frames,options);
+     };
+    });
     await page.locator('#hub-panel').click();
     await hidden.waitFor();
     await page.evaluate(()=>document.querySelector('[data-hub-view="events"]').click());
     await page.locator('#event-add').waitFor();
+    await page.waitForFunction(()=>window.eventTitles===1);
+    eventBundle.resolve();
+    await page.locator('#siege-results .standings-nav').waitFor({state:'attached'});
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    assert.equal(await page.evaluate(()=>eventTitles),1,'the first tab cannot restart the page heading');
     content.resolve();
     await page.locator('#hub-overview').waitFor({state:'hidden'});
     assert(await page.locator('#event-add').isVisible());
@@ -140,6 +156,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.deepEqual(illustrations,[]);
    if(scenario==='desktop'||scenario==='normal'){
     const mobile=scenario==='normal';
+    await page.evaluate(()=>document.fonts.ready);
+    const controls=()=>page.evaluate(()=>['#hub-avatar','#hub-search','.hub-times','main'].map(selector=>{
+     const {x,y,width}=document.querySelector(selector).getBoundingClientRect();
+     return [x,y,width].map(Math.round);
+    }));
+    const pending=await controls();
+    accountBundle.resolve();
+    await page.locator('#hub-account-trigger').waitFor();
+    assert.deepEqual(await controls(),pending,'a late account menu moved the controls');
     if(mobile)await page.locator('#hub-panel').click();
     const brand=hidden.locator('.brand');
     await brand.waitFor();

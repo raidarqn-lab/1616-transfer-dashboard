@@ -1,4 +1,3 @@
-@font-face{font-family:Frontier;src:url('./assets/sign-in/bevan-Bevan-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
 #hub-overview{
  container:overview / inline-size;margin:0 auto;max-width:1560px;
  color:var(--portal-text);font:14px/1.4 'Source Sans 3',system-ui,sans-serif;
@@ -84,6 +83,11 @@
 [dir=rtl] .ov-body:empty::before{scale:-1 1}
 .ov-status{display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px;color:var(--portal-muted);font-size:13px}
 .ov-status:empty{display:none}
+/* Keep the live status for each reader. The shapes give sighted readers
+   the same information without six lines of repeated loading copy. */
+.ov-card[aria-busy=true]:not([data-loaded]) .ov-status:not(:has(button)){
+ position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)
+}
 .ov-status .ov-inline{gap:5px;font-size:12px;font-variant-numeric:tabular-nums}
 .ov-status:not(:empty):has(button){
  padding:6px 10px;border-inline-start:3px solid var(--portal-warning);border-radius:6px;
@@ -92,6 +96,9 @@
 #hub-overview .ov-status .ov-link{min-height:40px;margin-inline-start:auto}
 #hub-overview .ov-status small{color:inherit}
 .ov-bar i{transform-origin:bottom}
+@media screen and (prefers-reduced-motion:no-preference){
+ .ov-bars[data-awaiting-view] .ov-bar i{scale:1 0}
+}
 #hub-overview .ov-message{color:var(--portal-muted);font-size:14px;line-height:1.5;padding-block:6px}
 .ov-links{margin-top:auto;border-top:1px solid var(--portal-border);gap:0 8px;padding-block-start:3px}
 #hub-overview .ov-link{color:var(--portal-accent);padding:6px 0;background:transparent;border:0;min-height:35px;font-size:13px;gap:5px;text-align:start}
