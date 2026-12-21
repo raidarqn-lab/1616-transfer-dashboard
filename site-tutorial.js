@@ -21,7 +21,7 @@ const copy={
     "报告"
   ],
   "text": [
-    "请在首页阅读最新的联盟公告，并在“公告”中浏览旧帖子。",
+    "请在首页阅读最新的同盟公告，并在“公告”中浏览旧帖子。",
     "查找即将举行的活动。服务器时间为共享参考时间，您看到的时间显示的是您所在时区的同一活动时间。",
     "查看本周的列车长名单以及每列列车获奖的原因。",
     "打开赏金任务，查看其报告截止日期和上传要求。请在提交开放期间提交屏幕截图。",
@@ -63,7 +63,7 @@ const copy={
     "報告"
   ],
   "text": [
-    "請在首頁閱讀最新的聯盟公告，並在“公告”中瀏覽舊帖子。",
+    "請在首頁閱讀最新的同盟公告，並在“公告”中瀏覽舊帖子。",
     "查詢即將舉行的活動。伺服器時間為共享參考時間，您看到的時間顯示的是您所在時區的同一活動時間。",
     "檢視本週的列車長名單以及每列列車獲獎的原因。",
     "開啟賞金任務，檢視其報告截止日期和上傳要求。請在提交開放期間提交螢幕截圖。",
@@ -159,8 +159,8 @@ const announcementGuide={
  de:'Unter Allianzankündigungen kannst du Spielnachrichten nach Autor oder Text suchen, angepinnte Beiträge ansehen oder nach Label filtern. Das Design ändert den Hintergrund. R4/R5 können mehrere Beiträge auswählen und mit „Privat machen“ vor Mitgliedern verbergen. Die Beiträge bleiben im Hub.',
  vi:'Mở Thông báo liên minh để tìm bài trong trò chơi theo tác giả hoặc nội dung, xem bài đã ghim hoặc lọc theo nhãn. Đổi giao diện để đổi hình nền. R4/R5 có thể chọn nhiều bài rồi chọn Đặt riêng tư để ẩn bài với thành viên mà vẫn giữ bài trong trung tâm.',
  ko:'연맹 공지에서 게임 내 게시물을 작성자나 내용으로 검색하고, 고정된 글을 보거나 라벨로 필터링하세요. 테마를 바꾸면 배경도 바뀝니다. R4/R5는 여러 글을 선택하고 비공개로 설정해 연맹원에게 숨길 수 있습니다. 글은 허브에 남습니다.',
- 'zh-CN':'打开联盟公告，按作者或内容搜索游戏内的公告，查看置顶消息或按标签筛选。切换主题即可更换背景。R4/R5 可多选消息并选择“设为私密”，向成员隐藏这些消息，同时在中心保留记录。',
- 'zh-TW':'開啟聯盟公告，依作者或內容搜尋遊戲內的公告，查看置頂訊息或依標籤篩選。切換主題即可更換背景。R4/R5 可選取多則訊息並選擇「設為私人」，向成員隱藏這些訊息，同時在中心保留紀錄。',
+ 'zh-CN':'打开同盟公告，按作者或内容搜索游戏内的公告，查看置顶消息或按标签筛选。切换主题即可更换背景。R4/R5 可多选消息并选择“设为私密”，向成员隐藏这些消息，同时在中心保留记录。',
+ 'zh-TW':'開啟同盟公告，依作者或內容搜尋遊戲內的公告，查看置頂訊息或依標籤篩選。切換主題即可更換背景。R4/R5 可選取多則訊息並選擇「設為私人」，向成員隱藏這些訊息，同時在中心保留紀錄。',
  ar:'افتح إعلانات التحالف للبحث في رسائل اللعبة حسب الكاتب أو النص، أو لعرض الرسائل المثبتة أو تصفيتها حسب التصنيف. تتغير الخلفية مع المظهر. يمكن لقادة R4 وR5 تحديد عدة رسائل واختيار «جعله خاصًا» لإخفائها عن الأعضاء مع الاحتفاظ بها في المركز.'
 };
 const legendGuide={
@@ -177,15 +177,15 @@ const legendGuide={
 };
 const seasonalGuide={
  en:['Seasonal Events','Check when Scout last saw the sleigh ranking for Server 1616. Search by name, alliance tag or UID. Filter by alliance or change the sort order. Each rank stays the same. Select a linked name to open the player’s profile. In Rewards, enter the popularity of one sleigh to see its level and bonus speedups.','Open Christmas Celebration 2026'],
- es:['Eventos de temporada','Comprueba cuándo registró Scout la última clasificación de trineos del servidor 1616. Busca por nombre, etiqueta de alianza o UID. Al filtrar por alianza o cambiar el orden se conservan los puestos originales. Selecciona un nombre con enlace para ver el perfil. En Recompensas, introduce la popularidad de un solo trineo para ver su nivel y las aceleraciones adicionales.','Abrir Celebración de Navidad 2026'],
+ es:['Eventos de temporada','Comprueba cuándo registró Scout la última clasificación de trineos del servidor 1616. Busca por nombre, etiqueta de alianza o UID. Al filtrar por alianza o cambiar el orden se conservan los puestos originales. Selecciona un nombre con enlace para ver el perfil. En Recompensas, introduce la popularidad de un solo trineo para ver su nivel y las aceleraciones adicionales.','Abrir Celebración Navideña 2026'],
  pt:['Eventos sazonais','Confira quando o Scout registrou a última classificação dos trenós do servidor 1616. Pesquise por nome, sigla da aliança ou UID. Filtrar por aliança ou mudar a ordenação mantém as posições originais. Selecione um nome com link para abrir o perfil. Em Recompensas, informe a popularidade de um único trenó para ver o nível e as acelerações extras.','Abrir Celebração de Natal 2026'],
- fr:['Événements saisonniers','Vérifiez la date du dernier classement des traîneaux relevé par Scout sur le serveur 1616. Cherchez un nom, un tag d’alliance ou un UID. Le filtre par alliance et le tri conservent les rangs d’origine. Sélectionnez un nom avec un lien pour ouvrir le profil. Dans Récompenses, saisissez la popularité d’un seul traîneau pour voir son niveau et les accélérations bonus.','Ouvrir la Fête de Noël 2026'],
+ fr:['Événements saisonniers','Vérifiez la date du dernier classement des traîneaux relevé par Scout sur le serveur 1616. Cherchez un nom, un tag d’alliance ou un UID. Le filtre par alliance et le tri conservent les rangs d’origine. Sélectionnez un nom avec un lien pour ouvrir le profil. Dans Récompenses, saisissez la popularité d’un seul traîneau pour voir son niveau et les accélérations bonus.','Ouvrir la Célébration de Noël 2026'],
  de:['Saisonale Events','Prüfe, wann Scout die Schlittenrangliste von Server 1616 zuletzt erfasst hat. Suche nach Name, Allianzkürzel oder UID. Beim Filtern nach Allianz und beim Sortieren bleiben die ursprünglichen Plätze erhalten. Über verlinkte Namen öffnest du das Spielerprofil. Gib unter Belohnungen die Beliebtheit eines einzelnen Schlittens ein, um seine Stufe und zusätzliche Beschleunigungen zu sehen.','Weihnachtsfeier 2026 öffnen'],
- vi:['Sự kiện theo mùa','Xem thời điểm Scout ghi nhận bảng xếp hạng xe trượt tuyết gần nhất ở máy chủ 1616. Tìm theo tên, thẻ liên minh hoặc UID. Thứ hạng gốc vẫn giữ nguyên khi lọc theo liên minh hoặc sắp xếp lại. Chọn tên có liên kết để mở hồ sơ. Trong Phần thưởng, nhập độ yêu thích của một xe để xem cấp và số vật phẩm tăng tốc thưởng thêm.','Mở Lễ hội Giáng sinh 2026'],
- ko:['시즌 이벤트','Scout에서 1616 서버의 썰매 순위를 마지막으로 기록한 시각을 확인하세요. 이름, 연맹 태그 또는 UID로 검색할 수 있습니다. 연맹별로 필터링하거나 정렬 순서를 바꿔도 원래 순위는 유지됩니다. 링크가 있는 이름을 선택하면 프로필이 열립니다. 보상에서 썰매 한 대의 인기도를 입력하면 레벨과 추가 가속 수량을 확인할 수 있습니다.','2026 크리스마스 축제 열기'],
- 'zh-CN':['节日活动','先查看 Scout 最近一次记录 1616 服花车排行榜的时间。可按玩家名称、联盟简称或 UID 搜索。按联盟筛选或更改排序时，原名次保持不变。选择带链接的名称即可打开玩家资料。在“奖励”中输入一辆花车的人气值，查看等级和额外加速道具数量。','打开 2026 圣诞庆典'],
- 'zh-TW':['節慶活動','先查看 Scout 最近一次記錄 1616 服花車排行榜的時間。可依玩家名稱、聯盟簡稱或 UID 搜尋。依聯盟篩選或變更排序時，會保留原始名次。選取有連結的名稱即可開啟玩家資料。在「獎勵」中輸入一輛花車的人氣值，查看等級和額外加速道具數量。','開啟 2026 聖誕慶典'],
- ar:['الفعاليات الموسمية','تحقّق من آخر وقت سجّل فيه Scout ترتيب الزلاجات في الخادم 1616. ابحث بالاسم أو وسم التحالف أو معرّف اللاعب (UID). تبقى المراكز الأصلية عند التصفية حسب التحالف أو تغيير الفرز. اختر اسمًا له رابط لفتح ملف اللاعب. في قسم المكافآت، أدخل شعبية زلاجة واحدة لمعرفة مستواها وعدد التسريعات الإضافية.','فتح احتفال عيد الميلاد 2026']
+ vi:['Sự kiện theo mùa','Xem thời điểm Scout ghi nhận bảng xếp hạng Xe Hoa gần nhất ở máy chủ 1616. Tìm theo tên, thẻ liên minh hoặc UID. Thứ hạng gốc vẫn giữ nguyên khi lọc theo liên minh hoặc sắp xếp lại. Chọn tên có liên kết để mở hồ sơ. Trong Phần thưởng, nhập độ yêu thích của một Xe Hoa để xem cấp và số vật phẩm tăng tốc thưởng thêm.','Mở Lễ Giáng Sinh 2026'],
+ ko:['시즌 이벤트','Scout에서 1616 서버의 순회차 순위를 마지막으로 기록한 시각을 확인하세요. 이름, 연맹 태그 또는 UID로 검색할 수 있습니다. 연맹별로 필터링하거나 정렬 순서를 바꿔도 원래 순위는 유지됩니다. 링크가 있는 이름을 선택하면 프로필이 열립니다. 보상에서 순회차 한 대의 인기도를 입력하면 레벨과 추가 가속 수량을 확인할 수 있습니다.','2026 크리스마스 축제 열기'],
+ 'zh-CN':['节日活动','先查看 Scout 最近一次记录 1616 服花车排行榜的时间。可按玩家名称、同盟简称或 UID 搜索。按同盟筛选或更改排序时，原名次保持不变。选择带链接的名称即可打开玩家资料。在“奖励”中输入一辆花车的人气值，查看等级和额外加速道具数量。','打开 2026 圣诞庆典'],
+ 'zh-TW':['節慶活動','先查看 Scout 最近一次記錄 1616 服花車排行榜的時間。可依玩家名稱、同盟簡稱或 UID 搜尋。依同盟篩選或變更排序時，會保留原始名次。選取有連結的名稱即可開啟玩家資料。在「獎勵」中輸入一輛花車的人氣值，查看等級和額外加速道具數量。','開啟 2026 聖誕慶典'],
+ ar:['الفعاليات الموسمية','تحقّق من آخر وقت سجّل فيه Scout ترتيب العربات في الخادم 1616. ابحث بالاسم أو وسم التحالف أو معرّف اللاعب (UID). تبقى المراكز الأصلية عند التصفية حسب التحالف أو تغيير الفرز. اختر اسمًا له رابط لفتح ملف اللاعب. في قسم المكافآت، أدخل شعبية عربة واحدة لمعرفة مستواها وعدد التسريعات الإضافية.','فتح حفلة الميلاد 2026']
 };
 const seasonalEntry=()=>document.querySelector('#hub-seasonal-menu:not([hidden]) [data-hub-view="seasonal"]:not([hidden])');
 const getCopy=()=>{
