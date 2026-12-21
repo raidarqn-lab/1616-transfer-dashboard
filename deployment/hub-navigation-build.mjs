@@ -29,8 +29,8 @@ export const sidebarGroups=[
  ['intel','Alliance & Player Intel','coupons',['server-top-100','alliance-members','alliance-tech','squads','kills','total-power','coupons','winwin']],
  ['planning','Planning','events',['hive','shop',['schedule','Event schedule','events','events']]],
  ['season-data',null,'season-data',seasonViews],
- ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines','lw-field-legend']],
- ['developer','Developer Tools','feedback',['feedback','portal-updates','developer-access']],
+ ['leadership','Leadership','responsibilities',['responsibilities','rankings','avr','penalties','guidelines']],
+ ['developer','Developer Tools','feedback',['feedback','portal-updates','lw-field-legend','developer-access']],
  ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['ownership','Ownership Reconciliation','roster'],['tags','Tag Manager','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines']]],
  ['raid-only',null,'raid-only',['raid-discord','raid-only']]
 ];

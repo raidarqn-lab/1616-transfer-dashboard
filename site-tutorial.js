@@ -163,6 +163,18 @@ const announcementGuide={
  'zh-TW':'開啟聯盟公告，依作者或內容搜尋遊戲內的公告，查看置頂訊息或依標籤篩選。切換主題即可更換背景。R4/R5 可選取多則訊息並選擇「設為私人」，向成員隱藏這些訊息，同時在中心保留紀錄。',
  ar:'افتح إعلانات التحالف للبحث في رسائل اللعبة حسب الكاتب أو النص، أو لعرض الرسائل المثبتة أو تصفيتها حسب التصنيف. تتغير الخلفية مع المظهر. يمكن لقادة R4 وR5 تحديد عدة رسائل واختيار «جعله خاصًا» لإخفائها عن الأعضاء مع الاحتفاظ بها في المركز.'
 };
+const legendGuide={
+ 'en':'To look up a field by name or meaning, open Developer Tools → LW Fields Legend.',
+ 'es':'Para buscar un campo por nombre o significado, abre Herramientas de desarrollo → Leyenda de campos de LW.',
+ 'fr':'Pour chercher un champ par nom ou par définition, ouvrez Outils de développement → Légende des champs LW.',
+ 'pt':'Para buscar um campo pelo nome ou significado, abra Ferramentas de desenvolvimento → Legenda dos campos do LW.',
+ 'de':'Unter Entwicklertools → LW-Feldlegende kannst du nach Feldnamen oder Bedeutungen suchen.',
+ 'ko':'개발자 도구 → LW 필드 설명에서 이름이나 의미로 필드를 검색하세요.',
+ 'ar':'للبحث عن حقل باسمه أو معناه، افتح أدوات المطورين ثم دليل حقول LW.',
+ 'vi':'Để tìm trường theo tên hoặc ý nghĩa, mở Công cụ phát triển → Chú giải trường LW.',
+ 'zh-CN':'打开开发者工具 → LW 字段说明，按名称或含义查找字段。',
+ 'zh-TW':'開啟開發者工具 → LW 欄位說明，依名稱或含義查找欄位。'
+};
 const seasonalGuide={
  en:['Seasonal Events','Check when Scout last saw the sleigh ranking for Server 1616. Search by name, alliance tag or UID. Filter by alliance or change the sort order. Each rank stays the same. Select a linked name to open the player’s profile. In Rewards, enter the popularity of one sleigh to see its level and bonus speedups.','Open Christmas Celebration 2026'],
  es:['Eventos de temporada','Comprueba cuándo registró Scout la última clasificación de trineos del servidor 1616. Busca por nombre, etiqueta de alianza o UID. Al filtrar por alianza o cambiar el orden se conservan los puestos originales. Selecciona un nombre con enlace para ver el perfil. En Recompensas, introduce la popularidad de un solo trineo para ver su nivel y las aceleraciones adicionales.','Abrir Celebración de Navidad 2026'],
@@ -184,6 +196,9 @@ const getCopy=()=>{
  lead[0]+=' '+(announcementGuide[lang]||announcementGuide.en);
  lead[2]+=' '+trains;
  titles[3]=duel[0];lead[3]=duel[1]+' '+scores;
+ if(document.querySelector('#hub-sub-developer [data-hub-view="lw-field-legend"]:not([hidden])')){
+  lead[7]+=' '+(legendGuide[lang]||legendGuide.en);
+ }
  const admin=document.querySelector('[data-hub-group="admin"]');
  if(admin&&!admin.parentElement.hidden){
   const [title,access,tools]=adminGuide[lang]||adminGuide.en;

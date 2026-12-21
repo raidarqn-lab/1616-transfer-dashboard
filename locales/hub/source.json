@@ -18862,6 +18862,11 @@
   "Remove this public summary?": [
     "development-desk.mjs"
   ],
+  "LW Fields Legend": [
+    "alliance-hub.html",
+    "hub-navigation.mjs",
+    "lw-field-legend.mjs"
+  ],
   "Developer Tools": [
     "alliance-hub.html"
   ],

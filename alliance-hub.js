@@ -93,7 +93,8 @@ function deferSection(view,source,initialize){
  },initialize));
 }
 const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
-const developerViews=new Set(['feedback','portal-updates','developer-access']);
+// The legend shares the Developer Tools menu but uses Hub leadership access.
+const deskViews=new Set(['feedback','portal-updates','developer-access']);
 let refreshNotices,desk,updates,reviewerAccess,overview;
 deferSection('overview','./hub-overview.mjs?v=1',module=>{
  overview=module.createOverview($('hub-overview'),{
@@ -361,7 +362,7 @@ async function show(view,options={}){
   if(access.leadershipAdmin!==true)view='overview';
   else options={...options,tab:'leadership'};
  }
- if(developerViews.has(view)&&document.querySelector('[data-hub-view="'+view+'"]').hidden)view='home';
+ if(deskViews.has(view)&&document.querySelector('[data-hub-view="'+view+'"]').hidden)view='home';
  measureList(view,request);
  const changed=activeView!==view;
  if(changed&&activeView==='admin')stopReconciliation();
@@ -637,7 +638,7 @@ async function enableSearch(open=false){
 (async()=>{try{
  // Only static files may overlap the access check. Read the current hash
  // again after authorization in case the destination has changed.
- if(user&&location.hash&&!developerViews.has(location.hash.slice(1)))preparePage(location.hash==='#records'?'directory':location.hash.slice(1));
+ if(user&&location.hash&&!deskViews.has(location.hash.slice(1)))preparePage(location.hash==='#records'?'directory':location.hash.slice(1));
  access=await initialAccess;
  if(access?.role&&access.allowed!==false)enableHubTutorial();
  installAbsenceFlags(configureAbsences(hubCall));
@@ -647,7 +648,9 @@ async function enableSearch(open=false){
  $('hub-rampage-menu').hidden=!rampageAllowed;
  $('hub-rewards-menu').hidden=!rampageAllowed;
  $('hub-seasonal-menu').hidden=!rampageAllowed;
- document.querySelector('[data-hub-view="lw-field-legend"]').hidden=!canReadLegend();
+ const legendLink=document.querySelector('[data-hub-view="lw-field-legend"]');
+ legendLink.hidden=!canReadLegend();
+ if(!legendLink.hidden)legendLink.closest('.hub-nav-group').hidden=false;
  sidebar.allowRaid(raidTools());
  if(!access.accountsManage)$('admin-identities').remove();
  if(!masterTools()){
@@ -674,7 +677,7 @@ async function enableSearch(open=false){
   }).catch(()=>{});
  // show() selects the section and sets its own loading state synchronously.
  // Slow content must not block navigation or hide a later selection on error.
- const needsDeveloper=developerViews.has(location.hash.slice(1));
+ const needsDeveloper=deskViews.has(location.hash.slice(1));
  if(needsDeveloper)await checkDeveloper();
  const opening=show(location.hash.slice(1)||'overview');
  const firstRequest=viewRequest;
@@ -770,7 +773,7 @@ async function openFieldLegend(panel){
  panel.append(status);
  try{
   const [{mountLegend},data]=await Promise.all([
-   import('./lw-field-legend.mjs?v=1'),
+   import('./lw-field-legend.mjs?v=2'),
    hubCall({action:'hub-content-list',kind:'lw-field-legend'})
   ]);
   if(!status.isConnected||activeView!=='lw-field-legend'||!canReadLegend())return;
