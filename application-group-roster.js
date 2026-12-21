@@ -1,13 +1,14 @@
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const key = value => String(value ?? '').normalize('NFKC').trim().toLowerCase();
+const list = value => Array.isArray(value) ? value : [];
 const active = p => p && !p.deleted && !p.mergedInto;
 const hasApplication = p => Boolean(p.rawApplication || p.rawApplications?.length);
 const serverOf = value => /^[1-9]\d{0,5}$/.test(String(value)) ? String(value) : '';
 function submissions(p) {
  // One current copy per application. Edits supersede earlier lists, including removals.
  const latest = new Map();
- for(const raw of [...(p.rawApplications || []),p.rawApplication]) {
+ for(const raw of [...list(p.rawApplications),p.rawApplication]) {
   if(raw) latest.set(raw.applicationId || raw,raw);
  }
  return [...latest.values()];
@@ -23,7 +24,7 @@ function identity(p) {
   if(!names.has(name)) names.set(name,new Set());
   names.get(name).add(serverOf(server));
  }
- for(const name of [p.name,p.translatedName,...(p.aliases||[]),...(p.previousGameNames||[]).map(n=>n?.name)]) add(name,p.server);
+ for(const name of [p.name,p.translatedName,...list(p.aliases),...list(p.previousGameNames).map(n=>n?.name)]) add(name,p.server);
  for(const raw of records){
   if(!p.sourceUid&&raw.directoryMatch) directory.add(String(raw.directoryMatch));
   add(raw.username,raw.currentServer);

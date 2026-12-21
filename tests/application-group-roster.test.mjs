@@ -105,3 +105,8 @@ test('The resident directory is read once for the entire submitted group',()=>{
  assert.deepEqual(rows.map(r=>r.player.id),members.map((_,i)=>i+100));
  assert.ok(reads<=directory.length+2*members.length);
 });
+test('legacy profile fields do not interrupt application review',()=>{
+ const other={...applicant,aliases:{},previousGameNames:'unknown',rawApplications:{}};
+ const source=listing({name:applicant.name,server:applicant.server});
+ assert.equal(indexGroupMentions([source,other])(other).length,1);
+});

@@ -115,3 +115,21 @@ body{background:var(--fd-paper);color:var(--fd-ink)}
 #transfer-mock .version-button{color:var(--fd-ink);border-color:var(--fd-line)}
 #portal-loading-scene{position:fixed;left:50%;transform:translateX(-50%)}
 #live-loading{position:fixed;left:50%;transform:translateX(-50%);width:min(500px,88vw);padding:0!important;margin:0;text-align:center}
+
+/* Verified contact batches stay separate from the complete, editable roster. */
+#transfer-mock.directory-pending [data-add-general]{visibility:hidden!important}
+#transfer-mock.directory-pending :is(.view-toolbar,[data-list],.split .foot),
+#transfer-mock [data-directory-progress][hidden]{display:none!important}
+#transfer-mock [data-directory-progress]{min-height:240px;padding-block:8px 20px;color:var(--fd-ink)}
+#transfer-mock [data-directory-progress]>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;font-weight:600;font-variant-numeric:tabular-nums}
+#transfer-mock [data-directory-progress] button{min-height:42px;padding:8px 15px;border:1px solid var(--fd-line);border-radius:8px;background:var(--fd-surface);color:var(--fd-ink)}
+#transfer-mock [data-directory-preview] table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;text-align:start;font-size:14px}
+#transfer-mock [data-directory-preview] :is(th,td){position:static;white-space:normal;overflow-wrap:anywhere;padding:9px 8px;text-align:start;background:var(--fd-surface);color:var(--fd-ink);border-bottom:1px solid var(--fd-line)}
+#transfer-mock [data-directory-preview] th{background:#eae8dc}
+#transfer-mock [data-directory-preview] :is(th,td):first-child{width:37%;font-weight:600}
+@media(max-width:560px){
+ #transfer-mock .split:has(.contacts-toolbar:not([hidden])){min-height:calc(100svh - 96px)}
+ #transfer-mock .roster-name-link{scroll-margin-block:84px 56px}
+ #transfer-mock .contacts-toolbar{flex-wrap:wrap;gap:6px}
+ #transfer-mock [data-directory-preview] :is(th,td){padding:8px 3px;font-size:13px}
+}
