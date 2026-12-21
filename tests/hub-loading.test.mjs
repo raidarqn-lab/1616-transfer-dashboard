@@ -96,7 +96,7 @@ test('read cache shares requests, expires snapshots and never recaches responses
 
 import {sidebarMarkup,sidebarGroups} from '../deployment/hub-navigation-build.mjs';
 import {hubNavigation,seasonViews,setupSidebar} from '../hub-navigation.mjs';
-test('the initial document includes each canonical destination once, grouped under thirteen disclosures',async()=>{
+test('the initial document includes each canonical destination once, grouped under fourteen disclosures',async()=>{
  const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
  const rail=sidebarMarkup();
  assert.ok(html.includes(rail));
@@ -104,7 +104,7 @@ test('the initial document includes each canonical destination once, grouped und
   Object.keys(hubNavigation).filter(key=>key!=='season-data').sort());
  const orders=[...rail.matchAll(/--hub-nav-order:(\d+)/g)].map(m=>Number(m[1]));
  assert.deepEqual(orders,sidebarGroups.map((_,index)=>index));
- assert.equal(orders.length,13);
+ assert.equal(orders.length,14);
  assert.match(rail,/class="hub-nav-group" [^>]*hidden>\s*<button data-hub-group="developer"/);
  assert.match(rail,/data-hub-view="feedback" hidden/);
  for(const [,id] of rail.matchAll(/aria-controls="([^"]+)"/g)){
@@ -122,6 +122,11 @@ test('the initial document includes each canonical destination once, grouped und
  assert.match(group('admin'),/data-hub-view="recruitment"/);
  assert.doesNotMatch(group('players'),/recruitment/);
  assert.match(group('performance'),/data-hub-view="vs".*?data-hub-view="donations"/s);
+ assert.doesNotMatch(group('performance'),/rewards/i);
+ assert.match(rail,/class="hub-nav-group" [^>]*id="hub-rewards-menu" hidden>\s*<button data-hub-group="rewards"/);
+ assert.deepEqual(destinations('rewards'),['fireworks','gift','party']);
+ assert.doesNotMatch(group('rewards'),/<details/);
+ assert.deepEqual(sidebarGroups.slice(3,6).map(([key])=>key),['pvp-events','pve-events','rewards']);
  const menus=id=>[...group(id).matchAll(/<summary aria-label="([^"]+)"/g)].map(m=>m[1]);
  for(const id of ['pvp-events','pve-events'])assert.doesNotMatch(group(id),/donations|Personal VS|data-hub-view="vs"/);
  assert.deepEqual(menus('pvp-events'),['Canyon/Desert Storm','Meteorite']);
