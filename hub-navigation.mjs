@@ -35,6 +35,7 @@ export const hubNavigation={
  review:['End of Season Review','<path d="M4 3v18h17M8 17v-4m5 4V9m5 8V5"/><path d="m7 8 4-3 3 1 5-4"/>'],
  events:['Events','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h2m4 0h2m-8 3h2"/>'],
  shop:['Shop Calendar','<path d="m3 9 2-6h14l2 6M4 13v8h16v-8M9 21v-7h6v7"/><path d="M3 9v1a3 3 0 0 0 6 0V9m0 0v1a3 3 0 0 0 6 0V9m0 0v1a3 3 0 0 0 6 0V9M3 9h18"/>'],
+ 'alliance-announcements':['Alliance announcements','<path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 8h10M7 13h6"/>'],
  announcements:['Member Announcements','<path d="M20 4H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3v4l5-4h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M7 9h10M7 13h6"/>'],
  guidelines:['Alliance Guidelines','<path d="M12 5v16M12 5C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 1Z"/><path d="M5 8h4m6 0h4M5 12h4m6 0h4"/>'],
  'lw-field-legend':['LW Field Legend','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h.01M8 12h.01M8 16h.01M12 8h4m-4 4h4m-4 4h4"/>'],

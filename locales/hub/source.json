@@ -1789,7 +1789,8 @@
     "ownership-reconciliation.mjs",
     "ownership-order.mjs",
     "vs-plan-editor.mjs",
-    "hub-overview.mjs"
+    "hub-overview.mjs",
+    "alliance-announcements.mjs"
   ],
   "Cancel Absence": [
     "member-absences.mjs"
@@ -3465,7 +3466,8 @@
   "Delete": [
     "alliance-hub.js",
     "event-schedule.js",
-    "storm-planner.js"
+    "storm-planner.js",
+    "alliance-announcements.mjs"
   ],
   "Delete announcement": [
     "alliance-hub.js"
@@ -8139,7 +8141,8 @@
     "member-absences-core.mjs"
   ],
   "Photo": [
-    "nvsp-roster-refresh.mjs"
+    "nvsp-roster-refresh.mjs",
+    "alliance-announcements.mjs"
   ],
   "Photo refresh was unavailable; saved photos will be kept.": [
     "vs-opponents.mjs"
@@ -16814,7 +16817,8 @@
     "recruitment-waitlist.mjs"
   ],
   "Private": [
-    "recruitment-waitlist.mjs"
+    "recruitment-waitlist.mjs",
+    "alliance-announcements.mjs"
   ],
   "This request is unavailable.": [
     "recruitment-waitlist.mjs"
@@ -22802,5 +22806,121 @@
   ],
   "Shows damage and place only to the matching player for a recorded personal result. Opens the matching boss code.": [
     "portal-reminders.mjs"
+  ],
+  "Alliance announcements": [
+    "alliance-announcements.mjs",
+    "alliance-hub.html",
+    "hub-navigation.mjs"
+  ],
+  "NvSP · In-game history · Server time (UTC−2)": [
+    "alliance-announcements.mjs"
+  ],
+  "Search messages or authors": [
+    "alliance-announcements.mjs"
+  ],
+  "Filter announcements": [
+    "alliance-announcements.mjs"
+  ],
+  "Older messages": [
+    "alliance-announcements.mjs"
+  ],
+  "Edited": [
+    "alliance-announcements.mjs"
+  ],
+  "Copy": [
+    "alliance-announcements.mjs"
+  ],
+  "Text selected · Copy manually": [
+    "alliance-announcements.mjs"
+  ],
+  "1 photo not captured": [
+    "alliance-announcements.mjs"
+  ],
+  "⟦0⟧ photos not captured": [
+    "alliance-announcements.mjs"
+  ],
+  "Loading announcements…": [
+    "alliance-announcements.mjs"
+  ],
+  "NvSP leadership access is required.": [
+    "alliance-announcements.mjs"
+  ],
+  "No matching announcements.": [
+    "alliance-announcements.mjs"
+  ],
+  "No pinned announcements.": [
+    "alliance-announcements.mjs"
+  ],
+  "Alliance member": [
+    "alliance-announcements.mjs"
+  ],
+  "No announcements saved yet. Open Alliance Announcements in the game while Scout is capturing.": [
+    "alliance-announcements.mjs"
+  ],
+  "Couldn’t load announcements. Try Refresh.": [
+    "alliance-announcements.mjs"
+  ],
+  "All messages": [
+    "alliance-announcements.mjs"
+  ],
+  "Message options": [
+    "alliance-announcements.mjs"
+  ],
+  "Delete message": [
+    "alliance-announcements.mjs"
+  ],
+  "Delete message?": [
+    "alliance-announcements.mjs"
+  ],
+  "Delete for everyone": [
+    "alliance-announcements.mjs"
+  ],
+  "This permanently removes the message from the Hub for everyone. The in-game post stays unchanged.": [
+    "alliance-announcements.mjs"
+  ],
+  "Labels": [
+    "alliance-announcements.mjs"
+  ],
+  "All labels": [
+    "alliance-announcements.mjs"
+  ],
+  "Make private": [
+    "alliance-announcements.mjs"
+  ],
+  "Show to members": [
+    "alliance-announcements.mjs"
+  ],
+  "Select messages": [
+    "alliance-announcements.mjs"
+  ],
+  "Select message": [
+    "alliance-announcements.mjs"
+  ],
+  "Add label": [
+    "alliance-announcements.mjs"
+  ],
+  "Remove label": [
+    "alliance-announcements.mjs"
+  ],
+  "New label": [
+    "alliance-announcements.mjs"
+  ],
+  "Delete messages?": [
+    "alliance-announcements.mjs"
+  ],
+  "Make private hides a message from members and keeps it here for leadership. Show to members restores it.": [
+    "alliance-announcements.mjs"
+  ],
+  "This permanently removes the selected messages from the Hub for everyone. In-game posts stay unchanged.": [
+    "alliance-announcements.mjs"
+  ],
+  "Signed-in NvSP members will see these messages on their home page.": [
+    "alliance-announcements.mjs"
+  ],
+  "Changes unconfirmed. Refresh and check your selection.": [
+    "alliance-announcements.mjs"
+  ],
+  "Members can see labels on shared messages.": [
+    "alliance-announcements.mjs"
   ]
 }

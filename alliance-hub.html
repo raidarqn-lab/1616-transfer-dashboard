@@ -114,7 +114,7 @@
     "./rampage-model.mjs?v=1": "./rampage-model.mjs?v=hit-evidence-1",
     "./rampage-views.mjs?v=1": "./rampage-views.mjs?v=rank-labels-1",
     "./rampage-reminders.mjs?v=1": "./rampage-reminders.mjs?v=hit-evidence-1",
-    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=rewards-1",
+    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=notices-1",
     "./reward-claims.mjs?v=1": "./reward-claims.mjs?v=6",
     "./reward-claims.mjs?v=5": "./reward-claims.mjs?v=6",
     "./reward-items.mjs?v=1": "./reward-items.mjs?v=2",
@@ -201,13 +201,13 @@
   <link rel="modulepreload" href="./supabase-transport.mjs?v=S5-1">
   <link rel="modulepreload" href="./nova-bounty-config.js">
   <script type="module" async src="./hub-entry.mjs?v=remember-1"></script>
-  <script type="module" src="./hub-i18n.js?v=admin-lookout-1"></script>
+  <script type="module" src="./hub-i18n.js?v=announcements-2"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <link rel="stylesheet" data-hub-style="portal-updates" data-href="./hub-updates.css?v=752">
   <link rel="stylesheet" data-hub-style="feedback developer-access" data-href="./development-desk.css?v=desk-help-1">
   <script src="./hub-theme.js?v=admin-8e350b7"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=admin-8e350b7">
-  <link rel="modulepreload" href="./alliance-hub.js?v=admin-lookout-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=notices-2">
   <link rel="stylesheet" data-hub-style="records" data-href="./vs-sync.css?v=2">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=flag-tools-1">
@@ -258,6 +258,7 @@
 <link rel="stylesheet" href="./hub-responsive.css?v=reports-1">
 <link rel="stylesheet" data-hub-style="overview" data-href="./hub-overview.css?v=shield-groups-1">
 <link rel="stylesheet" data-hub-style="announcements" data-href="./member-notices.css?v=audience-1">
+<link rel="stylesheet" data-hub-style="alliance-announcements" data-href="./alliance-announcements.css?v=2">
 <link rel="stylesheet" data-hub-style="alliance-tech" data-href="./alliance-tech.css?v=1">
 <link rel="stylesheet" data-hub-style="server-top-100 alliance-members" data-href="./server-standings.css?v=3">
 <link rel="stylesheet" data-hub-style="squads kills total-power" data-href="./player-growth.css?v=intel-1">
@@ -316,6 +317,7 @@
           <button data-hub-view="overview" type="button" aria-label="Alliance overview" title="Alliance overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Alliance overview</span></button>
           <button data-hub-view="home" type="button" aria-label="R4 Announcements" title="R4 Announcements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 10 13-5v14L3 14Z"/><path d="m6 15 1 6h3l-1-5M20 9l2-1m-2 5h2m-2 4 2 1"/></svg><span>R4 Announcements</span></button>
           <button data-hub-view="announcements" type="button" aria-label="Member Announcements" title="Member Announcements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3v4l5-4h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="M7 9h10M7 13h6"/></svg><span>Member Announcements</span></button>
+          <button data-hub-view="alliance-announcements" type="button" aria-label="Alliance announcements" title="Alliance announcements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 8h10M7 13h6"/></svg><span>Alliance announcements</span></button>
         </div>
       </div>
       <div class="hub-nav-group" style="--hub-nav-order:1">
@@ -621,6 +623,7 @@
         <div class="hub-content-grid"><section class="hub-card"><h2>Event editor</h2><form id="event-editor" class="hub-form-grid"><label>Event name<input name="title" readonly required maxlength="120" placeholder="Choose an event type"></label><label>Event type<select name="category" required><option value="" disabled selected>Select an event type</option><option>Desert Storm</option><option>Canyon Storm</option><option>Zombies</option><option>Gold Zombies</option><option>Marshall's Guard (MG)</option><option>Blood Night</option><option>City Capture</option><option>Trading Post Capture</option><option>Stronghold Capture</option><option>Trading Post Opens</option></select></label><fieldset id="event-location" class="wide event-location" hidden disabled><legend>Event location · required for this event type</legend><div class="event-location-fields"><label>X coordinate<input name="x" type="number" min="0" step="1" inputmode="numeric" placeholder="X"></label><label>Y coordinate<input name="y" type="number" min="0" step="1" inputmode="numeric" placeholder="Y"></label><label>Level<input name="level" type="number" min="1" step="1" inputmode="numeric" placeholder="Level"></label></div></fieldset><label>Starts · UTC<input name="startsAt" type="datetime-local" required></label><label>Ends · UTC<input name="endsAt" type="datetime-local"></label><label class="wide">Member instructions<textarea name="body" rows="8" maxlength="4000"></textarea></label><label>Status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><div class="hub-actions"><button class="primary" type="submit">Save event</button></div></form></section></div>
       </section>
 
+      <section class="hub-section" data-section="alliance-announcements" id="alliance-announcements" hidden></section>
       <section class="hub-section" data-section="announcements" id="member-notices" hidden>
         <div class="notice-mast">
           <h1>Member Announcements</h1>
@@ -671,7 +674,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=admin-lookout-1"></script>
+  <script type="module" src="./alliance-hub.js?v=notices-2"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

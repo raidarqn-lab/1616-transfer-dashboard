@@ -113,6 +113,19 @@ deferSection('portal-updates','./hub-updates.mjs?v=7',module=>{
 deferSection('feedback','./development-desk.mjs?v=remember-1',module=>{
  desk=module.createDesk(document.querySelector('[data-section="feedback"]'),hubCall);
 });
+let announcementHistory;
+deferSection('alliance-announcements','./alliance-announcements.mjs?v=2',module=>{
+ announcementHistory=module.createAnnouncementHistory($('alliance-announcements'),{
+  call:hubCall,
+  async portrait(post,signal){
+   const {loadPhotos,displayCopy}=await import('./player-photos.mjs?v=1');
+   if(signal.aborted)return;
+   const rows=await loadPhotos(user,post.playerKey,signal);
+   const current=rows.find(row=>row.current===true&&row.slot===1);
+   if(current?.copy)return node=>displayCopy(node,current.copy);
+  }
+ });
+});
 deferSection('announcements','./member-notices.mjs?v=overview-1',module=>{
  refreshNotices=module.setupMemberNotices({call:hubCall,upload:uploadAnnouncementImage,invalidate:()=>contentCache.clear()});
 });
@@ -205,6 +218,7 @@ deferSection('directory','./all-players.mjs?v=speed-1',module=>{
  });
 });
 // Role membership opens the tools. Ownership and delegated access stay independent.
+const announcementsAllowed=()=>masterTools()||(access?.allowed!==false&&['r4','r5','alliance_admin'].includes(access?.role)&&access?.alliances?.includes('NvSP')===true);
 const masterTools=()=>access?.role==='master'&&access.allowed!==false;
 const canReadLegend=()=>access?.allowed!==false&&['master','alliance_admin','r4'].includes(access?.role);
 const raidTools=()=>masterTools()&&access.accountsManage===true&&access.raidOnly===true;
@@ -324,6 +338,7 @@ async function show(view,options={}){
   const target=new URLSearchParams(location.search).get('eventTab');
   if(['boss','boss-39','boss-64','boss-87'].includes(target))options={...options,tab:target};
  }
+ if(view==='alliance-announcements'&&!announcementsAllowed())view='overview';
  if((view==='rampage'||view==='rewards')&&!rampageAllowed)view='overview';
  if(view==='rampage'&&!options.tab&&new URLSearchParams(location.search).get('bossView')==='reminders')
   options={...options,tab:'reminders'};
@@ -349,6 +364,7 @@ async function show(view,options={}){
  if(changed&&activeView==='lw-field-legend')$('hub-field-legend').replaceChildren();
  if(changed&&activeView==='records')directoryView?.close();
  if(changed&&['squads','kills','total-power'].includes(activeView))window.dispatchEvent(new Event('nova-'+activeView+'-close'));
+ if(changed&&activeView==='alliance-announcements')announcementHistory?.close();
  if(changed&&activeView==='rewards')rewardView?.close();
  if(changed&&activeView==='rampage')window.dispatchEvent(new Event('nova-rampage-close'));
  if(changed&&activeView==='vs')window.dispatchEvent(new Event('nova-vs-close'));
@@ -518,6 +534,7 @@ async function show(view,options={}){
    });
   }).catch(()=>{if(request===viewRequest)reports.textContent='Could not load the report.';});
  }
+ if(view==='alliance-announcements')return announcementHistory.open();
  if(view==='announcements')return refreshNotices(options.notice);
  if(view==='events'){
   await loadContent(false);
@@ -620,6 +637,7 @@ async function enableSearch(open=false){
  installAbsenceFlags(configureAbsences(hubCall));
  $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(masterTools()||access.leadershipAdmin===true);
  rampageAllowed=masterTools()||(access.allowed!==false&&['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP')===true);
+ document.querySelector('[data-hub-view="alliance-announcements"]').hidden=!announcementsAllowed();
  $('hub-rampage-menu').hidden=!rampageAllowed;
  $('hub-rewards-menu').hidden=!rampageAllowed;
  document.querySelector('[data-hub-view="lw-field-legend"]').hidden=!canReadLegend();
