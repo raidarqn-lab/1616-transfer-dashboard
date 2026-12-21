@@ -39,7 +39,7 @@ body.hub-page :is(#admin-category-ownership .rc-case-head,#admin-category-member
  position:relative;isolation:isolate;overflow:hidden;background:var(--aw-back);color:var(--portal-stars);
  border-radius:18px;min-height:114px;border:0;box-shadow:var(--aw-cast);padding:20px 24px;
  &::before{
-  content:"";position:absolute;pointer-events:none;z-index:-1;inset-block:0;inset-inline-end:var(--aw-inset,0%);
+  content:"";position:absolute;pointer-events:none;z-index:-1;inset-inline-end:var(--aw-inset,0%);
   width:var(--aw-width,min(490px,58%));height:auto;aspect-ratio:800/184;inset-block:auto 0;border-radius:inherit;
   background:url('./event-art/admin-landscapes.svg') var(--aw-x) var(--ad-x,0%) / 200% 700% no-repeat;
   mask-image:linear-gradient(90deg,transparent 0%,black 33%,black 70%,transparent)
@@ -207,6 +207,16 @@ body.hub-page .reminder-host.reminder-admin{
  & .reminder-review h3{font:700 23px/1.15 var(--aw-display)!important}
  & .reminder-draft p{font-size:17px}
 }
+/* Keep longer names and translations out of the brightest part of the scene. */
+@container editor (min-width:686px){
+ body.hub-page :is(#admin-category-leadership,#admin-leader-dialog).la-ui .la-who{max-width:min(55%,calc(65cqi - 116px))}
+}
+@media(max-width:365px){
+ body.hub-page dialog.member-invitation-dialog [data-credentials] select[name=passwordMode]{
+  --hub-select-end-padding:24px;--hub-select-start-padding:9px;--hub-select-arrow-inset:5px;
+  font-size:15px!important
+ }
+}
 /* Narrow layouts keep the controls in their own row and never place
    a label over the bright part of a panorama. */
 @container editor (max-width:685px){
@@ -273,7 +283,7 @@ body.hub-page :is(#admin-category-portal-reminders,#admin-category-game-reminder
  & .reminder-compose :is(select,textarea){--hub-field-edge:var(--aw-line);--hub-select-edge:var(--aw-line)}
  & .reminder-compose select{--hub-select-height:46px;--hub-select-background:var(--aw-tint)}
  & .reminder-compose textarea{font-size:17px!important}
- & .ad-banner .reminder-heading .ad-caption{font-size:15px;line-height:1.4;margin:5px 0 0;color:var(--portal-stars);max-width:min(50ch,56cqi);text-shadow:0 1px 3px var(--aw-back)}
+ & .ad-banner .reminder-heading .ad-caption{font-size:15px;line-height:1.4;margin:5px 0 0;color:var(--portal-stars);max-width:min(50ch,calc(54cqi - 105px));text-shadow:0 1px 3px var(--aw-back)}
  & .ad-banner .ad-heading{align-items:center;gap:17px}
  & .ad-banner .ad-actions:empty{display:none}
 }
