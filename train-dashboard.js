@@ -66,7 +66,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
  const legacyReport=query.get('trainTab')==='Stats'&&query.get('report')==='cargo';
  const startTab=legacyReport?'History':query.get('trainTab');
  let reviewStart=legacyReport?'visual':startTab==='History'?query.get('review'):null;
- let savingSettings=false;
+ let savingSettings=false,reading=false,readFailure=null;
  let week=monday(),data={},draft=null,savedDraft=null,dirty=false,busy=false,loading=0,tab=!practice&&(['Rules','Settings'].includes(startTab)||['History','Stats'].includes(startTab))?startTab:'Schedule',editing=false;
  const button=(label,fn,cls)=>{const b=e('button',label,cls);b.type='button';b.onclick=fn;return b;};
  const field=(label,options,value,onchange)=>{const wrap=e('label'),title=e('span',label),input=e('select');input.setAttribute('aria-label',label);for(const [key,name] of options){const o=e('option',name);o.value=key;input.append(o);}input.value=value??'';input.onchange=()=>onchange(input.value);wrap.append(title,input);return {wrap,input};};
@@ -183,7 +183,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   practiceSwap:(sample,done)=>editDepartures({...sample,today:sample.week,e,button,trainLabel,practice:done}),
   week:()=>week
  });
- async function navigate(next){if(busy||savingSettings)return;if(dirty&&!confirm('Discard unsaved train changes?')){date.value=week;return;}if(next!==week)selectedSeat=null;week=next;date.value=week;await load();}
+ async function navigate(next){if(busy||savingSettings){date.value=week;return;}if(dirty&&!confirm('Discard unsaved train changes?')){date.value=week;return;}if(next!==week)selectedSeat=null;week=next;date.value=week;await load();}
  function trainPlayers(players){
   const roster=leadershipRoster(players||[],data.leadershipOverrides,data.leadershipOrder,week);
   for(const p of roster)if(serviceByKey.has(String(p.key)))p.scoreService=serviceByKey.get(String(p.key));
@@ -200,10 +200,14 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   dirty=false;
  }
  async function load(){
-  starRequest=null;const ticket=++loading;busy=true;announce('Loading train schedule…');todaySpotlight.hidden=true;body.replaceChildren();
+  starRequest=null;readFailure=null;const ticket=++loading;busy=reading=true;
+  date.disabled=true;
+  announce('Loading train schedule…');paint();
   try{
    const result=await call({action:'train-load',week});
    if(ticket!==loading)return;
+   if(result?.allowed===false)throw Object.assign(Error('This section could not be opened.'),{status:403});
+   if(!Array.isArray(result?.players)||result.error||(result.week&&result.week!==week))throw Error('This section could not be opened.');
    const plan=await previousVsPlan(call,week,result.previousVsPlan);
    if(ticket!==loading)return;
    // The existing portrait roster includes the same service dates as the VS board.
@@ -221,9 +225,15 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
    }else if(!data.published&&data.draft?.mode!==draft.mode&&draft.rows[0].playerKey){
     note='VS strategy changed. Use Recalculate VS award to update the selection.';
    }
-   announce(note);paint();return true;
-  }catch(error){announce(error.message,true);body.append(button('Retry loading',load));}
-  finally{if(ticket===loading)busy=false;}
+   reading=false;announce(note);paint();return true;
+  }catch(error){
+   if(ticket!==loading)return;
+   // A tab switch must never restore the previous week's people or actions.
+   data={};draft=savedDraft=selectedSeat=null;dirty=editing=autoPreview=plannerOpen=false;
+   planChange=0;serviceByKey.clear();crew.reset([]);loadManifest=undefined;
+   reading=false;readFailure=error;announce(error.message,true);paint();
+  }
+  finally{if(ticket===loading){busy=reading=false;date.disabled=false;}}
  }
  function paintToday(){
   todaySpotlight.replaceChildren();todaySpotlight.hidden=!data.trainToday;if(!data.trainToday)return;
@@ -242,9 +252,26 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   root.classList.toggle('tl-schedule',tab==='Schedule');
   onTabChange?.(tab);
   controls.hidden=tab==='Settings'||tab==='Stats'||tab==='History';
+  range.textContent=dateLabel(week)+' – '+dateLabel(shift(week,6));
+  delete body.dataset.tour;for(const b of nav.children)b.setAttribute('aria-current',b.dataset.trainTab===tab?'page':'false');body.replaceChildren();
+  todaySpotlight.removeAttribute('aria-busy');
+  if(reading||readFailure){
+   state.replaceChildren();delete state.dataset.state;
+   todaySpotlight.hidden=tab!=='Schedule';
+   const header=e('div',null,'train-today-heading');
+   header.append(e('h2','Today’s conductors'));
+   if(reading){
+    todaySpotlight.setAttribute('aria-busy','true');
+    todaySpotlight.replaceChildren(header,e('div',null,'train-today-seats'));
+   }else{
+    todaySpotlight.replaceChildren(header,e('span','Unavailable'));
+    if(![401,403].includes(readFailure.status))body.append(button('Retry loading',load));
+   }
+   return;
+  }
   if(controls.hidden)todaySpotlight.hidden=true;else paintToday();
-  range.textContent=dateLabel(week)+' – '+dateLabel(shift(week,6));state.textContent=dirty?'Unsaved changes':data.published?'Published schedule'+(JSON.stringify(data.draft)!==JSON.stringify(data.published)?' · separate draft saved':''):savedDraft?'Draft saved · not published':'New draft';state.dataset.state=dirty?'dirty':data.published?'published':'draft';
-  delete body.dataset.tour;for(const b of nav.children)b.setAttribute('aria-current',b.dataset.trainTab===tab?'page':'false');body.replaceChildren();if(!draft)return;
+  state.textContent=dirty?'Unsaved changes':data.published?'Published schedule'+(JSON.stringify(data.draft)!==JSON.stringify(data.published)?' · separate draft saved':''):savedDraft?'Draft saved · not published':'New draft';state.dataset.state=dirty?'dirty':data.published?'published':'draft';
+  if(!draft)return;
   if(tab==='Rules'){paintRules();return;}
   if(tab==='Stats'){
    const panel=e('div',null,'train-history train-stats');
@@ -888,6 +915,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   }
  }
  window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}guide=event.detail?.guide;if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;
+  if(reading||(readFailure&&event.detail?.switchTab)){paint();return;}
   // A sidebar tab switch should be as immediate as the in-page controls.
   // Only regenerate an untouched preview. Once a leader edits a seat, a
   // gift or a note, update the criteria and queue without replacing the draft.
