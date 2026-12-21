@@ -153,7 +153,7 @@ function shell(owner){
   '<button type="button" class="primary" id="la-add" '+(owner?'':'hidden')+'>'+icon('add')+'Add leader</button>')+
   counterStrip(accessFilters(owner),'Account status')+
   controls({searchId:'hub-staff-filter',placeholder:'Search username or alliance',refreshId:'la-refresh',
-   sorts:[['default','Sort by'],['name','Member A–Z'],['rank','Rank'],['alliance','Alliance'],['role','Hub role']],
+   sorts:[['default','Sort by'],['name','Member A–Z'],['rank','Member Rank'],['alliance','Alliance'],['role','Hub role']],
    views:[['directory','Directory'],['table','Table']]})+
  `<div class="la-notice" role="status" id="la-status"></div>
  <div class="la-layout">

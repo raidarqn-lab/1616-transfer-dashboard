@@ -93,3 +93,29 @@ test('train roles and event labels use the in-game sense in every Hub language',
   if(language==='ar')assert.equal(t('Train'),'قطار');
  }
 });
+
+test('Member Rank is distinct from leaderboard rank and keeps R-levels and player names intact',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {profileMatches}=await import('../player-record-ui.mjs');
+ const {columnsFor}=await import('../standings-model.mjs');
+ assert.deepEqual(columnsFor('members').slice(0,3),[['rank','Position'],['name','Player'],['role','Member Rank']]);
+ assert.deepEqual(columnsFor('overlord')[0],['rank','Rank']);
+ const choices=[['all','Overview']];
+ for(const q of ['rank','alliance rank','member rank','r3+','r5']){
+  const matches=profileMatches(choices,q).filter(m=>m.label==='Member Rank');
+  assert.deepEqual(matches.map(m=>m.target),['allianceRank'],q);
+ }
+ for(const language of Object.keys(HUB_LANGUAGES).filter(c=>c!=='en')){
+  const catalog=JSON.parse(readFileSync(new URL('../locales/hub/'+language+'.json',import.meta.url),'utf8'));
+  const t=createTranslator(catalog,{language}),label=t('Member Rank');
+  assert.notEqual(label,t('Rank'),language);
+  assert.notEqual(label,t('Position'),language);
+  assert.deepEqual(profileMatches(choices,label,t).map(m=>m.target),['allianceRank'],language);
+  for(const key of ['Member Rank','Member Rank:','Member Rank not recorded','All member ranks','Sort by Member Rank','Sort by Member Rank, ascending','Sort by Member Rank, descending']){
+   assert.equal(t(key),catalog[key],language);
+   assert.notEqual(t(key),key,language);
+  }
+  assert.equal(t('Member Rank for Sky R3'),catalog['Member Rank for ⟦0⟧'].replace('⟦0⟧','Sky R3'),language);
+  for(const range of ['R1–R5','R5–R1'])assert.ok(t('Member Rank ('+range+')').includes(range),language);
+ }
+});

@@ -36,6 +36,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),fs=require
  const table=page.locator('.train-queue-table');
  await table.waitFor();
  assert.equal(await table.getByRole('columnheader').count(),4);
+ assert.deepEqual((await table.getByRole('columnheader').allTextContents()).slice(0,3),['Position','Member','Member Rank']);
  const search=page.locator('.train-queue-toolbar input');
  for(const [width,lang] of [[390,'en'],[320,'en'],[320,'pt'],[375,'ar'],[430,'de']]){
   await page.setViewportSize({width,height:680});
@@ -44,6 +45,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),fs=require
    await window.NovaHubI18n.setLanguage(lang);
   },lang);
   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+  const expected=lang==='en'?'Member Rank':JSON.parse(fs.readFileSync('locales/hub/'+lang+'.json','utf8'))['Member Rank'];
+  assert.equal(await table.getByRole('columnheader').nth(2).textContent(),expected);
   assert(await table.evaluate(t=>{
    const [head,...rows]=t.rows;
    const fits=n=>n.scrollWidth<=n.clientWidth+1;

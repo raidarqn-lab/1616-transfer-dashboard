@@ -8,7 +8,7 @@ export function reportCanvas(spec,sections=spec.sections){
  rect(0,0,1600,canvas.height,'#f3f6f7');rect(0,0,1600,218,'#102d3a');rect(0,0,1600,8,'#51b4a1');
  text('NOVA  /  ALLIANCE INTELLIGENCE',72,58,21,'#8fd6c9',650);text('Player participation report',72,122,42,'#ffffff',650);
  text(`${spec.start}  —  ${spec.end}`,72,171,23,'#c9dce3');text('LEADERSHIP REPORT',1180,57,18,'#c9dce3',600,350);
- rect(72,246,1456,106,'#ffffff');rect(72,246,5,106,teal);text(spec.name,98,290,32,ink,650,760);text(`ALLIANCE  ${spec.alliance}     SERVER  ${spec.server}     RANK  ${spec.rank}`,98,326,19,muted,500);
+ rect(72,246,1456,106,'#ffffff');rect(72,246,5,106,teal);text(spec.name,98,290,32,ink,650,760);text(`ALLIANCE  ${spec.alliance}     SERVER  ${spec.server}     MEMBER RANK  ${spec.rank}`,98,326,19,muted,500,1040);
  text(`${sections.length} REPORT SECTION${sections.length===1?'':'S'}`,1170,288,17,muted,600,320);text('Actual recorded performance',1170,323,18,muted,400,320);
  sections.forEach((section,index)=>{
   const top=380+index*660,points=section.points,recorded=points.filter(p=>p.score!=null),target=points[0]?.target||0,max=Math.max(target,1,...recorded.map(p=>p.score))*1.16;

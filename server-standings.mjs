@@ -83,11 +83,11 @@ export function setupServerStandings({view,root,call,openPlayer,openRoster,retur
  filterToggle.append(icon('filter'),filterTitle,filterCount);
  const filters=node('div',null,'sr-filters');
  filters.id='sr-filters-'+view;filterToggle.setAttribute('aria-controls',filters.id);
- const role=select('Alliance rank',[['','All ranks'],...[5,4,3,2,1].map(n=>[n,'R'+n,true])]);
+ const role=select('Member Rank',[['','All member ranks'],...[5,4,3,2,1].map(n=>[n,'R'+n,true])]);
  const profession=select('Profession',[['','All'],...professions,['missing','Unknown']]);
  const hq=select('HQ'),change=select('Change',[['','All'],['up','Growing'],['down','Declining'],['same','Unchanged'],['missing','Missing']]);
  const clear=button('Clear filters',()=>{reset();draw();search.focus();},'sr-clear');
- if(members)filters.append(label('Alliance rank',role),label('Profession',profession),label('HQ',hq));
+ if(members)filters.append(label('Member Rank',role),label('Profession',profession),label('HQ',hq));
  const changeLabel=label('Change',change);
  filters.append(changeLabel,clear);
  const chartMetric=select('Metric',[['score','Individual Power'],['kills','Kills'],['hq','HQ']]);

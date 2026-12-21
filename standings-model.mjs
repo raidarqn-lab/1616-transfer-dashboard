@@ -59,7 +59,7 @@ export function rosterOverview(rows){
   highest:rows.reduce((n,r)=>Math.max(n,r.hq||0),0)||null,leader:rows.find(r=>r.role===5)};
 }
 export function columnsFor(board){
- if(board==='members')return [['rank','Position'],['name','Player'],['role','Alliance rank'],['hq','HQ'],
+ if(board==='members')return [['rank','Position'],['name','Player'],['role','Member Rank'],['hq','HQ'],
    ['professionLevel','Profession'],['kills','Kills'],['score','Individual Power'],['change','Change']];
  const columns=[['rank','Rank'],['name',board.startsWith('alliance_')?'Alliance':'Player'],['places','Rank change'],
    ['score',board==='overlord'?'Stage ID':'Score']];

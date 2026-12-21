@@ -633,7 +633,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   // Keep table semantics when narrow screens lay out each row as a grid.
   table.setAttribute('role','table');
   head.setAttribute('role','row');
-  for(const label of ['Position','Member','Rank','Last completed Rotation turn']){
+  for(const label of ['Position','Member','Member Rank','Last completed Rotation turn']){
    const th=e('th',label);th.scope='col';th.setAttribute('role','columnheader');head.append(th);
   }
   table.append(head);

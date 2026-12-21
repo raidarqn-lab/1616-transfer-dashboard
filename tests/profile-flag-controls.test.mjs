@@ -53,6 +53,7 @@ test('Contacts rank sort sends numeric direction across pages without changing r
  const prefs={sort:'allianceRank',direction:'desc',pageSize:25,filter:{mode:'all',children:[{field:'allianceRank',op:'eq',value:'R4'}]}};
  const select=createDirectorySortSelect(prefs,values=>Object.assign(prefs,values),{document:documentStub()});
  assert.equal(select.value,'allianceRank:desc');
+ assert.deepEqual(select.children.filter(o=>o.value.startsWith('allianceRank:')).map(o=>o.textContent),['Member Rank (R1–R5)','Member Rank (R5–R1)']);
  let request=directoryRequest({prefs,page:3});
  assert.equal(request.sort,'allianceRank');assert.equal(request.direction,'desc');assert.equal(request.page,3);assert.deepEqual(request.filter,prefs.filter);
  select.value='allianceRank:asc';select.onchange();request=directoryRequest({prefs});assert.equal(request.direction,'asc');

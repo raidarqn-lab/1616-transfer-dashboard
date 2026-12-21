@@ -186,9 +186,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await at('.record-options').getByText('KOKO').click();
    await at('.pr-editor').getByText('Cancel').click();
    await at('.record-discard').getByText('Discard Changes').click();
-   assert.equal(await at('[data-fact="Alliance rank"],[data-fact="Portal rank"]').count(),0);
-   assert.equal(await at('[data-fact="Rank"]').count(),1);
-   assert.equal(await at('[data-fact="Rank"] dd > span').first().innerText(),rankLabel);
+   assert.equal(await at('[data-fact="Rank"],[data-fact="Alliance rank"],[data-fact="Portal rank"]').count(),0);
+   assert.equal(await at('[data-fact="Member Rank"]').count(),1);
+   assert.equal(await at('[data-fact="Member Rank"] dd > span').first().innerText(),rankLabel);
    await edit('allianceRank').click();
    assert.equal(await at('.pr-editor select').inputValue(),rankLabel);
    await at('.pr-editor').getByText(/Scout updates this rank/).waitFor();
@@ -222,6 +222,32 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     for(const size of [1024,900,768]){
      await page.setViewportSize({width:size,height:768});await verify('tablet'+size);
     }
+   }
+   if(width===390){
+    // Player names are protected from translation. Adjacent controls and save feedback still localize.
+    await page.goto('https://hub.test/alliance-hub.html#records');
+    await page.getByRole('button',{name:'Open Summer Sky profile'}).waitFor();
+    await page.evaluate(async()=>{
+     const {drawMembers}=await import('./alliance-members.mjs?v=directory-ranks-1');
+     const host=document.createElement('div');host.id='test-roster';document.body.prepend(host);
+     const element=(tag,text)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;return el;};
+     const member={name:'Rank',key:'sample',server:'1616',alliance:'NvSP',allianceRank:'R3'};
+     drawMembers([member],host,{element,openProfile:()=>{},saveRank:async(p,next)=>{
+      if(next==='R1')throw Error('Member Rank could not be verified. Refresh the roster before retrying.');
+      return {...p,allianceRank:next};
+     }});
+     await window.NovaHubI18n.setLanguage('zh-CN');
+    });
+    const roster=page.locator('#test-roster'),field=roster.locator('.member-rank-select');
+    const zh=JSON.parse(fs.readFileSync('locales/hub/zh-CN.json','utf8'));
+    assert.equal(await roster.locator('.member-identity-text strong').textContent(),'Rank');
+    assert.equal(await field.getAttribute('aria-label'),zh['Member Rank for ⟦0⟧'].replace('⟦0⟧','Rank'));
+    await field.selectOption('R1');
+    await roster.getByText(zh['Member Rank could not be verified. Refresh the roster before retrying.'],{exact:true}).waitFor();
+    assert.equal(await field.inputValue(),'R3');
+    await field.selectOption('R2');
+    await roster.locator('.member-rank-status[data-error="false"]').waitFor();
+    assert.equal(await field.inputValue(),'R2');
    }
    assert.deepEqual(errors,[]);
    await page.close();

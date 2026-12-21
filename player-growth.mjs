@@ -44,10 +44,10 @@ export function setupPlayerGrowth({call,openPlayer,root,mode='squads'}){
  const metric=select('Metric',intel?[[mode,heading]]:[['squads','Total squad power'],['s1','Squad 1'],['s2','Squad 2'],['s3','Squad 3'],['s4','Squad 4']],mode);
  if(intel)metric.parentElement.hidden=true;
  const period=select('Compare',[[0,'All recorded history'],[7,'Last 7 days'],[30,'Last 30 days'],[90,'Last 90 days']],'0');
- const rank=select('Rank',[['','All ranks'],...['R5','R4','R3+','R3','R2','R1'].map(x=>[x,x])],'');
+ const rank=select('Member Rank',[['','All member ranks'],...['R5','R4','R3+','R3','R2','R1'].map(x=>[x,x])],'');
  const state=select('Show',[['','All Players'],...Object.entries(labels).filter(([key])=>key!=='loading'&&(key!=='reset'||mode==='kills'))],'');
- const sort=select('Sort by',[['delta',power?'Largest gain':'Growth: most first'],['least',power?'Largest drop':'Growth: least first'],['percent','Growth %'],['current','Current value'],['name','Player name'],['rank','Rank']],power?'least':'delta');
- const group=select('Group by',[['','No grouping'],['rank','Rank'],['state','Growth status']],'');
+ const sort=select('Sort by',[['delta',power?'Largest gain':'Growth: most first'],['least',power?'Largest drop':'Growth: least first'],['percent','Growth %'],['current','Current value'],['name','Player name'],['rank','Member Rank']],power?'least':'delta');
+ const group=select('Group by',[['','No grouping'],['rank','Member Rank'],['state','Growth status']],'');
  const summary=el('div',null,'growth-summary'),status=el('p',null,'growth-status'),results=el('div',null,'growth-results');status.setAttribute('role','status');root.append(summary,status,results);
  root.append(el('p',intel?'Comparisons require two dated readings. Missing values stay blank.':'Only players with two dated reports are compared. Missing values are not zero. Dates show the actual comparison interval; a decrease can reflect a correction or changed squad setup.','growth-note'));
  let source;
@@ -69,9 +69,9 @@ export function setupPlayerGrowth({call,openPlayer,root,mode='squads'}){
    card.append(el('span',label),strong,el('small',note));summary.append(card);
   }
   const ordered=sortGrowth(filtered,sort.value==='least'?'delta':sort.value,sort.value==='least'||sort.value==='name'?'asc':'desc');
-  const groups=new Map();for(const row of ordered){const key=group.value==='rank'?growthRank(row.member)||'Rank Not Recorded':group.value==='state'?labels[row.state]:'';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}results.replaceChildren();
+  const groups=new Map();for(const row of ordered){const key=group.value==='rank'?growthRank(row.member)||'Member Rank not recorded':group.value==='state'?labels[row.state]:'';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}results.replaceChildren();
   for(const [name,items]of groups){const section=el('section');if(name)section.append(el('h2',name));const wrap=el('div',null,'growth-table-wrap'),table=el('table');table.setAttribute('aria-label',power?'Total Individual Power':mode==='kills'?'Kill growth':'Squad growth');wrap.tabIndex=0;wrap.setAttribute('aria-label',power?'Total Individual Power':mode==='kills'?'Kill growth':'Squad growth');const head=el('thead'),tr=el('tr');for(const label of (intel?['Player','Current value','Previous value','Change','Growth %','Compared dates','Source','Status']:['Player','Current value','Previous value','Change','Growth %','Growth per day','Compared dates','Status'])){const th=el('th',label);th.scope='col';tr.append(th);}head.append(tr);const body=el('tbody');
-   for(const row of items){const tr=el('tr'),identity=el('td'),button=el('button');button.type='button';button.className='growth-player';button.translate=false;button.append(memberIdentity(row.member.name,{key:row.member.key,avatarUrl:row.member.avatarUrl,subtitle:growthRank(row.member)||'Rank Not Recorded'}));button.onclick=()=>openPlayer?.(row.member);identity.append(button);tr.append(identity);
+   for(const row of items){const tr=el('tr'),identity=el('td'),button=el('button');button.type='button';button.className='growth-player';button.append(memberIdentity(row.member.name,{key:row.member.key,avatarUrl:row.member.avatarUrl,subtitle:growthRank(row.member)||'Member Rank not recorded'}));button.onclick=()=>openPlayer?.(row.member);identity.append(button);tr.append(identity);
     const values=[fmt(row.current),fmt(row.before),signed(row.delta),row.percent==null?'—':signed(row.percent)+'%'];
     if(!intel)values.push(signed(row.perDay));
     values.push(row.from?date(row.from)+' – '+date(row.to):date(row.to));

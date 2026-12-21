@@ -21,7 +21,7 @@ export function createProfileFlagSelect({value='',allLabel='',unknownLabel='',ar
 export function refreshProfileFlagSelects(root=globalThis.document,locale=localeFor(root?.ownerDocument||root)){
  for(const select of root?.querySelectorAll?.('[data-profile-flag-select]')||[])paintFlagSelect(select,locale);
 }
-const sortOptions=[['name','Player name'],['server','Server'],['alliance','Alliance'],['allianceRank:asc','Rank (R1–R5)'],['allianceRank:desc','Rank (R5–R1)'],['profileFlag:asc','Profile flag (A–Z)'],['profileFlag:desc','Profile flag (Z–A)']];
+const sortOptions=[['name','Player name'],['server','Server'],['alliance','Alliance'],['allianceRank:asc','Member Rank (R1–R5)'],['allianceRank:desc','Member Rank (R5–R1)'],['profileFlag:asc','Profile flag (A–Z)'],['profileFlag:desc','Profile flag (Z–A)']];
 export function createDirectorySortSelect(prefs,onChange,{document:doc=globalThis.document}={}){
  const select=doc.createElement('select');select.setAttribute('aria-label','Sort all players');
  for(const [value,label] of sortOptions){const option=doc.createElement('option');option.value=value;option.textContent=label;if(value.startsWith('profileFlag:'))option.title='Profile flags are sorted by English name; unrecognized flags appear last.';select.append(option);}

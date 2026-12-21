@@ -9,7 +9,7 @@ export function rosterRequestError(error,operation){
   :'The Hub could not confirm the save. Your selection is still here. Retry Apply with the same selection to avoid duplicate changes.';
 }
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
-const labels={name:'Game Name',avatarUrl:'Photo',hqLevel:'HQ',power:'Hero Power (M)',gamePower:'Total Power',kills:'Kills',profession:'Profession Level',allianceRank:'Rank',sourceUid:'Player ID',server:'Server',alliance:'Alliance'};
+const labels={name:'Game Name',avatarUrl:'Photo',hqLevel:'HQ',power:'Hero Power (M)',gamePower:'Total Power',kills:'Kills',profession:'Profession Level',allianceRank:'Member Rank',sourceUid:'Player ID',server:'Server',alliance:'Alliance'};
 const display=(key,value)=>value==null?'—':key==='avatarUrl'?'Photo':typeof value==='number'?value.toLocaleString(undefined,{maximumFractionDigits:2}):String(value);
 export function addRosterRefresh(controls,{call,onSaved,onReviewRecord}){
  const open=el('button','Refresh Roster');open.type='button';open.className='nvsp-refresh-button';open.onclick=()=>openRefresh({call,onSaved,onReviewRecord});

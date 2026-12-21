@@ -215,7 +215,7 @@ export function createUnderperformers({call,onProfile,onRetry,onScope}){
   if(lifetime&&vs)tools.append(select('Weekly strategy',[['all','All plans'],...Object.entries(plans)],plan,value=>{plan=value;reason='all';paint();}));
   const ranks=[...new Set(result.ranked.map(row=>row.player.allianceRank).filter(Boolean))].sort();
   if(!ranks.includes(rankFilter))rankFilter='all';
-  if(ranks.length>1)tools.append(select('Filter member rank',[['all','All ranks'],...ranks.map(rank=>[rank,rank])],rankFilter,value=>{rankFilter=value;render();}));
+  if(ranks.length>1)tools.append(select('Filter member rank',[['all','All member ranks'],...ranks.map(rank=>[rank,rank])],rankFilter,value=>{rankFilter=value;render();}));
   const sorts=[['rank','Ranking'],...(!vs&&!lifetime?[['average','Weekly total']]:
    [['rate','Miss rate'],['count',vs?'Days missed':'Weeks missed'],['gap',showHigh?'Total deviation':'Shortfall']]),['player','Player name']];
   tools.append(select('Sort by',sorts,sort,value=>{sort=value;render();}),search);
