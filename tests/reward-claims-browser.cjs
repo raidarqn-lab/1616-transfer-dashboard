@@ -302,6 +302,12 @@ const home=path.resolve(__dirname,'..');
    if(width>=1200)await page.mouse.move(0,0);
    if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'selection-'+width+'-'+theme+'.png')});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   if(width===320){
+    // Wider fallback fonts can move an offscreen column well past the page edge.
+    await at('.rp-ledger').evaluate(n=>n.style.letterSpacing='1.2px');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await at('.rp-ledger').evaluate(n=>n.style.removeProperty('letter-spacing'));
+   }
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'patterns-'+width+'.png')});
    const filters=at('.rp-tools select');

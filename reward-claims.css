@@ -305,11 +305,12 @@ html[dir=rtl] .rc-pager svg{transform:scaleX(-1)}
 .rc-app tbody tr:has(.rc-count):is(:hover,:focus-within),
 .rc-ledger tbody tr:has(.rc-pick[aria-pressed=true]){background:var(--portal-selected)}
 .rc-ledger tbody tr:is(:hover,:focus-within) .rc-pick{border-color:var(--portal-accent)}
-.rp-ledger .rp-hit{background:color-mix(in srgb,var(--rc-foil) 12%,transparent)}
+/* Keep the accessible reason inside its scrolling cell at narrow widths. */
+.rp-ledger .rp-hit{position:relative;background:color-mix(in srgb,var(--rc-foil) 12%,transparent)}
 .rp-ledger .rp-hit b{box-shadow:inset 0 -2px var(--rc-foil);padding-block-end:.09rem}
 .rp-ledger meter{height:.65rem;margin-top:.18rem}
 .rp-ledger th{z-index:1}
-.rp-ledger td .rp-reader{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+.rp-ledger td .rp-reader{position:absolute;inset-block-start:0;inset-inline-start:0;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
 .rp-badges{display:flex;flex-wrap:wrap;gap:.35rem}
 .rp-badges span{font-size:.8rem;color:var(--portal-text);font-weight:650;line-height:1.35;padding:.23rem .5rem;
  border-radius:.45rem;border-inline-start:2px solid var(--rc-foil);background:color-mix(in srgb,var(--rc-foil) 14%,var(--portal-surface))}
