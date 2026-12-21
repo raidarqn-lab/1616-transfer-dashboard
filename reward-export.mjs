@@ -1,6 +1,7 @@
 // Only the selected category, current result set and aggregate counts are
 // exported. References used for deduplication never leave this function.
-import {claimOrder} from './reward-claims.mjs?v=1';
+import {msText,isObservation} from './reward-timing.mjs?v=1';
+import {claimOrder} from './reward-claims.mjs?v=5';
 import {itemText,validRecord} from './reward-items.mjs?v=1';
 
 const categories={party:'Alliance Parties',gift:'Lucky Gifts',fireworks:'Fireworks',dig:'Dig Rewards'};
@@ -25,7 +26,18 @@ const bundleLabels=['Dig owner','Offered rewards','Claimed rewards','Remaining (
 const labelKeys=['Claimed / recorded','Participation','Claims across loaded records','Rewards','Alliance Hub','First observed','Selected','Page','Details','Record','Records',
  'Claim order','List position','Recipients','Claims by player','Claims','Timed lists','First without ties',
  'Equal times share a place.','Partial records combined. Order unknown.','List order only. Claim times are incomplete.',
- 'Tied','Player','UID','UTC','Type','Game time','Diamonds','Bonus','Double','Unknown','Shared by','Hosted by'];
+ 'Tied','Player','UID','UTC','Type','Game time','Diamonds','Bonus','Double','Unknown','Shared by','Hosted by','Claim time (ms)','Scouts','Spread (ms)',
+ 'Median (ms)','Fastest (ms)','Time range (ms)','Timed claims','Time source','Receipt order','Observer delay'];
+
+function clockValues(row,t){
+ return {ms:row.ms??null,display:row.ms==null?'':msText(row),basis:t(row.basis||'Unavailable'),
+  observers:row.observers??null,spread:row.observers>1?row.spread:null};
+}
+function summaryTimes(p){
+ return {rangeMs:p.timing?.range??null,medianMs:p.timing?.median??null,fastestMs:p.timing?.fastest??null,samples:p.timing?.samples??0,
+  approx:p.timing?.estimated?'≈':''};
+}
+const categoryName=k=>k==='observer'?'Fireworks observations':categories[k];
 
 export function rewardSelection({category,lists,selected,players,recorded},i18n=globalThis.NovaHubI18n){
  if(!Object.hasOwn(categories,category)||!selected?.ref||!Array.isArray(lists)||!Array.isArray(players))
@@ -51,7 +63,7 @@ export function rewardSelection({category,lists,selected,players,recorded},i18n=
    ids.add(id);
    const time=count(r.time),absolute=time!=null&&!bundled&&time>=1500000000000;
    const items=bundled?itemList(r.items,t):[];
-   return {uid:id,name:text(r.name),rank:r.rank??null,tie:r.tied?labels.Tied:'',
+   return {...clockValues(r,t),uid:id,name:text(r.name),rank:r.rank??null,tie:r.tied?labels.Tied:'',
     position:r.position??null,claims:byUID.get(id)??null,recorded:denominator,
     rate:denominator&&byUID.has(id)?byUID.get(id)/denominator:null,
     utc:absolute?utc(time):'',game:time!=null&&!absolute?String(time):'',
@@ -69,13 +81,13 @@ export function rewardSelection({category,lists,selected,players,recorded},i18n=
   if(list.ref===selected.ref)active=record;
   return record;
  });
- return {title:t(categories[category]),owner:labels[dig?'Dig owner':category==='party'?'Hosted by':'Shared by'],
+ return {title:t(isObservation(selected)?'Fireworks observations':categories[category]),observer:isObservation(selected),owner:labels[dig?'Dig owner':category==='party'?'Hosted by':'Shared by'],
   category,denominator,labels,rtl:i18n?.language==='ar',active,records,totals};
 }
 
 function workbook(spec){
  return new Promise((resolve,reject)=>{
-  const worker=new Worker(new URL('./reward-export-worker.mjs?v=3',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./reward-export-worker.mjs?v=4',import.meta.url),{type:'module'});
   const done=bytes=>{
    worker.terminate();clearTimeout(timer);
    if(bytes instanceof ArrayBuffer&&bytes.byteLength)
@@ -93,7 +105,7 @@ export async function downloadRewards(format,data){
  if(!['xlsx','pdf','png','jpg'].includes(format))throw Error('Unknown export format');
  const spec=rewardSelection(data);
  const blob=format==='xlsx'?await workbook(spec):
-  await (await import('./reward-export-art.mjs?v=2')).renderReward(format,spec);
+  await (await import('./reward-export-art.mjs?v=3')).renderReward(format,spec);
  if(!blob?.size)throw Error('Export failed.');
  const file='Nova-Sapphire-Rewards-'+spec.category+'-'+spec.active.observed.replace(/[ :]/g,'-')+'-UTC.'+format;
  return save(blob,file);
@@ -113,7 +125,7 @@ export async function downloadComparison({category,label,days,players,selected,s
  const mode=source==='rank'?labels['Claim order']:labels['List position'];
  const period=t(days===7?'Last 7 days':days===30?'Last 30 days':'All time');
  const comparison={period,mode,place,records:data.records,members:data.members,claims:data.claims,
-  rows:players.map(p=>({uid:p.uid,name:text(p.name),total:p.total,recorded:data.records,rate:p.rate,share:p.share,
+  rows:players.map(p=>({...summaryTimes(p),uid:p.uid,name:text(p.name),total:p.total,recorded:data.records,rate:p.rate,share:p.share,
     hits:p[source].known?p[source].bins.get(place)?.count||0:null,known:p[source].known,
     longest:p[source].known?p[source].bins.get(place)?.longest||0:null})),
   player:text(selected.name)||selected.uid,uid:selected.uid,
@@ -122,7 +134,7 @@ export async function downloadComparison({category,label,days,players,selected,s
    ...(dig?{sharedBy:text(h.list.sharedBy),sharedByUid:uid(h.list.sharedByUid)}:{}),
    ...(bundled?{senderUid:uid(h.list.senderUid),label:t(text(h.list.label)),remaining:count(h.list.remaining),offered:itemSummary(itemList(h.list.offers,t,32))||labels.Unknown,
     claimed:itemSummary(itemList(h.list.claims.find(r=>r.uid===selected.uid)?.items,t))}:{}),
-   rank:h.rank??null,tie:h.tied?labels.Tied:'',position:h.position??null}))};
+   ...clockValues(h,t),rank:h.rank??null,tie:h.tied?labels.Tied:'',position:h.position??null}))};
  const blob=await workbook({category,comparison,labels,title:t(label),rtl:document.documentElement.dir==='rtl'});
  return save(blob,'Nova-Sapphire-'+category+'-participation.xlsx');
 }
@@ -143,8 +155,8 @@ export function patternSelection({days,rows,selected,opts,benchmarks=[]},i18n=gl
   t('Repeated position')+' ≥ '+opts.frequency+'%',t('Position streak')+' ≥ '+opts.streak];
  if(opts.excludeSelf)criteria.push(t('Exclude own shares from positions'));
  const patterns={criteria:criteria.join('    /    '),owner:t(category==='dig'?'Dig owner':category==='party'?'Hosted by':'Shared by'),
-  player:[text(selected.person.name),uid(selected.uid),t(categories[category]),period].join('    /    '),
-  rows:rows.map((r,i)=>({name:text(r.person.name),uid:uid(r.uid),type:t(categories[r.group.category]),
+  player:[text(selected.person.name),uid(selected.uid),t(categoryName(category)),period].join('    /    '),
+  rows:rows.map((r,i)=>({name:text(r.person.name),uid:uid(r.uid),type:t(categoryName(r.group.category)),...summaryTimes(r.player),
    total:count(r.total),recorded:count(r.group.records),rate:r.rate,mode:t(r.source==='rank'?'Claim order':'List position'),
    place:count(r.place),hits:r.known?count(r.hits):null,known:count(r.known),frequency:r.frequency,
    longest:r.known?count(r.longest):null,streakPlace:count(r.streakPlace),excluded:count(r.excluded),
@@ -154,7 +166,7 @@ export function patternSelection({days,rows,selected,opts,benchmarks=[]},i18n=gl
   history:selected.player.history.map(h=>{
    const l=h.list,claim=l.claims.find(r=>r.uid===selected.uid),time=count(claim.time);
    const absolute=time!=null&&!bundled&&time>=1500000000000;
-   return {observed:utc(h.observed*1000),sender:text(l.sender),senderUid:uid(l.senderUid),label:t(text(l.label)),
+   return {...clockValues(h,t),observed:utc(h.observed*1000),sender:text(l.sender),senderUid:uid(l.senderUid),label:t(text(l.label)),
     sharedBy:text(l.sharedBy),sharedByUid:uid(l.sharedByUid),rank:count(h.rank),tie:h.tied?t('Tied'):'',
     position:count(h.position),note:!eligible.has(h)?t('Own share'):'',
     utc:absolute?utc(time):'',game:time!=null&&!absolute?String(time):'',

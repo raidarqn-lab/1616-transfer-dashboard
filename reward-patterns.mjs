@@ -1,6 +1,6 @@
 // One row per UID and reward category. A prompt to inspect the underlying
 // records carries no probability estimate or persistent label on a player.
-import {participation,periodData,positions} from './reward-frequency.mjs?v=1';
+import {participation,periodData,positions} from './reward-frequency.mjs?v=3';
 
 export const defaults=Object.freeze({minimum:10,participation:90,frequency:40,streak:4,source:'auto',place:0,excludeSelf:true});
 
@@ -14,7 +14,9 @@ export async function loadPatterns({call,types,days,current,now=Date.now()/1000}
  }));
  if(!current())return;
  if(!allowed)return {denied:true};
- return {pages:new Map(pages)};
+ const archive=new Map(pages),fire=archive.get('fireworks');
+ if(fire?.observations.length)archive.set('observer',{...fire,lists:fire.observations});
+ return {pages:archive};
 }
 
 export function indexPatterns(pages,order){
@@ -35,7 +37,7 @@ export function indexPatterns(pages,order){
   const group={category,records:data.records,claims:data.total,timed,senderFirst,listed:listed.length,
    players:new Map(data.players.map(p=>[p.uid,p]))};
   groups.set(category,group);
-  records+=group.records;claims+=group.claims;
+  if(category!=='observer'){records+=group.records;claims+=group.claims;}
   for(const p of data.players){
    const member=roster.get(p.uid);
    const person=people.get(p.uid)??{uid:p.uid,name:member?.name||p.name,member:!!member,key:member?.key||profiles[p.uid],names:new Set()};
@@ -116,16 +118,17 @@ export function peers(rows,selected,minimum){
  return {count:rates.length,median:rates.length%2?rates[mid]:(rates[mid-1]+rates[mid])/2};
 }
 
-export function filterPatterns(rows,{term='',category='',scope='',sort='review'}={}){
+export function filterPatterns(rows,{term='',category='',scope='',sort='review',criteria=defaults}={}){
  const q=term.trim().normalize('NFKC').toLowerCase();
  const match=name=>name?.normalize('NFKC').toLowerCase().includes(q);
  const priority=(a,b)=>b.reasons.length-a.reasons.length||
   (b.reasons.includes('Repeated position')-a.reasons.includes('Repeated position'))||
   b.hits-a.hits||b.longest-a.longest||b.total-a.total;
- const metric=r=>sort==='frequency'?r.frequency??-1:sort==='streak'?r.longest:sort==='rate'?r.rate:r.total;
- return rows.filter(r=>(!category||r.group.category===category)&&
+ const metric=r=>sort==='range'?-(r.player.timing.range??Infinity):sort==='median'?-(r.player.timing.median??Infinity):sort==='fastest'?-(r.player.timing.fastest??Infinity):sort==='frequency'?r.frequency??-1:sort==='streak'?r.longest:sort==='rate'?r.rate:r.total;
+ return rows.filter(r=>(sort!=='range'||r.player.timing.samples>=(criteria.minimum??defaults.minimum))&&
+  (category?r.group.category===category:r.group.category!=='observer')&&
   (!q||r.uid.includes(q)||match(r.person.name)||[...r.person.names].some(match))&&
-  (!scope||(scope==='review'?r.reasons.length:scope==='multiple'?r.reasons.length>=2:
+  (!scope||(scope==='timed'?r.player.timing.samples>0:scope==='review'?r.reasons.length:scope==='multiple'?r.reasons.length>=2:
    scope==='member'?r.person.member:scope==='other'?!r.person.member:r.reasons.includes(scope))))
   .sort((a,b)=>(sort==='name'?0:sort==='review'?priority(a,b):metric(b)-metric(a)||priority(a,b))||
    (a.person.name||a.uid).localeCompare(b.person.name||b.uid)||a.uid.localeCompare(b.uid)||a.group.category.localeCompare(b.group.category));

@@ -1,8 +1,9 @@
 import {node as el,literal,action,icon} from './hub-reports.mjs?v=1';
 
+import {timeOrder,msText,timingNote,isObservation} from './reward-timing.mjs?v=1';
 import {insignia} from './reward-art.mjs?v=1';
 
-import {periodData} from './reward-frequency.mjs?v=1';
+import {periodData} from './reward-frequency.mjs?v=3';
 import {itemName,itemText} from './reward-items.mjs?v=1';
 import {rewardTile} from './train-platform.mjs?v=options-1';
 
@@ -24,14 +25,13 @@ function stacks(items){
 const box=cls=>el('div',null,cls);
 export function claimOrder(list){
  const rows=list.claims.map((r,i)=>({...r,position:list.fragments?null:i+1}));
- const absolute=r=>r.time>=1500000000000;
- if(!rows.every(r=>Number.isSafeInteger(r.time))||
-   (list.category==='fireworks'&&rows.some(absolute)&&!rows.every(absolute)))return rows;
- rows.sort((a,b)=>a.time-b.time);
+ const clock=timeOrder(rows,list.category);
+ if(!clock)return rows;
+ rows.sort((a,b)=>clock(a)-clock(b));
  for(const [i,r] of rows.entries()){
-  const tied=rows[i-1]?.time===r.time;
+  const tied=i>0&&clock(rows[i-1])===clock(r);
   r.rank=tied?rows[i-1].rank:i+1;
-  r.tied=tied||r.time===rows[i+1]?.time;
+  r.tied=tied||i+1<rows.length&&clock(rows[i+1])===clock(r);
  }
  return rows;
 }
@@ -134,19 +134,22 @@ function detail(list,players,mode,profile,match,analyze,recorded){
   return panel;
  }
  const rows=screen?list.claims:claimOrder(list),timed=!screen&&!!rows[0]?.rank;
- const title=screen?'Screen row':timed?'Claim order':list.fragments?'Recipients':'List position';
+ const watched=isObservation(list);
+ const title=screen?'Screen row':watched?'Receipt order':timed?'Claim order':list.fragments?'Recipients':'List position';
  const subtitle=screen?'Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.':
   timed?'Equal times share a place.':list.fragments?'Partial records combined. Order unknown.':'List order only. Claim times are incomplete.';
- const showTime=rows.some(r=>r.time!=null);
- const relative=treasure||(list.category==='fireworks'&&rows.some(r=>r.time!=null&&r.time<15e11));
+ const showTime=!screen&&rows.some(r=>r.time>=15e11)&&!treasure;
  const note=el('p',subtitle,'rc-note');
  const label=box('rc-heading');
  const size=screen?list.shown:list.capacity;
  label.append(el('h3',title),literal('strong',rows.length+(size?' / '+size:'')));
  panel.append(label,note);
+ if(!screen)panel.append(el('p',timingNote(watched),'rc-note'));
  const headings=[screen?'Screen row':timed?'Rank':list.fragments?'—':'List position','Player',screen?'Appearances':'Claimed / recorded'];
  if(treasure)headings.push('Claimed rewards');
- if(showTime)headings.push(relative?'Game time':'UTC');
+ if(!screen)headings.push(watched?'Observer delay':'Claim time (ms)');
+ if(watched)headings.push('Scouts','Spread (ms)');
+ if(showTime)headings.push('UTC');
  if(list.category==='gift')headings.push('Diamonds');
  if(screen&&list.category==='party')headings.push('Level','Reward');
  const entries=rows.map(r=>{
@@ -164,8 +167,13 @@ function detail(list,players,mode,profile,match,analyze,recorded){
   }
   const cells=[screen?screenRow(r):cell,person,count];
   if(treasure)cells.push(stacks(r.items));
+  if(!screen){
+   const delay=box('rc-clock');
+   delay.append(literal('bdi',msText(r)),el('small',r.basis));cells.push(delay);
+  }
+  if(watched)cells.push(literal('span',r.observers??'—'),literal('span',r.observers>1?r.spread+' ms':'—'));
   if(showTime){
-   const value=r.time==null?'—':treasure||r.time<15e11?String(r.time):new Date(r.time).toISOString().slice(11,23);
+   const value=r.time==null||r.time<15e11?'—':new Date(r.time).toISOString().slice(11,23);
    cells.push(literal('span',value));
   }
   if(list.category==='gift')cells.push(literal('span',r.diamonds??'—'));
@@ -195,6 +203,7 @@ function detail(list,players,mode,profile,match,analyze,recorded){
    const bar=box('rc-bar'),value=el('meter');
    value.min=0;value.max=peak;value.value=player(rows[i]).total;
    value.setAttribute('aria-label',headings[2]);bar.append(place,person,value,total);
+   if(!screen)person.append(literal('bdi',msText(rows[i]),'rc-clock'));
    if(treasure&&rows[i].items)bar.append(stacks(rows[i].items));
    chart.append(bar);
   }
@@ -220,7 +229,7 @@ function reportMenu(selection){
    if(!data)return;
    formats.inert=true;note.textContent='Preparing…';
    try{
-    const {downloadRewards}=await import('./reward-export.mjs?v=1');
+    const {downloadRewards}=await import('./reward-export.mjs?v=4');
     await downloadRewards(format,data);note.textContent='';menu.open=false;toggle.focus();
    }catch{note.textContent='Export failed.';}
    finally{formats.inert=false;}
@@ -235,7 +244,7 @@ function reportMenu(selection){
 }
 export function setupRewards(root,call,change,openPlayer){
  let category='fireworks',revision=0,lists=[],active='',busy=false,mode='table';
- let screens=[],screen=false;
+ let screens=[],screen=false,observations=[],watching=false;
  let profiles={},selection=null,comparing=false,days=0;
  const comparison=box('rc-comparison'),preview=el('dialog',null,'rp-preview');
  let reviewing=false,reviewDays=0,settings={};
@@ -261,11 +270,11 @@ export function setupRewards(root,call,change,openPlayer){
  }
  const views=box('rc-views'),mast=box('rc-mast'),title=box('rc-title'),metrics=box('rc-metrics'),art=box('rc-design');
  const sources=box('rc-scope rc-sources');
- for(const [useScreens,label] of [[false,'Nova Scout'],[true,'Screen records']]){
+ for(const [kind,label] of [['scout','Nova Scout'],['screen','Screen records'],['observer','Observer delay']]){
   const button=action(label,()=>{
-   screen=useScreens;active='';filter.value='all';menu.open=false;render();
+   screen=kind==='screen';watching=kind==='observer';active='';filter.value='all';menu.open=false;render();
   });
-  button.dataset.source=useScreens?'screen':'scout';sources.append(button);
+  button.dataset.source=kind;sources.append(button);
  }
  search.type='search';search.placeholder='Sender, recipient or UID';search.setAttribute('aria-label',search.placeholder);
  search.oninput=render;status.setAttribute('role','status');
@@ -314,7 +323,7 @@ export function setupRewards(root,call,change,openPlayer){
   const panel=detail(list,group.players,'table',(id,name)=>{
    const show=profile(id,name);
    if(show)return ()=>{preview.close();show();};
-  },(_,id)=>uid===id,id=>{preview.close();category=list.category;analyze(id);},group.records);
+  },(_,id)=>uid===id,id=>{preview.close();category=list.category;watching=isObservation(list);analyze(id);},group.records);
   preview.setAttribute('aria-label',types[list.category]);
   preview.replaceChildren(head,panel);preview.showModal();
   panel.querySelector('.rc-found')?.scrollIntoView({block:'center'});
@@ -322,20 +331,24 @@ export function setupRewards(root,call,change,openPlayer){
  async function loadReview(){
   const ticket=++revision,current=()=>ticket===revision;
   selection=null;lists=[];screens=[];screen=false;profiles={};menu.hidden=true;
+  observations=[];
   results.replaceChildren();bottom.replaceChildren();metrics.replaceChildren();comparison.replaceChildren();
   status.textContent='Loading…';refresh.disabled=true;
   try{
-   const {reviewPatterns}=await import('./reward-review.mjs?v=1');
+   const {reviewPatterns}=await import('./reward-review.mjs?v=2');
    if(!current())return;
-   const view=await reviewPatterns({types,call,current,days:reviewDays,order:claimOrder,settings,openPlayer,
+   const metricsFor=({records,players,claims})=>{
+    metrics.replaceChildren();
+    for(const [key,value] of [['Records',records],['Players',players],['Claims',claims]]){
+     const metric=box('rc-metric');metric.append(literal('strong',value.toLocaleString()),el('small',key));metrics.append(metric);
+    }
+   };
+   const view=await reviewPatterns({types,call,current,days:reviewDays,order:claimOrder,settings,openPlayer,metricsFor,
     changeDays:value=>{reviewDays=value;loadReview();},inspect:inspectRecord});
    if(!current())return;
    if(view.denied){status.textContent='Access denied';return;}
    comparison.replaceChildren(view.panel);
-   const {records,people,claims}=view.index;
-   for(const [key,value] of [['Records',records],['Players',people.size],['Claims',claims]]){
-    const metric=box('rc-metric');metric.append(literal('strong',value.toLocaleString()),el('small',key));metrics.append(metric);
-   }
+   if(!metrics.childElementCount)metricsFor({records:0,players:0,claims:0});
    status.textContent='';
   }catch{
    if(!current())return;
@@ -348,17 +361,18 @@ export function setupRewards(root,call,change,openPlayer){
   results.replaceChildren();bottom.replaceChildren();metrics.replaceChildren();comparison.replaceChildren();
   status.textContent='Loading…';refresh.disabled=true;
   try{
-   const {compareRewards}=await import('./reward-compare.mjs?v=2');
+   const {compareRewards}=await import('./reward-compare.mjs?v=3');
    if(!current())return;
    const response=await periodData({category,days,call,current});
    if(!current())return;
    if(response?.denied){status.textContent='Access denied';return;}
-   const {panel,data}=compareRewards({category,label:types[category],records:response.lists,
+   const collection=watching?response.observations:response.lists;
+   const {panel,data}=compareRewards({category,label:watching?'Fireworks observations':types[category],records:collection,
     roster:response.roster,profiles:response.profiles,order:claimOrder,days,openPlayer,focus:focusUID,
     changeDays:value=>{days=value;loadComparison();},
     inspect:list=>{
      if(!current())return;
-     comparing=false;lists=response.lists;profiles=response.profiles;
+     comparing=false;lists=response.lists;observations=response.observations;profiles=response.profiles;
      active=list.ref;busy=false;filter.value='all';order.value='new';search.value='';
      switchView();
      if(days){load().then(()=>results.querySelector('.rc-detail')?.scrollIntoView({block:'nearest'}));return;}
@@ -377,10 +391,13 @@ export function setupRewards(root,call,change,openPlayer){
   }finally{if(current())refresh.disabled=false;}
  }
  function render(){
-  sources.hidden=comparing||!screens.length;
-  for(const b of sources.children)b.setAttribute('aria-pressed',String(screen===(b.dataset.source==='screen')));
+  sources.hidden=comparing||(!screens.length&&category!=='fireworks');
+  for(const b of sources.children){
+   b.hidden=b.dataset.source==='screen'?!screens.length:b.dataset.source==='observer'&&category!=='fireworks';
+   b.setAttribute('aria-pressed',String(b.dataset.source===(screen?'screen':watching?'observer':'scout')));
+  }
   filter.hidden=screen;help.hidden=screen||comparing;
-  const dataset=screen?screens:lists;
+  const dataset=screen?screens:watching?observations:lists;
   search.placeholder=screen?'Name':['dig','party'].includes(category)?'Name, UID or item':'Sender, recipient or UID';
   digHelp.hidden=category!=='dig';
   search.setAttribute('aria-label',search.placeholder);
@@ -497,6 +514,7 @@ export function setupRewards(root,call,change,openPlayer){
   const ticket=++revision;
   busy=true;status.textContent='Loading…';refresh.disabled=true;
   const keepScreens=screen&&screens.length>0;
+  observations=[];
   lists=[];screens=[];screen=false;profiles={};
   render();
   try{
@@ -509,9 +527,9 @@ export function setupRewards(root,call,change,openPlayer){
    if(Array.isArray(result.screens)){
     screens=result.screens.filter(l=>l.category===category&&/^\d{4}-\d\d-\d\d$/.test(l.day)&&
      Array.isArray(l.claims)&&l.claims.length&&l.claims.every(r=>r.name&&Number.isInteger(r.row)&&!r.uid&&r.time==null));
-    screen=screens.length>0&&(keepScreens||!result.lists.length);
+    screen=!watching&&screens.length>0&&(keepScreens||!result.lists.length);
    }
-   profiles=result.profiles;lists=result.lists;
+   profiles=result.profiles;lists=result.lists;observations=result.observations;
    status.textContent='';busy=false;render();
   }catch{
    if(ticket!==revision)return;
@@ -524,7 +542,7 @@ export function setupRewards(root,call,change,openPlayer){
   if(preview.open)preview.close();
   reviewing=tab==='patterns';
   if(reviewing)comparing=false;
-  if(category!==tab){focusUID='';screen=false;}
+  if(category!==tab){focusUID='';screen=false;watching=false;}
   category=Object.hasOwn(types,tab)?tab:category;
   change(reviewing?'patterns':category);search.value='';active='';filter.value='all';order.value='new';menu.open=false;
   for(const option of filter.options){
@@ -535,5 +553,5 @@ export function setupRewards(root,call,change,openPlayer){
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(!reviewing&&b.dataset.category===category));
   root.replaceChildren(app);switchView();return reviewing?loadReview():comparing?loadComparison():load();
  }
- return {open,close(){revision++;if(preview.open)preview.close();preview.replaceChildren();settings={};reviewing=false;focusUID='';comparison.replaceChildren();lists=[];screens=[];screen=false;selection=null;profiles={};results.replaceChildren();bottom.replaceChildren();root.replaceChildren();}};
+ return {open,close(){revision++;if(preview.open)preview.close();preview.replaceChildren();settings={};reviewing=false;watching=false;observations=[];focusUID='';comparison.replaceChildren();lists=[];screens=[];screen=false;selection=null;profiles={};results.replaceChildren();bottom.replaceChildren();root.replaceChildren();}};
 }

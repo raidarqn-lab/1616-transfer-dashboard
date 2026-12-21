@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..');
-const allowed=new Set(['reward-export.mjs','reward-export-sheet.mjs','reward-export-art.mjs','reward-export-worker.mjs',
+const allowed=new Set(['reward-timing.mjs','reward-export.mjs','reward-export-sheet.mjs','reward-export-art.mjs','reward-export-worker.mjs',
  'reward-items.mjs','reward-frequency.mjs','train-platform.mjs','train-rewards.mjs','reward-claims.mjs','reward-art.mjs','hub-reports.mjs','hub-i18n-core.mjs','report-export.js','vendor/exceljs/exceljs-4.4.0.min.js']);
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,

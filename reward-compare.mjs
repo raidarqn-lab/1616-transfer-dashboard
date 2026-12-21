@@ -1,5 +1,6 @@
 import {node as el,literal,action,icon} from './hub-reports.mjs?v=1';
-import {participation} from './reward-frequency.mjs?v=1';
+import {averageLabel,msText,timingNote} from './reward-timing.mjs?v=1';
+import {participation} from './reward-frequency.mjs?v=3';
 
 const box=cls=>el('div',null,cls);
 const percent=value=>value==null?'—':value.toLocaleString(document.documentElement.lang||'en',{style:'percent',maximumFractionDigits:1});
@@ -23,7 +24,7 @@ export function compareRewards({category,label,records,roster,profiles,order,day
   download.disabled=true;note.textContent='Preparing…';
   try{
    const model={category,label,days,players:shown,selected,source:basis.value,place:Number(target.value),data};
-   const {downloadComparison}=await import('./reward-export.mjs?v=1');
+   const {downloadComparison}=await import('./reward-export.mjs?v=4');
    await downloadComparison(model);
    note.textContent='';
   }catch{note.textContent='Export failed.';}
@@ -111,7 +112,9 @@ export function compareRewards({category,label,records,roster,profiles,order,day
    field('Longest streak',known?bins.get(at)?.longest||0:'—'));
   const titleRow=box('rc-scope');
   titleRow.append(el('span',mode==='rank'?'Claim order':'List position'),literal('b','#'+at),literal('strong',known?hits+' / '+known:'—'));
-  detail.replaceChildren(person,titleRow,facts);
+  facts.append(field('Median (ms)',averageLabel(p.timing,'median')),field('Fastest (ms)',averageLabel(p.timing,'fastest')),
+   field('Timed claims',p.timing.samples+' / '+p.total));
+  detail.replaceChildren(person,titleRow,facts,el('p',timingNote(label==='Fireworks observations'),'rc-note'));
   if(!p.total){detail.append(el('p','No claims','rc-note'));return;}
   if(!known){
    detail.append(el('p',mode==='rank'?'No individual ranks. Check list positions.':'Partial records combined. Order unknown.','rc-note'));
@@ -132,6 +135,7 @@ export function compareRewards({category,label,records,roster,profiles,order,day
    const stamp=new Date(h.observed*1000).toLocaleString(document.documentElement.lang||'en',{dateStyle:'short',timeStyle:'short'});
    const who=box('rc-person');
    who.append(h.list.sender?literal('bdi',h.list.sender):el('span','Unknown'),literal('time',stamp));
+   who.append(literal('bdi',msText(h),'rc-clock'));
    item.append(who,literal('strong',value?'#'+value:'—'));
    if(mode==='rank'&&h.tied)item.append(el('small','Tied'));
    item.append(icon('next'));events.append(item);
