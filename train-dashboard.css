@@ -356,6 +356,9 @@ body.hub-page [data-section=trains] .tl-vip-field select,.tl-preview .train-pers
  .tl-schedule .train-schedule-actions .train-primary{margin-inline-start:0}
  .tl-schedule .train-week-controls>*{max-width:100%;min-width:0;box-sizing:border-box}
 }
+@container train-space (max-width:320px){
+ .tl-schedule .train-save-state:lang(de){min-block-size:45px}
+}
 @media(max-width:620px){
  body.hub-page [data-section=trains] .train-publish-review:has(.tl-review){padding:12px}
  .tl-review tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--portal-border)}

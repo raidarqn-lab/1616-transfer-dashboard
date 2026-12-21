@@ -60,13 +60,26 @@
 .ov-grid>article:is([data-widget=canyon],[data-widget=desert]){min-block-size:342px}
 .ov-card[aria-busy=true]:not([data-loaded]) .ov-caption:empty{display:block;min-block-size:17px}
 .ov-card[aria-busy=true]:not([data-loaded]) .ov-body:empty::before{
- content:'';display:block;height:96px;border-radius:6px;
+ content:'';display:block;height:108px;border-radius:6px;
  --line:color-mix(in srgb,var(--portal-accent) 10%,var(--portal-surface));
- background:
-  linear-gradient(var(--line) 0 0) 0 4px/44% 14px,
-  linear-gradient(var(--line) 0 0) 0 40px/83% 9px,
-  linear-gradient(var(--line) 0 0) 0 70px/64% 9px;
+ --rule:linear-gradient(var(--line) 0 0);
+ background:var(--layout,var(--rule) 0 4px/44% 14px,
+  var(--rule) 0 40px/83% 9px,var(--rule) 0 70px/64% 9px);
  background-repeat:no-repeat
+}
+/* Match the shape of the eventual result, without suggesting any values. */
+.ov-card[data-widget=vs] .ov-body:empty::before{
+ --layout:var(--rule) 0 2px/32% 19px,var(--rule) 51% 2px/32% 19px,
+  var(--rule) 0 46px/100% 1px,var(--rule) 0 76px/100% 1px,var(--rule) 0 106px/100% 2px
+}
+.ov-card[data-widget=trains] .ov-body:empty::before{
+ --layout:var(--rule) 0 0/21% 26px,var(--rule) 39% 8px/42% 10px,
+  var(--rule) 0 40px/21% 26px,var(--rule) 39% 48px/42% 10px,
+  var(--rule) 0 80px/21% 26px,var(--rule) 39% 88px/42% 10px
+}
+.ov-card:is([data-widget=canyon],[data-widget=desert]) .ov-body:empty::before{
+ --layout:var(--rule) 0 0/31% 42px,var(--rule) 50% 0/31% 42px,
+  var(--rule) 100% 0/31% 42px,var(--rule) 0 65px/88% 9px,var(--rule) 0 92px/74% 9px
 }
 [dir=rtl] .ov-body:empty::before{scale:-1 1}
 .ov-status{display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px;color:var(--portal-muted);font-size:13px}
