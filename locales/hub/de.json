@@ -7042,5 +7042,11 @@
   "Deluxe Choice Chest": "Exquisite Auswahltruhe",
   "Event chests": "Eventtruhen",
   "When a sleigh levels up, commanders in the same Warzone can collect Popularity Level Chests nearby.": "Bei einem Stufenaufstieg des Schlittens können Kommandanten derselben Kriegszone in der Nähe Beliebtheitsstufentruhen einsammeln.",
-  "Only the commander who cheers receives the Cheer Chest.": "Nur der Kommandant, der den Schlitten anfeuert, erhält die Anfeuerungstruhe."
+  "Only the commander who cheers receives the Cheer Chest.": "Nur der Kommandant, der den Schlitten anfeuert, erhält die Anfeuerungstruhe.",
+  "Search by name, alliance or UID": "Name, Allianz oder UID suchen",
+  "Reverse order": "Reihenfolge umkehren",
+  "Loading rankings…": "Rangliste wird geladen…",
+  "You do not have access to these rankings.": "Du hast keinen Zugriff auf diese Rangliste.",
+  "Waiting for the first Server 1616 ranking from Nova Scout.": "Warten auf die erste Rangliste für Server 1616 von Nova Scout.",
+  "Could not load the sleigh ranking.": "Die Schlittenrangliste konnte nicht geladen werden."
 }

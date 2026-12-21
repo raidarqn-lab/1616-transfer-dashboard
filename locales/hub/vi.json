@@ -7042,5 +7042,11 @@
   "Deluxe Choice Chest": "Rương Tự Chọn Tinh Tế",
   "Event chests": "Rương sự kiện",
   "When a sleigh levels up, commanders in the same Warzone can collect Popularity Level Chests nearby.": "Khi xe trượt tuyết lên cấp, các Chỉ huy cùng Chiến khu có thể nhận Rương Cấp Độ Yêu Thích ở gần xe.",
-  "Only the commander who cheers receives the Cheer Chest.": "Chỉ Chỉ huy cổ vũ mới nhận được Rương Cổ Vũ."
+  "Only the commander who cheers receives the Cheer Chest.": "Chỉ Chỉ huy cổ vũ mới nhận được Rương Cổ Vũ.",
+  "Search by name, alliance or UID": "Tìm theo tên, liên minh hoặc UID",
+  "Reverse order": "Đảo thứ tự",
+  "Loading rankings…": "Đang tải bảng xếp hạng…",
+  "You do not have access to these rankings.": "Bạn không có quyền xem bảng xếp hạng này.",
+  "Waiting for the first Server 1616 ranking from Nova Scout.": "Đang chờ bảng xếp hạng đầu tiên của máy chủ 1616 từ Nova Scout.",
+  "Could not load the sleigh ranking.": "Không thể tải bảng xếp hạng xe trượt tuyết."
 }

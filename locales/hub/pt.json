@@ -7042,5 +7042,11 @@
   "Deluxe Choice Chest": "Baú de Escolha Deluxe",
   "Event chests": "Baús do evento",
   "When a sleigh levels up, commanders in the same Warzone can collect Popularity Level Chests nearby.": "Quando um trenó sobe de nível, os comandantes da mesma zona de guerra podem coletar baús de nível de popularidade por perto.",
-  "Only the commander who cheers receives the Cheer Chest.": "Apenas o comandante que torce recebe o baú de torcida."
+  "Only the commander who cheers receives the Cheer Chest.": "Apenas o comandante que torce recebe o baú de torcida.",
+  "Search by name, alliance or UID": "Busque por nome, aliança ou UID",
+  "Reverse order": "Inverter ordem",
+  "Loading rankings…": "Carregando a classificação…",
+  "You do not have access to these rankings.": "Você não tem acesso a essa classificação.",
+  "Waiting for the first Server 1616 ranking from Nova Scout.": "Aguardando a primeira classificação do servidor 1616 enviada pelo Nova Scout.",
+  "Could not load the sleigh ranking.": "Não foi possível carregar a classificação dos trenós."
 }
