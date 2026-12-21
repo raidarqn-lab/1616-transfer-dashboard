@@ -459,6 +459,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.ok(reads>readsBefore);
   await page.clock.install({time:new Date('2026-12-17T19:00:00Z')});
   await bar.getByRole('checkbox').check();
+  // A failed live lookup expands this read-only history even without user input.
+  await history.evaluate(el=>el.open=true);
   const probed=probes,reloaded=reads;
   await page.clock.fastForward(120001);
   await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
@@ -468,6 +470,21 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.clock.fastForward(120001);
   await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
   assert.ok(reads>reloaded);
+  // Real editing must still pause refresh. Resume without a manual page reload.
+  const beforeEdit=probes;
+  await page.evaluate(()=>document.body.appendChild(document.createElement('dialog')).showModal());
+  await page.clock.fastForward(120001);
+  assert.equal(probes,beforeEdit);
+  await page.evaluate(()=>document.querySelector('dialog[open]').remove());
+  for(let cycle=1;cycle<=6;cycle++){
+   await history.evaluate(el=>el.open=true);
+   const previousReads=reads;
+   if(cycle%2===0)minute++;
+   await page.clock.fastForward(120001);
+   await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
+   assert.equal(probes,beforeEdit+cycle);
+   assert.equal(reads>previousReads,cycle%2===0);
+  }
   await page.setViewportSize({width:360,height:740});
   assert.ok(await bar.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));
   await bar.getByRole('checkbox').uncheck();

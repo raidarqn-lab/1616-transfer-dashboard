@@ -1139,7 +1139,8 @@ function drawVsTable(allPlayers,results,performanceHistory){
 const vsSync=$('records-page')&&mountVsSync({
  call,active:()=>currentList==='vs'&&location.hash==='#vs'&&playerTools.protect,
  editing:auto=>$('directory-results').hasAttribute('aria-busy')||!!document.querySelector('dialog[open]')||
-  (auto&&!!document.querySelector('.directory-panel :is(details[open],textarea:focus,select:focus,input:focus:not([type=checkbox]),[contenteditable=true]:focus)')),
+  // Failed lookups expand movement history automatically. Its editor is a dialog, guarded above.
+  (auto&&!!document.querySelector('.directory-panel :is(details[open]:not(.vs-movement-history),textarea:focus,select:focus,input:focus:not([type=checkbox]),[contenteditable=true]:focus)')),
  refresh:async()=>{
   const expected=directoryRequestId+1;
   clearDirectoryCache();profileCache.clear();candidateCache.clear();matchingRequest++;matchingRosterState.key='';
