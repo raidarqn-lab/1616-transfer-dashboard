@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1288" width="1600" height="1288">
+<title>1616 • Seven crossings</title>
+<desc>Frontier and Sapphire editions of the gate, observatory, twin spans, pennants, express, relay and air mail route. Each scene occupies 800 by 184 units.</desc>
+<style>
+.day{--sky:url(#dusk);--haze:#ffd188;--ridge:#be7050;--rock:#753f40;--ink:#082b37;--face:#105161;--light:#ffe4a6;--glint:#ffad4f;--sun:url(#disc);--skyline:#ee9752;--aurora:0}
+.night{--sky:url(#blue);--haze:#92e7f3;--ridge:#3158ad;--rock:#1c336c;--ink:#081531;--face:#113667;--light:#ccf9ff;--glint:#43dffb;--sun:url(#ice);--skyline:#42a9db;--aurora:.66}
+</style>
+<defs>
+ <radialGradient id="dusk" cx="52%" cy="74%" r="54%" gradientTransform="translate(0 -.52) scale(1 1.65)"><stop stop-color="#ffe397"/><stop offset=".25" stop-color="#f7a561"/><stop offset=".48" stop-color="#c97c5a"/><stop offset=".77" stop-color="#155663"/><stop offset="1" stop-color="#082b37"/></radialGradient>
+ <radialGradient id="blue" cx="56%" cy="68%" r="60%" gradientTransform="translate(0 -.6) scale(1 1.8)"><stop stop-color="#50efed"/><stop offset=".27" stop-color="#147bc7"/><stop offset=".63" stop-color="#173b82"/><stop offset="1" stop-color="#081531"/></radialGradient>
+ <linearGradient id="disc" x2="0" y2="1"><stop stop-color="#fffbe0"/><stop offset="1" stop-color="#ffcc62"/></linearGradient>
+ <linearGradient id="ice" x2=".2" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#8ce4ff"/></linearGradient>
+ <linearGradient id="veil" x2="0" y2="1"><stop stop-color="#6afffa" stop-opacity="0"/><stop offset=".7" stop-color="#6afffa" stop-opacity=".9"/><stop offset="1" stop-color="#6afffa" stop-opacity="0"/></linearGradient>
+ <pattern id="grain" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".63" opacity=".44"/></pattern>
+ <pattern id="dots" width="92" height="59" patternUnits="userSpaceOnUse" fill="#fffae4"><circle cx="18" cy="13" r=".8"/><circle cx="9" cy="40" r=".7"/><circle cx="61" cy="26" r="1"/><circle cx="37" cy="36" r=".65"/><path d="M78 4l.7 3 3 .7-3 .6-.7 3-.7-3-3-.6 3-.7Z"/></pattern>
+ <path id="nova" d="M0-11 1.6-2 8 0 1.6 1.6 0 10-1.4 1.6-8 0-1.4-2Z"/>
+ <path id="pine" d="M0-65-9-38-4-40-14-19-7-23-18-4-3-7-3 0H3V-7L17-4 6-23 14-19 4-40 9-38Z"/>
+ <g id="forest"><use xlink:href="#pine"/><use xlink:href="#pine" transform="translate(17) scale(.57)"/><use xlink:href="#pine" transform="translate(-25 2) scale(1.27)"/><use xlink:href="#pine" transform="translate(-42) scale(.5)"/></g>
+ <g id="birds" fill="var(--ink)"><path d="M0 5Q10 3 13 9 19 1 27 2 20 4 13 13 9 7 0 5M34 1Q39-1 43 3 45 0 51 0 47 1 43 6Z"/></g>
+ <clipPath id="frame"><rect width="800" height="184"/></clipPath>
+ <g id="base" clip-path="url(#frame)">
+  <rect width="800" height="184" fill="var(--sky)"/>
+  <path d="M162-35Q400 166 528-40H660Q522 140 365 66L224-14Z" opacity="var(--aurora)" fill="url(#veil)"/>
+  <path d="M74-44Q350 153 452-48L385-58Q291 88 74-44" opacity="var(--aurora)" fill="url(#veil)"/>
+  <rect width="800" height="126" fill="url(#dots)" opacity=".68"/>
+  <g fill="var(--light)"><use xlink:href="#nova" transform="translate(286 47) scale(.87)"/><use xlink:href="#nova" transform="translate(601 21) scale(.51)"/><use xlink:href="#nova" transform="translate(531 61) scale(.7)"/></g>
+  <path d="M156 94l78-9h42l26-5 115-1-122 7-36 7Zm232-34 26-4 117-1 20-5h42l48 8Zm99 27 78-6 25-3h170v9Z" fill="var(--haze)" opacity=".35"/>
+ </g>
+ <g id="orb">
+  <circle r="60" fill="var(--sun)"/>
+  <g fill="none" stroke="var(--light)" opacity=".65"><circle r="67"/><circle r="74" stroke-dasharray="1 4"/><path d="M-105 22Q-15 12 91-30" opacity=".5"/></g>
+  <path d="M-59 9H52L-58 13Zm3 12H61L-53 25Zm5 10H36l-83 7Z" fill="var(--skyline)" opacity=".64"/>
+ </g>
+ <g id="valley">
+  <path fill="var(--skyline)" d="M0 120 127 65l80 41 35-19 34 23 66-11 36 22 55-16 15 5 45-18 54 16 54-26 91 31 108-20v91H0Z"/>
+  <path fill="var(--ridge)" d="M0 84 183 59l64 57 23-4 33 7 72-6 64 21 77-28 96-6 34-29 154 8v105H0Z"/>
+  <path fill="var(--rock)" d="m0 31 126 32 18-34h29l14 48 24 12 4 23 71 10 80 16 150-10 32-21 19 1 11-36 16-6 7-27h35l11 51 29-6 55-41L800 58v126H0Z"/>
+  <path fill="var(--haze)" opacity=".73" d="m578 72 16-6 7-27h5l-4 25-12 17-19 26Zm-378 13 11 4 4 23-6-10Zm-25-56 12 48-12-21Zm143 105h192l-51 7H320Z"/>
+  <path fill="var(--face)" d="M0 92 123 65l25 42 30 1 62 27 120 20 78 12 103-37 23-4 28-9 20-28 117-31 71 6v120H0Z"/>
+  <path fill="var(--glint)" d="M351 138h150l-63 8 9 2-93 6 74-11Zm-24 27 101-6-29 9-46 3 59 7H249Z"/>
+ </g>
+ <g id="near" fill="var(--ink)">
+  <path d="M0 30 90 45l31 58 58 7 25 21 84 14 74 24 142-13 59-16 66-30 75-10 19-46 77-33v163H0Z"/>
+  <use xlink:href="#forest" transform="translate(172 128)"/><use xlink:href="#forest" transform="translate(646 123) scale(-1.1 1.4)"/>
+  <path d="M216 129 349 161l-59-9-29-9Zm254 38 68-19 52-19-24 16Z" fill="var(--face)"/>
+  <rect width="800" height="184" fill="url(#grain)" opacity=".24"/>
+ </g>
+ <g id="tower" fill="var(--ink)">
+  <path d="M-22 0v-57h-4v-6h5v-28h-3v-5h48v5h-3v28h5v6h-4V0Zm0-100 5-16 13-4v-6H4v6l13 4 5 16Z"/>
+  <path d="M-20-89h40v18h-40Zm-5-10h50v3h-50Z" fill="var(--light)"/>
+  <path d="M-13-91h6v22h-6Zm15 0h5v22H2Zm11 0h4v22h-4Z"/>
+  <path d="M-20-52h7v41h-7Zm1-65 15-4-6 4-5 15h-7Z" fill="var(--face)"/>
+  <path d="M-26-63h17v2h-17Zm6-4h2v-22h-2Z" fill="var(--glint)"/>
+ </g>
+ <g id="gate">
+  <use xlink:href="#base"/><use xlink:href="#orb" transform="translate(409 106) scale(.91)"/><use xlink:href="#valley"/>
+  <path fill="var(--ink)" d="M150 184V97l179 12V75h36v20h91V75h34v31l146-24v102H449v-44a39 39 0 0 0-78 0v44Z"/>
+  <use xlink:href="#tower" transform="translate(338 155)"/><use xlink:href="#tower" transform="translate(482 155)"/>
+  <path fill="none" stroke="var(--glint)" stroke-width="3" d="M369 152v-12a41 41 0 0 1 82 0v12M289 108h26M505 107h43"/>
+  <path d="M410 103v65m-15-54v54m30-54v54" stroke="var(--ink)" stroke-width="2"/>
+  <use xlink:href="#birds" x="238" y="58"/><use xlink:href="#near"/>
+ </g>
+ <g id="observatory">
+  <use xlink:href="#base"/><use xlink:href="#orb" transform="translate(418 84)"/><use xlink:href="#valley"/>
+  <path fill="var(--ink)" d="m210 173 63-46 80-5 9-20h27v-5h94v9h42l63 29 26 49H215Zm183-82a44 44 0 0 1 88 0Z"/>
+  <path d="M432 50a44 44 0 0 0-39 41h9a55 55 0 0 1 30-41M412 89q3-32 28-40-19 12-19 40Z" fill="var(--face)"/>
+  <path d="m449 52 46-28 10 14-48 24Z" fill="var(--ink)"/>
+  <g fill="var(--light)"><path d="m448 52 45-28 2 3Zm-62 41h102v3H386Zm-14 17h47v3h-47Zm55 0h6v3h-6Zm36 0h19v3h-19Z"/><use xlink:href="#nova" transform="translate(514 24) scale(1.2)"/></g>
+  <path d="M353 123h40l-48 28-60 9Zm130-12 48 12-17 17Z" fill="var(--face)"/>
+  <use xlink:href="#tower" transform="translate(326 123) scale(.54)"/>
+  <path d="M326 58V18l-45 10 45 12" fill="var(--glint)" stroke="var(--ink)" stroke-width="2"/>
+  <use xlink:href="#near"/>
+ </g>
+ <g id="spans">
+  <use xlink:href="#base"/><use xlink:href="#orb" transform="translate(480 82) scale(.86)"/><use xlink:href="#valley"/>
+  <g stroke="var(--ink)" fill="none"><path d="M177 119h469m-306 33V43m181 114V43" stroke-width="9"/><path d="M144 104Q285 113 340 54q94 98 181 0 65 65 166 48" stroke-width="4"/>
+   <path d="M360 72v47m22-32v31m24-17v18m24-17v18m24-22v21m23-28v28m23-44v43M306 82v36m-22-27v28m-24-22v20m290-37v39m24-26v25" stroke-width="2"/></g>
+  <path d="M230 114h395M341 47h9M514 47h9" stroke="var(--light)" stroke-width="2"/><use xlink:href="#birds" x="377" y="45"/><use xlink:href="#near"/>
+ </g>
+ <g id="flags">
+  <use xlink:href="#base"/><use xlink:href="#orb" transform="translate(403 104)"/><use xlink:href="#valley"/>
+  <path d="M212 184 288 132l57-7 43-19 85-4 78 38 100 44Z" fill="var(--ink)"/>
+  <path d="M454 112V21m-50 108V48m96 89V51" stroke="var(--ink)" stroke-width="5"/>
+  <path d="M452 21q-55-19-83 9l22 8-7 19q39-20 68-4ZM405 54l-65 16 22 7-2 12 45-16ZM498 54h-38l5 23 33 1Z" fill="var(--face)"/>
+  <path fill="var(--glint)" d="M452 22q-52-17-83 8l33-7 50 10ZM403 54l-63 16 20 1 43-11ZM498 54h-38l3 5 35-1Z"/>
+  <use xlink:href="#nova" transform="translate(428 37) scale(.98)" fill="var(--light)"/><use xlink:href="#near"/>
+ </g>
+ <g id="express">
+  <use xlink:href="#base"/><use xlink:href="#orb" transform="translate(417 86)"/><use xlink:href="#valley"/>
+  <path d="M183 124h441M313 123v59l66-59v61l68-61v58l68-58v55l66-55" fill="none" stroke="var(--ink)" stroke-width="7"/>
+  <path d="M271 112h240l-3-21h-4l-2-9h19l-4 11v12l8 1 7 12H260ZM279 89h138v24H279Zm159 23V82h-5v-5h38v5h-4v25h16V92h8v13" fill="var(--ink)"/>
+  <path d="M297 98h114m37-10h14M517 102h5" stroke="var(--light)" stroke-width="7" stroke-dasharray="9 4"/>
+  <path d="M516 78c-15-29-48-15-66-27s-43-11-73-8l-98-10 52 13c73 6 66 18 96 16s41 10 89 16" fill="var(--light)" opacity=".83"/>
+  <use xlink:href="#near"/>
+ </g>
+ <g id="relay">
+  <use xlink:href="#base"/><use xlink:href="#orb" transform="translate(360 105) scale(.8)"/><use xlink:href="#valley"/>
+  <path d="M284 185 313 137l86-12 32-20h62l108 79Z" fill="var(--ink)"/>
+  <path d="m433 127 21-79 21 79-32-20 23-16-15-15 9-11M428 102h51m-43-19h35" fill="none" stroke="var(--ink)" stroke-width="5"/>
+  <path d="M440 39q-15 12 0 24m28-24q15 12 0 24m-40-34q-24 22 0 44m52-44q24 22 0 44m-67-56q-32 34 0 68m82-68q32 34 0 68" fill="none" stroke="var(--light)" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="454" cy="51" r="7" fill="var(--glint)" stroke="var(--ink)" stroke-width="3"/>
+  <use xlink:href="#tower" transform="translate(385 130) scale(.33)"/><use xlink:href="#near"/>
+ </g>
+ <g id="airship" fill="var(--ink)">
+  <path d="M-100 0Q-25-52 77-28 107-20 109 0 111 16 79 25 3 48-100 0M-78 0l-16-33 28 8 19 21-22 26-26 8Z"/>
+  <path fill="var(--face)" d="M-83 0Q9-43 78-26 101-19 104-4 69-27-83 0"/>
+  <path fill="var(--light)" d="M-84 0Q48-57 96-16 49-44-84 0M-71 6Q20 29 106 4 54 35-71 6"/>
+  <path d="M-22 21v23h49V22m-80-1 36 21m80-17-37 15" fill="none" stroke="var(--ink)" stroke-width="4"/>
+  <path d="M-32 38h80l-17 16h-51Z"/><path d="M-16 45h46" stroke="var(--glint)" stroke-width="4" stroke-dasharray="6 3"/><use xlink:href="#nova" x="53" y="2" fill="var(--glint)"/>
+ </g>
+ <g id="mail">
+  <use xlink:href="#base"/><use xlink:href="#orb" transform="translate(382 90)"/><use xlink:href="#valley"/>
+  <path d="M168 72Q295 165 428 76" stroke="var(--light)" fill="none" stroke-width="1.5" stroke-dasharray="5 7"/>
+  <use xlink:href="#airship" transform="translate(457 67) rotate(-10) scale(.94)"/>
+  <use xlink:href="#airship" transform="translate(309 92) rotate(-9) scale(.32)"/>
+  <use xlink:href="#near"/>
+ </g>
+ <g id="scenes"><use xlink:href="#gate"/><use xlink:href="#observatory" y="184"/><use xlink:href="#spans" y="368"/><use xlink:href="#flags" y="552"/><use xlink:href="#express" y="736"/><use xlink:href="#relay" y="920"/><use xlink:href="#mail" y="1104"/></g>
+</defs>
+<use xlink:href="#scenes" class="day"/><use xlink:href="#scenes" x="800" class="night"/>
+</svg>

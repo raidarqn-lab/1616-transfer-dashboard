@@ -181,9 +181,9 @@ function editorMarkup(){
   <section class="la-card la-hub">
    <div class="la-line">${emblem('shield')}<h3>Alliance Hub</h3><div class="la-switch-label"><span id="la-state"></span>${control('hub-enabled','Alliance Hub')}</div></div>
    <div id="la-hub-fields"><div class="la-fields">
-    <label>Hub role<select id="hub-role">${Object.entries(roles).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
+    <label class="la-role-field"><span class="la-field-title">Hub role</span><select id="hub-role">${Object.entries(roles).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
     <div class="la-alliances">
-     <span id="la-tags-label">Alliances</span>
+     <span class="la-field-title" id="la-tags-label">Alliances</span>
      <button type="button" id="la-tags" aria-labelledby="la-tags-label la-chips" aria-expanded="false" aria-controls="la-picker"><span id="la-chips"></span>${icon('chevron')}</button>
      <div id="la-picker" hidden>
       <div id="la-choices" role="group" aria-labelledby="la-tags-label"></div>
