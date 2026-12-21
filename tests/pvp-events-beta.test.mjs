@@ -123,7 +123,8 @@ import {createHash} from 'node:crypto';
 test('planner code and recognition assets are local and pinned independently of Beta',()=>{
  const csp=read('vendor/nvsp/index.html');
  assert.match(csp,/script-src 'self' 'wasm-unsafe-eval';/);
- assert.match(csp,/connect-src 'self' https:\/\/lwservers\.com data: blob:;/);
+ assert.match(csp,/connect-src 'self' data: blob:;/);
+ assert.match(csp,/img-src 'self' data: blob:;/);
  const client=read(chunk('src'));
  assert.doesNotMatch(client,/cdn\.jsdelivr\.net/);
  assert.match(client,/workerPath:new URL\(["`]\.\/worker\.min\.js["`],import\.meta\.url\)/);
