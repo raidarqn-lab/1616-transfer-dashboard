@@ -270,7 +270,7 @@ test('first directory reads share pending work with the selected page, including
   const requests=[],user={uid:'test'};
   const call=async request=>{
    requests.push(request);
-   return request.directoryView?{players:[],totalCount:0}:[{key:request.page,totalCount:60}];
+   return request.directoryView?{players:[],totalCount:0}:Array.from({length:30},(_,i)=>({key:String(request.page*30+i),totalCount:60}));
   };
   const early=startDirectoryRead(call,view,user);
   const request=directoryRequest({prefs:readPreferences(user),query:'',page:0,rosterOnly:view!=='records',duelOnly:view==='vs',donationsOnly:view==='donations'});
@@ -706,4 +706,90 @@ test('Hub excludes remote game images, proxies and external roster snapshot read
  assert.match(policy,/img-src 'self' data: blob: https:\/\/[^ ]+\.supabase\.co/);
  assert.doesNotMatch(await read('nvsp-roster-refresh.mjs'),/fetch\(SNAPSHOT_URL/);
  assert.doesNotMatch(await read('vs-opponents.mjs'),/await refreshOpponentPhotos\(prepared\)/);
+});
+
+import {createReadQueue,recoverRead} from '../hub-read-queue.mjs';
+import {overviewReader} from '../hub-overview-data.mjs';
+import {sampleAccess,sampleNow,sampleRead} from './fixtures/hub-overview.mjs';
+test('one document budget covers reports, replacement views and optional checks',async()=>{
+ const submit=createReadQueue(),seen=[],pause=Promise.withResolvers(),discard=new AbortController();
+ const start=(name,options)=>submit(async()=>{seen.push(name);await pause.promise;},options);
+ const first=[start('avatar',{secondary:true}),start('permission',{secondary:true}),
+  start('planner'),start('trains'),start('cancelled',{signal:discard.signal})];
+ const rejected=assert.rejects(first.pop(),{name:'AbortError'});
+ discard.abort();
+ const rest=[start('other'),start('roster',{firstPage:true})];
+ await Promise.resolve();
+ assert.deepEqual(seen,['avatar','planner','trains']);
+ pause.resolve();
+ await Promise.all([...first,...rest,rejected]);
+ assert.deepEqual(seen,['avatar','planner','trains','roster','other','permission']);
+});
+test('only transient visible reads get one retry, without replaying successful weekly components',async()=>{
+ clearDirectoryCache();
+ const calls=[];
+ const reader=overviewReader({access:sampleAccess,now:Date.parse(sampleNow),call:async body=>{
+  calls.push(body);
+  if(body.kind==='vs-score-editor'&&calls.filter(b=>b.kind===body.kind).length<=2)
+   throw Object.assign(Error('Offline'),{transient:true});
+  return sampleRead(body);
+ }});
+ await assert.rejects(reader.get('vs'),/Offline/);
+ assert.equal(calls.filter(b=>b.kind==='vs-score-editor').length,2);
+ const [summary,details]=await Promise.all([reader.get('vs'),reader.get('targets')]);
+ assert.equal(summary.own.days[0].total,762312000);assert.equal(details.rows.length,46);
+ assert.equal(calls.filter(b=>b.kind==='vs-score-editor').length,3);
+ for(const key of ['vs-opponents','vs-membership','week-get'])
+  assert.equal(calls.filter(b=>(b.kind||b.profileOperation)===key).length,1);
+ assert.equal(calls.filter(b=>b.duelView).length,2);
+ reader.close();
+ for(const [error,visible] of [[{status:401},true],[{status:403},true],[{transient:true},false]]){
+  let count=0;
+  await assert.rejects(recoverRead(async()=>{count++;throw Object.assign(Error('Stopped'),error);},{visible:()=>visible}),/Stopped/);
+  assert.equal(count,1);
+ }
+ clearDirectoryCache();
+});
+test('switching identity discards a delayed score and short-circuits queued private work',async()=>{
+ let active=true,expirations=0;
+ const result=Promise.withResolvers(),started=Promise.withResolvers();
+ const reader=overviewReader({access:sampleAccess,now:Date.parse(sampleNow),
+  currentSession:()=>active,onExpired:()=>{expirations++;reader.close();},
+  call:async()=>{started.resolve();return result.promise;}});
+ const job=reader.get('meteorite');
+ await started.promise;
+ active=false;result.resolve(sampleRead({operation:'meteorite'}));
+ await assert.rejects(job,/Access denied/);
+ await assert.rejects(reader.get('meteorite'),/Unavailable/);
+ assert.equal(expirations,1);
+});
+test('duplicate or missing pages and the wrong week never become the next score grid',async()=>{
+ const week='2026-12-14',request=directoryRequest({week,rosterOnly:true,duelOnly:true});
+ const read=async body=>sampleRead(body);
+ clearDirectoryCache();
+ for(const corrupt of [
+  ()=>[],
+  rows=>[{...rows[0],key:'m0'},...rows.slice(1)],
+  rows=>[{...rows[0],daily:{vs:{week:'2026-12-07'}}},...rows.slice(1)]
+ ]){
+  const bad=async body=>body.page===1?corrupt(sampleRead(body)):read(body);
+  await assert.rejects(readDirectory(bad,request),/Incomplete roster/);
+ }
+ assert.equal((await readDirectory(read,request)).length,46);
+ const denied=async()=>{throw Object.assign(Error('Access denied'),{status:403});};
+ await assert.rejects(readDirectory(denied,request,true),/Access denied/);
+ await assert.rejects(readDirectory(denied,request),/Access denied/);
+ clearDirectoryCache();
+});
+test('a direct VS request can take over an interrupted overview read',async()=>{
+ const week='2026-12-14',request=directoryRequest({week,rosterOnly:true,duelOnly:true});
+ const held=Promise.withResolvers(),calls=[];
+ clearDirectoryCache();
+ const first=readDirectory(()=>held.promise,request);
+ const second=readDirectory(async body=>{calls.push(body.page);return sampleRead(body);},request);
+ held.reject(new DOMException('View closed','AbortError'));
+ await assert.rejects(first,{name:'AbortError'});
+ assert.equal((await second).length,46);
+ assert.deepEqual(calls,[0,1]);
+ clearDirectoryCache();
 });

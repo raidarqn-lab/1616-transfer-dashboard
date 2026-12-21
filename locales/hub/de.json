@@ -7048,5 +7048,6 @@
   "Loading rankings…": "Rangliste wird geladen…",
   "You do not have access to these rankings.": "Du hast keinen Zugriff auf diese Rangliste.",
   "Waiting for the first Server 1616 ranking from Nova Scout.": "Warten auf die erste Rangliste für Server 1616 von Nova Scout.",
-  "Could not load the sleigh ranking.": "Die Schlittenrangliste konnte nicht geladen werden."
+  "Could not load the sleigh ranking.": "Die Schlittenrangliste konnte nicht geladen werden.",
+  "Refresh failed.": "Aktualisierung fehlgeschlagen."
 }

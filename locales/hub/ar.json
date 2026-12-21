@@ -7048,5 +7048,6 @@
   "Loading rankings…": "جارٍ تحميل الترتيب…",
   "You do not have access to these rankings.": "ليس لديك إذن بعرض هذا الترتيب.",
   "Waiting for the first Server 1616 ranking from Nova Scout.": "بانتظار أول ترتيب للخادم 1616 من Nova Scout.",
-  "Could not load the sleigh ranking.": "تعذّر تحميل ترتيب الزلاجات."
+  "Could not load the sleigh ranking.": "تعذّر تحميل ترتيب الزلاجات.",
+  "Refresh failed.": "تعذّر التحديث."
 }

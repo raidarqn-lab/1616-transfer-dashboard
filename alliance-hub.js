@@ -9,7 +9,8 @@ import {createWebsiteProfile} from './website-profile.js?v=leader-avatar-1';
 import {setupMemberHandoff} from './member-handoff.js?v=20261207-domain';
 import {setupEventSchedule,renderEventSchedule,openEventEditor,eventSaved,eventRecurrencePayload} from './event-schedule.js?v=feedback-1';
 import {user,signOut} from './live-session-state.js?v=remember-1';
-import {initialAccess,hubCall} from './hub-entry.mjs?v=remember-1';
+import {initialAccess,hubCall,currentSession} from './hub-entry.mjs?v=recovery-1';
+import {createReadQueue} from './hub-read-queue.mjs?v=1';
 import {bountyConnection as config} from './nova-bounty-config.js';
 
 const $=id=>document.getElementById(id);
@@ -95,10 +96,20 @@ function deferSection(view,source,initialize){
 const waitlist=createFirstRead(()=>hubCall({action:'hub-content-list',kind:'recruitment-waitlist',alliance:'NvSP'}));
 // The legend shares the Developer Tools menu but uses Hub leadership access.
 const deskViews=new Set(['feedback','portal-updates','developer-access']);
+const dashboardReads=createReadQueue();
+const backgroundRead=read=>dashboardReads(read,{secondary:true});
 let refreshNotices,desk,updates,reviewerAccess,overview;
+function expireOverview(){
+ if(activeView!=='overview')return;
+ overview.close();
+ access=null;viewRequest++;
+ sections.forEach(section=>section.hidden=true);
+ showSignIn();
+}
 deferSection('overview','./hub-overview.mjs?v=1',module=>{
  overview=module.createOverview($('hub-overview'),{
   call:hubCall,access,uid:user.uid||user.email,openDiscord:openDiscordContacts,
+  schedule:dashboardReads,currentSession,onExpired:expireOverview,
   canReview:()=>!document.querySelector('[data-hub-view="penalties"]').hidden,
   openRecord:({key,name,noteId},penalty)=>openPlayer('overview',{key,name},penalty?'penalties':noteId?'hr':'all',noteId),
   events:async force=>scheduledEvents(await readContent(force)),
@@ -642,7 +653,13 @@ async function enableSearch(open=false){
  access=await initialAccess;
  if(access?.role&&access.allowed!==false)enableHubTutorial();
  installAbsenceFlags(configureAbsences(hubCall));
- $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(masterTools()||access.leadershipAdmin===true);
+ $('hub-identity').textContent=access.displayName||'Leadership';
+ const avatar=async(action,image)=>{
+  const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;
+ };
+ createWebsiteProfile({request:(action,image)=>action==='get'?backgroundRead(()=>avatar(action)):avatar(action,image)})
+  .mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});
+ import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(masterTools()||access.leadershipAdmin===true);
  rampageAllowed=masterTools()||(access.allowed!==false&&['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP')===true);
  document.querySelector('[data-hub-view="alliance-announcements"]').hidden=!announcementsAllowed();
  $('hub-rampage-menu').hidden=!rampageAllowed;
@@ -658,7 +675,8 @@ async function enableSearch(open=false){
   document.querySelector('.admin-category-tabs').hidden=true;
   $('admin-category-members').hidden=true;
  }
- const checkDeveloper=()=>hubCall({action:'hub-content-list',kind:'development-desk',operation:'access'}).then(data=>{
+ const needsDeveloper=deskViews.has(location.hash.slice(1));
+ const checkDeveloper=()=>dashboardReads(()=>hubCall({action:'hub-content-list',kind:'development-desk',operation:'access'}),{secondary:!needsDeveloper}).then(data=>{
   if(data?.allowed===true||data?.manager===true){
    const link=document.querySelector('[data-hub-view="feedback"]');
    link.hidden=data.allowed!==true;
@@ -669,7 +687,7 @@ async function enableSearch(open=false){
   }
  }).catch(()=>{});
  // The ledger checks access again when opened.
- const checkAvr=()=>hubCall({action:'player-search',operation:'avr-history',leadership:true,accessOnly:true})
+ const checkAvr=()=>backgroundRead(()=>hubCall({action:'player-search',operation:'avr-history',leadership:true,accessOnly:true}))
   .then(data=>{
    for(const link of privateLinks)link.hidden=data?.allowed!==true;
    document.body.classList.toggle('can-reply',data?.allowed===true);
@@ -677,7 +695,6 @@ async function enableSearch(open=false){
   }).catch(()=>{});
  // show() selects the section and sets its own loading state synchronously.
  // Slow content must not block navigation or hide a later selection on error.
- const needsDeveloper=deskViews.has(location.hash.slice(1));
  if(needsDeveloper)await checkDeveloper();
  const opening=show(location.hash.slice(1)||'overview');
  const firstRequest=viewRequest;
@@ -691,12 +708,19 @@ async function enableSearch(open=false){
  void enableSearch();
  if(['master','alliance_admin','r4'].includes(access.role)){
   const contacts=raidTools()?openDiscordContacts:null;
-  import('./discord-review.mjs?v=join-1').then(m=>m.watchDiscord(hubCall,60000,contacts)).catch(()=>{});
+  const reviewCall=body=>body.command==='check'?backgroundRead(()=>hubCall(body)):hubCall(body);
+  import('./discord-review.mjs?v=join-1').then(m=>m.watchDiscord(reviewCall,60000,contacts)).catch(()=>{});
  }
  }catch(error){
   $('hub-access-status').textContent=error.message;
   sections.forEach(section=>section.hidden=true);
-  if(!user)showSignIn();
+  if(!user||!currentSession()||error.status===401)showSignIn();
+  else if(error.transient){
+   const retry=document.createElement('button');
+   retry.type='button';retry.textContent='Try Again';
+   retry.onclick=()=>location.reload();
+   $('hub-access-status').append(' ',retry);
+  }
  }finally{
   document.documentElement.removeAttribute('data-nova-pending');
  }

@@ -1,5 +1,5 @@
 import {watchShields} from './hub-shields.mjs?v=1';
-import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor} from './hub-overview-data.mjs?v=loading-1';
+import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor} from './hub-overview-data.mjs?v=recovery-1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {scoreWeekLabel} from './score-week-navigation.mjs?v=dashboard-1';
@@ -157,9 +157,25 @@ export function createOverview(root,context){
   paint();
  }
 
+ function authorized(){
+  if(context.currentSession?.()!==false)return true;
+  recent.clear();context.onExpired?.();
+  return false;
+ }
  function open(force=false){
+  if(!authorized())return;
+  // Only carry already-visible results across a refresh in the same session
+  // and server day. No stored copies, off-screen access or stale shield timers.
+  const previous=new Map();
+  if(force&&current?.today===serverDay(Date.now())){
+   for(const card of root.querySelectorAll('article[data-loaded]')){
+    if(Date.now()-Number(card.dataset.loaded)<600000)previous.set(card.dataset.widget,card);
+   }
+  }
+  const restoreFocus=root.querySelector('.ov-actions button')===document.activeElement;
   current?.close();current=overviewReader({...context,force,recent});
-  render();
+  render(previous);
+  if(restoreFocus)root.querySelector('.ov-actions button')?.focus({preventScroll:true});
   clearInterval(refreshTimer);
   refreshTimer=setInterval(checkClock,30000);
  }
@@ -167,7 +183,7 @@ export function createOverview(root,context){
   stopShields?.();dismiss();clearInterval(refreshTimer);current?.close();current=null;root.replaceChildren();
  }
  function checkClock(){
-  if(!current||dialog||document.hidden||root.hidden||root.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))return;
+  if(!current||!authorized()||dialog||document.hidden||root.hidden||root.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))return;
   const now=Date.now(),start=current.now;
   if(serverDay(now)!==current.today||new Date(start).getUTCHours()<8&&new Date(now).getUTCHours()>=8||now-start>=300000)open(true);
  }
@@ -175,7 +191,7 @@ export function createOverview(root,context){
  window.addEventListener('nova-language-change',()=>{if(current&&!dialog)render();});
  window.addEventListener('nova-discord-linked',()=>{if(current&&!dialog)open(true);});
 
- function render(){
+ function render(previous){
   const reader=current;
   const grid=box('ov-grid');
   const header=box('ov-top',
@@ -191,9 +207,9 @@ export function createOverview(root,context){
   root.replaceChildren(header,reports);
   if(warning)root.append(message('Changes only last until you reload.'));
   root.append(grid);
-  renderGrid();
+  renderGrid(previous);
  }
- function renderGrid(){
+ function renderGrid(previous){
   const reader=current,grid=root.querySelector('.ov-grid');
   stopShields?.();stopShields=null;
   grid.replaceChildren();
@@ -203,26 +219,59 @@ export function createOverview(root,context){
     watch.dataset.widget=id;watch.dataset.size=size;
     watch.setAttribute('aria-label',widgetNames[id]);
     grid.append(watch);
-    stopShields=watchShields(watch,context.call,{openRecord:context.openRecord,filters:shieldFilters});
+    const shieldRead=async body=>{
+     try{return await context.call(body);}
+     catch(error){
+      if(error.status===401&&reader===current&&watch.isConnected)context.onExpired?.();
+      throw error;
+     }
+    };
+    stopShields=watchShields(watch,shieldRead,{openRecord:context.openRecord,filters:shieldFilters});
     continue;
    }
-   const content=box('ov-body',message('Loading…')),foot=box('ov-links');
-   const title=el('h2','',widgetNames[id]);title.id='ov-'+id;
-   const caption=box('ov-caption');
-   const card=el('article','ov-card',box('ov-card-head',box('',title,caption),illustration(id)),content,foot);
+   const prior=previous?.get(id);
+   const content=prior?.querySelector('.ov-body')||box('ov-body');
+   const foot=box('ov-links');
+   const title=el('h2','',widgetNames[id]);title.id='ov-'+id;title.tabIndex=-1;
+   const caption=prior?.querySelector('.ov-caption')||box('ov-caption');
+   const status=box('ov-status');status.setAttribute('role','status');
+   const card=el('article','ov-card',box('ov-card-head',box('',title,caption),illustration(id)),status,content,foot);
    card.dataset.widget=id;card.dataset.size=size;card.setAttribute('aria-labelledby',title.id);
+   if(prior)card.dataset.loaded=prior.dataset.loaded;
    grid.append(card);
    async function fill(){
-    content.replaceChildren(message('Loading…'));card.setAttribute('aria-busy','true');
+    if(card.hasAttribute('aria-busy')||reader!==current||!authorized())return;
+    const focused=status.contains(document.activeElement);
+    if(focused)title.focus({preventScroll:true});
+    const last=card.dataset.loaded;
+    const stamp=()=>box('ov-inline',small('Last updated'),raw(clock(Number(last))+' UTC−2'));
+    status.replaceChildren(span('Loading…'));
+    if(last)status.append(stamp());
+    // Leave successful figures visible. Never invoke stale row callbacks.
+    content.inert=!!last;
+    card.setAttribute('aria-busy','true');
     try{
      const data=await reader.get(id);
-     if(reader!==current||!card.isConnected)return;
-     content.replaceChildren();
-     draw(id,data,caption,content,foot,size);
-    }catch{
-     if(reader===current&&card.isConnected){
-      caption.replaceChildren();foot.replaceChildren();
-      content.replaceChildren(message('Could not load the report.'),button('Try Again',fill));
+     if(reader!==current||!card.isConnected||!authorized())return;
+     const fresh=box('ov-body'),tags=box('ov-caption');
+     draw(id,data,tags,fresh,foot,size);
+     caption.replaceChildren(...tags.childNodes);
+     content.replaceWith(fresh);
+     card.dataset.loaded=String(Date.now());
+     status.replaceChildren();
+    }catch(error){
+     if(reader===current&&card.isConnected&&authorized()){
+      foot.replaceChildren();
+      status.replaceChildren(span('Could not load the report.'));
+      if(last&&error.transient&&Date.now()-Number(last)<600000&&reader.today===serverDay(Date.now())){
+       status.replaceChildren(span('Refresh failed.'),stamp());
+      }else{
+       delete card.dataset.loaded;
+       caption.replaceChildren();content.replaceChildren();delete content.dataset.requests;
+      }
+      const retry=button('Try Again',fill,'ov-link','refresh');
+      status.append(retry);
+      if(focused&&document.activeElement===title)retry.focus({preventScroll:true});
      }
     }finally{card.removeAttribute('aria-busy');}
    }

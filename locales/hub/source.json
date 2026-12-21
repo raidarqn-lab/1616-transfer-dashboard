@@ -23024,5 +23024,8 @@
   ],
   "Could not load the sleigh ranking.": [
     "seasonal-events.mjs"
+  ],
+  "Refresh failed.": [
+    "hub-overview.mjs"
   ]
 }
