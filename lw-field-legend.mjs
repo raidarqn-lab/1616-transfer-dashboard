@@ -158,7 +158,7 @@ details[open] summary{padding-left:11px}
 @media(max-width:700px){:host{--legend-offset:110px}}
 </style>
 <header><div class="wrap">
-<h2>LW Field Legend</h2><p class="intro" id="intro"></p>
+<h2>LW Fields Legend</h2><p class="intro" id="intro"></p>
 <nav class="tabs" aria-label="Sections"><button id="fields">Fields <span></span></button><button id="alpha">A–Z</button><button id="codes">Codes <span></span></button><button id="sources">Sources</button></nav>
 </div></header>
 <div class="content"><section id="browse"><div class="toolbar">
