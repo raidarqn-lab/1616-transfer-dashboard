@@ -13,7 +13,7 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
-  for(const width of [1440,390,320,920]){
+  for(const width of [1440,390,320,920,1024]){
    const page=await browser.newPage({viewport:{width,height:width>600?1000:868},reducedMotion:'reduce',serviceWorkers:'block'});
    const errors=[],requests=[];
    let fail=false,conflict=false,delegate=false;
@@ -189,7 +189,12 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
    await text.fill('Hi {player}!');
    await click('.reminder-recipients input');
    await at('.reminder-draft p').getByText('Hi Aurora Vale!').waitFor();
-   await at('#admin-category-game-reminders .reminder-heading .ad-caption').waitFor();
+   const caption=at('#admin-category-game-reminders .reminder-heading .ad-caption');
+   await caption.waitFor();
+   assert.ok(await caption.evaluate(node=>{
+    const header=node.closest('header').getBoundingClientRect();
+    return header.width<=735 || node.getBoundingClientRect().right<=header.x+header.width*.56;
+   }),'The reminder instructions stay clear of the bright part of the landscape');
    await page.evaluate(()=>scrollTo(0,0));
    await shot('game');
    await click('.reminder-selected');
