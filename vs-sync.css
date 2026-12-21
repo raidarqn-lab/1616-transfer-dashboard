@@ -13,7 +13,7 @@
 .directory-panel .vs-sync-warning [role=status]{font-weight:650}
 .directory-panel .vs-sync [role=alert]:not([hidden]){
  flex:1 1 100%;min-width:0;overflow-wrap:anywhere;padding:.6rem .8rem;
- border-inline-start:4px solid #d98b19;border-radius:6px;background:color-mix(in srgb,#e9a226 15%,transparent);
+ border-inline-start:4px solid var(--portal-warning);border-radius:6px;background:var(--portal-warning-surface);
 }
 .directory-panel .vs-sync [role=alert] bdi{font-weight:750}
 @media(max-width:620px){
