@@ -6921,5 +6921,7 @@
   "Fastest (ms)": "Más rápido (ms)",
   "Time source": "Origen del tiempo",
   "Delay from the first zero-claim announcement to receipt of a collection. Spread is the difference between Scouts. Late starts stay unknown.": "Tiempo desde el primer aviso sin reclamaciones hasta recibir una notificación de recogida. El rango indica la diferencia entre Scouts. Si se empezó tarde, se desconoce el tiempo.",
-  "≈ marks estimates. Game timers may start before a reward becomes visible. A dash means no usable time.": "≈ indica una estimación. El cronómetro del juego puede empezar antes de que se vea la recompensa. Un guion indica que no hay tiempo válido."
+  "≈ marks estimates. Game timers may start before a reward becomes visible. A dash means no usable time.": "≈ indica una estimación. El cronómetro del juego puede empezar antes de que se vea la recompensa. Un guion indica que no hay tiempo válido.",
+  "Time range (ms)": "Rango de tiempos (ms)",
+  "Time range is the slowest minus the fastest claim for this player. Sorting by range requires the minimum number of timed claims.": "El rango es la diferencia entre la reclamación más lenta y la más rápida del jugador. Para ordenar por rango se requiere el mínimo de reclamaciones con tiempo."
 }

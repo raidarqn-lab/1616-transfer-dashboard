@@ -366,3 +366,6 @@ html[dir=rtl] .rc-pager svg{transform:scaleX(-1)}
  .rp-tools select:first-of-type{flex-basis:11rem}
  .rp-tools .rc-search{flex-basis:10rem}
 }
+
+.rp-clocks{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rp-clocks .rp-pair:nth-child(3){border-inline-start:none;padding-inline-start:0}

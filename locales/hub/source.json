@@ -22611,5 +22611,13 @@
   ],
   "≈ marks estimates. Game timers may start before a reward becomes visible. A dash means no usable time.": [
     "reward-timing.mjs"
+  ],
+  "Time range (ms)": [
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Time range is the slowest minus the fastest claim for this player. Sorting by range requires the minimum number of timed claims.": [
+    "reward-review.mjs"
   ]
 }

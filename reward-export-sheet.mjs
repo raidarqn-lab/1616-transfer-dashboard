@@ -60,7 +60,7 @@ export async function rewardWorkbook(ExcelJS,spec){
  const clocks=[[L['Claim time (ms)'],19,'ms',true],[L['Time source'],24,'basis',true],
   [L.Scouts,12,'observers',true],[L['Spread (ms)'],16,'spread',true]];
  const timingSummary=[[L['Timed claims'],16,'samples'],[L['Median (ms)'],18,'medianMs'],
-  [L['Fastest (ms)'],18,'fastestMs'],['≈',8,'approx',true]];
+  [L['Fastest (ms)'],18,'fastestMs'],[L['Time range (ms)'],19,'rangeMs'],['≈',8,'approx',true]];
  if(spec.patterns){
   const c=spec.patterns;
   addSheet(book,spec,L['Claims by player'],c.criteria,[

@@ -1,7 +1,7 @@
 // Only the selected category, current result set and aggregate counts are
 // exported. References used for deduplication never leave this function.
 import {msText,isObservation} from './reward-timing.mjs?v=1';
-import {claimOrder} from './reward-claims.mjs?v=1';
+import {claimOrder} from './reward-claims.mjs?v=5';
 import {itemText,validRecord} from './reward-items.mjs?v=1';
 
 const categories={party:'Alliance Parties',gift:'Lucky Gifts',fireworks:'Fireworks',dig:'Dig Rewards'};
@@ -27,14 +27,14 @@ const labelKeys=['Claimed / recorded','Participation','Claims across loaded reco
  'Claim order','List position','Recipients','Claims by player','Claims','Timed lists','First without ties',
  'Equal times share a place.','Partial records combined. Order unknown.','List order only. Claim times are incomplete.',
  'Tied','Player','UID','UTC','Type','Game time','Diamonds','Bonus','Double','Unknown','Shared by','Hosted by','Claim time (ms)','Scouts','Spread (ms)',
- 'Median (ms)','Fastest (ms)','Timed claims','Time source','Receipt order','Observer delay'];
+ 'Median (ms)','Fastest (ms)','Time range (ms)','Timed claims','Time source','Receipt order','Observer delay'];
 
 function clockValues(row,t){
  return {ms:row.ms??null,display:row.ms==null?'':msText(row),basis:t(row.basis||'Unavailable'),
   observers:row.observers??null,spread:row.observers>1?row.spread:null};
 }
 function summaryTimes(p){
- return {medianMs:p.timing?.median??null,fastestMs:p.timing?.fastest??null,samples:p.timing?.samples??0,
+ return {rangeMs:p.timing?.range??null,medianMs:p.timing?.median??null,fastestMs:p.timing?.fastest??null,samples:p.timing?.samples??0,
   approx:p.timing?.estimated?'≈':''};
 }
 const categoryName=k=>k==='observer'?'Fireworks observations':categories[k];

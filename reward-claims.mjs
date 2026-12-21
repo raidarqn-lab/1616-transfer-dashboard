@@ -3,7 +3,7 @@ import {node as el,literal,action,icon} from './hub-reports.mjs?v=1';
 import {timeOrder,msText,timingNote,isObservation} from './reward-timing.mjs?v=1';
 import {insignia} from './reward-art.mjs?v=1';
 
-import {periodData} from './reward-frequency.mjs?v=1';
+import {periodData} from './reward-frequency.mjs?v=3';
 import {itemName,itemText} from './reward-items.mjs?v=1';
 import {rewardTile} from './train-platform.mjs?v=options-1';
 
@@ -229,7 +229,7 @@ function reportMenu(selection){
    if(!data)return;
    formats.inert=true;note.textContent='Preparing…';
    try{
-    const {downloadRewards}=await import('./reward-export.mjs?v=1');
+    const {downloadRewards}=await import('./reward-export.mjs?v=4');
     await downloadRewards(format,data);note.textContent='';menu.open=false;toggle.focus();
    }catch{note.textContent='Export failed.';}
    finally{formats.inert=false;}

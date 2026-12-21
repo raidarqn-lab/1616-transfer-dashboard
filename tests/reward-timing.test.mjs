@@ -39,5 +39,13 @@ test('observer series uses one row per UID and never changes the game denominato
  assert.deepEqual(result.active.rows.map(r=>[r.ms,r.observers,r.spread]),[[100,1,null],[152.5,2,55]]);
  const late={...watch,claims:[watch.claims[0],{uid:'3',name:'Late'}]};
  assert.ok(claimOrder(late).every(r=>!r.rank));
- assert.deepEqual(timingStats(claimOrder(late)),{samples:1,median:152.5,fastest:152.5,estimated:false});
+ assert.deepEqual(timingStats(claimOrder(late)),{samples:1,range:null,median:152.5,fastest:152.5,estimated:false});
+});
+
+test('range compares one player across events and excludes insufficient samples when sorting',()=>{
+ const lists=Array.from({length:10},(_,i)=>({category:'fireworks',ref:String(i),observed:200-i,
+  claims:[{uid:'1',name:'Example',time:1000+i*3},{uid:'2',name:'Second',time:2000+i},...(i<2?[{uid:'3',time:10}]:[])]}));
+ const model=indexPatterns(new Map([['fireworks',{lists,roster:[]}]]),claimOrder);
+ const ordered=filterPatterns(assessPatterns(model),{sort:'range'});
+ assert.deepEqual(ordered.map(r=>[r.uid,r.player.timing.range]),[['2',9],['1',27]]);
 });

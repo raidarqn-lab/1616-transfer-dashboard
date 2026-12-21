@@ -79,7 +79,7 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
   const snapshot={types,days,rows:shown,selected,opts:{...opts},benchmarks:shown.map(r=>peers(rows,r,opts.minimum))};
   download.disabled=true;status.textContent='Preparing…';
   try{
-   const {downloadPatterns}=await import('./reward-export.mjs?v=1');
+   const {downloadPatterns}=await import('./reward-export.mjs?v=4');
    if(current())await downloadPatterns(snapshot);
    status.textContent='';
   }catch{status.textContent='Export failed.';}
@@ -92,8 +92,10 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
  heading.append(el('h3','Claim patterns'),actions);
  const settingsBar=box('rp-rulebar');
  settingsBar.append(summary,rules);
+ const rangeHelp=el('p','Time range is the slowest minus the fastest claim for this player. Sorting by range requires the minimum number of timed claims.','rc-note');
+ rangeHelp.hidden=settings.sort!=='range';
  const hint=el('p','Activity and eligibility are unknown. Repeated positions alone do not prove automation.','rc-note');
- panel.append(heading,settingsBar,hint,tools,grid);
+ panel.append(heading,settingsBar,hint,tools,rangeHelp,grid);
  if(!index.records&&!index.groups.has('observer')){
   tools.hidden=true;settingsBar.hidden=true;download.disabled=true;
   grid.append(el('p','No rewards received from Scout yet.','rc-empty'));
@@ -107,7 +109,7 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
   ...['High participation','Repeated position','Position streak'].map(s=>[s,s]),['member','NvSP Roster'],['other','Other recipients']],
   settings.scope||'',v=>{settings.scope=v;render();});
  const sort=picker('Sort by',[['review','Review first'],['total','Claims'],['rate','Participation'],['frequency','Position frequency'],
-  ['streak','Longest streak'],['median','Median (ms)'],['fastest','Fastest (ms)'],['name','Name']],settings.sort||'review',v=>{settings.sort=v;render();});
+  ['streak','Longest streak'],['median','Median (ms)'],['fastest','Fastest (ms)'],['range','Time range (ms)'],['name','Name']],settings.sort||'review',v=>{settings.sort=v;render();});
  const source=picker('View',[['auto','Automatic'],['rank','Claim order'],['position','List position']],opts.source,v=>{opts.source=v;recompute();});
  const limit=Math.max(index.maxPlace,opts.place);
  const target=picker('Position',[[0,'Most frequent'],...Array.from({length:limit},(_,i)=>[i+1,marker(i+1)])],opts.place,v=>{opts.place=Number(v);recompute();});
@@ -116,7 +118,7 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
   rows=assessPatterns(index,opts);render();
  }
  function reset(){
-  settings.term='';settings.scope='';settings.category='';settings.focus='';
+  settings.sort=sort.value='review';settings.term='';settings.scope='';settings.category='';settings.focus='';
   search.value='';category.value='';scope.value='';render();
  }
  function choose(row,scroll=false){
@@ -126,6 +128,9 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
   if(scroll&&window.innerWidth<1200)detail.scrollIntoView({block:'start'});
  }
  function render(){
+  rangeHelp.hidden=settings.sort!=='range';
+  const clockKey=['fastest','range'].includes(settings.sort)?settings.sort:'median';
+  const clockLabel={fastest:'Fastest (ms)',range:'Time range (ms)',median:'Median (ms)'}[clockKey];
   const subset=index.groups.get(settings.category);
   metricsFor(subset?{records:subset.records,claims:subset.claims,players:subset.players.size}:
    {records:index.records,claims:index.claims,players:distinct(rows.filter(r=>r.group.category!=='observer'))});
@@ -139,7 +144,7 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
    empty.append(el('p','No matching players'),action('Reset',reset));grid.replaceChildren(empty);return;
   }
   const table=el('table'),head=table.createTHead().insertRow(),body=table.createTBody();
-  for(const text of ['Player','Claimed / recorded','Position frequency','Longest streak','Median (ms)']){
+  for(const text of ['Player','Claimed / recorded','Position frequency','Longest streak',clockLabel]){
    const th=el('th',text);th.scope='col';head.append(th);
   }
   for(const row of shown){
@@ -152,7 +157,7 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
    p.append(literal('b',marker(row.place)+'  '+rate(row.frequency)),literal('small',ratio(row.hits,row.known)),el('small',row.group.category==='observer'?'Receipt order':basis(row.source)));
    streak.append(literal('b',row.known?row.longest:'—'),literal('small',marker(row.streakPlace)));
    const time=tr.insertCell(),stats=row.player.timing;
-   time.append(literal('bdi',averageLabel(stats,'median'),'rc-clock'),literal('small',ratio(stats.samples,row.total)));
+   time.append(literal('bdi',averageLabel(stats,clockKey),'rc-clock'),literal('small',ratio(stats.samples,row.total)));
    for(const [i,reason] of ['High participation','Repeated position','Position streak'].entries())if(row.reasons.includes(reason)){
     const cell=[n,p,streak][i];cell.classList.add('rp-hit');cell.title=reason;
     cell.append(el('span',reason,'rp-reader'));
@@ -174,7 +179,10 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
    const jump=action(null,()=>{
     if(!match)return;
     settings.focus=match.uid+'-'+id;
-    if(!shown.includes(match)){settings.scope='';scope.value='';category.value=settings.category=id;render();}
+    if(!shown.includes(match)){
+     if(settings.sort==='range'&&match.player.timing.samples<opts.minimum)settings.sort=sort.value='review';
+     settings.scope=scope.value='';category.value=settings.category=id;render();
+    }
     else choose(match);
     ledger.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
    });
@@ -196,7 +204,7 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
   }
   const clocks=box('rp-context rp-clocks');
   clocks.append(numberLabel('Median (ms)',averageLabel(player.timing,'median')),numberLabel('Fastest (ms)',averageLabel(player.timing,'fastest')),
-   numberLabel('Timed claims',ratio(player.timing.samples,row.total)));
+   numberLabel('Time range (ms)',averageLabel(player.timing,'range')),numberLabel('Timed claims',ratio(player.timing.samples,row.total)));
   detail.append(clocks,el('p',timingNote(group.category==='observer'),'rc-note'));
   const peer=peers(rows,row,opts.minimum);
   const meta=box('rp-context');

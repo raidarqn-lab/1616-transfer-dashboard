@@ -1,6 +1,6 @@
 import {node as el,literal,action,icon} from './hub-reports.mjs?v=1';
 import {averageLabel,msText,timingNote} from './reward-timing.mjs?v=1';
-import {participation} from './reward-frequency.mjs?v=1';
+import {participation} from './reward-frequency.mjs?v=3';
 
 const box=cls=>el('div',null,cls);
 const percent=value=>value==null?'—':value.toLocaleString(document.documentElement.lang||'en',{style:'percent',maximumFractionDigits:1});
@@ -24,7 +24,7 @@ export function compareRewards({category,label,records,roster,profiles,order,day
   download.disabled=true;note.textContent='Preparing…';
   try{
    const model={category,label,days,players:shown,selected,source:basis.value,place:Number(target.value),data};
-   const {downloadComparison}=await import('./reward-export.mjs?v=1');
+   const {downloadComparison}=await import('./reward-export.mjs?v=4');
    await downloadComparison(model);
    note.textContent='';
   }catch{note.textContent='Export failed.';}

@@ -21,7 +21,7 @@ export function claimTiming(category,row){
 export function timingStats(records){
  const times=records.map(r=>r.ms).filter(t=>Number.isFinite(t)&&t>=0).sort((a,b)=>a-b);
  const n=times.length,i=Math.floor(n/2);
- return {samples:n,fastest:times[0]??null,median:n?(times[i]+times[(n-1)>>1])/2:null,
+ return {samples:n,fastest:times[0]??null,range:n>=2?times[n-1]-times[0]:null,median:n?(times[i]+times[(n-1)>>1])/2:null,
   estimated:records.some(r=>r.basis==='Estimated duration')};
 }
 export function msText({ms,basis}){
