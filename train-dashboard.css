@@ -88,6 +88,18 @@ body.hub-page [data-section=trains] .train-workspace-heading h1{font:700 23px/1.
 .train-workspace-heading select.train-section-picker{display:none!important}
 .train-hero-art{width:80px;height:40px;object-fit:contain}
 .train-hero-actions{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;max-width:100%}
+/* Reserve the action's space during the permission check without exposing it. */
+@media(max-width:360px){
+ body.hub-page [data-section=trains] .train-hero-actions button[data-reply-practice]{min-block-size:calc(2lh + 14px)}
+}
+body.hub-page.reply-pending:not(.can-reply) [data-section=trains] .train-hero-actions .member-reply-open{
+ display:block!important;visibility:hidden!important;pointer-events:none
+}
+@media(max-width:700px){
+ body.hub-page:not(.reply-pending,.can-reply) [data-section=trains] .train-hero-actions button[data-reply-practice]{
+  flex-basis:100%
+ }
+}
 body.hub-page [data-section=trains] .train-hero-actions button{font:600 13px/1.4 'Source Sans 3',system-ui,sans-serif;padding:6px 10px;min-height:36px;height:auto;white-space:normal;overflow-wrap:anywhere;border-radius:6px;cursor:pointer;background:var(--portal-surface,#07565b);color:var(--portal-warning,#fffaf0);border:1px solid var(--portal-border,#07565b)}
 body.hub-page [data-section=trains] .train-hero-actions .train-today-link{background:transparent;color:var(--portal-text,#315d59);border-color:var(--portal-border,#bcc8b7)}
 body.hub-page [data-section=trains] .train-hero-actions button:hover{background:var(--portal-raised,#e5eee6);color:var(--portal-accent,#07565b)}
@@ -251,6 +263,14 @@ body.hub-page [data-section=trains].tl-schedule .train-today-spotlight:not([hidd
 .tl-schedule .train-today-heading{margin:0;gap:2px;display:grid;justify-items:start}
 .tl-schedule .train-today-date{padding:0;border:none;background:none}
 .tl-schedule .train-today-seats{gap:8px}
+.tl-schedule .train-today-spotlight{
+ min-block-size:67px;box-sizing:border-box
+}
+.tl-schedule .train-today-spotlight[aria-busy] .train-today-seats::before,
+.tl-schedule .train-today-spotlight[aria-busy] .train-today-seats::after{
+ content:'';height:40px;border-radius:8px;background:var(--portal-raised)
+}
+.tl-schedule .train-save-state:empty{width:min(246px,100%);min-height:29px;box-sizing:border-box}
 body.hub-page [data-section=trains].tl-schedule .train-today-seat{display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;padding:7px 10px}
 body.hub-page [data-section=trains].tl-schedule .train-today-name{font-size:19px!important;overflow-wrap:anywhere}
 body.hub-page [data-section=trains].tl-schedule .train-today-heading h2{font-size:19px!important}
@@ -311,6 +331,7 @@ body.hub-page [data-section=trains] .tl-vip-field select,.tl-preview .train-pers
 .tl-review td>strong{display:block;margin-bottom:3px}
 .tl-review .tl-vip-field{grid-template-columns:auto minmax(0,1fr);align-items:center}
 @container train-space (max-width:840px){
+ .tl-schedule .train-today-spotlight{min-block-size:116px}
  .tl-ledger{grid-template-columns:minmax(0,1fr)}
  .tl-week{display:contents}
  .tl-preview{grid-row:var(--tl-row);border-inline-start:0;border-block:1px solid var(--portal-border)}
@@ -319,6 +340,10 @@ body.hub-page [data-section=trains] .tl-vip-field select,.tl-preview .train-pers
  body.hub-page [data-section=trains].tl-schedule .train-today-spotlight:not([hidden]){grid-template-columns:1fr;gap:5px}
 }
 @container train-space (max-width:535px){
+ /* Leave room for a two-line award label and an unassigned conductor. */
+ .tl-schedule .train-today-spotlight{min-block-size:188px}
+ .tl-schedule .train-today-spotlight[aria-busy] .train-today-seats::before,
+ .tl-schedule .train-today-spotlight[aria-busy] .train-today-seats::after{height:112px}
  .tl-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding-inline:5px}
  .tl-day{display:flex;align-items:center;gap:7px;flex-wrap:wrap;grid-column:1/-1}
  .tl-head>span{display:none}

@@ -12,7 +12,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    const scripts=Promise.withResolvers(),access=Promise.withResolvers(),content=Promise.withResolvers();
    const requested=Promise.withResolvers(),loading=Promise.withResolvers();
    const profileBundle=Promise.withResolvers(),profileRead=Promise.withResolvers();
-   let fullReads=0;
+   let fullReads=0,trainFailure=0;
+   if(scenario==='deep')await page.clock.setFixedTime(new Date('2026-12-17T12:00:00Z'));
    await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1', JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
    const root=path.resolve('.');
    await page.route('**/*',async route=>{
@@ -48,6 +49,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     if(action==='train-load'||kind==='r4-announcements'){
      loading.resolve();
      await content.promise;
+     if(action==='train-load'&&trainFailure)return route.fulfill({status:trainFailure,json:{error:'Unavailable'}});
     }
     return route.fulfill({json:action==='train-load'?{revision:1,trainToday:'2026-12-14',vipSupported:true,players:[],history:[],published:{mode:'win',rows:[]}}:{posts:[],records:[],players:[]}});
    });
@@ -89,7 +91,35 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert(!files.includes('/manual-accounts-ui.js'));
    assert(!files.includes('/passport-editor.css'));
    if(scenario==='error')assert.deepEqual(calls,['hub-access']);
-   if(scenario==='deep')content.resolve();
+   if(scenario==='deep'){
+    const picker=page.locator('.train-week-controls input[type=date]');
+    await picker.waitFor();
+    assert(await picker.isDisabled(),'cannot select a second week during a pending read');
+    const week=await picker.inputValue(),top=await picker.evaluate(n=>n.offsetTop);
+    content.resolve();
+    await page.locator('.tl-ledger').waitFor();
+    assert(await picker.isEnabled());
+    assert.equal(await picker.inputValue(),week);
+    assert.ok(Math.abs(top-await picker.evaluate(n=>n.offsetTop))<4,'week picker moved during loading');
+    const tab=page.locator('.train-section-picker');
+    for(const status of [403,503]){
+     trainFailure=status;
+     await picker.fill('2026-12-07');
+     await page.locator('.train-workspace-status.is-error').waitFor();
+     const reads=calls.filter(action=>action==='train-load').length;
+     await tab.selectOption('Rules');await tab.selectOption('Schedule');
+     assert.equal(await picker.inputValue(),'2026-12-07');
+     assert.equal(await page.locator('.tl-ledger,.train-schedule-actions').count(),0);
+     assert.equal(await page.locator('.train-save-state').innerText(),'');
+     assert.equal(calls.filter(action=>action==='train-load').length,reads);
+     assert.ok(Math.abs(top-await picker.evaluate(n=>n.offsetTop))<4);
+     trainFailure=0;
+     if(status===403)await picker.fill(week);
+     else await page.getByRole('button',{name:'Retry loading',exact:true}).click();
+     await page.locator('.tl-ledger').waitFor();
+     assert.equal(await picker.inputValue(),status===403?week:'2026-12-07');
+    }
+   }
    assert.equal(await orbit.evaluate(el=>el.getAnimations({subtree:true}).length),0);
    if(scenario==='slow'){
     assert(!kinds.includes('member-absences'));
@@ -149,8 +179,18 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await page.locator('#hub-search-close').click();
     await page.locator('[data-hub-group="players"]').click();
     const readsBefore=calls.filter(c=>c==='player-search').length;
+    await page.evaluate(()=>{
+     window.tableEntrances=window.scheduleEntrances=0;
+     const animate=Element.prototype.animate;
+     Element.prototype.animate=function(frames,options){
+      if(this.matches('.records-table-wrap')&&options?.id==='hub-enter-result')tableEntrances++;
+      if(this.matches('.train-workspace-body')&&this.querySelector('.tl-ledger')&&options?.id==='hub-enter-result')scheduleEntrances++;
+      return animate.call(this,frames,options);
+     };
+    });
     await select('records');
     await page.locator('.all-players-grid tbody tr').waitFor();
+    await page.waitForFunction(()=>window.tableEntrances===1);
     assert.equal(calls.filter(c=>c==='player-search').length,readsBefore+1);
     assert(!files.includes('/nova-bounty-review.js'));
     assert(!files.includes('/score-workspace.css'));
@@ -158,6 +198,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await page.locator('#directory-query').fill('Test');
     await page.locator('#directory-search button.primary').click();
     await page.locator('#directory-results:not([aria-busy]) .all-players-grid').waitFor();
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    assert.equal(await page.evaluate(()=>tableEntrances),1,'search must not replay the entrance');
     await page.locator('.all-players-grid .roster-identity').click();
     await Promise.race([profileRead.promise,page.waitForTimeout(3000).then(()=>{throw Error('Player read waited for the records module');})]);
     assert.equal(await page.locator('#directory-profile[open]').count(),0);
@@ -180,6 +222,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await select('admin');
     assert.equal(files.filter(file=>file==='/manual-accounts-ui.js').length,1);
     assert.equal(await page.locator('.manual-account-dialog').count(),1);
+    await select('trains');
+    await page.waitForFunction(()=>window.scheduleEntrances===1);
+    const trainTab=name=>page.locator('#hub-sub-trains [data-hub-tab="'+name+'"]').first().click();
+    await trainTab('Rules');
+    await page.locator('.tl-ledger').waitFor({state:'hidden'});
+    await trainTab('Schedule');
+    await page.locator('.tl-ledger').waitFor();
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    assert.equal(await page.evaluate(()=>scheduleEntrances),1,'returning to the first tab must not replay it');
    }
    if(scenario==='normal'){
     await page.evaluate(()=>document.querySelector('[data-hub-view="events"]').click());

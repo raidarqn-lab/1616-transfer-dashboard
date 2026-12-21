@@ -12,6 +12,10 @@ Fast loading is a top priority for every Alliance Hub change, alongside correctn
 
 ## Opening the Hub
 
+Headings and controls appear first. Each section reveals its first useful results together. The overview reserves space for the shield watch and individual reports so a slow response can fill its own space without moving the controls above another report. Motion settles immediately on interaction or when reduced motion is enabled. Refreshing, filtering and returning to a section keep the results still.
+
+In Trains, the week picker stays in place during a read. If a different week cannot open, its schedule remains unavailable across tab changes. Select another week or use Reload to read it again. The entry and recovery browser tests cover the picker, access denials, independent retries and reduced motion.
+
 The async entry module starts a fresh access check while the interface downloads. Both entry points use the same module URL so there is one check per page load. A direct link can prepare public assets in parallel. Private section reads start after authorization. Navigation becomes available while the first section finishes loading.
 
 Account editors load with Admin. Player styles load with Records. Away data loads when the first player control or dated flag needs it. Records, Coupons and Trains hint nested module dependencies only when selected. Keep their URLs aligned with the import map.

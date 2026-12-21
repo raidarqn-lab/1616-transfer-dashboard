@@ -177,6 +177,13 @@ export function watchShields(panel,call,{profile,openRecord,filters={search:''}}
  }
  async function refresh(){
   if(loading||stopped)return;
+  // Reserve the overview row until permissions and live observations arrive.
+  // Profile warnings remain hidden unless a matching expiry is confirmed.
+  if(!profile&&!snapshot){
+   panel.hidden=false;
+   panel.replaceChildren(element('div','sh-header'));
+   panel.firstChild.append(element('h2','',tr(title)),element('small','',tr('Loading…')));
+  }
   loading=true;
   const seq=++version,start=performance.now();
   try{

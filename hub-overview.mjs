@@ -1,4 +1,5 @@
 import {watchShields} from './hub-shields.mjs?v=1';
+import {enterResult,enterBars} from './hub-content-flow.mjs?v=1';
 import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor} from './hub-overview-data.mjs?v=recovery-1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
@@ -74,6 +75,7 @@ export function createOverview(root,context){
  for(const name of ['nova-scores-changed','nova-roster-imported','nova-passport-saved','nova-vs-protection','nova-penalty-updated','pagehide'])
   window.addEventListener(name,recent.clear);
  const shieldFilters={search:''};
+ const presented=new Set();
  const key='nova-hub-overview-v1:'+uid;
  let current,layout,dialog,refreshTimer,warning,updateChoices,stopShields;
  window.addEventListener('nova-navigation-updated',()=>{
@@ -259,6 +261,11 @@ export function createOverview(root,context){
      content.replaceWith(fresh);
      card.dataset.loaded=String(Date.now());
      status.replaceChildren();
+     if(!presented.has(id)){
+      presented.add(id);
+      enterResult(fresh);
+      if(id==='vs')enterBars(fresh.querySelector('.ov-bars'));
+     }
     }catch(error){
      if(reader===current&&card.isConnected&&authorized()){
       foot.replaceChildren();
@@ -494,6 +501,7 @@ export function createOverview(root,context){
      foot.append(button('Draft Board',()=>board(storm),'primary'));
      if(canPost())foot.append(button('Post with image',()=>compose(storm),'','image'));
     }
+    if(request===1)enterResult(body);
    }catch{
     if(d.open&&request===version)body.replaceChildren(message('Could not load the report.'),button('Try Again',retry));
    }
