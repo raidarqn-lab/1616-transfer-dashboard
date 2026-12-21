@@ -7048,5 +7048,6 @@
   "Loading rankings…": "Cargando la clasificación…",
   "You do not have access to these rankings.": "No tienes acceso a esta clasificación.",
   "Waiting for the first Server 1616 ranking from Nova Scout.": "Esperando la primera clasificación del servidor 1616 de Nova Scout.",
-  "Could not load the sleigh ranking.": "No se pudo cargar la clasificación de trineos."
+  "Could not load the sleigh ranking.": "No se pudo cargar la clasificación de trineos.",
+  "Refresh failed.": "No se pudo actualizar."
 }

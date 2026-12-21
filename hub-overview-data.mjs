@@ -1,3 +1,4 @@
+import {createReadQueue,recoverRead} from './hub-read-queue.mjs?v=1';
 import {serverDay,validDate} from './member-absences-core.mjs?v=server-utc2-1';
 import {day,teams,conflictIds} from './battle-core.mjs';
 import {scoreWeekStart} from './score-week-navigation.mjs?v=dashboard-1';
@@ -150,29 +151,36 @@ export function recentScores(clock=Date.now){
  };
 }
 
-// One bounded queue per open dashboard. A report and all pinned cards
-// share their reads. Closing the view drops the queue and private results.
-export function overviewReader({call,access,events,canReview,now=Date.now(),force=false,recent=recentScores()}){
+// Share the document budget with secondary reads. Closing a view cancels
+// its queued reads without freeing slots still occupied by old requests.
+export function overviewReader({call,access,events,canReview,now=Date.now(),force=false,recent=recentScores(),
+ schedule=createReadQueue(),currentSession=()=>true,onExpired}){
  if(force)recent.clear();
  const today=serverDay(now),week=scoreWeekStart(today);
- const tasks=[],reads=new Map();
- let active=0,closed=false;
- function run(){
-  while(!closed&&active<4&&tasks.length){
-   const {body,resolve,reject}=tasks.shift();
-   active++;
-   Promise.resolve().then(()=>call(body)).then(data=>{
-    if(!data||data.error||data.allowed===false)throw Error('Unavailable');
-    resolve(data);
-   }).catch(reject).finally(()=>{active--;run();});
+ const reads=new Map(),controller=new AbortController(),{signal}=controller;
+ function check(){
+  signal.throwIfAborted();
+  if(!currentSession())throw Object.assign(Error('Access denied'),{status:401});
+ }
+ async function run(read,firstPage=false){
+  try{
+   const data=await recoverRead(()=>schedule(()=>{
+    check();
+    return read();
+   },{signal,firstPage}),{signal});
+   check();
+   if(data?.allowed===false)throw Object.assign(Error('Unavailable'),{status:403});
+   if(!data||data.error)throw Error('Unavailable');
+   return data;
+  }catch(error){
+   if(!signal.aborted&&(error.status===401||!currentSession())){
+    recent.clear();
+    onExpired?.();
+   }
+   throw error;
   }
  }
- function request(body){
-  return new Promise((resolve,reject)=>{
-   if(closed)return reject(Error('Closed'));
-   tasks.push({body,resolve,reject});run();
-  });
- }
+ const request=body=>run(()=>call(body),body.browse&&body.page===0);
  function once(key,load){
   if(!reads.has(key))reads.set(key,Promise.resolve().then(load).catch(error=>{reads.delete(key);throw error;}));
   return reads.get(key);
@@ -205,7 +213,7 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
    const data=await request({action:'hub-content-list',kind:'r4-announcements',alliance:'NvSP'});
    return selectAnnouncements(data.posts);
   }
-  if(id==='events')return (await events(force)).filter(e=>e.status==='published'&&Date.parse(e.endsAt||e.startsAt)>=now)
+  if(id==='events')return (await run(()=>events(force))).filter(e=>e.status==='published'&&Date.parse(e.endsAt||e.startsAt)>=now)
    .sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
   if(id==='meteorite'){
    const data=await request({action:'player-search',operation:'meteorite'});
@@ -236,13 +244,13 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
  }
  return {today,week,now,
   get(id,start=week){
-   if(closed||id==='shields'||!catalogue(access,canReview?.()).available.includes(id))return Promise.reject(Error('Unavailable'));
+   if(signal.aborted||!currentSession()||id==='shields'||!catalogue(access,canReview?.()).available.includes(id))return Promise.reject(Error('Unavailable'));
    return once(id+':'+start,()=>recent.read(id,start,today,async()=>{
     const value=await load(id,start);
-    if(closed)throw Error('Closed');
+    check();
     return value;
    }));
   },
-  close(){closed=true;reads.clear();for(const task of tasks.splice(0))task.reject(Error('Closed'));}
+  close(){controller.abort();reads.clear();}
  };
 }

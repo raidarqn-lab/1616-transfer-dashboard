@@ -18,6 +18,18 @@ Account editors load with Admin. Player styles load with Records. Away data load
 
 Run `node tests/portal-entry-browser.cjs` with Playwright and Chrome to exercise a delayed main script, denied access, slow announcements, direct train links and returning to Admin after Records. The browser fixtures use simulated responses.
 
+## Alliance overview
+
+The overview, avatar read, menu permissions and Discord check share three request slots per document. At most one optional background request can run at a time. Opening a developer tool directly gives its permission check priority. A roster's first page also takes priority because its count determines the remaining pages. Leaving the overview discards queued reports and ignores late results. Occupied slots stay in use until their requests finish. User saves and the live shield watch run independently.
+
+An interrupted access or overview read can retry once while the page is visible, with a randomized 450–900 ms delay outside the queue. Authentication errors, denials, invalid results and writes never get this retry. A card can retain its visible result on a transient failure if the same session and server day are active and the last update was less than ten minutes ago. Retained rows show their timestamp and stay inactive until a successful refresh. No private data goes into persistent storage.
+
+Weekly VS checks the opponent, finals, plan and roster separately. A retry of the finals keeps the other successful results for that week in the open view. Before caching a roster, the reader checks the total, player keys and reported duel week. A denied roster read clears the directory cache.
+
+Run `node --test tests/hub-loading.test.mjs tests/hub-overview.test.mjs` and `node tests/hub-recovery-browser.cjs` with the same Playwright and Chrome settings as the entry checks. On the offline 46-member owner fixture with 85 ms simulated latency, a fresh desktop entry went from eight simultaneous requests to four including shields. Desktop and phone each used 17 requests on a successful load. This measures peak demand per tab. Production response time depends on actual latency, other users and database load.
+
+To roll back, restore the previous static Hub release together with its HTML, import map, styles, modules and dictionaries. These loading changes require no schema or stored layout changes.
+
 ## Player Record
 
 Opening Overview or Canyon/Desert Storm starts the full record, the Storm renderer and one player's history in parallel. From other tabs, the renderer and history wait for focus, pointer entry or selection of Canyon/Desert Storm. History is held only for the open record. Overview and the full tab share in-flight reads and reuse successful results for 20 seconds. Refresh discards the prior result. Opening a member from the planner starts the records module and styles during the member lookup. No player histories are requested at hub startup or for roster rows.
