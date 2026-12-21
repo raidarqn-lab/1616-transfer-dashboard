@@ -6822,5 +6822,17 @@
   "Delete leadership access?": "Xóa quyền truy cập của lãnh đạo?",
   "This permanently removes Alliance Hub and Transfer Portal access for all listed logins and cancels pending leadership invitations. Member accounts, passwords and history are kept.": "Mọi tài khoản đăng nhập trong danh sách sẽ mất vĩnh viễn quyền truy cập vào Trung tâm Liên minh và Cổng chuyển máy chủ. Các lời mời lãnh đạo đang chờ sẽ bị hủy. Tài khoản thành viên, mật khẩu và lịch sử vẫn được giữ lại.",
   "Delete permanently": "Xóa vĩnh viễn",
-  "Leadership access deleted.": "Đã xóa quyền truy cập của lãnh đạo."
+  "Leadership access deleted.": "Đã xóa quyền truy cập của lãnh đạo.",
+  "Dig Rewards": "Phần thưởng khai thác",
+  "Dig owner": "Chủ điểm khai thác",
+  "Regular dig": "Khai thác thường",
+  "Drone dig": "Khai thác drone",
+  "Offered rewards": "Phần thưởng được cung cấp",
+  "Claimed rewards": "Phần thưởng đã nhận",
+  "Remaining (estimate)": "Còn lại (ước tính)",
+  "Name, UID or item": "Tên, UID hoặc vật phẩm",
+  "No claims observed yet. This record is excluded from Fair share.": "Chưa ghi nhận lượt nhận nào. Bản ghi này không được tính vào phân tích phân phối.",
+  "Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.": "Người chia sẻ là người đăng lượt chia sẻ khớp đầu tiên mà Scout ghi nhận. Số còn lại là mức thấp nhất đã ghi nhận. Phần thưởng được cung cấp không xác nhận số từng người nhận.",
+  "Claimed / recorded": "Đã nhận / Đã ghi nhận",
+  "Participation counts lists with recipients. Search keeps the denominator unchanged.": "Tỷ lệ tham gia tính trên các danh sách có người nhận. Tìm kiếm không làm thay đổi tổng số."
 }

@@ -59,3 +59,36 @@ test('date windows include older pages, stop at cutoff and reject stale results'
  assert.equal(await periodData({...request,current:()=>false}),undefined);
  assert.deepEqual(await periodData({...request,call:async()=>({allowed:false})}),{denied:true});
 });
+
+import {itemText,validRecord} from '../reward-items.mjs';
+test('pending digs have no participation denominator and no invented payout',async()=>{
+ const pending={category:'dig',ref:'one',sharedByUid:'12',sender:'',observed:1800000000,claims:[]};
+ assert.equal(validRecord(pending,'dig'),true);
+ assert.equal(validRecord({...pending,sharedByUid:undefined},'dig'),false);
+ const observed={...pending,observed:1799999999,ref:'two',claims:[row('12',10),row('13',4)]};
+ const scope=await periodData({category:'dig',days:0,current:()=>true,call:async()=>({
+  category:'dig',allowed:true,lists:[pending,observed],roster:[],more:false})});
+ assert.equal(scope.lists.length,2);
+ const model=participation(scope.lists,[],claimOrder);
+ assert.equal(model.records,1);
+ assert.equal(model.players[0].rate,1);
+ assert.equal(model.players[0].uid,'13');
+ assert.equal(itemText({type:7,id:510035,quantity:8}),'Drone Parts × 8');
+ assert.equal(itemText({type:1,id:510035,quantity:8}),'#1/510035 × 8');
+});
+
+test('history loads both 25-list pages and resolves only missing display names',async()=>{
+ const call=async ({before,analysis})=>{
+  assert.equal(analysis,undefined);
+  if(before)assert.equal(before,'r24');
+  const lists=Array.from({length:25},(_,i)=>({...untimed,observed:1800000000-i,ref:'r'+(i+(before?25:0)),
+    senderUid:'9',sender:i?'Existing':''}));
+  return {allowed:true,category:'gift',lists,more:!before,names:{'9':'Matched'}};
+ };
+ const result=await periodData({category:'gift',days:0,call,current:()=>true,analysis:false});
+ assert.equal(result.lists.length,50);
+ assert.equal(result.lists[0].sender,'Matched');
+ assert.equal(result.lists[1].sender,'Existing');
+ assert.equal(counts(result.lists).get('2').total,50);
+ assert.equal(participation(result.lists,[],claimOrder).records,50);
+});

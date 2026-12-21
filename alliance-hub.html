@@ -106,7 +106,10 @@
     "./rampage-views.mjs?v=1": "./rampage-views.mjs?v=rank-labels-1",
     "./rampage-reminders.mjs?v=1": "./rampage-reminders.mjs?v=2",
     "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=rewards-1",
-    "./reward-claims.mjs?v=1": "./reward-claims.mjs?v=2",
+    "./reward-claims.mjs?v=1": "./reward-claims.mjs?v=3",
+    "./reward-art.mjs?v=1": "./reward-art.mjs?v=2",
+    "./reward-frequency.mjs?v=1": "./reward-frequency.mjs?v=2",
+    "./reward-export.mjs?v=1": "./reward-export.mjs?v=2",
     "./hub-reports.mjs?v=1": "./hub-reports.mjs?v=rampage-2",
     "./player-reports.js?v=away-dropdowns-20261206": "./player-reports.js?v=directory-ranks-1",
     "./score-workspace.mjs?v=portal-i18n-1": "./score-workspace.mjs?v=donation-grid-1",
@@ -183,13 +186,13 @@
   <link rel="modulepreload" href="./supabase-transport.mjs?v=S5-1">
   <link rel="modulepreload" href="./nova-bounty-config.js">
   <script type="module" async src="./hub-entry.mjs?v=remember-1"></script>
-  <script type="module" src="./hub-i18n.js?v=delete-access-1"></script>
+  <script type="module" src="./hub-i18n.js?v=dig-rewards-2"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <link rel="stylesheet" data-hub-style="portal-updates" data-href="./hub-updates.css?v=752">
   <link rel="stylesheet" data-hub-style="feedback developer-access" data-href="./development-desk.css?v=desk-help-1">
   <script src="./hub-theme.js?v=admin-8e350b7"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=admin-8e350b7">
-  <link rel="modulepreload" href="./alliance-hub.js?v=rewards-2">
+  <link rel="modulepreload" href="./alliance-hub.js?v=rewards-3">
   <link rel="stylesheet" data-hub-style="records" data-href="./vs-sync.css?v=2">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=flag-tools-1">
@@ -216,7 +219,7 @@
 <link rel="stylesheet" data-hub-style="avr" data-href="./avr-policy.css?v=1">
 <link rel="stylesheet" data-hub-style="rankings" data-href="./leadership-rankings.css?v=1">
 <link rel="stylesheet" data-hub-style="penalties" data-href="./leadership-penalties.css?v=alerts-1">
-<link rel="stylesheet" data-hub-style="rewards" data-href="./reward-claims.css?v=2">
+<link rel="stylesheet" data-hub-style="rewards" data-href="./reward-claims.css?v=3">
 <link rel="stylesheet" data-hub-style="rampage" data-href="./rampage.css?v=3">
 <link rel="stylesheet" data-hub-style="meteorite stars records directory events rampage" data-href="./hub-reports.css?v=rampage-2">
 <link rel="stylesheet" data-hub-style="stars records" data-href="./alliance-stars.css?v=ceremony-2">
@@ -366,6 +369,7 @@
           <button data-hub-view="rewards" data-hub-tab="fireworks" type="button" aria-label="Fireworks" title="Fireworks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l3 6.3 7 .9-5 4.9 1.2 7L12 18l-6.2 3.1 1.2-7-5-4.9 7-.9Z"/></svg><span>Fireworks</span></button>
           <button data-hub-shortcut="rewards" data-hub-tab="gift" type="button" aria-label="Lucky Gifts" title="Lucky Gifts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C3 9 4 1 8 3c2 1 3 3 4 5Zm0 0c9 1 8-7 4-5-2 1-3 3-4 5Z"/></svg><span>Lucky Gifts</span></button>
           <button data-hub-shortcut="rewards" data-hub-tab="party" type="button" aria-label="Alliance Parties" title="Alliance Parties"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/></svg><span>Alliance Parties</span></button>
+          <button data-hub-shortcut="rewards" data-hub-tab="dig" type="button" aria-label="Dig Rewards" title="Dig Rewards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 22V3m0 1h14l-3 5 3 5H5"/></svg><span>Dig Rewards</span></button>
         </div>
       </div>
       <div class="hub-nav-group" style="--hub-nav-order:6">
@@ -654,7 +658,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=rewards-2"></script>
+  <script type="module" src="./alliance-hub.js?v=rewards-3"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

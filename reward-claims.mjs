@@ -2,7 +2,25 @@ import {node as el,literal,action,icon} from './hub-reports.mjs?v=1';
 
 import {insignia} from './reward-art.mjs?v=1';
 
-const types={fireworks:'Fireworks',gift:'Lucky Gifts',party:'Alliance Parties'};
+import {periodData} from './reward-frequency.mjs?v=1';
+import {itemName,itemText} from './reward-items.mjs?v=1';
+import {rewardTile} from './train-platform.mjs?v=options-1';
+
+const types={fireworks:'Fireworks',gift:'Lucky Gifts',party:'Alliance Parties',dig:'Dig Rewards'};
+const local=value=>globalThis.NovaHubI18n?.t(value)??value;
+function stacks(items){
+ if(!items?.length)return literal('span','—');
+ const group=box('rc-stacks');
+ for(const item of items){
+  const tile=el('span',null,'rc-stack'),name=itemName(item);
+  tile.title='#'+item.type+'/'+item.id;
+  if(name)tile.append(rewardTile(el,item.id,0,false,'classic'),el('span',name));
+  else tile.append(literal('bdi',tile.title));
+  tile.append(literal('bdi','× '+item.quantity.toLocaleString(document.documentElement.lang||'en'),'rc-qty'));
+  group.append(tile);
+ }
+ return group;
+}
 const box=cls=>el('div',null,cls);
 export function claimOrder(list){
  const rows=list.claims.map((r,i)=>({...r,position:list.fragments?null:i+1}));
@@ -77,28 +95,57 @@ function screenRow(row){
  if(row.section==='opening'||row.section==='lower')label.append(el('small',row.section==='opening'?'Opening rows':'Lower rows'));
  return label;
 }
-function detail(list,players,mode,profile,match,analyze){
+function reach(total,recorded){
+ const label=el('span',null,'rc-rate');
+ label.append(literal('strong',total+' / '+recorded),
+  literal('small',(total/recorded).toLocaleString(document.documentElement.lang||'en',{style:'percent',maximumFractionDigits:1})));
+ return label;
+}
+function detail(list,players,mode,profile,match,analyze,recorded){
  const panel=box('rc-detail'),head=box('rc-head'),who=box('rc-who'),meta=box('rc-meta');
  const screen=!!list.day;
  const player=r=>players.get(screen?r.name:r.uid);
- who.append(el('small',list.category==='party'?'Hosted by':'Shared by'),identity(list.sender,list.senderUid,profile));
+ const dig=list.category==='dig',treasure=!screen&&(dig||list.category==='party');
+ who.append(el('small',dig?'Dig owner':list.category==='party'?'Hosted by':'Shared by'),identity(list.sender,list.senderUid,profile));
  meta.append(el('small',screen?'Screen records':'First observed'),literal('time',when(list)));
  if(screen&&list.giftDiamonds){
   const amount=el('span','Diamonds');amount.prepend(literal('bdi',list.giftDiamonds.toLocaleString()+' '));meta.append(amount);
  }else if(!screen)meta.append(el('span',list.label));
- head.append(who,meta);
+ head.append(who);
+ if(dig){
+  const sharer=box('rc-who');
+  sharer.append(el('small','Shared by'),identity(list.sharedBy,list.sharedByUid,profile));
+  head.append(sharer);
+ }
+ head.append(meta);panel.append(head);
+ if(dig||list.offers||list.remaining!=null){
+  const pool=box('rc-pool'),offer=box('rc-offer');
+  offer.append(el('small','Offered rewards'),list.offers?stacks(list.offers):el('span','Unknown'));
+  pool.append(offer);
+  if(list.remaining!=null){
+   const left=box('rc-left');
+   left.append(el('small','Remaining (estimate)'),literal('strong',list.remaining));
+   pool.append(left);
+  }
+  panel.append(pool);
+ }
+ if(!list.claims.length){
+  panel.append(el('p','No claims observed yet. This record is excluded from Fair share.','rc-note'));
+  return panel;
+ }
  const rows=screen?list.claims:claimOrder(list),timed=!screen&&!!rows[0]?.rank;
  const title=screen?'Screen row':timed?'Claim order':list.fragments?'Recipients':'List position';
  const subtitle=screen?'Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.':
   timed?'Equal times share a place.':list.fragments?'Partial records combined. Order unknown.':'List order only. Claim times are incomplete.';
  const showTime=rows.some(r=>r.time!=null);
- const relative=list.category==='party'||(list.category==='fireworks'&&rows.some(r=>r.time!=null&&r.time<15e11));
+ const relative=treasure||(list.category==='fireworks'&&rows.some(r=>r.time!=null&&r.time<15e11));
  const note=el('p',subtitle,'rc-note');
  const label=box('rc-heading');
  const size=screen?list.shown:list.capacity;
  label.append(el('h3',title),literal('strong',rows.length+(size?' / '+size:'')));
- panel.append(head,label,note);
- const headings=[screen?'Screen row':timed?'Rank':list.fragments?'—':'List position','Player',screen?'Appearances':'Claims'];
+ panel.append(label,note);
+ const headings=[screen?'Screen row':timed?'Rank':list.fragments?'—':'List position','Player',screen?'Appearances':'Claimed / recorded'];
+ if(treasure)headings.push('Claimed rewards');
  if(showTime)headings.push(relative?'Game time':'UTC');
  if(list.category==='gift')headings.push('Diamonds');
  if(screen&&list.category==='party')headings.push('Level','Reward');
@@ -108,16 +155,17 @@ function detail(list,players,mode,profile,match,analyze){
   if(r.tied)cell.append(el('small','Tied'));
   const person=identity(r.name,r.uid,profile);
   if(match(r.name,r.uid))person.classList.add("rc-found");
-  if(r.double)person.append(el('small',list.category==='party'?'Bonus':'Double'));
+  if(r.double)person.append(el('small',treasure?'Bonus':'Double'));
   if(screen&&r.lucky)person.append(el('small','Lucky One'));
-  const count=screen?literal('strong',player(r).total):action(null,()=>analyze(r.uid),'rc-count');
+  const count=screen?reach(player(r).total,recorded):action(null,()=>analyze(r.uid),'rc-count');
   if(!screen){
-   count.append(literal('strong',player(r).total),icon('filter'));count.title='Position frequency';
+   count.append(reach(player(r).total,recorded),icon('filter'));count.title='Position frequency';
    count.setAttribute('aria-label','Position frequency');
   }
   const cells=[screen?screenRow(r):cell,person,count];
+  if(treasure)cells.push(stacks(r.items));
   if(showTime){
-   const value=r.time==null?'—':list.category==='party'||r.time<15e11?String(r.time):new Date(r.time).toISOString().slice(11,23);
+   const value=r.time==null?'—':treasure||r.time<15e11?String(r.time):new Date(r.time).toISOString().slice(11,23);
    cells.push(literal('span',value));
   }
   if(list.category==='gift')cells.push(literal('span',r.diamonds??'—'));
@@ -141,12 +189,13 @@ function detail(list,players,mode,profile,match,analyze){
   panel.append(cards);
  }else if(mode==='chart'){
   const chart=box('rc-chart');
-  const peak=Math.max(...rows.map(r=>player(r).total));
+  const peak=recorded;
   chart.append(el('small',screen?'Appearances':'Claims across loaded records'));
   for(const [i,[place,person,total]] of entries.entries()){
    const bar=box('rc-bar'),value=el('meter');
    value.min=0;value.max=peak;value.value=player(rows[i]).total;
    value.setAttribute('aria-label',headings[2]);bar.append(place,person,value,total);
+   if(treasure&&rows[i].items)bar.append(stacks(rows[i].items));
    chart.append(bar);
   }
   panel.append(chart);
@@ -185,9 +234,9 @@ function reportMenu(selection){
  return menu;
 }
 export function setupRewards(root,call,change,openPlayer){
- let category='fireworks',revision=0,lists=[],active='',more=false,busy=false,mode='table';
+ let category='fireworks',revision=0,lists=[],active='',busy=false,mode='table';
  let screens=[],screen=false;
- let profiles={},selection=null,comparing=false,days=7;
+ let profiles={},selection=null,comparing=false,days=0;
  const comparison=box('rc-comparison');
  let focusUID='';
  function analyze(uid){
@@ -200,9 +249,12 @@ export function setupRewards(root,call,change,openPlayer){
   if(typeof key==='string'&&key&&openPlayer)return ()=>openPlayer({key,name:name||uid});
  };
  const app=box('rc-app'),tools=box('rc-tools'),tabs=box('rc-tabs'),results=box('rc-results'),bottom=box('rc-bottom');
- const search=el('input'),refresh=action('Refresh',()=>comparing?loadComparison():load(false),'rc-refresh'),status=el('p',null,'rc-note');
+ const search=el('input'),refresh=action('Refresh',()=>comparing?loadComparison():load(),'rc-refresh'),status=el('p',null,'rc-note');
  const order=picker('Sort by',[['new','Newest first'],['old','Oldest first'],['count','Claims'],['host','Name']],render);
  const filter=picker('Filter',[['all','All records'],['timed','Timed lists'],['position','List position'],['fragments','Partial records']],render);
+ for(const [key,label] of [['regular','Regular dig'],['drone','Drone dig'],['pending','No claims']]){
+  const option=el('option',label);option.value=key;option.hidden=true;filter.append(option);
+ }
  const views=box('rc-views'),mast=box('rc-mast'),title=box('rc-title'),metrics=box('rc-metrics'),art=box('rc-design');
  const sources=box('rc-scope rc-sources');
  for(const [useScreens,label] of [[false,'Nova Scout'],[true,'Screen records']]){
@@ -215,7 +267,7 @@ export function setupRewards(root,call,change,openPlayer){
  search.oninput=render;status.setAttribute('role','status');
  for(const [k,label] of Object.entries(types)){
   const b=action(label,()=>{if(category!==k)open(k);});
-  b.dataset.category=k;b.prepend(icon({fireworks:'stars',gift:'medal',party:'players'}[k]));tabs.append(b);
+  b.dataset.category=k;b.prepend(icon({fireworks:'stars',gift:'medal',party:'players',dig:'meteor'}[k]));tabs.append(b);
  }
  for(const [key,label,symbol] of [['table','Table','columns'],['chart','Chart','filter'],['cards','Cards','players']]){
   const button=action(null,()=>{mode=key;render();});
@@ -235,7 +287,9 @@ export function setupRewards(root,call,change,openPlayer){
  help.append(el('summary','How it works'),el('p','Each player counts once per record. Each fireworks wave is a separate record.'),
   el('p','List positions show the order supplied by the game. Only comparable times establish claim order.'),
   el('p','First observed is the local capture time. Game time uses the original values.'),
-  el('p','Search keeps the full list visible. Counts cover matching records only.'));
+  el('p','Participation counts lists with recipients. Search keeps the denominator unchanged.'));
+ const digHelp=el('p','Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.');
+ help.append(digHelp);
  app.append(mast,heading,sources,tools,status,results,bottom,help,comparison);
  function switchView(){
   for(const el of [tools,results,bottom,help])el.hidden=comparing;
@@ -251,7 +305,7 @@ export function setupRewards(root,call,change,openPlayer){
   results.replaceChildren();bottom.replaceChildren();metrics.replaceChildren();comparison.replaceChildren();
   status.textContent='Loading…';refresh.disabled=true;
   try{
-   const [{periodData},{compareRewards}]=await Promise.all([import('./reward-frequency.mjs?v=1'),import('./reward-compare.mjs?v=1')]);
+   const {compareRewards}=await import('./reward-compare.mjs?v=2');
    if(!current())return;
    const response=await periodData({category,days,call,current});
    if(!current())return;
@@ -262,8 +316,10 @@ export function setupRewards(root,call,change,openPlayer){
     inspect:list=>{
      if(!current())return;
      comparing=false;lists=response.lists;profiles=response.profiles;
-     active=list.ref;busy=false;more=false;filter.value='all';order.value='new';search.value='';
-     switchView();render();
+     active=list.ref;busy=false;filter.value='all';order.value='new';search.value='';
+     switchView();
+     if(days){load().then(()=>results.querySelector('.rc-detail')?.scrollIntoView({block:'nearest'}));return;}
+     render();
      results.querySelector('.rc-detail')?.scrollIntoView({block:'nearest'});
     }
    });
@@ -282,26 +338,34 @@ export function setupRewards(root,call,change,openPlayer){
   for(const b of sources.children)b.setAttribute('aria-pressed',String(screen===(b.dataset.source==='screen')));
   filter.hidden=screen;help.hidden=screen||comparing;
   const dataset=screen?screens:lists;
-  search.placeholder=screen?'Name':'Sender, recipient or UID';
+  search.placeholder=screen?'Name':['dig','party'].includes(category)?'Name, UID or item':'Sender, recipient or UID';
+  digHelp.hidden=category!=='dig';
   search.setAttribute('aria-label',search.placeholder);
   const term=search.value.trim().toLowerCase();
   const match=(name,uid)=>!!term&&[name,uid].some(value=>value?.toLowerCase().includes(term));
-  const matching=dataset.filter(l=>{
-   if(term&&!match(l.sender,l.senderUid)&&!l.claims.some(r=>match(r.name,r.uid)))return false;
+  const cohort=dataset.filter(l=>{
    if(screen||filter.value==='all')return true;
+   if(filter.value==='regular')return l.label==='Regular dig';
+   if(filter.value==='drone')return l.label==='Drone dig';
+   if(filter.value==='pending')return l.claims.length===0;
+   if(!l.claims.length)return false;
    const timed=!!claimOrder(l)[0]?.rank;
    return filter.value==='timed'?timed:filter.value==='fragments'?l.fragments:!timed&&!l.fragments;
   });
+  const recorded=cohort.filter(l=>l.claims.length).length;
+  const hasItem=items=>items?.some(item=>match(itemText(item,local),String(item.id))||match(itemName(item)));
+  const matching=cohort.filter(l=>!term||match(l.sender,l.senderUid)||match(l.sharedBy,l.sharedByUid)||
+    match(l.label,local(l.label))||hasItem(l.offers)||l.claims.some(r=>match(r.name,r.uid)||hasItem(r.items)));
   if(order.value==='old')matching.reverse();
   if(order.value==='count')matching.sort((a,b)=>b.claims.length-a.claims.length);
   if(order.value==='host')matching.sort((a,b)=>a.sender.localeCompare(b.sender));
   results.replaceChildren();bottom.replaceChildren();
-  const players=screen?screenCounts(matching):counts(matching),selected=matching.find(l=>l.ref===active)||matching[0];
+  const players=screen?screenCounts(cohort):counts(cohort),selected=matching.find(l=>l.ref===active)||matching[0];
   const totals=[...players.values()].sort((a,b)=>b.total-a.total||(screen?a.name.localeCompare(b.name):b.first-a.first||a.uid.localeCompare(b.uid)));
-  selection=selected&&!screen?{category,lists:matching,selected,players:totals}:null;
+  selection=selected&&!screen?{category,lists:matching,selected,players:totals,recorded}:null;
   menu.hidden=!selection;
   metrics.replaceChildren();
-  for(const [key,value] of [['Records',matching.length],[screen?'Names':'Players',players.size],[screen?'Appearances':'Claims',totals.reduce((n,p)=>n+p.total,0)]]){
+  for(const [key,value] of [['Records',cohort.length],[screen?'Names':'Players',players.size],[screen?'Appearances':'Claims',totals.reduce((n,p)=>n+p.total,0)]]){
    const metric=box('rc-metric');
    metric.append(literal('strong',busy?'—':value.toLocaleString()),el('small',key));metrics.append(metric);
   }
@@ -329,13 +393,19 @@ export function setupRewards(root,call,change,openPlayer){
     const b=action(null,()=>{
      active=l.ref;if(selection)selection.selected=l;updatePager(matching.indexOf(l));
      for(const item of history.children)item.setAttribute('aria-pressed',String(item===b));
-     results.lastElementChild.replaceWith(detail(l,players,mode,profile,match,analyze));
+     results.lastElementChild.replaceWith(detail(l,players,mode,profile,match,analyze,recorded));
     });
     b.setAttribute('aria-pressed',String(l===selected));
-    b.append(identity(l.sender,l.senderUid),literal('strong',l.claims.length),literal('time',when(l)));
+    b.append(identity(l.sender,l.senderUid),literal('strong',l.claims.length));
+    if(category==='dig'){
+     const desc=el('small',l.label);
+     if(l.sharedBy||l.sharedByUid)desc.append(' · ',literal('bdi',l.sharedBy||l.sharedByUid));
+     b.append(desc);
+    }
+    b.append(literal('time',when(l)));
     history.append(b);
    }
-   results.append(records,detail(selected,players,mode,profile,match,analyze));
+   results.append(records,detail(selected,players,mode,profile,match,analyze,recorded));
    const chosen=history.querySelector('[aria-pressed=true]');
    if(chosen){
     history.scrollTop=chosen.offsetTop;
@@ -347,7 +417,6 @@ export function setupRewards(root,call,change,openPlayer){
    if(dataset.length)empty.append(action('Reset',()=>{search.value='';filter.value='all';render();}));
    results.append(empty);
   }
-  if(more&&!screen){const older=action('Show more',()=>load(true));older.disabled=busy;bottom.append(older);}
   if(!matching.length)return;
   if(screen){
    const summary=el('details',null,'rc-totals');summary.open=true;
@@ -356,12 +425,13 @@ export function setupRewards(root,call,change,openPlayer){
     for(const a of p.appearances){
      const pair=box('rc-scope');pair.append(literal('bdi',a.sender),screenRow(a));trail.append(pair);
     }
-    return [literal('bdi',p.name),literal('b',p.total),trail];
+    return [literal('bdi',p.name),reach(p.total,recorded),trail];
    })));
    bottom.append(summary);return;
   }
   const scope=box('rc-scope');
-  scope.append(el('span','Claims across loaded records'),literal('b',matching.length),el('span','Records'));
+  scope.append(el('span','Claims across loaded records'),literal('b',recorded),el('span','Records'));
+  if(!recorded)return;
   bottom.append(scope);
   const byPlayer=el('details',null,'rc-totals'),summary=el('summary','Claims by player');
   byPlayer.append(summary);
@@ -373,38 +443,36 @@ export function setupRewards(root,call,change,openPlayer){
     const sorted=totals.slice();
     if(sort.value==='first')sorted.sort((a,b)=>b.first-a.first);
     if(sort.value==='name')sorted.sort((a,b)=>a.name.localeCompare(b.name));
-    grid.replaceChildren(table(['Player','Claims','First without ties','Timed lists'],sorted.map(p=>[
-      identity(p.name,p.uid,profile),literal('b',p.total),literal('span',p.timed?p.first:'—'),literal('span',p.timed)])));
+    grid.replaceChildren(table(['Player','Claimed / recorded','First without ties','Timed lists'],sorted.map(p=>[
+      identity(p.name,p.uid,profile),reach(p.total,recorded),literal('span',p.timed?p.first:'—'),literal('span',p.timed)])));
    }
    byPlayer.append(sort,grid);show();
   };
   bottom.append(byPlayer);
  }
- async function load(append){
+ async function load(){
   const ticket=++revision;
   busy=true;status.textContent='Loading…';refresh.disabled=true;
   const keepScreens=screen&&screens.length>0;
-  if(!append){lists=[];screens=[];screen=false;more=false;profiles={};}
+  lists=[];screens=[];screen=false;profiles={};
   render();
   try{
-   const result=await call({action:'hub-content-list',kind:'nvsp-rewards',category,...(append?{before:lists.at(-1).ref}:{})});
+   const result=await periodData({category,days:0,analysis:false,call,current:()=>ticket===revision});
    if(ticket!==revision)return;
-   if(result?.allowed!==true){
-    lists=[];screens=[];screen=false;sources.hidden=true;more=false;profiles={};selection=null;metrics.replaceChildren();menu.hidden=true;
+   if(result.denied){
+    lists=[];screens=[];screen=false;sources.hidden=true;profiles={};selection=null;metrics.replaceChildren();menu.hidden=true;
     results.replaceChildren();bottom.replaceChildren();status.textContent='Access denied';return;
    }
-   if(result.category!==category||!Array.isArray(result.lists)||result.lists.some(l=>l.category!==category||!l.claims?.length))throw Error();
-   if(!append&&Array.isArray(result.screens)){
+   if(Array.isArray(result.screens)){
     screens=result.screens.filter(l=>l.category===category&&/^\d{4}-\d\d-\d\d$/.test(l.day)&&
      Array.isArray(l.claims)&&l.claims.length&&l.claims.every(r=>r.name&&Number.isInteger(r.row)&&!r.uid&&r.time==null));
     screen=screens.length>0&&(keepScreens||!result.lists.length);
    }
-   profiles={...profiles,...result.profiles};
-   lists=[...new Map([...lists,...result.lists].map(l=>[l.ref,l])).values()];
-   more=result.more===true;status.textContent='';busy=false;render();
+   profiles=result.profiles;lists=result.lists;
+   status.textContent='';busy=false;render();
   }catch{
    if(ticket!==revision)return;
-   busy=false;status.textContent='Could not load rewards.';render();status.append(action('Try Again',()=>load(append)));
+   busy=false;status.textContent='Could not load rewards.';render();status.append(action('Try Again',()=>load()));
   }finally{
    if(ticket===revision){busy=false;refresh.disabled=false;}
   }
@@ -413,9 +481,13 @@ export function setupRewards(root,call,change,openPlayer){
   if(category!==tab){focusUID='';screen=false;}
   category=Object.hasOwn(types,tab)?tab:category;
   change(category);search.value='';active='';filter.value='all';order.value='new';menu.open=false;
+  for(const option of filter.options){
+   if(['regular','drone'].includes(option.value))option.hidden=category!=='dig';
+   if(option.value==='pending')option.hidden=!['dig','party'].includes(category);
+  }
   art.replaceChildren(insignia(category));
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.category===category));
-  root.replaceChildren(app);switchView();return comparing?loadComparison():load(false);
+  root.replaceChildren(app);switchView();return comparing?loadComparison():load();
  }
  return {open,close(){revision++;focusUID='';comparison.replaceChildren();lists=[];screens=[];screen=false;selection=null;profiles={};results.replaceChildren();bottom.replaceChildren();root.replaceChildren();}};
 }

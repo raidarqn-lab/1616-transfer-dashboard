@@ -42,6 +42,13 @@ const home=path.resolve(__dirname,'..');
      const event={category,ref:'one',observed:1797810000,sender:'<Example>',senderUid:'123456789000',label:{gift:'Lucky Gift',party:'Christmas Party',fireworks:'Fireworks Gift'}[category],
       claims:['Juniper','Aster','Jade','Raven','Snow','Tiger','Spring','Briar'].map((name,i)=>({name,uid:String(8000000000000000n+BigInt(i)),
        ...(category==='gift'?{diamonds:80+i}:{time:i<2?12:99+i})}))};
+     if(category==='dig'){
+      const item={type:7,id:510035,quantity:20};
+      const dig={...event,label:'Drone dig',sender:'Sequoia',sharedBy:'Iris',sharedByUid:'4567',remaining:0,
+       offers:[item,{type:7,id:520017,quantity:4}],claims:event.claims.map((r,i)=>({...r,time:90-i,items:[{...item,quantity:i+1}]}))};
+      return json({allowed:true,category,profiles:{'4567':'p1','123456789000':'p2'},lists:[dig,
+       {...dig,ref:'two',sender:'',senderUid:undefined,sharedBy:'Oak',label:'Regular dig',remaining:14,claims:[],observed:1797800000}],more:false});
+     }
      const screens=archive?['Daybreak','Sunrise'].map((sender,i)=>({
        ref:'screen'+i,day:'2026-05-03',category,sender,shown:20,giftDiamonds:category==='gift'?2000:null,
        claims:['Robin','Finch','Hawk','Falcon'].map((name,j)=>({name,section:j>1?'lower':'opening',row:j%2+1,
@@ -58,9 +65,9 @@ const home=path.resolve(__dirname,'..');
    const rewardsGroup=page.locator('#hub-rewards-menu > button[data-hub-group=rewards]');
    assert.equal(await rewardsGroup.getAttribute('aria-expanded'),'true');
    assert.equal(await page.locator('[data-hub-group=performance]').getAttribute('aria-expanded'),'false');
-   assert.equal(await page.locator('#hub-sub-rewards > button[data-hub-tab]').count(),3);
+   assert.equal(await page.locator('#hub-sub-rewards > button[data-hub-tab]').count(),4);
    assert.match(await at('.rc-detail tbody tr').first().textContent(),/#1/);
-   assert.equal(await at('.rc-detail tbody tr').first().locator('td').nth(2).textContent(),'2');
+   assert.equal(await at('.rc-detail tbody tr').first().locator('td').nth(2).locator('strong').textContent(),'2 / 2');
    if(width===1440){
     await rewardsGroup.click();
     assert.equal(await rewardsGroup.getAttribute('aria-expanded'),'false');
@@ -84,6 +91,8 @@ const home=path.resolve(__dirname,'..');
    await at('.rc-tools select').last().selectOption('new');
    await at('.rc-history button').last().click();
    assert.match(await at('.rc-detail').textContent(),/Nightfall/);
+   await at('input').fill('Nightfall');
+   assert.equal(await at('.rc-detail tbody .rc-rate strong').first().textContent(),'2 / 2');
    await at('input').fill('Juniper');
    assert.equal(await at('.rc-detail tbody tr').count(),8);
    await at('input').fill('');
@@ -147,7 +156,7 @@ const home=path.resolve(__dirname,'..');
    assert.equal(await at('.rc-detail .rc-count').count(),0);
    assert.equal(await at('.rc-detail tbody tr').nth(2).locator('b').first().textContent(),'1');
    assert.equal(await at('.rc-bottom tbody tr').count(),4);
-   assert.equal(await at('.rc-bottom tbody tr').first().locator('td').nth(1).textContent(),'2');
+   assert.equal(await at('.rc-bottom tbody tr').first().locator('td').nth(1).locator('strong').textContent(),'2 / 2');
    assert.equal(await at('.rc-bottom tbody tr').first().locator('.rc-history-rows bdi').count(),2);
    await at('.rc-history button').last().click();
    assert.match(await at('.rc-detail').textContent(),/Sunrise/);
@@ -173,6 +182,33 @@ const home=path.resolve(__dirname,'..');
    await at('.rc-detail tbody').waitFor();
    assert.equal(await at('[data-category=gift]').getAttribute('aria-pressed'),'true');
    assert.equal(await at('[data-source=screen]').getAttribute('aria-pressed'),'true');
+   archive=false;empty=false;
+   await page.goto('https://hub.test/alliance-hub.html?rewardTab=dig#rewards');
+   await at('.rc-pool').waitFor();
+   assert.equal(await at('[data-category=dig]').getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#hub-sub-rewards > [data-hub-tab=dig]').getAttribute('aria-current'),'page');
+   assert.equal(await at('.rc-head .rc-link').count(),2);
+   assert.equal(await at('.rc-left strong').textContent(),'0');
+   assert.match(await at('.rc-detail tbody tr').first().textContent(),/Briar/);
+   assert.equal(await at('.rc-pool [data-item="510035"]').count(),1);
+   assert.equal(await at('.rc-detail tbody [data-item="510035"]').count(),8);
+   await at('.rc-pool .tp-icon svg').first().waitFor();
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'dig-'+width+'.png')});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert.equal(await at('.rc-detail tbody .rc-rate strong').first().textContent(),'1 / 1');
+   await at('input').fill('Iris');assert.equal(await at('.rc-history button').count(),1);
+   await at('input').fill('520017');assert.equal(await at('.rc-history button').count(),2);
+   await at('input').fill('');
+   await at('.rc-tools select').first().selectOption('regular');
+   assert.equal(await at('.rc-detail tbody tr').count(),0);
+   assert.equal(await at('.rc-left strong').textContent(),'14');
+   await at('.rc-tools select').first().selectOption('drone');
+   await at('[data-mode=cards]').click();
+   assert.equal(await at('.rc-card .rc-stack').count(),8);
+   await at('[data-mode=chart]').click();
+   assert.equal(await at('.rc-bar .rc-stack').count(),8);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert.deepEqual(errors,[]);console.log('Verified',width,lang,theme);
    await page.close();
   }

@@ -48,7 +48,7 @@ function addSheet(book,spec,title,subtitle,columns,rows){
    cell.alignment={horizontal:numeric||rtl?'right':'left',vertical:'middle',indent:1,wrapText:!numeric};
    if(cell.value&&!numeric)lines=Math.max(lines,Math.ceil(widthOf(cell.value)/(width*.78)));
   });
-  row.height=lines*16+5;
+  row.height=Math.min(409,lines*16+5);
  });
  sheet.autoFilter={from:{row:5,column:1},to:{row:rows.length+5,column:visible.length}};
 }
@@ -56,15 +56,23 @@ function addSheet(book,spec,title,subtitle,columns,rows){
 export async function rewardWorkbook(ExcelJS,spec){
  const book=new ExcelJS.Workbook(),{labels:L,active:a}=spec;
  book.creator='Nova Sapphire';book.title=L.Rewards+' · '+spec.title;
+ const dig=spec.category==='dig',party=spec.category==='party';
+ const bundled=dig||party&&(spec.comparison||spec.records.some(r=>
+  r.remaining!=null||r.offers.length||r.rows.some(row=>row.items.length)));
+ const owner=L[dig?'Dig owner':party?'Hosted by':'Shared by'];
+ const sharing=dig?[[L['Shared by'],28,'sharedBy',true],[L['Shared by']+' · '+L.UID,25,'sharedByUid',true]]:[];
+ const offerFields=bundled?[[L['Offered rewards'],46,'offered'],[L['Remaining (estimate)'],26,'remaining',true]]:[];
+ const claimedFields=bundled?[[L['Claimed rewards'],42,'claimed',true]]:[];
  if(spec.comparison){
   const c=spec.comparison;
   addSheet(book,spec,L['Fair share'],[c.period,c.mode+' #'+c.place,L.Members+' '+c.members,L['Current roster · Observed claims only']].join('    /    '),[
    [L.Player,35,'name'],[L.UID,26,'uid'],[L.Claims,16,'total'],[L.Participation,20,'rate'],
-   [L['Share of claims'],22,'share'],['#'+c.place,12,'hits'],[c.mode,22,'known'],[L['Longest streak'],23,'longest']
+   [L['Share of claims'],22,'share'],['#'+c.place,12,'hits'],[c.mode,22,'known'],[L['Longest streak'],23,'longest'],[L.Records,18,'recorded']
   ],c.rows);
   if(c.history.length)addSheet(book,spec,L.Selected,[c.player,c.uid,c.period].join('    /    '),[
-   [L['First observed']+' · UTC',28,'observed'],[L['Shared by'],30,'host'],[L['Claim order'],20,'rank'],
-   [L.Tied,15,'tie'],[L['List position'],22,'position']
+   [L['First observed']+' · UTC',28,'observed'],[owner,30,'host'],
+   [L['Claim order'],20,'rank'],[L.Tied,15,'tie'],[L['List position'],22,'position'],
+   ...(bundled?[[owner+' · '+L.UID,25,'senderUid'],[L.Type,24,'label'],...sharing,...offerFields,...claimedFields]:[])
   ],c.history);
   return book.xlsx.writeBuffer();
  }
@@ -73,16 +81,39 @@ export async function rewardWorkbook(ExcelJS,spec){
  const fields=[
   [L.Player,31,'name'],[L.UID,25,'uid'],[L['Claim order'],17,'rank',true],[L.Tied,13,'tie',true],
   [L['List position'],17,'position',true],[L.Claims,14,'claims',true],[L.UTC,30,'utc',true],
-  [L['Game time'],23,'game',true],[L.Diamonds,15,'diamonds',true],[L.Bonus,15,'bonus',true]
+  [L['Game time'],23,'game',true],[L.Diamonds,15,'diamonds',true],[L.Bonus,15,'bonus',true],...claimedFields,
+  [L.Records,18,'recorded',true],[L.Participation,20,'rate',true]
  ];
- addSheet(book,spec,L.Selected,[who,a.label,a.observed+' UTC',a.note].join('    /    '),fields,a.rows);
+ // Keep an unclaimed event visible in Excel without counting an empty row as a player.
+ const bundleFields=[...sharing,...offerFields];
+ const recordRows=record=>(record.rows.length?record.rows:[{}]).map(row=>({
+  ...row,index:record.index,sender:record.sender,senderUid:record.senderUid,observed:record.observed,
+  label:record.label,note:record.note,sharedBy:record.sharedBy,sharedByUid:record.sharedByUid,
+  offered:record.offered,remaining:record.remaining
+ }));
+ const selectedFields=a.rows.length?fields:[[L.Type,24,'label'],[L.Details,25,'note']];
+ addSheet(book,spec,L.Selected,[who,a.label,a.observed+' UTC',a.note].join('    /    '),
+  [...selectedFields,...bundleFields],recordRows(a));
  addSheet(book,spec,L.Records,L['First observed']+'    /    '+L.UTC+'    ·    '+L['Equal times share a place.'],[
   [L.Record,12,'index'],[spec.owner,28,'sender'],[spec.owner+' · '+L.UID,25,'senderUid'],
-  [observed,28,'observed'],[L.Type,29,'label'],...fields,[L.Details,49,'note']
- ],spec.records.flatMap(({index,sender,senderUid,observed,label,note,rows})=>
-  rows.map(r=>({index,sender,senderUid,observed,label,note,...r}))));
+  [observed,28,'observed'],[L.Type,29,'label'],...fields,...bundleFields,[L.Details,49,'note']
+ ],spec.records.flatMap(recordRows));
+ if(bundled){
+  // One row per offer or awarded item. An offer is written once per event,
+  // regardless of how many players claimed something from that dig.
+  const items=[];
+  for(const record of spec.records){
+   for(const item of record.offers)items.push({...item,index:record.index,scope:L['Offered rewards']});
+   for(const row of record.rows)for(const item of row.items)items.push({...item,index:record.index,
+    scope:L['Claimed rewards'],name:row.name,uid:row.uid});
+  }
+  if(items.length)addSheet(book,spec,L.Rewards,L['Offered rewards']+'    /    '+L['Claimed rewards'],[
+   [L.Record,13,'index'],[L.Type,25,'scope'],[L.Reward,42,'label'],[L.Quantity,19,'quantity'],
+   [L['Item type'],15,'type'],[L['Item ID'],18,'id'],[L.Player,30,'name',true],[L.UID,25,'uid',true]
+  ],items);
+ }
  if(spec.totals.length)addSheet(book,spec,L['Claims by player'],L['Claims across loaded records'],[
-  [L.Player,35,'name'],[L.UID,27,'uid'],[L.Claims,17,'total'],[L['Timed lists'],22,'timed'],[L['First without ties'],24,'first']
+  [L.Player,35,'name'],[L.UID,27,'uid'],[L.Claims,17,'total'],[L.Records,18,'recorded'],[L.Participation,20,'rate'],[L['Timed lists'],22,'timed'],[L['First without ties'],24,'first']
  ],spec.totals);
  return book.xlsx.writeBuffer();
 }

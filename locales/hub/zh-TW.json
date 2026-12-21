@@ -6813,5 +6813,17 @@
   "Delete leadership access?": "刪除管理層存取權限？",
   "This permanently removes Alliance Hub and Transfer Portal access for all listed logins and cancels pending leadership invitations. Member accounts, passwords and history are kept.": "這會永久移除所有列出的登入帳號對聯盟中心和轉服入口網站的存取權限，並取消待處理的管理層邀請。成員帳號、密碼和歷史記錄會保留。",
   "Delete permanently": "永久刪除",
-  "Leadership access deleted.": "已刪除管理層存取權限。"
+  "Leadership access deleted.": "已刪除管理層存取權限。",
+  "Dig Rewards": "挖掘獎勵",
+  "Dig owner": "挖掘點擁有者",
+  "Regular dig": "普通挖掘",
+  "Drone dig": "無人機挖掘",
+  "Offered rewards": "提供的獎勵",
+  "Claimed rewards": "已領取的獎勵",
+  "Remaining (estimate)": "剩餘（預估）",
+  "Name, UID or item": "名稱、UID 或物品",
+  "No claims observed yet. This record is excluded from Fair share.": "尚未觀察到領取紀錄。此項目不計入公平分配分析。",
+  "Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.": "分享者是 Scout 首次觀察到的相符分享的發佈者。剩餘數量取紀錄中的最低值。提供的獎勵無法證明各玩家實際領取了什麼。",
+  "Claimed / recorded": "領取次數 / 紀錄數",
+  "Participation counts lists with recipients. Search keeps the denominator unchanged.": "參與率以有領取者的清單為準。搜尋不會改變清單總數。"
 }

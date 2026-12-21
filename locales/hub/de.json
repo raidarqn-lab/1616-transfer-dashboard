@@ -6822,5 +6822,17 @@
   "Delete leadership access?": "Führungszugriff löschen?",
   "This permanently removes Alliance Hub and Transfer Portal access for all listed logins and cancels pending leadership invitations. Member accounts, passwords and history are kept.": "Alle aufgeführten Anmeldungen verlieren dauerhaft den Zugang zum Allianzzentrum und zum Transferportal. Offene Führungseinladungen werden storniert. Mitgliedskonten, Passwörter und Verlauf bleiben erhalten.",
   "Delete permanently": "Endgültig löschen",
-  "Leadership access deleted.": "Führungszugriff gelöscht."
+  "Leadership access deleted.": "Führungszugriff gelöscht.",
+  "Dig Rewards": "Ausgrabungsbelohnungen",
+  "Dig owner": "Besitzer der Ausgrabungsstelle",
+  "Regular dig": "Normale Ausgrabung",
+  "Drone dig": "Drohnenausgrabung",
+  "Offered rewards": "Angebotene Belohnungen",
+  "Claimed rewards": "Erhaltene Belohnungen",
+  "Remaining (estimate)": "Verbleibend (geschätzt)",
+  "Name, UID or item": "Name, UID oder Gegenstand",
+  "No claims observed yet. This record is excluded from Fair share.": "Bisher wurden keine Abholungen beobachtet. Dieser Eintrag zählt bei der Verteilungsanalyse nicht mit.",
+  "Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.": "Scout zeigt an, wer die erste beobachtete passende Meldung geteilt hat. Der Restwert ist der niedrigste gemeldete Stand. Das Angebot belegt keine individuelle Auszahlung.",
+  "Claimed / recorded": "Abgeholt / erfasst",
+  "Participation counts lists with recipients. Search keeps the denominator unchanged.": "Die Beteiligung zählt Listen mit Empfängern. Die Suche ändert die Gesamtzahl nicht."
 }

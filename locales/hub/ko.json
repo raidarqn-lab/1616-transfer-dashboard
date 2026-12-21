@@ -6822,5 +6822,17 @@
   "Delete leadership access?": "운영진 접근 권한을 삭제할까요?",
   "This permanently removes Alliance Hub and Transfer Portal access for all listed logins and cancels pending leadership invitations. Member accounts, passwords and history are kept.": "표시된 모든 로그인 계정의 연맹 허브 및 이전 포털 접근 권한이 영구 삭제되고 대기 중인 운영진 초대가 취소됩니다. 회원 계정, 비밀번호 및 기록은 유지됩니다.",
   "Delete permanently": "영구 삭제",
-  "Leadership access deleted.": "운영진 접근 권한이 삭제되었습니다."
+  "Leadership access deleted.": "운영진 접근 권한이 삭제되었습니다.",
+  "Dig Rewards": "채굴 보상",
+  "Dig owner": "채굴 지점 소유자",
+  "Regular dig": "일반 채굴",
+  "Drone dig": "드론 채굴",
+  "Offered rewards": "제공된 보상",
+  "Claimed rewards": "수령한 보상",
+  "Remaining (estimate)": "남은 수량(추정)",
+  "Name, UID or item": "이름, UID 또는 아이템",
+  "No claims observed yet. This record is excluded from Fair share.": "아직 관찰된 수령 내역이 없습니다. 이 기록은 분배 분석에서 제외됩니다.",
+  "Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.": "공유자는 Scout가 처음 관찰한 해당 공유의 작성자입니다. 남은 수량은 기록된 최솟값입니다. 제공된 보상만으로 개인 수령 내역을 알 수 없습니다.",
+  "Claimed / recorded": "수령 / 기록",
+  "Participation counts lists with recipients. Search keeps the denominator unchanged.": "참여율은 수령자가 있는 목록을 기준으로 합니다. 검색해도 전체 목록 수는 바뀌지 않습니다."
 }
