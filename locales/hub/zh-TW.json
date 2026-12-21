@@ -6850,5 +6850,21 @@
   "Distinct senders": "不同傳送者人數",
   "Participation uses all recorded lists with recipients. Position checks require the minimum number of usable positions.": "參與率以所有含領取者的已記錄清單計算。位置分析要求有效位置數達到最低次數。",
   "Automatic uses untied ranks where available in a category. Otherwise it uses list positions.": "自動模式優先使用該類別中無並列的領取名次。如無此類名次，則使用清單位置。",
-  "Peer median compares the same position among other players with enough observations.": "中位數依其他記錄充足的玩家出現在相同位置的頻率計算。"
+  "Peer median compares the same position among other players with enough observations.": "中位數依其他記錄充足的玩家出現在相同位置的頻率計算。",
+  "Observer delay": "觀測延遲",
+  "Reported duration": "遊戲回報時長",
+  "Estimated duration": "估算時長",
+  "From send": "自傳送起",
+  "From wave start": "自本輪開始",
+  "From launch": "自發放起",
+  "Fireworks observations": "煙火觀測",
+  "Receipt order": "通知接收順序",
+  "Claim time (ms)": "領取耗時（毫秒）",
+  "Spread (ms)": "時間差（毫秒）",
+  "Timed claims": "有計時的領取",
+  "Median (ms)": "中位數（毫秒）",
+  "Fastest (ms)": "最快（毫秒）",
+  "Time source": "時間來源",
+  "Delay from the first zero-claim announcement to receipt of a collection. Spread is the difference between Scouts. Late starts stay unknown.": "從首次無人領取的公告到收到領取通知的間隔。時間差為各 Scout 的觀測差值。開始觀測過晚則無法確定。",
+  "≈ marks estimates. Game timers may start before a reward becomes visible. A dash means no usable time.": "≈ 表示估算值。遊戲計時可能早於獎勵顯示。橫線表示無有效時間。"
 }

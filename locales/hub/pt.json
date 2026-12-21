@@ -6859,5 +6859,21 @@
   "Distinct senders": "Remetentes distintos",
   "Participation uses all recorded lists with recipients. Position checks require the minimum number of usable positions.": "A participação considera todas as listas registradas com destinatários. A análise exige o mínimo de posições válidas.",
   "Automatic uses untied ranks where available in a category. Otherwise it uses list positions.": "O modo automático usa classificações sem empate quando disponíveis na categoria. Caso contrário, usa as posições na lista.",
-  "Peer median compares the same position among other players with enough observations.": "A mediana compara a frequência da mesma posição entre os demais jogadores com registros suficientes."
+  "Peer median compares the same position among other players with enough observations.": "A mediana compara a frequência da mesma posição entre os demais jogadores com registros suficientes.",
+  "Observer delay": "Atraso do observador",
+  "Reported duration": "Duração informada",
+  "Estimated duration": "Duração estimada",
+  "From send": "Desde o envio",
+  "From wave start": "Desde o início da onda",
+  "From launch": "Desde o lançamento",
+  "Fireworks observations": "Observações de fogos",
+  "Receipt order": "Ordem de recebimento",
+  "Claim time (ms)": "Tempo até o resgate (ms)",
+  "Spread (ms)": "Amplitude (ms)",
+  "Timed claims": "Resgates cronometrados",
+  "Median (ms)": "Mediana (ms)",
+  "Fastest (ms)": "Mais rápido (ms)",
+  "Time source": "Fonte do tempo",
+  "Delay from the first zero-claim announcement to receipt of a collection. Spread is the difference between Scouts. Late starts stay unknown.": "Tempo entre o primeiro aviso sem resgates e o recebimento da notificação de coleta. A amplitude mede a diferença entre Scouts. Inícios tardios ficam sem tempo.",
+  "≈ marks estimates. Game timers may start before a reward becomes visible. A dash means no usable time.": "≈ indica estimativas. O cronômetro do jogo pode começar antes da exibição da recompensa. Um traço indica tempo indisponível."
 }

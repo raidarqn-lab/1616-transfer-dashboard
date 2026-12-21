@@ -6859,5 +6859,21 @@
   "Distinct senders": "Remitentes distintos",
   "Participation uses all recorded lists with recipients. Position checks require the minimum number of usable positions.": "La participación incluye todas las listas registradas con destinatarios. Para analizar posiciones se exige el mínimo de posiciones válidas.",
   "Automatic uses untied ranks where available in a category. Otherwise it uses list positions.": "El modo automático usa los puestos sin empate cuando existen en la categoría. En caso contrario usa las posiciones en la lista.",
-  "Peer median compares the same position among other players with enough observations.": "La mediana compara la frecuencia de la misma posición entre los demás jugadores con suficientes registros."
+  "Peer median compares the same position among other players with enough observations.": "La mediana compara la frecuencia de la misma posición entre los demás jugadores con suficientes registros.",
+  "Observer delay": "Demora del observador",
+  "Reported duration": "Duración indicada",
+  "Estimated duration": "Duración estimada",
+  "From send": "Desde el envío",
+  "From wave start": "Desde el inicio de la ronda",
+  "From launch": "Desde el lanzamiento",
+  "Fireworks observations": "Observaciones de fuegos artificiales",
+  "Receipt order": "Orden de recepción",
+  "Claim time (ms)": "Tiempo hasta reclamar (ms)",
+  "Spread (ms)": "Rango (ms)",
+  "Timed claims": "Reclamaciones con tiempo",
+  "Median (ms)": "Mediana (ms)",
+  "Fastest (ms)": "Más rápido (ms)",
+  "Time source": "Origen del tiempo",
+  "Delay from the first zero-claim announcement to receipt of a collection. Spread is the difference between Scouts. Late starts stay unknown.": "Tiempo desde el primer aviso sin reclamaciones hasta recibir una notificación de recogida. El rango indica la diferencia entre Scouts. Si se empezó tarde, se desconoce el tiempo.",
+  "≈ marks estimates. Game timers may start before a reward becomes visible. A dash means no usable time.": "≈ indica una estimación. El cronómetro del juego puede empezar antes de que se vea la recompensa. Un guion indica que no hay tiempo válido."
 }

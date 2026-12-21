@@ -355,3 +355,14 @@ html[dir=rtl] .rc-pager svg{transform:scaleX(-1)}
  .rp-detail .rc-dist meter{min-width:1.4rem}
  .rp-categories button bdi{font-size:.91rem}
 }
+
+.rc-clock{font-weight:700;color:var(--rc-ink);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.rc-clock bdi,.rp-ledger .rc-clock{white-space:nowrap}
+.rp-clocks{padding:.65rem;border:1px solid var(--portal-border);border-radius:.72rem;background:var(--portal-raised)}
+.rp-ledger td:last-child{min-width:5.8rem}
+.rp-detail .rp-categories button:nth-child(5){grid-column:1/-1}
+
+@media(min-width:1280px){
+ .rp-tools select:first-of-type{flex-basis:11rem}
+ .rp-tools .rc-search{flex-basis:10rem}
+}

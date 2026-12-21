@@ -1,3 +1,4 @@
+import {isObservation,timingStats} from './reward-timing.mjs?v=1';
 import {validRecord} from './reward-items.mjs?v=1';
 
 // A share or offer without observed recipients cannot establish a missed claim.
@@ -30,7 +31,7 @@ export function participation(lists,roster,order){
   for(const r of order(list)){
    const player=all.get(r.uid)||{uid:r.uid,name:r.name,member:false,history:[]};
    if(!player.name)player.name=r.name;
-   player.history.push({index,observed:list.observed,list,ambiguous,rank:r.rank,tied:r.tied,position:r.position});
+   player.history.push({index,observed:list.observed,list,ambiguous,ms:r.ms,basis:r.basis,spread:r.spread,observers:r.observers,rank:r.rank,tied:r.tied,position:r.position});
    all.set(r.uid,player);
   }
  }
@@ -40,6 +41,7 @@ export function participation(lists,roster,order){
  const total=players.reduce((n,p)=>n+p.history.length,0);
  for(const p of players){
   p.total=p.history.length;
+  p.timing=timingStats(p.history);
   p.rate=records.length?p.total/records.length:null;
   p.share=p.member&&claims?p.total/claims:null;
   p.rank=positions(p.history,'rank');
@@ -75,5 +77,8 @@ export async function periodData({category,days,call,current,analysis=true,now=D
   if(!before||seen.has(before))throw Error();
   seen.add(before);
  }
- if(current())return {lists:[...records.values()],roster,profiles,screens};
+ if(current()){
+  const all=[...records.values()];
+  return {lists:all.filter(l=>!isObservation(l)),observations:all.filter(isObservation),roster,profiles,screens};
+ }
 }

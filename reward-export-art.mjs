@@ -68,7 +68,7 @@ function drawBundle(c,text,spec,bundle,p){
  text(L[key],pad+12,headY,155,18,p.muted,700);
  text(L.Player,238,headY,222,18,p.muted,700);
  text(L.Claims,596,headY,116,18,p.muted,700,'right');
- text(L['Game time'],770,headY,152,18,p.muted,700,'right');
+ text(L['Claim time (ms)'],770,headY,152,18,p.muted,700,'right');
  text(L['Claimed rewards'],800,headY,554,18,p.muted,700);
  bundle.rows.forEach(({row:r,top,height},index)=>{
   const mid=top+height/2;
@@ -80,7 +80,7 @@ function drawBundle(c,text,spec,bundle,p){
   if(r.bonus)text(r.bonus,238,mid+12,224,16,p.gold,650);
   text(r.claims==null?'—':r.claims+' / '+r.recorded,596,mid-8,114,21,p.accent,700,'right');
   if(r.rate!=null)text(percentage(r.rate),596,mid+13,114,16,p.muted,600,'right');
-  text(r.game||'—',770,mid,150,20,p.muted,550,'right');
+  text(r.display||r.game||'—',770,mid,150,20,p.muted,550,'right');
   if(!r.items.length)text('—',800,mid,300,20,p.muted);
   const single=r.items.length===1,lines=Math.ceil(r.items.length/2);
   r.items.forEach((it,i)=>text(it.label,800+i%2*292,mid+(Math.floor(i/2)-(lines-1)/2)*27,
@@ -117,11 +117,12 @@ function page(spec,rows,poster,pageIndex=0,total=1,bundle=null){
   text(L.Recipients+'   ·   '+count,pad,234,460,27,p.ink,750);
   text(active.note,width-pad,234,825,22,p.muted,500,'right');
   const relative=active.rows.some(r=>r.game),absolute=active.rows.some(r=>r.utc);
-  const timing=[absolute?L.UTC:'',relative?L['Game time']:''].filter(Boolean).join(' / ');
+  const delay=active.rows.some(r=>r.display);
+  const timing=delay?L[spec.observer?'Observer delay':'Claim time (ms)']:[absolute?L.UTC:'',relative?L['Game time']:''].filter(Boolean).join(' / ');
   const end=spec.category==='gift'?L.Diamonds:active.rows.some(r=>r.bonus)?L.Bonus:'';
   const nameWidth=timing?422:774;
   const head=(v,x,w,align)=>text(v,x,284,w,18,p.muted,700,align);
-  head(active.rows[0].rank?L['Claim order']:active.rows[0].position?L['List position']:'',pad+14,175);
+  head(active.rows[0].rank?L[spec.observer?'Receipt order':'Claim order']:active.rows[0].position?L['List position']:'',pad+14,175);
   head(L.Player,268,nameWidth);head(timing,728,342);
   head(L.Claims,end?1200:1370,128,'right');head(end,1370,145,'right');
   const peak=Math.max(1,spec.denominator);
@@ -132,7 +133,7 @@ function page(spec,rows,poster,pageIndex=0,total=1,bundle=null){
    text(place?'#'+place:'—',pad+14,mid,82,size,r.rank===1?p.gold:p.accent,750);
    text(r.tie,157,mid,88,size*.72,p.muted,550);
    text(r.name||L.Unknown,268,mid,nameWidth,size,p.ink,640);
-   if(r.utc||r.game)text('\u2066'+(r.utc||r.game)+'\u2069',728,mid,342,size*.83,p.muted);
+   if(r.display||r.utc||r.game)text('\u2066'+(delay?(r.display||'—'):(r.utc||r.game))+'\u2069',728,mid,342,size*.83,p.muted);
    const right=end?1200:1370;
    if(r.claims!=null){
     const x=right-158;

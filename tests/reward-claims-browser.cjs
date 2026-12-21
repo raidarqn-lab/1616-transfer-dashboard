@@ -14,7 +14,11 @@ const home=path.resolve(__dirname,'..');
     sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'master'}}));
     localStorage.setItem('nova-portal-language',lang);localStorage.setItem('nova-portal-theme',theme);
    },{lang,theme});
-   let reviewing=false,blocked=false,empty=false,archive=false;
+   let observations=false,reviewing=false,blocked=false,empty=false,archive=false;
+   const watched={category:'fireworks',observed:Math.floor(Date.now()/1000),sender:'Host',fragments:true,
+     ref:'watch1',label:'Fireworks observations',claims:[
+      {uid:'8000000000000001',name:'Juniper',observerMs:152.5,observerCount:2,observerSpread:55},
+      {uid:'8000000000000000',name:'Aster',observerMs:90,observerCount:1,observerSpread:0}]};
    await page.route('**/*',route=>{
     const req=route.request(),url=new URL(req.url());
     if(url.hostname==='hub.test'){
@@ -40,6 +44,7 @@ const home=path.resolve(__dirname,'..');
        sender:roster[0].name,senderUid:roster[0].uid,label:category==='gift'?'Lucky Gift':'Fireworks Gift',
        claims:roster.slice(0,3+i%6).map(({name,uid},j)=>({uid,name,...(category==='gift'?{diamonds:15}:{time:10-j})}))
       }));
+      if(observations&&category==='fireworks')lists.push(watched);
       return json({allowed:true,category,roster,lists,more:false});
      }
      const lists=Array.from({length:8},(_,i)=>({ref:'ref'+i,category:body.category,observed:Math.floor(Date.now()/1000)-i*7200,
@@ -49,6 +54,7 @@ const home=path.resolve(__dirname,'..');
     }
     if(body.kind==='nvsp-rewards'){
      const {category}=body;reads.push(category);
+     if(observations&&category==='fireworks')return json({allowed:true,category,lists:[watched],more:false});
      const event={category,ref:'one',observed:1797810000,sender:'<Example>',senderUid:'123456789000',label:{gift:'Lucky Gift',party:'Christmas Party',fireworks:'Fireworks Gift'}[category],
       claims:['Juniper','Aster','Jade','Raven','Snow','Tiger','Spring','Briar'].map((name,i)=>({name,uid:String(8000000000000000n+BigInt(i)),
        ...(category==='gift'?{diamonds:80+i}:{time:i<2?12:99+i})}))};
@@ -262,6 +268,24 @@ const home=path.resolve(__dirname,'..');
    await at('[data-category=gift]').click();
    await at('.rc-detail tbody').waitFor();
    assert.match(page.url(),/rewardTab=gift/);
+   observations=true;
+   await at('[data-category=fireworks]').click();
+   await at('[data-source=observer]').click();
+   await at('.rc-detail tbody tr').first().waitFor();
+   assert.match(await at('.rc-detail tbody').textContent(),/152.5 ms/);
+   assert.match(await at('.rc-detail tbody').textContent(),/55 ms/);
+   await page.goto('https://hub.test/alliance-hub.html?rewardTab=patterns#rewards');
+   await at('.rp-tools select').first().selectOption('observer');
+   await at('.rp-tools input').fill('Juniper');
+   assert.equal(await at('.rp-ledger tbody tr').count(),1);
+   assert.match(await at('.rp-detail .rp-clocks').textContent(),/152.5 ms/);
+   assert.match(await at('.rp-detail .rc-trail').textContent(),/55/);
+   assert.equal(await at('.rp-categories button').count(),5);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'timing-'+width+'.png')});
+   await at('[data-category=gift]').click();
+   await at('.rc-detail tbody').waitFor();
    blocked=true;
    await at('.rp-open').click();
    await page.waitForFunction(()=>!document.querySelector('.rc-refresh').disabled);

@@ -6859,5 +6859,21 @@
   "Distinct senders": "Số người gửi khác nhau",
   "Participation uses all recorded lists with recipients. Position checks require the minimum number of usable positions.": "Tỷ lệ tham gia tính trên mọi danh sách đã ghi có người nhận. Cần đủ số vị trí hợp lệ tối thiểu để xem xét.",
   "Automatic uses untied ranks where available in a category. Otherwise it uses list positions.": "Chế độ tự động dùng thứ hạng không đồng hạng nếu danh mục có dữ liệu đó. Nếu không, hệ thống dùng vị trí trong danh sách.",
-  "Peer median compares the same position among other players with enough observations.": "Trung vị so sánh tần suất của cùng vị trí ở những người chơi khác có đủ dữ liệu."
+  "Peer median compares the same position among other players with enough observations.": "Trung vị so sánh tần suất của cùng vị trí ở những người chơi khác có đủ dữ liệu.",
+  "Observer delay": "Độ trễ quan sát",
+  "Reported duration": "Thời gian ghi nhận",
+  "Estimated duration": "Thời gian ước tính",
+  "From send": "Từ lúc gửi",
+  "From wave start": "Từ đầu đợt",
+  "From launch": "Từ lúc phát",
+  "Fireworks observations": "Quan sát pháo hoa",
+  "Receipt order": "Thứ tự nhận thông báo",
+  "Claim time (ms)": "Thời gian nhận (ms)",
+  "Spread (ms)": "Chênh lệch (ms)",
+  "Timed claims": "Lượt có thời gian",
+  "Median (ms)": "Trung vị (ms)",
+  "Fastest (ms)": "Nhanh nhất (ms)",
+  "Time source": "Nguồn thời gian",
+  "Delay from the first zero-claim announcement to receipt of a collection. Spread is the difference between Scouts. Late starts stay unknown.": "Độ trễ từ thông báo đầu tiên chưa ai nhận đến khi nhận thông báo thu thập. Chênh lệch là hiệu giữa các Scout. Bắt đầu muộn sẽ không có thời gian.",
+  "≈ marks estimates. Game timers may start before a reward becomes visible. A dash means no usable time.": "≈ là ước tính. Đồng hồ có thể chạy trước khi phần thưởng xuất hiện. Dấu gạch ngang cho biết không có thời gian hợp lệ."
 }

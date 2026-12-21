@@ -42,7 +42,7 @@ function addSheet(book,spec,title,subtitle,columns,rows){
    // Numeric-looking UIDs and names starting with '=' are literal strings.
    const numeric=typeof value==='number';
    cell.value=value==null||value===''?null:numeric?value:String(value);
-   cell.numFmt=numeric?(['rate','share','frequency','median'].includes(key)?'0.0%':'#,##0'):'@';
+   cell.numFmt=numeric?(['rate','share','frequency','median'].includes(key)?'0.0%':Number.isInteger(value)?'#,##0':'#,##0.0'):'@';
    const highlighted=['rank','claims','total','first'].includes(key);
    cell.fill=fill(highlighted?ice:i%2?'F3F7FA':white);
    cell.font=font(highlighted?teal:ink,highlighted);
@@ -57,6 +57,10 @@ function addSheet(book,spec,title,subtitle,columns,rows){
 export async function rewardWorkbook(ExcelJS,spec){
  const book=new ExcelJS.Workbook(),{labels:L,active:a}=spec;
  book.creator='Nova Sapphire';book.title=L.Rewards+' · '+spec.title;
+ const clocks=[[L['Claim time (ms)'],19,'ms',true],[L['Time source'],24,'basis',true],
+  [L.Scouts,12,'observers',true],[L['Spread (ms)'],16,'spread',true]];
+ const timingSummary=[[L['Timed claims'],16,'samples'],[L['Median (ms)'],18,'medianMs'],
+  [L['Fastest (ms)'],18,'fastestMs'],['≈',8,'approx',true]];
  if(spec.patterns){
   const c=spec.patterns;
   addSheet(book,spec,L['Claims by player'],c.criteria,[
@@ -67,14 +71,14 @@ export async function rewardWorkbook(ExcelJS,spec){
    [L['Own shares excluded'],18,'excluded'],[L['Distinct senders'],17,'senders'],[L['Sender listed first'],21,'first'],
    [L['Review criteria'],45,'reasons'],
    [L['Claim order']+' · #',18,'rankHits'],[L['Claim order']+' · '+L['Usable positions'],22,'ranks'],
-   [L['List position']+' · #',18,'listHits'],[L['List position']+' · '+L['Usable positions'],22,'positions']
+   [L['List position']+' · #',18,'listHits'],[L['List position']+' · '+L['Usable positions'],22,'positions'],...timingSummary
   ],c.rows);
   addSheet(book,spec,L.Selected,c.player,[
    [L['First observed']+' · UTC',28,'observed'],[c.owner,27,'sender'],[c.owner+' · '+L.UID,25,'senderUid'],
    [L.Type,24,'label'],[L['Claim order'],18,'rank'],[L.Tied,14,'tie',true],[L['List position'],20,'position'],
    [L.Details,19,'note',true],[L.UTC,27,'utc',true],[L['Game time'],21,'game',true],[L.Diamonds,17,'diamonds',true],
    [L.Bonus,14,'bonus',true],[L['Shared by'],26,'sharedBy',true],[L['Shared by']+' · '+L.UID,25,'sharedByUid',true],
-   [L['Offered rewards'],42,'offered',true],[L['Claimed rewards'],42,'claimed',true]
+   [L['Offered rewards'],42,'offered',true],[L['Claimed rewards'],42,'claimed',true],...clocks
   ],c.history);
   return book.xlsx.writeBuffer();
  }
@@ -89,22 +93,22 @@ export async function rewardWorkbook(ExcelJS,spec){
   const c=spec.comparison;
   addSheet(book,spec,L['Fair share'],[c.period,c.mode+' #'+c.place,L.Members+' '+c.members,L['Current roster · Observed claims only']].join('    /    '),[
    [L.Player,35,'name'],[L.UID,26,'uid'],[L.Claims,16,'total'],[L.Participation,20,'rate'],
-   [L['Share of claims'],22,'share'],['#'+c.place,12,'hits'],[c.mode,22,'known'],[L['Longest streak'],23,'longest'],[L.Records,18,'recorded']
+   [L['Share of claims'],22,'share'],['#'+c.place,12,'hits'],[c.mode,22,'known'],[L['Longest streak'],23,'longest'],[L.Records,18,'recorded'],...timingSummary
   ],c.rows);
   if(c.history.length)addSheet(book,spec,L.Selected,[c.player,c.uid,c.period].join('    /    '),[
    [L['First observed']+' · UTC',28,'observed'],[owner,30,'host'],
    [L['Claim order'],20,'rank'],[L.Tied,15,'tie'],[L['List position'],22,'position'],
-   ...(bundled?[[owner+' · '+L.UID,25,'senderUid'],[L.Type,24,'label'],...sharing,...offerFields,...claimedFields]:[])
+   ...(bundled?[[owner+' · '+L.UID,25,'senderUid'],[L.Type,24,'label'],...sharing,...offerFields,...claimedFields]:[]),...clocks
   ],c.history);
   return book.xlsx.writeBuffer();
  }
  const who=spec.owner+' · '+(a.sender||L.Unknown)+(a.senderUid?' · '+a.senderUid:'');
  const observed=L['First observed']+' · '+L.UTC;
  const fields=[
-  [L.Player,31,'name'],[L.UID,25,'uid'],[L['Claim order'],17,'rank',true],[L.Tied,13,'tie',true],
+  [L.Player,31,'name'],[L.UID,25,'uid'],[L[spec.observer?'Receipt order':'Claim order'],17,'rank',true],[L.Tied,13,'tie',true],
   [L['List position'],17,'position',true],[L.Claims,14,'claims',true],[L.UTC,30,'utc',true],
   [L['Game time'],23,'game',true],[L.Diamonds,15,'diamonds',true],[L.Bonus,15,'bonus',true],...claimedFields,
-  [L.Records,18,'recorded',true],[L.Participation,20,'rate',true]
+  [L.Records,18,'recorded',true],[L.Participation,20,'rate',true],...clocks
  ];
  // Keep an unclaimed event visible in Excel without counting an empty row as a player.
  const bundleFields=[...sharing,...offerFields];

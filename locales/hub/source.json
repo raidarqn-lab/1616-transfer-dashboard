@@ -22377,5 +22377,77 @@
   ],
   "Peer median compares the same position among other players with enough observations.": [
     "reward-review.mjs"
+  ],
+  "Observer delay": [
+    "reward-timing.mjs",
+    "reward-claims.mjs",
+    "reward-export.mjs"
+  ],
+  "Reported duration": [
+    "reward-timing.mjs"
+  ],
+  "Estimated duration": [
+    "reward-timing.mjs"
+  ],
+  "From send": [
+    "reward-timing.mjs"
+  ],
+  "From wave start": [
+    "reward-timing.mjs"
+  ],
+  "From launch": [
+    "reward-timing.mjs"
+  ],
+  "Fireworks observations": [
+    "reward-timing.mjs",
+    "reward-compare.mjs",
+    "reward-review.mjs",
+    "reward-claims.mjs",
+    "reward-export.mjs"
+  ],
+  "Receipt order": [
+    "reward-review.mjs",
+    "reward-claims.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Claim time (ms)": [
+    "reward-claims.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Spread (ms)": [
+    "reward-review.mjs",
+    "reward-claims.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Timed claims": [
+    "reward-compare.mjs",
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Median (ms)": [
+    "reward-compare.mjs",
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Fastest (ms)": [
+    "reward-compare.mjs",
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Time source": [
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Delay from the first zero-claim announcement to receipt of a collection. Spread is the difference between Scouts. Late starts stay unknown.": [
+    "reward-timing.mjs"
+  ],
+  "≈ marks estimates. Game timers may start before a reward becomes visible. A dash means no usable time.": [
+    "reward-timing.mjs"
   ]
 }
