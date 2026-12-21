@@ -10,6 +10,9 @@ export function itemText(item,t=value=>value){
 }
 export function validRecord(list,category){
  return list?.category===category&&Array.isArray(list.claims)&&
-  (list.claims.length>0||((category==='dig'||category==='party')&&
+  (list.claims.length>0||
+   (category==='fireworks'&&list.label==='Fireworks observations'&&Number.isInteger(list.capacity)&&
+    list.capacity>0&&Number.isInteger(list.remaining)&&list.remaining>=0&&list.remaining<=list.capacity)||
+   (category==='dig'&&Array.isArray(list.digTraces)&&list.digTraces.length>0)||((category==='dig'||category==='party')&&
     (!!list.offers?.length||Number.isInteger(list.remaining)||(category==='dig'&&!!list.sharedByUid))));
 }

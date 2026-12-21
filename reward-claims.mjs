@@ -1,6 +1,7 @@
 import {node as el,literal,action,icon} from './hub-reports.mjs?v=1';
 
 import {timeOrder,msText,timingNote,isObservation} from './reward-timing.mjs?v=1';
+import {dronePatterns} from './reward-events.mjs?v=1';
 import {insignia} from './reward-art.mjs?v=1';
 
 import {periodData} from './reward-frequency.mjs?v=3';
@@ -101,6 +102,81 @@ function reach(total,recorded){
   literal('small',(total/recorded).toLocaleString(document.documentElement.lang||'en',{style:'percent',maximumFractionDigits:1})));
  return label;
 }
+function digTimeline(list,profile){
+ const panel=el('details',null,'rc-timeline');
+ panel.open=!list.claims.length;
+ panel.append(el('summary','Dig timeline'));
+ for(const [index,t] of list.digTraces.entries()){
+  const rows=[];
+  if(t.mapMs!=null)rows.push({atMs:t.mapMs,label:'Map appearance'});
+  for(const s of t.shares)rows.push({...s,label:'Alliance share'});
+  for(const s of t.squads)rows.push({...s,label:'Squad sent'});
+  if(t.endMs!=null)rows.push({atMs:t.endMs,label:'Dig completed'});
+  const title=el('strong','Nova Scout');
+  title.append(' ',literal('bdi',index+1));
+  const trail=el('ol');
+  for(const row of rows.sort((a,b)=>a.atMs-b.atMs)){
+   const item=el('li'),time=box('rc-person'),event=box('rc-person');
+   time.append(literal('bdi',new Date(row.atMs).toISOString().slice(11,23)+' UTC'),
+    literal('small',t.mapMs==null?'—':msText({ms:row.atMs-t.mapMs})));
+   event.append(el('span',row.label));
+   if(row.uid)event.append(identity(row.name,row.uid,profile));
+   item.append(time,event);trail.append(item);
+  }
+  panel.append(title,trail);
+ }
+ panel.append(el('p','Times are local receipt gaps from map appearance on each Scout. A squad dispatch is separate from a claim.','rc-note'));
+ return panel;
+}
+function dispatchReview(lists,profile,term,match,mode){
+ const players=dronePatterns(lists).filter(p=>!term||match(p.name,p.uid));
+ if(!players.length)return;
+ const panel=el('details',null,'rc-totals rc-dispatch');
+ panel.open=true;
+ const tools=box('rc-heading'),grid=box('rc-summary-table');
+ const sort=picker('Sort by',[['fast','Before share ≤ 1 s'],['total','Dispatches'],['ms','Median delay'],['name','Name']],show);
+ tools.append(el('strong','Drone dig'),sort);
+ panel.append(el('summary','Squads before the first observed share'),tools,
+  el('p','One dispatch per player per dig owned by someone else. All Scouts reporting that dispatch must agree on order. Missing shares, ties and disagreements are excluded from the rate.','rc-note'),
+  grid,el('p','The 95% range estimates the fast dispatch rate assuming independent digs. Reward counts cover those fast dispatches only. A depleted pool cannot show who missed out or prove automation.','rc-note'));
+ function show(){
+  const sorted=[...players].sort((a,b)=>sort.value==='name'?a.name.localeCompare(b.name):
+   sort.value==='ms'?a.ms-b.ms:sort.value==='total'?b.total-a.total:b.fast-a.fast||b.comparable-a.comparable);
+  const ratio=(n,d)=>d?reach(n,d):literal('span','—');
+  const percent=n=>n.toLocaleString(document.documentElement.lang||'en',{style:'percent',maximumFractionDigits:1});
+  const labels=['Name','Before share ≤ 1 s','95% range','Before share','Dispatches','Median delay',
+    'No share observed','Uncertain order','Reward observed','Pool depleted'];
+  const entries=sorted.map(p=>[
+    identity(p.name,p.uid,profile),ratio(p.fast,p.comparable),literal('bdi',p.interval?p.interval.map(percent).join(' – '):'—'),
+    ratio(p.before,p.comparable),p.total,msText(p),p.missing,p.uncertain,ratio(p.rewarded,p.fast),ratio(p.empty,p.knownPool)
+  ]);
+  if(mode==='table'){grid.replaceChildren(table(labels,entries));return;}
+  const content=box(mode==='cards'?'rc-cards':'rc-chart');
+  for(const [i,p] of sorted.entries()){
+   const card=box(mode==='cards'?'rc-card':'rc-dispatch-line');
+   const [person,ratioCell,interval,...rest]=entries[i];
+   const name=box('rc-top'),plot=box('rc-dispatch-plot');
+   name.append(person,ratioCell);
+   const scale=el('meter');
+   scale.min=0;scale.max=1;scale.value=p.comparable?p.fast/p.comparable:0;
+   scale.setAttribute('aria-label',local('Before share ≤ 1 s'));
+   plot.append(el('small','Before share ≤ 1 s'));
+   if(p.comparable)plot.append(scale);
+   else plot.append(literal('bdi','—'));
+   const range=box('rc-value');
+   range.append(el('small','95% range'),interval);
+   card.append(name,plot,range);
+   if(mode==='cards')for(const [j,value] of rest.entries()){
+    const pair=box('rc-value');
+    pair.append(el('small',labels[j+3]),value);card.append(pair);
+   }
+   content.append(card);
+  }
+  grid.replaceChildren(content);
+ }
+ show();
+ return panel;
+}
 function detail(list,players,mode,profile,match,analyze,recorded){
  const panel=box('rc-detail'),head=box('rc-head'),who=box('rc-who'),meta=box('rc-meta');
  const screen=!!list.day;
@@ -121,14 +197,15 @@ function detail(list,players,mode,profile,match,analyze,recorded){
  if(dig||list.offers||list.remaining!=null){
   const pool=box('rc-pool'),offer=box('rc-offer');
   offer.append(el('small','Offered rewards'),list.offers?stacks(list.offers):el('span','Unknown'));
-  pool.append(offer);
+  if(!isObservation(list))pool.append(offer);
   if(list.remaining!=null){
    const left=box('rc-left');
-   left.append(el('small','Remaining (estimate)'),literal('strong',list.remaining));
+   left.append(el('small','Remaining (estimate)'),literal('strong',isObservation(list)?list.remaining+' / '+list.capacity:list.remaining));
    pool.append(left);
   }
   panel.append(pool);
  }
+ if(dig&&list.digTraces?.length)panel.append(digTimeline(list,profile));
  if(!list.claims.length){
   panel.append(el('p','No claims observed yet. This record is excluded from Fair share.','rc-note'));
   return panel;
@@ -229,7 +306,7 @@ function reportMenu(selection){
    if(!data)return;
    formats.inert=true;note.textContent='Preparing…';
    try{
-    const {downloadRewards}=await import('./reward-export.mjs?v=4');
+    const {downloadRewards}=await import('./reward-export.mjs?v=5');
     await downloadRewards(format,data);note.textContent='';menu.open=false;toggle.focus();
    }catch{note.textContent='Export failed.';}
    finally{formats.inert=false;}
@@ -415,6 +492,7 @@ export function setupRewards(root,call,change,openPlayer){
   const recorded=cohort.filter(l=>l.claims.length).length;
   const hasItem=items=>items?.some(item=>match(itemText(item,local),String(item.id))||match(itemName(item)));
   const matching=cohort.filter(l=>!term||match(l.sender,l.senderUid)||match(l.sharedBy,l.sharedByUid)||
+    l.digTraces?.some(t=>[...t.shares,...t.squads].some(r=>match(r.name,r.uid)))||
     match(l.label,local(l.label))||hasItem(l.offers)||l.claims.some(r=>match(r.name,r.uid)||hasItem(r.items)));
   if(order.value==='old')matching.reverse();
   if(order.value==='count')matching.sort((a,b)=>b.claims.length-a.claims.length);
@@ -456,7 +534,9 @@ export function setupRewards(root,call,change,openPlayer){
      results.lastElementChild.replaceWith(detail(l,players,mode,profile,match,analyze,recorded));
     });
     b.setAttribute('aria-pressed',String(l===selected));
-    b.append(identity(l.sender,l.senderUid),literal('strong',l.claims.length));
+    const balance=isObservation(l)&&l.remaining!=null;
+    b.append(identity(l.sender,l.senderUid),literal('strong',balance?l.remaining+' / '+l.capacity:l.claims.length));
+    if(balance)b.append(el('small','Remaining (estimate)'));
     if(category==='dig'){
      const desc=el('small',l.label);
      if(l.sharedBy||l.sharedByUid)desc.append(' · ',literal('bdi',l.sharedBy||l.sharedByUid));
@@ -488,6 +568,18 @@ export function setupRewards(root,call,change,openPlayer){
     return [literal('bdi',p.name),reach(p.total,recorded),trail];
    })));
    bottom.append(summary);return;
+  }
+  if(category==='dig'){
+   const review=dispatchReview(cohort,profile,term,match,mode);
+   if(review){
+    bottom.append(review);
+    const jump=action('Squads before the first observed share',()=>{
+     review.open=true;review.querySelector('summary').focus({preventScroll:true});
+     review.scrollIntoView({block:'start'});
+    },'rc-jump');
+    jump.prepend(icon('filter'));
+    results.querySelector('.rc-history').before(jump);
+   }
   }
   const scope=box('rc-scope');
   scope.append(el('span','Claims across loaded records'),literal('b',recorded),el('span','Records'));

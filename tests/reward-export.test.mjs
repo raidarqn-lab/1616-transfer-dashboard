@@ -158,3 +158,16 @@ test('party bundles preserve the host, bonus, remaining count and empty offers',
  assert.equal(records.getCell('B6').value,'Owner');
  assert.equal(book.getWorksheet('Rewards').rowCount,8);
 });
+
+test('dig timeline and dispatch sheets contain receipt gaps and no private event or device key',async()=>{
+ const trace={mapMs:1797810000000,device:'private-device',shares:[{uid:'33',name:'A',atMs:1797810000999}],
+  squads:[{uid:'22',name:'B',atMs:1797810000250}]};
+ const list={...selected,category:'dig',label:'Drone dig',claims:[],digTraces:[trace]};
+ const spec=rewardSelection({selected:list,category:'dig',lists:[list],players:[]});
+ assert.doesNotMatch(JSON.stringify(spec),/private-/);
+ const book=new ExcelJS.Workbook();
+ await book.xlsx.load(await rewardWorkbook(ExcelJS,spec));
+ assert.equal(book.getWorksheet('Dig timeline').getCell('E7').value,250);
+ assert.equal(book.getWorksheet('Dispatches').getCell('F6').value,1);
+ assert.equal(book.getWorksheet('Dispatches').getCell('M6').value,0);
+});

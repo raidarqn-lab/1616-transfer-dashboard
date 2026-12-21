@@ -42,7 +42,7 @@ function addSheet(book,spec,title,subtitle,columns,rows){
    // Numeric-looking UIDs and names starting with '=' are literal strings.
    const numeric=typeof value==='number';
    cell.value=value==null||value===''?null:numeric?value:String(value);
-   cell.numFmt=numeric?(['rate','share','frequency','median'].includes(key)?'0.0%':Number.isInteger(value)?'#,##0':'#,##0.0'):'@';
+   cell.numFmt=numeric?(['rate','share','frequency','median','low','high'].includes(key)?'0.0%':Number.isInteger(value)?'#,##0':'#,##0.0'):'@';
    const highlighted=['rank','claims','total','first'].includes(key);
    cell.fill=fill(highlighted?ice:i%2?'F3F7FA':white);
    cell.font=font(highlighted?teal:ink,highlighted);
@@ -111,11 +111,12 @@ export async function rewardWorkbook(ExcelJS,spec){
   [L.Records,18,'recorded',true],[L.Participation,20,'rate',true],...clocks
  ];
  // Keep an unclaimed event visible in Excel without counting an empty row as a player.
- const bundleFields=[...sharing,...offerFields];
+ const bundleFields=[...sharing,...offerFields,...(spec.observer?[[L['Remaining (estimate)'],22,'remaining',true],
+   [L.Total,22,'capacity',true]]:[])];
  const recordRows=record=>(record.rows.length?record.rows:[{}]).map(row=>({
   ...row,index:record.index,sender:record.sender,senderUid:record.senderUid,observed:record.observed,
   label:record.label,note:record.note,sharedBy:record.sharedBy,sharedByUid:record.sharedByUid,
-  offered:record.offered,remaining:record.remaining
+  offered:record.offered,remaining:record.remaining,capacity:record.capacity
  }));
  const selectedFields=a.rows.length?fields:[[L.Type,24,'label'],[L.Details,25,'note']];
  addSheet(book,spec,L.Selected,[who,a.label,a.observed+' UTC',a.note].join('    /    '),
@@ -124,6 +125,17 @@ export async function rewardWorkbook(ExcelJS,spec){
   [L.Record,12,'index'],[spec.owner,28,'sender'],[spec.owner+' · '+L.UID,25,'senderUid'],
   [observed,28,'observed'],[L.Type,29,'label'],...fields,...bundleFields,[L.Details,49,'note']
  ],spec.records.flatMap(recordRows));
+ if(spec.timeline?.length)addSheet(book,spec,L['Dig timeline'],L['Map appearance']+' · '+L['Observer delay']+' (ms)',[
+  [L.Record,14,'index'],[L.Scouts+' #',14,'observer'],[L.Type,30,'type'],[L.UTC,31,'utc'],
+  [L['Observer delay']+' (ms)',22,'ms'],[L.Player,32,'name'],[L.UID,26,'uid']
+ ],spec.timeline);
+ if(spec.dispatch?.length)addSheet(book,spec,L.Dispatches,L['Squads before the first observed share'],[
+  [L.Player,32,'name'],[L.UID,25,'uid'],[L.Dispatches,17,'total'],[L['Before share ≤ 1 s'],21,'fast'],
+  [L['Before share ≤ 1 s']+' / '+L.Records,24,'comparable'],[L['Before share ≤ 1 s']+' %',24,'rate'],
+  [L['95% range']+' ↓',18,'low'],[L['95% range']+' ↑',18,'high'],[L['Before share'],20,'before'],
+  [L['Median (ms)'],19,'ms'],[L['No share observed'],21,'missing'],[L['Uncertain order'],21,'uncertain'],
+  [L['Reward observed'],22,'rewarded'],[L['Pool depleted'],21,'empty'],[L['Remaining (estimate)']+' · '+L.Records,26,'knownPool']
+ ],spec.dispatch);
  if(bundled){
   // One row per offer or awarded item. An offer is written once per event,
   // regardless of how many players claimed something from that dig.
