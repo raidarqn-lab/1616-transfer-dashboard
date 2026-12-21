@@ -12,12 +12,29 @@ const copy={
  ko:['점수 새로고침','2분마다','VS 기록','가져온 시각','확인 시각','이번 주 VS 가져오기 없음','가져온 시각 없음','새로고침 실패','일부만 가져옴','새로고침 중…']
 };
 
+const warningCopy={
+ en:['Check VS opponent','In game','Hub','Check the tag and server under Opponent.'],
+ de:['VS-Gegner prüfen','Im Spiel','Im Hub','Prüfe Kürzel und Server unter „Gegner“.'],
+ fr:['Vérifier l’adversaire VS','En jeu','Hub','Vérifiez le tag et le serveur dans Adversaire.'],
+ es:['Revisar rival VS','Juego','Hub','Comprueba la etiqueta y el servidor en Rival.'],
+ pt:['Verificar adversário VS','Jogo','Hub','Confira a sigla e o servidor em Adversário.'],
+ ar:['تحقق من خصم VS','في اللعبة','في المركز','تحقق من الوسم والخادم في قسم الخصم.'],
+ 'zh-CN':['核对 VS 对手','游戏','中心','请在对手设置中核对联盟简称和服务器。'],
+ 'zh-TW':['核對 VS 對手','遊戲','中心','請在對手設定中核對聯盟簡稱和伺服器。'],
+ vi:['Kiểm tra đối thủ VS','Trong game','Hub','Kiểm tra thẻ và máy chủ trong mục Đối thủ.'],
+ ko:['VS 상대 확인','게임','허브','상대 메뉴에서 태그와 서버를 확인하세요.']
+};
+export function opponentMismatch(observed,configured){
+ return typeof observed==='string'&&/^[A-Z0-9]{1,12}$/.test(observed)&&observed!=='NVSP'&&
+  typeof configured==='string'&&!!configured.trim()&&configured.trim().toUpperCase()!==observed;
+}
 export function readStamp(value,week){
  if(value?.week!==week)return undefined;
  if(value.latest===null)return null;
  const s=value.latest;
  if(!s||![s.observedAt,s.importedAt].every(x=>typeof x==='string'&&Number.isFinite(Date.parse(x))))return undefined;
- return {day:/^\d{4}-\d{2}-\d{2}$/.test(s.day)?s.day:'',observedAt:s.observedAt,importedAt:s.importedAt,partial:s.partial===true};
+ return {day:/^\d{4}-\d{2}-\d{2}$/.test(s.day)?s.day:'',observedAt:s.observedAt,importedAt:s.importedAt,partial:s.partial===true,
+  observedOpponent:typeof value.observedOpponent==='string'?value.observedOpponent:null};
 }
 
 export function mountVsSync({call,refresh,active,editing}){
@@ -28,9 +45,22 @@ export function mountVsSync({call,refresh,active,editing}){
  status.setAttribute('role','status');
  label.append(auto,interval);bar.append(button,label,status);
  document.getElementById('directory-status').before(bar);
- let week='',generation=0,busy=false,stamp,checked,error=false,timer;
+ const warning=make('div');
+ warning.setAttribute('role','alert');warning.hidden=true;bar.append(warning);
+ let week='',generation=0,busy=false,stamp,checked,error=false,timer,configured;
+ function compare(){
+  const observed=stamp?.observedOpponent;
+  warning.hidden=!opponentMismatch(observed,configured);
+  warning.replaceChildren();
+  if(warning.hidden)return;
+  const [title,game,hub,hint]=warningCopy[document.documentElement.lang]||warningCopy.en;
+  const heading=make('strong'),a=make('bdi'),b=make('bdi');
+  heading.textContent='⚠ '+title;a.textContent=observed;b.textContent=configured;
+  warning.append(heading,' · '+game+' ',a,' · '+hub+' ',b,'. '+hint);
+ }
  const visible=()=>week&&!bar.hidden&&!document.hidden&&active()&&!bar.closest('[hidden]');
  function paint(){
+  compare();
   const lang=document.documentElement.lang||'en',c=copy[lang]||copy.en;
   const time=at=>new Date(at).toLocaleString(lang,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
   button.textContent=busy?c[9]:c[0];button.disabled=busy;
@@ -83,7 +113,7 @@ export function mountVsSync({call,refresh,active,editing}){
  }
  function close(){
   generation++;week='';busy=false;bar.hidden=true;clearTimeout(timer);
-  stamp=checked=undefined;error=false;
+  stamp=checked=configured=undefined;error=false;compare();
  }
  button.onclick=()=>check('manual');
  auto.onchange=schedule;
@@ -94,7 +124,10 @@ export function mountVsSync({call,refresh,active,editing}){
  window.addEventListener('nova-language-change',paint);
  window.addEventListener('nova-records-open',e=>{if(!e.detail?.duel)close();});
  window.addEventListener('nova-vs-close',close);
- return {open(value){
+ return {opponent(value,tag){
+  if(value!==week||!week)return;
+  configured=tag;compare();
+ },open(value){
   if(value===week)return;
   close();week=value;bar.hidden=false;check('open');
  }};

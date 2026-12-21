@@ -28,7 +28,7 @@ import {visibleReviewRows,reviewOverview,acceptReviewedReading} from './score-re
 import {createScoreEvidenceDeck} from './score-review-evidence.mjs?v=continuous-2';
 import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore,assessRosterMatch} from './vs-auto-match.mjs?v=auto-scores-1';
 import {mountVsComparison,matchesScoreSearch,weeklyPodium} from './vs-comparison.mjs?v=roster-stats-1';
-import {mountVsSync} from './vs-sync.mjs?v=2';
+import {mountVsSync} from './vs-sync.mjs?v=opponent-1';
 import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=roster-photos-2';
 import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeeklyPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=week-start-1';
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-daily-1';
@@ -1033,6 +1033,7 @@ function mountDuelHeader(results,header){
  drawWeekOpponent(context,{week:header.week,call,initialOpponent:header.opponent,
   strategyPanel:drawDuelStrategy(context,header.week,header),
   onLoaded:data=>{
+   if(context.isConnected)vsSync?.opponent(header.week,data.opponent?.tag);
    header.opponentReady=true;
    header.matchup=data;
    header.updateTeams?.(data);
