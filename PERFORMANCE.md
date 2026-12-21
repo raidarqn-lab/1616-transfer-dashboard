@@ -47,3 +47,21 @@ Player ID and unmerged-record statistics keep the existing UID index selective. 
 An open roster dialog reuses a successful public snapshot for 60 seconds. Every preview still checks live player records. The save still checks the preview digest and selection. All Players refreshes the active query after a save. Cancelling the editor restores the open overview without a request. Saving skips a redundant activity payload and keeps the subsequent authoritative profile read for account links, access and directory rank. Name searches share identical in-flight work and limit each search surface to two concurrent lookups.
 
 Use PGLITE_MODULE with tests/profile-alliance-options-postgres.mjs and tests/nvsp-roster-refresh-postgres.mjs for database checks. Run tests/alliance-edit-browser.cjs and tests/nvsp-refresh-browser.cjs with the same Chrome and Playwright settings as the portal entry checks.
+
+## Frontier Desk and All Players
+
+The desk checks the session while the independent scripts and translations load. The main fonts and the 32 icons used by this page come from the portal. Team Access and Reports request their account lists on first use. Opening All Players uses the last loaded desk revision. Each directory read verifies access and revision. The search index lives only on the page and changes with the player, including nested aliases.
+
+One offline Chrome run compared commit `897ffee` with the updated desk on the same 27,601 synthetic players, a 1440 × 930 viewport, 60 ms per script and 350 ms per simulated API response. Times are independent intervals. The API counts include the initial Toolkit check and one display preference save on each build. No player records were written.
+
+| Measurement | Previous | Updated |
+| --- | ---: | ---: |
+| Navigation usable | 2,901 ms | 877 ms |
+| All Players click to rows | 12,933 ms | 2,530 ms |
+| First alias search | 252 ms | 200 ms |
+| Repeated search | 222 ms | 153 ms |
+| Directory page requests | 28 | 7 |
+| API requests through repeated search | 34 | 10 |
+| Peak concurrent API requests | 2 | 2 |
+
+Actual times depend on connection speed and record sizes. The directory still transfers all authorized contacts for local search, sorting and exports. See [Frontier Desk checks and rollback](deployment/frontier-desk-startup.md).

@@ -32,7 +32,12 @@ test('destination appears beside transfer group; existing column identities and 
  const c=vm.createContext({allianceTag,allianceLabel,});vm.runInContext(html.slice(html.indexOf('function orderedColumns('),html.indexOf('function installColumnOrder(')),c);
  const old=[0,14,1,2,15,3,4,5,6,7,8,9,10,11,12,13,16];const order=Array.from(c.orderedColumns(old,18));assert.equal(order[order.indexOf(3)+1],16);assert.equal(order.at(-1),17);assert.equal(new Set(order).size,18);const custom=[16,...order.filter(i=>i!==16)];assert.deepEqual(Array.from(c.orderedColumns(custom,18)),custom);
 });
-test('all inline scripts compile',()=>{for(const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){if(match[1].trim())new vm.Script(match[1]);}});
+test('inline scripts compile and the import map is valid JSON',()=>{
+ for(const [,attributes,body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+  if(/type="importmap"/i.test(attributes))assert.ok(JSON.parse(body).imports);
+  else if(body.trim())new vm.Script(body);
+ }
+});
 
 test('Accepted applicants can retain and change their destination alliance',async()=>{const {c,players,change}=setup();players[0].status='Accepted';assert.doesNotMatch(c.inlineDestinationCell(players[0]),/disabled/);await change('NvEM');assert.equal(c.organizationSaved.data.assignments[1],'NvEM');assert.equal(players[0].status,'Accepted');});
 

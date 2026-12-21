@@ -5,7 +5,7 @@ export function resolvePlayerAlt(player,links=[],players=[]){
  const id=String(player?.id??''),edges=links.filter(l=>l.type==='alt'&&l.a!=null&&l.b!=null),ids=new Set([id]);
  let changed=true;while(changed){changed=false;for(const l of edges){const a=String(l.a),b=String(l.b);if(ids.has(a)||ids.has(b)){if(!ids.has(a)||!ids.has(b))changed=true;ids.add(a);ids.add(b);}}}
  const mains=new Set(edges.filter(l=>ids.has(String(l.a))&&ids.has(String(l.b))&&l.mainId!=null&&ids.has(String(l.mainId))).map(l=>String(l.mainId)));
- const linked=mains.size===1,mainId=linked?[...mains][0]:'',main=players.find(p=>String(p.id)===mainId);
+ const linked=mains.size===1,mainId=linked?[...mains][0]:'',main=linked?players.find(p=>String(p.id)===mainId):undefined;
  return {isAlt:linked?id!==mainId:player?.isAlt===true,altOwnerName:linked?(main?.name||''):String(player?.altOwnerName||''),altOwnerAlliance:linked?(main?.alliance||''):String(player?.altOwnerAlliance||''),linked,mainId};
 }
 export function playerAltInfo(player){const {links,players}=context();return resolvePlayerAlt(player,links,players);}

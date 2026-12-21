@@ -63,3 +63,66 @@ test('legacy contact keys survive paging without coercion or duplicate IDs',asyn
  assert.deepEqual((await read(['21',30,'manual-example'])).contacts.map(p=>p.id),['21',30,'manual-example']);
  for(const ids of [[1,'1'],[null],[' '],[2.5]])await assert.rejects(read(ids),/Invalid contact/);
 });
+
+test('paired cursors overlap only consecutive pages and publish in key order',async()=>{
+ const calls=[],progress=[];
+ let pending=0,peak=0;
+ const api=async(_, {cursor})=>{
+  calls.push(cursor);peak=Math.max(peak,++pending);
+  await new Promise(resolve=>setTimeout(resolve,cursor==='10'?15:1));
+  pending--;
+  return {role:'admin',revision:5,players:[{id:Number(cursor||0)+1,general:true}],
+   next:new Map([['','fd2:["10", "20"]'],['10','fd2:["20", "30"]'],['20','30'],['30',null]]).get(cursor)};
+ };
+ const result=await fetchContacts(api,desk,n=>progress.push(n),()=>true);
+ assert.deepEqual(calls,['','10','20','30']);
+ assert.deepEqual(progress,[1,2,3,4]);assert.equal(peak,2);
+ assert.deepEqual(result.contacts.map(p=>p.id),[1,11,21,31]);
+});
+
+test('overlapping reads fail closed on a gap, denial, retry or cancellation',async()=>{
+ const page=next=>({role:'admin',revision:5,players:[],next});
+ const read=(second,active=()=>true)=>fetchContacts(async(_, {cursor})=>{
+  if(!cursor)return page('fd2:["10","20"]');
+  if(cursor==='10')return second();
+  if(cursor==='20')return page(null);
+  throw Error('unexpected cursor');
+ },desk,()=>{},active);
+ await assert.rejects(read(()=>page('21')),/Incomplete/);
+ await assert.rejects(read(()=>({...page('20'),role:'support'})),/directory changed/);
+ await assert.rejects(read(()=>{throw Error('Access denied')}),/Access denied/);
+ assert.deepEqual(await read(()=>({retry:true})),{retry:true});
+ let open=true;
+ assert.equal(await read(()=>{open=false;return page('20')},()=>open),null);
+});
+
+import {createPortalTransport} from '../supabase-transport.mjs';
+test('directory cancellation stays out of the wire payload and cannot cancel a save',async()=>{
+ const controller=new AbortController(),signals=[];
+ const send=createPortalTransport({getIdToken:async()=>'mock',fetcher:async(_,options)=>{
+  assert.deepEqual(Object.keys(JSON.parse(options.body)).sort(),['action','idToken','transferWindow']);
+  signals.push(options.signal);
+  return {ok:true,json:async()=>({ok:true,data:{}})};
+ }});
+ for(const action of ['live.contacts','live.load','live.save'])await send(action,{},controller.signal);
+ controller.abort();
+ assert.deepEqual(signals.map(signal=>signal.aborted),[true,true,false]);
+});
+
+test('edited aliases invalidate both the saved comparison and the search cache',()=>{
+ const html=readFileSync(new URL('../live.html',import.meta.url),'utf8');
+ const fragment=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end));
+ const context=vm.createContext({allianceTag:s=>s,nameKey:s=>s.toLowerCase(),playerNames:p=>[p.name,...p.aliases].join(' ')});
+ const [track,compare,search]=vm.runInContext(
+  fragment('const rosterSearchCache=', 'let lastApplicantsView=')+
+  fragment('const liveTrackedPlayers=', 'function liveResetBaseline(')+
+  '[liveTrackPlayer,liveComparable,rosterSearchText]',context);
+ const p=track({id:123,name:'Example',aliases:['before'],_rev:4});
+ const original=compare(p);
+ assert.match(search(p),/before/);
+ p.aliases.splice(0,1,'after');
+ assert.notEqual(compare(p),original);
+ assert.match(search(p),/after/);
+ assert.doesNotMatch(search(p),/before/);
+ assert.equal(JSON.parse(compare(p))._rev,undefined);
+});
