@@ -7041,5 +7041,11 @@
   "Deluxe Choice Chest": "Coffre de Choix de Luxe",
   "Event chests": "Coffres de l’événement",
   "When a sleigh levels up, commanders in the same Warzone can collect Popularity Level Chests nearby.": "Quand un traîneau monte de niveau, les commandants de la même zone de guerre peuvent récupérer des coffres de niveau de popularité à proximité.",
-  "Only the commander who cheers receives the Cheer Chest.": "Seul le commandant qui encourage le traîneau reçoit le coffre d’encouragement."
+  "Only the commander who cheers receives the Cheer Chest.": "Seul le commandant qui encourage le traîneau reçoit le coffre d’encouragement.",
+  "Search by name, alliance or UID": "Rechercher par nom, alliance ou UID",
+  "Reverse order": "Inverser l’ordre",
+  "Loading rankings…": "Chargement du classement…",
+  "You do not have access to these rankings.": "Vous n’avez pas accès à ce classement.",
+  "Waiting for the first Server 1616 ranking from Nova Scout.": "En attente du premier classement du serveur 1616 envoyé par Nova Scout.",
+  "Could not load the sleigh ranking.": "Impossible de charger le classement des traîneaux."
 }

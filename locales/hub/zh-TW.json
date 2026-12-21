@@ -7032,5 +7032,11 @@
   "Deluxe Choice Chest": "精緻自選寶箱",
   "Event chests": "活動寶箱",
   "When a sleigh levels up, commanders in the same Warzone can collect Popularity Level Chests nearby.": "雪橇升級後，同戰區的指揮官可以在雪橇附近領取人氣等級寶箱。",
-  "Only the commander who cheers receives the Cheer Chest.": "只有應援的指揮官可以獲得應援寶箱。"
+  "Only the commander who cheers receives the Cheer Chest.": "只有應援的指揮官可以獲得應援寶箱。",
+  "Search by name, alliance or UID": "搜尋名稱、聯盟或 UID",
+  "Reverse order": "反轉順序",
+  "Loading rankings…": "正在載入排行榜…",
+  "You do not have access to these rankings.": "你無權查看此排行榜。",
+  "Waiting for the first Server 1616 ranking from Nova Scout.": "正在等候 Nova Scout 傳來 1616 服的首份排行榜。",
+  "Could not load the sleigh ranking.": "無法載入雪橇排行榜。"
 }

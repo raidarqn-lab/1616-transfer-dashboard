@@ -7041,5 +7041,11 @@
   "Deluxe Choice Chest": "Cofre de Selección De Lujo",
   "Event chests": "Cofres del evento",
   "When a sleigh levels up, commanders in the same Warzone can collect Popularity Level Chests nearby.": "Cuando un trineo sube de nivel, los comandantes de la misma zona de guerra pueden recoger cofres de nivel de popularidad cerca de él.",
-  "Only the commander who cheers receives the Cheer Chest.": "Solo el comandante que anima recibe el cofre de apoyo."
+  "Only the commander who cheers receives the Cheer Chest.": "Solo el comandante que anima recibe el cofre de apoyo.",
+  "Search by name, alliance or UID": "Busca por nombre, alianza o UID",
+  "Reverse order": "Invertir orden",
+  "Loading rankings…": "Cargando la clasificación…",
+  "You do not have access to these rankings.": "No tienes acceso a esta clasificación.",
+  "Waiting for the first Server 1616 ranking from Nova Scout.": "Esperando la primera clasificación del servidor 1616 de Nova Scout.",
+  "Could not load the sleigh ranking.": "No se pudo cargar la clasificación de trineos."
 }
