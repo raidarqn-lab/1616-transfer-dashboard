@@ -11,7 +11,14 @@ export function vsPopover(trigger,panel,{hover=false,end=false}={}){
  let timer,pinned=false;
  const open=()=>panel.matches(':popover-open');
  const position=()=>{
-  const r=trigger.getBoundingClientRect(),w=panel.offsetWidth,h=panel.offsetHeight;
+  const r=trigger.getBoundingClientRect();
+  // Leave the trigger reachable on hover, even when neither side can fit
+  // the entire guide. The panel already scrolls for longer translations.
+  if(hover){
+   const space=Math.max(r.top,innerHeight-r.bottom)-16;
+   panel.style.maxHeight='min(75dvh,520px,'+Math.max(80,Math.floor(space))+'px)';
+  }
+  const w=panel.offsetWidth,h=panel.offsetHeight;
   const alignRight=end!==(document.dir==='rtl');
   panel.style.left=Math.max(10,Math.min(innerWidth-w-10,alignRight?r.right-w:r.left))+'px';
   panel.style.top=Math.max(10,Math.min(innerHeight-h-10,r.bottom+6+h<=innerHeight-10?r.bottom+6:r.top-h-6))+'px';

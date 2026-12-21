@@ -149,6 +149,23 @@ test('follow-up list uses server THP rank, exact UIDs, earlier appearances and e
   assert.equal(reminderCandidates({...input,thp},board),null);
  }
 });
+test('overall reminders count boss hits below the overall cutoff without crediting other bosses',()=>{
+ const rows=Array.from({length:50},(_,i)=>({rank:i+1,uid:String(800000000000000001n+BigInt(i)),
+   name:'Atlas',score:300000000-i}));
+ const overall={period:'player',boss:'0',observed:550,rows:[rows[0]]};
+ const tengu={...board,monster:2343001,rows:[{...rows[1],rank:1,name:'Earlier name'}]};
+ const samurai={...board,monster:2342001,boss:'9223372036854775806',rows:[rows[0]]};
+ rows[2].seen=[tengu.boss];
+ const team={period:'alliance',observed:551,rows:[rows[3]]};
+ const input={server:1616,thp:{observed:520,rows},snapshots:[overall,tengu,samurai,team]};
+ const ranks=(reading,all)=>reminderCandidates(input,reading,all).map(r=>r.rank);
+ assert.deepEqual(ranks(selectReading(input,'player')).slice(0,3),[4,5,6]);
+ assert.deepEqual(ranks(overall,false),ranks(tengu,true));
+ assert.deepEqual(ranks(tengu).slice(0,3),[1,4,5]);
+ assert.deepEqual(ranks(samurai).slice(0,3),[2,3,4]);
+ const earlier={...input,thp:{...input.thp,rows:rows.map(({seen,...row})=>row)},snapshots:[overall]};
+ assert.equal(reminderCandidates(earlier,overall)[0].rank,2);
+});
 test('draft includes a boss name only when confirmed and never includes an ID',()=>{
  assert.match(reminderText('A $&',{...board,monster:2342001}),/A \$&!.*Oni Samurai/);
  assert.match(reminderText('Player',null),/Rampage Bosses/);

@@ -2,7 +2,7 @@ import {dayLimits,vsBand,limitLabel} from './vs-daily-limits.mjs?v=1';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {inScoreService} from './score-service.mjs?v=1';
 import {VS_DAILY_MINIMUM as DAILY_TARGET} from './vs-performance.mjs?v=service-1';
-import {bindWeekProtection,protectionRule} from './vs-train-protection.mjs?v=weeks-1';
+import {appendProtectionGuide,bindWeekProtection,protectionRule} from './vs-train-protection.mjs?v=weeks-1';
 export {DAILY_TARGET};
 const DAY=86400000;
 const days=['Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -58,13 +58,14 @@ export function renderPlayerVs(root,full,{call,onProtectionSaved,today=serverDay
  const heading=el('div',null,'pvs-history-heading'),filters=el('button','Filter');
  const key=el('div',null,'pvs-key');
  key.append(el('strong','Daily limits'),el('span','✓','pvs-met'),el('span','Target met'),el('span','↓','pvs-under'),el('span','Under'));
+ heading.append(key);
  if(call){
   const help=el('details',null,'pvs-help');
-  help.append(el('summary','Health excuse'),el('p','Select Health to protect a day from train rotation penalties. Select Protected to undo. Scores and ranks stay the same.'));
-  help.append(el('p',protectionRule));
-  key.append(help);
+  help.append(el('summary','Health · Train rescue'));
+  appendProtectionGuide(help);
+  heading.append(help);
  }
- heading.append(key,filters);shell.append(heading);
+ heading.append(filters);shell.append(heading);
  const tools=el('div',null,'pvs-tools'),search=el('input'),range=el('select'),status=el('select');search.type='search';search.placeholder='Search date, theme or source…';search.setAttribute('aria-label','Search VS history');
  const select=(input,label,options)=>{input.setAttribute('aria-label',label);for(const [value,text] of options){const option=el('option',text);option.value=value;input.append(option);}const wrap=el('label',label);wrap.append(input);return wrap;};
  const searchWrap=el('label','Find a week');searchWrap.append(search);tools.append(searchWrap,select(range,'Time range',[['all','Available history'],['4','Last 4 weeks'],['8','Last 8 weeks'],['12','Last 12 weeks']]),select(status,'Show',[['all','All weeks'],['below','Below-target days'],['missing','Missing daily records'],['complete','Complete totals']]));shell.append(tools);

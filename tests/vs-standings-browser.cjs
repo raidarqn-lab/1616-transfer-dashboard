@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
-  const page=await browser.newPage({locale:'en-US',viewport:{width:1366,height:920},reducedMotion:'reduce'});
+  const page=await browser.newPage({locale:'en-US',serviceWorkers:'block',viewport:{width:1366,height:920},reducedMotion:'reduce'});
   await page.addInitScript(()=>localStorage.setItem('nova-portal-language','en'));
   let probes=0,reads=0,minute=1,scoutReady=false,opponentReads=0;
   page.setDefaultTimeout(6000);
@@ -170,15 +170,26 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(await legend.isVisible(),false);
   await page.locator('.vs-rescue>button').click();
   await legend.waitFor();
-  assert.match(await legend.innerText(),/14M/);
+  const guide=await legend.locator('.vs-rescue-step').allTextContents();
+  assert.match(guide[0],/Rescue this day.*Health.*06:00/);
+  assert.match(guide[1],/Undo rescue.*checkmark.*penalty returns/);
+  assert.match(await legend.innerText(),/Two unprotected days.*one Hold week/);
+  assert.match(await legend.innerText(),/Scores, rank reviews, award eligibility and bookings stay unchanged/);
+  if(process.env.VS_SCREENSHOTS)await legend.screenshot({path:process.env.VS_SCREENSHOTS+'-legend.png'});
+  await page.keyboard.press('Escape');
+  await legend.waitFor({state:'hidden'});
   const row=page.locator('.vs-performance-grid tbody tr').filter({hasText:'Starter'});
   const plus=row.locator('.vs-rescue-button');
   assert.equal(await plus.count(),3,'two overages and a recorded zero, no missing, future or on-target scores');
+  assert.match(await plus.first().getAttribute('aria-label'),/Rescue this day.*Starter.*2026-12-14/);
+  assert.match(await plus.first().getAttribute('aria-description'),/06:00 train penalty/);
+  assert.match(await plus.last().getAttribute('title'),/below the daily minimum carry no train penalty/);
   const badge=row.locator('.vs-over-badge');
   assert.equal(await badge.count(),2);
   const before=await row.locator('.weekly-score').innerText();
   await plus.first().click();
   await row.locator('.vs-rescue-button[aria-pressed=true]').waitFor();
+  assert.match(await plus.first().getAttribute('aria-label'),/Undo rescue.*Starter.*2026-12-14/);
   assert.equal(await badge.count(),0);
   assert.equal(await plus.count(),3,'protect a single overage before the second day');
   assert.equal(await row.locator('.weekly-score').innerText(),before);
@@ -187,8 +198,6 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(changes[0].playerKey,'Starter');
   assert.equal(changes[0].protected,true);
   if(process.env.VS_SCREENSHOTS){
-   await page.locator('.vs-rescue>button').click();
-   await legend.screenshot({path:process.env.VS_SCREENSHOTS+'-legend.png'});
    await row.screenshot({path:process.env.VS_SCREENSHOTS+'-grid.png'});
   }
   await plus.first().click();
@@ -294,17 +303,24 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(await grid.locator('.vs-over-badge').count(),2);
   assert.match(await grid.locator('.pvs-week').nth(3).innerText(),/<7.2M/);
   const prior=page.viewportSize();
+  const help=dialog.locator('.pvs-help');
+  await help.locator('summary').click();
+  assert.deepEqual(await help.locator('.vs-rescue-step').allTextContents(),guide);
+  assert.match(await help.innerText(),/Trains tab records each change/);
   await page.mouse.move(0,0);
   for(const width of [1366,900,390,320]){
    await page.setViewportSize({width,height:870});
    if(process.env.PROFILE_DUEL_PREVIEW)await page.screenshot({path:process.env.PROFILE_DUEL_PREVIEW+'-player-'+width+'.png'});
    assert(await dialog.locator('.player-body').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   assert(await help.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
    assert(await grid.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   }
   for(const lang of ['es','ar','de','en']){
    assert(await page.evaluate(l=>window.NovaHubI18n.setLanguage(l),lang));
    assert(await grid.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   assert(await help.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   }
+  await help.locator('summary').click();
   await dialog.getByRole('button',{name:'Filter',exact:true}).click();
   await dialog.getByLabel('Search VS history').fill('2026-12-14');
   assert.equal(await grid.locator('.pvs-week').count(),1);
@@ -349,6 +365,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.keyboard.press('Escape');
   await plan.click();
   await rules.waitFor();
+  const anchor=await plan.boundingBox(),popover=await rules.boundingBox();
+  assert.ok(popover.y+popover.height<=anchor.y||popover.y>=anchor.y+anchor.height,'rules leave the plan button visible');
   assert(await rules.evaluate(e=>e.getBoundingClientRect().right<=innerWidth));
   await rules.locator('.vs-plan-edit').click();
   await page.locator('.strategy-dialog').waitFor();
