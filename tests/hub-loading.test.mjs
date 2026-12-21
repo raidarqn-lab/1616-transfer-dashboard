@@ -124,7 +124,7 @@ test('the initial document includes each canonical destination once, grouped und
  assert.match(group('performance'),/data-hub-view="vs".*?data-hub-view="donations"/s);
  assert.doesNotMatch(group('performance'),/rewards/i);
  assert.match(rail,/class="hub-nav-group" [^>]*id="hub-rewards-menu" hidden>\s*<button data-hub-group="rewards"/);
- assert.deepEqual(destinations('rewards'),['fireworks','gift','party','dig']);
+ assert.deepEqual(destinations('rewards'),['fireworks','gift','party','dig','patterns']);
  assert.doesNotMatch(group('rewards'),/<details/);
  assert.deepEqual(sidebarGroups.slice(3,6).map(([key])=>key),['pvp-events','pve-events','rewards']);
  const menus=id=>[...group(id).matchAll(/<summary aria-label="([^"]+)"/g)].map(m=>m[1]);

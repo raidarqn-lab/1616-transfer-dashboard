@@ -132,9 +132,14 @@ deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLe
  openPlayer:member=>openPlayer('penalties',{...member},'penalties')
 }));
 let rewardView;
-deferSection('rewards','./reward-claims.mjs?v=3',module=>{
+deferSection('rewards','./reward-claims.mjs?v=4',module=>{
  rewardView=module.setupRewards(document.querySelector('[data-section="rewards"]'),hubCall,
-   tab=>sidebar.tabChanged('rewards',tab),member=>openPlayer('rewards',member,'all'));
+   tab=>{
+    sidebar.tabChanged('rewards',tab);
+    const url=new URL(location.href);
+    url.searchParams.set('rewardTab',tab);
+    history.replaceState(history.state,'',url);
+   },member=>openPlayer('rewards',member,'all'));
 });
 deferSection('rampage','./rampage.mjs?v=2',module=>module.setupRampage({
  root:document.querySelector('[data-section="rampage"]'),call:hubCall,
@@ -365,6 +370,9 @@ async function show(view,options={}){
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  sidebar.select(view,options.tab);
  bossArea(view,options.tab,rampageAllowed);
+ if(view!=='rewards'&&location.search.includes('rewardTab=')){
+  const url=new URL(location.href);url.searchParams.delete('rewardTab');history.replaceState(history.state,'',url);
+ }
  if(view!=='rampage'&&location.search.includes('bossView=')){
   const url=new URL(location.href);url.searchParams.delete('bossView');history.replaceState(null,'',url);
  }

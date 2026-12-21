@@ -17,3 +17,10 @@ Leads and the administrator can move records to Trash. Only the administrator ca
 
 HOSTING
 This local address works only on this computer. Publish these frontend files to an HTTPS host and add its hostname to Firebase Authentication authorized domains before sharing with the team. The existing Apps Script deployment is the backend; do not replace the separate application website's submission script.
+
+ALLIANCE HUB REWARDS
+Open Rewards > Claim patterns or alliance-hub.html?rewardTab=patterns#rewards with authorized Hub access. Select a period, category and player. Select #2 to compare everyone in the same position, or leave Most frequent selected to see each player's most common position and their longest streak at any position. Choose Multiple criteria for overlapping signals within one reward category. Use History to inspect the matching recipients, senders and rewards. Excel includes the filtered results and the selected player's recorded claims.
+
+Participation counts distinct Scout records with recipients for each reward type. A pending offer and an unverified screen capture do not count. Search and the roster filter preserve the denominator. Automatic uses timed ranks without ties where available in each category and otherwise uses list positions. A sender may be shown first by design. Own shares count for participation and are excluded from position checks by default. The peer median uses other players with enough observations in that category, including those with zero hits in the chosen position.
+
+The adjustable defaults highlight at least 90% participation with 10 claims, or at least 40% in one position or four consecutive records at that position with 10 usable observations. Streaks follow capture order. Missed records, ambiguous capture order and excluded positions break them. These are review prompts only. Coverage, player availability and eligibility are unknown. No score, accusation or penalty is saved.

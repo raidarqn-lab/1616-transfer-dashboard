@@ -23,7 +23,7 @@ export const sidebarGroups=[
    ['alliance','Alliance Ranking','rankings','rampage'],['rewards','Ranking Rewards','stars','rampage']]},
   {label:'Code Boss',icon:'review',links:[['boss','All codes','review'],...[39,64,87].map(code=>['boss-'+code,'#'+code,'rankings'])]}]],
  ['rewards',null,'rewards',[
-  ['fireworks','Fireworks','stars'],['gift','Lucky Gifts','rewards'],['party','Alliance Parties','roster'],['dig','Dig Rewards','season']]],
+  ['fireworks','Fireworks','stars'],['gift','Lucky Gifts','rewards'],['party','Alliance Parties','roster'],['dig','Dig Rewards','season'],['patterns','Claim patterns','review']]],
  ['trains',null,'trains',[['Schedule','Schedule','events'],['Rotation queue','Rotation queue','records'],['History','History','season-data'],['Stats','Stats','review'],['Rules','Rules','guidelines'],['Messages','Messages','announcements'],['Settings','Settings','admin']]],
  ['intel','Alliance & Player Intel','coupons',['server-top-100','alliance-members','alliance-tech','squads','kills','total-power','coupons','winwin']],
  ['planning','Planning','events',['hive','shop',['schedule','Event schedule','events','events']]],
