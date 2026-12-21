@@ -7,6 +7,6 @@ Manual member passwords use 10–128 characters. The shared nova-auth service ac
 Deployment order:
 1. Apply `backend/member-invitation-options.sql` in the active hub project. It patches only the invitation block and fails if the deployed source differs unexpectedly. It is idempotent.
 2. Build `node deployment/manual-accounts/build.mjs` and deploy the bundle to the existing `nova-auth` function, preserving its environment and gateway settings.
-3. Publish the matching portal files and the nova-sapphire member login/Password tab with the 10-character minimum and updated translations.
+3. Publish the matching portal files and the nova-sapphire member login and Player Details → Account Details form with the 10-character minimum and updated translations.
 
 Validation: 18 manual-auth tests; transactional PGlite member-intake integration (including the old-to-new incremental migration, duplicate rollback, revisions, session revocation and username history); synthetic browser checks for generated invitations, manual invitations with changed username, mismatch validation, and clearing passwords on close. Member-site check/build and 24 tests pass.

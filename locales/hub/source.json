@@ -177,7 +177,7 @@
   "10–128 characters. Share the password privately with this person.": [
     "manual-accounts-ui.js"
   ],
-  "10–128 characters. The member can change this password in their Passport.": [
+  "10–128 characters. Members can change their password under Player Details → Account Details.": [
     "member-intake-admin.js"
   ],
   "1616 NvSP Account:": [
@@ -8389,7 +8389,28 @@
   "Players: ⟦0⟧": [
     "vs-comparison.mjs"
   ],
-  "Please add your squads and powers, Total Hero Power, profession, preferred language, and coupon balance. You can change your password in the Password tab and update your details anytime. Keep your login private.": [
+  "Hi {name}! Sign in to your NvSP Player Passport.": [
+    "member-intake-admin.js"
+  ],
+  "Username: {username}": [
+    "member-intake-admin.js"
+  ],
+  "Temporary password: {password}": [
+    "member-intake-admin.js"
+  ],
+  "Keep your login private.": [
+    "member-intake-admin.js"
+  ],
+  "Open Player Details from Home (tap More first on mobile).": [
+    "member-intake-admin.js"
+  ],
+  "Add squad types and powers, Total Hero Power, coupon balance, profession and preferred language.": [
+    "member-intake-admin.js"
+  ],
+  "Complete Main Account & Alts, then tap Update My Passport to save.": [
+    "member-intake-admin.js"
+  ],
+  "Scroll down to Account Details to change your password. Sign in again.": [
     "member-intake-admin.js"
   ],
   "Please include": [
