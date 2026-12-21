@@ -1,5 +1,5 @@
 import {createReadCache} from './hub-read-cache.mjs?v=1';
-import {enterSection,leaveSection} from './hub-content-flow.mjs?v=1';
+import {enterSection,leaveSection} from './hub-content-flow.mjs?v=2';
 import {hubNavigation,seasonViews,setupSidebar,setupBossArea} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor,createFirstRead,canPrepare} from './hub-feature-loader.mjs?v=6';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
@@ -55,11 +55,31 @@ const lazyFeatures=new Map(),sources=new Map();
 const preparePage=createPageHints(document,sources,{
  connection:navigator.connection,resolve:source=>import.meta.resolve?.(source)??source
 });
+function opening(view){
+ const status=document.createElement('div');
+ status.dataset.sectionLoading='';status.setAttribute('role','status');
+ const name=document.createElement('strong');
+ name.textContent=view==='trains'?'Alliance trains':hubNavigation[view]?.[0]||'';
+ const label=document.createElement('span');label.textContent='Opening this section…';
+ status.append(name,label);
+ if(view==='overview'||view==='trains'){
+  const blocks=document.createElement('div');
+  blocks.className='hub-opening-slots';blocks.setAttribute('aria-hidden','true');
+  if(view==='overview'){
+   const tools=document.createElement('div');tools.className='hub-opening-tools';
+   tools.setAttribute('aria-hidden','true');status.append(tools);
+  }
+  const count=view==='overview'?3:2;
+  for(let i=0;i<count;i++)blocks.append(document.createElement('i'));
+  status.append(blocks);
+ }
+ return status;
+}
 function registerFeature(view,exportName,source){
  sources.set(view,source);
  const button=document.querySelector('[data-hub-view="'+view+'"]');
  const placeholder=document.createElement('section');placeholder.className='hub-section';placeholder.dataset.section=view;placeholder.hidden=true;
- const message=document.createElement('p');message.dataset.sectionLoading='';message.setAttribute('role','status');message.textContent='Opening this section…';placeholder.append(message);document.querySelector('main>footer').before(placeholder);
+ placeholder.append(opening(view));document.querySelector('main>footer').before(placeholder);
  lazyFeatures.set(view,createFeatureLoader(async()=>{
   const [module]=await Promise.all([import(source),loadSectionStyles(document,view)]);return module;
  },module=>{
@@ -262,8 +282,10 @@ async function ensureExisting(feature,view=feature,destination=view,open=existin
  if(open.ready())return true;
  const root=document.querySelector('[data-section="'+view+'"]');
  let feedback=root.querySelector(':scope > [data-section-loading]');
- if(!feedback){feedback=document.createElement('div');feedback.dataset.sectionLoading='';feedback.setAttribute('role','status');root.append(feedback);}
- feedback.hidden=root.hasAttribute('data-list-pending');feedback.textContent='Opening this section…';root.setAttribute('aria-busy','true');
+ if(!feedback||feedback.querySelector('button')){
+  feedback?.remove();feedback=opening(destination);root.append(feedback);
+ }
+ feedback.hidden=root.hasAttribute('data-list-pending');root.setAttribute('aria-busy','true');
  try{await open();feedback.remove();return true;}
  catch(error){if(root.hasAttribute('data-list-pending')){
    root.removeAttribute('data-list-pending');
@@ -304,12 +326,13 @@ const bossArea=setupBossArea($('hub-boss-tabs'),(view,tab)=>show(view,{tab}));
 function setStatus(message,error=false){const node=$('hub-admin-status');node.textContent=message;node.classList.toggle('error',error);document.querySelectorAll('.admin-dialog-status').forEach(n=>{n.textContent=message;n.classList.toggle('error',error);});}
 function signInUrl(){return './sign-in.html?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);}
 function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-in';box.innerHTML='<h1>Welcome to the Alliance Hub</h1><p>Sign in with your leadership username and password, or Google account.</p><a class="hub-sign-in-button">Sign in to Alliance Hub →</a><small>You’ll return to this page after signing in.</small>';box.querySelector('a').href=signInUrl();$('hub-identity').textContent='Not signed in';$('hub-role-name').textContent='Sign-in required';$('hub-sidebar').querySelector('nav').hidden=true;}
-let viewRequest=0,activeView='',activeTab='';
+let viewRequest=0,activeView='',activeTab='',initialTab;
 function selectTab(view,tab){
  sidebar.tabChanged(view,tab);
  if(activeView!==view||!tab||tab===activeTab)return;
+ if(!activeTab)initialTab?.(tab);
+ else enterSection(sections.find(section=>!section.hidden),view,tab,true);
  activeTab=tab;
- enterSection(sections.find(section=>!section.hidden),view,tab);
 }
 const positions=new Map();
 function restorePosition(view,request){
@@ -403,7 +426,7 @@ async function show(view,options={}){
  if(changed&&activeView==='rankings')window.dispatchEvent(new Event('nova-rankings-close'));
  if(changed&&activeView==='alliance-tech')window.dispatchEvent(new Event('nova-alliance-tech-close'));
  if(changed&&activeView==='penalties')window.dispatchEvent(new Event('nova-penalties-close'));
- if(changed){leaveSection();activeTab='';}
+ if(changed){leaveSection();activeTab='';initialTab=null;}
  activeView=view;
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  sidebar.select(view,options.tab);
@@ -465,7 +488,7 @@ async function show(view,options={}){
  }
 
  if(view==='pvp'&&(options.pvpTarget||options.tab))window.dispatchEvent(new CustomEvent('nova-pvp-target',{detail:options.pvpTarget||{tab:options.tab}}));
- if(changed)enterSection(sections.find(section=>!section.hidden),view,activeTab);
+ if(changed)initialTab=enterSection(sections.find(section=>!section.hidden),view,activeTab);
  if(cold&&['records','vs','donations'].includes(view)){
   void import('./hub-directory-data.mjs?v=1').then(({prepareDuelHeader,startDirectoryRead})=>{
    if(request!==viewRequest)return;
@@ -658,7 +681,15 @@ async function enableSearch(open=false){
 (async()=>{try{
  // Only static files may overlap the access check. Read the current hash
  // again after authorization in case the destination has changed.
- if(user&&location.hash&&!deskViews.has(location.hash.slice(1)))preparePage(location.hash==='#records'?'directory':location.hash.slice(1));
+ const initialView=location.hash.slice(1)||'overview';
+ if(user&&!deskViews.has(initialView)){
+  preparePage(initialView==='records'?'directory':initialView);
+  if(initialView==='overview'&&canPrepare(navigator.connection)){
+   const font=document.createElement('link');
+   font.rel='preload';font.as='font';font.type='font/woff2';font.crossOrigin='anonymous';
+   font.href='./assets/sign-in/bevan-Bevan-Regular.woff2';document.head.append(font);
+  }
+ }
  access=await initialAccess;
  if(access?.role&&access.allowed!==false)enableHubTutorial();
  installAbsenceFlags(configureAbsences(hubCall));

@@ -1,5 +1,5 @@
 import {watchShields} from './hub-shields.mjs?v=1';
-import {enterResult,enterBars} from './hub-content-flow.mjs?v=1';
+import {enterResult,enterOverview,enterCard,enterBars} from './hub-content-flow.mjs?v=2';
 import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor} from './hub-overview-data.mjs?v=recovery-1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
@@ -177,6 +177,7 @@ export function createOverview(root,context){
   const restoreFocus=root.querySelector('.ov-actions button')===document.activeElement;
   current?.close();current=overviewReader({...context,force,recent});
   render(previous);
+  if(!force)enterOverview(root);
   if(restoreFocus)root.querySelector('.ov-actions button')?.focus({preventScroll:true});
   clearInterval(refreshTimer);
   refreshTimer=setInterval(checkClock,30000);
@@ -263,7 +264,7 @@ export function createOverview(root,context){
      status.replaceChildren();
      if(!presented.has(id)){
       presented.add(id);
-      enterResult(fresh);
+      enterCard(caption,fresh,foot);
       if(id==='vs')enterBars(fresh.querySelector('.ov-bars'));
      }
     }catch(error){

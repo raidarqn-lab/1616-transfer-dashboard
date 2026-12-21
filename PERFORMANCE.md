@@ -12,7 +12,7 @@ Fast loading is a top priority for every Alliance Hub change, alongside correctn
 
 ## Opening the Hub
 
-Headings and controls appear first. Each section reveals its first useful results together. The overview reserves space for the shield watch and individual reports so a slow response can fill its own space without moving the controls above another report. Motion settles immediately on interaction or when reduced motion is enabled. Refreshing, filtering and returning to a section keep the results still.
+Headings and controls appear first, with space for the account menu, shield watch and individual reports. On the overview, each card shows its caption, results and actions together. Cards that finish in the same frame appear in reading order. The weekly chart grows from the baseline on its first appearance. Opening another page gives a brief transition, including on return. Filtering and refreshing leave results still. Reduced motion shows the finished state immediately.
 
 In Trains, the week picker stays in place during a read. If a different week cannot open, its schedule remains unavailable across tab changes. Select another week or use Reload to read it again. The entry and recovery browser tests cover the picker, access denials, independent retries and reduced motion.
 
