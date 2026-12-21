@@ -21,6 +21,11 @@ Under Individual Ranking, Hit reminders checks the server THP top 50 against all
 HOSTING
 This local address works only on this computer. Publish these frontend files to an HTTPS host and add its hostname to Firebase Authentication authorized domains before sharing with the team. The existing Apps Script deployment is the backend; do not replace the separate application website's submission script.
 
+ALLIANCE HUB PLAYER UPDATES
+Open a player's Overview to check when Scout observed a value. If you have access to Scout profile, select Refresh there to read the latest saved observations. Total Individual Power, Kills and Headquarters can show a separate Directory value while the Hub catches up. Check the player UID and server before comparing readings.
+
+The Hub checks up to 80 queued player IDs each minute. A large roster can take several passes. Refreshing Scout profile leaves the queue unchanged. After saving any edits, reopen the player to check the directory value. See deployment/passport-shared-stats.md for how updates reach a submitted Passport.
+
 ALLIANCE HUB FIELD LOOKUP
 Open Developer Tools → LW Fields Legend or https://portal.join1616.com/alliance-hub.html#lw-field-legend. Search by field name or meaning and expand a result to check its source. Active R4s, alliance administrators and master administrators can use the legend. The other Developer Tools follow their own access settings.
 
