@@ -78,7 +78,7 @@ async function setup(browser,{mobile=false,scenario=null}={}){
       playerIds:[...snapshot.players.map(p=>p.id),player.id]}};
     }else{
      assert.equal(body.deferContacts,true);
-     json={ok:true,data:scenario?{...snapshot,revision:scenario.revision}:snapshot};
+     json={ok:true,data:scenario?{...snapshot,revision:scenario.revision,players:scenario.players||snapshot.players}:snapshot};
     }
    }else if(action==='live.contacts'){
     if(scenario)json=await scenario.next(body);
@@ -120,6 +120,8 @@ async function measure(browser){
  const {page,nav,row,calls,errors,navMs,initial,peak}=await setup(browser);
  const start=Date.now();
  await nav('directory').click();
+ if(!baseline)await page.locator('[data-directory-preview] tbody tr:visible').first().waitFor();
+ const firstRowsMs=Date.now()-start;
  await page.locator('[data-view-player]:visible').first().waitFor();
  const directoryMs=Date.now()-start;
  assert.match(await page.locator('[data-results]').innerText(),/^27601\b/);
@@ -138,7 +140,7 @@ async function measure(browser){
  await search.fill('cafe comet');
  await row(id(total-1)).waitFor();
  const repeatMs=Date.now()-again;
- console.log(JSON.stringify({baseline,navMs,directoryMs,searchMs,repeatMs,requests:calls.length,peak:peak(),initial,saves:calls.filter(a=>a==='live.save').length,loads:calls.filter(a=>a==='live.load').length,pages:calls.filter(a=>a==='live.contacts').length,other:calls.filter(a=>!a.startsWith('live.'))}));
+ console.log(JSON.stringify({baseline,navMs,firstRowsMs:baseline?directoryMs:firstRowsMs,directoryMs,searchMs,repeatMs,requests:calls.length,peak:peak(),initial,saves:calls.filter(a=>a==='live.save').length,loads:calls.filter(a=>a==='live.load').length,pages:calls.filter(a=>a==='live.contacts').length,other:calls.filter(a=>!a.startsWith('live.'))}));
  assert.equal(calls.filter(a=>a==='live.load').length,baseline?2:1);
  assert.equal(calls.filter(a=>a==='live.contacts').length,Math.ceil(total/size));
  assert(peak()<=2);
@@ -149,6 +151,7 @@ async function measure(browser){
   assert.equal(await name.innerText(),account.name);
   await page.locator('.profile-popup .profile-close').click();
   assert.equal(await search.inputValue(),account.aliases.length?'cafe comet':'');
+  if(!baseline)assert(await row(account.id).evaluate(el=>el===document.activeElement));
  };
  await show(directory.at(-1));
  await page.locator('.roster-search-clear').click();
@@ -184,13 +187,13 @@ async function accountLists(browser){
  await page.close();
 }
 async function recovery(browser){
- // Keep each cancelled read pending until the next dialog is actually open.
- const waits=Object.fromEntries(['cancel','escape'].map(mode=>[mode,{started:Promise.withResolvers(),hold:Promise.withResolvers()}]));
+ // Hold a real page open while the user searches, navigates and retries.
+ const waits=Object.fromEntries(['cancel','switch','search','timeout'].map(mode=>[mode,{started:Promise.withResolvers(),hold:Promise.withResolvers()}]));
  const requests=[];
  const scenario={revision:5,mode:'cancel',async next({cursor,revision}){
   requests.push([this.mode,cursor,revision]);
   const batch=(players,next,role=user.role)=>({ok:true,data:{players,next,role,revision}});
-  if(cursor==='')return batch([{...directory[84],name:this.mode==='fixed'?'Final contact':'Obsolete contact'}],'101');
+  if(cursor==='')return batch([{...directory[84],id:'lw-1111222233334444',name:this.mode==='fixed'?'Final contact':'Obsolete contact'}],'101');
   assert.equal(cursor,'101');
   const blocked=waits[this.mode];
   if(blocked){blocked.started.resolve();await blocked.hold.promise;return batch([directory[85]],null);}
@@ -198,45 +201,78 @@ async function recovery(browser){
   if(this.mode==='role')return batch([directory[85]],null,'support');
   if(this.mode==='stale'){
    this.mode='fixed';this.revision++;
+   this.players=[{...snapshot.players[0],name:'Renamed applicant',_rev:6},...snapshot.players.slice(2)];
    return {ok:true,data:{retry:true}};
   }
-  return batch([directory[85]],null);
+  return batch([{...directory[85],id:'7111222233334444',name:'Another contact',aliases:{}}],null);
  }};
  const {page,nav,row,calls,errors}=await setup(browser,{mobile:true,scenario});
  page.setDefaultTimeout(4000);
- const dialog=page.getByRole('dialog',{name:'Player directory'});
- const hasNoRows=async()=>assert.equal(await page.locator('[data-view-player]:visible').count(),0);
- await nav('directory').tap();
- await dialog.waitFor();
- for(const [mode,next] of [['cancel','escape'],['escape','denied']]){
-  await Promise.race([waits[mode].started.promise,delay(3500,null,{ref:false}).then(()=>{throw Error('Second page did not start')})]);
-  await hasNoRows();
-  if(mode==='cancel')await dialog.getByRole('button',{name:'Cancel'}).tap();
-  else await page.keyboard.press('Escape');
-  await dialog.waitFor({state:'hidden'});
-  scenario.mode=next;
+ const panel=page.locator('[data-directory-progress]'),search=page.locator('.tools input');
+ const assertNoPartial=async()=>{
+  assert.equal(await page.locator('[data-view-player]:visible').count(),0);
+  assert.equal(await page.locator('[data-directory-preview] tr').count(),0);
+ };
+ for(const mode of ['cancel','switch','search']){
+  scenario.mode=mode;
   await nav('directory').tap();
-  await dialog.waitFor();
+  await panel.waitFor();
+  assert.equal(await page.locator('dialog[open]').count(),0);
+  await Promise.race([waits[mode].started.promise,delay(3500,null,{ref:false}).then(()=>{throw Error('Second page did not start')})]);
+  assert(!await page.locator('[data-add-general]').isVisible());
+  await search.fill(directory[1].name);
+  await panel.getByText(directory[1].name,{exact:true}).first().waitFor();
+  assert(!await page.locator('.view-toolbar').isVisible());
+  assert(await nav('overview').isEnabled());
+  await search.fill('obsolete');
+  await panel.getByText('Obsolete contact',{exact:true}).waitFor();
+  assert(await search.evaluate(el=>el===document.activeElement));
+  if(mode==='cancel')await panel.getByRole('button',{name:'Cancel'}).tap();
+  else if(mode==='switch')await nav('overview').tap();
+  else await page.keyboard.press('Escape');
   waits[mode].hold.resolve();
-  await hasNoRows();
+  await assertNoPartial();
  }
+ // Keep the last page unresolved and advance just the no-progress watchdog.
+ scenario.mode='timeout';
+ await page.evaluate(()=>{
+  const start=window.setTimeout;
+  window.setTimeout=(fn,ms,...args)=>start(fn,ms===20000?700:ms,...args);
+ });
+ await panel.getByRole('button',{name:'Retry'}).tap();
+ await panel.getByRole('button',{name:'Retry'}).waitFor();
+ assert.equal(requests.filter(([name])=>name==='timeout').length,2);
+ await assertNoPartial();
+ waits.timeout.hold.resolve();
  for(const mode of ['denied','role']){
-  if(mode!==scenario.mode){
-   scenario.mode=mode;
-   await nav('directory').tap();
-  }
-  await dialog.getByRole('button',{name:'Close'}).waitFor();
-  await hasNoRows();
-  await dialog.getByRole('button',{name:'Close'}).tap();
+  scenario.mode=mode;
+  await panel.getByRole('button',{name:'Retry'}).tap();
+  await panel.getByRole('button',{name:'Retry'}).waitFor();
+  await assertNoPartial();
   assert.equal(requests.filter(([name])=>name===mode).length,2);
  }
  scenario.mode='stale';
- await nav('directory').tap();
- await row(id(84)).waitFor();
- assert.match(await row(id(84)).innerText(),/Final contact/);
- assert.match(await page.locator('[data-results]').innerText(),/^86\b/);
+ await search.fill('contact');
+ await panel.getByRole('button',{name:'Retry'}).tap();
+ await row('lw-1111222233334444').waitFor();
+ assert.equal(await search.inputValue(),'contact');
+ assert.match(await row('lw-1111222233334444').innerText(),/Final contact/);
+ assert.equal(await panel.isVisible(),false);
+ assert.equal(await page.locator('[data-view-player]:visible').count(),2);
  assert.deepEqual(requests.slice(-4),[['stale','',5],['stale','101',5],['fixed','',6],['fixed','101',6]]);
  assert.equal(calls.filter(a=>a==='live.load').length,2);
+ for(const [id,name] of [['lw-1111222233334444','Final contact'],['7111222233334444','Another contact']]){
+  await row(id).tap();
+  assert.equal(await page.locator('.profile-popup [data-name]:visible').innerText(),name);
+  await page.locator('.profile-popup .profile-close').tap();
+  assert(await row(id).evaluate(el=>el===document.activeElement));
+ }
+ await page.locator('.roster-search-clear').tap();
+ assert.match(await page.locator('[data-results]').innerText(),/^85\b/);
+ await search.fill('Renamed applicant');
+ await row(id(0)).waitFor();
+ await search.fill(directory[1].name);
+ assert.equal(await row(id(1)).count(),0);
  assert.deepEqual(errors,[]);
  await page.close();
 }

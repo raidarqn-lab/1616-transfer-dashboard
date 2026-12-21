@@ -126,3 +126,27 @@ test('edited aliases invalidate both the saved comparison and the search cache',
  assert.doesNotMatch(search(p),/before/);
  assert.equal(JSON.parse(compare(p))._rev,undefined);
 });
+
+import {prepareDirectory,rankDirectory} from '../frontier-directory.mjs';
+test('chunked directory order matches the existing roster including ties, accents and missing names',async()=>{
+ const html=readFileSync(new URL('../live.html',import.meta.url),'utf8');
+ const code=html.slice(html.indexOf('const rosterCollator='),html.indexOf('let directoryRanks='));
+ const compare=vm.runInNewContext(code+"\n(a,b)=>compareRoster(a,b,[{key:'name'}])",{groupValue:p=>String(p.name||'Unknown')});
+ const names=['Été','ete','山','Player 100','Unknown','Player 7','Ä','a','',null,'Player 007','🐈'];
+ const players=Array.from({length:5601},(_,id)=>({id,name:names[id%names.length]}));
+ const collator=new Intl.Collator(undefined,{numeric:true});
+ const ranks=await rankDirectory(players,collator,()=>true);
+ assert.deepEqual([...ranks.keys()],[...players].sort(compare));
+ assert.equal(await rankDirectory(players,collator,()=>false),null);
+ let n=0;
+ await prepareDirectory(players,()=>n<64,()=>n++);
+ assert.equal(n,64);
+});
+test('a denied page stops the pair even while its neighbour has no response',async()=>{
+ const read=fetchContacts(async(_, {cursor})=>{
+  if(!cursor)return {revision:5,role:'admin',players:[],next:'fd2:["10","20"]'};
+  if(cursor==='10')return new Promise(()=>{});
+  throw Error('Access denied');
+ },desk,()=>{},()=>true);
+ await assert.rejects(read,/Access denied/);
+});
