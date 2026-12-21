@@ -52,7 +52,7 @@ function table(labels,rows){
  return wrap;
 }
 const date=stamp=>new Date(stamp*1000).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'medium'});
-function detail(list,players,mode,profile,match){
+function detail(list,players,mode,profile,match,analyze){
  const panel=box('rc-detail'),head=box('rc-head'),who=box('rc-who'),meta=box('rc-meta');
  who.append(el('small',list.category==='party'?'Hosted by':'Shared by'),identity(list.sender,list.senderUid,profile));
  meta.append(el('small','First observed'),literal('time',date(list.observed)),el('span',list.label));
@@ -76,7 +76,10 @@ function detail(list,players,mode,profile,match){
   const person=identity(r.name,r.uid,profile);
   if(match(r.name,r.uid))person.classList.add("rc-found");
   if(r.double)person.append(el('small',list.category==='party'?'Bonus':'Double'));
-  const cells=[cell,person,literal('strong',players.get(r.uid).total)];
+  const count=action(null,()=>analyze(r.uid),'rc-count');
+  count.append(literal('strong',players.get(r.uid).total),icon('filter'));count.title='Position frequency';
+  count.setAttribute('aria-label','Position frequency');
+  const cells=[cell,person,count];
   if(showTime){
    const value=r.time==null?'—':list.category==='party'||r.time<15e11?String(r.time):new Date(r.time).toISOString().slice(11,23);
    cells.push(literal('span',value));
@@ -143,13 +146,20 @@ function reportMenu(selection){
 }
 export function setupRewards(root,call,change,openPlayer){
  let category='fireworks',revision=0,lists=[],active='',more=false,busy=false,mode='table';
- let profiles={},selection=null;
+ let profiles={},selection=null,comparing=false,days=7;
+ const comparison=box('rc-comparison');
+ let focusUID='';
+ function analyze(uid){
+  focusUID=uid;comparing=true;days=0;open(category);
+ }
+ const compare=action('Fair share',()=>{focusUID='';comparing=!comparing;open(category);});
+ compare.className='rc-switch';compare.prepend(icon('players'));
  const profile=(uid,name)=>{
   const key=profiles[uid];
   if(typeof key==='string'&&key&&openPlayer)return ()=>openPlayer({key,name:name||uid});
  };
  const app=box('rc-app'),tools=box('rc-tools'),tabs=box('rc-tabs'),results=box('rc-results'),bottom=box('rc-bottom');
- const search=el('input'),refresh=action('Refresh',()=>load(false)),status=el('p',null,'rc-note');
+ const search=el('input'),refresh=action('Refresh',()=>comparing?loadComparison():load(false),'rc-refresh'),status=el('p',null,'rc-note');
  const order=picker('Sort by',[['new','Newest first'],['old','Oldest first'],['count','Claims'],['host','Name']],render);
  const filter=picker('Filter',[['all','All records'],['timed','Timed lists'],['position','List position'],['fragments','Partial records']],render);
  const views=box('rc-views'),mast=box('rc-mast'),title=box('rc-title'),metrics=box('rc-metrics'),art=box('rc-design');
@@ -169,7 +179,7 @@ export function setupRewards(root,call,change,openPlayer){
  title.append(literal('small','NOVA SAPPHIRE  ◆  1616'),el('h2','Rewards'));
  mast.append(art,title,metrics);
  refresh.prepend(icon('reset'));
- actions.append(refresh,menu);heading.append(tabs,actions);
+ actions.append(compare,refresh,menu);heading.append(tabs,actions);
  const finder=box('rc-search');
  finder.append(icon('search'),search);
  tools.append(finder,filter,order,views);
@@ -178,7 +188,46 @@ export function setupRewards(root,call,change,openPlayer){
   el('p','List positions show the order supplied by the game. Only comparable times establish claim order.'),
   el('p','First observed is the local capture time. Game time uses the original values.'),
   el('p','Search keeps the full list visible. Counts cover matching records only.'));
- app.append(mast,heading,tools,status,results,bottom,help);
+ app.append(mast,heading,tools,status,results,bottom,help,comparison);
+ function switchView(){
+  for(const el of [tools,results,bottom,help])el.hidden=comparing;
+  if(!comparing)comparison.replaceChildren();
+  comparison.hidden=!comparing;compare.setAttribute('aria-pressed',String(comparing));
+  compare.replaceChildren(icon(comparing?'previous':'players'),el('span',comparing?'History':'Fair share'));
+  menu.hidden=comparing||!selection;
+ }
+ async function loadComparison(){
+  const ticket=++revision,current=()=>ticket===revision;
+  selection=null;lists=[];profiles={};menu.hidden=true;
+  results.replaceChildren();bottom.replaceChildren();metrics.replaceChildren();comparison.replaceChildren();
+  status.textContent='Loading…';refresh.disabled=true;
+  try{
+   const [{periodData},{compareRewards}]=await Promise.all([import('./reward-frequency.mjs?v=1'),import('./reward-compare.mjs?v=1')]);
+   if(!current())return;
+   const response=await periodData({category,days,call,current});
+   if(!current())return;
+   if(response?.denied){status.textContent='Access denied';return;}
+   const {panel,data}=compareRewards({category,label:types[category],records:response.lists,
+    roster:response.roster,profiles:response.profiles,order:claimOrder,days,openPlayer,focus:focusUID,
+    changeDays:value=>{days=value;loadComparison();},
+    inspect:list=>{
+     if(!current())return;
+     comparing=false;lists=response.lists;profiles=response.profiles;
+     active=list.ref;busy=false;more=false;filter.value='all';order.value='new';search.value='';
+     switchView();render();
+     results.querySelector('.rc-detail')?.scrollIntoView({block:'nearest'});
+    }
+   });
+   comparison.replaceChildren(panel);
+   for(const [key,value] of [['Records',data.records],['Players',data.players.filter(p=>p.total).length],['Claims',data.total]]){
+    const metric=box('rc-metric');metric.append(literal('strong',value.toLocaleString()),el('small',key));metrics.append(metric);
+   }
+   status.textContent='';
+  }catch{
+   if(!current())return;
+   status.textContent='Could not load rewards.';status.append(action('Try Again',loadComparison));
+  }finally{if(current())refresh.disabled=false;}
+ }
  function render(){
   const term=search.value.trim().toLowerCase();
   const match=(name,uid)=>!!term&&[name,uid].some(value=>value?.toLowerCase().includes(term));
@@ -225,13 +274,13 @@ export function setupRewards(root,call,change,openPlayer){
     const b=action(null,()=>{
      active=l.ref;selection.selected=l;updatePager(matching.indexOf(l));
      for(const item of history.children)item.setAttribute('aria-pressed',String(item===b));
-     results.lastElementChild.replaceWith(detail(l,players,mode,profile,match));
+     results.lastElementChild.replaceWith(detail(l,players,mode,profile,match,analyze));
     });
     b.setAttribute('aria-pressed',String(l===selected));
     b.append(identity(l.sender,l.senderUid),literal('strong',l.claims.length),literal('time',date(l.observed)));
     history.append(b);
    }
-   results.append(records,detail(selected,players,mode,profile,match));
+   results.append(records,detail(selected,players,mode,profile,match,analyze));
    const chosen=history.querySelector('[aria-pressed=true]');
    if(chosen){
     history.scrollTop=chosen.offsetTop;
@@ -289,11 +338,12 @@ export function setupRewards(root,call,change,openPlayer){
   }
  }
  function open(tab){
+  if(category!==tab)focusUID='';
   category=Object.hasOwn(types,tab)?tab:category;
   change(category);search.value='';active='';filter.value='all';order.value='new';menu.open=false;
   art.replaceChildren(insignia(category));
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.category===category));
-  root.replaceChildren(app);return load(false);
+  root.replaceChildren(app);switchView();return comparing?loadComparison():load(false);
  }
- return {open,close(){revision++;lists=[];selection=null;profiles={};results.replaceChildren();bottom.replaceChildren();root.replaceChildren();}};
+ return {open,close(){revision++;focusUID='';comparison.replaceChildren();lists=[];selection=null;profiles={};results.replaceChildren();bottom.replaceChildren();root.replaceChildren();}};
 }

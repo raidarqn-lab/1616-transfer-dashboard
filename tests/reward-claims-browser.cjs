@@ -30,6 +30,13 @@ const home=path.resolve(__dirname,'..');
     const body=req.postDataJSON();
     if(body.action==='hub-access')return json({displayName:'Fixture',role:'master',accountsManage:true,alliances:['NvSP']});
     if(body.action==='profile')return json({details:{name:'Juniper',key:'p0'},activity:[],hr:[],bounties:[]});
+    if(body.kind==='nvsp-rewards'&&body.analysis){
+     const roster=['Aster','Juniper','Raven','Briar','Oak','Lilac','Cedar','Fox','Moss','Lily'].map((name,i)=>({name,uid:String(8000000000000000n+BigInt(i)),key:'p'+i}));
+     const lists=Array.from({length:8},(_,i)=>({ref:'ref'+i,category:body.category,observed:Math.floor(Date.now()/1000)-i*7200,
+      sender:i%2?'Nightfall':'Nova',label:body.category==='party'?'Christmas Party':'Lucky Gift',
+      claims:roster.slice(0,8-i%5).map(({name,uid},j)=>({uid,name,...(body.category==='party'?{time:j+10}:{})}))}));
+     return json({allowed:true,category:body.category,roster,lists,more:false});
+    }
     if(body.kind==='nvsp-rewards'){
      const {category}=body;reads.push(category);
      const event={category,ref:'one',observed:1797810000,sender:'<Example>',senderUid:'123456789000',label:{gift:'Lucky Gift',party:'Christmas Party',fireworks:'Fireworks Gift'}[category],
@@ -95,9 +102,31 @@ const home=path.resolve(__dirname,'..');
    await at('.rc-detail').waitFor();
    if(lang==='en')assert.match(await at('.rc-detail').textContent(),/Christmas Party/);
    assert.deepEqual(reads,['fireworks','gift','party']);
-   empty=true;await at('.rc-actions button').first().click();await at('.rc-results p').waitFor();
+   await at('.rc-switch').click();
+   await at('.rc-ledger table').waitFor();
+   assert.equal(await at('.rc-ledger tbody tr').count(),10);
+   await at('.rc-compare input').fill('Juniper');
+   assert.equal(await at('.rc-ledger tbody tr').count(),1);
+   assert.match(await at('.rc-spotlight').textContent(),/8 \/ 8/);
+   await at('.rc-compare input').fill('');
+   await at('.rc-criteria select').last().selectOption('hits');
+   assert.match(await at('.rc-ledger tr button').first().textContent(),/Juniper/);
+   await at('.rc-ledger tr button').first().click();
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'share-'+width+'.png')});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   if(width===1440){
+    const exported=page.waitForEvent('download');
+    await at('.rc-compare .rc-actions > button').click();
+    const file=await exported;assert.match(file.suggestedFilename(),/participation.xlsx$/);await file.delete();
+   }
+   await at('.rc-compare .rc-tools > select').selectOption('zero');
+   assert.equal(await at('.rc-ledger tbody tr').count(),2);
+   await at('.rc-compare .rc-tools > select').selectOption('members');
+   await at('.rc-trail button').first().click();await at('.rc-detail').waitFor();
+   empty=true;await at('.rc-refresh').click();await at('.rc-results p').waitFor();
    blocked=true;await at('[data-category=gift]').click();
-   await page.waitForFunction(()=>!document.querySelector('.rc-actions button').disabled);
+   await page.waitForFunction(()=>!document.querySelector('.rc-refresh').disabled);
    assert.equal(await at('table').count(),0);
    assert.deepEqual(errors,[]);console.log('Verified',width,lang,theme);
    await page.close();

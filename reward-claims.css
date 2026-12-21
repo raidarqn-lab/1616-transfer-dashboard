@@ -152,3 +152,60 @@ body.hub-page main [data-section=rewards] .rc-link{color:var(--portal-accent)!im
 .rc-app .rc-pager button{display:grid;place-items:center;padding:.3rem;min-height:1.9rem;min-width:1.9rem;border-color:var(--portal-border)}
 .rc-pager button:disabled{opacity:.5;cursor:default}
 html[dir=rtl] .rc-pager svg{transform:scaleX(-1)}
+.rc-app [hidden]{display:none!important}
+.rc-compare,.rc-compare-body,.rc-spotlight,.rc-ledger{display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;min-width:0;align-content:start}
+.rc-compare-body{grid-template-columns:minmax(0,1.65fr) minmax(19rem,1fr);align-items:start}
+.rc-spotlight,.rc-ledger{border:1px solid var(--portal-border);background:var(--portal-surface);padding:.95rem;border-radius:1rem;scroll-margin-block-start:8rem}
+.rc-spotlight{border-top:3px solid var(--rc-ink)}
+.rc-spotlight .rc-heading bdi{font-size:1.18rem;color:var(--portal-accent);font-weight:700}
+.rc-facts{display:grid;gap:.55rem;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr))}
+.rc-stat{display:grid;padding:.8rem;align-content:space-between;gap:.3rem;min-width:0;overflow-wrap:anywhere;border-radius:.7rem;border:1px solid var(--portal-border);background:linear-gradient(130deg,var(--rc-mist),var(--portal-surface))}
+.rc-stat strong{font-size:1.4rem;color:var(--portal-accent)}
+.rc-spotlight .rc-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rc-spotlight .rc-stat{padding:.5rem}
+.rc-spotlight .rc-stat strong{font-size:1.14rem}
+.rc-criteria,.rc-app .rc-switch{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.rc-compare .rc-criteria{flex:auto}
+.rc-criteria select{min-width:4rem;flex:auto}
+.rc-app .rc-compare .rc-tools input{flex:1 1 12rem;width:auto}
+.rc-ledger .rc-scroll{max-height:43rem}
+.rc-ledger :is(th,td){padding:.45rem;vertical-align:middle}
+.rc-ledger th{min-width:4.2rem;overflow-wrap:anywhere}
+.rc-ledger td:first-child{min-width:9rem}
+.rc-ledger meter{display:block;width:100%;accent-color:var(--rc-ink)}
+.rc-app .rc-pick{width:100%;padding:.3rem;text-align:start;display:grid;gap:.2rem;overflow-wrap:anywhere;border-color:transparent}
+.rc-app .rc-trail,.rc-app .rc-dist{display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;max-height:16rem;overflow:auto;padding:.2rem}
+.rc-app :is(.rc-trail,.rc-dist) button{display:flex;justify-content:space-between;align-items:center;gap:.55rem;padding:.5rem;text-align:start}
+.rc-trail .rc-person{margin-inline-end:auto}
+.rc-dist meter{min-width:2rem;flex:1;height:1.35rem;accent-color:var(--rc-ink)}
+.rc-dist meter::-webkit-meter-optimum-value,.rc-ledger meter::-webkit-meter-optimum-value{background:var(--rc-ink)}
+.rc-dist meter::-webkit-meter-bar,.rc-ledger meter::-webkit-meter-bar{background:var(--portal-raised);border:none}
+@media(max-width:1199px){
+ .rc-compare-body{grid-template-columns:minmax(0,1fr)}
+ .rc-ledger .rc-scroll{max-height:21rem}
+ .rc-compare .rc-tools select{flex:1 1 auto}
+ .rc-spotlight{scroll-margin-block-start:7rem}
+}
+@media(max-width:650px){
+ .rc-actions,.rc-criteria{flex-wrap:wrap}
+ .rc-app .rc-actions{justify-content:flex-start;margin-inline-start:0}
+ .rc-criteria{width:100%}
+ .rc-compare .rc-criteria select{width:25%;min-width:3rem}
+ .rc-compare .rc-actions select{flex:auto}
+ .rc-ledger,.rc-spotlight{padding:.65rem}
+ .rc-stat{padding:.55rem}
+}
+.rc-app .rc-count{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .5rem;color:var(--portal-accent);background:var(--portal-selected);border-color:var(--portal-border)}
+.rc-app .rc-count:hover{border-color:var(--portal-accent)}
+.rc-stat strong,.rc-ledger td>span,.rc-ledger td>b,.rc-dist :is(span,b),.rc-spotlight .rc-scope :is(strong,b),.rc-pager span{direction:ltr;unicode-bidi:isolate}
+.rc-ledger th{min-width:5.2rem;line-height:1.25;overflow-wrap:normal;hyphens:auto}
+.rc-ledger th:nth-child(2),.rc-ledger th:nth-child(5){min-width:3rem}
+.rc-ledger td>span,.rc-ledger td>b{display:inline-block;white-space:nowrap}
+.rc-ledger .rc-pick{min-width:9.6rem}
+.rc-compare>.rc-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:650px){
+ .rc-compare>.rc-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rc-ledger .rc-pick{min-width:8rem}
+ .rc-ledger thead th:first-child,.rc-ledger tbody td:first-child{position:sticky;inset-inline-start:0;background:var(--portal-surface);border-inline-end:1px solid var(--portal-border);z-index:1}
+ .rc-ledger thead th:first-child{z-index:2;background:var(--portal-raised)}
+}

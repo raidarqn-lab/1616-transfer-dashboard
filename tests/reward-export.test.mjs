@@ -51,3 +51,17 @@ test('workbooks retain literal names, long IDs, game order and chronological ord
   book.eachSheet(sheet=>sheet.eachRow(row=>row.eachCell(c=>assert.equal(c.formula,undefined))));
  }
 });
+
+test('comparison workbook includes numeric shares, zero counts and the selected history',async()=>{
+ const spec=rewardSelection(data);
+ spec.labels={...spec.labels,'Fair share':'Fair share','Participation':'Participation','Share of claims':'Share of claims','Longest streak':'Longest streak'};
+ spec.comparison={period:'Last 7 days',mode:'Claim order',place:2,records:3,members:2,claims:2,
+  rows:[{uid:'00001234',name:'Test',total:2,rate:2/3,share:1,hits:2,known:2,longest:2},
+   {uid:'555',name:'=1+2',total:0,rate:0,share:0,hits:null,known:0,longest:null}],
+  player:'Test',uid:'00001234',history:[{observed:'2026-12-21',host:'Demo',rank:2,position:1}]};
+ const bytes=await rewardWorkbook(ExcelJS,spec);
+ const book=new ExcelJS.Workbook();await book.xlsx.load(bytes);
+ assert.equal(book.worksheets[0].getCell('D6').value,2/3);
+ assert.equal(book.worksheets[0].getCell('E7').value,0);
+ assert.equal(book.worksheets[1].getCell('C6').value,2);
+});

@@ -22116,5 +22116,47 @@
   ],
   "Alliance Star Party": [
     "reward-claims.mjs"
+  ],
+  "Fair share": [
+    "reward-compare.mjs"
+  ],
+  "No claims": [
+    "reward-compare.mjs"
+  ],
+  "Longest streak": [
+    "reward-compare.mjs"
+  ],
+  "Position frequency": [
+    "reward-compare.mjs"
+  ],
+  "Participation": [
+    "reward-compare.mjs"
+  ],
+  "Share of claims": [
+    "reward-compare.mjs"
+  ],
+  "Other recipients": [
+    "reward-compare.mjs"
+  ],
+  "Ties and missing times excluded.": [
+    "reward-compare.mjs"
+  ],
+  "Current roster · Observed claims only": [
+    "reward-compare.mjs"
+  ],
+  "No individual ranks. Check list positions.": [
+    "reward-compare.mjs"
+  ],
+  "List positions do not confirm claim order.": [
+    "reward-compare.mjs"
+  ],
+  "The average divides claims by current NvSP members across the full matched roster. Other recipients are excluded.": [
+    "reward-compare.mjs"
+  ],
+  "Activity and eligibility are unknown. Repeated positions alone do not prove automation.": [
+    "reward-compare.mjs"
+  ],
+  "Streaks follow consecutive lists in capture order. A missed list, tie or missing time breaks a timed streak.": [
+    "reward-compare.mjs"
   ]
 }

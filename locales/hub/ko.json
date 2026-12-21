@@ -6784,5 +6784,19 @@
   "Wondrous Christmas Party": "크리스마스 파티",
   "Season I Celebration Party": "시즌1 축하 파티",
   "Season IV Celebration Party": "시즌4 축하 파티",
-  "Alliance Star Party": "연맹 스타 파티"
+  "Alliance Star Party": "연맹 스타 파티",
+  "Fair share": "공정 분배",
+  "No claims": "미수령",
+  "Longest streak": "최장 연속 횟수",
+  "Position frequency": "순위별 빈도",
+  "Participation": "참여율",
+  "Share of claims": "수령 비중",
+  "Other recipients": "기타 수령자",
+  "Ties and missing times excluded.": "공동 순위 및 시간 누락 제외.",
+  "Current roster · Observed claims only": "현재 명단 · 관측된 수령만 포함",
+  "No individual ranks. Check list positions.": "개별 순위가 없습니다. 목록 위치를 확인하세요.",
+  "List positions do not confirm claim order.": "목록 위치만으로 수령 순서를 확인할 수 없습니다.",
+  "The average divides claims by current NvSP members across the full matched roster. Other recipients are excluded.": "현재 NvSP 구성원의 수령 횟수를 확인된 전체 인원으로 나눈 평균입니다. 그 외 수령자는 제외합니다.",
+  "Activity and eligibility are unknown. Repeated positions alone do not prove automation.": "활동 여부와 수령 자격은 알 수 없습니다. 순위 반복만으로 자동화를 입증할 수 없습니다.",
+  "Streaks follow consecutive lists in capture order. A missed list, tie or missing time breaks a timed streak.": "연속 기록은 관측된 목록 순서를 따릅니다. 불참, 공동 순위 또는 시간 누락 시 시간 기준 연속 기록이 끊깁니다."
 }

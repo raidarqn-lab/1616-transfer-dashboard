@@ -75,8 +75,28 @@ export async function downloadRewards(format,data){
   await (await import('./reward-export-art.mjs?v=1')).renderReward(format,spec);
  if(!blob?.size)throw Error('Export failed.');
  const file='Nova-Sapphire-Rewards-'+spec.category+'-'+spec.active.observed.replace(/[ :]/g,'-')+'-UTC.'+format;
+ return save(blob,file);
+}
+function save(blob,file){
  const link=document.createElement('a'),url=URL.createObjectURL(blob);
  link.download=file;link.href=url;document.body.append(link);
  try{link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
  return file;
+}
+
+export async function downloadComparison({category,label,days,players,selected,source,place,data}){
+ const t=key=>globalThis.NovaHubI18n?.t(key)||key;
+ const labels=Object.fromEntries([...labelKeys,'Fair share','Participation','Share of claims','Longest streak','Members',
+  'Position frequency','No claims','Current roster · Observed claims only'].map(k=>[k,t(k)]));
+ const mode=source==='rank'?labels['Claim order']:labels['List position'];
+ const period=t(days===7?'Last 7 days':days===30?'Last 30 days':'All time');
+ const comparison={period,mode,place,records:data.records,members:data.members,claims:data.claims,
+  rows:players.map(p=>({uid:p.uid,name:text(p.name),total:p.total,rate:p.rate,share:p.share,
+    hits:p[source].known?p[source].bins.get(place)?.count||0:null,known:p[source].known,
+    longest:p[source].known?p[source].bins.get(place)?.longest||0:null})),
+  player:text(selected.name)||selected.uid,uid:selected.uid,
+  history:selected.history.map(h=>({observed:utc(h.observed*1000),host:text(h.list.sender),
+   rank:h.rank??null,tie:h.tied?labels.Tied:'',position:h.position??null}))};
+ const blob=await workbook({comparison,labels,title:t(label),rtl:document.documentElement.dir==='rtl'});
+ return save(blob,'Nova-Sapphire-'+category+'-participation.xlsx');
 }

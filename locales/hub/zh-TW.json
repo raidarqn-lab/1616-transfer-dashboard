@@ -6775,5 +6775,19 @@
   "Wondrous Christmas Party": "驚奇聖誕派對",
   "Season I Celebration Party": "賽季Ⅰ慶典派對",
   "Season IV Celebration Party": "賽季Ⅳ慶典派對",
-  "Alliance Star Party": "同盟之星派對"
+  "Alliance Star Party": "同盟之星派對",
+  "Fair share": "公平分配",
+  "No claims": "未領取",
+  "Longest streak": "最長連續次數",
+  "Position frequency": "位置頻率",
+  "Participation": "參與率",
+  "Share of claims": "領取占比",
+  "Other recipients": "其他領取者",
+  "Ties and missing times excluded.": "不含並列和時間缺漏的紀錄。",
+  "Current roster · Observed claims only": "目前成員 · 僅統計已觀測到的領取",
+  "No individual ranks. Check list positions.": "無單獨排名。請查看清單位置。",
+  "List positions do not confirm claim order.": "清單位置無法確認領取順序。",
+  "The average divides claims by current NvSP members across the full matched roster. Other recipients are excluded.": "平均值為 NvSP 現有成員領取次數除以所有符合成員人數。其他領取者不計入。",
+  "Activity and eligibility are unknown. Repeated positions alone do not prove automation.": "上線狀況和領取資格未知。重複位置本身無法證明使用了自動化工具。",
+  "Streaks follow consecutive lists in capture order. A missed list, tie or missing time breaks a timed streak.": "連續次數依擷取順序計算。缺席、並列或缺少時間會中斷計時排名的連續紀錄。"
 }

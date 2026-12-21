@@ -6784,5 +6784,19 @@
   "Wondrous Christmas Party": "Festa Maravilhosa de Natal",
   "Season I Celebration Party": "Festa de Celebração da Temporada I",
   "Season IV Celebration Party": "Festa de Celebração da Temporada IV",
-  "Alliance Star Party": "Festa Estelar da Aliança"
+  "Alliance Star Party": "Festa Estelar da Aliança",
+  "Fair share": "Divisão justa",
+  "No claims": "Sem resgates",
+  "Longest streak": "Maior sequência",
+  "Position frequency": "Frequência por posição",
+  "Participation": "Participação",
+  "Share of claims": "Parcela dos resgates",
+  "Other recipients": "Outros destinatários",
+  "Ties and missing times excluded.": "Empates e horários ausentes são excluídos.",
+  "Current roster · Observed claims only": "Elenco atual · Apenas resgates observados",
+  "No individual ranks. Check list positions.": "Sem posições individuais. Veja as posições na lista.",
+  "List positions do not confirm claim order.": "As posições na lista não confirmam a ordem de resgate.",
+  "The average divides claims by current NvSP members across the full matched roster. Other recipients are excluded.": "A média divide os resgates dos membros atuais da NvSP pelo total de membros identificados. Outros destinatários ficam de fora.",
+  "Activity and eligibility are unknown. Repeated positions alone do not prove automation.": "A atividade e a elegibilidade são desconhecidas. Posições repetidas não comprovam automação.",
+  "Streaks follow consecutive lists in capture order. A missed list, tie or missing time breaks a timed streak.": "As séries seguem listas consecutivas na ordem de captura. Ausência, empate ou horário ausente interrompe a série por tempo."
 }

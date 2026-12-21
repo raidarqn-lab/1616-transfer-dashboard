@@ -6784,5 +6784,19 @@
   "Wondrous Christmas Party": "Fête de Noël Merveilleux",
   "Season I Celebration Party": "Fête de Célébration de la Saison I",
   "Season IV Celebration Party": "Fête de Célébration de la Saison IV",
-  "Alliance Star Party": "Fête de l'Étoile de l'Alliance"
+  "Alliance Star Party": "Fête de l'Étoile de l'Alliance",
+  "Fair share": "Partage équitable",
+  "No claims": "Aucune récompense reçue",
+  "Longest streak": "Plus longue série",
+  "Position frequency": "Fréquence par position",
+  "Participation": "Participation",
+  "Share of claims": "Part des récompenses reçues",
+  "Other recipients": "Autres bénéficiaires",
+  "Ties and missing times excluded.": "Hors égalités et horaires manquants.",
+  "Current roster · Observed claims only": "Effectif actuel · Récompenses observées uniquement",
+  "No individual ranks. Check list positions.": "Aucun rang individuel. Consultez les positions dans la liste.",
+  "List positions do not confirm claim order.": "Les positions dans la liste ne confirment pas l’ordre de récupération.",
+  "The average divides claims by current NvSP members across the full matched roster. Other recipients are excluded.": "La moyenne répartit les récompenses des membres actuels de NvSP entre tous les membres identifiés. Les autres bénéficiaires sont exclus.",
+  "Activity and eligibility are unknown. Repeated positions alone do not prove automation.": "L’activité et l’éligibilité sont inconnues. Les positions répétées ne prouvent pas une automatisation.",
+  "Streaks follow consecutive lists in capture order. A missed list, tie or missing time breaks a timed streak.": "Les séries suivent l’ordre de capture des listes. Une absence, une égalité ou un temps manquant interrompt une série chronométrée."
 }
