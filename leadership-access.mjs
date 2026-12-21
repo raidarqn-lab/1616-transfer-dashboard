@@ -1,3 +1,4 @@
+import {showPlayerPortrait} from './roster-photo.mjs?v=2';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createReadCache} from './hub-read-cache.mjs?v=1';
 import {setupLeaderInvitations} from './leader-invitations.js?v=leadership-1';
@@ -125,7 +126,8 @@ function action(label,fn,cls=''){
 }
 function avatar(item){
  const name=nameOf(item);
- const node=literal([...name.trim()][0]?.toLocaleUpperCase()||'?', 'la-avatar');
+ const node=literal(null,'la-avatar');
+ showPlayerPortrait(node,{key:item.playerKey});
  node.dataset.color=String([...name].reduce((sum,c)=>sum+c.codePointAt(0),0)%5);
  return node;
 }

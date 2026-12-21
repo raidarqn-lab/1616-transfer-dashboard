@@ -17,10 +17,23 @@ test('photo refresh uses exact UID while retaining full roster names and members
  await assert.rejects(refreshOpponentPhotos(parsed,async()=>({ok:false})),/unavailable/);
 });
 function documentStub(){return{createElement(tag){return{tag,children:[],setAttribute(){},append(...children){this.children.push(...children);for(const c of children)c.parent=this;},replaceChildren(...children){this.children=children;},remove(){this.parent.children=this.parent.children.filter(c=>c!==this);}};}};}
-test('lazy photos attach to the document and failed photos leave initials and clickable names',()=>{
- let opened=false;const root=rosterIdentity({name:'Lions',avatarUrl:photo},{document:documentStub(),onOpen:()=>opened=true});
- const image=root.children[0].children[0];assert.equal(image.src,photo);assert.equal(image.loading,'lazy');assert.equal(image.alt,'');
- image.onerror();assert.equal(root.children[0].children.length,0);assert.equal(root.children[0].textContent,'L');assert.equal(root.children[1].textContent,'Lions');root.onclick();assert.equal(opened,true);
+test('a game URL or missing photo never becomes a list image or an initial',()=>{
+ for(const avatarUrl of [photo,null,'https://other.invalid/']){
+  let opened=false;
+  const root=rosterIdentity({name:'Lions',avatarUrl},{document:documentStub(),onOpen:()=>opened=true});
+  const [face,name]=root.children;
+  assert.equal(face.children.length,0);assert.match(face.innerHTML,/<svg/);
+  assert.equal(name.textContent,'Lions');root.onclick();assert.equal(opened,true);
+ }
+});
+test('uploaded photos only replace the placeholder after decoding',()=>{
+ const doc=documentStub(),make=doc.createElement;
+ let image;
+ doc.createElement=tag=>tag==='img'?(image=make(tag)):make(tag);
+ const source='data:image/png;base64,YQ==';
+ const face=rosterIdentity({name:'Summer',key:'1',avatarUrl:source},{document:doc}).children[0];
+ assert.equal(image.src,source);assert.equal(image.alt,'');assert.equal(face.children.length,0);
+ image.onload();assert.equal(face.children[0],image);
 });
 
 import {playerImage,clearPhotos} from '../roster-photo.mjs';

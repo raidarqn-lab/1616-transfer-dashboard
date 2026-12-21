@@ -15,7 +15,7 @@ import {createVsHistoryState} from './vs-history-loading.mjs?v=service-1';
 import {renderPlayerVs} from './player-vs-dashboard.mjs?v=averages-1';
 import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=week-start-1';
 import {readNvSPMoves} from './vs-week-roster.mjs?v=1';
-import {rosterIdentity,rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=profile-flags-1';
+import {rosterIdentity,rosterPhotoUrl,playerImage,portraitPlaceholder} from './roster-photo.mjs?v=profile-flags-1';
 import {profileStatsFromPassport,PASSPORT_LANGUAGES} from './passport-edit-core.mjs?v=zh-1';
 import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview,renderPlayerDonations,donationScore,donationStatus} from './donations-performance.mjs?v=1';
 import {buildOverview} from './player-overview.mjs?v=tags-1';
@@ -604,11 +604,11 @@ function drawPlayerBounties(body,full){
 }
 
 function setPlayerPhoto(container,value,name){
- const source=rosterPhotoUrl(value);
+ const source=rosterPhotoUrl(value?.startsWith?.('data:')?value:null);
  if(container.photoSource===source)return;
  container.photoSource=source;
  container.title='';
- const fallback=()=>{container.textContent=(name||'?').trim().slice(0,1).toUpperCase();};
+ const fallback=()=>portraitPlaceholder(container);
  if(!source){fallback();container.title='No profile photo saved';return;}
  const image=playerImage(source,document,false);
  image.alt=(name||'Player')+' profile photo';
@@ -651,7 +651,7 @@ export function configurePlayerTools(access,editors,hubCall){
 }
 async function showDirectoryProfile(profile,initialTab='all',matchContext=null,fromDiscord=false,saved=false,initialJump=null,initialRead=null){
  profileCache.set(profile.key,profile);const out=$('directory-profile');out.profileAlerts?.dispose();out.photos?.dispose();if(out.parentElement!==document.body)document.body.append(out);out.classList.toggle('discord-drawer',fromDiscord||(out.open&&out.classList.contains('discord-drawer')));out.replaceChildren();
- const header=el('header'),identity=el('div'),avatar=el('div',(profile.name||'?').trim().slice(0,1).toUpperCase()),title=el('div'),heading=el('h2',profile.name||'Player profile');header.className='player-header';identity.className='player-identity';avatar.className='player-avatar';const nameLine=el('div');nameLine.className='player-name-line';heading.setAttribute('translate','no');heading.title=heading.textContent;nameLine.append(heading);const paintFlag=value=>{nameLine.querySelector('.profile-flag-badge')?.remove();const badge=profileFlagBadge(value);if(badge)nameLine.append(badge);};paintFlag(profile.profileFlag);title.append(nameLine,el('p',`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}`));
+ const header=el('header'),identity=el('div'),avatar=el('div'),title=el('div'),heading=el('h2',profile.name||'Player profile');header.className='player-header';identity.className='player-identity';avatar.className='player-avatar';portraitPlaceholder(avatar);const nameLine=el('div');nameLine.className='player-name-line';heading.setAttribute('translate','no');heading.title=heading.textContent;nameLine.append(heading);const paintFlag=value=>{nameLine.querySelector('.profile-flag-badge')?.remove();const badge=profileFlagBadge(value);if(badge)nameLine.append(badge);};paintFlag(profile.profileFlag);title.append(nameLine,el('p',`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}`));
  identity.append(avatar,title);header.append(identity);
  const close=el('button');close.className='player-close';close.setAttribute('aria-label','Close');close.append(recordIcon('close'));
  close.onclick=()=>{if(canLeaveRecord(out,()=>out.close()))out.close?out.close():out.replaceChildren();};

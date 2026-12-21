@@ -1,6 +1,6 @@
 import {travelRecord,journey} from './train-journeys.mjs?v=1';
 import {rewardTile,haulLocations} from './train-platform.mjs?v=options-1';
-import {rosterPhotoUrl,playerImage} from './roster-photo.mjs?v=profile-flags-1';
+import {showPlayerPortrait,portraitPlaceholder} from './roster-photo.mjs?v=profile-flags-1';
 
 const roles={conductor:'Conductor',vip:'VIP',passenger:'Passenger'};
 export const badgeInfo={
@@ -34,7 +34,7 @@ export function openPassport({root,person,trip,trips,e,button,openPlayer,profile
  const close=action('×',()=>dialog.close(),'close');
  close.setAttribute('aria-label','Close');
  close.autofocus=true;
- avatar.textContent=Array.from(name.trim())[0]||'?';
+ portraitPlaceholder(avatar);
  avatar.setAttribute('aria-hidden','true');
  const power=verbatim('—'),alliance=verbatim('—');
  meta.append(alliance,txt('THP'),power);
@@ -52,12 +52,7 @@ export function openPassport({root,person,trip,trips,e,button,openPlayer,profile
    const d=full.details||{};
    alliance.textContent=d.alliance||'—';
    power.textContent=powerLabel(d);
-   const url=rosterPhotoUrl(full.avatarUrl||d.avatarUrl);
-   if(url){
-    const img=playerImage(url,document,false);
-    img.addEventListener('load',()=>avatar.replaceChildren(img),{once:true});
-    if(img.complete&&img.naturalWidth)avatar.replaceChildren(img);
-   }
+   showPlayerPortrait(avatar,{key:person.key,avatarUrl:full.avatarUrl||d.avatarUrl});
   }).catch(()=>{if(dialog.open)meta.replaceChildren(txt('Profile unavailable'));});
  }
  const current=journey(trip,person.uid);

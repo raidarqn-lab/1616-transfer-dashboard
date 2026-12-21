@@ -155,7 +155,7 @@ export function setupHubSearch({uid,searchPlayers,prepareRecord,events}){
      for(const person of hits){
       const hint=[person.retiredName&&person.name,person.alliance,person.server].filter(Boolean).join(' · ');
       // Keep edits and every profile lookup bound to the original directory record.
-      const identity={name:person.retiredName||person.name,avatarUrl:person.avatarUrl?.startsWith?.('data:')?person.avatarUrl:null};
+      const identity=person.retiredName?{...person,name:person.retiredName}:person;
       addHit(list,rosterIdentity(identity,{protectName:true}),hint,async event=>{
        const button=event.currentTarget;
        if(!current()||button.disabled||opening)return;

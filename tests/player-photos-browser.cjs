@@ -2,7 +2,8 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const cdn='https://lastwar-cdn.akamaized.net/';
-const photos=Array.from({length:7},(_,i)=>({url:cdn+i+'.jpg',current:!i,
+const photoPath='/storage/v1/object/sign/nova-player-photos/game/';
+const photos=Array.from({length:7},(_,i)=>({url:cdn+i+'.jpg',current:!i,slot:1,
  name:i>2?'Solstice':'Summer Sky',server:'1616',alliance:i>2?'NOVA':'NvSP',
  recorded:'2026-12-'+(18-i)+'T12:00:00Z',replaced:i?'2026-12-'+(19-i)+'T12:00:00Z':null}));
 const player={id:17,key:'17',name:'Summer Sky',avatarUrl:photos[0].url,server:'1616',alliance:'NvSP',allianceRank:'R4',
@@ -13,10 +14,10 @@ const user={id:'fixture@example.test',email:'fixture@example.test',name:'Willow'
 const snapshot={identity:user,members:[user],revision:1,players:[player],role:'admin',access:{},memberRev:1,
  preferences:{},pings:[],shared:{},questions:[],resetRequests:[]};
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
  for(const transfer of [false,true])for(const width of [1440,390,320]){
-  const page=await browser.newPage({viewport:{width,height:width<400?844:930},reducedMotion:'reduce'});
+  const page=await browser.newPage({serviceWorkers:'block',viewport:{width,height:width<400?844:930},reducedMotion:'reduce'});
   const errors=[],prefix=process.env.PHOTO_PREVIEW;
   const preview=async(s,n)=>{if(prefix)await s.screenshot({path:prefix+(transfer?'transfer':'hub')+'-'+width+'-'+n+'.png'});};
   page.setDefaultTimeout(5500);page.on('pageerror',e=>{errors.push(e.message);console.log(e.message);});
@@ -33,15 +34,19 @@ const snapshot={identity:user,members:[user],revision:1,players:[player],role:'a
     if(!file.startsWith(process.cwd()+path.sep)||!fs.existsSync(file))return route.abort();
     return route.fulfill({path:file});
    }
-   if(url.hostname==='lastwar-cdn.akamaized.net'){
-    const art=['canyon','train','golden-palace','planning','declaration','train'][parseInt(url.pathname.slice(1))];
+   if(url.pathname.startsWith(photoPath)){
+    const art=['canyon','train','golden-palace','planning','declaration','train'][Number(url.pathname.at(-1))];
     return art?route.fulfill({path:path.resolve('notice-art/'+art+'.webp')}):route.abort();
    }
    if(req.method()==='OPTIONS')return route.fulfill({headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'}});
    if(req.method()!=='POST')return route.abort();
    const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
    const body=req.postDataJSON();
-   if(url.pathname.endsWith('/player-photos')){calls.push(body);return json({photos});}
+   if(url.pathname.endsWith('/player-photos')){
+    calls.push(body);
+    return json({photos:photos.map((photo,i)=>({...photo,
+     copy:i===6?'':url.origin+photoPath+'80000000-2222-4444-8888-12345678901'+i+'?token=fixture'}))});
+   }
    if(body.action==='live.save'){
     assert(body.changes.every(c=>c.kind==='members'));
     return json({ok:true,data:{revision:2,events:body.changes}});
@@ -60,7 +65,11 @@ const snapshot={identity:user,members:[user],revision:1,players:[player],role:'a
     await page.locator('[data-view="directory"]:visible').first().click();
     await page.locator('[data-view-player="17"]:visible').first().click();
     await page.locator('[data-workspace-jump="4"]').click();
-   }else await page.locator('button[aria-label*="Summer Sky"]').first().click();
+   }else{
+    await page.locator('.all-players-grid .roster-identity-photo img').waitFor();
+    assert.deepEqual(calls,[{playerKey:'17'}]);
+    await page.locator('button[aria-label*="Summer Sky"]').first().click();
+   }
    const inline=page.locator('.ph-inline'),gallery=page.locator('.ph-viewer');
    await inline.waitFor();await inline.scrollIntoViewIfNeeded();await page.waitForTimeout(200);
    assert.equal(await inline.locator('.ph-thumb').count(),4);
@@ -85,7 +94,7 @@ const snapshot={identity:user,members:[user],revision:1,players:[player],role:'a
    assert(await page.locator('[data-photo-view]').evaluate(e=>e===document.activeElement));
    await inline.locator('.ph-thumb').nth(1).click();
    await gallery.locator('.ph-close').click();
-   assert.deepEqual(calls,[{playerKey:'17'}]);assert.deepEqual(errors,[]);
+   assert.deepEqual(calls,Array(transfer?1:2).fill({playerKey:'17'}));assert.deepEqual(errors,[]);
    console.log('PASS',transfer?'Transfer':'Alliance',width);
   }catch(error){
    await preview(page,'failed');console.log(await page.locator('body').innerText().then(s=>s.slice(0,350)));throw error;

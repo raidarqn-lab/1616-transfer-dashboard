@@ -1,3 +1,4 @@
+import {showPlayerPortrait} from './roster-photo.mjs?v=2';
 import {icons} from './tag-icons.mjs?v=1';
 import {recordIcon} from './player-record-ui.mjs?v=1';
 
@@ -225,7 +226,8 @@ function playersTable(rows,open,remove){
  if(remove)head.append(el('th',''));
  for(const p of rows){
   const row=body.insertRow(),name=btn(null,()=>open({key:p.key,name:p.name,alliance:p.alliance,server:p.server}),'tg-link');
-  const initial=raw('span',Array.from(p.name||'?')[0].toUpperCase(),'tg-initial');
+  const initial=raw('span',null,'tg-initial');
+  showPlayerPortrait(initial,p);
   initial.setAttribute('aria-hidden','true');initial.dataset.index=(p.name||' ').codePointAt(0)%4;
   name.append(initial,raw('bdi',p.name||'—'));row.insertCell().append(name);
   const unit=row.insertCell();unit.append(raw('bdi',p.alliance||'—'));
