@@ -33,6 +33,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     }));
     const {weekLimits}=await import('/vs-daily-limits.mjs?v=1');
     const limits=weekLimits();limits.hold[4].min=7400000;
+    if(scenario==='custom')players[4].scoreService=[{start:'2026-12-15'}];
     const previousVsPlan=scenario==='custom'?{week:'2026-12-14',mode:'hold',limits}:undefined;
     let draft=scenario==='existing'?{mode:'win',rows:[{day:0,slot:1,playerKey:'Highest',reason:'Personal note',vipPlayerKey:'Recent'}]}:null;
     window.reads=[];
@@ -71,6 +72,15 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    else if(scenario==='custom'){
     assert.match(await seat.innerText(),/Next/);
     assert.match(await page.locator('.tl-preview textarea').inputValue(),/1,000,000 above 43.4M/);
+    await page.evaluate(async()=>{
+     const {weekLimits}=await import('/vs-daily-limits.mjs?v=1');
+     window.dispatchEvent(new CustomEvent('nova-vs-plan',{detail:{week:'2026-12-14',mode:'hold',limits:weekLimits()}}));
+     const detail={};window.dispatchEvent(new CustomEvent('nova-trains-open',{detail}));await detail.ready;
+    });
+    assert.match(await seat.innerText(),/Next/);
+    await page.locator('.tl-tools summary').click();
+    await page.getByText('Recalculate VS award',{exact:true}).click();
+    assert.match(await seat.innerText(),/Saver/);
    }else {
     assert.match(await seat.innerText(),/Saver/);
     assert.match(await page.locator('.tl-preview textarea').inputValue(),/600,000 above 43.2M/);

@@ -57,7 +57,7 @@ export function setupTrains({call,onTabChange,openProfile,loadRoster}){
 function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
  const crew=createCrewPortraits(loadRoster);
  let guide,starRequest,selectedSeat,plannerOpen=false;
- let previousPlan='unset',limits,serviceByKey=new Map();
+ let previousPlan='unset',limits,serviceByKey=new Map(),planChange=0;
  const suggestedNotes=new WeakMap();
  const reasonText=row=>row.selectionSource==='suggested-award'?(window.NovaHubI18n?.t(row.reason)||row.reason):row.reason;
  const loadStars=()=>starRequest??=previousStandouts(call,week).catch(error=>{starRequest=null;throw error;});
@@ -202,7 +202,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
    if(ticket!==loading)return;
    serviceByKey=new Map(roster.filter(p=>p.scoreService).map(p=>[String(p.key),p.scoreService]));
    previousPlan=plan?.mode??null;limits=plan?.limits;
-   acceptResult(result);
+   acceptResult(result);planChange=0;
    if(!data.published)editing=true;
    let note='';
    if(!data.draft&&!data.published&&data.vipSupported){
@@ -852,7 +852,10 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
  });
  // Keep an unsaved draft intact when the VS tab changes a rotation penalty.
  window.addEventListener('nova-vs-plan',({detail})=>{
-  if(!draft||practice||detail.week!==shift(week,-7))return;
+  if(!draft||practice||detail.week>week)return;
+  // Earlier weeks can change the queue even when they do not decide Monday.
+  planChange++;
+  if(detail.week!==shift(week,-7))return;
   previousPlan=detail.mode;limits=detail.limits;draft.mode=trainAwardMode(previousPlan,draft.mode);
   announce('VS strategy changed. Use Recalculate VS award to update the selection.');
  });
@@ -861,9 +864,27 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   data.holdOver=(data.holdOver||[]).filter(h=>h.playerKey!==playerKey||h.week!==changedWeek);
   if(hold&&hold.date<=data.trainToday&&hold.date<=shift(week,6))data.holdOver.push(hold);
  });
+ async function refreshDraftRotation(){
+  // Never replace unsaved selections or the revision used to detect conflicts.
+  const before=draft,version=planChange;
+  try{
+   const fresh=await call({action:'train-load',week});
+   if(before!==draft||version!==planChange)return;
+   data.holdOver=fresh.holdOver||[];
+   planChange=0;paint();
+  }catch{
+   if(before===draft)announce('Weekly strategy could not be loaded. Refresh the roster to retry.',true);
+  }
+ }
  window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}guide=event.detail?.guide;if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;
   // A sidebar tab switch should be as immediate as the in-page controls.
-  if(event.detail?.switchTab&&draft&&!busy){paint();return;}
+  if(planChange&&dirty&&draft&&!busy){
+   paint();
+   const opening=refreshDraftRotation();
+   if(event.detail)event.detail.ready=opening;
+   return;
+  }
+  if(event.detail?.switchTab&&draft&&!busy&&!planChange){paint();return;}
   if(!dirty&&!busy){
    const opening=load();
    if(event.detail)event.detail.ready=opening;
