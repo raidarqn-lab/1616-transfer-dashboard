@@ -6,9 +6,7 @@ import {hubNavigation,seasonViews} from '../hub-navigation.mjs';
 export const sidebarGroups=[
  ['news','Home','overview',['overview','home','announcements']],
  ['players','Players','records',['roster','records']],
- ['performance','Alliance Performance','vs',['vs','donations','stars',
-  {label:hubNavigation.rewards[0],icon:'rewards',restricted:true,links:[
-   ['fireworks','Fireworks','stars','rewards'],['gift','Lucky Gifts','rewards','rewards'],['party','Alliance Parties','roster','rewards']]}]],
+ ['performance','Alliance Performance','vs',['vs','donations','stars']],
  // PvP and PvE are separate groups. Their links still open the events workspace tabs (view 'events').
  ['pvp-events','PvP','pvp',[
   {label:hubNavigation.pvp[0],icon:'pvp',links:[
@@ -24,6 +22,8 @@ export const sidebarGroups=[
    ['player','Individual Ranking','records','rampage'],['reminders','Hit reminders','announcements','rampage'],
    ['alliance','Alliance Ranking','rankings','rampage'],['rewards','Ranking Rewards','stars','rampage']]},
   {label:'Code Boss',icon:'review',links:[['boss','All codes','review'],...[39,64,87].map(code=>['boss-'+code,'#'+code,'rankings'])]}]],
+ ['rewards',null,'rewards',[
+  ['fireworks','Fireworks','stars'],['gift','Lucky Gifts','rewards'],['party','Alliance Parties','roster']]],
  ['trains',null,'trains',[['Schedule','Schedule','events'],['Rotation queue','Rotation queue','records'],['History','History','season-data'],['Stats','Stats','review'],['Rules','Rules','guidelines'],['Messages','Messages','announcements'],['Settings','Settings','admin']]],
  ['intel','Alliance & Player Intel','coupons',['server-top-100','alliance-members','alliance-tech','squads','kills','total-power','coupons','winwin']],
  ['planning','Planning','events',['hive','shop',['schedule','Event schedule','events','events']]],
@@ -63,7 +63,9 @@ function groupMarkup([key,label,icon,children],index){
   const attr=i===0?'data-hub-view':'data-hub-shortcut';
   return button(`${attr}="${key}" data-hub-tab="${escape(tab)}"`,name,symbol);
  });
- return `      <div class="hub-nav-group" style="--hub-nav-order:${index}"${(key==='admin'||key==='developer'||key==='raid-only')?' hidden':''}>
+ const restricted=key==='rewards'?' id="hub-rewards-menu" hidden':
+   ['admin','developer','raid-only'].includes(key)?' hidden':'';
+ return `      <div class="hub-nav-group" style="--hub-nav-order:${index}"${restricted}>
         ${trigger}
         <div class="hub-submenu" id="${id}" hidden>
           ${links.join('\n          ')}
