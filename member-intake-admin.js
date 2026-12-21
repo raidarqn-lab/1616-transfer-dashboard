@@ -1,17 +1,78 @@
-const DEFAULT_INVITATION=`Hi {name}! Your NvSP Player Passport is ready.\n\n{link}\nUsername: {username}\nTemporary password: {password}\n\nPlease add your squads and powers, Total Hero Power, profession, preferred language, and coupon balance. You can change your password in the Password tab and update your details anytime. Keep your login private.`;
+const PASSPORT_URL='https://nova.join1616.com/';
 const TEMPLATE_KEY='nvsp-invitation-template-v1';
+// Earlier versions could save an unchanged default as a custom message.
+const PREVIOUS_DEFAULT=`Hi {name}! Your NvSP Player Passport is ready.\n\n{link}\nUsername: {username}\nTemporary password: {password}\n\nPlease add your squads and powers, Total Hero Power, profession, preferred language, and coupon balance. You can change your password in the Password tab and update your details anytime. Keep your login private.`;
+
+function defaultInvitation(compact=false){
+ // Translate the instructions before filling in any member details.
+ const translate=line=>window.NovaHubI18n?.t(line)||line;
+ return [
+  compact?'{name} · NvSP':'Hi {name}! Sign in to your NvSP Player Passport.',
+  '{link}',
+  'Username: {username}',
+  'Temporary password: {password}',
+  'Keep your login private.',
+  '',
+  'Open Player Details from Home (tap More first on mobile).',
+  ...(compact?[]:['Add squad types and powers, Total Hero Power, coupon balance, profession and preferred language.']),
+  'Complete Main Account & Alts, then tap Update My Passport to save.',
+  '',
+  'Scroll down to Account Details to change your password. Sign in again.'
+ ].map(translate).join('\n');
+}
+
 const renderInvitation=(template,values)=>template.replace(/\{(name|username|password|link)\}/g,(_,key)=>values[key]);
+function memberInvitation(custom,values){
+ const message=renderInvitation(custom||defaultInvitation(),values);
+ // Long manual passwords can push the field list past the chat limit.
+ if(!custom&&message.length>500)return renderInvitation(defaultInvitation(true),values);
+ return message;
+}
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 export function mountMemberIntakeAdmin(panel,call){
  const section=el('section');section.className='hub-card member-intake-admin';const top=el('div'),refresh=el('button','Refresh');refresh.type='button';top.className='intake-admin-heading';const title=el('div');title.append(el('h2','Member Access'),el('p','Invite members to their Player Passport and track who has updated their details.'));top.append(title,refresh);
  const search=el('input');search.type='search';search.placeholder='Search player or username';search.setAttribute('aria-label','Search roster logins');const toolbar=el('div');toolbar.className='intake-admin-toolbar';const filters=el('div');filters.className='intake-admin-filters';filters.setAttribute('aria-label','Filter member accounts');const status=el('p'),rows=el('tbody'),table=el('table'),scroll=el('div'),head=el('thead'),tr=el('tr');for(const label of ['Member','Login','Player Details','Action']){const th=el('th',label);th.scope='col';tr.append(th);}head.append(tr);table.append(head,rows);scroll.className='intake-admin-table';scroll.append(table);status.setAttribute('role','status');const footer=el('div');footer.className='intake-admin-footer';const prev=el('button','← Previous'),next=el('button','Next →');prev.type=next.type='button';const paging=el('div');paging.append(prev,next);footer.append(status,paging);toolbar.append(search,filters);section.append(top,toolbar,scroll,footer);panel.prepend(section);let accounts=[],filter='all',page=0;const pageSize=15;
- let invitationTemplate=DEFAULT_INVITATION;try{invitationTemplate=localStorage.getItem(TEMPLATE_KEY)||DEFAULT_INVITATION;}catch{}
+ let customTemplate='';
+ try{
+  const saved=localStorage.getItem(TEMPLATE_KEY);
+  if(saved&&saved!==PREVIOUS_DEFAULT)customTemplate=saved;
+ }catch{}
  const editMessage=el('button','Edit Invitation Message');editMessage.type='button';top.insertBefore(editMessage,refresh);
  const editor=el('dialog');editor.className='admin-edit-dialog invitation-template-dialog';editor.setAttribute('aria-label','Edit invitation message');editor.innerHTML='<div class="admin-dialog-bar"><strong>Invitation Message</strong><button type="button" data-close aria-label="Close message editor">×</button></div><section class="hub-card"><p>Write the message members receive with their login details.</p><label>Message Template<textarea data-template rows="11" maxlength="500"></textarea></label><p class="template-hint">Keep {username}, {password}, and {link} in your message. Use {name} for the player’s name. Login details are filled in when you create an invitation.</p><small data-counter aria-live="polite"></small><details><summary>Preview With Example Details</summary><pre data-preview></pre></details><p data-status role="status"></p><div class="hub-actions"><button type="button" data-save class="primary">Save Message</button><button type="button" data-default>Restore Default</button></div><small>Saved in this browser for future invitations. No member passwords are stored in the template.</small></section>';document.body.append(editor);
- const draft=editor.querySelector('[data-template]'),editorStatus=editor.querySelector('[data-status]');const preview=()=>{const example=renderInvitation(draft.value,{name:'Example Member',username:'example.member',password:'[Temporary Password]',link:'https://nova.join1616.com/'});editor.querySelector('[data-preview]').textContent=example;editor.querySelector('[data-counter]').textContent=draft.value.length+' / 500 template characters · Example invitation: '+example.length+' / 500. Final length depends on the member’s login details.';};
- editMessage.onclick=()=>{draft.value=invitationTemplate;editorStatus.textContent='';preview();editor.showModal();};draft.oninput=()=>{editorStatus.textContent='Unsaved changes';preview();};editor.querySelector('[data-close]').onclick=()=>editor.close();editor.querySelector('[data-default]').onclick=()=>{draft.value=DEFAULT_INVITATION;preview();editorStatus.textContent='Default restored. Save Message to apply.';};editor.querySelector('[data-save]').onclick=()=>{if(draft.value.length>500){editorStatus.textContent='Keep the template within 500 characters.';return;}const missing=['username','password','link'].filter(key=>!draft.value.includes('{'+key+'}'));if(missing.length){editorStatus.textContent='Please include '+missing.map(key=>'{'+key+'}').join(', ')+'.';return;}try{localStorage.setItem(TEMPLATE_KEY,draft.value);invitationTemplate=draft.value;editorStatus.textContent='Saved. Future invitations in this browser will use this message.';}catch{editorStatus.textContent='Your browser could not save this message. Please allow browser storage and try again.';}};
+ const draft=editor.querySelector('[data-template]'),editorStatus=editor.querySelector('[data-status]');
+ const preview=()=>{
+  const example=renderInvitation(draft.value,{name:'Example Member',username:'example_member',password:'[Temporary Password]',link:PASSPORT_URL});
+  editor.querySelector('[data-preview]').textContent=example;
+  editor.querySelector('[data-counter]').textContent=draft.value.length+' / 500 template characters · Example invitation: '+example.length+' / 500. Final length depends on the member’s login details.';
+ };
+ editMessage.onclick=()=>{
+  draft.value=customTemplate||defaultInvitation();
+  editorStatus.textContent='';
+  preview();
+  editor.showModal();
+ };
+ draft.oninput=()=>{editorStatus.textContent='Unsaved changes';preview();};
+ editor.querySelector('[data-close]').onclick=()=>editor.close();
+ editor.querySelector('[data-default]').onclick=()=>{
+  draft.value=defaultInvitation();
+  preview();
+  editorStatus.textContent='Default restored. Save Message to apply.';
+ };
+ editor.querySelector('[data-save]').onclick=()=>{
+  if(draft.value.length>500){editorStatus.textContent='Keep the template within 500 characters.';return;}
+  const missing=['username','password','link'].filter(key=>!draft.value.includes('{'+key+'}'));
+  if(missing.length){editorStatus.textContent='Please include '+missing.map(key=>'{'+key+'}').join(', ')+'.';return;}
+  try{
+   // Only a custom message should override future changes to the default.
+   const custom=draft.value===defaultInvitation()?'':draft.value;
+   if(custom)localStorage.setItem(TEMPLATE_KEY,custom);
+   else localStorage.removeItem(TEMPLATE_KEY);
+   customTemplate=custom;
+   editorStatus.textContent='Saved. Future invitations in this browser will use this message.';
+  }catch{editorStatus.textContent='Your browser could not save this message. Please allow browser storage and try again.';}
+ };
  const filterOptions=[['all','All Members'],['needs','Needs Login'],['pending','Awaiting Details'],['submitted','Submitted']];for(const [key,label] of filterOptions){const b=el('button',label);b.type='button';b.dataset.filter=key;b.onclick=()=>{filter=key;page=0;draw();};filters.append(b);}
- const dialog=el('dialog');dialog.className='admin-edit-dialog member-invitation-dialog';dialog.setAttribute('aria-label','Member invitation');dialog.innerHTML='<div class="admin-dialog-bar"><strong>Member Invitation</strong><button type="button" data-close aria-label="Close invitation">×</button></div><section class="hub-card"><h2 data-name></h2><p data-help></p><form data-credentials><label>Username<input name="username" pattern="[a-z0-9_]{3,32}" minlength="3" maxlength="32" autocomplete="off"></label><small data-username-help>3–32 lowercase letters, numbers or underscores.</small><label>Password option<select name="passwordMode"><option value="generate">Generate temporary password</option><option value="manual">Set password manually</option></select></label><div data-manual hidden><label>New temporary password<input name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" disabled></label><label>Confirm password<input name="confirmation" type="password" minlength="10" maxlength="128" autocomplete="new-password" disabled></label><small>10–128 characters. The member can change this password in their Passport.</small></div><button type="submit" class="primary" data-generate>Create Invitation</button></form><textarea data-message maxlength="500" hidden rows="10" aria-label="Private member invitation"></textarea><small data-count hidden></small><p data-status role="status"></p><div class="hub-actions"><button class="primary" type="button" data-copy>Copy Invitation</button></div><small>The temporary password is shown only here. After closing, reset access to issue another; a member’s chosen password is never displayed.</small></section>';document.body.append(dialog);let selected=null,busy=false;
+ const dialog=el('dialog');dialog.className='admin-edit-dialog member-invitation-dialog';dialog.setAttribute('aria-label','Member invitation');dialog.innerHTML='<div class="admin-dialog-bar"><strong>Member Invitation</strong><button type="button" data-close aria-label="Close invitation">×</button></div><section class="hub-card"><h2 data-name></h2><p data-help></p><form data-credentials><label>Username<input name="username" pattern="[a-z0-9_]{3,32}" minlength="3" maxlength="32" autocomplete="off"></label><small data-username-help>3–32 lowercase letters, numbers or underscores.</small><label>Password option<select name="passwordMode"><option value="generate">Generate temporary password</option><option value="manual">Set password manually</option></select></label><div data-manual hidden><label>New temporary password<input name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" disabled></label><label>Confirm password<input name="confirmation" type="password" minlength="10" maxlength="128" autocomplete="new-password" disabled></label><small>10–128 characters. Members can change their password under Player Details → Account Details.</small></div><button type="submit" class="primary" data-generate>Create Invitation</button></form><textarea data-message maxlength="500" hidden rows="10" aria-label="Private member invitation"></textarea><small data-count hidden></small><p data-status role="status"></p><div class="hub-actions"><button class="primary" type="button" data-copy>Copy Invitation</button></div><small>The temporary password is shown only here. After closing, reset access to issue another; a member’s chosen password is never displayed.</small></section>';document.body.append(dialog);let selected=null,busy=false;
  const credentials=dialog.querySelector('[data-credentials]');
  const passwordMode=()=>{const manual=credentials.elements.passwordMode.value==='manual';dialog.querySelector('[data-manual]').hidden=!manual;for(const name of ['password','confirmation']){credentials.elements[name].disabled=!manual;credentials.elements[name].required=manual;credentials.elements[name].value='';}credentials.elements.confirmation.setCustomValidity('');};
  credentials.elements.passwordMode.onchange=passwordMode;
@@ -31,7 +92,7 @@ export function mountMemberIntakeAdmin(panel,call){
   busy=true;dialog.querySelectorAll('button,input,select').forEach(b=>b.disabled=true);const s=dialog.querySelector('[data-status]');s.textContent='Preparing a private invitation…';
   try{
    const r=await call(request);if(!r.ok||!r.temporaryPassword)throw Error('Invitation could not be verified. Refresh the roster before retrying.');
-   dialog.querySelector('textarea').value=selected.keepUsername?[r.playerName,'https://portal.join1616.com/sign-in.html',r.username,r.temporaryPassword].join('\n'):renderInvitation(invitationTemplate,{name:r.playerName,username:r.username,password:r.temporaryPassword,link:'https://nova.join1616.com/'});dialog.querySelector('textarea').hidden=false;dialog.querySelector('[data-copy]').hidden=false;credentials.hidden=true;s.textContent='Login saved. Ready to copy. You can edit this message before sending it privately.';await load();
+   dialog.querySelector('textarea').value=selected.keepUsername?[r.playerName,'https://portal.join1616.com/sign-in.html',r.username,r.temporaryPassword].join('\n'):memberInvitation(customTemplate,{name:r.playerName,username:r.username,password:r.temporaryPassword,link:PASSPORT_URL});dialog.querySelector('textarea').hidden=false;dialog.querySelector('[data-copy]').hidden=false;credentials.hidden=true;s.textContent='Login saved. Ready to copy. You can edit this message before sending it privately.';await load();
   }catch(e){s.textContent=e.message;}
   finally{delete request.password;busy=false;dialog.querySelectorAll('button,input,select').forEach(b=>b.disabled=false);passwordMode();countMessage();}
  };
