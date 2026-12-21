@@ -1,3 +1,6 @@
+import {banner,glyph,translate} from './admin-directory.mjs?v=1';
+const sessions=new WeakMap();
+const listeners=new WeakMap();
 // Master controls. Only the switch values are returned to Passport.
 export const groups=[
  ['Player details',[
@@ -34,13 +37,24 @@ export const personalize=(text,name)=>text.replaceAll('{player}',()=>name);
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
 function button(label,click){const b=el('button',label);b.type='button';b.onclick=click;return b}
 function label(text,control){const l=el('label');l.append(el('strong',text),control);return l}
-export async function mountReminders(host,game,call){
+export async function mountReminders(host,game,call,draft){
  if(host.dataset.ready)return;
- host.dataset.ready='true';host.classList.add('reminder-admin');
+ host.dataset.ready='true';host.classList.add('reminder-admin','ad-ui');
+ host.innerHTML=banner(game?'In-Game Reminders':'Portal Reminders','');
+ let saveDraft=()=>draft,blocked=false;
+ listeners.get(host)?.abort();
+ const controller=new AbortController();
+ listeners.set(host,controller);
+ const onLanguageChange=listener=>window.addEventListener('nova-language-change',listener,{signal:controller.signal});
  const msg=el('p','Loading…','reminder-status');msg.setAttribute('role','status');host.append(msg);
  const request=body=>call({action:'player-search',operation:'avr-policy',report:'portal-reminders',...body});
  function retry(text){
-  msg.replaceChildren(document.createTextNode(text+' '),button('Reload',()=>{host.replaceChildren();delete host.dataset.ready;mountReminders(host,game,call)}));
+  blocked=true;
+  msg.replaceChildren(el('span',text),button('Reload',()=>{
+   const kept=saveDraft();
+   delete host.dataset.ready;
+   mountReminders(host,game,call,kept);
+  }));
  }
  let cfg,busy=false;
  try{
@@ -48,25 +62,57 @@ export async function mountReminders(host,game,call){
   if(!cfg.allowed||!cfg.settings||!Array.isArray(cfg.players))throw Error();
  }catch{return retry('Unable to load reminder settings.')}
  msg.textContent='';
+ sessions.set(host,cfg);
  const write=async(item,value)=>{
-  if(busy)return false;
+  if(busy||blocked)return false;
   busy=true;msg.textContent='Saving…';
   try{
    const next=await request({item,value,revision:cfg.revision});
    if(next.conflict){retry('Settings changed elsewhere. Reload before saving.');return false}
    if(!next.allowed||next.revision!==cfg.revision+1||(next.settings[item]??next.templates[item])!==value)throw Error();
-   cfg=next;msg.textContent='Saved.';
-   for(const panel of document.querySelectorAll('.reminder-admin'))if(panel!==host)panel.dataset.stale='true';
+   // A switch and a template are independent fields on the same revision.
+   // Advance only siblings on that exact revision. Never overwrite a draft.
+   for(const panel of document.querySelectorAll('.reminder-admin')){
+    const sibling=sessions.get(panel);
+    if(panel!==host&&sibling?.revision===cfg.revision)sibling.revision=next.revision;
+   }
+   cfg=next;sessions.set(host,cfg);msg.textContent='Saved';
    return true;
   }catch{retry('Could not confirm this change. Reload to check the saved value.');return false}
   finally{busy=false}
  };
- if(game){composer(host,cfg,write);return}
- const status=el('strong'),intro=el('section',null,'hub-card');
- const count=()=>{const states=Object.values(cfg.settings);status.textContent=states.filter(Boolean).length+' / '+states.length};
- count();intro.append(el('h2','Portal Reminders'),status,el('span',' enabled'),
-  el('p','These private pop-ups appear one at a time on Sapphire Home. Changes save immediately and take effect on the next refresh. Members can open a reminder or dismiss it on their device. Nothing is sent to game chat.'));
- const grid=el('div',null,'reminder-groups');host.append(intro,grid);
+ if(game){saveDraft=composer(host,cfg,write,draft,onLanguageChange,()=>blocked);return}
+ const intro=el('p','Switches save immediately. Members see private reminders on Sapphire Home after refreshing.','ad-caption');
+ const bar=el('div',null,'ad-tools'),search=el('input'),find=el('label',null,'ad-search');
+ search.type='search';search.placeholder='Search reminders';search.setAttribute('aria-label','Search reminders');
+ find.innerHTML=glyph('search');
+ find.append(search);
+ const states=el('div',null,'ad-states');
+ let filter='all';
+ for(const [key,text] of [['all','All'],['on','On'],['off','Off']]){
+  const chip=button('',()=>{filter=key;count()});
+  chip.append(el('span',text),el('bdi'));
+  chip.dataset.state=key;
+  states.append(chip);
+ }
+ bar.append(find,states);
+ const grid=el('div',null,'reminder-groups'),empty=el('p','No results','ad-caption');
+ const rules=[];
+ const count=()=>{
+  const term=search.value.toLowerCase().trim();
+  const filtered=rules.filter(({text})=>!term||text.some(value=>translate(value).toLowerCase().includes(term)));
+  const matches=(item,key)=>key==='all'||!!cfg.settings[item.key]===(key==='on');
+  for(const chip of states.children){
+   chip.setAttribute('aria-pressed',String(chip.dataset.state===filter));
+   chip.lastChild.textContent=filtered.filter(item=>matches(item,chip.dataset.state)).length;
+  }
+  for(const item of rules)item.row.hidden=!filtered.includes(item)||!matches(item,filter);
+  for(const section of grid.children)section.hidden=!section.querySelector('.reminder-rule:not([hidden])');
+  empty.hidden=rules.some(item=>!item.row.hidden);
+ };
+ search.oninput=count;
+ onLanguageChange(count);
+ host.append(intro,bar,grid,empty);
  for(const [heading,items] of groups){
   const section=el('section',null,'hub-card');section.append(el('h3',heading));
   if(heading==='Event results')section.append(el('p','For each enabled event, members see their most recent result from today or the previous two server days. Each result is shown until opened, dismissed or expired.'));
@@ -78,29 +124,39 @@ export async function mountReminders(host,game,call){
     toggle.setAttribute('aria-busy','true');
     await write(key,!cfg.settings[key]);paint();count();
     toggle.removeAttribute('aria-busy');
-    for(const control of switches)control.disabled=false;
+    for(const control of switches)control.disabled=blocked;
    });
    const state=el('span',null,'reminder-state'),track=el('span',null,'reminder-track');
    track.setAttribute('aria-hidden','true');toggle.append(state,track);
-   const paint=()=>{toggle.setAttribute('aria-checked',String(cfg.settings[key]));state.textContent=cfg.settings[key]?'On':'Off'};
+   const paint=()=>{toggle.setAttribute('aria-checked',String(!!cfg.settings[key]));state.textContent=cfg.settings[key]?'On':'Off'};
    const description=el('p',details);description.id='rule-'+key;
    toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',title);toggle.setAttribute('aria-describedby',description.id);paint();
    row.append(el('strong',title),toggle,description);section.append(row);
+   rules.push({key,row,text:[heading,title,details]});
   }
   grid.append(section);
  }
+ count();
 }
-function composer(host,cfg,write){
- const card=el('section',null,'hub-card reminder-compose');
+function composer(host,cfg,write,kept,onLanguageChange,blocked){
+ const form=el('section',null,'hub-card reminder-compose');
  const category=el('select'),body=el('textarea'),search=el('input'),list=el('div',null,'reminder-recipients'),preview=el('div');
- const selected=new Set(),working={...cfg.templates};
- const notes=el('p');notes.setAttribute('role','status');
+ const audience=el('section',null,'hub-card reminder-audience'),review=el('section',null,'hub-card reminder-review');
+ const selected=new Set(cfg.players.filter(p=>kept?.keys.has(p.key)));
+ const working={...cfg.templates,...kept?.edits},edits=new Set(Object.keys(kept?.edits||{}));
+ const notes=el('bdi'),total=el('bdi'),saved=el('span');
+ total.setAttribute('role','status');
  for(const [key,[title]] of Object.entries(drafts))category.add(new Option(title,key));
- body.maxLength=500;body.rows=5;body.translate=false;search.type='search';search.placeholder='Find a player';
+ if(kept)category.value=kept.category;
+ body.maxLength=500;body.rows=6;body.translate=false;search.type='search';search.placeholder='Find a player';
  const update=()=>{
-  working[category.value]=body.value;
-  notes.textContent=selected.size+' · '+body.value.length+' / 500';
+  notes.textContent=body.value.length+' / 500';
+  total.textContent=String(selected.size);
+  clear.disabled=!selected.size;
+  save.disabled=blocked()||body.disabled||!body.value.trim()||body.value.length>500;
+  saved.textContent=edits.has(category.value)?'Unsaved changes':'';
   preview.replaceChildren();
+  if(!selected.size)preview.append(el('p','Choose recipients to preview each message.'));
   for(const p of selected){
    const text=personalize(body.value,p.name),row=el('section',null,'reminder-draft');
    const copy=button('Copy message',async()=>{
@@ -109,25 +165,43 @@ function composer(host,cfg,write){
    copy.disabled=!text.trim()||text.length>500;
    const title=el('bdi',p.name);title.translate=false;
    const content=el('p',text);content.translate=false;
-   row.append(title,copy,content);if(text.length>500)row.append(el('small','Please shorten this message.'));preview.append(row);
+   row.append(title,copy,content,el('bdi',text.length+' / 500'));
+   if(text.length>500)row.append(el('small','Please shorten this message.'));
+   preview.append(row);
   }
  };
- const choose=()=>{body.value=working[category.value]??drafts[category.value][1];update()};
+ const choose=()=>{body.value=working[category.value]??translate(drafts[category.value][1]);update()};
  const render=()=>{
   list.replaceChildren();
   for(const p of cfg.players){
-   if(!p.name.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase()))continue;
-   const box=el('input');box.type='checkbox';box.checked=selected.has(p);box.onchange=()=>{box.checked?selected.add(p):selected.delete(p);update()};
+   if(!p.name.toLowerCase().includes(search.value.trim().toLowerCase()))continue;
+   const box=el('input');box.type='checkbox';box.checked=selected.has(p);
+   box.onchange=()=>{box.checked?selected.add(p):selected.delete(p);update()};
    const l=el('label'),name=el('bdi',p.name);name.translate=false;l.append(box,name);list.append(l);
   }
+  if(!list.childElementCount)list.append(el('p','No results'));
  };
+ const clear=button('Clear selection',()=>{selected.clear();render();update()});
  const save=button('Save template',async()=>{
-  if(!body.value.trim())return;
-  save.disabled=true;await write(category.value,body.value);save.disabled=false;
+  if(!body.value.trim()||body.value.length>500)return;
+  save.disabled=body.disabled=category.disabled=true;
+  if(await write(category.value,body.value)){working[category.value]=body.value;edits.delete(category.value)}
+  body.disabled=category.disabled=false;update();
  });
- search.oninput=render;category.onchange=choose;body.oninput=update;
- card.append(el('h2','In-Game Reminders'),el('p','Select recipients and review each message before copying it into the matching Last War chat. Sending is manual. Only saved templates are shared with admins. Recipient selections stay on this page.'),
- label('Template',category),label('Message',body),el('p','Use {player} for the recipient’s game name. Each preview shows exactly what will be copied.'),save,
- label('Recipients',search),list,button('Clear selection',()=>{selected.clear();render();update()}),el('h3','Message previews'),notes,preview);
- host.append(card);render();choose();
+ save.className='primary';
+ search.oninput=render;category.onchange=choose;
+ body.oninput=()=>{working[category.value]=body.value;edits.add(category.value);update()};
+ const tools=el('div',null,'ad-actions');
+ tools.append(save,saved,notes);
+ form.append(label('Template',category),label('Message',body),el('p','Use {player} for the recipient’s game name. Each preview shows exactly what will be copied.'),tools);
+ audience.append(label('Recipients',search),list,clear);
+ const title=el('h3','Message previews');title.append(total);
+ review.append(title,preview);
+ const grid=el('div',null,'ad-compose');
+ grid.append(form,audience,review);
+ onLanguageChange(()=>{if(!Object.hasOwn(working,category.value))choose()});
+ host.append(el('p','Copy each message to the matching chat. Only saved templates are shared with admins.','ad-caption'),grid);
+ render();choose();
+ return ()=>({category:category.value,keys:new Set([...selected].map(p=>p.key)),
+  edits:Object.fromEntries([...edits].map(key=>[key,working[key]]))});
 }

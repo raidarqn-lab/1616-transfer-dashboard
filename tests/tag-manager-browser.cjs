@@ -165,7 +165,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await dialog.locator('#record-tab-all').click();
    await dialog.locator('.tg-summary .tg-badge').last().waitFor();
    await dialog.locator('.player-close').click();
-   await page.locator('.tg-directory').click();await modal.locator('.tg-report').waitFor();
+   await page.getByRole('button',{name:'Filter by tag',exact:true}).click();await modal.locator('.tg-report').waitFor();
    await click(modal,'Close');
    assert.deepEqual(errors,[]);await page.close();console.log('PASS tags, designer, report, linked notes, private deep link, directory at '+width);
   }

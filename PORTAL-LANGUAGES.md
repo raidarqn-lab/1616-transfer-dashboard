@@ -1,8 +1,6 @@
 # Portal languages
 
-All seven translated interface catalogs cover the source-copy inventory and pass placeholder validation. The header selector offers all eight application languages, including English. Machine-generated wording has terminology overrides; further language-quality improvements follow the same reviewed publishing process below.
-
-The Alliance Hub offers the eight 1616 application languages: English, Spanish, Portuguese, French, Arabic, Vietnamese, Korean, and German. `hub-i18n-core.mjs` owns the supported-language registry. The header selector persists `nova-portal-language`; browser language is used only before an explicit selection. Arabic sets `lang="ar"` and `dir="rtl"`.
+The Alliance Hub offers ten interface languages in its header. English is the source language. Nine dictionaries cover Spanish, Portuguese, French, Arabic, Simplified Chinese, Traditional Chinese, Vietnamese, Korean and German. `hub-i18n-core.mjs` owns the supported-language registry. The header selector persists `nova-portal-language`; browser language is used only before an explicit selection. Arabic sets `lang="ar"` and `dir="rtl"`.
 
 `locales/hub/source.json` is the source-copy catalog. Each other language has a bundled JSON dictionary. There is no translation network service at runtime: no player records, input, or page contents leave the portal. Initial static-copy translations were generated with the user's authorization, then reviewed for key terminology and placeholders. Longer seeded R4 descriptions were translated locally.
 
@@ -11,6 +9,12 @@ The translation layer preserves original text in weak maps, observes newly rende
 Dynamic messages use `⟦0⟧` placeholders, which preserve values and may reorder between languages. Add explicit singular/plural templates instead of combining translated nouns with English suffixes. Use `window.NovaHubI18n?.t(text) || text` for generated copy outside ordinary text nodes, such as the train-message textarea. Keep member-entered reasons and names intact. Native confirmation messages use the selected language without changing their return values or prompt defaults.
 
 Published member guides already contain all eight translations. They follow the hub language and retain their own guide-language control. The alliance-guideline editor keeps its content-language selection separate from the interface language; its existing publishing check still requires all eight translations.
+
+## Admin and reminders
+
+The Admin tutorial in `site-tutorial.js` follows the ten Hub language choices. Leaders with delegated access see the leadership instructions. The additional instructions for member accounts and reminders appear with the full Admin menu. Keep both parts aligned with the [Admin guide](deployment/alliance-hub-admin.md).
+
+Translate the complete starter messages in the Hub catalogs. Keep the literal `{player}` token exactly as written. Language changes update untouched defaults. Saved templates, drafts, usernames and names stay in their original language. Check the character count again after substituting the recipient’s name. Report generators translate category labels before drawing charts and writing workbooks.
 
 ## Changing interface copy
 

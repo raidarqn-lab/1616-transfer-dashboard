@@ -1,3 +1,4 @@
+import {adaptGrid,banner,cell,controls,counterStrip,grid,glyph,locale,reportButton,setView,statusPill,updateCounters} from './admin-directory.mjs?v=1';
 import {showPlayerPortrait} from './roster-photo.mjs?v=2';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createReadCache} from './hub-read-cache.mjs?v=1';
@@ -19,7 +20,7 @@ const isActive = item=>item.status==='active';
 const isMaster = item=>item.role==='master';
 const isOwner = item=>!!item?.accountsManage;
 const enabled = item=>isActive(item)||item.transferAccess;
-const matchesFilter = (item,filter)=>filter==='admin'?isActive(item)&&(isMaster(item)||item.leadershipAdmin):
+const matchesFilter = (item,filter)=>filter==='review'?rankWarning(item):filter==='admin'?isActive(item)&&(isMaster(item)||item.leadershipAdmin):
  filter==='transfer'?item.transferAccess:filter==='active'?enabled(item):!enabled(item);
 
 // A player may have several permission records. A matching display name or
@@ -131,29 +132,37 @@ function avatar(item){
  node.dataset.color=String([...name].reduce((sum,c)=>sum+c.codePointAt(0),0)%5);
  return node;
 }
+const accessFilters=owner=>[
+ ['active','Active'],['review','Review'],['transfer','Transfer'],
+ ...(owner?[['admin','Admin']]:[]),['revoked','Revoked']
+];
+export function accessReport(groups,owner,filter){
+ // Each metric counts a matching person once even when several logins grant it.
+ const count=predicate=>groups.filter(group=>group.rows.some(row=>(!filter||matchesFilter(row,filter))&&predicate(row))).length;
+ return {title:'Leadership & Access',total:groups.length,metrics:[
+  ['Alliance Hub',count(isActive)],['Transfer Portal',count(row=>row.transferAccess)],
+  ...(owner?[['Admin',count(row=>matchesFilter(row,'admin'))]]:[]),
+  ['Review',count(rankWarning)],
+  ...tools.map(([key,label])=>[label,count(row=>isActive(row)&&row[key])])
+ ]};
+}
 function shell(owner){
- return `<div class="la-mast">
-  <div class="la-title">${emblem('shield')}<div><small>NOVA SAPPHIRE · LEADERSHIP</small><h1>Leadership &amp; Access</h1></div></div>
-  <div class="la-actions" ${owner?'':'hidden'}><button type="button" id="la-invite">${icon('link')}Invite by link</button><button type="button" id="la-add">${icon('add')}Add leader</button></div>
- </div>
- <div class="la-notice" role="status" id="la-status"></div>
+ return banner('Leadership &amp; Access',
+  '<button type="button" id="la-invite" '+(owner?'':'hidden')+'>'+icon('link')+'Invite by link</button>'+
+  '<button type="button" class="primary" id="la-add" '+(owner?'':'hidden')+'>'+icon('add')+'Add leader</button>')+
+  counterStrip(accessFilters(owner),'Account status')+
+  controls({searchId:'hub-staff-filter',placeholder:'Search username or alliance',refreshId:'la-refresh',
+   sorts:[['default','Sort by'],['name','Member A–Z'],['rank','Rank'],['alliance','Alliance'],['role','Hub role']],
+   views:[['directory','Directory'],['table','Table']]})+
+ `<div class="la-notice" role="status" id="la-status"></div>
  <div class="la-layout">
   <section class="la-roster" aria-labelledby="la-directory">
-   <div class="la-find">
-    <div class="la-line"><h2 id="la-directory">Leadership accounts</h2><button type="button" id="la-refresh" class="la-quiet" aria-label="Refresh" title="Refresh">${icon('refresh')}</button></div>
-    <label class="la-search">${icon('search')}<input id="hub-staff-filter" type="search" aria-label="Search username or alliance" placeholder="Search username or alliance" autocomplete="off"></label>
-    <div class="la-filters" role="group" aria-label="Account status">
-     <button type="button" data-filter="active">Active <span></span></button>
-     <button type="button" data-filter="revoked">Revoked <span></span></button>
-     <button type="button" data-filter="transfer">Transfer <span></span></button>
-     ${owner?'<button type="button" data-filter="admin">Admin <span></span></button>':''}
-    </div>
-   </div>
+   <div class="la-line la-find"><h2 id="la-directory">Leadership accounts</h2><span id="la-total"></span></div>
    <div id="hub-staff-rows"></div>
    <button type="button" id="la-names" ${owner?'':'hidden'}>${icon('edit')}Entry names &amp; player links</button>
   </section>
   <div id="la-pane"></div>
- </div>`;
+ </div><div class="ad-grid" id="la-grid" hidden></div>`;
 }
 function editorMarkup(){
  return `<div class="la-person">
@@ -217,7 +226,7 @@ function createDialog(id,title){
  return dialog;
 }
 
-export function mountLeadership(panel,{call,members,owner}){
+export function mountLeadership(panel,{call,members,owner,openProfile}){
  let names,invite;
  if(owner){
   names=createDialog('la-names-dialog','Entry names & player links');
@@ -232,7 +241,8 @@ export function mountLeadership(panel,{call,members,owner}){
  const editor=element('form','la-editor');
  editor.id='hub-account-panel';
  editor.innerHTML=editorMarkup();
- panel.classList.add('la-ui');
+ panel.classList.add('la-ui','ad-ui');
+ panel.dataset.view='directory';
  panel.innerHTML=shell(owner);
  const list=$('hub-staff-rows'),search=$('hub-staff-filter'),pane=$('la-pane');
  pane.append(editor);
@@ -344,19 +354,68 @@ export function mountLeadership(panel,{call,members,owner}){
   review({title:'Discard unsaved changes?',subject:editing?nameOf(editing):login.value,
    confirmLabel:'Discard changes',danger:true,onConfirm:()=>{dirty=false;next()}});
  }
- function groups(){return leaderGroups(staff,filter,search.value)}
+ const sort=panel.querySelector('.ad-sort'),compare=$('la-grid');
+ adaptGrid(compare,1000);
+ function groups(){
+  const rows=leaderGroups(staff,filter,search.value);
+  if(sort.value==='default')return rows;
+  const collator=new Intl.Collator(locale(),{numeric:true,sensitivity:'base'});
+  const field={rank:row=>rankOf(row)||'',role:row=>row.role,alliance:row=>labelTags(row.alliances||[])}[sort.value];
+  return rows.sort(({primary:a},{primary:b})=>{
+   const x=field?.(a),y=field?.(b);
+   const order=!!x!==!!y?x?-1:1:field?collator.compare(x,y)*(sort.value==='rank'?-1:1):0;
+   return order||collator.compare(personName(a),personName(b));
+  });
+ }
+ function showTable(items){
+  const labels=['Leader','Hub role','Alliances','Score Reviews','Events','Announcements','Transfer Portal','Action'];
+  const table=grid(labels,'ad-permissions');
+  const flag=on=>statusPill(on?'Enabled':'Disabled',on?'good':'off');
+  for(const {rows} of items){
+   // Keep separate grants separate. Never project one login's rights onto another.
+   for(const item of rows.filter(row=>matchesFilter(row,filter))){
+    const row=table.tBodies[0].insertRow();
+    const edit=()=>leave(()=>choose(item,true));
+    const name=action('',edit,'ad-link');
+    name.append(literal(personName(item)));
+    const identity=cell(row,labels[0],name);
+    if(rows.length>1)identity.append(loginName(item));
+    cell(row,labels[1],element('span','',isActive(item)?roles[item.role]:item.transferAccess?'Transfer only':'Revoked'));
+    cell(row,labels[2],literal(isActive(item)?labelTags(item.alliances||[])||'—':'—'));
+    tools.forEach(([key],i)=>cell(row,labels[i+3],flag(isActive(item)&&item[key])));
+    cell(row,labels[6],flag(item.transferAccess));
+    cell(row,labels[7],action('Manage',edit));
+   }
+  }
+  compare.replaceChildren(table);
+ }
+ sort.onchange=()=>paintList();
+ for(const btn of panel.querySelectorAll('[data-ad-view]'))btn.onclick=()=>{
+  if(panel.dataset.view===btn.dataset.adView)return;
+  leave(()=>{
+   if(dirty)showEditor(editing,false);
+   setView(panel,btn.dataset.adView);
+   compare.hidden=panel.dataset.view!=='table';
+   panel.querySelector('.la-layout').hidden=!compare.hidden;
+   paintList();
+   if(compare.hidden)choose(choice(matching(),selected)||matching()[0]||null);
+  });
+ };
+ reportButton(panel,()=>({...accessReport(groups(),owner,filter),scope:accessFilters(owner).find(([id])=>id===filter)[1]}));
  function matching(){return groups().map(g=>g.primary)}
  function choice(items,item){return items.find(row=>samePerson(row,item))}
  function paintList(){
-  for(const btn of filters){
-   btn.setAttribute('aria-pressed',String(filter===btn.dataset.filter));
-   btn.querySelector('span').textContent=leaderGroups(staff,btn.dataset.filter).length;
-  }
+  updateCounters(filters,filter,key=>leaderGroups(staff,key).length);
   const items=groups();
+  panel.querySelector('.ad-export').disabled=!ready||!items.length;
+  $('la-total').textContent=items.length.toLocaleString(locale());
   list.replaceChildren();
+  compare.replaceChildren();
+  if(!compare.hidden&&items.length){showTable(items);return}
   if(!items.length){
-   list.append(element('p','la-empty','No matching leadership account.'));
-   if(search.value)list.append(action('Clear search',()=>{search.value='';search.oninput();search.focus()}));
+   const target=compare.hidden?list:compare;
+   target.append(element('p','la-empty','No matching leadership account.'));
+   if(search.value)target.append(action('Clear search',()=>{search.value='';search.oninput();search.focus()}));
   }
   for(const {primary:item,rows} of items){
    const btn=action('',()=>{
@@ -387,7 +446,7 @@ export function mountLeadership(panel,{call,members,owner}){
   if(!dirty&&!choice(items,selected))choose(items[0]||null);
  };
  search.onkeydown=event=>{
-  if(event.key==='Enter'&&matching().length===1){event.preventDefault();list.querySelector('.la-row')?.click()}
+  if(event.key==='Enter'&&matching().length===1){event.preventDefault();(compare.hidden?list:compare).querySelector('.la-row,.ad-link')?.click()}
  };
  function choose(item,inDialog=false){
   selected=item;
@@ -395,6 +454,7 @@ export function mountLeadership(panel,{call,members,owner}){
   for(const [i,button] of list.querySelectorAll('.la-row').entries()){
    button.setAttribute('aria-current',String(samePerson(matches[i],item)));
   }
+  if(!inDialog&&!compare.hidden){memberVersion++;return}
   if(!item){
    $('la-names').disabled=false;
    memberVersion++;
@@ -465,6 +525,11 @@ export function mountLeadership(panel,{call,members,owner}){
    if(!isMaster(item)&&item.leadershipAdmin)meta.append(element('span','la-rank','Admin'));
    if(rankOf(item))meta.append(literal([item.rosterAlliance,rankOf(item)].filter(Boolean).join(' · '),'la-rank'));
    meta.append(loginName(item));
+   if(item.playerKey&&openProfile){
+    const link=action('Open profile',()=>openProfile({key:item.playerKey,name:personName(item)}),'ad-link');
+    link.insertAdjacentHTML('beforeend',glyph('profile'));
+    meta.append(link);
+   }
   }
   $('leader-login-fields').hidden=!!item;
   login.disabled=!!item;
@@ -563,7 +628,7 @@ export function mountLeadership(panel,{call,members,owner}){
   dirty=false;
   $('la-names').disabled=false;
   memberVersion++;
-  if(!panel.hidden&&selected)showEditor(selected,false);
+  if(!panel.hidden&&selected&&compare.hidden)showEditor(selected,false);
   else {editor.hidden=true;pane.replaceChildren(editor)}
  };
  window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=true}});
@@ -579,7 +644,7 @@ export function mountLeadership(panel,{call,members,owner}){
   return result;
  }
  async function memberInfo(){
-  if(!owner)return;
+  if(!owner||!modal.open&&!compare.hidden)return;
   const version=++memberVersion,item=editing;
   const info=$('la-member-info'),actions=$('la-member-actions');
   $('la-extra-password')?.remove();
@@ -706,7 +771,8 @@ export function mountLeadership(panel,{call,members,owner}){
    if(version!==loadVersion)return;
    ready=false;
    status([notice,e.message].filter(Boolean).join(' '),true);
-   if(force||!owner){staff=[];paintList();choose(null)}
+   if(force||!owner||!dirty){staff=[];paintList();choose(null)}
+   else panel.querySelector('.ad-export').disabled=true;
   }finally{
    if(version===loadVersion)$('la-refresh').disabled=false;
   }

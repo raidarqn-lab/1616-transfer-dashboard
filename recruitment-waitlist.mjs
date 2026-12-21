@@ -1,3 +1,4 @@
+import {banner} from './admin-directory.mjs?v=1';
 import {showPlayerPortrait} from './roster-photo.mjs?v=2';
 import {requestOrder,selectWaitlist,movePriority,mutationSignature,entryDraft,entryValues,snapshotIsValid,formatRequestDate,playerSummary,contactMatchDetails,duplicateWaitingEntry,contactsResultIsValid} from './recruitment-waitlist-core.mjs?v=manual-20261207';
 
@@ -5,9 +6,9 @@ const node = (tag,text,className) => {const element=document.createElement(tag);
 const button = (text,handler,className='rw-button') => {const element=node('button',text,className);element.type='button';element.onclick=handler;return element;};
 const field = (label,input) => {const wrapper=node('label',null,'rw-field');wrapper.append(node('span',label),input);return wrapper;};
 const statusLabel = {waiting:'Waiting',joined:'Joined NvSP',withdrawn:'Withdrawn'};
-const shortDate = value => new Date(value).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+const shortDate = value => !Number.isFinite(Date.parse(value))?'—':new Date(value).toLocaleString(document.documentElement.lang||'en',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 
-export function setupRecruitmentWaitlist({call,firstRead}) {
+export function setupRecruitmentWaitlist({call,firstRead,openProfile}) {
   const root=document.getElementById('recruitment-waitlist');
   if(!root || root.dataset.initialized)return;
   root.removeAttribute('role');root.dataset.initialized='true';root.classList.add('recruitment-waitlist');
@@ -18,10 +19,21 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
   switches.append(requestButton,priorityButton);
   const utilities=node('div',null,'rw-utilities'),search=node('input');search.type='search';search.placeholder='Find a player';search.setAttribute('aria-label','Search recruitment waitlist');search.className='rw-search';
   const archiveButton=button('Archived',()=>{archived=!archived;selected=null;draw();}),refresh=button('Refresh',load),add=button('Add Request',()=>{if(adding){newSlot.querySelector('input')?.focus();return;}adding={...entryDraft(),id:crypto.randomUUID()};drawNew();newSlot.querySelector('input')?.focus();},'rw-button rw-primary');
-  utilities.append(search,archiveButton,refresh,add);toolbar.append(switches,utilities);
+  utilities.append(search,archiveButton,refresh);toolbar.append(switches,utilities);
   const summary=node('p',null,'rw-summary'),feedback=node('p',null,'rw-feedback'),newSlot=node('div',null,'rw-new-slot'),list=node('div',null,'rw-list');
   feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
-  root.replaceChildren(toolbar,summary,feedback,newSlot,list);
+  root.classList.add('ad-ui');
+  root.innerHTML=banner('Recruitment Waitlist','');
+  add.classList.add('primary');root.querySelector('.ad-actions').append(add);
+  const counts=node('div',null,'rw-counts');
+  for(const [key,text] of Object.entries(statusLabel)){
+    const item=node('span',text);
+    const value=node('strong','—');
+    value.dataset.stage=key;
+    item.prepend(value);
+    counts.append(item);
+  }
+  root.append(toolbar,counts,summary,feedback,newSlot,list);
   search.oninput=()=>{query=search.value;draw();};
   const report=(text,error=false)=>{feedback.textContent=text;feedback.classList.toggle('rw-error',error);};
   const editable=()=>loaded&&canEdit&&!busy&&!loading;
@@ -256,6 +268,9 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
     if(entry.masked)return node('p','Only the owner can view or edit this request.','rw-masked');
     const container=node('div',null,'rw-detail'),identity=node('div',null,'rw-identity-detail'),draft=draftFor(entry),form=node('form',null,'rw-edit-form'),heading=node('div',null,'rw-detail-heading');
     heading.append(node('h3','Request Details'));
+    if(openProfile&&entry.playerKey&&entry.contactAvailable!==false){
+      heading.append(button('Open profile',()=>openProfile({key:entry.playerKey,name:entry.name})));
+    }
     if(entry.status==='waiting')heading.append(node('span',`Priority #${priorityOrder.indexOf(entry.id)+1}`,'rw-priority'));
     else heading.append(node('span',statusLabel[entry.status],'rw-priority'));
     form.append(heading);
@@ -316,7 +331,10 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
     const oldPositions=animate?new Map([...list.querySelectorAll('.rw-card')].map(item=>[item.dataset.id,item.getBoundingClientRect().top])):null;
     requestButton.setAttribute('aria-pressed',String(mode==='request'&&!archived));priorityButton.setAttribute('aria-pressed',String(mode==='priority'&&!archived));archiveButton.setAttribute('aria-pressed',String(archived));
     const waiting=entries.filter(entry=>entry.status==='waiting'),visible=selectWaitlist(entries,priorityOrder,{mode,archived,query});
-    summary.textContent=archived?`${entries.length-waiting.length} archived · Requests and notes kept for reference`:`${waiting.length} waiting · ${mode==='request'?'Oldest request first':'Custom priority · Drag cards or use the move controls'}`;
+    for(const value of counts.querySelectorAll('[data-stage]')){
+      value.textContent=loaded?entries.filter(entry=>entry.status===value.dataset.stage).length:'—';
+    }
+    summary.textContent=archived?'Archived':mode==='request'?'Oldest request first':'Custom priority · Drag cards or use the move controls';
     list.replaceChildren();if(!loaded){summary.textContent='';return;}
     if(!visible.length){const empty=node('div',null,'rw-empty');empty.append(node('h2',query?'No Matching Players':archived?'No Archived Requests':'The Waitlist Is Ready'),node('p',query?'Try a player name, alias, previous name, or alliance.':archived?'Joined and withdrawn requests will stay here for reference.':'Add the first request to join NvSP. Cards will expand for details and leadership notes.'));list.append(empty);}
     else{const asked=new Map(requestOrder(waiting).map((entry,index)=>[entry.id,index+1]));list.append(...visible.map(entry=>card(entry,asked)));}
