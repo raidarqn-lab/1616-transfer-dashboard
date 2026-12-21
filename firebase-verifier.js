@@ -13,6 +13,23 @@ export function firebaseVerifier({projectId,apiKey,fetcher=fetch,clock=()=>Date.
   try{claims=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));}catch{throw Error('Please sign in again.');}
   const now=Math.floor(clock()/1000);
   if(!user||user.disabled||!user.emailVerified||!user.email||claims.aud!==projectId||claims.iss!=='https://securetoken.google.com/'+projectId||claims.sub!==user.localId||!(claims.exp>now)||!(claims.iat<=now+60)||user.validSince&&!(claims.auth_time>=Number(user.validSince)))throw Error('Please sign in again.');
-  return {uid:user.localId,email:user.email.toLowerCase(),name:user.displayName||user.email};
+  const email=await linkedGoogleEmail(user.email.toLowerCase(),fetcher);
+  return {uid:user.localId,email,name:user.displayName||user.email};
  };
+}
+
+// Resolve the already verified Google address only on the portal server.
+// The resolver is service-only. A revoked alias must not fall back to a new identity.
+export async function linkedGoogleEmail(verifiedEmail,fetcher=fetch,env=globalThis.Deno?.env){
+ if(!env)return verifiedEmail;
+ const url=env.get('SUPABASE_URL');
+ const key=JSON.parse(env.get('SUPABASE_SECRET_KEYS')||'{}').default;
+ if(!url||!key)throw Error('Missing server configuration');
+ const response=await fetcher(url+'/rest/v1/rpc/nova_manual_accounts',{method:'POST',
+  headers:{apikey:key,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(8000),
+  body:JSON.stringify({action:'verified-google-login',args:{verifiedEmail}})});
+ if(!response.ok)throw Error('Please sign in again.');
+ const {email}=await response.json();
+ if(typeof email!=='string'||!email.includes('@'))throw Error('Please sign in again.');
+ return email;
 }

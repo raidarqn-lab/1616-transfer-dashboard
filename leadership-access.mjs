@@ -6,7 +6,7 @@ const tools = [
  ['bounties','Score Reviews','score'], ['events','Events','calendar'],
  ['announcements','Announcements','megaphone']
 ];
-const roles = {r4:'Alliance leader (R4 / R5)',alliance_admin:'Alliance manager',master:'Master administrator'};
+const roles = {r4:'Alliance leader',alliance_admin:'Alliance manager',master:'Master administrator'};
 const fields = {hubAccess:'Alliance Hub',role:'Hub role',alliances:'Alliances',...Object.fromEntries(tools.map(([key,label])=>[key,label])),transferAccess:'Transfer Portal',leadershipAdmin:'Admin'};
 const normalize = value=>String(value??'').trim().toLowerCase();
 const rosterLogin = email=>normalize(email).endsWith('@members.join1616.invalid');
@@ -20,6 +20,35 @@ const isOwner = item=>!!item?.accountsManage;
 const enabled = item=>isActive(item)||item.transferAccess;
 const matchesFilter = (item,filter)=>filter==='admin'?isActive(item)&&(isMaster(item)||item.leadershipAdmin):
  filter==='transfer'?item.transferAccess:filter==='active'?enabled(item):!enabled(item);
+
+// A player may have several permission records. A matching display name or
+// email prefix is never evidence that two people share an identity.
+const legacyLogin = email=>normalize(email).endsWith('@leadership.join1616.invalid');
+const identityKey = item=>item.playerKey?'player:'+item.playerKey:'login:'+normalize(item.email);
+const samePerson = (a,b)=>!!a&&!!b&&identityKey(a)===identityKey(b);
+const rankOf = item=>item.rosterRank==='R3'&&item.r3Plus?'R3+':item.rosterRank||'';
+const personName = item=>item.playerName||nameOf(item);
+const loginOrder = item=>!enabled(item)?8:item.primaryLogin===item.email?-1:isOwner(item)?0:isMaster(item)?1:item.leadershipAdmin?2:
+ item.passwordLogin?3:legacyLogin(item.email)?6:rosterLogin(item.email)?5:4;
+const rankWarning = item=>isActive(item)&&item.role==='r4'&&
+ (!['R3+','R4','R5'].includes(rankOf(item))||!item.alliances?.some(tag=>normalize(tag)===normalize(item.rosterAlliance)));
+
+export function leaderGroups(staff,filter='active',query=''){
+ const byPlayer=new Map();
+ const term=normalize(query);
+ for(const item of staff){
+  const key=identityKey(item);
+  if(!byPlayer.has(key))byPlayer.set(key,[]);
+  byPlayer.get(key).push(item);
+ }
+ return [...byPlayer.values()].map(rows=>rows.sort((a,b)=>loginOrder(a)-loginOrder(b)))
+  .filter(rows=>rows.some(item=>matchesFilter(item,filter)))
+  .filter(rows=>!term||rows.some(item=>normalize([
+   nameOf(item),item.playerName,item.linkedPassword?'@'+item.linkedPassword.username:'',item.username?'@'+item.username:'',rankOf(item),
+   ...(item.alliances||[]).map(allianceTag),rosterLogin(item.email)||legacyLogin(item.email)?'':item.email
+  ].join(' ')).includes(term)))
+  .map(rows=>({primary:rows.find(item=>matchesFilter(item,filter)),rows}));
+}
 
 export function parseAlliances(text){
  const tags=new Map();
@@ -109,7 +138,7 @@ function shell(owner){
   <section class="la-roster" aria-labelledby="la-directory">
    <div class="la-find">
     <div class="la-line"><h2 id="la-directory">Leadership accounts</h2><button type="button" id="la-refresh" class="la-quiet" aria-label="Refresh" title="Refresh">${icon('refresh')}</button></div>
-    <label class="la-search">${icon('search')}<input id="hub-staff-filter" type="search" aria-label="Search username or alliance" placeholder="Search name or alliance" autocomplete="off"></label>
+    <label class="la-search">${icon('search')}<input id="hub-staff-filter" type="search" aria-label="Search username or alliance" placeholder="Search username or alliance" autocomplete="off"></label>
     <div class="la-filters" role="group" aria-label="Account status">
      <button type="button" data-filter="active">Active <span></span></button>
      <button type="button" data-filter="revoked">Revoked <span></span></button>
@@ -129,6 +158,12 @@ function editorMarkup(){
   <button type="button" id="la-close" class="la-quiet" aria-label="Close">${icon('close')}</button>
  </div>
  <div class="la-sections">
+  <section id="la-linked" class="la-card" hidden>
+   <h3>Linked logins</h3>
+   <p id="la-linked-help"></p>
+   <div id="la-linked-rows"></div>
+  </section>
+  <p id="la-rank-warning" hidden>Check this login against the current roster.</p>
   <label id="leader-login-fields">Leader’s portal sign-in email<input id="leader-login-email" type="email" required autocomplete="off" placeholder="Email used to sign in to the portal"></label>
   <section class="la-card">
    <div class="la-line">${emblem('shield')}<h3>Alliance Hub</h3><div class="la-switch-label"><span id="la-state"></span>${control('hub-enabled','Alliance Hub')}</div></div>
@@ -156,7 +191,7 @@ function editorMarkup(){
    <div class="la-switch-label"><span id="la-admin-state"></span>${control('hub-admin','Admin')}</div>
   </section>
   <section class="la-card la-compact" id="la-member-card">
-   ${emblem('members')}<div><h3>Member Hub</h3><p id="la-member-info" role="status"></p></div>
+   ${emblem('members')}<div><h3>Logins &amp; passwords</h3><p id="la-member-info" role="status"></p></div>
    <div class="la-actions" id="la-member-actions"></div>
   </section>
  </div>
@@ -194,6 +229,7 @@ export function mountLeadership(panel,{call,members,owner}){
  panel.innerHTML=shell(owner);
  const list=$('hub-staff-rows'),search=$('hub-staff-filter'),pane=$('la-pane');
  pane.append(editor);
+ $('la-linked').after($('la-member-card'));
  editor.hidden=true;
  const role=$('hub-role'),tags=$('hub-alliances'),login=$('leader-login-email');
  const hub=$('hub-enabled'),admin=$('hub-admin');
@@ -300,32 +336,31 @@ export function mountLeadership(panel,{call,members,owner}){
   review({title:'Discard unsaved changes?',subject:editing?nameOf(editing):login.value,
    confirmLabel:'Discard changes',danger:true,onConfirm:()=>{dirty=false;next()}});
  }
- function matching(){
-  const query=normalize(search.value);
-  return staff.filter(item=>matchesFilter(item,filter)&&(!query||
-   normalize([nameOf(item),...(item.alliances||[]).map(allianceTag),rosterLogin(item.email)?'':item.email].join(' ')).includes(query)));
- }
+ function groups(){return leaderGroups(staff,filter,search.value)}
+ function matching(){return groups().map(g=>g.primary)}
+ function choice(items,item){return items.find(row=>samePerson(row,item))}
  function paintList(){
   for(const btn of filters){
    btn.setAttribute('aria-pressed',String(filter===btn.dataset.filter));
-   btn.querySelector('span').textContent=staff.filter(s=>matchesFilter(s,btn.dataset.filter)).length;
+   btn.querySelector('span').textContent=leaderGroups(staff,btn.dataset.filter).length;
   }
-  const items=matching();
+  const items=groups();
   list.replaceChildren();
   if(!items.length){
    list.append(element('p','la-empty','No matching leadership account.'));
    if(search.value)list.append(action('Clear search',()=>{search.value='';search.oninput();search.focus()}));
   }
-  for(const item of items){
+  for(const {primary:item,rows} of items){
    const btn=action('',()=>{
-    if(item===selected&&!compact())return;
+    if(samePerson(item,selected)&&!compact())return;
     leave(()=>{status();choose(item,compact())});
    },'la-row');
    const info=element('span','la-row-info');
-   info.append(literal(nameOf(item),'la-name'),isActive(item)?literal(labelTags(item.alliances||[])||'—','la-tags'):element('span','la-tags',item.transferAccess?'Transfer only':'Revoked'));
-   const badge=element('span','la-rank',isOwner(item)?'Owner':isMaster(item)?'Master':item.leadershipAdmin?'Admin':!isActive(item)?'':item.role==='r4'?'R4 / R5':'Manager');
-   btn.setAttribute('aria-current',String(selected?.email===item.email));
-   btn.append(avatar(item),info);
+   const tags=[labelTags(item.alliances||[]),rankOf(item),item.username?'@'+item.username:'',item.linkedPassword?'@'+item.linkedPassword.username:''].filter(Boolean);
+   info.append(literal(personName(item),'la-name'),isActive(item)?literal(tags.join(' · ')||'—','la-tags'):element('span','la-tags',item.transferAccess?'Transfer only':'Revoked'));
+   const badge=element('span','la-rank',isOwner(item)?'Owner':isMaster(item)?'Master':item.leadershipAdmin?'Admin':!isActive(item)?'':rows.some(rankWarning)?'Review':item.role==='r4'?'':'Manager');
+   btn.setAttribute('aria-current',String(samePerson(selected,item)));
+   btn.append(avatar({...item,displayName:personName(item)}),info);
    if(badge.textContent)btn.append(badge);
    list.append(btn);
   }
@@ -341,7 +376,7 @@ export function mountLeadership(panel,{call,members,owner}){
   list.scrollTop=0;
   const items=matching();
   paintList();
-  if(!dirty&&!items.includes(selected))choose(items[0]||null);
+  if(!dirty&&!choice(items,selected))choose(items[0]||null);
  };
  search.onkeydown=event=>{
   if(event.key==='Enter'&&matching().length===1){event.preventDefault();list.querySelector('.la-row')?.click()}
@@ -350,7 +385,7 @@ export function mountLeadership(panel,{call,members,owner}){
   selected=item;
   const matches=matching();
   for(const [i,button] of list.querySelectorAll('.la-row').entries()){
-   button.setAttribute('aria-current',String(matches[i]?.email===item?.email));
+   button.setAttribute('aria-current',String(samePerson(matches[i],item)));
   }
   if(!item){
    $('la-names').disabled=false;
@@ -360,10 +395,46 @@ export function mountLeadership(panel,{call,members,owner}){
   }
   showEditor(item,inDialog);
  }
+ function reviewName(item){
+  if(staff.filter(row=>samePerson(row,item)).length<2)return nameOf(item);
+  return personName(item)+' · '+(rosterLogin(item.email)&&item.username?'@'+item.username:
+   legacyLogin(item.email)?nameOf(item):item.email);
+ }
+ function loginName(item){
+  if(rosterLogin(item.email))return item.username?literal('@'+item.username):element('span','','Roster login');
+  if(legacyLogin(item.email))return element('span','','Legacy entry');
+  return literal(item.email);
+ }
+ function linkedLogins(item){
+  const rows=item?staff.filter(other=>samePerson(other,item)).sort((a,b)=>loginOrder(a)-loginOrder(b)):[];
+  const host=$('la-linked-rows');
+  $('la-linked').hidden=rows.length<2;
+  $('la-rank-warning').hidden=!item||!rankWarning(item);
+  host.replaceChildren();
+  if(rows.length<2)return;
+  $('la-linked-help').textContent=item.primaryLogin?'Linked usernames share the primary login’s permissions.':'Select a login to review its permissions.';
+  for(const row of rows){
+   const current=row.email===item.email;
+   const button=action('',()=>{
+    if(!current)leave(()=>choose(row,modal.open));
+   },'la-login');
+   if(row.primaryLogin===row.email)button.classList.add('la-primary-login');
+   button.setAttribute('aria-pressed',String(current));
+   const label=loginName(row);
+   const kind=!isActive(row)?row.transferAccess?'Transfer only':'Revoked':
+    isOwner(row)?'Owner':isMaster(row)?'Master':row.leadershipAdmin?'Admin':roles[row.role];
+   const description=element('small','',row.primaryLogin&&row.primaryLogin!==row.email&&isActive(row)?'Linked':kind);
+   if(legacyLogin(row.email))label.append(' · ',literal(nameOf(row)));
+   else if(!rosterLogin(row.email))label.prepend('Google · ');
+   button.append(label,description);
+   host.append(button);
+  }
+ }
  function showEditor(item,inDialog){
   editing=item;
   before=item?permissions(item):null;
-  const locked=isOwner(item);
+  const linked=!!item?.primaryLogin&&item.primaryLogin!==item.email;
+  const locked=isOwner(item)||linked;
   const data=before||permissions({role:'r4',alliances:['NvSP']});
   (inDialog?modal:pane).replaceChildren(editor);
   editor.hidden=false;
@@ -371,14 +442,16 @@ export function mountLeadership(panel,{call,members,owner}){
   $('la-avatar').replaceChildren(item?avatar(item):element('span','la-avatar','+'));
   const heading=$('hub-account-email');
   heading.translate=!item;
-  heading.textContent=item?nameOf(item):'Add leader';
+  heading.textContent=item?personName(item):'Add leader';
+  linkedLogins(item);
   const meta=$('la-meta');
   meta.replaceChildren();
   meta.hidden=!item;
   if(item){
-   if(locked)meta.append(element('span','la-rank','Owner'));
+   if(isOwner(item))meta.append(element('span','la-rank','Owner'));
    if(!isMaster(item)&&item.leadershipAdmin)meta.append(element('span','la-rank','Admin'));
-   meta.append(rosterLogin(item.email)?element('span','','Roster login'):literal(item.email));
+   if(rankOf(item))meta.append(literal([item.rosterAlliance,rankOf(item)].filter(Boolean).join(' · '),'la-rank'));
+   meta.append(loginName(item));
   }
   $('leader-login-fields').hidden=!!item;
   login.disabled=!!item;
@@ -389,15 +462,15 @@ export function mountLeadership(panel,{call,members,owner}){
   tags.disabled=tagButton.disabled=!!locked;
   togglePicker(false);
   role.value=data.role;
-  role.disabled=!!item&&isMaster(item);
+  role.disabled=locked||!!item&&isMaster(item);
   role.querySelector('[value=master]').disabled=!item||!isMaster(item);
   for(const [key] of tools)setChecked($('hub-'+key),data[key]);
   setChecked(hub,data.hubAccess);
   setChecked(transfer,data.transferAccess);
-  setChecked(admin,locked||data.leadershipAdmin);
+  setChecked(admin,isOwner(item)||data.leadershipAdmin);
   for(const toggle of toggles)toggle.disabled=locked;
   transfer.disabled=locked||rosterLogin(item?.email);
-  if(locked)$('la-admin-info').textContent='Only the owner can appoint or remove Admins.';
+  if(isOwner(item))$('la-admin-info').textContent='Only the owner can appoint or remove Admins.';
   $('la-transfer-state').parentElement.previousElementSibling.querySelector('p').textContent=
    rosterLogin(item?.email)?'Roster logins cannot use the Transfer Portal.':'Access to private transfer operations.';
   const restore=item&&!enabled(item);
@@ -409,6 +482,9 @@ export function mountLeadership(panel,{call,members,owner}){
   save.innerHTML=icon('check');
   save.append(item?'Review changes':'Review & add access');
   sync();
+  $('la-hub-fields').closest('section').hidden=linked;
+  $('hub-transfer').closest('section').hidden=linked;
+  $('la-admin-card').hidden=linked||!owner;
   memberInfo();
   if(inDialog&&!modal.open){
    modal.showModal();
@@ -445,6 +521,8 @@ export function mountLeadership(panel,{call,members,owner}){
   $('la-reset').hidden=!dirty;
   revoke.disabled=dirty;
   for(const button of $('la-member-actions').children)button.disabled=dirty;
+  const otherReset=$('la-extra-password')?.querySelector('button');
+  if(otherReset)otherReset.disabled=dirty;
   $('la-names').disabled=dirty;
   $('la-transfer-state').textContent=data.transferAccess?'Enabled':'Disabled';
   editor.classList.toggle('la-dirty',dirty);
@@ -481,14 +559,19 @@ export function mountLeadership(panel,{call,members,owner}){
    call({action:'hub-login-search',query:item.email}),
    rosterCache.load('members',()=>call({action:'hub-login-roster'}),{force})
   ]);
-  return resolveMember(item.email,logins.accounts,roster.accounts);
+  const result=resolveMember(item.email,logins.accounts,roster.accounts);
+  if(result.account&&item.playerKey&&(result.account.playerKey!==item.playerKey||
+    (item.username&&item.username!==result.account.username)))return {message:'Could not verify the linked player.'};
+  return result;
  }
  async function memberInfo(){
   if(!owner)return;
   const version=++memberVersion,item=editing;
   const info=$('la-member-info'),actions=$('la-member-actions');
+  $('la-extra-password')?.remove();
   actions.replaceChildren();
   if(!item){info.textContent='Link a player after adding the leader.';return}
+  if(item.transferOnly){info.textContent='Transfer only';return}
   info.textContent='Loading member access…';
   try{
    const {account,message}=await lookupMember(item);
@@ -502,7 +585,14 @@ export function mountLeadership(panel,{call,members,owner}){
    const active=account.state==='active';
    const state=element('span',active?'la-success':'',active?'Password active':account.id?'Password disabled':'No password login yet');
    info.replaceChildren(state,' · ',literal(account.username?'@'+account.username:account.playerName));
-   const afterInvite=()=>{rosterCache.clear();memberInfo()};
+   const afterInvite=async()=>{
+    rosterCache.clear();
+    if(!dirty){
+     const popup=modal.open;
+     await refresh({prefer:item.email,force:true});
+     if(popup&&modal.open&&selected)showEditor(selected,true);
+    }else memberInfo();
+   };
    const manage=action(account.id?'Manage login':'Create Invitation',()=>{
     if(!account.id)return members.invite(account,afterInvite);
     const dialog=createDialog('la-manage','Member Hub');
@@ -535,7 +625,35 @@ export function mountLeadership(panel,{call,members,owner}){
     dialog.showModal();
    });
    manage.disabled=dirty;
+   if(active&&account.username&&item.username===account.username){
+    const reset=action('Reset password',async()=>{
+     reset.disabled=true;
+     try{
+      const {account:fresh}=await lookupMember(item,true);
+      if(version!==memberVersion||dirty)return;
+      if(!fresh||fresh.id!==account.id||fresh.version!==account.version||fresh.state!=='active')
+       throw Error('This record changed. Refresh before saving.');
+      members.invite(fresh,afterInvite,{keepUsername:true});
+     }catch(e){
+      if(version===memberVersion)info.textContent=e.message;
+     }finally{reset.disabled=dirty}
+    },'primary');
+    reset.disabled=dirty;
+    actions.append(reset);
+   }
    actions.append(manage);
+   const tool=item.linkedPassword;
+   if(tool?.id&&tool.username&&tool.playerKey===account.playerKey){
+    const row=element('div','la-extra-password');
+    row.id='la-extra-password';
+    const reset=action('Reset password',()=>{
+     if(!dirty&&version===memberVersion)members.invite(tool,afterInvite,{keepUsername:true,linked:true});
+    },'primary');
+    reset.disabled=dirty;
+    row.append(literal('@'+tool.username),element('small','',tool.accountType==='leadership_report'?'Leadership report':'Applicant Messenger'),
+      tool.active?reset:element('span','','Password disabled'));
+    $('la-member-card').append(row);
+   }
   }catch{
    if(version!==memberVersion)return;
    info.textContent='Could not load Hub access. Try again.';
@@ -565,10 +683,10 @@ export function mountLeadership(panel,{call,members,owner}){
    const preferred=existing(prefer);
    if(force&&preferred){
     if(!matchesFilter(preferred,filter))filter=enabled(preferred)?'active':'revoked';
-    if(!matching().includes(preferred))search.value='';
+    if(!choice(matching(),preferred))search.value='';
    }
    paintList();
-   choose(matching().includes(preferred)?preferred:matching()[0]||null);
+   choose(choice(matching(),preferred)?preferred:matching()[0]||null);
    if(force)list.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
   }catch(e){
    if(version!==loadVersion)return;
@@ -603,6 +721,7 @@ export function mountLeadership(panel,{call,members,owner}){
  editor.onsubmit=event=>{
   event.preventDefault();
   const item=editing,data=read(),email=item?.email||normalize(login.value);
+  if(item?.primaryLogin&&item.primaryLogin!==item.email)return;
   if(!email||isOwner(item)||(item&&!dirty)||(!item&&(!owner||!data.hubAccess&&!data.transferAccess)))return;
   if(!item&&existing(email)){
    login.setCustomValidity(window.NovaHubI18n?.t('This leader already has an account.')||'This leader already has an account.');
@@ -615,21 +734,21 @@ export function mountLeadership(panel,{call,members,owner}){
   }
   if(!Object.hasOwn(roles,data.role)||isMaster(data)!==(before?.role==='master'))return;
   const rows=changes(before,data).filter(key=>(data.hubAccess||['hubAccess','transferAccess','leadershipAdmin'].includes(key))&&(owner||key!=='leadershipAdmin')).map(key=>[key,before?valueLabel(key,before[key]):null,valueLabel(key,data[key])]);
-  review({title:item?'Review changes':'Review & add access',subject:item?nameOf(item):email,
+  review({title:item?'Review changes':'Review & add access',subject:item?reviewName(item):email,
    description:data.leadershipAdmin&&!before?.leadershipAdmin?'Manage Alliance Hub and Transfer access for regular leaders.':'',
    rows,danger:!!item&&!data.transferAccess&&!data.hubAccess,confirmLabel:item?'Save permissions':'Add leader access',
    onConfirm:()=>commit(item,{action:'hub-staff-save',email,...data})});
  };
  revoke.onclick=()=>{
   const item=editing;
-  if(!item||isOwner(item)||dirty)return;
+  if(!item||isOwner(item)||dirty||item.primaryLogin&&item.primaryLogin!==item.email)return;
   const restore=!enabled(item);
   const label=restore?'Restore Alliance Hub access':'Revoke access';
   const rows=[];
   if(restore||isActive(item))rows.push(['hubAccess',restore?'Disabled':'Enabled',restore?'Enabled':'Disabled']);
   if(item.transferAccess)rows.push(['transferAccess','Enabled','Disabled']);
   if(item.leadershipAdmin)rows.push(['leadershipAdmin','Enabled','Disabled']);
-  review({title:label,subject:nameOf(item),description:'Member passwords are managed separately.',
+  review({title:label,subject:reviewName(item),description:'Member passwords are managed separately.',
    rows,confirmLabel:restore?'Restore':'Revoke',danger:!restore,
    onConfirm:()=>commit(item,{action:restore?'hub-staff-restore':'hub-staff-revoke',email:item.email,revokeTransfer:!restore})});
  };

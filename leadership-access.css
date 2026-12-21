@@ -105,7 +105,19 @@ body.hub-page :is(#admin-category-leadership,dialog.la-ui[id]).la-ui {
  & .la-avatar[data-color="2"] {--la-avatar-color:var(--portal-warning)}
  & .la-avatar[data-color="3"] {--la-avatar-color:var(--portal-danger)}
  & .la-avatar[data-color="4"] {--la-avatar-color:var(--portal-success)}
- & .la-row-info {display:grid;flex:1;gap:4px}
+ & .la-row-info {display:grid;flex:1;gap:4px;min-width:0}
+ & #hub-staff-rows .la-tags {white-space:normal;overflow-wrap:anywhere}
+ & #la-linked-rows {display:grid;gap:6px;margin-top:10px}
+ & button.la-login {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;text-align:start}
+ & button.la-login span {overflow-wrap:anywhere}
+ & button.la-login small {color:inherit;font-size:.85em;font-weight:500}
+ & button.la-login[aria-pressed=true] {color:var(--portal-accent);background:var(--portal-selected);border-color:var(--portal-accent)}
+ & #la-rank-warning {padding:10px;color:var(--portal-warning);background:var(--portal-warning-surface);border-radius:10px}
+ & .la-extra-password {grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--la-line);padding-top:12px}
+ & .la-extra-password small {color:var(--portal-muted)}
+ & .la-extra-password button {margin-inline-start:auto}
+ & #la-member-actions {flex-wrap:wrap}
+ & #la-member-info,.la-extra-password span {overflow-wrap:anywhere}
  & .la-row-info :is(.la-name,.la-tags) {display:block;color:inherit;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:match-parent}
  & .la-name {font-size:max(15px,.94rem)}
  & .la-tags {font-size:max(13px,.8rem);font-weight:480;color:var(--portal-muted)}

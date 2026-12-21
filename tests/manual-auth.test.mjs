@@ -111,3 +111,33 @@ test('member partner choice uses the session and forwards only the choice and re
  assert.equal(r.status,200);
  assert.deepEqual(calls,[['member-win-win-save',{token:hash,partnerKey:'test-partner',revision:3}]]);
 });
+
+test('linked reset pins the account, member and version behind the owner check',async()=>{
+ const calls=[],handler=createManualAuthHandler({verifyGoogle:async()=>({email:'owner@example.test'}),derive:async()=>hash,
+  rpc:async(action,args)=>{calls.push({action,args});return {ok:true,username:'helper'};}});
+ const data={action:'hub-login-linked-reset',accountId:'a',playerKey:'p',username:'helper',reset:true,version:4,staffEmail:'spoofed'};
+ const request=body=>handler(make(body,{'X-Portal-Token':'google'}));
+ for(const key of ['accountId','username','playerKey','version','reset']){
+  const response=await request({...data,[key]:null});
+  assert(!response.ok);
+ }
+ assert.equal(calls.length,0);
+ const r=await request(data);
+ assert.equal(r.status,200);
+ assert.equal(calls[0].action,'hub-login-search');
+ assert.equal(calls[1].action,data.action);
+ assert.deepEqual([calls[1].args.staffEmail,calls[1].args.accountId,calls[1].args.version],['owner@example.test','a',4]);
+ assert.equal(calls[1].args.password,undefined);
+ assert.equal(calls[1].args.hash,hash);
+});
+test('the verified address is resolved on the server, and revoked aliases fail closed',async()=>{
+ const {linkedGoogleEmail}=await import('../firebase-verifier.js');
+ const env={get:key=>key==='SUPABASE_URL'?'https://fixture.invalid':'{"default":"mock"}'};
+ const resolve=email=>linkedGoogleEmail('verified@example.test',async(url,options)=>{
+  assert.equal(url,'https://fixture.invalid/rest/v1/rpc/nova_manual_accounts');
+  assert.deepEqual(JSON.parse(options.body),{action:'verified-google-login',args:{verifiedEmail:'verified@example.test'}});
+  return Response.json({email});
+ },env);
+ assert.equal(await resolve('main@example.test'),'main@example.test');
+ await assert.rejects(resolve(null));
+});

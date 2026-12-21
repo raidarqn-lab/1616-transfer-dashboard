@@ -184,6 +184,7 @@ async function showUser(user, animate = false) {
 }
 
 function showManualSession(session, animate) {
+  if (session.user.leaderEmail) return showUser(manualUser(session), animate);
   if (session.user.role === 'leadership_report') return location.replace('./leadership-report.html');
   if (session.user.role === 'applicant_messenger') return location.replace('./seat-confirmations.html');
   return showUser(manualUser(session), animate);

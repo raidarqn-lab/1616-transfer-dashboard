@@ -75,13 +75,15 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     if(action.startsWith('member-absence-'))return intakeReply(await rpc(action,{token,id:input.id,revision:input.revision,start:input.start,end:input.end,reason:input.reason,notes:input.notes}));
     return intakeReply(await rpc(action,{token,...(action==='member-intake-save'?{data:input.data,revision:input.revision}:{})}));
    }
-   if(['hub-login-roster','hub-login-invite','hub-squad-history','hub-passport-save','hub-win-win-list','hub-win-win-save'].includes(action)){
+   if(['hub-login-roster','hub-login-invite','hub-login-linked-reset','hub-squad-history','hub-passport-save','hub-win-win-list','hub-win-win-save'].includes(action)){
     const token=req.headers.get('x-portal-token');if(!token)return reply(401,{error:'Sign in to the Alliance Hub.'});
     const staffEmail=/^np_[a-f0-9]{64}$/.test(token)?(await rpc('session',{token:token.slice(3)})).user?.leaderEmail:(await verifyGoogle(token)).email;
     if(!staffEmail)return reply(403,{error:'Leadership access is required.'});
     if(action==='hub-passport-save')return intakeReply(await rpc(action,{staffEmail,playerKey:input.playerKey,revision:input.revision,data:input.data}));
-    if(action!=='hub-login-invite')return intakeReply(await rpc(action,{staffEmail,playerKey:input.playerKey,engineerKey:input.engineerKey,warLeaderKey:input.warLeaderKey,revision:input.revision}));
-    const check=await rpc('hub-login-roster',{staffEmail});if(check.error)return intakeReply(check);
+    const linkedReset=action==='hub-login-linked-reset';
+    if(linkedReset&&(!input.accountId||!input.playerKey||!input.username||input.reset!==true||input.version==null))return intakeReply({error:'account_changed'});
+    if(action!=='hub-login-invite'&&!linkedReset)return intakeReply(await rpc(action,{staffEmail,playerKey:input.playerKey,engineerKey:input.engineerKey,warLeaderKey:input.warLeaderKey,revision:input.revision}));
+    const check=linkedReset?await rpc('hub-login-search',{staffEmail,query:'__permission_check__'}):await rpc('hub-login-roster',{staffEmail});if(check.error)return intakeReply(check);
     const passwordMode=input.passwordMode??'generate';
     if(!['generate','manual'].includes(passwordMode))return reply(400,{error:'Choose generated or manual password.'});
     if(passwordMode==='manual'&&(typeof input.password!=='string'||input.password.length<10||input.password.length>128))return reply(400,{error:'Use a password of 10–128 characters.'});
@@ -90,7 +92,7 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
     if(username!==undefined&&!/^[a-z0-9_]{3,32}$/.test(username))return intakeReply({error:'invalid_username'});
     const temporaryPassword=passwordMode==='manual'?input.password:generateTemporaryPassword();
     const salt=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
-    const result=await rpc(action,{staffEmail,playerKey:input.playerKey,version:input.version??null,reset:input.reset===true,...(username!==undefined?{username}:{}),salt,hash:await derive(temporaryPassword,salt)});
+    const result=await rpc(action,{staffEmail,...(linkedReset?{accountId:input.accountId}:{}),playerKey:input.playerKey,version:input.version??null,reset:input.reset===true,...(username!==undefined?{username}:{}),salt,hash:await derive(temporaryPassword,salt)});
     return result.error?intakeReply(result):reply(200,{...result,temporaryPassword});
    }
    if(action==='device-start'||action==='device-resume'){

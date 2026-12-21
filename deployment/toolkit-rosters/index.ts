@@ -83,8 +83,23 @@ export function firebaseVerifier({projectId,apiKey,fetcher=fetch,clock=()=>Date.
   try{claims=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));}catch{throw Error('Please sign in again.');}
   const now=Math.floor(clock()/1000);
   if(!user||user.disabled||!user.emailVerified||!user.email||claims.aud!==projectId||claims.iss!=='https://securetoken.google.com/'+projectId||claims.sub!==user.localId||!(claims.exp>now)||!(claims.iat<=now+60)||user.validSince&&!(claims.auth_time>=Number(user.validSince)))throw Error('Please sign in again.');
-  return {uid:user.localId,email:user.email.toLowerCase(),name:user.displayName||user.email};
+  return {uid:user.localId,email:await linkedGoogleEmail(user.email.toLowerCase(),fetcher),name:user.displayName||user.email};
  };
+}
+// Resolve the already verified Google address only on the portal server.
+// The resolver is service-only. A revoked alias must not fall back to a new identity.
+async function linkedGoogleEmail(verifiedEmail,fetcher=fetch,env=globalThis.Deno?.env){
+ if(!env)return verifiedEmail;
+ const url=env.get('SUPABASE_URL');
+ const key=JSON.parse(env.get('SUPABASE_SECRET_KEYS')||'{}').default;
+ if(!url||!key)throw Error('Missing server configuration');
+ const response=await fetcher(url+'/rest/v1/rpc/nova_manual_accounts',{method:'POST',
+  headers:{apikey:key,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(8000),
+  body:JSON.stringify({action:'verified-google-login',args:{verifiedEmail}})});
+ if(!response.ok)throw Error('Please sign in again.');
+ const {email}=await response.json();
+ if(typeof email!=='string'||!email.includes('@'))throw Error('Please sign in again.');
+ return email;
 }
 const liveUrl=Deno.env.get('SUPABASE_URL');const service=JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}').default;if(typeof service!=='string'||!service.startsWith('sb_secret_'))throw Error('Missing server configuration');const novaUrl='https://jkkladcvvipvhvqkhkvq.supabase.co';const novaAnon='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impra2xhZGN2dmlwdmh2cWtoa3ZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyODgzMDYsImV4cCI6MjEwNTg2NDMwNn0.muIw_B2KuL7Gu6L2OMaTiSaU2l5AYtTwO8Gs8hjkexI';const novaService=Deno.env.get('NOVA_MEMBER_SERVICE_KEY')||'';
 async function api(path,method,body){const r=await fetch(liveUrl+path,{method,headers:{apikey:service,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(15000)});if(!r.ok){if(['/rpc/nova_bounty_store','/rpc/nova_matching_store','/rpc/nova_score_store','/rpc/nova_toolkit_contacts','/rpc/nova_toolkit_rosters'].some(route=>path.endsWith(route)))throw bountyServiceError(await r.json().catch(()=>null),r.status);if(path.endsWith('/rpc/nova_train_store')){const d=await r.json().catch(()=>null);if(d?.code==='P0001'){const e=Error(d.message);e.memberSafe=true;throw e;}}if(path.includes('/rpc/nova_member_'))throw memberFailure(await r.json().catch(()=>null));if(path.endsWith('/rpc/nova_hub_store')||path.endsWith('/rpc/nova_leader_invites')){const d=await r.json().catch(()=>null);const allowed=['Confirm the selected leaders before creating invitations','Sign in with Google to use this invitation','Invitation is invalid or expired. Ask leadership for a new link','This player is no longer eligible for NvSP leadership access','Confirm this invitation before accepting','The owner already has access. Share this invitation with the named leader','This Google account or player is already linked. Ask the owner to review the account','Only the portal owner can manage leadership access','Enter a valid portal sign-in email','Choose a valid leadership role','Choose at least one alliance','Choose at least one valid alliance','Admin access is reserved to the portal owner','Owner permissions cannot be reduced','Owner access cannot be revoked','Leadership account not found; refresh the list'];if(allowed.includes(d?.message)){const e=Error(d.message);e.memberSafe=true;throw e;}}throw Error('provider');}return r.json();}

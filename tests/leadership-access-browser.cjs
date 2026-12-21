@@ -49,6 +49,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      accounts.find(a=>a.id===body.accountId).state='disabled';
      return json({ok:true});
     }
+    if(['hub-login-invite','hub-login-linked-reset'].includes(body.action)){
+     writes.push(body);
+     return json({ok:true,playerName:'Wilder',username:body.username,temporaryPassword:'fixture-only'});
+    }
     if(body.action==='hub-staff-save'){
      if(fail)return json({error:'Fixture unavailable'},503);
      writes.push(body);
@@ -208,6 +212,48 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await click('#la-review .la-danger');
    await at('#la-review').waitFor({state:'detached'});
    assert.equal(writes.at(-1).revokeTransfer,true);
+   // One person, two password credentials, two Google grants and one roster record.
+   const primary=staff[11],account=accounts[11];
+   Object.assign(primary,{playerKey:account.playerKey,playerName:'Wilder',primaryLogin:primary.email,username:account.username,
+    rosterRank:'R3',r3Plus:true,rosterAlliance:'NvSP',linkedPassword:{id:'linked',username:'helper',active:true,
+    accountType:'applicant_messenger',version:6,playerKey:account.playerKey,playerName:'Wilder'}});
+   for(const email of ['alias@example.invalid','roster-example@members.join1616.invalid']){
+    staff.push({...primary,email});
+    accounts.push({...account,targetEmail:email,playerKey:null});
+   }
+   if(mobile&&await at('#admin-leader-dialog').isVisible())await page.keyboard.press('Escape');
+   await click('[data-filter="active"]');
+   await click('#la-refresh');
+   await at('#la-refresh:enabled').waitFor();
+   await at('#hub-staff-filter').fill('helper');
+   assert.equal(await at('.la-row').count(),1);
+   assert.match(await at('.la-row').innerText(),/R3\+/);
+   if(mobile)await roster('Wilder');
+   await at('#la-extra-password button').waitFor();
+   assert.equal(await at('.la-login').count(),3);
+   await shot('linked');
+   await at('.la-login').filter({hasText:'alias@'}).click();
+   assert(await at('#hub-role').isHidden());
+   await at('.la-login').first().click();
+   await at('#la-member-actions button').first().waitFor();
+   await at('#la-member-actions .primary').waitFor();
+   for(const [button,username,action] of [['#la-member-actions .primary','wilder','hub-login-invite'],['#la-extra-password button','helper','hub-login-linked-reset']]){
+    await click(button);
+    const popup=at('.member-invitation-dialog[open]');
+    const input=popup.locator('[name=username]');
+    assert.equal(await input.inputValue(),username);
+    assert(await input.evaluate(node=>node.readOnly));
+    await popup.locator('[data-generate]').click();
+    await popup.locator('textarea').waitFor();
+    assert.equal(writes.at(-1).action,action);
+    assert.equal(writes.at(-1).username,username);
+    assert.equal(writes.at(-1).accountId,username==='helper'?'linked':undefined);
+    assert.equal(writes.at(-1).version,username==='helper'?6:4);
+    await popup.locator('[data-close]').click();
+    await at('#la-extra-password button').waitFor();
+   }
+   staff.splice(-2);
+   accounts.splice(-2);
    delegate=true;
    await page.goto('https://hub.test/alliance-hub.html?adminTab=members#admin');
    await at('.la-row').first().waitFor();

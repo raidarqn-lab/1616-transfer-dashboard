@@ -6809,5 +6809,13 @@
   "Blue and yellow chest": "صندوق أزرق وأصفر",
   "Gold puzzle piece": "قطعة أحجية ذهبية",
   "1 hour speedup": "تسريع ساعة واحدة",
-  "Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.": "تظهر الصفوف المرئية فقط ويعتمد العد على تطابق الأسماء تمامًا. أوقات الاستلام ومعرّفات اللاعبين غير معروفة. تُستبعد هذه السجلات من التوزيع العادل."
+  "Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.": "تظهر الصفوف المرئية فقط ويعتمد العد على تطابق الأسماء تمامًا. أوقات الاستلام ومعرّفات اللاعبين غير معروفة. تُستبعد هذه السجلات من التوزيع العادل.",
+  "Linked logins": "تسجيلات الدخول المرتبطة",
+  "Reset password": "إعادة تعيين كلمة المرور",
+  "Legacy entry": "سجل سابق",
+  "Leadership report": "تقرير القيادة",
+  "Check this login against the current roster.": "تحقق من هذا الحساب في قائمة الأعضاء الحالية.",
+  "Select a login to review its permissions.": "اختر حسابًا لمراجعة صلاحياته.",
+  "Linked usernames share the primary login’s permissions.": "تشارك أسماء المستخدمين المرتبطة صلاحيات الحساب الرئيسي.",
+  "Only this username’s password will change. Its current sessions will close.": "ستتغير كلمة مرور اسم المستخدم هذا فقط. وستُغلق جلساته الحالية."
 }

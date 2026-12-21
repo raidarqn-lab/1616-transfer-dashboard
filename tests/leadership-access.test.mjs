@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseAlliances,permissions,changes,resolveMember} from '../leadership-access.mjs';
+import {parseAlliances,permissions,changes,resolveMember,leaderGroups} from '../leadership-access.mjs';
 
 test('alliance labels round trip through stable keys without duplicate grants',()=>{
  assert.deepEqual(parseAlliances('  nvsp, BaDa, NvEM, WaE, wae, , NvSP'),['NvSP','NvEM','WaE']);
@@ -30,4 +30,22 @@ test('member controls require one exact leader, player and account, never just a
  assert.equal(match([linked],[{...member,state:'unexpected'}]),undefined);
  const setup={playerKey:'p1',state:'needs_setup'};
  assert.equal(match([{...linked,id:null}],[setup]),setup);
+});
+
+test('group exact linked players across sign-ins without equating names or sharing their form data',()=>{
+ const base={status:'active',role:'r4',displayName:'Blue',playerKey:'p1',username:'primary',primaryLogin:'main@example.invalid',linkedPassword:{username:'extra'}};
+ const staff=[{...base,email:'roster@example.invalid'}, {...base,email:base.primaryLogin,role:'master',transferAccess:true},
+  {...base,email:'former@example.invalid',status:'revoked'},
+  {displayName:'Blue',email:'duplicate@example.invalid',status:'active',playerKey:'p2'},
+  {displayName:'Blue',email:'unlinked@example.invalid',status:'active'}];
+ assert.equal(leaderGroups(staff).length,3);
+ assert.equal(leaderGroups(staff,'admin').length,1);
+ assert.equal(leaderGroups(staff,'transfer')[0].primary,staff[1]);
+ assert.equal(leaderGroups(staff,'revoked')[0].primary,staff[2]);
+ for(const query of ['extra','@PRIMARY','roster@','former@']){
+  const [group]=leaderGroups(staff,'active',query);
+  assert.equal(group.primary,staff[1]);
+  assert.equal(group.rows.length,3);
+ }
+ assert.equal(staff[0].role,'r4');
 });
