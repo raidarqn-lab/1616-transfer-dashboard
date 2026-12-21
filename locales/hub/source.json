@@ -775,7 +775,8 @@
   ],
   "Alliance Duel": [
     "nova-bounty-review.js",
-    "player-ranking.mjs"
+    "player-ranking.mjs",
+    "vs-plan-editor.mjs"
   ],
   "Alliance Duel / VS": [
     "alliance-hub.js",
@@ -1590,7 +1591,8 @@
     "season-availability.js",
     "site-tutorial.js",
     "train-tour.mjs",
-    "ownership-order.mjs"
+    "ownership-order.mjs",
+    "vs-plan-editor.mjs"
   ],
   "Back to Editing": [
     "nova-bounty-review.js"
@@ -1783,7 +1785,9 @@
     "win-win.js",
     "train-gifts.mjs",
     "ownership-reconciliation.mjs",
-    "ownership-order.mjs"
+    "ownership-order.mjs",
+    "vs-plan-editor.mjs",
+    "hub-overview.mjs"
   ],
   "Cancel Absence": [
     "member-absences.mjs"
@@ -2472,7 +2476,8 @@
     "shop-calendar.js"
   ],
   "Close strategy editor": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "vs-plan-editor.mjs"
   ],
   "Close train tutorial": [
     "train-tour.mjs"
@@ -2605,7 +2610,8 @@
     "leader-invitations.js"
   ],
   "Confirm & save": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "vs-plan-editor.mjs"
   ],
   "Confirm Cancellation": [
     "member-absences.mjs"
@@ -3422,7 +3428,9 @@
     "nova-bounty-review.js"
   ],
   "Day": [
-    "train-dashboard.js"
+    "train-dashboard.js",
+    "vs-plan-editor.mjs",
+    "player-vs-dashboard.mjs"
   ],
   "Days below 5,000": [
     "nova-bounty-review.js"
@@ -4933,7 +4941,9 @@
     "r4-role-links.mjs"
   ],
   "Hold / Save": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "vs-plan-editor.mjs",
+    "hub-overview.mjs"
   ],
   "Home": [
     "alliance-hub.js",
@@ -5452,7 +5462,8 @@
   ],
   "Last updated": [
     "nova-bounty-review.js",
-    "vs-score-editor.mjs"
+    "vs-score-editor.mjs",
+    "vs-plan-editor.mjs"
   ],
   "Last updated by ⟦0⟧ · ⟦1⟧": [
     "r4-announcements.mjs"
@@ -5548,7 +5559,8 @@
     "nova-bounty-review.js"
   ],
   "Leadership note": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "vs-plan-editor.mjs"
   ],
   "Leadership note saved.": [
     "recruitment-waitlist.mjs"
@@ -7270,7 +7282,8 @@
     "shop-calendar.js",
     "storm-core-roster.js",
     "storm-penalties.js",
-    "storm-planner.js"
+    "storm-planner.js",
+    "vs-plan-editor.mjs"
   ],
   "Not saved. If this player changed elsewhere, reopen the profile before trying again.": [
     "nova-bounty-review.js"
@@ -7810,7 +7823,8 @@
   "Optional": [
     "nova-bounty-review.js",
     "recruitment-waitlist.mjs",
-    "vs-score-editor.mjs"
+    "vs-score-editor.mjs",
+    "vs-plan-editor.mjs"
   ],
   "Optional Player Details": [
     "recruitment-waitlist.mjs"
@@ -9706,7 +9720,8 @@
     "vs-membership.mjs"
   ],
   "Review changes": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "vs-plan-editor.mjs"
   ],
   "Review closed": [
     "season-review.js"
@@ -10141,7 +10156,9 @@
     "vs-score-editor.mjs"
   ],
   "Save Week VS": [
-    "train-awards-plan.mjs"
+    "train-awards-plan.mjs",
+    "train-awards-picker.mjs",
+    "train-dashboard.js"
   ],
   "Save Week · 7.2M+ each day, least overspending": [
     "train-dashboard.js"
@@ -11256,7 +11273,8 @@
     "storm-planner.js"
   ],
   "Set weekly Alliance Duel strategy": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "vs-plan-editor.mjs"
   ],
   "Settings": [
     "alliance-hub.html",
@@ -13483,7 +13501,8 @@
     "train-dashboard.js"
   ],
   "Weekly strategy": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "vs-plan-editor.mjs"
   ],
   "Weekly strategy could not be loaded. Refresh the roster to retry.": [
     "nova-bounty-review.js"
@@ -13594,7 +13613,9 @@
     "nova-bounty-review.js"
   ],
   "Win week": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "vs-plan-editor.mjs",
+    "hub-overview.mjs"
   ],
   "Wins": [
     "vs-comparison.mjs"
@@ -15638,7 +15659,8 @@
     "vs-score-editor.mjs"
   ],
   "Weekly Minimum": [
-    "donations-performance.mjs"
+    "donations-performance.mjs",
+    "vs-plan-editor.mjs"
   ],
   "Weekly alliance donations": [
     "nova-bounty-review.js"
@@ -15936,7 +15958,8 @@
     "event-standings.mjs"
   ],
   "Recorded scores": [
-    "player-pvp.mjs"
+    "player-pvp.mjs",
+    "vs-plan-editor.mjs"
   ],
   "Overlapping events are excluded from totals.": [
     "player-pvp.mjs"
@@ -19910,7 +19933,8 @@
     "player-vs-dashboard.mjs"
   ],
   "Under": [
-    "player-vs-dashboard.mjs"
+    "player-vs-dashboard.mjs",
+    "vs-plan-editor.mjs"
   ],
   "Health": [
     "vs-train-protection.mjs"
@@ -19942,10 +19966,12 @@
     "player-record-ui.mjs"
   ],
   "Chart": [
-    "player-overview.mjs"
+    "player-overview.mjs",
+    "vs-plan-editor.mjs"
   ],
   "Table": [
-    "player-overview.mjs"
+    "player-overview.mjs",
+    "vs-plan-editor.mjs"
   ],
   "View history": [
     "player-overview.mjs"
@@ -20377,7 +20403,8 @@
     "hub-overview.mjs"
   ],
   "Reset to default": [
-    "hub-overview.mjs"
+    "hub-overview.mjs",
+    "vs-plan-editor.mjs"
   ],
   "Compact": [
     "hub-overview.mjs"
@@ -21821,5 +21848,156 @@
   ],
   "No saved ranking": [
     "rampage-views.mjs"
+  ],
+  "The previous week’s VS plan decides Monday. Win picks the highest total. Save picks the lowest total with at least 7.2M daily Monday–Saturday and at most 14M daily Monday–Thursday.": [
+    "train-awards-plan.mjs"
+  ],
+  "above 43.2M": [
+    "train-awards-plan.mjs",
+    "train-awards-picker.mjs"
+  ],
+  "Choose the previous week’s VS strategy to suggest a winner.": [
+    "train-awards-plan.mjs",
+    "train-dashboard.js"
+  ],
+  "Top VS · No eligible player met all six Save Week targets.": [
+    "train-awards-plan.mjs"
+  ],
+  "Outside the Save Week targets. Check all six days for at least 7.2M and Monday–Thursday for no more than 14M per day.": [
+    "train-dashboard.js"
+  ],
+  "Save Week needs six daily scores. A high score cannot make up for a missed target.": [
+    "train-dashboard.js"
+  ],
+  "Autofill uses the previous week’s VS plan and donation totals. It skips members on cooldown and keeps assigned seats. Review ties and missing scores manually.": [
+    "train-dashboard.js"
+  ],
+  "+⟦0⟧ above 43.2M": [
+    "train-awards-plan.mjs"
+  ],
+  "Daily limits": [
+    "vs-plan-editor.mjs",
+    "player-vs-dashboard.mjs",
+    "hub-overview.mjs"
+  ],
+  "Minimum": [
+    "vs-plan-editor.mjs"
+  ],
+  "Maximum": [
+    "vs-plan-editor.mjs"
+  ],
+  "In range": [
+    "vs-plan-editor.mjs"
+  ],
+  "Over": [
+    "vs-plan-editor.mjs"
+  ],
+  "No cap": [
+    "vs-plan-editor.mjs"
+  ],
+  "Enter points in millions. A blank maximum never flags a score as over.": [
+    "vs-plan-editor.mjs"
+  ],
+  "Use 0 to 1,000,000 million, with up to six decimal places.": [
+    "vs-plan-editor.mjs"
+  ],
+  "The maximum must be at least the minimum.": [
+    "vs-plan-editor.mjs"
+  ],
+  "Two unprotected days over the limit can delay a regular rotation turn.": [
+    "vs-plan-editor.mjs"
+  ],
+  "These limits flag scores. The highest eligible weekly total wins.": [
+    "vs-plan-editor.mjs"
+  ],
+  "Only the selected strategy applies. Both sets of limits are saved for this week.": [
+    "vs-plan-editor.mjs"
+  ],
+  "Choose a strategy": [
+    "vs-plan-editor.mjs"
+  ],
+  "Download CSV": [
+    "vs-plan-editor.mjs"
+  ],
+  "Reload the week to check for changes before trying again.": [
+    "vs-plan-editor.mjs"
+  ],
+  "Monday follows the previous week’s VS plan. Win rewards the highest total. Hold rewards the smallest excess above all six daily minimums, within every daily maximum.": [
+    "train-awards-plan.mjs"
+  ],
+  "Outside the Save Week targets. Check all six scores against the previous week’s daily limits.": [
+    "train-dashboard.js"
+  ],
+  "Default limits": [
+    "train-dashboard.js"
+  ],
+  "above target": [
+    "train-awards-picker.mjs"
+  ],
+  "+⟦0⟧ above ⟦1⟧": [
+    "train-awards-plan.mjs"
+  ],
+  "Save Week · least above target": [
+    "train-dashboard.js"
+  ],
+  "Two unprotected days above their limits in one Hold week delay the regular rotation by one turn. Under scores never trigger this delay.": [
+    "vs-train-protection.mjs",
+    "hub-overview.mjs"
+  ],
+  "No maximum": [
+    "nova-bounty-review.js"
+  ],
+  "Print or save PDF": [
+    "nova-bounty-review.js"
+  ],
+  "Daily minimum": [
+    "nova-bounty-review.js"
+  ],
+  "Daily maximum": [
+    "nova-bounty-review.js"
+  ],
+  "Within limits": [
+    "player-vs-dashboard.mjs"
+  ],
+  "Daily limits by game day": [
+    "nova-bounty-review.js"
+  ],
+  "Daily limits apply to the selected week.": [
+    "hub-overview.mjs"
+  ],
+  "Two or more days below the daily minimum across this week and the previous week.": [
+    "vs-performance.mjs"
+  ],
+  "No score": [
+    "nova-bounty-review.js"
+  ],
+  "Above maximum": [
+    "player-vs-dashboard.mjs",
+    "hub-overview.mjs"
+  ],
+  "Minimum total": [
+    "train-dashboard.js"
+  ],
+  "Weekly VS report": [
+    "nova-bounty-review.js"
+  ],
+  "Daily scores use each week’s targets. Missing scores are excluded. Recorded zeroes count.": [
+    "player-vs-dashboard.mjs"
+  ],
+  "Weekly strategy could not be saved. Reload and try again.": [
+    "nova-bounty-review.js"
+  ],
+  "Invalid VS week": [
+    "vs-daily-limits.mjs"
+  ],
+  "Invalid VS limits": [
+    "vs-daily-limits.mjs"
+  ],
+  "OVER": [
+    "vs-train-protection.mjs",
+    "train-dashboard.js"
+  ],
+  "UNDER": [
+    "vs-train-protection.mjs"
   ]
 }

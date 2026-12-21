@@ -261,7 +261,7 @@ export function createOverview(root,context){
    case 'targets':case 'donations':{
     const {rows}=data;
     const low=rows.filter(r=>r.status==='below'),met=rows.filter(r=>['above','met'].includes(r.status));
-    caption.append(span(id==='targets'?'7.2M per day':'35,000 per week'));
+    caption.append(span(id==='targets'?'Daily limits':'35,000 per week'));
     body.append(box('ov-stats',metric('Target met',met.length),metric('Below target',low.length),metric('Not recorded',rows.filter(r=>r.status==='missing').length)));
     for(const item of low.sort((a,b)=>a.total-b.total).slice(0,limit))body.append(row(raw(item.name),raw(number(item.total))));
     foot.append(more(),link(id==='targets'?'Alliance Duel / VS':'Alliance Donations',()=>go(id==='targets'?'vs':'donations')));break;
@@ -479,11 +479,11 @@ export function createOverview(root,context){
   const labels={below:'Below target',met:'At target',above:'Above target',missing:'Incomplete',excused:'Excused'};
   const filters=[['All',()=>true],...Object.entries(labels).map(([status,name])=>[name,r=>r.status===status])];
   if(vs){
-   body.append(message('Weekly pace uses 7.2M per eligible day through today, Monday to Saturday. Check low days separately.'));
-   filters.push(['Low days',r=>r.below.length]);
+   body.append(message('Daily limits apply to the selected week.'));
+   filters.push(['Low days',r=>r.below.length],['Above maximum',r=>r.over.length]);
    if(mode==='hold'){
-    filters.push(['Over 14M',r=>r.over.length],['Rotation delay',r=>r.flagged]);
-    body.append(message('Two unprotected days over 14M from Monday to Thursday trigger a rotation delay.'));
+    filters.push(['Rotation delay',r=>r.flagged]);
+    body.append(message('Two unprotected days above their limits in one Hold week delay the regular rotation by one turn. Under scores never trigger this delay.'));
    }
   }else body.append(message('35,000 per week'));
   const list=[...rows].sort((a,b)=>(b.total??-1)-(a.total??-1)||a.name.localeCompare(b.name));
@@ -495,7 +495,7 @@ export function createOverview(root,context){
     const days=(title,dates)=>{
      if(dates.length)main.append(box('ov-inline',small(title),raw(dates.map(d=>weekday(d)+(item.values[d]!=null?' '+number(Number(item.values[d])):'')).join(' · '))));
     };
-    days('Low days',item.below);days('Not recorded',item.missing);days('Over 14M',item.over);days('Protected',item.protectedDays);
+    days('Low days',item.below);days('Not recorded',item.missing);days('Above maximum',item.over);days('Protected',item.protectedDays);
     if(item.flagged)main.append(badge('Rotation delay','warn'));
    }
    return main;

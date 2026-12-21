@@ -10,8 +10,8 @@ export const replyCopy={
   space:'We ran out of places this time. Each team has 20 starters and 10 subs. You get top priority after fixed seats at your next sign-up, though a place isn’t guaranteed.',
   trainMiss:'We recorded a missed conductor turn. A no-show doesn’t count as a completed turn. Please let us know early if you can’t drive.',
   rotation:'The queue carries over each month. Booking a regular turn moves you to the back.',
-  limit:'Over 14M VS on two days from Mon to Thu in the same Hold week sends you to the back of the 06:00 train queue for one full rotation. Excused days don’t count. If booked that week, you keep that train and the delay starts at your next regular turn.',shortEnd:'See an error? Tell us.',
-  awards:'For Monday’s VS train, the highest eligible total wins a Win week. On a Save week you need 7.2M each day for six days. The lowest qualifying total wins.',
+  limit:'Exceed the daily cap (default 14M Mon to Thu) on two days in the same Hold week and you move to the back of the 06:00 train queue for one full rotation. Excused days and days without caps don’t count. If booked that week, the delay starts at your next regular turn.',shortEnd:'See an error? Tell us.',
+  awards:'Monday’s VS train uses last week’s plan. Win rewards the highest eligible total. Save rewards the least excess over all six daily minimums within each cap. Limits can vary. Defaults are 7.2M daily Mon–Sat, capped only on Hold Mon–Thu at 14M.',
   hold:'These two scores delayed your train turn.'
  },
  es:{
@@ -24,8 +24,8 @@ export const replyCopy={
   space:'Esta vez faltaron plazas. Hay 20 titulares y 10 suplentes por equipo. En tu próxima inscripción tendrás máxima prioridad tras las plazas fijas, sin garantía de plaza.',
   trainMiss:'Consta que faltaste a un turno de conducción. No cuenta como turno completado. Si no puedes conducir, avísanos con tiempo.',
   rotation:'La cola continúa cada mes. Reservar un turno regular te lleva al final.',
-  limit:'Superar 14 M en VS dos días de lunes a jueves en la misma semana de ahorro te lleva al final de la cola del tren de las 06:00 por una vuelta. Los días exentos no cuentan. Conservas la reserva de esa semana y la espera empieza en tu próximo turno.',shortEnd:'Avísanos si hay errores.',
-  awards:'Para el tren VS del lunes, en semana de victoria gana el mayor total elegible. En semana de ahorro se exigen 7,2 M diarios los seis días y gana el menor total elegible.',
+  limit:'Superar el máximo diario (por defecto 14 M de lunes a jueves) dos días en una semana de ahorro te lleva al final de la cola de las 06:00 por una vuelta. Días exentos o sin máximo no cuentan. Guardas tu reserva y esperas desde tu próximo turno normal.',shortEnd:'Avísanos si hay errores.',
+  awards:'Tren VS del lunes según el plan anterior. En victoria gana el mayor total válido. En ahorro, el menor exceso sobre los seis mínimos sin superar ningún máximo. Los límites se ajustan cada semana. Por defecto, mínimo 7,2 M de lunes a sábado y máximo 14 M solo en ahorro de lunes a jueves.',
   hold:'Estas dos puntuaciones retrasaron tu turno.'
  },
  fr:{
@@ -38,8 +38,8 @@ export const replyCopy={
   space:'Il manquait des places cette fois. Chaque équipe a 20 titulaires et 10 remplaçants. À ta prochaine inscription, tu auras la priorité après les places fixes, sans garantie de place.',
   trainMiss:'Une absence à ton tour de conduite a été enregistrée. Ce tour ne compte pas comme effectué. Préviens-nous au plus tôt en cas d’empêchement.',
   rotation:'La file continue chaque mois. Une réservation normale te place en fin de file.',
-  limit:'Plus de 14 M en VS deux jours du lundi au jeudi d’une même semaine d’économie te remet en fin de file du train de 06:00 pour un tour complet. Les dispenses sont exclues. Tu gardes ta réservation de la semaine et le report débute à ton prochain tour.',shortEnd:'Une erreur ? Dis-le-nous.',
-  awards:'Pour le train VS du lundi, le meilleur total admissible gagne en semaine de victoire. En semaine d’économie, il faut 7,2 M par jour pendant six jours. Le plus petit total admissible gagne.',
+  limit:'Dépasser le plafond du jour (par défaut 14 M lun.–jeu.) deux jours d’une semaine d’économie te remet en fin de file de 06:00 pour un tour. Jours sans plafond ou dispensés exclus. Réservation maintenue, attente dès ton prochain tour normal.',shortEnd:'Une erreur ? Dis-le-nous.',
+  awards:'Train VS du lundi selon le plan passé. En victoire, le plus haut total gagne. En économie, le moindre excédent sur les six minimums dans les limites. Seuils ajustables. Par défaut 7,2 M min. lun.–sam., 14 M max. lun.–jeu. en économie seule.',
   hold:'Ces deux scores ont décalé ton tour.'
  },
  pt:{
@@ -52,8 +52,8 @@ export const replyCopy={
   space:'Faltaram vagas desta vez. Cada equipe tem 20 titulares e 10 reservas. Na próxima inscrição você terá prioridade máxima após as vagas fixas, sem garantia de vaga.',
   trainMiss:'Registramos uma falta no seu turno de condução. O turno não conta como concluído. Se não puder conduzir, avise com antecedência.',
   rotation:'A fila continua a cada mês. A reserva de um turno normal leva você ao fim.',
-  limit:'Passar de 14 M em VS em dois dias de segunda a quinta da mesma semana de economia leva você ao fim da fila do trem das 06:00 por uma volta. Dias dispensados não contam. Você mantém a reserva da semana e a espera começa no próximo turno.',shortEnd:'Avise se houver erro.',
-  awards:'No trem VS de segunda, o maior total elegível vence na semana de vitória. Na de economia, é preciso fazer 7,2 M por dia nos seis dias. Vence o menor total elegível.',
+  limit:'Passar do máximo diário (padrão de 14 M de seg. a qui.) em dois dias da mesma semana de economia leva ao fim da fila das 06:00 por uma volta. Dias sem máximo ou dispensados não contam. A reserva continua e a espera começa no próximo turno normal.',shortEnd:'Avise se houver erro.',
+  awards:'O trem VS de segunda segue o plano anterior. Na vitória, ganha o maior total válido. Na economia, o menor excesso sobre os seis mínimos sem passar dos máximos. Limites ajustáveis por semana. Padrão de 7,2 M mín. de seg. a sáb., 14 M máx. de seg. a qui. só na economia.',
   hold:'Estas duas pontuações adiaram seu turno.'
  },
  de:{
@@ -66,8 +66,8 @@ export const replyCopy={
   space:'Diesmal fehlte Platz. Jedes Team hat 20 Start- und 10 Ersatzplätze. Bei deiner nächsten Anmeldung hast du nach den festen Plätzen Vorrang. Ein Platz ist nicht garantiert.',
   trainMiss:'Wir haben eine verpasste Zugfahrt als Lokführer vermerkt. Sie zählt nicht als erledigte Fahrt. Bitte melde dich früh, falls du verhindert bist.',
   rotation:'Die Zugliste läuft jeden Monat weiter. Eine reguläre Buchung setzt dich ans Ende.',
-  limit:'Über 14 Mio. VS-Punkte an zwei Tagen von Mo bis Do derselben Sparwoche setzen dich für eine Runde ans Ende der 06:00-Zugliste. Befreite Tage zählen nicht. Eine Buchung der Woche bleibt. Dann wartest du ab deinem nächsten regulären Zug.',shortEnd:'Fehler? Sag uns Bescheid.',
-  awards:'Beim VS-Zug am Montag gewinnt in der Siegwoche die höchste berechtigte Summe. In der Sparwoche sind an allen sechs Tagen je 7,2 Mio. nötig. Die niedrigste berechtigte Summe gewinnt.',
+  limit:'Über dem Tageslimit (Standard 14 Mio. Mo–Do) an zwei Tagen derselben Sparwoche geht es für eine Runde ans Ende der 06:00-Zugliste. Freigestellte Tage und Tage ohne Limit zählen nicht. Die Buchung bleibt, die Wartezeit beginnt beim nächsten regulären Zug.',shortEnd:'Fehler? Sag uns Bescheid.',
+  awards:'Montags gilt der VS-Plan der Vorwoche. In Siegwochen gewinnt die höchste Summe, in Sparwochen der kleinste Überschuss über alle sechs Tagesminima innerhalb der Limits. Wöchentlich anpassbar. Standard Mo–Sa mind. 7,2 Mio., nur beim Sparen Mo–Do max. 14 Mio.',
   hold:'Diese zwei Ergebnisse verzögern deinen Zug.'
  },
  id:{
@@ -80,8 +80,8 @@ export const replyCopy={
   space:'Kali ini tempatnya kurang. Tiap tim punya 20 pemain inti dan 10 cadangan. Saat mendaftar lagi, kamu mendapat prioritas utama setelah slot tetap, tetapi tempat tidak dijamin.',
   trainMiss:'Kami mencatat kamu melewatkan giliran masinis. Giliran itu tidak dihitung selesai. Beri tahu kami lebih awal jika berhalangan.',
   rotation:'Antrean berlanjut tiap bulan. Pesanan giliran reguler memindahkanmu ke belakang.',
-  limit:'Skor VS di atas 14 juta pada dua hari Senin–Kamis dalam satu minggu hemat memindahkanmu ke belakang antrean kereta 06:00 selama satu putaran. Hari bebas sanksi tidak dihitung. Pesanan minggu itu tetap aman dan masa tunggu dimulai pada giliran berikutnya.',shortEnd:'Ada kesalahan? Kabari kami.',
-  awards:'Untuk kereta VS Senin, total tertinggi yang memenuhi syarat menang pada minggu menang. Pada minggu hemat, wajib 7,2 juta per hari selama enam hari. Total terendah yang memenuhi syarat menang.',
+  limit:'Melebihi batas harian (default 14 juta Senin–Kamis) dua hari dalam satu pekan hemat memindahkanmu ke akhir antrean 06:00 satu putaran. Hari bebas sanksi atau tanpa batas tidak dihitung. Jadwalmu tetap, penundaan mulai giliran reguler berikutnya.',shortEnd:'Ada kesalahan? Kabari kami.',
+  awards:'Kereta VS Senin sesuai pekan lalu. Saat menang, total sah tertinggi. Saat hemat, selisih terkecil di atas enam minimum harian tanpa melewati batas. Batas bisa diubah tiap pekan. Default min. 7,2 juta Senin–Sabtu, maks. 14 juta Senin–Kamis hanya saat hemat.',
   hold:'Dua skor ini menunda giliranmu.'
  },
  vi:{
@@ -94,8 +94,8 @@ export const replyCopy={
   space:'Lần này không đủ chỗ. Mỗi đội có 20 suất chính và 10 dự bị. Lần đăng ký tới bạn được ưu tiên cao nhất sau các suất cố định nhưng không được đảm bảo có chỗ.',
   trainMiss:'Hệ thống ghi nhận bạn vắng lượt lái tàu. Lượt đó chưa được tính là hoàn thành. Nếu bận, bạn hãy báo sớm nhé.',
   rotation:'Hàng đợi tiếp tục qua tháng mới. Đặt lượt thường sẽ đưa bạn về cuối hàng.',
-  limit:'Vượt 14 triệu điểm VS hai ngày từ thứ Hai đến thứ Năm trong cùng tuần tiết kiệm sẽ đưa bạn về cuối hàng tàu 06:00 một vòng. Ngày được miễn không tính. Bạn giữ lượt đã đặt tuần đó và bắt đầu chờ từ lượt thường tiếp theo.',shortEnd:'Có sai sót hãy báo nhé.',
-  awards:'Tàu VS thứ Hai dành cho tổng điểm hợp lệ cao nhất trong tuần thắng. Tuần tiết kiệm cần đạt 7,2 triệu mỗi ngày trong sáu ngày. Tổng điểm hợp lệ thấp nhất sẽ thắng.',
+  limit:'Vượt trần ngày (mặc định 14 triệu thứ Hai–Năm) hai ngày trong cùng tuần tiết kiệm thì về cuối hàng tàu 06:00 một vòng. Ngày miễn hoặc không có trần không tính. Bạn giữ lượt đã đặt và chờ từ lượt thường tiếp theo.',shortEnd:'Có sai sót hãy báo nhé.',
+  awards:'Tàu VS thứ Hai theo kế hoạch tuần trước. Tuần thắng chọn tổng hợp lệ cao nhất. Tuần tiết kiệm chọn tổng điểm vượt sáu mức tối thiểu ít nhất và không vượt trần. Giới hạn tùy tuần. Mặc định tối thiểu 7,2 triệu thứ Hai–Bảy, trần 14 triệu thứ Hai–Năm chỉ trong tuần tiết kiệm.',
   hold:'Hai điểm số này khiến lượt tàu của bạn bị lùi.'
  },
  ko:{
@@ -108,8 +108,8 @@ export const replyCopy={
   space:'이번에는 자리가 부족했습니다. 팀당 선발 20명과 후보 10명입니다. 다음 신청 시 고정석 다음으로 최우선 배정되지만 자리가 보장되지는 않습니다.',
   trainMiss:'열차 운전 순번에 불참한 기록이 있습니다. 해당 순번은 완료로 처리되지 않습니다. 운전이 어려우면 미리 알려 주세요.',
   rotation:'열차 대기열은 다음 달에도 이어집니다. 일반 순번을 예약하면 맨 뒤로 이동합니다.',
-  limit:'같은 절약 주간 월~목 중 이틀에 VS 1,400만 점을 초과하면 06:00 열차 대기열 맨 뒤로 이동해 한 바퀴 기다립니다. 면제일은 제외됩니다. 그 주에 이미 예약한 열차는 유지되며, 이 경우 다음 일반 순번부터 한 바퀴 기다립니다.',
-  awards:'월요일 VS 열차는 승리 주간에는 자격을 갖춘 최고 총점자가 받습니다. 절약 주간에는 6일 내내 매일 720만 점 이상인 분 중 총점이 가장 낮은 분이 받습니다.',
+  limit:'같은 절약 주간에 이틀간 각 날짜의 상한(기본 월~목 1,400만 점)을 초과하면 06:00 열차 대기열 맨 뒤로 이동해 한 바퀴 기다립니다. 면제일과 상한이 없는 날은 제외됩니다. 이미 예약된 열차는 유지되고 다음 정규 차례부터 대기합니다.',
+  awards:'월요일 VS 열차는 지난주 전략을 따릅니다. 승리 주간에는 자격을 갖춘 최고 총점자가, 절약 주간에는 6일 내내 각 날짜의 기준을 지키면서 하한 초과분의 합이 가장 낮은 분이 받습니다. 기준은 매주 조정 가능하며 기본 하한은 월~토 720만 점, 기본 상한은 절약 주간에만 월~목 1,400만 점입니다.',
   hold:'아래 이틀의 점수로 열차 순번이 밀렸습니다.'
  },
  ar:{
@@ -122,8 +122,8 @@ export const replyCopy={
   space:'لم تكفِ المقاعد هذه المرة. لكل فريق 20 أساسيًا و10 احتياط. عند تسجيلك القادم لك الأولوية بعد المقاعد الثابتة، دون ضمان مقعد.',
   trainMiss:'سجّلنا غيابك عن دور قيادة القطار. لا يُحسب الدور مكتملًا. يرجى إبلاغنا مبكرًا إذا تعذّر عليك الحضور.',
   rotation:'يستمر الطابور من شهر لآخر. حجز دور عادي ينقلك إلى آخر الطابور.',
-  limit:'تجاوز 14 مليون نقطة VS في يومين من الاثنين إلى الخميس من أسبوع توفير واحد ينقلك إلى آخر طابور قطار 06:00 لدورة كاملة. لا تُحسب أيام الإعفاء. إذا كان لديك حجز في ذلك الأسبوع، تحتفظ به ويبدأ الانتظار من دورك العادي التالي.',
-  awards:'لقطار VS يوم الاثنين يفوز أعلى مجموع مؤهل في أسبوع الفوز. في أسبوع التوفير يجب بلوغ 7.2 مليون يوميًا طوال الأيام الستة ويفوز أقل مجموع مؤهل.',
+  limit:'تجاوز سقف اليوم (افتراضيًا 14 مليونًا من الاثنين إلى الخميس) في يومين من أسبوع ادخار واحد ينقلك لآخر طابور قطار 06:00 لدورة كاملة. لا تُحسب أيام الإعفاء أو الأيام بلا سقف. يبقى حجزك ويبدأ الانتظار من دورك العادي التالي.',
+  awards:'يعتمد قطار VS يوم الاثنين على خطة الأسبوع الماضي. يفوز أعلى مجموع مؤهل في أسبوع الفوز، وأقل مجموع فوق الحدود الدنيا للأيام الستة ضمن الحدود القصوى في أسبوع الادخار. الحدود قابلة للتعديل أسبوعيًا. الافتراضي 7.2 مليون كحد أدنى من الاثنين للسبت و14 مليونًا كحد أقصى من الاثنين للخميس في الادخار فقط.',
   hold:'تأخر دورك في القطار بسبب نتيجتي هذين اليومين.'
  },
  'zh-CN':{
@@ -136,8 +136,8 @@ export const replyCopy={
   space:'这次名额不足。每队有20名首发和10名替补。下次报名时，除固定席位外你享有最高优先权，但不能保证入选。',
   trainMiss:'记录显示你错过了一次列车驾驶轮值。该轮值不算完成。如有事不能到场，请尽早通知我们。',
   rotation:'列车队列跨月延续，预约常规轮次后会排到队尾。',
-  limit:'同一节省周周一至周四有两天VS超过1400万分，就会排到06:00列车队尾，等待一整轮。豁免日不计入。如果当周已预约，可保留该趟列车，从下次常规轮次开始等待一整轮。',
-  awards:'周一的VS奖励列车在争胜周由符合资格且总分最高者获得。节省周需要连续六天每天至少720万分，符合资格且总分最低者获奖。',
+  limit:'同一储备周内有两天超过各自的上限（默认为周一至周四每天 1,400 万分），就会排到 06:00 列车队尾，等待一整轮。豁免日和未设上限的日期不计入。当周已有预约的可保留该趟列车，从下次常规轮次开始等待。',
+  awards:'周一 VS 列车按上周计划评选。争胜周由符合资格且总分最高者获得。储备周六天都要达到当天最低分且不超过当日上限，六天超出各日最低分的分数之和最少者获奖。每日上下限可按周调整。默认周一至周六每天至少 720 万分，仅储备周周一至周四默认每天最多 1,400 万分。',
   hold:'以下两天的分数导致你的列车轮次顺延。'
  },
  'zh-TW':{
@@ -150,8 +150,8 @@ export const replyCopy={
   space:'這次名額不足。每隊有20名先發和10名替補。下次報名時，除固定席位外你享有最高優先權，但無法保證入選。',
   trainMiss:'紀錄顯示你錯過了一次列車駕駛輪值。該輪值不算完成。如有事無法到場，請儘早通知我們。',
   rotation:'列車隊列跨月延續，預約常規輪次後會排到隊尾。',
-  limit:'同一節省週週一至週四有兩天VS超過1400萬分，就會排到06:00列車隊尾，等待一整輪。豁免日不計入。如果當週已預約，可保留該趟列車，從下次常規輪次開始等待一整輪。',
-  awards:'週一的VS獎勵列車在爭勝週由符合資格且總分最高者獲得。節省週需要連續六天每天至少720萬分，符合資格且總分最低者獲獎。',
+  limit:'同一儲備週內有兩天超過各自的上限（預設為週一至週四每天 1,400 萬分），就會排到 06:00 列車隊尾，等待一整輪。豁免日和未設上限的日期不計入。當週已有預約的可保留該趟列車，從下次常規輪次開始等待。',
+  awards:'週一 VS 列車按上週計畫評選。爭勝週由符合資格且總分最高者獲得。儲備週六天都要達到當日最低分且不超過當日上限，六天超出各日最低分的分數之和最少者獲獎。每日上下限可按週調整。預設週一至週六每天至少 720 萬分，僅儲備週週一至週四預設每天最多 1,400 萬分。',
   hold:'以下兩天的分數導致你的列車輪次順延。'
  }
 };

@@ -560,7 +560,7 @@ body.hub-page .tg-info h2{font:750 20px/1.2 'Source Sans 3',system-ui,sans-serif
 .train-guide .tg-actions button{background:var(--portal-raised);min-width:82px}
 .train-guide .tg-actions .tg-next{background:var(--portal-primary);color:var(--portal-on-primary)}
 .tg-actions button:disabled{opacity:.48;cursor:default}
-body.hub-page dialog .tg-glow{
+body.hub-page dialog.train-guide .tg-stage .tg-glow{
  --tg-gold:oklch(from var(--portal-warning) 81% .16 77);
  position:relative;z-index:1;cursor:pointer;scroll-margin:14px;
  outline:3px solid var(--tg-gold)!important;outline-offset:2px;

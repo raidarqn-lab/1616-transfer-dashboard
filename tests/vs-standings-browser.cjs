@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
   const page=await browser.newPage({locale:'en-US',viewport:{width:1366,height:920},reducedMotion:'reduce'});
   await page.addInitScript(()=>localStorage.setItem('nova-portal-language','en'));
@@ -10,7 +10,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date('2026-12-17T19:00:00Z'));
   const errors=[],opponent=Promise.withResolvers(),week='2026-12-14';
-  let rejectMove=true,mode='hold';
+  let rejectMove=true,mode='hold',stored;
   const homeNotes=[
    {uid:'123',key:'Scorer',name:'Scorer',revision:1,events:[{date:'2026-12-15',observedOn:'2026-12-17',destination:'BaDa',confirmed:true,source:'Alliance roster'}]},
    {uid:'456',key:'Former',name:'Former',revision:2,events:[
@@ -52,7 +52,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      metric:'vs',period:'day',score:Math.round(score*1e6),date:new Date(Date.parse(week)+(j-7*i)*86400000).toISOString().slice(0,10)
     })))});
    }
-   if(body.profileOperation==='week-get')return json({mode:body.week===week?mode:body.week==='2026-11-30'?'unset':'win',note:'Leadership note '+ 'LongWord'.repeat(18)});
+   if(body.profileOperation==='week-save'){
+    assert.equal(body.expectedRevision,1);assert.equal(body.week,week);assert.equal(body.confirmed,true);
+    stored={week,mode:body.mode,limits:body.limits,note:body.note,revision:2};
+    return json(stored);
+   }
+   if(body.profileOperation==='week-get'&&stored&&body.week===week)return json(stored);
+   if(body.profileOperation==='week-get')return json({revision:1,mode:body.week===week?mode:body.week==='2026-11-30'?'unset':'win',note:'Leadership note '+ 'LongWord'.repeat(18)});
    if(body.kind==='vs-opponents'){
     await opponent.promise;
     assert.equal(body.action,'hub-content-list');
@@ -150,14 +156,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(await page.locator('.vs-performance-grid thead th:visible').count(),9);
   assert.equal(await picker.inputValue(),'2026-12-17');
   assert.equal(await picker.locator('option').count(),4);
-  assert.deepEqual(await values(),['0','0','1','0','1']);
+  assert.deepEqual(await values(),['0','0','1','0','0','1']);
   await tabs.nth(1).click();
   assert.deepEqual(await values(),['10.45M','1','0','0']);
   await tabs.nth(2).click();
   assert.equal(await snapshot.isVisible(),false);
   await tabs.first().click();
   await picker.selectOption(week);
-  assert.deepEqual(await values(),['15M','1','0','0','1']);
+  assert.deepEqual(await values(),['15M','0','0','1','0','1']);
   await page.mouse.move(0,0);
   if(process.env.ROSTER_PREVIEW)await page.screenshot({path:process.env.ROSTER_PREVIEW+'-desktop.png'});
   const legend=page.locator('.vs-legend');
@@ -181,6 +187,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(changes[0].playerKey,'Starter');
   assert.equal(changes[0].protected,true);
   if(process.env.VS_SCREENSHOTS){
+   await page.locator('.vs-rescue>button').click();
    await legend.screenshot({path:process.env.VS_SCREENSHOTS+'-legend.png'});
    await row.screenshot({path:process.env.VS_SCREENSHOTS+'-grid.png'});
   }
@@ -354,7 +361,41 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
   assert(await legend.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await page.evaluate(()=>window.NovaHubI18n.setLanguage('en'));
-  mode='win';
+  await page.keyboard.press('Escape');
+  const limitsButton=page.locator('.vs-limits-edit');
+  await limitsButton.click();
+  const editor=page.locator('#vs-plan-editor');
+  await editor.locator('input').nth(1).fill('15');
+  await editor.locator('input').nth(4).fill('8');
+  if(process.env.ROSTER_PREVIEW)await page.screenshot({path:process.env.ROSTER_PREVIEW+'-editor.png'});
+  await editor.getByRole('button',{name:'Review changes'}).click();
+  await editor.getByRole('button',{name:'Confirm & save'}).click();
+  await editor.waitFor({state:'detached'});
+  assert.equal(stored.limits.hold[0].max,15000000);
+  assert.equal(stored.limits.hold[2].min,8000000);
+  assert.equal(stored.limits.win[2].min,7200000);
+  assert.equal(await badge.count(),0);
+  assert.equal(await row.locator('[data-band=over]').count(),1);
+  assert.equal(await row.locator('[data-band=low]').count(),3);
+  await picker.selectOption(week);
+  assert.deepEqual(await values(),['15M','1','0','0','0','1']);
+  await page.evaluate(()=>{window.print=()=>{window.reportCopy=document.querySelector('.vs-week-print').textContent;window.dispatchEvent(new Event('afterprint'));};});
+  const exports=page.locator('.vs-limits-export');
+  for(const format of ['xlsx','png','jpg']){
+   await exports.click();
+   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('.vs-week-exports [data-format='+format+']').click()]);
+   assert.equal(download.suggestedFilename(),'NvSP-VS-2026-12-14-hold.'+format);
+   const buffer=fs.readFileSync(await download.path());
+   assert.ok(buffer.length>4000);
+   assert.ok(buffer.toString('hex',0,4).startsWith(({xlsx:'504b',png:'89504e47',jpg:'ffd8'})[format]));
+   if(process.env.ROSTER_PREVIEW)await download.saveAs(process.env.ROSTER_PREVIEW+'-weekly.'+format);
+  }
+  await exports.click();await page.locator('.vs-week-exports [data-format=print]').click();
+  const report=await page.evaluate(()=>window.reportCopy);
+  assert.match(report,/15,000,000/);
+  assert.doesNotMatch(report,/Starter|Scorer|LongWord/);
+  assert.equal(await page.locator('.vs-week-print').count(),0);
+  stored=null;mode='win';
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.setViewportSize({width:1366,height:900});
   await page.reload({waitUntil:'domcontentloaded'});

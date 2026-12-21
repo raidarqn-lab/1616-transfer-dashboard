@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {normalizeTrainRows} from '../train-schedule.mjs';
+
+const read=path=>fs.readFile(new URL(path,import.meta.url),'utf8');
+export async function testWeekLimits(db,call){
+ const one=async(sql,args=[])=>(await db.query(sql,args)).rows[0].v;
+ const events=()=>one("select nova_evidence_private.train_hold_over('2026-12-20') v");
+ const oldEvents=await events();
+ const migration=await read('../supabase/migrations/20261221010415_train_week_limits.sql');
+ await db.exec(await read('./fixtures/train-week-plan-before.sql'));
+ await db.exec(migration);await db.exec(migration);
+ assert.deepEqual(await events(),oldEvents,'installing the migration does not rewrite existing flags');
+ const week='2026-12-14',staffEmail='r4@test.invalid';
+ const plan=(extra={})=>one("select nova_evidence_private.nova_bounty_store_before_hardsave('profile',$1) v",
+   [{week,staffEmail,profileOperation:'week-get',...extra}]);
+ const save=(expectedRevision,extra={})=>plan({profileOperation:'week-save',expectedRevision,mode:'hold',confirmed:true,note:'Private plan',...extra});
+ const original=await plan(),limits=structuredClone(original.limits);
+ assert.deepEqual(limits.hold.map(d=>d.max),[14000000,14000000,14000000,14000000,null,null]);
+ assert.ok([...limits.hold,...limits.win].every(d=>d.min===7200000));
+ assert.ok(limits.win.every(d=>d.max===null));
+ assert.deepEqual((await plan({week:'2030-01-07'})).limits,limits);
+ await assert.rejects(plan({staffEmail:'unknown@test.invalid'}),/Access denied/);
+ await assert.rejects(save(1,{confirmed:false}),/Invalid weekly strategy/);
+ const rev=original.revision;
+ for(const malformed of [null,{},false,{...limits,extra:1},{...limits,win:limits.win.slice(1)},
+    ...[{min:'7200000',max:null},{min:1.5,max:2},{min:-1,max:1},{min:0},{min:3,max:2},
+       {min:1,max:1000000000001},{min:0,max:1,extra:'x'}].map(v=>({...limits,hold:limits.hold.with(2,v)}))]){
+  await assert.rejects(save(rev,{limits:malformed}),/Invalid daily VS limits/);
+ }
+ assert.deepEqual(await plan(),original);
+ const key='limit-day';
+ await db.exec(`insert into transfer_private.portal_records values ('players','limit-day','{"name":"Example","alliance":"NvSP","allianceRank":"R3"}');
+ insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id)
+ select 'limit-day','vs','day',date '2026-12-14'+i,case when i=0 then 14000000 else 8200000 end,now(),1
+ from generate_series(0,5) i`);
+ const hold=()=>one("select (select h from jsonb_array_elements(nova_evidence_private.train_hold_over('2026-12-20')) h where h->>'playerKey'=$1) v",[key]);
+ assert.equal(await hold(),null);
+ limits.hold[4]={min:0,max:8000000};
+ limits.hold[5]={min:8100000,max:8100000};
+ limits.win[2]={min:8500000,max:9000000};
+ const changed=await save(rev,{limits});
+ assert.deepEqual(changed.limits,limits);
+ assert.equal(changed.revision,rev+1);
+ await assert.rejects(save(rev,{limits:original.limits}),/strategy changed/);
+ assert.deepEqual((await save(rev+1,{note:'Private revised note'})).limits,limits);
+ assert.deepEqual(await hold(),{active:true,booked:null,firstDate:'2026-12-18',date:'2026-12-19',week,
+  firstMax:8000000,max:8100000,playerKey:key,firstScore:8200000,score:8200000});
+ const schedule=await call('train-load',{week:'2026-12-21'});
+ assert.deepEqual(schedule.previousVsPlan,{week,mode:'hold',limits});
+ assert.deepEqual(schedule.players.find(p=>p.key===key).scoreService,[]);
+ assert.ok(!JSON.stringify(schedule).includes('Private revised note'));
+ assert.ok(!JSON.stringify(await call('member-trains')).includes('previousVsPlan'));
+ await db.exec("update nova_evidence_private.published_scores set score=8100000 where player_key='limit-day' and period_start='2026-12-19'");
+ assert.equal(await hold(),null);
+ await db.exec("update nova_evidence_private.published_scores set score=8200000 where player_key='limit-day' and period_start='2026-12-19'");
+ assert.equal((await hold()).date,'2026-12-19');
+ const protect=(date,extra={})=>one("select public.nova_hub_store('hub-content-save',$1) v",
+   [{kind:'vs-train-protection',staffEmail,week,date,playerKey:key,protected:true,revision:0,score:8200000,...extra}]);
+ await protect('2026-12-18');
+ assert.equal(await hold(),null);
+ await protect('2026-12-18',{protected:false,revision:1});
+ assert.equal((await hold()).firstDate,'2026-12-18');
+ const uncapped=structuredClone(limits);
+ uncapped.hold[5].max=null;
+ await save(rev+2,{limits:uncapped});
+ assert.equal(await hold(),null,'removing a cap reverses only the automatic queue penalty');
+ await save(rev+3,{limits});
+ assert.equal((await hold()).date,'2026-12-19');
+ await save(rev+4,{mode:'win'});
+ assert.equal(await hold(),null);
+ await protect('2026-12-16'); // Below Wednesday's configured Win minimum.
+ await assert.rejects(protect('2026-12-18',{revision:2}),/eligible score/); // Uncapped Win day.
+ assert.deepEqual((await plan({week:'2026-12-21'})).limits,original.limits);
+ assert.equal(await one("select has_function_privilege('authenticated','nova_evidence_private.valid_duel_limits(jsonb)','execute') v"),false);
+ const awardWeek='2098-12-15',prior='2098-12-08';
+ const publish=()=>call('train-publish',{week:awardWeek,revision:0,draft:{schemaVersion:2,mode:'win',rows:normalizeTrainRows([{day:0,slot:1,playerKey:key,reason:'Example'}])}});
+ await save(0,{week:prior,limits});
+ await db.exec(`insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id)
+  select 'limit-day','vs','day',date '2098-12-08'+i,case when i=4 then 0 else 8100001 end,now(),1 from generate_series(0,5)i`);
+ await assert.rejects(publish(),/daily limits/);
+ await db.exec("update nova_evidence_private.published_scores set score=8099999 where player_key='limit-day' and period_start='2098-12-13'");
+ await assert.rejects(publish(),/daily limits/);
+ await db.exec("update nova_evidence_private.published_scores set score=8100000 where player_key='limit-day' and period_start='2098-12-13'");
+ await db.exec("insert into nova_evidence_private.avr_service values('limit-day','2098-12-09',null)");
+ await assert.rejects(publish(),/daily limits/);
+ await db.exec("update nova_evidence_private.avr_service set started='2098-12-08' where player_key='limit-day'");
+ await publish();
+ console.log('PASS: weekly VS limits, legacy edits, Friday/Saturday caps, protection and Save award validation.');
+}
