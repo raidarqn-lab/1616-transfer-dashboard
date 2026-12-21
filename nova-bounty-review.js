@@ -978,6 +978,7 @@ function drawDuelStrategy(results,week,header){
    window.dispatchEvent(new CustomEvent('nova-vs-plan',{detail:{week,mode,limits}}));
   }
  });
+ header.editStrategy=editStrategy;
  header.strategy.then(value=>{if(!box.isConnected)return;strategy=value;render();header.strategyReady=true;}).catch(()=>{box.replaceChildren(el('p','Weekly strategy could not be loaded. Refresh the roster to retry.'));});
  return box;
 }
@@ -1042,7 +1043,7 @@ function mountDuelHeader(results,header){
 function drawRoster(players,results,performanceHistory={ready:true}){
  rosterMetric=donationsOnly?'donations':duelOnly?'vs':'members';
  const allPlayers=rosterMetric==='donations'?players.filter(isNvSPMember):players;
- if(donationsOnly)scoreWorkspace.updateWeek(rosterWeek,allPlayers);
+ if(donationsOnly)scoreWorkspace.updateWeek(rosterWeek,allPlayers,{today:performanceHistory.today});
  document.querySelector('.directory-panel')?.classList.toggle('roster-members-panel',rosterMetric==='members');
  if(rosterMetric==='members'){$('directory-status').textContent='';drawMembers(allPlayers,results,{workspace:rosterWorkspace,element:el,openProfile:showDirectoryProfile,fetchPlayerPassport:fetchRosterPassport,designationCall:call,designationRead:performanceHistory.designationRead,onRosterSaved:async()=>{window.dispatchEvent(new Event('nova-roster-photos-refreshed'));clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();renderedDirectoryKey='';await searchDirectory();},vsHistory:performanceHistory.memberHistory,saveRank:async(member,rank)=>{const saved=await saveMemberRank(member,rank,call);clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();matchingRequest++;return saved;}});return;}
  if(donationsOnly){
@@ -1073,7 +1074,7 @@ function drawRoster(players,results,performanceHistory={ready:true}){
     comparisonView.setOwnPlayers(eligible);
     matchingRequest++;matchingRosterState.key='';candidateCache.clear();
    }
-   scoreWorkspace.updateWeek(week,eligible);
+   scoreWorkspace.updateWeek(week,eligible,{header,members:allPlayers,today:performanceHistory.today});
    ownPanel.replaceChildren();
    drawVsTable(eligible,ownPanel,performanceHistory);
   }
@@ -1232,7 +1233,12 @@ async function searchDirectory(event,returning=false,syncRefresh=false){
   results.querySelector('.personal-view-tools')?.append(review);
  }
  renderedPlayers=data;
- }catch(error){if(requestId===directoryRequestId)$('directory-status').textContent=error.message;}finally{if(requestId===directoryRequestId){button.disabled=false;results.removeAttribute('aria-busy');results.closest('[data-section]')?.removeAttribute('data-list-pending');}}
+ }catch(error){
+  if(requestId===directoryRequestId){
+   $('directory-status').textContent=error.message;
+   if(duelOnly||donationsOnly)scoreWorkspace.weekFailed();
+  }
+ }finally{if(requestId===directoryRequestId){button.disabled=false;results.removeAttribute('aria-busy');results.closest('[data-section]')?.removeAttribute('data-list-pending');}}
 }
 function bindScoreSearch(){
  bindDirectorySearch(searchDirectory,()=>{recordsQuery='';recordsPage=0;searchDirectory();});
@@ -1465,7 +1471,7 @@ window.addEventListener('nova-roster-imported',()=>{
 function openScoreUpload(){return openVsUpload({week:rosterWeek,metric:rosterMetric,call,upload:async(batchId,sequence,file)=>{const form=new FormData();form.set('action','vs-upload');form.set('batchId',batchId);form.set('sequence',sequence);form.set('file',file);const response=await fetch(config.endpoint,{method:'POST',headers:{apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:form,signal:AbortSignal.timeout(60000)});const data=await response.json();if(!response.ok)throw Error(data.error||'Screenshot upload failed.');return data;},onReady:async batch=>{setScoreTab('uploads');if(!await openBatch(batch))throw Error('Screenshots are saved. Reopen this submission from Review Uploads to continue.');$('extract').click();}});}
 
 import {installScoreWorkspace,scoreBatchMatches,scoreBatchLabel} from './score-workspace.mjs?v=portal-i18n-1';
-const scoreWorkspace=installScoreWorkspace({call,load,openBatch,onShowScores:async()=>{try{if(active&&draft&&(dirty||saveJobs.has(active.id)))await saveDraft();await searchDirectory();}catch(error){status('Scores could not refresh. '+error.message);}},getWeek:()=>rosterWeek,onWeekChange:week=>{rosterWeek=week;searchDirectory();},onUpload:openScoreUpload,onOpenReport:player=>showDirectoryProfile(player,'reports'),getContext:()=>({metric:donationsOnly?'donations':'vs',active,dirty,extracting,reviewBusy}),getSummary:()=>issues(draft?.rows||[])});
+const scoreWorkspace=installScoreWorkspace({call,load,openBatch,onShowScores:async()=>{try{if(active&&draft&&(dirty||saveJobs.has(active.id)))await saveDraft();await searchDirectory();}catch(error){status('Scores could not refresh. '+error.message);}},getWeek:()=>rosterWeek,onWeekChange:week=>{rosterWeek=week;searchDirectory();},onUpload:openScoreUpload,onProfile:showDirectoryProfile,onOpenReport:player=>showDirectoryProfile(player,'reports'),getContext:()=>({metric:donationsOnly?'donations':'vs',active,dirty,extracting,reviewBusy}),getSummary:()=>issues(draft?.rows||[])});
 function configureScoreWorkspace(enabled){scoreWorkspace.configure(enabled);}
 if(location.hash==='#records')configureScoreWorkspace(false);
 function setScoreTab(tab){scoreWorkspace.select(tab);}

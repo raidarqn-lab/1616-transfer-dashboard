@@ -58,8 +58,11 @@ function payload(req){
      if(named){
       const data=payload(body),old=body.day==='2026-12-06';
       data.snapshots=[2,1,3].map(n=>({...data.snapshots[0],boss:String(300-n),monster:(old?234:235)*10000+n*1000+1}));
+      if(old){
+       data.snapshots.push({...data.snapshots[0],boss:'0',monster:undefined,observed:t-5});
+       data.snapshots[2].rows=players.map((p,i)=>i===44?{...p,uid:data.thp.rows[19].uid}:p);
+      }else data.snapshots[0].rows=[...players,{...players[0],uid:data.thp.rows[22].uid}];
       data.captures=data.snapshots.map(({boss,period,observed})=>({boss,period,observed,count:100}));
-      data.snapshots[0].rows=[...players,{...players[0],uid:data.thp.rows[22].uid}];
       return json(data);
      }
      if(updated)return json({...payload(body),thp:power(true)});
@@ -250,7 +253,21 @@ function payload(req){
     await at('.rp-options select').first().selectOption('2026-12-06');
     await at('.rp-jump').filter({hasText:'Oni Dōji'}).waitFor();
     assert.match(await at('.rp-art').getAttribute('src'),/rampage-onis/);
-    await at('.rp-board').nth(1).click();
+    assert.equal(await at('.rp-board[aria-pressed=true]').textContent(),'Individual Ranking');
+    assert.equal(await pending.textContent(),'30');
+    await at('[data-choice=reminders]').click();
+    assert.equal(await at('.rp-follow-context strong').textContent(),'All recorded rankings');
+    assert.equal(await at('.rp-follow-list li').count(),30);
+    assert.equal(await at('.rp-follow-list').getByText('New arrival').count(),0);
+    await at('.rp-follow-tools button').filter({hasText:'Copy names'}).click();
+    assert.ok(await page.evaluate(()=>window.copied.includes('Cerulean 22')&&!window.copied.includes('New arrival')));
+    await shot('overall-reminders');
+    await at('.rp-board').filter({hasText:'Oni Tengu'}).click();
+    assert.equal(await pending.textContent(),'30');
+    await at('.rp-board').filter({hasText:'Oni Samurai'}).click();
+    assert.equal(await pending.textContent(),'31');
+    assert.equal(await at('.rp-follow-list').getByText('New arrival').count(),1);
+    await at('[data-choice=player]').click();
     assert.equal(await at('.rp-board[aria-pressed=true]').textContent(),'Oni Samurai · Aircraft heroes');
     await shot('onis');
     named=false;

@@ -57,10 +57,10 @@ export function setupTrains({call,onTabChange,openProfile,loadRoster}){
 function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
  const crew=createCrewPortraits(loadRoster);
  let guide,starRequest,selectedSeat,plannerOpen=false;
- let previousPlan='unset',limits,serviceByKey=new Map(),planChange=0;
+ let previousPlan='unset',limits,serviceByKey=new Map(),planChange=0,autoPreview=false;
  const suggestedNotes=new WeakMap();
  const reasonText=row=>row.selectionSource==='suggested-award'?(window.NovaHubI18n?.t(row.reason)||row.reason):row.reason;
- const loadStars=()=>starRequest??=previousStandouts(call,week).catch(error=>{starRequest=null;throw error;});
+ const loadStars=()=>practice?Promise.resolve(null):starRequest??=previousStandouts(call,week).catch(error=>{starRequest=null;throw error;});
  if(!root)return;
  const query=new URLSearchParams(location.search);
  const legacyReport=query.get('trainTab')==='Stats'&&query.get('report')==='cargo';
@@ -109,13 +109,13 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
  }
  const warningFor=(row,rows)=>rotationWarning(row,{...context(),rows});
  const displayRows=()=>editing||!data.published?draft.rows:normalizeTrainRows(data.published.rows);
- const changed=()=>{dirty=true;
+ const changed=()=>{dirty=true;autoPreview=false;
   const indicator=body.querySelector('.train-planner-state');if(indicator)indicator.textContent='Unsaved changes';
   state.textContent='Unsaved changes';state.dataset.state='dirty';for(const action of root.querySelectorAll('.train-completion-action:not(:disabled)')){action.disabled=true;action.title='Save or publish your edits before recording attendance.';action.nextElementSibling.textContent=action.title;}};
  const announce=(text,error=false)=>{message.textContent=text;message.classList.toggle('is-error',error);};
  const heading=e('header',null,'train-workspace-heading'),title=e('h1','Alliance trains');
  const heroActions=e('div',null,'train-hero-actions');heroActions.append(button('Train tutorial',()=>tour.start(),'train-tour-start'),button('Jump to today',async()=>{if(savingSettings)return;if(dirty){announce('Save or discard your edits before jumping to today.',true);return;}tab='Schedule';editing=false;await navigate(monday());root.querySelector('[data-train-date="'+data.trainToday+'"]')?.scrollIntoView({block:'start',behavior:'smooth'});},'train-today-link'));
- const art=e('img',null,'train-hero-art');art.src='https://join1616.com/S5bg/assets/133.webp';art.alt='';art.width=640;art.height=320;art.decoding='async';
+ const art=e('img',null,'train-hero-art');if(!practice)art.src='https://join1616.com/S5bg/assets/133.webp';art.alt='';art.width=640;art.height=320;art.decoding='async';
  if(!practice)heroActions.prepend(replyButton(call,'trains'),replyTrainingButton('trains'));
  heading.append(art,title,heroActions);
  const controls=e('div',null,'train-week-controls'),date=e('input');date.type='date';date.value=week;date.setAttribute('aria-label','Schedule week');date.onchange=()=>navigate(monday(date.value));
@@ -147,8 +147,11 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   week=practice.week;
   acceptResult(practice);
   data.published=structuredClone(draft);
+  // A settings input can submit its form on Enter, even with the other
+  // controls inert. Sample edits never submit or invoke site actions.
+  root.addEventListener('submit',event=>{event.preventDefault();event.stopPropagation();},true);
   // Guided history uses only synthetic journeys and never invokes the Hub API.
-  return ({page='Schedule',edit=false,seat='0-1',gifted=false,review})=>{
+  return ({page='Schedule',edit=false,seat='0-1',gifted=false,review,plan=false,details=false})=>{
    root.classList.toggle('tg-menu',page==='Menu');
    if(page==='Menu'){
     body.replaceChildren();
@@ -165,7 +168,12 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
    tab=page;
    editing=edit;
    selectedSeat=seat;
-   paint();
+   plannerOpen=plan;
+   // Show attendance actions even if another exercise changed the sample draft.
+   dirty=false;
+   const ready=paint();
+   if(details)body.querySelector('.train-assignment-details').open=true;
+   return ready;
   };
  }
  const tour=createTrainTour({
@@ -188,6 +196,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   draft={...saved,schemaVersion:2,rows:withDefaultVips(normalizeTrainRows(saved?.rows||[]),data.defaultVipPlayerKey,data.vipSupported&&week>=data.rotationStart)};
   savedDraft=data.draft?structuredClone(draft):null;
   draft.mode=trainAwardMode(previousPlan,saved?.mode);
+  autoPreview=false;
   dirty=false;
  }
  async function load(){
@@ -207,7 +216,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
    let note='';
    if(!data.draft&&!data.published&&data.vipSupported){
     const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});
-    draft.rows=auto.rows;dirty=auto.filled>0;
+    draft.rows=auto.rows;dirty=auto.filled>0;autoPreview=true;
     note=(auto.filled?'Previous-week performance awards filled. Review and save the draft. ':'')+auto.notes.join(' ');
    }else if(!data.published&&data.draft?.mode!==draft.mode&&draft.rows[0].playerKey){
     note='VS strategy changed. Use Recalculate VS award to update the selection.';
@@ -240,6 +249,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   if(tab==='Stats'){
    const panel=e('div',null,'train-history train-stats');
    body.append(panel);
+   if(practice)return renderTrainStats(panel,{loadManifest:async()=>({trips:practice.trips}),data,openPlayer:()=>{},e});
    renderTrainStats(panel,{loadManifest,data,openPlayer,e});
    return;
   }
@@ -411,6 +421,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
    planner.append(summary);
   }
   const auto=e('div',null,'train-autofill-actions');auto.append(button('Fill empty Awards slots',suggestAwards),button('Recalculate VS award',recalculateVs),button('Fill empty rotation slots',()=>{draft.rows=fillRotation(draft.rows,context());changed();paint();announce('Tuesday–Sunday Rotation slots filled. Choose Monday’s Golden Hammer recipient manually.');}));planner.append(auto,e('p','Performance scores: '+dateLabel(shift(week,-7))+' – '+dateLabel(shift(week,-1))+'.','train-help'));body.append(tools);
+  if(practice)['awards','recalculate','rotation'].forEach((name,i)=>auto.children[i].dataset.tour=name);
   const actions=e('div',null,'train-schedule-actions');
   actions.append(e('span',dirty?'Unsaved changes':'Private draft','train-planner-state'),button('Discard edits',()=>{acceptResult(data);editing=!data.published;paint();announce('Unsaved edits discarded.');}),button('Save draft',()=>save(false)),button('Publish',()=>save(true),'train-primary'));body.append(actions);
  }
@@ -878,6 +889,13 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
  }
  window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}guide=event.detail?.guide;if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;
   // A sidebar tab switch should be as immediate as the in-page controls.
+  // Only regenerate an untouched preview. Once a leader edits a seat, a
+  // gift or a note, update the criteria and queue without replacing the draft.
+  if(planChange&&autoPreview&&!busy){
+   const opening=load();
+   if(event.detail)event.detail.ready=opening;
+   return;
+  }
   if(planChange&&dirty&&draft&&!busy){
    paint();
    const opening=refreshDraftRotation();

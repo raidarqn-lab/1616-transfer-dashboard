@@ -2,7 +2,7 @@
 // Marks stay in this panel's memory. No chat, portal writes or game input.
 import {node as el,literal,action,icon,finder} from './hub-reports.mjs?v=1';
 import {box,button,select,exact,allianceTag} from './rampage-views.mjs?v=1';
-import {lineupFor,encounterFor,scopeId,scopeLabel,reminderCandidates,selectRows,timeST} from './rampage-model.mjs?v=1';
+import {lineupFor,encounterFor,reminderScope,scopeLabel,reminderCandidates,selectRows,timeST} from './rampage-model.mjs?v=1';
 
 export function newReminders(){
  return {open:false,all:false,tag:'',query:'',order:'rank',marked:new Set()};
@@ -28,7 +28,9 @@ export function reminderPanel(data,reading,boards,state,openPlayer,dedicated=fal
  else head.append(icon('bell'),el('strong','Hit reminders'),count,cohort,home,icon('down'));
  panel.append(head,body);
  function build(){
-  const all=state.all&&boards.length>1;
+  const canChoose=boards.length>1&&reminderScope(reading)!=='all';
+  const scope=reminderScope(reading,canChoose&&state.all);
+  const all=scope==='all';
   cohort.textContent=all?'All recorded rankings · THP Top 50':'THP Top 50';
   const rows=reminderCandidates(data,reading,all);
   body.replaceChildren();
@@ -37,7 +39,7 @@ export function reminderPanel(data,reading,boards,state,openPlayer,dedicated=fal
    body.append(el('p','No complete server THP ranking is available for this view.'));
    return;
   }
-  const key=r=>[data.day,all?'all':scopeId(reading),r.uid].join('/');
+  const key=r=>[data.day,scope,r.uid].join('/');
   const pending=r=>!state.marked.has(key(r));
   const totals=()=>{
    const left=rows.filter(pending);
@@ -49,7 +51,7 @@ export function reminderPanel(data,reading,boards,state,openPlayer,dedicated=fal
   const current=scopeLabel(reading,data);
   const context=box('rp-follow-context');
   const label=all?'All recorded rankings':current;
-  if(boards.length>1){
+  if(canChoose){
    context.append(select('Ranking',[['single',current],['all','All recorded rankings']],all?'all':'single',value=>{
     state.all=value==='all';state.tag=state.query='';build();body.querySelector('select').focus();
    }));
