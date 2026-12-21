@@ -132,7 +132,7 @@ deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLe
  openPlayer:member=>openPlayer('penalties',{...member},'penalties')
 }));
 let rewardView;
-deferSection('rewards','./reward-claims.mjs?v=2',module=>{
+deferSection('rewards','./reward-claims.mjs?v=3',module=>{
  rewardView=module.setupRewards(document.querySelector('[data-section="rewards"]'),hubCall,
    tab=>sidebar.tabChanged('rewards',tab),member=>openPlayer('rewards',member,'all'));
 });

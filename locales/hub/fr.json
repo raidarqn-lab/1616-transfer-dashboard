@@ -6817,5 +6817,17 @@
   "Check this login against the current roster.": "Vérifiez ce compte dans la liste actuelle des membres.",
   "Select a login to review its permissions.": "Sélectionnez un compte pour vérifier ses autorisations.",
   "Linked usernames share the primary login’s permissions.": "Les identifiants liés partagent les autorisations du compte principal.",
-  "Only this username’s password will change. Its current sessions will close.": "Seul le mot de passe de cet identifiant changera. Ses sessions en cours seront fermées."
+  "Only this username’s password will change. Its current sessions will close.": "Seul le mot de passe de cet identifiant changera. Ses sessions en cours seront fermées.",
+  "Dig Rewards": "Récompenses d’excavation",
+  "Dig owner": "Propriétaire du point d’excavation",
+  "Regular dig": "Excavation normale",
+  "Drone dig": "Excavation de drone",
+  "Offered rewards": "Récompenses proposées",
+  "Claimed rewards": "Récompenses récupérées",
+  "Remaining (estimate)": "Restant (estimation)",
+  "Name, UID or item": "Nom, UID ou objet",
+  "No claims observed yet. This record is excluded from Fair share.": "Aucune récupération observée pour le moment. Cette entrée est exclue de l’analyse de répartition.",
+  "Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.": "Le partage indiqué est le premier partage correspondant observé par Scout. Le nombre restant est le plus bas relevé. Les récompenses proposées ne confirment pas ce que chaque joueur a reçu.",
+  "Claimed / recorded": "Récupérés / enregistrés",
+  "Participation counts lists with recipients. Search keeps the denominator unchanged.": "La participation tient compte des listes avec bénéficiaires. La recherche ne change pas le total."
 }

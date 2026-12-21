@@ -6817,5 +6817,17 @@
   "Check this login against the current roster.": "Gleiche diese Anmeldung mit der aktuellen Mitgliederliste ab.",
   "Select a login to review its permissions.": "Wähle eine Anmeldung, um ihre Berechtigungen zu prüfen.",
   "Linked usernames share the primary login’s permissions.": "Verknüpfte Benutzernamen haben dieselben Rechte wie das Hauptkonto.",
-  "Only this username’s password will change. Its current sessions will close.": "Nur das Passwort für diesen Benutzernamen ändert sich. Seine laufenden Sitzungen werden beendet."
+  "Only this username’s password will change. Its current sessions will close.": "Nur das Passwort für diesen Benutzernamen ändert sich. Seine laufenden Sitzungen werden beendet.",
+  "Dig Rewards": "Ausgrabungsbelohnungen",
+  "Dig owner": "Besitzer der Ausgrabungsstelle",
+  "Regular dig": "Normale Ausgrabung",
+  "Drone dig": "Drohnenausgrabung",
+  "Offered rewards": "Angebotene Belohnungen",
+  "Claimed rewards": "Erhaltene Belohnungen",
+  "Remaining (estimate)": "Verbleibend (geschätzt)",
+  "Name, UID or item": "Name, UID oder Gegenstand",
+  "No claims observed yet. This record is excluded from Fair share.": "Bisher wurden keine Abholungen beobachtet. Dieser Eintrag zählt bei der Verteilungsanalyse nicht mit.",
+  "Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.": "Scout zeigt an, wer die erste beobachtete passende Meldung geteilt hat. Der Restwert ist der niedrigste gemeldete Stand. Das Angebot belegt keine individuelle Auszahlung.",
+  "Claimed / recorded": "Abgeholt / erfasst",
+  "Participation counts lists with recipients. Search keeps the denominator unchanged.": "Die Beteiligung zählt Listen mit Empfängern. Die Suche ändert die Gesamtzahl nicht."
 }

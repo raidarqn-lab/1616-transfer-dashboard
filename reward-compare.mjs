@@ -39,6 +39,7 @@ export function compareRewards({category,label,records,roster,profiles,order,day
  search.type='search';search.placeholder='Search players';search.setAttribute('aria-label','Search players');
  const basis=select('View',[['rank','Claim order'],['position','List position']],render);
  const target=select('Position',Array.from({length:Math.max(2,...records.map(l=>l.claims.length))},(_,i)=>[i+1,'#'+(i+1)]),()=>{sort.value='hits';render();});
+ if(data.total&&!data.players.some(p=>p.rank.known))basis.value='position';
  target.value='2';
  const group=select('Members',[['members','NvSP Roster'],['zero','No claims'],['other','Other recipients']],render);
  if(focus&&data.players.some(p=>p.uid===focus&&!p.member))group.value='other';
@@ -72,10 +73,10 @@ export function compareRewards({category,label,records,roster,profiles,order,day
   download.disabled=!selected;
   if(!selected){area.replaceChildren(el('p','No matching players','rc-empty'));return;}
   const table=el('table'),thead=table.createTHead().insertRow(),tbody=table.createTBody();
-  for(const text of ['Player','Claims','Participation',group.value==='other'?null:'Share of claims','#'+at,'Longest streak'].filter(Boolean)){
+  for(const text of ['Player','Claimed / recorded','Participation',group.value==='other'?null:'Share of claims','#'+at,'Longest streak'].filter(Boolean)){
    const th=el('th',text);th.scope='col';thead.append(th);
   }
-  const max=Math.max(1,...data.players.map(p=>p.total));
+  const max=data.records;
   for(const p of shown){
    const tr=tbody.insertRow(),player=action(null,()=>{
     focus=p.uid;selected=p;
@@ -87,7 +88,7 @@ export function compareRewards({category,label,records,roster,profiles,order,day
    player.append(literal('bdi',p.name||p.uid),literal('small',p.uid));
    tr.insertCell().append(player);
    const meter=el('meter');meter.max=max;meter.value=p.total;meter.setAttribute('aria-label','Claims');
-   tr.insertCell().append(literal('b',p.total),meter);
+   tr.insertCell().append(literal('b',p.total+' / '+data.records),meter);
    tr.insertCell().append(literal('span',percent(p.rate)));
    if(p.member)tr.insertCell().append(literal('span',percent(p.share)));
    const n=p[mode].known,hits=bin(p)?.count||0;
@@ -106,7 +107,7 @@ export function compareRewards({category,label,records,roster,profiles,order,day
   title.append(literal('bdi',p.name||p.uid),literal('small',p.uid));person.append(title);
   const key=p.key||profiles[p.uid];
   if(key&&openPlayer)person.append(action('Player profile',()=>openPlayer({key,name:p.name}),'rc-link'));
-  facts.append(field('Claims',p.total+' / '+data.records),field('Position frequency',known?percent(hits/known):'—'),
+  facts.append(field('Claimed / recorded',p.total+' / '+data.records),field('Position frequency',known?percent(hits/known):'—'),
    field('Longest streak',known?bins.get(at)?.longest||0:'—'));
   const titleRow=box('rc-scope');
   titleRow.append(el('span',mode==='rank'?'Claim order':'List position'),literal('b','#'+at),literal('strong',known?hits+' / '+known:'—'));

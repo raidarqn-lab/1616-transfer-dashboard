@@ -22215,5 +22215,49 @@
   ],
   "Only this username’s password will change. Its current sessions will close.": [
     "member-intake-admin.js"
+  ],
+  "Dig Rewards": [
+    "reward-claims.mjs",
+    "alliance-hub.html",
+    "reward-export.mjs"
+  ],
+  "Dig owner": [
+    "reward-claims.mjs",
+    "reward-export.mjs"
+  ],
+  "Regular dig": [
+    "reward-claims.mjs"
+  ],
+  "Drone dig": [
+    "reward-claims.mjs"
+  ],
+  "Offered rewards": [
+    "reward-claims.mjs",
+    "reward-export.mjs"
+  ],
+  "Claimed rewards": [
+    "reward-claims.mjs",
+    "reward-export.mjs"
+  ],
+  "Remaining (estimate)": [
+    "reward-claims.mjs",
+    "reward-export.mjs"
+  ],
+  "Name, UID or item": [
+    "reward-claims.mjs"
+  ],
+  "No claims observed yet. This record is excluded from Fair share.": [
+    "reward-claims.mjs"
+  ],
+  "Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.": [
+    "reward-claims.mjs"
+  ],
+  "Claimed / recorded": [
+    "reward-claims.mjs",
+    "reward-compare.mjs",
+    "reward-export.mjs"
+  ],
+  "Participation counts lists with recipients. Search keeps the denominator unchanged.": [
+    "reward-claims.mjs"
   ]
 }

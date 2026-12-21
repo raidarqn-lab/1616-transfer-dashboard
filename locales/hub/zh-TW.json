@@ -6808,5 +6808,17 @@
   "Check this login against the current roster.": "請對照目前的成員名單核實此帳號。",
   "Select a login to review its permissions.": "選擇登入帳號以檢視其權限。",
   "Linked usernames share the primary login’s permissions.": "關聯的使用者名稱與主帳號共用權限。",
-  "Only this username’s password will change. Its current sessions will close.": "只會變更此使用者名稱的密碼。使用該名稱的目前工作階段將結束。"
+  "Only this username’s password will change. Its current sessions will close.": "只會變更此使用者名稱的密碼。使用該名稱的目前工作階段將結束。",
+  "Dig Rewards": "挖掘獎勵",
+  "Dig owner": "挖掘點擁有者",
+  "Regular dig": "普通挖掘",
+  "Drone dig": "無人機挖掘",
+  "Offered rewards": "提供的獎勵",
+  "Claimed rewards": "已領取的獎勵",
+  "Remaining (estimate)": "剩餘（預估）",
+  "Name, UID or item": "名稱、UID 或物品",
+  "No claims observed yet. This record is excluded from Fair share.": "尚未觀察到領取紀錄。此項目不計入公平分配分析。",
+  "Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.": "分享者是 Scout 首次觀察到的相符分享的發佈者。剩餘數量取紀錄中的最低值。提供的獎勵無法證明各玩家實際領取了什麼。",
+  "Claimed / recorded": "領取次數 / 紀錄數",
+  "Participation counts lists with recipients. Search keeps the denominator unchanged.": "參與率以有領取者的清單為準。搜尋不會改變清單總數。"
 }

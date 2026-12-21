@@ -1,4 +1,6 @@
-// The sequence indexes every observed list, including those the player missed.
+import {validRecord} from './reward-items.mjs?v=1';
+
+// A share or offer without observed recipients cannot establish a missed claim.
 // Treat unresolved ties as unknown and never order distinct records within a second.
 export function positions(history,source){
  const bins=new Map();
@@ -20,7 +22,7 @@ export function positions(history,source){
 // Recompute denominators for the selected category and date window only.
 // Never let the search string, sorting, or the selected position change them.
 export function participation(lists,roster,order){
- const records=[...new Map(lists.map(l=>[l.ref,l])).values()].sort((a,b)=>b.observed-a.observed);
+ const records=[...new Map(lists.map(l=>[l.ref,l])).values()].filter(l=>l.claims.length).sort((a,b)=>b.observed-a.observed);
  const all=new Map();
  for(const member of roster)all.set(member.uid,{...member,member:true,history:[]});
  for(const [index,list] of records.entries()){
@@ -49,24 +51,29 @@ export function participation(lists,roster,order){
 
 // This uses only the authenticated portal archive. The first response includes
 // the authorized roster. Stop at the window boundary and discard stale results.
-export async function periodData({category,days,call,current,now=Date.now()/1000}){
+export async function periodData({category,days,call,current,analysis=true,now=Date.now()/1000}){
  const after=days?now-days*86400:0;
- const lists=[],seen=new Set();
+ const records=new Map(),seen=new Set();
+ let screens=[];
  let before,roster;
  const profiles={};
  while(current()){
-  const page=await call({action:'hub-content-list',kind:'nvsp-rewards',category,...(before?{before}:{analysis:true})});
+  const page=await call({action:'hub-content-list',kind:'nvsp-rewards',category,...(before?{before}:analysis?{analysis:true}:{})});
   if(!current())return;
   if(page?.allowed!==true)return {denied:true};
-  if(!before)roster=page.roster;
+  if(!before){roster=analysis?page.roster:[];screens=page.screens;}
   if(!Array.isArray(roster)||page.category!==category||!Array.isArray(page.lists)||
-    page.lists.some(l=>l.category!==category||!l.ref||!Number.isSafeInteger(l.observed)||!l.claims?.length))throw Error();
+    page.lists.some(l=>!validRecord(l,category)||!l.ref||!Number.isSafeInteger(l.observed)))throw Error();
   Object.assign(profiles,page.profiles);
-  for(const l of page.lists)if(l.observed>=after)lists.push(l);
+  for(const l of page.lists)if(l.observed>=after){
+   const lookup=uid=>uid&&page.names?.[uid]||'';
+   records.set(l.ref,{...l,sender:l.sender||lookup(l.senderUid),
+    ...(l.sharedByUid?{sharedBy:l.sharedBy||lookup(l.sharedByUid)}:{})});
+  }
   if(!page.more||page.lists.at(-1)?.observed<after)break;
   before=page.lists.at(-1)?.ref;
   if(!before||seen.has(before))throw Error();
   seen.add(before);
  }
- if(current())return {lists,roster,profiles};
+ if(current())return {lists:[...records.values()],roster,profiles,screens};
 }

@@ -6817,5 +6817,17 @@
   "Check this login against the current roster.": "تحقق من هذا الحساب في قائمة الأعضاء الحالية.",
   "Select a login to review its permissions.": "اختر حسابًا لمراجعة صلاحياته.",
   "Linked usernames share the primary login’s permissions.": "تشارك أسماء المستخدمين المرتبطة صلاحيات الحساب الرئيسي.",
-  "Only this username’s password will change. Its current sessions will close.": "ستتغير كلمة مرور اسم المستخدم هذا فقط. وستُغلق جلساته الحالية."
+  "Only this username’s password will change. Its current sessions will close.": "ستتغير كلمة مرور اسم المستخدم هذا فقط. وستُغلق جلساته الحالية.",
+  "Dig Rewards": "مكافآت الحفر",
+  "Dig owner": "صاحب موقع الحفر",
+  "Regular dig": "حفر عادي",
+  "Drone dig": "حفر الطائرة المسيّرة",
+  "Offered rewards": "المكافآت المعروضة",
+  "Claimed rewards": "المكافآت المستلمة",
+  "Remaining (estimate)": "المتبقي (تقديري)",
+  "Name, UID or item": "الاسم أو UID أو العنصر",
+  "No claims observed yet. This record is excluded from Fair share.": "لم يُرصد أي استلام بعد. لا يُحتسب هذا السجل في تحليل التوزيع العادل.",
+  "Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.": "يُعرض صاحب أول مشاركة مطابقة رصدها Scout. المتبقي هو أقل عدد مسجّل. المكافآت المعروضة لا تؤكد ما استلمه كل لاعب.",
+  "Claimed / recorded": "المستلم / المسجّل",
+  "Participation counts lists with recipients. Search keeps the denominator unchanged.": "تُحسب المشاركة من القوائم التي تضم مستلمين. لا يغيّر البحث إجمالي القوائم."
 }
