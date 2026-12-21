@@ -163,14 +163,20 @@ export function exportData(data,reading,rows,tiers,filtered){
   }))}))};
 }
 
+// The overall top 100 can omit players who ranked on a boss. Only a
+// specific boss selection should narrow the evidence for a hit.
+export function reminderScope(reading,all=false){
+ return !all&&scoped(reading)?scopeId(reading):'all';
+}
+
 // The server projects exactly ranks 1–50 from one validated THP leaderboard.
 // A missing or incomplete data source must never become a list of 50 suspects.
 export function reminderCandidates(data,reading,all=false){
  const thp=data?.thp;
  if(data?.server!==1616||reading?.period!=='player'||!reading.rows?.length||
     !Number.isSafeInteger(thp?.observed)||thp.observed<=0||!Array.isArray(thp.rows)||thp.rows.length!==50)return null;
- const ids=new Set(),scope=scopeId(reading);
- const boards=all?readings(data,'player'):[reading];
+ const ids=new Set(),scope=reminderScope(reading,all);
+ const boards=scope==='all'?readings(data,'player'):[reading];
  const visible=new Set(boards.flatMap(b=>b.rows.map(r=>r.uid)));
  const missing=[];
  for(const [i,row] of thp.rows.entries()){
@@ -180,7 +186,7 @@ export function reminderCandidates(data,reading,all=false){
   ids.add(row.uid);
   // 'seen' includes earlier observations even when the player has since
   // fallen below the cutoff. Alliance totals never identify participants.
-  if(visible.has(row.uid)||(all?row.seen?.length:row.seen?.includes(scope)))continue;
+  if(visible.has(row.uid)||(scope==='all'?row.seen?.length:row.seen?.includes(scope)))continue;
   missing.push(row);
  }
  return missing;

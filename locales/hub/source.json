@@ -693,7 +693,9 @@
     "season-review.js"
   ],
   "All plans": [
-    "storm-planner.js"
+    "storm-planner.js",
+    "score-underperformers.mjs",
+    "score-underperformers-export.mjs"
   ],
   "All players": [
     "leadership-rankings.mjs",
@@ -4943,7 +4945,8 @@
   "Hold / Save": [
     "nova-bounty-review.js",
     "vs-plan-editor.mjs",
-    "hub-overview.mjs"
+    "hub-overview.mjs",
+    "score-underperformers.mjs"
   ],
   "Home": [
     "alliance-hub.js",
@@ -13615,7 +13618,8 @@
   "Win week": [
     "nova-bounty-review.js",
     "vs-plan-editor.mjs",
-    "hub-overview.mjs"
+    "hub-overview.mjs",
+    "score-underperformers.mjs"
   ],
   "Wins": [
     "vs-comparison.mjs"
@@ -16322,7 +16326,9 @@
   "Lifetime": [
     "avr-policy.mjs",
     "leadership-rankings.mjs",
-    "player-ranking.mjs"
+    "player-ranking.mjs",
+    "score-underperformers.mjs",
+    "score-underperformers-export.mjs"
   ],
   "First recorded week": [
     "player-ranking.mjs"
@@ -22377,5 +22383,161 @@
   ],
   "Peer median compares the same position among other players with enough observations.": [
     "reward-review.mjs"
+  ],
+  "Underperformers": [
+    "score-underperformers.mjs",
+    "score-underperformers-export.mjs",
+    "score-workspace.mjs"
+  ],
+  "Off target": [
+    "score-underperformers.mjs"
+  ],
+  "Players with scores": [
+    "score-underperformers.mjs"
+  ],
+  "Total deviation": [
+    "score-underperformers.mjs",
+    "score-underperformers-export.mjs"
+  ],
+  "Shortfall": [
+    "score-underperformers.mjs",
+    "score-underperformers-export.mjs"
+  ],
+  "Days missed": [
+    "score-underperformers.mjs",
+    "score-underperformers-export.mjs"
+  ],
+  "Weeks missed": [
+    "score-underperformers.mjs",
+    "score-underperformers-export.mjs"
+  ],
+  "Miss rate": [
+    "score-underperformers.mjs",
+    "score-underperformers-export.mjs"
+  ],
+  "Days below target": [
+    "score-underperformers.mjs"
+  ],
+  "Days over limit": [
+    "score-underperformers.mjs"
+  ],
+  "Only completed weeks count.": [
+    "score-underperformers.mjs",
+    "score-underperformers-export.mjs"
+  ],
+  "All recorded scores met the plan.": [
+    "score-underperformers.mjs"
+  ],
+  "Date": [
+    "score-underperformers-export.mjs"
+  ],
+  "No plan set. Only the 7.2M daily minimum applies.": [
+    "score-underperformers.mjs"
+  ],
+  "35,000 per week. Partial membership weeks are excused.": [
+    "score-underperformers.mjs"
+  ],
+  "Only recorded, eligible scores count. Missing scores never count as zero.": [
+    "score-underperformers.mjs"
+  ],
+  "Lifetime ranks current NvSP members by miss rate, then misses and total deviation.": [
+    "score-underperformers.mjs"
+  ],
+  "Weekly ranks use the most misses first, then the largest total deviation.": [
+    "score-underperformers.mjs"
+  ],
+  "Health · Train rescue": [
+    "train-tour.mjs",
+    "score-underperformers.mjs",
+    "vs-train-protection.mjs",
+    "player-vs-dashboard.mjs"
+  ],
+  "Rescue this day": [
+    "train-tour.mjs",
+    "vs-train-protection.mjs"
+  ],
+  "Undo rescue": [
+    "train-tour.mjs",
+    "vs-train-protection.mjs"
+  ],
+  "Exclude this day from the 06:00 train penalty.": [
+    "vs-train-protection.mjs"
+  ],
+  "Count this day again if it qualifies.": [
+    "vs-train-protection.mjs"
+  ],
+  "Select + (Health) beside a VS score to protect one player for that day. If fewer than two days still count, the 06:00 train penalty clears.": [
+    "train-tour.mjs",
+    "vs-train-protection.mjs"
+  ],
+  "Select the checkmark (Protected) to remove protection. The penalty returns if two days qualify again.": [
+    "train-tour.mjs",
+    "vs-train-protection.mjs"
+  ],
+  "Scores, rank reviews, award eligibility and bookings stay unchanged. The player’s Trains tab records each change.": [
+    "train-tour.mjs",
+    "vs-train-protection.mjs"
+  ],
+  "A gifted Rotation turn still belongs to its original owner.": [
+    "train-tour.mjs"
+  ],
+  "Set 0–365 days and choose Save cooldown. Even at zero, each member can receive only one weekday Award per week.": [
+    "train-tour.mjs"
+  ],
+  "Search and tick names, or choose Reset to ranks. Use Save rotation to apply the list.": [
+    "train-tour.mjs"
+  ],
+  "Choose a VIP under the conductor or during publication review. Publish the week to show the change to members.": [
+    "train-tour.mjs"
+  ],
+  "The conductor appears above the VIP. Open “Why this member?” to read the award reason. Check for swapped departures.": [
+    "train-tour.mjs"
+  ],
+  "Recalculate replaces Monday’s selection, including any gift. Check ties and missing scores before publishing. Save needs all six daily records.": [
+    "train-tour.mjs"
+  ],
+  "Fill open seats for Monday VS, Tuesday donations and weekend leadership. The highest eligible donation total from last week wins Tuesday. Existing seats stay filled.": [
+    "train-tour.mjs"
+  ],
+  "Choose Standouts on Wednesday and Friday. Record the dice winner on Thursday. Add a reason for each conductor. Members can read it.": [
+    "train-tour.mjs"
+  ],
+  "Only members outside Leadership Rotation can conduct this train. Pick Monday’s Golden Hammer manually. Auto-fill keeps bookings and fills Tuesday through Sunday in queue order.": [
+    "train-tour.mjs"
+  ],
+  "The queue continues across months. Scheduled, completed and recorded turns move the owner to the back. Excused absences, no-shows, Awards, VIP seats, purchases and passenger rides leave the queue unchanged.": [
+    "train-tour.mjs"
+  ],
+  "In Edit train conductors, select the train and open its attendance details. Change the award, reason or status. Review and publish the correction.": [
+    "train-tour.mjs"
+  ],
+  "At week’s end, the schedule assumes unchanged assignments were completed. History distinguishes these from confirmed attendance. Manual changes and Undo are preserved.": [
+    "train-tour.mjs"
+  ],
+  "Choose a period and a role. Select a bar to filter the players by count. Recorded rides come from manifests. Assignments use schedule history.": [
+    "train-tour.mjs"
+  ],
+  "Filter by player or role to compare original, robbed and retained cargo. Totals describe carriage contents. Individual payouts are separate.": [
+    "train-tour.mjs"
+  ],
+  "No rotation penalty": [
+    "train-tour.mjs"
+  ],
+  "Over limit": [
+    "score-underperformers.mjs",
+    "score-underperformers-export.mjs"
+  ],
+  "Each VS day uses the minimum and maximum saved for that week.": [
+    "score-underperformers.mjs"
+  ],
+  "Shortfalls and excesses add up. A Health rescue only affects the train rotation.": [
+    "score-underperformers.mjs"
+  ],
+  "Scores below the daily minimum carry no train penalty.": [
+    "train-tour.mjs",
+    "vs-train-protection.mjs"
+  ],
+  "In VS, choose a week and open Daily limits. Saving updates Underperformers and Train suggestions.": [
+    "train-tour.mjs"
   ]
 }

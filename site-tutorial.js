@@ -114,7 +114,38 @@ vi:["VS và đóng góp","Chọn đối thủ cho từng tuần VS. Tải ảnh 
 ko:["VS 및 기부","VS 주간별 상대를 설정하세요. 스크린샷을 업로드하고 플레이어 연결과 점수를 확인한 뒤 게시하세요. 기록에서 Google Drive 보관 상태를 확인할 수 있습니다."],
 ar:["VS والتبرعات","حدّد الخصم لكل أسبوع VS. ارفع لقطات الشاشة وتحقق من مطابقة اللاعبين والنقاط، ثم انشر النتائج. راجع حالة الحفظ في Google Drive ضمن السجل."]
 };
-const getCopy=()=>{const lang=chosenLanguage||language(),c=copy[lang]||copy.en;if(!leadership)return c;const titles=[...c.titles],lead=[...c.lead],duel=duelTutorial[lang]||duelTutorial.en;titles[3]=duel[0];lead[3]=duel[1];return {...c,titles,lead};};
+// The tutorial can display a different language from the rest of the Hub.
+const performanceHelp={
+ en:['Open Train tutorial to practise changes. In VS, + protects one day from the 06:00 train penalty. Select ✓ to undo. Scores stay the same.',
+  'Open Underperformers for weekly or lifetime results. Each VS week uses its own Hold or Win plan.'],
+ es:['Abre el tutorial de trenes para practicar cambios. En VS, + protege un día de la penalización del tren de las 06:00. Pulsa ✓ para deshacerlo. Los puntos se conservan.',
+  'Abre Fuera del objetivo para ver la semana o el historial completo. Cada semana de VS se evalúa según su plan de ahorro o victoria.'],
+ fr:['Ouvrez le tutoriel des trains pour vous entraîner. Dans VS, + protège une journée de la pénalité du train de 06:00. Sélectionnez ✓ pour annuler. Les scores restent inchangés.',
+  'Ouvrez Hors objectif pour consulter la semaine ou l’historique. Chaque semaine VS suit son propre plan d’économie ou de victoire.'],
+ de:['Übe Änderungen im Zug-Tutorial. In VS nimmt + einen Tag von der Strafe für den 06:00-Zug aus. Mit ✓ hebst du den Schutz auf. Die Punkte bleiben gleich.',
+  'Unter „Ziel verfehlt“ siehst du die Woche oder die Gesamtzeit. Für jede VS-Woche gilt ihr eigener Spar- oder Siegesplan.'],
+ pt:['Abra o tutorial dos trens para praticar. No VS, + protege um dia da penalidade do trem das 06:00. Selecione ✓ para desfazer. Os pontos permanecem iguais.',
+  'Abra Fora da meta para consultar a semana ou todo o período. Cada semana de VS segue seu plano de economia ou vitória.'],
+ ar:['افتح دليل القطارات للتدرّب على التعديلات. في VS تستثني علامة + يومًا واحدًا من عقوبة قطار 06:00. اختر ✓ للتراجع. لا تتغير النقاط.',
+  'افتح «خارج الهدف» لمراجعة الأسبوع أو السجل الكامل. يُقيّم كل أسبوع VS وفق خطة التوفير أو الفوز الخاصة به.'],
+ vi:['Mở hướng dẫn tàu để thực hành. Trong VS, dấu + loại một ngày khỏi hình phạt tàu 06:00. Chọn ✓ để hoàn tác. Điểm không thay đổi.',
+  'Mở Chưa đạt mục tiêu để xem theo tuần hoặc toàn thời gian. Mỗi tuần VS áp dụng kế hoạch tiết kiệm hoặc quyết thắng của tuần đó.'],
+ ko:['열차 튜토리얼에서 변경 방법을 연습하세요. VS에서 +를 누르면 해당 날짜가 06:00 열차 페널티 집계에서 제외됩니다. ✓를 누르면 취소됩니다. 점수는 그대로입니다.',
+  '목표 미달성에서 주간 또는 전체 기간 결과를 확인하세요. VS는 각 주의 절약 또는 승리 계획에 따라 집계합니다.'],
+ 'zh-CN':['打开列车教程练习调整。在 VS 中点 + 可将当天从 06:00 列车处罚计算中排除。点 ✓ 撤销保护，分数保持不变。',
+  '打开“未达标成员”查看每周或全部历史结果。每周 VS 按当周的囤资源或争胜计划评估。'],
+ 'zh-TW':['開啟列車教學練習調整。在 VS 中點 + 可將當天從 06:00 列車處罰計算中排除。點 ✓ 撤銷保護，分數維持不變。',
+  '開啟「未達標成員」查看每週或全部歷史結果。每週 VS 依當週的囤資源或爭勝計畫評估。']
+};
+const getCopy=()=>{
+ const lang=chosenLanguage||language(),c=copy[lang]||copy.en;
+ if(!leadership)return c;
+ const titles=[...c.titles],lead=[...c.lead],duel=duelTutorial[lang]||duelTutorial.en;
+ const [trains,scores]=performanceHelp[lang]||performanceHelp.en;
+ lead[2]+=' '+trains;
+ titles[3]=duel[0];lead[3]=duel[1]+' '+scores;
+ return {...c,titles,lead};
+};
 const replyTraining={
  "en": "Member reply training",
  "fr": "Formation aux réponses aux membres",

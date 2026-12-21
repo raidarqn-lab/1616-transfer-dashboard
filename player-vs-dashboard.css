@@ -6,8 +6,9 @@ body.hub-page #directory-profile .player-vs-dashboard {
  --line-soft:color-mix(in srgb,var(--portal-border) 66%,transparent);
 }
 body.hub-page #directory-profile .player-vs-dashboard .pvs-history-heading{
- display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin-bottom:12px
 }
+body.hub-page #directory-profile .pvs-history-heading:has(.pvs-help:not([open])){grid-template-columns:auto minmax(0,1fr) auto}
 body.hub-page #directory-profile .player-vs-dashboard .pvs-key{
  display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;font-size:13px;color:var(--portal-muted)
 }
@@ -17,8 +18,19 @@ body.hub-page #directory-profile .pvs-key :is(.pvs-met,.pvs-met+span){color:var(
 body.hub-page #directory-profile .pvs-key :is(.pvs-under,.pvs-under+span){color:var(--portal-danger)}
 body.hub-page #directory-profile .pvs-help{margin-inline-start:12px}
 body.hub-page #directory-profile .pvs-help summary{color:var(--portal-accent);cursor:pointer;font-size:13px;font-weight:650}
-body.hub-page #directory-profile .pvs-help[open]{flex-basis:100%;margin:4px 0}
-body.hub-page #directory-profile .pvs-help p{font-size:13px;margin:4px 0;line-height:1.5}
+body.hub-page #directory-profile .pvs-help[open]{
+ grid-column:1/-1;grid-row:2;margin:0;padding:10px 14px;border:1px solid var(--portal-border);
+ border-radius:12px;background:var(--portal-raised);color:var(--portal-text);overflow-wrap:anywhere
+}
+body.hub-page #directory-profile .pvs-help p{font-size:13px;margin:8px 0 0;line-height:1.5}
+body.hub-page #directory-profile .pvs-help .vs-rescue-step{display:flex;gap:9px;align-items:flex-start}
+body.hub-page #directory-profile .pvs-help .vs-rescue-icon{
+ flex:none;box-sizing:border-box;border:1.5px solid currentColor;border-radius:6px;
+ color:var(--portal-success);background:var(--portal-success-surface)
+}
+body.hub-page #directory-profile .pvs-help .vs-rescue-icon.is-protected{
+ color:var(--portal-on-primary);background:var(--portal-primary);border-color:var(--portal-primary)
+}
 body.hub-page #directory-profile .pvs-history-heading button{font-size:13px;padding:5px 14px;color:var(--portal-accent);border:1px solid var(--portal-border);background:var(--portal-surface)}
 body.hub-page #directory-profile .pvs-history-heading button:is(.active,[aria-expanded=true]){background:var(--portal-selected);border-color:var(--portal-accent)}
 body.hub-page #directory-profile .player-vs-dashboard .pvs-tools[hidden]{display:none!important}
@@ -102,7 +114,8 @@ body.hub-page #directory-profile .player-vs-dashboard .pvs-summary{margin:0 0 14
  body.hub-page #directory-profile .pvs-grid .pvs-feedback{display:block}
 }
 @container player-vs (max-width:500px){
- body.hub-page #directory-profile .pvs-help{flex-basis:100%;margin:3px 0 0}
+ body.hub-page #directory-profile .pvs-history-heading:has(.pvs-help:not([open])){grid-template-columns:minmax(0,1fr) auto}
+ body.hub-page #directory-profile .pvs-help{grid-column:1/-1;grid-row:2;margin:0}
  body.hub-page #directory-profile .player-vs-dashboard .pvs-key{font-size:12px;gap:3px}
  body.hub-page #directory-profile .pvs-grid button.vs-rescue-button{gap:1px;padding-inline:0}
 

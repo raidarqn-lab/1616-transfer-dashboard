@@ -11,6 +11,8 @@ function node(tag,text,cls){
 function icon(active){
  const symbol=document.createElementNS('http://www.w3.org/2000/svg','svg');
  symbol.setAttribute('viewBox','0 0 24 24');
+ symbol.setAttribute('width','22');
+ symbol.setAttribute('height','22');
  symbol.setAttribute('class',active?'vs-rescue-icon is-protected':'vs-rescue-icon');
  symbol.setAttribute('aria-hidden','true');
  const path=document.createElementNS(symbol.namespaceURI,'path');
@@ -23,16 +25,36 @@ function icon(active){
  symbol.append(path);
  return symbol;
 }
+export {icon as protectionIcon};
 
 export const protectionRule='Two unprotected days above their limits in one Hold week delay the regular rotation by one turn. Under scores never trigger this delay.';
+const rescue='Rescue this day',undo='Undo rescue';
+const rescueHint='Exclude this day from the 06:00 train penalty.';
+const undoHint='Count this day again if it qualifies.';
+const lowHint='Scores below the daily minimum carry no train penalty.';
+
+// Use the same symbols and wording in the roster legend and player profile.
+export function appendProtectionGuide(root){
+ function action(active,message){
+  const row=node('p',null,'vs-rescue-step'),text=node('span');
+  text.append(node('strong',active?undo:rescue),node('br'),node('span',message));
+  row.append(icon(active),text);
+  root.append(row);
+ }
+ action(false,'Select + (Health) beside a VS score to protect one player for that day. If fewer than two days still count, the 06:00 train penalty clears.');
+ action(true,'Select the checkmark (Protected) to remove protection. The penalty returns if two days qualify again.');
+ root.append(node('p',protectionRule),node('p','Scores, rank reviews, award eligibility and bookings stay unchanged. The player’s Trains tab records each change.'));
+}
 
 // Each instance belongs to one VS header. Keep exceptions separate from the
 // shared score cache used by rank review, the podium and the Awards train.
 export function mountTrainProtection(root,header,call){
  const wrap=node('section',null,'vs-rescue'),legend=node('div',null,'vs-legend'),summary=node('button');
- summary.title='Legend · Train protection';summary.append(icon(false),node('span','Legend · Train protection'));
- vsPopover(summary,legend,{end:true});
- const rule=node('p',protectionRule),ranges=node('p');
+ summary.title='Health · Train rescue';summary.append(icon(false),node('span','Legend · Train protection'));
+ vsPopover(summary,legend,{end:true,hover:true});
+ legend.append(node('h3','Legend · Train protection'));
+ appendProtectionGuide(legend);
+ const ranges=node('p');
  header.updateLimitKey=()=>{
   ranges.replaceChildren();
   if(!header.holdMode||header.holdMode==='unset')return;
@@ -43,10 +65,7 @@ export function mountTrainProtection(root,header,call){
   }
   ranges.className='vs-daily-key';
  };
- const add=node('p'),undo=node('p');
- add.append(icon(false),node('span','Tap + to protect one player for one day. If fewer than two days still count, the train rotation penalty is reversed.'));
- undo.append(icon(true),node('span','Tap the check to undo. Scores, rank reviews, award eligibility and bookings stay unchanged.'));
- legend.append(node('strong','Legend · Train protection'),add,undo,rule,ranges,node('p',null,'vs-score-key'));
+ legend.append(ranges,node('p',null,'vs-score-key'));
  const status=node('div');status.setAttribute('role','status');
  status.className='vs-protection-status';wrap.append(summary,legend);root.append(wrap,status);
  const bind=bindWeekProtection(status,header,call);
@@ -145,9 +164,11 @@ export function bindWeekProtection(status,header,call){
     button.replaceChildren(icon(active));
     if(header.playerView)button.append(node('span',active?'Protected':'Health'));
     button.setAttribute('aria-pressed',String(active));
-    const label=active?'Remove train protection':'Protect from rotation penalties';
-    button.title=label;
-    button.setAttribute('aria-label',(header.playerView?(active?'Protected · ':'Health · '):'')+label+' · '+profile.name+' · '+date);
+    const label=(active?'Protected · ':'Health · ')+(active?undo:rescue);
+    const hint=low?lowHint:active?undoHint:rescueHint;
+    button.title=label+' · '+hint;
+    button.setAttribute('aria-label',label+' · '+profile.name+' · '+date);
+    button.setAttribute('aria-description',hint);
    }
    button.disabled=!ready;
    button.setAttribute('aria-disabled',String(!ready||saving));

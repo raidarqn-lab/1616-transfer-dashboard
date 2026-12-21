@@ -556,7 +556,7 @@ body.hub-page .tg-station .train-workspace-heading{display:none!important}
 body.hub-page .tg-info h2{font:750 20px/1.2 'Source Sans 3',system-ui,sans-serif;margin:12px 0 4px;color:var(--portal-text)}
 .tg-info p{margin:0;text-wrap:pretty}
 .tg-actions{justify-content:space-between;padding-block:10px max(10px,env(safe-area-inset-bottom))}
-.tg-actions span{font-size:13px;color:var(--portal-muted);font-variant-numeric:tabular-nums}
+.tg-actions span{direction:ltr;font-size:13px;color:var(--portal-muted);font-variant-numeric:tabular-nums}
 .train-guide .tg-actions button{background:var(--portal-raised);min-width:82px}
 .train-guide .tg-actions .tg-next{background:var(--portal-primary);color:var(--portal-on-primary)}
 .tg-actions button:disabled{opacity:.48;cursor:default}
@@ -616,4 +616,44 @@ html[data-hub-theme] body.hub-page [data-section=trains] :is(.train-schedule-act
 @media(max-width:700px){
  .train-guide .tg-jumps{display:flex;gap:2px}
  body.hub-page dialog.train-guide .tg-jumps button{flex:1 0 30%;min-width:0;min-height:34px;padding:3px;font-size:12px!important;line-height:1.15}
+}
+
+/* Train tutorial. Keep the chapters scannable and the navigation visible
+   while longer translations scroll in the instruction area. */
+.train-guide .tg-jumps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));align-items:stretch;gap:2px}
+body.hub-page dialog.train-guide .tg-jumps button{min-width:0;padding-inline:4px;overflow-wrap:anywhere}
+.train-guide .tg-card{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.train-guide .tg-info{overflow:auto;overscroll-behavior:contain}
+.train-guide .tg-stage :is(.tg-station,.tg-rescue)[hidden]{display:none!important}
+.train-guide .tg-rescue{
+ max-width:540px;margin:auto;padding:clamp(10px,2vw,22px);
+ border:1px solid var(--portal-border);border-radius:15px;background:var(--portal-surface);
+ box-shadow:0 8px 24px color-mix(in srgb,var(--portal-shadow) 9%,transparent)
+}
+.train-guide :is(.tg-player,.tg-verdict){display:flex;align-items:center;gap:9px;overflow-wrap:anywhere}
+.train-guide .tg-player{color:var(--portal-accent);font-size:14px}
+.train-guide .tg-player strong{font-size:20px}
+.train-guide .tg-player b{margin-inline-start:auto;color:var(--portal-on-primary);background:var(--portal-primary);border-radius:5px;padding:3px 8px}
+.train-guide .tg-verdict{margin-block:12px 6px;padding:10px 12px;border-radius:8px;background:var(--portal-success-surface);color:var(--portal-success);font-size:14px;font-weight:700}
+.train-guide .tg-verdict b{font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.train-guide .tg-verdict[data-penalty=true]{color:var(--portal-warning);background:color-mix(in srgb,var(--portal-warning) 11%,var(--portal-surface))}
+.train-guide .tg-score{display:grid;grid-template-columns:1fr 1fr minmax(82px,1fr);gap:6px;align-items:center;padding:9px 4px;font-size:14px;border-bottom:1px solid var(--portal-border)}
+.train-guide .tg-score:last-child{border-bottom:0}
+.train-guide .tg-score strong{font-variant-numeric:tabular-nums}
+.train-guide .tg-score small{display:block;font-size:12px;color:var(--portal-warning)}
+.train-guide .tg-score button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:0;padding:4px;background:var(--portal-raised);color:var(--portal-text);font:700 13px/1.2 'Source Sans 3',system-ui,sans-serif;border:1px solid var(--portal-border);border-radius:8px}
+.train-guide .tg-score button:disabled{opacity:.55}
+.train-guide .tg-score :is(span,small){overflow-wrap:anywhere}
+.train-guide .vs-rescue-icon{flex:none;box-sizing:border-box;border:1.5px solid currentColor;border-radius:6px;color:var(--portal-success);background:var(--portal-success-surface)}
+.train-guide .vs-rescue-icon.is-protected{background:var(--portal-primary);border-color:var(--portal-primary);color:var(--portal-on-primary)}
+@media(max-width:1020px){
+ .train-guide .tg-jumps{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.hub-page dialog.train-guide .tg-jumps button{min-height:34px;padding:3px;font-size:13px}
+}
+@media(max-width:450px){
+ .train-guide .tg-score{font-size:13px}
+ .train-guide .tg-score button{flex-direction:column;font-size:12px}
+}
+@media(max-height:490px) and (min-width:540px){
+ .train-guide .tg-jumps{display:none}
 }

@@ -36,7 +36,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     if(scenario==='custom')players[4].scoreService=[{start:'2026-12-15'}];
     const previousVsPlan=scenario==='custom'?{week:'2026-12-14',mode:'hold',limits}:undefined;
     let draft=scenario==='existing'?{mode:'win',rows:[{day:0,slot:1,playerKey:'Highest',reason:'Personal note',vipPlayerKey:'Recent'}]}:null;
-    window.reads=[];
+    window.reads=[];window.previousVsPlan=previousVsPlan;
     setupTrains({loadRoster:async()=>[{key:'Joined',scoreService:[{start:'2026-12-15'}]}],call:async req=>{
      if(req.profileOperation==='week-get'){
       window.reads.push(req.week);
@@ -45,7 +45,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
      }
      if(req.action==='train-save'){window.saved=req;draft=structuredClone(req.draft);return {};}
      if(req.action!=='train-load')throw Error('Unexpected request '+req.action);
-     return {players,previousVsPlan,week:req.week,revision:1,trainToday:'2026-12-20',vipSupported:true,rotationStart:'2026-12-07',
+     return {players,previousVsPlan:window.previousVsPlan,week:req.week,revision:1,trainToday:'2026-12-20',vipSupported:true,rotationStart:'2026-12-07',
       draft:structuredClone(draft),history:[{playerKey:'Recent',slot:1,date:'2026-12-10',status:'completed'}]};
     }});
     const detail={};window.dispatchEvent(new CustomEvent('nova-trains-open',{detail}));await detail.ready;
@@ -72,15 +72,24 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    else if(scenario==='custom'){
     assert.match(await seat.innerText(),/Next/);
     assert.match(await page.locator('.tl-preview textarea').inputValue(),/1,000,000 above 43.4M/);
-    await page.evaluate(async()=>{
+    const changeFloor=minimum=>page.evaluate(async minimum=>{
      const {weekLimits}=await import('/vs-daily-limits.mjs?v=1');
-     window.dispatchEvent(new CustomEvent('nova-vs-plan',{detail:{week:'2026-12-14',mode:'hold',limits:weekLimits()}}));
+     const limits=weekLimits();limits.hold[4].min=minimum;
+     window.previousVsPlan={week:'2026-12-14',mode:'hold',limits};
+     window.dispatchEvent(new CustomEvent('nova-vs-plan',{detail:window.previousVsPlan}));
      const detail={};window.dispatchEvent(new CustomEvent('nova-trains-open',{detail}));await detail.ready;
-    });
-    assert.match(await seat.innerText(),/Next/);
+    },minimum);
+    await changeFloor(7200000);
+    assert.match(await seat.innerText(),/Saver/,'a new, untouched suggestion updates automatically');
+    await page.locator('.tl-preview textarea').fill('Keep my draft');
+    await changeFloor(7400000);
+    assert.match(await seat.innerText(),/Saver/,'personal edits require explicit recalculation');
+    assert.equal(await page.locator('.tl-preview textarea').inputValue(),'Keep my draft');
+    assert.match(await page.locator('.tl-recommendations .train-candidate').first().innerText(),/Next/);
+    assert.equal(await page.evaluate(()=>window.saved),undefined);
     await page.locator('.tl-tools summary').click();
     await page.getByText('Recalculate VS award',{exact:true}).click();
-    assert.match(await seat.innerText(),/Saver/);
+    assert.match(await seat.innerText(),/Next/);
    }else {
     assert.match(await seat.innerText(),/Saver/);
     assert.match(await page.locator('.tl-preview textarea').inputValue(),/600,000 above 43.2M/);
