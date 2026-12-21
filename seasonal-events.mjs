@@ -1,7 +1,7 @@
 import {node,literal,action,icon as reportIcon,finder,bar} from './hub-reports.mjs?v=1';
 import {icon} from './standings-art.mjs?v=1';
 import {standingList,selectStandings} from './sleigh-standings.mjs?v=1';
-import './christmas-2026.js?v=1';
+import './christmas-2026.js?v=items-3';
 
 const event=globalThis.NovaChristmas2026;
 export function settlement(points){
@@ -166,8 +166,8 @@ function showRewards(root){
  root.innerHTML=`  <div class="sleighGrid">
    <section><h3>Sleigh level rewards</h3>
     <p>Each sleigh pays out at its own final popularity level.</p>
-    ${event.table('./train-art/rewards.svg?v=1')}
-    <p>Every 100 points above the level threshold earns one 5-minute Universal Speedup. Round up partial hundreds.</p>
+    ${event.table()}
+    <p class="sleighBonus">${event.speedup()}<span>Every 100 points above the level threshold earns one 5-minute Universal Speedup. Round up partial hundreds.</span></p>
     <div class="sleighCalc">
      <label><span>Popularity of one sleigh</span>
       <input inputmode="numeric" type="text" maxlength="11" autocomplete="off" placeholder="10,000" dir="ltr"></label>

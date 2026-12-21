@@ -186,6 +186,19 @@ async function checkPage(browser,width,lang,theme){
   await field.waitFor();
   assert.ok(await root.locator('#flightRanking').isHidden());
   assert.equal(await rewards.locator('tbody tr').count(),4);
+  const artwork=await rewards.locator('img.sleighItem').evaluateAll(async images=>Promise.all(images.map(async img=>{
+   await img.decode();
+   return [img.src.split('/').pop(),img.dataset.tier,img.naturalWidth];
+  })));
+  assert.deepEqual(artwork,[
+   ['lyt_icon_xitongcailiaozixuanxiang.png','gold',154],
+   ['hero_fragment_orange.png','gold',154],
+   ['icon_zhuangshiwutujian.png','gold',154],
+   ['icon_baoxiang_zi.png','purple',154],
+   ['item200.png','green',150]
+  ]);
+  assert.equal(await rewards.locator('svg use').count(),0);
+  assert.ok(!assets.some(path=>path.endsWith('/train-art/rewards.svg')));
   await field.fill('12,345');
   assert.deepEqual(await output.locator('b').allTextContents(),['4','24']);
   assert.equal(await rewards.locator('td.sleighSelected').count(),4);
