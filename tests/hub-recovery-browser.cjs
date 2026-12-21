@@ -1,0 +1,108 @@
+// Offline entry and recovery check with real modules and a fictional leader.
+// Simulated latency measures bursts and sequencing, not production speed.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+(async()=>{
+ const {sampleRead,sampleNow}=await import('./fixtures/hub-overview.mjs');
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,
+  args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
+ try{
+  for(const mobile of [false,true]){
+   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:940},hasTouch:mobile,serviceWorkers:'block'});
+   page.setDefaultTimeout(6500);
+   const errors=[],calls=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.routeWebSocket('**/*',socket=>socket.close());
+   await page.clock.setFixedTime(new Date(sampleNow));
+   await page.addInitScript(phone=>{
+    sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'test',leaderEmail:'leader@example.test',role:'master'}}));
+    localStorage.setItem('nova-portal-theme',phone?'dark':'light');
+   },mobile);
+   let active=0,peak=0,expired=false,deny=false,problem='',access=0,scoreFailures=0,held;
+   await page.route('**/*',async route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(url.hostname==='hub.test'){
+     const file=path.resolve('.'+url.pathname);
+     if(file.startsWith(process.cwd()+path.sep)&&fs.existsSync(file))return route.fulfill({path:file});
+     return route.abort();
+    }
+    if(url.pathname.endsWith('/nova-transparent.png'))return route.fulfill({path:path.resolve('./vendor/nvsp/nova-blue.png')});
+    if(url.hostname!=='dycbjythqwumyzseskfh.supabase.co')return route.abort();
+    const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'};
+    if(req.method()==='OPTIONS')return route.fulfill({headers});
+    if(req.method()!=='POST')return route.abort();
+    const body=req.postDataJSON(),key=body.profileOperation||body.kind||body.operation||body.action;
+    calls.push(key);peak=Math.max(peak,++active);
+    let status=200,json=sampleRead(body);
+    try{
+     if(key==='hub-access'&&access){status=access;access=0;}
+     if(key==='scout-shields'){json={allowed:true,rows:[],nowMs:Date.parse(sampleNow)};if(expired&&mobile)status=401;}
+     if(key==='meteorite'){
+      if(held)await held.promise;
+      if(problem==='offline')status=503;
+      if(deny)json={allowed:false};
+      if(expired&&!mobile)status=401;
+     }
+     if(key==='vs-score-editor'&&scoreFailures>0){scoreFailures--;status=503;}
+     await pause(85);
+    }finally{active--;}
+    return route.fulfill({headers,status,json:status!==200?{error:status===401?'Please sign in again.':'Offline'}:json});
+   });
+   const root=page.locator('#hub-overview'),card=root.locator('[data-widget=meteorite]'),refresh=root.getByRole('button',{name:'Refresh',exact:true});
+   const ready=async()=>{
+    await root.locator('.ov-bars').waitFor();
+    await root.locator('[aria-busy=true]').first().waitFor({state:'hidden'});
+    await card.locator('.ov-rank').first().waitFor();
+   };
+   const hit=locator=>mobile?locator.tap():locator.click();
+   const count=key=>calls.filter(k=>k===key).length;
+   const url='https://hub.test/alliance-hub.html';
+   const start=Date.now();
+   await page.goto(url);
+   await ready();
+   console.log(JSON.stringify({mobile,peak,requests:calls.length,fixtureMs:Date.now()-start,order:calls}));
+   assert.ok(peak<=4,'Shield and dashboard requests exceed the startup limit');
+   assert.equal(count('nvsp-draft'),1);assert.equal(count('passport-lineup'),1);
+   problem='offline';scoreFailures=1;
+   await hit(refresh);
+   await card.locator('[role=status]').first().waitFor();
+   assert.equal(await card.locator('.ov-rank').count(),2);
+   const retry=card.getByRole('button',{name:'Try Again'});
+   await retry.waitFor();
+   assert.equal(count('meteorite'),3);
+   assert.equal(count('vs-score-editor'),3);
+   assert.equal(count('vs-opponents'),2);
+   await root.locator('.ov-bars').waitFor();
+   assert.equal(await card.locator('.ov-rank').count(),2);
+   if(process.env.OVERVIEW_PREVIEW){
+    await retry.scrollIntoViewIfNeeded();
+    await page.screenshot({path:path.join(process.env.OVERVIEW_PREVIEW,'recovery-'+(mobile?'dark-phone':'light-desktop')+'.png')});
+   }
+   problem='';if(mobile)await hit(retry);else await retry.press('Enter');
+   await ready();
+   assert.equal(count('meteorite'),4);
+   assert.equal(count('vs-opponents'),2);
+   assert.equal(await retry.count(),0);
+   deny=true;await hit(refresh);await retry.waitFor();
+   assert.equal(count('meteorite'),5);
+   assert.equal(await card.locator('.ov-rank').count(),0);
+   deny=false;
+   held=Promise.withResolvers();
+   await hit(retry);
+   await page.evaluate(()=>document.querySelector('[data-hub-view=home]').click());
+   await root.waitFor({state:'hidden'});held.resolve();held=null;
+   await page.locator('.leadership-home').waitFor();
+   await page.evaluate(()=>document.querySelector('[data-hub-view=overview]').click());
+   await ready();
+   expired=true;await hit(refresh);
+   await page.locator('#hub-access-status a').waitFor();
+   assert.equal(await root.locator('.ov-card').count(),0);
+   const before=count('hub-access');access=503;expired=false;
+   await page.goto(url);await ready();
+   assert.equal(count('hub-access'),before+2);
+   assert.deepEqual(errors,[]);
+   await page.close();
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

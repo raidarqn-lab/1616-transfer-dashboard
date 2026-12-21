@@ -7,18 +7,39 @@ export function clearDirectoryCache(){
  if(typeof window!=='undefined')window.dispatchEvent(new Event('nova-scores-changed'));
  discardDuelHeader();
 }
-export function readDirectory(call,request,force=false){
- return directoryCache.load(JSON.stringify(request),async()=>{
-  const players=await call(request);
-  if(request.alliance==='NvSP'){
-   const pages=Math.ceil((players[0]?.totalCount||players.length)/30);
-   for(let page=1;page<pages;page+=3){
-    const rest=await Promise.all(Array.from({length:Math.min(3,pages-page)},(_,i)=>call({...request,page:page+i})));
-    players.push(...rest.flat());
+export async function readDirectory(call,request,force=false){
+ let owner=false;
+ const load=async()=>{
+  owner=true;
+  const first=await call(request);
+  if(request.alliance!=='NvSP')return first;
+  if(!Array.isArray(first))throw Error('Incomplete roster');
+  const players=[...first],total=Number(first[0]?.totalCount??players.length);
+  if(!Number.isSafeInteger(total)||total<players.length||total>3000)throw Error('Incomplete roster');
+  const pages=Math.ceil(total/30);
+  for(let page=1;page<pages;page+=3){
+   const rest=await Promise.all(Array.from({length:Math.min(3,pages-page)},(_,i)=>call({...request,page:page+i})));
+   for(const part of rest){
+    if(!Array.isArray(part))throw Error('Incomplete roster');
+    players.push(...part);
    }
   }
+  // Validate before memoization. An incomplete response must not poison a
+  // manual retry or a quick move between Overview and Alliance Duel.
+  if(players.length!==total||new Set(players.map(p=>p?.key)).size!==total||
+    players.some(p=>!p?.key||p.totalCount!=null&&Number(p.totalCount)!==total||
+     request.duelView&&p.daily?.vs?.week&&p.daily.vs.week!==request.week))throw Error('Incomplete roster');
   return players;
- },{force});
+ };
+ const key=JSON.stringify(request);
+ try{return await directoryCache.load(key,load,{force});}
+ catch(error){
+  if(owner&&[401,403].includes(error.status))clearDirectoryCache();
+  // The old overview's queue can close while the new page is waiting on it.
+  // Only the joining page can take over, once, and only on cancellation.
+  if(owner||error.name!=='AbortError')throw error;
+  return directoryCache.load(key,load,{force:true});
+ }
 }
 
 export function mondayOf(value=new Date()){const d=new Date(value);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}

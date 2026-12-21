@@ -7039,5 +7039,6 @@
   "Loading rankings…": "正在載入排行榜…",
   "You do not have access to these rankings.": "你無權查看此排行榜。",
   "Waiting for the first Server 1616 ranking from Nova Scout.": "正在等候 Nova Scout 傳來 1616 服的首份排行榜。",
-  "Could not load the sleigh ranking.": "無法載入雪橇排行榜。"
+  "Could not load the sleigh ranking.": "無法載入雪橇排行榜。",
+  "Refresh failed.": "重新整理失敗。"
 }

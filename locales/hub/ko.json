@@ -7048,5 +7048,6 @@
   "Loading rankings…": "순위 불러오는 중…",
   "You do not have access to these rankings.": "이 순위를 볼 권한이 없습니다.",
   "Waiting for the first Server 1616 ranking from Nova Scout.": "Nova Scout에서 서버 1616의 첫 순위를 기다리는 중입니다.",
-  "Could not load the sleigh ranking.": "썰매 순위를 불러오지 못했습니다."
+  "Could not load the sleigh ranking.": "썰매 순위를 불러오지 못했습니다.",
+  "Refresh failed.": "새로고침에 실패했습니다."
 }

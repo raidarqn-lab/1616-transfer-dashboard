@@ -69,9 +69,19 @@ export function scoreReader({call,once,today,force}){
  const list=(kind,week)=>call({action:'hub-content-list',kind,week,operation:'week'});
  return {
   async vs(week){
+   // A failed weekly component can retry independently. Only complete,
+   // same-week results are shared within this reader.
    const [rows,rival,summary,{mode}]=await Promise.all([duel(week),
-    call({action:'hub-content-list',kind:'vs-opponents',week}),list('vs-score-editor',week),strategy(week)]);
-   if(!Array.isArray(rival.members)||!Array.isArray(summary.finals)||summary.week!==week)throw Error('Incomplete matchup');
+    once('opponents:'+week,async()=>{
+     const data=await call({action:'hub-content-list',kind:'vs-opponents',week});
+     if(!Array.isArray(data.members)||data.week&&data.week!==week)throw Error('Incomplete matchup');
+     return data;
+    }),
+    once('finals:'+week,async()=>{
+     const data=await list('vs-score-editor',week);
+     if(!Array.isArray(data.finals)||data.week!==week)throw Error('Incomplete matchup');
+     return data;
+    }),strategy(week)]);
    return {...matchup(rows,week,today,rival,summary.finals),mode};
   },
   async targets(week){

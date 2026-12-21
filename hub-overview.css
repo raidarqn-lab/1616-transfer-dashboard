@@ -53,7 +53,24 @@
 .ov-caption{margin-top:5px;gap:6px}
 .ov-caption:empty,.ov-links:empty{display:none}
 .ov-body{display:flex;flex:1;flex-direction:column;gap:7px}
-.ov-card[aria-busy=true] .ov-body{min-height:181px}
+.ov-card[aria-busy=true]:not([data-loaded]) .ov-body{min-height:144px}
+.ov-status{display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px;color:var(--portal-muted);font-size:13px}
+.ov-status:empty{display:none}
+.ov-status .ov-inline{gap:5px;font-size:12px;font-variant-numeric:tabular-nums}
+.ov-status:not(:empty):has(button){
+ padding:6px 10px;border-inline-start:3px solid var(--portal-warning);border-radius:6px;
+ color:var(--portal-warning);background:var(--portal-warning-surface)
+}
+#hub-overview .ov-status .ov-link{min-height:40px;margin-inline-start:auto}
+#hub-overview .ov-status small{color:inherit}
+.ov-card[aria-busy=true] .ov-status:before{
+ content:'';width:10px;height:10px;border-radius:50%;border:2px solid var(--portal-border);
+ border-top-color:var(--portal-accent);border-inline-end-color:var(--portal-accent)
+}
+@media(prefers-reduced-motion:no-preference){
+ .ov-card[aria-busy=true] .ov-status:before{animation:ov-read 850ms linear 2}
+ @keyframes ov-read{to{transform:rotate(1turn)}}
+}
 #hub-overview .ov-message{color:var(--portal-muted);font-size:14px;line-height:1.5;padding-block:6px}
 .ov-links{margin-top:auto;border-top:1px solid var(--portal-border);gap:0 8px;padding-block-start:3px}
 #hub-overview .ov-link{color:var(--portal-accent);padding:6px 0;background:transparent;border:0;min-height:35px;font-size:13px;gap:5px;text-align:start}
