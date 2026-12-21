@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {createCrewPortraits} from '../train-portraits.mjs';
 
 const doc={createElement(tag){
- return {tag,dataset:{},children:[],setAttribute(){},append(child){this.children.push(child);child.remove=()=>this.children.splice(this.children.indexOf(child),1);}};
+ if(tag==='img')return {set src(value){this.url=value;this.onload();},get src(){return this.url;}};
+ return {tag,dataset:{},children:[],setAttribute(){},replaceChildren(child){this.children=[child];},append(child){this.children.push(child);child.remove=()=>this.children.splice(this.children.indexOf(child),1);}};
 }};
-const url=key=>'https://lastwar-cdn.akamaized.net/img/'+key+'.jpg';
+const url=key=>'data:image/png;base64,'+btoa(key);
 const player=key=>({name:'Shared name',key,avatarUrl:url(key)});
 const row={playerKey:'winner',vipPlayerKey:'vip',giftPlayerKey:'recipient'};
 const ledger=(...faces)=>({isConnected:true,querySelectorAll:()=>faces.filter(f=>f.dataset.member)});
@@ -18,9 +19,7 @@ test('gifted conductors and VIPs use their own player keys, even with identical 
  assert.equal(conductor.children[0].src,url('recipient'));
  assert.equal(vip.children[0].src,url('vip'));
  assert.equal(conductor.children[0].referrerPolicy,'no-referrer');
- conductor.children[0].onerror();
- assert.equal(conductor.children.length,0);
- assert.equal(conductor.textContent,'S');
+ assert.equal(conductor.children[0].className,'tl-photo');
  assert.equal(crew.portrait({},'Choose conductor').textContent,'+');
 });
 test('changing seats reuses one roster lookup, skips detached cards and rejects unknown image hosts',async()=>{
@@ -45,6 +44,6 @@ test('no stale photos after a week change and no failure if the roster is unavai
  const offline=createCrewPortraits(async()=>{throw Error('Offline');},doc);
  const fallback=offline.portrait(row,'Name');
  offline.hydrate(ledger(fallback));await settle();
- assert.equal(fallback.textContent,'N');
+ assert.match(fallback.innerHTML,/<svg/);
  assert.equal(fallback.children.length,0);
 });

@@ -25,6 +25,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   })));
   await page.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url());
+   const photoPath='/storage/v1/object/sign/nova-player-photos/game/';
+   if(url.pathname.startsWith(photoPath))return route.fulfill({path:'assets/sign-in/nova.webp'});
    if(url.hostname==='hub.test'){
     const file=path.resolve('.'+url.pathname);
     if(!file.startsWith(process.cwd()+path.sep)||!fs.existsSync(file))return route.abort();
@@ -34,6 +36,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(req.method()!=='POST')return route.abort();
    const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
    const body=req.postDataJSON();
+   if(url.pathname.endsWith('/player-photos'))return json({photos:[{
+    slot:1,current:true,name:body.playerKey,url:'https://lastwar-cdn.akamaized.net/metadata.jpg',
+    copy:url.origin+photoPath+'80000000-2222-4444-8888-123456789010?token=fixture'
+   }]});
    if(body.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
    if(body.kind==='vs-sync-status'){
     probes++;
@@ -133,6 +139,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   opponent.resolve();
   await stage.getByText('Rival',{exact:true}).waitFor();
   await page.locator('.vs-performance-grid .roster-identity-name').first().waitFor();
+  await page.locator('.vs-performance-grid .roster-identity-photo img').first().waitFor();
   const awaiting=page.locator('.vs-roster-alert');
   await awaiting.getByText(/With Nova Scout/).waitFor();
   assert.equal(await awaiting.getByRole('button',{name:'Import Roster'}).count(),1);

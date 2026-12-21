@@ -1,4 +1,4 @@
-import {playerImage,rosterPhotoUrl} from './roster-photo.mjs?v=profile-flags-1';
+import {showPlayerPortrait,rosterPhotoUrl} from './roster-photo.mjs?v=profile-flags-1';
 import {conductorKey} from './train-gifts.mjs?v=1';
 
 // Keep photos outside draft data. A roster failure must never block the schedule.
@@ -13,11 +13,7 @@ export function createCrewPortraits(loadRoster,doc=document){
   }
  }
  function fill(face,url){
-  if(!url)return;
-  const image=playerImage(url,doc);
-  image.className='tl-photo';
-  image.onerror=()=>image.remove();
-  face.append(image);
+  showPlayerPortrait(face,{key:face.dataset.member,avatarUrl:url},{doc,imageClass:'tl-photo'});
  }
  function portrait(row,name,vip=false){
   const key=vip?row.vipPlayerKey:conductorKey(row);
@@ -25,7 +21,7 @@ export function createCrewPortraits(loadRoster,doc=document){
   face.className='tl-face '+(vip?'tl-crown':'tl-cap');
   face.setAttribute('aria-hidden','true');
   face.translate=false;
-  face.textContent=key?Array.from(name.trim())[0]?.toLocaleUpperCase()||'?':'+';
+  if(!key)face.textContent='+';
   if(key){
    face.dataset.member=key;
    fill(face,sources.get(String(key)));
@@ -42,10 +38,13 @@ export function createCrewPortraits(loadRoster,doc=document){
     const key=String(member.key);
     if(!current.has(key))current.set(key,rosterPhotoUrl(member.avatarUrl));
    }
-  }).catch(()=>{}); // Keep the initials and allow the next schedule load to retry.
+  }).catch(()=>{}); // Keep the Hub picture and allow the next schedule load to retry.
   pending.then(()=>{
    if(current!==sources||!ledger.isConnected)return;
-   for(const face of missing)fill(face,sources.get(face.dataset.member));
+   for(const face of missing){
+    const url=sources.get(face.dataset.member);
+    if(url?.startsWith('data:'))fill(face,url);
+   }
   });
  }
  return {portrait,hydrate,reset};

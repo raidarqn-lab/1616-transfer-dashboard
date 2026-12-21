@@ -1,4 +1,5 @@
-import {requestOrder,selectWaitlist,movePriority,mutationSignature,entryDraft,entryValues,snapshotIsValid,formatRequestDate,playerSummary,contactMatchDetails,duplicateWaitingEntry,contactsResultIsValid,safeAvatarUrl} from './recruitment-waitlist-core.mjs?v=manual-20261207';
+import {showPlayerPortrait} from './roster-photo.mjs?v=2';
+import {requestOrder,selectWaitlist,movePriority,mutationSignature,entryDraft,entryValues,snapshotIsValid,formatRequestDate,playerSummary,contactMatchDetails,duplicateWaitingEntry,contactsResultIsValid} from './recruitment-waitlist-core.mjs?v=manual-20261207';
 
 const node = (tag,text,className) => {const element=document.createElement(tag);if(text!=null)element.textContent=text;if(className)element.className=className;return element;};
 const button = (text,handler,className='rw-button') => {const element=node('button',text,className);element.type='button';element.onclick=handler;return element;};
@@ -92,9 +93,8 @@ export function setupRecruitmentWaitlist({call,firstRead}) {
   }
   function resetDraft(id){drafts.delete(id);tickets.delete(`save:${id}`);draw();}
   function avatarFor(contact){
-    const initials=Array.from(String(contact.name||'?').trim()).slice(0,2).join('').toLocaleUpperCase(),avatar=node('span',initials,'rw-avatar');avatar.setAttribute('aria-hidden','true');
-    const source=contact.playerKey?safeAvatarUrl(contact.avatarUrl):'';
-    if(source){const image=node('img');image.src=source;image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';image.onerror=()=>avatar.replaceChildren(document.createTextNode(initials));avatar.replaceChildren(image);}
+    const avatar=node('span',null,'rw-avatar');
+    showPlayerPortrait(avatar,{key:contact.playerKey,avatarUrl:contact.playerKey&&contact.avatarUrl});
     return avatar;
   }
   function contactIdentity(contact,{match='',selected=false}={}){

@@ -2,7 +2,7 @@ import {createProfileFlagSelect,UNRECOGNIZED_PROFILE_FLAG} from './profile-flag-
 import {profileFlagInfo} from './profile-flags.mjs?v=2';
 import {profileFlagBadge} from './profile-flag-badge.mjs?v=2';
 import {ratingFields,rankedRatings,paintRating,showRatingGuide} from './roster-avr.mjs?v=loyalty-1';
-import {playerImage,rosterPhotoUrl,clearPhotos} from './roster-photo.mjs?v=2';
+import {showPlayerPortrait,clearPhotos} from './roster-photo.mjs?v=2';
 import {passportSummary} from './hub-roster-data.mjs?v=batch-1';
 import {rosterPassportCurrent,couponCount} from './coupon-data.mjs?v=1';
 import {rosterProfession,renderRosterProfession,appendProfessionLegend} from './roster-profession.mjs?v=4';
@@ -71,17 +71,10 @@ export function selectMembers(players, {query = '', rank = '', sort = 'rank', su
       sort === 'power' ? (Number(b.power) || 0) - (Number(a.power) || 0) : 0) || String(a.name || '').localeCompare(String(b.name || '')));
 }
 
-export function memberIdentity(name, {avatarUrl, subtitle, flagBadge=null} = {}) {
+export function memberIdentity(name, {key, avatarUrl, subtitle, flagBadge=null} = {}) {
   const identity = document.createElement('span'); identity.className = 'member-identity';
-  const avatar = document.createElement('span'); avatar.className = 'member-monogram'; avatar.setAttribute('aria-hidden', 'true');
-  const letters = String(name || '?').match(/[\p{L}\p{N}]/gu) || ['?'];
-  avatar.textContent = letters.slice(0, 2).join('').toLocaleUpperCase();
-  const source=rosterPhotoUrl(avatarUrl);
-  if(source){
-    const img=playerImage(source);
-    img.onerror=()=>{avatar.textContent=letters.slice(0,2).join('').toLocaleUpperCase();};
-    avatar.replaceChildren(img);
-  }
+  const avatar = document.createElement('span'); avatar.className = 'member-monogram';
+  showPlayerPortrait(avatar,{key,avatarUrl});
   const text = document.createElement('span'); text.className = 'member-identity-text';
   const primary = document.createElement('strong'); primary.setAttribute('translate','no'); primary.textContent = name || 'Unnamed member'; text.append(primary);
   if (subtitle) {const secondary = document.createElement('small'); secondary.textContent = subtitle; secondary.title = subtitle; text.append(secondary);}
@@ -241,7 +234,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     function buildRow(member) {
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
       const flagBadge=profileFlagBadge(member.profileFlag);
-      open.append(memberIdentity(member.name, {avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member),flagBadge}));if(flagBadge)open.setAttribute('aria-description',flagBadge.getAttribute('aria-label')); name.append(open);
+      open.append(memberIdentity(member.name, {key:member.key,avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member),flagBadge}));if(flagBadge)open.setAttribute('aria-description',flagBadge.getAttribute('aria-label')); name.append(open);
       if(vsHistory){
         const slot=el('span');slot.className='member-vs-flag';
         flagSlots.set(member,slot);

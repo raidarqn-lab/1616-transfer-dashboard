@@ -65,7 +65,7 @@ export function setupResponsibilities({call,openArea}) {
     try {assignmentPlayers=await loadR3Plus(call);rows.querySelectorAll('select[name=lead],select[name=backup]').forEach(select=>populateAssignmentSelect(select,assignmentPlayers,select.value));pickerStatus.textContent='Choose an R4, R5 or R3+ member. Manage R3+ in NvSP Roster → Members.';}
     catch(error){pickerStatus.textContent='Assignment choices unavailable. Existing assignments are preserved. '+error.message;}
   }
-  function assignmentIdentity(name){const player=assignmentPlayers.find(p=>p.name?.trim().toLocaleLowerCase()===name.trim().toLocaleLowerCase());const identity=memberIdentity(name,{avatarUrl:player?.avatarUrl});if(assignmentPlayers.some(p=>p.name===name&&isR3Plus(p)))identity.append(r3PlusBadge());return identity;}
+  function assignmentIdentity(name){const matches=assignmentPlayers.filter(p=>p.name?.trim().toLocaleLowerCase()===name.trim().toLocaleLowerCase());const player=matches.length===1?matches[0]:null;const identity=memberIdentity(name,{key:player?.key,avatarUrl:player?.avatarUrl});if(assignmentPlayers.some(p=>p.name===name&&isR3Plus(p)))identity.append(r3PlusBadge());return identity;}
 
   let current = null, dirty = false, busy = false, editing = false, view = 'responsibility', selectedItem = null, selectedCategory = null, needsLead = false;
   const overview=document.createElement('div');overview.className='responsibility-overview';directoryShell.prepend(overview);
