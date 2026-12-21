@@ -11,6 +11,11 @@
 .directory-panel .vs-sync [role=status]>span{display:grid;gap:2px;line-height:1.35;font-size:13px}
 .directory-panel .vs-sync [role=status] time{font-weight:400}
 .directory-panel .vs-sync-warning [role=status]{font-weight:650}
+.directory-panel .vs-sync [role=alert]:not([hidden]){
+ flex:1 1 100%;min-width:0;overflow-wrap:anywhere;padding:.6rem .8rem;
+ border-inline-start:4px solid #d98b19;border-radius:6px;background:color-mix(in srgb,#e9a226 15%,transparent);
+}
+.directory-panel .vs-sync [role=alert] bdi{font-weight:750}
 @media(max-width:620px){
  .directory-panel .vs-sync:not([hidden]){gap:.55rem;padding:.65rem}
  .directory-panel .vs-sync>button,.directory-panel .vs-sync>label{min-height:42px}

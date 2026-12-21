@@ -1,5 +1,13 @@
 # NOVA daily VS sync
 
+## Weekly opponent check
+
+RC7 includes only the opposing alliance tag in `context.vs_opponent_tag` on automatic NvSP day submissions. The tracker verifies the two halves of the same captured ranking before sending. It does not derive a server from player IDs or send opposing players. The tag is an observation, never authority to overwrite a matchup.
+
+Apply `20261221170500_vs_opponent_warning.sql` after the original sync migration. The existing staff-only status read adds `observedOpponent` from the last applied tagged sync in the selected server week. Untagged uploads do not clear it. Older weeks, rejected and stale submissions are excluded. The Hub compares that tag to the loaded opponent after either response arrives. It ignores case and shows a warning when both are known and differ. A leader must verify both tag and server before changing the weekly opponent. Equal tags cannot detect a server-only difference.
+
+The migration checks the existing function body and grants before changing only the status read. To roll back, restore the original `vs_sync_status` definition from `20261219204749_nvsp_vs_sync.sql`. The client tolerates a missing field.
+
 The browser reads published NvSP scores through its existing Hub session. The Windows tracker sends only its own NvSP daily VS list after the operator enables background capture and VS sync. No game requests, opponent uploads, separate service or browser upload credentials are needed.
 
 ## Review and rollout
