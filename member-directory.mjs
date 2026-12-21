@@ -1,12 +1,12 @@
-import {adaptGrid,banner,button,cell,controls,counterStrip,glyph,grid,literal,locale,node,reportButton,setView,statusPill,updateCounters} from './admin-directory.mjs?v=1';
+import {adaptGrid,monogram,banner,button,cell,controls,counterStrip,glyph,grid,literal,locale,node,reportButton,setView,statusPill,updateCounters} from './admin-directory.mjs?v=1';
 import {showPlayerPortrait} from './roster-photo.mjs?v=2';
 
-const filters=[['all','All Members'],['needs','Needs Login'],['pending','Awaiting Details'],['submitted','Submitted'],['disabled','Disabled']];
+const filters=[['all','All Members'],['needs','Needs Login'],['temporary','Temporary password'],['disabled','Disabled'],['pending','Awaiting Details'],['submitted','Submitted']];
 const submitted=a=>Number.isFinite(Date.parse(a.submittedAt));
 const needsLogin=a=>!a.id&&(a.state==null||a.state==='needs_setup');
 const active=a=>!!a.id&&a.state==='active';
 const matches={
- all:()=>true,needs:needsLogin,pending:a=>!submitted(a),submitted,disabled:a=>!!a.id&&a.state==='disabled'
+ all:()=>true,needs:needsLogin,temporary:a=>active(a)&&a.temporary===true,pending:a=>!submitted(a),submitted,disabled:a=>!!a.id&&a.state==='disabled'
 };
 const normalize=value=>String(value??'').normalize('NFKC').toLowerCase().trim();
 export function memberRows(accounts,filter,search,sort,language){
@@ -31,7 +31,7 @@ export function memberReport(rows){
  const count=fn=>rows.filter(fn).length;
  return {title:'Member Access',total:rows.length,metrics:[
   ['Active',count(active)],['Needs Login',count(matches.needs)],
-  ['Disabled',count(matches.disabled)],['Temporary password',count(a=>active(a)&&a.temporary===true)],
+  ['Disabled',count(matches.disabled)],['Temporary password',count(matches.temporary)],
   ['Submitted',count(submitted)],['Awaiting Details',count(matches.pending)]
  ]};
 }
@@ -43,10 +43,13 @@ export function mountDirectory(panel,{call,open,openProfile}){
   controls({placeholder:'Search player or username',searchId:'ad-member-query',refreshId:'ad-reload',
    sorts:[['name','Member A–Z'],['recent','Newest first'],['oldest','Oldest first'],['login','Username']],
    views:[['table','Table'],['cards','Cards']]})+
-  '<div class="ad-progress"><span>Player Details</span><progress max="1" value="0"></progress><bdi></bdi></div>'+
+  '<div class="ad-progress"><span class="ad-meter" aria-hidden="true"></span><span>Player Details</span><progress max="1" value="0"></progress><bdi></bdi></div>'+
   '<div class="ad-grid"></div><div class="ad-pages"><span role="status"></span><button type="button">Previous</button><button type="button">Next</button></div>';
  panel.prepend(section);
  const at=selector=>section.querySelector(selector);
+ const overview=node('div',null,'ad-intake');
+ at('.ad-banner').after(overview);
+ overview.append(at('.ad-counts'),at('.ad-progress'));
  const buttons=section.querySelectorAll('[data-filter]');
  const results=at('.ad-grid'),search=at('input'),sort=at('.ad-sort'),refresh=at('#ad-reload');
  adaptGrid(results,680);
@@ -58,6 +61,7 @@ export function mountDirectory(panel,{call,open,openProfile}){
   const label=node('span',null,'ad-person');
   const avatar=node('span',null,'ad-photo');
   showPlayerPortrait(avatar,{key:a.playerKey});
+  monogram(avatar,a.playerName);
   const name=literal(a.playerName||'—');
   if(openProfile&&a.playerKey){
    const link=button('',()=>openProfile({key:a.playerKey,name:a.playerName}),'ad-link');
@@ -70,6 +74,7 @@ export function mountDirectory(panel,{call,open,openProfile}){
   return label;
  }
  function accountRow(row,a,dateFormat){
+  row.dataset.status=matches.disabled(a)?'disabled':!a.id?'needed':submitted(a)?'done':'waiting';
   cell(row,'Member',identity(a));
   const disabled=matches.disabled(a);
   const verified=!!a.playerKey&&(disabled||needsLogin(a)||active(a));
@@ -100,6 +105,7 @@ export function mountDirectory(panel,{call,open,openProfile}){
   const offset=page*pageSize;
   const subset=visible.slice(offset,offset+pageSize);
   const count=visible.filter(submitted).length;
+  at('.ad-meter').style.setProperty('--ad-rate',(visible.length?100*count/visible.length:0)+'%');
   progress.max=visible.length||1;
   progress.value=count;
   progress.setAttribute('aria-label','Submitted');

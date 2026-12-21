@@ -247,3 +247,98 @@ body.hub-page #admin-leader-dialog.la-modal {
  dialog.la-ui[open] {animation:la-in .16s ease-out}
  @keyframes la-in {from {opacity:0;transform:translateY(5px)}}
 }
+
+/* The directory is one split workspace with a profile header and a persistent review bar. */
+body.hub-page #admin-category-leadership.la-ui {
+ & .la-layout{gap:0;align-items:stretch;border:1px solid var(--la-line);border-radius:17px;background:var(--portal-surface);
+  box-shadow:0 7px 22px color-mix(in srgb,var(--portal-shadow) 6%,transparent)}
+ & .la-roster{border:0;border-inline-end:1px solid var(--la-line);border-radius:16px 0 0 16px;box-shadow:none;background:var(--ad-plate);min-height:318px}
+ & .la-find{padding:13px 16px}
+ & .la-find h2{font-size:16px;color:var(--ad-ink)}
+ & #la-total{font-variant-numeric:tabular-nums;color:var(--portal-muted);font-weight:650}
+ & .la-row:not([aria-current=true]){background:transparent}
+ & .la-row{padding:8px 10px!important;border-radius:10px!important;gap:10px}
+ & .la-row:hover:not([aria-current=true]){background:var(--portal-surface)}
+ & .la-row .la-avatar{width:36px;height:36px;border-radius:10px}
+ & .la-row[aria-current=true]{box-shadow:inset 4px 0 var(--ad-gilt)}
+ & .la-row[data-review]:not([aria-current=true]) .la-rank{background:var(--portal-warning-surface);color:var(--portal-warning)}
+ & .la-row-info{gap:2px}
+ & #la-names{min-height:46px!important;background:var(--ad-plate)}
+ & #la-pane .la-editor{border:0;border-radius:0 16px 16px 0;box-shadow:none}
+ & #la-pane .la-person{border-start-start-radius:0}
+ & .ad-permissions .ad-link{display:flex;align-items:center;gap:9px}
+ & .ad-permissions .la-avatar{width:32px;height:32px;border-radius:10px}
+ & .ad-permissions td:last-child button{min-height:34px!important;padding:6px 12px!important}
+ & .ad-permissions :is(th,td){padding:10px 11px}
+ & .ad-permissions th{color:var(--ad-ink);background:var(--ad-plate)}
+}
+body.hub-page :is(#admin-category-leadership,#admin-leader-dialog).la-ui {
+ --la-brass:var(--portal-desk-gold);
+ --la-plate:var(--portal-accent);
+ --la-deep:var(--portal-night);
+ & .la-editor{background:var(--portal-surface)}
+ & .la-person{position:relative;isolation:isolate;overflow:hidden;padding:17px 21px;border:0;
+  background:linear-gradient(115deg,var(--la-deep),var(--la-plate));color:var(--portal-stars)}
+ & .la-person::before{content:"";position:absolute;z-index:-1;inset:0;background:
+  repeating-radial-gradient(circle at 91% 48%,transparent 0 15px,color-mix(in srgb,var(--portal-stars) 9%,transparent) 15px 16px,transparent 16px 28px),
+  repeating-linear-gradient(125deg,transparent 0 3px,color-mix(in srgb,var(--portal-stars) 7%,transparent) 3px 4px);
+  mask-image:linear-gradient(90deg,transparent 33%,currentColor)}
+ & .la-person::after{content:"✦";z-index:-1;position:absolute;right:4%;top:50%;transform:translateY(-52%);font:130px/1 Georgia,serif;color:var(--la-brass);opacity:.22}
+ & .la-person:dir(rtl)::after{right:auto;left:5%}
+ & .la-person .la-avatar{width:58px;height:58px;background:var(--la-deep);color:var(--portal-stars);border:2px solid var(--la-brass);border-radius:15px;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--la-brass) 20%,transparent)}
+ & .la-person :is(h2,#la-meta,#la-close),& .la-person #la-meta button.ad-link{color:var(--portal-stars)!important}
+ & .la-person h2{font-size:25px}
+ & #la-meta{gap:6px 12px}
+ & #la-meta .la-rank{background:color-mix(in srgb,var(--la-brass) 16%,var(--la-deep));color:var(--portal-sun)}
+ & #la-meta button.ad-link{padding:0!important;background:transparent;box-shadow:none;border:0;min-height:25px!important;text-decoration:underline;text-underline-offset:4px}
+ & .la-sections{padding:0;gap:0}
+ & .la-card{background:none;border:0;border-bottom:1px solid var(--la-line);box-shadow:none;border-radius:0;padding:13px 20px}
+ & .la-card h3{font-size:17px}
+ & .la-icon{width:33px;height:33px;border-radius:10px}
+ & .la-icon svg{width:19px;height:19px}
+ & .la-fields{margin-top:10px;gap:12px}
+ & .la-options{margin-top:10px}
+ & .la-option{padding:10px;font-size:14px}
+ & .la-option:has([aria-checked=true]){color:var(--portal-accent)}
+ & .la-compact p{margin-top:1px;font-size:13px}
+ & #la-member-card{background:var(--la-faint);padding-block:10px}
+ & #la-member-card h3{font-size:15px}
+ & #la-member-actions button{min-height:35px!important;padding:6px 11px!important}
+ & #leader-login-fields{padding:14px 20px 0}
+ & #la-rank-warning{border-radius:0;padding-inline:20px}
+ & .la-footer{position:sticky;inset-block-end:0;z-index:4;padding:10px 16px;border-top:1px solid var(--la-line);
+  border-radius:0 0 16px 16px;background:var(--portal-surface);box-shadow:0 -4px 12px color-mix(in srgb,var(--portal-shadow) 4%,transparent)}
+ & .la-footer:has(.la-actions:last-child>button[hidden]+button[hidden]):has(#hub-revoke[hidden]+#hub-delete[hidden]){display:none}
+ & .la-footer button.la-revoke{font-size:13px!important}
+ & .la-footer button.primary{min-height:41px!important}
+}
+html[data-hub-theme=dark] body.hub-page :is(#admin-category-leadership,#admin-leader-dialog).la-ui{
+ --la-brass:var(--portal-accent);--la-plate:var(--portal-raised);--la-deep:var(--portal-midnight)
+}
+@container editor (min-width:680px){
+ body.hub-page :is(#admin-category-leadership,#admin-leader-dialog).la-ui .la-sections{
+  grid-template-columns:1fr 1fr;
+  &>*{grid-column:1/-1}
+  & .la-transfer-card:has(+ #la-admin-card:not([hidden])),& #la-admin-card{grid-column:auto;grid-template-columns:auto 1fr auto;gap:10px;align-content:start}
+  & #la-admin-card{border-inline-start:1px solid var(--la-line)}
+  & :is(.la-transfer-card,#la-admin-card) .la-switch-label{flex-direction:column-reverse;align-items:center;gap:5px;font-size:12px;padding:0}
+ }
+}
+@container leadership (max-width:734px){
+ body.hub-page #admin-category-leadership.la-ui {
+  & .la-roster{border:0;border-radius:16px;background:var(--portal-surface);min-height:0}
+  & .la-row[aria-current=true]{box-shadow:none}
+  & #hub-staff-rows{max-height:none}
+ }
+}
+@container editor (max-width:505px){
+ body.hub-page :is(#admin-category-leadership,#admin-leader-dialog).la-ui {
+  & .la-person{padding:13px 14px;gap:12px}
+  & .la-person .la-avatar{width:45px;height:45px}
+  & .la-person h2{font-size:21px}
+  & .la-card{padding:12px 14px}
+  & .la-footer{padding:10px 12px;gap:5px}
+  & .la-compact .la-switch-label{font-size:12px}
+ }
+}

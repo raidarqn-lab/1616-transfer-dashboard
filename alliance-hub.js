@@ -793,7 +793,7 @@ async function openReconciliation(panel){
  const controller=reconciliation=new AbortController();
  const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Opening this section…';panel.append(status);
  try{
-  const {mountReconciliation}=await import('./ownership-reconciliation.mjs?v=3');
+  const {mountReconciliation}=await import('./ownership-reconciliation.mjs?v=insignia-1');
   if(controller.signal.aborted||activeView!=='admin'||!masterTools())return;
   mountReconciliation(panel,{user,call:hubCall,signal:controller.signal,openProfile:async member=>{
    const request=viewRequest;
@@ -846,7 +846,7 @@ function organizeAdmin(){
    let host=panel.querySelector('.reminder-host');
    if(!host||host.dataset.stale){
     host?.remove();host=document.createElement('div');host.className='reminder-host';panel.append(host);
-    import('./portal-reminders.mjs?v=admin-lookout-1').then(m=>m.mountReminders(host,key==='game-reminders',hubCall))
+    import('./portal-reminders.mjs?v=insignia-1').then(m=>m.mountReminders(host,key==='game-reminders',hubCall))
      .catch(()=>{host.textContent='Unable to load reminder settings.';host.dataset.stale='true'});
    }
   }

@@ -21,6 +21,8 @@ test('member search normalizes names, supports @username and always sorts missin
  assert.deepEqual(names('login','@USER_2','disabled'),['Nova 2']);
  assert.deepEqual(names('name','','pending'),['Fern','Jade']);
  assert.deepEqual(names('name','','needs'),['Fern']);
+ assert.deepEqual(names('name','','temporary'),['Nova 10']);
+ assert.deepEqual(memberRows([{id:'e',state:'disabled',temporary:true}],'temporary','','name','en'),[]);
  assert.deepEqual(names('name','Jade','submitted'),[]);
 });
 

@@ -64,6 +64,22 @@ html body.hub-page.hub-panel-hidden>.workspace {margin-inline:0!important;width:
 }
 #hub-sidebar .hub-submenu button{min-height:35px;padding:7px 6px;color:var(--portal-muted)}
 #hub-sidebar .hub-submenu button svg{width:15px;height:15px;flex-basis:15px}
+/* Match each Admin destination to its heading. The sheet is only needed when visible. */
+#hub-sidebar #hub-sub-admin{margin-inline-start:7px;padding-inline-start:5px}
+#hub-sidebar #hub-sub-admin button{gap:7px;padding:7px 5px;min-height:41px}
+#hub-sidebar #hub-sub-admin button span{line-height:1.25;text-wrap:pretty}
+#hub-sidebar #hub-sub-admin svg{width:26px;height:26px;flex:0 0 26px}
+#hub-sub-admin [data-hub-tab=leadership],#admin-category-leadership{--ad-x:16.666667%}
+#hub-sub-admin [data-hub-tab=ownership],#admin-category-ownership{--ad-x:33.333333%}
+#hub-sub-admin [data-hub-tab=tags],#admin-category-tags{--ad-x:50%}
+#hub-sub-admin [data-hub-view=recruitment],#recruitment-waitlist{--ad-x:66.666667%}
+#hub-sub-admin [data-hub-tab=portal-reminders],#admin-category-portal-reminders{--ad-x:83.333333%}
+#hub-sub-admin [data-hub-tab=game-reminders],#admin-category-game-reminders{--ad-x:100%}
+html[data-hub-theme=dark] :is(#hub-sub-admin svg,.ad-pin){--ad-y:100%}
+#hub-sub-admin svg,.hub-page .ad-pin{
+ background:url('./event-art/admin-insignia.svg') var(--ad-x,0%) var(--ad-y,0%) / 700% 200% no-repeat
+}
+@media not (forced-colors:active){#hub-sub-admin svg>*{display:none}}
 #hub-sidebar .hub-submenu button.active{background:var(--portal-surface);color:var(--portal-accent);font-weight:750}
 #hub-sidebar .hub-submenu button.active::after{content:"";margin-inline-start:auto;flex:0 0 6px;height:6px;border-radius:50%;background:currentColor}
 .hub-collapsed #hub-sidebar [data-hub-group]::before{display:none}

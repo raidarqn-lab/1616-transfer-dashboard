@@ -1,4 +1,4 @@
-import {adaptGrid,banner,cell,controls,counterStrip,grid,glyph,locale,reportButton,setView,statusPill,updateCounters} from './admin-directory.mjs?v=1';
+import {adaptGrid,monogram,banner,cell,controls,counterStrip,grid,glyph,locale,reportButton,setView,statusPill,updateCounters} from './admin-directory.mjs?v=1';
 import {showPlayerPortrait} from './roster-photo.mjs?v=2';
 import {allianceKey,allianceTag} from './alliance-names.mjs?v=1';
 import {createReadCache} from './hub-read-cache.mjs?v=1';
@@ -129,6 +129,7 @@ function avatar(item){
  const name=nameOf(item);
  const node=literal(null,'la-avatar');
  showPlayerPortrait(node,{key:item.playerKey});
+ monogram(node,personName(item));
  node.dataset.color=String([...name].reduce((sum,c)=>sum+c.codePointAt(0),0)%5);
  return node;
 }
@@ -177,7 +178,7 @@ function editorMarkup(){
   </section>
   <p id="la-rank-warning" hidden>Check this login against the current roster.</p>
   <label id="leader-login-fields">Leader’s portal sign-in email<input id="leader-login-email" type="email" required autocomplete="off" placeholder="Email used to sign in to the portal"></label>
-  <section class="la-card">
+  <section class="la-card la-hub">
    <div class="la-line">${emblem('shield')}<h3>Alliance Hub</h3><div class="la-switch-label"><span id="la-state"></span>${control('hub-enabled','Alliance Hub')}</div></div>
    <div id="la-hub-fields"><div class="la-fields">
     <label>Hub role<select id="hub-role">${Object.entries(roles).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
@@ -194,7 +195,7 @@ function editorMarkup(){
    </div>
    <div class="la-options">${tools.map(([key,label,symbol])=>`<div class="la-option">${icon(symbol)}<span>${label}</span>${control('hub-'+key,label)}</div>`).join('')}</div></div>
   </section>
-  <section class="la-card la-compact">
+  <section class="la-card la-compact la-transfer-card">
    ${emblem('transfer')}<div><h3>Transfer Portal</h3><p>Access to private transfer operations.</p></div>
    <div class="la-switch-label"><span id="la-transfer-state"></span>${control('hub-transfer','Transfer Portal')}</div>
   </section>
@@ -370,7 +371,11 @@ export function mountLeadership(panel,{call,members,owner,openProfile}){
  function showTable(items){
   const labels=['Leader','Hub role','Alliances','Score Reviews','Events','Announcements','Transfer Portal','Action'];
   const table=grid(labels,'ad-permissions');
-  const flag=on=>statusPill(on?'Enabled':'Disabled',on?'good':'off');
+  const flag=on=>{
+   const state=statusPill(on?'Enabled':'Disabled',on?'good':'off');
+   state.setAttribute('title',window.NovaHubI18n?.t(state.textContent)||state.textContent);
+   return state;
+  };
   for(const {rows} of items){
    // Keep separate grants separate. Never project one login's rights onto another.
    for(const item of rows.filter(row=>matchesFilter(row,filter))){
@@ -379,6 +384,7 @@ export function mountLeadership(panel,{call,members,owner,openProfile}){
     const name=action('',edit,'ad-link');
     name.append(literal(personName(item)));
     const identity=cell(row,labels[0],name);
+   name.prepend(avatar(item));
     if(rows.length>1)identity.append(loginName(item));
     cell(row,labels[1],element('span','',isActive(item)?roles[item.role]:item.transferAccess?'Transfer only':'Revoked'));
     cell(row,labels[2],literal(isActive(item)?labelTags(item.alliances||[])||'—':'—'));
@@ -429,6 +435,7 @@ export function mountLeadership(panel,{call,members,owner,openProfile}){
    btn.setAttribute('aria-current',String(samePerson(selected,item)));
    btn.append(avatar({...item,displayName:personName(item)}),info);
    if(badge.textContent)btn.append(badge);
+   if(rows.some(rankWarning))btn.dataset.review='true';
    list.append(btn);
   }
  }
@@ -509,6 +516,7 @@ export function mountLeadership(panel,{call,members,owner,openProfile}){
   const linked=!!item?.primaryLogin&&item.primaryLogin!==item.email;
   const locked=isOwner(item)||linked;
   const data=before||permissions({role:'r4',alliances:['NvSP']});
+  editor.dataset.locked=String(locked);
   (inDialog?modal:pane).replaceChildren(editor);
   editor.hidden=false;
   $('la-close').hidden=!inDialog;

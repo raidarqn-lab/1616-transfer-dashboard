@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 784 224" width="1568" height="448">
+<title>1616 · Alliance Hub insignia</title>
+<desc>Pass key, command star, linked identities, field tags, rally flag, signal bell and messenger. Frontier and Sapphire editions.</desc>
+<defs>
+ <linearGradient id="rim" x1="0" y1="0" x2=".55" y2="1"><stop stop-color="#a5621b"/><stop offset=".19" stop-color="#ffe9a9"/><stop offset=".39" stop-color="#f4ae31"/><stop offset=".54" stop-color="#fff3c0"/><stop offset=".81" stop-color="#c77610"/><stop offset="1" stop-color="#ffdb79"/></linearGradient>
+ <linearGradient id="steel" x1=".25" y1="0" x2=".7" y2="1"><stop stop-color="#168cf0"/><stop offset=".19" stop-color="#f4f8fc"/><stop offset=".4" stop-color="#27dde8"/><stop offset=".6" stop-color="#c4fbff"/><stop offset=".82" stop-color="#1672d1"/><stop offset="1" stop-color="#86f0d0"/></linearGradient>
+ <linearGradient id="teal" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#159597"/><stop offset=".54" stop-color="#07565b"/><stop offset="1" stop-color="#032d35"/></linearGradient>
+ <linearGradient id="navy" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#168cf0"/><stop offset=".5" stop-color="#082b50"/><stop offset="1" stop-color="#0b1423"/></linearGradient>
+ <pattern id="ink" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path stroke="#031927" stroke-width="1.4" d="M0 0V4"/></pattern>
+ <path id="spark" d="m0-8 1.8 6L7 0 2 1.7 0 8l-2-6L-7 0l5-2Z"/>
+ <g id="flashes" stroke="none"><use xlink:href="#spark" x="16" y="18"/><use xlink:href="#spark" x="95" y="84"/><path d="M91 12l1 4 4 1-4 1-1 5-1-5-4-1 4-1zM24 87l1 4 4 1-4 1-1 5-1-5-4-1 4-1z"/></g>
+ <g id="base">
+  <path d="M56 6 94 27v50L56 105 18 77V27Z" stroke="#061c2f" stroke-width="2.5"/>
+  <path d="M56 10 90 30v44L56 99 22 74V30Z" stroke="currentColor" stroke-width="2" fill="none"/>
+  <path d="M56 16 85 33v38L56 93 27 71V33Z" fill="url(#ink)" opacity=".65"/>
+  <path d="M56 17 84 34v8Q57 41 28 69V34Z" fill="white" opacity=".11"/>
+ </g>
+ <g id="wings" stroke="#081e30" stroke-width="1.6" stroke-linejoin="round">
+  <path id="left" d="M29 41 2 30 8 48 25 57 11 53 17 66 34 75Z"/>
+  <use xlink:href="#left" transform="translate(112) scale(-1 1)"/>
+  <path d="M12 42 29 50M100 42 83 50M19 61l10 5m64-5-10 5" opacity=".67"/>
+ </g>
+ <g id="key">
+  <path fill-rule="evenodd" d="M50 25a19 19 0 1 1-2 30L34 69l7 7-8 8-7-7-6 6-8-8 29-29q-5-12 9-21zm8 8a7 7 0 1 0 13 6 7 7 0 0 0-13-6Z" transform="translate(9 0)"/>
+  <path d="m28 74 28-28m1-12q10-16 27-3" stroke="white" fill="none" opacity=".7"/>
+ </g>
+ <g id="star">
+  <path d="m56 17 10 23 25 2-20 17 7 25-22-14-22 14 7-25-20-17 25-2Z"/>
+  <path d="M56 17v36L21 42l25-2zm0 36 22 31-7-25 20-17Z" fill="white" opacity=".58" stroke="none"/>
+  <path d="m56 53-22 31 22-14zm0 0L41 59 21 42Z" fill="#092031" opacity=".45" stroke="none"/>
+  <path d="m56 31 5 15 14 1-11 10 4 14-12-8-12 8 4-14-11-10 14-1Z" stroke="white" stroke-width="1" fill="none" opacity=".72"/>
+ </g>
+ <g id="links" transform="translate(56 54) rotate(43)">
+  <g fill="none" stroke-linecap="round"><path id="chain" d="M-13-5V-20a13 13 0 1 1 26 0V-5M13 5V20a13 13 0 0 1-26 0V5M0-13V13"/>
+  <use xlink:href="#chain" stroke="currentColor" stroke-width="9"/><use xlink:href="#chain" stroke="white" stroke-width="2" opacity=".7" x="-2"/></g>
+ </g>
+ <g id="tags" transform="rotate(-22 56 56)">
+  <path d="M53 34h24l8 10v37H53Z" opacity=".86"/>
+  <path d="M34 30h26L68 41v39H26V41Z"/>
+  <circle cx="47" cy="40" r="4" fill="#083441"/>
+  <path d="M47 38Q45 7 66 28M34 65h25M34 70h17" fill="none"/>
+  <use xlink:href="#spark" transform="translate(47 54) scale(1.2)" stroke="none" fill="#083441"/>
+ </g>
+ <g id="flag">
+  <path d="M31 25h6v56h-6zM37 29Q48 19 63 28t24-2l-7 14 6 15q-9 10-24 1t-25 3Z"/><circle cx="34" cy="23" r="5"/>
+  <path d="M60 27q-5 14 0 28" opacity=".35" fill="none"/>
+  <use xlink:href="#spark" x="49" y="41" stroke="none" fill="#083441"/>
+  <path d="m63 50 16 4m-15-9 12 3" opacity=".5"/>
+ </g>
+ <g id="bell">
+  <circle cx="56" cy="26" r="6"/><circle cx="56" cy="72" r="9"/>
+  <path d="M26 70c18-13 1-41 30-41s12 28 30 41l-3 3H29Z"/>
+  <path d="M32 64h48M29 32q-7 5-7 18m60-18q7 5 7 18" fill="none"/>
+  <path d="M44 54q0-14 7-16" stroke="white" stroke-width="3.5" fill="none" opacity=".8"/>
+ </g>
+ <g id="message" transform="rotate(-10 56 56)">
+  <rect x="22" y="32" width="68" height="45" rx="5"/>
+  <path d="m24 74 31-26 33 26M23 34l33 26 33-26Z"/>
+  <circle cx="56" cy="56" r="11" fill="#073347"/><use xlink:href="#spark" x="56" y="56" stroke="none"/>
+ </g>
+ <g id="emblems">
+  <use xlink:href="#base"/><use xlink:href="#base" x="112"/><use xlink:href="#base" x="224"/><use xlink:href="#base" x="336"/><use xlink:href="#base" x="448"/><use xlink:href="#base" x="560"/><use xlink:href="#base" x="672"/>
+ </g>
+ <g id="pins" stroke="#061c2f" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+  <g id="flair"><use xlink:href="#flashes"/><use xlink:href="#wings"/></g>
+  <use xlink:href="#flair" x="112"/><use xlink:href="#flair" x="224"/><use xlink:href="#flair" x="336"/><use xlink:href="#flair" x="448"/><use xlink:href="#flair" x="560"/><use xlink:href="#flair" x="672"/>
+  <use xlink:href="#key"/><use xlink:href="#star" x="112"/><use xlink:href="#links" stroke-width="14" x="224"/><use xlink:href="#tags" x="336"/><use xlink:href="#flag" x="448"/><use xlink:href="#bell" x="560"/><use xlink:href="#message" x="672"/>
+ </g>
+</defs>
+<g color="#ffcf65"><use xlink:href="#emblems" fill="url(#teal)"/><use xlink:href="#pins" fill="url(#rim)"/></g>
+<g color="#8aeefa" transform="translate(0 112)"><use xlink:href="#emblems" fill="url(#navy)"/><use xlink:href="#pins" fill="url(#steel)"/></g>
+</svg>

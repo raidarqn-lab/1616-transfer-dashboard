@@ -46,7 +46,7 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
     if(body.action==='hub-staff-list')return json({staff:delegate?staff.filter(row=>row.role!=='master'):staff});
     if(body.action==='hub-login-roster')return fail?json({error:'Fixture denied'},403):json({accounts:roster});
     if(body.action==='hub-login-search')return json({accounts:roster.map((a,i)=>({...a,targetEmail:staff[i]?.email}))});
-    if(body.kind==='recruitment-waitlist')return json({entries,priorityOrder:entries.slice(0,4).map(e=>e.id),orderRevision:1,canEdit:true});
+    if(body.kind==='recruitment-waitlist')return json({entries,priorityOrder:entries.slice(0,4).reverse().map(e=>e.id),orderRevision:1,canEdit:true});
     if(body.report==='portal-reminders'){
      if(body.item){
       if(conflict||body.revision!==reminders.revision)return json({allowed:true,conflict:true});
@@ -75,6 +75,14 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
    await at('#la-member-actions button').first().waitFor({state:'attached'});
    assert.equal(requests.filter(r=>r.action==='hub-login-roster').length,1);
    await shot('leaders');
+   const marks=await at('#hub-sub-admin button svg').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundPosition));
+   assert.equal(new Set(marks).size,7,'Each Admin tool has a distinct insignia');
+   assert.equal(marks[1],await at('#admin-category-leadership .ad-pin').evaluate(el=>getComputedStyle(el).backgroundPosition));
+   if(width===1440){
+    const panel=at('#hub-save-access');
+    const rect=await panel.boundingBox();
+    assert.ok(rect.y+rect.height<=1000,'The review action must stay in view');
+   }
    await click('#hub-tutorial');
    await click('[data-tutorial="8"]');
    await at('.nt-description').getByText(/Compare logins/).waitFor();
@@ -113,6 +121,10 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
    assert.equal(new URL(page.url()).searchParams.get('adminTab'),'members');
    assert.equal(await at('.ad-members tbody tr').count(),12);
    await shot('members');
+   assert.ok(await at('.ad-intake strong').evaluateAll(nodes=>nodes.every(el=>el.clientHeight<32 && el.scrollWidth<=el.clientWidth+1)),'Each roster count fits on one line');
+   await click('.member-intake-admin [data-filter=temporary]');
+   assert.equal(await at('.ad-members tbody tr').count(),1);
+   await click('.member-intake-admin [data-filter=all]');
    await click('.intake-admin-heading button:last-child');
    await at('.ad-lookup[open] input').fill('user_2');
    await click('.ad-lookup form button');
@@ -163,14 +175,25 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
    await click('.reminder-recipients input');
    await at('.reminder-draft p').getByText('Hi Aurora Vale!').waitFor();
    await shot('game');
+   await click('.reminder-selected');
+   assert.equal(await at('.reminder-recipients input').count(),1);
+   await click('.reminder-selected');
+   assert.equal(await at('.reminder-recipients input').count(),roster.length);
    await open('portal-reminders');
    await at('.reminder-rule').first().waitFor();
    await shot('rules');
+   await click('.reminder-density');
+   assert.equal(await at('.reminder-rule p:visible').count(),0);
+   await click('.reminder-density');
+   assert.equal(await at('.reminder-rule p:visible').count(),14);
    for(const lang of ['fr','ar','en']){
     await page.evaluate(lang=>window.NovaHubI18n.setLanguage(lang),lang);
     await shot('rules-'+lang);
    }
    assert.equal(await at('.reminder-rule').count(),14);
+   await click('.rule-categories [data-group="Train departures"]');
+   assert.equal(await at('.reminder-rule:visible').count(),3);
+   await click('.rule-categories [data-group=""]');
    await click('.ad-states [data-state=on]');
    assert.equal(await at('.reminder-rule:visible').count(),6);
    await at('.reminder-admin .ad-search input').fill('conductor');
@@ -197,6 +220,27 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
    await at('.rw-player-toggle').first().waitFor();
    assert.equal(new URL(page.url()).searchParams.has('adminTab'),false);
    await shot('waiting');
+   const otherRank=at('.rw-priority-index bdi');
+   assert.ok(await otherRank.first().isVisible());
+   assert.deepEqual(await otherRank.allTextContents(),['#4','#3','#2','#1']);
+   await click('.rw-switch button:last-child');
+   assert.equal(await at('.rw-card').first().getAttribute('data-id'),'entry3');
+   assert.deepEqual(await otherRank.allTextContents(),['#4','#3','#2','#1']);
+   await shot('priority');
+   await click('.rw-switch button:first-child');
+   await click('[data-stage=joined]');
+   assert.equal(await at('.rw-card').count(),1);
+   await click('[data-stage=withdrawn]');
+   assert.equal(await at('.rw-card').count(),1);
+   await click('[data-stage=waiting]');
+   assert.equal(await at('.rw-card').count(),4);
+   assert.equal(await at('.rw-direct').count(),2);
+   if(width===1440){
+    await click('.rw-direct');
+    await at('#directory-profile[open]').waitFor();
+    assert.equal(requests.filter(body=>body.action==='profile').at(-1).playerKey,'p0');
+    await page.keyboard.press('Escape');
+   }
    if(width<=600)assert.ok(await at('.rw-toolbar').evaluate(node=>node.clientHeight<225));
    await click('.rw-player-toggle');
    await at('.rw-detail-heading button').getByText('Open profile').waitFor();

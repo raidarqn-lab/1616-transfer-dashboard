@@ -39,36 +39,6 @@ export function names(a,b){
  return line;
 }
 
-// Original skyline, drawn with the Hub's theme tokens. No outside art requests.
-export function skyline(){
- const frame=el('div','rc-sky');
- frame.setAttribute('aria-hidden','true');
- frame.innerHTML=`<svg viewBox="0 0 560 136" preserveAspectRatio="none" fill="none" focusable="false">
-  <defs>
-   <pattern id="rc-hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(28)"><path d="M0 0V4" stroke="currentColor" stroke-width="1.6"/></pattern>
-   <pattern id="rc-stars" patternUnits="userSpaceOnUse" width="122" height="64"><path fill="currentColor" d="m24 13 1.4 5 4 1-4 1-1.4 5-1.4-5-4-1 4-1z"/><circle fill="currentColor" cx="84" cy="36" r="1.2"/><circle fill="currentColor" cx="62" cy="6" r=".8"/></pattern>
-   <path id="rc-peak" d="M0 121 82 100 112 106 185 61 206 77 233 49 271 86 298 68 315 80 348 47 385 85 413 64 460 100 496 74 560 101V136H0Z"/>
-   <g id="rc-beacon">
-    <path fill="var(--rc-peak)" d="M-19 0 -9-15 -7-58 -14-61 -14-68H14V-61L7-58 9-15 19 0Z"/>
-    <path d="M-12-65H12M-6-50 7-31-8-14M6-50-7-31 8-14M0-69V-96" stroke="var(--rc-glint)" stroke-width="1.7"/>
-    <path d="M-10-69V-77L0-82 10-77V-69Z" fill="var(--rc-peak)"/><path fill="var(--rc-glint)" d="M-6-75H-1V-71H-6ZM1-75H6V-71H1Z"/>
-    <circle cy="-95" r="3.5" fill="var(--rc-glint)"/><circle cy="-95" r="7" stroke="var(--rc-glint)" opacity=".8"/>
-   </g>
-  </defs>
-  <rect width="560" height="136" fill="url(#rc-stars)" opacity=".8"/>
-  <circle cx="313" cy="81" r="51" fill="var(--rc-glint)"/><circle cx="313" cy="81" r="59" stroke="var(--rc-glint)" opacity=".56"/>
-  <path d="M237 72H370M230 78H383M265 84H360M271 90H351" stroke="var(--rc-sky)" stroke-width="2"/>
-  <use href="#rc-peak" fill="var(--rc-range)"/><use href="#rc-peak" fill="url(#rc-hatch)" opacity=".32"/>
-  <path fill="currentColor" opacity=".76" d="m188 63 17 15-11-3-4 7-5-7-10 4Zm45-14 23 24-17-10-4 8-7-9-10 5Zm115-2 20 21-14-8-2 8-6-7-10 8Z"/>
-  <path d="M0 119 71 102 111 108 145 94 178 97 221 106 258 102 307 121 373 98 395 88 453 79 503 95 560 86V136H0Z" fill="var(--rc-peak)"/>
-  <path d="M91 117 158 102 240 118 275 115M330 119 404 99 446 96 509 108 556 100" stroke="currentColor" opacity=".34"/>
-  <path d="M162 32Q302-6 451 16" stroke="var(--rc-glint)" stroke-width="1.5" stroke-dasharray="4 5"/>
-  <use href="#rc-beacon" transform="translate(162 104) scale(.76)"/><use href="#rc-beacon" transform="translate(451 91) scale(.79)"/>
-  <path d="m397 20 2 7 6 2-6 2-2 7-2-7-6-2 6-2z" fill="var(--rc-glint)"/>
- </svg>`;
- return frame;
-}
-
 const fields=[['HQ','hq'],['Power','power'],['Kills','kills']];
 const viewKey='hub-ownership-view-v1';
 const modes=[['cards','Cards','players'],['table','Table','columns'],['chart','Chart','chart']];
@@ -179,5 +149,21 @@ export function comparison(d,photos){
  change.append(el('span','rc-source',sources[d.origin]||d.origin));
  const stamp=d.origin==='manual-order'?d.orderedAt:d.seen||recorded[0]?.observed;
  if(stamp||d.origin!=='manual-order')change.append(raw(dates(stamp),'','time'),el('small','','Server time'));
- tools.append(change,switcher);box.append(tools,content);draw();return box;
+ tools.append(change,switcher);box.append(tools);
+ // Only compare values recorded on both sides of this exact transition.
+ const difference=el('dl','rc-difference');
+ for(const [label,key] of fields){
+  const pair=data.map(info=>info[key]);
+  if(!pair.every(has))continue;
+  const delta=Number(pair[1])-Number(pair[0]);
+  const metric=el('div'),value=raw(new Intl.NumberFormat(document.documentElement.lang||'en',{signDisplay:'exceptZero'}).format(delta),'','dd');
+  metric.append(el('dt','',label),value);
+  difference.append(metric);
+ }
+ if(difference.childElementCount){
+  const strip=el('div','rc-delta');
+  strip.append(el('span','','Changes'),difference);
+  box.append(strip);
+ }
+ box.append(content);draw();return box;
 }
