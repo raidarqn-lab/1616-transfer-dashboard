@@ -1,6 +1,17 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {claimOrder,counts} from '../reward-claims.mjs';
+import {claimOrder,counts,screenCounts} from '../reward-claims.mjs';
+
+test('partial screens preserve local row numbers and never enter UID totals',()=>{
+ const first={day:'2026-05-03',ref:'screen1',sender:'A',claims:[{name:'Example',row:2,section:'opening'},{name:'Example',row:3,section:'lower'}]};
+ const second={...first,ref:'screen2',sender:'B',claims:[{name:'Example',row:2,section:'lower'},{name:'EXAMPLE',row:1,section:'lower'}]};
+ const history=[first,second,first];
+ assert.equal(counts(history).size,0);
+ const summary=screenCounts(history);
+ assert.equal(summary.size,2);
+ assert.deepEqual(summary.get('Example').appearances,[{sender:'A',section:'opening',row:2},{sender:'B',section:'lower',row:2}]);
+ assert.equal(summary.get('EXAMPLE').total,1);
+});
 
 const row=(uid,time)=>({uid,time,name:'Example'});
 const untimed={ref:'a',category:'gift',claims:[row('2'),row('1',1700000000000)]};

@@ -209,3 +209,18 @@ html[dir=rtl] .rc-pager svg{transform:scaleX(-1)}
  .rc-ledger thead th:first-child,.rc-ledger tbody td:first-child{position:sticky;inset-inline-start:0;background:var(--portal-surface);border-inline-end:1px solid var(--portal-border);z-index:1}
  .rc-ledger thead th:first-child{z-index:2;background:var(--portal-raised)}
 }
+.rc-app .rc-sources{gap:.35rem;background:var(--portal-raised);border:1px solid var(--portal-border);border-radius:1rem;padding:.3rem;justify-self:start}
+.rc-app .rc-sources button{padding:.5rem .8rem;font-size:.88rem;background:transparent;border-color:transparent}
+.rc-app .rc-sources button[aria-pressed=true]{background:var(--portal-surface);border-color:var(--portal-accent);color:var(--portal-accent)}
+.rc-history-rows{display:grid;gap:.4rem}
+.rc-history-rows .rc-scope{justify-content:space-between;gap:.4rem;flex-wrap:nowrap}
+.rc-history-rows .rc-scope span{display:inline-flex;gap:.4rem;align-items:baseline}
+.rc-history-rows small{min-width:5rem}
+.rc-detail .rc-heading strong,.rc-pager span{direction:ltr;unicode-bidi:isolate}
+.rc-meta span bdi{margin-inline-end:.25em}
+.rc-cards .rc-top small,.rc-chart .rc-bar small{display:block}
+@media(max-width:540px){
+ .rc-app .rc-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-self:stretch}
+ .rc-app .rc-sources button{padding:.45rem .25rem;overflow-wrap:anywhere}
+ .rc-history-rows{min-width:9rem}
+}

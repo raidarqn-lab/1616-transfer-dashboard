@@ -132,7 +132,7 @@ deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLe
  openPlayer:member=>openPlayer('penalties',{...member},'penalties')
 }));
 let rewardView;
-deferSection('rewards','./reward-claims.mjs?v=1',module=>{
+deferSection('rewards','./reward-claims.mjs?v=2',module=>{
  rewardView=module.setupRewards(document.querySelector('[data-section="rewards"]'),hubCall,
    tab=>sidebar.tabChanged('rewards',tab),member=>openPlayer('rewards',member,'all'));
 });
@@ -464,7 +464,7 @@ async function show(view,options={}){
  if(view==='rankings')window.dispatchEvent(new Event('nova-rankings-open'));
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
- if(view==='rewards')return rewardView.open(options.tab);
+ if(view==='rewards')return rewardView.open(options.tab||new URLSearchParams(location.search).get('rewardTab'));
  if(view==='rampage')window.dispatchEvent(new CustomEvent('nova-rampage-open',{detail:{tab:options.tab}}));
  if(view==='meteorite')window.dispatchEvent(new CustomEvent('nova-meteorite-open',{detail:{tab:options.tab}}));
  if(view==='alliance-members')window.dispatchEvent(new CustomEvent('nova-alliance-members-open',{detail:options.roster}));
