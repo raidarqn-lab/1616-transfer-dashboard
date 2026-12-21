@@ -1,7 +1,8 @@
 // Only the selected category, current result set and aggregate counts are
 // exported. References used for deduplication never leave this function.
 import {msText,isObservation} from './reward-timing.mjs?v=1';
-import {claimOrder} from './reward-claims.mjs?v=5';
+import {claimOrder} from './reward-claims.mjs?v=6';
+import {dronePatterns} from './reward-events.mjs?v=1';
 import {itemText,validRecord} from './reward-items.mjs?v=1';
 
 const categories={party:'Alliance Parties',gift:'Lucky Gifts',fireworks:'Fireworks',dig:'Dig Rewards'};
@@ -27,7 +28,9 @@ const labelKeys=['Claimed / recorded','Participation','Claims across loaded reco
  'Claim order','List position','Recipients','Claims by player','Claims','Timed lists','First without ties',
  'Equal times share a place.','Partial records combined. Order unknown.','List order only. Claim times are incomplete.',
  'Tied','Player','UID','UTC','Type','Game time','Diamonds','Bonus','Double','Unknown','Shared by','Hosted by','Claim time (ms)','Scouts','Spread (ms)',
- 'Median (ms)','Fastest (ms)','Time range (ms)','Timed claims','Time source','Receipt order','Observer delay'];
+ 'Median (ms)','Fastest (ms)','Time range (ms)','Timed claims','Time source','Receipt order','Observer delay',
+ 'Before share ≤ 1 s','Dispatches','95% range','Before share','No share observed','Uncertain order','Reward observed','Pool depleted',
+ 'Squads before the first observed share','Total','Dig timeline','Map appearance','Alliance share','Squad sent','Dig completed','Remaining (estimate)'];
 
 function clockValues(row,t){
  return {ms:row.ms??null,display:row.ms==null?'':msText(row),basis:t(row.basis||'Unavailable'),
@@ -46,6 +49,7 @@ export function rewardSelection({category,lists,selected,players,recorded},i18n=
  const dig=category==='dig',bundled=dig||category==='party';
  const labels=Object.fromEntries((bundled?[...labelKeys,...bundleLabels]:labelKeys).map(key=>[key,t(key)]));
  const unique=new Map(lists.map(l=>[l.ref,l]));
+ const timeline=[];
  if(!unique.has(selected.ref))throw Error('Unknown record');
  const denominator=count(recorded)??[...unique.values()].filter(l=>l.claims?.length).length;
  const totals=players.map(p=>({name:text(p.name),uid:uid(p.uid),total:count(p.total),recorded:denominator,rate:denominator?p.total/denominator:null,
@@ -56,6 +60,17 @@ export function rewardSelection({category,lists,selected,players,recorded},i18n=
   const offers=bundled?itemList(list.offers,t,32):[];
   if(!list.ref||!validRecord(list,category)||!Number.isSafeInteger(list.observed)||list.observed<1||list.claims.length>200)
    throw Error('Invalid record');
+  if(dig)for(const [observer,trace] of (list.digTraces||[]).entries()){
+   const signals=[];
+   if(trace.mapMs!=null)signals.push({type:'Map appearance',atMs:trace.mapMs});
+   for(const share of trace.shares)signals.push({...share,type:'Alliance share'});
+   for(const move of trace.squads)signals.push({...move,type:'Squad sent'});
+   if(trace.endMs!=null)signals.push({type:'Dig completed',atMs:trace.endMs});
+   for(const row of signals.sort((a,b)=>a.atMs-b.atMs)){
+    timeline.push({index:i+1,observer:observer+1,utc:utc(row.atMs),type:t(row.type),
+     name:text(row.name),uid:uid(row.uid),ms:trace.mapMs==null?null:row.atMs-trace.mapMs});
+   }
+  }
   const ids=new Set();
   const rows=claimOrder(list).map(r=>{
    const id=uid(r.uid);
@@ -74,6 +89,7 @@ export function rewardSelection({category,lists,selected,players,recorded},i18n=
   const timed=rows[0]?.rank!=null;
   const record={index:i+1,observed:utc(list.observed*1000),label:t(text(list.label)),
    sender:text(list.sender),senderUid:uid(list.senderUid),rows,capacity:count(list.capacity),
+   ...(isObservation(list)?{remaining:count(list.remaining)}:{}),
    ...(dig?{sharedBy:text(list.sharedBy),sharedByUid:uid(list.sharedByUid)}:{}),
    ...(bundled?{remaining:count(list.remaining),offers,offered:itemSummary(offers)||labels.Unknown}:{}),
    note:labels[!rows.length?'No claims':timed?'Equal times share a place.':list.fragments?'Partial records combined. Order unknown.':
@@ -82,12 +98,16 @@ export function rewardSelection({category,lists,selected,players,recorded},i18n=
   return record;
  });
  return {title:t(isObservation(selected)?'Fireworks observations':categories[category]),observer:isObservation(selected),owner:labels[dig?'Dig owner':category==='party'?'Hosted by':'Shared by'],
-  category,denominator,labels,rtl:i18n?.language==='ar',active,records,totals};
+  category,denominator,labels,rtl:i18n?.language==='ar',active,records,totals,
+  ...(timeline.length?{timeline,dispatch:dronePatterns([...unique.values()]).map(p=>({
+   ...p,uid:uid(p.uid),name:text(p.name),rate:p.comparable?p.fast/p.comparable:null,
+   low:p.interval?.[0],high:p.interval?.[1]
+  }))}:{})};
 }
 
 function workbook(spec){
  return new Promise((resolve,reject)=>{
-  const worker=new Worker(new URL('./reward-export-worker.mjs?v=4',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./reward-export-worker.mjs?v=5',import.meta.url),{type:'module'});
   const done=bytes=>{
    worker.terminate();clearTimeout(timer);
    if(bytes instanceof ArrayBuffer&&bytes.byteLength)

@@ -16,7 +16,7 @@ const home=path.resolve(__dirname,'..');
    },{lang,theme});
    let observations=false,reviewing=false,blocked=false,empty=false,archive=false;
    const watched={category:'fireworks',observed:Math.floor(Date.now()/1000),sender:'Host',fragments:true,
-     ref:'watch1',label:'Fireworks observations',claims:[
+     ref:'watch1',remaining:3,capacity:5,label:'Fireworks observations',claims:[
       {uid:'8000000000000001',name:'Juniper',observerMs:152.5,observerCount:2,observerSpread:55},
       {uid:'8000000000000000',name:'Aster',observerMs:90,observerCount:1,observerSpread:0}]};
    await page.route('**/*',route=>{
@@ -60,10 +60,12 @@ const home=path.resolve(__dirname,'..');
        ...(category==='gift'?{diamonds:80+i}:{time:i<2?12:99+i})}))};
      if(category==='dig'){
       const item={type:7,id:510035,quantity:20};
-      const dig={...event,label:'Drone dig',sender:'Sequoia',sharedBy:'Iris',sharedByUid:'4567',remaining:0,
+      const dig={...event,digTraces:[{mapMs:1797810000000,
+       shares:[{uid:'4567',name:'Iris',atMs:1797810002000}],
+       squads:[{uid:'123',name:'Dahlia',atMs:1797810000412}]}],label:'Drone dig',sender:'Sequoia',sharedBy:'Iris',sharedByUid:'4567',remaining:0,
        offers:[item,{type:7,id:520017,quantity:4}],claims:event.claims.map((r,i)=>({...r,time:90-i,items:[{...item,quantity:i+1}]}))};
       return json({allowed:true,category,profiles:{'4567':'p1','123456789000':'p2'},lists:[dig,
-       {...dig,ref:'two',sender:'',senderUid:undefined,sharedBy:'Oak',label:'Regular dig',remaining:14,claims:[],observed:1797800000}],more:false});
+       {...dig,digTraces:undefined,ref:'two',sender:'',senderUid:undefined,sharedBy:'Oak',label:'Regular dig',remaining:14,claims:[],observed:1797800000}],more:false});
      }
      const screens=archive?['Daybreak','Sunrise'].map((sender,i)=>({
        ref:'screen'+i,day:'2026-05-03',category,sender,shown:20,giftDiamonds:category==='gift'?2000:null,
@@ -214,6 +216,16 @@ const home=path.resolve(__dirname,'..');
    if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'dig-'+width+'.png')});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert.equal(await at('.rc-detail tbody .rc-rate strong').first().textContent(),'1 / 1');
+   await at('.rc-timeline summary').click();
+   assert.match(await at('.rc-timeline').textContent(),/412 ms/);
+   await at('.rc-jump').click();
+   await at('.rc-dispatch select').waitFor({state:'visible'});
+   await page.evaluate(()=>document.fonts.ready);
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'dispatch-'+width+'.png')});
+   assert.match(await at('.rc-dispatch td').nth(1).textContent(),/1 \/ 1/);
+   await at('input').fill('Dahlia');assert.equal(await at('.rc-history button').count(),1);
    await at('input').fill('Iris');assert.equal(await at('.rc-history button').count(),1);
    await at('input').fill('520017');assert.equal(await at('.rc-history button').count(),2);
    await at('input').fill('');
@@ -223,8 +235,10 @@ const home=path.resolve(__dirname,'..');
    await at('.rc-tools select').first().selectOption('drone');
    await at('[data-mode=cards]').click();
    assert.equal(await at('.rc-card .rc-stack').count(),8);
+   assert.equal(await at('.rc-dispatch .rc-card').count(),1);
    await at('[data-mode=chart]').click();
    assert.equal(await at('.rc-bar .rc-stack').count(),8);
+   assert.equal(await at('.rc-dispatch-line meter').evaluate(m=>m.value),1);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    reviewing=true;
    await page.goto('https://hub.test/alliance-hub.html?rewardTab=patterns#rewards');
@@ -272,6 +286,7 @@ const home=path.resolve(__dirname,'..');
    await at('[data-category=fireworks]').click();
    await at('[data-source=observer]').click();
    await at('.rc-detail tbody tr').first().waitFor();
+   assert.equal(await at('.rc-left strong').textContent(),'3 / 5');
    assert.match(await at('.rc-detail tbody').textContent(),/152.5 ms/);
    assert.match(await at('.rc-detail tbody').textContent(),/55 ms/);
    await page.goto('https://hub.test/alliance-hub.html?rewardTab=patterns#rewards');

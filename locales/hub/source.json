@@ -22619,5 +22619,59 @@
   ],
   "Time range is the slowest minus the fastest claim for this player. Sorting by range requires the minimum number of timed claims.": [
     "reward-review.mjs"
+  ],
+  "Dig timeline": [
+    "reward-claims.mjs"
+  ],
+  "Map appearance": [
+    "reward-claims.mjs"
+  ],
+  "Alliance share": [
+    "reward-claims.mjs"
+  ],
+  "Squad sent": [
+    "reward-claims.mjs"
+  ],
+  "Dig completed": [
+    "reward-claims.mjs"
+  ],
+  "Before share ≤ 1 s": [
+    "reward-claims.mjs"
+  ],
+  "Dispatches": [
+    "reward-claims.mjs"
+  ],
+  "Median delay": [
+    "reward-claims.mjs"
+  ],
+  "Squads before the first observed share": [
+    "reward-claims.mjs"
+  ],
+  "95% range": [
+    "reward-claims.mjs"
+  ],
+  "Before share": [
+    "reward-claims.mjs"
+  ],
+  "No share observed": [
+    "reward-claims.mjs"
+  ],
+  "Uncertain order": [
+    "reward-claims.mjs"
+  ],
+  "Reward observed": [
+    "reward-claims.mjs"
+  ],
+  "Pool depleted": [
+    "reward-claims.mjs"
+  ],
+  "Times are local receipt gaps from map appearance on each Scout. A squad dispatch is separate from a claim.": [
+    "reward-claims.mjs"
+  ],
+  "One dispatch per player per dig owned by someone else. All Scouts reporting that dispatch must agree on order. Missing shares, ties and disagreements are excluded from the rate.": [
+    "reward-claims.mjs"
+  ],
+  "The 95% range estimates the fast dispatch rate assuming independent digs. Reward counts cover those fast dispatches only. A depleted pool cannot show who missed out or prove automation.": [
+    "reward-claims.mjs"
   ]
 }
