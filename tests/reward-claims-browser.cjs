@@ -55,10 +55,20 @@ const home=path.resolve(__dirname,'..');
    await page.goto('https://hub.test/alliance-hub.html#rewards');
    try{await at('.rc-detail').waitFor();}catch(e){console.log(errors,reads,await page.title());throw e;}
    assert.match(await at('.rc-detail').textContent(),/<Example>/);
+   const rewardsGroup=page.locator('#hub-rewards-menu > button[data-hub-group=rewards]');
+   assert.equal(await rewardsGroup.getAttribute('aria-expanded'),'true');
+   assert.equal(await page.locator('[data-hub-group=performance]').getAttribute('aria-expanded'),'false');
+   assert.equal(await page.locator('#hub-sub-rewards > button[data-hub-tab]').count(),3);
    assert.match(await at('.rc-detail tbody tr').first().textContent(),/#1/);
    assert.equal(await at('.rc-detail tbody tr').first().locator('td').nth(2).textContent(),'2');
-   await at('[data-category=gift]').click();
+   if(width===1440){
+    await rewardsGroup.click();
+    assert.equal(await rewardsGroup.getAttribute('aria-expanded'),'false');
+    await rewardsGroup.click();
+    await page.locator('#hub-sub-rewards > [data-hub-tab=gift]').click();
+   }else await at('[data-category=gift]').click();
    await at('.rc-detail').waitFor();
+   assert.equal(await page.locator('#hub-sub-rewards > [data-hub-tab=gift]').getAttribute('aria-current'),'page');
    assert.equal(await at('.rc-detail tbody tr').count(),8);
    await at('.rc-detail .rc-link').first().waitFor();
    await at('[data-mode=chart]').click();
