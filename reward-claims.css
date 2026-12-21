@@ -264,3 +264,94 @@ html[dir=rtl] .rc-pager svg{transform:scaleX(-1)}
 .rc-rate strong{font-size:.95rem}
 .rc-app .rc-count{min-height:2.6rem}
 .rc-ledger th:nth-child(2){min-width:6rem}
+
+/* Claim patterns uses the Rewards ink, foil and paper tokens in both themes. */
+.rc-app .rp-open,.rc-app .rp-download{display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+.rc-app .rp-open{border-color:var(--rc-ink);color:var(--rc-ink)}
+.rp-panel,.rp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;align-items:start;min-width:0}
+.rp-grid{grid-template-columns:minmax(0,1.57fr) minmax(20rem,1fr)}
+.rp-panel>.rc-heading h3{font-size:1.4rem;color:var(--rc-ink)}
+.rc-app .rp-download{background:var(--portal-primary);color:var(--portal-on-primary);border-color:var(--portal-primary)}
+.rp-rulebar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.8rem;
+ border:1px solid var(--portal-border);border-inline-start:3px solid var(--rc-foil);border-radius:.95rem;
+ background:linear-gradient(115deg,var(--rc-mist),var(--portal-surface) 80%);padding:.85rem 1rem}
+.rp-rules[open]{grid-column:1/-1;display:grid;gap:.45rem}
+.rp-rules summary{display:flex;align-items:center;gap:.55rem;justify-content:space-between;width:fit-content;list-style:none}
+.rp-rules summary::-webkit-details-marker{display:none}
+.rp-rules[open] summary svg{transform:rotate(180deg)}
+.rp-rules p{font-size:.91rem;color:var(--portal-muted);max-width:88ch}
+.rp-settings{display:flex;gap:.75rem;flex-wrap:wrap;margin-block:.7rem}
+.rp-settings label{display:grid;gap:.3rem;align-content:end;flex:1 1 8rem;min-width:0}
+.rp-settings label.rp-check{display:flex;align-items:center;gap:.55rem;font-size:.9rem;flex-basis:13rem}
+.rp-check input[type=checkbox]{width:1.1rem;height:1.1rem;flex:none;accent-color:var(--rc-ink);cursor:pointer}
+.rp-summary,.rp-context,.rp-tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+.rp-tally{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rp-pair{display:grid;gap:.2rem;align-content:space-between;min-width:0;overflow-wrap:anywhere}
+.rp-pair+.rp-pair{border-inline-start:1px solid var(--portal-border);padding-inline-start:.7rem}
+.rp-pair bdi{color:var(--rc-ink);font-weight:750;font-size:1.12rem;direction:ltr}
+.rp-context{grid-template-columns:repeat(auto-fit,minmax(min(7rem,100%),1fr))}
+.rp-context .rp-pair bdi{font-size:.97rem}
+.rc-app .rp-tools{justify-content:flex-start}
+.rp-tools .rc-search{flex:1.5 1 12rem}
+.rp-tools select{flex:1 1 8rem;min-width:0}
+.rp-ledger .rc-scroll{max-height:48rem;scrollbar-gutter:stable}
+.rp-ledger .rc-pick{min-width:7.4rem;gap:.35rem;padding:.45rem .35rem}
+.rp-ledger :is(th,td):not(:first-child){text-align:center}
+.rp-ledger td:not(:first-child) small{display:block;margin-top:.12rem}
+.rp-ledger tr:has([aria-pressed=true]){background:var(--portal-selected)}
+.rp-ledger .rp-hit{background:color-mix(in srgb,var(--rc-foil) 12%,transparent)}
+.rp-ledger .rp-hit b{box-shadow:inset 0 -2px var(--rc-foil);padding-block-end:.09rem}
+.rp-ledger meter{height:.65rem;margin-top:.18rem}
+.rp-ledger th{z-index:1}
+.rp-ledger td .rp-reader{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+.rp-badges{display:flex;flex-wrap:wrap;gap:.35rem}
+.rp-badges span{font-size:.8rem;color:var(--portal-text);font-weight:650;line-height:1.35;padding:.23rem .5rem;
+ border-radius:.45rem;border-inline-start:2px solid var(--rc-foil);background:color-mix(in srgb,var(--rc-foil) 14%,var(--portal-surface))}
+.rp-categories{display:grid;gap:.4rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.rc-app .rp-categories button{display:grid;align-items:center;text-align:start;grid-template-columns:1fr auto;gap:.3rem;
+ padding:.52rem;min-width:0;overflow-wrap:anywhere}
+.rp-categories small{grid-column:1/-1}
+.rp-categories bdi{font-weight:750;direction:ltr}
+.rp-categories button span{font-size:.82rem}
+.rp-alternative{border-block-start:1px solid var(--portal-border);padding-block-start:.5rem}
+.rp-detail .rc-dist{max-height:10.8rem}
+.rp-detail .rc-trail{max-height:15rem}
+.rp-detail .rc-trail strong,.rp-detail .rc-dist :is(span,b),.rp-detail .rc-scope strong{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.rp-detail .rc-dist button{font-size:.85rem;gap:.4rem;padding:.35rem .45rem}
+.rp-detail .rc-heading select{min-width:0}
+.rp-detail .rc-dist b:last-child{min-width:3.9em;text-align:end}
+.rp-detail .rc-dist b:first-child{min-width:2.2em}
+.rp-preview{width:min(56rem,94vw);max-height:90dvh;overflow:auto;padding:1rem;border:1px solid var(--portal-border);
+ background:var(--portal-raised);border-radius:1rem;color:var(--portal-text)}
+.rp-preview::backdrop{background:color-mix(in srgb,var(--portal-midnight) 62%,transparent);backdrop-filter:blur(3px)}
+.rp-preview>.rc-heading{margin-block-end:.65rem}
+.rp-preview .rc-scroll{max-height:50dvh}
+@media(max-width:1199px){
+ .rp-grid{grid-template-columns:minmax(0,1fr)}
+ .rp-ledger .rc-scroll{max-height:23rem}
+ .rp-categories{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .rp-tools .rc-search{flex-basis:100%}
+ .rp-tools select{flex-basis:7rem}
+}
+@media(max-width:760px){
+ .rp-rulebar{grid-template-columns:minmax(0,1fr);padding:.65rem}
+ .rp-summary,.rp-categories{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rp-summary .rp-pair:nth-child(3){border-inline-start:none;padding-inline-start:0}
+ .rp-panel>.rc-heading .rc-actions{flex-wrap:wrap;max-width:100%}
+ .rp-panel>.rc-heading select{flex:auto;min-width:8.5rem}
+ .rp-panel>.rc-heading .rc-actions{flex:1 1 auto}
+ .rp-panel>.rc-heading .rp-download{flex:1 0 auto}
+ .rp-tools select{flex-basis:40%;width:100%}
+ .rc-app .rc-actions{flex-wrap:wrap}
+ .rp-settings label{flex-basis:40%}
+ .rp-ledger .rc-pick{min-width:6.5rem}
+ .rp-ledger td:first-child{min-width:7rem}
+ .rp-tally .rp-pair+.rp-pair{padding-inline-start:.4rem}
+ .rp-preview{padding:.55rem}
+}
+@media(max-width:400px){
+ .rc-app .rc-actions button,.rc-app .rc-actions summary{padding:.55rem;font-size:.9rem}
+ .rp-detail .rc-dist button{gap:.25rem}
+ .rp-detail .rc-dist meter{min-width:1.4rem}
+ .rp-categories button bdi{font-size:.91rem}
+}

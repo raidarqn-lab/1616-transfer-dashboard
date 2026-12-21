@@ -14,7 +14,7 @@ const home=path.resolve(__dirname,'..');
     sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'master'}}));
     localStorage.setItem('nova-portal-language',lang);localStorage.setItem('nova-portal-theme',theme);
    },{lang,theme});
-   let blocked=false,empty=false,archive=false;
+   let reviewing=false,blocked=false,empty=false,archive=false;
    await page.route('**/*',route=>{
     const req=route.request(),url=new URL(req.url());
     if(url.hostname==='hub.test'){
@@ -32,6 +32,16 @@ const home=path.resolve(__dirname,'..');
     if(body.action==='profile')return json({details:{name:'Juniper',key:'p0'},activity:[],hr:[],bounties:[]});
     if(body.kind==='nvsp-rewards'&&body.analysis){
      const roster=['Aster','Juniper','Raven','Briar','Oak','Lilac','Cedar','Fox','Moss','Lily'].map((name,i)=>({name,uid:String(8000000000000000n+BigInt(i)),key:'p'+i}));
+     if(reviewing){
+      const {category}=body;
+      if(blocked&&category==='dig')return json({allowed:false});
+      const lists=Array.from({length:category==='gift'?12:category==='fireworks'?6:0},(_,i)=>({
+       category,ref:'review-'+i,observed:Math.floor(Date.now()/1000)-i*60,
+       sender:roster[0].name,senderUid:roster[0].uid,label:category==='gift'?'Lucky Gift':'Fireworks Gift',
+       claims:roster.slice(0,3+i%6).map(({name,uid},j)=>({uid,name,...(category==='gift'?{diamonds:15}:{time:10-j})}))
+      }));
+      return json({allowed:true,category,roster,lists,more:false});
+     }
      const lists=Array.from({length:8},(_,i)=>({ref:'ref'+i,category:body.category,observed:Math.floor(Date.now()/1000)-i*7200,
       sender:i%2?'Nightfall':'Nova',label:body.category==='party'?'Christmas Party':'Lucky Gift',
       claims:roster.slice(0,8-i%5).map(({name,uid},j)=>({uid,name,...(body.category==='party'?{time:j+10}:{})}))}));
@@ -65,7 +75,7 @@ const home=path.resolve(__dirname,'..');
    const rewardsGroup=page.locator('#hub-rewards-menu > button[data-hub-group=rewards]');
    assert.equal(await rewardsGroup.getAttribute('aria-expanded'),'true');
    assert.equal(await page.locator('[data-hub-group=performance]').getAttribute('aria-expanded'),'false');
-   assert.equal(await page.locator('#hub-sub-rewards > button[data-hub-tab]').count(),4);
+   assert.equal(await page.locator('#hub-sub-rewards > button[data-hub-tab]').count(),5);
    assert.match(await at('.rc-detail tbody tr').first().textContent(),/#1/);
    assert.equal(await at('.rc-detail tbody tr').first().locator('td').nth(2).locator('strong').textContent(),'2 / 2');
    if(width===1440){
@@ -178,7 +188,8 @@ const home=path.resolve(__dirname,'..');
    await page.waitForFunction(()=>!document.querySelector('.rc-refresh').disabled);
    assert.equal(await at('table').count(),0);
    blocked=false;empty=true;
-   await page.goto('https://hub.test/alliance-hub.html?rewardTab=gift#rewards');
+   assert.match(page.url(),/rewardTab=gift/);
+   await page.reload();
    await at('.rc-detail tbody').waitFor();
    assert.equal(await at('[data-category=gift]').getAttribute('aria-pressed'),'true');
    assert.equal(await at('[data-source=screen]').getAttribute('aria-pressed'),'true');
@@ -209,6 +220,52 @@ const home=path.resolve(__dirname,'..');
    await at('[data-mode=chart]').click();
    assert.equal(await at('.rc-bar .rc-stack').count(),8);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   reviewing=true;
+   await page.goto('https://hub.test/alliance-hub.html?rewardTab=patterns#rewards');
+   await at('.rp-ledger tbody tr').first().waitFor();
+   assert.equal(await page.locator('#hub-sub-rewards > [data-hub-tab=patterns]').getAttribute('aria-current'),'page');
+   assert.equal(await at('.rp-open').getAttribute('aria-pressed'),'true');
+   assert.equal(await at('.rp-categories button').count(),4);
+   assert.equal(await at('.rp-categories button[disabled]').count(),2);
+   assert.equal(await at('.rp-detail .rp-badges span').count(),3);
+   assert.match(await at('.rp-ledger tr').nth(1).textContent(),/12 \/ 12/);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'patterns-'+width+'.png')});
+   const filters=at('.rp-tools select');
+   await filters.nth(0).selectOption('gift');
+   await filters.nth(1).selectOption('multiple');
+   await filters.nth(3).selectOption('2');
+   assert.equal(await at('.rp-ledger tbody tr').count(),1);
+   assert.match(await at('.rp-ledger tbody tr').textContent(),/Juniper/);
+   await at('.rp-rules summary').click();
+   await at('.rp-settings select').first().selectOption('15');
+   assert.equal(await at('.rp-ledger tbody tr').count(),0);
+   await at('.rp-settings select').first().selectOption('10');
+   await at('.rp-rules summary').click();
+   await at('.rp-tools input').fill('jun');
+   assert.equal(await at('.rp-detail .rc-trail button').count(),12);
+   await at('.rp-detail select').selectOption('streak');
+   assert.equal(await at('.rp-detail .rc-trail button').count(),12);
+   await at('.rp-detail .rc-trail button').first().click();
+   await at('.rp-preview .rc-found').waitFor();
+   assert.match(await at('.rp-preview .rc-found').textContent(),/Juniper/);
+   await page.keyboard.press('Escape');
+   if(width===1440){
+    const download=page.waitForEvent('download',{timeout:12000});
+    await at('.rp-download').click();
+    assert.match((await download).suggestedFilename(),/claim-patterns\.xlsx$/);
+   }
+   await at('.rp-categories button').first().click();
+   assert.equal(await at('.rp-categories button').first().getAttribute('aria-pressed'),'true');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await at('[data-category=gift]').click();
+   await at('.rc-detail tbody').waitFor();
+   assert.match(page.url(),/rewardTab=gift/);
+   blocked=true;
+   await at('.rp-open').click();
+   await page.waitForFunction(()=>!document.querySelector('.rc-refresh').disabled);
+   assert.equal(await at(':is(.rp-ledger,table)').count(),0);
    assert.deepEqual(errors,[]);console.log('Verified',width,lang,theme);
    await page.close();
   }

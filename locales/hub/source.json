@@ -22274,5 +22274,108 @@
   ],
   "Participation counts lists with recipients. Search keeps the denominator unchanged.": [
     "reward-claims.mjs"
+  ],
+  "Claim patterns": [
+    "reward-review.mjs",
+    "reward-claims.mjs",
+    "reward-export.mjs",
+    "alliance-hub.html"
+  ],
+  "Minimum claims": [
+    "reward-review.mjs",
+    "reward-export.mjs"
+  ],
+  "High participation": [
+    "reward-review.mjs",
+    "reward-patterns.mjs",
+    "reward-export.mjs"
+  ],
+  "Repeated position": [
+    "reward-review.mjs",
+    "reward-patterns.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Position streak": [
+    "reward-review.mjs",
+    "reward-patterns.mjs",
+    "reward-export.mjs"
+  ],
+  "Exclude own shares from positions": [
+    "reward-review.mjs",
+    "reward-export.mjs"
+  ],
+  "Review criteria": [
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Last 24 hours": [
+    "reward-review.mjs",
+    "reward-export.mjs"
+  ],
+  "All rewards": [
+    "reward-review.mjs"
+  ],
+  "For review": [
+    "reward-review.mjs"
+  ],
+  "Multiple criteria": [
+    "reward-review.mjs"
+  ],
+  "Review first": [
+    "reward-review.mjs"
+  ],
+  "Most frequent": [
+    "reward-review.mjs"
+  ],
+  "Small sample": [
+    "reward-review.mjs"
+  ],
+  "No criteria met": [
+    "reward-review.mjs"
+  ],
+  "Peer median": [
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Sender listed first": [
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Own shares excluded": [
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Matching positions": [
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Own share": [
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Usable positions": [
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Distinct senders": [
+    "reward-review.mjs",
+    "reward-export.mjs",
+    "reward-export-sheet.mjs"
+  ],
+  "Participation uses all recorded lists with recipients. Position checks require the minimum number of usable positions.": [
+    "reward-review.mjs"
+  ],
+  "Automatic uses untied ranks where available in a category. Otherwise it uses list positions.": [
+    "reward-review.mjs"
+  ],
+  "Peer median compares the same position among other players with enough observations.": [
+    "reward-review.mjs"
   ]
 }

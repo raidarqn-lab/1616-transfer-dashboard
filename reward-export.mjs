@@ -75,7 +75,7 @@ export function rewardSelection({category,lists,selected,players,recorded},i18n=
 
 function workbook(spec){
  return new Promise((resolve,reject)=>{
-  const worker=new Worker(new URL('./reward-export-worker.mjs?v=2',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./reward-export-worker.mjs?v=3',import.meta.url),{type:'module'});
   const done=bytes=>{
    worker.terminate();clearTimeout(timer);
    if(bytes instanceof ArrayBuffer&&bytes.byteLength)
@@ -125,4 +125,45 @@ export async function downloadComparison({category,label,days,players,selected,s
    rank:h.rank??null,tie:h.tied?labels.Tied:'',position:h.position??null}))};
  const blob=await workbook({category,comparison,labels,title:t(label),rtl:document.documentElement.dir==='rtl'});
  return save(blob,'Nova-Sapphire-'+category+'-participation.xlsx');
+}
+
+// Export the visible player/category rows and only the selected claim history.
+// Keep archive references, profile keys and the roster out of the worker.
+export function patternSelection({days,rows,selected,opts,benchmarks=[]},i18n=globalThis.NovaHubI18n){
+ if(!selected||!rows.includes(selected))throw Error('Invalid selection');
+ const t=key=>i18n?.t(key)||key;
+ const keys=[...labelKeys,...bundleLabels,'Claim patterns','Position frequency','Longest streak','Position',
+  'Matching positions','Own shares excluded','Distinct senders','Peer median','Sender listed first','Review criteria',
+  'Usable positions','Activity and eligibility are unknown. Repeated positions alone do not prove automation.'];
+ const labels=Object.fromEntries(keys.map(k=>[k,t(k)]));
+ const period=t(days===1?'Last 24 hours':days===7?'Last 7 days':days===30?'Last 30 days':'All time');
+ const category=selected.group.category,bundled=['dig','party'].includes(category);
+ const eligible=new Set(selected.eligible);
+ const criteria=[period,t('Minimum claims')+' ≥ '+opts.minimum,t('High participation')+' ≥ '+opts.participation+'%',
+  t('Repeated position')+' ≥ '+opts.frequency+'%',t('Position streak')+' ≥ '+opts.streak];
+ if(opts.excludeSelf)criteria.push(t('Exclude own shares from positions'));
+ const patterns={criteria:criteria.join('    /    '),owner:t(category==='dig'?'Dig owner':category==='party'?'Hosted by':'Shared by'),
+  player:[text(selected.person.name),uid(selected.uid),t(categories[category]),period].join('    /    '),
+  rows:rows.map((r,i)=>({name:text(r.person.name),uid:uid(r.uid),type:t(categories[r.group.category]),
+   total:count(r.total),recorded:count(r.group.records),rate:r.rate,mode:t(r.source==='rank'?'Claim order':'List position'),
+   place:count(r.place),hits:r.known?count(r.hits):null,known:count(r.known),frequency:r.frequency,
+   longest:r.known?count(r.longest):null,streakPlace:count(r.streakPlace),excluded:count(r.excluded),
+   senders:count(r.senders),median:benchmarks[i]?.median??null,peers:count(benchmarks[i]?.count),
+   rankHits:r.rank.hits,ranks:r.rank.known,listHits:r.position.hits,positions:r.position.known,
+   first:r.group.listed?r.group.senderFirst+'/'+r.group.listed:'',reasons:r.reasons.map(t).join(' · ')})),
+  history:selected.player.history.map(h=>{
+   const l=h.list,claim=l.claims.find(r=>r.uid===selected.uid),time=count(claim.time);
+   const absolute=time!=null&&!bundled&&time>=1500000000000;
+   return {observed:utc(h.observed*1000),sender:text(l.sender),senderUid:uid(l.senderUid),label:t(text(l.label)),
+    sharedBy:text(l.sharedBy),sharedByUid:uid(l.sharedByUid),rank:count(h.rank),tie:h.tied?t('Tied'):'',
+    position:count(h.position),note:!eligible.has(h)?t('Own share'):'',
+    utc:absolute?utc(time):'',game:time!=null&&!absolute?String(time):'',
+    diamonds:category==='gift'?count(claim.diamonds):null,
+    offered:bundled?itemSummary(itemList(l.offers,t,32)):'',claimed:bundled?itemSummary(itemList(claim.items,t)):'',
+    bonus:claim.double===true?t(bundled?'Bonus':'Double'):''};
+  })};
+ return {title:t('Claim patterns'),category:'patterns',patterns,labels,rtl:i18n?.language==='ar'};
+}
+export async function downloadPatterns(data){
+ return save(await workbook(patternSelection(data)),'Nova-Sapphire-claim-patterns.xlsx');
 }

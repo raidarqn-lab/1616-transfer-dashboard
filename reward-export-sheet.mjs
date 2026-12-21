@@ -24,7 +24,8 @@ function addSheet(book,spec,title,subtitle,columns,rows){
  header(1,'NOVA SAPPHIRE    /    '+L['Alliance Hub']+'    /    '+L.Rewards,ink,'72E7F4',11,24);
  header(2,spec.title+'    ·    '+title,ink,white,18,34);
  header(3,subtitle,'E0EEE4',teal,11,25);
- header(4,'Nova Scout    /    '+L.Records+'    '+(spec.comparison?.records??spec.records.length)+'    /    '+L.Claims+'    '+
+ if(spec.patterns)header(4,L['Activity and eligibility are unknown. Repeated positions alone do not prove automation.'],white,ink,10,23);
+ else header(4,'Nova Scout    /    '+L.Records+'    '+(spec.comparison?.records??spec.records.length)+'    /    '+L.Claims+'    '+
   (spec.comparison?.claims??spec.records.reduce((n,r)=>n+r.rows.length,0)),white,ink,10,23);
  visible.forEach(([label,width],i)=>{
   const cell=sheet.getCell(5,i+1);
@@ -41,7 +42,7 @@ function addSheet(book,spec,title,subtitle,columns,rows){
    // Numeric-looking UIDs and names starting with '=' are literal strings.
    const numeric=typeof value==='number';
    cell.value=value==null||value===''?null:numeric?value:String(value);
-   cell.numFmt=numeric?(['rate','share'].includes(key)?'0.0%':'#,##0'):'@';
+   cell.numFmt=numeric?(['rate','share','frequency','median'].includes(key)?'0.0%':'#,##0'):'@';
    const highlighted=['rank','claims','total','first'].includes(key);
    cell.fill=fill(highlighted?ice:i%2?'F3F7FA':white);
    cell.font=font(highlighted?teal:ink,highlighted);
@@ -56,6 +57,27 @@ function addSheet(book,spec,title,subtitle,columns,rows){
 export async function rewardWorkbook(ExcelJS,spec){
  const book=new ExcelJS.Workbook(),{labels:L,active:a}=spec;
  book.creator='Nova Sapphire';book.title=L.Rewards+' · '+spec.title;
+ if(spec.patterns){
+  const c=spec.patterns;
+  addSheet(book,spec,L['Claims by player'],c.criteria,[
+   [L.Player,32,'name'],[L.UID,25,'uid'],[L.Reward,25,'type'],[L.Claims,14,'total'],[L.Records,15,'recorded'],
+   [L.Participation,19,'rate'],[L.Type,22,'mode'],[L.Position,14,'place'],[L['Matching positions'],18,'hits'],
+   [L['Usable positions'],18,'known'],[L['Position frequency'],20,'frequency'],[L['Peer median'],16,'median'],
+   [L['Peer median']+' · '+L.Recipients,19,'peers'],[L['Longest streak'],16,'longest'],[L['Longest streak']+' · #',18,'streakPlace'],
+   [L['Own shares excluded'],18,'excluded'],[L['Distinct senders'],17,'senders'],[L['Sender listed first'],21,'first'],
+   [L['Review criteria'],45,'reasons'],
+   [L['Claim order']+' · #',18,'rankHits'],[L['Claim order']+' · '+L['Usable positions'],22,'ranks'],
+   [L['List position']+' · #',18,'listHits'],[L['List position']+' · '+L['Usable positions'],22,'positions']
+  ],c.rows);
+  addSheet(book,spec,L.Selected,c.player,[
+   [L['First observed']+' · UTC',28,'observed'],[c.owner,27,'sender'],[c.owner+' · '+L.UID,25,'senderUid'],
+   [L.Type,24,'label'],[L['Claim order'],18,'rank'],[L.Tied,14,'tie',true],[L['List position'],20,'position'],
+   [L.Details,19,'note',true],[L.UTC,27,'utc',true],[L['Game time'],21,'game',true],[L.Diamonds,17,'diamonds',true],
+   [L.Bonus,14,'bonus',true],[L['Shared by'],26,'sharedBy',true],[L['Shared by']+' · '+L.UID,25,'sharedByUid',true],
+   [L['Offered rewards'],42,'offered',true],[L['Claimed rewards'],42,'claimed',true]
+  ],c.history);
+  return book.xlsx.writeBuffer();
+ }
  const dig=spec.category==='dig',party=spec.category==='party';
  const bundled=dig||party&&(spec.comparison||spec.records.some(r=>
   r.remaining!=null||r.offers.length||r.rows.some(row=>row.items.length)));

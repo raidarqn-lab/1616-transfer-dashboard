@@ -237,7 +237,11 @@ export function setupRewards(root,call,change,openPlayer){
  let category='fireworks',revision=0,lists=[],active='',busy=false,mode='table';
  let screens=[],screen=false;
  let profiles={},selection=null,comparing=false,days=0;
- const comparison=box('rc-comparison');
+ const comparison=box('rc-comparison'),preview=el('dialog',null,'rp-preview');
+ let reviewing=false,reviewDays=0,settings={};
+ const patterns=action('Claim patterns',()=>open(reviewing?category:'patterns'),'rp-open');
+ patterns.prepend(icon('filter'));
+ preview.onclose=()=>preview.replaceChildren();
  let focusUID='';
  function analyze(uid){
   focusUID=uid;comparing=true;days=0;open(category);
@@ -249,7 +253,7 @@ export function setupRewards(root,call,change,openPlayer){
   if(typeof key==='string'&&key&&openPlayer)return ()=>openPlayer({key,name:name||uid});
  };
  const app=box('rc-app'),tools=box('rc-tools'),tabs=box('rc-tabs'),results=box('rc-results'),bottom=box('rc-bottom');
- const search=el('input'),refresh=action('Refresh',()=>comparing?loadComparison():load(),'rc-refresh'),status=el('p',null,'rc-note');
+ const search=el('input'),refresh=action('Refresh',()=>reviewing?loadReview():comparing?loadComparison():load(),'rc-refresh'),status=el('p',null,'rc-note');
  const order=picker('Sort by',[['new','Newest first'],['old','Oldest first'],['count','Claims'],['host','Name']],render);
  const filter=picker('Filter',[['all','All records'],['timed','Timed lists'],['position','List position'],['fragments','Partial records']],render);
  for(const [key,label] of [['regular','Regular dig'],['drone','Drone dig'],['pending','No claims']]){
@@ -266,7 +270,7 @@ export function setupRewards(root,call,change,openPlayer){
  search.type='search';search.placeholder='Sender, recipient or UID';search.setAttribute('aria-label',search.placeholder);
  search.oninput=render;status.setAttribute('role','status');
  for(const [k,label] of Object.entries(types)){
-  const b=action(label,()=>{if(category!==k)open(k);});
+  const b=action(label,()=>{if(reviewing||category!==k)open(k);});
   b.dataset.category=k;b.prepend(icon({fireworks:'stars',gift:'medal',party:'players',dig:'meteor'}[k]));tabs.append(b);
  }
  for(const [key,label,symbol] of [['table','Table','columns'],['chart','Chart','filter'],['cards','Cards','players']]){
@@ -279,7 +283,7 @@ export function setupRewards(root,call,change,openPlayer){
  title.append(literal('small','NOVA SAPPHIRE  ◆  1616'),el('h2','Rewards'));
  mast.append(art,title,metrics);
  refresh.prepend(icon('reset'));
- actions.append(compare,refresh,menu);heading.append(tabs,actions);
+ actions.append(patterns,compare,refresh,menu);heading.append(tabs,actions);
  const finder=box('rc-search');
  finder.append(icon('search'),search);
  tools.append(finder,filter,order,views);
@@ -290,14 +294,53 @@ export function setupRewards(root,call,change,openPlayer){
   el('p','Participation counts lists with recipients. Search keeps the denominator unchanged.'));
  const digHelp=el('p','Shared by identifies the first matching share Scout observed. Remaining is the lowest reported count. Offers do not establish individual payouts.');
  help.append(digHelp);
- app.append(mast,heading,sources,tools,status,results,bottom,help,comparison);
+ app.append(mast,heading,sources,tools,status,results,bottom,help,comparison,preview);
  function switchView(){
-  for(const el of [tools,results,bottom,help])el.hidden=comparing;
-  sources.hidden=comparing||!screens.length;
-  if(!comparing)comparison.replaceChildren();
-  comparison.hidden=!comparing;compare.setAttribute('aria-pressed',String(comparing));
+  const analysis=comparing||reviewing;
+  for(const el of [tools,results,bottom,help])el.hidden=analysis;
+  sources.hidden=analysis||!screens.length;
+  if(!analysis)comparison.replaceChildren();
+  patterns.setAttribute('aria-pressed',String(reviewing));
+  compare.hidden=reviewing;comparison.hidden=!analysis;
+  compare.setAttribute('aria-pressed',String(comparing));
   compare.replaceChildren(icon(comparing?'previous':'players'),el('span',comparing?'History':'Fair share'));
-  menu.hidden=comparing||!selection;
+  menu.hidden=analysis||!selection;
+ }
+ function inspectRecord(list,group,links,uid){
+  profiles=links;
+  const head=box('rc-heading');
+  const close=action('Close',()=>preview.close());
+  head.append(el('h3',types[list.category]),close);
+  const panel=detail(list,group.players,'table',(id,name)=>{
+   const show=profile(id,name);
+   if(show)return ()=>{preview.close();show();};
+  },(_,id)=>uid===id,id=>{preview.close();category=list.category;analyze(id);},group.records);
+  preview.setAttribute('aria-label',types[list.category]);
+  preview.replaceChildren(head,panel);preview.showModal();
+  panel.querySelector('.rc-found')?.scrollIntoView({block:'center'});
+ }
+ async function loadReview(){
+  const ticket=++revision,current=()=>ticket===revision;
+  selection=null;lists=[];screens=[];screen=false;profiles={};menu.hidden=true;
+  results.replaceChildren();bottom.replaceChildren();metrics.replaceChildren();comparison.replaceChildren();
+  status.textContent='Loading…';refresh.disabled=true;
+  try{
+   const {reviewPatterns}=await import('./reward-review.mjs?v=1');
+   if(!current())return;
+   const view=await reviewPatterns({types,call,current,days:reviewDays,order:claimOrder,settings,openPlayer,
+    changeDays:value=>{reviewDays=value;loadReview();},inspect:inspectRecord});
+   if(!current())return;
+   if(view.denied){status.textContent='Access denied';return;}
+   comparison.replaceChildren(view.panel);
+   const {records,people,claims}=view.index;
+   for(const [key,value] of [['Records',records],['Players',people.size],['Claims',claims]]){
+    const metric=box('rc-metric');metric.append(literal('strong',value.toLocaleString()),el('small',key));metrics.append(metric);
+   }
+   status.textContent='';
+  }catch{
+   if(!current())return;
+   status.textContent='Could not load rewards.';status.append(action('Try Again',loadReview));
+  }finally{if(current())refresh.disabled=false;}
  }
  async function loadComparison(){
   const ticket=++revision,current=()=>ticket===revision;
@@ -478,16 +521,19 @@ export function setupRewards(root,call,change,openPlayer){
   }
  }
  function open(tab){
+  if(preview.open)preview.close();
+  reviewing=tab==='patterns';
+  if(reviewing)comparing=false;
   if(category!==tab){focusUID='';screen=false;}
   category=Object.hasOwn(types,tab)?tab:category;
-  change(category);search.value='';active='';filter.value='all';order.value='new';menu.open=false;
+  change(reviewing?'patterns':category);search.value='';active='';filter.value='all';order.value='new';menu.open=false;
   for(const option of filter.options){
    if(['regular','drone'].includes(option.value))option.hidden=category!=='dig';
    if(option.value==='pending')option.hidden=!['dig','party'].includes(category);
   }
-  art.replaceChildren(insignia(category));
-  for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.category===category));
-  root.replaceChildren(app);switchView();return comparing?loadComparison():load();
+  art.replaceChildren(insignia(reviewing?'gift':category));
+  for(const b of tabs.children)b.setAttribute('aria-pressed',String(!reviewing&&b.dataset.category===category));
+  root.replaceChildren(app);switchView();return reviewing?loadReview():comparing?loadComparison():load();
  }
- return {open,close(){revision++;focusUID='';comparison.replaceChildren();lists=[];screens=[];screen=false;selection=null;profiles={};results.replaceChildren();bottom.replaceChildren();root.replaceChildren();}};
+ return {open,close(){revision++;if(preview.open)preview.close();preview.replaceChildren();settings={};reviewing=false;focusUID='';comparison.replaceChildren();lists=[];screens=[];screen=false;selection=null;profiles={};results.replaceChildren();bottom.replaceChildren();root.replaceChildren();}};
 }
