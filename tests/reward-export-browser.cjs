@@ -8,18 +8,25 @@ const allowed=new Set(['reward-timing.mjs','reward-export.mjs','reward-export-sh
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,
   args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
-  const page=await browser.newPage({serviceWorkers:'block'}),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  await page.context().route('**/*',route=>{
-   const req=route.request(),url=new URL(req.url()),file=url.pathname.slice(1);
-   if(url.origin==='https://hub.test'&&req.method()==='GET'){
-    if(!file)return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Offline</title>'});
-    if(allowed.has(file))return route.fulfill({contentType:'text/javascript',path:path.join(root,file)});
-   }
-   errors.push(url.href);return route.abort();
-  });
-  await page.goto('https://hub.test/');
+  const errors=[];
+  // Isolate language runs so a burst of automatic downloads in one page
+  // cannot suppress the next page's download events.
+  async function offlinePage(){
+   const page=await browser.newPage({serviceWorkers:'block'});
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.context().route('**/*',route=>{
+    const req=route.request(),url=new URL(req.url()),file=url.pathname.slice(1);
+    if(url.origin==='https://hub.test'&&req.method()==='GET'){
+     if(!file)return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Offline</title>'});
+     if(allowed.has(file))return route.fulfill({contentType:'text/javascript',path:path.join(root,file)});
+    }
+    errors.push(url.href);return route.abort();
+   });
+   await page.goto('https://hub.test/');
+   return page;
+  }
   for(const lang of ['en','ar']){
+   const page=await offlinePage();
    const dict=lang==='en'?{}:JSON.parse(await fs.readFile(path.join(root,'locales/hub/ar.json'),'utf8'));
    await page.evaluate(async({lang,dict})=>{
     const {createTranslator}=await import('./hub-i18n-core.mjs');
@@ -48,7 +55,9 @@ const allowed=new Set(['reward-timing.mjs','reward-export.mjs','reward-export-sh
     if(process.argv[2])await d.saveAs(path.join(process.argv[2],name));
     console.log(lang,category,format,n,bytes.length);
    }
+   await page.close();
   }
+  const page=await offlinePage();
   const [comparison]=await Promise.all([
    page.waitForEvent('download',{timeout:60000}),
    page.evaluate(async()=>{

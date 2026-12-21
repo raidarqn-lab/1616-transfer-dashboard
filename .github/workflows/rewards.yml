@@ -1,0 +1,37 @@
+name: Rewards interactions
+on:
+  pull_request:
+    paths:
+      - 'reward-*'
+      - 'tests/reward-*'
+      - 'alliance-hub.*'
+      - 'hub-*.css'
+      - 'hub-navigation.mjs'
+      - 'hub-feature-loader.mjs'
+      - 'hub-reports.mjs'
+      - 'hub-selects.mjs'
+      - '.github/workflows/rewards.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rewards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/reward-*.test.mjs
+      - name: Install browser test runner
+        run: npm install --prefix "$RUNNER_TEMP/rewards" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+      - name: Exercise the Hub with offline reward records
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/rewards/node_modules/playwright
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          node tests/reward-claims-browser.cjs
+          node tests/reward-export-browser.cjs
