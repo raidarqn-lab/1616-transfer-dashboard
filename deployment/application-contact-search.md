@@ -1,0 +1,7 @@
+# Transfer group review
+
+Publish the migration in `supabase/migrations/20261221195737_application_contact_search.sql` on the Season 5 portal database, then the intake service and both web clients. Frontier Desk uses the existing authorized application snapshot. Review suggestions never approve a link. Names in a group never create new applicants. Contact search is limited to current game labels and uses a separate search budget. The existing confirmation-code workflow handles edits.
+
+Run `node tests/application-contact-postgres.mjs` with PGlite installed, `node --test tests/application-group-roster.test.mjs tests/application-match-review.test.mjs`, and `node tests/application-review-browser.cjs` with Playwright and Chrome. Use offline fixtures only. Check that editing a submitted list replaces its previous flags, that partial totals remain visible, and that a directory suggestion still requires an identity check.
+
+To pause search, revoke service-role execution of the new search function. Manual entry still works. To roll back the release, restore the previous web clients, then restore the previous intake function. Remove the two calls to `application_review_copy` from the application synchronizer in one transaction, keeping the receipt and revision logic intact. The contact projection and triggers can then be retired. Preserve submitted forms, recruiter history and prior review evidence.

@@ -8,7 +8,13 @@ Sign in as raidarqn@gmail.com, open Settings > Team access, enter the teammate n
 
 DATA
 The one-time import contains 11,057 LWServers public-snapshot contacts for servers 1605–1636, imported September 19, 2026. It reflects the available snapshots, not instantaneous game state. Only Applicants and Prospects are eligible for subsequent manual LWServers checks. Proposed changes require approval.
-Real website submissions in the Applications sheet are imported on workspace refresh (approximately every minute when not editing). Original submission fields are retained in Record management. Application matching requires human identity review. Questions are shown in Application matching.
+SEASON 5 APPLICATIONS
+In Frontier Desk, open Applicants and refresh to see new submissions. The transfer group lists the number of additional players named and the expected total when supplied. For example, 3 / 5 named means two other players have yet to be named. Open the group to see the submitted names. A listed person can still apply separately.
+
+Open a player marked Possible group match to see who listed them, the name they used and what matched. A name alone is a weak lead. Confirm the relationship with the players before changing any records. Player details also shows the optional Discord handle. Keep contact details and other applications private. Record management retains the original submission.
+
+Administrators and transfer leads can open Review & link to compare the suggested contact. Verify the identity before choosing a record. A suggestion leaves both records separate and does not reserve a seat. Transfer Support can review the information but cannot approve a link.
+
 Edits are journaled in PortalChanges, with timestamps and the authenticated user. Original Applications and PortalPlayers source rows are preserved. Do not rename tabs or remove journal rows. The save bar shows Saving, Saved, or NOT SAVED. Retry an interrupted save using Retry save; conflicting edits require refresh. Do not leave while a change is unsaved.
 
 WORKSPACE
