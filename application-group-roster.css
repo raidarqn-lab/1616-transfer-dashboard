@@ -1,20 +1,58 @@
 #transfer-mock .application-group-dialog {width: min(760px, calc(100vw - 24px)); max-height: 85dvh;}
 #transfer-mock .application-group-table-wrap {margin: 0 24px 24px;}
 #transfer-mock .application-group-table {width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px;}
-#transfer-mock .application-group-table th {background: #f3e8dc; color: #6f5460; font-size: 12px; font-weight: 600;}
-#transfer-mock .application-group-table th, #transfer-mock .application-group-table td {padding: 12px 8px; border: 0; border-bottom: 1px solid #e3cfc4; text-align: right; vertical-align: middle; font-variant-numeric: tabular-nums;}
+#transfer-mock .application-group-table th {background: var(--fd-soft); color: var(--fd-ink); overflow-wrap:anywhere; font-size: 12px; font-weight: 600;}
+#transfer-mock .application-group-table th, #transfer-mock .application-group-table td {padding: 12px 8px; border: 0; border-bottom: 1px solid var(--fd-line); text-align: right; vertical-align: middle; font-variant-numeric: tabular-nums;}
 #transfer-mock .application-group-table th:first-child, #transfer-mock .application-group-table td:first-child {width: 46%; text-align: left; overflow-wrap: anywhere;}
 #transfer-mock .application-group-table th:nth-child(2) {width: 10%;}
 #transfer-mock .application-group-table th:nth-child(3) {width: 18%;}
 #transfer-mock .application-group-table th:nth-child(4) {width: 26%;}
-#transfer-mock .application-group-table .group-player-link {display: inline; padding: 3px 0; width: auto; background: none; border: 0; border-radius: 0; color: #922547; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere;}
-#transfer-mock .application-group-table .group-player-link:focus-visible {outline: 2px solid #922547; outline-offset: 3px;}
-#transfer-mock .group-current-name, #transfer-mock .group-match-note {display: block; margin-top: 4px; color: #76616a; font-size: 11px; font-variant-numeric: normal;}
-#transfer-mock .group-stats-hint {font-size: 12px; color: #76616a; margin: 14px 0 0;}
+#transfer-mock .application-group-table .group-player-link {display: inline; padding: 3px 0; width: auto; background: none; border: 0; border-radius: 0; color: var(--fd-ink); font: inherit; font-weight:600; text-align: left; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere;}
+#transfer-mock .application-group-table .group-player-link:focus-visible {outline: 2px solid var(--fd-ink); outline-offset: 3px;}
+#transfer-mock .group-current-name, #transfer-mock .group-match-note {display: block; margin-top: 4px; color: var(--fd-ink); font-size: 11px; font-variant-numeric: normal;}
+#transfer-mock .group-stats-hint {font-size: 12px; color: var(--fd-ink); margin: 14px 0 0;}
 @media (max-width: 480px) {
- #transfer-mock .application-group-table-wrap {margin: 0 12px 18px;}
- #transfer-mock .application-group-table {font-size: 12px;}
+ #transfer-mock .application-group-table-wrap {margin: 0 12px 18px; overflow-x:auto;}
+ #transfer-mock .application-group-table {font-size: 12px; min-width:255px;}
  #transfer-mock .application-group-table th, #transfer-mock .application-group-table td {padding: 10px 4px;}
- #transfer-mock .application-group-table th:first-child, #transfer-mock .application-group-table td:first-child {width: 40%;}
+ #transfer-mock .application-group-table th:first-child, #transfer-mock .application-group-table td:first-child {width: 36%;}
+ #transfer-mock .application-group-table th:nth-child(2) {width: 12%; white-space:nowrap;}
+ #transfer-mock .application-group-table th:nth-child(3) {width: 20%;}
  #transfer-mock .application-group-table th:nth-child(4) {width: 32%;}
 }
+
+#transfer-mock .roster-name-link .group-review-flag {
+ display:block; margin-top:4px; padding-inline-start:6px; border-inline-start:3px solid var(--fd-gold);
+ text-align:start; color:var(--fd-ink); font-size:12px; line-height:1.25; font-weight:600; white-space:normal; overflow-wrap:anywhere;
+}
+#transfer-mock .application-context {
+ grid-column:1 / -1; min-width:0; padding:10px 14px; margin-block:0 4px;
+ border:1px solid var(--profile-line,var(--fd-line)); border-inline-start:3px solid var(--profile-gold,var(--fd-gold)); border-radius:8px;
+ background:var(--profile-paper,var(--fd-paper)); color:var(--profile-ink,var(--fd-ink)); font-size:14px; line-height:1.4; overflow-wrap:anywhere;
+}
+#transfer-mock .application-context strong {display:block;margin-bottom:4px}
+#transfer-mock .application-context ul {list-style:none;margin:0;padding:0}
+#transfer-mock .application-context button[data-group-source] {
+ color:inherit; background:none; border:0; padding:4px 0; font:inherit; text-decoration:underline;
+ text-underline-offset:3px; font-weight:600; text-align:start; overflow-wrap:anywhere; cursor:pointer;
+}
+#transfer-mock .application-context button[data-group-source]:hover {text-decoration-thickness:2px}
+#transfer-mock .application-context button[data-group-source]:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+#transfer-mock .application-context [data-application-discord] bdi {font-weight:600;user-select:all}
+#transfer-mock .application-context ul + [data-application-discord] {margin-top:5px}
+@media (pointer:coarse) {#transfer-mock .application-context button[data-group-source] {min-height:44px}}
+
+/* Keep the two utility buttons outside the text column on touch screens. */
+#transfer-mock .roster-table .player-name-cell:has(.group-review-flag) {
+ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 4px; align-items:center;
+}
+#transfer-mock .player-name-cell:has(.group-review-flag) .roster-name-link {grid-column:1; grid-row:1 / span 2}
+#transfer-mock .player-name-cell:has(.group-review-flag) .player-label-name {white-space:normal; overflow-wrap:anywhere}
+#transfer-mock .player-name-cell:has(.group-review-flag) :is(.player-ping,.applicant-message-copy) {grid-column:2; margin-block:0}
+#transfer-mock .application-context .group-match-basis {display:block; font-size:13px}
+#transfer-mock .application-context li + li {margin-top:8px}
+#transfer-mock .application-match-dialog .application-context {margin-bottom:14px}
+
+#transfer-mock .quick-notes-dialog.application-group-dialog {background:var(--fd-surface); border-color:var(--fd-line); color:var(--fd-ink)}
+#transfer-mock .quick-notes-dialog.application-group-dialog header {background:var(--fd-paper); border-bottom-color:var(--fd-line); overflow-wrap:anywhere}
+#transfer-mock .quick-notes-dialog.application-group-dialog header button {background:var(--fd-surface); border-color:var(--fd-line); color:var(--fd-ink); min-width:44px; min-height:44px}
