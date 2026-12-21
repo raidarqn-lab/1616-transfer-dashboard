@@ -36,6 +36,12 @@ const drafts={
 export const personalize=(text,name)=>text.replaceAll('{player}',()=>name);
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
 function button(label,click){const b=el('button',label);b.type='button';b.onclick=click;return b}
+function describeTool(host,description){
+ const title=host.querySelector('.ad-heading h1');
+ const copy=el('div',null,'reminder-heading');
+ title.replaceWith(copy);
+ copy.append(title,el('p',description,'ad-caption'));
+}
 function label(text,control){const l=el('label');l.append(el('strong',text),control);return l}
 export async function mountReminders(host,game,call,draft){
  if(host.dataset.ready)return;
@@ -82,7 +88,7 @@ export async function mountReminders(host,game,call,draft){
   finally{busy=false}
  };
  if(game){saveDraft=composer(host,cfg,write,draft,onLanguageChange,()=>blocked);return}
- const intro=el('p','Switches save immediately. Members see private reminders on Sapphire Home after refreshing.','ad-caption');
+ describeTool(host,'Switches save immediately. Members see private reminders on Sapphire Home after refreshing.');
  const bar=el('div',null,'ad-tools'),search=el('input'),find=el('label',null,'ad-search');
  search.type='search';search.placeholder='Search reminders';search.setAttribute('aria-label','Search reminders');
  find.innerHTML=glyph('search');
@@ -139,7 +145,7 @@ export async function mountReminders(host,game,call,draft){
  onLanguageChange(count);
  layout.append(categories,grid);
  grid.append(empty,clearFilters);
- host.append(intro,bar,layout);
+ host.append(bar,layout);
  for(const [heading,items] of groups){
   const section=el('section',null,'hub-card');section.append(el('h3',heading));
   if(heading==='Event results')section.append(el('p','For each enabled event, members see their most recent result from today or the previous two server days. Each result is shown until opened, dismissed or expired.'));
@@ -245,7 +251,8 @@ function composer(host,cfg,write,kept,onLanguageChange,blocked){
  const grid=el('div',null,'ad-compose');
  grid.append(audience,form,review);
  onLanguageChange(()=>{if(!Object.hasOwn(working,category.value))choose()});
- host.append(el('p','Copy each message to the matching chat. Only saved templates are shared with admins.','ad-caption'),grid);
+ describeTool(host,'Copy each message to the matching chat. Only saved templates are shared with admins.');
+ host.append(grid);
  render();choose();
  return ()=>({category:category.value,keys:new Set([...selected].map(p=>p.key)),
   edits:Object.fromEntries([...edits].map(key=>[key,working[key]]))});

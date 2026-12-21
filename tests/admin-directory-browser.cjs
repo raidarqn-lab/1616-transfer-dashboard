@@ -75,6 +75,12 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
    await at('#la-member-actions button').first().waitFor({state:'attached'});
    assert.equal(requests.filter(r=>r.action==='hub-login-roster').length,1);
    await shot('leaders');
+   if(width===1440){
+    const fields=await at('.la-fields :is(#hub-role,#la-tags)').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect()));
+    assert.equal(fields.length,2);
+    assert.ok(Math.abs(fields[0].bottom-fields[1].bottom)<2,'Role and alliance controls are aligned');
+    assert.match(await at('.la-person').first().evaluate(n=>getComputedStyle(n,'::before').backgroundImage),/admin-landscapes/);
+   }
    const menu=at('#hub-sub-admin button svg');
    assert.equal(await menu.count(),7);
    assert.ok(await menu.evaluateAll(nodes=>nodes.every(svg=>
@@ -144,6 +150,11 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
    assert.equal(await at('.ad-members tbody tr').count(),1);
    await click('.ad-members td:last-child button');
    await at('.member-invitation-dialog[open]').getByText('Restore access & set password').waitFor();
+   const invitation=at('.member-invitation-dialog[open]');
+   const username=await invitation.locator('input[name=username]').boundingBox();
+   const choice=await invitation.locator('select[name=passwordMode]').boundingBox();
+   assert.ok(Math.abs(username.width-choice.width)<=2&&Math.abs(username.height-choice.height)<=2,'Invitation fields have equal dimensions');
+   await shot('invitation');
    await page.keyboard.press('Escape');
    await click('.member-intake-admin [data-filter=all]');
    await at('#ad-member-query').fill('@user_7');
@@ -178,6 +189,8 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
    await text.fill('Hi {player}!');
    await click('.reminder-recipients input');
    await at('.reminder-draft p').getByText('Hi Aurora Vale!').waitFor();
+   await at('#admin-category-game-reminders .reminder-heading .ad-caption').waitFor();
+   await page.evaluate(()=>scrollTo(0,0));
    await shot('game');
    await click('.reminder-selected');
    assert.equal(await at('.reminder-recipients input').count(),1);
