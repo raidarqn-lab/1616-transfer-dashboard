@@ -15,7 +15,7 @@ function select(label,items,change){
  }
  node.onchange=()=>change(node.value);return node;
 }
-export function compareRewards({category,label,records,roster,profiles,order,days,changeDays,openPlayer,inspect,focus}){
+export function compareRewards({category,label,records,roster,profiles,order,days,changeDays,openPlayer,inspect,focus,changeFocus}){
  const data=participation(records,roster,order);
  const panel=box('rc-compare'),controls=box('rc-tools'),stats=box('rc-facts'),area=box('rc-compare-body');
  const heading=box('rc-heading'),menu=box('rc-actions'),search=el('input'),note=el('small');
@@ -44,6 +44,9 @@ export function compareRewards({category,label,records,roster,profiles,order,day
  target.value='2';
  const group=select('Members',[['members','NvSP Roster'],['zero','No claims'],['other','Other recipients']],render);
  if(focus&&data.players.some(p=>p.uid===focus&&!p.member))group.value='other';
+ // An explicit drill-down must never present a different player when the
+ // roster or the available records changed between reads.
+ if(focus&&!data.players.some(p=>p.uid===focus))search.value=focus;
  const sort=select('Sort by',[['total','Claims'],['hits','Position frequency'],['run','Longest streak'],['name','Name']],render);
  const filters=box('rc-criteria');
  filters.append(basis,target,sort);
@@ -64,7 +67,7 @@ export function compareRewards({category,label,records,roster,profiles,order,day
   const q=search.value.trim().toLowerCase(),mode=basis.value,at=Number(target.value);
   const bin=p=>p[mode].bins.get(at);
   shown=data.players.filter(p=>(group.value==='other'?!p.member:p.member&&(group.value!=='zero'||!p.total))&&
-    (!q||p.uid.includes(q)||p.name.toLowerCase().includes(q)));
+    (q&&q===focus?p.uid===focus:!q||p.uid.includes(q)||p.name.toLowerCase().includes(q)));
   shown.sort((a,b)=>{
    if(sort.value==='name')return a.name.localeCompare(b.name);
    const metric=p=>sort.value==='hits'?bin(p)?.count||0:sort.value==='run'?bin(p)?.longest||0:p.total;
@@ -80,7 +83,7 @@ export function compareRewards({category,label,records,roster,profiles,order,day
   const max=data.records;
   for(const p of shown){
    const tr=tbody.insertRow(),player=action(null,()=>{
-    focus=p.uid;selected=p;
+    focus=p.uid;selected=p;changeFocus(p.uid);
     for(const node of tbody.querySelectorAll('button'))node.setAttribute('aria-pressed',String(node===player));
     describe(p);
     if(window.innerWidth<1200)detail.scrollIntoView({block:'start'});
@@ -121,7 +124,7 @@ export function compareRewards({category,label,records,roster,profiles,order,day
   }else{
    const bars=box('rc-dist');
    for(const row of sorted){
-    const button=action(null,()=>{focus=p.uid;target.value=String(row.place);sort.value='hits';render();});
+    const button=action(null,()=>{focus=p.uid;changeFocus(p.uid);target.value=String(row.place);sort.value='hits';render();});
     const bar=el('meter');bar.max=known;bar.value=row.count;bar.setAttribute('aria-label','Claims');
     button.setAttribute('aria-pressed',String(row.place===at));
     button.append(literal('b','#'+row.place),bar,literal('span',row.count+' / '+known),literal('b',percent(row.count/known)));

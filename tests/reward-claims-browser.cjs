@@ -5,8 +5,8 @@ const home=path.resolve(__dirname,'..');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
-  for(const [width,lang,theme] of [[1440,'en','light'],[390,'ar','dark'],[320,'de','light'],[990,'en','dark']]){
-   const page=await browser.newPage({viewport:{width,height:940},reducedMotion:'reduce',serviceWorkers:'block'});
+  for(const [width,lang,theme] of [[1440,'en','light'],[390,'ar','dark'],[320,'de','light'],[990,'en','dark'],[1440,'en','dark'],[390,'en','light']]){
+   const page=await browser.newPage({viewport:{width,height:940},hasTouch:width<=390,reducedMotion:'reduce',serviceWorkers:'block'});
    page.setDefaultTimeout(6000);
    const errors=[],reads=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -14,12 +14,12 @@ const home=path.resolve(__dirname,'..');
     sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'master'}}));
     localStorage.setItem('nova-portal-language',lang);localStorage.setItem('nova-portal-theme',theme);
    },{lang,theme});
-   let observations=false,reviewing=false,blocked=false,empty=false,archive=false;
+   let observations=false,reviewing=false,blocked=false,empty=false,archive=false,hold,fail=false,missing=false;
    const watched={category:'fireworks',observed:Math.floor(Date.now()/1000),sender:'Host',fragments:true,
      ref:'watch1',remaining:3,capacity:5,label:'Fireworks observations',claims:[
       {uid:'8000000000000001',name:'Juniper',observerMs:152.5,observerCount:2,observerSpread:55},
       {uid:'8000000000000000',name:'Aster',observerMs:90,observerCount:1,observerSpread:0}]};
-   await page.route('**/*',route=>{
+   await page.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());
     if(url.hostname==='hub.test'){
      const file=path.resolve(home,'.'+url.pathname);
@@ -33,8 +33,11 @@ const home=path.resolve(__dirname,'..');
     const json=data=>route.fulfill({json:data,headers});
     const body=req.postDataJSON();
     if(body.action==='hub-access')return json({displayName:'Fixture',role:'master',accountsManage:true,alliances:['NvSP']});
-    if(body.action==='profile')return json({details:{name:'Juniper',key:'p0'},activity:[],hr:[],bounties:[]});
+    if(body.action==='profile')return json({details:{name:'Aster',key:'p0'},activity:[],hr:[],bounties:[]});
     if(body.kind==='nvsp-rewards'&&body.analysis){
+     if(hold){const pending=hold;hold=null;await pending;}
+     if(fail)return route.fulfill({status:503,headers,json:{error:'Offline'}});
+     if(blocked&&!reviewing)return json({allowed:false});
      const roster=['Aster','Juniper','Raven','Briar','Oak','Lilac','Cedar','Fox','Moss','Lily'].map((name,i)=>({name,uid:String(8000000000000000n+BigInt(i)),key:'p'+i}));
      if(reviewing){
       const {category}=body;
@@ -47,6 +50,7 @@ const home=path.resolve(__dirname,'..');
       if(observations&&category==='fireworks')lists.push(watched);
       return json({allowed:true,category,roster,lists,more:false});
      }
+     if(missing)roster.splice(1,1);
      const lists=Array.from({length:8},(_,i)=>({ref:'ref'+i,category:body.category,observed:Math.floor(Date.now()/1000)-i*7200,
       sender:i%2?'Nightfall':'Nova',label:body.category==='party'?'Christmas Party':'Lucky Gift',
       claims:roster.slice(0,8-i%5).map(({name,uid},j)=>({uid,name,...(body.category==='party'?{time:j+10}:{})}))}));
@@ -56,7 +60,7 @@ const home=path.resolve(__dirname,'..');
      const {category}=body;reads.push(category);
      if(observations&&category==='fireworks')return json({allowed:true,category,lists:[watched],more:false});
      const event={category,ref:'one',observed:1797810000,sender:'<Example>',senderUid:'123456789000',label:{gift:'Lucky Gift',party:'Christmas Party',fireworks:'Fireworks Gift'}[category],
-      claims:['Juniper','Aster','Jade','Raven','Snow','Tiger','Spring','Briar'].map((name,i)=>({name,uid:String(8000000000000000n+BigInt(i)),
+      claims:['Aster','Juniper','Raven','Briar','Oak','Lilac','Cedar','Fox'].map((name,i)=>({name,uid:String(8000000000000000n+BigInt(i)),
        ...(category==='gift'?{diamonds:80+i}:{time:i<2?12:99+i})}))};
      if(category==='dig'){
       const item={type:7,id:510035,quantity:20};
@@ -77,6 +81,16 @@ const home=path.resolve(__dirname,'..');
     return json([]);
    });
    const at=s=>page.locator('.rc-app '+s);
+   const activate=target=>width<=390?target.tap():target.click();
+   const settled=()=>page.waitForFunction(()=>!document.querySelector('.rc-refresh').disabled);
+   const checkHistory=async()=>{
+    const rows=at('.rc-trail button');
+    assert.ok(await rows.count()>1);
+    assert.ok(await rows.evaluateAll(buttons=>buttons.every(b=>{
+     const row=b.getBoundingClientRect(),name=b.querySelector('.rc-person').getBoundingClientRect();
+     return name.top>=row.top&&name.bottom<=row.bottom;
+    })),'Each history entry must fit in its own button');
+   };
    await page.goto('https://hub.test/alliance-hub.html#rewards');
    try{await at('.rc-detail').waitFor();}catch(e){console.log(errors,reads,await page.title());throw e;}
    assert.match(await at('.rc-detail').textContent(),/<Example>/);
@@ -98,8 +112,16 @@ const home=path.resolve(__dirname,'..');
    await at('.rc-detail .rc-link').first().waitFor();
    await at('[data-mode=chart]').click();
    assert.equal(await at('.rc-chart meter').count(),8);
+   await activate(at('.rc-chart meter').nth(1));
+   await at('.rc-spotlight').waitFor();
+   assert.equal(await at('.rc-spotlight .rc-person bdi').first().textContent(),'Juniper');
+   await at('.rc-switch').click();await at('.rc-chart').waitFor();
    await at('[data-mode=cards]').click();
    assert.equal(await at('.rc-card').count(),8);
+   await activate(at('.rc-card .rc-link').first());
+   await page.locator('#directory-profile .player-close').click();
+   assert.equal(await at('.rc-card').count(),8);
+   assert.equal(await at('.rc-ledger').count(),0);
    await at('[data-mode=table]').click();
    await at('.rc-tools select').first().selectOption('timed');
    assert.equal(await at('.rc-detail').count(),0);
@@ -143,7 +165,7 @@ const home=path.resolve(__dirname,'..');
    await at('[data-category=party]').click();
    await at('.rc-detail').waitFor();
    if(lang==='en')assert.match(await at('.rc-detail').textContent(),/Christmas Party/);
-   assert.deepEqual(reads,['fireworks','gift','party']);
+   assert.deepEqual(reads,['fireworks','gift','gift','party']);
    await at('.rc-switch').click();
    await at('.rc-ledger table').waitFor();
    assert.equal(await at('.rc-ledger tbody tr').count(),10);
@@ -151,6 +173,17 @@ const home=path.resolve(__dirname,'..');
    assert.equal(await at('.rc-ledger tbody tr').count(),1);
    assert.match(await at('.rc-spotlight').textContent(),/8 \/ 8/);
    await at('.rc-compare input').fill('');
+   await checkHistory();
+   const second=at('.rc-ledger tbody tr').nth(1);
+   const expected=await second.locator('.rc-pick bdi').textContent();
+   await activate(second.locator('td').nth(2));
+   assert.equal(await second.locator('.rc-pick').getAttribute('aria-pressed'),'true');
+   assert.equal(await at('.rc-spotlight .rc-person bdi').first().textContent(),expected);
+   await at('.rc-compare .rc-actions select').selectOption('7');
+   await settled();
+   assert.equal(await at('.rc-spotlight .rc-person bdi').first().textContent(),expected);
+   await at('.rc-compare .rc-actions select').selectOption('0');
+   await settled();
    await at('.rc-criteria select').last().selectOption('hits');
    assert.match(await at('.rc-ledger tr button').first().textContent(),/Juniper/);
    await at('.rc-ledger tr button').first().click();
@@ -192,6 +225,16 @@ const home=path.resolve(__dirname,'..');
    await at('[data-source=scout]').click();assert.equal(await at('.rc-detail tbody tr').count(),8);
    assert.equal(await at('.rc-export').isVisible(),true);
    await at('[data-source=screen]').click();
+   await at('.rc-switch').click();await at('.rc-trail button').first().click();
+   await at('.rc-detail tbody').waitFor();
+   assert.equal(await at('[data-source=screen]').isVisible(),true);
+   assert.equal(await at('[data-source=scout]').getAttribute('aria-pressed'),'true');
+   await at('[data-source=screen]').click();
+   blocked=true;await at('.rc-switch').click();await settled();
+   assert.equal(await at('table').count(),0);
+   blocked=false;await at('.rc-refresh').click();await at('.rc-ledger').waitFor();
+   await at('.rc-trail button').first().click();await at('.rc-empty button').click();
+   await at('[data-source=screen]').waitFor();
    blocked=true;await at('[data-category=gift]').click();
    await page.waitForFunction(()=>!document.querySelector('.rc-refresh').disabled);
    assert.equal(await at('table').count(),0);
@@ -208,7 +251,7 @@ const home=path.resolve(__dirname,'..');
    assert.equal(await page.locator('#hub-sub-rewards > [data-hub-tab=dig]').getAttribute('aria-current'),'page');
    assert.equal(await at('.rc-head .rc-link').count(),2);
    assert.equal(await at('.rc-left strong').textContent(),'0');
-   assert.match(await at('.rc-detail tbody tr').first().textContent(),/Briar/);
+   assert.match(await at('.rc-detail tbody tr').first().textContent(),/Fox/);
    assert.equal(await at('.rc-pool [data-item="510035"]').count(),1);
    assert.equal(await at('.rc-detail tbody [data-item="510035"]').count(),8);
    await at('.rc-pool .tp-icon svg').first().waitFor();
@@ -249,6 +292,15 @@ const home=path.resolve(__dirname,'..');
    assert.equal(await at('.rp-categories button[disabled]').count(),2);
    assert.equal(await at('.rp-detail .rp-badges span').count(),3);
    assert.match(await at('.rp-ledger tr').nth(1).textContent(),/12 \/ 12/);
+   await activate(second.locator('.rp-hit b').first());
+   assert.equal(await second.locator('.rc-pick').getAttribute('aria-pressed'),'true');
+   assert.equal(await at('.rp-detail .rc-person bdi').first().textContent(),await second.locator('.rc-pick bdi').textContent());
+   await at('.rp-ledger .rc-pick').first().press('Enter');
+   assert.equal(await at('.rp-ledger .rc-pick').first().getAttribute('aria-pressed'),'true');
+   await page.evaluate(()=>document.fonts.ready);
+   await checkHistory();
+   if(width>=1200)await page.mouse.move(0,0);
+   if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'selection-'+width+'-'+theme+'.png')});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
    if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'patterns-'+width+'.png')});
@@ -282,9 +334,66 @@ const home=path.resolve(__dirname,'..');
    await at('[data-category=gift]').click();
    await at('.rc-detail tbody').waitFor();
    assert.match(page.url(),/rewardTab=gift/);
+   reviewing=false;
+   await at('.rc-history button').last().click();
+   await at('.rc-tools input').fill('Nightfall');
+   await activate(at('.rc-detail tbody tr').nth(1).locator('td').first());
+   await at('.rc-spotlight').waitFor();
+   assert.equal(await at('.rc-spotlight .rc-person small').first().textContent(),'8000000000000001');
+   assert.equal(await at('.rc-spotlight .rc-person bdi').first().textContent(),'Juniper');
+   if(width<=390)assert.ok(await at('.rc-spotlight .rc-person').first().evaluate(n=>{
+    const bounds=n.getBoundingClientRect();
+    return bounds.top>=document.querySelector('#hub-topbar').getBoundingClientRect().bottom&&bounds.bottom<=innerHeight;
+   }));
+   await at('[data-category=gift]').click();await settled();
+   assert.equal(await at('.rc-history').isVisible(),true);
+   assert.equal(await at('.rc-tools input').inputValue(),'Nightfall');
+   assert.match(await at('.rc-detail').textContent(),/Nightfall/);
+   await at('.rc-totals summary').click();
+   await at('.rc-totals select').selectOption('name');
+   await activate(at('.rc-totals .rc-count').nth(1));
+   await at('.rc-spotlight').waitFor();
+   assert.equal(await at('.rc-spotlight .rc-person bdi').first().textContent(),'Briar');
+   await at('.rc-switch').click();
+   await at('.rc-totals select').waitFor();
+   assert.equal(await at('.rc-totals select').inputValue(),'name');
+   await at('.rc-switch').click();await at('.rc-ledger').waitFor();
+   if(width===1440)await page.locator('#hub-sub-rewards [data-hub-tab=dig]').click();
+   else await at('[data-category=dig]').click();
+   await at('.rc-pool').waitFor();
+   assert.equal(await at('.rc-switch').getAttribute('aria-pressed'),'false');
+   assert.equal(await at('.rc-tools input').inputValue(),'');
+   if(width===1440){
+    let release;
+    hold=new Promise(resolve=>release=resolve);
+    const started=page.waitForRequest(r=>r.postData()?.includes('"analysis":true'));
+    await at('.rc-switch').click();await started;
+    await at('[data-category=gift]').click();await at('.rc-detail tbody').waitFor();
+    const late=page.waitForResponse(r=>r.request().postData()?.includes('"analysis":true'));
+    release();await (await late).finished();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await at('.rc-ledger').count(),0);
+    assert.equal(await at('.rc-history').isVisible(),true);
+    fail=true;await at('.rc-switch').click();await at('.rc-note button').waitFor();
+    fail=false;await at('.rc-note button').click();await at('.rc-ledger').waitFor();
+    await at('[data-category=gift]').click();await at('.rc-history').waitFor();
+    missing=true;await at('.rc-detail .rc-count').nth(1).click();
+    await at('.rc-compare .rc-empty').waitFor();
+    assert.equal(await at('.rc-spotlight').count(),0);
+    missing=false;await at('.rc-compare input').fill('');await at('.rc-ledger').waitFor();
+    await at('.rc-compare .rc-actions select').selectOption('7');await settled();
+    await at('.rc-trail button').first().click();await at('.rc-empty').waitFor();
+    assert.equal(await at('.rc-detail').count(),0);
+    assert.equal(await at('.rc-history [aria-pressed=true]').count(),0);
+    await at('.rc-history button').last().click();
+    assert.match(await at('.rc-detail').textContent(),/Nightfall/);
+    assert.equal(await at('.rc-export').isVisible(),true);
+   }
+   reviewing=true;
    observations=true;
    await at('[data-category=fireworks]').click();
-   await at('[data-source=observer]').click();
+   await at('[data-source=observer]').waitFor();
+   assert.equal(await at('[data-source=observer]').getAttribute('aria-pressed'),'true');
    await at('.rc-detail tbody tr').first().waitFor();
    assert.equal(await at('.rc-left strong').textContent(),'3 / 5');
    assert.match(await at('.rc-detail tbody').textContent(),/152.5 ms/);

@@ -177,6 +177,12 @@ function dispatchReview(lists,profile,term,match,mode){
  show();
  return panel;
 }
+function participationButton(player,recorded,analyze){
+ const button=action(null,()=>analyze(player.uid),'rc-count');
+ button.append(reach(player.total,recorded),icon('filter'));button.title='Position frequency';
+ button.setAttribute('aria-label',[local('Position frequency'),player.name||player.uid,player.total+' / '+recorded].join(' · '));
+ return button;
+}
 function detail(list,players,mode,profile,match,analyze,recorded){
  const panel=box('rc-detail'),head=box('rc-head'),who=box('rc-who'),meta=box('rc-meta');
  const screen=!!list.day;
@@ -237,11 +243,7 @@ function detail(list,players,mode,profile,match,analyze,recorded){
   if(match(r.name,r.uid))person.classList.add("rc-found");
   if(r.double)person.append(el('small',treasure?'Bonus':'Double'));
   if(screen&&r.lucky)person.append(el('small','Lucky One'));
-  const count=screen?reach(player(r).total,recorded):action(null,()=>analyze(r.uid),'rc-count');
-  if(!screen){
-   count.append(reach(player(r).total,recorded),icon('filter'));count.title='Position frequency';
-   count.setAttribute('aria-label','Position frequency');
-  }
+  const count=screen?reach(player(r).total,recorded):participationButton(player(r),recorded,analyze);
   const cells=[screen?screenRow(r):cell,person,count];
   if(treasure)cells.push(stacks(r.items));
   if(!screen){
@@ -321,24 +323,36 @@ function reportMenu(selection){
 }
 export function setupRewards(root,call,change,openPlayer){
  let category='fireworks',revision=0,lists=[],active='',busy=false,mode='table';
- let screens=[],screen=false,observations=[],watching=false;
+ let screens=[],screen=false,observations=[],watching=false,historyReady=false;
+ let totalsOpen=false,totalsSort='total';
  let profiles={},selection=null,comparing=false,days=0;
  const comparison=box('rc-comparison'),preview=el('dialog',null,'rp-preview');
  let reviewing=false,reviewDays=0,settings={};
  const patterns=action('Claim patterns',()=>open(reviewing?category:'patterns'),'rp-open');
  patterns.prepend(icon('filter'));
- preview.onclose=()=>preview.replaceChildren();
+ preview.onclose=()=>{if(!preview.open)preview.replaceChildren();};
  let focusUID='';
- function analyze(uid){
-  focusUID=uid;comparing=true;days=0;open(category);
+ function analyze(uid,list){
+  open(list?.category||category,{fair:true,uid,observer:list?isObservation(list):watching});
  }
- const compare=action('Fair share',()=>{focusUID='';comparing=!comparing;open(category);});
+ const compare=action('Fair share',()=>open(category,{fair:!comparing}));
  compare.className='rc-switch';compare.prepend(icon('players'));
  const profile=(uid,name)=>{
   const key=profiles[uid];
   if(typeof key==='string'&&key&&openPlayer)return ()=>openPlayer({key,name:name||uid});
  };
  const app=box('rc-app'),tools=box('rc-tools'),tabs=box('rc-tabs'),results=box('rc-results'),bottom=box('rc-bottom');
+ // Keep one native keyboard action per selection. The rest of its row can
+ // activate it too, without hijacking a profile link or copying text.
+ app.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.target.closest('button,a,summary,input,select,textarea'))return;
+  const row=event.target.closest('tbody tr,.rc-card,.rc-bar');
+  const button=row?.querySelector('.rc-pick,.rc-count');
+  if(!button)return;
+  const range=window.getSelection();
+  if(range&&!range.isCollapsed&&range.containsNode(row,true))return;
+  button.click();
+ });
  const search=el('input'),refresh=action('Refresh',()=>reviewing?loadReview():comparing?loadComparison():load(),'rc-refresh'),status=el('p',null,'rc-note');
  const order=picker('Sort by',[['new','Newest first'],['old','Oldest first'],['count','Claims'],['host','Name']],render);
  const filter=picker('Filter',[['all','All records'],['timed','Timed lists'],['position','List position'],['fragments','Partial records']],render);
@@ -349,14 +363,15 @@ export function setupRewards(root,call,change,openPlayer){
  const sources=box('rc-scope rc-sources');
  for(const [kind,label] of [['scout','Nova Scout'],['screen','Screen records'],['observer','Observer delay']]){
   const button=action(label,()=>{
-   screen=kind==='screen';watching=kind==='observer';active='';filter.value='all';menu.open=false;render();
+   screen=kind==='screen';watching=kind==='observer';active='';filter.value='all';menu.open=false;
+   totalsOpen=false;totalsSort='total';render();
   });
   button.dataset.source=kind;sources.append(button);
  }
  search.type='search';search.placeholder='Sender, recipient or UID';search.setAttribute('aria-label',search.placeholder);
  search.oninput=render;status.setAttribute('role','status');
  for(const [k,label] of Object.entries(types)){
-  const b=action(label,()=>{if(reviewing||category!==k)open(k);});
+  const b=action(label,()=>{if(reviewing||comparing||category!==k)open(k);});
   b.dataset.category=k;b.prepend(icon({fireworks:'stars',gift:'medal',party:'players',dig:'meteor'}[k]));tabs.append(b);
  }
  for(const [key,label,symbol] of [['table','Table','columns'],['chart','Chart','filter'],['cards','Cards','players']]){
@@ -384,7 +399,7 @@ export function setupRewards(root,call,change,openPlayer){
  function switchView(){
   const analysis=comparing||reviewing;
   for(const el of [tools,results,bottom,help])el.hidden=analysis;
-  sources.hidden=analysis||!screens.length;
+  sources.hidden=analysis||(!screens.length&&!observations.length);
   if(!analysis)comparison.replaceChildren();
   patterns.setAttribute('aria-pressed',String(reviewing));
   compare.hidden=reviewing;comparison.hidden=!analysis;
@@ -400,7 +415,7 @@ export function setupRewards(root,call,change,openPlayer){
   const panel=detail(list,group.players,'table',(id,name)=>{
    const show=profile(id,name);
    if(show)return ()=>{preview.close();show();};
-  },(_,id)=>uid===id,id=>{preview.close();category=list.category;watching=isObservation(list);analyze(id);},group.records);
+  },(_,id)=>uid===id,id=>analyze(id,list),group.records);
   preview.setAttribute('aria-label',types[list.category]);
   preview.replaceChildren(head,panel);preview.showModal();
   panel.querySelector('.rc-found')?.scrollIntoView({block:'center'});
@@ -412,7 +427,7 @@ export function setupRewards(root,call,change,openPlayer){
   results.replaceChildren();bottom.replaceChildren();metrics.replaceChildren();comparison.replaceChildren();
   status.textContent='Loading…';refresh.disabled=true;
   try{
-   const {reviewPatterns}=await import('./reward-review.mjs?v=2');
+   const {reviewPatterns}=await import('./reward-review.mjs?v=3');
    if(!current())return;
    const metricsFor=({records,players,claims})=>{
     metrics.replaceChildren();
@@ -432,45 +447,56 @@ export function setupRewards(root,call,change,openPlayer){
    status.textContent='Could not load rewards.';status.append(action('Try Again',loadReview));
   }finally{if(current())refresh.disabled=false;}
  }
- async function loadComparison(){
+ async function loadComparison(reveal=false){
   const ticket=++revision,current=()=>ticket===revision;
-  selection=null;lists=[];screens=[];screen=false;profiles={};menu.hidden=true;
+  // Analysis omits screen records. Retain only this category's authorized
+  // history while comparing, and discard it on a denial or a section change.
+  selection=null;lists=[];observations=[];profiles={};menu.hidden=true;
   results.replaceChildren();bottom.replaceChildren();metrics.replaceChildren();comparison.replaceChildren();
   status.textContent='Loading…';refresh.disabled=true;
   try{
-   const {compareRewards}=await import('./reward-compare.mjs?v=3');
+   const {compareRewards}=await import('./reward-compare.mjs?v=4');
    if(!current())return;
    const response=await periodData({category,days,call,current});
    if(!current())return;
-   if(response?.denied){status.textContent='Access denied';return;}
+   if(response?.denied){screens=[];screen=false;historyReady=false;status.textContent='Access denied';return;}
    const collection=watching?response.observations:response.lists;
    const {panel,data}=compareRewards({category,label:watching?'Fireworks observations':types[category],records:collection,
     roster:response.roster,profiles:response.profiles,order:claimOrder,days,openPlayer,focus:focusUID,
+    changeFocus:uid=>{focusUID=uid;},
     changeDays:value=>{days=value;loadComparison();},
     inspect:list=>{
      if(!current())return;
-     comparing=false;lists=response.lists;observations=response.observations;profiles=response.profiles;
+     comparing=false;screen=false;lists=response.lists;observations=response.observations;profiles=response.profiles;
      active=list.ref;busy=false;filter.value='all';order.value='new';search.value='';
      switchView();
-     if(days){load().then(()=>results.querySelector('.rc-detail')?.scrollIntoView({block:'nearest'}));return;}
+     if(days||(!historyReady&&['gift','party'].includes(category))){
+      load(list.ref);
+      return;
+     }
      render();
      results.querySelector('.rc-detail')?.scrollIntoView({block:'nearest'});
     }
    });
    comparison.replaceChildren(panel);
+   if(reveal){
+    const selected=panel.querySelector('.rc-pick[aria-pressed=true]');
+    selected?.scrollIntoView({block:'nearest'});
+    panel.querySelector('.rc-spotlight')?.scrollIntoView({block:'start'});
+   }
    for(const [key,value] of [['Records',data.records],['Players',data.players.filter(p=>p.total).length],['Claims',data.total]]){
     const metric=box('rc-metric');metric.append(literal('strong',value.toLocaleString()),el('small',key));metrics.append(metric);
    }
    status.textContent='';
   }catch{
    if(!current())return;
-   status.textContent='Could not load rewards.';status.append(action('Try Again',loadComparison));
+   status.textContent='Could not load rewards.';status.append(action('Try Again',()=>loadComparison(reveal)));
   }finally{if(current())refresh.disabled=false;}
  }
  function render(){
-  sources.hidden=comparing||(!screens.length&&category!=='fireworks');
+  sources.hidden=comparing||(!screens.length&&!observations.length);
   for(const b of sources.children){
-   b.hidden=b.dataset.source==='screen'?!screens.length:b.dataset.source==='observer'&&category!=='fireworks';
+   b.hidden=b.dataset.source==='screen'?!screens.length:b.dataset.source==='observer'&&!observations.length;
    b.setAttribute('aria-pressed',String(b.dataset.source===(screen?'screen':watching?'observer':'scout')));
   }
   filter.hidden=screen;help.hidden=screen||comparing;
@@ -498,7 +524,8 @@ export function setupRewards(root,call,change,openPlayer){
   if(order.value==='count')matching.sort((a,b)=>b.claims.length-a.claims.length);
   if(order.value==='host')matching.sort((a,b)=>a.sender.localeCompare(b.sender));
   results.replaceChildren();bottom.replaceChildren();
-  const players=screen?screenCounts(cohort):counts(cohort),selected=matching.find(l=>l.ref===active)||matching[0];
+  const missing=active&&!dataset.some(l=>l.ref===active);
+  const players=screen?screenCounts(cohort):counts(cohort),selected=!missing&&(matching.find(l=>l.ref===active)||matching[0]);
   const totals=[...players.values()].sort((a,b)=>b.total-a.total||(screen?a.name.localeCompare(b.name):b.first-a.first||a.uid.localeCompare(b.uid)));
   selection=selected&&!screen?{category,lists:matching,selected,players:totals,recorded}:null;
   menu.hidden=!selection;
@@ -508,7 +535,7 @@ export function setupRewards(root,call,change,openPlayer){
    metric.append(literal('strong',busy?'—':value.toLocaleString()),el('small',key));metrics.append(metric);
   }
   for(const b of views.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  if(selected){
+  if(matching.length){
    const records=box('rc-records'),history=box('rc-history');
    const historyTitle=box('rc-heading'),pager=box('rc-pager'),page=literal('span','');
    const relative=step=>{
@@ -521,15 +548,17 @@ export function setupRewards(root,call,change,openPlayer){
    previous.setAttribute('aria-label','Previous');following.setAttribute('aria-label','Next');
    previous.append(icon('previous'));following.append(icon('next'));
    function updatePager(index){
-    previous.disabled=index===0;following.disabled=index===matching.length-1;
-    page.textContent=(index+1)+' / '+matching.length;
+    previous.disabled=index<=0;following.disabled=index===matching.length-1;
+    page.textContent=(index<0?'—':index+1)+' / '+matching.length;
    }
    pager.append(previous,page,following);historyTitle.append(el('h3','History'),pager);
    updatePager(matching.indexOf(selected));
    records.append(historyTitle,history);
    for(const l of matching){
     const b=action(null,()=>{
-     active=l.ref;if(selection)selection.selected=l;updatePager(matching.indexOf(l));
+     active=l.ref;
+     if(missing){render();return;}
+     if(selection)selection.selected=l;updatePager(matching.indexOf(l));
      for(const item of history.children)item.setAttribute('aria-pressed',String(item===b));
      results.lastElementChild.replaceWith(detail(l,players,mode,profile,match,analyze,recorded));
     });
@@ -545,16 +574,18 @@ export function setupRewards(root,call,change,openPlayer){
     b.append(literal('time',when(l)));
     history.append(b);
    }
-   results.append(records,detail(selected,players,mode,profile,match,analyze,recorded));
+   results.append(records);
+   if(selected)results.append(detail(selected,players,mode,profile,match,analyze,recorded));
    const chosen=history.querySelector('[aria-pressed=true]');
    if(chosen){
     history.scrollTop=chosen.offsetTop;
     if(history.scrollWidth>history.clientWidth)history.scrollLeft=chosen.offsetLeft-(document.documentElement.dir==='rtl'?history.clientWidth-chosen.offsetWidth:0);
    }
-  }else if(!busy){
+  }
+  if(!selected&&!busy){
    const empty=box('rc-empty');
-   empty.append(insignia(category),el('p',dataset.length?'No matches':'No rewards received from Scout yet.'));
-   if(dataset.length)empty.append(action('Reset',()=>{search.value='';filter.value='all';render();}));
+   empty.append(insignia(category),el('p',missing?'No matching records':dataset.length?'No matches':'No rewards received from Scout yet.'));
+   if(dataset.length)empty.append(action('Reset',()=>{active='';search.value='';filter.value='all';render();}));
    results.append(empty);
   }
   if(!matching.length)return;
@@ -588,22 +619,27 @@ export function setupRewards(root,call,change,openPlayer){
   const byPlayer=el('details',null,'rc-totals'),summary=el('summary','Claims by player');
   byPlayer.append(summary);
   byPlayer.ontoggle=()=>{
-   if(!byPlayer.open||byPlayer.children.length>1)return;
+   if(!byPlayer.isConnected)return;
+   totalsOpen=byPlayer.open;
+   if(!totalsOpen||byPlayer.children.length>1)return;
    const grid=box('rc-summary-table');
    const sort=picker('Sort by',[['total','Claims'],['first','First without ties'],['name','Name']],show);
+   sort.value=totalsSort;
    function show(){
+    totalsSort=sort.value;
     const sorted=totals.slice();
     if(sort.value==='first')sorted.sort((a,b)=>b.first-a.first);
     if(sort.value==='name')sorted.sort((a,b)=>a.name.localeCompare(b.name));
     grid.replaceChildren(table(['Player','Claimed / recorded','First without ties','Timed lists'],sorted.map(p=>[
-      identity(p.name,p.uid,profile),reach(p.total,recorded),literal('span',p.timed?p.first:'—'),literal('span',p.timed)])));
+      identity(p.name,p.uid,profile),participationButton(p,recorded,analyze),literal('span',p.timed?p.first:'—'),literal('span',p.timed)])));
    }
    byPlayer.append(sort,grid);show();
   };
-  bottom.append(byPlayer);
+  bottom.append(byPlayer);byPlayer.open=totalsOpen;
  }
- async function load(){
+ async function load(requestedRef=''){
   const ticket=++revision;
+  historyReady=false;
   busy=true;status.textContent='Loading…';refresh.disabled=true;
   const keepScreens=screen&&screens.length>0;
   observations=[];
@@ -622,28 +658,46 @@ export function setupRewards(root,call,change,openPlayer){
     screen=!watching&&screens.length>0&&(keepScreens||!result.lists.length);
    }
    profiles=result.profiles;lists=result.lists;observations=result.observations;
+   historyReady=true;
+   watching=!!observations.length&&(watching||(!lists.length&&!screen));
    status.textContent='';busy=false;render();
+   if(requestedRef)results.querySelector('.rc-detail,.rc-empty')?.scrollIntoView({block:'nearest'});
   }catch{
    if(ticket!==revision)return;
-   busy=false;status.textContent='Could not load rewards.';render();status.append(action('Try Again',()=>load()));
+   busy=false;status.textContent='Could not load rewards.';render();status.append(action('Try Again',()=>load(requestedRef)));
   }finally{
    if(ticket===revision){busy=false;refresh.disabled=false;}
   }
  }
- function open(tab){
+ function open(tab,{fair=false,uid='',observer}={}){
   if(preview.open)preview.close();
+  const returning=comparing&&tab===category&&!fair;
   reviewing=tab==='patterns';
-  if(reviewing)comparing=false;
-  if(category!==tab){focusUID='';screen=false;watching=false;}
+  comparing=fair;focusUID=uid;
+  if(category!==tab||uid)days=0;
+  if(category!==tab){screens=[];screen=false;watching=false;historyReady=false;}
+  if(observer!=null)watching=observer;
   category=Object.hasOwn(types,tab)?tab:category;
-  change(reviewing?'patterns':category);search.value='';active='';filter.value='all';order.value='new';menu.open=false;
+  change(reviewing?'patterns':category);menu.open=false;
+  if(!returning&&!fair){
+   search.value='';active='';filter.value='all';order.value='new';
+   totalsOpen=false;totalsSort='total';
+  }
   for(const option of filter.options){
    if(['regular','drone'].includes(option.value))option.hidden=category!=='dig';
    if(option.value==='pending')option.hidden=!['dig','party'].includes(category);
   }
   art.replaceChildren(insignia(reviewing?'gift':category));
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(!reviewing&&b.dataset.category===category));
-  root.replaceChildren(app);switchView();return reviewing?loadReview():comparing?loadComparison():load();
+  if(app.parentNode!==root)root.replaceChildren(app);
+  switchView();return reviewing?loadReview():comparing?loadComparison(!!uid):load();
  }
- return {open,close(){revision++;if(preview.open)preview.close();preview.replaceChildren();settings={};reviewing=false;watching=false;observations=[];focusUID='';comparison.replaceChildren();lists=[];screens=[];screen=false;selection=null;profiles={};results.replaceChildren();bottom.replaceChildren();root.replaceChildren();}};
+ function close(){
+  revision++;
+  if(preview.open)preview.close();
+  preview.replaceChildren();settings={};reviewing=false;comparing=false;days=0;historyReady=false;
+  watching=false;observations=[];focusUID='';lists=[];screens=[];screen=false;selection=null;profiles={};
+  comparison.replaceChildren();results.replaceChildren();bottom.replaceChildren();root.replaceChildren();
+ }
+ return {open,close};
 }

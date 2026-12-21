@@ -118,8 +118,8 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
   rows=assessPatterns(index,opts);render();
  }
  function reset(){
-  settings.sort=sort.value='review';settings.term='';settings.scope='';settings.category='';settings.focus='';
-  search.value='';category.value='';scope.value='';render();
+  settings.sort=sort.value='review';settings.term='';settings.scope='';settings.focus='';
+  search.value='';category.value=settings.category=index.records?'':'observer';scope.value='';render();
  }
  function choose(row,scroll=false){
   selected=row;settings.focus=row.uid+'-'+row.group.category;
@@ -184,7 +184,7 @@ export async function reviewPatterns({types,call,current,days,changeDays,order,o
      settings.scope=scope.value='';category.value=settings.category=id;render();
     }
     else choose(match);
-    ledger.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+    if(window.innerWidth>=1200)ledger.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
    });
    jump.disabled=!match;jump.setAttribute('aria-pressed',String(g===group));
    jump.append(el('small',types[id]),literal('bdi',ratio(match?.total||0,g.records)),literal('span',rate(g.records?(match?.total||0)/g.records:null)));
