@@ -131,6 +131,11 @@ deferSection('rankings','./leadership-rankings.mjs?v=4',module=>module.setupRank
 deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLeadershipPenalties({call:hubCall,
  openPlayer:member=>openPlayer('penalties',{...member},'penalties')
 }));
+let rewardView;
+deferSection('rewards','./reward-claims.mjs?v=1',module=>{
+ rewardView=module.setupRewards(document.querySelector('[data-section="rewards"]'),hubCall,
+   tab=>sidebar.tabChanged('rewards',tab),member=>openPlayer('rewards',member,'all'));
+});
 deferSection('rampage','./rampage.mjs?v=2',module=>module.setupRampage({
  root:document.querySelector('[data-section="rampage"]'),call:hubCall,
  onTabChange:tab=>{
@@ -317,7 +322,7 @@ async function show(view,options={}){
   const target=new URLSearchParams(location.search).get('eventTab');
   if(['boss','boss-39','boss-64','boss-87'].includes(target))options={...options,tab:target};
  }
- if(view==='rampage'&&!rampageAllowed)view='overview';
+ if((view==='rampage'||view==='rewards')&&!rampageAllowed)view='overview';
  if(view==='rampage'&&!options.tab&&new URLSearchParams(location.search).get('bossView')==='reminders')
   options={...options,tab:'reminders'};
  // Existing bookmarks and overview links must pass the same private checks.
@@ -342,6 +347,7 @@ async function show(view,options={}){
  if(changed&&activeView==='lw-field-legend')$('hub-field-legend').replaceChildren();
  if(changed&&activeView==='records')directoryView?.close();
  if(changed&&['squads','kills','total-power'].includes(activeView))window.dispatchEvent(new Event('nova-'+activeView+'-close'));
+ if(changed&&activeView==='rewards')rewardView?.close();
  if(changed&&activeView==='rampage')window.dispatchEvent(new Event('nova-rampage-close'));
  if(changed&&activeView==='vs')window.dispatchEvent(new Event('nova-vs-close'));
  if(activeView&&changed)positions.set(activeView,window.scrollY);
@@ -458,6 +464,7 @@ async function show(view,options={}){
  if(view==='rankings')window.dispatchEvent(new Event('nova-rankings-open'));
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
+ if(view==='rewards')return rewardView.open(options.tab);
  if(view==='rampage')window.dispatchEvent(new CustomEvent('nova-rampage-open',{detail:{tab:options.tab}}));
  if(view==='meteorite')window.dispatchEvent(new CustomEvent('nova-meteorite-open',{detail:{tab:options.tab}}));
  if(view==='alliance-members')window.dispatchEvent(new CustomEvent('nova-alliance-members-open',{detail:options.roster}));
@@ -606,6 +613,7 @@ async function enableSearch(open=false){
  $('hub-identity').textContent=access.displayName||'Leadership';createWebsiteProfile({request:async(action,image)=>{const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-avatar'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify({action,image}),signal:AbortSignal.timeout(20000)});const data=await r.json();if(!r.ok)throw Error(data.error);return data;}}).mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-master-name').textContent=access.displayName||'Leadership';$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(masterTools()||access.leadershipAdmin===true);
  rampageAllowed=masterTools()||(access.allowed!==false&&['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP')===true);
  $('hub-rampage-menu').hidden=!rampageAllowed;
+ $('hub-rewards-menu').hidden=!rampageAllowed;
  document.querySelector('[data-hub-view="lw-field-legend"]').hidden=!canReadLegend();
  sidebar.allowRaid(raidTools());
  if(!access.accountsManage)$('admin-identities').remove();
