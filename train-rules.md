@@ -18,8 +18,8 @@ Member rules are published in the Player Passport → Alliance Rules → Train r
 Leadership may adjust the plan for a particular week. Check the published schedule for your assignment.
 ## How the VS award is decided
 - **Win Week:** the highest eligible previous-week VS total wins.
-- **Save Week:** reach at least **7.2M on each of all six VS days**; the lowest eligible six-day total wins. A high score on one day cannot compensate for a day below 7.2M.
-- Save Week eligibility requires six daily scores. A weekly total alone is not enough. Leadership reviews ties and missing scores.
+- **Save Week:** reach at least **7.2M on each of all six VS days**; stay at or below **14M Monday–Thursday**; the lowest eligible six-day total wins (least excess above 43.2M). A high score on one day cannot compensate for a day below 7.2M.
+- The scheduler uses the previous week’s recorded Alliance Duel strategy automatically. Save Week eligibility requires six daily scores. A weekly total alone is not enough. Leadership reviews ties and missing scores.
 ## Awards eligibility
 - {cooldownDays} days between weekday Awards. One weekday award per member per week.
 - Weekend leadership turns have no cooldown. You can also win a weekday award that week. Saturday and Sunday have different conductors.

@@ -24,6 +24,7 @@ const players=names.map((name,i)=>({key:String(i),name:name||'Unknown',rank:'R3'
 let rows=names.map((name,i)=>({day:i>>1,slot:1+i%2,playerKey:name?String(i):'',name,reason:'Recognition '+i,status:'scheduled',vipPlayerKey:'8'}));
 window.calls=[];m.setupTrains({call:async req=>{window.calls.push(req.action);
  const {week,departures}=req;
+ if(req.action==='profile')return {week,mode:'win'};
  if(departures){window.saved=req;rows=rows.map((r,i)=>({...r,departureIndex:departures[i]}));}
  return {week,players,revision:4,trainToday:week,departuresSupported:true,vipSupported:true,rotationStart:'2026-12-07',published:{mode:'win',rows},draft:{mode:'win',rows},history:[]};
 }});
@@ -98,7 +99,7 @@ await check(9);
 await page.keyboard.press('Escape');
 await guide.waitFor({state:'detached'});
 assert.match(await real.innerText(),/Black Kais3r/);
-assert.deepEqual(await page.evaluate(()=>window.calls),['train-load']);
+assert.deepEqual(await page.evaluate(()=>window.calls),['train-load','profile']);
 assert.deepEqual(errors,[]);
 console.log(width+'px tutorial passed');
 await page.close();

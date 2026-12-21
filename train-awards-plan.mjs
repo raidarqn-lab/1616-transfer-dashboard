@@ -1,3 +1,4 @@
+import {holdWeekAdherence,VS_DAILY_MINIMUM} from './vs-performance.mjs?v=service-1';
 // R3+ is stored separately from the R3 game rank.
 export const rankDefault=p=>p?.rank==='R4'||(p?.rank==='R3'&&p.r3Plus===true);
 export const inLeadershipRotation=p=>p?.leadershipRotation??rankDefault(p);
@@ -27,14 +28,31 @@ const byName=(a,b)=>String(a.name??'').localeCompare(String(b.name??''),'en',{se
 
 // Eligibility (including Awards cooldown) is resolved by the caller for the train date.
 export function saveWeekScore(player,week){
- if(!week)return null;
- const values=Array.from({length:6},(_,day)=>score(player.vsDays?.[new Date(Date.parse(week+'T00:00:00Z')+(day-7)*86400000).toISOString().slice(0,10)]));
- return values.every(value=>value!==null&&value>=7200000)?values.reduce((sum,value)=>sum+value,0):null;
+ if(!week||!Number.isFinite(Date.parse(week+'T00:00:00Z')))return null;
+ const dates=Array.from({length:6},(_,day)=>new Date(Date.parse(week+'T00:00:00Z')+(day-7)*86400000).toISOString().slice(0,10));
+ return holdWeekAdherence(player,dates,player.vsDays||{})?.total??null;
 }
+
+export function saveWeekReason(total,week){
+ const date=offset=>new Date(Date.parse(week+'T00:00:00Z')+offset*86400000).toISOString().slice(0,10);
+ const format=n=>Number(n).toLocaleString('en-US');
+ return 'Save Week VS · 6/6 · '+format(total)+' VS points · +'+format(total-6*VS_DAILY_MINIMUM)+' above 43.2M · '+date(-7)+' – '+date(-2);
+}
+
+// Read the strategy from Alliance Duel for the SCORED week, not the train week.
+export async function readPreviousVsStrategy(call,week){
+ const prior=new Date(Date.parse(week+'T00:00:00Z')-7*86400000).toISOString().slice(0,10);
+ const result=await call({action:'profile',profileOperation:'week-get',week:prior});
+ if(result?.week!==prior||!['win','hold','unset'].includes(result?.mode))throw Error('Weekly strategy could not be loaded. Refresh the roster to retry.');
+ return result.mode;
+}
+export const resolvedVsMode=(recorded,draftMode)=>['win','hold'].includes(recorded)?recorded:
+ recorded==='unset'&&['win','hold'].includes(draftMode)?draftMode:'manual';
 
 export const weekendPriority=(a,b,day)=>(a.weekendPriority?.[day-5]??Infinity)-(b.weekendPriority?.[day-5]??Infinity);
 export function awardSuggestion(players,day,{mode='win',week}={}){
  if(day===0||day===1){
+  if(day===0&&!['hold','win'].includes(mode))return {player:null,tied:false};
   const metric=day===0?'vs':'donations';
   const saving=day===0&&mode==='hold';
   const ranked=players.map(player=>({player,score:saving?saveWeekScore(player,week):score(player[metric])})).filter(row=>row.score!==null).sort((a,b)=>saving?a.score-b.score:b.score-a.score);
@@ -62,10 +80,10 @@ export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownD
     &&(h.date<week||h.date>dateFor(6))&&Math.abs((Date.parse(date)-Date.parse(h.date))/86400000)<cooldownDays));
   const suggestion=awardSuggestion(pool,day,{mode,week});
   if(suggestion.tied){notes.push(label+': tied previous-week scores; choose the conductor.');continue;}
-  if(!suggestion.player){notes.push(label+(day===0&&mode==='hold'?': no eligible member with 7.2M+ on all six previous-week days.':': no eligible previous-week score available.'));continue;}
+  if(!suggestion.player){notes.push(label+(day===0&&mode==='hold'?': no eligible member meeting the previous-week Hold podium rules (7.2M+ all six days; max 14M Monday–Thursday).':day===0&&!['hold','win'].includes(mode)?': Set the previous week’s strategy before calculating the VS award.':': no eligible previous-week score available.'));continue;}
   const p=suggestion.player;
   const saving=day===0&&mode==='hold',total=saving?saveWeekScore(p,week):Number(p[metric]);
-  Object.assign(row,{playerKey:p.key,name:p.name,award:day===0?(saving?'Save Week VS':'Top VS Score'):row.award,selectionSource:day===0?'previous-week-vs':'previous-week-donations',reason:(saving?'Save Week · 7.2M+ on all six days; least eligible overspending. ':'')+total.toLocaleString('en-US')+' '+(day===0?'VS':'donation')+' points · '+priorWeek+' to '+priorEnd+'.'});filled++;
+  Object.assign(row,{playerKey:p.key,name:p.name,award:day===0?(saving?'Save Week VS':'Top VS Score'):row.award,selectionSource:day===0?'previous-week-vs':'previous-week-donations',reason:saving?saveWeekReason(total,week):total.toLocaleString('en-US')+' '+(day===0?'VS':'donation')+' points · '+priorWeek+' to '+priorEnd+'.'});filled++;
  }
  return {rows:result,notes,filled};
 }
