@@ -22158,5 +22158,38 @@
   ],
   "Streaks follow consecutive lists in capture order. A missed list, tie or missing time breaks a timed streak.": [
     "reward-compare.mjs"
+  ],
+  "Screen records": [
+    "reward-claims.mjs"
+  ],
+  "Screen row": [
+    "reward-claims.mjs"
+  ],
+  "Opening rows": [
+    "reward-claims.mjs"
+  ],
+  "Lower rows": [
+    "reward-claims.mjs"
+  ],
+  "Appearances": [
+    "reward-claims.mjs"
+  ],
+  "Names": [
+    "reward-claims.mjs"
+  ],
+  "Lucky One": [
+    "reward-claims.mjs"
+  ],
+  "Blue and yellow chest": [
+    "reward-claims.mjs"
+  ],
+  "Gold puzzle piece": [
+    "reward-claims.mjs"
+  ],
+  "1 hour speedup": [
+    "reward-claims.mjs"
+  ],
+  "Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.": [
+    "reward-claims.mjs"
   ]
 }

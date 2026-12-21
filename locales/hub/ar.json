@@ -6798,5 +6798,16 @@
   "List positions do not confirm claim order.": "مواضع القائمة لا تؤكد ترتيب الاستلام.",
   "The average divides claims by current NvSP members across the full matched roster. Other recipients are excluded.": "المتوسط يساوي مرات استلام أعضاء NvSP الحاليين مقسومة على عدد الأعضاء المطابقين. لا يشمل المستلمين الآخرين.",
   "Activity and eligibility are unknown. Repeated positions alone do not prove automation.": "النشاط والأهلية غير معروفين. تكرار المراكز وحده لا يثبت الأتمتة.",
-  "Streaks follow consecutive lists in capture order. A missed list, tie or missing time breaks a timed streak.": "تتبع السلاسل ترتيب رصد القوائم. الغياب أو التعادل أو نقص التوقيت يقطع سلسلة الترتيب الزمني."
+  "Streaks follow consecutive lists in capture order. A missed list, tie or missing time breaks a timed streak.": "تتبع السلاسل ترتيب رصد القوائم. الغياب أو التعادل أو نقص التوقيت يقطع سلسلة الترتيب الزمني.",
+  "Screen records": "سجلات الشاشة",
+  "Screen row": "الصف على الشاشة",
+  "Opening rows": "الصفوف الأولى",
+  "Lower rows": "الصفوف السفلية",
+  "Appearances": "مرات الظهور",
+  "Names": "الأسماء",
+  "Lucky One": "محظوظ",
+  "Blue and yellow chest": "صندوق أزرق وأصفر",
+  "Gold puzzle piece": "قطعة أحجية ذهبية",
+  "1 hour speedup": "تسريع ساعة واحدة",
+  "Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.": "تظهر الصفوف المرئية فقط ويعتمد العد على تطابق الأسماء تمامًا. أوقات الاستلام ومعرّفات اللاعبين غير معروفة. تُستبعد هذه السجلات من التوزيع العادل."
 }

@@ -17,9 +17,27 @@ export function claimOrder(list){
  }
  return rows;
 }
+// Screen observations have no game IDs. Count an exact spelling once per
+// screen record, with its local section and row, outside all UID analytics.
+export function screenCounts(lists){
+ const byName=new Map();
+ for(const list of new Map(lists.map(l=>[l.ref,l])).values()){
+  const seen=new Set();
+  for(const row of list.claims){
+   if(!row.name||seen.has(row.name))continue;
+   seen.add(row.name);
+   const p=byName.get(row.name)||{name:row.name,total:0,appearances:[]};
+   p.total++;
+   p.appearances.push({sender:list.sender,section:row.section,row:row.row});
+   byName.set(row.name,p);
+  }
+ }
+ return byName;
+}
 export function counts(lists){
  const players=new Map();
  for(const l of new Map(lists.map(list=>[list.ref,list])).values()){
+  if(l.day)continue;
   for(const row of claimOrder(l)){
    const p=players.get(row.uid)||{uid:row.uid,name:'',total:0,first:0,timed:0};
    if(!p.name)p.name=row.name;
@@ -52,23 +70,38 @@ function table(labels,rows){
  return wrap;
 }
 const date=stamp=>new Date(stamp*1000).toLocaleString(document.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'medium'});
+const when=list=>list.day?new Date(list.day+'T00:00:00Z').toLocaleDateString(document.documentElement.lang||'en',{dateStyle:'medium',timeZone:'UTC'}):date(list.observed);
+function screenRow(row){
+ const label=el('span');
+ label.append(literal('b',row.row));
+ if(row.section==='opening'||row.section==='lower')label.append(el('small',row.section==='opening'?'Opening rows':'Lower rows'));
+ return label;
+}
 function detail(list,players,mode,profile,match,analyze){
  const panel=box('rc-detail'),head=box('rc-head'),who=box('rc-who'),meta=box('rc-meta');
+ const screen=!!list.day;
+ const player=r=>players.get(screen?r.name:r.uid);
  who.append(el('small',list.category==='party'?'Hosted by':'Shared by'),identity(list.sender,list.senderUid,profile));
- meta.append(el('small','First observed'),literal('time',date(list.observed)),el('span',list.label));
+ meta.append(el('small',screen?'Screen records':'First observed'),literal('time',when(list)));
+ if(screen&&list.giftDiamonds){
+  const amount=el('span','Diamonds');amount.prepend(literal('bdi',list.giftDiamonds.toLocaleString()+' '));meta.append(amount);
+ }else if(!screen)meta.append(el('span',list.label));
  head.append(who,meta);
- const rows=claimOrder(list),timed=!!rows[0]?.rank;
- const title=timed?'Claim order':list.fragments?'Recipients':'List position';
- const subtitle=timed?'Equal times share a place.':list.fragments?'Partial records combined. Order unknown.':'List order only. Claim times are incomplete.';
+ const rows=screen?list.claims:claimOrder(list),timed=!screen&&!!rows[0]?.rank;
+ const title=screen?'Screen row':timed?'Claim order':list.fragments?'Recipients':'List position';
+ const subtitle=screen?'Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.':
+  timed?'Equal times share a place.':list.fragments?'Partial records combined. Order unknown.':'List order only. Claim times are incomplete.';
  const showTime=rows.some(r=>r.time!=null);
  const relative=list.category==='party'||(list.category==='fireworks'&&rows.some(r=>r.time!=null&&r.time<15e11));
  const note=el('p',subtitle,'rc-note');
  const label=box('rc-heading');
- label.append(el('h3',title),literal('strong',rows.length+(list.capacity?' / '+list.capacity:'')));
+ const size=screen?list.shown:list.capacity;
+ label.append(el('h3',title),literal('strong',rows.length+(size?' / '+size:'')));
  panel.append(head,label,note);
- const headings=[timed?'Rank':list.fragments?'—':'List position','Player','Claims'];
+ const headings=[screen?'Screen row':timed?'Rank':list.fragments?'—':'List position','Player',screen?'Appearances':'Claims'];
  if(showTime)headings.push(relative?'Game time':'UTC');
  if(list.category==='gift')headings.push('Diamonds');
+ if(screen&&list.category==='party')headings.push('Level','Reward');
  const entries=rows.map(r=>{
   const pos=literal('b',r.rank?'#'+r.rank:r.position?'#'+r.position:'—');
   const cell=el('span');cell.append(pos);
@@ -76,15 +109,22 @@ function detail(list,players,mode,profile,match,analyze){
   const person=identity(r.name,r.uid,profile);
   if(match(r.name,r.uid))person.classList.add("rc-found");
   if(r.double)person.append(el('small',list.category==='party'?'Bonus':'Double'));
-  const count=action(null,()=>analyze(r.uid),'rc-count');
-  count.append(literal('strong',players.get(r.uid).total),icon('filter'));count.title='Position frequency';
-  count.setAttribute('aria-label','Position frequency');
-  const cells=[cell,person,count];
+  if(screen&&r.lucky)person.append(el('small','Lucky One'));
+  const count=screen?literal('strong',player(r).total):action(null,()=>analyze(r.uid),'rc-count');
+  if(!screen){
+   count.append(literal('strong',player(r).total),icon('filter'));count.title='Position frequency';
+   count.setAttribute('aria-label','Position frequency');
+  }
+  const cells=[screen?screenRow(r):cell,person,count];
   if(showTime){
    const value=r.time==null?'—':list.category==='party'||r.time<15e11?String(r.time):new Date(r.time).toISOString().slice(11,23);
    cells.push(literal('span',value));
   }
   if(list.category==='gift')cells.push(literal('span',r.diamonds??'—'));
+  if(screen&&list.category==='party'){
+   const item=el('span',r.item);
+   item.prepend(literal('bdi',r.quantity+' × '));cells.push(literal('span',r.level),item);
+  }
   return cells;
  });
  if(mode==='cards'){
@@ -101,12 +141,12 @@ function detail(list,players,mode,profile,match,analyze){
   panel.append(cards);
  }else if(mode==='chart'){
   const chart=box('rc-chart');
-  const peak=Math.max(...rows.map(r=>players.get(r.uid).total));
-  chart.append(el('small','Claims across loaded records'));
+  const peak=Math.max(...rows.map(r=>player(r).total));
+  chart.append(el('small',screen?'Appearances':'Claims across loaded records'));
   for(const [i,[place,person,total]] of entries.entries()){
    const bar=box('rc-bar'),value=el('meter');
-   value.min=0;value.max=peak;value.value=players.get(rows[i].uid).total;
-   value.setAttribute('aria-label','Claims');bar.append(place,person,value,total);
+   value.min=0;value.max=peak;value.value=player(rows[i]).total;
+   value.setAttribute('aria-label',headings[2]);bar.append(place,person,value,total);
    chart.append(bar);
   }
   panel.append(chart);
@@ -146,6 +186,7 @@ function reportMenu(selection){
 }
 export function setupRewards(root,call,change,openPlayer){
  let category='fireworks',revision=0,lists=[],active='',more=false,busy=false,mode='table';
+ let screens=[],screen=false;
  let profiles={},selection=null,comparing=false,days=7;
  const comparison=box('rc-comparison');
  let focusUID='';
@@ -163,6 +204,13 @@ export function setupRewards(root,call,change,openPlayer){
  const order=picker('Sort by',[['new','Newest first'],['old','Oldest first'],['count','Claims'],['host','Name']],render);
  const filter=picker('Filter',[['all','All records'],['timed','Timed lists'],['position','List position'],['fragments','Partial records']],render);
  const views=box('rc-views'),mast=box('rc-mast'),title=box('rc-title'),metrics=box('rc-metrics'),art=box('rc-design');
+ const sources=box('rc-scope rc-sources');
+ for(const [useScreens,label] of [[false,'Nova Scout'],[true,'Screen records']]){
+  const button=action(label,()=>{
+   screen=useScreens;active='';filter.value='all';menu.open=false;render();
+  });
+  button.dataset.source=useScreens?'screen':'scout';sources.append(button);
+ }
  search.type='search';search.placeholder='Sender, recipient or UID';search.setAttribute('aria-label',search.placeholder);
  search.oninput=render;status.setAttribute('role','status');
  for(const [k,label] of Object.entries(types)){
@@ -188,9 +236,10 @@ export function setupRewards(root,call,change,openPlayer){
   el('p','List positions show the order supplied by the game. Only comparable times establish claim order.'),
   el('p','First observed is the local capture time. Game time uses the original values.'),
   el('p','Search keeps the full list visible. Counts cover matching records only.'));
- app.append(mast,heading,tools,status,results,bottom,help,comparison);
+ app.append(mast,heading,sources,tools,status,results,bottom,help,comparison);
  function switchView(){
   for(const el of [tools,results,bottom,help])el.hidden=comparing;
+  sources.hidden=comparing||!screens.length;
   if(!comparing)comparison.replaceChildren();
   comparison.hidden=!comparing;compare.setAttribute('aria-pressed',String(comparing));
   compare.replaceChildren(icon(comparing?'previous':'players'),el('span',comparing?'History':'Fair share'));
@@ -198,7 +247,7 @@ export function setupRewards(root,call,change,openPlayer){
  }
  async function loadComparison(){
   const ticket=++revision,current=()=>ticket===revision;
-  selection=null;lists=[];profiles={};menu.hidden=true;
+  selection=null;lists=[];screens=[];screen=false;profiles={};menu.hidden=true;
   results.replaceChildren();bottom.replaceChildren();metrics.replaceChildren();comparison.replaceChildren();
   status.textContent='Loading…';refresh.disabled=true;
   try{
@@ -229,11 +278,17 @@ export function setupRewards(root,call,change,openPlayer){
   }finally{if(current())refresh.disabled=false;}
  }
  function render(){
+  sources.hidden=comparing||!screens.length;
+  for(const b of sources.children)b.setAttribute('aria-pressed',String(screen===(b.dataset.source==='screen')));
+  filter.hidden=screen;help.hidden=screen||comparing;
+  const dataset=screen?screens:lists;
+  search.placeholder=screen?'Name':'Sender, recipient or UID';
+  search.setAttribute('aria-label',search.placeholder);
   const term=search.value.trim().toLowerCase();
   const match=(name,uid)=>!!term&&[name,uid].some(value=>value?.toLowerCase().includes(term));
-  const matching=lists.filter(l=>{
+  const matching=dataset.filter(l=>{
    if(term&&!match(l.sender,l.senderUid)&&!l.claims.some(r=>match(r.name,r.uid)))return false;
-   if(filter.value==='all')return true;
+   if(screen||filter.value==='all')return true;
    const timed=!!claimOrder(l)[0]?.rank;
    return filter.value==='timed'?timed:filter.value==='fragments'?l.fragments:!timed&&!l.fragments;
   });
@@ -241,12 +296,12 @@ export function setupRewards(root,call,change,openPlayer){
   if(order.value==='count')matching.sort((a,b)=>b.claims.length-a.claims.length);
   if(order.value==='host')matching.sort((a,b)=>a.sender.localeCompare(b.sender));
   results.replaceChildren();bottom.replaceChildren();
-  const players=counts(matching),selected=matching.find(l=>l.ref===active)||matching[0];
-  const totals=[...players.values()].sort((a,b)=>b.total-a.total||b.first-a.first||a.uid.localeCompare(b.uid));
-  selection=selected?{category,lists:matching,selected,players:totals}:null;
-  menu.hidden=!selected;
+  const players=screen?screenCounts(matching):counts(matching),selected=matching.find(l=>l.ref===active)||matching[0];
+  const totals=[...players.values()].sort((a,b)=>b.total-a.total||(screen?a.name.localeCompare(b.name):b.first-a.first||a.uid.localeCompare(b.uid)));
+  selection=selected&&!screen?{category,lists:matching,selected,players:totals}:null;
+  menu.hidden=!selection;
   metrics.replaceChildren();
-  for(const [key,value] of [['Records',matching.length],['Players',players.size],['Claims',totals.reduce((n,p)=>n+p.total,0)]]){
+  for(const [key,value] of [['Records',matching.length],[screen?'Names':'Players',players.size],[screen?'Appearances':'Claims',totals.reduce((n,p)=>n+p.total,0)]]){
    const metric=box('rc-metric');
    metric.append(literal('strong',busy?'—':value.toLocaleString()),el('small',key));metrics.append(metric);
   }
@@ -272,12 +327,12 @@ export function setupRewards(root,call,change,openPlayer){
    records.append(historyTitle,history);
    for(const l of matching){
     const b=action(null,()=>{
-     active=l.ref;selection.selected=l;updatePager(matching.indexOf(l));
+     active=l.ref;if(selection)selection.selected=l;updatePager(matching.indexOf(l));
      for(const item of history.children)item.setAttribute('aria-pressed',String(item===b));
      results.lastElementChild.replaceWith(detail(l,players,mode,profile,match,analyze));
     });
     b.setAttribute('aria-pressed',String(l===selected));
-    b.append(identity(l.sender,l.senderUid),literal('strong',l.claims.length),literal('time',date(l.observed)));
+    b.append(identity(l.sender,l.senderUid),literal('strong',l.claims.length),literal('time',when(l)));
     history.append(b);
    }
    results.append(records,detail(selected,players,mode,profile,match,analyze));
@@ -288,12 +343,23 @@ export function setupRewards(root,call,change,openPlayer){
    }
   }else if(!busy){
    const empty=box('rc-empty');
-   empty.append(insignia(category),el('p',lists.length?'No matches':'No rewards received from Scout yet.'));
-   if(lists.length)empty.append(action('Reset',()=>{search.value='';filter.value='all';render();}));
+   empty.append(insignia(category),el('p',dataset.length?'No matches':'No rewards received from Scout yet.'));
+   if(dataset.length)empty.append(action('Reset',()=>{search.value='';filter.value='all';render();}));
    results.append(empty);
   }
-  if(more){const older=action('Show more',()=>load(true));older.disabled=busy;bottom.append(older);}
+  if(more&&!screen){const older=action('Show more',()=>load(true));older.disabled=busy;bottom.append(older);}
   if(!matching.length)return;
+  if(screen){
+   const summary=el('details',null,'rc-totals');summary.open=true;
+   summary.append(el('summary','Appearances'),table(['Name','Appearances','Screen row'],totals.map(p=>{
+    const trail=box('rc-history-rows');
+    for(const a of p.appearances){
+     const pair=box('rc-scope');pair.append(literal('bdi',a.sender),screenRow(a));trail.append(pair);
+    }
+    return [literal('bdi',p.name),literal('b',p.total),trail];
+   })));
+   bottom.append(summary);return;
+  }
   const scope=box('rc-scope');
   scope.append(el('span','Claims across loaded records'),literal('b',matching.length),el('span','Records'));
   bottom.append(scope);
@@ -317,16 +383,22 @@ export function setupRewards(root,call,change,openPlayer){
  async function load(append){
   const ticket=++revision;
   busy=true;status.textContent='Loading…';refresh.disabled=true;
-  if(!append){lists=[];more=false;profiles={};}
+  const keepScreens=screen&&screens.length>0;
+  if(!append){lists=[];screens=[];screen=false;more=false;profiles={};}
   render();
   try{
    const result=await call({action:'hub-content-list',kind:'nvsp-rewards',category,...(append?{before:lists.at(-1).ref}:{})});
    if(ticket!==revision)return;
    if(result?.allowed!==true){
-    lists=[];more=false;profiles={};selection=null;metrics.replaceChildren();menu.hidden=true;
+    lists=[];screens=[];screen=false;sources.hidden=true;more=false;profiles={};selection=null;metrics.replaceChildren();menu.hidden=true;
     results.replaceChildren();bottom.replaceChildren();status.textContent='Access denied';return;
    }
    if(result.category!==category||!Array.isArray(result.lists)||result.lists.some(l=>l.category!==category||!l.claims?.length))throw Error();
+   if(!append&&Array.isArray(result.screens)){
+    screens=result.screens.filter(l=>l.category===category&&/^\d{4}-\d\d-\d\d$/.test(l.day)&&
+     Array.isArray(l.claims)&&l.claims.length&&l.claims.every(r=>r.name&&Number.isInteger(r.row)&&!r.uid&&r.time==null));
+    screen=screens.length>0&&(keepScreens||!result.lists.length);
+   }
    profiles={...profiles,...result.profiles};
    lists=[...new Map([...lists,...result.lists].map(l=>[l.ref,l])).values()];
    more=result.more===true;status.textContent='';busy=false;render();
@@ -338,12 +410,12 @@ export function setupRewards(root,call,change,openPlayer){
   }
  }
  function open(tab){
-  if(category!==tab)focusUID='';
+  if(category!==tab){focusUID='';screen=false;}
   category=Object.hasOwn(types,tab)?tab:category;
   change(category);search.value='';active='';filter.value='all';order.value='new';menu.open=false;
   art.replaceChildren(insignia(category));
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.category===category));
   root.replaceChildren(app);switchView();return comparing?loadComparison():load(false);
  }
- return {open,close(){revision++;focusUID='';comparison.replaceChildren();lists=[];selection=null;profiles={};results.replaceChildren();bottom.replaceChildren();root.replaceChildren();}};
+ return {open,close(){revision++;focusUID='';comparison.replaceChildren();lists=[];screens=[];screen=false;selection=null;profiles={};results.replaceChildren();bottom.replaceChildren();root.replaceChildren();}};
 }

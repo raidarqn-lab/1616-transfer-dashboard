@@ -14,7 +14,7 @@ const home=path.resolve(__dirname,'..');
     sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'fixture@example.invalid',role:'master'}}));
     localStorage.setItem('nova-portal-language',lang);localStorage.setItem('nova-portal-theme',theme);
    },{lang,theme});
-   let blocked=false,empty=false;
+   let blocked=false,empty=false,archive=false;
    await page.route('**/*',route=>{
     const req=route.request(),url=new URL(req.url());
     if(url.hostname==='hub.test'){
@@ -42,7 +42,12 @@ const home=path.resolve(__dirname,'..');
      const event={category,ref:'one',observed:1797810000,sender:'<Example>',senderUid:'123456789000',label:{gift:'Lucky Gift',party:'Christmas Party',fireworks:'Fireworks Gift'}[category],
       claims:['Juniper','Aster','Jade','Raven','Snow','Tiger','Spring','Briar'].map((name,i)=>({name,uid:String(8000000000000000n+BigInt(i)),
        ...(category==='gift'?{diamonds:80+i}:{time:i<2?12:99+i})}))};
-     return json(blocked?{allowed:false}:{allowed:true,category,profiles:{'8000000000000000':'p0'},lists:empty?[]:[event,{...event,ref:'two',sender:'Nightfall',observed:1797800000}],more:false});
+     const screens=archive?['Daybreak','Sunrise'].map((sender,i)=>({
+       ref:'screen'+i,day:'2026-05-03',category,sender,shown:20,giftDiamonds:category==='gift'?2000:null,
+       claims:['Robin','Finch','Hawk','Falcon'].map((name,j)=>({name,section:j>1?'lower':'opening',row:j%2+1,
+          ...(category==='gift'?{diamonds:250+j,lucky:j===2}:{item:'Gold puzzle piece',quantity:1,level:30})}))
+     })):[];
+     return json(blocked?{allowed:false}:{allowed:true,category,profiles:{'8000000000000000':'p0'},screens,lists:empty?[]:[event,{...event,ref:'two',sender:'Nightfall',observed:1797800000}],more:false});
     }
     return json([]);
    });
@@ -125,9 +130,39 @@ const home=path.resolve(__dirname,'..');
    await at('.rc-compare .rc-tools > select').selectOption('members');
    await at('.rc-trail button').first().click();await at('.rc-detail').waitFor();
    empty=true;await at('.rc-refresh').click();await at('.rc-results p').waitFor();
+   archive=true;await at('[data-category=gift]').click();
+   await at('.rc-detail tbody').waitFor();
+   assert.equal(await at('[data-source=screen]').getAttribute('aria-pressed'),'true');
+   assert.equal(await at('.rc-export').isVisible(),false);
+   assert.equal(await at('.rc-detail .rc-count').count(),0);
+   assert.equal(await at('.rc-detail tbody tr').nth(2).locator('b').first().textContent(),'1');
+   assert.equal(await at('.rc-bottom tbody tr').count(),4);
+   assert.equal(await at('.rc-bottom tbody tr').first().locator('td').nth(1).textContent(),'2');
+   assert.equal(await at('.rc-bottom tbody tr').first().locator('.rc-history-rows bdi').count(),2);
+   await at('.rc-history button').last().click();
+   assert.match(await at('.rc-detail').textContent(),/Sunrise/);
+   await at('input').fill('Daybreak');assert.equal(await at('.rc-history button').count(),1);
+   await at('input').fill('');
+   await at('[data-mode=chart]').click();assert.equal(await at('.rc-chart meter').count(),4);
+   await at('[data-mode=cards]').click();assert.equal(await at('.rc-card').count(),4);
+   await at('[data-mode=table]').click();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   if(process.argv[2])await page.screenshot({path:path.join(process.argv[2],'screens-'+width+'.png')});
+   await at('[data-source=scout]').click();assert.equal(await at('.rc-detail').count(),0);
+   await at('[data-category=party]').click();await at('.rc-detail tbody').waitFor();
+   assert.match(await at('.rc-detail').textContent(),/1 ×/);
+   empty=false;await at('.rc-refresh').click();await at('.rc-detail tbody').waitFor();
+   await at('[data-source=scout]').click();assert.equal(await at('.rc-detail tbody tr').count(),8);
+   assert.equal(await at('.rc-export').isVisible(),true);
+   await at('[data-source=screen]').click();
    blocked=true;await at('[data-category=gift]').click();
    await page.waitForFunction(()=>!document.querySelector('.rc-refresh').disabled);
    assert.equal(await at('table').count(),0);
+   blocked=false;empty=true;
+   await page.goto('https://hub.test/alliance-hub.html?rewardTab=gift#rewards');
+   await at('.rc-detail tbody').waitFor();
+   assert.equal(await at('[data-category=gift]').getAttribute('aria-pressed'),'true');
+   assert.equal(await at('[data-source=screen]').getAttribute('aria-pressed'),'true');
    assert.deepEqual(errors,[]);console.log('Verified',width,lang,theme);
    await page.close();
   }
