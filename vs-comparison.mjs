@@ -1,5 +1,6 @@
+import {dayIndex,dayLimits,vsBand,DEFAULT_MINIMUM} from './vs-daily-limits.mjs?v=1';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
-import {vsScoreStatus,holdWeekAdherence} from './vs-performance.mjs?v=service-1';
+import {saveWeekResult} from './vs-performance.mjs?v=save-award-1';
 import {markMovementCell} from './vs-membership.mjs?v=3';
 import {inScoreService} from './score-service.mjs?v=1';
 import {rosterIdentity} from './roster-photo.mjs?v=2';
@@ -9,13 +10,12 @@ const format=v=>v===null?'—':v.toLocaleString();
 export const weekDays=week=>Array.from({length:6},(_,i)=>{const d=new Date(week+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10);});
 export function playerWeekTotal(player,week){const summary=player.daily?.vs,weekly=score(summary?.weeklyTotal);if(weekly!==null)return{total:weekly,complete:true};const values=weekDays(week).map(d=>score(summary?.days?.[d])).filter(v=>v!==null);return{total:values.length?values.reduce((a,b)=>a+b,0):null,complete:values.length===6};}
 // Rank the full roster before search/filtering; tied totals share competition rank.
-export function weeklyPodium(players,week,{mode='win',today=new Date(Date.now()-2*3600000).toISOString().slice(0,10)}={}){
+export function weeklyPodium(players,week,{mode='win',limits,today=new Date(Date.now()-2*3600000).toISOString().slice(0,10)}={}){
  // Hold recognition compares the same elapsed dates for every player. Missing
  // readings, excused days and unmet daily targets cannot earn a podium place.
- const dates=weekDays(week).filter(day=>day<=today);
  const sorted=players.map(player=>{
   if(mode!=='hold')return {player,total:playerWeekTotal(player,week).total};
-  return {player,total:holdWeekAdherence(player,dates)?.excess??null};
+  return {player,total:saveWeekResult(player,week,player.daily?.vs?.days,today,limits)?.excess??null};
  }).filter(p=>p.total!==null).sort((a,b)=>mode==='hold'?a.total-b.total:b.total-a.total);
  const ranks=new Map();let rank=0,previous=null;
  sorted.forEach(({player,total},index)=>{if(total!==previous)rank=index+1;if(rank<=3)ranks.set(player,rank);previous=total;});
@@ -45,18 +45,18 @@ function resultIcon(state){
 
 // Count each player once. A zero is a result, not a gap. A protected
 // score still counts toward the daily minimum, just like in the score grid.
-export function rosterDayStats(players,day){
- let total=0,met=0,below=0,missing=0,excused=0;
+export function rosterDayStats(players,day,minimum=DEFAULT_MINIMUM,maximum=null){
+ let total=0,met=0,over=0,below=0,missing=0,excused=0;
  for(const player of players){
   const points=player.daily?.vs?.days?.[day];
-  const status=vsScoreStatus(points);
+  const status=vsBand(points,{min:minimum,max:maximum});
   if(!inScoreService(player,day,{score:points})){excused++;continue;}
   if(status==='missing'){missing++;continue;}
   total+=Number(points);
-  if(status==='good')met++;else below++;
+  if(status==='good')met++;else if(status==='over')over++;else below++;
  }
- const recorded=met+below;
- return {day,met,below,missing,excused,recorded,average:recorded?total/recorded:null};
+ const recorded=met+below+over;
+ return {day,met,below,missing,excused,recorded,...(maximum==null?{}:{over}),average:recorded?total/recorded:null};
 }
 
 function rosterStats(week){
@@ -81,15 +81,19 @@ function rosterStats(week){
   const compact=avg===null?'—':avg>=1e6?(avg/1e6).toLocaleString('en-US',{maximumFractionDigits:2})+'M':format(Math.round(avg));
   const number=add('Average per player',compact,'average');
   if(avg!==null)number.title=format(Math.round(avg))+' · '+row.recorded+' players';
-  add('Target met',row.met,'met');
+  add(row.over==null?'Target met':'Within limits',row.met,'met');
   add('Below target',row.below,'below');
+  if(row.over!=null)add('Above maximum',row.over,'over');
   add('Not recorded',row.missing,'missing');
   if(row.excused)add('Excused',row.excused,'excused');
  }
  picker.onchange=()=>{chosen=picker.value;paint();};
- function update(players){
+ function update(players,plan){
   const today=serverDay();
-  days=players?.length?dates.filter(day=>day<=today).map(day=>rosterDayStats(players,day)):[];
+  days=players?.length?dates.filter(day=>day<=today).map(day=>{
+   const {min,max}=dayLimits(plan?.mode,plan?.limits,dayIndex(day));
+   return rosterDayStats(players,day,min,max);
+  }):[];
   root.hidden=!days.length;
   if(root.hidden)return;
   const latest=days.findLast(d=>d.recorded)||days.at(-1);
@@ -105,7 +109,7 @@ function rosterStats(week){
 }
 
 
-export function mountVsComparison(root,{ownPlayers,ownPanel,week,query='',activeView='nvsp',onSelect,onStatus,onRosterPaint,onOpenPlayer,onOpenScore,onEditTotal,call}){
+export function mountVsComparison(root,{ownPlayers,ownPanel,week,plan,query='',activeView='nvsp',onSelect,onStatus,onRosterPaint,onOpenPlayer,onOpenScore,onEditTotal,call}){
  const shell=el('section');shell.className='vs-matchup';shell.setAttribute('aria-label','Weekly alliance comparison');
  const tabs=el('div');tabs.className='vs-roster-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Alliance roster view');
  const opponentPanel=el('div'),comparePanel=el('div');const panels={nvsp:ownPanel,opponent:opponentPanel,compare:comparePanel},buttons={};let data=null,opponents=[],selected=activeView,finals=[],finalsReady=!call,finalsError='';
@@ -117,7 +121,7 @@ export function mountVsComparison(root,{ownPlayers,ownPanel,week,query='',active
  let opponentDirty=true,comparisonDirty=true,loadingFinals=false;
  function select(view){
   selected=view;
-  stats.update(view==='nvsp'?ownPlayers:view==='opponent'?opponents:null);
+  stats.update(view==='nvsp'?ownPlayers:view==='opponent'?opponents:null,view==='nvsp'?plan:null);
   if(view==='opponent'&&opponentDirty){paintOpponent();opponentDirty=false;}
   if(view==='compare'&&comparisonDirty){
    comparisonDirty=false;
@@ -172,5 +176,5 @@ export function mountVsComparison(root,{ownPlayers,ownPanel,week,query='',active
   comparisonDirty=true;
   select(selected);
  }
- select(selected);return{setOpponent,setOwnPlayers};
+ select(selected);return{setOpponent,setOwnPlayers,setPlan(next){plan=next;if(selected==='nvsp')stats.update(ownPlayers,plan);}};
 }

@@ -63,6 +63,8 @@
   "train-cargo.css",
   "train-dashboard.css",
   "train-history.css",
+  "vs-plan-editor.css",
+  "vs-plan-summary.css",
   "vs-screenshot-import.css",
   "vs-sync.css",
   "website-profile.css",

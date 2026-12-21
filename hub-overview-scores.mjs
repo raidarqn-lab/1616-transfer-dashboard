@@ -1,15 +1,16 @@
+import {dayIndex,dayLimits,vsBand} from './vs-daily-limits.mjs?v=1';
 import {directoryRequest,readDirectory} from './hub-directory-data.mjs?v=1';
 import {readNvSPMoves,nvspVsStandings} from './vs-week-roster.mjs?v=1';
 import {allianceWeekSummary,applyDailyFinals,dailyResult,opponentScorePlayers,weekDays} from './vs-comparison.mjs?v=roster-stats-1';
-import {VS_DAILY_MINIMUM,vsScoreStatus} from './vs-performance.mjs?v=service-1';
-import {holdOverCandidate,holdOverDates} from './train-rotation.mjs?v=protection-1';
+import {vsScoreStatus} from './vs-performance.mjs?v=service-1';
+import {holdOverDates} from './train-rotation.mjs?v=protection-1';
 import {inScoreService} from './score-service.mjs?v=1';
 import {isNvSPMember} from './donation-review.mjs?v=1';
 import {mergeDonationScores,donationWeekPerformance} from './donations-performance.mjs?v=1';
 
 // Use the score grid's service dates, including join-day exemptions. A weekly
 // surplus cannot erase a low day. Protection only changes train eligibility.
-export function vsRows(players,week,today,mode,protections=[]){
+export function vsRows(players,week,today,mode,protections=[],limits){
  const days=weekDays(week).filter(date=>date<=today);
  const byKey=new Map();
  for(const entry of protections){
@@ -20,11 +21,12 @@ export function vsRows(players,week,today,mode,protections=[]){
   const values=player.daily?.vs?.days||{},protection=byKey.get(player.key);
   const eligible=days.filter(date=>inScoreService(player,date,{score:values[date]}));
   const missing=eligible.filter(date=>vsScoreStatus(values[date])==='missing');
-  const below=eligible.filter(date=>vsScoreStatus(values[date])==='low');
-  const over=eligible.filter(date=>holdOverCandidate(mode,week,player,date,today));
-  const flagged=holdOverDates(mode,week,player,today,protection).length>0;
+  const rule=date=>dayLimits(mode,limits,dayIndex(date));
+  const below=eligible.filter(date=>vsBand(values[date],rule(date))==='low');
+  const over=eligible.filter(date=>vsBand(values[date],rule(date))==='over');
+  const flagged=holdOverDates(mode,week,player,today,protection,limits).length>0;
   const recorded=eligible.filter(d=>!missing.includes(d));
-  const target=eligible.length*VS_DAILY_MINIMUM;
+  const target=eligible.reduce((sum,d)=>sum+rule(d).min,0);
   // A weekly-only upload can settle a full week, never individual days.
   const finalWeek=days.length===6&&vsScoreStatus(player.daily?.vs?.weeklyTotal)!=='missing';
   const total=finalWeek?Number(player.daily.vs.weeklyTotal):
@@ -62,21 +64,21 @@ export function scoreReader({call,once,today,force}){
  const strategy=week=>once('strategy:'+week,async()=>{
   const plan=await call({action:'profile',profileOperation:'week-get',week});
   if(!['hold','win','unset'].includes(plan.mode))throw Error('Missing plan');
-  return plan.mode;
+  return {mode:plan.mode,limits:plan.limits};
  });
  const list=(kind,week)=>call({action:'hub-content-list',kind,week,operation:'week'});
  return {
   async vs(week){
-   const [rows,rival,summary,mode]=await Promise.all([duel(week),
+   const [rows,rival,summary,{mode}]=await Promise.all([duel(week),
     call({action:'hub-content-list',kind:'vs-opponents',week}),list('vs-score-editor',week),strategy(week)]);
    if(!Array.isArray(rival.members)||!Array.isArray(summary.finals)||summary.week!==week)throw Error('Incomplete matchup');
    return {...matchup(rows,week,today,rival,summary.finals),mode};
   },
   async targets(week){
-   const [players,mode]=await Promise.all([duel(week),strategy(week)]);
+   const [players,{mode,limits}]=await Promise.all([duel(week),strategy(week)]);
    const protection=mode==='hold'?await call({action:'hub-content-list',kind:'vs-train-protection',week}):{days:[]};
    if(!Array.isArray(protection.days))throw Error('Missing protections');
-   return {mode,rows:vsRows(players,week,today,mode,protection.days)};
+   return {mode,rows:vsRows(players,week,today,mode,protection.days,limits)};
   },
   async donations(week){
    const [members,totals]=await Promise.all([roster(call,week,false,force),list('donation-score-editor',week)]);

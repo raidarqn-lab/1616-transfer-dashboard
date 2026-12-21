@@ -37,12 +37,14 @@ function evidenceFor(selected,missed,unlinked){
  const {target,count,perEvent,scores,reason}=selected;
  if(unlinked)return node('p','No linked PvP player');
  if(scores){
-  tile('Hold week limit','14M');
-  for(const [date,score] of scores)tile('Score',score.toLocaleString('en-US'),date);
+  scores.forEach(([date,score],i)=>{
+   tile('Score',score.toLocaleString('en-US'),date);
+   tile('Daily maximum',selected.caps[i].toLocaleString('en-US'),date);
+  });
   tile('Rotation train','06:00','VS rotation delay');
  }else if(reason==='rotation'||reason==='limit'){
   tile('Rotation train','06:00');
-  tile('Hold week limit','14M');
+  tile('Default limits','14M');
  }else if(reason==='awards'){
   return node('div');
  }else{

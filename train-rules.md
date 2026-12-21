@@ -18,8 +18,9 @@ Member rules are published in the Player Passport → Alliance Rules → Train r
 Leadership may adjust the plan for a particular week. Check the published schedule for your assignment.
 ## How the VS award is decided
 - **Win Week:** the highest eligible previous-week VS total wins.
-- **Save Week:** reach at least **7.2M on each of all six VS days**; stay at or below **14M Monday–Thursday**; the lowest eligible six-day total wins (least excess above 43.2M). A high score on one day cannot compensate for a day below 7.2M.
-- The scheduler uses the previous week’s recorded Alliance Duel strategy automatically. Save Week eligibility requires six daily scores. A weekly total alone is not enough. Leadership reviews ties and missing scores.
+- **Save Week (Hold)** requires all six daily scores to meet that day’s minimum and stay at or below any maximum. The eligible member with the fewest total points above the daily minimums wins.
+- **Daily limits** can change by week and strategy. Both plans default to at least 7.2M daily Monday–Saturday. Only Hold has a default maximum of 14M daily Monday–Thursday.
+- Save Week eligibility requires six daily scores. A weekly total alone is not enough. Leadership reviews ties and missing scores.
 ## Awards eligibility
 - {cooldownDays} days between weekday Awards. One weekday award per member per week.
 - Weekend leadership turns have no cooldown. You can also win a weekday award that week. Saturday and Sunday have different conductors.
@@ -29,6 +30,7 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 - **Keep your regular turn:** receiving the Golden Hammer Award never moves you to the back of the queue. Your normal rotation turn remains available, even in the same week.
 - **Tuesday–Sunday · regular rotation:** Only players outside the Leadership Rotation can conduct this train, including Monday’s Golden Hammer. Departed members leave the queue.
 - The queue continues across months; it does not restart each month. Name changes preserve your history.
+- **Which days count?** The example below uses the default Hold plan. If leadership changes the limits, two days above their respective maximums in the same Hold week trigger the delay. Days without a maximum never count.
 - **Hold weeks.** Scoring over **14M** VS points on **two separate days** from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait **one full rotation of eligible alliance members**. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.
 - If leadership excuses a VS day, it no longer counts toward the rotation penalty. Your score and award eligibility stay the same.
 - Awards Trains, Golden Hammer Awards, VIP seats, passenger rides and purchased trains do not advance the regular queue.
@@ -43,7 +45,7 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 
 ## Leadership planning and attendance
 - Drafts stay private. Review and publish makes assignments visible to members. Assigned conductors need a reason; empty seats remain to be announced.
-- Performance autofill uses eligible previous-week scores for Monday Top VS and Tuesday Top Donations. Review ties and missing scores manually. Dice, Standout and Golden Hammer are manual selections. Rotation autofill only fills Tuesday–Sunday and preserves existing assignments.
+- Performance autofill reads the previous Monday’s saved VS strategy and uses that week’s results for Monday Top VS and Tuesday Top Donations. When the strategy is unavailable, choose it in the planner before recalculating VS. Save Week suggestions use the same six daily checks as the completed VS podium and rank by the fewest points above the sum of the daily minimums (43.2M by default). Review ties and missing scores manually. Dice, Standout and Golden Hammer are manual selections. Rotation autofill only fills Tuesday–Sunday and preserves existing assignments.
 - Mark completed saves attendance on published trains through today; Undo reverses it. Confirm all completed reviews eligible scheduled Rotation assignments through today, skipping future trains, Awards trains, unassigned seats and attendance exceptions.
 - After a week ends, unchanged scheduled assignments are assumed completed. Explicit attendance corrections are preserved. Golden Hammer never consumes a regular turn regardless of attendance status.
 - Historical assignments remain after rank or membership changes. Use Trains → Settings → Leadership Rotation to add or remove eligible conductors, then save. Reset to ranks restores R4 and R3+ defaults after saving. Only the owner can edit this list. Changes affect train eligibility only. They never grant portal access or alter ranks.

@@ -1,0 +1,57 @@
+body.hub-page .vs-week-limits {
+ display:flex;align-items:center;gap:12px;grid-column:1/-1;min-width:0;
+ border:1px solid var(--portal-border);border-radius:12px;padding:6px;
+ background:linear-gradient(105deg,var(--portal-selected),var(--portal-surface) 32%);
+}
+body.hub-page .score-context-grid .vs-week-limits button {
+ display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+ min-height:40px!important;height:auto!important;margin:0;padding:5px 12px!important;
+ border:1px solid var(--portal-border);border-radius:8px;cursor:pointer;
+ background:var(--portal-surface);color:var(--portal-accent);font-size:13px!important;
+ font-weight:750;line-height:1.2;white-space:normal;box-shadow:none;
+}
+body.hub-page .vs-week-limits button:is(:hover,:focus-visible) {border-color:var(--portal-accent);background:var(--portal-selected)}
+body.hub-page .score-context-grid .vs-week-limits .vs-limits-edit {flex-direction:column;gap:2px}
+body.hub-page .score-context-grid .vs-limits-edit>span {font-size:13px!important}
+body.hub-page .score-context-grid .vs-limits-edit>small {font-size:11px!important}
+.vs-limits-edit small {font-weight:600;color:var(--portal-muted);font-size:11px}
+.vs-limit-days {flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));min-width:0;gap:6px 0}
+.vs-limit-days>div {display:grid;text-align:center;padding-inline:3px;gap:2px;line-height:1.25;overflow-wrap:anywhere}
+.vs-limit-days>div+div {border-inline-start:1px solid var(--portal-border)}
+.vs-limit-days span {font-size:11px;font-weight:650;color:var(--portal-muted)}
+.vs-limit-days bdi {font-size:13px;font-variant-numeric:tabular-nums;font-weight:720;color:var(--portal-text)}
+body.hub-page .vs-legend .vs-daily-key {display:flex;gap:4px 10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+body.hub-page .vs-performance-grid .vs-above-limit:not(.vs-over-cell) .vs-score-cell-button {color:var(--portal-accent);text-decoration:underline dotted;text-underline-offset:3px}
+.vs-performance-grid .vs-above-limit:not(.vs-over-cell) .vs-score-cell-button::after {content:' ↑'}
+.vs-performance-grid [data-band="low"] .vs-score-cell-button::after {content:' ↓'}
+@media (max-width:960px) {
+ .vs-limit-days {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .vs-limit-days>div:nth-child(4) {border:0}
+}
+@media (max-width:650px) {
+ body.hub-page .vs-week-limits {display:grid;grid-template-columns:1fr auto;gap:6px}
+ body.hub-page .score-context-grid .vs-week-limits .vs-limits-edit {flex-direction:row;gap:8px}
+ .vs-limit-days {grid-column:1/-1;grid-row:2;padding-block:3px}
+ .vs-limit-days bdi {font-size:12px}
+}
+.vs-week-print {display:none}
+@media print {
+ body.hub-page:has(>.vs-week-print) {display:block!important;height:auto!important;overflow:visible!important;padding:0!important;background:var(--portal-cargo-print)!important}
+ body.hub-page:has(>.vs-week-print)>:not(.vs-week-print) {display:none!important}
+ body.hub-page>.vs-week-print {display:block!important;color:var(--portal-cargo-shadow);line-height:1.5;border-top:5px solid var(--portal-sapphire);padding:18px 4px;font-size:11pt}
+ .vs-week-print strong {color:var(--portal-sapphire);letter-spacing:.12em}
+ .vs-week-print h1 {font-size:22pt;margin:10px 0}
+ .vs-week-print table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:end;font-size:9pt}
+ .vs-week-print :is(th,td) {padding:10px 3px;border-bottom:1px solid var(--portal-border)}
+ .vs-week-print th:first-child {text-align:start}
+}
+body.hub-page .vs-week-exports:popover-open {
+ display:grid;gap:6px;width:min(230px,calc(100vw - 28px));padding:12px;
+ border-radius:14px;border:1px solid var(--portal-border);background:var(--portal-surface);
+ color:var(--portal-text);box-shadow:0 12px 35px color-mix(in srgb,var(--portal-shadow) 20%,transparent);
+}
+.vs-week-exports>strong {padding:4px;font-size:14px}
+body.hub-page .score-context-grid .vs-week-exports button {justify-content:flex-start}
+body.hub-page .vs-week-exports button:hover {background:var(--portal-selected)}
+.vs-week-limits>[role=alert] {color:var(--portal-danger)}
+body.hub-page #directory-results .vs-stat-values [data-tone=over]>strong {color:var(--portal-warning)!important}

@@ -1,4 +1,5 @@
-import {weekendPriority,saveWeekScore,saveWeekReason,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {minimumTotal} from './vs-daily-limits.mjs?v=1';
+import {weekendPriority,vsAwardScore,saveAwardReason,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {stars} from './alliance-stars.mjs?v=1';
 
@@ -61,9 +62,10 @@ export async function previousStandouts(call,week){
 
 // Rank the full active roster before filtering train seats. Equal scores share
 // a place. Save Week rewards the smallest qualifying six-day total.
-function weeklyResults(players,mode,week){
+function weeklyResults(players,mode,week,limits){
+ const target=minimumTotal('hold',limits);
  const results=new Map(players.filter(p=>p.active!==false).map(p=>[p.key,{
-  vs:mode==='hold'?saveWeekScore(p,week):mode==='manual'?null:score(p.vs),donations:score(p.donations)
+  target,vs:vsAwardScore(p,mode,week,limits),donations:score(p.donations)
  }]));
  for(const metric of ['vs','donations']){
   const direction=metric==='vs'&&mode==='hold'?1:-1;
@@ -77,8 +79,8 @@ function weeklyResults(players,mode,week){
  return results;
 }
 
-export function candidates({players,rankPlayers=players,row,week,rows,history=[],mode,cooldownDays=14,ceremony}){
- const date=shift(week,row.day),end=shift(week,6),results=weeklyResults(rankPlayers,mode,week);
+export function candidates({players,rankPlayers=players,row,week,rows,history=[],mode,limits,cooldownDays=14,ceremony}){
+ const date=shift(week,row.day),end=shift(week,6),results=weeklyResults(rankPlayers,mode,week,limits);
  const roster=new Map(players.map(player=>[player.key,{player,lastRotation:null,last:player.lastTrain<date?player.lastTrain:null,
   meteorite:ceremony?.meteorite?.get(player.key),wins:ceremony?.wins.get(player.key)||[],...results.get(player.key)}]));
  const track=r=>{
@@ -249,8 +251,8 @@ export function suggestionReason(x,mode,week){
   return title+' · '+(unit==='#'?'#'+format(value):format(value)+' '+unit);
  }).join(' · ');
  if(!['vs','donations'].includes(x.metric)||x[x.metric]==null)return '';
- const vs=x.metric==='vs',saving=vs&&mode==='hold';
- if(saving)return saveWeekReason(x.vs,week);
+ const vs=x.metric==='vs';
+ if(vs&&mode==='hold')return saveAwardReason(x.vs,week,x.target);
  return format(x[x.metric])+(vs?' VS points':' donation points')
   +' · '+shift(week,-7)+' – '+shift(week,-1);
 }
@@ -305,7 +307,10 @@ function candidateButton(x,row,mode,week,choose,preview=false){
     result(win.title,win.value,null,'#');
    }else result(win.title,1,win.value==null?null:number(win.value),win.unit);
   }
-  if((!preview||x.metric==='vs')&&row.day!==1&&x.vs!=null)result(mode==='hold'?'Save Week · 6/6':'VS',x.vsRank,number(x.vs));
+  if((!preview||x.metric==='vs')&&row.day!==1&&x.vs!=null){
+   if(mode==='hold')result('Save Week · 6/6',x.vsRank,'+'+number(x.vs-x.target),'above target');
+   else result('VS',x.vsRank,number(x.vs));
+  }
   if((!preview||x.metric==='donations')&&row.day!==0&&x.donations!=null)result('Alliance Donations',x.donationsRank,number(x.donations));
  }
  if(x.metric==='rotation'&&!preview)info.append(el('span','Leadership Rotation'),el('span',x.player.leaderNumber?'#'+x.player.leaderNumber:'Longest wait'));
@@ -335,7 +340,8 @@ export function suggestedAwards(args){
    caption.replaceChildren();
    if(!standout)caption.append(el('strong','Suggested'));
    if(row.day<5&&view!=='wait'){
-    caption.append(el('span','Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,-1))));
+    const saveVs=mode==='hold'&&(row.day===0||view==='vs');
+    caption.append(el('span',saveVs?'Save Week VS':'Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,saveVs?-2:-1))));
     if(ceremony?.inferred&&['stars','suggested'].includes(view))caption.append(el('small','Week estimated from Alliance Duel standings.'));
    }
    for(const control of filters.children)control.setAttribute('aria-pressed',String(control.dataset.metric===view));

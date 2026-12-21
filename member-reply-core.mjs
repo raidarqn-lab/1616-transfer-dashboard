@@ -84,7 +84,7 @@ export function trainCases(topic,key,data,history=[]){
   qualifiedHold(h)&&h.week===mondayOf(today)&&h.date<=today&&validDate(h.booked)&&h.booked>=today));
 
  if(hold&&[hold.firstDate,hold.date].every(validDate)&&[hold.firstScore,hold.score].every(v=>Number.isSafeInteger(Number(v)))){
-  cases.push({topic,reason:'hold',scores:[[hold.firstDate,Number(hold.firstScore)],[hold.date,Number(hold.score)]]});
+  cases.push({topic,reason:'hold',caps:[hold.firstMax??14000000,hold.max??14000000],scores:[[hold.firstDate,Number(hold.firstScore)],[hold.date,Number(hold.score)]]});
  }
  if(topic==='trains'){
   for(const row of history){

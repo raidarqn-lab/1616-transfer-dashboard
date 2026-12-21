@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {normalizeTrainRows} from '../train-schedule.mjs';
+import {testWeekLimits} from './train-week-limits-postgres.mjs';
 const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
 const db=new PGlite();
 try {
@@ -564,6 +565,7 @@ try {
  const attended=structuredClone(beforeSwap.published);
  attended.rows[0].status='completed';
  await assert.rejects(moveAsOf(attended,weekSwap),/attendance/);
+ await testWeekLimits(db,call);
  // Rehearse the one-time publication against a disposable week and roster.
  const publishDecember=await fs.readFile(new URL('../supabase/migrations/20261214040100_train_week_dec14.sql',import.meta.url),'utf8');
  await db.exec('begin');

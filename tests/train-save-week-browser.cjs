@@ -1,0 +1,98 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="importmap">[^]*?<\/script>/)[0];
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
+  args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
+ try{
+  for(const scenario of ['fresh','existing','win','unavailable','custom']){
+   const mobile=scenario==='existing';
+   const page=await browser.newPage({viewport:{width:mobile?390:1280,height:850},serviceWorkers:'block'});
+   page.setDefaultTimeout(4000);
+   await page.clock.setFixedTime(new Date('2026-12-21T12:00Z'));
+   const errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.route('**/*',route=>{
+    const u=new URL(route.request().url()),file=u.pathname.slice(1);
+    if(u.origin!=='https://example.test')return route.abort();
+    if(!file)return route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html>
+     <html lang="en" data-hub-theme="${mobile?'dark':'light'}">${imports}
+     <link rel="stylesheet" href="/hub-theme.css"><link rel="stylesheet" href="/train-dashboard.css">
+     <body class="hub-page"><select id="hub-language"></select><span id="hub-language-status"></span>
+     <span id="hub-language-code"></span><span id="hub-language-name"></span><main data-section="trains"></main>`});
+    if(!/^(locales\/hub\/)?[\w.-]+\.(?:m?js|json|css)$/.test(file)||!fs.existsSync(file))return route.abort();
+    return route.fulfill({contentType:file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':'text/javascript',body:fs.readFileSync(file)});
+   });
+   await page.goto('https://example.test/');
+   await page.evaluate(async scenario=>{
+    await import('/hub-i18n.js');
+    const {setupTrains}=await import('/train-dashboard.js?v=hub-search-1');
+    const players=['Highest','Saver','Next','Recent','Joined'].map((name,i)=>({
+     name,key:name,vs:100000000-i*1000000,donations:50000-i,rank:'R3',
+     vsDays:Object.fromEntries(Array.from({length:6},(_,d)=>['2026-12-'+(14+d),[22000000,7300000,7400000,7200000,7200000][i]]))
+    }));
+    const {weekLimits}=await import('/vs-daily-limits.mjs?v=1');
+    const limits=weekLimits();limits.hold[4].min=7400000;
+    const previousVsPlan=scenario==='custom'?{week:'2026-12-14',mode:'hold',limits}:undefined;
+    let draft=scenario==='existing'?{mode:'win',rows:[{day:0,slot:1,playerKey:'Highest',reason:'Personal note',vipPlayerKey:'Recent'}]}:null;
+    window.reads=[];
+    setupTrains({loadRoster:async()=>[{key:'Joined',scoreService:[{start:'2026-12-15'}]}],call:async req=>{
+     if(req.profileOperation==='week-get'){
+      window.reads.push(req.week);
+      if(scenario==='unavailable')throw Error('offline');
+      return {week:req.week,mode:scenario==='win'?'win':'hold'};
+     }
+     if(req.action==='train-save'){window.saved=req;draft=structuredClone(req.draft);return {};}
+     if(req.action!=='train-load')throw Error('Unexpected request '+req.action);
+     return {players,previousVsPlan,week:req.week,revision:1,trainToday:'2026-12-20',vipSupported:true,rotationStart:'2026-12-07',
+      draft:structuredClone(draft),history:[{playerKey:'Recent',slot:1,date:'2026-12-10',status:'completed'}]};
+    }});
+    const detail={};window.dispatchEvent(new CustomEvent('nova-trains-open',{detail}));await detail.ready;
+   },scenario);
+   assert.deepEqual(await page.evaluate(()=>window.reads),scenario==='custom'?[]:['2026-12-14']);
+   const seat=page.locator('[data-seat="0-1"] .tl-pick');
+   await seat.click();
+   const strategy=page.locator('.train-strategy select');
+   assert.equal(await strategy.inputValue(),scenario==='win'?'win':scenario==='unavailable'?'manual':'hold');
+   if(scenario==='unavailable'){
+    assert.doesNotMatch(await seat.innerText(),/Highest|Saver/);
+    assert.equal(await page.locator('.tl-recommendations .train-candidate').count(),0);
+    await page.locator('.tl-tools summary').click();
+    await strategy.selectOption('hold');
+    await page.getByText('Recalculate VS award',{exact:true}).click();
+   }else if(scenario==='existing'){
+    assert.match(await seat.innerText(),/Highest/);
+    assert.equal(await page.locator('.tl-preview textarea').inputValue(),'Personal note');
+    assert.match(await page.locator('.tl-recommendations .train-candidate').first().innerText(),/Saver/);
+    await page.locator('.tl-tools summary').click();
+    await page.getByText('Recalculate VS award',{exact:true}).click();
+   }
+   if(scenario==='win')assert.match(await seat.innerText(),/Highest/);
+   else if(scenario==='custom'){
+    assert.match(await seat.innerText(),/Next/);
+    assert.match(await page.locator('.tl-preview textarea').inputValue(),/1,000,000 above 43.4M/);
+   }else {
+    assert.match(await seat.innerText(),/Saver/);
+    assert.match(await page.locator('.tl-preview textarea').inputValue(),/600,000 above 43.2M/);
+    assert.match(await page.locator('.tl-recommendations .train-candidate').first().innerText(),/Next/);
+    assert.equal(await page.locator('.tl-recommendations .train-candidate').count(),1);
+   }
+   if(scenario==='existing'){
+    await page.getByText('Save draft',{exact:true}).click();
+    await page.waitForFunction(()=>window.saved&&window.reads.length===2);
+    const saved=await page.evaluate(()=>window.saved.draft);
+    assert.equal(saved.mode,'hold');assert.equal(saved.rows[0].vipPlayerKey,'Recent');
+    assert.equal(saved.rows[0].playerKey,'Saver');assert.equal(saved.rows[2].playerKey,'');
+    for(const lang of ['es','de','fr','pt','ko','vi','zh-CN','zh-TW','ar','en']){
+     assert.ok(await page.evaluate(l=>NovaHubI18n.setLanguage(l),lang));
+     assert.equal(await strategy.inputValue(),'hold');
+     assert.match(await seat.innerText(),/Saver/);
+     await page.locator('.train-awards-trigger').press('Enter');
+     await page.locator('.train-awards-menu[open]').waitFor();
+     await page.keyboard.press('Escape');
+    }
+   }
+   assert.deepEqual(errors,[]);await page.close();console.log('Passed',scenario);
+  }
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

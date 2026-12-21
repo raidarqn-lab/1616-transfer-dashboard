@@ -1,5 +1,5 @@
+import {dayIndex,dayLimits,vsBand,limitLabel} from './vs-daily-limits.mjs?v=1';
 import {vsPopover} from './vs-popover.mjs?v=compact-1';
-import {vsScoreStatus} from './vs-performance.mjs?v=service-1';
 import {holdOverCandidate,holdOverDates} from './train-rotation.mjs?v=protection-1';
 
 function node(tag,text,cls){
@@ -24,7 +24,7 @@ function icon(active){
  return symbol;
 }
 
-export const protectionRule='A penalty requires two days over 14M between Monday and Thursday of the same Hold week. Scores below 7.2M can be protected but carry no rotation penalty under current rules.';
+export const protectionRule='Two unprotected days above their limits in one Hold week delay the regular rotation by one turn. Under scores never trigger this delay.';
 
 // Each instance belongs to one VS header. Keep exceptions separate from the
 // shared score cache used by rank review, the podium and the Awards train.
@@ -32,11 +32,21 @@ export function mountTrainProtection(root,header,call){
  const wrap=node('section',null,'vs-rescue'),legend=node('div',null,'vs-legend'),summary=node('button');
  summary.title='Legend · Train protection';summary.append(icon(false),node('span','Legend · Train protection'));
  vsPopover(summary,legend,{end:true});
- const rule=node('p',protectionRule);
+ const rule=node('p',protectionRule),ranges=node('p');
+ header.updateLimitKey=()=>{
+  ranges.replaceChildren();
+  if(!header.holdMode||header.holdMode==='unset')return;
+  for(let i=0;i<6;i++){
+   const date=new Date(header.week+'T00:00Z');date.setUTCDate(date.getUTCDate()+i);
+   const mark=node('span',date.toLocaleDateString(document.documentElement.lang||'en',{weekday:'short',timeZone:'UTC'})+' '+limitLabel(dayLimits(header.holdMode,header.limits,i)));
+   ranges.append(mark);
+  }
+  ranges.className='vs-daily-key';
+ };
  const add=node('p'),undo=node('p');
  add.append(icon(false),node('span','Tap + to protect one player for one day. If fewer than two days still count, the train rotation penalty is reversed.'));
  undo.append(icon(true),node('span','Tap the check to undo. Scores, rank reviews, award eligibility and bookings stay unchanged.'));
- legend.append(node('strong','Legend · Train protection'),add,undo,rule,node('p',null,'vs-score-key'));
+ legend.append(node('strong','Legend · Train protection'),add,undo,rule,ranges,node('p',null,'vs-score-key'));
  const status=node('div');status.setAttribute('role','status');
  status.className='vs-protection-status';wrap.append(summary,legend);root.append(wrap,status);
  const bind=bindWeekProtection(status,header,call);
@@ -104,13 +114,25 @@ export function bindWeekProtection(status,header,call){
   const editLabel=edit.getAttribute('aria-label');
   return ()=>{
    const records=days.get(profile.key),active=records?.get(date)?.protected===true;
-   const low=vsScoreStatus(score)==='low';
-   const high=holdOverCandidate(header.holdMode,week,profile,date,today);
-   const over=today!=null&&high&&holdOverDates(header.holdMode,week,profile,today,records).includes(date);
+   const rule=dayLimits(header.holdMode,header.limits,dayIndex(date));
+   const status=vsBand(score,rule),low=status==='low';
+   cell.classList.toggle('score-low',low);
+   cell.classList.toggle('vs-above-limit',status==='over');
+   cell.dataset.band=status;
+   cell.title=limitLabel(rule);
+   if(header.playerView){
+    const td=cell.closest('td');
+    if(td)td.dataset.state=low?'below':status==='over'?'over':'met';
+    const mark=edit.querySelector('.pvs-mark');
+    if(mark)mark.textContent=low?'↓':status==='over'?'↑':'✓';
+   }
+   const high=holdOverCandidate(header.holdMode,week,profile,date,today,header.limits);
+   const over=today!=null&&high&&holdOverDates(header.holdMode,week,profile,today,records,header.limits).includes(date);
    cell.classList.toggle('vs-over-cell',over);
-   cell.classList.toggle('score-good',!over&&vsScoreStatus(score)==='good');
+   cell.classList.toggle('score-good',status==='good');
    if(over){if(!edit.contains(badge))edit.append(badge);edit.setAttribute('aria-label','OVER · '+editLabel);}
    else{badge.remove();edit.setAttribute('aria-label',editLabel);}
+   edit.setAttribute('aria-label',(status==='over'?'OVER · ':low?'UNDER · ':'')+(header.playerView?edit.title:editLabel)+' · '+limitLabel(rule));
    if(!active&&!(date<=today&&(low||high))){
     button?.remove();button=null;return;
    }
