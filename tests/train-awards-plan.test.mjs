@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {AWARDS_PLAN,awardSuggestion,fillPerformanceAwards} from '../train-awards-plan.mjs';
+import {AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore,readPreviousVsStrategy,resolvedVsMode} from '../train-awards-plan.mjs';
 import {normalizeTrainRows} from '../train-schedule.mjs';
 
 const days=values=>Object.fromEntries(values.map((value,i)=>['2026-12-'+String(7+i).padStart(2,'0'),value]));
@@ -109,7 +109,7 @@ test('Save Weeks require 7.2M each day, then choose the least overspending after
  ];
  const context={players,history:[{slot:1,playerKey:'recent-perfect',date:'2026-12-10',status:'completed'}],week:'2026-12-14'};
  const saving=fillPerformanceAwards(normalizeTrainRows([]),{...context,mode:'hold'});
- assert.equal(saving.rows[0].playerKey,'disciplined');assert.equal(saving.rows[0].award,'Save Week VS');assert.match(saving.rows[0].reason,/43,800,000/);
+ assert.equal(saving.rows[0].playerKey,'disciplined');assert.equal(saving.rows[0].award,'Save Week VS');assert.match(saving.rows[0].reason,/43,800,000 VS points · \+600,000 above 43.2M/);
  const win=fillPerformanceAwards(normalizeTrainRows([]),{...context,mode:'win'});assert.equal(win.rows[0].playerKey,'spender');
  const tie=awardSuggestion([players[3],{...players[3],key:'same'}],0,{mode:'hold',week:'2026-12-14'});assert.equal(tie.tied,true);
 });
@@ -259,7 +259,7 @@ test('the selected evidence supplies a reason without claiming every suggested m
  assert.equal(suggestionReason(list.find(x=>x.priority===1),args.mode,args.week),reason('stars'));
  assert.equal(suggestionReason({metric:'wait',last:'2026-10-07'}),'Last Awards train · 2026-10-07');
  assert.equal(suggestionReason({metric:'rotation'}),'Leadership Rotation');
- assert.equal(suggestionReason({metric:'vs',vs:43200000},'hold',args.week),'Save Week VS · 6/6 · 43,200,000 VS points · 2026-12-07 – 2026-12-13');
+ assert.equal(suggestionReason({metric:'vs',vs:43200000},'hold',args.week),'Save Week VS · 6/6 · 43,200,000 VS points · +0 above 43.2M · 2026-12-07 – 2026-12-12');
  assert.equal(suggestionReason({vs:80000000}),'');
  assert.equal(suggestionReason({metric:'vs',vs:null},'hold',args.week),'');
 });
@@ -350,4 +350,37 @@ test('R4 and R3+ can win a weekday award alongside a weekend turn, in either ord
  const leader=weekend.find(x=>x.player.key==='a');
  assert.ok(!leader.until&&!leader.future&&!leader.assigned);
  assert.equal(leader.priority,1);
+});
+
+
+test('the scored week’s recorded strategy wins over a stale or default train draft mode',async()=>{
+ const call=async req=>{assert.deepEqual(req,{action:'profile',profileOperation:'week-get',week:'2026-12-14'});return {week:req.week,mode:'hold'};};
+ const mode=resolvedVsMode(await readPreviousVsStrategy(call,'2026-12-21'),'win');
+ assert.equal(mode,'hold');assert.equal(resolvedVsMode('win','hold'),'win');
+ assert.equal(resolvedVsMode('unset','hold'),'hold');assert.equal(resolvedVsMode('unset',undefined),'manual');
+ assert.equal(resolvedVsMode(null,'win'),'manual');
+ await assert.rejects(readPreviousVsStrategy(async()=>({week:'2026-12-21',mode:'win'}),'2026-12-21'));
+ const asDays=values=>Object.fromEntries(values.map((n,i)=>['2026-12-'+(14+i),n]));
+ const high=player('spender',{vs:150000000,vsDays:asDays([25000000,8000000,28000000,38000000,34000000,17000000])});
+ const saver=player('saver',{vs:49000000,vsDays:asDays(Array(6).fill(8100000))});
+ const result=fillPerformanceAwards(normalizeTrainRows([]),{players:[high,saver],week:'2026-12-21',mode});
+ assert.equal(result.rows[0].playerKey,'saver');
+ assert.equal(awardSuggestion([high,saver],0,{mode:'win',week:'2026-12-21'}).player.key,'spender');
+ assert.equal(awardSuggestion([high,saver],0,{mode:'manual',week:'2026-12-21'}).player,null);
+ assert.equal(candidates({...options,week:'2026-12-21',row:{day:0},players:[high,saver],mode:'manual'}).filter(x=>x.priority).length,0);
+});
+test('Hold award follows the VS podium: cap Monday–Thursday, minimum all six days, preserve the Friday/Saturday no-cap rule',()=>{
+ const week='2026-12-14';
+ const capped=player('over-cap',{vs:50000000,vsDays:days([14000001,7200000,7200000,7200000,7200000,7200000])});
+ const friday=player('friday',{vsDays:days([7200000,7200000,7200000,7200000,14500000,7200000])});
+ const thursday=player('thursday',{vsDays:days([7200000,7200000,7200000,14000000,7200000,7200000])});
+ const low=player('low',{vsDays:days([7199999,7400000,7200000,7200000,7200000,7200000])});
+ const missing=player('missing',{vsDays:days(Array(5).fill(7200000))});
+ const excused=player('excused',{vsDays:days(Array(6).fill(7200000)),scoreService:[{start:'2026-12-08'}]});
+ assert.deepEqual([capped,low,missing,excused].map(p=>saveWeekScore(p,week)),[null,null,null,null]);
+ assert.equal(saveWeekScore(friday,week),50500000);assert.equal(saveWeekScore(thursday,week),50000000);
+ const players=[capped,low,missing,excused,friday,thursday];
+ assert.equal(awardSuggestion(players,0,{mode:'hold',week}).player.key,'thursday');
+ const list=candidates({...options,players,row:{day:0},mode:'hold'});
+ assert.deepEqual(rankSuggestions(list,{row:{day:0},mode:'hold'}).map(x=>x.player.key),['thursday','friday']);
 });

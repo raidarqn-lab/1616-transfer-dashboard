@@ -14,6 +14,21 @@ export function vsScoreStatus(value,minimum=VS_DAILY_MINIMUM){
  if(!['number','string'].includes(typeof value)||String(value).trim()===''||!Number.isFinite(Number(value))||Number(value)<0)return 'missing';
  return Number(value)>=minimum?'good':'low';
 }
+// Shared Hold/Save recognition: every considered day must meet 7.2M,
+// and Monday–Thursday must not exceed 14M. Rank by total excess, not
+// weekly reported totals. Callers choose elapsed days or all six dates.
+export function holdWeekAdherence(player,dates,days=player.daily?.vs?.days){
+ if(!dates.length)return null;
+ let total=0;
+ for(const date of dates){
+  const value=days?.[date];
+  if(vsScoreStatus(value)!=='good'||!inScoreService(player,date,{score:value}))return null;
+  const n=Number(value),weekday=dateAt(date).getUTCDay();
+  if(weekday>=1&&weekday<=4&&n>14000000)return null;
+  total+=n;
+ }
+ return {total,excess:total-dates.length*VS_DAILY_MINIMUM};
+}
 export function vsDayLabel(key){
  const i=(dateAt(key).getUTCDay()+6)%7;
  return `${weekdays[i]} - ${themes[i]} (${usDate(key)})`;

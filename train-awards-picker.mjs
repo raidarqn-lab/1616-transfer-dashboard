@@ -1,4 +1,4 @@
-import {weekendPriority,saveWeekScore,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {weekendPriority,saveWeekScore,saveWeekReason,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {stars} from './alliance-stars.mjs?v=1';
 
@@ -63,7 +63,7 @@ export async function previousStandouts(call,week){
 // a place. Save Week rewards the smallest qualifying six-day total.
 function weeklyResults(players,mode,week){
  const results=new Map(players.filter(p=>p.active!==false).map(p=>[p.key,{
-  vs:mode==='hold'?saveWeekScore(p,week):score(p.vs),donations:score(p.donations)
+  vs:mode==='hold'?saveWeekScore(p,week):mode==='manual'?null:score(p.vs),donations:score(p.donations)
  }]));
  for(const metric of ['vs','donations']){
   const direction=metric==='vs'&&mode==='hold'?1:-1;
@@ -250,7 +250,8 @@ export function suggestionReason(x,mode,week){
  }).join(' · ');
  if(!['vs','donations'].includes(x.metric)||x[x.metric]==null)return '';
  const vs=x.metric==='vs',saving=vs&&mode==='hold';
- return (saving?'Save Week VS · 6/6 · ':'')+format(x[x.metric])+(vs?' VS points':' donation points')
+ if(saving)return saveWeekReason(x.vs,week);
+ return format(x[x.metric])+(vs?' VS points':' donation points')
   +' · '+shift(week,-7)+' – '+shift(week,-1);
 }
 

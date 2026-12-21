@@ -1,5 +1,5 @@
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
-import {vsScoreStatus} from './vs-performance.mjs?v=service-1';
+import {vsScoreStatus,holdWeekAdherence} from './vs-performance.mjs?v=service-1';
 import {markMovementCell} from './vs-membership.mjs?v=3';
 import {inScoreService} from './score-service.mjs?v=1';
 import {rosterIdentity} from './roster-photo.mjs?v=2';
@@ -12,13 +12,10 @@ export function playerWeekTotal(player,week){const summary=player.daily?.vs,week
 export function weeklyPodium(players,week,{mode='win',today=new Date(Date.now()-2*3600000).toISOString().slice(0,10)}={}){
  // Hold recognition compares the same elapsed dates for every player. Missing
  // readings, excused days and unmet daily targets cannot earn a podium place.
- const dates=weekDays(week).filter(day=>day<=today),target=7200000,cap=14000000;
+ const dates=weekDays(week).filter(day=>day<=today);
  const sorted=players.map(player=>{
   if(mode!=='hold')return {player,total:playerWeekTotal(player,week).total};
-  const values=dates.map(day=>score(player.daily?.vs?.days?.[day]));
-  const eligible=dates.length>0&&dates.every((day,i)=>values[i]!==null&&values[i]>=target&&
-   inScoreService(player,day,{score:values[i]})&&(weekDays(week).indexOf(day)>3||values[i]<=cap));
-  return {player,total:eligible?values.reduce((sum,n)=>sum+n-target,0):null};
+  return {player,total:holdWeekAdherence(player,dates)?.excess??null};
  }).filter(p=>p.total!==null).sort((a,b)=>mode==='hold'?a.total-b.total:b.total-a.total);
  const ranks=new Map();let rank=0,previous=null;
  sorted.forEach(({player,total},index)=>{if(total!==previous)rank=index+1;if(rank<=3)ranks.set(player,rank);previous=total;});
