@@ -119,7 +119,8 @@ test('the initial document includes each canonical destination once, grouped und
  assert.deepEqual(destinations('trains'),['Schedule','Rotation queue','History','Stats','Rules','Messages','Settings']);
  assert.deepEqual(destinations('admin'),['members','leadership','ownership','tags','portal-reminders','game-reminders']);
  assert.doesNotMatch(group('admin'),/lw-field-legend/);
- assert.match(group('leadership'),/data-hub-view="lw-field-legend"[^>]*aria-label="LW Field Legend"/);
+ assert.doesNotMatch(group('leadership'),/lw-field-legend/);
+ assert.match(group('developer'),/data-hub-view="lw-field-legend" hidden[^>]*aria-label="LW Fields Legend"/);
  assert.match(group('admin'),/data-hub-view="recruitment"/);
  assert.doesNotMatch(group('players'),/recruitment/);
  assert.match(group('performance'),/data-hub-view="vs".*?data-hub-view="donations"/s);
@@ -171,7 +172,7 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  sidebar.allowAdmin(false);
  assert.ok(groups.find(g=>g.dataset.hubGroup==='admin').parentElement.hidden&&links.find(b=>b.dataset.hubView==='admin').hidden);
  sidebar.select('lw-field-legend');
- assert.deepEqual(expanded(),['leadership']);assert.deepEqual(current(),['lw-field-legend']);
+ assert.deepEqual(expanded(),['developer']);assert.deepEqual(current(),['lw-field-legend']);
  sidebar.select('contributions');
  assert.deepEqual(expanded(),['season-data']);
  const intel=groups.find(g=>g.dataset.hubGroup==='intel');
@@ -180,6 +181,10 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  assert.deepEqual(hints,['server-top-100','alliance-members','alliance-tech','squads','kills','total-power','coupons','winwin']);
  assert.deepEqual(current(),['contributions']);assert.deepEqual(opened,[]);
  intel.onclick();assert.deepEqual(expanded(),[]);
+ for(const link of links)if(['feedback','portal-updates','developer-access'].includes(link.dataset.hubView))link.hidden=true;
+ hints.length=0;
+ groups.find(g=>g.dataset.hubGroup==='developer').onclick();
+ assert.deepEqual(hints,['lw-field-legend']);
  links.find(b=>b.dataset.hubTab==='Settings').onclick();
  assert.deepEqual(opened,[['trains',{tab:'Settings'}]]);
  sidebar.select('trains','Settings');assert.deepEqual(current(),['Settings']);

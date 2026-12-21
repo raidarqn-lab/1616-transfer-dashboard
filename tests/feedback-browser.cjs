@@ -89,6 +89,7 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
    const history=page.locator('#hub-updates');
    if(role==='reviewer'){
     await history.locator('li').first().waitFor();
+    assert.deepEqual(await page.locator('#hub-sub-developer button:not([hidden])').evaluateAll(links=>links.map(link=>link.dataset.hubView)),['feedback','portal-updates','lw-field-legend']);
     assert.equal(await history.locator('li').count(),20);
     assert.equal(await history.locator('li p').first().textContent(),'Private <b>note</b>');
     assert.ok(await history.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
@@ -122,10 +123,11 @@ const root=path.resolve(__dirname,'..'),join=path.resolve(process.env.JOIN_ROOT|
    const group=page.locator('[data-hub-group="developer"]');
    if(role==='other'){
     await page.waitForURL('**/alliance-hub.html?direct#home');
-    assert.equal(await group.isVisible(),false);
+    assert.ok(await group.evaluate(btn=>!btn.closest('.hub-nav-group').hidden));
+    assert.deepEqual(await page.locator('#hub-sub-developer button:not([hidden])').allTextContents(),['LW Fields Legend']);
     assert.equal(await desk.count(),0);
     assert.deepEqual(actions,['access']);
-    assert.deepEqual(errors,[]);console.log('No menu, no desk and no list request for unauthorized deep link');
+    assert.deepEqual(errors,[]);console.log('Legend only, no desk or list request for an R4 without reviewer access');
     await page.close();continue;
    }
    if(role==='owner'){
