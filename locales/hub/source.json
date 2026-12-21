@@ -5639,7 +5639,8 @@
     "event-schedule.js",
     "event-standings.mjs",
     "nova-bounty-review.js",
-    "rampage-views.mjs"
+    "rampage-views.mjs",
+    "christmas-2026.js"
   ],
   "Level ⟦0⟧": [
     "event-schedule.js"
@@ -18582,13 +18583,16 @@
     "train-rewards.mjs"
   ],
   "Decoration Chest": [
-    "train-rewards.mjs"
+    "train-rewards.mjs",
+    "christmas-2026.js"
   ],
   "Universal Decor Component": [
-    "train-rewards.mjs"
+    "train-rewards.mjs",
+    "christmas-2026.js"
   ],
   "UR Hero Universal Shard": [
-    "train-rewards.mjs"
+    "train-rewards.mjs",
+    "christmas-2026.js"
   ],
   "Carriage ⟦0⟧": [
     "train-cargo.mjs"
@@ -22922,5 +22926,66 @@
   ],
   "Members can see labels on shared messages.": [
     "alliance-announcements.mjs"
+  ],
+  "Seasonal Events": [
+    "seasonal-events.mjs",
+    "alliance-hub.html"
+  ],
+  "Christmas Celebration 2026": [
+    "seasonal-events.mjs",
+    "alliance-hub.html"
+  ],
+  "December 21–27": [
+    "seasonal-events.mjs"
+  ],
+  "Sleigh level rewards": [
+    "seasonal-events.mjs",
+    "christmas-2026.js"
+  ],
+  "Each sleigh pays out at its own final popularity level.": [
+    "seasonal-events.mjs"
+  ],
+  "Popularity": [
+    "seasonal-events.mjs",
+    "christmas-2026.js"
+  ],
+  "Every 100 points above the level threshold earns one 5-minute Universal Speedup. Round up partial hundreds.": [
+    "seasonal-events.mjs"
+  ],
+  "Popularity of one sleigh": [
+    "seasonal-events.mjs"
+  ],
+  "Bonus speedups": [
+    "seasonal-events.mjs"
+  ],
+  "Sleigh ranking": [
+    "seasonal-events.mjs"
+  ],
+  "Rankings use total popularity across all settled sleighs. You need 2,000 points to qualify.": [
+    "seasonal-events.mjs"
+  ],
+  "For ties, the first commander to reach the score ranks higher.": [
+    "seasonal-events.mjs"
+  ],
+  "You can like each of the top three commanders once per day.": [
+    "seasonal-events.mjs"
+  ],
+  "Ranking prizes": [
+    "seasonal-events.mjs"
+  ],
+  "No separate prizes for placing on the sleigh leaderboard have been verified.": [
+    "seasonal-events.mjs"
+  ],
+  "Deluxe Choice Chest": [
+    "christmas-2026.js"
+  ],
+  "Event chests": [
+    "seasonal-events.mjs"
+  ],
+  "When a sleigh levels up, commanders in the same Warzone can collect Popularity Level Chests nearby.": [
+    "seasonal-events.mjs"
+  ],
+  "Only the commander who cheers receives the Cheer Chest.": [
+    "seasonal-events.mjs"
   ]
 }

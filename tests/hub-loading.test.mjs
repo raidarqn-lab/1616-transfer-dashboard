@@ -96,7 +96,7 @@ test('read cache shares requests, expires snapshots and never recaches responses
 
 import {sidebarMarkup,sidebarGroups} from '../deployment/hub-navigation-build.mjs';
 import {hubNavigation,seasonViews,setupSidebar} from '../hub-navigation.mjs';
-test('the initial document includes each canonical destination once, grouped under fourteen disclosures',async()=>{
+test('the initial document includes each canonical destination once, grouped under fifteen disclosures',async()=>{
  const html=await fs.readFile(new URL('../alliance-hub.html',import.meta.url),'utf8');
  const rail=sidebarMarkup();
  assert.ok(html.includes(rail));
@@ -104,7 +104,8 @@ test('the initial document includes each canonical destination once, grouped und
   Object.keys(hubNavigation).filter(key=>key!=='season-data').sort());
  const orders=[...rail.matchAll(/--hub-nav-order:(\d+)/g)].map(m=>Number(m[1]));
  assert.deepEqual(orders,sidebarGroups.map((_,index)=>index));
- assert.equal(orders.length,14);
+ assert.equal(orders.length,15);
+ assert.match(rail,/id="hub-seasonal-menu" hidden>\s*<button data-hub-group="seasonal"[\s\S]*?Seasonal Events[\s\S]*?data-hub-view="seasonal"[^>]*Christmas Celebration 2026/);
  assert.match(rail,/class="hub-nav-group" [^>]*hidden>\s*<button data-hub-group="developer"/);
  assert.match(rail,/data-hub-view="feedback" hidden/);
  for(const [,id] of rail.matchAll(/aria-controls="([^"]+)"/g)){

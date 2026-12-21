@@ -114,7 +114,7 @@
     "./rampage-model.mjs?v=1": "./rampage-model.mjs?v=hit-evidence-1",
     "./rampage-views.mjs?v=1": "./rampage-views.mjs?v=rank-labels-1",
     "./rampage-reminders.mjs?v=1": "./rampage-reminders.mjs?v=hit-evidence-1",
-    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=notices-1",
+    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=sleigh-1",
     "./reward-claims.mjs?v=1": "./reward-claims.mjs?v=6",
     "./reward-claims.mjs?v=5": "./reward-claims.mjs?v=6",
     "./reward-items.mjs?v=1": "./reward-items.mjs?v=2",
@@ -201,13 +201,13 @@
   <link rel="modulepreload" href="./supabase-transport.mjs?v=S5-1">
   <link rel="modulepreload" href="./nova-bounty-config.js">
   <script type="module" async src="./hub-entry.mjs?v=remember-1"></script>
-  <script type="module" src="./hub-i18n.js?v=announcements-2"></script>
+  <script type="module" src="./hub-i18n.js?v=sleigh-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <link rel="stylesheet" data-hub-style="portal-updates" data-href="./hub-updates.css?v=752">
   <link rel="stylesheet" data-hub-style="feedback developer-access" data-href="./development-desk.css?v=desk-help-1">
   <script src="./hub-theme.js?v=admin-8e350b7"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=admin-8e350b7">
-  <link rel="modulepreload" href="./alliance-hub.js?v=notices-2">
+  <link rel="modulepreload" href="./alliance-hub.js?v=sleigh-1">
   <link rel="stylesheet" data-hub-style="records" data-href="./vs-sync.css?v=2">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=flag-tools-1">
@@ -235,6 +235,7 @@
 <link rel="stylesheet" data-hub-style="avr" data-href="./avr-policy.css?v=1">
 <link rel="stylesheet" data-hub-style="rankings" data-href="./leadership-rankings.css?v=1">
 <link rel="stylesheet" data-hub-style="penalties" data-href="./leadership-penalties.css?v=alerts-1">
+<link rel="stylesheet" data-hub-style="seasonal" data-href="./christmas-2026.css?v=1">
 <link rel="stylesheet" data-hub-style="rewards" data-href="./reward-claims.css?v=6">
 <link rel="stylesheet" data-hub-style="rampage" data-href="./rampage.css?v=3">
 <link rel="stylesheet" data-hub-style="meteorite stars records directory events rampage" data-href="./hub-reports.css?v=rampage-2">
@@ -392,7 +393,13 @@
           <button data-hub-shortcut="rewards" data-hub-tab="patterns" type="button" aria-label="Claim patterns" title="Claim patterns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v18h17M8 17v-4m5 4V9m5 8V5"/><path d="m7 8 4-3 3 1 5-4"/></svg><span>Claim patterns</span></button>
         </div>
       </div>
-      <div class="hub-nav-group" style="--hub-nav-order:6">
+      <div class="hub-nav-group" style="--hub-nav-order:6" id="hub-seasonal-menu" hidden>
+        <button data-hub-group="seasonal" aria-controls="hub-sub-seasonal" aria-expanded="false" type="button" aria-label="Seasonal Events" title="Seasonal Events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v20M3.3 7l17.4 10m0-10L3.3 17M9 4l3 3 3-3M9 20l3-3 3 3M4 11l4-1-1-4m10 12-1-4 4-1M7 18l1-4-4-1m16-2-4-1 1-4"/></svg><span>Seasonal Events</span></button>
+        <div class="hub-submenu" id="hub-sub-seasonal" hidden>
+          <button data-hub-view="seasonal" type="button" aria-label="Christmas Celebration 2026" title="Christmas Celebration 2026"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v20M3.3 7l17.4 10m0-10L3.3 17M9 4l3 3 3-3M9 20l3-3 3 3M4 11l4-1-1-4m10 12-1-4 4-1M7 18l1-4-4-1m16-2-4-1 1-4"/></svg><span>Christmas Celebration 2026</span></button>
+        </div>
+      </div>
+      <div class="hub-nav-group" style="--hub-nav-order:7">
         <button data-hub-group="trains" aria-controls="hub-sub-trains" aria-expanded="false" type="button" aria-label="Trains" title="Trains"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 10h14M12 2v8M8 18l-3 4m11-4 3 4M7 21h10"/><circle cx="8.5" cy="14" r=".75"/><circle cx="15.5" cy="14" r=".75"/></svg><span>Trains</span></button>
         <div class="hub-submenu" id="hub-sub-trains" hidden>
           <button data-hub-view="trains" data-hub-tab="Schedule" type="button" aria-label="Schedule" title="Schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h2m4 0h2m-8 3h2"/></svg><span>Schedule</span></button>
@@ -404,7 +411,7 @@
           <button data-hub-shortcut="trains" data-hub-tab="Settings" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v6m0 4v8M12 3v12m0 4v2M20 3v2m0 4v12"/><circle cx="4" cy="11" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="20" cy="7" r="2"/></svg><span>Settings</span></button>
         </div>
       </div>
-      <div class="hub-nav-group" style="--hub-nav-order:7">
+      <div class="hub-nav-group" style="--hub-nav-order:8">
         <button data-hub-group="intel" aria-controls="hub-sub-intel" aria-expanded="false" type="button" aria-label="Alliance &amp; Player Intel" title="Alliance &amp; Player Intel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Z"/><path d="M9 6v2m0 3v2m0 3v2m4-6h4"/></svg><span>Alliance &amp; Player Intel</span></button>
         <div class="hub-submenu" id="hub-sub-intel" hidden>
           <button data-hub-view="server-top-100" type="button" aria-label="Server Top 100" title="Server Top 100"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M4 17V9h5v8m0 0V4h6v13m0 0v-6h5v6"/></svg><span>Server Top 100</span></button>
@@ -417,7 +424,7 @@
           <button data-hub-view="winwin" type="button" aria-label="Win Win Pairings" title="Win Win Pairings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M1 21v-3a6 6 0 0 1 12 0v3m-2-9a6 6 0 0 1 12 6v3M8 17l3 3 5-6"/></svg><span>Win Win Pairings</span></button>
         </div>
       </div>
-      <div class="hub-nav-group" style="--hub-nav-order:8">
+      <div class="hub-nav-group" style="--hub-nav-order:9">
         <button data-hub-group="planning" aria-controls="hub-sub-planning" aria-expanded="false" type="button" aria-label="Planning" title="Planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h2m4 0h2m-8 3h2"/></svg><span>Planning</span></button>
         <div class="hub-submenu" id="hub-sub-planning" hidden>
           <button data-hub-view="hive" type="button" aria-label="Hive Planner" title="Hive Planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 8.66 5v10L12 22l-8.66-5V7L12 2Zm0 5 4.33 2.5v5L12 17l-4.33-2.5v-5L12 7Zm0-5v5m8.66 10-4.33-2.5m-12.99 2.5 4.33-2.5"/></svg><span>Hive Planner</span></button>
@@ -425,7 +432,7 @@
           <button data-hub-view="events" data-hub-tab="schedule" type="button" aria-label="Event schedule" title="Event schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h2m4 0h2m-8 3h2"/></svg><span>Event schedule</span></button>
         </div>
       </div>
-      <div class="hub-nav-group" style="--hub-nav-order:9">
+      <div class="hub-nav-group" style="--hub-nav-order:10">
         <button data-hub-group="season-data" aria-controls="hub-season-nav" aria-expanded="false" type="button" aria-label="Season Events &amp; Data" title="Season Events &amp; Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><span>Season Events &amp; Data</span></button>
         <div class="hub-submenu" id="hub-season-nav" hidden>
           <button data-hub-view="season" type="button" aria-label="Season Events" title="Season Events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 22V3m0 1h14l-3 5 3 5H5"/></svg><span>Season Events</span></button>
@@ -433,7 +440,7 @@
           <button data-hub-view="review" type="button" aria-label="End of Season Review" title="End of Season Review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v18h17M8 17v-4m5 4V9m5 8V5"/><path d="m7 8 4-3 3 1 5-4"/></svg><span>End of Season Review</span></button>
         </div>
       </div>
-      <div class="hub-nav-group" style="--hub-nav-order:10">
+      <div class="hub-nav-group" style="--hub-nav-order:11">
         <button data-hub-group="leadership" aria-controls="hub-sub-leadership" aria-expanded="false" type="button" aria-label="Leadership" title="Leadership"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg><span>Leadership</span></button>
         <div class="hub-submenu" id="hub-sub-leadership" hidden>
           <button data-hub-view="responsibilities" type="button" aria-label="R4 Responsibilities" title="R4 Responsibilities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg><span>R4 Responsibilities</span></button>
@@ -444,7 +451,7 @@
           <button data-hub-view="lw-field-legend" type="button" aria-label="LW Field Legend" title="LW Field Legend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h.01M8 12h.01M8 16h.01M12 8h4m-4 4h4m-4 4h4"/></svg><span>LW Field Legend</span></button>
         </div>
       </div>
-      <div class="hub-nav-group" style="--hub-nav-order:11" hidden>
+      <div class="hub-nav-group" style="--hub-nav-order:12" hidden>
         <button data-hub-group="developer" aria-controls="hub-sub-developer" aria-expanded="false" type="button" aria-label="Developer Tools" title="Developer Tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h16v14H9l-5 4V3ZM8 8h8m-8 4h5"/></svg><span>Developer Tools</span></button>
         <div class="hub-submenu" id="hub-sub-developer" hidden>
           <button data-hub-view="feedback" hidden type="button" aria-label="Development Desk" title="Development Desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h16v14H9l-5 4V3ZM8 8h8m-8 4h5"/></svg><span>Development Desk</span></button>
@@ -452,7 +459,7 @@
           <button data-hub-view="developer-access" hidden type="button" aria-label="Access" title="Access"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg><span>Access</span></button>
         </div>
       </div>
-      <div class="hub-nav-group" style="--hub-nav-order:12" hidden>
+      <div class="hub-nav-group" style="--hub-nav-order:13" hidden>
         <button data-hub-group="admin" aria-controls="hub-sub-admin" aria-expanded="false" type="button" aria-label="Admin" title="Admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v6m0 4v8M12 3v12m0 4v2M20 3v2m0 4v12"/><circle cx="4" cy="11" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="20" cy="7" r="2"/></svg><span>Admin</span></button>
         <div class="hub-submenu" id="hub-sub-admin" hidden>
           <button data-hub-view="admin" data-hub-tab="members" type="button" aria-label="Logins &amp; passwords" title="Logins &amp; passwords"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/></svg><span>Logins &amp; passwords</span></button>
@@ -464,7 +471,7 @@
           <button data-hub-shortcut="admin" data-hub-tab="game-reminders" type="button" aria-label="In-Game Reminders" title="In-Game Reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 1Z"/><path d="M5 8h4m6 0h4M5 12h4m6 0h4"/></svg><span>In-Game Reminders</span></button>
         </div>
       </div>
-      <div class="hub-nav-group" style="--hub-nav-order:13" hidden>
+      <div class="hub-nav-group" style="--hub-nav-order:14" hidden>
         <button data-hub-group="raid-only" aria-controls="hub-sub-raid-only" aria-expanded="false" type="button" aria-label="Raid Only" title="Raid Only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg><span>Raid Only</span></button>
         <div class="hub-submenu" id="hub-sub-raid-only" hidden>
           <button data-hub-view="raid-discord" hidden type="button" aria-label="Discord members" title="Discord members"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="4"/><path d="M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3m0-17a4 4 0 0 1 0 8m3 2a5 5 0 0 1 3 5v2"/></svg><span>Discord members</span></button>
@@ -613,6 +620,7 @@
       <section class="hub-section" data-section="lw-field-legend" id="hub-field-legend" hidden></section>
       <section class="hub-section" data-section="stars" hidden></section>
       <nav id="hub-boss-tabs" aria-label="Bosses" hidden></nav>
+      <section class="hub-section" data-section="seasonal" hidden></section>
       <section class="hub-section" data-section="rewards" hidden></section>
       <section class="hub-section" data-section="rampage" hidden></section>
       <section class="hub-section" data-section="meteorite" hidden></section><section class="hub-section coupons-section" data-section="coupons" hidden></section><section class="hub-section" data-section="squads" hidden></section><section class="hub-section" data-section="kills" hidden></section><section class="hub-section" data-section="total-power" hidden></section><section class="hub-section" data-section="server-top-100" hidden></section><section class="hub-section" data-section="alliance-members" hidden></section>
@@ -674,7 +682,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=notices-2"></script>
+  <script type="module" src="./alliance-hub.js?v=sleigh-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>
