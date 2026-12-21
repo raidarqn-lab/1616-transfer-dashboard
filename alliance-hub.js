@@ -1,4 +1,5 @@
 import {createReadCache} from './hub-read-cache.mjs?v=1';
+import {enterSection,leaveSection} from './hub-content-flow.mjs?v=1';
 import {hubNavigation,seasonViews,setupSidebar,setupBossArea} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor,createFirstRead,canPrepare} from './hub-feature-loader.mjs?v=6';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
@@ -58,11 +59,11 @@ function registerFeature(view,exportName,source){
  sources.set(view,source);
  const button=document.querySelector('[data-hub-view="'+view+'"]');
  const placeholder=document.createElement('section');placeholder.className='hub-section';placeholder.dataset.section=view;placeholder.hidden=true;
- const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Opening this section…';placeholder.append(message);document.querySelector('main>footer').before(placeholder);
+ const message=document.createElement('p');message.dataset.sectionLoading='';message.setAttribute('role','status');message.textContent='Opening this section…';placeholder.append(message);document.querySelector('main>footer').before(placeholder);
  lazyFeatures.set(view,createFeatureLoader(async()=>{
   const [module]=await Promise.all([import(source),loadSectionStyles(document,view)]);return module;
  },module=>{
-  module[exportName]({call:hubCall,access,onTabChange:tab=>sidebar.tabChanged(view,tab),openArea:(view,options)=>show(view,options),
+  module[exportName]({call:hubCall,access,onTabChange:tab=>selectTab(view,tab),openArea:(view,options)=>show(view,options),
    // Overlap the records module and styles with the planner's member lookup.
    preparePlayer:()=>existingFeatures.get('records')().catch(()=>{}),
    openPlayer:async member=>{
@@ -101,7 +102,7 @@ const backgroundRead=read=>dashboardReads(read,{secondary:true});
 let refreshNotices,desk,updates,reviewerAccess,overview;
 function expireOverview(){
  if(activeView!=='overview')return;
- overview.close();
+ overview.close();leaveSection();
  access=null;viewRequest++;
  sections.forEach(section=>section.hidden=true);
  showSignIn();
@@ -144,7 +145,7 @@ deferSection('announcements','./member-notices.mjs?v=overview-1',module=>{
 deferSection('recruitment','./recruitment-waitlist.mjs?v=privacy-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take,openProfile:member=>openPlayer('recruitment',member,'all')}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({
- call:hubCall,onTabChange:tab=>sidebar.tabChanged('trains',tab),
+ call:hubCall,onTabChange:tab=>selectTab('trains',tab),
  loadRoster:async()=> (await import('./hub-roster-data.mjs?v=batch-1')).loadCurrentRoster(hubCall),
  openProfile:(person,overview)=>openPlayer('trains',{key:person.key,name:person.name},overview?'all':'trains')
 }));
@@ -164,7 +165,7 @@ deferSection('seasonal','./seasonal-events.mjs?v=items-3',module=>{
 deferSection('rewards','./reward-claims.mjs?v=6',module=>{
  rewardView=module.setupRewards(document.querySelector('[data-section="rewards"]'),hubCall,
    tab=>{
-    sidebar.tabChanged('rewards',tab);
+    selectTab('rewards',tab);
     const url=new URL(location.href);
     url.searchParams.set('rewardTab',tab);
     history.replaceState(history.state,'',url);
@@ -173,7 +174,7 @@ deferSection('rewards','./reward-claims.mjs?v=6',module=>{
 deferSection('rampage','./rampage.mjs?v=2',module=>module.setupRampage({
  root:document.querySelector('[data-section="rampage"]'),call:hubCall,
  onTabChange:tab=>{
-  sidebar.tabChanged('rampage',tab);
+  selectTab('rampage',tab);
   bossArea('rampage',tab,rampageAllowed);
   const url=new URL(location.href);
   url.searchParams.delete('eventTab');
@@ -183,7 +184,7 @@ deferSection('rampage','./rampage.mjs?v=2',module=>module.setupRampage({
  },
  openPlayer:member=>openPlayer('rampage',member,'squads')
 }));
-deferSection('meteorite','./meteorite.mjs?v=event-menus-1',module=>module.setupMeteorite({call:hubCall,onTabChange:tab=>sidebar.tabChanged('meteorite',tab),
+deferSection('meteorite','./meteorite.mjs?v=event-menus-1',module=>module.setupMeteorite({call:hubCall,onTabChange:tab=>selectTab('meteorite',tab),
  openPlayer:member=>openPlayer('meteorite',member,'meteorite')
 }));
 deferSection('stars','./alliance-stars.mjs?v=1',module=>module.setupStars({call:hubCall,
@@ -261,7 +262,7 @@ async function ensureExisting(feature,view=feature,destination=view,open=existin
  if(open.ready())return true;
  const root=document.querySelector('[data-section="'+view+'"]');
  let feedback=root.querySelector(':scope > [data-section-loading]');
- if(!feedback){feedback=document.createElement('div');feedback.dataset.sectionLoading='';feedback.setAttribute('role','status');root.prepend(feedback);}
+ if(!feedback){feedback=document.createElement('div');feedback.dataset.sectionLoading='';feedback.setAttribute('role','status');root.append(feedback);}
  feedback.hidden=root.hasAttribute('data-list-pending');feedback.textContent='Opening this section…';root.setAttribute('aria-busy','true');
  try{await open();feedback.remove();return true;}
  catch(error){if(root.hasAttribute('data-list-pending')){
@@ -303,7 +304,13 @@ const bossArea=setupBossArea($('hub-boss-tabs'),(view,tab)=>show(view,{tab}));
 function setStatus(message,error=false){const node=$('hub-admin-status');node.textContent=message;node.classList.toggle('error',error);document.querySelectorAll('.admin-dialog-status').forEach(n=>{n.textContent=message;n.classList.toggle('error',error);});}
 function signInUrl(){return './sign-in.html?returnTo='+encodeURIComponent(location.pathname+location.search+location.hash);}
 function showSignIn(){const box=$('hub-access-status');box.className='hub-sign-in';box.innerHTML='<h1>Welcome to the Alliance Hub</h1><p>Sign in with your leadership username and password, or Google account.</p><a class="hub-sign-in-button">Sign in to Alliance Hub →</a><small>You’ll return to this page after signing in.</small>';box.querySelector('a').href=signInUrl();$('hub-identity').textContent='Not signed in';$('hub-role-name').textContent='Sign-in required';$('hub-sidebar').querySelector('nav').hidden=true;}
-let viewRequest=0,activeView='';
+let viewRequest=0,activeView='',activeTab='';
+function selectTab(view,tab){
+ sidebar.tabChanged(view,tab);
+ if(activeView!==view||!tab||tab===activeTab)return;
+ activeTab=tab;
+ enterSection(sections.find(section=>!section.hidden),view,tab);
+}
 const positions=new Map();
 function restorePosition(view,request){
  const target=positions.get(view)||0;
@@ -396,6 +403,7 @@ async function show(view,options={}){
  if(changed&&activeView==='rankings')window.dispatchEvent(new Event('nova-rankings-close'));
  if(changed&&activeView==='alliance-tech')window.dispatchEvent(new Event('nova-alliance-tech-close'));
  if(changed&&activeView==='penalties')window.dispatchEvent(new Event('nova-penalties-close'));
+ if(changed){leaveSection();activeTab='';}
  activeView=view;
  sections.forEach(section=>section.hidden=section.dataset.section!==(['roster','vs','donations'].includes(view)?'records':view));
  sidebar.select(view,options.tab);
@@ -457,6 +465,7 @@ async function show(view,options={}){
  }
 
  if(view==='pvp'&&(options.pvpTarget||options.tab))window.dispatchEvent(new CustomEvent('nova-pvp-target',{detail:options.pvpTarget||{tab:options.tab}}));
+ if(changed)enterSection(sections.find(section=>!section.hidden),view,activeTab);
  if(cold&&['records','vs','donations'].includes(view)){
   void import('./hub-directory-data.mjs?v=1').then(({prepareDuelHeader,startDirectoryRead})=>{
    if(request!==viewRequest)return;
@@ -544,7 +553,7 @@ async function show(view,options={}){
     if(request!==viewRequest)return;
     const schedule=kind==='schedule';
     setScheduleVisible(schedule);
-    sidebar.tabChanged('events',kind);
+    selectTab('events',kind);
     bossArea('events',kind,rampageAllowed);
     const url=new URL(location.href);
     if(schedule)url.searchParams.delete('eventTab');else url.searchParams.set('eventTab',kind);
@@ -687,12 +696,13 @@ async function enableSearch(open=false){
   }
  }).catch(()=>{});
  // The ledger checks access again when opened.
+ document.body.classList.add('reply-pending');
  const checkAvr=()=>backgroundRead(()=>hubCall({action:'player-search',operation:'avr-history',leadership:true,accessOnly:true}))
   .then(data=>{
    for(const link of privateLinks)link.hidden=data?.allowed!==true;
    document.body.classList.toggle('can-reply',data?.allowed===true);
    if(data?.allowed===true)window.dispatchEvent(new Event('nova-navigation-updated'));
-  }).catch(()=>{});
+  }).catch(()=>{}).finally(()=>document.body.classList.remove('reply-pending'));
  // show() selects the section and sets its own loading state synchronously.
  // Slow content must not block navigation or hide a later selection on error.
  if(needsDeveloper)await checkDeveloper();
@@ -886,7 +896,7 @@ function organizeAdmin(){
    else url.searchParams.set('adminTab',key);
    history.replaceState(history.state,'',url);
   }
-  sidebar.tabChanged('admin',key);setStatus('');configs.forEach(([id],i)=>{const active=id===key;panels[i].hidden=!active;tabs.children[i].setAttribute('aria-selected',String(active));tabs.children[i].tabIndex=active?0:-1;});
+  selectTab('admin',key);setStatus('');configs.forEach(([id],i)=>{const active=id===key;panels[i].hidden=!active;tabs.children[i].setAttribute('aria-selected',String(active));tabs.children[i].tabIndex=active?0:-1;});
   if(key==='members'&&masterTools())memberDirectory?.refresh();
  };
  tabs.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let i=[...tabs.children].indexOf(document.activeElement);i=e.key==='Home'?0:e.key==='End'?configs.length-1:(i+(e.key==='ArrowRight'?1:configs.length-1))%configs.length;select(configs[i][0]);tabs.children[i].focus();};

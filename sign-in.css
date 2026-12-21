@@ -256,7 +256,8 @@ summary:hover,.text-button:hover { text-decoration:underline; text-underline-off
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  @keyframes arrive { from { opacity:0; transform:translateY(15px) } }
+  @keyframes arrive { from { opacity:.48; translate:0 4px } }
+  @keyframes entry-controls { from { opacity:.6 } }
   @keyframes glint {
     0%,100% { opacity:0; transform:scale(.4) rotate(0) }
     45% { opacity:1; transform:scale(1) rotate(80deg) }
@@ -278,9 +279,10 @@ summary:hover,.text-button:hover { text-decoration:underline; text-underline-off
     clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);
     animation:glint 1s .6s ease-out;
   }
-  .welcome,.panel,#workspace-title,.workspace-link { animation:arrive .5s ease-out backwards }
-  .panel,.workspace-link { animation-delay:.09s }
-  .workspace-link:last-child { animation-delay:.18s }
+  .welcome,#workspace-title { animation:arrive .24s ease-out backwards }
+  .panel,.workspace-link { animation:entry-controls .24s ease-out .04s backwards }
+  .workspace-link:last-child { animation-delay:.08s }
+  .panel:focus-within,.workspace-link:focus { animation:none }
   .workspace-link,.arrow,.action { transition:transform .24s ease,background-color .24s,border-color .24s,box-shadow .24s }
   .workspace-link:is(:hover,:focus-visible) { transform:translateY(-4px) }
   :is(.action,.workspace-link):is(:hover,:focus-visible) .arrow { transform:translateX(5px) }
