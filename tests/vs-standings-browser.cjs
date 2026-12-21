@@ -43,7 +43,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(body.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
    if(body.kind==='vs-sync-status'){
     probes++;
-    return json({week:body.week,latest:{day:'2026-12-17',observedAt:'2026-12-17T17:00:00Z',importedAt:'2026-12-17T17:0'+minute+':00Z',partial:false}});
+    return json({week:body.week,observedOpponent:minute===2?'OTHER':'RIVAL',latest:{day:'2026-12-17',observedAt:'2026-12-17T17:00:00Z',importedAt:'2026-12-17T17:0'+minute+':00Z',partial:false}});
    }
    if(body.kind==='member-absences')return json({canEdit:true,records:[],recorders:[]});
    if(body.action==='profile'&&body.includeActivity&&body.playerKey==='Scorer'){
@@ -466,10 +466,16 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
   assert.equal(probes,probed+1);
   assert.equal(reads,reloaded);
+  const warning=bar.getByRole('alert');
+  assert.equal(await warning.count(),0);
   minute++;
   await page.clock.fastForward(120001);
   await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
   assert.ok(reads>reloaded);
+  await warning.waitFor();
+  assert.match(await warning.innerText(),/OTHER.*Rival/);
+  await page.setViewportSize({width:360,height:740});
+  assert.ok(await warning.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));
   // Real editing must still pause refresh. Resume without a manual page reload.
   const beforeEdit=probes;
   await page.evaluate(()=>document.body.appendChild(document.createElement('dialog')).showModal());
@@ -484,6 +490,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
    assert.equal(probes,beforeEdit+cycle);
    assert.equal(reads>previousReads,cycle%2===0);
+   assert.equal(await warning.isVisible(),cycle===1);
   }
   await page.setViewportSize({width:360,height:740});
   assert.ok(await bar.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));

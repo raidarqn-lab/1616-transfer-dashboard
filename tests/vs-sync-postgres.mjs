@@ -41,6 +41,9 @@ await db.exec(migration);
 await db.exec(migration.replaceAll('now() at time zone', "timestamptz '2026-12-19 18:00Z' at time zone")
  .replace("observed>now()", "observed>timestamptz '2026-12-19 18:00Z'"));
 const day='2026-12-19',week='2026-12-14';
+const warning=sql('20261221170500_vs_opponent_warning');
+await db.exec(warning);
+await db.exec(warning);
 const item=(time,rows,base='')=>({
  vsSync:{day,base},
  [base?'snapshot':'payload']:{mode:'daily_rank',exported_at:day+'T'+time+':00Z',
@@ -56,11 +59,19 @@ await assert.rejects(status('other'),/Access denied/);
 const full=item('02:05',[[1,190000,1],[2,180000,2],[3,170000,3]]);
 const first=await submit(full);
 assert.ok(first.revision,JSON.stringify(first));
+assert.equal((await status('test')).observedOpponent,null);
 assert.equal((await submit(full)).recovered,true);
 assert.equal((await db.query('select game_date::text d from nova_evidence_private.data_inbox')).rows[0].d,day);
 const patch=item('11:02',[[2,195000,1],[1,190000,2]],first.revision);
+patch.snapshot.context.vs_opponent_tag='AWAY';
 const next=await submit(patch);
 assert.ok(next.revision&&next.revision!==first.revision);
+// The fixture freezes the game clock only, not the database insert default.
+await db.exec("update nova_evidence_private.data_inbox set uploaded_at='2026-12-19 11:03Z' where payload#>>'{context,vs_opponent_tag}'='AWAY'");
+assert.equal((await status('test')).observedOpponent,'AWAY');
+await db.exec("begin; update nova_evidence_private.data_inbox set game_date='2026-12-12'");
+assert.equal((await status('test')).observedOpponent,null);
+await db.exec('rollback');
 assert.equal((await submit(patch)).revision,next.revision);
 assert.deepEqual(await scores(),[[190000,2],[195000,1],[170000,3]]);
 assert.equal((await submit(item('11:03',[[3,175000,3]],first.revision))).sync,'conflict');
@@ -81,11 +92,13 @@ const other=async payload=>(await db.query("select public.data_inbox_upload('nvs
  [JSON.stringify([{tool:'Other tracker',payload}])])).rows[0].r;
 const ordinary=await other(item('11:04',[[2,201000,1],[1,190000,2],[3,170000,3]]).payload);
 assert.equal(ordinary.accepted,1);
+assert.equal((await status('test')).observedOpponent,'AWAY');
 assert.equal((await submit(item('11:05',[[3,175000,3]],next.revision))).sync,'conflict');
 assert.deepEqual(await scores(),[[190000,2],[201000,1],[170000,3]]);
 await other(item('11:01',[[2,180000,1]]).payload);
 assert.deepEqual(await scores(),[[190000,2],[201000,1],[170000,3]]);
 await db.exec('rollback');
+await db.exec("update nova_evidence_private.data_inbox set uploaded_at=now()");
 await db.exec(`insert into nova_evidence_private.data_inbox(kind,key_id,uploaded_by,payload,payload_hash)
 select 'fixture',k.id,'test','{}',i::text from nova_evidence_private.data_upload_keys k cross join generate_series(1,798) i`);
 assert.equal((await submit(item('11:04',[[3,175000,3]],next.revision))).sync,'limit');
