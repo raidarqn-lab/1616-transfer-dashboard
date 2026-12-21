@@ -147,7 +147,7 @@ try{
   create function nova_evidence_private.is_raid_owner(text) returns boolean language sql as $$select $1='${owner}'$$;
   drop function nova_evidence_private.manual_identity(uuid);
   create function nova_evidence_private.manual_identity(account uuid) returns jsonb language sql as $$
-    select case when account_type='standard' then jsonb_build_object('playerRef',player_key,'leaderEmail','${roster}')
+    select case when account_type='standard' then jsonb_build_object('playerRef',player_key,'leaderEmail',(select email from nova_evidence_private.hub_staff where email='${roster}' and status='active'))
        else jsonb_build_object('role',account_type) end from nova_evidence_private.manual_accounts where account_id=account and active
   $$;
   create function public.nova_manual_accounts(action text,args jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
@@ -189,5 +189,71 @@ try{
  await db.exec(`update nova_evidence_private.hub_staff set access_suspended=true where email='${regular}'`);
  for(const row of await identities())assert(!row.leaderEmail);
  assert.equal((await reset({version:2})).error,'account_changed');
+ // Deleting leadership grants is a separate owner-only action.
+ await db.exec(`
+  create table nova_evidence_private.leader_invitations(player_key text primary key,revoked_at timestamptz,
+    expires_at timestamptz default now()+interval '1 day',claimed_at timestamptz);
+  insert into nova_evidence_private.leader_invitations(player_key) values('p'),('other');
+  update nova_evidence_private.admin_identities set player_key='p' where email='alias@example.invalid';
+  insert into nova_evidence_private.admin_identities values ('former@example.invalid','p');
+  insert into nova_evidence_private.hub_staff(email,role,status) values('former@example.invalid','r4','revoked');
+  update nova_evidence_private.hub_staff set leadership_admin=true where email='${admin}';`);
+ await db.exec(readFileSync(new URL('../supabase/migrations/20261221041108_delete_leadership_access.sql',import.meta.url),'utf8'));
+ for(const role of ['anon','authenticated','service_role']){
+  assert.equal((await db.query("select has_function_privilege($1,'nova_evidence_private.delete_leadership_access(jsonb)','execute') as allowed",[role])).rows[0].allowed,false);
+ }
+ const removal=async target=>{
+  const selected=await get(target);
+  const group=(await list(owner)).filter(row=>row.email===target||selected.playerKey&&row.playerKey===selected.playerKey);
+  return {email:target,confirmed:true,expectedVersion:selected.accessVersion,expectedAccess:Object.fromEntries(
+   group.map(row=>[row.email,{version:row.accessVersion,playerKey:row.playerKey,primaryLogin:row.primaryLogin??null,
+    username:row.username??null,linkedUsername:row.linkedPassword?.username??null}]))};
+ };
+ const remove=(body,actor=owner)=>run(actor,'hub-staff-delete',body);
+ const draft=await removal(regular);
+ for(const actor of [admin,master,regular,'unknown@example.invalid'])await denied(remove(draft,actor));
+ await denied(remove(await removal(owner)));
+ await denied(remove(await removal(roster)));
+ await assert.rejects(remove({...draft,confirmed:false}),/Confirm leadership/);
+ await assert.rejects(remove({...draft,expectedVersion:null}),/Confirm leadership/);
+ const incomplete=structuredClone(draft);
+ delete incomplete.expectedAccess[roster];
+ assert((await remove(incomplete)).conflict);
+ const injected=structuredClone(draft);
+ injected.expectedAccess[master]=(await removal(master)).expectedAccess[master];
+ assert((await remove(injected)).conflict);
+ await db.exec(`update nova_evidence_private.hub_staff set events=not events where email='${roster}'`);
+ assert((await remove(draft)).conflict);
+ await db.exec(`insert into nova_evidence_private.admin_identities values ('${owner}','p')`);
+ await denied(remove(await removal(regular)));
+ await db.exec(`delete from nova_evidence_private.admin_identities where email='${owner}'`);
+ const approved=await removal(regular);
+ assert.equal(Object.keys(approved.expectedAccess).length,4);
+ const revision=async()=>(await db.query('select revision::int n from transfer_private.portal_control')).rows[0].n;
+ const rev=await revision();
+ await ok(remove(approved));
+ assert.equal(await revision(),rev+1);
+ assert((await remove(approved)).conflict);
+ assert((await run(owner,'hub-staff-restore',{email:regular,expectedVersion:approved.expectedVersion})).conflict);
+ for(const login in approved.expectedAccess)assert.equal(await get(login),undefined);
+ assert(await get(master)); // same display name, distinct player
+ for(const row of await identities())assert(!row.leaderEmail);
+ assert.equal((await identities()).length,2);
+ assert.equal((await reset({version:2})).error,'account_changed');
+ assert.deepEqual((await db.query("select player_key from nova_evidence_private.leader_invitations where revoked_at is not null")).rows,[{player_key:'p'}]);
+ assert.equal((await db.query("select jsonb_array_length(detail->'previous') n from nova_evidence_private.hub_audit where action='hub-staff-delete'")).rows[0].n,4);
+ assert.equal((await db.query('select count(*)::int n from nova_evidence_private.roster_leadership_access')).rows[0].n,1);
+ assert.equal((await db.query("select count(*)::int n from transfer_private.portal_records where kind='players'")).rows[0].n,2);
+ assert.equal((await db.query('select count(*)::int n from nova_evidence_private.manual_sessions')).rows[0].n,1);
+ await ok(remove(await removal(email))); // unlinked active login
+ assert.equal(await get(email),undefined);
+ const standalone='standalone@example.invalid';
+ await db.exec(`insert into transfer_private.portal_records(kind,key,payload) values('access','${standalone}','{"role":"lead","status":"active"}')`);
+ await ok(remove(await removal(standalone)));
+ assert.equal(await get(standalone),undefined);
+ await ok(save(owner,await get(admin),{leadershipAdmin:false,hubAccess:false}));
+ await ok(remove(await removal(admin))); // revoked with no Transfer grant
+ assert.equal(await get(admin),undefined);
+ assert(await get(owner));
  console.log('Leadership permissions passed. Scope, grants, transfers, revocation, audit and stale edits verified.');
 }finally{await db.close()}

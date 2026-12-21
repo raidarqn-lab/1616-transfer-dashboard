@@ -6817,5 +6817,10 @@
   "Check this login against the current roster.": "Đối chiếu tài khoản này với danh sách thành viên hiện tại.",
   "Select a login to review its permissions.": "Chọn một tài khoản để xem quyền truy cập.",
   "Linked usernames share the primary login’s permissions.": "Các tên đăng nhập đã liên kết có cùng quyền với tài khoản chính.",
-  "Only this username’s password will change. Its current sessions will close.": "Chỉ mật khẩu của tên đăng nhập này thay đổi. Các phiên hiện tại của tên đăng nhập này sẽ kết thúc."
+  "Only this username’s password will change. Its current sessions will close.": "Chỉ mật khẩu của tên đăng nhập này thay đổi. Các phiên hiện tại của tên đăng nhập này sẽ kết thúc.",
+  "Delete access": "Xóa quyền truy cập",
+  "Delete leadership access?": "Xóa quyền truy cập của lãnh đạo?",
+  "This permanently removes Alliance Hub and Transfer Portal access for all listed logins and cancels pending leadership invitations. Member accounts, passwords and history are kept.": "Mọi tài khoản đăng nhập trong danh sách sẽ mất vĩnh viễn quyền truy cập vào Trung tâm Liên minh và Cổng chuyển máy chủ. Các lời mời lãnh đạo đang chờ sẽ bị hủy. Tài khoản thành viên, mật khẩu và lịch sử vẫn được giữ lại.",
+  "Delete permanently": "Xóa vĩnh viễn",
+  "Leadership access deleted.": "Đã xóa quyền truy cập của lãnh đạo."
 }

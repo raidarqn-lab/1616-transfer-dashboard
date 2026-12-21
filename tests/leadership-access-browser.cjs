@@ -61,6 +61,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      else staff.push({...patch,displayName:'New officer'});
      return json({ok:true});
     }
+    if(body.action==='hub-staff-delete'){
+     if(Object.entries(body.expectedAccess).some(([email,row])=>staff.find(s=>s.email===email)?.accessVersion!==row.version))
+      return json({ok:false,conflict:true});
+     writes.push(body);
+     for(let i=staff.length-1;i>=0;i--)if(Object.hasOwn(body.expectedAccess,staff[i].email))staff.splice(i,1);
+     return json({ok:true});
+    }
     if(['hub-staff-revoke','hub-staff-restore'].includes(body.action)){
      writes.push(body);
      item.status=body.action==='hub-staff-restore'?'active':'revoked';
@@ -126,6 +133,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await roster('Kestrel');
    assert(await at('#hub-role').isDisabled());
    assert(await at('#hub-revoke').isHidden());
+   assert(await at('#hub-delete').isHidden());
    for(const id of ['hub-enabled','hub-admin','hub-transfer','hub-events'])assert(await at('#'+id).isDisabled());
    if(mobile)await page.keyboard.press('Escape');
    await roster('Echo');
@@ -175,6 +183,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    }
    staff[0].events=true;
    await click('#hub-events');
+   assert(await at('#hub-delete').isDisabled());
    await click('#hub-save-access');
    await click('#la-review .primary');
    await at('#la-review').getByText('This record changed. Refresh before saving.').waitFor();
@@ -234,6 +243,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await shot('linked');
    await at('.la-login').filter({hasText:'alias@'}).click();
    assert(await at('#hub-role').isHidden());
+   assert(await at('#hub-delete').isHidden());
    await at('.la-login').first().click();
    await at('#la-member-actions button').first().waitFor();
    await at('#la-member-actions .primary').waitFor();
@@ -252,14 +262,59 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await popup.locator('[data-close]').click();
     await at('#la-extra-password button').waitFor();
    }
-   staff.splice(-2);
-   accounts.splice(-2);
+   const countBefore=writes.length;
+   await click('#hub-delete');
+   for(const label of [primary.email,'alias@example.invalid','@helper','@wilder']){
+    await at('#la-review .la-delete-logins').getByText(label,{exact:true}).waitFor();
+   }
+   assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Cancel');
+   await shot('delete');
+   for(const [lang,label] of [['de','Endgültig löschen'],['ar','حذف نهائي'],['en','Delete permanently']]){
+    await page.evaluate(lang=>window.NovaHubI18n.setLanguage(lang),lang);
+    await page.getByRole('button',{name:label,exact:true}).waitFor();
+    await at('#la-review .la-delete-logins').getByText('@helper',{exact:true}).waitFor();
+    await overflow();
+   }
+   await page.keyboard.press('Escape');
+   assert.equal(writes.length,countBefore);
+   await click('#hub-delete');
+   staff.at(-1).accessVersion='changed';
+   await click('#la-review .la-danger');
+   await at('#la-review').getByText('This record changed. Refresh before saving.').waitFor();
+   assert.equal(writes.length,countBefore);
+   await page.keyboard.press('Escape');
+   if(mobile)await page.keyboard.press('Escape');
+   await click('#la-refresh');
+   await at('#la-refresh:enabled').waitFor();
+   if(mobile)await roster('Wilder');
+   await click('#hub-delete');
+   await click('#la-review .la-danger');
+   await at('#la-review').waitFor({state:'detached'});
+   assert.equal(writes.at(-1).action,'hub-staff-delete');
+   assert.equal(writes.at(-1).confirmed,true);
+   assert.equal(writes.at(-1).email,primary.email);
+   assert.equal(Object.keys(writes.at(-1).expectedAccess).length,3);
+   assert.equal(writes.at(-1).expectedAccess['roster-example@members.join1616.invalid'].version,'changed');
+   assert.equal(writes.at(-1).expectedAccess[primary.email].linkedUsername,'helper');
+   assert.equal(await at('.la-row').count(),0);
+   await at('#la-status').getByText('Leadership access deleted.').waitFor();
+   await at('#hub-staff-filter').fill('');
+   await click('[data-filter="revoked"]');
+   await roster('Theo');
+   await shot('revoked');
+   await click('#hub-delete');
+   await click('#la-review .la-danger');
+   await at('#la-review').waitFor({state:'detached'});
+   assert.equal(writes.at(-1).action,'hub-staff-delete');
+   assert.equal(writes.at(-1).email,'officer13@example.invalid');
+   assert.equal(await at('.la-row').filter({hasText:'Theo'}).count(),0);
+   assert.equal(accounts[13].state,'active');
    delegate=true;
    await page.goto('https://hub.test/alliance-hub.html?adminTab=members#admin');
    await at('.la-row').first().waitFor();
    assert.equal(await at('.la-row').filter({hasText:'Kestrel'}).count(),0);
    await roster('Atlas');
-   for(const sel of ['#la-member-card','#la-admin-card','#la-names','#la-add','#la-invite','#admin-category-members','#hub-sub-admin [data-hub-tab="discord"]'])assert(await at(sel).isHidden(),sel);
+   for(const sel of ['#hub-delete','#la-member-card','#la-admin-card','#la-names','#la-add','#la-invite','#admin-category-members','#hub-sub-admin [data-hub-tab="discord"]'])assert(await at(sel).isHidden(),sel);
    await click('#hub-transfer');
    await click('#hub-save-access');
    await click('#la-review .primary');
