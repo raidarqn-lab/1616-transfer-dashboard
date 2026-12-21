@@ -6,7 +6,9 @@ import {hubNavigation,seasonViews} from '../hub-navigation.mjs';
 export const sidebarGroups=[
  ['news','Home','overview',['overview','home','announcements']],
  ['players','Players','records',['roster','records']],
- ['performance','Alliance Performance','vs',['vs','donations','stars']],
+ ['performance','Alliance Performance','vs',['vs','donations','stars',
+  {label:hubNavigation.rewards[0],icon:'rewards',restricted:true,links:[
+   ['fireworks','Fireworks','stars','rewards'],['gift','Lucky Gifts','rewards','rewards'],['party','Alliance Parties','roster','rewards']]}]],
  // PvP and PvE are separate groups. Their links still open the events workspace tabs (view 'events').
  ['pvp-events','PvP','pvp',[
   {label:hubNavigation.pvp[0],icon:'pvp',links:[
