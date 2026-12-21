@@ -6809,5 +6809,13 @@
   "Blue and yellow chest": "파란색과 노란색 상자",
   "Gold puzzle piece": "금색 퍼즐 조각",
   "1 hour speedup": "1시간 가속",
-  "Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.": "화면에 보인 행만 기록하며 이름이 정확히 일치할 때만 합산합니다. 수령 시각과 플레이어 ID를 알 수 없어 공평한 분배 통계에서 제외합니다."
+  "Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.": "화면에 보인 행만 기록하며 이름이 정확히 일치할 때만 합산합니다. 수령 시각과 플레이어 ID를 알 수 없어 공평한 분배 통계에서 제외합니다.",
+  "Linked logins": "연결된 로그인",
+  "Reset password": "비밀번호 재설정",
+  "Legacy entry": "이전 항목",
+  "Leadership report": "간부 보고서",
+  "Check this login against the current roster.": "현재 연맹원 명단에서 이 계정을 확인하세요.",
+  "Select a login to review its permissions.": "권한을 확인할 로그인 계정을 선택하세요.",
+  "Linked usernames share the primary login’s permissions.": "연결된 사용자 이름에는 기본 계정과 동일한 권한이 적용됩니다.",
+  "Only this username’s password will change. Its current sessions will close.": "이 사용자 이름의 비밀번호만 변경됩니다. 이 이름으로 로그인한 기존 세션이 종료됩니다."
 }

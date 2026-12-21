@@ -42,10 +42,31 @@ try{
  grant execute on function public.nova_hub_store(text,jsonb) to service_role;`);
  const {digest}=(await db.query("select md5(prosrc) digest from pg_proc where proname='nova_hub_store'")).rows[0];
  await db.exec(readFileSync(file,'utf8').replace('946bb4b85d660b70382540d66ebc9115',digest));
+ await db.exec(`
+ create table nova_evidence_private.admin_identities(email text primary key,player_key text);
+ create table nova_evidence_private.r3_plus(player_key text primary key,enabled boolean);
+ create table nova_evidence_private.manual_accounts(account_id uuid primary key,player_key text unique,username text,account_type text,leader_email text);
+ create function nova_evidence_private.is_current_nvsp(jsonb) returns boolean language sql as $$select $1->>'alliance'='NvSP'$$;
+ create function nova_evidence_private.manual_identity(uuid) returns jsonb language sql as $$select jsonb_build_object('leaderEmail','${roster}')$$;
+ insert into nova_evidence_private.admin_identities values ('${regular}','p'),('${roster}','p'),('${master}','other');
+ insert into transfer_private.portal_records(kind,key,payload) values ('players','p','{"name":"Blue","alliance":"NvSP","allianceRank":"R3"}'),
+ ('players','other','{"name":"Blue","alliance":"NvSP","allianceRank":"R4"}');
+ insert into nova_evidence_private.r3_plus values('p',true);
+ insert into nova_evidence_private.manual_accounts values(gen_random_uuid(),'p','blue_login','standard',null),
+ (gen_random_uuid(),'other','private_messenger','applicant_messenger',null);`);
+ await db.exec(readFileSync(new URL('../supabase/migrations/20261221033702_leadership_login_directory.sql',import.meta.url),'utf8'));
+ for(const item of [await get(regular),await get(roster)]){
+  assert.equal(item.playerKey,'p');
+  assert.equal(item.username,'blue_login');
+  assert.equal(item.passwordLogin,item.email===roster);
+  assert.equal(item.rosterRank,'R3');
+  assert.equal(item.r3Plus,true);
+ }
+ assert(!('username' in await get(master)));
  assert.deepEqual(await run(regular,'hub-content-list'),{other:true});
  assert.deepEqual(await run(regular,'hub-content-list',{kind:'nvsp-alliance-tech'}),[]);
  for(const role of ['anon','authenticated','service_role']){
-  for(const routine of ['leadership_permissions(text,jsonb)','leadership_directory(text,boolean)']){
+  for(const routine of ['leadership_permissions(text,jsonb)','leadership_directory(text,boolean)','leadership_login_directory(text,boolean)']){
    assert.equal((await db.query("select has_function_privilege($1,$2,'execute') as allowed",[role,'nova_evidence_private.'+routine])).rows[0].allowed,false);
   }
  }
@@ -56,6 +77,10 @@ try{
  await ok(save(owner,await get(admin),{leadershipAdmin:true}));
  assert.deepEqual(await run(admin,'hub-access'),{role:'r4',accountsManage:false,leadershipAdmin:true});
  assert.deepEqual((await list(admin)).map(x=>x.email),[regular,roster]);
+ for(const row of await list(admin)){
+  assert(!('username' in row||'passwordLogin' in row));
+  assert.equal(row.playerKey,'p');
+ }
  const before=await get(regular);
  await assert.rejects(run(owner,'hub-staff-revoke',{email:regular}),/Reload the portal/);
  await denied(save(regular,before,{leadershipAdmin:true}));
@@ -106,5 +131,63 @@ try{
  await ok(run(owner,'hub-staff-restore',{email,expectedVersion:(await get(email)).accessVersion}));
  assert.equal((await get(email)).leadershipAdmin,false);
  assert.equal((await db.query("select count(*)::int n from nova_evidence_private.hub_audit where actor_email=$1",[admin])).rows[0].n,6);
+ // Confirm the same scope for both active credentials without priority by name.
+ await db.exec(`
+  alter table nova_evidence_private.manual_accounts add column version bigint default 1,
+   add column display_name text,add column active boolean default true,add column updated_by text,
+   add column password_hash text,add column password_salt text,add column updated_at timestamptz;
+  alter table nova_evidence_private.roster_leadership_access add column player_key text;
+  update nova_evidence_private.roster_leadership_access set player_key='p',account_id=(select account_id from nova_evidence_private.manual_accounts where player_key='p');
+  update nova_evidence_private.hub_staff set status='active',access_suspended=false where email in ('${roster}','${regular}');
+  insert into nova_evidence_private.hub_staff(email,role) values('alias@example.invalid','r4');
+  insert into nova_evidence_private.admin_identities values ('alias@example.invalid','p');
+  update nova_evidence_private.manual_accounts set player_key=null,display_name='Blue' where username='private_messenger';
+  create table nova_evidence_private.manual_sessions(account_id uuid);
+  insert into nova_evidence_private.manual_sessions select account_id from nova_evidence_private.manual_accounts;
+  create function nova_evidence_private.is_raid_owner(text) returns boolean language sql as $$select $1='${owner}'$$;
+  drop function nova_evidence_private.manual_identity(uuid);
+  create function nova_evidence_private.manual_identity(account uuid) returns jsonb language sql as $$
+    select case when account_type='standard' then jsonb_build_object('playerRef',player_key,'leaderEmail','${roster}')
+       else jsonb_build_object('role',account_type) end from nova_evidence_private.manual_accounts where account_id=account and active
+  $$;
+  create function public.nova_manual_accounts(action text,args jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+  begin
+   if action='applicant-messenger-list' then return '{}'; end if;
+   return null;
+  end $$;
+  revoke all on function public.nova_manual_accounts(text,jsonb) from public;
+  grant execute on function public.nova_manual_accounts(text,jsonb) to service_role;`);
+ await db.exec(readFileSync(new URL('../supabase/migrations/20261221034611_verified_leader_logins.sql',import.meta.url),'utf8'));
+ await db.exec(`insert into nova_evidence_private.verified_leader_logins
+  select 'p',a.account_id,'${roster}','${regular}','alias@example.invalid',t.account_id,t.account_type
+  from nova_evidence_private.manual_accounts a cross join nova_evidence_private.manual_accounts t
+  where a.username='blue_login' and t.username='private_messenger'`);
+ const identities=async()=>(await db.query('select nova_evidence_private.manual_identity(account_id) as u from nova_evidence_private.manual_accounts where active')).rows.map(x=>x.u);
+ const rpc=async(name,args)=>(await db.query('select public.nova_manual_accounts($1,$2) as r',[name,args])).rows[0].r;
+ const google=async verifiedEmail=>(await rpc('verified-google-login',{verifiedEmail})).email;
+ assert.equal(await google('alias@example.invalid'),regular);
+ assert.equal(await google('other@example.invalid'),'other@example.invalid');
+ for(const row of await identities()){
+  assert.equal(row.leaderEmail,regular);
+  assert.equal(row.role,'applicant_messenger');
+ }
+ const tool=(await get(regular)).linkedPassword;
+ assert.equal(tool.username,'private_messenger');
+ assert.equal((await get(roster)).primaryLogin,regular);
+ await denied(save(owner,await get(roster)));
+ const reset=patch=>rpc('hub-login-linked-reset',{accountId:tool.id,version:1,username:tool.username,playerKey:'p',
+   staffEmail:owner,hash:'a'.repeat(64),salt:'b'.repeat(64),...patch});
+ assert.equal((await reset({staffEmail:master})).error,'access_denied');
+ for(const patch of [{playerKey:'other'},{username:'blue_login'},{version:2}]){
+  assert.equal((await reset(patch)).error,'account_changed');
+ }
+ assert((await reset({})).ok);
+ assert.equal((await reset({})).error,'account_changed');
+ assert.deepEqual((await db.query('select username,version::int v from nova_evidence_private.manual_sessions join nova_evidence_private.manual_accounts using(account_id)')).rows,[{username:'blue_login',v:1}]);
+ await db.exec("update nova_evidence_private.admin_identities set player_key='other' where email='alias@example.invalid'");
+ assert.equal(await google('alias@example.invalid'),null);
+ await db.exec(`update nova_evidence_private.hub_staff set access_suspended=true where email='${regular}'`);
+ for(const row of await identities())assert(!row.leaderEmail);
+ assert.equal((await reset({version:2})).error,'account_changed');
  console.log('Leadership permissions passed. Scope, grants, transfers, revocation, audit and stale edits verified.');
 }finally{await db.close()}

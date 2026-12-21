@@ -6809,5 +6809,13 @@
   "Blue and yellow chest": "Baú azul e amarelo",
   "Gold puzzle piece": "Peça dourada de quebra-cabeça",
   "1 hour speedup": "Aceleração de 1 hora",
-  "Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.": "Apenas as linhas visíveis foram registradas. Os nomes devem coincidir exatamente. Não há horários de coleta nem IDs de jogador. Esses registros ficam fora da divisão justa."
+  "Partial screens show visible rows only. Counts use exact names. Claim times and player IDs are unknown. These records are excluded from Fair share.": "Apenas as linhas visíveis foram registradas. Os nomes devem coincidir exatamente. Não há horários de coleta nem IDs de jogador. Esses registros ficam fora da divisão justa.",
+  "Linked logins": "Contas vinculadas",
+  "Reset password": "Redefinir senha",
+  "Legacy entry": "Registro antigo",
+  "Leadership report": "Relatório de liderança",
+  "Check this login against the current roster.": "Confira este acesso na lista atual de membros.",
+  "Select a login to review its permissions.": "Selecione uma conta para revisar suas permissões.",
+  "Linked usernames share the primary login’s permissions.": "Os usuários vinculados compartilham as permissões da conta principal.",
+  "Only this username’s password will change. Its current sessions will close.": "Apenas a senha deste usuário será alterada. Suas sessões abertas serão encerradas."
 }

@@ -72,7 +72,7 @@ const firebase = `
       deviceKey=request.postDataJSON().deviceKey;
       if (username === 'bad') return route.fulfill({status:401,json:{error:'Check your username and password, or ask the owner to reset it.'}});
       return route.fulfill({json:{
-        user:{...fixture,role,leaderEmail:role === 'r4' ? 'user@example.test' : null},
+        user:{...fixture,role,leaderEmail:role === 'r4'||username==='linked' ? 'user@example.test' : null},
         ...(deviceKey?{deviceId,deviceExpiresAt}:{}),
         token:'a'.repeat(64), expiresAt:'2099-01-01'
       }});
@@ -211,6 +211,10 @@ const firebase = `
     await page.waitForURL(origin + '/live.html?key=1#page');
     for (const [type,destination] of [['leadership_report','leadership-report'],['applicant_messenger','seat-confirmations']]) {
       role = type;
+      await page.evaluate(() => sessionStorage.clear());
+      await visit();
+      await login('linked');
+      await page.waitForURL(overview);
       await page.evaluate(() => sessionStorage.clear());
       await visit('?returnTo=/alliance-hub.html');
       await login();
