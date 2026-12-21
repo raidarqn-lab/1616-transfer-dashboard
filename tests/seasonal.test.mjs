@@ -26,3 +26,30 @@ test('the menu and direct seasonal route use the same access as Rewards',async()
  assert.match(shell,/view==='rewards'\|\|view==='seasonal'\)&&!rampageAllowed\)view='overview'/);
  assert.match(shell,/\$\('hub-seasonal-menu'\).hidden=!rampageAllowed/);
 });
+
+import {standingList,selectStandings} from '../sleigh-standings.mjs';
+const snapshot={allowed:true,server:1616,observed:1797837126,rows:[
+ {rank:1,uid:'90071992547409923',name:'Aurora',tag:'Polaris',popularity:9200,likes:0,level:3},
+ {rank:2,uid:'90071992547409924',name:'Étoile',tag:'NvSP',popularity:9200,likes:3,level:2},
+ {rank:3,uid:'90071992547409925',name:'月',tag:'NvSP',popularity:5100,likes:null,level:null}
+]};
+test('Search and sort retain official places including ties, missing values and long exact IDs',()=>{
+ const rows=standingList(snapshot);
+ const ranks=opts=>selectStandings(rows,opts).map(r=>r.rank);
+ assert.deepEqual(ranks({alliance:'NvSP',sort:'popularity'}),[2,3]);
+ assert.deepEqual(ranks({query:' étoILE '}),[2]);
+ assert.deepEqual(ranks({query:'90071992547409923'}),[1]);
+ assert.deepEqual(ranks({sort:'likes'}),[2,1,3]);
+ assert.deepEqual(ranks({sort:'likes',reverse:true}),[1,2,3]);
+ assert.deepEqual(ranks({sort:'popularity',reverse:true}),[3,1,2]);
+ assert.deepEqual(ranks({}),[1,2,3]);
+ assert.deepEqual(standingList({...snapshot,observed:null,rows:[]}),[]);
+});
+test('Only complete authorized 1616 event responses render',()=>{
+ const [a,b]=snapshot.rows;
+ for(const overrides of [{allowed:false},{server:1615},{observed:0},{observed:1798423200},
+  {rows:[a,a]},{rows:[a,{...b,uid:a.uid}]},{rows:[a,{...b,rank:3}]},
+  {rows:[a,{...b,popularity:9300}]},{rows:[{...a,likes:-1}]},{rows:[{...a,name:''}]}]){
+  assert.throws(()=>standingList({...snapshot,...overrides}));
+ }
+});

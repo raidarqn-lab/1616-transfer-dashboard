@@ -751,7 +751,8 @@
     "nova-bounty-review.js",
     "nvsp-roster-refresh.mjs",
     "r4-excel.mjs",
-    "event-standings.mjs"
+    "event-standings.mjs",
+    "seasonal-events.mjs"
   ],
   "Alliance Awards Train": [
     "locales/hub/terminology.json"
@@ -5640,7 +5641,8 @@
     "event-standings.mjs",
     "nova-bounty-review.js",
     "rampage-views.mjs",
-    "christmas-2026.js"
+    "christmas-2026.js",
+    "seasonal-events.mjs"
   ],
   "Level ⟦0⟧": [
     "event-schedule.js"
@@ -6951,7 +6953,8 @@
   ],
   "No matching players": [
     "win-win.js",
-    "train-stats.mjs"
+    "train-stats.mjs",
+    "seasonal-events.mjs"
   ],
   "No matching players.": [
     "leadership-rankings.mjs",
@@ -8251,7 +8254,8 @@
     "zombie-siege.mjs",
     "event-history.mjs",
     "train-stats.mjs",
-    "event-standings.mjs"
+    "event-standings.mjs",
+    "seasonal-events.mjs"
   ],
   "Player / Score": [
     "score-workspace.mjs"
@@ -8895,7 +8899,8 @@
     "event-history.mjs",
     "train-stats.mjs",
     "event-standings.mjs",
-    "player-record-ui.mjs"
+    "player-record-ui.mjs",
+    "seasonal-events.mjs"
   ],
   "Rank Not Recorded": [
     "coupons-dashboard.mjs"
@@ -9251,7 +9256,8 @@
     "season-review.js",
     "shop-calendar.js",
     "storm-planner.js",
-    "win-win.js"
+    "win-win.js",
+    "seasonal-events.mjs"
   ],
   "Refresh NvSP Roster": [
     "nvsp-roster-refresh.mjs"
@@ -11201,7 +11207,8 @@
     "nvsp-roster-refresh.mjs",
     "server-standings.mjs",
     "vs-opponents.mjs",
-    "vs-player-picker.mjs"
+    "vs-player-picker.mjs",
+    "seasonal-events.mjs"
   ],
   "Server Statistics": [
     "nova-bounty-review.js"
@@ -11502,7 +11509,8 @@
     "coupons-dashboard.mjs",
     "nova-bounty-review.js",
     "season-review.js",
-    "train-stats.mjs"
+    "train-stats.mjs",
+    "seasonal-events.mjs"
   ],
   "Sort by ⟦0⟧": [
     "coupons-dashboard.mjs",
@@ -12610,7 +12618,8 @@
   ],
   "Try again": [
     "member-rule-guide.mjs",
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "seasonal-events.mjs"
   ],
   "Try another filter or search.": [
     "nova-bounty-review.js"
@@ -17493,7 +17502,8 @@
     "notice-image.mjs"
   ],
   "Rewards": [
-    "member-notices.mjs"
+    "member-notices.mjs",
+    "seasonal-events.mjs"
   ],
   "Reminders": [
     "member-notices.mjs"
@@ -17714,7 +17724,8 @@
     "event-standings.mjs"
   ],
   "All alliances": [
-    "event-standings.mjs"
+    "event-standings.mjs",
+    "seasonal-events.mjs"
   ],
   "Report day": [
     "event-standings.mjs"
@@ -20192,7 +20203,8 @@
   "Reset": [
     "tag-manager.mjs",
     "alliance-hub.html",
-    "all-players.mjs"
+    "all-players.mjs",
+    "seasonal-events.mjs"
   ],
   "Tagged players": [
     "tag-manager.mjs"
@@ -20705,7 +20717,8 @@
   ],
   "Observed": [
     "alliance-tech.mjs",
-    "player-intel-history.mjs"
+    "player-intel-history.mjs",
+    "seasonal-events.mjs"
   ],
   "Total kills": [
     "player-intel-history.mjs"
@@ -20825,7 +20838,8 @@
     "player-record-ui.mjs"
   ],
   "Likes": [
-    "player-record-ui.mjs"
+    "player-record-ui.mjs",
+    "seasonal-events.mjs"
   ],
   "With Nova Scout connected, open the full alliance member list in the game. New player IDs get general contacts.": [
     "vs-opponents.mjs"
@@ -22991,6 +23005,24 @@
     "seasonal-events.mjs"
   ],
   "Only the commander who cheers receives the Cheer Chest.": [
+    "seasonal-events.mjs"
+  ],
+  "Search by name, alliance or UID": [
+    "seasonal-events.mjs"
+  ],
+  "Reverse order": [
+    "seasonal-events.mjs"
+  ],
+  "Loading rankings…": [
+    "seasonal-events.mjs"
+  ],
+  "You do not have access to these rankings.": [
+    "seasonal-events.mjs"
+  ],
+  "Waiting for the first Server 1616 ranking from Nova Scout.": [
+    "seasonal-events.mjs"
+  ],
+  "Could not load the sleigh ranking.": [
     "seasonal-events.mjs"
   ]
 }

@@ -145,9 +145,10 @@ deferSection('rankings','./leadership-rankings.mjs?v=4',module=>module.setupRank
 deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLeadershipPenalties({call:hubCall,
  openPlayer:member=>openPlayer('penalties',{...member},'penalties')
 }));
-let rewardView;
-deferSection('seasonal','./seasonal-events.mjs?v=1',module=>{
- module.showChristmas(document.querySelector('[data-section="seasonal"]'));
+let rewardView,seasonalView;
+deferSection('seasonal','./seasonal-events.mjs?v=standings-2',module=>{
+ seasonalView=module.showChristmas(document.querySelector('[data-section="seasonal"]'),hubCall,
+   member=>openPlayer('seasonal',member,'all'));
 });
 deferSection('rewards','./reward-claims.mjs?v=6',module=>{
  rewardView=module.setupRewards(document.querySelector('[data-section="rewards"]'),hubCall,
@@ -369,6 +370,7 @@ async function show(view,options={}){
  if(changed&&activeView==='records')directoryView?.close();
  if(changed&&['squads','kills','total-power'].includes(activeView))window.dispatchEvent(new Event('nova-'+activeView+'-close'));
  if(changed&&activeView==='alliance-announcements')announcementHistory?.close();
+ if(changed&&activeView==='seasonal')seasonalView?.close();
  if(changed&&activeView==='rewards')rewardView?.close();
  if(changed&&activeView==='rampage')window.dispatchEvent(new Event('nova-rampage-close'));
  if(changed&&activeView==='vs')window.dispatchEvent(new Event('nova-vs-close'));
@@ -494,6 +496,7 @@ async function show(view,options={}){
  if(view==='rankings')window.dispatchEvent(new Event('nova-rankings-open'));
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
+ if(view==='seasonal')return seasonalView.open();
  if(view==='rewards')return rewardView.open(options.tab||new URLSearchParams(location.search).get('rewardTab'));
  if(view==='rampage')window.dispatchEvent(new CustomEvent('nova-rampage-open',{detail:{tab:options.tab}}));
  if(view==='meteorite')window.dispatchEvent(new CustomEvent('nova-meteorite-open',{detail:{tab:options.tab}}));

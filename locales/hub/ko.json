@@ -7042,5 +7042,11 @@
   "Deluxe Choice Chest": "고급 선택상자",
   "Event chests": "이벤트 상자",
   "When a sleigh levels up, commanders in the same Warzone can collect Popularity Level Chests nearby.": "썰매 레벨이 오르면 같은 전쟁 지역의 지휘관들이 썰매 주변에서 인기 레벨 상자를 획득할 수 있습니다.",
-  "Only the commander who cheers receives the Cheer Chest.": "응원한 지휘관만 응원 상자를 받습니다."
+  "Only the commander who cheers receives the Cheer Chest.": "응원한 지휘관만 응원 상자를 받습니다.",
+  "Search by name, alliance or UID": "이름, 연맹 또는 UID 검색",
+  "Reverse order": "순서 반대로",
+  "Loading rankings…": "순위 불러오는 중…",
+  "You do not have access to these rankings.": "이 순위를 볼 권한이 없습니다.",
+  "Waiting for the first Server 1616 ranking from Nova Scout.": "Nova Scout에서 서버 1616의 첫 순위를 기다리는 중입니다.",
+  "Could not load the sleigh ranking.": "썰매 순위를 불러오지 못했습니다."
 }

@@ -175,6 +175,19 @@ const legendGuide={
  'zh-CN':'打开开发者工具 → LW 字段说明，按名称或含义查找字段。',
  'zh-TW':'開啟開發者工具 → LW 欄位說明，依名稱或含義查找欄位。'
 };
+const seasonalGuide={
+ en:['Seasonal Events','Check when Scout last saw the sleigh ranking for Server 1616. Search by name, alliance tag or UID. Filter by alliance or change the sort order. Each rank stays the same. Select a linked name to open the player’s profile. In Rewards, enter the popularity of one sleigh to see its level and bonus speedups.','Open Christmas Celebration 2026'],
+ es:['Eventos de temporada','Comprueba cuándo registró Scout la última clasificación de trineos del servidor 1616. Busca por nombre, etiqueta de alianza o UID. Al filtrar por alianza o cambiar el orden se conservan los puestos originales. Selecciona un nombre con enlace para ver el perfil. En Recompensas, introduce la popularidad de un solo trineo para ver su nivel y las aceleraciones adicionales.','Abrir Celebración de Navidad 2026'],
+ pt:['Eventos sazonais','Confira quando o Scout registrou a última classificação dos trenós do servidor 1616. Pesquise por nome, sigla da aliança ou UID. Filtrar por aliança ou mudar a ordenação mantém as posições originais. Selecione um nome com link para abrir o perfil. Em Recompensas, informe a popularidade de um único trenó para ver o nível e as acelerações extras.','Abrir Celebração de Natal 2026'],
+ fr:['Événements saisonniers','Vérifiez la date du dernier classement des traîneaux relevé par Scout sur le serveur 1616. Cherchez un nom, un tag d’alliance ou un UID. Le filtre par alliance et le tri conservent les rangs d’origine. Sélectionnez un nom avec un lien pour ouvrir le profil. Dans Récompenses, saisissez la popularité d’un seul traîneau pour voir son niveau et les accélérations bonus.','Ouvrir la Fête de Noël 2026'],
+ de:['Saisonale Events','Prüfe, wann Scout die Schlittenrangliste von Server 1616 zuletzt erfasst hat. Suche nach Name, Allianzkürzel oder UID. Beim Filtern nach Allianz und beim Sortieren bleiben die ursprünglichen Plätze erhalten. Über verlinkte Namen öffnest du das Spielerprofil. Gib unter Belohnungen die Beliebtheit eines einzelnen Schlittens ein, um seine Stufe und zusätzliche Beschleunigungen zu sehen.','Weihnachtsfeier 2026 öffnen'],
+ vi:['Sự kiện theo mùa','Xem thời điểm Scout ghi nhận bảng xếp hạng xe trượt tuyết gần nhất ở máy chủ 1616. Tìm theo tên, thẻ liên minh hoặc UID. Thứ hạng gốc vẫn giữ nguyên khi lọc theo liên minh hoặc sắp xếp lại. Chọn tên có liên kết để mở hồ sơ. Trong Phần thưởng, nhập độ yêu thích của một xe để xem cấp và số vật phẩm tăng tốc thưởng thêm.','Mở Lễ hội Giáng sinh 2026'],
+ ko:['시즌 이벤트','Scout에서 1616 서버의 썰매 순위를 마지막으로 기록한 시각을 확인하세요. 이름, 연맹 태그 또는 UID로 검색할 수 있습니다. 연맹별로 필터링하거나 정렬 순서를 바꿔도 원래 순위는 유지됩니다. 링크가 있는 이름을 선택하면 프로필이 열립니다. 보상에서 썰매 한 대의 인기도를 입력하면 레벨과 추가 가속 수량을 확인할 수 있습니다.','2026 크리스마스 축제 열기'],
+ 'zh-CN':['节日活动','先查看 Scout 最近一次记录 1616 服花车排行榜的时间。可按玩家名称、联盟简称或 UID 搜索。按联盟筛选或更改排序时，原名次保持不变。选择带链接的名称即可打开玩家资料。在“奖励”中输入一辆花车的人气值，查看等级和额外加速道具数量。','打开 2026 圣诞庆典'],
+ 'zh-TW':['節慶活動','先查看 Scout 最近一次記錄 1616 服花車排行榜的時間。可依玩家名稱、聯盟簡稱或 UID 搜尋。依聯盟篩選或變更排序時，會保留原始名次。選取有連結的名稱即可開啟玩家資料。在「獎勵」中輸入一輛花車的人氣值，查看等級和額外加速道具數量。','開啟 2026 聖誕慶典'],
+ ar:['الفعاليات الموسمية','تحقّق من آخر وقت سجّل فيه Scout ترتيب الزلاجات في الخادم 1616. ابحث بالاسم أو وسم التحالف أو معرّف اللاعب (UID). تبقى المراكز الأصلية عند التصفية حسب التحالف أو تغيير الفرز. اختر اسمًا له رابط لفتح ملف اللاعب. في قسم المكافآت، أدخل شعبية زلاجة واحدة لمعرفة مستواها وعدد التسريعات الإضافية.','فتح احتفال عيد الميلاد 2026']
+};
+const seasonalEntry=()=>document.querySelector('#hub-seasonal-menu:not([hidden]) [data-hub-view="seasonal"]:not([hidden])');
 const getCopy=()=>{
  const lang=chosenLanguage||language(),c=copy[lang]||copy.en;
  if(!leadership)return c;
@@ -192,7 +205,15 @@ const getCopy=()=>{
   titles.push(title);
   lead.push(access+(document.querySelector('#hub-sub-admin [data-hub-tab="members"]:not([hidden])')?' '+tools:''));
  }
- return {...c,titles,lead};
+ // Keep existing topic shortcuts stable when a role can see extra lessons.
+ const ids=titles.map((_,index)=>String(index));
+ if(seasonalEntry()){
+  const [title,lesson]=seasonalGuide[lang]||seasonalGuide.en;
+  ids.splice(2,0,'seasonal');
+  titles.splice(2,0,title);
+  lead.splice(2,0,lesson);
+ }
+ return {...c,titles,lead,ids};
 };
 const replyTraining={
  "en": "Member reply training",
@@ -212,12 +233,71 @@ function trainingLink(lang){
 }
 let dialog,step=-1,opener,chosenLanguage;
 const languageNames={en:'English',fr:'Français',es:'Español',pt:'Português','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',ko:'한국어',de:'Deutsch',ar:'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'};
-function open(){chosenLanguage=undefined;opener=document.activeElement;step=-1;dialog=document.createElement('dialog');dialog.className='nova-tutorial';dialog.setAttribute('translate','no');dialog.setAttribute('aria-labelledby','nova-tutorial-title');document.body.append(dialog);dialog.addEventListener('change',e=>{if(e.target.id==='nt-language'){chosenLanguage=e.target.value;render()}});dialog.addEventListener('close',()=>{dialog.remove();opener?.focus()});dialog.addEventListener('click',e=>{const b=e.target.closest('[data-tutorial]');if(!b)return;const action=b.dataset.tutorial;if(action==='close')return dialog.close();if(action==='next'){if(step===(leadership?getCopy().titles.length-1:5))return dialog.close();step++}else if(action==='back')step--;else step=Number(action);render()});render();dialog.showModal()}
-function render(){dialog.lang=chosenLanguage||language();dialog.dir=dialog.lang==='ar'?'rtl':'ltr';const c=getCopy(),count=leadership?c.titles.length:6;dialog.innerHTML=`<div class="nt-top"><span>NOVA SAPPHIRE</span><select id="nt-language" aria-label="Language">${Object.entries(languageNames).map(([k,v])=>`<option value="${k}" ${k===(chosenLanguage||language())?'selected':''}>${v}</option>`).join('')}</select><button data-tutorial="close" aria-label="${c.ui[6]}">×</button></div><h2 id="nova-tutorial-title">${step<0?c.ui[1]:c.titles[step]}</h2>${step<0?`<p>${c.ui[2]}</p>${trainingLink(dialog.lang)}<div class="nt-topics">${c.titles.slice(0,count).map((s,i)=>`<button data-tutorial="${i}">${s}<span aria-hidden="true">↗</span></button>`).join('')}</div>`:`<p class="nt-description">${(leadership?c.lead:c.text)[step]}</p><progress value="${step+1}" max="${count}" aria-label="${c.ui[0]}"></progress><p class="nt-count">${step+1} / ${count}</p>`}<footer>${step>=0?`<button data-tutorial="back">${c.ui[3]}</button>`:'<span></span>'}<button class="nt-primary" data-tutorial="next">${step<0?c.ui[7]:step===count-1?c.ui[5]:c.ui[4]}</button></footer>`;dialog.querySelector('[data-tutorial="next"]').focus()}
+function open(){
+ chosenLanguage=undefined;
+ opener=document.activeElement;
+ step=-1;
+ dialog=document.createElement('dialog');
+ dialog.className='nova-tutorial';
+ dialog.setAttribute('translate','no');
+ dialog.setAttribute('aria-labelledby','nova-tutorial-title');
+ document.body.append(dialog);
+ dialog.addEventListener('change',e=>{
+  if(e.target.id==='nt-language'){chosenLanguage=e.target.value;render()}
+ });
+ dialog.addEventListener('close',()=>{dialog.remove();opener?.focus()});
+ dialog.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tutorial]');
+  if(!b)return;
+  const action=b.dataset.tutorial;
+  if(action==='close')return dialog.close();
+  if(action==='next'){
+   if(step===(leadership?getCopy().titles.length-1:5))return dialog.close();
+   step++;
+  }else if(action==='back')step--;
+  else step=leadership?getCopy().ids.indexOf(action):Number(action);
+  render();
+ });
+ render();
+ dialog.showModal();
+}
+function render(){
+ dialog.lang=chosenLanguage||language();
+ dialog.dir=dialog.lang==='ar'?'rtl':'ltr';
+ const c=getCopy(),count=leadership?c.titles.length:6;
+ const contents=step<0?`
+  <p>${c.ui[2]}</p>
+  ${trainingLink(dialog.lang)}
+  <div class="nt-topics">${c.titles.slice(0,count).map((s,i)=>`<button data-tutorial="${c.ids?.[i]??i}">${s}<span aria-hidden="true">↗</span></button>`).join('')}</div>`:`
+  <p class="nt-description">${(leadership?c.lead:c.text)[step]}</p>
+  <progress value="${step+1}" max="${count}" aria-label="${c.ui[0]}"></progress>
+  <p class="nt-count">${step+1} / ${count}</p>`;
+ dialog.innerHTML=`<div class="nt-top"><span>NOVA SAPPHIRE</span><select id="nt-language" aria-label="Language">${Object.entries(languageNames).map(([k,v])=>`<option value="${k}" ${k===(chosenLanguage||language())?'selected':''}>${v}</option>`).join('')}</select><button data-tutorial="close" aria-label="${c.ui[6]}">×</button></div>
+  <h2 id="nova-tutorial-title">${step<0?c.ui[1]:c.titles[step]}</h2>
+  ${contents}
+  <footer>${step>=0?`<button data-tutorial="back">${c.ui[3]}</button>`:'<span></span>'}
+  <button class="nt-primary" data-tutorial="next">${step<0?c.ui[7]:step===count-1?c.ui[5]:c.ui[4]}</button></footer>`;
+ if(c.ids?.[step]==='seasonal'){
+  const link=document.createElement('a');
+  link.href='./alliance-hub.html#seasonal';
+  link.className='nt-seasonal-link';
+  link.textContent=(seasonalGuide[dialog.lang]||seasonalGuide.en)[2];
+  link.onclick=e=>{
+   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+   e.preventDefault();
+   dialog.close();
+   seasonalEntry()?.click();
+  };
+  dialog.querySelector('.nt-description').after(link);
+ }
+ dialog.querySelector('[data-tutorial="next"]').focus();
+}
 const style=document.createElement('style');style.textContent=`
 .nova-tutorial .nt-practice{display:flex;width:100%;text-align:start;align-items:center;gap:14px;padding:6px 16px;margin-block:12px;background:var(--portal-night);color:var(--portal-sun);text-decoration:none;border-radius:12px;font-weight:700}
 .nt-practice span{margin-inline-start:auto}
 .nt-practice:hover{text-decoration:underline}
+.nova-tutorial .nt-seasonal-link{display:block;margin-block-end:12px;padding-block:10px;color:var(--portal-accent);font-weight:650;text-underline-offset:.2em;overflow-wrap:anywhere}
+.nova-tutorial .nt-seasonal-link:focus-visible{outline:3px solid var(--portal-accent);outline-offset:3px}
 .nova-tutorial{box-sizing:border-box;width:min(620px,calc(100vw - 28px));max-height:85dvh;overflow:auto;border:1px solid var(--portal-border,#4a8995);border-radius:24px;padding:28px;background:var(--portal-surface,#0b2935);color:var(--portal-accent,#edf8fb);box-shadow:0 24px 90px color-mix(in srgb,var(--portal-shadow,black) 53%,transparent);font:16px/1.6 system-ui}.nova-tutorial::backdrop{background:var(--portal-backdrop,#03121bc9);backdrop-filter:blur(4px)}.nova-tutorial h2{font-size:28px;line-height:1.25;color:var(--portal-text,#fff);margin:20px 0}.nova-tutorial p{color:var(--portal-text,#c3dce3)}.nova-tutorial button,.nova-tutorial-trigger{cursor:pointer;font:inherit;border:1px solid var(--portal-border,#477583);border-radius:12px;background:var(--portal-surface,#123a49);color:var(--portal-text,#fff);padding:10px 16px}.nova-tutorial-trigger{white-space:nowrap;font:600 14px system-ui;margin:4px}.nt-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.nt-top>span{font-size:12px;letter-spacing:2px;color:var(--portal-accent,#70d9d0)}.nt-top select{max-width:140px;background:var(--portal-input,#123a49);color:var(--portal-text,white);border:1px solid var(--portal-border,#477583);border-radius:8px;padding:8px}.nt-topics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nt-topics button{display:flex;justify-content:space-between;text-align:left;gap:10px}.nova-tutorial footer{display:flex;justify-content:space-between;gap:12px;margin-top:28px}.nova-tutorial .nt-primary{background:var(--portal-surface,#77dfd2);color:var(--portal-accent,#08252e);font-weight:700}.nt-description{min-height:100px}.nova-tutorial progress{width:100%;accent-color:var(--portal-accent,#77dfd2)}.nt-count{text-align:right;font-size:13px}.nova-tutorial button:focus-visible,.nova-tutorial-trigger:focus-visible{outline:3px solid var(--portal-accent,#f2d279);outline-offset:3px}@media(max-width:450px){.nt-topics{grid-template-columns:1fr}.nova-tutorial{padding:20px}}`;document.head.append(style);
 function mount(){const host=document.querySelector(leadership?'.workspace>header':'.header-tools');if(!host)return;let button=host.querySelector('.nova-tutorial-trigger');if(!button){button=document.createElement('button');button.type='button';button.className='nova-tutorial-trigger';button.addEventListener('click',open);host.prepend(button)}const label=getCopy().ui[0];if(button.textContent!==label)button.textContent=label}
 export {open as openTutorial};
