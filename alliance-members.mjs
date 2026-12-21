@@ -82,18 +82,18 @@ export function memberIdentity(name, {key, avatarUrl, subtitle, flagBadge=null} 
 }
 
 export async function saveMemberRank(member, nextRank, call) {
-  if (!ranks.includes(nextRank)) throw Error('Choose a rank from R1 to R5.');
+  if (!ranks.includes(nextRank)) throw Error('Choose a Member Rank from R1 to R5.');
   const current = await call({action: 'profile', playerKey: member.key});
   if (!current.details || current.revision == null) throw Error('Unable to load this player. Refresh the roster and try again.');
   if (!currentMembers([{...current.details, key: member.key}]).length ||
       (current.details.allianceRank || '') !== (member.allianceRank || '') ||
       (current.r3Plus===true)!==isR3Plus(member) ||
       (member.r3PlusRevision!=null && member.r3PlusRevision!==current.r3PlusRevision)) {
-    throw Error('This member changed elsewhere. Refresh the roster before changing their rank.');
+    throw Error('This member changed elsewhere. Refresh the roster before changing Member Rank.');
   }
   const saved = await call({action: 'profile', profileOperation: 'save', playerKey: member.key,
     expectedRevision: current.revision, confirmed: true, changes: {allianceRank: nextRank,...(current.r3PlusRevision==null?{}:{r3PlusRevision:current.r3PlusRevision})}});
-  if (!saved.details || displayedRank({...saved.details,r3Plus:saved.r3Plus}) !== nextRank) throw Error('The rank could not be verified. Refresh the roster before retrying.');
+  if (!saved.details || displayedRank({...saved.details,r3Plus:saved.r3Plus}) !== nextRank) throw Error('Member Rank could not be verified. Refresh the roster before retrying.');
   return {...saved.details,r3Plus:saved.r3Plus===true,r3PlusRevision:saved.r3PlusRevision};
 }
 
@@ -140,7 +140,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const passportRecords=new Map(members.filter(member=>passportSummary(member)).map(member=>[String(member.key),rosterPassportCurrent(passportSummary(member))])),passportPending=new Map();let activePassportLoads=0;const passportQueue=[];
   const pumpPassport=()=>{while(activePassportLoads<3&&passportQueue.length){const job=passportQueue.shift();activePassportLoads++;Promise.resolve().then(()=>fetchPlayerPassport(job.key)).then(data=>{const current=rosterPassportCurrent(data);passportRecords.set(job.key,current);job.resolve(current);},job.reject).finally(()=>{activePassportLoads--;passportPending.delete(job.key);pumpPassport();});}};
   const readPassport=key=>{if(passportRecords.has(key))return Promise.resolve(passportRecords.get(key));if(passportPending.has(key))return passportPending.get(key);const promise=new Promise((resolve,reject)=>passportQueue.push({key,resolve,reject}));passportPending.set(key,promise);pumpPassport();return promise;};
-  const passportObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const row=entry.target;passportObserver.unobserve(row);const squads=row.querySelectorAll('.member-squad-cell');readPassport(row.dataset.playerKey).then(current=>{if(!row.isConnected)return;renderRosterProfession(row.querySelector('.member-profession-cell'),current,{name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),current);squads.forEach((cell,slot)=>renderRosterSquad(cell,current,slot,{name:row.dataset.playerName}));}).catch(()=>{if(row.isConnected){renderRosterProfession(row.querySelector('.member-profession-cell'),null,{status:'error',name:row.dataset.playerName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),null,'error');squads.forEach((cell,slot)=>renderRosterSquad(cell,null,slot,{status:'error',name:row.dataset.playerName}));}});}}, {rootMargin:'360px 0px'});
+  const passportObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const row=entry.target,memberName=row.cells[0].dataset.playerName;passportObserver.unobserve(row);const squads=row.querySelectorAll('.member-squad-cell');readPassport(row.dataset.playerKey).then(current=>{if(!row.isConnected)return;renderRosterProfession(row.querySelector('.member-profession-cell'),current,{name:memberName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),current);squads.forEach((cell,slot)=>renderRosterSquad(cell,current,slot,{name:memberName}));}).catch(()=>{if(row.isConnected){renderRosterProfession(row.querySelector('.member-profession-cell'),null,{status:'error',name:memberName});renderMemberCoupons(row.querySelector('.member-coupons-cell'),null,'error');squads.forEach((cell,slot)=>renderRosterSquad(cell,null,slot,{status:'error',name:memberName}));}});}}, {rootMargin:'360px 0px'});
 
   const absenceStore=designationCall?configureAbsences(designationCall):null;
   let supportReady = !designationCall, supportError = '';
@@ -148,7 +148,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const summary = el('div'); summary.className = 'member-summary';
   function updateSummary() {
   summary.replaceChildren();
-  for (const [label, value] of [['Recorded members', members.length], ['R5', members.filter(p => p.allianceRank === 'R5').length], ['R4', members.filter(p => p.allianceRank === 'R4').length], ['R3+', supportReady ? members.filter(isR3Plus).length : '—'], ['Rank not recorded', members.filter(p => !/^R[1-5]$/.test(p.allianceRank || '')).length]]) {
+  for (const [label, value] of [['Recorded members', members.length], ['R5', members.filter(p => p.allianceRank === 'R5').length], ['R4', members.filter(p => p.allianceRank === 'R4').length], ['R3+', supportReady ? members.filter(isR3Plus).length : '—'], ['Member Rank not recorded', members.filter(p => !/^R[1-5]$/.test(p.allianceRank || '')).length]]) {
     const card = el('div'); card.append(el('strong', String(value)), el('span', label)); summary.append(card);
   }
   }
@@ -171,11 +171,11 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const card = el('div'); card.className = 'member-directory-card'; host.append(card);
   const controls = el('div'); controls.className = 'member-list-controls';
   const search = el('input'); search.type = 'search'; search.placeholder = 'Name, nickname or past name'; search.setAttribute('aria-label', 'Search NvSP members'); search.className = 'member-search';
-  const rankLabel = el('label', 'Rank '), rank = el('select'); rank.setAttribute('aria-label', 'Filter member rank');
-  for (const value of ['',...ranks]) {const option = el('option', value || 'All ranks'); option.value = value; rank.append(option);} rankLabel.append(rank);
+  const rankLabel = el('label', 'Member Rank '), rank = el('select'); rank.setAttribute('aria-label', 'Filter member rank');
+  for (const value of ['',...ranks]) {const option = el('option', value || 'All member ranks'); option.value = value; rank.append(option);} rankLabel.append(rank);
   const flagLabel=el('label','Profile flag '),flag=createProfileFlagSelect({value:workspace.profileFlag||'',allLabel:'All flags',unknownLabel:'No recognized profile flag',ariaLabel:'Filter member profile flag'});flagLabel.className='member-flag-filter';flagLabel.append(flag);
   const sortLabel = el('label', 'Sort '), sort = el('select'); sort.className='member-sort-select';sort.setAttribute('aria-label', 'Sort members');
-  for (const [value, label] of [['rank','Rank'],['name','Player Name'],['profileFlag:asc','Profile flag (A–Z)'],['profileFlag:desc','Profile flag (Z–A)'],['professionType','Profession'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['coupons','Coupons'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
+  for (const [value, label] of [['rank','Member Rank'],['name','Player Name'],['profileFlag:asc','Profile flag (A–Z)'],['profileFlag:desc','Profile flag (Z–A)'],['professionType','Profession'],['squad1','S1 Power'],['squad2','S2 Power'],['squad3','S3 Power'],['squad4','S4 Power'],['coupons','Coupons'],['power','Hero Power'],['hqLevel','HQ'],['kills','Kills'],['profession','Profession Level']]) {const option = el('option', label); option.value = value; sort.append(option);} sortLabel.append(sort);
   const supportHelp=el('p');supportHelp.className='r3-plus-help';supportHelp.setAttribute('role','status');
   const count = el('span'); count.className = 'member-view-count'; count.setAttribute('role', 'status');
   const wrap = el('div'); wrap.className = 'records-table-wrap';
@@ -207,7 +207,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     count.textContent = sorting?'Loading all member Passports for accurate sorting…':`${visible.length} of ${members.length} members${sortFailures?' · '+sortFailures+' Passport(s) unavailable; missing values shown last':''}`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
     const thead = el('thead'), head = el('tr');
-    const columns=[['Player','name'],['Rank','rank'],['Profession','professionType'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Coupons','coupons'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession']];
+    const columns=[['Player','name'],['Member Rank','rank'],['Profession','professionType'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Coupons','coupons'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession']];
     if(ratingAccess!=='hidden')columns.splice(1,0,[ratingFields[ratingField()],ratingField()]);
     for(const [label,field] of columns){
       const th=el('th');th.scope='col';
@@ -247,13 +247,14 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       if (saveRank) {
         const state = rankStates.get(member.key), input = el('select');
         input.className = 'member-rank-select'; input.dataset.rank = displayedRank(member);
-        input.setAttribute('aria-label', `Rank for ${member.name}`);
-        input.title = 'Change portal rank · saves automatically';
+        input.setAttribute('aria-label', `Member Rank for ${member.name}`);
+        input.title = 'Change Member Rank · saves automatically';
         if (!/^R[1-5]$/.test(member.allianceRank || '')) {const unknown = el('option', '—'); unknown.value = ''; unknown.disabled = true; input.append(unknown);}
         for (const value of ranks) {const option = el('option', value); option.value = value; input.append(option);}
         input.value = state?.pending ? state.rank : displayedRank(member);
         input.disabled = !!state?.pending || !supportReady;
         const message = el('small', state?.message || ''); message.className = 'member-rank-status';
+        if (state?.reason) message.append(' ', el('span', state.reason));
         message.setAttribute('role', 'status'); message.dataset.error = String(!!state?.error);
         input.onchange = async () => {
           const nextRank = input.value;
@@ -265,7 +266,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
             Object.assign(member, details);
             rankStates.set(member.key, {message: 'Saved'});
           } catch (error) {
-            rankStates.set(member.key, {error: true, message: 'Not saved. ' + error.message});
+            rankStates.set(member.key, {error: true, message: 'Not saved.', reason: error.message});
           }
           const restoreFocus = document.activeElement === input;
           if (host.isConnected) {render(); if (restoreFocus) rankInputs.get(member.key)?.focus();}
@@ -295,19 +296,20 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       if(ready)renderMemberCoupons(coupons,passportRecords.get(key),'ready');
       row.append(coupons);
       for (const field of ['power', 'hqLevel', 'kills', 'profession']) row.append(el('td', member[field] == null ? '—' : Number.isFinite(Number(member[field])) ? (field==='power'?power:whole).format(Number(member[field])) : String(member[field])));
-      row.dataset.playerKey=key;row.dataset.playerName=member.name;if(!ready)passportObserver.observe(row);
+      // Only the identity cell contains player text. Rank controls and save errors must translate.
+      name.dataset.playerName=member.name;row.dataset.playerKey=key;if(!ready)passportObserver.observe(row);
       return row;
     }
     table.append(body);wrap.replaceChildren(table);
     const append=batch=>body.append(...batch.map(buildRow));
     if(initial===true)renderMemberBatches(visible,append,()=>body.isConnected);
     else append(visible);
-    if (!visible.length) wrap.append(el('p', 'No recorded members match. Clear the search or choose All ranks and All flags.'));
+    if (!visible.length) wrap.append(el('p', 'No recorded members match. Clear the search and filters.'));
   }
   search.oninput = render;rank.onchange=render;flag.onchange=render;sort.onchange=()=>{const [field,direction]=sort.value.split(':');changeSort(field,direction||(field==='name'?'asc':'desc'));};
   controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel,flagLabel,sortLabel);
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:async(...args)=>{clearPhotos();return onRosterSaved?.(...args);},onReviewRecord:record=>openProfile(record,'all')});
-  const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Rank edits save automatically. Scout updates take priority.' : 'Saved membership · Server 1616'));
+  const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Member Rank edits save automatically. Scout updates take priority.' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render(true);
   let ratingRequest=0;
   card.addEventListener('nova-penalty-saved',event=>void loadRatings(event.detail));

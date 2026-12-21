@@ -38,6 +38,17 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.goto('https://hub.test/alliance-hub.html#donations');
   const table=page.locator('.donation-weekly-grid'),dialog=page.locator('#directory-profile');
   await table.waitFor();
+  // Keep a saved hidden Rank column working after the visible label changes.
+  const rankColumn=table.locator('th[data-roster-column="Rank"]');
+  assert.equal(await rankColumn.textContent().then(text=>text.replace(' ↕','')),'Member Rank');
+  const columns=page.locator('.personal-view-tools').getByText('Columns',{exact:true});
+  await columns.click();
+  const rankToggle=page.getByRole('switch',{name:'Member Rank',exact:true});
+  await rankToggle.uncheck();await rankColumn.waitFor({state:'hidden'});
+  await page.reload();await table.waitFor();
+  assert.equal(await rankColumn.count(),1);assert(await rankColumn.isHidden());
+  await columns.click();assert(!await rankToggle.isChecked());
+  await rankToggle.check();await rankColumn.waitFor();await columns.click();
   const shot=async name=>{if(process.env.DN_PREVIEW)await page.screenshot({path:process.env.DN_PREVIEW+'-'+name+'.png'});};
   const summary=page.locator('#directory-results .dn-overview');
   const rows=table.locator('tbody tr:visible');

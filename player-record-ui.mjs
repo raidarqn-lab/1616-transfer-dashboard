@@ -240,7 +240,7 @@ export function recordMetrics(profile,showScout){
  return row;
 }
 const scoutFields=[
- ['name','Player name'],['tag','Alliance'],['role','Alliance rank'],['sourceServer','Source server'],
+ ['name','Player name'],['tag','Alliance'],['role','Member Rank'],['sourceServer','Source server'],
  ['professionType','Profession'],['professionLevel','Profession level'],['armyPower','Army power'],
  ['peakPower','Peak power'],['wins','Wins'],['losses','Losses'],['troopLosses','Troops lost'],['scouts','Scouts']
 ];
@@ -384,14 +384,14 @@ const destinations=[
  ['all','Edit Player Details','edit','edit save change'],
  ['all','Player name','name'],['all','Translated name','translatedName'],
  ['all','Nicknames / aliases','aliases','nickname alias'],['all','Alliance','alliance','tag'],
- ['all','Server','server','warzone wz'],['all','Rank','allianceRank','r3+ rank'],
+ ['all','Server','server','warzone wz'],['all','Member Rank','allianceRank','alliance rank membership rank r1 r2 r3 r3+ r4 r5'],
  ['all','Hero power (M)','power','thp total hero power'],['all','Profession level','profession'],['all','Kills','kills'],
  ['all','Game Power','gamePower'],['all','Headquarters','hqLevel','hq'],
  ['all','Account Access','access','login portal'],['squads','Growth Journal','growth'],
  ['squads','Planning & Alts','planning','alternate accounts'],
  ['all','Preferred language','preferredLanguage','language spoken'],['all','Home server','homeServer'],
  ['all','VIP','vipLevel'],['all','Profession','professionType','engineer war leader'],['all','Strongest hero power','strongestHeroPower'],
- ...['Player UID','Membership history','Previous in-game names','Alliance rank'].map(k=>['all',k,'fact'])
+ ...['Player UID','Membership history','Previous in-game names'].map(k=>['all',k,'fact'])
 ];
 const normalize=value=>value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}+]+/gu,' ').trim();
 export function profileMatches(choices,query,t=s=>s){

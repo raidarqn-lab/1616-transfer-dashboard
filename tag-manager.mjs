@@ -210,7 +210,7 @@ export function tagCSV(rows,folders){
   return '"'+(/^[\s\u0000-\u001f]*[=+@-]/.test(v)?"'":'')+v.replaceAll('"','""')+'"';
  };
  const records=rows.map(p=>[p.name,p.alliance,p.server,p.rank,p.tags.map(t=>folderPath(folders,t.folder)+' / '+t.name).join(' | ')]);
- return [['Player name','Alliance','Server','Rank','Player tags'].map(tr),...records].map(r=>r.map(escape).join(',')).join('\r\n');
+ return [['Player name','Alliance','Server','Member Rank','Player tags'].map(tr),...records].map(r=>r.map(escape).join(',')).join('\r\n');
 }
 function download(rows,folders){
  const url=URL.createObjectURL(new Blob(['\ufeff',tagCSV(rows,folders)],{type:'text/csv;charset=utf-8'}));
@@ -259,7 +259,7 @@ function report(host,data,open,state){
   const values=[...new Set(all.map(p=>p[key]).filter(Boolean))].sort();
   return select([['',allLabel],...values.map(g=>[g,g,true])],'',label);
  }
- const alliance=dimension('alliance','All alliances','Alliance'),rank=dimension('rank','Rank','Rank'),server=dimension('server','Server','Server');
+ const alliance=dimension('alliance','All alliances','Alliance'),rank=dimension('rank','Member Rank','Member Rank'),server=dimension('server','Server','Server');
  const table=box('tg-results'),count=el('h3'),summary=box('tg-bars'),query=input('Search tags or folders','search');
  let rows=[],chart=!!state.chart;
  mode.value=state.mode||'any';query.value=state.query||'';
@@ -304,7 +304,7 @@ function report(host,data,open,state){
   wheel.setAttribute('viewBox','0 0 100 100');wheel.setAttribute('aria-hidden','true');
   ring.append(wheel);
   const swatches=['teal','gold','violet','red','green','orange'];
-  for(const [key,label,control] of [['alliance','Alliance',alliance],['rank','Rank',rank],['server','Server',server]]){
+  for(const [key,label,control] of [['alliance','Alliance',alliance],['rank','Member Rank',rank],['server','Server',server]]){
    const group=box('tg-chart',el('h3',label));
    let total=0;
    for(const [i,[value,n]] of breakdown(rows,key).entries()){

@@ -6,6 +6,8 @@ The Alliance Hub offers ten interface languages in its header. English is the so
 
 The translation layer preserves original text in weak maps, observes newly rendered sections and dialogs, and translates text nodes and accessible descriptions without rebuilding controls. It freezes implicit option values before translating captions. It never translates inputs, editable notes, code, or content marked `translate="no"` / `data-i18n-preserve`. Mark player identities and arbitrary member-authored content explicitly. Never use a visible label as an internal state key; use a stable value or data attribute.
 
+Use **Member Rank** for a member’s R1–R5 level. R3+ marks leadership support while the game level remains R3. Use **Rank** for leaderboard placement and **Position** for queue order. Keep account permissions separate. Saved column keys and import fields retain their original names.
+
 Dynamic messages use `⟦0⟧` placeholders, which preserve values and may reorder between languages. Add explicit singular/plural templates instead of combining translated nouns with English suffixes. Use `window.NovaHubI18n?.t(text) || text` for generated copy outside ordinary text nodes, such as the train-message textarea. Keep member-entered reasons and names intact. Native confirmation messages use the selected language without changing their return values or prompt defaults.
 
 Published member guides already contain all eight translations. They follow the hub language and retain their own guide-language control. The alliance-guideline editor keeps its content-language selection separate from the interface language; its existing publishing check still requires all eight translations.

@@ -701,9 +701,6 @@
     "leadership-rankings.mjs",
     "storm-planner.js"
   ],
-  "All ranks": [
-    "alliance-members.mjs"
-  ],
   "All records": [
     "nova-bounty-review.js",
     "train-stats.mjs"
@@ -1862,9 +1859,6 @@
     "leadership-penalties.mjs",
     "nova-bounty-review.js"
   ],
-  "Change portal rank · saves automatically": [
-    "alliance-members.mjs"
-  ],
   "Change the train cooldown to": [
     "alliance-hub.js"
   ],
@@ -2090,9 +2084,6 @@
   ],
   "Choose a profession and preferred language.": [
     "passport-edit-core.mjs"
-  ],
-  "Choose a rank from R1 to R5.": [
-    "alliance-members.mjs"
   ],
   "Choose a registered player in this team.": [
     "storm-coverage.js"
@@ -4417,7 +4408,8 @@
     "member-intake-admin.js"
   ],
   "Filter member rank": [
-    "alliance-members.mjs"
+    "alliance-members.mjs",
+    "score-underperformers.mjs"
   ],
   "Filter names…": [
     "score-workspace.mjs"
@@ -8438,12 +8430,12 @@
   "Portal access": [
     "alliance-hub.js"
   ],
-  "Rank edits save automatically. Scout updates take priority.": [
-    "alliance-members.mjs"
-  ],
   "Position": [
     "enhanced-name-review.js",
     "nova-bounty-review.js",
+    "reward-compare.mjs",
+    "reward-review.mjs",
+    "standings-model.mjs",
     "train-dashboard.js"
   ],
   "Position unreadable": [
@@ -8888,35 +8880,23 @@
     "vs-performance.mjs"
   ],
   "Rank": [
-    "alliance-members.mjs",
     "avr-policy.mjs",
-    "meteorite.mjs",
-    "nova-bounty-review.js",
-    "nvsp-roster-refresh.mjs",
-    "player-ranking.mjs",
-    "train-dashboard.js",
-    "zombie-siege.mjs",
     "event-history.mjs",
-    "train-stats.mjs",
     "event-standings.mjs",
-    "player-record-ui.mjs",
-    "seasonal-events.mjs"
-  ],
-  "Rank Not Recorded": [
-    "coupons-dashboard.mjs"
+    "meteorite.mjs",
+    "player-ranking.mjs",
+    "reward-claims.mjs",
+    "seasonal-events.mjs",
+    "server-standings.mjs",
+    "standings-model.mjs",
+    "train-stats.mjs",
+    "zombie-siege.mjs"
   ],
   "Rank Review": [
     "donations-performance.mjs"
   ],
   "Rank and score do not identify an existing row. Check the original screenshot.": [
     "enhanced-name-review.js"
-  ],
-  "Rank for ⟦0⟧": [
-    "alliance-members.mjs"
-  ],
-  "Rank not recorded": [
-    "alliance-members.mjs",
-    "nova-bounty-review.js"
   ],
   "Reach 7,200,000 each day, open boxes, and save resources.": [
     "nova-bounty-review.js"
@@ -12059,9 +12039,6 @@
   "The queue continues until everyone has had a turn. It never restarts at the beginning of a new month.": [
     "train-dashboard.js"
   ],
-  "The rank could not be verified. Refresh the roster before retrying.": [
-    "alliance-members.mjs"
-  ],
   "The readers disagree about leaderboard position.": [
     "nova-bounty-review.js"
   ],
@@ -12244,9 +12221,6 @@
   ],
   "This linked contact is currently unavailable. Saved details are shown; notes and request status remain available.": [
     "recruitment-waitlist.mjs"
-  ],
-  "This member changed elsewhere. Refresh the roster before changing their rank.": [
-    "alliance-members.mjs"
   ],
   "This member changed elsewhere. Refresh the roster before editing nicknames.": [
     "alliance-members.mjs"
@@ -18161,18 +18135,6 @@
   "Filter member profile flag": [
     "alliance-members.mjs"
   ],
-  "No recorded members match. Clear the search or choose All ranks and All flags.": [
-    "alliance-members.mjs"
-  ],
-  "Alliance membership rank (R1–R5). Account access is shown separately.": [
-    "nova-bounty-review.js"
-  ],
-  "Rank (R1–R5)": [
-    "profile-flag-controls.mjs"
-  ],
-  "Rank (R5–R1)": [
-    "profile-flag-controls.mjs"
-  ],
   "Scout updates this rank across the Hub. A verified Scout rank replaces manual edits.": [
     "nova-bounty-review.js",
     "profile-guidance.mjs"
@@ -23027,5 +22989,73 @@
   ],
   "Refresh failed.": [
     "hub-overview.mjs"
+  ],
+  "Member Rank": [
+    "all-players.mjs",
+    "alliance-members.mjs",
+    "leadership-access.mjs",
+    "nova-bounty-review.js",
+    "nvsp-roster-refresh.mjs",
+    "player-growth.mjs",
+    "player-record-ui.mjs",
+    "report-export.js",
+    "server-standings.mjs",
+    "standings-model.mjs",
+    "tag-manager.mjs",
+    "train-dashboard.js"
+  ],
+  "Member Rank:": [
+    "nvsp-roster-refresh.mjs"
+  ],
+  "Member Rank (R1–R5)": [
+    "profile-flag-controls.mjs"
+  ],
+  "Member Rank (R5–R1)": [
+    "profile-flag-controls.mjs"
+  ],
+  "All member ranks": [
+    "alliance-members.mjs",
+    "player-growth.mjs",
+    "score-underperformers.mjs",
+    "server-standings.mjs"
+  ],
+  "Member Rank not recorded": [
+    "alliance-members.mjs",
+    "coupons-dashboard.mjs",
+    "nova-bounty-review.js",
+    "player-growth.mjs"
+  ],
+  "Member Rank for ⟦0⟧": [
+    "alliance-members.mjs"
+  ],
+  "Change Member Rank · saves automatically": [
+    "alliance-members.mjs"
+  ],
+  "Sort by Member Rank": [
+    "nova-bounty-review.js"
+  ],
+  "Sort by Member Rank, ascending": [
+    "alliance-members.mjs"
+  ],
+  "Sort by Member Rank, descending": [
+    "alliance-members.mjs"
+  ],
+  "Member Rank edits save automatically. Scout updates take priority.": [
+    "alliance-members.mjs"
+  ],
+  "Member Rank (R1–R5). Account access is shown separately.": [
+    "nova-bounty-review.js"
+  ],
+  "No recorded members match. Clear the search and filters.": [
+    "alliance-members.mjs"
+  ],
+  "Choose a Member Rank from R1 to R5.": [
+    "alliance-members.mjs"
+  ],
+  "This member changed elsewhere. Refresh the roster before changing Member Rank.": [
+    "alliance-members.mjs"
+  ],
+  "Member Rank could not be verified. Refresh the roster before retrying.": [
+    "alliance-members.mjs"
   ]
 }
