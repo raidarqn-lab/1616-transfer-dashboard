@@ -151,11 +151,24 @@ const adminGuide={
  'zh-TW':['管理','依權限或名單警告篩選管理人員。在表格中比較登入帳號，開啟正確帳號並在儲存前核對變更。僅匯出彙總資料。','在「登入與密碼」建立護照邀請。連結個人資料前確認擁有者。使用標籤和候補名單追蹤。入口網站提醒開關會立即儲存。請逐一檢查遊戲訊息草稿並複製到對應聊天室。'],
  ar:['الإدارة','صفِّ القادة حسب الصلاحيات أو تنبيهات القائمة. قارن الحسابات في الجدول، ثم افتح الحساب الصحيح وراجع التغييرات قبل الحفظ. يقتصر التصدير على الأعداد.','أنشئ دعوات الجواز من تسجيلات الدخول وكلمات المرور. تحقق من المالك قبل ربط الملف. استخدم الوسوم وقائمة الانتظار للمتابعة. تُحفظ إعدادات تذكيرات البوابة فورًا. راجع كل مسودة وانسخها إلى المحادثة المناسبة.']
 };
+const announcementGuide={
+ en:'For in-game posts, open Alliance announcements. Search by author or message, check Pinned or filter by label. The theme switch changes the backdrop. R4/R5 can select several posts and choose Make private to hide them from members while keeping them in the Hub.',
+ fr:'Pour les messages du jeu, ouvrez Annonces de l’alliance. Recherchez un auteur ou un texte, consultez les messages épinglés ou filtrez par étiquette. Le thème change le décor. Les R4/R5 peuvent sélectionner plusieurs messages et choisir Rendre privé pour les masquer aux membres tout en les conservant dans le portail.',
+ es:'En Anuncios de la alianza, busca mensajes del juego por autor o texto, consulta los fijados o filtra por etiqueta. El tema cambia el fondo. Los R4/R5 pueden seleccionar varios mensajes y elegir Hacer privado para ocultarlos a los miembros y conservarlos en el portal.',
+ pt:'Em Anúncios da aliança, procure mensagens do jogo por autor ou texto, veja as fixadas ou filtre por marcador. O tema muda o fundo. R4/R5 podem selecionar várias mensagens e usar Tornar privado para ocultá-las dos membros e mantê-las no portal.',
+ de:'Unter Allianzankündigungen kannst du Spielnachrichten nach Autor oder Text suchen, angepinnte Beiträge ansehen oder nach Label filtern. Das Design ändert den Hintergrund. R4/R5 können mehrere Beiträge auswählen und mit „Privat machen“ vor Mitgliedern verbergen. Die Beiträge bleiben im Hub.',
+ vi:'Mở Thông báo liên minh để tìm bài trong trò chơi theo tác giả hoặc nội dung, xem bài đã ghim hoặc lọc theo nhãn. Đổi giao diện để đổi hình nền. R4/R5 có thể chọn nhiều bài rồi chọn Đặt riêng tư để ẩn bài với thành viên mà vẫn giữ bài trong trung tâm.',
+ ko:'연맹 공지에서 게임 내 게시물을 작성자나 내용으로 검색하고, 고정된 글을 보거나 라벨로 필터링하세요. 테마를 바꾸면 배경도 바뀝니다. R4/R5는 여러 글을 선택하고 비공개로 설정해 연맹원에게 숨길 수 있습니다. 글은 허브에 남습니다.',
+ 'zh-CN':'打开联盟公告，按作者或内容搜索游戏内的公告，查看置顶消息或按标签筛选。切换主题即可更换背景。R4/R5 可多选消息并选择“设为私密”，向成员隐藏这些消息，同时在中心保留记录。',
+ 'zh-TW':'開啟聯盟公告，依作者或內容搜尋遊戲內的公告，查看置頂訊息或依標籤篩選。切換主題即可更換背景。R4/R5 可選取多則訊息並選擇「設為私人」，向成員隱藏這些訊息，同時在中心保留紀錄。',
+ ar:'افتح إعلانات التحالف للبحث في رسائل اللعبة حسب الكاتب أو النص، أو لعرض الرسائل المثبتة أو تصفيتها حسب التصنيف. تتغير الخلفية مع المظهر. يمكن لقادة R4 وR5 تحديد عدة رسائل واختيار «جعله خاصًا» لإخفائها عن الأعضاء مع الاحتفاظ بها في المركز.'
+};
 const getCopy=()=>{
  const lang=chosenLanguage||language(),c=copy[lang]||copy.en;
  if(!leadership)return c;
  const titles=[...c.titles],lead=[...c.lead],duel=duelTutorial[lang]||duelTutorial.en;
  const [trains,scores]=performanceHelp[lang]||performanceHelp.en;
+ lead[0]+=' '+(announcementGuide[lang]||announcementGuide.en);
  lead[2]+=' '+trains;
  titles[3]=duel[0];lead[3]=duel[1]+' '+scores;
  const admin=document.querySelector('[data-hub-group="admin"]');

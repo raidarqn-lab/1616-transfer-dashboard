@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-480 0 1920 180" width="1920" height="180">
+ <defs>
+  <linearGradient id="sand" x2="0" y2="1">
+   <stop stop-color="#e9a62b" stop-opacity="0"/>
+   <stop offset="1" stop-color="#e9a62b" stop-opacity=".24"/>
+  </linearGradient>
+  <g id="yucca" fill="#07565b">
+   <path d="M0 0Q-4-17-15-21q9-1 13 6L0-36l5 22q4-7 16-11Q11-15 8-3l14-6L9 1Z"/>
+  </g>
+  <g id="wheel">
+   <circle r="9" fill="#35706d" stroke="#063f43" stroke-width="2"/>
+   <path d="M-8 1a8 8 0 0 1 15-4L4-4q-6-3-12 5" fill="#fff5df"/>
+   <circle r="3.5" fill="#deb26a" stroke="#063f43" stroke-width="2"/>
+  </g>
+ </defs>
+ <!-- S5. The upper field is transparent behind the conversation. -->
+ <path d="M-480 34H1440V180H-480Z" fill="url(#sand)"/>
+ <circle cx="1350" cy="86" r="65" fill="#f4bd4f"/>
+ <path fill="#fff8e8" d="M1238 71l96-5-2 3 51 1-108 3zm130-19 49-3 22 3-65 3zm-205 43 151-4-33 5z"/>
+ <path fill="#edc77f" d="M-480 151l80-21 50 11 120 3 52-31 29-1 18-29 45 1 23 17 44-6L0 101l26 14 33 2 18 16 105 15 15-7 69 8 61-14 46 9 61 5 82 3 98-8 236-4 38-9 82 8 34-12 38 5 30-9 19-16 9-1 4-17 27-2 5 18 14 1 11 18 39 7 25-13 19 1 13-13 10-31 17-2 4 7 4-1 9 31 10 4 9-6 15-2 9-7 17-3 14 12 19-17 5-15 22-1 6-24 25-1 12 43 33 16V180H-480Z"/>
+ <path fill="#c78949" opacity=".77" d="M-480 165l89-20 170 9 63-15 17-7 71-17L0 128l64 6 34 18 142 11 54-2 164 12 205-7 128-14 94-2 159 5 59-14 32-8 45 9 32-7 14-7 13-5 8-19 9 23 12 2 21 8 51-8 28-6 19-20 26 10 16-14 10-6 16-25 8 17 9 2 7 26 27 7V180H-480Z"/>
+ <g fill="#267172" opacity=".84">
+  <!-- Guard tower, gantry and the distant base wall -->
+  <path d="M-480 172l123-11 93 8 92-11 72 4 36-13L0 149l28-3 48 13 98 1 78 13 139 7H-480ZM705 180l155-10 40 1 49-7 65-4 54-10 24 1 27-5 37 8 27-4 36-2 35 5 114-17 72 2v42Z"/>
+  <path d="M1070 154v-19l8-9h25l10 12h18v14zm24-17h47v12h-47zm-53 21v-10l76-7v12z"/>
+  <path d="M1133 149l7-38h4l-5 38zm33 0-7-38h-5l6 38zm-33-40h32v6h-32zm3-3V91l13-5 14 5v15z"/>
+  <path d="M1139 118l21 23m-3-23-21 23m13-51V70" stroke="#176265" stroke-width="3"/>
+  <path d="M1149 72q-7 4-23 0l-4 9q14 4 27 0Z"/>
+  <path fill="#fff5df" d="M1139 94h8v6h-8zm12 0h8v6h-8zm-70 40h18v4h-18z"/>
+ </g>
+ <path fill="#e6ba6e" d="M479 180l190-6 302 4 150-18 140-2-126 8-72 14z"/>
+ <path fill="#07565b" d="M906 180l129-7 78 2 114-8 52-13 126-4 35-11v41zM-480 180l205-6 116 2L0 159l23-3 91 17 62 7H-480Z"/>
+ <path fill="#f7d78f" d="M1145 177l135-20 72 2-119 10 42 1-95 7 18-4zm193-12 46-4 42 2-55 2z"/>
+ <use href="#yucca" transform="translate(1423 155) scale(.9)"/>
+ <use href="#yucca" transform="translate(1194 168) scale(.47)"/>
+ <!-- Armoured squad on the ridge -->
+ <g transform="translate(1227 42)" stroke="#063f43" stroke-width="3.5" stroke-linejoin="round">
+  <path d="M146 49l8-44" stroke-width="2"/>
+  <path d="M152 11q10-6 25 0l-5 5 4 7q-13-6-26 0z" fill="#07565b" stroke-width="2"/>
+  <path d="M98 43V32h24l4 12" fill="#d69a38"/>
+  <path d="M103 32v-6h17v6" fill="#07565b"/>
+  <path d="M85 62 12 45l2-8 75 14Z" fill="#267172"/>
+  <path d="M0 31l22 5-4 14-20-6z" fill="#07565b"/>
+  <path d="M78 67l-4-17 18-10h46l17 9-4 18z" fill="#e9a62b"/>
+  <path d="M122 43h15l15 8-3 15h-16z" fill="#28716d" stroke="none"/>
+  <path d="M87 45l11-3h23l-11 4zM18 40l54 12-2 2z" fill="#fff8e8" stroke="none"/>
+  <path d="m108 46 2.4 5 5.6.6-4.1 4 1 5.4-4.9-2.7-5 2.7 1-5.4-4-4 5.6-.6z" fill="#07565b" stroke="none"/>
+  <path d="M58 82h107q15 0 10 14l-12 13q-4 5-15 5H74q-9 0-14-5L46 96q-9-14 12-14Z" fill="#063f43"/>
+  <g transform="translate(78 103)" stroke="none">
+   <use href="#wheel"/><use href="#wheel" x="22"/><use href="#wheel" x="44"/><use href="#wheel" x="66"/>
+  </g>
+  <path d="M38 85l23-20h100l12 7 8 16-24 3-91-2-13 5-15-2Z" fill="#ecb24c"/>
+  <path d="M40 85l30-11 90 1 13-3 8 16-14 3H69l-14 6-17-3Z" fill="#07565b"/>
+  <path d="M47 81l15-13h62L67 71zm27 0h25l-3 6H72zm28 0h25l-3 6h-24zm27 0h24l-3 6h-24z" fill="#ffe2a1" stroke="none"/>
+  <path d="M161 70l-7 7m13-6-7 7m13-4-7 7" stroke-width="2"/>
+  <path d="M47 85l15-5-5 7-12 2Z" fill="#fff8e8" stroke="none"/>
+ </g>
+</svg>

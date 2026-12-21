@@ -90,6 +90,16 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await page.evaluate(()=>document.fonts.ready);
    assert.equal(await root.evaluate(r=>r.scrollWidth<=r.clientWidth+1),true);
    assert.equal(await posts.evaluateAll(nodes=>nodes.every(p=>p.scrollWidth<=p.clientWidth+1)),true);
+   const scene=()=>root.locator('.aa-feed').evaluate(el=>getComputedStyle(el,'::after').backgroundImage);
+   const toggleTheme=()=>page.locator('#hub-theme-toggle').click();
+   const day=/alliance-sky[.]svg/,night=/alliance-night[.]svg/;
+   assert.match(await scene(),width===390?night:day);
+   await toggleTheme();
+   await page.waitForFunction(dark=>document.documentElement.dataset.hubTheme===(dark?'dark':'light'),width!==390);
+   assert.match(await scene(),width===390?day:night);
+   await toggleTheme();
+   await page.waitForFunction(dark=>document.documentElement.dataset.hubTheme===(dark?'dark':'light'),width===390);
+   assert.match(await scene(),width===390?night:day);
    if(process.env.NOTICE_SHOTS)await page.screenshot({path:path.join(process.env.NOTICE_SHOTS,'notices-'+width+'.png')});
    await first.locator('.aa-copy').click();assert.equal(await page.evaluate(()=>window.copied),rows[0].text);
    await root.locator('.aa-more').click();await posts.nth(25).waitFor();

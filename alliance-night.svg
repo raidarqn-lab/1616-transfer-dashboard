@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-480 0 1920 180" width="1920" height="180">
+ <defs>
+  <linearGradient id="haze" x2="0" y2="1">
+   <stop stop-color="#168cf0" stop-opacity="0"/>
+   <stop offset="1" stop-color="#168cf0" stop-opacity=".45"/>
+  </linearGradient>
+  <linearGradient id="moon" x2="0" y2="1">
+   <stop stop-color="#86f0d0"/><stop offset="1" stop-color="#27dde8"/>
+  </linearGradient>
+  <linearGradient id="beam" x2=".3" y2="1">
+   <stop stop-color="#86f0d0" stop-opacity=".55"/>
+   <stop offset="1" stop-color="#27dde8" stop-opacity="0"/>
+  </linearGradient>
+  <path id="glint" d="M0-6 1.5-1.5 5 0 1.5 1.5 0 6-1.5 1.5-5 0-1.5-1.5Z"/>
+ </defs>
+ <!-- Night patrol over a shielded alliance base -->
+ <path d="M-480 18H1440V180H-480Z" fill="url(#haze)"/>
+ <circle cx="1330" cy="83" r="66" fill="url(#moon)" opacity=".92"/>
+ <path fill="#86f0d0" opacity=".6" d="M1344 32l77-4-27 4 41 1-80 3zM1208 69l64-6 18 3-82 4zm171 26 61-6v5l-79 3z"/>
+ <g fill="#86f0d0">
+  <use href="#glint" x="1410" y="60"/><use href="#glint" x="1183" y="85"/>
+  <circle cx="1212" cy="42" r="2"/><circle cx="1161" cy="55" r="1.5"/>
+ </g>
+ <path fill="#1376b9" d="M-480 136l81 2 60-17 76 10 51-20 39 8 73-29 49 20L0 106l42 23 25-9 30 17 16-5 61 20 99-9 114 12 109-15 87 14 45-15 123 10 69-12 87 12 65-21 32 9 28-11 24-6 24-14 34 16 33-7 42 7 34-14 27 6 22-11 25 10 27-7 22-19 27 9 31-17 38 27 37-16 50 9 22-25V180H-480Z" opacity=".68"/>
+ <path fill="#0a4b83" d="M-480 156l53-13 40 13 61-11 88 8 64-18 31-5 55-8 60 10L0 127l31 9 21-7 36 16 19-7 50 20 97 2 49 10 91 3 188-6 190 6 143-23 105 6 78-18 46 7 54-7 41-21 45 4 36-11 35 1 18-9 11 4 18-6 22 12 20-9 14 7 39-21 17 7V180H-480Z"/>
+ <g fill="#092b4f">
+  <path d="M-480 174l98-11 29 5 134-3 46-16 102 3L0 144l81 9 65 17 94 10H-480ZM450 180l440-16 114-12 74-3 41-6 122-4 43 14 35-15 44-5 19 3 58-19v63Z"/>
+  <path d="M1033 161v-33h8v-7h6v-11h2v11h7v14h11v13h16v10zm328-21v-14h19v-12h16V99h13V84h3v13h6v7h11V78h11v60z"/>
+  <path fill="#27dde8" d="M1036 132h7v2h-7zm363-27h8v2h-8zm29 5h12v2h-12zm-39 10h6v2h-6z"/>
+ </g>
+ <path d="M1093 154a70 70 0 0 1 140-7l-70-5Z" fill="#27dde8" fill-opacity=".13" stroke="#27dde8" stroke-width="2"/>
+ <path d="M1101 119a66 66 0 0 1 85-33q-49-10-85 33Z" fill="#86f0d0"/>
+ <g fill="#081c38">
+  <path d="M1108 151v-15h14l10-14h9v-8h8v-9h20v11h15l10 15h10l10 12 48 6-108 3z"/>
+  <path d="M1160 108V97m-3 2-8-10m42 47v-28" stroke="#081c38" stroke-width="3"/>
+  <path d="M1143 95q7 14 21-1l-2-5-7 8z"/>
+  <path d="M1191 109q-9-4-19 0l4 4-3 4q10-3 18 1z"/>
+  <path fill="#27dde8" d="M1120 137l11-14h10l-8 3-7 11zm22-21h16l-16 4zm8-10h18l-3 3h-15zm26 15h8v4h-8zm-40 11h16v3h-16zm32 0h4v3h-4zm7 0h4v3h-4zm7 0h4v3h-4z"/>
+ </g>
+ <path d="M1305 93l-120 73h88l40-72z" fill="url(#beam)"/>
+ <!-- Scout helicopter. Broad blade, glass nose, skid and tail rotor. -->
+ <g transform="translate(1234 20) rotate(-8 88 48)" stroke="#071a34" stroke-linejoin="round" stroke-width="3">
+  <path d="M90 55l74-3 14-21 6 1-4 27-11 5-62 4Z" fill="#0c4270"/>
+  <path d="m157 54 14-1-4 8-14 2z" fill="#27dde8" stroke="none"/>
+  <path d="M84 41V27h6v14m-16 0 5-5h20l6 6" fill="#082b50"/>
+  <path d="M15 24h143l-14 3-54 1-58-1Z" fill="#0b1423"/>
+  <path d="M56 76l4 10m36-14 4 13M32 80l9 6h75" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M26 67q2-5 17-10l14-12 13-4h33q13 2 16 14l-4 14-20 8H45q-19 0-19-10Z" fill="#082b50"/>
+  <path d="M31 66l17-7 13-12 8-3h18L72 62 54 72H36Z" fill="#168cf0" stroke="none"/>
+  <path d="M44 59l15-13 12-2-7 15zm27 1 6-16h10l-2 15z" fill="#86f0d0"/>
+  <path d="M90 59V45h14l5 13Z" fill="#27dde8"/>
+  <path d="M45 66l22-2-8 5H43zm30 0h13v3H73zm23-1 19-3-3 5-13 4Z" fill="#27dde8" stroke="none"/>
+  <path d="M66 73l14-2h31l-8 6-38 1ZM47 77l-2 5H34l-3-3h9l3-4" fill="#071a34"/>
+  <path d="M169 27l23 23m0-23-23 23" stroke-width="4"/>
+  <circle cx="181" cy="38" r="4" fill="#86f0d0"/>
+  <path d="M24 65l16-4-6 7H24zm99-12 23 1-22 2z" fill="#b9ffec" stroke="none"/>
+ </g>
+ <path fill="#071a34" d="M-480 180l236-10 47 4 101-6L0 156l56 8 124 16H-480zM745 180l159-12 90-2 115-16 71-9 62 7 68-8 44 9 86-21v52z"/>
+ <path fill="#168cf0" d="M990 172l146-22 39-3-20 5-45 3zm195-12 142-18 19 5-72 1-65 13zm102 15 103-26 50-10-27 11-55 5z"/>
+ <path fill="#27dde8" d="M1114 152l52-8 28 2-25 1zm178-8 23-5 13 3zM1373 147l56-16-20 10z"/>
+</svg>

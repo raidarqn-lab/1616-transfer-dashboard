@@ -2,9 +2,9 @@
  container:announcements / inline-size;max-width:950px;margin:0 auto 36px;
  font:15px/1.45 var(--hub-font,system-ui,sans-serif);color:var(--portal-text);
  --aa-ink:var(--portal-text);--aa-soft:var(--portal-muted);--aa-edge:var(--portal-border);
- --aa-paper:color-mix(in srgb,var(--portal-surface) 96%,var(--portal-success));
+ --aa-paper:var(--portal-surface);
  --aa-back:color-mix(in srgb,var(--portal-canvas) 90%,var(--portal-success));
- --aa-accent:color-mix(in srgb,var(--portal-text) 49%,var(--portal-success))
+ --aa-accent:var(--portal-accent)
 }
 #alliance-announcements *{box-sizing:border-box}
 #alliance-announcements [hidden]{display:none!important}
@@ -21,7 +21,7 @@
 }
 #alliance-announcements button:hover:not(:disabled){color:var(--aa-accent);background:var(--portal-selected)}
 #alliance-announcements :is(button,input):focus-visible{outline:2px solid var(--aa-accent);outline-offset:2px}
-#alliance-announcements .aa-panel{border:1px solid var(--aa-edge);border-radius:19px;overflow:hidden;background:var(--portal-surface)}
+#alliance-announcements .aa-panel{border:1px solid var(--aa-edge);border-radius:19px;overflow:clip;background:var(--portal-surface)}
 #alliance-announcements .aa-tools{padding:13px 18px;gap:14px;border-bottom:1px solid var(--aa-edge);justify-content:space-between}
 #alliance-announcements .aa-tabs{gap:3px}
 #alliance-announcements .aa-tabs button{border:1px solid transparent;color:var(--aa-soft);background:none;border-radius:22px}
@@ -37,11 +37,26 @@ html body #alliance-announcements .aa-find input[type=search]{
  font:inherit;font-weight:450;color:var(--aa-ink)
 }
 #alliance-announcements .aa-find input::placeholder{color:var(--aa-soft);opacity:1}
-#alliance-announcements .aa-feed{position:relative;isolation:isolate;padding:4px clamp(12px,5cqi,46px) 24px;background:var(--aa-back)}
-#alliance-announcements .aa-feed:before{
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.09;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='186' height='146' viewBox='0 0 186 146' fill='none' stroke='%23379785' stroke-width='1.65' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M22 17l3 7 7 2-7 3-3 7-2-7-7-3 7-2zM112 22l-8 22 9-5 4 3 6-24-19 13 5 2 5-5M46 104q0-7 7-7h13q6 0 6 7v5q0 6-6 6H56l-6 5v-6q-4-1-4-5zM53 104h12m-12 5h7M142 92l12-6 12 8-3 13-15 2zM151 97l4 4 5-7M60 51l2 5 4 2-4 1-2 5-1-5-5-1 5-2z'/%3E%3Ccircle cx='17' cy='78' r='2.25'/%3E%3Ccircle cx='89' cy='133' r='2'/%3E%3Ccircle cx='155' cy='32' r='3'/%3E%3Cpath d='M20 128l3-3m-3 0 3 3m86-48 4 4m0-4-4 4'/%3E%3C/svg%3E")
+/* One stationary illustration below the messages, including in long histories. */
+#alliance-announcements .aa-feed{
+ --gutter:clamp(12px,5cqi,46px);--ridge:clamp(84px,12.5cqi,150px);
+ --patrol:url("./alliance-sky.svg?v=patrol-1");
+ position:relative;isolation:isolate;padding:4px var(--gutter) 0;min-height:var(--ridge);
+ background:linear-gradient(115deg,var(--portal-rail),color-mix(in srgb,var(--portal-canvas) 88%,var(--portal-desk-gold)))
 }
+html[data-hub-theme=dark] #alliance-announcements .aa-feed{
+ --patrol:url("./alliance-night.svg");
+ background:linear-gradient(115deg,var(--portal-midnight),var(--portal-sapphire))
+}
+#alliance-announcements .aa-feed:after{
+ content:"";display:block;position:sticky;bottom:0;z-index:-1;pointer-events:none;
+ height:var(--ridge);margin:calc(38px - var(--ridge)) calc(-1 * var(--gutter)) 0;
+ background:var(--patrol) right bottom / auto 100% no-repeat
+}
+@container announcements (max-width:670px){
+ #alliance-announcements .aa-feed:after{margin-top:calc(76px - var(--ridge))}
+}
+#alliance-announcements .aa-state:not(:empty){background:var(--portal-surface);border-radius:13px;padding:9px 14px}
 #alliance-announcements .aa-date{
  display:table;margin:18px auto 20px;border-radius:9px;background:var(--portal-surface);
  box-shadow:0 1px 3px color-mix(in srgb,var(--portal-shadow) 10%,transparent);padding:5px 12px;color:var(--aa-soft);
