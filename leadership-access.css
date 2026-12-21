@@ -1,17 +1,9 @@
-@font-face {font-family:LeadershipDisplay;src:url("./assets/sign-in/Anton-Regular.woff2") format("woff2");font-display:swap}
-/* The sidebar already lists the Admin destinations. Keep the second tab
-   strip available to keyboard navigation without repeating the page heading. */
-body.hub-page [data-section=admin]:has(#admin-category-leadership.la-ui:not([hidden])) {
- & > .hub-overview {display:none}
- & > .admin-category-tabs:not(:focus-within) {position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;border:0}
-}
 body.hub-page #admin-category-leadership.la-ui {
  border:0;background:transparent;box-shadow:none;margin:0;padding:0;container:leadership / inline-size
 }
 body.hub-page :is(#admin-category-leadership,dialog.la-ui[id]).la-ui {
  --la-line:color-mix(in srgb,var(--portal-border) 80%,var(--portal-surface));
  --la-faint:color-mix(in srgb,var(--portal-raised) 45%,var(--portal-surface));
- --la-glass:color-mix(in srgb,var(--portal-stars) 23%,transparent);
  --la-shadow:0 2px 5px color-mix(in srgb,var(--portal-shadow) 5%,transparent);
  --hub-field-surface:var(--portal-input);--hub-field-font-size:14px;--hub-control-radius:10px;
  font:400 1rem/1.4 var(--hub-font,system-ui);color:var(--portal-text);text-align:start;
@@ -41,53 +33,14 @@ body.hub-page :is(#admin-category-leadership,dialog.la-ui[id]).la-ui {
  }
  & select:not([multiple]) {padding-inline-end:34px!important}
  & :is(input,select):disabled {opacity:.8}
- & :is(.la-mast,.la-title,.la-actions,.la-person,.la-line,.la-footer,.la-switch-label,.la-invite-row,.la-modal-title) {display:flex;align-items:center;gap:10px}
+ & :is(.la-actions,.la-person,.la-line,.la-footer,.la-switch-label,.la-invite-row,.la-modal-title) {display:flex;align-items:center;gap:10px}
  & .la-actions {flex-wrap:wrap;gap:8px}
  & .la-line {justify-content:space-between}
- & .la-mast {
-  --portal-night:var(--portal-midnight);--portal-stars:var(--portal-ice);
-  --portal-sun:var(--portal-cyan);--portal-art-general:var(--portal-sapphire);
-  position:relative;isolation:isolate;justify-content:space-between;flex-wrap:wrap;gap:20px;overflow:hidden;
-  min-height:112px;padding:22px 26px;border-radius:19px;background:var(--portal-night);color:var(--portal-stars);
-  box-shadow:var(--la-shadow);margin-block-end:16px
- }
- & .la-mast::before {
-  content:"";position:absolute;inset-block:0;inset-inline:8% 0;z-index:-1;
-  background:url("./event-art/command-crew.webp") center / auto 100% no-repeat;
-  mask-image:linear-gradient(90deg,transparent calc(50% - 162px),black calc(50% - 90px),black calc(50% + 90px),transparent calc(50% + 162px))
- }
- & .la-title h1:lang(en) {font-family:LeadershipDisplay,var(--hub-font,system-ui);text-transform:uppercase;letter-spacing:.018em!important;font-weight:400}
- & .la-mast:dir(rtl)::before {transform:scaleX(-1)}
- & .la-title {gap:18px}
- & .la-title h1 {font-size:clamp(1.625rem,2.75cqi,2.15rem)!important;line-height:1.12;color:inherit;margin-top:4px;text-shadow:0 2px 5px var(--portal-night)}
- & .la-title small {display:block;letter-spacing:.13em;font-size:max(12px,.75rem);line-height:1.25;font-weight:730;color:var(--portal-sun)}
- & .la-title small {text-shadow:0 0 12px color-mix(in srgb,var(--portal-cyan) 43%,transparent)}
- @supports (background-clip:text) {
-  & .la-title small {width:fit-content;background:linear-gradient(95deg,var(--portal-sun) 20%,var(--portal-lime));background-clip:text;color:transparent}
- }
- & .la-title .la-icon {
-  width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,var(--portal-art-general),var(--portal-night));
-  color:var(--portal-sun);border:2px solid var(--portal-sun);box-shadow:0 0 0 4px var(--la-glass)
- }
- & .la-title svg {width:34px;height:34px;stroke-width:1.6}
- & .la-mast button {min-height:44px!important;color:var(--portal-stars);background:color-mix(in srgb,var(--portal-night) 90%,var(--portal-stars));border-color:var(--la-glass);padding-inline:17px!important}
- & .la-mast button:hover:not(:disabled) {background:var(--portal-art-general);border-color:var(--portal-stars)}
- & .la-mast button:focus-visible {outline-color:var(--portal-sun)!important}
- & #la-add {background:var(--portal-sun);border-color:var(--portal-sun);color:var(--portal-night)}
- & #la-add:hover:not(:disabled) {background:var(--portal-stars);border-color:var(--portal-stars)}
  & .la-layout {display:grid;grid-template-columns:clamp(260px,27%,340px) minmax(0,1fr);gap:16px;align-items:start}
  & :is(.la-editor,.la-roster,.la-card,.la-empty) {border-radius:17px;border:1px solid var(--la-line);box-shadow:var(--la-shadow);background:var(--portal-surface)}
  & .la-roster {display:flex;flex-direction:column;align-self:stretch;contain:size;min-height:510px;overflow:hidden}
  & .la-find {padding:16px 16px 12px;border-bottom:1px solid var(--la-line)}
  & .la-find h2 {font-size:max(18px,1.125rem)}
- & .la-search {position:relative;margin:10px 0 12px}
- & .la-search svg {position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--portal-muted)}
- & .la-search input[type=search] {padding-inline-start:38px!important;font-size:max(14px,.89rem)!important;margin:0}
- & .la-filters {display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:11px;background:var(--la-faint);padding:4px}
- & .la-filters button {flex:1;min-height:34px!important;padding:6px!important;gap:7px;border:1px solid transparent;box-shadow:none;background:transparent;color:var(--portal-muted);font-size:max(13px,.85rem)!important;border-radius:8px!important}
- & .la-filters button[aria-pressed=true] {background:var(--portal-surface)!important;border-color:var(--la-line)!important;color:var(--portal-accent)!important;box-shadow:var(--la-shadow)}
- & .la-filters span {border-radius:6px;color:inherit;font-size:.78rem;padding:1px 5px;background:var(--portal-raised);font-variant-numeric:tabular-nums}
- & .la-filters button[aria-pressed=true] span {background:var(--portal-selected)}
  & #hub-staff-rows {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:9px;scroll-padding-block:10px}
  & .la-row {
   display:flex;gap:11px;width:100%;padding:11px 10px!important;box-shadow:none;border:1px solid transparent;text-align:start;
@@ -232,29 +185,14 @@ body.hub-page #admin-leader-dialog.la-modal {
 }
 @container leadership (max-width:890px) {
  body.hub-page #admin-category-leadership.la-ui {
-  & .la-mast {padding:20px}
   & .la-layout {grid-template-columns:235px minmax(0,1fr);gap:10px}
   & .la-find {padding-inline:11px}
   & .la-find h2 {font-size:1rem}
-  & .la-title .la-icon {width:46px;height:46px;border-radius:13px}
-  & .la-title svg {width:27px;height:27px}
-  & .la-title {gap:13px}
-  & .la-title small {font-size:12px}
-  & .la-mast button {padding-inline:10px!important}
-  & .la-mast::before {inset-inline-start:4%;background-size:auto 100%;mask-image:linear-gradient(90deg,transparent 32%,black 45%,black 55%,transparent 68%)}
  }
 }
 @container leadership (max-width:734px) {
  body.hub-page #admin-category-leadership.la-ui {
   & .la-layout {display:block}
-  & .la-mast {min-height:0;padding:20px;gap:18px;margin-bottom:12px}
-  & .la-mast::before {inset-inline-start:auto;inset-inline-end:0;inset-block:0 auto;width:208px;height:100px;background-size:282px auto;background-position:left bottom;mask-image:linear-gradient(90deg,transparent 28%,black 50%),linear-gradient(black 78%,transparent);mask-composite:intersect}
-  & .la-title {padding-inline-end:76px;min-height:46px}
-  & .la-title .la-icon {display:none}
-  & .la-title h1 {font-size:max(22px,1.52rem)!important}
-  & .la-title small {letter-spacing:.07em;font-size:10.5px}
-  & .la-mast .la-actions {width:100%}
-  & .la-mast button {flex:1;font-size:max(14px,.875rem)!important;padding-inline:7px!important}
   & .la-roster {max-height:none;contain:none;min-height:0}
   & .la-find {padding:12px 16px}
   & .la-find h2 {font-size:max(18px,1.1rem)}
@@ -262,7 +200,7 @@ body.hub-page #admin-leader-dialog.la-modal {
   & #la-pane {display:none}
   & .la-row[aria-current=true] {background:var(--portal-surface);color:var(--portal-text);border-color:transparent}
   & .la-row[aria-current=true] .la-avatar {background:var(--portal-selected);color:var(--portal-accent)}
-  & :is(.la-filters button,button.la-quiet) {min-height:40px!important}
+  & button.la-quiet {min-height:40px!important}
  }
 }
 @container editor (max-width:685px) {
@@ -308,23 +246,4 @@ body.hub-page #admin-leader-dialog.la-modal {
  .la-ui .la-toggle span {transition:inset-inline-start .16s ease-out}
  dialog.la-ui[open] {animation:la-in .16s ease-out}
  @keyframes la-in {from {opacity:0;transform:translateY(5px)}}
-}
-
-/* Daylight edition keeps dark type on the ice field. */
-html[data-hub-theme=light] body.hub-page #admin-category-leadership.la-ui .la-mast {
- --portal-night:var(--portal-ice);--portal-stars:var(--portal-sapphire);--portal-sun:var(--portal-day-blue);
- background:var(--portal-ice);box-shadow:inset 0 0 0 1px var(--la-glass);
- &::before {background-image:url("./event-art/command-crew-light.webp")}
- & .la-title h1 {text-shadow:none}
- & .la-title small {--portal-lime:var(--portal-day-green);text-shadow:none}
- & .la-title .la-icon {background:var(--portal-ice)}
- & button:hover:not(:disabled) {color:var(--portal-ice)}
-}
-@container leadership (max-width:335px) {
- body.hub-page #admin-category-leadership.la-ui .la-mast {
-  padding-inline:14px;
-  & .la-title {padding-inline-end:105px}
-  & .la-actions {align-items:stretch}
-  & button {gap:5px}
- }
 }

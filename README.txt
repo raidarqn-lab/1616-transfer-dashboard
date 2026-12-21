@@ -21,6 +21,11 @@ Under Individual Ranking, Hit reminders checks the server THP top 50 against all
 HOSTING
 This local address works only on this computer. Publish these frontend files to an HTTPS host and add its hostname to Firebase Authentication authorized domains before sharing with the team. The existing Apps Script deployment is the backend; do not replace the separate application website's submission script.
 
+ALLIANCE HUB ADMIN
+Open https://portal.join1616.com/alliance-hub.html?#admin for Leadership & Access. Use Directory to review one person or Table to compare logins. For member invitations, open Admin > Logins & passwords. The sidebar shows tools available to your role. The in-app tutorial follows your permissions and language.
+
+See deployment/alliance-hub-admin.md for account status, private reporting, reminders, recruitment and links to the other Admin tools. For invitation and reset behavior, see deployment/member-invitation-options.md.
+
 ALLIANCE HUB REWARDS
 Open Rewards > Claim patterns or alliance-hub.html?rewardTab=patterns#rewards with authorized Hub access. Select a period, category and player. Select #2 to compare everyone in the same position, or leave Most frequent selected to see each player's most common position and their longest streak at any position. Choose Multiple criteria for overlapping signals within one reward category. Use History to inspect the matching recipients, senders and rewards. Excel includes the filtered results and the selected player's recorded claims.
 

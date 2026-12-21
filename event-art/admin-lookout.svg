@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 860 196" fill="none">
+ <title>Nova signal post over the frontier</title>
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#75c8bc"/><stop offset=".53" stop-color="#ffeab3"/><stop offset="1" stop-color="#f7a23a"/>
+  </linearGradient>
+  <linearGradient id="night" x2="0" y2="1">
+   <stop stop-color="#071738"/><stop offset=".55" stop-color="#0c4381"/><stop offset="1" stop-color="#25cdda"/>
+  </linearGradient>
+  <radialGradient id="light">
+   <stop stop-color="#fffde4"/><stop offset=".47" stop-color="#ffe598" stop-opacity=".9"/><stop offset="1" stop-color="#ffdd7a" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="halo">
+   <stop stop-color="#72f8ed"/><stop offset="1" stop-color="#19cdfa" stop-opacity="0"/>
+  </radialGradient>
+  <path id="star" d="M0-8 1.5-2 6 0 1.5 1.5 0 8-1.5 2-6 0-1.5-2Z"/>
+  <path id="cactus" d="M0 1V-14Q-12-13-11-23V-30Q-9-34-7-30V-23Q-7-18 0-19V-41Q3-47 6-41V-25Q13-24 13-31V-36Q15-40 17-36V-29Q17-19 6-20V1Z"/>
+  <path id="pine" d="M0 0V-5L-13-4-5-16-11-14-4-26-8-24 1-47 10-23 5-25 14-12 7-14 16-4 3-5V0Z"/>
+  <g id="dish" stroke="currentColor" stroke-linejoin="round">
+   <path d="m-12 33 12-27 12 27m-19-9h14" stroke-width="4"/>
+   <path fill="currentColor" d="M-29 4Q3 29 16-28Z"/>
+   <path d="M-19-19 0-6m-14-1-6-13 14 4" stroke-width="2.5"/>
+   <circle cx="-20" cy="-20" r="2.5" fill="currentColor"/>
+  </g>
+ </defs>
+ <style>
+  #dark:target~g{--sky:url(#night);--glow:url(#halo);--sun:#bcfff6;--far:#2866a4;--middle:#164484;--mid-lit:#3494bb;--near:#102d61;--ink:#051634;--side:#105496;--trim:#25def0;--window:#afffe5;--roof:#238bf2;--day:0;--night:1}
+ </style>
+ <g id="dark"/>
+ <g>
+  <path fill="var(--sky,url(#sky))" d="M0 0h860v196H0z"/>
+  <circle fill="var(--glow,url(#light))" cx="465" cy="93" r="163"/>
+  <circle cx="465" cy="93" r="52" fill="var(--sun,#fff7d5)"/>
+  <g stroke="var(--sun,#fffcde)">
+   <circle cx="465" cy="93" r="60" opacity=".6"/><circle cx="465" cy="93" r="76" opacity=".6" stroke-dasharray="1 7" stroke-width="3"/>
+   <path d="M199 150Q493-40 773 42" opacity=".6"/><path d="M235 142Q530-33 778 58" stroke-dasharray="7 8" opacity=".55"/>
+  </g>
+  <g fill="var(--sun,#fffcdd)">
+   <use xlink:href="#star" x="378" y="50"/><use xlink:href="#star" x="537" y="25"/><use xlink:href="#star" x="751" y="48"/>
+   <circle cx="326" cy="74" r="2"/><circle cx="706" cy="28" r="3"/>
+   <path opacity=".62" d="M178 57h89l31-6h25l-9 3h17l5 3h20l6 3H205Zm123 18 37-4h30l12 3h43l-11 3h-91zm234 9 22-4h72l-12 6h-84zm201-26h38l20-7h26l19 5h21v3z"/>
+  </g>
+  <g opacity="var(--night,0)" fill="#e2ffff">
+   <path d="m238 81 102-55-98 58zm481-21 102-55-98 58z" opacity=".58"/>
+   <use xlink:href="#star" x="312" y="22"/><use xlink:href="#star" x="806" y="79"/>
+   <path d="m750 4-43 32 28-32M270 0l37 0-126 121" fill="#41feef" opacity=".09"/>
+   <circle cx="345" cy="40" r="1.6"/><circle cx="470" cy="8" r="2"/><circle cx="764" cy="10" r="1"/>
+  </g>
+  <path fill="var(--far,#d8a059)" d="m0 120 220-36 50 28 47-7 37-23 36 16 16-2 36 18 26-10 14 5 51-31 21 5 10-8 76 32 63-36 36 23 54-15 67-11v128H0Z"/>
+  <path fill="var(--middle,#bb7137)" d="m0 105 182-16 37 13 7-26 53-1 8 4 3 30 15 4 5 17 67 11 48-19 36 9 14-6 40-6 13-12 4-18 7-3 22 2 6 22 53 18 34 3 44-36 41 3 11 9 28-7 17-29 38-1 3 14 24 8v104H0Z"/>
+  <path fill="var(--mid-lit,#edac56)" d="m271 79 6 28 11 7 3 10 14 4 1-11-18-7-4-30zm254 36 8-23 9-3-5 20 15-18-5 16zm254-10 20-30 21-1-12 5-15 21z"/>
+  <path fill="var(--near,#287572)" d="m0 124 130-24 85 4 57 28 27 1 45 13 46 5 46-9 30 4 88-22 23 2 44 17 66-7 90-26 83 3v83H0Z"/>
+  <g color="var(--ink,#073f46)" fill="currentColor">
+   <use xlink:href="#dish" transform="translate(566 115) scale(.74)"/>
+   <path d="M598 151h115v-25h-19V86h-71v40h-25z"/>
+   <path d="M632 123h29v-21h-29z" fill="var(--side,#1f6966)"/>
+   <path d="M632 104h3v15h-3zm7 0h3v15h-3zm7 0h3v15h-3z" fill="var(--window,#ffcc56)"/>
+   <path d="M617 53V22m-5 30V38m84 18V13m4 39V33" stroke="currentColor" stroke-width="2"/>
+   <circle cx="696" cy="12" r="3" fill="var(--trim,#ffb733)"/>
+   <path d="M658 52V7" stroke="currentColor" stroke-width="3"/>
+   <path d="M660 9q10-4 20 0l10 1-5 7 4 6q-20-3-29 0z" fill="var(--roof,#bd572a)"/>
+   <use xlink:href="#star" transform="translate(671 16) scale(.73)" fill="var(--window,#ffdb82)"/>
+   <path d="m603 59 35-22h39l37 22-5 6h-8l-5 20h16v7H605v-7h13l-6-20h-7z"/>
+   <path d="m611 57 28-17h29l-18 17z" fill="var(--roof,#be5523)"/>
+   <path d="M610 59h94v3h-94zM613 86h54v2h-54z" fill="var(--trim,#f5aa38)"/>
+   <path d="m619 67 4 14h67l4-14z" fill="var(--window,#ffe989)"/>
+   <path d="m625 68 3 13h24V68zm36 0v13h28l3-13z" fill="var(--trim,#ffae33)"/>
+   <path d="M635 66v17m20-17v17m20-17v17M600 86V73h114v13" stroke="currentColor" stroke-width="3"/>
+   <path d="M601 74h11v10h-11zm98 0h13v10h-13z" fill="var(--side,#296e70)"/>
+   <path d="M705 138v-23l21-10 21 11v21zm-198 14v-16h64v16zm-12-21h85l-13-8h-53z"/>
+   <path d="M717 118h18v4h-18zm-201 18h12v4h-12zm17 0h12v4h-12z" fill="var(--window,#ffdc71)"/>
+   <path d="M0 145l117-7 61 4 27 14 87-1 67 19 66-6 48-11 22-14 80-5 36-11 74 2 86 7 45-13h44v73H0Z"/>
+   <path d="m275 193 147-17 61-15 19-12 77-4-65 9-23 14-65 13zm320-49 46-8 55 4-57 1z" fill="var(--side,#256862)"/>
+   <path d="m381 196 105-12 37-12 76-4-28-9 58-14-43 14 52 11-86 6-31 12-7 8z" fill="var(--trim,#f2aa3a)" opacity=".9"/>
+   <g opacity="var(--day,1)">
+    <use xlink:href="#cactus" transform="translate(321 167) scale(1.2)"/><use xlink:href="#cactus" transform="translate(776 141) scale(1.5)"/>
+    <use xlink:href="#cactus" transform="translate(361 176) scale(.6)"/><use xlink:href="#cactus" transform="translate(821 133) scale(.8)"/>
+   </g>
+   <g opacity="var(--night,0)">
+    <use xlink:href="#pine" transform="translate(321 167) scale(1.2)"/><use xlink:href="#pine" transform="translate(776 141) scale(1.5)"/>
+    <use xlink:href="#pine" transform="translate(361 176) scale(.6)"/><use xlink:href="#pine" transform="translate(821 133) scale(.8)"/>
+   </g>
+   <path d="m721 196 52-36 49-8 38-11v55z" fill="var(--side,#1c625e)"/>
+  </g>
+ </g>
+</svg>

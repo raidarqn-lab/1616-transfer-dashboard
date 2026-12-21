@@ -22694,5 +22694,113 @@
   ],
   "The 95% range estimates the fast dispatch rate assuming independent digs. Reward counts cover those fast dispatches only. A depleted pool cannot show who missed out or prove automation.": [
     "reward-claims.mjs"
+  ],
+  "Filtered results": [
+    "admin-export.mjs"
+  ],
+  "Counts can overlap. Each person is counted once per category.": [
+    "admin-export.mjs"
+  ],
+  "Only summary counts are exported. Names and login details stay private.": [
+    "admin-export.mjs"
+  ],
+  "Temporary password": [
+    "member-directory.mjs"
+  ],
+  "Search reminders": [
+    "portal-reminders.mjs"
+  ],
+  "Switches save immediately. Members see private reminders on Sapphire Home after refreshing.": [
+    "portal-reminders.mjs"
+  ],
+  "Unable to load reminder settings.": [
+    "portal-reminders.mjs"
+  ],
+  "Settings changed elsewhere. Reload before saving.": [
+    "portal-reminders.mjs"
+  ],
+  "Could not confirm this change. Reload to check the saved value.": [
+    "portal-reminders.mjs"
+  ],
+  "Train reminder": [
+    "portal-reminders.mjs"
+  ],
+  "Storm sign-ups": [
+    "portal-reminders.mjs"
+  ],
+  "Choose recipients to preview each message.": [
+    "portal-reminders.mjs"
+  ],
+  "Select and copy the text below": [
+    "portal-reminders.mjs"
+  ],
+  "Please shorten this message.": [
+    "portal-reminders.mjs"
+  ],
+  "Use {player} for the recipient’s game name. Each preview shows exactly what will be copied.": [
+    "portal-reminders.mjs"
+  ],
+  "Copy each message to the matching chat. Only saved templates are shared with admins.": [
+    "portal-reminders.mjs"
+  ],
+  "Hi {player}, your train is coming up. Please check My trains in your Passport for the role and server time.": [
+    "portal-reminders.mjs"
+  ],
+  "Hi {player}, please take a minute to review your Passport details and save them, even if nothing has changed.": [
+    "portal-reminders.mjs"
+  ],
+  "Hi {player}, your latest results are available in Passport Events. Choose the event and tap Show my row to see your placement.": [
+    "portal-reminders.mjs"
+  ],
+  "Hi {player}, please check the Storm sign-up for this week and let us know your availability. Thank you!": [
+    "portal-reminders.mjs"
+  ],
+  "Hi {player},": [
+    "portal-reminders.mjs"
+  ],
+  "Opens the member’s player details when they have never confirmed their information or 30 days have passed since their last save. Saving unchanged details also restarts the clock. After dismissal it returns the next server day until saved.": [
+    "portal-reminders.mjs"
+  ],
+  "Shows the assigned conductor the departure date and server time within 48 hours. A gifted train follows the recipient. Drafts and past departures are excluded.": [
+    "portal-reminders.mjs"
+  ],
+  "Shows the booked VIP their own departure within 48 hours of the published time. Passenger rides never trigger an assignment reminder.": [
+    "portal-reminders.mjs"
+  ],
+  "Allows a second reminder in the last six hours before departure for each enabled train role. A member who first checks in during this window sees one reminder.": [
+    "portal-reminders.mjs"
+  ],
+  "On regular weeks, members in the top five, including ties, see their VS score and place once. Congratulations are always paused during Hold weeks and for results earned in a Hold week, even below the limit. The Hold week limit switch controls warnings separately.": [
+    "portal-reminders.mjs"
+  ],
+  "Congratulates members in the weekly top five for Alliance Donations, including ties. Opens their weekly points and the full rankings.": [
+    "portal-reminders.mjs"
+  ],
+  "For each enabled event, members see their most recent result from today or the previous two server days. Each result is shown until opened, dismissed or expired.": [
+    "portal-reminders.mjs"
+  ],
+  "Marshall’s Guard": [
+    "portal-reminders.mjs"
+  ],
+  "Opens personal damage and alliance placement in the latest exercise that lists the member.": [
+    "portal-reminders.mjs"
+  ],
+  "Shows the member’s recorded wave and place. Opens their wave history alongside the alliance results.": [
+    "portal-reminders.mjs"
+  ],
+  "Shows the latest alliance distance and rank. Server top 100 results remain a separate comparison.": [
+    "portal-reminders.mjs"
+  ],
+  "Shows a personal result from the latest available round or listed-player report. Only members named in that result receive it.": [
+    "portal-reminders.mjs"
+  ],
+  "Opens the latest recorded match score and placement for the player. Sign-ups alone do not trigger a result.": [
+    "portal-reminders.mjs"
+  ],
+  "Opens the player’s combined points and their calculated place among NvSP players in that match. Ties share a place.": [
+    "portal-reminders.mjs"
+  ],
+  "Shows damage and place only to the matching player for a recorded personal result. Opens the matching boss code.": [
+    "portal-reminders.mjs"
   ]
 }
