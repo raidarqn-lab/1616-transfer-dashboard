@@ -34,6 +34,8 @@ Open https://portal.join1616.com/alliance-hub.html?#admin for Leadership & Acces
 
 See deployment/alliance-hub-admin.md for account status, private reporting, reminders, recruitment and links to the other Admin tools. For invitation and reset behavior, see deployment/member-invitation-options.md.
 
+In Recruitment Waitlist, Find a player filters existing requests. To search server 1616 by current name, alias or previous name, choose Add Request → Find Contact. See deployment/recruitment-waitlist.md for search behavior and database checks.
+
 ALLIANCE HUB REWARDS
 Open Rewards > Claim patterns or alliance-hub.html?rewardTab=patterns#rewards with authorized Hub access. Select a period, category and player. Select #2 to compare everyone in the same position, or leave Most frequent selected to see each player's most common position and their longest streak at any position. Choose Multiple criteria for overlapping signals within one reward category. Use History to inspect the matching recipients, senders and rewards. Excel includes the filtered results and the selected player's recorded claims.
 

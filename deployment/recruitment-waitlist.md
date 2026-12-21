@@ -12,8 +12,17 @@ This controls the waitlist and its links. It does not rename a player in indepen
 
 1. Only for a fresh installation, apply `backend/recruitment-waitlist.sql` in the existing Supabase project. It creates or upgrades private waitlist tables and adds idempotent contact-link columns and adds a guarded route to `public.nova_hub_store(text,jsonb)`. Existing content routing is retained. No Edge Function change is required: the existing authenticated `hub-content-list` and `hub-content-save` actions carry the new `recruitment-waitlist` kind.
 2. After the AVR policy migration, apply `supabase/migrations/20261213024842_private_waitlist.sql`. The new UI exposes the checkbox only when the upgraded server confirms ownership.
-3. Deploy `alliance-hub.html`, `alliance-hub.js`, `recruitment-waitlist.mjs`, `recruitment-waitlist-core.mjs`, and `recruitment-waitlist.css` together using the existing portal publication workflow.
-4. Verify the authenticated `#recruitment` view loads its existing entries and Add Request supports both contact search and Manual Entry. Confirm the server field is absent and manual labels do not trigger contact matching. Do not copy fictional QA players into production.
+3. Apply `supabase/migrations/20261221094900_recruitment_contact_search.sql` after the privacy migration. It replaces only the private contact search function. The existing portal works with either version.
+4. Deploy `alliance-hub.html`, `alliance-hub.js`, `recruitment-waitlist.mjs`, `recruitment-waitlist-core.mjs`, and `recruitment-waitlist.css` together using the existing portal publication workflow.
+5. Verify the authenticated `#recruitment` view loads its existing entries and Add Request supports both contact search and Manual Entry. Confirm the server field is absent and manual labels do not trigger contact matching. Do not copy fictional QA players into production.
+
+## Search performance
+
+**Find a player** filters the loaded waitlist in the browser. **Add Request → Find Contact** sends one request when submitted. **More Contacts** requests the next page. Searches use the existing server index, exclude protected identities before paging, and rank exact names before prefixes and other matches. Only the displayed contacts need full details. A page returns up to 50 players, with one additional key to detect another page. No background jobs or cached player lists are needed.
+
+The PostgreSQL test compares results with the previous search and counts full profile builds on misses, full pages and short pages. If search eligibility or alias sources change, update the matching rules and the contact projection together.
+
+To roll back, restore only the three-argument `recruitment_waitlist_contacts` definition and its revoke statement from `20261213024842_private_waitlist.sql` in one transaction. Recheck an alias, a protected request and a second page. Leave the privacy dispatcher and saved requests in place.
 
 ## Data integrity
 
