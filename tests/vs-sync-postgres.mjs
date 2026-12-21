@@ -83,6 +83,32 @@ assert.equal(info.latest.day,day);
 assert.equal(info.latest.partial,false);
 assert.equal(Date.parse(info.latest.observedAt),Date.parse(day+'T11:02:00Z'));
 assert.equal((await db.query('select count(*)::int n from nova_evidence_private.data_inbox')).rows[0].n,2);
+// Exercise the paired path with real roster, inbox and score functions.
+await db.exec(`create table transfer_private.portal_control(singleton boolean,admin_email text,revision bigint);
+insert into transfer_private.portal_control values(true,'test',1);
+create function nova_evidence_private.admin_name(text) returns text language sql as $$select 'Leader'$$;
+create function public.transfer_portal_commit(text,bigint,text,jsonb) returns jsonb language plpgsql as $$
+begin insert into transfer_private.portal_records select e->>'kind',e->>'key',e->'value' from jsonb_array_elements($4) e;
+return jsonb_build_object('events',$4);end $$;`);
+await db.exec(readFileSync(new URL('../backend/vs-opponents.sql',import.meta.url),'utf8')
+ .replaceAll('now()', "timestamptz '2026-12-19 18:00Z'"));
+const pairSql=sql('20261221194000_vs_pair').replaceAll('now()', "timestamptz '2026-12-19 18:00Z'");
+await db.exec(pairSql);
+await db.exec(pairSql);
+await db.exec("begin; insert into nova_evidence_private.vs_opponents(week,tag,server,revision,updated_by) values('2026-12-14','AWAY',1583,1,'test')");
+const spec={revision:next.revision,at:patch.snapshot.exported_at,day,tag:'AWAY'};
+const paired=changes=>submit({vsPair:{...spec,...changes}});
+assert.equal((await paired({})).pair?.server,1583);
+for(const bad of [{tag:'OTHER'},{day:'2026-12-12'},{revision:first.revision},{at:full.payload.exported_at}])
+ assert.equal((await paired(bad)).accepted,0);
+const records=Array.from({length:99},(_,i)=>({uid:String(200001+i),player_name:'Fixture '+i,rank:i+1,score:98-i}));
+const send={server:1583,rosterRevision:1,records};
+for(const bad of [{server:1616},{rosterRevision:2},{records:[{...records[0],uid:'100002'}]},{records:[records[0],records[0]]}])
+ assert.equal((await paired({...send,...bad})).accepted,0);
+assert.equal((await paired(send)).paired,99);
+assert.equal((await paired(send)).accepted,0);
+assert.equal((await db.query("select count(*)::int n from nova_evidence_private.published_scores where alliance='AWAY' and server='1583'")).rows[0].n,99);
+await db.exec('rollback');
 // A second operator uploads ordinary JSON while a tracker still has the old revision.
 await db.exec(`begin;
 insert into nova_evidence_private.hub_staff values('second','active','master','[]',true);
