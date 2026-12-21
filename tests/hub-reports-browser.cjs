@@ -409,6 +409,7 @@ function ceremony(event=32){
    assert.equal(requests.filter(r=>r.operation==='reconcile'&&!r.caseId).at(-1).sort,'oldest');
    assert.equal(await recon.locator('.rc-step').textContent(),'Aspen');
    assert.equal(await recon.locator('.rc-evidence').count(),2);
+   assert.deepEqual(await recon.locator('.rc-difference dd').allTextContents(),['+1','+38,089,942','+482,996']);
    await recon.locator('.rc-evidence img').first().waitFor();
    assert(await recon.evaluate(n=>n.scrollWidth<=n.clientWidth+2));
    await recon.scrollIntoViewIfNeeded();

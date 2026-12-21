@@ -14,6 +14,7 @@ const symbols={
  admin:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 12l3 3 5-6',
  review:'M3 10a7 7 0 1 0 14 0 7 7 0 0 0-14 0Zm12 5 6 6M10 6v4m0 3v.1',
  all:'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M17 4q6 3 0 7m1 3q4 1 4 6',
+ temporary:'M14 12a5 5 0 1 0-3-3L3 17v4h4v-3h3v-2l4-4Zm3-6h.01',
  needs:'M13 9a5 5 0 1 0 5-5 5 5 0 0 0-5 5Zm1 3L4 22l-2-2 1-4 2 1 1-3 2 1 5-5',
  pending:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0ZM12 6v6l4 2',
  submitted:'M8 4H5v17h14V4h-3M8 2h8v5H8ZM8 13l3 3 5-5',
@@ -33,6 +34,13 @@ export function literal(text,style){
  element.translate=false;
  return element;
 }
+// Initials remain only until a permitted portrait finishes loading.
+export function monogram(host,name){
+ const text=String(name||'').trim();
+ if(!text)return;
+ const parts=text.split(/\s+/u);
+ host.replaceChildren(literal([parts[0],...(parts.length>1?[parts.at(-1)]:[])].map(part=>Array.from(part)[0]).join('').toUpperCase(),'ad-monogram'));
+}
 export function button(label,onClick,style){
  const element=node('button',label,style);
  element.type='button';
@@ -42,8 +50,8 @@ export function button(label,onClick,style){
 
 // Only static labels and icon keys are passed to these markup helpers.
 export function banner(title,actions,extra=''){
- return '<header class="ad-banner '+extra+'"><div><small translate="no">NOVA SAPPHIRE <i></i> 1616</small><h1>'+title+'</h1>'+
-  '<div class="ad-actions">'+actions+'</div></div></header>';
+ return '<header class="ad-banner '+extra+'"><div class="ad-heading"><i class="ad-pin" aria-hidden="true"></i><h1>'+title+'</h1></div>'+
+  '<div class="ad-actions">'+actions+'</div></header>';
 }
 export function counterStrip(options,label){
  return '<div class="ad-counts" role="group" aria-label="'+label+'">'+options.map(([key,name])=>
@@ -61,7 +69,7 @@ export function controls({placeholder,searchId,sorts,views,refreshId}){
   '<input type="search" id="'+searchId+'" autocomplete="off" aria-label="'+placeholder+'" placeholder="'+placeholder+'"></label>'+
   '<select class="ad-sort" aria-label="Sort by">'+sorts.map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('')+'</select>'+
   '<div role="group" aria-label="View" class="ad-views">'+views.map(([key,label],i)=>
-   '<button type="button" aria-pressed="'+(i===0)+'" data-ad-view="'+key+'" title="'+label+'" aria-label="'+label+'">'+glyph(key)+'</button>'
+   '<button type="button" aria-pressed="'+(i===0)+'" data-ad-view="'+key+'" title="'+label+'" aria-label="'+label+'">'+glyph(key)+'<span>'+label+'</span></button>'
   ).join('')+'</div><button type="button" id="'+refreshId+'" aria-label="Refresh" title="Refresh">'+glyph('refresh')+'</button>'+
   '<button type="button" class="ad-export" disabled>'+glyph('export')+'<span>Export</span></button></div>';
 }

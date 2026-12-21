@@ -2,7 +2,7 @@ import {icon} from './hub-reports.mjs?v=1';
 import {loadPhotos} from './player-photos.mjs?v=1';
 import {syncStatus} from './player-status.mjs?v=1';
 
-import {el,tr,raw,btn,dates,number,sources,labels,decisionLabel,identity,names,skyline,comparison} from './ownership-evidence.mjs?v=2';
+import {el,tr,raw,btn,dates,number,sources,labels,decisionLabel,identity,names,comparison} from './ownership-evidence.mjs?v=2';
 import {nameChain,orderPanel,orderEditor,reviewHistory} from './ownership-order.mjs?v=1';
 
 function menu(label,choices,update){
@@ -43,7 +43,7 @@ export function mountReconciliation(host,{user,call,signal,openProfile}){
  const tabs={},filters={pending:'Pending',later:'Review later',reviewed:'Reviewed'};
  notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
  intro.append(el('h2','','Ownership Reconciliation'),el('p','','Review each name change in order, from oldest to newest.'));
- title.append(skyline(),intro);
+ const pin=el('i','ad-pin');pin.setAttribute('aria-hidden','true');title.append(pin,intro);
  const refresh=btn('Refresh',()=>load(selected),'rc-quiet rc-refresh','reset');
  for(const [key,label] of Object.entries(filters)){
   const tab=tabs[key]=btn(label,()=>{filter=key;page=0;load();},'rc-tab');
@@ -164,7 +164,8 @@ export function mountReconciliation(host,{user,call,signal,openProfile}){
  }
  function render(d,photos){
   const head=el('div','rc-case-head'),id=el('div','rc-id'),actions=el('div','rc-actions');
-  id.append(el('small','','Player ID'),raw(d.uid,'','strong'));
+  const uid=el('span','rc-uid');uid.append(el('small','','Player ID'),raw(d.uid));
+  id.append(names(d.previous,d.following),uid);
   head.append(btn('Back',()=>{present(false);rows.querySelector('[aria-current=true]')?.focus();},'rc-back rc-quiet','previous'),id);
   if(!d.conflict)head.append(btn('Open profile',()=>openProfile({key:d.key,name:d.archive?.find(a=>!a.archived)?.name||d.latest}),'rc-quiet','player'));
 
@@ -182,11 +183,10 @@ export function mountReconciliation(host,{user,call,signal,openProfile}){
   });
   detail.replaceChildren(head);
   if(order)detail.append(order);
-  detail.append(comparison(d,photos));
   if(d.origin!=='manual-order'&&(!d.seen||(d.origin==='duplicate'&&!d.previousFacts?.observed)||(d.previousFacts?.observed&&d.nextFacts?.observed&&Date.parse(d.previousFacts.observed)>=Date.parse(d.nextFacts.observed))))
    detail.append(el('p','rc-warning','Capture order is uncertain. Check the records before deciding.'));
   if(d.conflict)detail.append(el('p','rc-warning','This records your finding only. Both profiles stay separate.'));
-  detail.append(actions,evidence(d));
+  detail.append(comparison(d,photos),actions,evidence(d));
   if(d.bucket==='reviewed'){
    actions.append(el('strong','rc-saved',decisionLabel(d,d.decision)),raw(dates(d.reviewed)));return;
   }

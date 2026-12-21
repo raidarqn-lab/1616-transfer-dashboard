@@ -614,7 +614,7 @@ function createManager(host,call,open,reportOnly=false){
    if(!tag){details.append(empty('Create a tag to group players.'));rail.hidden=false;browse.setAttribute('aria-expanded','true');return;}
    const members=box('tg-members'),filter=input('Search players','search');
    const menu=actions(tag.name,tool('Edit tag',()=>tagForm(data,tag,folder,write),'edit'),
-    tool('Report',()=>{view='report';render(tag.id);},'chart'),tool('Delete tag',()=>remove(tag,true),'trash','tg-subtle'));
+    tool('Delete tag',()=>remove(tag,true),'trash','tg-subtle'));
    const head=box('tg-tag-head',box('tg-emblem',icon(tag)),box('tg-grow',raw('small',pathOf(data,tag)),raw('h2',tag.name)),menu,raw('p',tag.description));
    decorate(head,tag);
    const assign=tool('Add players',()=>addPlayers(call,tag,write),'plus','tg-primary');
@@ -622,12 +622,23 @@ function createManager(host,call,open,reportOnly=false){
     const dialog=modal('Remove tag','Remove',()=>write('unassign',{tagId:tag.id,revision:tag.revision,playerKeys:[p.key]}),{danger:true});
     dialog.main.append(raw('h3',p.name),badge(tag),el('p','This will also remove the note for this player.'));dialog.open();
    }
+   const amount=el('span','','tg-count');
+   const order=select([['default','Sort by'],['name','Player name'],['recent','Newest first'],['alliance','Alliance']],'default','Sort by');
+   const collator=new Intl.Collator(document.documentElement.lang||'en',{numeric:true,sensitivity:'base'});
    function list(){
     const rows=tag.members.filter(m=>norm([m.name,m.server,m.alliance].join(' ')).includes(norm(filter.value)));
+    if(order.value!=='default')rows.sort((a,b)=>{
+     const score=order.value==='recent'?(Date.parse(b.assignedAt)||0)-(Date.parse(a.assignedAt)||0):
+      order.value==='alliance'?collator.compare(a.alliance||'',b.alliance||''):0;
+     return score||collator.compare(a.name||'',b.name||'');
+    });
+    amount.textContent=filter.value?rows.length+' / '+tag.members.length:String(rows.length);
     members.replaceChildren(playersTable(rows,open,unassign));
    }
-   filter.oninput=list;list();
-   details.append(head,box('tg-heading',el('h3','Assigned players'),el('span',tag.members.length,'tg-count'),finder(filter),assign),members);
+   order.onchange=filter.oninput=list;list();
+   const reportLink=tool('Report',()=>{view='report';render(tag.id);},'chart','tg-direct');
+   details.append(head,box('tg-heading tg-assign',el('h3','Assigned players'),amount,reportLink,assign),
+    box('tg-sort',finder(filter),order),members);
   }
   const first=byId(data.tags,selected)||data.tags.reduce((best,t)=>!best||best.members.length<t.members.length?t:best,null);
   selected=first?.id||'';
@@ -646,6 +657,9 @@ function createManager(host,call,open,reportOnly=false){
    const b=tool(name,()=>{view=key;render();},key==='library'?'tags':'chart');b.setAttribute('aria-pressed',String(key===view));tabs.append(b);
   }
   const head=box('tg-heading tg-title',title,tabs,tool('Refresh',load,'refresh','tg-refresh tg-square',true));
+  if(!reportOnly){
+   const badge=el('i',null,'ad-pin');badge.setAttribute('aria-hidden','true');head.prepend(badge);
+  }
   if(!reportOnly&&view==='library'){
    const add=tool('New tag',()=>tagForm(data,null,folder,write),'plus','tg-primary');add.disabled=!data.folders.length;
    head.append(add);

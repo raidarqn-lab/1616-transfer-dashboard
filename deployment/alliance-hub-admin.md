@@ -10,9 +10,9 @@ Open [Admin](https://portal.join1616.com/alliance-hub.html?#admin) from the side
 
 ## Invite a member
 
-Open [Logins & passwords](https://portal.join1616.com/alliance-hub.html?adminTab=members#admin). **Needs Login** covers members without an account. **Disabled** covers existing logins that need restoring. Submission status is separate. **Awaiting Details** includes members without a recorded Player Details submission. The date beside **Submitted** is the last saved update in your device’s local time.
+Open [Logins & passwords](https://portal.join1616.com/alliance-hub.html?adminTab=members#admin). **Needs Login** covers members without an account. **Temporary password** shows active accounts still using their temporary password. **Disabled** covers existing accounts that can be restored. Submission status is separate. **Awaiting Details** includes members without a recorded Player Details submission. The date beside **Submitted** is the last saved update in your device’s local time.
 
-Switch between **Table** and **Cards**. The counters cover the roster. The progress bar covers every search and filter match across all pages. Choose a player name for their profile or use the action on their row to [create, reset or restore a login](member-invitation-options.md). Owners can use **Find an account** for other account maintenance.
+Switch between **Table** and **Cards**. The counters cover the roster. The Player Details indicator shows how many people in your filtered results have submitted details, across all pages. Choose a player name for their profile or use the action on their row to [create, reset or restore a login](member-invitation-options.md). Owners can use **Find an account** for other account maintenance.
 
 ## Download a summary
 
@@ -22,19 +22,21 @@ These reports contain totals and category labels. Names, search text, login deta
 
 ## Manage the roster and recruitment
 
-- Use [Ownership Reconciliation](https://portal.join1616.com/alliance-hub.html?adminTab=ownership#admin) to investigate account relationships before changing links.
-- Use [Tag Manager](https://portal.join1616.com/alliance-hub.html?adminTab=tags#admin) for tag definitions, assignments and reports.
-- Open [Recruitment Waitlist](https://portal.join1616.com/alliance-hub.html#recruitment) to compare request order and priority, search for a player or review archived requests. Expand a request to see its details. Profile links appear only for visible linked players.
+- Use [Ownership Reconciliation](https://portal.join1616.com/alliance-hub.html?adminTab=ownership#admin) to compare the two records for a possible change of owner. The signed changes in HQ, power and kills are calculated from the later record minus the earlier one. A missing value leaves that comparison out. Review the warnings and linked profiles before deciding who owns the account. A change in stats alone cannot establish ownership.
+- Use [Tag Manager](https://portal.join1616.com/alliance-hub.html?adminTab=tags#admin) to design tags and manage assignments. Open a tag to search its players or sort them by name, newest assignment or alliance. Open the report beside the assignment controls to see the distribution.
+- Open [Recruitment Waitlist](https://portal.join1616.com/alliance-hub.html#recruitment) to compare when someone applied with their current priority. Filter by **Waiting**, **Joined NvSP** or **Withdrawn**. **Archived** combines joined and withdrawn requests. Open a linked player directly from their row or expand the request to manage it. Masked requests keep their profile links hidden.
 
 ## Manage reminders
 
-[Portal Reminders](https://portal.join1616.com/alliance-hub.html?adminTab=portal-reminders#admin) controls which private reminders members see on Sapphire Home after refresh. Search for an event or choose **On** or **Off**. Each switch saves immediately. Wait for confirmation before leaving.
+[Portal Reminders](https://portal.join1616.com/alliance-hub.html?adminTab=portal-reminders#admin) controls which private reminders members see on Sapphire Home after refresh. Choose a category, search for an event or filter by **On** or **Off**. Select **Compact** to hide explanations. Each switch saves immediately. Wait for confirmation before leaving.
 
-[In-Game Reminders](https://portal.join1616.com/alliance-hub.html?adminTab=game-reminders#admin) prepares text for manual copying. Pick a template, use `{player}` for the game name, then choose recipients. Check each preview and its 500-character limit before copying. **Save template** shares the wording with other admins. Sending remains manual.
+[In-Game Reminders](https://portal.join1616.com/alliance-hub.html?adminTab=game-reminders#admin) prepares text for manual copying. Pick a template, use `{player}` for the game name, then choose recipients. Use **Selected** to check the recipient list before copying. Check each preview and its 500-character limit before copying. **Save template** shares the wording with other admins. Sending remains manual.
 
 If another admin saved first, use **Reload** in the warning. Unsaved draft text and selections for players still on the roster survive this in-panel reload. Review the draft before saving again. A full page reload discards unsaved drafts.
 
 ## Maintenance and verification
+
+The [Admin insignia gallery](https://join1616.com/S5/admin/) offers the original SVG and separate PNG downloads for both themes. The Hub loads the icons as a single sheet.
 
 The directories share `admin-directory.mjs` and `admin-directory.css`. They pass counts to `admin-export.mjs` on demand. Keep authorization, version checks and account mutations in the existing services. The Admin interface uses the existing account, roster, waitlist and reminder data contracts. It requires no new database migration.
 

@@ -83,6 +83,17 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    }
    await root.locator('.tg-tag-head').waitFor();
    await check(root,'manager');
+   const assigned=root.locator('.tg-sort input');
+   assert.ok((await assigned.boundingBox()).width>95);
+   await assigned.fill('Summer Sky');
+   assert.equal(await root.locator('.tg-members tbody tr').count(),1);
+   await assigned.fill('');
+   await root.locator('.tg-sort select').selectOption('name');
+   await root.locator('.tg-members tbody tr').first().getByText('AriaNight').waitFor();
+   await root.locator('.tg-direct').click();
+   await root.locator('.tg-report').waitFor();
+   await click(root,'Tag library');
+   await root.locator('.tg-tag-head').waitFor();
    await root.locator('.tg-tag-head .tg-more').click();
    await click(root,'Edit tag');
    assert.equal(await modal.getByPlaceholder('Tag name').inputValue(),'Hard Save S4');

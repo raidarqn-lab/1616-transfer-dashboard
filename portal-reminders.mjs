@@ -1,4 +1,4 @@
-import {banner,glyph,translate} from './admin-directory.mjs?v=1';
+import {banner,glyph,monogram,translate} from './admin-directory.mjs?v=1';
 const sessions=new WeakMap();
 const listeners=new WeakMap();
 // Master controls. Only the switch values are returned to Passport.
@@ -95,24 +95,51 @@ export async function mountReminders(host,game,call,draft){
   chip.dataset.state=key;
   states.append(chip);
  }
- bar.append(find,states);
+ const compact=button('Compact',()=>{
+  const active=compact.getAttribute('aria-pressed')!=='true';
+  compact.setAttribute('aria-pressed',String(active));
+  host.classList.toggle('is-compact',active);
+ });
+ compact.setAttribute('aria-pressed',String(host.classList.contains('is-compact')));
+ compact.className='reminder-density';
+ compact.insertAdjacentHTML('afterbegin',glyph('table'));
+ bar.append(find,states,compact);
  const grid=el('div',null,'reminder-groups'),empty=el('p','No results','ad-caption');
- const rules=[];
+ const rules=[],categories=el('div',null,'rule-categories'),layout=el('div',null,'rule-layout');
+ categories.setAttribute('role','group');categories.setAttribute('aria-label','Categories');
+ let group='';
+ const symbols=['all','active','transfer','submitted','review'];
+ for(const [index,heading] of ['',...groups.map(([name])=>name)].entries()){
+  const choice=button('',()=>{group=heading;count()});
+  choice.dataset.group=heading;
+  choice.innerHTML=glyph(symbols[index]);
+  choice.append(el('span',heading||'All categories'),el('bdi'));
+  categories.append(choice);
+ }
+ const clearFilters=button('Clear filters',()=>{search.value='';filter='all';group='';count();search.focus()});
  const count=()=>{
   const term=search.value.toLowerCase().trim();
-  const filtered=rules.filter(({text})=>!term||text.some(value=>translate(value).toLowerCase().includes(term)));
+  const found=rules.filter(({text})=>!term||text.some(value=>translate(value).toLowerCase().includes(term)));
   const matches=(item,key)=>key==='all'||!!cfg.settings[item.key]===(key==='on');
+  const filtered=found.filter(rule=>!group||rule.group===group);
+  for(const choice of categories.children){
+   const category=choice.dataset.group;
+   choice.setAttribute('aria-pressed',String(group===category));
+   choice.lastChild.textContent=found.filter(rule=>(!category||category===rule.group)&&matches(rule,filter)).length;
+  }
   for(const chip of states.children){
    chip.setAttribute('aria-pressed',String(chip.dataset.state===filter));
    chip.lastChild.textContent=filtered.filter(item=>matches(item,chip.dataset.state)).length;
   }
   for(const item of rules)item.row.hidden=!filtered.includes(item)||!matches(item,filter);
-  for(const section of grid.children)section.hidden=!section.querySelector('.reminder-rule:not([hidden])');
-  empty.hidden=rules.some(item=>!item.row.hidden);
+  for(const section of grid.querySelectorAll('section.hub-card'))section.hidden=!section.querySelector('.reminder-rule:not([hidden])');
+  clearFilters.hidden=empty.hidden=rules.some(item=>!item.row.hidden);
  };
  search.oninput=count;
  onLanguageChange(count);
- host.append(intro,bar,grid,empty);
+ layout.append(categories,grid);
+ grid.append(empty,clearFilters);
+ host.append(intro,bar,layout);
  for(const [heading,items] of groups){
   const section=el('section',null,'hub-card');section.append(el('h3',heading));
   if(heading==='Event results')section.append(el('p','For each enabled event, members see their most recent result from today or the previous two server days. Each result is shown until opened, dismissed or expired.'));
@@ -132,7 +159,7 @@ export async function mountReminders(host,game,call,draft){
    const description=el('p',details);description.id='rule-'+key;
    toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',title);toggle.setAttribute('aria-describedby',description.id);paint();
    row.append(el('strong',title),toggle,description);section.append(row);
-   rules.push({key,row,text:[heading,title,details]});
+   rules.push({key,row,group:heading,text:[heading,title,details]});
   }
   grid.append(section);
  }
@@ -145,13 +172,18 @@ function composer(host,cfg,write,kept,onLanguageChange,blocked){
  const selected=new Set(cfg.players.filter(p=>kept?.keys.has(p.key)));
  const working={...cfg.templates,...kept?.edits},edits=new Set(Object.keys(kept?.edits||{}));
  const notes=el('bdi'),total=el('bdi'),saved=el('span');
+ let selectedOnly=false;
+ const subset=button('',()=>{selectedOnly=!selectedOnly;render()});
+ subset.className='reminder-selected';
+ subset.append(el('span','Selected'),el('bdi'));
  total.setAttribute('role','status');
  for(const [key,[title]] of Object.entries(drafts))category.add(new Option(title,key));
  if(kept)category.value=kept.category;
  body.maxLength=500;body.rows=6;body.translate=false;search.type='search';search.placeholder='Find a player';
  const update=()=>{
   notes.textContent=body.value.length+' / 500';
-  total.textContent=String(selected.size);
+  total.textContent=subset.lastChild.textContent=String(selected.size);
+  subset.disabled=!selected.size&&!selectedOnly;
   clear.disabled=!selected.size;
   save.disabled=blocked()||body.disabled||!body.value.trim()||body.value.length>500;
   saved.textContent=edits.has(category.value)?'Unsaved changes':'';
@@ -165,7 +197,10 @@ function composer(host,cfg,write,kept,onLanguageChange,blocked){
    copy.disabled=!text.trim()||text.length>500;
    const title=el('bdi',p.name);title.translate=false;
    const content=el('p',text);content.translate=false;
-   row.append(title,copy,content,el('bdi',text.length+' / 500'));
+   const envelope=el('span',null,'draft-address');
+   const seal=el('span',null,'recipient-face');seal.setAttribute('aria-hidden','true');monogram(seal,p.name);
+   envelope.append(seal,title);
+   row.append(envelope,copy,content,el('bdi',text.length+' / 500'));
    if(text.length>500)row.append(el('small','Please shorten this message.'));
    preview.append(row);
   }
@@ -173,15 +208,23 @@ function composer(host,cfg,write,kept,onLanguageChange,blocked){
  const choose=()=>{body.value=working[category.value]??translate(drafts[category.value][1]);update()};
  const render=()=>{
   list.replaceChildren();
+  subset.setAttribute('aria-pressed',String(selectedOnly));
   for(const p of cfg.players){
+   if(selectedOnly&&!selected.has(p))continue;
    if(!p.name.toLowerCase().includes(search.value.trim().toLowerCase()))continue;
    const box=el('input');box.type='checkbox';box.checked=selected.has(p);
-   box.onchange=()=>{box.checked?selected.add(p):selected.delete(p);update()};
-   const l=el('label'),name=el('bdi',p.name);name.translate=false;l.append(box,name);list.append(l);
+   box.onchange=()=>{
+    box.checked?selected.add(p):selected.delete(p);
+    if(selectedOnly){if(!selected.size)selectedOnly=false;render();(list.querySelector('input')||search).focus()}
+    update();
+   };
+   const l=el('label'),name=el('bdi',p.name);name.translate=false;
+   const face=el('span',null,'recipient-face');face.setAttribute('aria-hidden','true');monogram(face,p.name);
+   l.append(face,name,box);list.append(l);
   }
   if(!list.childElementCount)list.append(el('p','No results'));
  };
- const clear=button('Clear selection',()=>{selected.clear();render();update()});
+ const clear=button('Clear selection',()=>{selected.clear();selectedOnly=false;render();update()});
  const save=button('Save template',async()=>{
   if(!body.value.trim()||body.value.length>500)return;
   save.disabled=body.disabled=category.disabled=true;
@@ -194,11 +237,13 @@ function composer(host,cfg,write,kept,onLanguageChange,blocked){
  const tools=el('div',null,'ad-actions');
  tools.append(save,saved,notes);
  form.append(label('Template',category),label('Message',body),el('p','Use {player} for the recipient’s game name. Each preview shows exactly what will be copied.'),tools);
- audience.append(label('Recipients',search),list,clear);
+ const selection=el('div',null,'ad-actions');
+ selection.append(subset,clear);
+ audience.append(label('Recipients',search),selection,list);
  const title=el('h3','Message previews');title.append(total);
  review.append(title,preview);
  const grid=el('div',null,'ad-compose');
- grid.append(form,audience,review);
+ grid.append(audience,form,review);
  onLanguageChange(()=>{if(!Object.hasOwn(working,category.value))choose()});
  host.append(el('p','Copy each message to the matching chat. Only saved templates are shared with admins.','ad-caption'),grid);
  render();choose();

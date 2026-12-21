@@ -388,3 +388,50 @@ body.hub-page :is(.tg,#directory-profile .tg,#tag-manager-admin .tg){
   & .tg-segments button{padding:6px 8px}
  }
 }
+
+/* Tag library only. The profile's inline tag editor keeps its own sizing. */
+body.hub-page #tag-manager-admin{
+ padding:0;
+ & .tg.tg-manager {
+  padding:0;border:0;box-shadow:none;background:transparent;
+  & .tg-title{padding:0 0 13px;gap:12px}
+  & .tg-title h2{font-size:30px;color:var(--ad-ink)}
+  & .tg-title .tg-primary{border-radius:10px}
+  & .tg-stats{margin-top:3px}
+  & .tg-stat strong{font-size:15px;color:var(--portal-accent)}
+  & .tg-area{margin-top:14px}
+  & .tg-library,& .tg-report{gap:14px}
+  & .tg-details,& .tg-rail,& .tg-report-data,& .tg-report-picks{
+   border:1px solid var(--tg-line);box-shadow:0 4px 16px color-mix(in srgb,var(--portal-shadow) 5%,transparent);
+   background:var(--portal-surface);padding:15px;border-radius:16px
+  }
+  & .tg-rail{background:var(--ad-plate);gap:10px;top:88px}
+  & .tg-tag-head{border-radius:12px;min-height:116px}
+  & .tg-tag-head h2{font-size:clamp(24px,2.5cqi,31px)}
+  & .tg-assign{gap:9px;margin:15px 0 11px;flex-wrap:wrap}
+  & .tg-assign h3{font-size:18px}
+  & .tg-direct{margin-inline-start:auto}
+  & .tg-sort{display:grid;grid-template-columns:minmax(0,1fr) minmax(117px,32%);align-items:center;gap:10px;margin:10px 0 4px}
+  & .tg-sort .tg-finder{margin:0;order:0;width:100%;min-width:0}
+  & .tg-sort select{min-width:0;width:100%;max-width:100%}
+  & .tg-table{max-height:46dvh}
+  & .tg-members td:last-child button.tg-subtle{background:var(--portal-danger-surface);color:var(--portal-danger);border-radius:9px}
+  & .tg-card[aria-pressed=true]{box-shadow:inset 3px 0 var(--tag-color);background:var(--portal-surface)!important}
+ }
+}
+@container tags (max-width:760px){
+ body.hub-page #tag-manager-admin .tg.tg-manager{
+  & .tg-rail{position:static}
+  & .tg-title>.tg-grow{flex:1 1 calc(100% - 115px)}
+  & .ad-pin{width:45px;height:45px}
+  & .tg-title h2{font-size:23px}
+  & .tg-tag-head{min-height:105px}
+  & .tg-title{gap:6px}
+  & .tg-details,& .tg-rail,& .tg-report-picks,& .tg-report-data{padding:10px}
+  & .tg-sort{flex-wrap:wrap;gap:6px}
+  & .tg-sort>:first-child{flex:1 1 150px}
+  & .tg-sort select{flex:1 1 90px}
+  & .tg-assign h3{flex:1 1 calc(100% - 60px)}
+  & .tg-assign button{flex:auto;justify-content:center;margin:0}
+ }
+}
