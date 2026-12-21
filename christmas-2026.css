@@ -1,0 +1,63 @@
+.sleighLoot table{width:100%;border-collapse:collapse;font-size:clamp(13px,1.4vw,16px);font-variant-numeric:tabular-nums}
+.sleighLoot td,.sleighLoot th{text-align:center;border-block-end:1px solid var(--loot-line);padding:10px 5px;vertical-align:middle}
+.sleighLoot th:first-child{text-align:start;width:41%;white-space:normal}
+.sleighLoot thead th{color:var(--loot-accent);background:var(--loot-tint)}
+.sleighLoot thead small{display:block;font-size:.86em;font-weight:500;margin-top:3px}
+.sleighLoot tbody th>span{display:flex;align-items:center;gap:9px;line-height:1.2;font-weight:600}
+.sleighLoot td{font-weight:700}
+.sleighLoot :is(svg,img){color:var(--loot-chest,var(--loot-accent));width:42px;height:42px;flex:none}
+@media(max-width:720px){
+ .sleighLoot td,.sleighLoot th{padding:8px 2px}
+ .sleighLoot tbody th>span{gap:4px}
+ .sleighLoot :is(svg,img){width:30px;height:30px}
+ .sleighLoot th:first-child{width:38%;overflow-wrap:anywhere}
+}
+
+.winterEvent{--loot-line:var(--portal-border);--loot-tint:var(--portal-selected);--loot-accent:var(--portal-accent);--loot-chest:var(--portal-desk-violet);max-width:1200px;margin:auto;color:var(--portal-text)}
+.winterEvent .sleighHero,.sleighGrid>section{border:1px solid var(--portal-border);border-radius:18px;padding:clamp(14px,2vw,28px);background:var(--portal-surface);min-width:0}
+@font-face{font-family:WinterDisplay;src:url("assets/sign-in/Anton-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+.winterEvent{container-type:inline-size;--winter-title:linear-gradient(108deg,var(--portal-day-blue),var(--portal-accent) 58%,var(--portal-day-green));--winter-bg:var(--portal-ice);--winter-ink:var(--portal-sapphire);--winter-accent:var(--portal-day-blue)}
+html[data-hub-theme=dark] .winterEvent{--winter-title:linear-gradient(105deg,var(--portal-comet),var(--portal-cyan) 50%,var(--portal-lime));--winter-bg:var(--portal-midnight);--winter-ink:var(--portal-ice);--winter-accent:var(--portal-cyan)}
+.winterEvent .sleighHero{position:relative;overflow:hidden;display:grid;grid-template-columns:46% 54%;align-items:center;padding:0;background:var(--winter-bg);direction:ltr}
+.winterEvent .sleighHero>div{min-width:0;padding:clamp(15px,3cqi,36px)}
+.winterEvent .winterArt{display:block;width:100%;height:auto;mask-image:linear-gradient(90deg,transparent,currentColor 14%)}
+[dir=rtl] .winterEvent .sleighHero>div{direction:rtl}
+body.hub-page .winterEvent .sleighHero p{font-weight:700;color:var(--winter-accent);margin:0}
+body.hub-page .winterEvent .sleighHero h2{font-family:WinterDisplay,var(--hub-font)!important;font-weight:400!important;font-size:clamp(26px,4.9cqi,56px);margin:8px 0 10px;color:var(--winter-ink);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
+body.hub-page:is(:lang(vi),:lang(ar),:lang(zh),:lang(ko)) .winterEvent .sleighHero h2{font-family:var(--hub-font)!important;font-weight:700!important;font-size:clamp(24px,4cqi,48px)}
+body.hub-page .winterEvent .sleighHero h2:lang(en){text-transform:uppercase!important}
+body.hub-page .winterEvent .sleighHero p:lang(en){letter-spacing:.12em;text-transform:uppercase}
+@supports (background-clip:text){
+ @media(forced-colors:none){
+  body.hub-page .winterEvent .sleighHero h2{background:var(--winter-title);background-clip:text;color:transparent}
+ }
+}
+.winterEvent .sleighHero span{color:var(--winter-ink);font-weight:650;font-size:16px}
+.sleighGrid .sleighTitle{display:flex;align-items:center;gap:12px}
+.sleighGrid .sleighTitle img{flex:none}
+@container(max-width:640px){
+ .winterEvent .sleighHero{text-align:center;display:block}
+ .winterEvent .sleighHero>div{padding:16px 12px 14px}
+ .winterEvent .winterArt{mask-image:none}
+ body.hub-page .winterEvent .sleighHero h2{margin:4px 0 8px}
+}
+.sleighGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:16px;margin-top:16px}
+.sleighGrid h3{margin:0;color:var(--portal-accent)}
+.sleighGrid p+h3{margin-top:24px;padding-top:18px;border-block-start:1px solid var(--portal-border)}
+.sleighGrid p{margin:10px 0 16px}
+.sleighGrid table{table-layout:fixed}
+.sleighGrid .sleighSelected{background:var(--portal-success-surface);color:var(--portal-success);font-weight:700}
+.sleighGrid .sleighCalc{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sleighCalc label{display:grid;gap:5px;font-weight:600}
+.sleighCalc input{color:var(--portal-text);background:var(--portal-input);border:1px solid var(--portal-control-border);border-radius:9px;padding:9px;min-width:0;width:100%}
+.sleighCalc input[aria-invalid=true]{border-color:var(--portal-danger)}
+.sleighCalc output{font-size:14px;font-variant-numeric:tabular-nums}
+.sleighCalc b{color:var(--portal-accent)}
+@media(max-width:1120px){.sleighGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){
+ .sleighGrid .sleighLoot tbody th>span{display:grid;gap:2px;justify-items:start}
+ .sleighGrid .sleighLoot thead small{font-size:9px;letter-spacing:-.03em}
+ .sleighGrid .sleighLoot table{table-layout:auto}
+ .sleighGrid .sleighLoot th:first-child{width:32%}
+ .sleighGrid .sleighLoot td,.sleighGrid .sleighLoot th{padding-inline:1px;white-space:normal}
+}

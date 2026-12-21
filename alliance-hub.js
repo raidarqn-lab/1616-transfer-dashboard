@@ -145,6 +145,9 @@ deferSection('penalties','./leadership-penalties.mjs?v=3',module=>module.setupLe
  openPlayer:member=>openPlayer('penalties',{...member},'penalties')
 }));
 let rewardView;
+deferSection('seasonal','./seasonal-events.mjs?v=1',module=>{
+ module.showChristmas(document.querySelector('[data-section="seasonal"]'));
+});
 deferSection('rewards','./reward-claims.mjs?v=6',module=>{
  rewardView=module.setupRewards(document.querySelector('[data-section="rewards"]'),hubCall,
    tab=>{
@@ -339,7 +342,7 @@ async function show(view,options={}){
   if(['boss','boss-39','boss-64','boss-87'].includes(target))options={...options,tab:target};
  }
  if(view==='alliance-announcements'&&!announcementsAllowed())view='overview';
- if((view==='rampage'||view==='rewards')&&!rampageAllowed)view='overview';
+ if((view==='rampage'||view==='rewards'||view==='seasonal')&&!rampageAllowed)view='overview';
  if(view==='rampage'&&!options.tab&&new URLSearchParams(location.search).get('bossView')==='reminders')
   options={...options,tab:'reminders'};
  // Existing bookmarks and overview links must pass the same private checks.
@@ -640,6 +643,7 @@ async function enableSearch(open=false){
  document.querySelector('[data-hub-view="alliance-announcements"]').hidden=!announcementsAllowed();
  $('hub-rampage-menu').hidden=!rampageAllowed;
  $('hub-rewards-menu').hidden=!rampageAllowed;
+ $('hub-seasonal-menu').hidden=!rampageAllowed;
  document.querySelector('[data-hub-view="lw-field-legend"]').hidden=!canReadLegend();
  sidebar.allowRaid(raidTools());
  if(!access.accountsManage)$('admin-identities').remove();
