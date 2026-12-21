@@ -72,6 +72,20 @@ assert.equal(info.latest.day,day);
 assert.equal(info.latest.partial,false);
 assert.equal(Date.parse(info.latest.observedAt),Date.parse(day+'T11:02:00Z'));
 assert.equal((await db.query('select count(*)::int n from nova_evidence_private.data_inbox')).rows[0].n,2);
+// A second operator uploads ordinary JSON while a tracker still has the old revision.
+await db.exec(`begin;
+insert into nova_evidence_private.hub_staff values('second','active','master','[]',true);
+insert into nova_evidence_private.data_upload_keys(staff_email,label,key_hash,key_hint,expires_at)
+values ('second','fixture',encode(sha256(convert_to('nvsp_'||repeat('1',64),'UTF8')),'hex'),'test',now()+interval '1 hour')`);
+const other=async payload=>(await db.query("select public.data_inbox_upload('nvsp_'||repeat('1',64),$1::jsonb) as r",
+ [JSON.stringify([{tool:'Other tracker',payload}])])).rows[0].r;
+const ordinary=await other(item('11:04',[[2,201000,1],[1,190000,2],[3,170000,3]]).payload);
+assert.equal(ordinary.accepted,1);
+assert.equal((await submit(item('11:05',[[3,175000,3]],next.revision))).sync,'conflict');
+assert.deepEqual(await scores(),[[190000,2],[201000,1],[170000,3]]);
+await other(item('11:01',[[2,180000,1]]).payload);
+assert.deepEqual(await scores(),[[190000,2],[201000,1],[170000,3]]);
+await db.exec('rollback');
 await db.exec(`insert into nova_evidence_private.data_inbox(kind,key_id,uploaded_by,payload,payload_hash)
 select 'fixture',k.id,'test','{}',i::text from nova_evidence_private.data_upload_keys k cross join generate_series(1,798) i`);
 assert.equal((await submit(item('11:04',[[3,175000,3]],next.revision))).sync,'limit');
