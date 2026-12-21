@@ -6817,5 +6817,10 @@
   "Check this login against the current roster.": "Gleiche diese Anmeldung mit der aktuellen Mitgliederliste ab.",
   "Select a login to review its permissions.": "Wähle eine Anmeldung, um ihre Berechtigungen zu prüfen.",
   "Linked usernames share the primary login’s permissions.": "Verknüpfte Benutzernamen haben dieselben Rechte wie das Hauptkonto.",
-  "Only this username’s password will change. Its current sessions will close.": "Nur das Passwort für diesen Benutzernamen ändert sich. Seine laufenden Sitzungen werden beendet."
+  "Only this username’s password will change. Its current sessions will close.": "Nur das Passwort für diesen Benutzernamen ändert sich. Seine laufenden Sitzungen werden beendet.",
+  "Delete access": "Zugriff löschen",
+  "Delete leadership access?": "Führungszugriff löschen?",
+  "This permanently removes Alliance Hub and Transfer Portal access for all listed logins and cancels pending leadership invitations. Member accounts, passwords and history are kept.": "Alle aufgeführten Anmeldungen verlieren dauerhaft den Zugang zum Allianzzentrum und zum Transferportal. Offene Führungseinladungen werden storniert. Mitgliedskonten, Passwörter und Verlauf bleiben erhalten.",
+  "Delete permanently": "Endgültig löschen",
+  "Leadership access deleted.": "Führungszugriff gelöscht."
 }

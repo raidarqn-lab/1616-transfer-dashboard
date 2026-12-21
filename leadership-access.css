@@ -183,7 +183,9 @@ body.hub-page :is(#admin-category-leadership,dialog.la-ui[id]).la-ui {
  & .la-switch-label:has([aria-checked=true]) {color:var(--portal-accent)}
  & .la-footer {padding:14px 20px;justify-content:space-between;flex-wrap:wrap;background:var(--portal-surface);border-top:1px solid var(--la-line);border-radius:0 0 16px 16px}
  & .la-dirty .la-footer {position:sticky;bottom:0;z-index:4;box-shadow:0 -3px 14px color-mix(in srgb,var(--portal-shadow) 8%,transparent)}
- & .la-footer .la-actions {margin-inline-start:auto}
+ & .la-footer .la-actions:where(:last-child) {margin-inline-start:auto}
+ & .la-access-actions {gap:14px}
+ & .la-access-actions:has(> button[hidden] + button[hidden]) {display:none}
  & .la-revoke {background:transparent;border-color:transparent;color:var(--portal-danger);padding-inline:5px!important;box-shadow:none}
  & .la-revoke:hover:not(:disabled) {background:var(--portal-danger-surface);color:var(--portal-danger);border-color:transparent}
  & .la-danger,& .la-danger:hover:not(:disabled) {background:var(--portal-danger);color:var(--portal-surface);border-color:var(--portal-danger)}
@@ -206,6 +208,9 @@ body.hub-page dialog.la-ui.la-modal[id] {
  & .la-summary :nth-last-child(-n+2) {border-bottom:0}
  & .la-summary dd {gap:10px;flex-wrap:wrap;justify-content:end;text-align:end}
  & .la-summary strong {color:var(--portal-accent)}
+ & .la-delete-logins {margin:0;padding:8px 16px;background:var(--la-faint);border-radius:12px;list-style:none;overflow-wrap:anywhere}
+ & .la-delete-logins li {padding-block:8px;font-weight:600}
+ & .la-delete-logins li+li {border-top:1px solid var(--la-line)}
  & .la-summary del {color:var(--portal-muted)}
  & > .la-actions {position:sticky;bottom:0;justify-content:end;padding:15px 20px;border-top:1px solid var(--la-line);background:var(--portal-surface)}
  & .la-invitations {display:grid;gap:12px}
@@ -269,7 +274,7 @@ body.hub-page #admin-leader-dialog.la-modal {
   & .la-footer {padding:12px 15px}
   & .la-card {padding:14px}
   & .la-compact {gap:10px}
-  & .la-dirty #hub-revoke {display:none}
+  & .la-dirty .la-access-actions {display:none}
  }
 }
 @container editor (max-width:505px) {
@@ -283,7 +288,8 @@ body.hub-page #admin-leader-dialog.la-modal {
   & #la-member-actions {grid-column:1/-1}
   & #la-member-actions button {width:100%}
   & .la-footer {flex-direction:column-reverse;align-items:stretch;gap:5px;padding:10px 12px}
-  & .la-footer .la-actions {margin:0;justify-content:stretch}
+  & .la-footer .la-actions {margin:0;justify-content:stretch;gap:6px}
+  & .la-access-actions:has(#hub-revoke.primary) {flex-direction:column;align-items:stretch}
   & .la-footer button {flex:1;padding-inline:9px!important;min-height:44px!important}
   & .la-icon {width:35px;height:35px}
   & .la-card h3 {font-size:max(16px,1rem)}

@@ -97,6 +97,7 @@ const paths={
  megaphone:'M3 9h5l11-5v14L8 14H3ZM8 9v5m-3 0 2 6h3l-2-6m14-5v4',
  lock:'M5 10h14v11H5ZM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',
  close:'M6 6l12 12M6 18 18 6',check:'m5 12 4 4L19 6',
+ trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  edit:'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4',
  chevron:'m6 9 6 6 6-6'
 };
@@ -195,7 +196,11 @@ function editorMarkup(){
    <div class="la-actions" id="la-member-actions"></div>
   </section>
  </div>
- <div class="la-footer"><button type="button" id="hub-revoke"></button>
+ <div class="la-footer">
+  <div class="la-actions la-access-actions">
+   <button type="button" id="hub-revoke"></button>
+   <button type="button" class="la-revoke" id="hub-delete" hidden>${icon('trash')}Delete access</button>
+  </div>
   <div class="la-actions"><button type="button" id="la-reset">Discard changes</button><button type="submit" class="primary" id="hub-save-access"></button></div>
  </div>`;
 }
@@ -234,7 +239,7 @@ export function mountLeadership(panel,{call,members,owner}){
  const role=$('hub-role'),tags=$('hub-alliances'),login=$('leader-login-email');
  const hub=$('hub-enabled'),admin=$('hub-admin');
  $('la-admin-card').hidden=$('la-member-card').hidden=!owner;
- const transfer=$('hub-transfer'),save=$('hub-save-access'),revoke=$('hub-revoke');
+ const transfer=$('hub-transfer'),save=$('hub-save-access'),revoke=$('hub-revoke'),remove=$('hub-delete');
  const toggles=[...editor.querySelectorAll('[role=switch]')];
  const checked=node=>node.getAttribute('aria-checked')==='true';
  const setChecked=(node,on)=>node.setAttribute('aria-checked',String(on));
@@ -285,11 +290,12 @@ export function mountLeadership(panel,{call,members,owner}){
  $('la-names').onclick=openNames;
  $('la-invite').onclick=invite;
 
- function review({title,subject,description,rows=[],confirmLabel,danger=false,onConfirm}){
+ function review({title,subject,description,rows=[],details,confirmLabel,danger=false,onConfirm}){
   const dialog=createDialog('la-review',title);
   const body=dialog.querySelector('.la-body');
   if(subject)body.append(literal(subject,'la-subject'));
   if(description)body.append(element('p','',description));
+  if(details)body.append(details);
   if(rows.length){
    const summary=element('dl','la-summary');
    for(const [key,oldValue,newValue] of rows){
@@ -405,6 +411,11 @@ export function mountLeadership(panel,{call,members,owner}){
   if(legacyLogin(item.email))return element('span','','Legacy entry');
   return literal(item.email);
  }
+ function deletionGroup(item){
+  if(!owner||!item||item.primaryLogin&&item.primaryLogin!==item.email)return [];
+  const group=staff.filter(row=>samePerson(row,item));
+  return group.some(isOwner)||!group.some(row=>row.email===item.email)?[]:group;
+ }
  function linkedLogins(item){
   const rows=item?staff.filter(other=>samePerson(other,item)).sort((a,b)=>loginOrder(a)-loginOrder(b)):[];
   const host=$('la-linked-rows');
@@ -474,6 +485,7 @@ export function mountLeadership(panel,{call,members,owner}){
   $('la-transfer-state').parentElement.previousElementSibling.querySelector('p').textContent=
    rosterLogin(item?.email)?'Roster logins cannot use the Transfer Portal.':'Access to private transfer operations.';
   const restore=item&&!enabled(item);
+  remove.hidden=!deletionGroup(item).length;
   revoke.hidden=!item||locked||!!(restore&&item.transferOnly);
   revoke.className=restore?'primary':'la-revoke';
   revoke.innerHTML=icon(restore?'refresh':'lock');
@@ -519,7 +531,7 @@ export function mountLeadership(panel,{call,members,owner}){
   dirty=before?!!changes(before,data).length:!!login.value||!!changes(permissions({role:'r4',alliances:['NvSP']}),data).length;
   save.disabled=!!before&&!dirty||!before&&!data.hubAccess&&!data.transferAccess;
   $('la-reset').hidden=!dirty;
-  revoke.disabled=dirty;
+  revoke.disabled=remove.disabled=dirty;
   for(const button of $('la-member-actions').children)button.disabled=dirty;
   const otherReset=$('la-extra-password')?.querySelector('button');
   if(otherReset)otherReset.disabled=dirty;
@@ -713,7 +725,8 @@ export function mountLeadership(panel,{call,members,owner}){
   if(result?.ok!==true)throw Error(result?.error||'The save could not be confirmed. Search again before retrying.');
   dirty=false;
   if(modal.open)modal.close();
-  const notice=request.action==='hub-staff-save'?'Leadership permissions saved and audited.':
+  const notice=request.action==='hub-staff-delete'?'Leadership access deleted.':
+   request.action==='hub-staff-save'?'Leadership permissions saved and audited.':
    request.action==='hub-staff-restore'?`Restored access for ${nameOf(item)}.`:`Revoked access for ${nameOf(item)}.`;
   if(owner&&location.hash==='#admin')window.dispatchEvent(new Event('nova-initiatives-open'));
   await refresh({prefer:request.email,force:true,notice});
@@ -738,6 +751,34 @@ export function mountLeadership(panel,{call,members,owner}){
    description:data.leadershipAdmin&&!before?.leadershipAdmin?'Manage Alliance Hub and Transfer access for regular leaders.':'',
    rows,danger:!!item&&!data.transferAccess&&!data.hubAccess,confirmLabel:item?'Save permissions':'Add leader access',
    onConfirm:()=>commit(item,{action:'hub-staff-save',email,...data})});
+ };
+ remove.onclick=()=>{
+  const item=editing,group=deletionGroup(item);
+  if(dirty||!group.length)return;
+  const details=element('ul','la-delete-logins');
+  const usernames=new Set();
+  for(const row of group){
+   const line=element('li','');
+   line.append(loginName(row));
+   if(legacyLogin(row.email))line.append(' · ',literal(nameOf(row)));
+   details.append(line);
+   if(row.passwordLogin&&row.username)usernames.add(row.username);
+   if(row.linkedPassword?.username)usernames.add(row.linkedPassword.username);
+  }
+  for(const row of group)if(rosterLogin(row.email))usernames.delete(row.username);
+  for(const username of usernames){
+   const line=element('li','');
+   line.append(literal('@'+username));
+   details.append(line);
+  }
+  const expectedAccess=Object.fromEntries(group.map(row=>[row.email,{
+   version:row.accessVersion,playerKey:row.playerKey??null,primaryLogin:row.primaryLogin??null,
+   username:row.username??null,linkedUsername:row.linkedPassword?.username??null
+  }]));
+  review({title:'Delete leadership access?',subject:personName(item),details,
+   description:'This permanently removes Alliance Hub and Transfer Portal access for all listed logins and cancels pending leadership invitations. Member accounts, passwords and history are kept.',
+   confirmLabel:'Delete permanently',danger:true,
+   onConfirm:()=>commit(item,{action:'hub-staff-delete',email:item.email,confirmed:true,expectedAccess})});
  };
  revoke.onclick=()=>{
   const item=editing;
