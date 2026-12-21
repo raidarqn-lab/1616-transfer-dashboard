@@ -36,7 +36,7 @@ If another admin saved first, use **Reload** in the warning. Unsaved draft text 
 
 ## Maintenance and verification
 
-The [Admin insignia gallery](https://join1616.com/S5/admin/) offers the original SVG and separate PNG downloads for both themes. The Hub loads the icons as a single sheet.
+The [Admin insignia gallery](https://join1616.com/S5/admin/) offers the original SVG and separate PNG downloads for both themes. Admin page headings load the artwork as a single sheet. The left menu uses the standard Hub line icons and spacing.
 
 The directories share `admin-directory.mjs` and `admin-directory.css`. They pass counts to `admin-export.mjs` on demand. Keep authorization, version checks and account mutations in the existing services. The Admin interface uses the existing account, roster, waitlist and reminder data contracts. It requires no new database migration.
 

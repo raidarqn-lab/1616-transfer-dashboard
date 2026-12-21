@@ -14,7 +14,15 @@ html[data-hub-theme=dark] body.hub-page :is([data-section=admin],#recruitment-wa
  --ad-ink:var(--portal-text);--ad-enamel:var(--portal-raised);--ad-field:var(--portal-night);
  --ad-star:var(--portal-accent);--ad-gilt:var(--portal-desk-teal);
 }
+#admin-category-leadership{--ad-x:16.666667%}
+#admin-category-ownership{--ad-x:33.333333%}
+#admin-category-tags{--ad-x:50%}
+#recruitment-waitlist{--ad-x:66.666667%}
+#admin-category-portal-reminders{--ad-x:83.333333%}
+#admin-category-game-reminders{--ad-x:100%}
+html[data-hub-theme=dark] .ad-pin{--ad-y:100%}
 body.hub-page .ad-pin{
+ background:url('./event-art/admin-insignia.svg') var(--ad-x,0%) var(--ad-y,0%) / 700% 200% no-repeat;
  display:block;width:60px;height:60px;flex:none;
  filter:drop-shadow(0 2px 1px color-mix(in srgb,var(--portal-shadow) 20%,transparent))
 }

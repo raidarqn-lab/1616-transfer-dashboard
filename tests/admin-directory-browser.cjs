@@ -75,9 +75,13 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
    await at('#la-member-actions button').first().waitFor({state:'attached'});
    assert.equal(requests.filter(r=>r.action==='hub-login-roster').length,1);
    await shot('leaders');
-   const marks=await at('#hub-sub-admin button svg').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundPosition));
-   assert.equal(new Set(marks).size,7,'Each Admin tool has a distinct insignia');
-   assert.equal(marks[1],await at('#admin-category-leadership .ad-pin').evaluate(el=>getComputedStyle(el).backgroundPosition));
+   const menu=at('#hub-sub-admin button svg');
+   assert.equal(await menu.count(),7);
+   assert.ok(await menu.evaluateAll(nodes=>nodes.every(svg=>
+    getComputedStyle(svg).backgroundImage==='none'&&
+    [...svg.children].some(shape=>getComputedStyle(shape).display!=='none')
+   )), 'Admin uses the standard sidebar line icons');
+   assert.match(await at('#admin-category-leadership .ad-pin').evaluate(el=>getComputedStyle(el).backgroundImage),/admin-insignia\.svg/);
    if(width===1440){
     const panel=at('#hub-save-access');
     const rect=await panel.boundingBox();
