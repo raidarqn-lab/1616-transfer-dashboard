@@ -6,6 +6,12 @@ The shared fields are `power` (THP in millions), `profession` (numeric professio
 
 The one-time reconciliation uses submitted THP for current NvSP members, carries existing profession level/kills/HQ into their Passport, and leaves older snapshots unchanged. Preflight found 97 submitted Passports, 94 THP mismatches, and no existing values for the three new Passport fields. No Passport is created for members without a submission. Only affected statistics and their metadata are retained in the private, RLS-enabled `passport_stat_reconciliations` table.
 
+## When Scout readings reach the directory
+
+Scout records each field at the time of observation. The Hub can show a new reading in **Overview** before the directory and Passport reflect it. For example, check the time beside **Kills** and compare the **Directory** value if one appears. **Scout profile → Refresh** checks saved observations. To see the updated directory record, finish any edits and reopen the player.
+
+Each minute the Hub checks up to 80 queued player IDs, giving priority to new readings and changes to player records. It finishes the current player before yielding if the write phase reaches 1.25 seconds. Remaining changes wait for a later pass. Every 12 hours the Hub queues a broader check in small batches. A match still requires a unique active player ID and the correct server. Missing readings leave existing values in place.
+
 ## Verification
 
 - Run the Passport workflow's JavaScript and four PGlite suites.
