@@ -472,6 +472,13 @@ test('Conserve uses the last Save Week among six-day qualifiers, while Push keep
   assert.deepEqual(rankSuggestions(candidates(options),options),[]);
  };
  review({...args,players:[...players,{...players[3],key:'tie'}]});
+ for(const off of [0,7_999_999,30_000_001]){
+  const outside={...players[3],key:'outside',lastSaveDays:days(base.with(0,off))};
+  const mixed={...args,players:[...players,outside]};
+  assert.equal(fillPerformanceAwards(args.rows,mixed).rows[0].playerKey,'lowest');
+  assert.equal(rankSuggestions(candidates(mixed),mixed)[0].player.key,'lowest');
+  assert.equal(fillPerformanceAwards(args.rows,{...args,players:[outside]}).rows[0].playerKey,'');
+ }
  review({...args,lastSaveWeek:null});
  review({...args,lastSaveWeek:{...lastSaveWeek,week:prior}});
  review({...args,players:[...players,player('unknown',{vsDays:players[3].vsDays})]});

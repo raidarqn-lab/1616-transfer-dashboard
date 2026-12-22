@@ -1,4 +1,4 @@
-import {weekLimits,minimumTotal,pointLabel} from './vs-daily-limits.mjs?v=1';
+import {weekLimits,minimumTotal,pointLabel,vsBand} from './vs-daily-limits.mjs?v=1';
 import {saveWeekResult} from './vs-performance.mjs?v=save-award-1';
 
 const shift=(week,days)=>new Date(Date.parse(week+'T00:00Z')+days*86400000).toISOString().slice(0,10);
@@ -65,6 +65,10 @@ export function conserveResult(player,week,limits,lastSaveWeek){
     prior>=shift(week,-7)||!lastSaveWeek.limits?.hold)return review;
  let rules;
  try{rules=weekLimits(lastSaveWeek.limits);}catch{return review;}
+ // A recorded breach rules out this Save result. Missing evidence is a
+ // different case and still needs review before choosing a winner.
+ if(rules.hold.some((rule,i)=>['low','over'].includes(vsBand(player.lastSaveDays?.[shift(prior,i)],rule))))
+  return {qualified:false,vs:null};
  const result=saveWeekResult(player,prior,player.lastSaveDays,undefined,rules,'hold');
  if(!result)return review;
  return {qualified:true,vs:result.excess,saveDate:prior,target:result.total-result.excess};
