@@ -23103,5 +23103,17 @@
   ],
   "Monday follows the previous week’s VS plan. Win (push) rewards the highest total. Win (conserve) rewards the highest total within all six daily limits. Save rewards the smallest excess within those limits.": [
     "train-awards-plan.mjs"
+  ],
+  "Monday follows the previous week’s VS plan. Win (push) rewards the highest total. Win (conserve) requires all six days within limits, then rewards the smallest excess over daily minimums in the last recorded Save Week. Save rewards the smallest excess within its own limits.": [
+    "train-awards-plan.mjs"
+  ],
+  "Top VS · Review the last recorded Save Week. Missing scores or a tie require a manual choice.": [
+    "train-awards-plan.mjs"
+  ],
+  "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.": [
+    "vs-plan-editor.mjs"
+  ],
+  "Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.": [
+    "nova-bounty-review.js"
   ]
 }

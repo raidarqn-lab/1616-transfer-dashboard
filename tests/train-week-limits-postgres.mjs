@@ -133,5 +133,26 @@ export async function testWeekLimits(db,call){
  await points(0,7200000);await points(4,45000000);
  await send();
  assert.equal((await call('train-load',{week:'2030-01-14'})).published.mode,'conserve');
+ const historyMigration=await read('../supabase/migrations/20261222090500_train_conserve_history.sql');
+ const load=()=>call('train-load',{week:'2030-01-14'});
+ const before=await load(),beforeHold=await call('train-load',{week:'2026-12-21'});
+ await db.exec(historyMigration);await db.exec(historyMigration);
+ const current=await load();
+ assert.equal(current.lastSaveWeek.week,'2026-12-21');
+ assert.deepEqual(current.lastSaveWeek.limits,(await plan({week:'2026-12-21'})).limits);
+ assert.deepEqual(current.players.find(p=>p.key===key).lastSaveDays,{'2026-12-21':35e6,'2026-12-22':35e6});
+ const stripped=structuredClone(current);
+ delete stripped.lastSaveWeek;for(const p of stripped.players)delete p.lastSaveDays;
+ assert.deepEqual(stripped,before,'only historical evidence changes');
+ assert.deepEqual(await call('train-load',{week:'2026-12-21'}),beforeHold);
+ await assert.rejects(call('train-load',{week:'2030-01-14',staffEmail:'revoked@test.invalid'}),/Access denied/);
+ assert.doesNotMatch(JSON.stringify(await call('member-trains')), /lastSaveWeek|lastSaveDays/);
+ await db.exec('begin');
+ try{
+  await db.exec("update nova_evidence_private.duel_week_strategy set mode='win' where mode='hold' and week<'2030-01-07'");
+  assert.deepEqual(await load(),{...before,lastSaveWeek:null});
+  await db.exec("update nova_evidence_private.duel_week_strategy set mode='win' where week='2030-01-07'");
+  assert.doesNotMatch(JSON.stringify(await load()),/lastSaveWeek|lastSaveDays/);
+ }finally{await db.exec('rollback');}
  console.log('PASS: weekly VS limits, legacy edits, Friday/Saturday caps, protection and Save award validation.');
 }

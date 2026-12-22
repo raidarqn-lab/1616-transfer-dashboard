@@ -931,7 +931,7 @@ function drawDuelStrategy(results,week,header){
  const box=el('section');box.className='duel-strategy';box.setAttribute('aria-label','Weekly Alliance Duel strategy');box.append(el('span','Loading weekly strategy…'));results.append(box);
  let strategy;
  const labels={unset:'Not set',hold:'Save week',conserve:'Win (conserve)',win:'Win (push)'};
- const descriptions={unset:'Choose the plan for this week.',hold:'Save Week needs six daily scores. A high score cannot make up for a missed target.',conserve:'Secure the matchup. Spend only what is needed.',win:'These limits flag scores. The highest eligible weekly total wins.'};
+ const descriptions={unset:'Choose the plan for this week.',hold:'Save Week needs six daily scores. A high score cannot make up for a missed target.',conserve:'Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.',win:'These limits flag scores. The highest eligible weekly total wins.'};
  const render=()=>{
   box.replaceChildren();box.dataset.mode=strategy.mode;
   header.holdMode=strategy.mode;

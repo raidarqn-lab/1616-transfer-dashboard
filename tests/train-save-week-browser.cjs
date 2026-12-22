@@ -5,7 +5,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
   args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
-  for(const scenario of ['fresh','existing','win','conserve','manual','unavailable','custom']){
+  for(const scenario of ['fresh','existing','win','conserve','manual','unavailable','custom','tie','no-history']){
    const mobile=['existing','conserve'].includes(scenario);
    const page=await browser.newPage({viewport:{width:mobile?390:1280,height:850},serviceWorkers:'block'});
    page.setDefaultTimeout(4000);
@@ -24,20 +24,23 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     return route.fulfill({contentType:file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':'text/javascript',body:fs.readFileSync(file)});
    });
    await page.goto('https://example.test/');
-   await page.evaluate(async scenario=>{
+   const modeScenario=['tie','no-history'].includes(scenario)?'conserve':scenario;
+   await page.evaluate(async({scenario,modeScenario})=>{
     await import('/hub-i18n.js');
     const {setupTrains}=await import('/train-dashboard.js?v=hub-search-1');
     const players=['Highest','Saver','Next','Recent','Joined'].map((name,i)=>({
      name,key:name,vs:100000000-i*1000000,donations:50000-i,rank:'R3',
+     lastSaveDays:Object.fromEntries(Array.from({length:6},(_,d)=>['2026-12-'+String(7+d).padStart(2,'0'),7200000+i*100000])),
      vsDays:Object.fromEntries(Array.from({length:6},(_,d)=>['2026-12-'+(14+d),[22000000,7300000,7400000,7200000,7200000][i]]))
     }));
-    if(['win','conserve','manual'].includes(scenario)){
+    if(['win','conserve','manual'].includes(modeScenario)){
      players[0].vsDays['2026-12-14']=31000000;
      players[1].vsDays['2026-12-15']=7100000;players[1].vsDays['2026-12-16']=18000000;
      players[4].vsDays['2026-12-14']=29000000;
      delete players[4].vsDays['2026-12-19'];
      for(const p of players)p.vs=Object.values(p.vsDays).reduce((a,b)=>a+b,0);
     }
+    if(scenario==='tie')players.push({...players[2],name:'Equal',key:'Equal',vsDays:{...players[2].vsDays,'2026-12-14':30000000}});
     // Avoid reserving the top VS scorer for donations while the plan is unset.
     if(['manual','unavailable'].includes(scenario))players[1].donations=players[0].donations;
     const {weekLimits}=await import('/vs-daily-limits.mjs?v=1');
@@ -51,20 +54,20 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
       window.reads.push(req.week);
       if(scenario==='manual')return {week:req.week,mode:'unset'};
       if(scenario==='unavailable')throw Error('offline');
-      return {week:req.week,mode:['win','conserve'].includes(scenario)?scenario:'hold'};
+      return {week:req.week,mode:['win','conserve'].includes(modeScenario)?modeScenario:'hold'};
      }
      if(req.action==='train-save'){window.saved=req;draft=structuredClone(req.draft);return {};}
      if(req.action!=='train-load')throw Error('Unexpected request '+req.action);
-     return {players,previousVsPlan:window.previousVsPlan,week:req.week,revision:1,trainToday:'2026-12-20',vipSupported:true,rotationStart:'2026-12-07',
+     return {players,lastSaveWeek:scenario==='no-history'?null:{week:'2026-12-07',limits:weekLimits()},previousVsPlan:window.previousVsPlan,week:req.week,revision:1,trainToday:'2026-12-20',vipSupported:true,rotationStart:'2026-12-07',
       draft:structuredClone(draft),history:[{playerKey:'Recent',slot:1,date:'2026-12-10',status:'completed'}]};
     }});
     const detail={};window.dispatchEvent(new CustomEvent('nova-trains-open',{detail}));await detail.ready;
-   },scenario);
+   },{scenario,modeScenario});
    assert.deepEqual(await page.evaluate(()=>window.reads),scenario==='custom'?[]:['2026-12-14']);
    const seat=page.locator('[data-seat="0-1"] .tl-pick');
    await seat.click();
    const strategy=page.locator('.train-strategy select');
-   assert.equal(await strategy.inputValue(),['win','conserve'].includes(scenario)?scenario:['manual','unavailable'].includes(scenario)?'manual':'hold');
+   assert.equal(await strategy.inputValue(),['win','conserve'].includes(modeScenario)?modeScenario:['manual','unavailable'].includes(scenario)?'manual':'hold');
    const options=await strategy.locator('option').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.value,row.textContent])));
    assert.deepEqual(Object.keys(options).filter(k=>k!=='manual').sort(),['conserve','hold','win']);
    assert.match(options.hold,/Save/i);
@@ -74,6 +77,20 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    if(process.env.VS_OUT&&['conserve','win'].includes(scenario)){
     await page.locator('.tl-tools summary').click();
     await page.locator('.train-planner').screenshot({path:process.env.VS_OUT+'/train-'+scenario+'.png'});
+   }
+   if(['tie','no-history'].includes(scenario)){
+    assert.doesNotMatch(await seat.innerText(),/Highest|Next|Equal|Saver|Joined|Recent/);
+    assert.equal(await page.locator('.tl-recommendations .train-candidate').count(),0);
+    assert.match(await page.locator('.tl-recommendations').innerText(),/manual choice/);
+    await page.locator('.tl-tools summary').click();
+    await page.getByText('Recalculate VS award',{exact:true}).click();
+    assert.doesNotMatch(await seat.innerText(),/Highest|Next|Equal|Saver|Joined|Recent/);
+    await page.locator('.train-awards-trigger').press('Enter');
+    assert.ok(await page.locator('.train-awards-menu [data-key="Next"]').isEnabled());
+    assert.ok(await page.locator('.train-awards-menu [data-key="Saver"]').isDisabled());
+    await page.keyboard.press('Escape');
+    assert.deepEqual(errors,[]);await page.close();console.log('Passed',scenario);
+    continue;
    }
    if(scenario==='manual'){
     await page.locator('.tl-tools summary').click();
@@ -114,6 +131,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    }
    if(scenario==='win')assert.match(await seat.innerText(),/Highest/);
    else if(scenario==='conserve'){
+    assert.match(await page.locator('.tl-preview textarea').inputValue(),/2026-12-07.*2026-12-12/);
     assert.match(await seat.innerText(),/Next/);
     await page.locator('.train-awards-trigger').press('Enter');
     const option=key=>page.locator('.train-awards-menu [data-key="'+key+'"]');

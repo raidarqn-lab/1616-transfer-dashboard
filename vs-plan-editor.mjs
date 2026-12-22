@@ -249,7 +249,7 @@ export function openVsPlanEditor({strategy,week,onSave,players=[],today=new Date
    body.append(group);
    if(mode==='win'||week>=TRAIN_PENALTY_START)body.append(element('div','vpe-impact',mode==='hold'?
     'Two unprotected days over the limit can delay a regular rotation turn.':
-    mode==='conserve'?'Highest total across six qualifying days wins. Two unprotected days above the maximum delay your rotation.':
+    mode==='conserve'?'Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.':
     'These limits flag scores. The highest eligible weekly total wins.'));
    if(review)for(const other of Object.keys(strategies)){
     if(other===mode)continue;

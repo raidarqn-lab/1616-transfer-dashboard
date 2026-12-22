@@ -52,8 +52,20 @@ test('Hold duration and separate Storm bans are clear in the shared guides',asyn
  const dashboard=await read('train-dashboard.js');
  assert.ok(dashboard.includes('Two unprotected days over the daily VS maximum in one Save or Win (conserve) week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.'));
  assert.ok(dashboard.includes('Check all six scores. One day outside the daily limits rules out this award.'));
- assert.ok((await read('vs-plan-editor.mjs')).includes('Highest total across six qualifying days wins. Two unprotected days above the maximum delay your rotation.'));
+ assert.ok((await read('vs-plan-editor.mjs')).includes('Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.'));
  assert.match(dashboard,/e\('p',overLabel/);
  assert.match(await read('nova-bounty-review.js'),/editStrategy=\(\)=>openVsPlanEditor\(/);
  assert.match(await read('vs-plan-editor.mjs'),/mode==='hold'\?\s*'Two unprotected days over the limit can delay a regular rotation turn\.'/);
+});
+
+test('Conserve qualifies on six days and compares the last recorded Save Week',async()=>{
+ const rules=await read('train-rules.md'),train=bundle.translations.en.train;
+ assert.match(train,/Win \(conserve\).*Monday through Saturday.*disqualifies you\.\n- Among qualifiers,.*last recorded Save Week wins/);
+ assert.match(train,/Win \(push\).*highest eligible/);
+ for(const line of train.split(/^## /m)[3].trim().split('\n').slice(1))assert.ok(rules.includes(line),line);
+ for(const [lang,guide] of Object.entries(bundle.translations)){
+  const lines=guide.train.split(/^## /m)[3].match(/^- .+$/gm);
+  assert.equal(lines.length,6,lang);
+  assert.equal(new Set(lines).size,6,lang);
+ }
 });

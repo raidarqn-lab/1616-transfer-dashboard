@@ -441,7 +441,7 @@ test('Hold delays use actual capped days, while each date keeps its own rank rev
  assert.deepEqual(history.triggerDays,[fri]);assert.equal(history.needsRankReview,false);
 });
 
-test('Conserve awards, picker and podium rank only qualifying totals, Push keeps the raw winner',async()=>{
+test('Conserve uses the last Save Week among six-day qualifiers, while Push keeps the raw winner',async()=>{
  const week='2026-12-28',prior='2026-12-21';
  const plan=await previousVsPlan(null,week,{week:prior,mode:'conserve'});
  assert.equal(plan.mode,'conserve');
@@ -456,15 +456,39 @@ test('Conserve awards, picker and podium rank only qualifying totals, Push keeps
  const base=Array(6).fill(7.2e6);
  const players=[make('over',base.with(0,30e6+1),300e6),make('low',base.with(3,7.2e6-1),200e6),
   make('missing',base.slice(0,5),150e6),make('lowest',base,43.2e6),make('winner',base.with(0,30e6).with(5,40e6),80e6)];
- const args={week,mode,limits:plan.limits,players,rows:normalizeTrainRows(),row:{day:0,slot:1}};
+ const lastSaveWeek={week:'2026-12-07',limits:structuredClone(plan.limits)};
+ lastSaveWeek.limits.hold[0].min=8e6;
+ for(const [i,p] of players.entries())p.lastSaveDays=days(base.with(0,8e6+i));
+ const args={week,mode,limits:plan.limits,players,lastSaveWeek,rows:normalizeTrainRows(),row:{day:0,slot:1}};
  const rank=()=>rankSuggestions(candidates(args),args).map(x=>x.player.key);
- assert.deepEqual(rank(),['winner','lowest']);
- const podium=weeklyPodium(players,prior,{...plan,today:'2026-12-26'});
- assert.deepEqual([...podium.keys()].map(p=>p.key),rank());
+ assert.deepEqual(rank(),['lowest','winner']);
  const first=fillPerformanceAwards(args.rows,args).rows[0];
- assert.equal(first.playerKey,'winner');assert.match(first.reason,/98,800,000 VS/);
+ assert.equal(first.playerKey,'lowest');assert.equal(first.reason,'Save Week VS · 2026-12-07 – 2026-12-12');
+ assert.equal(first.reason,suggestionReason(rankSuggestions(candidates(args),args)[0],mode,week));
  assert.equal(awardSuggestion(players,0,{...args,mode:'win'}).player.key,'over');
- assert.equal(awardSuggestion([...players,{...players[4],key:'tie'}],0,args).tied,true);
+ const review=options=>{
+  const result=fillPerformanceAwards(options.rows,options);
+  assert.equal(result.rows[0].playerKey,'');assert.match(result.notes.join(' '),/manual choice/);
+  assert.deepEqual(rankSuggestions(candidates(options),options),[]);
+ };
+ review({...args,players:[...players,{...players[3],key:'tie'}]});
+ for(const off of [0,7_999_999,30_000_001]){
+  const outside={...players[3],key:'outside',lastSaveDays:days(base.with(0,off))};
+  const mixed={...args,players:[...players,outside]};
+  assert.equal(fillPerformanceAwards(args.rows,mixed).rows[0].playerKey,'lowest');
+  assert.equal(rankSuggestions(candidates(mixed),mixed)[0].player.key,'lowest');
+  assert.equal(fillPerformanceAwards(args.rows,{...args,players:[outside]}).rows[0].playerKey,'');
+ }
+ review({...args,lastSaveWeek:null});
+ review({...args,lastSaveWeek:{...lastSaveWeek,week:prior}});
+ review({...args,players:[...players,player('unknown',{vsDays:players[3].vsDays})]});
+ const restricted={...args,history:[{slot:1,playerKey:'lowest',date:'2026-12-24',status:'completed'}]};
+ assert.equal(fillPerformanceAwards(args.rows,restricted).rows[0].playerKey,'winner');
+ assert.equal(rankSuggestions(candidates(restricted),restricted)[0].player.key,'winner');
+ const booked=structuredClone(args.rows);booked[2].playerKey='lowest';
+ assert.equal(fillPerformanceAwards(booked,args).rows[0].playerKey,'winner');
+ booked[0].playerKey='manual';booked[0].reason='Keep me';
+ assert.deepEqual(fillPerformanceAwards(booked,args).rows,booked);
  args.limits.conserve[5].max=39e6;
  assert.deepEqual(rank(),['lowest']);
  args.limits.conserve[0].max=null;
