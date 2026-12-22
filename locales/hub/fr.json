@@ -7053,5 +7053,12 @@
   "No recorded members match. Clear the search and filters.": "Aucun membre ne correspond. Effacez la recherche et les filtres.",
   "Choose a Member Rank from R1 to R5.": "Choisissez un rang de membre de R1 à R5.",
   "This member changed elsewhere. Refresh the roster before changing Member Rank.": "Ce membre a été modifié ailleurs. Actualisez la liste avant de modifier son rang.",
-  "Member Rank could not be verified. Refresh the roster before retrying.": "Impossible de vérifier le rang du membre. Actualisez la liste avant de réessayer."
+  "Member Rank could not be verified. Refresh the roster before retrying.": "Impossible de vérifier le rang du membre. Actualisez la liste avant de réessayer.",
+  "Save week": "Économie",
+  "Win (conserve)": "Victoire (économie)",
+  "Win (push)": "Victoire (à fond)",
+  "Enter points in millions. Turn off a maximum for no cap.": "Saisissez les points en millions. Désactivez le maximum pour retirer le plafond.",
+  "Only the selected strategy applies. All three sets of limits are saved for this week.": "Seule la stratégie choisie s’applique. Les limites des trois stratégies sont enregistrées pour cette semaine.",
+  "Two unprotected days over the daily VS maximum in one Save week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.": "Deux jours non protégés au-dessus du plafond VS en semaine d’économie te placent en fin de file de 06:00 pour un tour. Ta réservation reste valable. Le délai commence à ton prochain tour normal.",
+  "Warns members when they exceed the applicable daily VS maximum on two days in the same Save week.": "Avertit en cas de dépassement du plafond VS deux jours dans la même semaine d’économie."
 }

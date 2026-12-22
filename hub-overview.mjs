@@ -49,7 +49,7 @@ const date=(d,weekday=false)=>new Date(d+'T12:00Z').toLocaleDateString(language(
 const clock=instant=>new Date(instant).toLocaleTimeString(language(),{timeZone:'Etc/GMT+2',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
 const weekday=d=>new Date(d+'T12:00Z').toLocaleDateString(language(),{weekday:'short',timeZone:'UTC'});
 const modeName=mode=>({canyon:'CS',desert:'DS',both:'CS + DS'})[mode];
-const planName=mode=>({win:'Win week',hold:'Hold / Save',unset:'Not set'})[mode];
+const planName=mode=>({win:'Win (push)',hold:'Save week',conserve:'Win (conserve)',unset:'Not set'})[mode];
 function button(text,fn,cls='',symbol){
  const b=el('button',cls,symbol?icon(symbol):null,text?span(text):null);b.type='button';b.onclick=fn;return b;
 }

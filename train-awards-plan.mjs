@@ -11,11 +11,12 @@ export async function previousVsPlan(call,week,embedded){
  try{
   const plan=embedded??await call({action:'profile',profileOperation:'week-get',week:prior});
   if(plan?.week&&plan.week!==prior)return null;
-  if(['hold','win','unset'].includes(plan?.mode))return {mode:plan.mode,limits:weekLimits(plan.limits)};
+  if(['hold','conserve','win','unset'].includes(plan?.mode))return {mode:plan.mode,limits:weekLimits(plan.limits)};
  }catch{/* Keep the rest of the scheduler available if the plan is unavailable. */}
  return null;
 }
 export function trainAwardMode(plan,savedMode){
+ if(plan==='conserve')return 'win';
  if(plan==='hold'||plan==='win')return plan;
  if(plan==='unset'&&['hold','win'].includes(savedMode))return savedMode;
  return 'manual';

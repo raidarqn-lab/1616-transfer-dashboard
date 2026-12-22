@@ -1,8 +1,8 @@
-import {weekLimits,minimumTotal,MAX_POINTS,vsBand,limitLabel} from './vs-daily-limits.mjs?v=1';
+import {TRAIN_PENALTY_START,weekLimits,minimumTotal,MAX_POINTS,vsBand,limitLabel} from './vs-daily-limits.mjs?v=1';
 import {inScoreService} from './score-service.mjs?v=1';
 
 const MILLION=1_000_000;
-const strategies={hold:'Hold / Save',win:'Win week'};
+const strategies={hold:'Save week',conserve:'Win (conserve)',win:'Win (push)'};
 const labels={min:'Minimum',max:'Maximum'};
 const states=['Under','In range','Over'];
 const numberError='Use 0 to 1,000,000 million, with up to six decimal places.';
@@ -113,6 +113,7 @@ export function openVsPlanEditor({strategy,week,onSave,players=[],today=new Date
  const dateRange=new Intl.DateTimeFormat(locale,{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
  const number=new Intl.NumberFormat(locale,{maximumFractionDigits:6,useGrouping:false});
  const millions=value=>number.format(value/MILLION);
+ const remembered={hold:[],conserve:[],win:[]};
  const limits=weekLimits(strategy.limits),original=weekLimits(strategy.limits);
  let mode=Object.hasOwn(strategies,strategy.mode)?strategy.mode:null;
  let note=strategy.note||'',view='chart',saving=false;
@@ -140,7 +141,7 @@ export function openVsPlanEditor({strategy,week,onSave,players=[],today=new Date
    for(const row of rows){
     if(!row.inputs)continue;
     const {min,max}=row.inputs;
-    const parsed={min:parsePlanValue(min.value),max:parsePlanValue(max.value,true)};
+    const parsed={min:parsePlanValue(min.value),max:max.disabled?null:parsePlanValue(max.value)};
     const reversed=parsed.max!==null&&parsed.min>parsed.max;
     for(const [type,input] of Object.entries(row.inputs)){
      const issue=Number.isNaN(parsed[type])?numberError:(type==='max'&&reversed?rangeError:'');
@@ -180,14 +181,14 @@ export function openVsPlanEditor({strategy,week,onSave,players=[],today=new Date
    },'vpe-view');
    tools.append(element('h3',null,'Daily limits'));
    if(!review)tools.append(button('Reset to default',()=>{
-    limits[mode]=weekLimits()[mode];render();
+    limits[mode]=weekLimits()[mode];remembered[mode]=[];render();
     body.querySelector('.vpe-reset').focus({preventScroll:true});
    },'vpe-reset'));
    const previews=element('div','vpe-preview');
    previews.append(element('div',null,'Recorded scores'),format);tools.append(previews);
-   const instructions=element('div','vpe-hint','Enter points in millions. A blank maximum never flags a score as over.');
+   const instructions=element('div','vpe-hint','Enter points in millions. Turn off a maximum for no cap.');
    instructions.id='vpe-instructions';
-   if(review)instructions.textContent='Only the selected strategy applies. Both sets of limits are saved for this week.';
+   if(review)instructions.textContent='Only the selected strategy applies. All three sets of limits are saved for this week.';
    body.append(tools,instructions);
    group.dataset.view=view;
    const headings=element('div','vpe-row vpe-headings'),legend=element('div','vpe-counts');
@@ -218,9 +219,26 @@ export function openVsPlanEditor({strategy,week,onSave,players=[],today=new Date
       input.setAttribute('aria-labelledby',day.id+' vpe-'+type);
       input.setAttribute('aria-describedby','vpe-instructions');
       input.dir='ltr';input.value=value===null?'':millions(value);
-      if(type==='max')input.placeholder='No cap';
-      else input.required=true;
-      input.oninput=()=>validate();row.append(input);
+      input.required=true;input.oninput=()=>validate();
+      if(type==='min'){row.append(input);continue;}
+      const cell=element('div','vpe-max');
+      const toggle=button(null,()=>{
+       if(input.disabled){
+        const floor=parsePlanValue(inputs.min.value);
+        input.value=remembered[mode][index]??millions(Number.isNaN(floor)?0:floor);
+       }else{
+        remembered[mode][index]=input.value;input.value='';
+       }
+       input.disabled=!input.disabled;
+       toggle.setAttribute('aria-checked',String(!input.disabled));
+       validate();
+       if(!input.disabled){input.focus();input.select();}
+      },'vpe-switch');
+      toggle.setAttribute('role','switch');
+      toggle.setAttribute('aria-labelledby',day.id+' vpe-max');
+      toggle.setAttribute('aria-checked',String(value!==null));
+      input.placeholder='No cap';input.disabled=value===null;
+      cell.append(input,toggle);row.append(cell);
      }
     }
     const visual=element('div','vpe-visual');
@@ -229,13 +247,11 @@ export function openVsPlanEditor({strategy,week,onSave,players=[],today=new Date
     rows.push(item);refresh(item,limits[mode][index]);
    });
    body.append(group);
-   body.append(element('div','vpe-impact',mode==='hold'?
+   if(mode!=='hold'||week>=TRAIN_PENALTY_START)body.append(element('div','vpe-impact',mode==='hold'?
     'Two unprotected days over the limit can delay a regular rotation turn.':
     'These limits flag scores. The highest eligible weekly total wins.'));
-   if(review){
-    // An edit in the other mode will also be stored. Keep every affected
-    // day visible before confirmation, even after switching the active plan.
-    const other=mode==='win'?'hold':'win';
+   if(review)for(const other of Object.keys(strategies)){
+    if(other===mode)continue;
     const changes=element('div','vpe-other');
     limits[other].forEach((limit,i)=>{
      const prior=original[other][i];

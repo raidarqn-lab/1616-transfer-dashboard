@@ -12,7 +12,7 @@ const player=(name,days=[],total=null,scoreService=[])=>({key:name,name,alliance
  daily:{vs:{days:Object.fromEntries(days.map((n,i)=>['2026-12-'+(14+i),n])),weeklyTotal:500},donations:{weeklyTotal:total}}});
 const review=(players,mode='hold',cutoff=today)=>rankUnderperformers(weekObservations(players,{week,today:cutoff,metric:'vs',mode}));
 test('Default Hold and Win use the same 7.2M floor and only Hold caps Monday through Thursday',()=>{
- const list=[player('A',[7200000,14000000,14000001,7199999,50000000,50000000,1]),player('B',[7200000,7200000,7200000,14000001])];
+ const list=[player('A',[7200000,15000000,15000001,7199999,50000000,50000000,1]),player('B',[7200000,7200000,7200000,15000001])];
  const hold=review(list);
  assert.equal(hold.covered,2);
  assert.deepEqual(hold.ranked.map(r=>[r.player.name,r.recorded,r.low,r.high,r.gap]),[['A',6,1,1,2],['B',4,0,1,1]]);
@@ -32,7 +32,7 @@ test('only eligible recorded days count, including genuine zeros and excluding w
  assert.equal(result.ranked[0].gap,7200000);
 });
 test('ties share competition rank, above-limit points cannot offset a shortfall',()=>{
- const {ranked}=review([player('A',[7199999,14000001]),player('Z',[0]),player('B',[14000001,7199999])]);
+ const {ranked}=review([player('A',[7199999,15000001]),player('Z',[0]),player('B',[15000001,7199999])]);
  assert.deepEqual(ranked.map(r=>[r.player.name,r.rank,r.gap]),[['A',1,2],['B',1,2],['Z',3,7200000]]);
 });
 test('weekly donations use the full 35,000 target, with no penalty for partial service, absent data or future weeks',()=>{
@@ -49,7 +49,7 @@ test('lifetime scores retain each week’s strategy, ignore weekly duplicates an
  const rows=await lifetimeObservations(roster,{today,metric:'vs',call:async req=>{
   if(req.profileOperation){reads.push(req.week);return {mode:req.week===week?'hold':'win'};}
   assert.notEqual(req.playerKey,'C');
-  return {key:req.playerKey,activity:[day(week,15000000),day(week,500),day('2026-12-07',15000000),
+  return {key:req.playerKey,activity:[day(week,16000000),day(week,500),day('2026-12-07',16000000),
    {...day('2026-12-08',0),alliance:'Rival'},{...day('2026-12-09',0),server:1620},
    {...day(week,0),period:'week'},day('2026-12-21',0),day(today,0),
    ...(req.playerKey==='A'?[day('2026-12-15',7199999),day('2026-12-16',8000000),day('2026-12-17',8000000)]:[])]};
@@ -80,7 +80,7 @@ test('partial or mismatched reads fail closed and navigation cancels queued hist
 });
 test('export keeps filtered ranks, numeric scores, literal player text, and dated evidence',async()=>{
  const ExcelJS=createRequire(import.meta.url)('../vendor/exceljs/exceljs-4.4.0.min.js');
- const {ranked}=review([player('B',[0]),player('=SUM(A1:A2)',[15000000])]);
+ const {ranked}=review([player('B',[0]),player('=SUM(A1:A2)',[16000000])]);
  const spec={rows:ranked.slice(1),metric:'vs',showHigh:true,week,plan:'hold',plans:{hold:'Hold / Save'},locale:'en',rule:'Example',tr:s=>s};
  assert.deepEqual(reportData(spec).values,[[2,'=SUM(A1:A2)',1,1,1,0,1,1000000]]);
  const book=new ExcelJS.Workbook();
@@ -88,13 +88,13 @@ test('export keeps filtered ranks, numeric scores, literal player text, and date
  const [summary,detail]=book.worksheets;
  assert.equal(summary.getCell('B5').value,'=SUM(A1:A2)');
  assert.equal(summary.getCell('E5').numFmt,'0.0%');
- assert.equal(detail.getCell('C5').value,week);assert.equal(detail.getCell('E5').value,15000000);
+ assert.equal(detail.getCell('C5').value,week);assert.equal(detail.getCell('E5').value,16000000);
  assert.equal(detail.getCell('G5').value,1000000);
  assert.equal(detail.getCell('H5').value,7200000);
- assert.equal(detail.getCell('I5').value,14000000);
+ assert.equal(detail.getCell('I5').value,15000000);
 });
 
-test('a saved Hold range changes Underperformers and Monday’s award, and two caps affect the rotation',()=>{
+test('a saved Hold range changes Underperformers and Monday’s award, and waived caps still affect historical review',()=>{
  const limits=weekLimits(),next='2026-12-21';
  const members=[player('First',Array(6).fill(8000000)),player('Second',Array(6).fill(8500000))];
  const candidates=members.map(p=>({...p,vsDays:p.daily.vs.days}));
@@ -115,7 +115,7 @@ test('a saved Hold range changes Underperformers and Monday’s award, and two c
  assert.equal(rankings()[0].high,1);
  assert.deepEqual(delays(),[]);
  limits.hold[5].max--;
- assert.deepEqual(delays(),['2026-12-18','2026-12-19']);
+ assert.deepEqual(delays(),[],'Dec 14 scores still inform rankings but the train penalty is waived');
  assert.deepEqual(delays(new Map([['2026-12-18',{protected:true}]])),[]);
  assert.deepEqual(rankings().map(r=>[r.player.name,r.high,r.gap]),[['Second',2,2]]);
  limits.hold[4].max=null;

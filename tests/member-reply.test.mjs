@@ -59,17 +59,17 @@ test('expired suspensions, missing history, planning, seats and configurable eve
  profile.uid=null;assert.equal(read().unlinked,true);assert.equal(read().cases.length,1);
 });
 test('only the conductor has a no-show, using the actual departure day. Reversed and spent Holds stay out.',()=>{
- const data={trainToday:today,history:[],players:[{key:'p'}],holdOver:[]};
- const hold={week:'2026-12-14',firstDate:'2026-12-14',date:'2026-12-15',firstScore:15000000,score:16000000,playerKey:'p'};
+ const data={trainToday:'2026-12-24',history:[],players:[{key:'p'}],holdOver:[]};
+ const hold={week:'2026-12-21',firstDate:'2026-12-21',date:'2026-12-22',firstScore:16000000,score:16000000,playerKey:'p'};
  data.holdOver.push(hold);
- const row={playerKey:'p',status:'no-show',date:'2026-12-08',week:'2026-12-07',departureIndex:5};
+ const row={playerKey:'p',status:'no-show',date:'2026-12-15',week:'2026-12-14',departureIndex:5};
  const history=[row,{...row,giftPlayerKey:'other'},{...row,status:'excused'},{...row,status:'scheduled'}];
  const {cases,missed}=trainCases('trains','p',data,history);
- assert.deepEqual(missed,[{date:'2026-12-09'}]);assert.deepEqual(cases.map(c=>c.reason),['rotation','hold','trainMiss','limit','awards']);
- assert.match(composeReply(cases[1],'en','A').text,/2026-12-14 · 15,000,000/);
+ assert.deepEqual(missed,[{date:'2026-12-16'}]);assert.deepEqual(cases.map(c=>c.reason),['rotation','hold','trainMiss','limit','awards']);
+ assert.match(composeReply(cases[1],'en','A').text,/2026-12-21 · 16,000,000/);
  hold.active=false;
  assert.deepEqual(trainCases('vs','p',data).cases.map(c=>c.reason),['awards','limit']);
- hold.active=true;data.history.push({playerKey:'p',date:'2026-12-16',slot:2,status:'completed'});
+ hold.active=true;data.history.push({playerKey:'p',date:'2026-12-23',slot:2,status:'completed'});
  data.trainToday='2026-12-30';data.history.push({playerKey:'p',date:'2026-12-29',slot:2,status:'completed'});
  assert.deepEqual(trainCases('vs','p',data).cases.map(c=>c.reason),['awards','limit']);
 });
@@ -96,8 +96,8 @@ test('both attendance replies give the notice deadline and keep no-shows distinc
  }
 });
 test('VS and Trains give the same Hold rule, with personal evidence only for a current penalty',()=>{
- const hold={week:'2026-12-14',firstDate:'2026-12-14',date:'2026-12-16',firstScore:15000000,score:17000000,playerKey:'p'};
- const data={trainToday:today,history:[],players:[{key:'p'}],holdOver:[hold]};
+ const hold={week:'2026-12-21',firstDate:'2026-12-21',date:'2026-12-23',firstScore:16000000,score:17000000,playerKey:'p'};
+ const data={trainToday:'2026-12-24',history:[],players:[{key:'p'}],holdOver:[hold]};
  for(const topic of ['trains','vs']){
   for(const lang of Object.keys(replyCopy)){
    const {cases}=trainCases(topic,'p',data);
@@ -110,8 +110,8 @@ test('VS and Trains give the same Hold rule, with personal evidence only for a c
    }
   }
   const text=composeReply(trainCases(topic,'p',data).cases.find(c=>c.reason==='hold'),'en','Mira').text;
-  for(const detail of ['14M','two days','Mon to Thu','same Hold week','back of the 06:00 train queue','one full rotation','Excused days','next regular turn','15,000,000','17,000,000'])assert.ok(text.includes(detail),detail);
-  for(const patch of [{firstScore:14000000},{date:hold.firstDate},{active:false},{playerKey:'different'}]){
+  for(const detail of ['15M','two days','Mon to Thu','same Hold week','back of the 06:00 train queue','one full rotation','Excused days','next regular turn','16,000,000','17,000,000'])assert.ok(text.includes(detail),detail);
+  for(const patch of [{firstScore:15000000},{date:hold.firstDate},{active:false},{playerKey:'different'}]){
    const {cases}=trainCases(topic,'p',{...data,holdOver:[{...hold,...patch}]});
    assert.ok(!cases.some(c=>c.reason==='hold'));
    assert.ok(cases.some(c=>c.reason==='limit'));
@@ -119,8 +119,8 @@ test('VS and Trains give the same Hold rule, with personal evidence only for a c
  }
 });
 test('a booking later this week protects that train and defers the Hold penalty to the next regular turn',()=>{
- const hold={week:'2026-12-14',firstDate:'2026-12-14',date:'2026-12-16',firstScore:15000000,score:17000000,playerKey:'p',booked:'2026-12-19'};
- const data={trainToday:today,history:[{playerKey:'p',date:hold.booked,slot:2,status:'scheduled'}],players:[{key:'p'}],holdOver:[hold]};
+ const hold={week:'2026-12-21',firstDate:'2026-12-21',date:'2026-12-23',firstScore:16000000,score:17000000,playerKey:'p',booked:'2026-12-26'};
+ const data={trainToday:'2026-12-24',history:[{playerKey:'p',date:hold.booked,slot:2,status:'scheduled'}],players:[{key:'p'}],holdOver:[hold]};
  assert.ok(trainCases('trains','p',data).cases.some(c=>c.reason==='hold'));
  hold.active=false;
  assert.ok(!trainCases('trains','p',data).cases.some(c=>c.reason==='hold'));

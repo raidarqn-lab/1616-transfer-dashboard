@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {TRAIN_PENALTY_START,DEFAULT_HOLD_MAX,DEFAULT_CONSERVE_MAX} from '../vs-daily-limits.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -31,7 +32,26 @@ test('Hold duration and separate Storm bans are clear in the shared guides',asyn
  assert.match(pvp,/Desert Storm ban applies only to Desert Storm/);
  assert.match(pvp,/Canyon Storm ban applies only to Canyon Storm/);
  for(const lang of languages)assert.match(bundle.translations[lang].pvp,/60[\s\S]*14/,lang);
- const hold=train.split('\n').find(line=>line.includes('one full rotation of eligible alliance members'));
- assert.ok((await read('train-rules.md')).includes(hold));
- for(const path of ['train-dashboard.js','nova-bounty-review.js'])assert.ok((await read(path)).includes(hold.slice(2).replaceAll('**','')),path);
+ const rules=await read('train-rules.md');
+ for(const title of ['Daily limits','Which days count?','Hold weeks.']){
+  const line=train.split('\n').find(line=>line.startsWith('- **'+title));
+  assert.ok(line&&rules.includes(line),title);
+ }
+ assert.equal(TRAIN_PENALTY_START,'2026-12-21');
+ assert.match(train,/Days without a maximum never count/);
+ for(const lang of languages){
+  const guide=bundle.translations[lang].train;
+  assert.ok(guide.includes(TRAIN_PENALTY_START),lang);
+  for(const max of [DEFAULT_HOLD_MAX,DEFAULT_CONSERVE_MAX]){
+   const label=/^(ko|zh-)/.test(lang)?(max/10000).toLocaleString('en-US'):String(max/1000000);
+   assert.ok(guide.includes(label),lang+' '+label);
+  }
+  assert.doesNotMatch(guide,/14(?:[ ,]?0{2,3}| ?M| triệu| juta| مليون)/,lang);
+ }
+ // The train queue and VS editor now use short versions of the shared rule.
+ const dashboard=await read('train-dashboard.js');
+ assert.ok(dashboard.includes('Two unprotected days over the daily VS maximum in one Save week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.'));
+ assert.match(dashboard,/e\('p',overLabel/);
+ assert.match(await read('nova-bounty-review.js'),/editStrategy=\(\)=>openVsPlanEditor\(/);
+ assert.match(await read('vs-plan-editor.mjs'),/mode==='hold'\?\s*'Two unprotected days over the limit can delay a regular rotation turn\.'/);
 });

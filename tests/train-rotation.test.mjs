@@ -82,9 +82,16 @@ test('train-only members switch queues without changing any rank or R3+ flag',as
  assert.equal(rows[10].award,'Leadership Rotation');assert.equal(rows[10].reason,'Leadership Rotation');assert.equal(rows[12].reason,'Individual recognition');
 });
 
-const firstDay={firstDate:context.week,firstScore:14_000_001};
-test('Hold needs two distinct, eligible days over 14M in the same Monday–Thursday window',()=>{
- const days={'2026-12-24':19e6,'2026-12-28':14_000_001,'2026-12-29':14e6,'2027-01-01':19e6};
+test('pre-waiver scores stay intact but cannot delay a turn, even with stale active flags',()=>{
+ const week='2026-12-14',date='2026-12-15',days={[week]:17e6,[date]:19e6};
+ const holdOver=[{playerKey:'a',week,date,firstDate:week,firstScore:days[week],score:days[date],active:true}];
+ assert.deepEqual(holdOverDates('hold',week,{daily:{vs:{days}}}),[]);
+ assert.deepEqual(keys(rotationQueue({...context,holdOver})),['a','b','c']);
+ assert.equal(days[week],17e6);
+});
+const firstDay={firstDate:context.week,firstScore:15_000_001};
+test('Hold needs two distinct, eligible days over 15M in the same Monday–Thursday window',()=>{
+ const days={'2026-12-24':19e6,'2026-12-28':15_000_001,'2026-12-29':15e6,'2027-01-01':19e6};
  const player={daily:{vs:{days}}};
  const flags=(mode='hold',today)=>holdOverDates(mode,context.week,player,today);
  assert.deepEqual(flags(),[]);
@@ -95,27 +102,27 @@ test('Hold needs two distinct, eligible days over 14M in the same Monday–Thurs
  player.scoreService=[{start:'2026-12-29'}];
  assert.deepEqual(flags(),[]);
  player.scoreService=[];
- days['2026-12-28']=14000000;
+ days['2026-12-28']=15000000;
  assert.deepEqual(flags(),[]);
  const stale={playerKey:'a',week:context.week,date:context.week,score:18e6};
  for(const one of [stale,{...stale,...firstDay},{...stale,...firstDay,date:'2027-01-01'}])
   assert.deepEqual(keys(rotationQueue({...context,holdOver:[one]})),['a','b','c']);
 });
 test('day protection can reverse a penalty or leave two other eligible days, without editing scores',()=>{
- const week='2026-12-14',days={[week]:15e6,'2026-12-15':17e6,'2026-12-16':19e6,'2026-12-18':18e6};
+ const week='2026-12-21',days={[week]:16e6,'2026-12-22':17e6,'2026-12-23':19e6,'2026-12-25':18e6};
  const player={daily:{vs:{days}}};
  const saved=new Map([[week,{protected:true}]]);
  const flags=()=>holdOverDates('hold',week,player,undefined,saved);
- assert.deepEqual(flags(),['2026-12-15','2026-12-16']);
- saved.set('2026-12-15',{protected:true});
+ assert.deepEqual(flags(),['2026-12-22','2026-12-23']);
+ saved.set('2026-12-22',{protected:true});
  assert.deepEqual(flags(),[]);
  saved.set(week,{protected:false});
- assert.deepEqual(flags(),[week,'2026-12-16']);
- assert.equal(days[week],15e6);
+ assert.deepEqual(flags(),[week,'2026-12-23']);
+ assert.equal(days[week],16e6);
 });
 
 test('OVER forfeits one turn across weeks and cannot double-charge for another day',()=>{
- const breach={...firstDay,playerKey:'a',week:context.week,date:'2026-12-29',score:14_000_001};
+ const breach={...firstDay,playerKey:'a',week:context.week,date:'2026-12-29',score:15_000_001};
  const holdOver=[breach,{...breach,date:'2026-12-31'},{...breach,playerKey:'vip'}];
  const ctx={...context,holdOver};
  assert.deepEqual(keys(rotationQueue({...ctx,asOf:'2026-12-27'})),['a','b','c']);
@@ -128,7 +135,7 @@ test('OVER forfeits one turn across weeks and cannot double-charge for another d
  assert.equal(players[0].holdOver,undefined);
 });
 test('existing bookings stay intact and warn only for upcoming premature regular turns',()=>{
- const ctx={...context,today:'2026-12-29',holdOver:[{...firstDay,playerKey:'a',week:context.week,date:'2026-12-29',score:15e6}]};
+ const ctx={...context,today:'2026-12-29',holdOver:[{...firstDay,playerKey:'a',week:context.week,date:'2026-12-29',score:16e6}]};
  const rows=normalizeTrainRows([{day:1,slot:2,playerKey:'a'}]);
  const row=rows[3];
  assert.equal(rotationWarning(row,{...ctx,rows}).date,'2026-12-29');
@@ -141,7 +148,7 @@ test('existing bookings stay intact and warn only for upcoming premature regular
 });
 test('a published regular turn is protected before or after OVER, then the next rotation is lost',()=>{
  for(const day of ['2026-12-29','2026-12-31']){
-  const holdOver=[{playerKey:'a',...firstDay,week:context.week,date:day,score:15e6}];
+  const holdOver=[{playerKey:'a',...firstDay,week:context.week,date:day,score:16e6}];
   const booked={slot:2,playerKey:'a',date:'2026-12-29',day:1,status:'scheduled'};
   const history=[booked],ctx={...context,holdOver,history};
   const rows=normalizeTrainRows([booked]);
@@ -158,7 +165,7 @@ test('a published regular turn is protected before or after OVER, then the next 
  }
 });
 test('VIP, Golden Hammer, excused turns and Awards do not defer an OVER penalty',()=>{
- const holdOver=[{...firstDay,playerKey:'a',week:context.week,date:'2026-12-29',score:15e6}];
+ const holdOver=[{...firstDay,playerKey:'a',week:context.week,date:'2026-12-29',score:16e6}];
  const history=[{date:context.week,slot:2},{date:'2026-12-29',slot:1},{date:'2026-12-30',slot:2,status:'excused'},
   {date:'2026-12-31',slot:2,playerKey:'c',vipPlayerKey:'a'}].map(r=>({playerKey:'a',status:'scheduled',...r}));
  const q=rotationQueue({...context,holdOver,history});
@@ -167,10 +174,10 @@ test('VIP, Golden Hammer, excused turns and Awards do not defer an OVER penalty'
 });
 
 test('a gifted rotation keeps the owner’s existing Hold warning and leaves the recipient’s queue position alone',()=>{
- const week='2026-12-14',date='2026-12-18';
+ const week='2026-12-21',date='2026-12-25';
  const row={day:4,slot:2,status:'scheduled',playerKey:'a',giftPlayerKey:'b',date,week};
- const holdOver=[{playerKey:'a',score:15000000,mode:'hold',firstDate:week,firstScore:15000001,date:'2026-12-16',week}];
- const given={...context,week,today:'2026-12-16',asOf:'2026-12-20',history:[row],holdOver};
+ const holdOver=[{playerKey:'a',score:16000000,mode:'hold',firstDate:week,firstScore:15000001,date:'2026-12-23',week}];
+ const given={...context,week,today:'2026-12-23',asOf:'2026-12-27',history:[row],holdOver};
  const warning=rotationWarning(row,given);
  assert.equal(warning.playerKey,'a');assert.equal(warning.protected,true);
  const ordinary={...given,history:[{...row,giftPlayerKey:undefined}]};
@@ -179,7 +186,7 @@ test('a gifted rotation keeps the owner’s existing Hold warning and leaves the
 
 test('a Hold overage waits for the full eligible rotation across weeks and month end',()=>{
  const members=Array.from({length:15},(_,i)=>({key:String(i),rank:'R3',name:'Member '+i}));
- const {week}=context,over={...firstDay,week,date:'2026-12-29',playerKey:'0',score:14_000_001};
+ const {week}=context,over={...firstDay,week,date:'2026-12-29',playerKey:'0',score:15_000_001};
  const history=[],order=keys(members);
  const ctx={week,players:[...members,players[3]],order:[...order,'vip'],history,holdOver:[over,{...over,date:'2026-12-30'}]};
  for(const nextWeek of [week,'2027-01-04','2027-01-11']){

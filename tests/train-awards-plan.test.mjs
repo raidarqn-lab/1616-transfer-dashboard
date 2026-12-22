@@ -129,10 +129,10 @@ test('Save Week train and podium share the same six-day minimum and Monday–Thu
   for(const value of [7199999,'',null,false,NaN,Infinity,-1]){
    assert.equal(saveWeekScore(make('miss',base.with(i,value)),week),null);
   }
-  assert.equal(saveWeekScore(make('limit',base.with(i,'14000000')),week),50000000);
-  assert.equal(saveWeekScore(make('above',base.with(i,14000001)),week),i<4?null:50000001);
+  assert.equal(saveWeekScore(make('limit',base.with(i,'15000000')),week),51000000);
+  assert.equal(saveWeekScore(make('above',base.with(i,15000001)),week),i<4?null:51000001);
  }
- const players=[make('raw',base.with(3,14000001),{vs:200000000}),make('friday',base.with(4,16000000)),
+ const players=[make('raw',base.with(3,15000001),{vs:200000000}),make('friday',base.with(4,16000000)),
   make('sat',base.with(5,17000000)),make('short',base.slice(0,5)),make('joined',base,{scoreService:[{start:'2026-12-08'}]})];
  const args={players,week,mode:'hold',rows:normalizeTrainRows(),row:{day:0,slot:1}};
  const podium=weeklyPodium(players,'2026-12-07',{mode:'hold',today:'2026-12-13'});
@@ -427,7 +427,7 @@ test('custom daily limits use inclusive exact points and the selected week acros
 });
 
 test('Hold delays use actual capped days, while each date keeps its own rank review minimum',()=>{
- const limits=weekLimits(),week='2026-12-14',fri='2026-12-18',sat='2026-12-19';
+ const limits=weekLimits(),week='2026-12-21',fri='2026-12-25',sat='2026-12-26';
  limits.hold[0].max=null;limits.hold[4].max=8000000;limits.hold[5].max=9000000;
  const p={daily:{vs:{days:{[week]:26000000,[fri]:8000001,[sat]:9000001}}}};
  const dates=(mode,protectedDays)=>holdOverDates(mode,week,p,sat,protectedDays,limits);
@@ -439,4 +439,14 @@ test('Hold delays use actual capped days, while each date keeps its own rank rev
  p.vsRankHistory={'2026-12-07':7000000};
  const history=vsWeekPerformance(p,week,7200000,sat,{'2026-12-07':6000000,[fri]:8500000});
  assert.deepEqual(history.triggerDays,[fri]);assert.equal(history.needsRankReview,false);
+});
+
+test('Conserve retains the Win award and reads the correct six-day limits',async()=>{
+ const plan=await previousVsPlan(null,'2026-12-28',{week:'2026-12-21',mode:'conserve'});
+ assert.equal(plan.mode,'conserve');
+ assert.deepEqual(plan.limits.conserve.map(d=>d.max),[30e6,30e6,30e6,30e6,null,null]);
+ const mode=trainAwardMode(plan.mode,'hold');
+ assert.equal(mode,'win');
+ const highest=player('winner',{vs:84e6});
+ assert.equal(awardSuggestion([player('other',{vs:43.2e6}),highest],0,{mode}).player,highest);
 });

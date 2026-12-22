@@ -144,7 +144,7 @@ export function renderPlayerVs(root,full,{call,onProtectionSaved,today=serverDay
     strategyStatus.replaceChildren();
     try{
      const {mode,limits}=await call({action:'profile',profileOperation:'week-get',week:week.start});
-     if(!['hold','win','unset'].includes(mode))throw Error();
+     if(!['hold','conserve','win','unset'].includes(mode))throw Error();
      plan.dataset.mode=header.holdMode=mode;header.limits=limits;
      week.days.forEach((day,i)=>{
       day.limit=dayLimits(mode,limits,i);
@@ -157,7 +157,7 @@ export function renderPlayerVs(root,full,{call,onProtectionSaved,today=serverDay
      });
      week.below=week.days.filter(d=>!d.excused&&vsBand(d.score,d.limit)==='low').length;
      updateSummary();
-     plan.textContent=mode==='hold'?'Hold':mode==='win'?'Win':'Not set';
+     plan.textContent=mode==='hold'?'Save week':mode==='conserve'?'Win (conserve)':mode==='win'?'Win (push)':'Not set';
      header.updateProtection();
     }catch{
      plan.textContent='Unavailable';

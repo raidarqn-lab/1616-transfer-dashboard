@@ -58,3 +58,6 @@ ALLIANCE ANNOUNCEMENTS
 In Home → Alliance announcements, search by author or text, open Pinned, or filter by label. Copy preserves line breaks. This history contains alliance-wide posts. R4/R5 chat stays separate. Select messages to organize a group of posts or change their visibility. Make private keeps a post available to leadership and hides it from the member page. Show to members restores it. Only a master admin can delete posts.
 
 The existing theme switch selects the Frontier tank patrol or Sapphire night flight. The transparent SVGs sit behind the feed and never handle pointer events. Keep the narrative scenes in sync with the Nova member page. Test both themes with the offline fixtures in tests/announcement-history-browser.cjs and rerun the portal language and theme audits after any edits.
+
+WEEKLY VS STRATEGY
+In Alliance Duel, select the week and open Daily limits. Choose Save week (15M Monday through Thursday), Win (conserve) (30M Monday through Thursday) or Win (push) (no maximum). Friday and Saturday start uncapped. Switch on a daily maximum to edit it in millions. Switch it off to remove that cap. Review changes before saving. Defaults keep the daily minimum at 7.2M. Saved limits remain specific to the selected week. The two Win strategies use the same weekly award rules. Train rotation delays start with the week of December 21, 2026.
