@@ -1,13 +1,14 @@
 // All storage and comparisons use exact VS points. A maximum of null is open-ended.
-export const DEFAULT_MINIMUM=7_200_000, DEFAULT_HOLD_MAX=14_000_000, MAX_POINTS=1_000_000_000_000;
-const defaults=Object.fromEntries(['hold','win'].map(mode=>[mode,
- Object.freeze(Array.from({length:6},(_,i)=>Object.freeze({min:DEFAULT_MINIMUM,max:mode==='hold'&&i<4?DEFAULT_HOLD_MAX:null})))
+export const TRAIN_PENALTY_START='2026-12-21';
+export const DEFAULT_MINIMUM=7_200_000, DEFAULT_HOLD_MAX=15_000_000, DEFAULT_CONSERVE_MAX=30_000_000, MAX_POINTS=1_000_000_000_000;
+const defaults=Object.fromEntries(['hold','conserve','win'].map(mode=>[mode,
+ Object.freeze(Array.from({length:6},(_,i)=>Object.freeze({min:DEFAULT_MINIMUM,max:i>=4||mode==='win'?null:mode==='hold'?DEFAULT_HOLD_MAX:DEFAULT_CONSERVE_MAX})))
 ]));
 const valid=n=>Number.isSafeInteger(n)&&n>=0&&n<=MAX_POINTS;
 export function weekLimits(limits){
  const copy={};
- for(const mode of ['hold','win']){
-  const days=limits==null?defaults[mode]:limits[mode];
+ for(const mode of ['hold','conserve','win']){
+  const days=limits==null||mode==='conserve'&&!Object.hasOwn(limits,mode)?defaults[mode]:limits[mode];
   if(!Array.isArray(days)||days.length!==6)throw Error('Invalid VS week');
   copy[mode]=Array.from(days,day=>{
    if(!valid(day?.min)||!(day.max===null||valid(day.max)&&day.max>=day.min))throw Error('Invalid VS limits');
@@ -17,7 +18,7 @@ export function weekLimits(limits){
  return copy;
 }
 export function dayLimits(mode,limits,index){
- if(mode!=='hold'&&mode!=='win')return defaults.win[0];
+ if(!Object.hasOwn(defaults,mode))return defaults.win[0];
  return limits?.[mode]?.[index]??defaults[mode][index];
 }
 export const dayIndex=date=>(new Date(date+'T00:00Z').getUTCDay()+6)%7;

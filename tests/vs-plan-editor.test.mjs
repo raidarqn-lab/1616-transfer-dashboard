@@ -24,3 +24,19 @@ test('preview honors service dates and elapsed readings, including zeroes and ex
  assert.deepEqual(planCounts(readings,{min:0,max:null}),[0,5,0]);
  assert.deepEqual(planCounts(readings,{min:0,max:0}),[0,1,4]);
 });
+
+import {weekLimits,dayLimits} from '../vs-daily-limits.mjs';
+test('three independent strategy defaults with explicit open days and preserved legacy plans',()=>{
+ const plans=weekLimits();
+ for(const [mode,cap] of Object.entries({hold:15000000,conserve:30000000,win:null})){
+  for(let i=0;i<6;i++)assert.deepEqual(dayLimits(mode,plans,i),{min:7200000,max:i<4?cap:null});
+ }
+ plans.hold[0].max=14000000;
+ plans.win[5].max=27000000;
+ const upgraded=weekLimits({hold:plans.hold,win:plans.win});
+ assert.deepEqual(upgraded,plans);
+ upgraded.conserve[4].max=22000000;
+ assert.deepEqual(weekLimits(upgraded),upgraded);
+ assert.equal(weekLimits().conserve[4].max,null);
+ assert.throws(()=>weekLimits({...plans,conserve:null}));
+});

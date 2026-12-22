@@ -139,12 +139,12 @@ const steps=[
 // Re-evaluate actual queue eligibility for each step. This demonstration has
 // no save function and never emits a change to the signed-in member's schedule.
 function renderRescue(root,step,el){
- const week='2026-12-14',limits=weekLimits();
- const values=[['mon','Monday',week,15500000],['wed','Wednesday','2026-12-16',16300000],['thu','Thursday','2026-12-17',6400000]];
+ const week='2026-12-21',limits=weekLimits();
+ const values=[['mon','Monday',week,15500000],['wed','Wednesday','2026-12-23',16300000],['thu','Thursday','2026-12-24',6400000]];
  const profile={daily:{vs:{days:Object.fromEntries(values.map(([, ,date,score])=>[date,score]))}}};
  const protectedDays=new Map();
  if(step==='undo')protectedDays.set(week,{protected:true});
- if(step==='review')protectedDays.set('2026-12-17',{protected:true});
+ if(step==='review')protectedDays.set('2026-12-24',{protected:true});
  const qualifies=holdOverDates('hold',week,profile,undefined,protectedDays,limits);
  const count=values.filter(([, ,date])=>!protectedDays.has(date)&&holdOverCandidate('hold',week,profile,date,undefined,limits)).length;
  const header=el('div','tg-player'),player=el('strong',null,'Sage');

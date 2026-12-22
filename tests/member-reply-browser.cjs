@@ -51,7 +51,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    action==='hub-squad-history'?{current:{preferredLanguage:'es'}}:
    action==='profile'?{details:player}:kind==='nvsp-player'?{uid:'100',events:history}:kind==='nvsp-draft'?planner:
    action==='train-history'?[{date:'2026-12-09',status:'no-show',playerKey:'sample'}]:
-   action==='train-load'?{revision:1,trainToday:'2026-12-17',history:[],rotationOrder:['sample'],players:[player],holdOver:[{playerKey:'sample',week:'2026-12-14',firstDate:'2026-12-14',date:'2026-12-16',firstScore:15000000,score:17000000}]}:
+   action==='train-load'?{revision:1,trainToday:'2026-12-24',history:[],rotationOrder:['sample'],players:[player],holdOver:[{playerKey:'sample',week:'2026-12-21',firstDate:'2026-12-21',date:'2026-12-23',firstScore:16000000,score:17000000}]}:
    action==='player-search'?[]:{posts:[],records:[],players:[]};
   return route.fulfill({json});
  });
@@ -186,12 +186,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await area.selectOption(choice);await first.waitFor();
   assert.equal(await reason.inputValue(),'1');
   assert.match(await first.textContent(),/17,000,000/);
-  assert.deepEqual(await at('.mr-stat strong').allTextContents(),['14M','15,000,000','17,000,000','06:00']);
+  assert.deepEqual(await at('.mr-stat strong').allTextContents(),['16,000,000','15,000,000','17,000,000','15,000,000','06:00']);
   assert.equal(await at('.mr-entry').count(),0);
   assert(await at('.member-reply').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
  }
  await page.keyboard.press('Escape');
- await page.clock.setFixedTime(new Date('2026-12-17T18:00:00Z'));
+ await page.clock.setFixedTime(new Date('2026-12-24T18:00:00Z'));
  await page.goto('https://portal.test/alliance-hub.html?test=train#trains');
  await eventTraining('.train-hero-actions','trains');
  if(process.env.REPLY_SAMPLE)await at('.train-hero-actions').screenshot({path:process.env.REPLY_SAMPLE+'-trains.png'});
@@ -211,7 +211,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await eventTraining('.train-hero-actions','trains');
  await at('.train-rotation-queue .member-reply-open').click();
  await last.waitFor();
- assert.match(await last.textContent(),/15,000,000/);
+ assert.match(await last.textContent(),/16,000,000/);
  await page.keyboard.press('Escape');
  await page.setViewportSize({width:360,height:780});
  await page.goto('https://portal.test/alliance-hub.html?test=vs#vs');
@@ -230,6 +230,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.setViewportSize({width:1250,height:940});
  await page.evaluate(()=>window.NovaHubI18n.setLanguage('en'));
  for(const [tab,topic] of [['trains','trains'],['vs','vs'],['pvp','canyon'],['penalties','canyon'],['all','canyon']]){
+  if(tab==='penalties')await at('#directory-profile [role=tab][data-key=log]').click();
   await at('#directory-profile [role=tab][data-key='+tab+']').click();
   await training.waitFor();
   assert.equal(await training.getAttribute('data-reply-practice'),topic);

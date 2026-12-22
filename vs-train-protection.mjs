@@ -1,6 +1,6 @@
 import {dayIndex,dayLimits,vsBand,limitLabel} from './vs-daily-limits.mjs?v=1';
 import {vsPopover} from './vs-popover.mjs?v=compact-1';
-import {holdOverCandidate,holdOverDates} from './train-rotation.mjs?v=protection-1';
+import {TRAIN_PENALTY_START,holdOverCandidate,holdOverDates} from './train-rotation.mjs?v=protection-1';
 
 function node(tag,text,cls){
  const el=document.createElement(tag);
@@ -25,7 +25,7 @@ function icon(active){
  symbol.append(path);
  return symbol;
 }
-export {icon as protectionIcon};
+export {TRAIN_PENALTY_START,icon as protectionIcon};
 
 export const protectionRule='Two unprotected days above their limits in one Hold week delay the regular rotation by one turn. Under scores never trigger this delay.';
 const rescue='Rescue this day',undo='Undo rescue';
@@ -94,6 +94,7 @@ export function bindWeekProtection(status,header,call){
   status.replaceChildren(node('span','Train protection unavailable. Reload before changing a day.'),retry);
  }
  async function load(){
+  if(week<TRAIN_PENALTY_START)return;
   status.replaceChildren();
   const id=++readId;
   try{
@@ -104,7 +105,7 @@ export function bindWeekProtection(status,header,call){
   header.updateProtection?.();
  }
  async function toggle(playerKey,date,score){
-  if(!ready||saving)return;
+  if(week<TRAIN_PENALTY_START||!ready||saving)return;
   const old=days.get(playerKey)?.get(date);
   const protect=!old?.protected;
   saving=true;status.replaceChildren(node('span','Saving…'));header.updateProtection?.();
@@ -152,7 +153,7 @@ export function bindWeekProtection(status,header,call){
    if(over){if(!edit.contains(badge))edit.append(badge);edit.setAttribute('aria-label','OVER · '+editLabel);}
    else{badge.remove();edit.setAttribute('aria-label',editLabel);}
    edit.setAttribute('aria-label',(status==='over'?'OVER · ':low?'UNDER · ':'')+(header.playerView?edit.title:editLabel)+' · '+limitLabel(rule));
-   if(!active&&!(date<=today&&(low||high))){
+   if(week<TRAIN_PENALTY_START||(!active&&!(date<=today&&(low||high)))){
     button?.remove();button=null;return;
    }
    if(!button){

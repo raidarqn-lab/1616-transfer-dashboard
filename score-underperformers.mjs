@@ -8,7 +8,7 @@ import {scoreWeekLabel,scoreWeekStart} from './score-week-navigation.mjs?v=dashb
 import {dayLimits,limitLabel} from './vs-daily-limits.mjs?v=1';
 import {savedPlan,weekObservations,lifetimeObservations,rankUnderperformers} from './score-underperformance.mjs?v=1';
 
-const plans={hold:'Hold / Save',win:'Win week',unset:'Not set'};
+const plans={hold:'Save week',conserve:'Win (conserve)',win:'Win (push)',unset:'Not set'};
 const locale=()=>document.documentElement.lang||'en';
 const number=value=>Math.round(value).toLocaleString(locale());
 function percent(value){

@@ -9,7 +9,7 @@ import {isNvSPMember} from './donation-review.mjs?v=1';
 import {scoreWeekStart} from './score-week-navigation.mjs?v=dashboard-1';
 
 export function savedPlan(strategy){
- if(strategy?.error||!['hold','win','unset'].includes(strategy?.mode))throw Error('Weekly strategy unavailable');
+ if(strategy?.error||!['hold','conserve','win','unset'].includes(strategy?.mode))throw Error('Weekly strategy unavailable');
  return {mode:strategy.mode,limits:weekLimits(strategy.limits)};
 }
 function vsDay(date,value,{mode,limits},index){

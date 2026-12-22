@@ -1,4 +1,4 @@
-import {dayIndex,dayLimits,vsBand,DEFAULT_HOLD_MAX} from './vs-daily-limits.mjs?v=1';
+import {TRAIN_PENALTY_START,dayIndex,dayLimits,vsBand,DEFAULT_HOLD_MAX} from './vs-daily-limits.mjs?v=1';
 import {inScoreService} from './score-service.mjs?v=1';
 import {isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {inLeadershipRotation} from './train-awards-plan.mjs?v=rotation-vip-1';
@@ -6,16 +6,17 @@ const dayAfter=(week,day)=>new Date(Date.parse(week+'T00:00:00Z')+day*86400000).
 export function withDefaultVips(rows,defaultVip,enabled=true){
  return rows.map(row=>enabled&&!Object.hasOwn(row,'vipPlayerKey')?{...row,vipPlayerKey:defaultVip||'',vipName:null}:{...row});
 }
+export {TRAIN_PENALTY_START};
 // A penalty is a queue event, never a ride or an attendance record.
 // The second eligible server date triggers the flag. Re-importing a date
 // replaces its value and can never turn one over-cap day into two.
 export function holdOverCandidate(mode,week,profile,date,today='9999-12-31',limits){
- if(mode!=='hold'||!week||week<'2026-12-14'||date<week||date>dayAfter(week,5)||date>today)return false;
+ if(mode!=='hold'||!week||week<TRAIN_PENALTY_START||date<week||date>dayAfter(week,5)||date>today)return false;
  const score=profile.daily?.vs?.days?.[date];
  return vsBand(score,dayLimits(mode,limits,dayIndex(date)))==='over'&&inScoreService(profile,date,{score});
 }
 export function holdOverDates(mode,week,profile,today='9999-12-31',protection,limits){
- if(mode!=='hold'||!week||week<'2026-12-14')return [];
+ if(mode!=='hold'||!week||week<TRAIN_PENALTY_START)return [];
  const dates=[0,1,2,3,4,5].map(day=>dayAfter(week,day)).filter(date=>
   !protection?.get(date)?.protected&&holdOverCandidate(mode,week,profile,date,today,limits));
  return dates.length>=2?dates:[];
@@ -23,7 +24,7 @@ export function holdOverDates(mode,week,profile,today='9999-12-31',protection,li
 const regular=r=>Number(r.slot)===2&&!isGoldenHammer(r)&&r.trainType!=='purchased'&&r.playerKey&&['scheduled','completed','recorded'].includes(r.status);
 const sameMember=(a,b)=>String(a.playerKey)===String(b.playerKey);
 // A stale, single-day response must never advance the queue.
-export const qualifiedHold=over=>over.active!==false&&over.week>='2026-12-14'&&
+export const qualifiedHold=over=>over.active!==false&&over.week>=TRAIN_PENALTY_START&&
  over.firstDate>=over.week&&over.firstDate<over.date&&over.date<=dayAfter(over.week,5)&&
  [ [over.firstDate,over.firstScore,over.firstMax], [over.date,over.score,over.max] ].every(([date,score,limit])=>{
   const cap=limit===undefined&&date<=dayAfter(over.week,3)?DEFAULT_HOLD_MAX:limit;

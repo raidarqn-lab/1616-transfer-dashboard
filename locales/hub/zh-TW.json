@@ -7044,5 +7044,12 @@
   "No recorded members match. Clear the search and filters.": "沒有符合條件的成員。請清除搜尋內容和篩選條件。",
   "Choose a Member Rank from R1 to R5.": "請選擇 R1 至 R5 的成員階級。",
   "This member changed elsewhere. Refresh the roster before changing Member Rank.": "此成員的資料已在其他地方變更。請重新整理名單後再變更成員階級。",
-  "Member Rank could not be verified. Refresh the roster before retrying.": "無法驗證成員階級。請重新整理名單後再試。"
+  "Member Rank could not be verified. Refresh the roster before retrying.": "無法驗證成員階級。請重新整理名單後再試。",
+  "Save week": "儲備週",
+  "Win (conserve)": "求勝（節省）",
+  "Win (push)": "求勝（全力）",
+  "Enter points in millions. Turn off a maximum for no cap.": "以百萬為單位輸入積分。關閉最高分限制即可取消上限。",
+  "Only the selected strategy applies. All three sets of limits are saved for this week.": "僅套用所選策略。本週將儲存全部三種策略的積分限制。",
+  "Two unprotected days over the daily VS maximum in one Save week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.": "同一儲備週內有兩個未受保護的日期超過 VS 當日上限，就會排到 06:00 列車隊尾等待一整輪。保留已有預約，從下次常規輪次開始等待。",
+  "Warns members when they exceed the applicable daily VS maximum on two days in the same Save week.": "同一儲備週內有兩天超過 VS 當日上限時提醒成員。"
 }

@@ -18,15 +18,15 @@ const fixtures={
  'hub-squad-history':{current:{preferredLanguage:'es'}},
  'nvsp-player':{uid:'7',events:history},
  'nvsp-draft':{players:{7:player},events,settings:{fairness:{banScope:1}}},
- 'train-load':{players:[player],trainToday:'2026-12-17',history:[],holdOver:[{playerKey:'fixture',week:'2026-12-14',firstDate:'2026-12-14',date:'2026-12-16',firstScore:15000000,score:17000000}]},
+ 'train-load':{players:[player],trainToday:'2026-12-24',history:[],holdOver:[{playerKey:'fixture',week:'2026-12-21',firstDate:'2026-12-21',date:'2026-12-23',firstScore:16000000,score:17000000}]},
  'train-history':[{date:'2026-12-09',status:'no-show',playerKey:'fixture'}]
 };
 
 const storm='Above the lineup board, check the Storm selector and choose Member reply.';
 const hold={
- title:'Hold week · Dec 14–17',stats:[['14M','Daily limit'],['2','Days over'],['06:00','Rotation train']],
- sub:'Qualifying VS scores',rows:[['Dec 14','Monday','15,000,000','+1M'],['Dec 16','Wednesday','17,000,000','+3M']],
- note:'Two unexcused days over 14M from Monday to Thursday in the same Hold week move the member to the back for one full rotation. A train booked that week stays theirs. The delay starts at their next regular turn.',
+ title:'Hold week · Dec 21–24',stats:[['15M','Daily limit'],['2','Days over'],['06:00','Rotation train']],
+ sub:'Qualifying VS scores',rows:[['Dec 21','Monday','16,000,000','+1M'],['Dec 23','Wednesday','17,000,000','+2M']],
+ note:'Two unexcused days over 15M from Monday to Thursday in the same Hold week move the member to the back for one full rotation. A train booked that week stays theirs. The delay starts at their next regular turn.',
  reason:'Check VS rotation delay',verify:'Verify both dates and scores. For the rule alone, choose Hold week limit.'};
 const scenarios={
  canyon:{name:'Canyon Storm',question:'“I signed up for Team A. Why am I sitting out?”',title:'Dec 17 · Registration',

@@ -1,3 +1,4 @@
+import {DEFAULT_HOLD_MAX,pointLabel} from './vs-daily-limits.mjs?v=1';
 import {PASSPORT_LANGUAGES} from './passport-edit-core.mjs?v=zh-1';
 import {composeReply,readCases,defaultReplyIndex} from './member-reply-core.mjs';
 import {letterPNG} from './member-reply-export.mjs';
@@ -44,7 +45,7 @@ function evidenceFor(selected,missed,unlinked){
   tile('Rotation train','06:00','VS rotation delay');
  }else if(reason==='rotation'||reason==='limit'){
   tile('Rotation train','06:00');
-  tile('Default limits','14M');
+  tile('Default limits',pointLabel(DEFAULT_HOLD_MAX));
  }else if(reason==='awards'){
   return node('div');
  }else{

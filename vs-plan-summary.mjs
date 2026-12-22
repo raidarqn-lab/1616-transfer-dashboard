@@ -23,7 +23,7 @@ function reportData({week,players=[],holdMode,limits}){
  });
  return {week,mode:holdMode,locale:lang,rtl:document.dir==='rtl',rows,
   brand:'NOVA SAPPHIRE   /   NvSP   ·   1616',title:tr('Weekly VS report'),
-  subtitle:[week,tr(holdMode==='hold'?'Hold / Save':'Win week'),tr('Minimum total')+' '+minimumTotal(holdMode,limits).toLocaleString(lang)].join('   ·   '),
+  subtitle:[week,tr(holdMode==='hold'?'Save week':holdMode==='conserve'?'Win (conserve)':'Win (push)'),tr('Minimum total')+' '+minimumTotal(holdMode,limits).toLocaleString(lang)].join('   ·   '),
   headings:['Day','Daily minimum','Daily maximum','Recorded scores','Under','Within limits','Over'].map(tr),
   foot:tr('Daily scores use each week’s targets. Missing scores are excluded. Recorded zeroes count.')};
 }

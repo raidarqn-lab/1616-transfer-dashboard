@@ -63,7 +63,7 @@ export function scoreReader({call,once,today,force}){
  }
  const strategy=week=>once('strategy:'+week,async()=>{
   const plan=await call({action:'profile',profileOperation:'week-get',week});
-  if(!['hold','win','unset'].includes(plan.mode))throw Error('Missing plan');
+  if(!['hold','conserve','win','unset'].includes(plan.mode))throw Error('Missing plan');
   return {mode:plan.mode,limits:plan.limits};
  });
  const list=(kind,week)=>call({action:'hub-content-list',kind,week,operation:'week'});

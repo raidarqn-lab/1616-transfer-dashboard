@@ -926,12 +926,12 @@ import {openVsPlanEditor} from './vs-plan-editor.mjs?v=1';
 import {renderPlanSummary} from './vs-plan-summary.mjs?v=1';
 import {minimumTotal,weekLimits} from './vs-daily-limits.mjs?v=1';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
-import {protectionRule,mountTrainProtection} from './vs-train-protection.mjs?v=weeks-1';
+import {TRAIN_PENALTY_START,protectionRule,mountTrainProtection} from './vs-train-protection.mjs?v=weeks-1';
 function drawDuelStrategy(results,week,header){
  const box=el('section');box.className='duel-strategy';box.setAttribute('aria-label','Weekly Alliance Duel strategy');box.append(el('span','Loading weekly strategy…'));results.append(box);
  let strategy;
- const labels={unset:'Not set',hold:'Hold / Save',win:'Win week'};
- const descriptions={unset:'Choose the plan for this week.',hold:'Save Week needs six daily scores. A high score cannot make up for a missed target.',win:'Secure the matchup. Spend only what is needed.'};
+ const labels={unset:'Not set',hold:'Save week',conserve:'Win (conserve)',win:'Win (push)'};
+ const descriptions={unset:'Choose the plan for this week.',hold:'Save Week needs six daily scores. A high score cannot make up for a missed target.',conserve:'Secure the matchup. Spend only what is needed.',win:'These limits flag scores. The highest eligible weekly total wins.'};
  const render=()=>{
   box.replaceChildren();box.dataset.mode=strategy.mode;
   header.holdMode=strategy.mode;
@@ -952,13 +952,12 @@ function drawDuelStrategy(results,week,header){
   box.append(plan,rules);
   vsPopover(plan,rules,{hover:true});
   const heading=el('div');heading.append(el('h3','Weekly strategy'),edit);rules.append(heading);
-  for(const mode of ['hold','win']){
+  for(const mode of ['hold','conserve','win']){
    const line=el('p');line.dataset.active=String(strategy.mode===mode);
    line.append(el('strong',labels[mode]),el('span',descriptions[mode]));rules.append(line);
   }
   rules.append(el('small','Daily limits apply to the selected week.'));
-  if(strategy.mode==='hold'&&week>='2026-12-14'&&JSON.stringify(header.limits.hold)===JSON.stringify(weekLimits().hold))rules.append(el('p','Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.'));
-  else if(strategy.mode==='hold'&&week>='2026-12-14')rules.append(el('p',protectionRule));
+  if(strategy.mode==='hold'&&week>=TRAIN_PENALTY_START)rules.append(el('p',protectionRule));
   if(strategy.note){
    const note=el('button','Leadership note'),content=el('div');
    note.className='vs-leader-note';note.title='Leadership note';content.className='vs-note-body';

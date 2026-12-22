@@ -91,7 +91,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
  };
  const playerOptions=(players,empty='Choose conductor')=>[['',empty],...players.map(p=>[p.key,p.name])];
  const context=()=>({limits,players:data.players||[],order:data.rotationOrder||[],holdOver:(data.holdOver||[]).filter(qualifiedHold),today:data.trainToday,history:data.history||[],startDate:data.rotationStart||'2026-12-07',week});
- const overLabel='Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.';
+ const overLabel='Two unprotected days over the daily VS maximum in one Save week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.';
  const protectedTurn='Keep that week’s booking. At your next regular turn, move to the back for one full rotation.';
  const turnNote=over=>over.protected?protectedTurn:'Check this turn and reassign it to the next member in the queue.';
  const overScores=over=>dateLabel(over.firstDate)+' · '+Number(over.firstScore).toLocaleString()+' VS / '+dateLabel(over.date)+' · '+Number(over.score).toLocaleString()+' VS';
@@ -211,7 +211,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
    const plan=await previousVsPlan(call,week,result.previousVsPlan);
    if(ticket!==loading)return;
    // The existing portrait roster includes the same service dates as the VS board.
-   const roster=!result.previousVsPlan&&plan?.mode!=='win'&&loadRoster?await loadRoster().catch(()=>[]):[];
+   const roster=!result.previousVsPlan&&!['win','conserve'].includes(plan?.mode)&&loadRoster?await loadRoster().catch(()=>[]):[];
    if(ticket!==loading)return;
    serviceByKey=new Map(roster.filter(p=>p.scoreService).map(p=>[String(p.key),p.scoreService]));
    previousPlan=plan?.mode??null;limits=plan?.limits;

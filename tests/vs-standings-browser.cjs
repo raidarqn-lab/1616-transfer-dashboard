@@ -8,14 +8,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.addInitScript(()=>localStorage.setItem('nova-portal-language','en'));
   let probes=0,reads=0,minute=1,scoutReady=false,opponentReads=0;
   page.setDefaultTimeout(6000);
-  await page.clock.setFixedTime(new Date('2026-12-17T19:00:00Z'));
-  const errors=[],opponent=Promise.withResolvers(),week='2026-12-14';
+  await page.clock.setFixedTime(new Date('2026-12-24T19:00:00Z'));
+  const errors=[],opponent=Promise.withResolvers(),week='2026-12-21';
   let rejectMove=true,mode='hold',stored;
   const homeNotes=[
-   {uid:'123',key:'Scorer',name:'Scorer',revision:1,events:[{date:'2026-12-15',observedOn:'2026-12-17',destination:'BaDa',confirmed:true,source:'Alliance roster'}]},
+   {uid:'123',key:'Scorer',name:'Scorer',revision:1,events:[{date:'2026-12-22',observedOn:'2026-12-24',destination:'BaDa',confirmed:true,source:'Alliance roster'}]},
    {uid:'456',key:'Former',name:'Former',revision:2,events:[
-    {date:'2026-12-14',destination:'NvSP',confirmed:false},
-    {date:'2026-12-16',observedOn:'2026-12-16',destination:'BaDa',confirmed:false}]}
+    {date:'2026-12-21',destination:'NvSP',confirmed:false},
+    {date:'2026-12-23',observedOn:'2026-12-23',destination:'BaDa',confirmed:false}]}
   ];
   const protections=new Map(),changes=[];let rejectSave=false;
   page.on('pageerror',e=>errors.push(e.message));
@@ -43,7 +43,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(body.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
    if(body.kind==='vs-sync-status'){
     probes++;
-    return json({week:body.week,observedOpponent:minute===2?'OTHER':'RIVAL',latest:{day:'2026-12-17',observedAt:'2026-12-17T17:00:00Z',importedAt:'2026-12-17T17:0'+minute+':00Z',partial:false}});
+    return json({week:body.week,observedOpponent:minute===2?'OTHER':'RIVAL',latest:{day:'2026-12-24',observedAt:'2026-12-24T17:00:00Z',importedAt:'2026-12-24T17:0'+minute+':00Z',partial:false}});
    }
    if(body.kind==='member-absences')return json({canEdit:true,records:[],recorders:[]});
    if(body.action==='profile'&&body.includeActivity&&body.playerKey==='Scorer'){
@@ -51,7 +51,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    }
    if(body.action==='profile'&&body.includeActivity&&body.playerKey==='Starter'){
     const scores=[
-     [15,17,7.2,0],[8.23,6.31,9.43,10.12,18.4,17.71],[11,7.94,9.55,8.28,7.52,9.04],
+     [16,17,7.2,0],[8.23,6.31,9.43,10.12,18.4,17.71],[11,7.94,9.55,8.28,7.52,9.04],
      [7.2,8.65,9.28,7.199999,10.21,11.57],[10.72,9.64,7.59,9.11,7.85,12.06]
     ];
     return json({details:{server:'1616',alliance:'NvSP',allianceRank:'R3'},activity:scores.flatMap((days,i)=>days.map((score,j)=>({
@@ -64,21 +64,21 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     return json(stored);
    }
    if(body.profileOperation==='week-get'&&stored&&body.week===week)return json(stored);
-   if(body.profileOperation==='week-get')return json({revision:1,mode:body.week===week?mode:body.week==='2026-11-30'?'unset':'win',note:'Leadership note '+ 'LongWord'.repeat(18)});
+   if(body.profileOperation==='week-get')return json({revision:1,mode:body.week===week?mode:body.week==='2026-12-07'?'unset':'win',note:'Leadership note '+ 'LongWord'.repeat(18)});
    if(body.kind==='vs-opponents'){
     await opponent.promise;
     assert.equal(body.action,'hub-content-list');
     opponentReads++;
     if(!scoutReady)return json({week:body.week,revision:1,opponent:{tag:'Rival',server:1617},members:[]});
-    return json({week:body.week,revision:2,rosterSource:'scout',opponent:{tag:'Rival',server:1617},scoresIncluded:true,retrievedAt:'2026-12-17',members:[
-     {uid:'880',name:'Maple',linkState:'linked',contactKey:'Maple',daily:{vs:{days:{[week]:21000000,'2026-12-17':10450000}}}}
+    return json({week:body.week,revision:2,rosterSource:'scout',opponent:{tag:'Rival',server:1617},scoresIncluded:true,retrievedAt:'2026-12-24',members:[
+     {uid:'880',name:'Maple',linkState:'linked',contactKey:'Maple',daily:{vs:{days:{[week]:21000000,'2026-12-24':10450000}}}}
     ]});
    }
    if(body.kind==='vs-train-protection'&&body.report==='player-notes'){
     assert.equal(body.action,'hub-content-list');
     if(body.playerKey!=='Starter')return json({});
     return json({playerKey:body.playerKey,notes:changes.slice().reverse().map(c=>({
-     leader:c.protected?'River':'Lake',at:'2026-12-17T18:30:00Z',date:c.date,protected:c.protected,score:c.protected?c.score:null
+     leader:c.protected?'River':'Lake',at:'2026-12-24T18:30:00Z',date:c.date,protected:c.protected,score:c.protected?c.score:null
     }))});
    }
    if(body.kind==='vs-train-protection'){
@@ -88,7 +88,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      changes.push(body);
      protections.set(playerKey+date,{playerKey,date,protected:protect,revision:revision+1});
     }
-    return json({today:'2026-12-17',days:[...protections.values()]});
+    return json({today:'2026-12-24',days:[...protections.values()]});
    }
    if(body.kind==='vs-membership'){
     const notes=body.alliance==='NvSP'?homeNotes:[];
@@ -100,13 +100,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      assert.equal(player.replaceSightings,true);
      note.events=[{...player,confirmed:true,source:'Leader confirmed'}];note.revision++;
     }
-    return json({today:'2026-12-22',notes});
+    return json({today:'2026-12-29',notes});
    }
    if(body.action==='player-search'&&body.duelView&&body.week===week){
     reads++;
     const sample=(name,alliance,start,end,points)=>({name,key:name,sourceUid:name==='Scorer'?'123':name==='Former'?'456':undefined,server:'1616',totalCount:4,
-     alliance,scoreService:[{start,end}],daily:{vs:{week,days:name==='Starter'?{[week]:15000000,'2026-12-15':17000000,'2026-12-16':7200000,'2026-12-17':0,'2026-12-18':100}: {[week]:points}}}});
-    return json([sample('Starter','NvSP',null,null,0),sample('Late','NvSP','2026-12-16',null,0),
+     alliance,scoreService:[{start,end}],daily:{vs:{week,days:name==='Starter'?{[week]:16000000,'2026-12-22':17000000,'2026-12-23':7200000,'2026-12-24':0,'2026-12-25':100}: {[week]:points}}}});
+    return json([sample('Starter','NvSP',null,null,0),sample('Late','NvSP','2026-12-23',null,0),
      sample('Former','BaDa',null,week,0),sample('Scorer','BaDa',null,week,250)]);
    }
    return json([]);
@@ -131,8 +131,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   }
   await plan.hover();
   await rules.waitFor();
-  assert.match(await rules.innerText(),/Hold weeks/);
-  assert.match(await rules.innerText(),/Win week/);
+  assert.match(await rules.innerText(),/Save week/);
+  assert.match(await rules.innerText(),/Win .conserve.*Win .push/s);
   await page.keyboard.press('Escape');
   await rules.waitFor({state:'hidden'});
   await checkLayout();
@@ -161,7 +161,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const tabs=page.locator('.vs-roster-tabs button');
   assert.equal(await page.locator('#directory-results .personal-view-tools').count(),0);
   assert.equal(await page.locator('.vs-performance-grid thead th:visible').count(),9);
-  assert.equal(await picker.inputValue(),'2026-12-17');
+  assert.equal(await picker.inputValue(),'2026-12-24');
   assert.equal(await picker.locator('option').count(),4);
   assert.deepEqual(await values(),['0','0','1','0','0','1']);
   await tabs.nth(1).click();
@@ -170,7 +170,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(await snapshot.isVisible(),false);
   await tabs.first().click();
   await picker.selectOption(week);
-  assert.deepEqual(await values(),['15M','0','0','1','0','1']);
+  assert.deepEqual(await values(),['16M','0','0','1','0','1']);
   await page.mouse.move(0,0);
   if(process.env.ROSTER_PREVIEW)await page.screenshot({path:process.env.ROSTER_PREVIEW+'-desktop.png'});
   const legend=page.locator('.vs-legend');
@@ -188,7 +188,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const row=page.locator('.vs-performance-grid tbody tr').filter({hasText:'Starter'});
   const plus=row.locator('.vs-rescue-button');
   assert.equal(await plus.count(),3,'two overages and a recorded zero, no missing, future or on-target scores');
-  assert.match(await plus.first().getAttribute('aria-label'),/Rescue this day.*Starter.*2026-12-14/);
+  assert.match(await plus.first().getAttribute('aria-label'),/Rescue this day.*Starter.*2026-12-21/);
   assert.match(await plus.first().getAttribute('aria-description'),/06:00 train penalty/);
   assert.match(await plus.last().getAttribute('title'),/below the daily minimum carry no train penalty/);
   const badge=row.locator('.vs-over-badge');
@@ -196,12 +196,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const before=await row.locator('.weekly-score').innerText();
   await plus.first().click();
   await row.locator('.vs-rescue-button[aria-pressed=true]').waitFor();
-  assert.match(await plus.first().getAttribute('aria-label'),/Undo rescue.*Starter.*2026-12-14/);
+  assert.match(await plus.first().getAttribute('aria-label'),/Undo rescue.*Starter.*2026-12-21/);
   assert.equal(await badge.count(),0);
   assert.equal(await plus.count(),3,'protect a single overage before the second day');
   assert.equal(await row.locator('.weekly-score').innerText(),before);
   assert.equal(changes[0].date,week);
-  assert.equal(changes[0].score,15000000);
+  assert.equal(changes[0].score,16000000);
   assert.equal(changes[0].playerKey,'Starter');
   assert.equal(changes[0].protected,true);
   if(process.env.VS_SCREENSHOTS){
@@ -246,7 +246,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(await moves.evaluate(e=>e.open),false);
   await moves.locator('summary').click();
   assert.doesNotMatch(await moves.innerText(),/Scorer/);
-  assert.match(await moves.innerText(),/First observed · 2026-12-16/);
+  assert.match(await moves.innerText(),/First observed · 2026-12-23/);
   assert(await moves.evaluate(panel=>panel.scrollWidth<=panel.clientWidth+1));
   const history=page.locator('.vs-movement-history');
   assert.equal(await history.evaluate(e=>e.open),false);
@@ -254,11 +254,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await moves.getByRole('button',{name:'Review move'}).click();
   const moveDialog=page.getByRole('dialog',{name:'Review alliance move'});
   const date=moveDialog.locator('input[type=date]'),confirm=moveDialog.getByRole('button',{name:'Confirm move'});
-  assert.equal(await date.inputValue(),'2026-12-16');
-  await date.fill('2026-12-13');
+  assert.equal(await date.inputValue(),'2026-12-23');
+  await date.fill('2026-12-20');
   const checkbox=moveDialog.getByRole('checkbox');
   await checkbox.waitFor();
-  assert.match(await moveDialog.innerText(),/Returned to NvSP · 2026-12-14/);
+  assert.match(await moveDialog.innerText(),/Returned to NvSP · 2026-12-21/);
   assert.equal(await moveDialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   await confirm.click();
   assert.equal(await checkbox.evaluate(el=>el.validity.valueMissing),true);
@@ -271,10 +271,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await moves.waitFor({state:'hidden'});
   await moveDialog.waitFor({state:'hidden'});
   await history.locator('summary').click();
-  assert.match(await history.innerText(),/Alliance Roster · 2026-12-15/);
-  assert.match(await history.innerText(),/Move date confirmed by leadership · 2026-12-13/);
+  assert.match(await history.innerText(),/Alliance Roster · 2026-12-22/);
+  assert.match(await history.innerText(),/Move date confirmed by leadership · 2026-12-20/);
   await history.getByRole('button',{name:'Edit move'}).last().click();
-  assert.equal(await date.inputValue(),'2026-12-13');
+  assert.equal(await date.inputValue(),'2026-12-20');
   await moveDialog.getByRole('button',{name:'Close'}).click();
   await page.reload({waitUntil:'domcontentloaded'});
   await history.locator('summary').waitFor();
@@ -288,9 +288,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await log.waitFor();
   await dialog.locator('.train-history').waitFor();
   assert.equal(await log.locator('li').count(),3);
-  assert.match(await log.locator('li').first().innerText(),/2026-12-17 · 0.*Excused by River/s);
-  assert.match(await log.locator('li').nth(1).innerText(),/2026-12-14.*Protection removed by Lake/s);
-  assert.match(await log.locator('li').last().innerText(),/15,000,000.*Excused by River/s);
+  assert.match(await log.locator('li').first().innerText(),/2026-12-24 · 0.*Excused by River/s);
+  assert.match(await log.locator('li').nth(1).innerText(),/2026-12-21.*Protection removed by Lake/s);
+  assert.match(await log.locator('li').last().innerText(),/16,000,000.*Excused by River/s);
   assert(await log.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   if(process.env.VS_SCREENSHOTS)await log.screenshot({path:process.env.VS_SCREENSHOTS+'-notes.png'});
   await dialog.getByRole('tab',{name:'Alliance Duel',exact:true}).click();
@@ -299,7 +299,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await first.locator('.vs-over-badge').first().waitFor();
   await grid.locator('[data-mode=unset]').waitFor();
   const summary=dialog.locator('.pvs-summary');
-  assert.deepEqual(await summary.locator('strong').allTextContents(),['58.65M','9.78M','89%','18.4M']);
+  assert.deepEqual(await summary.locator('strong').allTextContents(),['58.65M','9.81M','89%','18.4M']);
   assert(await summary.evaluate(el=>el.parentElement.firstElementChild===el));
   assert.equal(await first.locator('.pvs-day').count(),6);
   assert.equal(await rescue.count(),3);
@@ -329,7 +329,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   }
   await help.locator('summary').click();
   await dialog.getByRole('button',{name:'Filter',exact:true}).click();
-  await dialog.getByLabel('Search VS history').fill('2026-12-14');
+  await dialog.getByLabel('Search VS history').fill('2026-12-21');
   assert.equal(await grid.locator('.pvs-week').count(),1);
   assert.equal(await summary.locator('strong').first().textContent(),'—');
   await dialog.getByLabel('Search VS history').fill('');
@@ -338,14 +338,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await first.locator('.vs-over-badge').first().waitFor({state:'detached'});
   assert.equal(await badge.count(),0,'player protection recalculates the main VS board');
   assert.equal(changes.at(-1).revision,2);
-  assert.equal(changes.at(-1).score,15000000);
+  assert.equal(changes.at(-1).score,16000000);
   assert.equal(changes.at(-1).playerKey,'Starter');
   await rescue.first().click();
   await badge.first().waitFor();
   assert.equal(changes.at(-1).protected,false);
   assert.equal(changes.at(-1).revision,3);
   await first.locator('.pvs-day').first().click();
-  await dialog.getByText('15,000,000',{exact:true}).waitFor();
+  await dialog.getByText('16,000,000',{exact:true}).waitFor();
   await dialog.getByText('Close details',{exact:true}).click();
   rejectSave=true;
   await rescue.last().click();
@@ -390,26 +390,26 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const limitsButton=page.locator('.vs-limits-edit');
   await limitsButton.click();
   const editor=page.locator('#vs-plan-editor');
-  await editor.locator('input').nth(1).fill('15');
+  await editor.locator('input').nth(1).fill('16');
   await editor.locator('input').nth(4).fill('8');
   if(process.env.ROSTER_PREVIEW)await page.screenshot({path:process.env.ROSTER_PREVIEW+'-editor.png'});
   await editor.getByRole('button',{name:'Review changes'}).click();
   await editor.getByRole('button',{name:'Confirm & save'}).click();
   await editor.waitFor({state:'detached'});
-  assert.equal(stored.limits.hold[0].max,15000000);
+  assert.equal(stored.limits.hold[0].max,16000000);
   assert.equal(stored.limits.hold[2].min,8000000);
   assert.equal(stored.limits.win[2].min,7200000);
   assert.equal(await badge.count(),0);
   assert.equal(await row.locator('[data-band=over]').count(),1);
   assert.equal(await row.locator('[data-band=low]').count(),3);
   await picker.selectOption(week);
-  assert.deepEqual(await values(),['15M','1','0','0','0','1']);
+  assert.deepEqual(await values(),['16M','1','0','0','0','1']);
   await page.evaluate(()=>{window.print=()=>{window.reportCopy=document.querySelector('.vs-week-print').textContent;window.dispatchEvent(new Event('afterprint'));};});
   const exports=page.locator('.vs-limits-export');
   for(const format of ['xlsx','png','jpg']){
    await exports.click();
    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('.vs-week-exports [data-format='+format+']').click()]);
-   assert.equal(download.suggestedFilename(),'NvSP-VS-2026-12-14-hold.'+format);
+   assert.equal(download.suggestedFilename(),'NvSP-VS-2026-12-21-hold.'+format);
    const buffer=fs.readFileSync(await download.path());
    assert.ok(buffer.length>4000);
    assert.ok(buffer.toString('hex',0,4).startsWith(({xlsx:'504b',png:'89504e47',jpg:'ffd8'})[format]));
@@ -417,7 +417,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   }
   await exports.click();await page.locator('.vs-week-exports [data-format=print]').click();
   const report=await page.evaluate(()=>window.reportCopy);
-  assert.match(report,/15,000,000/);
+  assert.match(report,/16,000,000/);
   assert.doesNotMatch(report,/Starter|Scorer|LongWord/);
   assert.equal(await page.locator('.vs-week-print').count(),0);
   stored=null;mode='win';
@@ -428,11 +428,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.locator('.vs-rivalry-stage[data-thunderstrike="complete"]').waitFor();
   assert.equal(await page.locator('.vs-rivalry-versus').evaluate(el=>el.style.scale),'');
   await checkLayout();
-  assert.match(await plan.innerText(),/win week/i);
+  assert.match(await plan.innerText(),/win .push/i);
   await page.keyboard.press('Tab');
   await plan.focus();
   await rules.waitFor();
-  assert.match(await rules.innerText(),/Hold \/ Save/);
+  assert.match(await rules.innerText(),/Save week/);
   assert.doesNotMatch(await rules.innerText(),/Hold weeks\./);
   await page.keyboard.press('Escape');
   await page.locator('.score-tabs button').last().click();
@@ -457,7 +457,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await bar.getByRole('button').click();
   await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
   assert.ok(reads>readsBefore);
-  await page.clock.install({time:new Date('2026-12-17T19:00:00Z')});
+  await page.clock.install({time:new Date('2026-12-24T19:00:00Z')});
   await bar.getByRole('checkbox').check();
   // A failed live lookup expands this read-only history even without user input.
   await history.evaluate(el=>el.open=true);
