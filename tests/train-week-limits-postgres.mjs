@@ -137,6 +137,28 @@ export async function testWeekLimits(db,call){
  const load=()=>call('train-load',{week:'2030-01-14'});
  const before=await load(),beforeHold=await call('train-load',{week:'2026-12-21'});
  await db.exec(historyMigration);await db.exec(historyMigration);
+ const patch=await read("../supabase/migrations/20261222090600_train_republish.sql");
+ await db.exec(patch);await db.exec(patch);
+ await db.exec('begin');
+ try{
+  await points(2,30000001);
+  const draft=structuredClone(before.published);
+  draft.rows[6].reason='Dice';
+  const republish=(revision,changes=draft)=>call('train-publish',{week:'2030-01-14',revision,draft:changes});
+  const saved=await republish(before.revision);
+  assert.equal(saved.draft.rows[6].reason,'Dice');
+  assert.equal(saved.draft.rows[0].name,draft.rows[0].name);
+  assert.equal((await load()).published.rows[6].reason,'Dice');
+  await db.exec('savepoint changed_mode');
+  const changed=structuredClone(draft);
+  changed.rows[0].award='Different award';
+  await assert.rejects(republish(saved.revision,changed),/daily limits/);
+  await db.exec('rollback to changed_mode');
+  await assert.rejects(republish(saved.revision,{...draft,mode:'win'}),/daily limits/);
+  await db.exec("rollback to changed_mode");
+  draft.rows[0].playerKey='member';
+  await assert.rejects(republish(saved.revision),/daily limits/);
+ }finally{await db.exec('rollback');}
  const current=await load();
  assert.equal(current.lastSaveWeek.week,'2026-12-21');
  assert.deepEqual(current.lastSaveWeek.limits,(await plan({week:'2026-12-21'})).limits);

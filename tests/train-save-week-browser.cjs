@@ -56,6 +56,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
       if(scenario==='unavailable')throw Error('offline');
       return {week:req.week,mode:['win','conserve'].includes(modeScenario)?modeScenario:'hold'};
      }
+     if(req.action==='train-publish')throw Error('Publication declined');
      if(req.action==='train-save'){window.saved=req;draft=structuredClone(req.draft);return {};}
      if(req.action!=='train-load')throw Error('Unexpected request '+req.action);
      return {players,lastSaveWeek:scenario==='no-history'?null:{week:'2026-12-07',limits:weekLimits()},previousVsPlan:window.previousVsPlan,week:req.week,revision:1,trainToday:'2026-12-20',vipSupported:true,rotationStart:'2026-12-07',
@@ -172,6 +173,10 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     const saved=await page.evaluate(()=>window.saved.draft);
     assert.equal(saved.mode,'hold');assert.equal(saved.rows[0].vipPlayerKey,'Recent');
     assert.equal(saved.rows[0].playerKey,'Saver');assert.equal(saved.rows[2].playerKey,'');
+    await page.getByRole('button',{name:'Publish',exact:true}).click();
+    await page.getByRole('button',{name:'Publish this week',exact:true}).click();
+    await page.waitForFunction(()=>document.activeElement.textContent==='Publication declined');
+    assert.ok(await page.getByRole('button',{name:'Publish',exact:true}).isEnabled());
     for(const lang of ['es','de','fr','pt','ko','vi','zh-CN','zh-TW','ar','en']){
      assert.ok(await page.evaluate(l=>NovaHubI18n.setLanguage(l),lang));
      assert.equal(await strategy.inputValue(),'hold');
