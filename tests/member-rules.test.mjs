@@ -33,7 +33,7 @@ test('Hold duration and separate Storm bans are clear in the shared guides',asyn
  assert.match(pvp,/Canyon Storm ban applies only to Canyon Storm/);
  for(const lang of languages)assert.match(bundle.translations[lang].pvp,/60[\s\S]*14/,lang);
  const rules=await read('train-rules.md');
- for(const title of ['Daily limits','Which days count?','Hold weeks.']){
+ for(const title of ['Daily limits','Which days count?','Save or Win (conserve) weeks.','Win (conserve)']){
   const line=train.split('\n').find(line=>line.startsWith('- **'+title));
   assert.ok(line&&rules.includes(line),title);
  }
@@ -50,7 +50,9 @@ test('Hold duration and separate Storm bans are clear in the shared guides',asyn
  }
  // The train queue and VS editor now use short versions of the shared rule.
  const dashboard=await read('train-dashboard.js');
- assert.ok(dashboard.includes('Two unprotected days over the daily VS maximum in one Save week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.'));
+ assert.ok(dashboard.includes('Two unprotected days over the daily VS maximum in one Save or Win (conserve) week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.'));
+ assert.ok(dashboard.includes('Check all six scores. One day outside the daily limits rules out this award.'));
+ assert.ok((await read('vs-plan-editor.mjs')).includes('Highest total across six qualifying days wins. Two unprotected days above the maximum delay your rotation.'));
  assert.match(dashboard,/e\('p',overLabel/);
  assert.match(await read('nova-bounty-review.js'),/editStrategy=\(\)=>openVsPlanEditor\(/);
  assert.match(await read('vs-plan-editor.mjs'),/mode==='hold'\?\s*'Two unprotected days over the limit can delay a regular rotation turn\.'/);

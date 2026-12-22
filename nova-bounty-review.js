@@ -957,7 +957,7 @@ function drawDuelStrategy(results,week,header){
    line.append(el('strong',labels[mode]),el('span',descriptions[mode]));rules.append(line);
   }
   rules.append(el('small','Daily limits apply to the selected week.'));
-  if(strategy.mode==='hold'&&week>=TRAIN_PENALTY_START)rules.append(el('p',protectionRule));
+  if(['hold','conserve'].includes(strategy.mode)&&week>=TRAIN_PENALTY_START)rules.append(el('p',protectionRule));
   if(strategy.note){
    const note=el('button','Leadership note'),content=el('div');
    note.className='vs-leader-note';note.title='Leadership note';content.className='vs-note-body';

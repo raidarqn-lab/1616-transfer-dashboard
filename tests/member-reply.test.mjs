@@ -110,7 +110,7 @@ test('VS and Trains give the same Hold rule, with personal evidence only for a c
    }
   }
   const text=composeReply(trainCases(topic,'p',data).cases.find(c=>c.reason==='hold'),'en','Mira').text;
-  for(const detail of ['15M','two days','Mon to Thu','same Hold week','back of the 06:00 train queue','one full rotation','Excused days','next regular turn','16,000,000','17,000,000'])assert.ok(text.includes(detail),detail);
+  for(const detail of ['15M','30M','Two days','Mon to Thu','same Save or Win (conserve) week','back of the 06:00 train queue','one full rotation','Excused days','next regular turn','16,000,000','17,000,000'])assert.ok(text.includes(detail),detail);
   for(const patch of [{firstScore:15000000},{date:hold.firstDate},{active:false},{playerKey:'different'}]){
    const {cases}=trainCases(topic,'p',{...data,holdOver:[{...hold,...patch}]});
    assert.ok(!cases.some(c=>c.reason==='hold'));
@@ -171,4 +171,13 @@ test('trained Hold decision takes priority over a missed train, and a missed tur
  const cases=[{reason:'rotation'},{reason:'trainMiss'}];
  assert.equal(defaultReplyIndex(cases,today),1);
  cases.push({reason:'hold'});assert.equal(defaultReplyIndex(cases,today),2);
+});
+
+test('member replies distinguish both capped strategies and six-day eligibility',()=>{
+ for(const [lang,copy] of Object.entries(replyCopy)){
+  const caps=/^(ko|zh-)/.test(lang)?['1,500','3,000']:['15','30'];
+  for(const cap of caps)for(const key of ['limit','awards'])assert.ok(copy[key].includes(cap),lang+' '+key+' '+cap);
+ }
+ assert.match(replyCopy.en.awards,/all six daily limits.*Save .*Win \(conserve\) \(highest total\)/);
+ assert.match(replyCopy.en.awards,/Win \(push\) rewards the highest eligible total/);
 });

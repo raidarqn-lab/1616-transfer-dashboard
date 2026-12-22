@@ -23060,15 +23060,18 @@
   ],
   "Save week": [
     "vs-plan-editor.mjs",
-    "vs-plan-summary.mjs"
+    "vs-plan-summary.mjs",
+    "train-dashboard.js"
   ],
   "Win (conserve)": [
     "vs-plan-editor.mjs",
-    "vs-plan-summary.mjs"
+    "vs-plan-summary.mjs",
+    "train-dashboard.js"
   ],
   "Win (push)": [
     "vs-plan-editor.mjs",
-    "vs-plan-summary.mjs"
+    "vs-plan-summary.mjs",
+    "train-dashboard.js"
   ],
   "Enter points in millions. Turn off a maximum for no cap.": [
     "vs-plan-editor.mjs"
@@ -23081,5 +23084,24 @@
   ],
   "Warns members when they exceed the applicable daily VS maximum on two days in the same Save week.": [
     "portal-reminders.mjs"
+  ],
+  "Two unprotected days over the daily VS maximum in one Save or Win (conserve) week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.": [
+    "train-dashboard.js"
+  ],
+  "Warns members when they exceed the applicable daily VS maximum on two days in the same Save or Win (conserve) week.": [
+    "portal-reminders.mjs"
+  ],
+  "Highest total across six qualifying days wins. Two unprotected days above the maximum delay your rotation.": [
+    "vs-plan-editor.mjs"
+  ],
+  "Check all six scores. One day outside the daily limits rules out this award.": [
+    "train-dashboard.js"
+  ],
+  "Two unprotected days above their limits in one Save or Win (conserve) week delay the regular rotation by one turn. Under scores never trigger this delay.": [
+    "hub-overview.mjs",
+    "vs-train-protection.mjs"
+  ],
+  "Monday follows the previous week’s VS plan. Win (push) rewards the highest total. Win (conserve) rewards the highest total within all six daily limits. Save rewards the smallest excess within those limits.": [
+    "train-awards-plan.mjs"
   ]
 }

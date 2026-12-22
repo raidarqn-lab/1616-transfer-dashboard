@@ -12,7 +12,7 @@ export const groups=[
   ['soon','Six-hour follow-up','Allows a second reminder in the last six hours before departure for each enabled train role. A member who first checks in during this window sees one reminder.']
  ]],
  ['VS and donations',[
-  ['hold','Hold week limit','Warns members when they exceed the applicable daily VS maximum on two days in the same Save week.'],
+  ['hold','Hold week limit','Warns members when they exceed the applicable daily VS maximum on two days in the same Save or Win (conserve) week.'],
   ['topVS','Top five in VS','On regular weeks, members in the top five, including ties, see their VS score and place once. Congratulations are always paused during Hold weeks and for results earned in a Hold week, even below the limit. The Hold week limit switch controls warnings separately.'],
   ['topDonations','Top five in donations','Congratulates members in the weekly top five for Alliance Donations, including ties. Opens their weekly points and the full rankings.']
  ]],

@@ -110,5 +110,28 @@ export async function testWeekLimits(db,call){
  await db.exec("update nova_evidence_private.duel_week_strategy set mode='hold' where week='2026-12-21'");
  await db.exec("insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id) select 'limit-day','vs','day',date '2026-12-21'+i,35000000,now(),1 from generate_series(0,1)i");
  assert.ok((await one("select nova_evidence_private.train_hold_over('2026-12-26') v")).some(x=>x.playerKey===key));
+ const conserve=await read('../supabase/migrations/20261222090400_conserve_train_rules.sql');
+ await db.exec(conserve);await db.exec(conserve);
+ const q=async()=> (await one("select nova_evidence_private.train_hold_over('2030-01-13') v")).find(h=>h.playerKey===key&&h.week===next);
+ const points=(i,x)=>db.query("update nova_evidence_private.published_scores set score=$1 where player_key='limit-day' and period_start=date '2030-01-07'+$2::int",[x,i]);
+ await db.exec("insert into nova_evidence_private.published_scores(player_key,metric,period_type,period_start,score,published_at,batch_id) select 'limit-day','vs','day',date '2030-01-07'+i,30000000,now(),1 from generate_series(0,5)i");
+ const send=(mode='conserve')=>call('train-publish',{week:'2030-01-14',revision:0,draft:{schemaVersion:2,mode,rows:normalizeTrainRows([{day:0,slot:1,playerKey:key,reason:'Top VS'}])}});
+ assert.equal(await q(),undefined);
+ await assert.rejects(send('win'),/daily limits/);
+ await points(2,30000001);
+ assert.equal((await q()).date,'2030-01-12');
+ // The offline clock must have passed the synthetic scoring day.
+ await db.exec(`do $$ declare src text:=pg_get_functiondef('nova_evidence_private.vs_train_protection_store(text,jsonb)'::regprocedure);
+ begin execute regexp_replace(src,'today date:=[^;]+;', $t$today date:=date '2030-01-13';$t$);end $$;`);
+ await protect('2030-01-09',{week:next,score:30000001});
+ assert.equal(await q(),undefined);
+ await assert.rejects(send(),/daily limits/);
+ await points(5,9000000);
+ await assert.rejects(send(),/daily limits/);
+ await points(2,30000000);await points(0,7199999);
+ await assert.rejects(send(),/daily limits/);
+ await points(0,7200000);await points(4,45000000);
+ await send();
+ assert.equal((await call('train-load',{week:'2030-01-14'})).published.mode,'conserve');
  console.log('PASS: weekly VS limits, legacy edits, Friday/Saturday caps, protection and Save award validation.');
 }

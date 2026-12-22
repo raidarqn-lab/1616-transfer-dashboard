@@ -1,6 +1,6 @@
 {
-  "train-awards-plan.mjs": "efdf0a6ada6c06565fdf77b8005ca528f5fd161ce9ec298e40ab8cd5861f326d",
-  "train-rotation.mjs": "a564c11ae16d83ec847efe7bdd08109f72a7119acfb922328ee825699e4cec5e",
+  "train-awards-plan.mjs": "a117c15c7749607f13db4dba697181a81823f52b6db5400b732e78149068a897",
+  "train-rotation.mjs": "b6e85582316d5fb7274d719d97663c613e5c28ce81090ab9311539e357af7601",
   "train-schedule.mjs": "ea0d6a9adc6e64d5c16b1aa80ec3fd272936140fab8aa7e253846d85b0ea954d",
   "storm-teams-core.js": "0374b1b082bd8f9704399a753a595ad67e979e7d226db41f4c7f16668b720992",
   "storm-registration-core.js": "d953ff36fee476ff037de4839bf7b403f3ac6446d76659e8573aa0fafaf7ae0b",
@@ -11,7 +11,7 @@
   "supabase/migrations/20261212234152_r3_plus_rank.sql": "4df801f238a7f267a2bf4f085104960c7c4aee5d8bab110602d129f6be8d5b3f",
   "train-settings.mjs": "3d78cd205ab8456ab0476b6e7c003bb591a40cf82d15d8616819e91a5e11210c",
   "supabase/migrations/20261213201336_train_leadership_rotation.sql": "5db3aff37b788025b313ab834ff639db7c361643e69dd6b04b0de84d120ef67c",
-  "train-awards-picker.mjs": "a831aae8336f2679d61b423e03fb579dcfb47893bca499a3602883cd16b0fca7",
+  "train-awards-picker.mjs": "7756007e9eaea69221ec643836093d50f88136388554ea2f9a407830d863df03",
   "supabase/migrations/20261214013325_independent_weekend_train.sql": "058c0e5141de1e86a404b587a6b1d11b26088c7f2f989ebffd3b016f6cf1e8cd",
   "supabase/migrations/20261214030000_train_hold_over.sql": "294c676d42fcb25d982cd17c52ed2e52fe2681b20b5db04fe0723d14d20d29a9",
   "supabase/migrations/20261214025900_score_membership.sql": "2633111edde64ce32ba11ce31bab015df78b8c2b4169578d3b78f56a861fab76",
@@ -23,10 +23,12 @@
   "supabase/migrations/20261215080100_train_passengers.sql": "fb52cbb535117f2c99557e83b5718ee0a462286b26694af50dab90195fe65918",
   "supabase/migrations/20261215120000_train_hold_two_days.sql": "372bf21e391b1644cefbd3bc667ac10dc65bc4f98b6927e850ab032367545d2a",
   "supabase/migrations/20261218040933_vs_train_protection.sql": "7ce1e34c49a99e2cd4c9d5f4a5d27494fe9d69bee626bd3b8cae905b391c272d",
-  "vs-performance.mjs": "63a486b61f456b55723b4b1b346972ca3d45c776d096ebd5f461be900474dbf9",
+  "vs-performance.mjs": "431f3133921de2bbbd0a9cd303cacc705e3beb065b715096b83a331a69d5d8db",
   "vs-daily-limits.mjs": "70227c4439b56fbd621c3b481561368f64387c4d921e2c33b366b8c834859b7c",
   "supabase/migrations/20261221010415_train_week_limits.sql": "c5f5e87e09319fc02f9603e21b34cf3f7cf39b7fd24aadc0e564f8674ce02450",
-  "vs-train-protection.mjs": "ebb749584f2ca1fa5d80e824a03e1f7bcfd0d93ed85e7b86291591dcb5edc61c",
+  "vs-train-protection.mjs": "c9a36beec76a46c14cd5da754abd21a7812ebf2b2013866cd6d9a764586e035b",
   "supabase/migrations/20261222090300_vs_rotation_start.sql": "15b5afa2f11cf3a63a68f60d099f509d5180219ff8bdb8ada5c549b45f1b7af6",
-  "supabase/migrations/20261222090100_duel_conserve.sql": "a105fdcd49fa514d898d00f7fbacce9100372e3c3a15adec58504a2f66ed5006"
+  "supabase/migrations/20261222090100_duel_conserve.sql": "a105fdcd49fa514d898d00f7fbacce9100372e3c3a15adec58504a2f66ed5006",
+  "vs-comparison.mjs": "76d4049dfc01811d09038853af9966888ec931940c9474c70ef0f852cf3d5054",
+  "supabase/migrations/20261222090400_conserve_train_rules.sql": "f860a3d3e2d1d404a3044c40955bc25d7a41a3c2a92f29bec6bdc4f14270b52f"
 }

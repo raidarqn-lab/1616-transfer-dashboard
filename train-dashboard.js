@@ -8,7 +8,7 @@ import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoi
 import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=save-award-1';
 import {saveTrainSetting,settingsAvailable,leadershipRoster,leadershipEditor} from './train-settings.mjs?v=swaps-1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
-import {inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore,previousVsPlan,trainAwardMode} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,vsAwardScore,previousVsPlan,trainAwardMode} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainKey,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {withDefaultVips,rotationQueue,fillRotation,rotationWarning,qualifiedHold} from './train-rotation.mjs?v=protection-1';
@@ -91,7 +91,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
  };
  const playerOptions=(players,empty='Choose conductor')=>[['',empty],...players.map(p=>[p.key,p.name])];
  const context=()=>({limits,players:data.players||[],order:data.rotationOrder||[],holdOver:(data.holdOver||[]).filter(qualifiedHold),today:data.trainToday,history:data.history||[],startDate:data.rotationStart||'2026-12-07',week});
- const overLabel='Two unprotected days over the daily VS maximum in one Save week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.';
+ const overLabel='Two unprotected days over the daily VS maximum in one Save or Win (conserve) week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.';
  const protectedTurn='Keep that week’s booking. At your next regular turn, move to the back for one full rotation.';
  const turnNote=over=>over.protected?protectedTurn:'Check this turn and reassign it to the next member in the queue.';
  const overScores=over=>dateLabel(over.firstDate)+' · '+Number(over.firstScore).toLocaleString()+' VS / '+dateLabel(over.date)+' · '+Number(over.score).toLocaleString()+' VS';
@@ -211,7 +211,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
    const plan=await previousVsPlan(call,week,result.previousVsPlan);
    if(ticket!==loading)return;
    // The existing portrait roster includes the same service dates as the VS board.
-   const roster=!result.previousVsPlan&&!['win','conserve'].includes(plan?.mode)&&loadRoster?await loadRoster().catch(()=>[]):[];
+   const roster=!result.previousVsPlan&&plan?.mode!=='win'&&loadRoster?await loadRoster().catch(()=>[]):[];
    if(ticket!==loading)return;
    serviceByKey=new Map(roster.filter(p=>p.scoreService).map(p=>[String(p.key),p.scoreService]));
    previousPlan=plan?.mode??null;limits=plan?.limits;
@@ -429,22 +429,23 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   const planner=e('section',null,'train-planner');
   const toolLabel=e('summary');
   toolLabel.append(e('span','Auto-fill'),' · ',e('span','Previous week’s VS strategy'));
-  if(draft.mode==='hold')toolLabel.append(' · ',e('span','Save Week VS'));
+  const strategies={hold:'Save week',conserve:'Win (conserve)',win:'Win (push)'};
+  if(strategies[draft.mode])toolLabel.append(' · ',e('span',strategies[draft.mode]));
   tools.append(toolLabel,planner);
-  const strategy=field('Previous week’s VS strategy',[['win','Win Week · highest eligible score'],['hold','Save Week · least above target'],...(draft.mode==='manual'?[['manual','Not set']]:[])],draft.mode,value=>{
+  const strategy=field('Previous week’s VS strategy',[...Object.entries(strategies),...(draft.mode==='manual'?[['manual','Not set']]:[])],draft.mode,value=>{
    plannerOpen=tools.open;draft.mode=value;
    const vs=draft.rows[0];
    if(vs.selectionSource==='previous-week-vs'&&!vs.giftPlayerKey&&!data.published)recalculateVs();
    else{changed();paint();announce('VS strategy changed. Use Recalculate VS award to update the selection.');}
   });
-  strategy.input.disabled=previousPlan==='win'||previousPlan==='hold';
+  strategy.input.disabled=Object.hasOwn(strategies,previousPlan);
   strategy.wrap.className='train-strategy';planner.append(strategy.wrap);
   if(previousPlan===null)planner.append(e('p','Weekly strategy could not be loaded. Refresh the roster to retry.','train-warning'));
-  if(draft.mode==='hold'){
+  if(['hold','conserve'].includes(draft.mode)){
    planner.append(e('p',AWARDS_PLAN[0].description,'train-help'));
    const summary=e('p',null,'train-help');
-   summary.append(e('strong','Minimum total'),' · ',pointLabel(minimumTotal('hold',limits)));
-   limits?.hold.forEach((rule,i)=>summary.append(' · ',e('span',days[i]),' ',limitLabel(rule)));
+   summary.append(e('strong','Minimum total'),' · ',pointLabel(minimumTotal(draft.mode,limits)));
+   limits?.[draft.mode]?.forEach((rule,i)=>summary.append(' · ',e('span',days[i]),' ',limitLabel(rule)));
    planner.append(summary);
   }
   const auto=e('div',null,'train-autofill-actions');auto.append(button('Fill empty Awards slots',suggestAwards),button('Recalculate VS award',recalculateVs),button('Fill empty rotation slots',()=>{draft.rows=fillRotation(draft.rows,context());changed();paint();announce('Tuesday–Sunday Rotation slots filled. Choose Monday’s Golden Hammer recipient manually.');}));planner.append(auto,e('p','Performance scores: '+dateLabel(shift(week,-7))+' – '+dateLabel(shift(week,-1))+'.','train-help'));body.append(tools);
@@ -540,7 +541,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   card.append(fields);
   const selected=lookup(row.playerKey),trainDate=shift(week,row.day);appendAbsenceFlag(card,conductorKey(row),shift(week,departureDay(row)));
   if(row.slot===2&&inLeadershipRotation(selected))card.append(e('p','Choose someone outside the Leadership Rotation for a new Rotation train.','train-warning'));
-  if(row.slot===1&&row.day===0&&row.playerKey&&draft.mode==='hold'&&saveWeekScore(selected||{},week,limits)===null)card.append(e('p','Outside the Save Week targets. Check all six scores against the previous week’s daily limits.','train-warning'));
+  if(row.slot===1&&row.day===0&&row.playerKey&&['hold','conserve'].includes(draft.mode)&&vsAwardScore(selected||{},draft.mode,week,limits)===null)card.append(e('p',draft.mode==='conserve'?'Check all six scores. One day outside the daily limits rules out this award.':'Outside the Save Week targets. Check all six scores against the previous week’s daily limits.','train-warning'));
   if(row.slot===1&&row.playerKey){const reserved=[...(data.history||[]).filter(h=>h.date<week||h.date>shift(week,6)),...draft.rows.filter(r=>r!==row&&r.playerKey).map(r=>({...r,date:shift(week,r.day)}))];const c=cooldownInfo(row.playerKey,trainDate,reserved,data.cooldownDays??14);if(c)card.append(e('p',c.future?'Awards conflict with '+c.date:'Awards cooldown until '+c.until,'train-warning'));}
   const inlineReason=row.slot===1&&row.playerKey;
   const details=e('details',null,'train-assignment-details'),summary=e('summary');

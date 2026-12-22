@@ -11,11 +11,12 @@ export const weekDays=week=>Array.from({length:6},(_,i)=>{const d=new Date(week+
 export function playerWeekTotal(player,week){const summary=player.daily?.vs,weekly=score(summary?.weeklyTotal);if(weekly!==null)return{total:weekly,complete:true};const values=weekDays(week).map(d=>score(summary?.days?.[d])).filter(v=>v!==null);return{total:values.length?values.reduce((a,b)=>a+b,0):null,complete:values.length===6};}
 // Rank the full roster before search/filtering; tied totals share competition rank.
 export function weeklyPodium(players,week,{mode='win',limits,today=new Date(Date.now()-2*3600000).toISOString().slice(0,10)}={}){
- // Hold recognition compares the same elapsed dates for every player. Missing
+ // Save and conserve recognition compares the same elapsed dates for every player. Missing
  // readings, excused days and unmet daily targets cannot earn a podium place.
  const sorted=players.map(player=>{
-  if(mode!=='hold')return {player,total:playerWeekTotal(player,week).total};
-  return {player,total:saveWeekResult(player,week,player.daily?.vs?.days,today,limits)?.excess??null};
+  if(mode!=='hold'&&mode!=='conserve')return {player,total:playerWeekTotal(player,week).total};
+  const result=saveWeekResult(player,week,player.daily?.vs?.days,today,limits,mode);
+  return {player,total:result?.[mode==='hold'?'excess':'total']??null};
  }).filter(p=>p.total!==null).sort((a,b)=>mode==='hold'?a.total-b.total:b.total-a.total);
  const ranks=new Map();let rank=0,previous=null;
  sorted.forEach(({player,total},index)=>{if(total!==previous)rank=index+1;if(rank<=3)ranks.set(player,rank);previous=total;});

@@ -441,12 +441,32 @@ test('Hold delays use actual capped days, while each date keeps its own rank rev
  assert.deepEqual(history.triggerDays,[fri]);assert.equal(history.needsRankReview,false);
 });
 
-test('Conserve retains the Win award and reads the correct six-day limits',async()=>{
- const plan=await previousVsPlan(null,'2026-12-28',{week:'2026-12-21',mode:'conserve'});
+test('Conserve awards, picker and podium rank only qualifying totals, Push keeps the raw winner',async()=>{
+ const week='2026-12-28',prior='2026-12-21';
+ const plan=await previousVsPlan(null,week,{week:prior,mode:'conserve'});
  assert.equal(plan.mode,'conserve');
  assert.deepEqual(plan.limits.conserve.map(d=>d.max),[30e6,30e6,30e6,30e6,null,null]);
  const mode=trainAwardMode(plan.mode,'hold');
- assert.equal(mode,'win');
- const highest=player('winner',{vs:84e6});
- assert.equal(awardSuggestion([player('other',{vs:43.2e6}),highest],0,{mode}).player,highest);
+ assert.equal(mode,'conserve');
+ assert.equal(trainAwardMode('unset','conserve'),'conserve');
+ const make=(name,values,vs)=>{
+  const vsDays=Object.fromEntries(values.map((value,i)=>['2026-12-'+(21+i),value]));
+  return player(name,{vs,vsDays,daily:{vs:{days:vsDays,weeklyTotal:vs}}});
+ };
+ const base=Array(6).fill(7.2e6);
+ const players=[make('over',base.with(0,30e6+1),300e6),make('low',base.with(3,7.2e6-1),200e6),
+  make('missing',base.slice(0,5),150e6),make('lowest',base,43.2e6),make('winner',base.with(0,30e6).with(5,40e6),80e6)];
+ const args={week,mode,limits:plan.limits,players,rows:normalizeTrainRows(),row:{day:0,slot:1}};
+ const rank=()=>rankSuggestions(candidates(args),args).map(x=>x.player.key);
+ assert.deepEqual(rank(),['winner','lowest']);
+ const podium=weeklyPodium(players,prior,{...plan,today:'2026-12-26'});
+ assert.deepEqual([...podium.keys()].map(p=>p.key),rank());
+ const first=fillPerformanceAwards(args.rows,args).rows[0];
+ assert.equal(first.playerKey,'winner');assert.match(first.reason,/98,800,000 VS/);
+ assert.equal(awardSuggestion(players,0,{...args,mode:'win'}).player.key,'over');
+ assert.equal(awardSuggestion([...players,{...players[4],key:'tie'}],0,args).tied,true);
+ args.limits.conserve[5].max=39e6;
+ assert.deepEqual(rank(),['lowest']);
+ args.limits.conserve[0].max=null;
+ assert.deepEqual(rank(),['over','lowest']);
 });

@@ -17,12 +17,12 @@ export function vsScoreStatus(value,minimum=VS_DAILY_MINIMUM){
 
 // Live podiums stop at today. Train awards always compare all six dates.
 // A missing or low day can never be offset by overspending on another day.
-export function saveWeekResult(player,week,scores,today,limits){
+export function saveWeekResult(player,week,scores,today,limits,mode='hold'){
  const dates=weekDates(week).filter(date=>!today||date<=today);
  if(!dates.length)return null;
  let total=0,target=0;
  for(const [day,date] of dates.entries()){
-  const value=scores?.[date],rule=dayLimits('hold',limits,day);
+  const value=scores?.[date],rule=dayLimits(mode,limits,day);
   if(vsBand(value,rule)!=='good'||!inScoreService(player,date,{score:value}))return null;
   target+=rule.min;
   total+=Number(value);

@@ -63,7 +63,7 @@ export async function previousStandouts(call,week){
 // Rank the full active roster before filtering train seats. Equal scores share
 // a place. Save Week rewards the smallest qualifying six-day total.
 function weeklyResults(players,mode,week,limits){
- const target=minimumTotal('hold',limits);
+ const target=minimumTotal(mode==='conserve'?'conserve':'hold',limits);
  const results=new Map(players.filter(p=>p.active!==false).map(p=>[p.key,{
   target,vs:vsAwardScore(p,mode,week,limits),donations:score(p.donations)
  }]));
@@ -254,7 +254,7 @@ export function suggestionReason(x,mode,week){
  const vs=x.metric==='vs';
  if(vs&&mode==='hold')return saveAwardReason(x.vs,week,x.target);
  return format(x[x.metric])+(vs?' VS points':' donation points')
-  +' · '+shift(week,-7)+' – '+shift(week,-1);
+  +' · '+shift(week,-7)+' – '+shift(week,vs&&mode==='conserve'?-2:-1);
 }
 
 // Return the alternative for an explicit opt-in when the leader already wrote a note.
@@ -272,6 +272,10 @@ function candidateButton(x,row,mode,week,choose,preview=false){
  b.setAttribute('aria-pressed',String(x.player.key===row.playerKey));
  const title=el('div'),turns=el('div',null,'train-picker-data train-picker-turns');
  title.append(literal('strong',x.player.name));
+ if(row.day===0&&mode==='conserve'&&x.vs==null){
+  b.disabled=true;
+  title.append(el('span','Check all six scores. One day outside the daily limits rules out this award.'));
+ }
  for(const [label,date] of [['Last Awards train',x.last],['Last Rotation train',x.lastRotation]]){
   const turn=el('span');
   turn.append(el('span',label),turnDate(date));
@@ -340,8 +344,9 @@ export function suggestedAwards(args){
    caption.replaceChildren();
    if(!standout)caption.append(el('strong','Suggested'));
    if(row.day<5&&view!=='wait'){
-    const saveVs=mode==='hold'&&(row.day===0||view==='vs');
-    caption.append(el('span',saveVs?'Save Week VS':'Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,saveVs?-2:-1))));
+    const limitedVs=['hold','conserve'].includes(mode)&&(row.day===0||view==='vs');
+    const title=mode==='hold'?'Save Week VS':'Win (conserve)';
+    caption.append(el('span',limitedVs?title:'Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,limitedVs?-2:-1))));
     if(ceremony?.inferred&&['stars','suggested'].includes(view))caption.append(el('small','Week estimated from Alliance Duel standings.'));
    }
    for(const control of filters.children)control.setAttribute('aria-pressed',String(control.dataset.metric===view));
