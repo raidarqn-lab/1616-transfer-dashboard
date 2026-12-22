@@ -5,8 +5,8 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
   args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
-  for(const scenario of ['fresh','existing','win','unavailable','custom']){
-   const mobile=scenario==='existing';
+  for(const scenario of ['fresh','existing','win','conserve','manual','unavailable','custom']){
+   const mobile=['existing','conserve'].includes(scenario);
    const page=await browser.newPage({viewport:{width:mobile?390:1280,height:850},serviceWorkers:'block'});
    page.setDefaultTimeout(4000);
    await page.clock.setFixedTime(new Date('2026-12-21T12:00Z'));
@@ -31,6 +31,15 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
      name,key:name,vs:100000000-i*1000000,donations:50000-i,rank:'R3',
      vsDays:Object.fromEntries(Array.from({length:6},(_,d)=>['2026-12-'+(14+d),[22000000,7300000,7400000,7200000,7200000][i]]))
     }));
+    if(['win','conserve','manual'].includes(scenario)){
+     players[0].vsDays['2026-12-14']=31000000;
+     players[1].vsDays['2026-12-15']=7100000;players[1].vsDays['2026-12-16']=18000000;
+     players[4].vsDays['2026-12-14']=29000000;
+     delete players[4].vsDays['2026-12-19'];
+     for(const p of players)p.vs=Object.values(p.vsDays).reduce((a,b)=>a+b,0);
+    }
+    // Avoid reserving the top VS scorer for donations while the plan is unset.
+    if(['manual','unavailable'].includes(scenario))players[1].donations=players[0].donations;
     const {weekLimits}=await import('/vs-daily-limits.mjs?v=1');
     const limits=weekLimits();limits.hold[4].min=7400000;
     if(scenario==='custom')players[4].scoreService=[{start:'2026-12-15'}];
@@ -40,8 +49,9 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     setupTrains({loadRoster:async()=>[{key:'Joined',scoreService:[{start:'2026-12-15'}]}],call:async req=>{
      if(req.profileOperation==='week-get'){
       window.reads.push(req.week);
+      if(scenario==='manual')return {week:req.week,mode:'unset'};
       if(scenario==='unavailable')throw Error('offline');
-      return {week:req.week,mode:scenario==='win'?'win':'hold'};
+      return {week:req.week,mode:['win','conserve'].includes(scenario)?scenario:'hold'};
      }
      if(req.action==='train-save'){window.saved=req;draft=structuredClone(req.draft);return {};}
      if(req.action!=='train-load')throw Error('Unexpected request '+req.action);
@@ -54,11 +64,45 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    const seat=page.locator('[data-seat="0-1"] .tl-pick');
    await seat.click();
    const strategy=page.locator('.train-strategy select');
-   assert.equal(await strategy.inputValue(),scenario==='win'?'win':scenario==='unavailable'?'manual':'hold');
+   assert.equal(await strategy.inputValue(),['win','conserve'].includes(scenario)?scenario:['manual','unavailable'].includes(scenario)?'manual':'hold');
+   const options=await strategy.locator('option').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.value,row.textContent])));
+   assert.deepEqual(Object.keys(options).filter(k=>k!=='manual').sort(),['conserve','hold','win']);
+   assert.match(options.hold,/Save/i);
+   assert.match(options.conserve,/Win.*conserve/i);
+   assert.match(options.win,/Win.*push/i);
+   assert.equal(await strategy.isDisabled(),!['manual','unavailable'].includes(scenario));
+   if(process.env.VS_OUT&&['conserve','win'].includes(scenario)){
+    await page.locator('.tl-tools summary').click();
+    await page.locator('.train-planner').screenshot({path:process.env.VS_OUT+'/train-'+scenario+'.png'});
+   }
+   if(scenario==='manual'){
+    await page.locator('.tl-tools summary').click();
+    for(const mode of ['win','conserve']){
+     await strategy.selectOption(mode);
+     assert.equal(await strategy.inputValue(),mode);
+     await page.getByText('Recalculate VS award',{exact:true}).click();
+     assert.match(await seat.innerText(),mode==='win'?/Highest/:/Next/);
+    }
+    await page.getByText('Save draft',{exact:true}).click();
+    await page.waitForFunction(()=>window.saved&&window.reads.length===2);
+    const saved=await page.evaluate(()=>window.saved.draft);
+    assert.equal(saved.mode,'conserve');
+    assert.equal(saved.rows[0].playerKey,'Next');
+    assert.equal(await strategy.inputValue(),'conserve');
+    assert.match(await seat.innerText(),/Next/);
+    assert.deepEqual(errors,[]);await page.close();console.log('Passed',scenario);
+    continue;
+   }
    if(scenario==='unavailable'){
     assert.doesNotMatch(await seat.innerText(),/Highest|Saver/);
     assert.equal(await page.locator('.tl-recommendations .train-candidate').count(),0);
     await page.locator('.tl-tools summary').click();
+    for(const mode of ['conserve','win']){
+     await strategy.selectOption(mode);
+     assert.equal(await strategy.inputValue(),mode);
+     await page.getByText('Recalculate VS award',{exact:true}).click();
+     assert.match(await seat.innerText(),/Highest/);
+    }
     await strategy.selectOption('hold');
     await page.getByText('Recalculate VS award',{exact:true}).click();
    }else if(scenario==='existing'){
@@ -69,6 +113,14 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     await page.getByText('Recalculate VS award',{exact:true}).click();
    }
    if(scenario==='win')assert.match(await seat.innerText(),/Highest/);
+   else if(scenario==='conserve'){
+    assert.match(await seat.innerText(),/Next/);
+    await page.locator('.train-awards-trigger').press('Enter');
+    const option=key=>page.locator('.train-awards-menu [data-key="'+key+'"]');
+    for(const k of ['Highest','Saver','Joined'])assert.ok(await option(k).isDisabled(),k);
+    assert.ok(await option('Next').isEnabled());
+    await page.keyboard.press('Escape');
+   }
    else if(scenario==='custom'){
     assert.match(await seat.innerText(),/Next/);
     assert.match(await page.locator('.tl-preview textarea').inputValue(),/1,000,000 above 43.4M/);

@@ -539,9 +539,9 @@ export function createOverview(root,context){
   if(vs){
    body.append(message('Daily limits apply to the selected week.'));
    filters.push(['Low days',r=>r.below.length],['Above maximum',r=>r.over.length]);
-   if(mode==='hold'){
+   if(['hold','conserve'].includes(mode)){
     filters.push(['Rotation delay',r=>r.flagged]);
-    body.append(message('Two unprotected days above their limits in one Hold week delay the regular rotation by one turn. Under scores never trigger this delay.'));
+    body.append(message('Two unprotected days above their limits in one Save or Win (conserve) week delay the regular rotation by one turn. Under scores never trigger this delay.'));
    }
   }else body.append(message('35,000 per week'));
   const list=[...rows].sort((a,b)=>(b.total??-1)-(a.total??-1)||a.name.localeCompare(b.name));

@@ -86,7 +86,7 @@ export function scoreReader({call,once,today,force}){
   },
   async targets(week){
    const [players,{mode,limits}]=await Promise.all([duel(week),strategy(week)]);
-   const protection=mode==='hold'?await call({action:'hub-content-list',kind:'vs-train-protection',week}):{days:[]};
+   const protection=['hold','conserve'].includes(mode)?await call({action:'hub-content-list',kind:'vs-train-protection',week}):{days:[]};
    if(!Array.isArray(protection.days))throw Error('Missing protections');
    return {mode,rows:vsRows(players,week,today,mode,protection.days,limits)};
   },

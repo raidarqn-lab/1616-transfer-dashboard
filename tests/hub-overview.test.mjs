@@ -99,12 +99,18 @@ test('VS separates absent readings, zero, join-day exemptions, low days and week
  assert.equal(check(final).status,'missing');
  assert.equal(vsRows([final],week,'2026-12-19','win')[0].status,'met');
 });
-test('Protected days do not count toward the Hold rotation delay',()=>{
- const player={key:'test',daily:{vs:{days:{[week]:15000000,[today]:15000000}}}};
- const check=(mode,...entries)=>vsRows([player],week,today,mode,entries)[0];
- assert.equal(check('hold').flagged,true);assert.equal(check('win').flagged,false);
- const row=check('hold',{playerKey:'test',date:week,protected:true});
- assert.deepEqual(row.protectedDays,[week]);assert.equal(row.flagged,false);assert.equal(row.total,30000000);
+test('Protected days do not count toward Save or Conserve delays',()=>{
+ const week='2026-12-21',today='2026-12-22';
+ for(const [mode,max] of [['hold',15e6],['conserve',30e6]]){
+  const days={[week]:max+1,[today]:max};
+  const check=(strategy,...entries)=>vsRows([{key:'test',daily:{vs:{days}}}],week,today,strategy,entries)[0];
+  assert.equal(check(mode).flagged,false);
+  days[today]++;
+  assert.equal(check(mode).flagged,true);
+  assert.equal(check('win').flagged,false);
+  const row=check(mode,{playerKey:'test',date:week,protected:true});
+  assert.deepEqual(row.protectedDays,[week]);assert.equal(row.flagged,false);assert.equal(row.total,2*(max+1));
+ }
 });
 test('VS final overrides, incomplete days, donation totals and paging retain their distinct meanings',async()=>{
  let active=0,max=0;

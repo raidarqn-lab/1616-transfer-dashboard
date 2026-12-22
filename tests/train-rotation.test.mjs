@@ -196,3 +196,17 @@ test('a Hold overage waits for the full eligible rotation across weeks and month
  assert.deepEqual(history.slice(0,15).map(r=>r.playerKey),[...order.slice(1),'0']);
  assert.equal(history[14].date,'2027-01-14');
 });
+
+test('Conserve uses both applicable caps and protection before changing rotation',()=>{
+ const week='2026-12-21',date='2026-12-23',days={[week]:30e6+1,[date]:31e6,'2026-12-26':55e6};
+ const profile={daily:{vs:{days}}};
+ assert.deepEqual(holdOverDates('conserve',week,profile),[week,date]);
+ assert.deepEqual(holdOverDates('win',week,profile),[]);
+ assert.deepEqual(holdOverDates('conserve',week,profile,date,new Map([[date,{protected:true}]])),[]);
+ const event={playerKey:'a',week,mode:'conserve',firstDate:week,date,firstScore:days[week],score:days[date]};
+ const order=patch=>keys(rotationQueue({...context,holdOver:[{...event,...patch}]}));
+ assert.deepEqual(order({}),['b','c','a']);
+ assert.deepEqual(order({firstScore:30e6}),['a','b','c']);
+ assert.deepEqual(order({mode:'win'}),['a','b','c']);
+ assert.deepEqual(order({max:31e6}),['a','b','c']);
+});

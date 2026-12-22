@@ -8,7 +8,7 @@ Member rules are published in the Player Passport → Alliance Rules → Train r
 - **Alliance Rotation Train:** Only players outside the Leadership Rotation can conduct this train, including Monday’s Golden Hammer. Departed members leave the queue.
 - Each train has a separate VIP seat. Purchased trains are arranged separately and do not use a Rotation turn.
 ## Weekly Awards plan
-| Monday | Top VS score from the previous week; Win Week and Save Week use different criteria below. |
+| Monday | Top VS award based on the previous week’s confirmed strategy. |
 | Tuesday | Highest eligible donation total from the previous week. |
 | Wednesday | Alliance Standout, chosen by leadership. |
 | Thursday | Dice-roll winner recorded by leadership. |
@@ -17,10 +17,10 @@ Member rules are published in the Player Passport → Alliance Rules → Train r
 | Sunday | Leadership Rotation |
 Leadership may adjust the plan for a particular week. Check the published schedule for your assignment.
 ## How the VS award is decided
-- **Win Week:** the highest eligible previous-week VS total wins.
+- **Win (push)** rewards the highest eligible previous-week VS total.
 - **Save Week (Hold)** requires all six daily scores to meet that day’s minimum and stay at or below any maximum. The eligible member with the fewest total points above the daily minimums wins.
 - **Daily limits** can change by week and strategy. All three strategies default to at least 7.2M daily Monday–Saturday. Monday–Thursday defaults are 15M for Save and 30M for Win (conserve). Win (push) has no default maximum. Friday and Saturday are uncapped by default.
-- Save Week eligibility requires six daily scores. A weekly total alone is not enough. Leadership reviews ties and missing scores.
+- **Win (conserve)** rewards the highest total among eligible members who meet all six daily minimums and stay within every applicable maximum. In both Save and Win (conserve), one day outside the limits rules out the award. Leadership reviews ties and missing scores.
 ## Awards eligibility
 - {cooldownDays} days between weekday Awards. One weekday award per member per week.
 - Weekend leadership turns have no cooldown. You can also win a weekday award that week. Saturday and Sunday have different conductors.
@@ -31,7 +31,7 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 - **Tuesday–Sunday · regular rotation:** Only players outside the Leadership Rotation can conduct this train, including Monday’s Golden Hammer. Departed members leave the queue.
 - The queue continues across months; it does not restart each month. Name changes preserve your history.
 - **Which days count?** Rotation penalties apply from the week starting 2026-12-21. Each day uses its confirmed maximum. Days without a maximum never count.
-- **Hold weeks.** Scoring above the applicable daily VS maximum on **two separate days** without protection of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait **one full rotation of eligible alliance members**. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.
+- **Save or Win (conserve) weeks.** Exceeding the daily VS maximum on **two separate days** without protection in the same week delays your regular turn. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait **one full rotation of eligible alliance members**. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.
 - If leadership excuses a VS day, it no longer counts toward the rotation penalty. Your score and award eligibility stay the same.
 - Awards Trains, Golden Hammer Awards, VIP seats, passenger rides and purchased trains do not advance the regular queue.
 - Scheduled turns reserve your place and move you to the back. Completed and imported recorded turns count; excused absences and no-shows do not count as completed turns.
@@ -45,7 +45,7 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 
 ## Leadership planning and attendance
 - Drafts stay private. Review and publish makes assignments visible to members. Assigned conductors need a reason; empty seats remain to be announced.
-- Performance autofill reads the previous Monday’s saved VS strategy and uses that week’s results for Monday Top VS and Tuesday Top Donations. When the strategy is unavailable, choose it in the planner before recalculating VS. Save Week suggestions use the same six daily checks as the completed VS podium and rank by the fewest points above the sum of the daily minimums (43.2M by default). Review ties and missing scores manually. Dice, Standout and Golden Hammer are manual selections. Rotation autofill only fills Tuesday–Sunday and preserves existing assignments.
+- Performance autofill reads the previous Monday’s saved VS strategy and uses that week’s results for Monday Top VS and Tuesday Top Donations. When the strategy is unavailable, choose it in the planner before recalculating VS. Win (conserve) ranks qualifying members by highest total. Save Week suggestions use the same six daily checks as the completed VS podium and rank by the fewest points above the sum of the daily minimums (43.2M by default). Review ties and missing scores manually. Dice, Standout and Golden Hammer are manual selections. Rotation autofill only fills Tuesday–Sunday and preserves existing assignments.
 - Mark completed saves attendance on published trains through today; Undo reverses it. Confirm all completed reviews eligible scheduled Rotation assignments through today, skipping future trains, Awards trains, unassigned seats and attendance exceptions.
 - After a week ends, unchanged scheduled assignments are assumed completed. Explicit attendance corrections are preserved. Golden Hammer never consumes a regular turn regardless of attendance status.
 - Historical assignments remain after rank or membership changes. Use Trains → Settings → Leadership Rotation to add or remove eligible conductors, then save. Reset to ranks restores R4 and R3+ defaults after saving. Only the owner can edit this list. Changes affect train eligibility only. They never grant portal access or alter ranks.

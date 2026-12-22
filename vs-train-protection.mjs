@@ -27,7 +27,7 @@ function icon(active){
 }
 export {TRAIN_PENALTY_START,icon as protectionIcon};
 
-export const protectionRule='Two unprotected days above their limits in one Hold week delay the regular rotation by one turn. Under scores never trigger this delay.';
+export const protectionRule='Two unprotected days above their limits in one Save or Win (conserve) week delay the regular rotation by one turn. Under scores never trigger this delay.';
 const rescue='Rescue this day',undo='Undo rescue';
 const rescueHint='Exclude this day from the 06:00 train penalty.';
 const undoHint='Count this day again if it qualifies.';
