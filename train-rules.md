@@ -3,7 +3,7 @@
 Member rules are published in the Player Passport → Alliance Rules → Train rules, in all eleven Passport languages. Leadership sees the same policy in Alliance Hub → Trains → Rules.
 
 ## Two trains, two purposes
-- **Server time · Awards 00:00 (reset) · Rotation 06:00** These are the usual departure times. Check the schedule for changes. Swaps preserve your award and rotation credit.
+- **Server time · Awards 00:00 (reset) · Rotation 06:00** These are the usual departure times. Check the schedule for changes. Swaps preserve your award and rotation credit. Each timetable row departs the following server day. Monday starts Tuesday at 00:00 and Sunday starts the next Monday at 00:00.
 - **Awards Train:** rewards performance and contribution. **Leadership Rotation** · R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.
 - **Alliance Rotation Train:** Only players outside the Leadership Rotation can conduct this train, including Monday’s Golden Hammer. Departed members leave the queue.
 - Each train has a separate VIP seat. Purchased trains are arranged separately and do not use a Rotation turn.

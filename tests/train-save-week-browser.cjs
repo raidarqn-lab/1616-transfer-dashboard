@@ -9,7 +9,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    const mobile=['existing','conserve'].includes(scenario);
    const page=await browser.newPage({viewport:{width:mobile?390:1280,height:850},serviceWorkers:'block'});
    page.setDefaultTimeout(4000);
-   await page.clock.setFixedTime(new Date('2026-12-21T12:00Z'));
+   await page.clock.setFixedTime(new Date('2026-12-22T12:00Z'));
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',route=>{

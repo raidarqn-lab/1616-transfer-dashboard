@@ -172,7 +172,7 @@ export async function testWeekLimits(db,call){
  await db.exec('begin');
  try{
   await db.exec("update nova_evidence_private.duel_week_strategy set mode='win' where mode='hold' and week<'2030-01-07'");
-  assert.deepEqual(await load(),{...before,lastSaveWeek:null});
+  assert.deepEqual(await load(),{...before,lastSaveWeek:null,holdOver:before.holdOver.filter(h=>h.week>="2030-01-07")});
   await db.exec("update nova_evidence_private.duel_week_strategy set mode='win' where week='2030-01-07'");
   assert.doesNotMatch(JSON.stringify(await load()),/lastSaveWeek|lastSaveDays/);
  }finally{await db.exec('rollback');}

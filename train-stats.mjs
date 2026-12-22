@@ -1,5 +1,5 @@
 import {cargoReport} from './train-cargo.mjs?v=options-1';
-import {departureDay} from './train-departures.mjs?v=gifts-1';
+import {departureDay,trainToday} from './train-departures.mjs?v=gifts-1';
 
 const iso = date => date.toISOString().slice(0,10);
 const move = (date, days) => iso(new Date(Date.parse(date) + days * 86400000));
@@ -84,7 +84,7 @@ const pct = (n,total) => total ? (100*n/total).toFixed(1)+'%' : '—';
 
 export async function renderTrainStats(root, options) {
   const {loadManifest, data, openPlayer, e} = options;
-  const today = data.trainToday || iso(new Date(Date.now()-7200000));
+  const today = data.trainToday || trainToday();
   const assignments = pastAssignments(data.history || [], today);
   let actual = true, role = 'passenger', bucket = null;
   const button = (label, action, cls) => {

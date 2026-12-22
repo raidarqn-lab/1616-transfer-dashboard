@@ -4,10 +4,12 @@ export const departureDay=row=>Math.floor(departureIndex(row)/2);
 export const departureSlot=row=>row.departureIndex==null?Number(row.slot??1):row.departureIndex%2+1;
 export const byDeparture=(a,b)=>departureIndex(a)-departureIndex(b);
 export const mixedTimes=rows=>rows.some(r=>departureSlot(r)!==r.slot);
+// A train labelled Monday starts at Tuesday 02:00 UTC. Keep VS dates unchanged.
+const trainOffset=26*3600000;
+export const trainToday=(now=Date.now())=>new Date(now-trainOffset).toISOString().slice(0,10);
 export function localDeparture(week,index,zone,lang='en'){
  if(!zone)return '—';
- // Match the member portal's fixed UTC−2 server clock, including local DST.
- const at=Date.parse(week+'T02:00Z')+(Math.floor(index/2)*24+index%2*6)*3600000;
+ const at=Date.parse(week+'T00:00Z')+trainOffset+(Math.floor(index/2)*24+index%2*6)*3600000;
  try{return new Intl.DateTimeFormat(lang,{timeZone:zone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(at);}
  catch{return '—';}
 }

@@ -125,7 +125,7 @@ test('Standout captions handle personal notes, blank picks and one-tap choices',
  assert.equal(show('🌟'.repeat(45)),'🌟'.repeat(37)+'…');
 });
 
-import {localDeparture,byDeparture,departureDay} from '../train-departures.mjs';
+import {trainToday,localDeparture,byDeparture,departureDay} from '../train-departures.mjs';
 import {awardSuggestion} from '../train-awards-plan.mjs';
 import {leadershipRoster} from '../train-settings.mjs';
 import {completionControl} from '../train-attendance.mjs';
@@ -147,9 +147,14 @@ test('public timings move without changing the reward, VIP or completion identit
  for(const row of [rows[0],rows[5]])assert.equal(completionControl(row,{published:row,week,today:week,supported:true}).disabled,row===rows[0]);
 });
 test('local times follow server UTC−2 across date boundaries and seasonal offsets',()=>{
- assert.match(localDeparture('2026-12-14',0,'America/Los_Angeles'),/Sun.*18:00/);
- assert.match(localDeparture('2026-12-14',1,'Asia/Seoul'),/Mon.*17:00/);
- assert.match(localDeparture('2026-07-06',0,'America/Los_Angeles'),/Sun.*19:00/);
+ assert.match(localDeparture('2026-12-14',0,'America/Los_Angeles'),/Mon.*18:00/);
+ assert.match(localDeparture('2026-12-14',1,'Asia/Seoul'),/Tue.*17:00/);
+ assert.match(localDeparture('2026-07-06',0,'America/Los_Angeles'),/Mon.*19:00/);
+ assert.match(localDeparture('2026-12-21',13,'UTC'),/Mon.*08:00/);
+ assert.equal(trainToday(Date.parse('2026-12-22T01:59:59Z')),'2026-12-20');
+ assert.equal(trainToday(Date.parse('2026-12-22T02:00:00Z')),'2026-12-21');
+ assert.equal(trainToday(Date.parse('2026-12-29T01:59:59Z')),'2026-12-27');
+ assert.equal(trainToday(Date.parse('2026-12-29T02:00:00Z')),'2026-12-28');
  for(const zone of ['',null,'Unknown'])assert.equal(localDeparture('2026-12-14',0,zone),'—');
 });
 test('weekend cycle uses the supplied order, wraps to the first name and ignores weekday wins',()=>{
