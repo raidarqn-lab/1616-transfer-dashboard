@@ -3,7 +3,7 @@ import {replyButton,replyTrainingButton} from './member-reply-button.mjs?v=1';
 import {renderReview,manifestReader} from './train-review.mjs?v=options-1';
 import {renderTrainStats} from './train-stats.mjs?v=options-1';
 import {conductorKey,setGift,editGift} from './train-gifts.mjs?v=1';
-import {editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=gifts-1';
+import {trainToday,editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=gifts-1';
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=swaps-1';
 import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=save-award-1';
 import {saveTrainSetting,settingsAvailable,leadershipRoster,leadershipEditor} from './train-settings.mjs?v=swaps-1';
@@ -49,7 +49,11 @@ export function cooldownInfo(key,date,history=[],cooldownDays=14){
  return r?{date:r.date,until:shift(r.date,cooldownDays),future:r.date>date}:null;
 }
 const dateLabel=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-function monday(value){let d;if(value)d=new Date(value+'T00:00:00Z');else{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));d=new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour+5));}d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);}
+function monday(value=trainToday()){
+ const d=new Date(value+'T00:00:00Z');
+ d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
+ return d.toISOString().slice(0,10);
+}
 export function setupTrains({call,onTabChange,openProfile,loadRoster}){
  return mountTrains({root:document.querySelector('[data-section=trains]'),call,onTabChange,openProfile,loadRoster});
 }

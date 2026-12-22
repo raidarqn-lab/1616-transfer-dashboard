@@ -588,6 +588,9 @@ try {
  assert.deepEqual(resultDec.draft,resultDec.published);
  assert.equal(resultDec.published.rows[8].reason,'Meteorite Ranking');
  console.log('PASS: departure identity, locks, private draft, Dec 14 publication and ordered leadership cycle.');
+ const calendar=await fs.readFile(new URL("../supabase/migrations/20261222090700_train_timetable_date.sql",import.meta.url),"utf8");
+ await db.exec(calendar);await db.exec(calendar);
+ assert.equal((await call("train-load",{week:"2026-12-14"})).trainToday,new Date(Date.now()-26*3600000).toISOString().slice(0,10));
  const acl=(await db.query("select has_function_privilege('anon','public.nova_train_store(text,jsonb)','execute') a,has_function_privilege('service_role','public.nova_train_store(text,jsonb)','execute') s,has_function_privilege('authenticated','nova_evidence_private.train_with_vips(jsonb,jsonb,boolean)','execute') h")).rows[0];
  assert.deepEqual(acl,{a:false,s:true,h:false});
  console.log('PASS: idempotent migration, permissions, current roster, R4 exclusion/re-entry, past assignment preservation, VIP defaults/overrides/legacy saves, draft privacy, publishing, revisions, future attendance, single completion/Undo and atomic Rotation batches.');

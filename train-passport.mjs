@@ -1,3 +1,4 @@
+import {trainToday} from './train-departures.mjs?v=gifts-1';
 import {travelRecord,journey} from './train-journeys.mjs?v=1';
 import {rewardTile,haulLocations} from './train-platform.mjs?v=options-1';
 import {showPlayerPortrait,portraitPlaceholder} from './roster-photo.mjs?v=profile-flags-1';
@@ -56,7 +57,7 @@ export function openPassport({root,person,trip,trips,e,button,openPlayer,profile
   }).catch(()=>{if(dialog.open)meta.replaceChildren(txt('Profile unavailable'));});
  }
  const current=journey(trip,person.uid);
- const todayISO=today||new Date(Date.now()-7200000).toISOString().slice(0,10);
+ const todayISO=today||trainToday();
  let days=0,showAll=false,previousPeriod=0;
  const historyBtn=action('Complete train history',()=>{
   showAll=!showAll;
