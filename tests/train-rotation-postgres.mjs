@@ -590,6 +590,9 @@ try {
  console.log('PASS: departure identity, locks, private draft, Dec 14 publication and ordered leadership cycle.');
  const calendar=await fs.readFile(new URL("../supabase/migrations/20261222090700_train_timetable_date.sql",import.meta.url),"utf8");
  await db.exec(calendar);await db.exec(calendar);
+ const clockSql=(await db.query("select prosrc from pg_proc where proname='nova_train_store'")).rows[0].prosrc;
+ assert.ok(clockSql.includes("train_hold_over(least(today,w+6))"));
+ assert.ok(clockSql.includes("train_departures(rec.published,rec.published,args->'departures',w,timetable_day)"));
  assert.equal((await call("train-load",{week:"2026-12-14"})).trainToday,new Date(Date.now()-26*3600000).toISOString().slice(0,10));
  const acl=(await db.query("select has_function_privilege('anon','public.nova_train_store(text,jsonb)','execute') a,has_function_privilege('service_role','public.nova_train_store(text,jsonb)','execute') s,has_function_privilege('authenticated','nova_evidence_private.train_with_vips(jsonb,jsonb,boolean)','execute') h")).rows[0];
  assert.deepEqual(acl,{a:false,s:true,h:false});
