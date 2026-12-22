@@ -178,6 +178,8 @@ test('member replies distinguish both capped strategies and six-day eligibility'
   const caps=/^(ko|zh-)/.test(lang)?['1,500','3,000']:['15','30'];
   for(const cap of caps)for(const key of ['limit','awards'])assert.ok(copy[key].includes(cap),lang+' '+key+' '+cap);
  }
- assert.match(replyCopy.en.awards,/all six daily limits.*Save .*Win \(conserve\) \(highest total\)/);
+ assert.match(replyCopy.en.awards,/all six daily limits.*Save .*Win \(conserve\).*last recorded Save Week/);
+ const history={en:'last recorded Save Week',es:'última semana de ahorro registrada',fr:'dernière semaine d’économies enregistrée',pt:'última semana de economia registrada',de:'letzten erfassten Sparwoche',id:'Pekan Hemat terakhir yang tercatat',vi:'tuần tiết kiệm gần nhất có ghi nhận',ko:'최근 기록된 절약 주간',ar:'آخر أسبوع ادخار مسجل','zh-CN':'最近一次有记录的储备周','zh-TW':'最近一次有記錄的儲備週'};
+ for(const [lang,copy] of Object.entries(replyCopy))assert.ok(copy.awards.includes(history[lang]),lang);
  assert.match(replyCopy.en.awards,/Win \(push\) rewards the highest eligible total/);
 });

@@ -7057,5 +7057,9 @@
   "Highest total across six qualifying days wins. Two unprotected days above the maximum delay your rotation.": "六天均达标者中总分最高者获奖。两天未受保护且超过上限会延后轮值。",
   "Check all six scores. One day outside the daily limits rules out this award.": "请检查六天积分。任何一天超出范围都无法获得此奖。",
   "Two unprotected days above their limits in one Save or Win (conserve) week delay the regular rotation by one turn. Under scores never trigger this delay.": "同一储备周或节省冲分周内有两天未受保护且超过上限，常规轮值推迟一轮。低于下限不会推迟轮值。",
-  "Monday follows the previous week’s VS plan. Win (push) rewards the highest total. Win (conserve) rewards the highest total within all six daily limits. Save rewards the smallest excess within those limits.": "周一按上周 VS 计划评奖。全力冲分看最高总分。六天均达标者中，节省冲分看最高总分，储备周看超过最低要求最少者。"
+  "Monday follows the previous week’s VS plan. Win (push) rewards the highest total. Win (conserve) rewards the highest total within all six daily limits. Save rewards the smallest excess within those limits.": "周一按上周 VS 计划评奖。全力冲分看最高总分。六天均达标者中，节省冲分看最高总分，储备周看超过最低要求最少者。",
+  "Monday follows the previous week’s VS plan. Win (push) rewards the highest total. Win (conserve) requires all six days within limits, then rewards the smallest excess over daily minimums in the last recorded Save Week. Save rewards the smallest excess within its own limits.": "求胜（节省） 周一至周六每天须达到最低分，有上限时不得超过。任一天不符合即失去资格。 在符合资格的成员中，最近一次有记录的储备周中最节省资源的成员获奖。本周 VS 总分不决定名次。 求胜（全力）：上周 VS 总积分最高的合资格成员获奖。 储备周（Hold）要求六天都达到当天的最低分，且有上限时不得超过上限。符合资格的成员中，六天超出各日最低分的分数之和最少者获奖。",
+  "Top VS · Review the last recorded Save Week. Missing scores or a tie require a manual choice.": "最佳 VS · 请核查最近一次有记录的储备周。缺少分数或出现平局时请手动选择。",
+  "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.": "求胜（节省） 周一至周六每天须达到最低分，有上限时不得超过。任一天不符合即失去资格。 在符合资格的成员中，最近一次有记录的储备周中最节省资源的成员获奖。本周 VS 总分不决定名次。 两天未受保护且超过上限会延后轮值。",
+  "Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.": "求胜（节省） 周一至周六每天须达到最低分，有上限时不得超过。任一天不符合即失去资格。 在符合资格的成员中，最近一次有记录的储备周中最节省资源的成员获奖。本周 VS 总分不决定名次。"
 }

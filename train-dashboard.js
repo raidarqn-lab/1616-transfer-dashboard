@@ -8,7 +8,7 @@ import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoi
 import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=save-award-1';
 import {saveTrainSetting,settingsAvailable,leadershipRoster,leadershipEditor} from './train-settings.mjs?v=swaps-1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
-import {inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,vsAwardScore,previousVsPlan,trainAwardMode} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore,conserveResult,conserveReview,previousVsPlan,trainAwardMode} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainKey,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {withDefaultVips,rotationQueue,fillRotation,rotationWarning,qualifiedHold} from './train-rotation.mjs?v=protection-1';
@@ -90,7 +90,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   name.translate=false;line.append(e('span','Gift from'),' · ',name);return line;
  };
  const playerOptions=(players,empty='Choose conductor')=>[['',empty],...players.map(p=>[p.key,p.name])];
- const context=()=>({limits,players:data.players||[],order:data.rotationOrder||[],holdOver:(data.holdOver||[]).filter(qualifiedHold),today:data.trainToday,history:data.history||[],startDate:data.rotationStart||'2026-12-07',week});
+ const context=()=>({limits,lastSaveWeek:data.lastSaveWeek,players:data.players||[],order:data.rotationOrder||[],holdOver:(data.holdOver||[]).filter(qualifiedHold),today:data.trainToday,history:data.history||[],startDate:data.rotationStart||'2026-12-07',week});
  const overLabel='Two unprotected days over the daily VS maximum in one Save or Win (conserve) week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.';
  const protectedTurn='Keep that week’s booking. At your next regular turn, move to the back for one full rotation.';
  const turnNote=over=>over.protected?protectedTurn:'Check this turn and reassign it to the next member in the queue.';
@@ -530,7 +530,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
    row.playerKey=key;row.name=lookup(key)?.name||'';changed();paint();
    root.querySelector('[aria-label="'+label+'"]')?.focus({preventScroll:true});
   };
-  const pickerArgs={label,row,week,players:options,rankPlayers:names,rows:draft.rows,mode:draft.mode,limits,
+  const pickerArgs={lastSaveWeek:data.lastSaveWeek,label,row,week,players:options,rankPlayers:names,rows:draft.rows,mode:draft.mode,limits,
    history:data.history||[],cooldownDays:data.cooldownDays??14,loadStars,select};
   if(row.slot===1)fields.append(awardsPicker(pickerArgs));
   else {
@@ -541,7 +541,8 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   card.append(fields);
   const selected=lookup(row.playerKey),trainDate=shift(week,row.day);appendAbsenceFlag(card,conductorKey(row),shift(week,departureDay(row)));
   if(row.slot===2&&inLeadershipRotation(selected))card.append(e('p','Choose someone outside the Leadership Rotation for a new Rotation train.','train-warning'));
-  if(row.slot===1&&row.day===0&&row.playerKey&&['hold','conserve'].includes(draft.mode)&&vsAwardScore(selected||{},draft.mode,week,limits)===null)card.append(e('p',draft.mode==='conserve'?'Check all six scores. One day outside the daily limits rules out this award.':'Outside the Save Week targets. Check all six scores against the previous week’s daily limits.','train-warning'));
+  if(row.slot===1&&row.day===0&&row.playerKey&&['hold','conserve'].includes(draft.mode)&&saveWeekScore(selected||{},week,limits,draft.mode)===null)card.append(e('p',draft.mode==='conserve'?'Check all six scores. One day outside the daily limits rules out this award.':'Outside the Save Week targets. Check all six scores against the previous week’s daily limits.','train-warning'));
+  else if(row.slot===1&&row.day===0&&row.playerKey&&draft.mode==='conserve'&&conserveResult(selected,week,limits,data.lastSaveWeek).review)card.append(e('p',conserveReview,'train-warning'));
   if(row.slot===1&&row.playerKey){const reserved=[...(data.history||[]).filter(h=>h.date<week||h.date>shift(week,6)),...draft.rows.filter(r=>r!==row&&r.playerKey).map(r=>({...r,date:shift(week,r.day)}))];const c=cooldownInfo(row.playerKey,trainDate,reserved,data.cooldownDays??14);if(c)card.append(e('p',c.future?'Awards conflict with '+c.date:'Awards cooldown until '+c.until,'train-warning'));}
   const inlineReason=row.slot===1&&row.playerKey;
   const details=e('details',null,'train-assignment-details'),summary=e('summary');

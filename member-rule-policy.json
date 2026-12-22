@@ -1,5 +1,5 @@
 {
-  "train-awards-plan.mjs": "a117c15c7749607f13db4dba697181a81823f52b6db5400b732e78149068a897",
+  "train-awards-plan.mjs": "154e1217b9d47bdfe8b4823937be0280a74cf6afb5c64f944cc4ebcd0628eb0a",
   "train-rotation.mjs": "b6e85582316d5fb7274d719d97663c613e5c28ce81090ab9311539e357af7601",
   "train-schedule.mjs": "ea0d6a9adc6e64d5c16b1aa80ec3fd272936140fab8aa7e253846d85b0ea954d",
   "storm-teams-core.js": "0374b1b082bd8f9704399a753a595ad67e979e7d226db41f4c7f16668b720992",
@@ -11,7 +11,7 @@
   "supabase/migrations/20261212234152_r3_plus_rank.sql": "4df801f238a7f267a2bf4f085104960c7c4aee5d8bab110602d129f6be8d5b3f",
   "train-settings.mjs": "3d78cd205ab8456ab0476b6e7c003bb591a40cf82d15d8616819e91a5e11210c",
   "supabase/migrations/20261213201336_train_leadership_rotation.sql": "5db3aff37b788025b313ab834ff639db7c361643e69dd6b04b0de84d120ef67c",
-  "train-awards-picker.mjs": "7756007e9eaea69221ec643836093d50f88136388554ea2f9a407830d863df03",
+  "train-awards-picker.mjs": "1bff67ff6d266f7bd74d07d9ae2dfc8b9d8745412f485ec4f55da05ddffc379f",
   "supabase/migrations/20261214013325_independent_weekend_train.sql": "058c0e5141de1e86a404b587a6b1d11b26088c7f2f989ebffd3b016f6cf1e8cd",
   "supabase/migrations/20261214030000_train_hold_over.sql": "294c676d42fcb25d982cd17c52ed2e52fe2681b20b5db04fe0723d14d20d29a9",
   "supabase/migrations/20261214025900_score_membership.sql": "2633111edde64ce32ba11ce31bab015df78b8c2b4169578d3b78f56a861fab76",
@@ -30,5 +30,6 @@
   "supabase/migrations/20261222090300_vs_rotation_start.sql": "15b5afa2f11cf3a63a68f60d099f509d5180219ff8bdb8ada5c549b45f1b7af6",
   "supabase/migrations/20261222090100_duel_conserve.sql": "a105fdcd49fa514d898d00f7fbacce9100372e3c3a15adec58504a2f66ed5006",
   "vs-comparison.mjs": "76d4049dfc01811d09038853af9966888ec931940c9474c70ef0f852cf3d5054",
-  "supabase/migrations/20261222090400_conserve_train_rules.sql": "f860a3d3e2d1d404a3044c40955bc25d7a41a3c2a92f29bec6bdc4f14270b52f"
+  "supabase/migrations/20261222090400_conserve_train_rules.sql": "f860a3d3e2d1d404a3044c40955bc25d7a41a3c2a92f29bec6bdc4f14270b52f",
+  "supabase/migrations/20261222090500_train_conserve_history.sql": "cfaa31173631efb28161b42e92b1e0ca604ec92beea4167cac4ea44987cb354f"
 }

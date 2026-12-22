@@ -1,5 +1,5 @@
 import {minimumTotal} from './vs-daily-limits.mjs?v=1';
-import {weekendPriority,vsAwardScore,saveAwardReason,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {weekendPriority,conserveReview,conserveResult,conserveReason,vsAwardScore,saveAwardReason,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {stars} from './alliance-stars.mjs?v=1';
 
@@ -62,13 +62,13 @@ export async function previousStandouts(call,week){
 
 // Rank the full active roster before filtering train seats. Equal scores share
 // a place. Save Week rewards the smallest qualifying six-day total.
-function weeklyResults(players,mode,week,limits){
- const target=minimumTotal(mode==='conserve'?'conserve':'hold',limits);
+function weeklyResults(players,mode,week,limits,lastSaveWeek){
+ const target=minimumTotal('hold',limits);
  const results=new Map(players.filter(p=>p.active!==false).map(p=>[p.key,{
-  target,vs:vsAwardScore(p,mode,week,limits),donations:score(p.donations)
+  ...(mode==='conserve'?conserveResult(p,week,limits,lastSaveWeek):{target,vs:vsAwardScore(p,mode,week,limits)}),donations:score(p.donations)
  }]));
  for(const metric of ['vs','donations']){
-  const direction=metric==='vs'&&mode==='hold'?1:-1;
+  const direction=metric==='vs'&&['hold','conserve'].includes(mode)?1:-1;
   const sorted=[...results.values()].filter(r=>r[metric]!=null).sort((a,b)=>direction*(a[metric]-b[metric]));
   let rank;
   sorted.forEach((r,i)=>{
@@ -79,8 +79,8 @@ function weeklyResults(players,mode,week,limits){
  return results;
 }
 
-export function candidates({players,rankPlayers=players,row,week,rows,history=[],mode,limits,cooldownDays=14,ceremony}){
- const date=shift(week,row.day),end=shift(week,6),results=weeklyResults(rankPlayers,mode,week,limits);
+export function candidates({players,rankPlayers=players,row,week,rows,history=[],mode,limits,lastSaveWeek,cooldownDays=14,ceremony}){
+ const date=shift(week,row.day),end=shift(week,6),results=weeklyResults(rankPlayers,mode,week,limits,lastSaveWeek);
  const roster=new Map(players.map(player=>[player.key,{player,lastRotation:null,last:player.lastTrain<date?player.lastTrain:null,
   meteorite:ceremony?.meteorite?.get(player.key),wins:ceremony?.wins.get(player.key)||[],...results.get(player.key)}]));
  const track=r=>{
@@ -125,9 +125,13 @@ export function rankSuggestions(items,{row,mode},view='suggested'){
  const tagged=(item,metric)=>({...item,metric});
  if(row.day>=5)return pool.filter(x=>inLeadershipRotation(x.player)).sort((a,b)=>weekendPriority(a.player,b.player,row.day)||byWait(a,b)).map(x=>tagged(x,'rotation'));
  const best=field=>pool.filter(x=>x[field]!=null).sort((a,b)=>
-  (field==='vs'&&mode==='hold'?a[field]-b[field]:b[field]-a[field])||byWait(a,b)
+  (field==='vs'&&['hold','conserve'].includes(mode)?a[field]-b[field]:b[field]-a[field])||byWait(a,b)
  ).map(x=>tagged(x,field));
- if(row.day===0)return best('vs');
+ if(row.day===0){
+  const ranked=best('vs');
+  if(mode==='conserve'&&(pool.some(x=>x.review)||ranked.length>1&&ranked[0].vs===ranked[1].vs))return [];
+  return ranked;
+ }
  if(row.day===1)return best('donations');
  if(view==='wait')return pool.filter(x=>x.last).sort(byWait).map(x=>tagged(x,'wait'));
  if(view==='vs'||view==='donations')return best(view);
@@ -252,9 +256,10 @@ export function suggestionReason(x,mode,week){
  }).join(' · ');
  if(!['vs','donations'].includes(x.metric)||x[x.metric]==null)return '';
  const vs=x.metric==='vs';
+ if(vs&&mode==='conserve')return conserveReason(x);
  if(vs&&mode==='hold')return saveAwardReason(x.vs,week,x.target);
  return format(x[x.metric])+(vs?' VS points':' donation points')
-  +' · '+shift(week,-7)+' – '+shift(week,vs&&mode==='conserve'?-2:-1);
+  +' · '+shift(week,-7)+' – '+shift(week,-1);
 }
 
 // Return the alternative for an explicit opt-in when the leader already wrote a note.
@@ -273,8 +278,8 @@ function candidateButton(x,row,mode,week,choose,preview=false){
  const title=el('div'),turns=el('div',null,'train-picker-data train-picker-turns');
  title.append(literal('strong',x.player.name));
  if(row.day===0&&mode==='conserve'&&x.vs==null){
-  b.disabled=true;
-  title.append(el('span','Check all six scores. One day outside the daily limits rules out this award.'));
+  b.disabled=!x.qualified;
+  title.append(el('span',x.review?conserveReview:'Check all six scores. One day outside the daily limits rules out this award.'));
  }
  for(const [label,date] of [['Last Awards train',x.last],['Last Rotation train',x.lastRotation]]){
   const turn=el('span');
@@ -312,7 +317,8 @@ function candidateButton(x,row,mode,week,choose,preview=false){
    }else result(win.title,1,win.value==null?null:number(win.value),win.unit);
   }
   if((!preview||x.metric==='vs')&&row.day!==1&&x.vs!=null){
-   if(mode==='hold')result('Save Week · 6/6',x.vsRank,'+'+number(x.vs-x.target),'above target');
+   if(mode==='conserve')result('Save Week · '+x.saveDate,x.vsRank,'+'+number(x.vs),'above target');
+   else if(mode==='hold')result('Save Week · 6/6',x.vsRank,'+'+number(x.vs-x.target),'above target');
    else result('VS',x.vsRank,number(x.vs));
   }
   if((!preview||x.metric==='donations')&&row.day!==0&&x.donations!=null)result('Alliance Donations',x.donationsRank,number(x.donations));
@@ -352,7 +358,7 @@ export function suggestedAwards(args){
    for(const control of filters.children)control.setAttribute('aria-pressed',String(control.dataset.metric===view));
    const page=ranked.slice(offset,offset+pageSize);
    cards.replaceChildren(...page.map(x=>candidateButton(x,row,mode,week,select,true)));
-   if(!page.length)cards.append(el('small',view==='stars'&&(!ceremony||ceremony.starsUnavailable)?'Stars unavailable':'No results'));
+   if(!page.length)cards.append(el('small',mode==='conserve'&&row.day===0&&items.some(x=>x.qualified&&!x.until&&!x.future&&!x.assigned&&x.player.key!==row.playerKey)?conserveReview:view==='stars'&&(!ceremony||ceremony.starsUnavailable)?'Stars unavailable':'No results'));
    pager.hidden=ranked.length<=pageSize;
    prev.disabled=!offset;next.disabled=offset+pageSize>=ranked.length;
    range.textContent=page.length?number(offset+1)+'–'+number(offset+page.length)+' / '+number(ranked.length):'';
