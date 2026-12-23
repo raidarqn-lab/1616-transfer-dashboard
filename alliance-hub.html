@@ -109,7 +109,7 @@
     "./r4-role-links.mjs?v=1": "./r4-role-links.mjs?v=nvsp-1",
     "./season-contributions.js?v=season-tabs-20261206": "./season-contributions.js?v=season-badges-1",
     "./season-events.js?v=portal-theme-1": "./season-events.js?v=season-badges-1",
-    "./hub-clocks.mjs?v=2": "./hub-clocks.mjs?v=topbar-1",
+    "./hub-clocks.mjs?v=2": "./hub-clocks.mjs?v=regions-1",
     "./event-standings.mjs?v=boss-days-1": "./event-standings.mjs?v=reports-1",
     "./meteorite.mjs?v=1": "./meteorite.mjs?v=reports-1",
     "./meteorite.mjs?v=event-menus-1": "./meteorite.mjs?v=reports-1",
@@ -289,6 +289,7 @@
 <link rel="stylesheet" data-hub-style="admin recruitment" data-href="./admin-profile.css?v=profile-fields-2">
 <link rel="stylesheet" href="./project-credit.css">
   <link rel="stylesheet" data-hub-style="records pvp trains reply-practice" data-href="./member-reply.css?v=reply-entry-1">
+<link rel="stylesheet" href="./regional-times.css?v=1">
 </head>
 <body class="hub-page">
   <div id="nova-entry">
@@ -520,19 +521,20 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
           <span>Search players</span><kbd translate="no" aria-hidden="true">⌘ K</kbd>
         </button>
-        <div class="hub-times" role="group" aria-label="Current server and local time">
-          <div class="hub-clock hub-game-clock">
-            <div class="clock-caption"><i title="LIVE DATA" aria-hidden="true"></i><span>SERVER · UTC−2</span></div>
-            <div class="clock-reading" translate="no"><time id="server-time">—</time><span id="server-date"></span></div>
-          </div>
-          <div class="hub-clock">
-            <div class="clock-caption">
+        <button type="button" class="hub-times" popovertarget="regional-times" title="Current server and local time">
+          <span class="hub-clock hub-game-clock">
+            <span class="clock-caption"><i title="LIVE DATA" aria-hidden="true"></i><span>SERVER · UTC−2</span></span>
+            <span class="clock-reading" translate="no"><time id="server-time">—</time><span id="server-date"></span></span>
+          </span>
+          <span class="hub-clock">
+            <span class="clock-caption">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
               <span>LOCAL</span><bdi id="local-offset" translate="no" dir="ltr"></bdi>
-            </div>
-            <div class="clock-reading" translate="no"><time id="local-time">—</time><span id="local-date"></span></div>
-          </div>
-        </div>
+            </span>
+            <span class="clock-reading" translate="no"><time id="local-time">—</time><span id="local-date"></span></span>
+          </span>
+        </button>
+        <div id="regional-times" popover="auto" translate="no"></div>
         <button type="button" id="hub-tutorial" hidden aria-haspopup="dialog" aria-label="Tutorial" title="Tutorial">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M9.2 9a2.85 2.85 0 1 1 4.24 2.45c-.95.55-1.44 1.05-1.44 2.1m0 3.05v.06"/></svg>
         </button>
