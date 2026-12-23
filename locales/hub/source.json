@@ -727,7 +727,8 @@
     "season-contributions-core.mjs"
   ],
   "All servers": [
-    "alliance-hub.html"
+    "alliance-hub.html",
+    "profile-alts.mjs"
   ],
   "All statuses": [
     "nova-bounty-review.js"
@@ -1019,7 +1020,8 @@
     "player-planning.js"
   ],
   "Alt account": [
-    "passport-editor.mjs"
+    "passport-editor.mjs",
+    "profile-alts.mjs"
   ],
   "Alt accounts:": [
     "player-planning.js"
@@ -1788,7 +1790,8 @@
     "ownership-order.mjs",
     "vs-plan-editor.mjs",
     "hub-overview.mjs",
-    "alliance-announcements.mjs"
+    "alliance-announcements.mjs",
+    "profile-alts.mjs"
   ],
   "Cancel Absence": [
     "member-absences.mjs"
@@ -4554,7 +4557,8 @@
     "train-passenger-history.mjs"
   ],
   "Find player to link": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "profile-alts.mjs"
   ],
   "Find players for ⟦0⟧": [
     "nova-bounty-review.js"
@@ -5955,7 +5959,8 @@
     "player-planning.js"
   ],
   "Main account": [
-    "passport-editor.mjs"
+    "passport-editor.mjs",
+    "profile-alts.mjs"
   ],
   "Maintain accurate participation, contribution and progression records, reconciling name changes and missing data before others use them for decisions.": [
     "backend/r4-responsibilities-selected-nvsp.sql"
@@ -6946,7 +6951,8 @@
   "No matching players": [
     "win-win.js",
     "train-stats.mjs",
-    "seasonal-events.mjs"
+    "seasonal-events.mjs",
+    "profile-alts.mjs"
   ],
   "No matching players.": [
     "leadership-rankings.mjs",
@@ -7305,7 +7311,8 @@
     "nova-bounty-review.js"
   ],
   "Not saved. Reload the profile if it changed elsewhere.": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "profile-alts.mjs"
   ],
   "Not saved. Reload the profile if it changed elsewhere. ⟦0⟧": [
     "nova-bounty-review.js"
@@ -7877,7 +7884,8 @@
     "vs-player-picker.mjs"
   ],
   "Other account": [
-    "passport-editor.mjs"
+    "passport-editor.mjs",
+    "profile-alts.mjs"
   ],
   "Other accounts": [
     "passport-editor.mjs"
@@ -10568,7 +10576,8 @@
     "train-dashboard.js",
     "vs-score-editor.mjs",
     "website-profile.js",
-    "train-gifts.mjs"
+    "train-gifts.mjs",
+    "profile-alts.mjs"
   ],
   "Schedule": [
     "alliance-hub.html",
@@ -10849,7 +10858,8 @@
     "recruitment-waitlist.mjs"
   ],
   "Search name, nickname, previous name or player ID": [
-    "vs-player-picker.mjs"
+    "vs-player-picker.mjs",
+    "profile-alts.mjs"
   ],
   "Search names": [
     "storm-core-roster.js"
@@ -10914,7 +10924,8 @@
     "vs-player-picker.mjs"
   ],
   "Searching…": [
-    "nova-bounty-review.js"
+    "nova-bounty-review.js",
+    "profile-alts.mjs"
   ],
   "Season": [
     "season-availability.js",
@@ -14096,7 +14107,8 @@
     "recruitment-waitlist.mjs",
     "train-history.js",
     "vs-player-picker.mjs",
-    "vs-score-editor.mjs"
+    "vs-score-editor.mjs",
+    "profile-alts.mjs"
   ],
   "on": [
     "nova-bounty-review.js"
@@ -14299,7 +14311,8 @@
     "vs-player-picker.mjs",
     "vs-score-editor.mjs",
     "vs-screenshot-import.mjs",
-    "train-gifts.mjs"
+    "train-gifts.mjs",
+    "profile-alts.mjs"
   ],
   "roles": [
     "r4-side-desk.mjs"
@@ -16250,7 +16263,8 @@
     "avr-policy.mjs",
     "leadership-penalties.mjs",
     "leadership-rankings.mjs",
-    "player-penalties.mjs"
+    "player-penalties.mjs",
+    "profile-alts.mjs"
   ],
   "Unable to verify penalty history.": [
     "leadership-penalties.mjs",
@@ -19345,7 +19359,8 @@
     "discord-admin.mjs"
   ],
   "Add alt": [
-    "discord-admin.mjs"
+    "discord-admin.mjs",
+    "profile-alts.mjs"
   ],
   "Remove alt": [
     "discord-admin.mjs"
@@ -19442,10 +19457,12 @@
     "discord-admin.mjs"
   ],
   "Main & alternate accounts": [
-    "player-record-ui.mjs"
+    "player-record-ui.mjs",
+    "profile-alts.mjs"
   ],
   "This profile": [
-    "player-record-ui.mjs"
+    "player-record-ui.mjs",
+    "profile-alts.mjs"
   ],
   "Open profile": [
     "discord-admin.mjs"
@@ -20240,7 +20257,8 @@
     "tag-manager.mjs"
   ],
   "Unable to search. Try again.": [
-    "tag-manager.mjs"
+    "tag-manager.mjs",
+    "profile-alts.mjs"
   ],
   "Changes saved": [
     "tag-manager.mjs",
@@ -23115,5 +23133,8 @@
   ],
   "Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.": [
     "nova-bounty-review.js"
+  ],
+  "Link accounts": [
+    "profile-alts.mjs"
   ]
 }
