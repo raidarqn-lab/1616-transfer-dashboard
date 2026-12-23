@@ -7071,5 +7071,14 @@
   "Top VS · Review the last recorded Save Week. Missing scores or a tie require a manual choice.": "Top VS · Prüfe die letzte erfasste Sparwoche. Bei Gleichstand oder fehlenden Werten bitte manuell auswählen.",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.": "Sieg (sparen) Erreiche von Montag bis Samstag jeden Tag das Minimum und halte jede geltende Obergrenze ein. Ein Verstoß schließt dich aus. Von den Qualifizierten gewinnt, wer in der letzten erfassten Sparwoche am besten gespart hat. Die VS-Summe dieser Woche zählt dafür nicht. Zwei ungeschützte Überschreitungen verzögern deinen Zug.",
   "Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.": "Sieg (sparen) Erreiche von Montag bis Samstag jeden Tag das Minimum und halte jede geltende Obergrenze ein. Ein Verstoß schließt dich aus. Von den Qualifizierten gewinnt, wer in der letzten erfassten Sparwoche am besten gespart hat. Die VS-Summe dieser Woche zählt dafür nicht.",
-  "Link accounts": "Konten verknüpfen"
+  "Link accounts": "Konten verknüpfen",
+  "Game access & emergency contacts": "Spielzugriff und Notfallkontakte",
+  "Game access": "Spielzugriff",
+  "Owner only": "Nur Inhaber",
+  "Shared, names unknown": "Geteilt, Namen unbekannt",
+  "Shared with named players": "Mit bekannten Spielern geteilt",
+  "Players with access": "Spieler mit Zugriff",
+  "Emergency contacts": "Notfallkontakte",
+  "Enter player names only, separated by commas. List who can reach this member privately. Never enter contact details or passwords.": "Nur Spielernamen mit Kommas trennen. Wer kann dieses Mitglied privat erreichen? Keine Kontaktdaten oder Passwörter eingeben.",
+  "Shared": "Geteilt"
 }

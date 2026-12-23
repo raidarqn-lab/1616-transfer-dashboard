@@ -1,3 +1,4 @@
+import {checkPlayerSupport} from './player-support-check.mjs';
 import assert from 'node:assert/strict';import fs from 'node:fs/promises';
 const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');const db=new PGlite();
 try{await db.exec(`create role anon;create role authenticated;create schema nova_evidence_private;create schema transfer_private;
@@ -28,6 +29,7 @@ const migration=await fs.readFile(new URL('../backend/member-invitation-options.
 const oldBlock=migration.split('$old$')[1],newBlock=migration.split('$new$')[1];
 const definition=(await db.query("select pg_get_functiondef('nova_evidence_private.member_intake_action(text,jsonb)'::regprocedure) d")).rows[0].d;
 await db.exec(definition.replace(newBlock,oldBlock));await db.exec(migration);await db.exec(migration);
+await checkPlayerSupport(db,call);
 await db.exec('begin');
 const invite={staffEmail:'owner@test',playerKey:'p0',version:1,reset:true,hash:'c'.repeat(64),salt:'d'.repeat(64)};
 assert.equal((await call('hub-login-invite',{...invite,staffEmail:'leader@test'})).error,'access_denied');

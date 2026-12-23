@@ -28,6 +28,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     if(req.method()!=='POST')return route.abort();
     const json=data=>route.fulfill({json:data,headers:{'Access-Control-Allow-Origin':'*'}});
     const body=req.postDataJSON();
+    if(body.action==='hub-support-get')return json({record:null,member:{source:'member',access:'shared',contacts:'Sunrise',updatedAt:'2026-12-01'},history:[]});
+    if(body.action==='hub-support-save'){
+     assert.equal(body.playerKey,'sample');
+     assert.equal(body.revision,0);
+     assert.equal(body.players,'Winter Moon');
+     assert.equal(body.contacts,'Dawn');
+     const record={...body,source:'leader',revision:1,updatedAt:'2026-12-02'};
+     return json({record,member:{source:'member',access:'shared',contacts:'Sunrise',updatedAt:'2026-12-01'},history:[record]});
+    }
     if(body.action==='hub-access')return json({displayName:'Fixture',role:'master',accountsManage:true,alliances:['NvSP']});
     if(body.action==='hub-squad-history')return json({canEditPassport:true,playerName:player.name,current:currentPassport,history:[]});
     if(body.action==='hub-passport-save'){
@@ -61,6 +70,20 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await page.getByRole('button',{name:'Open Summer Sky profile'}).click();
    const dialog=page.locator('#directory-profile');
    await dialog.locator('.overview-edit').waitFor();
+   const support=dialog.locator('.profile-support');
+   await support.locator(':scope > summary').click();
+   await support.getByText('Sunrise').waitFor();
+   await support.locator('select').selectOption('named');
+   await support.locator('input').first().fill('Winter Moon');
+   await support.locator('input').last().fill('Dawn');
+   await support.getByRole('button',{name:'Save',exact:true}).click();
+   await support.getByText('Saved',{exact:true}).waitFor();
+   await support.getByText('Sunrise').waitFor();
+   await support.getByText('History',{exact:true}).click();
+   await support.getByText('Winter Moon',{exact:true}).waitFor();
+   if(process.env.ALT_SHOTS)await support.screenshot({path:path.join(process.env.ALT_SHOTS,`support-${width}-${theme}.png`)});
+   await support.locator(':scope > summary').click();
+   await support.getByText('Shared',{exact:true}).waitFor();
    const add=dialog.getByRole('button',{name:'Add alt',exact:true});
    const panel=dialog.locator('.profile-alts'),input=panel.locator('input[type=search]');
    const activate=locator=>width===390?locator.tap():locator.click();

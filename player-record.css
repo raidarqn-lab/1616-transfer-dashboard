@@ -1043,3 +1043,18 @@ body.hub-page #directory-profile .profile-accounts>div:nth-of-type(2){display:gr
 body.hub-page #directory-profile .profile-accounts strong{color:var(--player-muted);font-size:13px}
 body.hub-page #directory-profile .passport-accounts-only :is(input,select){width:100%;min-width:0;min-height:44px}
 body.hub-page #directory-profile .passport-accounts-only .passport-edit-grid{margin-block:12px}
+
+body.hub-page #directory-profile .record-access.profile-support {
+ font-size:14px;
+ margin-block:14px;
+ & summary {font-weight:700; padding-block:6px;}
+ & > summary > strong:not(:empty) {display:inline-block; margin-inline-start:10px; padding:2px 8px; border:1px solid currentColor; border-radius:8px; color:var(--portal-accent);}
+ & section, & fieldset, & label, & article {display:grid; gap:8px; min-width:0;}
+ & fieldset {margin:6px 0; border:1px solid var(--portal-border); border-radius:12px; padding:14px;}
+ & legend {font-weight:700;}
+ & article {grid-template-columns: minmax(0,2fr) minmax(0,3fr); overflow-wrap:anywhere; padding-block:10px; border-bottom:1px solid var(--portal-border);}
+ & label[hidden], & button[hidden], & p:empty {display:none;}
+ & input, & select {width:100%!important; max-width:none!important; min-width:0; min-height:40px;}
+ & button {justify-self:start; min-height:40px;}
+ & small {line-height:1.5;}
+}

@@ -7071,5 +7071,14 @@
   "Top VS · Review the last recorded Save Week. Missing scores or a tie require a manual choice.": "Top VS · Revisa la última semana de ahorro registrada. Si hay empate o faltan datos, elige manualmente.",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.": "Victoria (ahorro) De lunes a sábado, alcanza el mínimo diario sin superar el máximo cuando lo haya. Un solo día fuera de los límites te descalifica. Entre quienes cumplan, gana quien mejor ahorró en la última semana de ahorro registrada. El total VS de esta semana no decide el premio. Dos excesos sin protección retrasan tu turno.",
   "Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.": "Victoria (ahorro) De lunes a sábado, alcanza el mínimo diario sin superar el máximo cuando lo haya. Un solo día fuera de los límites te descalifica. Entre quienes cumplan, gana quien mejor ahorró en la última semana de ahorro registrada. El total VS de esta semana no decide el premio.",
-  "Link accounts": "Vincular cuentas"
+  "Link accounts": "Vincular cuentas",
+  "Game access & emergency contacts": "Acceso al juego y contactos de emergencia",
+  "Game access": "Acceso al juego",
+  "Owner only": "Solo el titular",
+  "Shared, names unknown": "Compartido, nombres desconocidos",
+  "Shared with named players": "Compartido con jugadores identificados",
+  "Players with access": "Jugadores con acceso",
+  "Emergency contacts": "Contactos de emergencia",
+  "Enter player names only, separated by commas. List who can reach this member privately. Never enter contact details or passwords.": "Solo nombres de jugadores separados por comas. ¿Quién puede contactar a este miembro en privado? No escribas datos de contacto ni contraseñas.",
+  "Shared": "Compartido"
 }

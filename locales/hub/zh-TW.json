@@ -7062,5 +7062,14 @@
   "Top VS · Review the last recorded Save Week. Missing scores or a tie require a manual choice.": "最佳 VS · 請核對最近一次有紀錄的儲備週。缺少分數或出現平手時請手動選擇。",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.": "求勝（節省） 週一至週六每天須達到最低分，有上限時不得超過。任一天不符合即失去資格。 在符合資格的成員中，最近一次有紀錄的儲備週中最節省資源的成員獲獎。本週 VS 總分不決定名次。 兩天未受保護且超過上限會延後輪值。",
   "Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.": "求勝（節省） 週一至週六每天須達到最低分，有上限時不得超過。任一天不符合即失去資格。 在符合資格的成員中，最近一次有紀錄的儲備週中最節省資源的成員獲獎。本週 VS 總分不決定名次。",
-  "Link accounts": "連結帳號"
+  "Link accounts": "連結帳號",
+  "Game access & emergency contacts": "遊戲帳號存取與緊急聯絡人",
+  "Game access": "遊戲帳號存取",
+  "Owner only": "僅限本人",
+  "Shared, names unknown": "已共用，姓名未知",
+  "Shared with named players": "與指定玩家共用",
+  "Players with access": "可存取的玩家",
+  "Emergency contacts": "緊急聯絡人",
+  "Enter player names only, separated by commas. List who can reach this member privately. Never enter contact details or passwords.": "只填寫玩家名稱，用逗號分隔。請列出可以私下聯絡該成員的玩家。切勿輸入聯絡方式或密碼。",
+  "Shared": "已共用"
 }

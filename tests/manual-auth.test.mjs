@@ -141,3 +141,26 @@ test('the verified address is resolved on the server, and revoked aliases fail c
  assert.equal(await resolve('main@example.test'),'main@example.test');
  await assert.rejects(resolve(null));
 });
+
+test('support records use the verified identity and reject stale saves',async()=>{
+ const calls=[];
+ const handler=createManualAuthHandler({rpc:async(action,args)=>{
+  calls.push({action,args});
+  if(action==='session')return {user:{leaderEmail:'verified@example.test'}};
+  return action.endsWith('-save')?{error:'support_conflict'}:{record:null};
+ }});
+ const forged={staffEmail:'other@example.test',playerKey:'another',source:'leader',revision:0,access:'shared',players:'',contacts:'Nova'};
+ const headers={'x-nova-session':hash,'x-portal-token':'np_'+hash};
+ for(const prefix of ['member','hub']){
+  for(const op of ['get','save']){
+   const action=prefix+'-support-'+op;
+   assert.equal((await handler(make({...forged,action},headers))).status,op==='get'?200:409);
+   const {args}=calls.at(-1);
+   assert.equal(args.source,undefined);
+   assert.equal(args.staffEmail,prefix==='hub'?'verified@example.test':undefined);
+   assert.equal(args.playerKey,prefix==='hub'?'another':undefined);
+   assert.equal(args.token,prefix==='member'?hash:undefined);
+  }
+  assert.equal((await handler(make({action:prefix+'-support-get'}))).status,401);
+ }
+});

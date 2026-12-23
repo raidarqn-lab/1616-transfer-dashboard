@@ -2,9 +2,9 @@ import {createPassportReader} from './coupon-data.mjs?v=1';
 const renderPassport=async(...args)=>(await import('./player-passport.mjs?v=zh-1')).renderPassport(...args);
 import {user} from './live-session.js?v=shared-1';
 import {bountyConnection as config} from './nova-bounty-config.js';
-async function passportCall(body){
+export async function passportCall(body){
  const r=await fetch(config.endpoint.replace('/nova-bounty','/nova-auth'),{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});
- const data=await r.json();if(!r.ok||data.error){const error=Error(data.error||'Unable to load Passport.');error.code=data.code;error.confirmed=r.status>=400&&r.status<500&&!!data.code;throw error;}return data;
+ const data=await r.json();if(!r.ok||data.error){const error=Error(data.error||'Unable to load Passport.');error.status=r.status;error.code=data.code;error.confirmed=r.status>=400&&r.status<500&&!!data.code;throw error;}return data;
 }
 export const fetchPlayerPassport=playerKey=>passportCall({action:'hub-squad-history',playerKey:String(playerKey)});
 export const savePlayerPassport=(playerKey,data,revision)=>passportCall({action:'hub-passport-save',playerKey:String(playerKey),data,revision});

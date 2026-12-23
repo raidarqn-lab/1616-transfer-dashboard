@@ -7062,5 +7062,14 @@
   "Top VS · Review the last recorded Save Week. Missing scores or a tie require a manual choice.": "最佳 VS · 请核查最近一次有记录的储备周。缺少分数或出现平局时请手动选择。",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.": "求胜（节省） 周一至周六每天须达到最低分，有上限时不得超过。任一天不符合即失去资格。 在符合资格的成员中，最近一次有记录的储备周中最节省资源的成员获奖。本周 VS 总分不决定名次。 两天未受保护且超过上限会延后轮值。",
   "Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.": "求胜（节省） 周一至周六每天须达到最低分，有上限时不得超过。任一天不符合即失去资格。 在符合资格的成员中，最近一次有记录的储备周中最节省资源的成员获奖。本周 VS 总分不决定名次。",
-  "Link accounts": "关联账号"
+  "Link accounts": "关联账号",
+  "Game access & emergency contacts": "游戏账号访问与紧急联系人",
+  "Game access": "游戏账号访问",
+  "Owner only": "仅限本人",
+  "Shared, names unknown": "已共享，姓名未知",
+  "Shared with named players": "与指定玩家共享",
+  "Players with access": "有权访问的玩家",
+  "Emergency contacts": "紧急联系人",
+  "Enter player names only, separated by commas. List who can reach this member privately. Never enter contact details or passwords.": "只填写玩家名称，用逗号分隔。请列出可以私下联系该成员的玩家。切勿输入联系方式或密码。",
+  "Shared": "已共享"
 }

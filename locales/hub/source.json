@@ -23136,5 +23136,32 @@
   ],
   "Link accounts": [
     "profile-alts.mjs"
+  ],
+  "Game access & emergency contacts": [
+    "profile-support.mjs"
+  ],
+  "Game access": [
+    "profile-support.mjs"
+  ],
+  "Owner only": [
+    "profile-support.mjs"
+  ],
+  "Shared, names unknown": [
+    "profile-support.mjs"
+  ],
+  "Shared with named players": [
+    "profile-support.mjs"
+  ],
+  "Players with access": [
+    "profile-support.mjs"
+  ],
+  "Emergency contacts": [
+    "profile-support.mjs"
+  ],
+  "Enter player names only, separated by commas. List who can reach this member privately. Never enter contact details or passwords.": [
+    "profile-support.mjs"
+  ],
+  "Shared": [
+    "profile-support.mjs"
   ]
 }

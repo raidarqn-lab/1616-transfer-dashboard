@@ -38,7 +38,8 @@ import {openVsPlayerPicker} from './vs-player-picker.mjs?v=weekly-retention-1';
 import {showPlayerDiscord} from './player-discord.mjs?v=4';
 import {profileAlerts} from './profile-alerts.mjs?v=1';
 import {getAbsenceStore} from './member-absences.mjs?v=self-absence-2';
-import {loadPlayerSquads,fetchPlayerPassport,fetchRosterPassport,savePlayerPassport} from './player-squads.js?v=portal-theme-1';
+import {mountSupport} from './profile-support.mjs?v=1';
+import {passportCall,loadPlayerSquads,fetchPlayerPassport,fetchRosterPassport,savePlayerPassport} from './player-squads.js?v=portal-theme-1';
 import {isR3Plus, r3PlusBadge, loadR3Plus} from './r3-plus.mjs?v=r3-pill-20261206';
 import {drawMembers,saveMemberRank,currentMembers,previousMemberNames,isPreviousMemberName} from './alliance-members.mjs?v=directory-ranks-1';
 import {membershipLabels} from './player-membership.js?v=20261004';
@@ -854,6 +855,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  const pencils=profilePencils(body,profile,full,(updated,field)=>showDirectoryProfile(updated,'all',matchContext,false,field));
  buildOverview(body,profile,full,draw,preferences,playerTools.tags&&loadTagSummary);
  profileAlts(body,profile,full,call,draw);
+ if(sapphire&&playerTools.scout)mountSupport(body,String(profile.key),passportCall);
  addLocationHistory(body,profile,full,call);
  // Keep editable directory values separate from the timestamped Scout readings.
  for(const [field,section] of [['kills','kills'],['gamePower','total-power']]){

@@ -7071,5 +7071,14 @@
   "Top VS · Review the last recorded Save Week. Missing scores or a tie require a manual choice.": "탑 VS · 마지막으로 기록된 절약 주간을 확인하세요. 동점이거나 기록이 누락된 경우 직접 선택하세요.",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.": "승리 (절약) 월요일부터 토요일까지 매일 최저 점수를 달성하고 상한이 있는 날에는 상한을 지켜야 합니다. 하루라도 벗어나면 제외됩니다. 자격을 갖춘 동맹원 중 기록이 있는 가장 최근 절약 주간에 자원을 가장 잘 아낀 분이 수상합니다. 이번 주 VS 총점은 순위에 반영되지 않습니다. 보호 없이 이틀 상한을 넘으면 순번이 밀립니다.",
   "Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.": "승리 (절약) 월요일부터 토요일까지 매일 최저 점수를 달성하고 상한이 있는 날에는 상한을 지켜야 합니다. 하루라도 벗어나면 제외됩니다. 자격을 갖춘 동맹원 중 기록이 있는 가장 최근 절약 주간에 자원을 가장 잘 아낀 분이 수상합니다. 이번 주 VS 총점은 순위에 반영되지 않습니다.",
-  "Link accounts": "계정 연결"
+  "Link accounts": "계정 연결",
+  "Game access & emergency contacts": "게임 접근 및 비상 연락 담당자",
+  "Game access": "게임 접근",
+  "Owner only": "소유자만",
+  "Shared, names unknown": "공유 중, 이름 모름",
+  "Shared with named players": "지정된 플레이어와 공유",
+  "Players with access": "접근 가능한 플레이어",
+  "Emergency contacts": "비상 연락 담당자",
+  "Enter player names only, separated by commas. List who can reach this member privately. Never enter contact details or passwords.": "플레이어 이름만 쉼표로 구분하여 입력하세요. 이 멤버에게 개인적으로 연락할 수 있는 사람을 적으세요. 연락처나 비밀번호는 입력하지 마세요.",
+  "Shared": "공유 중"
 }
