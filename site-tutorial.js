@@ -95,6 +95,18 @@ ko:{ui:['사용 안내','허브 둘러보기','주제를 선택하거나 안내�
 copy.ar={ui:['الدليل','استكشف مركز التحالف','اختر موضوعًا أو ابدأ الجولة.','السابق','التالي','إنهاء','إغلاق','عرّفني بالمركز'],titles:['الإعلانات','الفعاليات','القطارات','المهام','تقويم المتجر','عاصفة الصحراء','اللاعبون','التقارير'],text:['اقرأ أحدث إعلانات التحالف وتصفح المنشورات السابقة.','اطّلع على الفعاليات القادمة. وقت الخادم هو المرجع المشترك، ويعرض وقتك المحلي الموعد نفسه في منطقتك الزمنية.','اعرف قادة قطارات هذا الأسبوع وسبب كل مكافأة.','افتح المهمة للتحقق من فترة الإبلاغ ومتطلبات رفع الصور، وأرسل لقطات الشاشة أثناء فتح التقديم.','اطّلع على فعاليات الشراء القادمة ومواعيدها ورموزها.','افتح خطة المعركة المنشورة لمعرفة فريقك والمباني المخصصة والاحتياطي والتعليمات.','ابحث في سجلات اللاعبين لعرض الملفات والأسماء السابقة والسجل المسجّل.','اختر اللاعب ونوع التقرير والفترة لعرض النقاط الفعلية والمشاركة.'],lead:['أنشئ الإعلانات وانشرها في موقع الأعضاء.','حدّد مواعيد الفعاليات وتكرارها وأدر الفعاليات الحالية. تظهر الفعاليات المنشورة للأعضاء.','عيّن قادة القطارات وتحقق من فترات الانتظار وسجّل سبب كل مكافأة.','راجع المشاركات وأدر المهام. تحقق من فترة الإبلاغ قبل اعتماد البيانات.','أنشئ فعاليات المتجر وعدّلها ثم انشرها للأعضاء.','كوّن الفرق وعيّن اللاعبين للمباني في كل مرحلة وانشر خطة المعركة للأعضاء.','ابحث في قائمة الأعضاء أو جميع اللاعبين، ثم افتح الملف لمراجعة السجل وتعديل الحقول المسموح بها. أكد التغييرات قبل الحفظ.','اختر اللاعبين والمقاييس والتواريخ. استخدم الرسوم لعرض الأداء المسجّل؛ البيانات المفقودة ليست صفرًا.']};
 const leadership=location.pathname.includes('alliance-hub');
 const language=()=>{if(leadership&&window.NovaHubI18n)return window.NovaHubI18n.language;let value;try{value=localStorage.getItem('nova-language')}catch{}return document.querySelector('#language')?.value||value||'en'};
+const accountGuide={
+ "en": "In Overview, use Add alt to record another account’s name and server. For an editable Passport, select whether this profile is the main account or an alt.",
+ "ar": "في النظرة العامة، اختر إضافة حساب بديل لتسجيل اسم الحساب الآخر وخادمه. إذا كان تعديل الجواز متاحًا، فحدّد إن كان هذا الحساب رئيسيًا أو بديلًا.",
+ "de": "Wähle in der Übersicht „Zweitkonto hinzufügen“ und gib Name und Server an. Bei einem bearbeitbaren Pass kannst du dieses Profil als Haupt- oder Zweitkonto kennzeichnen.",
+ "es": "En Resumen, añade una cuenta alternativa con su nombre y servidor. Si puedes editar el pasaporte, indica si este perfil es la cuenta principal o una alternativa.",
+ "fr": "Dans la vue d’ensemble, ajoutez un compte secondaire avec son nom et son serveur. Si le passeport est modifiable, indiquez si ce profil est le compte principal ou secondaire.",
+ "ko": "개요에서 부계정 추가를 선택하고 다른 계정의 이름과 서버를 입력하세요. 여권을 편집할 수 있으면 현재 프로필이 본계정인지 부계정인지 선택하세요.",
+ "pt": "Na visão geral, adicione uma conta alternativa com nome e servidor. Se puder editar o passaporte, indique se este perfil é a conta principal ou alternativa.",
+ "vi": "Trong phần Tổng quan, thêm tên và máy chủ của tài khoản khác. Nếu có thể sửa hộ chiếu, hãy chọn hồ sơ này là tài khoản chính hay phụ.",
+ "zh-CN": "在概览中选择添加小号，填写另一账号的名称和服务器。如果可以编辑护照，请注明当前账号是主号还是小号。",
+ "zh-TW": "在概覽中選擇新增分身，填寫另一帳號的名稱和伺服器。若可編輯護照，請註明目前帳號是主帳號還是分身。"
+};
 const duelTutorial={
 "zh-CN":[
   "VS 和捐献",
@@ -195,6 +207,7 @@ const getCopy=()=>{
  const [trains,scores]=performanceHelp[lang]||performanceHelp.en;
  lead[0]+=' '+(announcementGuide[lang]||announcementGuide.en);
  lead[2]+=' '+trains;
+ lead[6]+=' '+(accountGuide[lang]||accountGuide.en);
  titles[3]=duel[0];lead[3]=duel[1]+' '+scores;
  if(document.querySelector('#hub-sub-developer [data-hub-view="lw-field-legend"]:not([hidden])')){
   lead[7]+=' '+(legendGuide[lang]||legendGuide.en);

@@ -1024,3 +1024,22 @@ body.hub-page #directory-profile.player-profile-dialog {
  body.hub-page #directory-profile.player-profile-dialog .player-header:has(.player-stamp:not([hidden])) .record-search{grid-row:3/4}
  body.hub-page #directory-profile.player-profile-dialog .owner-card{padding:12px}
 }
+body.hub-page #directory-profile .profile-add-alt{margin-inline-start:auto;min-height:40px;border:1px solid var(--player-cyan);color:var(--player-cyan);background:var(--player-panel);border-radius:10px;padding:8px 13px;font-weight:700}
+#directory-profile .player-body[data-editing] .profile-accounts{display:none}
+body.hub-page #directory-profile .profile-alts{display:grid;gap:10px;margin-bottom:16px;padding:14px;border:1px solid var(--player-line);border-radius:14px;background:var(--player-panel);color:var(--player-text);font-size:14px;grid-template-columns:minmax(0,1fr)}
+body.hub-page #directory-profile .profile-alts>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+body.hub-page #directory-profile .profile-alts small{margin-inline-end:auto;color:var(--player-muted)}
+body.hub-page #directory-profile .profile-alts :is(label,div:last-child,div:last-child>div){display:grid;gap:6px;min-width:0;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+body.hub-page #directory-profile .profile-alts :is(input,select,button){min-height:42px;max-width:100%;min-width:0}
+body.hub-page #directory-profile .profile-alts :is(input,select){width:100%;font-size:16px}
+body.hub-page #directory-profile .profile-alts :empty:not(input){display:none}
+body.hub-page #directory-profile .profile-alts button[translate=no]{text-align:start;white-space:normal}
+body.hub-page #directory-profile .profile-alts span{overflow-wrap:anywhere}
+body.hub-page #directory-profile .profile-accounts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--player-line);border-radius:14px;background:var(--player-panel);color:var(--player-text)}
+body.hub-page #directory-profile .profile-accounts h3{margin:0;font-size:15px}
+body.hub-page #directory-profile .profile-accounts>div:first-of-type{display:flex;flex-wrap:wrap;margin-inline-start:auto;gap:8px}
+body.hub-page #directory-profile .profile-accounts button{min-height:44px}
+body.hub-page #directory-profile .profile-accounts>div:nth-of-type(2){display:grid;grid-template-columns:fit-content(40%) 1fr;gap:5px 16px;flex-basis:100%;font-size:14px;overflow-wrap:anywhere}
+body.hub-page #directory-profile .profile-accounts strong{color:var(--player-muted);font-size:13px}
+body.hub-page #directory-profile .passport-accounts-only :is(input,select){width:100%;min-width:0;min-height:44px}
+body.hub-page #directory-profile .passport-accounts-only .passport-edit-grid{margin-block:12px}

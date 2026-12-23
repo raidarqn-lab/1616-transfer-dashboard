@@ -22,3 +22,11 @@ Each minute the Hub checks up to 80 queued player IDs, giving priority to new re
 ## Recovery
 
 The migration aborts atomically if the deployed handler differs from its expected anchors. Reapplying it does not repeat the data reconciliation. For a frontend regression, revert the frontend PRs while keeping the backward-compatible database patch. Database recovery requires a targeted corrective migration: lock portal control before player rows, inspect `before_stats`/`after_stats`, restore only affected fields whose current values still match the reconciliation, and publish a fresh revision and snapshot. Do not overwrite newer member updates or delete historical snapshots. The pre-deployment handler definition is retained in the operator's local deployment backups; do not replace it blindly if other backend changes have since been applied.
+
+## Main and alternate accounts
+
+Open a player’s Overview and choose Add alt. For an editable Passport, select whether the current player is the main or an alt. Enter the other account’s name and server. Its player ID is optional. Save Passport and check the entry in Planning & Alts or return to Overview. The Passport supports up to five other accounts.
+
+The account owner with management access can also choose Find player to link for two existing directory records. Without an editable Passport, Add alt opens that search directly. Check the server and ID before choosing the main and selecting Link accounts. The saved relationship appears on both profiles. This does not grant access or update Discord.
+
+Apply the profile_manual_alts migration before the web change. To roll back the interface, revert the web change and retain existing account data. The extra response fields are optional for older clients.

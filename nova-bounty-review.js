@@ -20,6 +20,7 @@ import {profileStatsFromPassport,PASSPORT_LANGUAGES} from './passport-edit-core.
 import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview,renderPlayerDonations,donationScore,donationStatus} from './donations-performance.mjs?v=1';
 import {buildOverview} from './player-overview.mjs?v=tags-1';
 import {addLocationHistory} from './scout-profile.mjs?v=1.0.0';
+import {profileAlts} from './profile-alts.mjs?v=1';
 import {profileActions,profileSearch,editableTargets,locateField,recordIcon,renderRecordAbsences,recordMetrics,attachScoutProfile,refineRecordOverview,canLeaveRecord,alliancePicker,confirmPlayerChanges} from './player-record-ui.mjs?v=1';
 import {loadCurrentRoster,invalidateCurrentRoster} from './hub-roster-data.mjs?v=batch-1';
 import {openPlayerScoreEditor,openDailyTotalEditor} from './vs-score-editor.mjs?v=donations-daily-1';
@@ -788,10 +789,10 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   };
   load();return;
  }
- if(key==='squads'){const panel=el('div');body.append(panel);loadPlayerSquads(panel,profile.key,{read:readPassport,updated:record=>{passportRequest=record?Promise.resolve(record):null;if(record?.current){const stats=profileStatsFromPassport(record.current);
+ if(key==='squads'){const panel=el('div');body.append(panel);loadPlayerSquads(panel,profile.key,{read:readPassport,addAlt:jump?.target==='add-alt',updated:record=>{passportRequest=record?Promise.resolve(record):null;if(record?.current){const stats=profileStatsFromPassport(record.current);
   if(record.current.preferredLanguage)stats.preferredLanguage=record.current.preferredLanguage;
   if(record.current.profession)stats.professionType=record.current.profession;
-  full.passportWinWin=record.current.winWinUnlocked;
+  full.passportAccounts=record.current.planning;full.passportWinWin=record.current.winWinUnlocked;
   Object.assign(profile,stats);Object.assign(full.details,stats);full.revision=record.playerRevision??full.revision;}}}).then(()=>{
   if(panel.isConnected&&jump?.target)panel.querySelector('#passport-view-'+jump.target)?.click();
  });return;}
@@ -852,6 +853,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  photos.mount(grid.querySelector('.player-info-card'));
  const pencils=profilePencils(body,profile,full,(updated,field)=>showDirectoryProfile(updated,'all',matchContext,false,field));
  buildOverview(body,profile,full,draw,preferences,playerTools.tags&&loadTagSummary);
+ profileAlts(body,profile,full,call,draw);
  addLocationHistory(body,profile,full,call);
  // Keep editable directory values separate from the timestamped Scout readings.
  for(const [field,section] of [['kills','kills'],['gamePower','total-power']]){

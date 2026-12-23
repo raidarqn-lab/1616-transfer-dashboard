@@ -10,7 +10,7 @@ function field(parent,label,value,{options,type='text',min,max,step,required=tru
  input.value=value??'';input.required=required;wrap.append(input);parent.append(wrap);return input;
 }
 function section(form,title){const details=el('details',null,'passport-edit-section');details.append(el('summary',title));const grid=el('div',null,'passport-edit-grid');details.append(grid);form.append(details);return grid;}
-export function renderPassportEditor(root,record,{save,cancel,reload,onSaved}){
+export function renderPassportEditor(root,record,{save,cancel,reload,onSaved,accountsOnly=false}){
  const current=record.current;if(!current||record.canEditPassport!==true)return;
  root.replaceChildren();root.className='record-passport';
  const form=el('form',null,'passport-editor'),title=el('h3','Edit Passport · '+record.playerName);
@@ -98,10 +98,14 @@ export function renderPassportEditor(root,record,{save,cancel,reload,onSaved}){
   event.preventDefault();if(busy||conflict||!form.reportValidity())return;
   let changes;
   try{
-   changes=snapshotChanges(current,{...Object.fromEntries(Object.entries(sharedInputs).map(([key,input])=>[key,input.value])),coupons:coupons.value,totalHeroPower:total.value,profession:profession.value,preferredLanguage:language.value,winWinUnlocked:winWin.value==='yes',squads:squadInputs.map((s,i)=>i===3&&s.type.value==='none'?null:{type:s.type.value,power:s.power.value})});
-   if(JSON.stringify(baseValues())!==originalBases)changes.baseCollection=baseValues();
+   changes=accountsOnly?{}:snapshotChanges(current,{...Object.fromEntries(Object.entries(sharedInputs).map(([key,input])=>[key,input.value])),coupons:coupons.value,totalHeroPower:total.value,profession:profession.value,preferredLanguage:language.value,winWinUnlocked:winWin.value==='yes',squads:squadInputs.map((s,i)=>i===3&&s.type.value==='none'?null:{type:s.type.value,power:s.power.value})});
+   if(!accountsOnly&&JSON.stringify(baseValues())!==originalBases)changes.baseCollection=baseValues();
    if(planEnabled.value==='edit'&&(JSON.stringify(planValues())!==originalPlanning||availability.value==='edit'||!p.timezone)){
     changes.planning={...(p.timezone?planningInput(p):{hours:[]}),...planValues()};
+    if(accountsOnly&&p.timezone){
+     const {isMainAccount,hasAlts,alts}=changes.planning;
+     changes.planning={...planningInput(p),isMainAccount,hasAlts,alts};
+    }
     if(changes.planning.hasAlts&&!changes.planning.alts.length)throw Error('Add at least one other account or choose “No other accounts”.');
     if(availability.value==='edit')changes.planning.blocks=dayInputs.map((d,i)=>({day:i+1,status:d.status.value,slots:d.inputs.map(input=>d.status.value==='blocks'?Number(input.value):0)}));
    }
@@ -119,5 +123,16 @@ export function renderPassportEditor(root,record,{save,cancel,reload,onSaved}){
    if(!error.confirmed)reloadButton.hidden=false;state.textContent='Not saved';
   }finally{busy=false;delete form.dataset.recordSaving;enabled.forEach(input=>input.disabled=false);submit.disabled=conflict;cancelButton.disabled=false;}
  };
- title.focus();
+ if(accountsOnly){
+  title.textContent='Add alt';
+  const fields=el('div',null,'passport-edit-grid');
+  fields.append(main.parentElement,hasAlts.parentElement);
+  if(!p.timezone)fields.append(timezone.parentElement);
+  form.replaceChildren(title,el('strong',record.playerName),fields,alts,add,actions,status,reloadButton);
+  planEnabled.value='edit';hasAlts.value='yes';updateAlts();
+  form.classList.add('passport-accounts-only');
+  if(!add.disabled)addAlt();
+  add.disabled=altInputs.length>=5;
+  altInputs.at(-1)?.name.focus();
+ }else title.focus();
 }

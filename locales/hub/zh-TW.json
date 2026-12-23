@@ -7061,5 +7061,6 @@
   "Monday follows the previous week’s VS plan. Win (push) rewards the highest total. Win (conserve) requires all six days within limits, then rewards the smallest excess over daily minimums in the last recorded Save Week. Save rewards the smallest excess within its own limits.": "求勝（節省） 週一至週六每天須達到最低分，有上限時不得超過。任一天不符合即失去資格。 在符合資格的成員中，最近一次有紀錄的儲備週中最節省資源的成員獲獎。本週 VS 總分不決定名次。 求勝（全力）：上週 VS 總積分最高的合資格成員獲獎。 儲備週（Hold）要求六天都達到當天的最低分，且有上限時不得超過上限。符合資格的成員中，六天超出各日最低分的分數之和最少者獲獎。",
   "Top VS · Review the last recorded Save Week. Missing scores or a tie require a manual choice.": "最佳 VS · 請核對最近一次有紀錄的儲備週。缺少分數或出現平手時請手動選擇。",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.": "求勝（節省） 週一至週六每天須達到最低分，有上限時不得超過。任一天不符合即失去資格。 在符合資格的成員中，最近一次有紀錄的儲備週中最節省資源的成員獲獎。本週 VS 總分不決定名次。 兩天未受保護且超過上限會延後輪值。",
-  "Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.": "求勝（節省） 週一至週六每天須達到最低分，有上限時不得超過。任一天不符合即失去資格。 在符合資格的成員中，最近一次有紀錄的儲備週中最節省資源的成員獲獎。本週 VS 總分不決定名次。"
+  "Meet all six daily limits to qualify. Among qualifiers, the best saver from the last recorded Save Week wins.": "求勝（節省） 週一至週六每天須達到最低分，有上限時不得超過。任一天不符合即失去資格。 在符合資格的成員中，最近一次有紀錄的儲備週中最節省資源的成員獲獎。本週 VS 總分不決定名次。",
+  "Link accounts": "連結帳號"
 }

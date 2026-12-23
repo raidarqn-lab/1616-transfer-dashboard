@@ -55,14 +55,17 @@ begin
  return jsonb_build_object('revision',expected+1);
 end $$;
 create function public.nova_bounty_store(action text,args jsonb) returns jsonb language plpgsql as $$
-declare result jsonb:=jsonb_build_object('key',args->>'playerKey');
+declare result jsonb:=jsonb_build_object('key',args->>'playerKey','revision',7,
+ 'sharedPassport',true,'canEditPassportFields',args->>'staffEmail'='owner');
 begin
+ if action='profile' and args->>'profileOperation'='player-tags' then return '{}';end if;
  -- full_profile_directory_rank_v1
  if action='profile' and not args?'profileOperation' then
   result:=result||jsonb_build_object('directoryAllianceRank',(select null::text));
  end if;
  return result;
 end $$;
+revoke execute on function public.nova_bounty_store(text,jsonb) from public;
 `);
 await db.exec(await readFile(new URL('../supabase/migrations/20261217205117_nova_family_profile_alts.sql',import.meta.url),'utf8'));
 await db.exec(`create function nova_evidence_private.is_current_nvsp(p jsonb) returns boolean language sql immutable as $$
@@ -455,6 +458,31 @@ assert.equal((await hub('owner','add_alt',{...addAlt,value:{...addAlt.value,vers
 assert.equal((await hub('owner','add_alt',{...addAlt,value:{...addAlt.value,player:'w'}})).duplicate,true);
 const links=()=>run("select coalesce((select payload->'data' from transfer_private.portal_records where kind='shared' and key='accountLinks'),'[]') r");
 const profileGroup=(key,actor='owner')=>run("select public.nova_bounty_store('profile',$1)->'linkedAccounts' r",{staffEmail:actor,playerKey:key});
+await db.exec(await readFile(new URL('../supabase/migrations/20261222090800_profile_manual_alts.sql',import.meta.url),'utf8'));
+await db.exec(`begin;insert into transfer_private.portal_records values
+ ('x1','players','{"name":"Twin","server":1616,"memberIntake":{"planning":{"isMainAccount":true,"hasAlts":true,"alts":[{"name":"Aurora","server":"1835","playerId":"111"}],"timezone":"UTC"}}}',7),('x2','players','{"name":"Twin","server":1234}',9),
+ ('x3','players','{"name":"Third","server":2111}',10)`);
+const manualProfile=body=>run("select public.nova_bounty_store('profile',$1) r",{staffEmail:'owner',playerKey:'x1',...body});
+const manualLink={profileOperation:'link-alt',confirmed:true,expectedRevision:7,altKey:'x2',altName:'Twin',altServer:'1234',mainKey:'x2',altRevision:0};
+assert.equal((await manualProfile({})).canManageAlts,true);
+assert.deepEqual((await manualProfile({})).passportAccounts,{isMainAccount:true,hasAlts:true,alts:[{name:'Aurora',server:'1835'}]});
+assert.equal((await manualProfile({staffEmail:'officer'})).passportAccounts,undefined);
+assert.equal((await manualProfile({staffEmail:'officer'})).canManageAlts,undefined);
+assert.equal((await manualProfile({...manualLink,staffEmail:'officer'})).allowed,false);
+for(const invalid of [{altServer:1616},{altName:'Old'},{expectedRevision:6},{mainKey:'x3'},{altKey:'x1'}])
+ assert.equal((await manualProfile({...manualLink,...invalid})).conflict,true);
+const linkedManual=await manualProfile(manualLink);
+assert.equal(linkedManual.saved,true);
+assert.deepEqual(linkedManual.linkedAccounts.map(p=>[p.server,p.main]),[['1234',true],['1616',false]]);
+assert.deepEqual(await profileGroup('x2'),linkedManual.linkedAccounts);
+assert.equal((await manualProfile(manualLink)).conflict,true);
+const third={...manualLink,altKey:'x3',altName:'Third',altServer:2111};
+assert.equal((await manualProfile(third)).conflict,true);
+third.altRevision=linkedManual.altRevision;
+assert.equal((await manualProfile({...third,mainKey:'x1'})).conflict,true);
+assert.equal((await manualProfile(third)).linkedAccounts.length,3);
+assert.deepEqual((await links()).map(l=>l.source),['hub-profile','hub-profile']);
+await db.exec('rollback');
 assert.deepEqual(await links(),[]);
 await db.exec(`insert into transfer_private.portal_records values ('accountLinks','shared',
  '{"data":[{"a":"l","b":"a","type":"alt","mainId":"a"},{"a":"l","b":"w","type":"ownership","note":"retain"}]}',1)`);
