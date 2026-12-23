@@ -13,7 +13,7 @@ const results={
  squads:'.growth-summary:has(article)',kills:'.growth-summary:has(article)','total-power':'.growth-summary:has(article)',
  'portal-updates':'.history ol',feedback:'.fd-queue,.fd-grid-scroll','developer-access':'fieldset>div:last-child',
  admin:'.admin-category-panel:not([hidden])','raid-discord':'.family-admin','raid-only':'[data-raid-tools]',
- 'lw-field-legend':':scope > div',pvp:'iframe'
+ 'lw-field-legend':':scope > div','data-governance':'.dg',pvp:'iframe'
 };
 
 const playing=new Set(),seen=new Set();

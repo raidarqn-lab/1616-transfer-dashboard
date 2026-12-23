@@ -35,6 +35,9 @@ The Hub checks up to 80 queued player IDs each minute. A large roster can take s
 ALLIANCE HUB FIELD LOOKUP
 Open Developer Tools → LW Fields Legend or https://portal.join1616.com/alliance-hub.html#lw-field-legend. Search by field name or meaning and expand a result to check its source. Active R4s, alliance administrators and master administrators can use the legend. The other Developer Tools follow their own access settings.
 
+DATA GOVERNANCE
+Open Admin → Data Governance. Master administrators can see which tables and columns exist, where their data comes from and where it is shown. The page reads structure, counts and times only, never player data. Descriptions stay in the private database. Confirming a description or deciding on an improvement saves a review only and changes no other data.
+
 ALLIANCE HUB ADMIN
 Open https://portal.join1616.com/alliance-hub.html?#admin for Leadership & Access. Use Directory to review one person or Table to compare logins. For member invitations, open Admin > Logins & passwords. The sidebar shows tools available to your role. The in-app tutorial follows your permissions and language.
 

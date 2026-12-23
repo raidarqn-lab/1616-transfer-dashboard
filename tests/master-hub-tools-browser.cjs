@@ -82,7 +82,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.equal(await hit.locator('small').textContent(),'Developer Tools');
    await at('#hub-search-close').click();
    await nav('admin');
-   assert.equal(await at('#hub-sub-admin button:visible').count(),7);
+   assert.equal(await at('#hub-sub-admin button:visible').count(),8);
    assert.equal(await at('#admin-tab-lw-field-legend,[data-hub-tab="lw-field-legend"]').count(),0);
    assert.equal(legendReads,0);
    await openLegend();
