@@ -214,6 +214,10 @@ deferSection('coupons','./coupons-dashboard.mjs?v=quick-open-1',module=>module.s
  fetchPassport:async(...args)=>(await import('./player-squads.js?v=portal-theme-1')).fetchRosterPassport(...args),
  openPlayer:member=>openPlayer('coupons',member,'squads')
 }));
+deferSection('data-governance','./data-governance.mjs?v=1',module=>module.setupDataGovernance({
+ root:document.querySelector('[data-section="data-governance"]'),call:hubCall,
+ openPage:(view,tab)=>show(view,{tab,fromSidebar:true})
+}));
 deferSection('alliance-tech','./alliance-tech.mjs?v=1',module=>module.setupAllianceTech({
  root:document.querySelector('[data-section="alliance-tech"]'),call:hubCall,
  openDonations:()=>show('donations',{fromSidebar:true})
@@ -399,6 +403,7 @@ async function show(view,options={}){
  }
  if(view==='lw-field-legend'&&!canReadLegend())view='overview';
  if((view==='raid-only'||view==='raid-discord')&&!raidTools())view='overview';
+ if(view==='data-governance'&&!masterTools())view='overview';
  if(view==='admin'&&!masterTools()){
   if(access.leadershipAdmin!==true)view='overview';
   else options={...options,tab:'leadership'};
@@ -424,6 +429,7 @@ async function show(view,options={}){
  if(changed&&activeView==='portal-updates')updates?.close();
  if(changed&&activeView==='avr')window.dispatchEvent(new Event('nova-avr-close'));
  if(changed&&activeView==='rankings')window.dispatchEvent(new Event('nova-rankings-close'));
+ if(changed&&activeView==='data-governance')window.dispatchEvent(new Event('nova-data-governance-close'));
  if(changed&&activeView==='alliance-tech')window.dispatchEvent(new Event('nova-alliance-tech-close'));
  if(changed&&activeView==='penalties')window.dispatchEvent(new Event('nova-penalties-close'));
  if(changed){leaveSection();activeTab='';initialTab=null;}
@@ -545,7 +551,7 @@ async function show(view,options={}){
  if(view==='meteorite')window.dispatchEvent(new CustomEvent('nova-meteorite-open',{detail:{tab:options.tab}}));
  if(view==='alliance-members')window.dispatchEvent(new CustomEvent('nova-alliance-members-open',{detail:options.roster}));
  if(view==='server-top-100')window.dispatchEvent(new CustomEvent('nova-server-top-100-open',{detail:{resume:options.resume}}));
- if(['squads','kills','total-power','alliance-tech'].includes(view))window.dispatchEvent(new Event('nova-'+view+'-open'));
+ if(['squads','kills','total-power','alliance-tech','data-governance'].includes(view))window.dispatchEvent(new Event('nova-'+view+'-open'));
  if(view==='coupons')window.dispatchEvent(new Event('nova-coupons-open'));
  if(view==='trains'){
   const detail={tab:options.tab,guide:options.guide,switchTab:!changed&&options.fromSidebar&&!!options.tab};

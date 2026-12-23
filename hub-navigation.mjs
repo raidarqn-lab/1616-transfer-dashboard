@@ -41,6 +41,7 @@ export const hubNavigation={
  guidelines:['Alliance Guidelines','<path d="M12 5v16M12 5C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 1Z"/><path d="M5 8h4m6 0h4M5 12h4m6 0h4"/>'],
  'lw-field-legend':['LW Fields Legend','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h.01M8 12h.01M8 16h.01M12 8h4m-4 4h4m-4 4h4"/>'],
  'raid-discord':['Discord members','<circle cx="9" cy="8" r="4"/><path d="M2 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3m0-17a4 4 0 0 1 0 8m3 2a5 5 0 0 1 3 5v2"/>'],
+ 'data-governance':['Data Governance','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'],
  'raid-only':['Raid Only','<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/>'],
  admin:['Admin','<path d="M4 3v6m0 4v8M12 3v12m0 4v2M20 3v2m0 4v12"/><circle cx="4" cy="11" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="20" cy="7" r="2"/>']
 };
