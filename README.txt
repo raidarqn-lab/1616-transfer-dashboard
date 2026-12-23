@@ -61,3 +61,6 @@ The existing theme switch selects the Frontier tank patrol or Sapphire night fli
 
 WEEKLY VS STRATEGY
 In Alliance Duel, select the week and open Daily limits. Choose Save week (15M Monday through Thursday), Win (conserve) (30M Monday through Thursday) or Win (push) (no maximum). Friday and Saturday start uncapped. Switch on a daily maximum to edit it in millions. Switch it off to remove that cap. Review changes before saving. Defaults keep the daily minimum at 7.2M. Saved limits remain specific to the selected week. Win (push) rewards the highest eligible total. Save and Win (conserve) require six recorded scores within the confirmed daily limits. A single missed minimum or exceeded cap disqualifies the player from the award. Save rewards the smallest excess above the minimums. In Win (conserve), compare only those who qualified all six days. The member who saved best in the last recorded Save Week wins. The current week’s total does not rank qualifiers. In either of these two modes, two unprotected days above the maximum in one week delay the regular rotation by one turn. Train rotation delays start with the week of December 21, 2026.
+
+ALLIANCE HUB CLOCKS
+Select the server or local clock to compare weekdays, dates and live times in Vietnam, Korea, Central US and Germany. Press Escape or tap outside to close.
