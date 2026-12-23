@@ -1,6 +1,6 @@
 import {watchShields} from './hub-shields.mjs?v=1';
 import {enterResult,enterOverview,enterCard,enterBars} from './hub-content-flow.mjs?v=2';
-import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor} from './hub-overview-data.mjs?v=recovery-1';
+import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor} from './hub-overview-data.mjs?v=train-clock-1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {scoreWeekLabel} from './score-week-navigation.mjs?v=dashboard-1';
@@ -325,11 +325,11 @@ export function createOverview(root,context){
    }
    case 'trains':case 'week':{
     const weekly=id==='week';
-    caption.append(span(weekly?'Published schedule':'Server time'),raw(weekly?date(week):'UTC−2'));
+    caption.append(span(weekly?'Published schedule':'Server time'),raw(weekly?date(current.trainMonday):'UTC−2'));
     if(!data.trips.length)body.append(message(data.draft?'Draft saved · not published':'No published departures'));
     if(weekly)drawWeek(body,data.trips);
     else for(const [i,t] of data.trips.entries()){
-     const line=row(box('ov-when',t.date===today?span('Today'):raw(weekday(t.date)),raw(t.time)),
+     const line=row(box('ov-when',serverDay(t.at)===today?span('Today'):raw(weekday(serverDay(t.at))),raw(t.time)),
       box('ov-name',t.name?raw(t.name):span('To be announced'),small(t.label)));
      if(!i)line.classList.add('ov-next');
      body.append(line);
@@ -440,7 +440,7 @@ export function createOverview(root,context){
   if(!trips.length)return;
   const table=box('ov-week',small('Server time'),raw('00:00'),raw('06:00'));
   for(const [i,t] of trips.entries()){
-   if(i%2===0)table.append(raw(weekday(t.date),t.date===current.today?'ov-today':''));
+   if(i%2===0)table.append(raw(weekday(t.date),t.date===current.trainDay?'ov-today':''));
    table.append(raw(t.name||'—'));
   }
   body.append(table);
@@ -449,7 +449,7 @@ export function createOverview(root,context){
  async function report(id){
   const {d,body,foot}=modal(widgetNames[id]);
   const reader=current;
-  let start=reader.week,version=0;
+  let start=id==='week'?reader.trainMonday:reader.week,version=0;
   const retry=()=>load();
   async function load(){
    const request=++version;

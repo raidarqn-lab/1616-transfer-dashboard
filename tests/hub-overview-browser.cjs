@@ -109,6 +109,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await root.locator('.ov-actions button.primary').click();await shot('custom');
    await page.keyboard.press('Escape');assert.deepEqual(errors,[]);await page.close();continue;
   }
+  const departure=root.locator('[data-widget="trains"] .ov-next');
+  assert.match(await departure.textContent(),/Today.*06:00.*Northwind/s);
   const quick=root.locator('.ov-reports');
   for(const [label,match] of [['VS by player','Rotation delay'],['Weekly donations','35,000'],['On ban','Eligible again'],['Weekly trains','Kestrel'],['Absences','River Song']]){
    await click(quick,label);await d.getByText(match,{exact:false}).first().waitFor();await shot(label.replaceAll(' ','-'));

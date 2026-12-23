@@ -3,7 +3,7 @@ import {serverDay,validDate} from './member-absences-core.mjs?v=server-utc2-1';
 import {day,teams,conflictIds} from './battle-core.mjs';
 import {scoreWeekStart} from './score-week-navigation.mjs?v=dashboard-1';
 import {normalizeTrainRows,trainLabel} from './train-schedule.mjs?v=golden-hammer-1';
-import {byDeparture,departureIndex} from './train-departures.mjs?v=gifts-1';
+import {byDeparture,departureIndex,trainToday} from './train-departures.mjs?v=gifts-1';
 import {conductorKey} from './train-gifts.mjs?v=1';
 import {selectAnnouncements} from './r4-announcements.mjs?v=entry-1';
 
@@ -55,9 +55,9 @@ export function trainWeek(data,week){
   const index=departureIndex(row),date=day(week,Math.floor(index/2)),time=index%2?'06:00':'00:00';
   const key=conductorKey(row);
   const name=key&&(people.get(key)||(row.giftPlayerKey?row.giftName:row.currentName||row.name));
-  return {date,time,at:serverInstant(date,time),name,label:trainLabel(row),status:row.status};
+  return {date,time,at:serverInstant(day(date,1),time),name,label:trainLabel(row),status:row.status};
  });
- if(trips.some((t,i)=>t.at!==serverInstant(day(week,Math.floor(i/2)),i%2?'06:00':'00:00')))throw Error('Incomplete timetable');
+ if(trips.some((t,i)=>t.at!==serverInstant(day(week,1+Math.floor(i/2)),i%2?'06:00':'00:00')))throw Error('Incomplete timetable');
  return {trips};
 }
 export function discordQueue(data,now){
@@ -157,6 +157,7 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
  schedule=createReadQueue(),currentSession=()=>true,onExpired}){
  if(force)recent.clear();
  const today=serverDay(now),week=scoreWeekStart(today);
+ const trainDay=trainToday(now),trainMonday=scoreWeekStart(trainDay);
  const reads=new Map(),controller=new AbortController(),{signal}=controller;
  function check(){
   signal.throwIfAborted();
@@ -221,10 +222,11 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
    return {date:data.dates[0],rows:data.results};
   }
   if(id==='week'||id==='trains'){
+   const week=trainMonday;
    const current=await once('train:'+week,async()=>trainWeek(await request({action:'train-load',week}),week));
    if(id==='week')return current;
-   let trips=current.trips.filter(t=>t.at>=now&&t.status==='scheduled');
-   if(!trips.length&&today===day(week,6)&&now>serverInstant(today,'06:00')){
+   let trips=current.trips.filter(t=>t.at>now&&t.status==='scheduled');
+   if(!trips.length&&trainDay===day(week,6)&&now>=serverInstant(today,'06:00')){
     const next=day(week,7);
     trips=trainWeek(await request({action:'train-load',week:next}),next).trips.filter(t=>t.status==='scheduled');
    }
@@ -242,7 +244,7 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
   }
   return {storm,conflicts:schedule.conflicts};
  }
- return {today,week,now,
+ return {today,week,now,trainDay,trainMonday,
   get(id,start=week){
    if(signal.aborted||!currentSession()||id==='shields'||!catalogue(access,canReview?.()).available.includes(id))return Promise.reject(Error('Unavailable'));
    return once(id+':'+start,()=>recent.read(id,start,today,async()=>{

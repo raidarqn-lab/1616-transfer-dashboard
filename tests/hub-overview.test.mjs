@@ -43,12 +43,26 @@ test('Published train times respect swaps, gifts and the fixed server clock',()=
  const trips=trainWeek(data,week).trips;
  assert.equal(trips[0].name,'Kestrel');
  assert.equal(trips[3].name,'Lemon Drop');
- assert.equal(trips[3].at,Date.parse('2026-12-15T08:00Z'));
+ assert.equal(trips[3].at,Date.parse('2026-12-16T08:00Z'));
  rows[3].departureIndex=1;assert.throws(()=>trainWeek(data,week));
  delete data.published;data.draft={rows};assert.deepEqual(trainWeek(data,week),{trips:[],draft:true});
 });
+test('Next trains uses the posted timetable at reset and six, independently of score Monday',async()=>{
+ for(const [instant,expected] of [
+  ['21T01:59','21T02:00'],['21T02:00','21T08:00'],['21T07:59','21T08:00'],
+  ['21T08:00','22T02:00'],['22T01:59','22T02:00'],['22T02:00','22T08:00'],
+  ['22T08:00','23T02:00']
+ ]){
+  const r=reader({now:Date.parse('2026-12-'+instant+'Z')});
+  const first=(await r.get('trains')).trips[0];
+  if(instant==='21T02:00')assert.equal(first.name,'Sol');
+  if(instant==='22T02:00')assert.equal(first.name,'River Song');
+  assert.equal(first.at,Date.parse('2026-12-'+expected+'Z'),instant);
+  assert.equal(r.week,instant==='21T01:59'?week:'2026-12-21');
+ }
+});
 test('Sunday after the second train rolls to the next published week without changing this week’s board',async()=>{
- const calls=[],r=reader({now:serverInstant('2026-12-20','06:01'),call:b=>{calls.push(b.week);return sampleRead(b);}});
+ const calls=[],r=reader({now:serverInstant('2026-12-21','06:00'),call:b=>{calls.push(b.week);return sampleRead(b);}});
  const [next,board]=await Promise.all([r.get('trains'),r.get('week')]);
  assert.deepEqual(calls,[week,'2026-12-21']);
  assert.equal(next.trips[0].date,'2026-12-21');

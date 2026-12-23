@@ -69,3 +69,5 @@ Game access and emergency contacts
 Open a current NvSP player's Overview and expand Game access & emergency contacts. Check the member's report and record leadership's assessment separately. Choose shared access with unknown names or list known players. Emergency contacts are players who can reach the member privately. Enter game names only. A shared report from either source shows a Shared badge after opening the section. Review History before sharing sensitive information. Reports do not change permissions.
 
 Changes append revisions. History displays up to 50 entries per source and earlier revisions stay in the private database. Members can only read their latest report. Deploy the player_support migration and matching nova-auth before publishing either interface. To roll back, restore both previous interfaces and the previous auth bundle, retaining the private history.
+
+Next trains uses the same departures as the Member Hub. Each Weekly trains row runs at 00:00 and 06:00 on the following server day (UTC−2). Next trains shows the actual departure day. VS weeks are unchanged.
