@@ -822,7 +822,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(key==='war-logs'){
   if(typeof profile.key!=='string'||!profile.key.trim()){body.append(el('p','No results'));return;}
   const panel=el('section','Loading…');body.append(panel);
-  Promise.all([import('./war-logs.mjs?v=1'),loadSectionStyles(document,'war-logs')]).then(([module])=>{
+  Promise.all([import('./war-logs.mjs?v=2'),loadSectionStyles(document,'war-logs')]).then(([module])=>{
    if(!panel.isConnected||!out.open)return;
    module.mountWarLogs(panel,{call:playerTools.hubCall,playerKey:profile.key,
     openPlayer:member=>{if(canLeaveRecord(out,()=>showDirectoryProfile(member,'war-logs')))showDirectoryProfile(member,'war-logs');}

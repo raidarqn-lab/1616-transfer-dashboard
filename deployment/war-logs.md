@@ -1,6 +1,6 @@
 # Alliance War history
 
-Open Alliance & Player Intel → War logs with an authorised NvSP leadership account. Search by player or alliance. Use Attacker and Defender together for directional searches. Location accepts a server, X,Y or both. Sort by time, alliance, player or location. Reset clears the search.
+Open Alliance & Player Intel → War logs with an authorised NvSP leadership account. Search by player or alliance. Hit type separates base attacks, rallies and resource tiles. Direction and results refer to NvSP, including on an opponent’s profile. Open More filters for location, attacker, defender and sort order. Expand a battle for the exact timestamp and packet details. Use Attacker and Defender together for directional searches. Location accepts a server, X,Y or both. Sort by time, alliance, player or location. Reset clears the search.
 
 A linked name opens Events → War logs in the same profile used elsewhere in the Hub. Both roles come from the same history. A link is an inferred match from a unique recorded name and tag, never a player ID from the attack. Unmatched names remain visible in the main list. Repeated attacks keep their own event IDs.
 

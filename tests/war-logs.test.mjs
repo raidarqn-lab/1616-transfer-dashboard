@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {targetLabel,eventSides,locationText,mountWarLogs,warRequest} from '../war-logs.mjs';
+import {describeHit,eventSides,locationText,mountWarLogs,warRequest} from '../war-logs.mjs';
 import {warLabels} from '../locales/hub/war-logs.mjs';
 import {HUB_LANGUAGES} from '../hub-i18n-core.mjs';
 
@@ -11,7 +11,12 @@ test('view.alliance.log keeps direction, 1-based points and nullable profile lin
  assert.deepEqual(eventSides(log),[['NvSP','Pilot','#1583 (903,127)','pilot-key'],['TEST','River','#1583 (906,133)',null]]);
  const tile={...log,params:['TEST','River','NvSP','Pilot','100281','1616|427504','1616|404519'],attackerKey:null,defenderKey:'pilot-key'};
  assert.deepEqual(eventSides(tile),[['TEST','River','#1616 (518,404)',null],['NvSP','Pilot','#1616 (503,427)','pilot-key']]);
- assert.equal(targetLabel(tile),'Iron Mine');assert.equal(targetLabel(log),'Base · Attacker won');assert.equal(targetLabel({...log,type:69}),undefined);
+ assert.equal(describeHit({...tile,type:78}).label,'Iron Mine');
+ for(const [type,kind,outcome] of [[60,'base','Victory'],[61,'base','Defeat'],[68,'base','Heavy losses'],[69,'base','Defense held'],[72,'rally','Heavy losses'],[73,'rally','Defense held'],[76,'tile','Victory'],[77,'tile','Defeat'],[78,'tile','Heavy losses'],[79,'tile','Defense held']]){
+  const hit=describeHit({...tile,type});
+  assert.equal(hit.kind,kind);assert.equal(hit.outcome,outcome);
+ }
+ assert.equal(describeHit({...log,type:101}).outcome,'Unknown result');
  assert.equal(locationText('1616|0'),'—');assert.equal(locationText('1616|1000'),'#1616 (999,0)');
  assert.throws(()=>warRequest({playerKey:''}));assert.throws(()=>warRequest({playerKey:null}));
 });
@@ -41,14 +46,17 @@ test('shared ledger searches, sorts, returns, rejects stale or unauthorized rows
  const view=mountWarLogs(root,{call,openPlayer:m=>profiles.push(m)});
  await view.open();
  assert.equal(requests[0].kind,'nvsp-war-logs');
- assert.ok(root.find('2026-12-26 18:33:10'));
+ assert.ok(root.find('18:33:10'));assert.ok(root.find('Base attack'));assert.ok(root.find('Victory'));
+ assert.ok(root.find('Outgoing'));assert.ok(!root.find('455064'));assert.ok(!root.find('Packet details'));
+ const expand=root.all().find(el=>el.className==='war-expand');
+ expand.onclick();assert.ok(root.find('Packet details'));expand.onclick();assert.equal(expand.attrs['aria-expanded'],'false');
  const links=root.all().filter(el=>el.className==='war-player');
  assert.equal(links.length,1);links[0].onclick();assert.equal(profiles[0].key,'pilot-key');
  await root.find('Next').onclick();assert.equal(requests.at(-1).offset,25);
- const [,attacker,defender,location,type]=root.all().filter(el=>el.tag==='input');
- attacker.value=' Pilot ';defender.value='TEST';location.value='1583';type.value='60';
- const sort=root.all().find(el=>el.tag==='select');sort.value='target';await sort.onchange();
- assert.deepEqual(requests.at(-1),{action:'hub-content-list',kind:'nvsp-war-logs',alliance:'NvSP',limit:25,offset:0,sort:'target',descending:true,attacker:'Pilot',defender:'TEST',location:'1583',type:60});
+ const [,attacker,defender,location]=root.all().filter(el=>el.tag==='input');
+ attacker.value=' Pilot ';defender.value='TEST';location.value='1583';
+ const [kind,direction,sort]=root.all().filter(el=>el.tag==='select');kind.value='rally';direction.value='incoming';sort.value='target';await sort.onchange();
+ assert.deepEqual(requests.at(-1),{action:'hub-content-list',kind:'nvsp-war-logs',alliance:'NvSP',limit:25,offset:0,sort:'target',descending:true,attacker:'Pilot',defender:'TEST',location:'1583',hitKind:'rally',direction:'incoming'});
  let resolve;respond=()=>new Promise(r=>resolve=r);
  const pending=view.open();respond=()=>({allowed:true,logs:[],hasMore:false});
  await root.find('Reset').onclick();resolve(response);await pending;

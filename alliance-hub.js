@@ -217,7 +217,7 @@ deferSection('meteorite','./meteorite.mjs?v=event-menus-1',module=>module.setupM
  openPlayer:member=>openPlayer('meteorite',member,'meteorite')
 }));
 let warLogs;
-deferSection('war-logs','./war-logs.mjs?v=1',module=>{
+deferSection('war-logs','./war-logs.mjs?v=2',module=>{
  warLogs=module.mountWarLogs(document.querySelector('.hub-section[data-section="war-logs"]'),{
   call:hubCall,openPlayer:member=>openPlayer('war-logs',member,'war-logs')
  });
@@ -433,7 +433,6 @@ async function show(view,options={}){
  const changed=activeView!==view;
  if(changed&&activeView==='admin')stopReconciliation();
  if(changed&&activeView==='lw-field-legend')$('hub-field-legend').replaceChildren();
- if(changed&&activeView==='war-logs')warLogs?.close();
  if(changed&&activeView==='records')directoryView?.close();
  if(changed&&['squads','kills','total-power'].includes(activeView))window.dispatchEvent(new Event('nova-'+activeView+'-close'));
  if(changed&&activeView==='alliance-announcements')announcementHistory?.close();
@@ -442,6 +441,7 @@ async function show(view,options={}){
  if(changed&&activeView==='rampage')window.dispatchEvent(new Event('nova-rampage-close'));
  if(changed&&activeView==='vs')window.dispatchEvent(new Event('nova-vs-close'));
  if(activeView&&changed)positions.set(activeView,window.scrollY);
+ if(changed&&activeView==='war-logs')warLogs?.close();
  if(changed&&activeView==='raid-discord')$('admin-category-discord').replaceChildren();
  if(changed&&activeView==='raid-only')$('raid-tools').replaceChildren();
  if(changed&&activeView==='developer-access')reviewerAccess?.close();
