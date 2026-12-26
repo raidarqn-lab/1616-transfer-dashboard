@@ -242,11 +242,9 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
    details.hidden=!details.hidden;
    expand.setAttribute('aria-expanded',String(!details.hidden));
    if(!details.hidden&&!details.children.length){
-    const packet=el('details');
-    packet.append(el('summary','Packet details'),literal('pre',JSON.stringify({
-     uuid:log.uuid,time:log.time,type:log.type,code:log.code,icon:log.icon,params:log.params,trans:log.trans
-    },null,2)));
-    details.append(literal('time',stamp.slice(0,23).replace('T',' ')),el('span','Profile links are inferred from a unique name and alliance tag.'),packet);
+    const timestamp=literal('time',stamp.slice(0,23).replace('T',' '));
+    timestamp.dir='ltr';
+    details.append(timestamp,el('span','Profile links are inferred from a unique name and alliance tag.'));
    }
   });
   expand.className='war-expand';expand.setAttribute('aria-label','Battle details');expand.setAttribute('aria-expanded','false');

@@ -48,8 +48,17 @@ test('shared ledger searches, sorts, returns, rejects stale or unauthorized rows
  assert.equal(requests[0].kind,'nvsp-war-logs');
  assert.ok(root.find('18:33:10'));assert.ok(root.find('Base attack'));assert.ok(root.find('Victory'));
  assert.ok(root.find('Outgoing'));assert.ok(!root.find('455064'));assert.ok(!root.find('Packet details'));
- const expand=root.all().find(el=>el.className==='war-expand');
- expand.onclick();assert.ok(root.find('Packet details'));expand.onclick();assert.equal(expand.attrs['aria-expanded'],'false');
+ function checkDetails(){
+  const expand=root.all().find(el=>el.className==='war-expand');
+  for(let i=0;i<2;i++){
+   expand.onclick();assert.equal(expand.attrs['aria-expanded'],'true');
+   assert.ok(root.find('2026-12-26 18:33:10.923'));
+   assert.ok(!root.find('Packet details'));
+   assert.ok(!root.all().some(el=>el.tag==='pre'||el.textContent.includes(log.code)||el.textContent.includes(log.uuid)));
+   expand.onclick();assert.equal(expand.attrs['aria-expanded'],'false');
+  }
+ }
+ checkDetails();
  const links=root.all().filter(el=>el.className==='war-player');
  assert.equal(links.length,1);links[0].onclick();assert.equal(profiles[0].key,'pilot-key');
  await root.find('Next').onclick();assert.equal(requests.at(-1).offset,25);
@@ -66,6 +75,7 @@ test('shared ledger searches, sorts, returns, rejects stale or unauthorized rows
  view.close();assert.equal(root.find('[NvSP] Pilot'),undefined);
  const person=mountWarLogs(root,{call,playerKey:'pilot-key',openPlayer:()=>assert.fail()});
  await person.open();assert.equal(requests.at(-1).playerKey,'pilot-key');assert.ok(root.find('[NvSP] Pilot'));
+ checkDetails();
  respond=()=>({...response,logs:[{...log,attackerKey:'other'}]});await person.open();assert.equal(root.find('[NvSP] Pilot'),undefined);
  respond=()=>({allowed:false});await person.open();assert.equal(root.find('Try Again').hidden,true);assert.ok(root.find('NvSP leadership access is required.'));
 });
