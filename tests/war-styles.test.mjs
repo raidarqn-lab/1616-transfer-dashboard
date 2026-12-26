@@ -25,3 +25,15 @@ test('War menus preserve touch targets and limit enhanced pickers to fine pointe
  assert.match(css,/@media \(hover:hover\) and \(pointer:fine\)\{\s*body.hub-page .war-ledger select::picker/);
  for(const field of ['direction','hitKind','sort']) assert.ok(css.includes('.war-'+field+'{--war-icon:'));
 });
+
+test('profile War layout reserves action space and stacks both players on narrow panels',()=>{
+ const scope='#directory-profile .player-body[data-section="war-logs"] .war-ledger';
+ assert.ok(css.includes(scope));
+ const profile=css.slice(css.indexOf(scope));
+ assert.match(profile,/container-name:profile-war/);
+ assert.match(profile,/\.war-finder input\{[^}]*padding-inline-end:46px!important/);
+ assert.match(profile,/\.war-event \.war-player,[^{]+\{\s*margin:0;padding:0/);
+ assert.match(profile,/\.war-event \.war-expand\{width:40px;height:40px/);
+ assert.match(profile,/@container profile-war \(max-width:395px\)[\s\S]*"src src" "dest dest"/);
+ assert.ok(read('nova-bounty-review.js').includes("body.dataset.section=key"));
+});

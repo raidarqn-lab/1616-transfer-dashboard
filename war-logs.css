@@ -229,3 +229,73 @@ body.hub-page .war-ledger .war-range button.war-primary{
 @container(max-width:355px){
  .war-ledger .war-range{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Profile tabs share the dialog width with a sidebar. Size this view by the
+   space inside the tab and keep the label, value and action targets separate. */
+#directory-profile .player-body[data-section="war-logs"] .war-ledger{
+ container-name:profile-war;
+ min-inline-size:0;
+ & :is(.war-fields,.war-extra,.war-range,.war-actions,.war-shortcuts){
+  display:grid;align-items:end;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))
+ }
+ & :is(.war-fields,.war-extra,.war-range,.war-actions,.war-shortcuts,.war-hit)>*{
+  min-width:0;max-width:100%;grid-column:auto
+ }
+ & :is(.war-finder,.war-actions,.war-shortcuts>span,.war-range>.war-zone,.war-range>.war-error,.war-range>.war-primary){
+  grid-column:1/-1
+ }
+ & .war-fields:has(.war-subtype[hidden]) .war-outcome{grid-column:1/-1}
+ & .war-finder{grid-template-columns:minmax(0,1fr)}
+ & .war-finder input{width:100%!important;padding-inline-end:46px!important}
+ & .war-finder button.war-clear{height:40px;padding:0;background:transparent;border:0}
+ & label :is(input,select){min-width:0!important;max-width:100%!important;box-sizing:border-box}
+ & :is(.war-actions,.war-shortcuts,.war-categories){align-items:stretch}
+ & :is(.war-actions,.war-shortcuts,.war-categories,.war-bar)>button{
+  min-height:40px;white-space:normal;overflow-wrap:anywhere;height:auto
+ }
+ & .war-actions{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr)}
+ & .war-extra{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}
+ & .war-extra :is(.war-attacker,.war-location,.war-repeat){grid-column:span 2}
+ & .war-extra .war-repeat{grid-column:1/-1}
+ & .war-extra .war-sort{grid-column:1/3}
+ & .war-event{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;
+  grid-template-areas:"hit result more" "src dest dest" "time time time" "details details details";
+  gap:10px 14px;align-items:start;padding:14px
+ }
+ & .war-event :is(.war-from,.war-to,.war-details){margin:0}
+ & .war-event :is(.war-hit>div,bdi,.war-result span,.war-details){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ & .war-event .war-player,& .war-event .war-expand{
+  margin:0;padding:0;background:transparent;border:0;box-shadow:none;
+  color:var(--portal-accent);font:inherit;white-space:normal;overflow-wrap:anywhere
+ }
+ & .war-event .war-player{display:block;max-width:100%;min-height:32px;text-align:start;padding-block:4px}
+ & .war-event .war-expand{width:40px;height:40px;text-align:center;align-self:center}
+ & .war-event .war-result{align-self:center;justify-self:end}
+ & .war-time{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ & .war-details{grid-template-columns:minmax(0,1fr)}
+}
+@container profile-war (min-width:640px){
+ #directory-profile .player-body[data-section="war-logs"] .war-ledger .war-fields{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  &:has(.war-subtype[hidden]) .war-outcome{grid-column:auto}
+  &:has(.war-subtype:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+}
+@container profile-war (max-width:510px){
+ #directory-profile .player-body[data-section="war-logs"] .war-ledger{
+  & .war-event{grid-template-areas:"hit hit more" "src dest dest" "result time time" "details details details";gap:12px 8px}
+  & .war-event .war-result{justify-self:start}
+  & .war-time{display:grid;justify-items:end}
+  & .war-extra>label:not(.war-sort){grid-column:1/-1}
+  & .war-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  & .war-actions .war-primary{grid-column:1/-1}
+ }
+}
+@container profile-war (max-width:395px){
+ #directory-profile .player-body[data-section="war-logs"] .war-ledger{
+  & :is(.war-fields,.war-range,.war-actions){grid-template-columns:minmax(0,1fr)}
+  & .war-event{grid-template-columns:minmax(0,1fr) 40px;grid-template-areas:"hit more" "src src" "dest dest" "result result" "time time" "details details"}
+  & .war-time{display:flex;justify-self:start}
+ }
+}
