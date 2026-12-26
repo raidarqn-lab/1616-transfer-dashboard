@@ -2,19 +2,19 @@
 .war-ledger{container-type:inline-size;min-width:0;color:var(--portal-text);font:14px/1.45 system-ui,sans-serif;--war-line:color-mix(in srgb,var(--portal-border) 68%,transparent)}
 .war-ledger *{box-sizing:border-box}
 .war-ledger [hidden]{display:none!important}
-.war-ledger .war-mast{position:relative;isolation:isolate;overflow:hidden;background:var(--portal-primary);color:var(--portal-on-primary);padding:15px 20px;border-radius:14px;margin:0 0 14px}
-.war-mast:after{content:"";position:absolute;inset-block:0;inset-inline-end:0;aspect-ratio:800/184;z-index:-1;background:url('./event-art/admin-landscapes.svg') 0 50% / 200% 700% no-repeat;mask-image:linear-gradient(90deg,transparent,currentColor 45%)}
+.war-ledger .war-mast{display:block;height:auto;min-height:0;border:0;position:relative;isolation:isolate;overflow:hidden;background:var(--portal-primary);color:var(--portal-on-primary);padding:15px 20px;border-radius:14px;margin:0 0 14px}
+.war-mast:after{content:"";position:absolute;inset-block:0;inset-inline-end:0;max-width:60%;aspect-ratio:800/184;z-index:-1;background:url('./event-art/admin-landscapes.svg') 0 50% / 200% 700% no-repeat;mask-image:linear-gradient(90deg,transparent,currentColor 45%)}
 .war-mast:dir(rtl):after{transform:scaleX(-1)}
 html[data-hub-theme=dark] .war-ledger .war-mast{background:var(--portal-midnight);color:var(--portal-ice)}
 html[data-hub-theme=dark] .war-mast:after{background-position:100% 50%}
-body.hub-page .war-mast h1{margin:0;color:inherit;font-size:clamp(21px,3cqi,26px);line-height:1.2}
-.war-mast span{display:block;margin-top:4px;opacity:.9;font-size:13px}
+body.hub-page [data-section="war-logs"] .war-ledger .war-mast > h1{margin:0;color:inherit;font-size:clamp(21px,3cqi,26px);line-height:1.2}
+.war-ledger .war-mast > span{display:block;color:inherit;margin-top:4px;opacity:.9;font-size:13px}
 .war-fields,.war-extra,.war-actions,.war-bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 .war-extra{margin-top:12px;background:var(--portal-raised);border-radius:12px;padding:12px}
 .war-ledger label{display:grid;gap:5px;min-width:0;flex:1 1 125px;color:var(--portal-muted);font-weight:600;font-size:12px}
 .war-ledger .war-finder{flex:2 1 215px}
 .war-ledger .war-subtype{flex:1.2 1 150px}
-body.hub-page .war-ledger :is(input,select,button):not(.war-player,.war-expand){
+body.hub-page .war-ledger :is(input,select,button):not(.war-player,.war-expand,[data-hub-select-button]){
  min-height:42px;width:auto;min-width:0;max-width:100%;padding:8px 12px;border:1px solid var(--portal-control-border);border-radius:9px;background-color:var(--portal-input);color:var(--portal-text);font:500 14px/1.35 system-ui;text-transform:none;letter-spacing:normal}
 body.hub-page .war-ledger label :is(input,select){width:100%!important}
 body.hub-page .war-ledger label select{padding-inline-end:2rem!important}
@@ -103,4 +103,51 @@ body.hub-page .war-ledger .war-suggestions button[role=option]:is(:hover,[aria-s
  .war-categories button{overflow-wrap:anywhere}
  .war-actions{gap:6px}
  .war-actions button{flex:auto}
+}
+
+/* Keep Hub keyboard behaviour and the platform picker on touch screens. */
+.war-ledger{
+ --hub-control-height:44px;--hub-select-height:44px;--hub-field-font-size:14px;
+ --hub-control-radius:10px;--hub-select-radius:10px;
+ --hub-field-surface:var(--portal-input);--hub-select-surface:var(--portal-surface);
+ --hub-select-background:color-mix(in srgb,var(--portal-accent) 4%,var(--portal-input));
+ --hub-select-edge:color-mix(in srgb,var(--portal-accent) 36%,var(--portal-control-border));
+ --hub-select-shadow:0 2px 4px color-mix(in srgb,var(--portal-shadow) 9%,transparent);
+}
+body.hub-page :is(main,dialog,#directory-profile) .war-ledger .war-finder input,
+body.hub-page :is(main,dialog,#directory-profile) .war-ledger label :is(input,select){
+ height:44px!important;min-height:44px!important;border-radius:10px!important
+}
+.war-ledger :is(.war-direction,.war-sort,.war-hitKind)>span{
+ display:flex;align-items:center;gap:6px;color:var(--portal-accent)
+}
+.war-ledger :is(.war-direction,.war-sort,.war-hitKind)>span:before{
+ content:"";width:16px;height:16px;flex:none;background:currentColor;mask:var(--war-icon) center/contain no-repeat
+}
+.war-direction{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M2 6h15l-4-4M18 14H3l4 4'/%3E%3C/svg%3E")}
+.war-hitKind{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='m10 2 8 5-8 5-8-5zM2 12l8 5 8-5'/%3E%3C/svg%3E")}
+.war-sort{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M2 4h10M2 9h7M2 14h4M15 3v13m-4-4 4 4 4-4'/%3E%3C/svg%3E")}
+html[data-hub-theme] body.hub-page :is(main,dialog,#directory-profile) .war-ledger label select:is(:hover,:focus-visible){
+ border-color:var(--portal-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--portal-accent) 14%,transparent)!important
+}
+@supports (appearance:base-select) and selector(select::picker(select)){
+ @media (hover:hover) and (pointer:fine){
+  body.hub-page .war-ledger select::picker(select){
+   padding:6px;border:1px solid var(--hub-select-edge);border-radius:14px;background:var(--portal-surface)
+  }
+  html[data-hub-theme] body.hub-page :is(main,dialog,#directory-profile) .war-ledger select option{
+   min-height:40px;padding:9px 12px;border-radius:8px;font-size:14px;background:var(--portal-surface)!important
+  }
+  html[data-hub-theme] body.hub-page :is(main,dialog,#directory-profile) .war-ledger select option:is(:checked,:hover,:focus){
+   background:color-mix(in srgb,var(--portal-accent) 10%,var(--portal-surface))!important;color:var(--portal-accent)!important
+  }
+  body.hub-page .war-ledger select option:checked{font-weight:700;border-inline-start:3px solid var(--portal-accent)}
+ }
+}
+@media(pointer:coarse){.war-ledger{--hub-field-font-size:16px}}
+@container(max-width:510px){
+ .war-ledger .war-fields .war-subtype,.war-ledger .war-extra .war-sort{flex-basis:100%}
+}
+html[data-hub-theme] body.hub-page :is(main,dialog,#directory-profile) .war-ledger label select{
+ background-color:var(--hub-select-background)!important;border-color:var(--hub-select-edge)!important
 }
