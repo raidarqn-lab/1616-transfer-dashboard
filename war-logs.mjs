@@ -7,13 +7,13 @@ export function locationText(raw){
  if(!/^\d+\|\d+$/.test(raw)||point<1||point>1000000)return '—';
  return '#'+server+' ('+((point-1)%1000)+','+Math.floor((point-1)/1000)+')';
 }
-export function warRequest({playerKey,offset,sort,descending,query,attacker,defender,location,type,hitKind,direction,playerName,playerTag}){
+export function warRequest({playerKey,offset,sort,descending,query,attacker,defender,location,type,hitKind,direction,period,outcome,opponent,repeat,playerName,playerTag}){
  const input={action:'hub-content-list',kind:'nvsp-war-logs',alliance:'NvSP',limit,offset,sort,descending};
  if(playerKey!==undefined){
   if(typeof playerKey!=='string'||!playerKey.trim())throw Error('Missing player key');
   input.playerKey=playerKey;
  }
- for(const [key,value] of Object.entries({query,attacker,defender,location,type,hitKind,direction})){
+ for(const [key,value] of Object.entries({query,attacker,defender,location,type,hitKind,direction,period,outcome,opponent,repeat})){
   if(value?.trim())input[key]=key==='type'?Number(value):value.trim();
  }
  if(playerName&&typeof playerTag==='string'){
@@ -126,7 +126,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
  const pane=el('div',undefined,'war-ledger'),fields=el('div',undefined,'war-fields'),filters={};
  const status=el('span'),page=el('span'),list=el('div',undefined,'war-list'),bar=el('div',undefined,'war-bar');
  status.setAttribute('role','status');
- const defaults={query:'',attacker:'',defender:'',location:'',hitKind:'',direction:'',sort:'time',descending:true};
+ const defaults={query:'',attacker:'',defender:'',location:'',hitKind:'',direction:'',period:'',outcome:'',opponent:'',repeat:'',sort:'time',descending:true};
  let applied={...defaults},timer,dirty=false;
  const search=button('Search',submit),reset=button('Reset',resetAll),retry=button('Try Again',()=>load(offset));
  const back=button('Previous',()=>load(Math.max(0,offset-limit))),next=button('Next',()=>load(offset+limit));
@@ -140,10 +140,26 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   extra.hidden=!extra.hidden;toggle.setAttribute('aria-expanded',String(!extra.hidden));
  });
  toggle.append(el('span','More filters'));toggle.setAttribute('aria-expanded','false');extra.hidden=true;
+ const shortcuts=el('div',undefined,'war-shortcuts'),criteria=el('div',undefined,'war-criteria');
+ shortcuts.append(el('span','Quick filters'));
+ const shortcutsState=[],labels={};
+ let opponentsReady=false;
+ function setOpponents(tags){
+  const selected=filters.opponent.value;
+  const options=new Set(tags.filter(tag=>typeof tag==='string'&&tag&&tag!=='NvSP'));
+  if(selected)options.add(selected);
+  filters.opponent.replaceChildren(el('option','All alliances'),...[...options].map(tag=>{
+   const item=literal('option',tag);item.value=tag;return item;
+  }));
+  filters.opponent.children[0].value='';
+  filters.opponent.value=selected;
+ }
  const badge=literal('b','');toggle.append(badge);
  function field(host,name,label,choices){
   const control=el(choices?'select':'input'),wrap=el('label',undefined,'war-'+name);
-  wrap.append(el('span',label),control);host.append(wrap);filters[name]=control;
+  const caption=el('span',label);
+  if(name==='period')caption.append(literal('small',' UTC−2'));
+  labels[name]=label;wrap.append(caption,control);host.append(wrap);filters[name]=control;
   if(choices){
    for(const [value,title] of choices){
     const option=el('option',title);option.value=value;control.append(option);
@@ -166,7 +182,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
  function deny(){
   clearTimeout(timer);revision++;finder.reset();dirty=false;applied={...defaults};offset=0;
   for(const [key,control] of Object.entries(filters))control.value=defaults[key];
-  selectKind('');setOrder();badge.textContent='';retry.hidden=true;next.disabled=back.disabled=true;
+  selectKind('');setOrder();setOpponents([]);opponentsReady=false;showFilters();retry.hidden=true;next.disabled=back.disabled=true;
   list.removeAttribute('aria-busy');list.replaceChildren();page.textContent='';status.textContent='NvSP leadership access is required.';
  }
  const finder=participantSearch(fields,{call,playerKey,active:activePane,submit,
@@ -186,9 +202,13 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
  }
  selectKind('');
  field(fields,'direction','Direction',[['','Both'],['incoming','Incoming'],['outgoing','Outgoing']]);
+ field(fields,'period','Period',[['','All dates'],['today','Today'],['yesterday','Yesterday'],['24h','Last 24 hours'],['week','This week'],['7d','Last 7 days'],['30d','Last 30 days']]);
+ field(fields,'outcome','Outcome',[['','All results'],['positive','Won or held'],['negative','Lost or heavy losses']]);
  const actions=el('div',undefined,'war-actions');actions.append(search,toggle,reset);fields.append(actions);
+ field(extra,'opponent','Opposing alliance',[['','All alliances']]);
  field(extra,'attacker','Attacker');field(extra,'defender','Defender');field(extra,'location','Location');
  filters.location.placeholder='1616 / 503,427';
+ field(extra,'repeat','Frequency',[['','Any frequency'],['pair','Same attacker and defender twice or more']]);
  field(extra,'sort','Sort by',Object.entries({time:'Server time',attacker:'Attacker',defender:'Defender',atkTag:'Attacking alliance',defTag:'Defending alliance',origin:'Origin',target:'Target'}));
  setOrder();extra.append(order);search.className='war-primary';
  retry.hidden=true;next.disabled=back.disabled=true;
@@ -197,13 +217,50 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   const mast=el('header',undefined,'war-mast');
   mast.append(el('h1','War logs'),el('span','Only observed battles are shown.'));pane.append(mast);
  }
- pane.append(categories,fields,extra,bar,list);root.append(pane);
+ // Each shortcut changes only its own dimensions, keeping the incident scope intact.
+ for(const [title,values] of [
+  ['Incoming tile hits',{hitKind:'tile',direction:'incoming'}],
+  ['Rallies against us',{hitKind:'rally',direction:'incoming'}],
+  ['Our losses',{outcome:'negative'}],['Repeat hits',{repeat:'pair'}]
+ ]){
+  const matches=()=>Object.entries(values).every(([k,v])=>(k==='hitKind'?category:filters[k].value)===v);
+  const btn=button(title,()=>{
+   const remove=matches();
+   for(const [key,value] of Object.entries(values)){
+    if(key==='hitKind'){if(remove||category!==value)selectKind(remove?'':value);}
+    else filters[key].value=remove?'':value;
+   }
+   return submit();
+  });
+  shortcutsState.push({btn,matches});shortcuts.append(btn);
+ }
+ function showFilters(){
+  for(const {btn,matches} of shortcutsState)btn.setAttribute('aria-pressed',String(matches()));
+  criteria.replaceChildren();
+  for(const key of ['opponent','attacker','defender','location','repeat','sort']){
+   const value=applied[key];
+   if(value===defaults[key]&&!(key==='sort'&&!applied.descending))continue;
+   const chip=button('',()=>{
+    filters[key].value=defaults[key];
+    if(key==='sort'){applied.descending=true;setOrder();}
+    toggle.focus?.();return submit();
+   });
+   const option=Array.from(filters[key].children).find(o=>o.value===value);
+   const caption=option&&key!=='opponent'?el('bdi',option.textContent):literal('bdi',value);
+   chip.append(el('span',labels[key]),caption);
+   if(key==='sort')chip.append(literal('bdi',applied.descending?'↓':'↑'));
+   chip.append(el('span','×'));chip.title='Remove filter';criteria.append(chip);
+  }
+  badge.textContent=String(criteria.children.length||'');
+ }
+ showFilters();
+ pane.append(shortcuts,categories,fields,extra,criteria,bar,list);root.append(pane);
  function submit(){
   clearTimeout(timer);dirty=false;finder.dismiss();
   applied={...defaults,descending:applied.descending,...finder.selection()};
   for(const [key,control] of Object.entries(filters))applied[key]=control.value;
   if(category!=='tile')applied.hitKind=category;
-  badge.textContent=String(['attacker','defender','location','sort'].filter(k=>applied[k]!==defaults[k]).length||'');
+  offset=0;showFilters();
   return load(0);
  }
  function resetAll(){
@@ -221,6 +278,11 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   const description=el('small');
   if(kind==='tile')description.append(el('span','Tile hit'),literal('span',' · '));
   description.append(el('span',incoming?'Incoming':'Outgoing'));copy.append(description);
+  if(applied.repeat==='pair'&&Number.isSafeInteger(log.pairCount)&&log.pairCount>=2){
+   const count=el('small');
+   count.append(el('span','Hits by this pair'),literal('bdi',' ×'+log.pairCount.toLocaleString()));
+   copy.append(count);
+  }
   const mark=el('i',undefined,'war-mark');mark.setAttribute('aria-hidden','true');
   title.append(mark,copy);row.append(title);
   const details=el('div',undefined,'war-details');details.hidden=true;
@@ -260,12 +322,15 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   const active=()=>seq===revision&&activePane();
   try{
    if(!active())return;
-   const data=await call(warRequest({...applied,playerKey,offset:start}));
+   const request=warRequest({...applied,playerKey,offset:start});
+   if(!opponentsReady)request.includeOpponents=true;
+   const data=await call(request);
    if(!active())return;
    if(data?.allowed===false)throw Error('Access denied');
    if(data?.allowed!==true||!Array.isArray(data?.logs)||typeof data.hasMore!=='boolean')throw Error();
    // Never display another profile's rows if an older endpoint ignores playerKey.
    if(playerKey&&data.logs.some(row=>![row.attackerKey,row.defenderKey].includes(playerKey)))throw Error('Profile mismatch');
+   if(Array.isArray(data.opponentTags)){setOpponents(data.opponentTags);opponentsReady=true;}
    const rows=[];
    let previous='';
    for(const log of data.logs){
@@ -275,6 +340,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
    }
    list.replaceChildren(...rows);more=data.hasMore;offset=start;
    page.textContent=rows.length?(offset+1)+'–'+(offset+data.logs.length):'';
+   if(rows.length&&Number.isSafeInteger(data.total))page.append(literal('span',' '),el('span','of'),literal('bdi',' '+data.total.toLocaleString()));
    status.textContent=rows.length?'':'No results';
    back.disabled=!offset;next.disabled=!more;
   }catch(error){
@@ -291,5 +357,5 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
    retry.hidden=!!denied;
   }finally{if(active())list.removeAttribute('aria-busy');}
  }
- return {open:()=>dirty?submit():load(offset),close(){finder.dismiss();clearTimeout(timer);revision++;list.replaceChildren();page.textContent='';status.textContent='';}};
+ return {open:()=>dirty?submit():load(offset),close(){opponentsReady=false;finder.dismiss();clearTimeout(timer);revision++;list.replaceChildren();page.textContent='';status.textContent='';}};
 }

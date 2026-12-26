@@ -5,7 +5,7 @@ import {warLabels} from '../locales/hub/war-logs.mjs';
 import {HUB_LANGUAGES} from '../hub-i18n-core.mjs';
 
 const log={uuid:'a'.repeat(32),time:1798317190923,type:60,code:'455064',icon:'03',trans:[3,0,3,0,5,5],params:['NvSP','Pilot','TEST','River','1583|133907','1583|127904'],attackerKey:'pilot-key',defenderKey:null};
-const response={allowed:true,logs:[log],hasMore:true};
+const response={allowed:true,logs:[log],hasMore:true,opponentTags:["TEST"],total:53};
 
 test('view.alliance.log keeps direction, 1-based points and nullable profile links for base and tile',()=>{
  assert.deepEqual(eventSides(log),[['NvSP','Pilot','#1583 (903,127)','pilot-key'],['TEST','River','#1583 (906,133)',null]]);
@@ -64,7 +64,8 @@ test('shared ledger searches, sorts, returns, rejects stale or unauthorized rows
  await root.find('Next').onclick();assert.equal(requests.at(-1).offset,25);
  const [,attacker,defender,location]=root.all().filter(el=>el.tag==='input');
  attacker.value=' Pilot ';defender.value='TEST';location.value='1583';
- const [kind,direction,sort]=root.all().filter(el=>el.tag==='select');await root.find('Base rally').onclick();direction.value='incoming';sort.value='target';await sort.onchange();
+ const field=key=>root.all().find(el=>el.className==='war-'+key).children[1];
+ const direction=field('direction'),sort=field('sort');await root.find('Base rally').onclick();direction.value='incoming';sort.value='target';await sort.onchange();
  assert.deepEqual(requests.at(-1),{action:'hub-content-list',kind:'nvsp-war-logs',alliance:'NvSP',limit:25,offset:0,sort:'target',descending:true,attacker:'Pilot',defender:'TEST',location:'1583',hitKind:'rally',direction:'incoming'});
  let resolve;respond=()=>new Promise(r=>resolve=r);
  const pending=view.open();respond=()=>({allowed:true,logs:[],hasMore:false});
@@ -78,4 +79,35 @@ test('shared ledger searches, sorts, returns, rejects stale or unauthorized rows
  checkDetails();
  respond=()=>({...response,logs:[{...log,attackerKey:'other'}]});await person.open();assert.equal(root.find('[NvSP] Pilot'),undefined);
  respond=()=>({allowed:false});await person.open();assert.equal(root.find('Try Again').hidden,true);assert.ok(root.find('NvSP leadership access is required.'));
+});
+
+test('leadership shortcuts combine before paging, survive reopening and clear on denial',async t=>{
+ const original=globalThis.document;t.after(()=>{globalThis.document=original;});
+ globalThis.document={createElement:tag=>new Element(tag)};
+ const root=new Element('section'),requests=[];
+ let reply=()=>response;
+ const view=mountWarLogs(root,{playerKey:'pilot-key',call:args=>{requests.push(args);return reply(args);}});
+ const control=key=>root.all().find(el=>el.className==='war-'+key).children[1];
+ const change=(key,value)=>{const el=control(key);el.value=value;return el.onchange();};
+ await view.open();assert.equal(requests[0].includeOpponents,true);
+ assert.ok(root.find('TEST'));await root.find('Next').onclick();
+ let finish;reply=()=>new Promise(r=>finish=r);
+ const pending=change('period','today');view.close();
+ reply=()=>response;await view.open();assert.equal(requests.at(-1).offset,0);
+ finish({allowed:false});await pending;assert.ok(root.find('TEST'));
+ await root.find('Incoming tile hits').onclick();
+ await change('hitKind','100281');await change('opponent','TEST');
+ await root.find('Our losses').onclick();
+ reply=()=>({...response,logs:[{...log,pairCount:3}]});
+ await root.find('Repeat hits').onclick();
+ assert.deepEqual(requests.at(-1),{action:'hub-content-list',alliance:'NvSP',kind:'nvsp-war-logs',playerKey:'pilot-key',
+  sort:'time',descending:true,limit:25,offset:0,period:'today',opponent:'TEST',outcome:'negative',direction:'incoming',repeat:'pair',hitKind:'100281'});
+ assert.ok(root.find('Hits by this pair'));
+ const chips=root.all().find(el=>el.className==='war-criteria');
+ await chips.children[0].onclick();assert.equal(requests.at(-1).opponent,undefined);
+ await root.find('Rallies against us').onclick();assert.equal(requests.at(-1).hitKind,'rally');
+ await root.find('Reset').onclick();
+ for(const key of ['direction','period','outcome','repeat','hitKind','opponent'])assert.equal(requests.at(-1)[key],undefined);
+ assert.equal(chips.children.length,0);
+ reply=()=>({allowed:false});await view.open();assert.equal(root.find('TEST'),undefined);
 });

@@ -13,7 +13,9 @@ body.hub-page [data-section="war-logs"] .war-ledger .war-mast > h1{margin:0;colo
 .war-extra{margin-top:12px;background:var(--portal-raised);border-radius:12px;padding:12px}
 .war-ledger label{display:grid;gap:5px;min-width:0;flex:1 1 125px;color:var(--portal-muted);font-weight:600;font-size:12px}
 .war-ledger .war-finder{flex:2 1 215px}
-.war-ledger .war-subtype{flex:1.2 1 150px}
+.war-ledger .war-subtype{flex:1.2 1 172px;min-width:0}
+.war-ledger .war-outcome{flex-basis:184px}
+.war-ledger .war-period{flex-basis:144px}
 body.hub-page .war-ledger :is(input,select,button):not(.war-player,.war-expand,[data-hub-select-button]){
  min-height:42px;width:auto;min-width:0;max-width:100%;padding:8px 12px;border:1px solid var(--portal-control-border);border-radius:9px;background-color:var(--portal-input);color:var(--portal-text);font:500 14px/1.35 system-ui;text-transform:none;letter-spacing:normal}
 body.hub-page .war-ledger label :is(input,select){width:100%!important}
@@ -74,7 +76,6 @@ body.hub-page .war-ledger .war-event button.war-player{position:relative;z-index
  .war-time{justify-self:end;display:grid;gap:0}
  .war-result{justify-self:start}
  .war-hit>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
- .war-fields :is(.war-subtype,.war-direction){flex:1 1 115px}
  .war-actions{flex:1 1 100%}
  .war-actions button:first-child{flex:1}
  .war-bar [role=status]:not(:empty){flex-basis:100%}
@@ -116,14 +117,19 @@ body.hub-page :is(main,dialog,#directory-profile) .war-ledger .war-finder input,
 body.hub-page :is(main,dialog,#directory-profile) .war-ledger label :is(input,select){
  height:44px!important;min-height:44px!important;border-radius:10px!important
 }
-.war-ledger :is(.war-direction,.war-sort,.war-hitKind)>span{
+.war-ledger :is(.war-direction,.war-period,.war-outcome,.war-opponent,.war-repeat,.war-sort,.war-hitKind)>span{
  display:flex;align-items:center;gap:6px;color:var(--portal-accent)
 }
-.war-ledger :is(.war-direction,.war-sort,.war-hitKind)>span:before{
+.war-ledger :is(.war-direction,.war-period,.war-outcome,.war-opponent,.war-repeat,.war-sort,.war-hitKind)>span:before{
  content:"";width:16px;height:16px;flex:none;background:currentColor;mask:var(--war-icon) center/contain no-repeat
 }
 .war-direction{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M2 6h15l-4-4M18 14H3l4 4'/%3E%3C/svg%3E")}
 .war-hitKind{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='m10 2 8 5-8 5-8-5zM2 12l8 5 8-5'/%3E%3C/svg%3E")}
+.war-opponent{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='m10 2 7 3v5q-1 5-7 8-6-3-7-8V5zM10 2v16'/%3E%3C/svg%3E")}
+.war-period small{white-space:nowrap;font-variant-numeric:tabular-nums}
+.war-period{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7'%3E%3Crect x='2' y='4' width='16' height='14' rx='2'/%3E%3Cpath d='M6 1v6m8-6v6M2 9h16M6 13h4'/%3E%3C/svg%3E")}
+.war-outcome{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7'%3E%3Ccircle cx='10' cy='10' r='8'/%3E%3Cpath d='m6 10 3 3 5-6'/%3E%3C/svg%3E")}
+.war-repeat{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M2 10V8a3 3 0 0 1 3-3h11m-4-4 4 4-4 4M18 10v2a3 3 0 0 1-3 3H4m4 4-4-4 4-4'/%3E%3C/svg%3E")}
 .war-sort{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M2 4h10M2 9h7M2 14h4M15 3v13m-4-4 4 4 4-4'/%3E%3C/svg%3E")}
 html[data-hub-theme] body.hub-page :is(main,dialog,#directory-profile) .war-ledger label select:is(:hover,:focus-visible){
  border-color:var(--portal-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--portal-accent) 14%,transparent)!important
@@ -143,9 +149,60 @@ html[data-hub-theme] body.hub-page :is(main,dialog,#directory-profile) .war-ledg
  }
 }
 @media(pointer:coarse){.war-ledger{--hub-field-font-size:16px}}
-@container(max-width:510px){
- .war-ledger .war-fields .war-subtype,.war-ledger .war-extra .war-sort{flex-basis:100%}
-}
 html[data-hub-theme] body.hub-page :is(main,dialog,#directory-profile) .war-ledger label select{
  background-color:var(--hub-select-background)!important;border-color:var(--hub-select-edge)!important
+}
+
+/* Quick views stay quieter than the hit-type switch. */
+.war-shortcuts,.war-criteria{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.war-shortcuts{margin-block-end:10px}
+.war-shortcuts>span,.war-criteria>span{font:600 12px/1.35 var(--hub-font,system-ui);color:var(--portal-muted);margin-inline-end:4px}
+body.hub-page .war-ledger :is(.war-shortcuts,.war-criteria)>button{
+ min-height:34px;padding:6px 10px;white-space:normal;overflow-wrap:anywhere;
+ font:600 13px/1.3 var(--hub-font,system-ui);background:transparent;border:1px solid var(--war-line);color:var(--portal-accent)
+}
+body.hub-page .war-ledger .war-shortcuts>button[aria-pressed=true]{
+ font-weight:700;box-shadow:inset 0 -3px var(--portal-accent)
+}
+.war-criteria:empty{display:none}
+.war-criteria:not(:empty){margin-top:10px}
+body.hub-page .war-ledger .war-criteria>button{
+ display:inline-flex;align-items:center;gap:6px;text-align:start;border-radius:16px;
+ background:var(--portal-selected);border-color:transparent
+}
+.war-criteria button bdi{min-width:0;color:var(--portal-text)}
+.war-criteria button span:last-child{font-size:18px;line-height:1}
+body.hub-page .war-ledger :is(.war-shortcuts,.war-criteria)>button:is(:hover,:focus-visible){
+ border-color:var(--portal-accent);background:var(--portal-raised)
+}
+@media(pointer:coarse){
+ body.hub-page .war-ledger :is(.war-shortcuts,.war-criteria)>button{min-height:44px}
+}
+
+/* Keep the sort direction attached to its field even in a narrow player profile. */
+.war-ledger .war-extra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.45fr) minmax(0,1.3fr) 44px}
+.war-ledger :is(.war-fields,.war-extra) label{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+body.hub-page .war-ledger .war-extra>button[aria-label]{height:44px;padding:0;font-size:20px;color:var(--portal-accent)}
+.war-ledger .war-actions{align-items:stretch;min-width:0;flex:0 1 max-content;max-width:100%}
+body.hub-page .war-ledger .war-actions>button[type=button]{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+@container(max-width:1090px){
+ .war-ledger .war-extra{grid-template-columns:repeat(4,minmax(0,1fr)) 44px}
+ .war-extra .war-location{grid-column:span 2}
+ .war-extra :is(.war-repeat,.war-sort){grid-column:span 2}
+}
+@container(max-width:700px){
+ .war-ledger .war-extra{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}
+ .war-extra .war-attacker{grid-column:span 2}
+ .war-extra .war-repeat{grid-column:1/-1}
+ .war-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .war-fields :is(.war-finder,.war-actions),.war-fields:has(.war-subtype[hidden]) .war-outcome{grid-column:1/-1}
+ .war-actions button{flex:auto}
+ .war-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .war-shortcuts>span{grid-column:1/-1}
+}
+@container(max-width:370px){
+ .war-ledger .war-extra{grid-template-columns:minmax(0,1fr) 44px}
+ .war-extra label:not(.war-sort){grid-column:1/-1}
+ .war-ledger .war-extra .war-sort{grid-column:1}
+ .war-fields :is(.war-subtype,.war-outcome){grid-column:1/-1}
 }
