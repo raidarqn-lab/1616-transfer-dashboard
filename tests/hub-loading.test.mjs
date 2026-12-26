@@ -112,7 +112,7 @@ test('the initial document includes each canonical destination once, grouped und
   assert.equal(html.split('id="'+id+'"').length,2);
   assert.ok(rail.includes('id="'+id+'" hidden'));
  }
- assert.deepEqual(sidebarGroups.find(group=>group[1]==='Alliance & Player Intel')[3],['server-top-100','alliance-members','alliance-tech','squads','kills','total-power','coupons','winwin']);
+ assert.deepEqual(sidebarGroups.find(group=>group[1]==='Alliance & Player Intel')[3],['server-top-100','alliance-members','alliance-tech','squads','kills','war-logs','total-power','coupons','winwin']);
  const group=id=>rail.split('id="hub-sub-'+id+'"')[1].split('</div>')[0];
  // These sections use the expanded sidebar instead of a second row of links.
  const destinations=id=>[...group(id).matchAll(/data-hub-tab="([^"]+)"/g)].map(m=>m[1]);
@@ -178,7 +178,7 @@ test('disclosures preserve the current page, route shortcuts and restrict admin 
  const intel=groups.find(g=>g.dataset.hubGroup==='intel');
  assert.deepEqual(hints,[]);
  intel.onclick();assert.deepEqual(expanded(),['intel']);
- assert.deepEqual(hints,['server-top-100','alliance-members','alliance-tech','squads','kills','total-power','coupons','winwin']);
+ assert.deepEqual(hints,['server-top-100','alliance-members','alliance-tech','squads','kills','war-logs','total-power','coupons','winwin']);
  assert.deepEqual(current(),['contributions']);assert.deepEqual(opened,[]);
  intel.onclick();assert.deepEqual(expanded(),[]);
  for(const link of links)if(['feedback','portal-updates','developer-access'].includes(link.dataset.hubView))link.hidden=true;

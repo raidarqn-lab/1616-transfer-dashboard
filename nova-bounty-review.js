@@ -639,6 +639,7 @@ function drawPlayerHR(body,profile,full,alerts,alertId){
 
 const playerTools={};
 export function configurePlayerTools(access,editors,hubCall){
+ playerTools.hubCall=hubCall;
  playerTools.protect=access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP'));
  playerTools.scout=playerTools.protect||(access.role==='alliance_admin'&&access.alliances?.includes('NvSP'));
  playerTools.tags=!!(playerTools.protect||access.accountsManage);
@@ -691,7 +692,9 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   ['vs','Alliance Duel'],['donations','Alliance Donations'],
   ['kills','Kill history'],...(playerTools.scout?[['total-power','Total Individual Power']]:[]),
   ...(sapphire?[['ranking','Ranking']]:[]),['reports','Reports'],
-  ['pvp','Canyon/Desert Storm'],['trains','Trains'],['meteorite','Meteorite'],
+  ['pvp','Canyon/Desert Storm'],
+  ...(document.querySelector('[data-hub-view="war-logs"]:not([hidden])')?[['war-logs','War logs']]:[]),
+  ['trains','Trains'],['meteorite','Meteorite'],
   ['season','Season Events'],['contributions','Season Contributions'],
   ...(document.querySelector('[data-hub-view="stars"]:not([hidden])')?[['stars','Alliance Stars']]:[]),
   ...((full.bounties||[]).length?[['bounties','Legacy Bounties']]:[])
@@ -816,6 +819,17 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   if(key==='ranking')penalties.ranking(panel);else penalties.mount(panel,jump?.alertId);return;
  }
  if(key==='ownership'){ownership(body);return;}
+ if(key==='war-logs'){
+  if(typeof profile.key!=='string'||!profile.key.trim()){body.append(el('p','No results'));return;}
+  const panel=el('section','Loading…');body.append(panel);
+  Promise.all([import('./war-logs.mjs?v=1'),loadSectionStyles(document,'war-logs')]).then(([module])=>{
+   if(!panel.isConnected||!out.open)return;
+   module.mountWarLogs(panel,{call:playerTools.hubCall,playerKey:profile.key,
+    openPlayer:member=>{if(canLeaveRecord(out,()=>showDirectoryProfile(member,'war-logs')))showDirectoryProfile(member,'war-logs');}
+   }).open();
+  }).catch(()=>{if(panel.isConnected)panel.textContent='Could not open this section.';});
+  return;
+ }
  if(key==='stars'){
   const panel=el('section','Loading…');body.append(panel);
   import('./alliance-stars.mjs?v=1').then(module=>module.playerStars(panel,call,profile.key))
@@ -896,7 +910,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  }
  return;}
  };
- const groups={all:'Player',log:'Leadership',vs:'Performance',pvp:'Events'};for(const [key,label] of choices){const bar=logKeys.has(key)?logTabs:tabs;if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='ownership'?'log':key==='pvp'?'desert_storm':key==='total-power'?'gamePower':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
+ const groups={all:'Player',log:'Leadership',vs:'Performance',pvp:'Events'};for(const [key,label] of choices){const bar=logKeys.has(key)?logTabs:tabs;if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='ownership'?'log':key==='pvp'?'desert_storm':key==='total-power'?'gamePower':key==='war-logs'?'kills':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
  if(key==='penalties'||key==='ranking')penalties.gate(button);
  if(key==='pvp'){
   const prepare=()=>{if(body.dataset.section!=='pvp')storm.warm();};

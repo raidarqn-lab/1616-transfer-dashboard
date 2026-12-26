@@ -10,6 +10,7 @@ const results={
  contributions:'.contribution-scroll',guidelines:'.guidelines-published',
  rankings:'.av-list',penalties:'.pen-list',avr:'.ap-stack',coupons:'.coupon-table tbody',
  'server-top-100':'.sr-list','alliance-members':'.sr-list','alliance-tech':'.at-page:not([role])',
+ 'war-logs':'.war-list',
  squads:'.growth-summary:has(article)',kills:'.growth-summary:has(article)','total-power':'.growth-summary:has(article)',
  'portal-updates':'.history ol',feedback:'.fd-queue,.fd-grid-scroll','developer-access':'fieldset>div:last-child',
  admin:'.admin-category-panel:not([hidden])','raid-discord':'.family-admin','raid-only':'[data-raid-tools]',

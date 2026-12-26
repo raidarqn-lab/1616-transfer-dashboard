@@ -60,7 +60,13 @@ async function apply(next,{persist=true}={}){
  next=preferredLanguage(next);const currentRequest=++request;
  select.setAttribute('aria-busy','true');status.textContent='';
  try{
-  if(!cache.has(next)){const response=await fetch(new URL('./locales/hub/'+next+'.json?v=data-governance-1',import.meta.url));if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,data);}
+  if(!cache.has(next)){
+   const [response,war]=await Promise.all([
+    fetch(new URL('./locales/hub/'+next+'.json?v=data-governance-1',import.meta.url)),
+    import('./locales/hub/war-logs.mjs?v=1').catch(()=>null)
+   ]);
+   if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,{...war?.warLabels(next),...data});
+  }
   if(currentRequest!==request)return false;
   const previous=language;observer.disconnect();pending.clear();language=next;translate=createTranslator(cache.get(next),{language:next});root.lang=next;root.dir=next==='ar'?'rtl':'ltr';select.value=next;
   document.getElementById('hub-language-code').textContent=({'zh-CN':'简中','zh-TW':'繁中'})[next]||next.toUpperCase();

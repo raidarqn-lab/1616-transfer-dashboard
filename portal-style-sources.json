@@ -28,6 +28,7 @@
   "hub-selects.css",
   "hub-updates.css",
   "leadership-access.css",
+  "leadership-meetings.css",
   "leadership-penalties.css",
   "leadership-rankings.css",
   "member-absence-flags.css",
@@ -75,6 +76,7 @@
   "vs-plan-summary.css",
   "vs-screenshot-import.css",
   "vs-sync.css",
+  "war-logs.css",
   "website-profile.css",
   "win-win.css",
   "zombie-siege.css"
