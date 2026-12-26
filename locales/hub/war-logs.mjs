@@ -80,7 +80,15 @@ const labels={
     "Server time": "Serverzeit",
     "Repeat hits": "Mehrfachangriffe",
     "All alliances": "Alle Allianzen",
-    "Hits by this pair": "Angriffe in dieser Paarung"
+    "Hits by this pair": "Angriffe in dieser Paarung",
+    "Custom range": "Eigener Zeitraum",
+    "Start date": "Startdatum",
+    "Start time": "Startzeit",
+    "End date": "Enddatum",
+    "End time": "Endzeit",
+    "Apply range": "Zeitraum anwenden",
+    "Enter both dates and times.": "Bitte beide Daten und Uhrzeiten eingeben.",
+    "End must be at or after start.": "Das Ende darf nicht vor dem Start liegen."
   },
   "fr": {
     "Iron Mine": "Mine de Fer",
@@ -161,7 +169,15 @@ const labels={
     "Server time": "Heure du serveur",
     "Repeat hits": "Frappes répétées",
     "All alliances": "Toutes les alliances",
-    "Hits by this pair": "Attaques pour ce duo"
+    "Hits by this pair": "Attaques pour ce duo",
+    "Custom range": "Période personnalisée",
+    "Start date": "Date de début",
+    "Start time": "Heure de début",
+    "End date": "Date de fin",
+    "End time": "Heure de fin",
+    "Apply range": "Appliquer la période",
+    "Enter both dates and times.": "Saisissez les dates et heures de début et de fin.",
+    "End must be at or after start.": "La fin ne peut pas précéder le début."
   },
   "es": {
     "Iron Mine": "Mina de Hierro",
@@ -242,7 +258,15 @@ const labels={
     "Server time": "Hora del servidor",
     "Repeat hits": "Golpes repetidos",
     "All alliances": "Todas las alianzas",
-    "Hits by this pair": "Ataques de esta pareja"
+    "Hits by this pair": "Ataques de esta pareja",
+    "Custom range": "Intervalo personalizado",
+    "Start date": "Fecha de inicio",
+    "Start time": "Hora de inicio",
+    "End date": "Fecha de fin",
+    "End time": "Hora de fin",
+    "Apply range": "Aplicar intervalo",
+    "Enter both dates and times.": "Introduce las fechas y horas de inicio y fin.",
+    "End must be at or after start.": "El final no puede ser anterior al inicio."
   },
   "pt": {
     "Iron Mine": "Mina de Ferro",
@@ -323,7 +347,15 @@ const labels={
     "Server time": "Hora do servidor",
     "Repeat hits": "Ataques repetidos",
     "All alliances": "Todas as alianças",
-    "Hits by this pair": "Ataques desta dupla"
+    "Hits by this pair": "Ataques desta dupla",
+    "Custom range": "Período personalizado",
+    "Start date": "Data de início",
+    "Start time": "Hora de início",
+    "End date": "Data de término",
+    "End time": "Hora de término",
+    "Apply range": "Aplicar período",
+    "Enter both dates and times.": "Informe as datas e os horários de início e término.",
+    "End must be at or after start.": "O término não pode ser anterior ao início."
   },
   "ar": {
     "Iron Mine": "منجم الحديد",
@@ -404,7 +436,15 @@ const labels={
     "Server time": "وقت الخادم",
     "Repeat hits": "ضربات متكررة",
     "All alliances": "جميع التحالفات",
-    "Hits by this pair": "الهجمات بين هذين اللاعبين"
+    "Hits by this pair": "الهجمات بين هذين اللاعبين",
+    "Custom range": "فترة مخصصة",
+    "Start date": "تاريخ البدء",
+    "Start time": "وقت البدء",
+    "End date": "تاريخ الانتهاء",
+    "End time": "وقت الانتهاء",
+    "Apply range": "تطبيق الفترة",
+    "Enter both dates and times.": "أدخل تاريخ ووقت كل من البداية والنهاية.",
+    "End must be at or after start.": "لا يمكن أن تسبق النهاية البداية."
   },
   "vi": {
     "Iron Mine": "Mỏ Khoáng",
@@ -485,7 +525,15 @@ const labels={
     "Server time": "Giờ máy chủ",
     "Repeat hits": "Đánh lặp lại",
     "All alliances": "Tất cả liên minh",
-    "Hits by this pair": "Lượt đánh của cặp này"
+    "Hits by this pair": "Lượt đánh của cặp này",
+    "Custom range": "Khoảng thời gian tùy chỉnh",
+    "Start date": "Ngày bắt đầu",
+    "Start time": "Giờ bắt đầu",
+    "End date": "Ngày kết thúc",
+    "End time": "Giờ kết thúc",
+    "Apply range": "Áp dụng khoảng thời gian",
+    "Enter both dates and times.": "Nhập đầy đủ ngày giờ bắt đầu và kết thúc.",
+    "End must be at or after start.": "Thời điểm kết thúc không được trước thời điểm bắt đầu."
   },
   "ko": {
     "Iron Mine": "철광",
@@ -566,7 +614,15 @@ const labels={
     "Server time": "서버 시간",
     "Repeat hits": "반복 공격",
     "All alliances": "모든 연맹",
-    "Hits by this pair": "이 조합의 공격 횟수"
+    "Hits by this pair": "이 조합의 공격 횟수",
+    "Custom range": "직접 설정",
+    "Start date": "시작 날짜",
+    "Start time": "시작 시간",
+    "End date": "종료 날짜",
+    "End time": "종료 시간",
+    "Apply range": "기간 적용",
+    "Enter both dates and times.": "시작 및 종료 날짜와 시간을 모두 입력하세요.",
+    "End must be at or after start.": "종료 시점은 시작 시점과 같거나 그 이후여야 합니다."
   },
   "zh-CN": {
     "Iron Mine": "矿井",
@@ -647,7 +703,15 @@ const labels={
     "Server time": "服务器时间",
     "Repeat hits": "重复攻击",
     "All alliances": "所有联盟",
-    "Hits by this pair": "该组合攻击次数"
+    "Hits by this pair": "该组合攻击次数",
+    "Custom range": "自定义时间范围",
+    "Start date": "开始日期",
+    "Start time": "开始时间",
+    "End date": "结束日期",
+    "End time": "结束时间",
+    "Apply range": "应用时间范围",
+    "Enter both dates and times.": "请输入开始和结束的日期及时间。",
+    "End must be at or after start.": "结束时间不能早于开始时间。"
   },
   "zh-TW": {
     "Iron Mine": "礦井",
@@ -728,7 +792,15 @@ const labels={
     "Server time": "伺服器時間",
     "Repeat hits": "重複攻擊",
     "All alliances": "所有聯盟",
-    "Hits by this pair": "此組合攻擊次數"
+    "Hits by this pair": "此組合攻擊次數",
+    "Custom range": "自訂時間範圍",
+    "Start date": "開始日期",
+    "Start time": "開始時間",
+    "End date": "結束日期",
+    "End time": "結束時間",
+    "Apply range": "套用時間範圍",
+    "Enter both dates and times.": "請輸入開始和結束的日期及時間。",
+    "End must be at or after start.": "結束時間不能早於開始時間。"
   }
 };
 export function warLabels(language){

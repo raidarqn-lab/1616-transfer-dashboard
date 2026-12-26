@@ -180,3 +180,31 @@ test('Denied suggestions clear previously displayed events and do not show a ret
  assert.equal(root.role('option').length,0);
  assert.ok(root.button('Try Again').hidden);
 });
+
+for(const playerKey of [undefined,'pilot'])test('Custom range uses server minutes in '+(playerKey?'profile':'ledger'),async t=>{
+ const {root,view,requests}=fixture(t,{playerKey});
+ await view.open();
+ const period=root.all().find(c=>c.className==='war-period').children[1];
+ const range=root.all().find(c=>c.className==='war-range');
+ const [from,start,to,end]=range.all().filter(c=>c.tag==='input');
+ const apply=root.button('Apply range');
+ assert.ok(range.hidden);
+ period.value='custom';await period.onchange();
+ assert.ok(!range.hidden);assert.equal(requests.length,1);
+ assert.equal(start.value,'00:00');assert.equal(end.value,'23:59');
+ from.value='2026-12-25';from.onchange();assert.equal(to.value,from.value);
+ start.value='23:59';end.value='00:00';await apply.click();
+ assert.equal(requests.length,1);assert.ok(range.textContent.includes('End must'));
+ to.value='2026-12-26';to.onchange();await apply.click();
+ assert.equal(requests.at(-1).startMs,Date.UTC(2026,11,26,1,59));
+ assert.equal(requests.at(-1).endMs,Date.UTC(2026,11,26,2,1));
+ assert.equal(requests.at(-1).playerKey,playerKey);
+ await root.button('Repeat hits').click();assert.equal(requests.at(-1).repeat,'pair');
+ view.close();await view.open();assert.equal(requests.at(-1).period,'custom');
+ start.value='';const before=requests.length;await apply.click();assert.equal(requests.length,before);
+ from.value=to.value;start.value=end.value;await apply.click();
+ assert.equal(requests.at(-1).endMs-requests.at(-1).startMs,60000);
+ period.value='yesterday';await period.onchange();assert.ok(range.hidden);
+ assert.equal(requests.at(-1).startMs,undefined);assert.equal(requests.at(-1).endMs,undefined);
+ await root.button('Reset').click();assert.equal(from.value,'');assert.equal(requests.at(-1).period,undefined);
+});

@@ -10,7 +10,7 @@ html[data-hub-theme=dark] .war-mast:after{background-position:100% 50%}
 body.hub-page [data-section="war-logs"] .war-ledger .war-mast > h1{margin:0;color:inherit;font-size:clamp(21px,3cqi,26px);line-height:1.2}
 .war-ledger .war-mast > span{display:block;color:inherit;margin-top:4px;opacity:.9;font-size:13px}
 .war-fields,.war-extra,.war-actions,.war-bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
-.war-extra{margin-top:12px;background:var(--portal-raised);border-radius:12px;padding:12px}
+.war-extra,.war-range{margin-top:12px;background:var(--portal-raised);border-radius:12px;padding:12px}
 .war-ledger label{display:grid;gap:5px;min-width:0;flex:1 1 125px;color:var(--portal-muted);font-weight:600;font-size:12px}
 .war-ledger .war-finder{flex:2 1 215px}
 .war-ledger .war-subtype{flex:1.2 1 172px;min-width:0}
@@ -20,7 +20,7 @@ body.hub-page .war-ledger :is(input,select,button):not(.war-player,.war-expand,[
  min-height:42px;width:auto;min-width:0;max-width:100%;padding:8px 12px;border:1px solid var(--portal-control-border);border-radius:9px;background-color:var(--portal-input);color:var(--portal-text);font:500 14px/1.35 system-ui;text-transform:none;letter-spacing:normal}
 body.hub-page .war-ledger label :is(input,select){width:100%!important}
 body.hub-page .war-ledger label select{padding-inline-end:2rem!important}
-body.hub-page .war-ledger .war-actions .war-primary{background:var(--portal-primary);color:var(--portal-on-primary)}
+body.hub-page .war-ledger :is(.war-actions,.war-range) .war-primary{background:var(--portal-primary);color:var(--portal-on-primary)}
 .war-ledger button:enabled{cursor:pointer}
 .war-ledger button:disabled{opacity:.5}
 .war-ledger :focus-visible{outline:2px solid var(--portal-accent);outline-offset:2px}
@@ -126,7 +126,7 @@ body.hub-page :is(main,dialog,#directory-profile) .war-ledger label :is(input,se
 .war-direction{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M2 6h15l-4-4M18 14H3l4 4'/%3E%3C/svg%3E")}
 .war-hitKind{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='m10 2 8 5-8 5-8-5zM2 12l8 5 8-5'/%3E%3C/svg%3E")}
 .war-opponent{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='m10 2 7 3v5q-1 5-7 8-6-3-7-8V5zM10 2v16'/%3E%3C/svg%3E")}
-.war-period small{white-space:nowrap;font-variant-numeric:tabular-nums}
+.war-zone bdi{white-space:nowrap}
 .war-period{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7'%3E%3Crect x='2' y='4' width='16' height='14' rx='2'/%3E%3Cpath d='M6 1v6m8-6v6M2 9h16M6 13h4'/%3E%3C/svg%3E")}
 .war-outcome{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7'%3E%3Ccircle cx='10' cy='10' r='8'/%3E%3Cpath d='m6 10 3 3 5-6'/%3E%3C/svg%3E")}
 .war-repeat{--war-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M2 10V8a3 3 0 0 1 3-3h11m-4-4 4 4-4 4M18 10v2a3 3 0 0 1-3 3H4m4 4-4-4 4-4'/%3E%3C/svg%3E")}
@@ -181,7 +181,7 @@ body.hub-page .war-ledger :is(.war-shortcuts,.war-criteria)>button:is(:hover,:fo
 
 /* Keep the sort direction attached to its field even in a narrow player profile. */
 .war-ledger .war-extra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.45fr) minmax(0,1.3fr) 44px}
-.war-ledger :is(.war-fields,.war-extra) label{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.war-ledger :is(.war-fields,.war-range,.war-extra) label{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
 body.hub-page .war-ledger .war-extra>button[aria-label]{height:44px;padding:0;font-size:20px;color:var(--portal-accent)}
 .war-ledger .war-actions{align-items:stretch;min-width:0;flex:0 1 max-content;max-width:100%}
 body.hub-page .war-ledger .war-actions>button[type=button]{min-height:44px;white-space:normal;overflow-wrap:anywhere}
@@ -205,4 +205,27 @@ body.hub-page .war-ledger .war-actions>button[type=button]{min-height:44px;white
  .war-extra label:not(.war-sort){grid-column:1/-1}
  .war-ledger .war-extra .war-sort{grid-column:1}
  .war-fields :is(.war-subtype,.war-outcome){grid-column:1/-1}
+}
+
+/* Keep each server date beside its time until native editors need a full row. */
+.war-ledger .war-range{
+ display:grid;align-items:end;gap:8px 10px;
+ grid-template-columns:repeat(2,minmax(0,1.2fr) minmax(0,1fr)) minmax(0,1fr)
+}
+.war-range :is(.war-zone,.war-error){grid-column:1/-1;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.war-range .war-zone{color:var(--portal-accent);font-variant-numeric:tabular-nums}
+.war-range .war-error{color:var(--portal-danger)}
+.war-range .war-error:empty{display:none}
+body.hub-page .war-ledger .war-range label input{
+ padding-inline:8px;font-variant-numeric:tabular-nums;color-scheme:var(--portal-scheme)
+}
+body.hub-page .war-ledger .war-range button.war-primary{
+ min-height:44px;white-space:normal;overflow-wrap:anywhere;font-weight:650
+}
+@container(max-width:850px){
+ .war-ledger .war-range{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ .war-range .war-primary{grid-column:1/-1}
+}
+@container(max-width:355px){
+ .war-ledger .war-range{grid-template-columns:minmax(0,1fr)}
 }

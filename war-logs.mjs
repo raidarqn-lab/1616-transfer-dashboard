@@ -7,7 +7,7 @@ export function locationText(raw){
  if(!/^\d+\|\d+$/.test(raw)||point<1||point>1000000)return '—';
  return '#'+server+' ('+((point-1)%1000)+','+Math.floor((point-1)/1000)+')';
 }
-export function warRequest({playerKey,offset,sort,descending,query,attacker,defender,location,type,hitKind,direction,period,outcome,opponent,repeat,playerName,playerTag}){
+export function warRequest({playerKey,offset,sort,descending,query,attacker,defender,location,type,hitKind,direction,period,startMs,endMs,outcome,opponent,repeat,playerName,playerTag}){
  const input={action:'hub-content-list',kind:'nvsp-war-logs',alliance:'NvSP',limit,offset,sort,descending};
  if(playerKey!==undefined){
   if(typeof playerKey!=='string'||!playerKey.trim())throw Error('Missing player key');
@@ -15,6 +15,10 @@ export function warRequest({playerKey,offset,sort,descending,query,attacker,defe
  }
  for(const [key,value] of Object.entries({query,attacker,defender,location,type,hitKind,direction,period,outcome,opponent,repeat})){
   if(value?.trim())input[key]=key==='type'?Number(value):value.trim();
+ }
+ if(period==='custom'){
+  if(!Number.isSafeInteger(startMs)||!Number.isSafeInteger(endMs)||startMs>=endMs)throw Error('Invalid range');
+  Object.assign(input,{startMs,endMs});
  }
  if(playerName&&typeof playerTag==='string'){
   delete input.query;input.playerName=playerName;input.playerTag=playerTag;
@@ -121,6 +125,57 @@ function participantSearch(host,{call,playerKey,active,submit,dirty,denied}){
  return {reset,dismiss,selection:()=>choice?{playerName:choice.name,playerTag:choice.alliance}:{query:input.value.trim()}};
 }
 
+// Server time is fixed at UTC−2, independent of the viewer's time zone and DST.
+function customRange(period,markDirty,submit){
+ const row=el('div',undefined,'war-range'),zone=el('span','Server time','war-zone');
+ const error=el('span',undefined,'war-error'),apply=button('Apply range',submit);
+ zone.append(literal('bdi',' UTC−2'));row.append(zone);
+ error.setAttribute('role','alert');error.hidden=true;
+ apply.className='war-primary';row.hidden=true;
+ const controls=['Start date','Start time','End date','End time'].map((name,i)=>{
+  const label=el('label'),input=el('input');
+  input.type=i%2?'time':'date';input.required=true;
+  if(input.type==='date'){input.min='2002-01-01';input.max='2285-12-31';}
+  input.oninput=()=>{error.hidden=true;markDirty();};
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit();}};
+  label.append(el('span',name),input);row.append(label);return input;
+ });
+ row.append(apply,error);
+ const [from,start,to,end]=controls;
+ let previousDay='',linked=true;
+ function reset(){
+  row.hidden=error.hidden=true;linked=true;previousDay='';
+  for(const input of controls)input.value='';
+ }
+ from.onchange=()=>{
+  if(from.value&&linked&&to.value===previousDay)to.value=from.value;
+  previousDay=from.value;
+ };
+ to.onchange=()=>{linked=to.value===from.value;};
+ period.onchange=()=>{
+  error.hidden=true;
+  row.hidden=period.value!=='custom';
+  if(row.hidden)return submit();
+  if(!previousDay){
+   previousDay=new Date(Date.now()-7200000).toISOString().slice(0,10);
+   from.value=to.value=previousDay;start.value='00:00';end.value='23:59';
+  }
+  markDirty();
+ };
+ function read(){
+  if(period.value!=='custom')return {};
+  const invalid=controls.find(input=>!input.value||input.validity?.valid===false);
+  const parse=(date,time)=>Date.parse(date.value+'T'+time.value+'-02:00');
+  const startMs=parse(from,start),endMs=parse(to,end)+60000; // Include the entire end minute.
+  if(invalid||!Number.isFinite(startMs)||!Number.isFinite(endMs)||endMs<=startMs){
+   error.textContent=invalid?'Enter both dates and times.':'End must be at or after start.';
+   error.hidden=false;(invalid||end).focus?.();return null;
+  }
+  error.hidden=true;return {startMs,endMs};
+ }
+ return {row,read,reset};
+}
+
 export function mountWarLogs(root,{call,openPlayer,playerKey}){
  let revision=0,offset=0,more=false;
  const pane=el('div',undefined,'war-ledger'),fields=el('div',undefined,'war-fields'),filters={};
@@ -180,7 +235,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   retry.hidden=true;
  }
  function deny(){
-  clearTimeout(timer);revision++;finder.reset();dirty=false;applied={...defaults};offset=0;
+  clearTimeout(timer);revision++;finder.reset();range.reset();dirty=false;applied={...defaults};offset=0;
   for(const [key,control] of Object.entries(filters))control.value=defaults[key];
   selectKind('');setOrder();setOpponents([]);opponentsReady=false;showFilters();retry.hidden=true;next.disabled=back.disabled=true;
   list.removeAttribute('aria-busy');list.replaceChildren();page.textContent='';status.textContent='NvSP leadership access is required.';
@@ -202,7 +257,8 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
  }
  selectKind('');
  field(fields,'direction','Direction',[['','Both'],['incoming','Incoming'],['outgoing','Outgoing']]);
- field(fields,'period','Period',[['','All dates'],['today','Today'],['yesterday','Yesterday'],['24h','Last 24 hours'],['week','This week'],['7d','Last 7 days'],['30d','Last 30 days']]);
+ field(fields,'period','Period',[['','All dates'],['custom','Custom range'],['today','Today'],['yesterday','Yesterday'],['24h','Last 24 hours'],['week','This week'],['7d','Last 7 days'],['30d','Last 30 days']]);
+ const range=customRange(filters.period,markDirty,submit);
  field(fields,'outcome','Outcome',[['','All results'],['positive','Won or held'],['negative','Lost or heavy losses']]);
  const actions=el('div',undefined,'war-actions');actions.append(search,toggle,reset);fields.append(actions);
  field(extra,'opponent','Opposing alliance',[['','All alliances']]);
@@ -254,10 +310,12 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   badge.textContent=String(criteria.children.length||'');
  }
  showFilters();
- pane.append(shortcuts,categories,fields,extra,criteria,bar,list);root.append(pane);
+ pane.append(shortcuts,categories,fields,range.row,extra,criteria,bar,list);root.append(pane);
  function submit(){
+  const bounds=range.read();
+  if(!bounds){markDirty();return;}
   clearTimeout(timer);dirty=false;finder.dismiss();
-  applied={...defaults,descending:applied.descending,...finder.selection()};
+  applied={...defaults,descending:applied.descending,...finder.selection(),...bounds};
   for(const [key,control] of Object.entries(filters))applied[key]=control.value;
   if(category!=='tile')applied.hitKind=category;
   offset=0;showFilters();
@@ -266,7 +324,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
  function resetAll(){
   applied={...defaults};
   for(const [key,control] of Object.entries(filters))control.value=defaults[key];
-  finder.reset();selectKind('');setOrder();return submit();
+  finder.reset();range.reset();selectKind('');setOrder();return submit();
  }
  function entry(log){
   const {kind,label,outcome,incoming,positive}=describeHit(log);

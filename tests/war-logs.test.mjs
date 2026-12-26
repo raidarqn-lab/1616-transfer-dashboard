@@ -62,7 +62,7 @@ test('shared ledger searches, sorts, returns, rejects stale or unauthorized rows
  const links=root.all().filter(el=>el.className==='war-player');
  assert.equal(links.length,1);links[0].onclick();assert.equal(profiles[0].key,'pilot-key');
  await root.find('Next').onclick();assert.equal(requests.at(-1).offset,25);
- const [,attacker,defender,location]=root.all().filter(el=>el.tag==='input');
+ const [,attacker,defender,location]=root.all().filter(el=>el.tag==='input'&&el.type==='search');
  attacker.value=' Pilot ';defender.value='TEST';location.value='1583';
  const field=key=>root.all().find(el=>el.className==='war-'+key).children[1];
  const direction=field('direction'),sort=field('sort');await root.find('Base rally').onclick();direction.value='incoming';sort.value='target';await sort.onchange();
