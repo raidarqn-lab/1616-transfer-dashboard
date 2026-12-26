@@ -127,6 +127,15 @@ function expireOverview(){
  sections.forEach(section=>section.hidden=true);
  showSignIn();
 }
+deferSection('meetings','./leadership-meetings.mjs?v=1',module=>module.mountMeetings(document.querySelector('[data-section="meetings"]'),{
+ currentSession,
+ rpc:async(name,params)=>{
+  const action=name==='leadership_meeting_read'?'hub-content-list':'hub-content-save';
+  const result=await hubCall({action,kind:'leadership-meeting',alliance:'NvSP',...params});
+  if(result?.error)throw Error(result.error);
+  return result;
+ }
+}));
 deferSection('overview','./hub-overview.mjs?v=1',module=>{
  overview=module.createOverview($('hub-overview'),{
   call:hubCall,access,uid:user.uid||user.email,openDiscord:openDiscordContacts,

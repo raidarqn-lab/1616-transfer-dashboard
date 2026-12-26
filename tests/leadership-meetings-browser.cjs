@@ -1,0 +1,128 @@
+// Run in the repository root. Each browser context uses the same in-memory RPC fixture.
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+
+async function main() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN,
+    args: ['--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND'] });
+  const items = Array.from({length:13}, (_,i) => ({
+    id:'d26-'+(i+1), title:i===1?'Coordinate Inventory':'Example '+(i+1),
+    owner:i===1?'Alpha & Beta':'Gamma', due:'Friday'
+  }));
+  const snapshot = {
+    meeting:{title:'Fixture', date:'2000-01-01', notes:[['Example notes','Delta and Alpha']], items},
+    tasks:items.map(({id}) => ({id,done:false,version:0,comments:[]}))
+  };
+  const writes=[], errors=[];
+  const body='<img src=x onerror=alert(1)> Check with Delta';
+  async function open(viewport, author) {
+    const page=await browser.newPage({viewport, hasTouch:viewport.width<500, serviceWorkers:'block'});
+    page.setDefaultTimeout(4000);
+    page.on('pageerror', e=>errors.push(e.message));
+    await page.route('**/*', route=>{
+      const url=new URL(route.request().url());
+      if(url.origin!=='https://hub.test') return route.abort();
+      if(url.pathname==='/')return route.fulfill({ contentType:'text/html', body:
+        '<!doctype html><html lang="en" data-hub-theme="'+(viewport.width<500?'dark':'light')+'"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/hub-theme.css"><link rel="stylesheet" href="/leadership-meetings.css"><main></main></html>' });
+      if(['/leadership-meetings.mjs','/leadership-meetings.css','/hub-theme.css'].includes(url.pathname))
+        return route.fulfill({path:path.resolve('.'+url.pathname)});
+      return route.abort();
+    });
+    await page.exposeFunction('rpc', (name,p)=>{
+      if(name==='leadership_meeting_write'){
+        writes.push(p);
+        const task=snapshot.tasks.find(t=>t.id===p.p_id);
+        if(task.version!==p.p_version) throw Error('Conflict');
+        if(p.p_done!==null)task.done=p.p_done;
+        else task.comments.push({author,body:p.p_comment,created_at:'2000-01-01T18:00:00Z'});
+        task.version++;
+      } else if(name!=='leadership_meeting_read')throw Error('Unexpected RPC');
+      return structuredClone(snapshot);
+    });
+    await page.addInitScript(()=>{
+      window.boot=async()=>{
+        const {mountMeetings}=await import('/leadership-meetings.mjs');
+        window.dispose=mountMeetings(document.querySelector('main'),{rpc:async(...params)=>{
+          if(window.denied)throw Object.assign(Error('Denied'),{status:403});
+          if(window.fail){window.fail=false;throw Error('Transient');}
+          const result=await window.rpc(...params);
+          if(window.delay){window.delay=false;await new Promise(r=>window.release=r);}
+          return result;
+        }});
+      };
+    });
+    await page.goto('https://hub.test/');
+    await page.evaluate(()=>window.boot());
+    await page.locator('.meeting-task').first().waitFor();
+    assert.equal(await page.locator('.meeting-task').count(),13);
+    return page;
+  }
+  try{
+    const a=await open({width:1280,height:900},'Alpha');
+    const b=await open({width:390,height:844},'Beta');
+    const task=p=>p.locator('.meeting-task').nth(1);
+    const checkbox=p=>task(p).getByRole('checkbox');
+    const refresh=p=>p.locator('.meeting-head button').click();
+    const status=(p,hasText)=>p.locator('.meeting-status').filter({hasText}).waitFor();
+    await a.locator('.meeting-notes summary').click();
+    await a.getByText('Delta and Alpha').waitFor();
+    await a.locator('select').selectOption('Beta');
+    assert.equal(await a.locator('.meeting-task:visible').count(),1);
+    await task(a).locator('label span').click();
+    await status(a,'Saved');
+    assert.equal(writes[0].p_id,'d26-2');
+    assert.equal(writes[0].p_done,true);
+    assert.equal(await checkbox(a).isChecked(),true);
+    // A second leader with a stale version cannot overwrite the first change.
+    await task(b).locator('summary').tap();
+    await task(b).locator('textarea').fill(body);
+    await task(b).locator('button').tap();
+    await status(b,'Save not confirmed');
+    assert.equal(await checkbox(b).isChecked(),true);
+    assert.equal(await task(b).locator('textarea').inputValue(),body);
+    assert.equal(writes.length,2);
+    await task(b).locator('button').tap();
+    await status(b,'Saved');
+    assert.equal(writes.length,3);
+    assert.equal(new Set(writes.map(w=>w.p_request)).size,3);
+    await refresh(a);
+    await task(a).locator('summary').click();
+    await task(a).locator('li p').waitFor();
+    assert.equal(await task(a).locator('li p').textContent(),body);
+    assert.equal(await task(a).locator('li strong').textContent(),'Beta');
+    assert.equal(await task(a).locator('img').count(),0);
+    assert.equal(await a.locator('select').inputValue(),'Beta');
+    assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await b.reload();
+    await b.evaluate(()=>window.boot());
+    await checkbox(b).waitFor();
+    assert.equal(await checkbox(b).isChecked(),true);
+    assert.equal(await task(b).locator('li').count(),1);
+    await a.evaluate(()=>window.delay=true);
+    await refresh(a);
+    await a.waitForFunction(()=>typeof window.release==='function');
+    await checkbox(a).press('Space');
+    await status(a,'Saved');
+    await a.evaluate(()=>window.release());
+    assert.equal(await checkbox(a).isChecked(),false);
+    assert.equal(writes.length,4);
+    await b.evaluate(()=>window.fail=true);
+    await refresh(b);
+    await status(b,'Could not refresh');
+    assert.equal(await checkbox(b).isChecked(),true);
+    await refresh(b);
+    await status(b,'Updated');
+    assert.equal(await checkbox(b).isChecked(),false);
+    await b.evaluate(()=>window.denied=true);
+    await refresh(b);
+    await status(b,'Access unavailable');
+    assert.equal(await b.locator('.meeting-task').count(),0);
+    assert.doesNotMatch(await b.locator('main').textContent(),/Delta|Gamma|Inventory/);
+    await a.evaluate(()=>window.dispose());
+    assert.equal(await a.locator('main').textContent(),'');
+    assert.deepEqual(errors,[]);
+    console.log('Leadership meetings shared browser workflow passed');
+  }finally{await browser.close();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});
