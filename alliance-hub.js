@@ -127,7 +127,7 @@ function expireOverview(){
  sections.forEach(section=>section.hidden=true);
  showSignIn();
 }
-deferSection('meetings','./leadership-meetings.mjs?v=1',module=>module.mountMeetings(document.querySelector('[data-section="meetings"]'),{
+deferSection('meetings','./leadership-meetings.mjs?v=2',module=>module.mountMeetings(document.querySelector('[data-section="meetings"]'),{
  currentSession,
  rpc:async(name,params)=>{
   const action=name==='leadership_meeting_read'?'hub-content-list':'hub-content-save';

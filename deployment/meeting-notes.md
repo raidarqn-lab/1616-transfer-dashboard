@@ -1,5 +1,11 @@
 # Leadership → Meeting notes
 
-Open Meeting notes to see the current meeting. Expand the notes for decisions, then choose an owner to narrow the list. The progress count covers the full meeting. Check a task to finish it for everyone or uncheck it to reopen it. Expand Comments on any task, write a note and choose Add comment. Refresh for immediate updates. Visible meetings check once per minute. If another leader changed the same task, review their change before resubmitting.
+Choose a date and title from Meeting history. The newest meeting opens first. Review the action items beside the notes. On a phone, choose Read notes to jump to the topics. Select a topic to expand it.
 
-Apply backend/leadership-meeting.sql before enabling the route. Provision the dated record privately. Never add real notes to static assets. Run tests/leadership-meeting-offline.sql only on a disposable empty database and tests/leadership-meetings-browser.cjs with Playwright. To roll back, revert the UI commit and remove only the leadership-meeting dispatch clause in the current gateway, retaining private records.
+Choose an owner and task status to narrow the list. Progress covers the whole meeting. Check a task to finish it for everyone or uncheck it to reopen it. Open Comments on any task, write a note and choose Add comment. Refresh for immediate updates. Visible meetings check once per minute. If a leader changes a task while you write, review the current record before resubmitting. Drafts stay in this tab while switching meetings and clear on reload or session change.
+
+Choose New meeting. Give it a title and date. Add a topic and its notes, a task with its owner and deadline, or both. Separate joint owners with “ & ” to include the task in both filters. Add more rows as needed. Review the entry before choosing Save meeting. The record is then visible to authorized leaders. Saved minutes and assignments are read-only. Use comments for follow-up.
+
+## Maintenance
+
+Apply backend/leadership-meeting.sql before backend/leadership-meeting-history.sql. Never add real notes to static assets. Run tests/leadership-meeting-history-offline.sql only on a disposable empty database and tests/leadership-meetings-browser.cjs with Playwright. To roll back the interface, revert the history UI commit and keep the new tables and private records. If the previous client must be restored, pin its reads to the original meeting before further use.
