@@ -9,6 +9,7 @@ export const hubNavigation={
  squads:['Squads','<path d="M3 20h18M5 16v-5h3v5m3 0V4h3v12m3 0V8h3v8"/>'],
  'total-power':['Total Individual Power','<path d="M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6L12 2Z M8 13l4-4 4 4M12 9v8"/>'],
  kills:['Kills','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5"/>'],
+ 'member-logs':['Member logs','<circle cx="9" cy="7" r="3"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 6h6m-3-3v6M16 13h6"/>'],
  'war-logs':['War logs','<path d="m4 3 5 1 12 12-5 5L4 9Zm0 18 5-5m6-7 5-5"/>'],
  coupons:['Coupons','<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6Z"/><path d="M9 6v2m0 3v2m0 3v2m4-6h4"/>'],
  winwin:['Win Win Pairings','<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><path d="M1 21v-3a6 6 0 0 1 12 0v3m-2-9a6 6 0 0 1 12 6v3M8 17l3 3 5-6"/>'],

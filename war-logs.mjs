@@ -42,17 +42,17 @@ export function eventSides({params,attackerKey,defenderKey}){
  const [from,name,to,target]=params;
  return [[from,name,locationText(params.at(-1)),attackerKey],[to,target,locationText(params.at(-2)),defenderKey]];
 }
-const el=(tag,text,style)=>{
+export const el=(tag,text,style)=>{
  const node=document.createElement(tag);
  if(text!==undefined)node.textContent=text;
  if(style)node.className=style;
  return node;
 };
-function button(label,run){
+export function button(label,run){
  const node=el('button',label);node.type='button';node.onclick=run;
  return node;
 }
-function literal(tag,text,style){
+export function literal(tag,text,style){
  const node=el(tag,text,style);node.translate=false;node.dir='auto';return node;
 }
 // The search is scoped to observed names, including players without a directory key.
@@ -126,7 +126,7 @@ function participantSearch(host,{call,playerKey,active,submit,dirty,denied}){
 }
 
 // Server time is fixed at UTC−2, independent of the viewer's time zone and DST.
-function customRange(period,markDirty,submit){
+export function customRange(period,markDirty,submit){
  const row=el('div',undefined,'war-range'),zone=el('span','Server time','war-zone');
  const error=el('span',undefined,'war-error'),apply=button('Apply range',submit);
  zone.append(literal('bdi',' UTC−2'));row.append(zone);

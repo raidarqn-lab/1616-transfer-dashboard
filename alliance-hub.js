@@ -1,5 +1,5 @@
 import {createReadCache} from './hub-read-cache.mjs?v=1';
-import {enterSection,leaveSection} from './hub-content-flow.mjs?v=war-1';
+import {enterSection,leaveSection} from './hub-content-flow.mjs?v=members-1';
 import {hubNavigation,seasonViews,setupSidebar,setupBossArea} from './hub-navigation.mjs?v=1';
 import {createFeatureLoader,loadSectionStyles,createPageHints,featureFor,createFirstRead,canPrepare} from './hub-feature-loader.mjs?v=6';
 import {startHubClocks} from './hub-clocks.mjs?v=2';
@@ -217,9 +217,15 @@ deferSection('meteorite','./meteorite.mjs?v=event-menus-1',module=>module.setupM
  openPlayer:member=>openPlayer('meteorite',member,'meteorite')
 }));
 let warLogs;
-deferSection('war-logs','./war-logs.mjs?v=6',module=>{
+deferSection('war-logs','./war-logs.mjs?v=7',module=>{
  warLogs=module.mountWarLogs(document.querySelector('.hub-section[data-section="war-logs"]'),{
   call:hubCall,openPlayer:member=>openPlayer('war-logs',member,'war-logs')
+ });
+});
+let memberLogs;
+deferSection('member-logs','./member-logs.mjs?v=1',module=>{
+ memberLogs=module.mountMemberLogs(document.querySelector('.hub-section[data-section="member-logs"]'),{
+  call:hubCall,openPlayer:member=>openPlayer('member-logs',member,'member-logs')
  });
 });
 deferSection('stars','./alliance-stars.mjs?v=1',module=>module.setupStars({call:hubCall,
@@ -408,7 +414,7 @@ async function show(view,options={}){
   const target=new URLSearchParams(location.search).get('eventTab');
   if(['boss','boss-39','boss-64','boss-87'].includes(target))options={...options,tab:target};
  }
- if(['alliance-announcements','war-logs'].includes(view)&&!announcementsAllowed())view='overview';
+ if(['alliance-announcements','war-logs','member-logs'].includes(view)&&!announcementsAllowed())view='overview';
  if((view==='rampage'||view==='rewards'||view==='seasonal')&&!rampageAllowed)view='overview';
  if(view==='rampage'&&!options.tab&&new URLSearchParams(location.search).get('bossView')==='reminders')
   options={...options,tab:'reminders'};
@@ -442,6 +448,7 @@ async function show(view,options={}){
  if(changed&&activeView==='vs')window.dispatchEvent(new Event('nova-vs-close'));
  if(activeView&&changed)positions.set(activeView,window.scrollY);
  if(changed&&activeView==='war-logs')warLogs?.close();
+ if(changed&&activeView==='member-logs')memberLogs?.close();
  if(changed&&activeView==='raid-discord')$('admin-category-discord').replaceChildren();
  if(changed&&activeView==='raid-only')$('raid-tools').replaceChildren();
  if(changed&&activeView==='developer-access')reviewerAccess?.close();
@@ -566,6 +573,7 @@ async function show(view,options={}){
  if(view==='rankings')window.dispatchEvent(new Event('nova-rankings-open'));
  if(view==='penalties')window.dispatchEvent(new Event('nova-penalties-open'));
  if(view==='war-logs')return warLogs.open();
+ if(view==='member-logs')return memberLogs.open();
  if(view==='stars')window.dispatchEvent(new Event('nova-stars-open'));
  if(view==='seasonal')return seasonalView.open();
  if(view==='rewards')return rewardView.open(options.tab||new URLSearchParams(location.search).get('rewardTab'));
@@ -730,6 +738,7 @@ async function enableSearch(open=false){
  import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(masterTools()||access.leadershipAdmin===true);
  rampageAllowed=masterTools()||(access.allowed!==false&&['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP')===true);
  document.querySelector('[data-hub-view="war-logs"]').hidden=!announcementsAllowed();
+ document.querySelector('[data-hub-view="member-logs"]').hidden=!announcementsAllowed();
  document.querySelector('[data-hub-view="alliance-announcements"]').hidden=!announcementsAllowed();
  $('hub-rampage-menu').hidden=!rampageAllowed;
  $('hub-rewards-menu').hidden=!rampageAllowed;

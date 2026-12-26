@@ -26,7 +26,7 @@ export const sidebarGroups=[
   ['fireworks','Fireworks','stars'],['gift','Lucky Gifts','rewards'],['party','Alliance Parties','roster'],['dig','Dig Rewards','season'],['patterns','Claim patterns','review']]],
  ['seasonal','Seasonal Events','seasonal',['seasonal']],
  ['trains',null,'trains',[['Schedule','Schedule','events'],['Rotation queue','Rotation queue','records'],['History','History','season-data'],['Stats','Stats','review'],['Rules','Rules','guidelines'],['Messages','Messages','announcements'],['Settings','Settings','admin']]],
- ['intel','Alliance & Player Intel','coupons',['server-top-100','alliance-members','alliance-tech','squads','kills','war-logs','total-power','coupons','winwin']],
+ ['intel','Alliance & Player Intel','coupons',['server-top-100','alliance-members','alliance-tech','squads','kills','war-logs','member-logs','total-power','coupons','winwin']],
  ['planning','Planning','events',['hive','shop',['schedule','Event schedule','events','events']]],
  ['season-data',null,'season-data',seasonViews],
  ['leadership','Leadership','responsibilities',['responsibilities','meetings','rankings','avr','penalties','guidelines']],
@@ -46,7 +46,7 @@ function groupMarkup([key,label,icon,children],index){
  const trigger=button(target,label??hubNavigation[key][0],icon);
  const links=children.map((child,i)=>{
   if(key==='raid-only')return button('data-hub-view="'+child+'" hidden',child==='raid-only'?'Private tools':hubNavigation[child][0],child);
-  if(key==='developer'||child==='war-logs')return button('data-hub-view="'+child+'" hidden',hubNavigation[child][0],child);
+  if(key==='developer'||['war-logs','member-logs'].includes(child))return button('data-hub-view="'+child+'" hidden',hubNavigation[child][0],child);
   if(typeof child==='string')return button('data-hub-view="'+child+'"',hubNavigation[child][0],child);
   if(child.links){
    const {label,icon,links}=child;
