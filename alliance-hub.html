@@ -125,7 +125,7 @@
     "./rampage-model.mjs?v=1": "./rampage-model.mjs?v=hit-evidence-1",
     "./rampage-views.mjs?v=1": "./rampage-views.mjs?v=rank-labels-1",
     "./rampage-reminders.mjs?v=1": "./rampage-reminders.mjs?v=hit-evidence-1",
-    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=data-governance-1",
+    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=meetings-1",
     "./reward-claims.mjs?v=1": "./reward-claims.mjs?v=7",
     "./reward-claims.mjs?v=5": "./reward-claims.mjs?v=7",
     "./reward-claims.mjs?v=6": "./reward-claims.mjs?v=7",
@@ -228,7 +228,7 @@
   <link rel="stylesheet" data-hub-style="feedback developer-access" data-href="./development-desk.css?v=desk-help-1">
   <script src="./hub-theme.js?v=admin-8e350b7"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=admin-8e350b7">
-  <link rel="modulepreload" href="./alliance-hub.js?v=data-governance-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=meetings-1">
   <link rel="stylesheet" data-hub-style="records" data-href="./vs-sync.css?v=opponent-1">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=flag-tools-1">
@@ -254,6 +254,7 @@
 <link rel="stylesheet" data-hub-style="records" data-href="./vs-plan-editor.css?v=conserve-history-1">
 <link rel="stylesheet" data-hub-style="events" data-href="./zombie-siege.css?v=standings-1">
 <link rel="stylesheet" data-hub-style="avr" data-href="./avr-policy.css?v=1">
+<link rel="stylesheet" data-hub-style="meetings" data-href="./leadership-meetings.css?v=1">
 <link rel="stylesheet" data-hub-style="rankings" data-href="./leadership-rankings.css?v=1">
 <link rel="stylesheet" data-hub-style="penalties" data-href="./leadership-penalties.css?v=alerts-1">
 <link rel="stylesheet" data-hub-style="seasonal" data-href="./christmas-2026.css?v=items-3">
@@ -468,6 +469,7 @@
         <button data-hub-group="leadership" aria-controls="hub-sub-leadership" aria-expanded="false" type="button" aria-label="Leadership" title="Leadership"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg><span>Leadership</span></button>
         <div class="hub-submenu" id="hub-sub-leadership" hidden>
           <button data-hub-view="responsibilities" type="button" aria-label="R4 Responsibilities" title="R4 Responsibilities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg><span>R4 Responsibilities</span></button>
+          <button data-hub-view="meetings" type="button" title="Meeting notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Meeting notes</span></button>
           <button data-hub-view="rankings" type="button" aria-label="AVR Rankings" title="AVR Rankings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 16v-5h3v5m3 0V4h3v12m3 0V8h3v8"/></svg><span>AVR Rankings</span></button>
           <button data-hub-view="avr" type="button" aria-label="How AVR works" title="How AVR works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6 M12 7v.5"/></svg><span>How AVR works</span></button>
           <button data-hub-view="penalties" type="button" aria-label="Penalties" title="Penalties"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6Z M12 7v5 M12 16h.01"/></svg><span>Penalties</span></button>
@@ -641,6 +643,7 @@
       </section>
 
       <section class="hub-section" data-section="winwin" hidden></section><section class="hub-section" data-section="avr" hidden></section>
+      <section class="hub-section" data-section="meetings" hidden></section>
       <section class="hub-section" data-section="rankings" hidden></section>
       <section class="hub-section" data-section="penalties" hidden></section>
       <section class="hub-section" data-section="lw-field-legend" id="hub-field-legend" hidden></section>
@@ -709,7 +712,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=data-governance-1"></script>
+  <script type="module" src="./alliance-hub.js?v=meetings-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>
