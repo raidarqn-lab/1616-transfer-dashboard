@@ -55,7 +55,7 @@ test('shared ledger searches, sorts, returns, rejects stale or unauthorized rows
  await root.find('Next').onclick();assert.equal(requests.at(-1).offset,25);
  const [,attacker,defender,location]=root.all().filter(el=>el.tag==='input');
  attacker.value=' Pilot ';defender.value='TEST';location.value='1583';
- const [kind,direction,sort]=root.all().filter(el=>el.tag==='select');kind.value='rally';direction.value='incoming';sort.value='target';await sort.onchange();
+ const [kind,direction,sort]=root.all().filter(el=>el.tag==='select');await root.find('Base rally').onclick();direction.value='incoming';sort.value='target';await sort.onchange();
  assert.deepEqual(requests.at(-1),{action:'hub-content-list',kind:'nvsp-war-logs',alliance:'NvSP',limit:25,offset:0,sort:'target',descending:true,attacker:'Pilot',defender:'TEST',location:'1583',hitKind:'rally',direction:'incoming'});
  let resolve;respond=()=>new Promise(r=>resolve=r);
  const pending=view.open();respond=()=>({allowed:true,logs:[],hasMore:false});

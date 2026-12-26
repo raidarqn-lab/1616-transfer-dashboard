@@ -46,7 +46,15 @@ const labels={
     "Profile links are inferred from a unique name and alliance tag.": "Profilverknüpfungen basieren auf einer eindeutigen Übereinstimmung von Name und Allianzkürzel.",
     "Showing previous results.": "Vorherige Ergebnisse werden angezeigt.",
     "All resource tiles": "Alle Ressourcenfelder",
-    "Filters": "Filter"
+    "Filters": "Filter",
+    "Tile hits": "Angriffe auf Ressourcenfelder",
+    "Tile hit": "Angriff auf Ressourcenfeld",
+    "Find a player or alliance": "Spieler oder Allianz finden",
+    "Clear player": "Spielerauswahl löschen",
+    "No matching players": "Keine passenden Spieler",
+    "Search all names and alliances": "Alle Namen und Allianzen durchsuchen",
+    "Players in War logs": "Spieler im Kriegsprotokoll",
+    "Tile type": "Art des Ressourcenfelds"
   },
   "fr": {
     "Iron Mine": "Mine de Fer",
@@ -93,7 +101,15 @@ const labels={
     "Profile links are inferred from a unique name and alliance tag.": "Un profil est associé si le nom et le sigle d’alliance ne correspondent qu’à un joueur.",
     "Showing previous results.": "Affichage des résultats précédents.",
     "All resource tiles": "Toutes les tuiles de ressource",
-    "Filters": "Filtres"
+    "Filters": "Filtres",
+    "Tile hits": "Attaques de tuiles",
+    "Tile hit": "Attaque de tuile",
+    "Find a player or alliance": "Rechercher un joueur ou une alliance",
+    "Clear player": "Désélectionner le joueur",
+    "No matching players": "Aucun joueur correspondant",
+    "Search all names and alliances": "Rechercher parmi tous les noms et alliances",
+    "Players in War logs": "Joueurs du journal de guerre",
+    "Tile type": "Type de tuile"
   },
   "es": {
     "Iron Mine": "Mina de Hierro",
@@ -140,7 +156,15 @@ const labels={
     "Profile links are inferred from a unique name and alliance tag.": "Se vincula un perfil cuando el nombre y la etiqueta de alianza coinciden con un único jugador.",
     "Showing previous results.": "Se muestran los resultados anteriores.",
     "All resource tiles": "Todas las baldosas de recurso",
-    "Filters": "Filtros"
+    "Filters": "Filtros",
+    "Tile hits": "Ataques a baldosas",
+    "Tile hit": "Ataque a baldosa",
+    "Find a player or alliance": "Buscar jugador o alianza",
+    "Clear player": "Quitar selección de jugador",
+    "No matching players": "No se encontraron jugadores",
+    "Search all names and alliances": "Buscar en todos los nombres y alianzas",
+    "Players in War logs": "Jugadores del registro de guerra",
+    "Tile type": "Tipo de baldosa"
   },
   "pt": {
     "Iron Mine": "Mina de Ferro",
@@ -187,7 +211,15 @@ const labels={
     "Profile links are inferred from a unique name and alliance tag.": "O perfil é vinculado quando o nome e a sigla da aliança correspondem a um único jogador.",
     "Showing previous results.": "Exibindo resultados anteriores.",
     "All resource tiles": "Todos os pontos de coleta",
-    "Filters": "Filtros"
+    "Filters": "Filtros",
+    "Tile hits": "Ataques a pontos de coleta",
+    "Tile hit": "Ataque a ponto de coleta",
+    "Find a player or alliance": "Buscar jogador ou aliança",
+    "Clear player": "Limpar seleção de jogador",
+    "No matching players": "Nenhum jogador encontrado",
+    "Search all names and alliances": "Pesquisar em todos os nomes e alianças",
+    "Players in War logs": "Jogadores nos registros de guerra",
+    "Tile type": "Tipo de ponto de coleta"
   },
   "ar": {
     "Iron Mine": "منجم الحديد",
@@ -234,7 +266,15 @@ const labels={
     "Profile links are inferred from a unique name and alliance tag.": "يُستدل على رابط الملف الشخصي من تطابق الاسم ورمز التحالف مع لاعب واحد فقط.",
     "Showing previous results.": "تظهر النتائج السابقة.",
     "All resource tiles": "كل نقاط الجمع",
-    "Filters": "عوامل التصفية"
+    "Filters": "عوامل التصفية",
+    "Tile hits": "هجمات على نقاط الجمع",
+    "Tile hit": "هجوم على نقطة جمع",
+    "Find a player or alliance": "البحث عن لاعب أو تحالف",
+    "Clear player": "إلغاء تحديد اللاعب",
+    "No matching players": "لا يوجد لاعبون مطابقون",
+    "Search all names and alliances": "البحث في كل الأسماء والتحالفات",
+    "Players in War logs": "اللاعبون في سجلات الحرب",
+    "Tile type": "نوع نقطة الجمع"
   },
   "vi": {
     "Iron Mine": "Mỏ Khoáng",
@@ -281,7 +321,15 @@ const labels={
     "Profile links are inferred from a unique name and alliance tag.": "Hồ sơ được liên kết dựa trên tên và mã liên minh chỉ khớp với một người chơi.",
     "Showing previous results.": "Đang hiển thị kết quả trước đó.",
     "All resource tiles": "Tất cả điểm thu thập",
-    "Filters": "Bộ lọc"
+    "Filters": "Bộ lọc",
+    "Tile hits": "Tấn công điểm thu thập",
+    "Tile hit": "Tấn công điểm thu thập",
+    "Find a player or alliance": "Tìm người chơi hoặc liên minh",
+    "Clear player": "Bỏ chọn người chơi",
+    "No matching players": "Không có người chơi phù hợp",
+    "Search all names and alliances": "Tìm trong tất cả tên và liên minh",
+    "Players in War logs": "Người chơi trong nhật ký chiến tranh",
+    "Tile type": "Loại điểm thu thập"
   },
   "ko": {
     "Iron Mine": "철광",
@@ -328,7 +376,15 @@ const labels={
     "Profile links are inferred from a unique name and alliance tag.": "이름과 연맹 태그가 한 명과만 일치할 때 해당 플레이어로 추정하여 프로필을 연결합니다.",
     "Showing previous results.": "이전 결과를 표시하고 있습니다.",
     "All resource tiles": "모든 채집지",
-    "Filters": "필터"
+    "Filters": "필터",
+    "Tile hits": "채집지 공격",
+    "Tile hit": "채집지 공격",
+    "Find a player or alliance": "플레이어 또는 연맹 찾기",
+    "Clear player": "플레이어 선택 해제",
+    "No matching players": "일치하는 플레이어 없음",
+    "Search all names and alliances": "모든 이름과 연맹 검색",
+    "Players in War logs": "전쟁 기록에 있는 플레이어",
+    "Tile type": "채집지 유형"
   },
   "zh-CN": {
     "Iron Mine": "矿井",
@@ -375,7 +431,15 @@ const labels={
     "Profile links are inferred from a unique name and alliance tag.": "仅当名称与联盟简称匹配唯一玩家时，才推断并关联该玩家资料。",
     "Showing previous results.": "正在显示之前的结果。",
     "All resource tiles": "全部采集点",
-    "Filters": "筛选"
+    "Filters": "筛选",
+    "Tile hits": "采集点攻击",
+    "Tile hit": "采集点攻击",
+    "Find a player or alliance": "查找玩家或联盟",
+    "Clear player": "取消选择玩家",
+    "No matching players": "没有匹配的玩家",
+    "Search all names and alliances": "搜索所有名称和联盟",
+    "Players in War logs": "战争日志中的玩家",
+    "Tile type": "采集点类型"
   },
   "zh-TW": {
     "Iron Mine": "礦井",
@@ -422,7 +486,15 @@ const labels={
     "Profile links are inferred from a unique name and alliance tag.": "僅當名稱與聯盟簡稱唯一符合一位玩家時，才推定並連結該玩家的資料。",
     "Showing previous results.": "正在顯示先前的結果。",
     "All resource tiles": "所有採集點",
-    "Filters": "篩選"
+    "Filters": "篩選",
+    "Tile hits": "採集點攻擊",
+    "Tile hit": "採集點攻擊",
+    "Find a player or alliance": "尋找玩家或聯盟",
+    "Clear player": "取消選取玩家",
+    "No matching players": "找不到符合的玩家",
+    "Search all names and alliances": "搜尋所有名稱和聯盟",
+    "Players in War logs": "戰爭日誌中的玩家",
+    "Tile type": "採集點類型"
   }
 };
 export function warLabels(language){
