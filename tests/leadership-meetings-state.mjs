@@ -58,7 +58,7 @@ const items=rows.map(([owner,title,due],i)=>({id:'d26-'+(i+1),owner,title,due}))
 fixture('d26','Expedition planning','2026-12-26',[['Coverage','Two crews will work in shifts to cover both team schedules. Confirm availability before Sunday.'],['Route review','Review proposed rally points and discuss alternatives before finalizing the route.'],['Training','A short guide will be available before the first rehearsal.']],items);
 fixture('d19','Training review','2026-12-19',[['Follow-up','Feedback from last weekend’s rehearsal.']],items.slice(2,7).map((x,i)=>({...x,id:'d19-'+i})));
 async function rpc(name,p={}){
- if(p.p_create){let m=p.p_create,id=crypto.randomUUID();fixture(id,m.title,m.date,m.notes,m.items.map((x,i)=>({...x,id:id+'-'+i})));records.get(id).tasks.forEach(t=>Object.assign(t,{done:false,version:0,comments:[]}));p.p_meeting=id}
+ if(p.p_create){let m=p.p_create,id=crypto.randomUUID();fixture(id,m.title,m.date,m.notes,m.items.map((x,i)=>({...x,id:id+'-'+i})));Object.assign(records.get(id).meeting,{start:m.start,end:m.end});records.get(id).tasks.forEach(t=>Object.assign(t,{done:false,version:0,comments:[]}));p.p_meeting=id}
  const s=records.get(p.p_meeting||'d26');
  if(p.p_id){
   const task=s.tasks.find(t=>t.id===p.p_id);
@@ -75,11 +75,17 @@ function mount(){
  const root=new N('main');const q=s=>root.querySelector(s),qa=s=>root.querySelectorAll(s);
  let denied=false,delay=false,unblock,fail=false;
  const dispose=mountMeetings(root,{rpc:async(...p)=>{if(denied)throw Object.assign(Error('Denied'),{status:403});if(fail){fail=false;throw Error('Transient')}const v=await rpc(...p);if(delay){delay=false;await new Promise(res=>unblock=res)}return v}});
- const change=async(s,v)=>{q(s).value=v;await q(s).onchange();await tick()};
+ const change=async(s,v)=>{
+  if(s==='.meeting-history'){
+   q('.meeting-trigger').onclick();q('.meeting-search').value=v==='d26'?'expedition':'training review';q('.meeting-search').oninput();
+   q('.meeting-results button').onclick();
+  }else{q(s).value=v;await q(s).onchange()}
+  await tick();
+ };
  return {q,qa,dispose,change,deny(){denied=true},fail(){fail=true},delay(){delay=true},release(){unblock()},async refresh(){await q('.meeting-refresh').onclick();await tick()}}
 }
 const a=mount(),b=mount();await tick();
-assert.equal(a.qa('.meeting-task').length,13);assert.equal(a.q('.meeting-history').value,'d26');
+assert.equal(a.qa('.meeting-task').length,13);assert.equal(a.q('header h2').textContent,'Expedition planning');
 await a.change('.meeting-owner','Ember');assert.equal(a.qa('.meeting-task').filter(t=>!t.hidden).length,3);
 const card=x=>x.qa('.meeting-task')[5],box=x=>card(x).querySelector('input'),draft=x=>card(x).querySelector('textarea');
 card(a).querySelector('details').open=true;draft(a).value='Unsent input';
@@ -89,19 +95,42 @@ box(a).checked=true;box(a).onchange();await tick();assert.equal(box(a).checked,t
 draft(b).value='Shared comment';card(b).querySelector('form').onsubmit(go);await tick();assert.equal(draft(b).value,'Shared comment');assert.equal(box(b).checked,true);
 card(b).querySelector('form').onsubmit(go);await tick();assert.equal(draft(b).value,'');
 await a.refresh();assert.match(card(a).textContent,/Shared comment/);assert.equal(draft(a).value,'Unsent input');
-a.delay();a.change('.meeting-history','d19');await tick();await a.change('.meeting-history','d26');a.release();await tick();assert.equal(a.q('.meeting-history').value,'d26');
+a.delay();a.change('.meeting-history','d19');await tick();await a.change('.meeting-history','d26');a.release();await tick();assert.equal(a.q('header h2').textContent,'Expedition planning');
 await a.change('.meeting-state','done');assert.equal(a.qa('.meeting-task').filter(t=>!t.hidden).length,2);
 await a.change('.meeting-owner','R4 Team');assert.equal(a.qa('.meeting-task').filter(t=>!t.hidden).length,1);
 await a.change('.meeting-owner','All R4s');assert.equal(a.q('.meeting-empty').hidden,false);
 a.q('.meeting-empty button').onclick();assert.equal(a.qa('.meeting-task').filter(t=>!t.hidden).length,13);
 a.q('.meeting-new').onclick();const form=a.q('.meeting-editor form');
 form.elements.date.value='';a.q('.cancel').onclick();await tick();a.q('.meeting-new').onclick();
-assert.equal(a.qa('.meeting-fields').length,2);form.elements.date.value='2000-01-02';form.elements.title.value='Test';await form.onsubmit(go);assert.match(a.q('[role=alert]').textContent,/Enter/);
+assert.equal(a.qa('.meeting-fields').length,2);form.elements.date.value='2000-01-02';form.elements.title.value='Test';form.elements.start.value='16:00';form.elements.end.value='17:30';await form.onsubmit(go);assert.match(a.q('[role=alert]').textContent,/Enter/);
 a.q('.meeting-items input').value='Test item';
 a.fail();await form.onsubmit(go);assert.equal(a.q('.meeting-items input').value,'Test item');
 await form.onsubmit(go);await tick();
-assert.equal(a.q('header h2').textContent,'Test');assert.equal(a.qa('.meeting-task').length,1);
+assert.equal(a.q('header h2').textContent,'Test');assert.match(a.q('.meeting-time').textContent,/16:00–17:30/);assert.equal(a.qa('.meeting-task').length,1);
 await a.change('.meeting-history','d26');assert.equal(draft(a).value,'Unsent input');
 b.fail();await b.refresh();assert.match(b.q('.meeting-status').textContent,/Could not/);await b.refresh();assert.equal(box(b).checked,true);
-b.deny();await b.refresh();assert.equal(b.qa('.meeting-task').length,0);assert.equal(b.q('.meeting-history').options.length,0);
+b.deny();await b.refresh();assert.equal(b.qa('.meeting-task').length,0);assert.equal(b.q('.meeting-results').children.length,0);
 a.dispose();b.dispose();console.log('PASS');
+
+// Reopen an older meeting by link without exposing query parameters in shared URLs.
+window.location={origin:'https://hub.test',pathname:'/alliance-hub.html',hash:'#meetings/d19',search:'?unused=1'};
+window.history={replaceState:(_,__,hash)=>{window.location.hash=hash}};
+let copied;
+Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async url=>{copied=url}}});
+const direct=mount();await tick();
+assert.equal(direct.q('header h2').textContent,'Training review');
+await direct.q('.meeting-share').onclick();
+assert.equal(copied,'https://hub.test/alliance-hub.html#meetings/d19');
+direct.q('.meeting-trigger').onclick();
+const search=direct.q('.meeting-search');
+search.value='missing record';search.oninput();assert.equal(direct.q('.meeting-no-results').hidden,false);
+search.value='2026-12-26';search.oninput();assert.equal(direct.qa('.meeting-results button').length,1);
+direct.q('.meeting-results button').onclick();await tick();
+assert.equal(window.location.hash,'#meetings/d26');
+await direct.q('.meeting-share').onclick();
+assert.equal(copied,'https://hub.test/alliance-hub.html#meetings/d26');
+direct.deny();await direct.refresh();
+assert.equal(direct.q('.meeting-share').disabled,true);
+assert.equal(direct.q('.meeting-results').children.length,0);
+direct.dispose();
+console.log('Direct links, date search, clipboard and denial passed');

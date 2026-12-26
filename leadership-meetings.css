@@ -60,3 +60,134 @@ html[data-hub-theme=light] .meeting-board .meeting-head h2{font-family:Bevan,Geo
  .meeting-board details[open]>p,.meeting-board details[open]>form{animation:novaMeetingReveal .18s ease-out}
  @keyframes novaMeetingReveal{from{opacity:0;transform:translateY(3px)}}
 }
+/* Keep the date and server time readable independently of the current filters. */
+.meeting-board .meeting-head small,
+.meeting-board .meeting-time {
+  display:block;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:normal;
+  text-transform:none;
+  line-height:1.35;
+}
+.meeting-board .meeting-head small {
+  color:var(--ink);
+  font-size:clamp(17px,2.1cqi,21px);
+  font-weight:750;
+  text-wrap:balance;
+}
+.meeting-board .meeting-time {
+  color:var(--portal-text);
+  font-size:15px;
+  font-weight:600;
+  margin-block:3px 10px;
+}
+.meeting-board .meeting-time:empty {display:none}
+.meeting-board .meeting-picker {
+  position:relative;
+  flex:1 1 260px;
+  max-width:410px;
+  min-width:0;
+}
+.meeting-board .meeting-trigger {
+  display:flex;
+  width:100%;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  text-align:start;
+  color:var(--ink);
+  font-weight:700;
+}
+.meeting-trigger::after {
+  content:"";
+  flex:0 0 7px;
+  height:7px;
+  margin-inline-end:3px;
+  transform:translateY(-2px) rotate(45deg);
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+}
+.meeting-trigger[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
+.meeting-board :is(.meeting-trigger[aria-expanded=true],.meeting-share:hover) {
+  background:var(--portal-selected);
+  border-color:var(--ink);
+  color:var(--ink);
+}
+.meeting-board .meeting-menu {
+  position:absolute;
+  z-index:12;
+  inset-inline-start:0;
+  inset-block-start:calc(100% + 6px);
+  box-sizing:border-box;
+  width:min(440px,100cqi);
+  padding:10px;
+  border:var(--rule);
+  border-radius:12px;
+  background:var(--paper);
+  box-shadow:0 12px 32px color-mix(in srgb,var(--portal-shadow) 19%,transparent);
+}
+.meeting-board .meeting-menu input[type=search] {
+  width:100%;
+  box-sizing:border-box;
+  background:var(--portal-input);
+}
+.meeting-menu p {padding:14px 8px 6px;color:var(--portal-muted)}
+.meeting-results {
+  margin-block-start:8px;
+  max-height:clamp(104px,36dvh,342px);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.meeting-board .meeting-results button {
+  display:grid;
+  width:100%;
+  box-sizing:border-box;
+  text-align:start;
+  gap:2px;
+  min-height:52px;
+  padding:9px 12px;
+  border:0;
+  border-radius:0;
+  border-inline-start:3px solid transparent;
+}
+.meeting-board .meeting-results button+button {border-block-start:var(--rule)}
+.meeting-results span {
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+  color:var(--portal-muted);
+}
+.meeting-board .meeting-results button:is(:hover,:focus-visible) {
+  background:var(--portal-raised);
+  filter:none;
+  text-decoration:none;
+  outline-offset:-3px;
+}
+.meeting-board .meeting-results button[aria-current=true] {
+  background:var(--portal-selected);
+  color:var(--ink);
+  border-inline-start-color:var(--ink);
+}
+.meeting-board .meeting-results button[aria-current=true] strong::before {content:"✓ ";}
+.meeting-board .meeting-times {display:flex;gap:12px;flex-wrap:wrap}
+.meeting-board .meeting-times label {flex:1 1 185px;flex-wrap:wrap;margin:0;gap:6px}
+.meeting-board .meeting-times input[type=time] {flex:1 1 140px;font-variant-numeric:tabular-nums}
+@container minutes (max-width:830px) {
+  .meeting-board .meeting-picker {flex-basis:100%;max-width:none}
+  .meeting-board .meeting-menu {width:100%}
+  .meeting-board .meeting-bar button,.meeting-board .meeting-menu input[type=search] {min-height:44px}
+}
+@container minutes (max-width:560px) {
+  .meeting-board .meeting-bar {gap:7px}
+  .meeting-board .meeting-bar > button {flex:1 1 auto;padding-inline:8px;font-size:14px}
+  .meeting-board .meeting-status {flex-basis:100%;min-height:18px}
+  .meeting-board .meeting-time {font-size:14px}
+}
+.meeting-board .meeting-bar button:disabled {
+  color:var(--portal-muted);
+  background:var(--portal-raised);
+  border-color:var(--portal-border);
+  opacity:1;
+  cursor:default;
+  filter:none;
+  text-decoration:none;
+}

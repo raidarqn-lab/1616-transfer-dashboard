@@ -127,7 +127,7 @@ function expireOverview(){
  sections.forEach(section=>section.hidden=true);
  showSignIn();
 }
-deferSection('meetings','./leadership-meetings.mjs?v=2',module=>module.mountMeetings(document.querySelector('[data-section="meetings"]'),{
+deferSection('meetings','./leadership-meetings.mjs?v=3',module=>module.mountMeetings(document.querySelector('[data-section="meetings"]'),{
  currentSession,
  rpc:async(name,params)=>{
   const action=name==='leadership_meeting_read'?'hub-content-list':'hub-content-save';
@@ -385,8 +385,13 @@ function measureList(view,request){
  observer.observe(target.closest('[data-section]'),{subtree:true,childList:true,attributes:true,attributeFilter:['aria-busy','data-list-pending']});
  frame=requestAnimationFrame(finish);
 }
+window.addEventListener('hashchange',()=>{
+ if(access&&activeView!=='meetings'&&/^#meetings\/[a-zA-Z0-9_-]{1,100}$/.test(location.hash))show(location.hash.slice(1));
+});
 async function show(view,options={}){
  const request=++viewRequest;
+ const meetingLink=/^meetings\/[a-zA-Z0-9_-]{1,100}$/.test(view)?view:'';
+ if(meetingLink)view='meetings';
  const shared=/^pvp\/view\/[a-zA-Z0-9_-]{1,100}$/.test(view)?view:'';
  if(shared||view==='storm'||view==='battles')view='pvp';
  if(view==='season-data')view=seasonViews[0];
@@ -462,7 +467,7 @@ async function show(view,options={}){
   url.searchParams.delete('adminTab');
   history.replaceState(history.state,'',url);
  }
- history.replaceState(null,'','#'+(shared||view));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
+ history.replaceState(null,'','#'+(meetingLink||shared||view));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
  const feature=view==='records'?'directory':featureFor(view);
  const loader=view==='admin'?openAdmin:existingFeatures.get(feature)||lazyFeatures.get(feature);
  const cold=loader&&!loader.ready();
@@ -696,7 +701,7 @@ async function enableSearch(open=false){
 (async()=>{try{
  // Only static files may overlap the access check. Read the current hash
  // again after authorization in case the destination has changed.
- const initialView=location.hash.slice(1)||'overview';
+ const initialView=location.hash.startsWith('#meetings/')?'meetings':location.hash.slice(1)||'overview';
  if(user&&!deskViews.has(initialView)){
   preparePage(initialView==='records'?'directory':initialView);
   if(initialView==='overview'&&canPrepare(navigator.connection)){

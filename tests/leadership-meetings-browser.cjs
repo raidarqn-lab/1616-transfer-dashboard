@@ -72,7 +72,7 @@ async function main() {
         }});
       };
     });
-    await page.goto('https://hub.test/');
+    await page.goto('https://hub.test/#meetings');
     await page.evaluate(()=>window.boot());
     await page.locator('.meeting-task').first().waitFor();
     assert.equal(await page.locator('.meeting-task').count(),13);
@@ -85,7 +85,11 @@ async function main() {
     const checkbox=p=>task(p).getByRole('checkbox');
     const refresh=p=>p.locator('.meeting-refresh').click();
     const status=(p,hasText)=>p.locator('.meeting-status').filter({hasText}).waitFor();
-    const historySelect=a.locator('.meeting-history');
+    const choose=async key=>{
+     await a.locator('.meeting-trigger').click();
+     await a.locator('.meeting-search').fill(key==='d19'?'Previous example':'Fixture');
+     await a.locator('.meeting-results button').click();
+    };
     const firstNote=a.locator('.meeting-notes summary').first();
     await firstNote.click();
     assert.equal(await a.getByText('Delta and Alpha').isVisible(),false);
@@ -145,10 +149,10 @@ async function main() {
     assert.doesNotMatch(await b.locator('main').textContent(),/Delta|Gamma|Inventory/);
     // A per-meeting draft and filter survive visiting a different meeting.
     await task(a).locator('textarea').fill('Unsent draft');
-    await historySelect.selectOption('d19');
+    await choose('d19');
     await a.getByRole('heading',{name:'Previous example'}).waitFor();
     assert.equal(await a.locator('.meeting-task').count(),1);
-    await historySelect.selectOption('d26');
+    await choose('d26');
     await task(a).locator('textarea').waitFor();
     assert.equal(await task(a).locator('textarea').inputValue(),'Unsent draft');
     assert.equal(await a.locator('.meeting-owner').inputValue(),'Beta');
@@ -159,18 +163,20 @@ async function main() {
 
     // Ignore a late history response after the user reselects the current meeting.
     await a.evaluate(()=>{window.release=null;window.delay=true;});
-    await historySelect.selectOption('d19');
+    await choose('d19');
     await a.waitForFunction(()=>typeof window.release==='function');
-    await historySelect.selectOption('d26');
+    await choose('d26');
     await a.getByRole('heading',{name:'Fixture',exact:true}).waitFor();
     await a.evaluate(()=>window.release());
-    assert.equal(await historySelect.inputValue(),'d26');
+    assert.match(a.url(),/#meetings\/d26$/);
 
     // The first task stays assigned to this meeting after a newly created record.
     await a.getByRole('button',{name:'New meeting'}).click();
     const editor=a.locator('.meeting-editor');
     await editor.locator('[name=title]').fill('Training rehearsal');
     await editor.locator('[name=date]').fill('2000-01-02');
+    await editor.locator('[name=start]').fill('16:00');
+    await editor.locator('[name=end]').fill('17:30');
     await editor.getByRole('button',{name:'Save meeting'}).click();
     await editor.getByRole('alert').filter({hasText:/meeting title/}).waitFor();
     await editor.getByPlaceholder('Topic',{exact:true}).fill('Schedule');
@@ -180,10 +186,10 @@ async function main() {
     await editor.getByPlaceholder('Due',{exact:true}).fill('Thursday');
     await editor.getByRole('button',{name:'Save meeting'}).click();
     await a.getByRole('heading',{name:'Training rehearsal'}).waitFor();
-    assert.equal(await historySelect.inputValue(),'fixture-new');
+    assert.match(a.url(),/#meetings\/fixture-new$/);
     assert.equal(await a.locator('.meeting-task').count(),1);
     await a.getByText('Confirm time').waitFor();
-    await historySelect.selectOption('d26');
+    await choose('d26');
     await task(a).locator('textarea').waitFor();
     assert.equal(await task(a).locator('textarea').inputValue(),'Unsent draft');
     assert.equal(await task(a).locator('li p').textContent(),body);
