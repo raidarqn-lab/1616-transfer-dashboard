@@ -34,6 +34,12 @@ test('profile War layout reserves action space and stacks both players on narrow
  assert.match(profile,/\.war-finder input\{[^}]*padding-inline-end:46px!important/);
  assert.match(profile,/\.war-event \.war-player,[^{]+\{\s*margin:0;padding:0/);
  assert.match(profile,/\.war-event \.war-expand\{width:40px;height:40px/);
- assert.match(profile,/@container profile-war \(max-width:395px\)[\s\S]*"src src" "dest dest"/);
+ assert.match(profile,/@container profile-war \(max-width:395px\)[\s\S]*"pair pair"/);
  assert.ok(read('nova-bounty-review.js').includes("body.dataset.section=key"));
+});
+
+test('Paired War roles share line positions and stack independently on phones',()=>{
+ assert.match(css,/grid-row:1\/5;grid-template-rows:subgrid/);
+ assert.match(css,/\.war-pair \.war-point\{grid-column:2;grid-row:4/);
+ assert.match(css,/@container \(max-width:510px\)\{\s+\.war-pair\{grid-template-columns:minmax\(0,1fr\)/);
 });

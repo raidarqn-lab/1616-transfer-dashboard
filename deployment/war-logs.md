@@ -21,3 +21,5 @@ On an approved Scout Mac, choose **Import saved War and Members logs** from the 
 ## House colours
 
 Read the little house next to each home server from #1616’s perspective. Silver means #1616 and gold means another server. On server Saturday, red marks a profile whose home server and recorded alliance tag match that week’s Alliance Duel opponent. Estimates use the same colours with a text qualifier. An outline means the home server is unknown. Check the server number beside the house for the distinction between two visiting servers.
+
+The two players share aligned lines for roles, names, alliances and locations. On narrow screens they stack in attacker-first order. A red house with **VS** marks the Saturday opponent listed in the colour key.

@@ -382,7 +382,8 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   const mark=el('i',undefined,'war-mark');mark.setAttribute('aria-hidden','true');
   title.append(mark,copy);row.append(title);
   const details=el('div',undefined,'war-details');details.hidden=true;
-  const sides=eventSides(log);
+  const sides=eventSides(log),pair=el('div',undefined,'war-pair');
+  row.append(pair);
   for(const [i,[alliance,name,position,key]] of sides.entries()){
    const side=el('div',undefined,i?'war-to':'war-from'),identity=literal('bdi',(alliance?'['+alliance+'] ':'')+name);
    const home=playerOrigin(log,i===1),kind=houseKind(log,i===1);
@@ -392,7 +393,10 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
    if(home.estimate)badge.append(el('span',home.estimate));
    badge.append(home.server?literal('bdi','#'+home.server):el('span','Server unknown'));
    role.append(badge);
-   if(kind==='duel')role.append(el('span',houseLabels.duel));
+   if(kind==='duel'){
+    const duel=literal('span','VS','war-vs');duel.title=houseLabels.duel;
+    duel.setAttribute('aria-label',houseLabels.duel);role.append(duel);
+   }
    side.append(house(kind),role);
    if(key&&key!==playerKey){
     const link=button('',()=>openPlayer({key,name,alliance}));
@@ -408,7 +412,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
     }
     side.append(origin);
    }
-   const pos=literal('span',(i?'Hit at ':'Launched from ')+position);pos.dir='ltr';side.append(pos);row.append(side);
+   const pos=literal('span',(i?'Hit at ':'Launched from ')+position);pos.dir='ltr';pos.className='war-point';side.append(pos);pair.append(side);
   }
   const result=el('div',undefined,'war-result');
   result.append(literal('small','NvSP'),el('span',outcome==='Defeat'?'Battle lost':outcome,positive?'war-win':kind==='unknown'?'':'war-loss'));
