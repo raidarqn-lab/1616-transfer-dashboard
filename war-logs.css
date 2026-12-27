@@ -305,26 +305,35 @@ body.hub-page .war-ledger .war-range button.war-primary{
  font-weight:600;white-space:normal;overflow-wrap:anywhere;margin-block:3px;
 }
 
-/* A ridged roof, inset wall and stepped plinth in the game's warzone colours. */
-.war-event :is(.war-from,.war-to) .war-origin{display:grid;grid-template-columns:17px minmax(0,1fr);gap:6px;align-items:start}
+/* The original game houses occupy 60 × 78 windows in the 80 × 1080 strip.
+   Each step advances exactly 120 source pixels. Clip away the panel and shadow. */
 .war-house-key,.war-house-key>span{display:flex;align-items:center}
 .war-house-key{flex-wrap:wrap;gap:6px 18px;padding:10px 15px;background:var(--portal-surface);font-size:12px;font-weight:600;color:var(--portal-text)}
 .war-house-key>span{gap:6px}
-.war-house{
- --sun:var(--portal-house-silver-light);--tile:var(--portal-house-silver-roof);--shade:var(--portal-house-silver-side);--line:var(--portal-house-silver-ink);
- position:relative;display:inline-block;flex:none;width:17px;height:19px;isolation:isolate;
- filter:drop-shadow(0 1px .5px var(--portal-house-shadow));
+.war-event :is(.war-from,.war-to){position:relative;padding-inline-start:33px}
+.war-event .war-house{position:absolute;inset-inline-start:0;top:18px}
+.war-house{display:inline-block;flex:none;width:26px;aspect-ratio:60/78;filter:drop-shadow(0 1px 1px var(--portal-house-shadow))}
+.war-house-key .war-house{width:18px}
+.war-house::before{
+ content:"";display:block;width:100%;height:100%;
+ background:url("./war-house-strip.png") center var(--house-offset) / 133.333333% 1384.615385% no-repeat;
+ clip-path:polygon(46% 2%,54% 2%,94% 21%,97% 58%,91% 58%,94% 96%,92% 98%,8% 98%,6% 96%,9% 58%,3% 58%,6% 21%);
 }
-.war-house-away{--sun:var(--portal-house-gold-light);--tile:var(--portal-house-gold-roof);--shade:var(--portal-house-gold-side);--line:var(--portal-house-gold-ink)}
-.war-house-duel{--sun:var(--portal-house-red-light);--tile:var(--portal-house-red-roof);--shade:var(--portal-house-red-side);--line:var(--portal-house-red-ink)}
-.war-house:before,.war-house:after,.war-house>i{content:"";position:absolute;display:block}
-.war-house:before,.war-house:after{clip-path:polygon(50% 0,94% 26%,100% 100%,50% 74%,0 100%,6% 26%)}
-.war-house:before{inset:0 0 6px;background:var(--line)}
-.war-house:after{inset:1px 1px 7px;background:linear-gradient(90deg,var(--sun),var(--tile) 45%,var(--sun) 49%,var(--shade) 52%,var(--tile))}
-.war-house>i{z-index:-1;inset:7px 1px 0;border:1px solid var(--line);border-radius:2px;
- background:linear-gradient(transparent 60%,var(--line) 60% 70%,var(--sun) 70% 80%,var(--shade) 80%),
- linear-gradient(90deg,var(--sun),var(--tile) 18%,var(--shade) 84%,var(--tile))}
-html[data-hub-theme=light] .war-house:after{background-image:repeating-linear-gradient(122deg,transparent 0 2px,var(--portal-house-etch) 2px 3px),linear-gradient(90deg,var(--sun),var(--tile) 48%,var(--shade) 51%,var(--tile))}
-html[data-hub-theme=dark] .war-house{filter:drop-shadow(0 1px 1px var(--portal-house-edge)) drop-shadow(0 0 2px color-mix(in srgb,var(--tile) 24%,transparent))}
-.war-house.war-house-unknown{--line:var(--portal-muted);--sun:var(--portal-surface);--tile:var(--portal-surface);--shade:var(--portal-surface)}
-.war-house.war-estimate{opacity:.68}
+.war-house-duel{--house-offset:1.796407%}
+.war-house-away{--house-offset:25.748503%}
+.war-house-home{--house-offset:37.724551%}
+.war-house.war-estimate{opacity:.66}
+html[data-hub-theme=dark] .war-house{filter:drop-shadow(0 1px 2px var(--portal-house-edge)) drop-shadow(0 0 2px var(--portal-house-rim))}
+.war-house-unknown::before{
+ clip-path:none;background:var(--portal-muted);
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 78'%3E%3Cpath d='M30 3 5 18 3 45h4L6 74h48l-1-29h4l-2-27ZM3 45l27-14 27 14M30 3v28M7 66h46' fill='none' stroke='black' stroke-linejoin='round' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@container (max-width:560px){
+ .war-event :is(.war-from,.war-to){padding-inline-start:27px}
+ .war-event .war-house{width:21px}
+}
+@container (max-width:420px){
+ .war-event{grid-template-areas:"hit hit more" "src src src" "dest dest dest" "result time time" "details details details"}
+ .war-event .war-from,.war-event .war-to{padding-inline-start:33px;margin-block:7px}
+ .war-event .war-house{width:26px}
+}
