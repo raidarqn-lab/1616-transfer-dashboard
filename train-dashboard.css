@@ -731,3 +731,10 @@ body.hub-page [data-section=trains] .train-vs-limits :is(td,th){padding:3px 1px;
 body.hub-page [data-section=trains] .train-vs-limits th{color:var(--portal-accent)}
 body.hub-page [data-section=trains] .train-vs-limits tr+tr{border-top:1px solid var(--portal-border)}
 @media(max-width:540px){body.hub-page [data-section=trains] table.train-vs-limits{font-size:12px}}
+
+body.hub-page [data-section=trains] .tl-best-match{display:block;flex-basis:100%;color:var(--portal-accent);font-size:13px;font-weight:800}
+body.hub-page [data-section=trains] .train-picker-head{flex:none;position:relative;z-index:1}
+body.hub-page [data-section=trains] .train-picker-head button{min-height:44px;min-width:44px}
+body.hub-page [data-section=trains] .train-picker-list .tl-recommendation{padding:14px;gap:10px}
+body.hub-page [data-section=trains] .train-picker-list .tl-recommendation:has(.tl-best-match){background:var(--portal-selected)}
+body.hub-page [data-section=trains] .train-awards-menu:not([open]){display:none!important}

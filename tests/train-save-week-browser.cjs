@@ -139,6 +139,11 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     const option=key=>page.locator('.train-awards-menu [data-key="'+key+'"]');
     for(const k of ['Highest','Saver','Joined'])assert.ok(await option(k).isDisabled(),k);
     assert.ok(await option('Next').isEnabled());
+    await page.locator('.train-awards-menu').getByRole('button',{name:'Close',exact:true}).click();
+    assert.equal(await page.locator('.train-awards-menu').count(),0);
+    assert.equal(await page.locator('.train-awards-trigger').evaluate(el=>document.activeElement===el),true);
+    assert.match(await seat.innerText(),/Next/);
+    await page.locator('.train-awards-trigger').press('Enter');
     await page.keyboard.press('Escape');
    }
    else if(scenario==='custom'){

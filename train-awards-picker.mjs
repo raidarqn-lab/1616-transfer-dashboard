@@ -188,12 +188,27 @@ export function awardsPicker(args){
  const current=players.find(p=>p.key===row.playerKey);
  trigger.append(current?literal('span',current.name):el('span','Choose conductor'),literal('span','▾'));
  wrap.append(el('span','Conductor'),trigger);
- trigger.onclick=()=>{
+ let activePanel;
+ trigger.onclick=event=>{
+  event?.stopPropagation?.();
+  if(activePanel?.open)return;
   const panel=el('dialog',null,'train-awards-menu');
+  activePanel=panel;
   panel.setAttribute('aria-label',label);
   const head=el('div',null,'train-picker-head'),close=el('button','Close'),clear=el('button','Clear');
-  close.type=clear.type='button';close.onclick=()=>panel.close();
-  const choose=(key,reason)=>{panel.close();if(key!==row.playerKey)select(key,reason);};
+  close.type=clear.type='button';
+  function dismiss(){
+   if(activePanel!==panel)return false;
+   activePanel=null;
+   if(panel.open)panel.close();
+   panel.remove();
+   trigger.setAttribute('aria-expanded','false');
+   if(trigger.isConnected)trigger.focus({preventScroll:true});
+   return true;
+  }
+  close.onclick=event=>{event.preventDefault();event.stopPropagation();dismiss();};
+  panel.oncancel=event=>{event.preventDefault();dismiss();};
+  const choose=(key,reason)=>{if(dismiss()&&key!==row.playerKey)select(key,reason);};
   clear.onclick=()=>choose('');
   const search=el('input');search.type='search';search.placeholder='Search players';search.setAttribute('aria-label','Search players');
   head.append(search);if(row.playerKey)head.append(clear);head.append(close);
@@ -202,21 +217,38 @@ export function awardsPicker(args){
    note.append(el('strong','Win (conserve)'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,-2))),el('span','All six days must qualify. Among eligible players, the smallest excess above the last Save Week minimums wins.'));
   }else note.append(el('span','Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,row.day===0?-2:-1))));
   panel.append(head,note,list);wrap.append(panel);
-  panel.onclose=()=>{panel.remove();trigger.setAttribute('aria-expanded','false');};
-  panel.onclick=event=>{if(event.target===panel){const b=panel.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)panel.close();}};
+  panel.onclose=dismiss;
+  panel.onclick=event=>{event.stopPropagation();if(event.target===panel){const b=panel.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)dismiss();}};
+  const view=args.suggestionView||'suggested';
+  if(view!=='suggested')note.append(el('strong',views[view]));
   let ceremony,items,leaders;
   function draw(){
    list.replaceChildren();
    const q=search.value.trim().toLowerCase();
    for(const x of items){
     if(!x.player.name.toLowerCase().includes(q))continue;
-    list.append(x.priority
-     ?recommendationCard(x,row,mode,week,choose,leaders)
+    list.append(x.metric
+     ?recommendationCard(x,row,mode,week,choose,leaders,view)
      :candidateButton(x,row,mode,week,choose));
    }
    if(!list.childNodes.length)list.append(el('p','No results'));
   }
-  function refresh(){items=candidates({...args,ceremony});leaders=items.filter(item=>item.priority);draw();}
+  function refresh(){
+   const roster=candidates({...args,ceremony});
+   leaders=rankSuggestions(roster,args,view);
+   if(row.day===0&&mode==='conserve'&&!leaders.length){
+    const pool=roster.filter(x=>x.player.key!==row.playerKey&&x.player.active!==false&&!x.until&&!x.assigned&&!x.future);
+    const missing=pool.some(x=>x.review);
+    const scored=pool.filter(x=>x.vs!=null).sort((a,b)=>a.vs-b.vs||byWait(a,b));
+    if(missing||scored.length>1&&scored[0].vs===scored[1].vs){
+     note.append(el('strong',missing?'Missing Save Week scores. Review the results before choosing.':'The closest savers are tied. Leadership must choose.'));
+     leaders=scored.map(x=>({...x,metric:'vs',incomplete:missing}));
+    }
+   }
+   const rankedKeys=new Set(leaders.map(x=>x.player.key));
+   items=[...leaders,...roster.filter(x=>!rankedKeys.has(x.player.key)).map(x=>({...x,metric:null}))];
+   draw();
+  }
   search.oninput=draw;
   panel.onkeydown=event=>{
    if(!['ArrowDown','ArrowUp'].includes(event.key))return;
@@ -237,7 +269,7 @@ export function awardsPicker(args){
     ceremony=result;
     if(result.inferred)note.append(el('span','Week estimated from Alliance Duel standings.'));
     const focus=list.contains(document.activeElement)?[...list.children].indexOf(document.activeElement.closest('.train-candidate')):-1;
-    const key=focus>=0?document.activeElement.dataset.key:null;
+    const key=focus>=0?list.children[focus].dataset.key:null;
     refresh();
     if(key){const found=[...list.children].find(n=>n.dataset.key===key);(found?.querySelector('button')||found||search).focus();}
    }).catch(()=>{status.textContent='Could not load awards.';});
@@ -282,40 +314,43 @@ export function recommendationReasons(x,row,mode,week,ranked){
  const range=start=>dateText(start)+' – '+dateText(shift(start,5));
  if(metric==='vs'){
   if(mode==='conserve'||mode==='hold'){
-   reasons.push('Met all 6 daily targets during '+(mode==='conserve'?'Win (conserve)':'Save Week')+' ('+range(shift(week,-7))+').');
+   reasons.push((mode==='conserve'?'Win (conserve)':'Save Week')+' ('+range(shift(week,-7))+') — met all six daily minimums without going over any cap.');
    const excess=mode==='conserve'?x.vs:x.vs-x.target;
    const when=mode==='conserve'?'During Save Week ('+range(x.saveDate)+'), ':'Across all six days, ';
-   reasons.push(when+(excess===0?'hit the minimum exactly every day.':'scored '+number(excess)+' VS above the combined minimum.'));
-  }else reasons.push(number(x.vs)+' VS points last week');
- }else if(metric==='donations')reasons.push(number(x.donations)+' alliance donation points last week');
- if((row.day===0||row.day===1)&&['vs','donations'].includes(metric)){
+   reasons.push(when+(excess===0?'hit the minimum exactly every day.':'scored '+number(excess)+' VS more than required for the week.'));
+  }else reasons.push('Scored '+number(x.vs)+' VS points last week.');
+ }else if(metric==='donations')reasons.push('Earned '+number(x.donations)+' alliance donation points last week.');
+ if(['vs','donations'].includes(metric)&&(row.day<2||ranked.every(item=>item.metric===metric))){
   const lowest=metric==='vs'&&['hold','conserve'].includes(mode);
   const gap=Math.abs(x[metric]-ranked[0][metric]);
   const best=lowest?'Smallest excess':metric==='vs'?'Highest VS total':'Highest donation total';
   const tied=ranked[1]?.[metric]===ranked[0][metric];
-  const pool=row.playerKey?'among the other eligible players':'among eligible players with complete scores';
-  if(gap)reasons.push(lowest?'Scored '+number(gap)+' more VS than the closest saver.':number(gap)+' points behind the leader.');
-  else if(lowest&&!tied)reasons.push('Came closest to the minimum '+pool+'.');
+  const pool=row.playerKey?'of the available alternatives':'of all eligible players with complete scores';
+  if(x.incomplete)reasons.push('Some Save Week scores are missing, so the winner is still open.');
+  else if(gap)reasons.push(lowest?'Scored '+number(gap)+' more VS than the closest saver.':number(gap)+' points behind the leader.');
+  else if(lowest&&tied)reasons.push('Tied for closest to the Save Week target.');
+  else if(lowest&&!tied)reasons.push('Came closest to the Save Week target '+pool+'.');
   else reasons.push((tied?'Tied for '+best.toLowerCase():best)+' '+pool+'.');
  }
  if(metric==='stars'||metric==='meteorite'){
   const event=x.meteorite;
-  if(event)reasons.push('Meteorite #'+event.rank+' · Round '+event.round+' · '+dateText(event.date)+(event.score?' · '+event.score:''));
+  if(event&&metric==='meteorite')reasons.push('Placed #'+event.rank+' in Meteorite Round '+event.round+' on '+dateText(event.date)+(event.score?' with '+event.score+' points':'')+'.');
   for(const win of x.wins)reasons.push(win.title+(win.unit==='#'&&win.value!=null?' · #'+number(win.value):' winner'+(win.value==null?'':' · '+number(win.value)+' '+win.unit)));
  }
+ if(metric==='stars'&&x.wins.length>1)reasons.unshift('Won '+x.wins.length+' Alliance Stars categories last week.');
  if(metric==='rotation'){
-  reasons.push('In the leadership rotation');
-  if(x.player.leaderNumber)reasons.push('Leadership order #'+x.player.leaderNumber);
+  reasons.push(ranked[0]?.player.key===x.player.key?'Next in line for this leadership seat.':'Eligible for the weekend leadership rotation.');
+  if(x.player.leaderNumber)reasons.push('Number '+x.player.leaderNumber+' in the leadership order.');
  }
  if(x.last&&['wait','rotation','stars','meteorite','donations'].includes(metric)){
   const days=Math.round((Date.parse(shift(week,row.day))-Date.parse(x.last))/86400000);
-  if(days>0)reasons.push(number(days)+(days===1?' day':' days')+' since the last Awards train');
+  if(days>0)reasons.push('Has waited '+number(days)+(days===1?' day':' days')+' since their last Awards train.');
  }
- if(reasons.length<2&&row.day<5)reasons.push('No conflicting Awards booking or cooldown');
+ if(reasons.length<2&&row.day<5)reasons.push('Free for this seat and not on an Awards cooldown.');
  return reasons;
 }
 
-function recommendationCard(x,row,mode,week,choose,ranked){
+function recommendationCard(x,row,mode,week,choose,ranked,view){
  const b=el('article',null,'train-candidate tl-recommendation');
  b.dataset.key=x.player.key;
  const name=literal('strong',x.player.name),action=el('button','Select conductor','tl-select-action');
@@ -328,6 +363,14 @@ function recommendationCard(x,row,mode,week,choose,ranked){
   const turn=el('span');turn.append(el('span','Last '+type+' train'),turnDate(date));last.append(turn);
  }
  const heading=el('strong','Why this player?','tl-reason-heading');
+ const first=ranked[0],second=ranked[1];
+ if(!x.incomplete&&(first?.player.key===x.player.key||row.day<2&&x.metric&&first?.[x.metric]===x[x.metric])){
+  const mixed=[2,4].includes(row.day)&&view==='suggested';
+  const tied=!mixed&&second&&(['vs','donations'].includes(x.metric)?second[x.metric]===x[x.metric]:
+   x.metric==='wait'?x.last===second.last:x.metric==='stars'?x.wins.length===second.wins.length:
+   x.metric==='meteorite'?x.meteorite.rank===second.meteorite.rank:false);
+  head.prepend(el('span',mixed?'Suggested first':tied?'Tied for first':row.playerKey?'Top alternative':'Best match','tl-best-match'));
+ }
  const list=el('ol',null,'tl-reasons');
  list.setAttribute('role','list');
  for(const reason of recommendationReasons(x,row,mode,week,ranked)){
@@ -427,7 +470,7 @@ export function suggestedAwards(args){
    for(const control of filters.children)control.setAttribute('aria-pressed',String(control.dataset.metric===view));
 
    const page=ranked.slice(offset,offset+pageSize);
-   cards.replaceChildren(...page.map(x=>recommendationCard(x,row,mode,week,select,ranked)));
+   cards.replaceChildren(...page.map(x=>recommendationCard(x,row,mode,week,select,ranked,view)));
    if(!page.length)cards.append(el('small',mode==='conserve'&&row.day===0&&items.some(x=>x.qualified&&!x.until&&!x.future&&!x.assigned&&x.player.key!==row.playerKey)?conserveReview:view==='stars'&&(!ceremony||ceremony.starsUnavailable)?'Stars unavailable':'No results'));
    pager.hidden=ranked.length<=pageSize;
    prev.disabled=!offset;next.disabled=offset+pageSize>=ranked.length;
@@ -437,7 +480,7 @@ export function suggestedAwards(args){
    if(metric==='meteorite'&&!items.some(item=>item.meteorite))continue;
    const control=el('button',title);
    control.type='button';control.dataset.metric=metric;
-   control.onclick=()=>{view=metric;offset=0;render();};
+   control.onclick=()=>{view=metric;args.suggestionView=metric;offset=0;render();};
    filters.append(control);
   }
   prev.onclick=()=>{offset-=pageSize;render();if(prev.disabled)next.focus({preventScroll:true});};

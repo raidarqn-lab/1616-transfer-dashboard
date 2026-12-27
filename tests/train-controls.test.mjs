@@ -20,7 +20,10 @@ class Element {
  getAttribute(k){return this[k]}
  setAttribute(k,v){this[k]=v}
  addEventListener(k,f){this['on'+k]=f}
- click(){this.onclick?.({target:this})}
+ click(){this.onclick?.({target:this,stopPropagation(){},preventDefault(){}})}
+ prepend(n){this.children.unshift(n)}
+ remove(){this.removed=true}
+ get isConnected(){return !this.removed}
  focus(){document.activeElement=this}
  closest(){return this.tag==='button'?this:null}
  find(cls){return this.className.split(' ').includes(cls)?this:this.children.map(x=>x.find?.(cls)).find(Boolean)}
@@ -86,7 +89,7 @@ test('Conserve explains both weeks and selects by key',()=>{
  let selected;
  const row={day:0,slot:1},players=['A','B'].map((key,i)=>({key,name:key,vsDays:scores(21,8e6+i),lastSaveDays:scores(14,73e5+i)}));
  const box=suggestedAwards({week:'2026-12-28',mode:'conserve',players,row,rows:[row],limits:weekLimits(),lastSaveWeek:{week:'2026-12-14',limits:weekLimits()},select:k=>selected=k});
- const pick=box.find('train-candidate');assert.match(pick.text,/Met all 6.*Dec 21.*Dec 14.*600,000/);assert.match(pick.text,/A.*Last Awards train.*Last Rotation train.*Came closest/);
+ const pick=box.find('train-candidate');assert.match(pick.text,/Dec 21.*six daily minimums.*Dec 14.*600,000/);assert.match(pick.text,/A.*Last Awards train.*Last Rotation train.*Came closest/);
  assert.equal(pick.find('tl-reason-heading').text,'Why this player?');
  const list=pick.find('tl-reasons');
  assert.equal(list.tag,'ol');
@@ -174,4 +177,41 @@ test('A cleared Monday does not reserve the top donor during refresh',()=>{
  Object.assign(donation,{selectionSource:'previous-week-donations',playerKey:'B'});
  const context=()=>({week,players:[{key:'A',name:'Anna',donations:90,vs:20},{key:'B',name:'Bee',donations:80,vs:15}]});
  refresh();assert.equal(draft.rows[0].playerKey,'');assert.equal(donation.playerKey,'A');
+});
+
+test('Close restores focus, ignores repeated opens and leaves the seat alone',()=>{
+ const row={day:1,slot:1,playerKey:'A'},players=[{key:'A',name:'A',donations:50}];
+ const picker=awardsPicker({label:'Donations',players,row,rows:[row],week,mode:'win',select:()=>assert.fail('unexpected selection')});
+ const trigger=picker.find('train-awards-trigger');
+ trigger.click();trigger.click();assert.equal(picker.children.length,3);
+ const panel=picker.children.at(-1);
+ panel.find('train-picker-head').children.at(-1).click();
+ assert.ok(panel.removed);assert.equal(panel.open,false);
+ assert.equal(document.activeElement,trigger);assert.equal(trigger['aria-expanded'],'false');
+ trigger.click();const next=picker.children.at(-1);assert.notEqual(next,panel);
+ panel.onclose();assert.ok(next.open);next.oncancel({preventDefault(){}});
+ assert.equal(next.open,false);assert.equal(row.playerKey,'A');
+});
+test('The chosen Standout category orders the whole picker, including fourth and fifth',()=>{
+ const players=['Zoe','Yuki','Xena','Wren','Ava'].map((name,i)=>({name,key:name,donations:500-i,vs:i+1}));
+ const row={day:2,slot:1};
+ const args={label:'Standout',players,row,rows:[row],week,mode:'win',select:()=>{},loadStars:()=>new Promise(()=>{}),suggestionView:'donations'};
+ const picker=awardsPicker(args);picker.find('train-awards-trigger').click();
+ const cards=picker.find('train-picker-list').children;
+ assert.deepEqual(cards.map(n=>n.dataset.key),players.map(p=>p.key));
+ assert.match(cards[0].text,/Best match.*Zoe.*500 alliance donation/);
+ assert.ok(cards.every(c=>c.find('tl-reasons').tag==='ol'));
+});
+
+test('Conserve ties remain visible for manual review and incomplete history has no best badge',()=>{
+ const scores=d=>Object.fromEntries(Array.from({length:6},(_,i)=>['2026-12-'+(d+i),7300000]));
+ const players=['A','B'].map(key=>({key,name:key,vsDays:scores(21),lastSaveDays:scores(14)}));
+ const row={day:0,slot:1},open=()=>{
+  const picker=awardsPicker({label:'VS',week,mode:'conserve',players,row,rows:[row],limits:weekLimits(),lastSaveWeek:{week:'2026-12-14',limits:weekLimits()},select:()=>{}});
+  picker.find('train-awards-trigger').click();return picker;
+ };
+ const tied=open();assert.match(tied.text,/closest savers are tied/);
+ assert.ok(tied.find('train-picker-list').children.every(card=>card.find('tl-best-match').text==='Tied for first'));
+ delete players[1].lastSaveDays;const missing=open();
+ assert.match(missing.text,/Missing Save Week scores/);assert.equal(missing.find('tl-best-match'),undefined);
 });
