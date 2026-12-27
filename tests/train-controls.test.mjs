@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fillPerformanceAwards} from '../train-awards-plan.mjs';
-import {awardsPicker,suggestedAwards,recommendationReasons} from '../train-awards-picker.mjs';
+import {suggestedAwards,recommendationReasons} from '../train-awards-picker.mjs';
 import {weekLimits} from '../vs-daily-limits.mjs';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const src=read('train-dashboard.js');
@@ -27,6 +27,7 @@ class Element {
  focus(){document.activeElement=this}
  closest(){return this.tag==='button'?this:null}
  find(cls){return this.className.split(' ').includes(cls)?this:this.children.map(x=>x.find?.(cls)).find(Boolean)}
+ querySelector(){return null}
  querySelectorAll(tag){return this.children.filter(x=>x.tag===tag)}
 }
 const document={createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),documentElement:{lang:'en'}};
@@ -76,7 +77,7 @@ test('Refresh updates automatic picks only and leaves uncertain seats for review
 });
 test('Clear seat releases only the conductor and gift after confirmation',()=>{
  const select=eval('('+part(src,'const select=(key,reason)=>','  const pickerArgs=').split('const select=')[1].trim().slice(0,-1)+')');
- const row={day:0,slot:1,playerKey:'A',name:'Alice',vipPlayerKey:'V',giftPlayerKey:'B',reason:'Keep',award:'Top VS Score'};
+ const body=e('div'),shortlistStates=new Map();const row={day:0,slot:1,playerKey:'A',name:'Alice',vipPlayerKey:'V',giftPlayerKey:'B',reason:'Keep',award:'Top VS Score'};
  const draft={mode:'win'},suggestedNotes=new Map(),lookup=()=>null,changed=()=>{},paint=()=>{},root={querySelector:()=>null},label='VS';
  let ok=false;const confirm=()=>ok;
  select('','');assert.equal(row.playerKey,'A');assert.equal(row.reason,'Keep');
@@ -111,23 +112,23 @@ test('Standout evidence keeps real event precision, category and date',()=>{
  const x={metric:'meteorite',wins:[{title:'Helping',value:7,unit:'times'}],meteorite:{date:'2026-12-22',rank:3,round:2,score:'1.20M'}};
  assert.match(recommendationReasons(x,{day:2},'win','2026-12-28',[x]).join(' '),/#3.*Round 2.*Dec 22.*1.20M.*Helping winner.*7 times/);
 });
-test('Choose conductor opens the picker and an assigned seat only opens details',()=>{
+test('Choosing an empty seat opens the inline editor without clicking a popup',()=>{
  let selectedSeat,editing=false,opened=0;
  const trigger={focus(){},scrollIntoView(){},click(){opened++}};
  const preview={querySelector:()=>trigger,getBoundingClientRect:()=>({top:100})};
  const body={querySelector:q=>q==='.tl-preview'?preview:trigger},trainKey=r=>r.day,paint=()=>{},innerHeight=800;
  const openSeat=eval('('+part(src,'function openSeat','function editVip')+')');
- openSeat({day:2,playerKey:''});assert.equal(opened,1);assert.equal(editing,true);
- openSeat({day:3,playerKey:'B'});assert.equal(selectedSeat,3);assert.equal(opened,1);
+ openSeat({day:2,playerKey:''});assert.equal(opened,0);assert.equal(editing,true);
+ openSeat({day:3,playerKey:'B'});assert.equal(selectedSeat,3);assert.equal(opened,0);
 });
 
 test('Searching suggested conductors preserves the numbered comparison and selection',()=>{
  globalThis.innerWidth=390;globalThis.innerHeight=844;
  const players=['Anna','Rae'].map((name,i)=>({name,key:name,donations:900-i*100}));
  const row={day:1,slot:1};let key;
- const picker=awardsPicker({label:'Donations',players,row,rows:[row],week:'2026-12-28',mode:'win',select:k=>key=k});
- picker.find('train-awards-trigger').click();
- const search=picker.find('train-picker-head').children[0];search.value='Rae';search.oninput();
+ const picker=suggestedAwards({label:'Donations',players,row,rows:[row],week:'2026-12-28',mode:'win',select:k=>key=k});
+ 
+ const search=picker.find('tl-roster-search');search.value='Rae';search.oninput();
  const card=picker.find('tl-recommendation');
  assert.equal(card.tag,'article');assert.equal(card.find('tl-reasons').tag,'ol');
  assert.match(card.text,/100 points behind/);
@@ -179,26 +180,32 @@ test('A cleared Monday does not reserve the top donor during refresh',()=>{
  refresh();assert.equal(draft.rows[0].playerKey,'');assert.equal(donation.playerKey,'A');
 });
 
-test('Close restores focus, ignores repeated opens and leaves the seat alone',()=>{
- const row={day:1,slot:1,playerKey:'A'},players=[{key:'A',name:'A',donations:50}];
- const picker=awardsPicker({label:'Donations',players,row,rows:[row],week,mode:'win',select:()=>assert.fail('unexpected selection')});
- const trigger=picker.find('train-awards-trigger');
- trigger.click();trigger.click();assert.equal(picker.children.length,3);
- const panel=picker.children.at(-1);
- panel.find('train-picker-head').children.at(-1).click();
- assert.ok(panel.removed);assert.equal(panel.open,false);
- assert.equal(document.activeElement,trigger);assert.equal(trigger['aria-expanded'],'false');
- trigger.click();const next=picker.children.at(-1);assert.notEqual(next,panel);
- panel.onclose();assert.ok(next.open);next.oncancel({preventDefault(){}});
- assert.equal(next.open,false);assert.equal(row.playerKey,'A');
+test('Day and train controls follow departures and retain the edited record',()=>{
+ const phone=eval('('+part(src,'function phoneNavigator','function updateCaption')+')');
+ const rows=normalizeTrainRows(),dateLabel=d=>d,body={querySelector:()=>null};
+ const departureDay=r=>r.day,departureSlot=r=>r.slot,byDeparture=(a,b)=>a.slot-b.slot;
+ const departureFor=n=>n===1?'00:00':'06:00',conductorName=r=>r.name;
+ let selectedSeat='0-1',nav;
+ const paint=()=>nav=phone(rows,rows.find(r=>trainKey(r)===selectedSeat));
+ rows[0].reason='Keep my note';paint();
+ assert.equal(nav.find('tl-phone-days').children.length,7);
+ nav.find('tl-phone-days').children[4].click();assert.equal(selectedSeat,'4-1');
+ nav.find('tl-phone-trains').children[1].click();assert.equal(selectedSeat,'4-2');
+ nav.find('tl-phone-days').children[0].click();assert.equal(selectedSeat,'0-2');
+ nav.find('tl-phone-trains').children[0].click();assert.equal(selectedSeat,'0-1');
+ assert.equal(rows[0].reason,'Keep my note');
+ assert.doesNotMatch(src,/train-awards-trigger|train-awards-menu/);
 });
-test('The chosen Standout category orders the whole picker, including fourth and fifth',()=>{
+
+test('The chosen Standout category orders the whole picker, including fourth and fifth',async()=>{
  const players=['Zoe','Yuki','Xena','Wren','Ava'].map((name,i)=>({name,key:name,donations:500-i,vs:i+1}));
  const row={day:2,slot:1};
- const args={label:'Standout',players,row,rows:[row],week,mode:'win',select:()=>{},loadStars:()=>new Promise(()=>{}),suggestionView:'donations'};
- const picker=awardsPicker(args);picker.find('train-awards-trigger').click();
- const cards=picker.find('train-picker-list').children;
- assert.deepEqual(cards.map(n=>n.dataset.key),players.map(p=>p.key));
+ const args={label:'Standout',players,row,rows:[row],week,mode:'win',select:()=>{},loadStars:async()=>null,suggestionView:'donations'};
+ const picker=suggestedAwards(args);
+ await Promise.resolve();const cards=picker.find('tl-suggestion-list').children;
+ assert.deepEqual(cards.map(n=>n.dataset.key),players.slice(0,3).map(p=>p.key));
+ picker.querySelector=()=>null;picker.scrollIntoView=()=>{};picker.find('tl-suggestion-pages').children.at(-1).click();
+ assert.deepEqual(picker.find('tl-suggestion-list').children.map(n=>n.dataset.key),['Wren','Ava']);
  assert.match(cards[0].text,/Best match.*Zoe.*500 alliance donation/);
  assert.ok(cards.every(c=>c.find('tl-reasons').tag==='ol'));
 });
@@ -207,11 +214,28 @@ test('Conserve ties remain visible for manual review and incomplete history has 
  const scores=d=>Object.fromEntries(Array.from({length:6},(_,i)=>['2026-12-'+(d+i),7300000]));
  const players=['A','B'].map(key=>({key,name:key,vsDays:scores(21),lastSaveDays:scores(14)}));
  const row={day:0,slot:1},open=()=>{
-  const picker=awardsPicker({label:'VS',week,mode:'conserve',players,row,rows:[row],limits:weekLimits(),lastSaveWeek:{week:'2026-12-14',limits:weekLimits()},select:()=>{}});
-  picker.find('train-awards-trigger').click();return picker;
+  const picker=suggestedAwards({label:'VS',week,mode:'conserve',players,row,rows:[row],limits:weekLimits(),lastSaveWeek:{week:'2026-12-14',limits:weekLimits()},select:()=>{}});
+  return picker;
  };
  const tied=open();assert.match(tied.text,/closest savers are tied/);
- assert.ok(tied.find('train-picker-list').children.every(card=>card.find('tl-best-match').text==='Tied for first'));
+ assert.ok(tied.find('tl-suggestion-list').children.every(card=>card.find('tl-best-match').text==='Tied for first'));
  delete players[1].lastSaveDays;const missing=open();
  assert.match(missing.text,/Missing Save Week scores/);assert.equal(missing.find('tl-best-match'),undefined);
+});
+
+test('Roster search keeps cooldown restrictions',()=>{
+ const row={day:1,slot:1},players=[{name:'Ada',key:'A',donations:500},{name:'Bee',key:'B',donations:400}];
+ const box=suggestedAwards({week,mode:'win',players,row,rows:[row],history:[{playerKey:'A',slot:1,date:'2026-12-23',status:'completed'}],select:()=>assert.fail()});
+ const input=box.find('tl-roster-search');input.value='Ada';input.oninput();
+ assert.equal(box.find('train-candidate').disabled,true);
+});
+test('Returning to Standout ignores an older results request',async()=>{
+ const state={view:'donations',offset:0,query:''},row={day:2,slot:1};
+ const args={week,mode:'win',players:[{name:'Ada',key:'A',donations:500}],row,rows:[row],state,select:()=>assert.fail()};
+ let resolve;
+ const old=suggestedAwards({...args,loadStars:()=>new Promise(r=>resolve=r)});
+ const fresh=suggestedAwards({...args,loadStars:async()=>null});
+ await Promise.resolve();resolve(null);await Promise.resolve();
+ assert.equal(old.find('tl-suggestion-list').children.length,0);
+ assert.equal(fresh.find('tl-suggestion-list').children[0].dataset.key,'A');
 });

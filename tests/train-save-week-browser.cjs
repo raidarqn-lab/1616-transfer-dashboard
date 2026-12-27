@@ -65,7 +65,8 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     const detail={};window.dispatchEvent(new CustomEvent('nova-trains-open',{detail}));await detail.ready;
    },{scenario,modeScenario});
    assert.deepEqual(await page.evaluate(()=>window.reads),scenario==='custom'?[]:['2026-12-14']);
-   const seat=page.locator('[data-seat="0-1"] .tl-pick');
+   const seat=page.locator(mobile?'[data-phone-seat="0-1"]':'[data-seat="0-1"] .tl-pick');
+   if(mobile){await page.locator('[data-phone-day="0"]').click();await page.locator('[data-phone-seat="0-2"]').click();await seat.click();assert.equal(await page.locator('.tl-phone-days button').count(),7);}
    if(await seat.getAttribute('aria-pressed')!=='true')await seat.click();
    assert.equal(await page.getByText('Recalculate VS award',{exact:true}).count(),0);
    const strategy=page.locator('.train-strategy select');
@@ -83,14 +84,13 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    }
    if(['tie','no-history'].includes(scenario)){
     assert.doesNotMatch(await seat.innerText(),/Highest|Next|Equal|Saver|Joined|Recent/);
-    assert.equal(await page.locator('.tl-recommendations .train-candidate').count(),0);
-    assert.match(await page.locator('.tl-recommendations').innerText(),/manual choice/);
+    assert.match(await page.locator('.tl-review-note').innerText(),/tied|Missing/);
     await page.getByRole('button',{name:'Autofill schedule',exact:true}).click();
     assert.doesNotMatch(await seat.innerText(),/Highest|Next|Equal|Saver|Joined|Recent/);
-    await page.locator('.train-awards-trigger').press('Enter');
-    assert.ok(await page.locator('.train-awards-menu [data-key="Next"]').isEnabled());
-    assert.ok(await page.locator('.train-awards-menu [data-key="Saver"]').isDisabled());
-    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.train-awards-menu').count(),0);
+    const search=page.locator('.tl-roster-search');await search.fill('Saver');
+    assert.ok(await page.locator('.tl-suggestion-list [data-key="Saver"]').isDisabled());
+    await search.fill('');
     assert.deepEqual(errors,[]);await page.close();console.log('Passed',scenario);
     continue;
    }
@@ -135,16 +135,10 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    else if(scenario==='conserve'){
     assert.match(await page.locator('.tl-preview textarea').inputValue(),/2026-12-07.*2026-12-12/);
     assert.match(await seat.innerText(),/Next/);
-    await page.locator('.train-awards-trigger').press('Enter');
-    const option=key=>page.locator('.train-awards-menu [data-key="'+key+'"]');
-    for(const k of ['Highest','Saver','Joined'])assert.ok(await option(k).isDisabled(),k);
-    assert.ok(await option('Next').isEnabled());
-    await page.locator('.train-awards-menu').getByRole('button',{name:'Close',exact:true}).click();
     assert.equal(await page.locator('.train-awards-menu').count(),0);
-    assert.equal(await page.locator('.train-awards-trigger').evaluate(el=>document.activeElement===el),true);
-    assert.match(await seat.innerText(),/Next/);
-    await page.locator('.train-awards-trigger').press('Enter');
-    await page.keyboard.press('Escape');
+    const search=page.locator('.tl-roster-search');await search.fill('Saver');
+    assert.ok(await page.locator('.tl-suggestion-list [data-key="Saver"]').isDisabled());
+    await search.fill('');
    }
    else if(scenario==='custom'){
     assert.match(await seat.innerText(),/Next/);
@@ -188,9 +182,10 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
      assert.ok(await page.evaluate(l=>NovaHubI18n.setLanguage(l),lang));
      assert.equal(await page.locator('.train-vs-summary').getAttribute('data-mode'),'hold');
      assert.match(await seat.innerText(),/Saver/);
-     await page.locator('.train-awards-trigger').press('Enter');
-     await page.locator('.train-awards-menu[open]').waitFor();
-     await page.keyboard.press('Escape');
+     assert.equal(await page.locator('.train-awards-menu').count(),0);
+     const search=page.locator('.tl-roster-search');await search.fill('Next');
+     await page.locator('.tl-suggestion-list [data-key="Next"]').waitFor();
+     await search.fill('');
     }
    }
    assert.deepEqual(errors,[]);await page.close();console.log('Passed',scenario);

@@ -181,104 +181,6 @@ export function refreshTurnDates(root){
 }
 const number=n=>Number(n).toLocaleString(document.documentElement.lang||'en');
 
-export function awardsPicker(args){
- const {label,row,players,week,mode,select,loadStars}=args;
- const wrap=el('div',null,'train-awards-field'),trigger=el('button',null,'train-awards-trigger');
- trigger.type='button';trigger.setAttribute('aria-label',label);trigger.setAttribute('aria-haspopup','dialog');
- const current=players.find(p=>p.key===row.playerKey);
- trigger.append(current?literal('span',current.name):el('span','Choose conductor'),literal('span','▾'));
- wrap.append(el('span','Conductor'),trigger);
- let activePanel;
- trigger.onclick=event=>{
-  event?.stopPropagation?.();
-  if(activePanel?.open)return;
-  const panel=el('dialog',null,'train-awards-menu');
-  activePanel=panel;
-  panel.setAttribute('aria-label',label);
-  const head=el('div',null,'train-picker-head'),close=el('button','Close'),clear=el('button','Clear');
-  close.type=clear.type='button';
-  function dismiss(){
-   if(activePanel!==panel)return false;
-   activePanel=null;
-   if(panel.open)panel.close();
-   panel.remove();
-   trigger.setAttribute('aria-expanded','false');
-   if(trigger.isConnected)trigger.focus({preventScroll:true});
-   return true;
-  }
-  close.onclick=event=>{event.preventDefault();event.stopPropagation();dismiss();};
-  panel.oncancel=event=>{event.preventDefault();dismiss();};
-  const choose=(key,reason)=>{if(dismiss()&&key!==row.playerKey)select(key,reason);};
-  clear.onclick=()=>choose('');
-  const search=el('input');search.type='search';search.placeholder='Search players';search.setAttribute('aria-label','Search players');
-  head.append(search);if(row.playerKey)head.append(clear);head.append(close);
-  const note=el('div',null,'train-picker-note'),list=el('div',null,'train-picker-list');
-  if(row.day===0&&mode==='conserve'){
-   note.append(el('strong','Win (conserve)'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,-2))),el('span','All six days must qualify. Among eligible players, the smallest excess above the last Save Week minimums wins.'));
-  }else note.append(el('span','Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,row.day===0?-2:-1))));
-  panel.append(head,note,list);wrap.append(panel);
-  panel.onclose=dismiss;
-  panel.onclick=event=>{event.stopPropagation();if(event.target===panel){const b=panel.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)dismiss();}};
-  const view=args.suggestionView||'suggested';
-  if(view!=='suggested')note.append(el('strong',views[view]));
-  let ceremony,items,leaders;
-  function draw(){
-   list.replaceChildren();
-   const q=search.value.trim().toLowerCase();
-   for(const x of items){
-    if(!x.player.name.toLowerCase().includes(q))continue;
-    list.append(x.metric
-     ?recommendationCard(x,row,mode,week,choose,leaders,view)
-     :candidateButton(x,row,mode,week,choose));
-   }
-   if(!list.childNodes.length)list.append(el('p','No results'));
-  }
-  function refresh(){
-   const roster=candidates({...args,ceremony});
-   leaders=rankSuggestions(roster,args,view);
-   if(row.day===0&&mode==='conserve'&&!leaders.length){
-    const pool=roster.filter(x=>x.player.key!==row.playerKey&&x.player.active!==false&&!x.until&&!x.assigned&&!x.future);
-    const missing=pool.some(x=>x.review);
-    const scored=pool.filter(x=>x.vs!=null).sort((a,b)=>a.vs-b.vs||byWait(a,b));
-    if(missing||scored.length>1&&scored[0].vs===scored[1].vs){
-     note.append(el('strong',missing?'Missing Save Week scores. Review the results before choosing.':'The closest savers are tied. Leadership must choose.'));
-     leaders=scored.map(x=>({...x,metric:'vs',incomplete:missing}));
-    }
-   }
-   const rankedKeys=new Set(leaders.map(x=>x.player.key));
-   items=[...leaders,...roster.filter(x=>!rankedKeys.has(x.player.key)).map(x=>({...x,metric:null}))];
-   draw();
-  }
-  search.oninput=draw;
-  panel.onkeydown=event=>{
-   if(!['ArrowDown','ArrowUp'].includes(event.key))return;
-   event.preventDefault();
-   const options=[search,...list.querySelectorAll('button:not(:disabled)')],index=options.indexOf(document.activeElement);
-   options[Math.max(0,Math.min(options.length-1,index+(event.key==='ArrowDown'?1:-1)))].focus();
-  };
-  refresh();panel.showModal();trigger.setAttribute('aria-expanded','true');search.focus();
-  const rect=trigger.getBoundingClientRect(),width=panel.offsetWidth,height=panel.offsetHeight;
-  panel.style.left=Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px';
-  panel.style.top=Math.max(8,Math.min(rect.bottom+4,innerHeight-height-8))+'px';
-  if([2,4].includes(row.day)){
-   const status=el('span','Loading…');status.setAttribute('role','status');note.append(status);
-   loadStars().then(result=>{
-    if(!panel.open)return;
-    status.remove();
-    if(!result||result.starsUnavailable)note.append(el('span','Stars unavailable'));if(!result)return;
-    ceremony=result;
-    if(result.inferred)note.append(el('span','Week estimated from Alliance Duel standings.'));
-    const focus=list.contains(document.activeElement)?[...list.children].indexOf(document.activeElement.closest('.train-candidate')):-1;
-    const key=focus>=0?list.children[focus].dataset.key:null;
-    refresh();
-    if(key){const found=[...list.children].find(n=>n.dataset.key===key);(found?.querySelector('button')||found||search).focus();}
-   }).catch(()=>{status.textContent='Could not load awards.';});
-  }
- };
- return wrap;
-}
-
-
 // Keep a single shareable reason in the draft. Only the selected metric is evidence,
 // even when the same member appears on multiple pages or in several filters.
 export function suggestionReason(x,mode,week){
@@ -396,6 +298,7 @@ function candidateButton(x,row,mode,week,choose){
  }
  b.append(title,turns);
  if(x.until||x.assigned||x.future){
+  b.disabled=true;
   title.append(el('span',x.until?'On cooldown':'Already assigned','train-picker-pill blocked'));
   const availability=el('div',null,'train-picker-data');
   b.append(availability);
@@ -440,56 +343,72 @@ function candidateButton(x,row,mode,week,choose){
  return b;
 }
 
-// Preview and full picker share the same ranking, cooldown checks and evidence.
+// One inline roster. The selected seat owns its search and paging state.
 export function suggestedAwards(args){
- const wrap=el('div',null,'tl-recommendations');
  const {row,mode,select,loadStars,week}=args;
- function show(ceremony){
-  const items=candidates({...args,ceremony});
-  const standout=[2,4].includes(row.day);
-  let view='suggested',offset=0;
-  const rankings=new Map();
-  const caption=el('div',null,'tl-source'),filters=el('div',null,'tl-suggestion-filters');
-  const cards=el('div',null,'tl-suggestion-list'),pager=el('div',null,'tl-suggestion-pages');
-  const prev=el('button','Previous'),next=el('button','Next'),range=literal('span','');
-  prev.type=next.type='button';
-  range.setAttribute('role','status');range.dir='ltr';
-  pager.append(prev,range,next);
-  wrap.replaceChildren(caption,filters,pager,cards);
-  function render(){
-   if(!rankings.has(view))rankings.set(view,rankSuggestions(items,args,view));
-   const ranked=rankings.get(view);
-   caption.replaceChildren();
-   caption.append(el('strong',row.playerKey?'Other eligible choices':'Suggested conductors'));
-   if(row.day<5&&view!=='wait'){
-    const limitedVs=['hold','conserve'].includes(mode)&&(row.day===0||view==='vs');
-    const title=mode==='hold'?'Save Week VS':'Win (conserve)';
-    caption.append(el('span',limitedVs?title:'Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,row.day===0||view==='vs'?-2:-1))));
-    if(ceremony?.inferred&&['stars','suggested'].includes(view))caption.append(el('small','Week estimated from Alliance Duel standings.'));
+ const state=args.state||{view:args.suggestionView||'suggested',offset:0,query:''};
+ const wrap=el('section',null,'tl-recommendations');
+ const ticket=Symbol();state.ticket=ticket;
+ const heading=el('strong',row.day===3?'Choose dice winner':row.playerKey?'Other eligible choices':'Suggested conductors');
+ const search=el('input',null,'tl-roster-search');
+ search.type='search';search.placeholder='Search all conductors';search.value=state.query;
+ search.setAttribute('aria-label',search.placeholder);
+ const filters=el('div',null,'tl-suggestion-filters'),notice=el('div',null,'tl-review-note');
+ notice.setAttribute('role','status');
+ const cards=el('div',null,'tl-suggestion-list'),pager=el('div',null,'tl-suggestion-pages');
+ const prev=el('button','Previous'),next=el('button','Next'),range=literal('span','');
+ prev.type=next.type='button';range.setAttribute('role','status');pager.append(prev,range,next);
+ wrap.append(heading,filters,search,notice,cards,pager);
+ const standout=[2,4].includes(row.day);
+ let items=[],ceremony,loading=standout;
+ const choose=(key,reason)=>{if(key!==row.playerKey)select(key,reason);};
+ function render(){
+  const view=state.view,q=state.query.toLocaleLowerCase().trim();
+  heading.textContent=q?'Search results':row.day===3?'Choose dice winner':row.playerKey?'Other eligible choices':'Suggested conductors';
+  let ranked=rankSuggestions(items,args,view),message='',review=[];
+  if(row.day===0&&mode==='conserve'&&!ranked.length){
+   const pool=items.filter(x=>x.player.key!==row.playerKey&&x.player.active!==false&&!x.until&&!x.assigned&&!x.future);
+   const missing=pool.filter(x=>x.review);
+   const scored=pool.filter(x=>x.vs!=null).sort((a,b)=>a.vs-b.vs||byWait(a,b));
+   if(missing.length||scored.length>1&&scored[0].vs===scored[1].vs){
+    review=missing;
+    message=missing.length?'Missing Save Week scores for '+missing.length+' player'+(missing.length===1?'':'s')+'. Review before assigning.':'The closest savers are tied. Choose a conductor below.';
+    ranked=scored.map(x=>({...x,metric:'vs',incomplete:!!missing.length}));
    }
-   for(const control of filters.children)control.setAttribute('aria-pressed',String(control.dataset.metric===view));
-
-   const page=ranked.slice(offset,offset+pageSize);
-   cards.replaceChildren(...page.map(x=>recommendationCard(x,row,mode,week,select,ranked,view)));
-   if(!page.length)cards.append(el('small',mode==='conserve'&&row.day===0&&items.some(x=>x.qualified&&!x.until&&!x.future&&!x.assigned&&x.player.key!==row.playerKey)?conserveReview:view==='stars'&&(!ceremony||ceremony.starsUnavailable)?'Stars unavailable':'No results'));
-   pager.hidden=ranked.length<=pageSize;
-   prev.disabled=!offset;next.disabled=offset+pageSize>=ranked.length;
-   range.textContent=page.length?number(offset+1)+'–'+number(offset+page.length)+' / '+number(ranked.length):'';
   }
-  if(standout)for(const [metric,title] of Object.entries(views)){
-   if(metric==='meteorite'&&!items.some(item=>item.meteorite))continue;
-   const control=el('button',title);
-   control.type='button';control.dataset.metric=metric;
-   control.onclick=()=>{view=metric;args.suggestionView=metric;offset=0;render();};
-   filters.append(control);
-  }
-  prev.onclick=()=>{offset-=pageSize;render();if(prev.disabled)next.focus({preventScroll:true});};
-  next.onclick=()=>{offset+=pageSize;render();if(next.disabled)prev.focus({preventScroll:true});};
-  render();
+  if(loading)message='Loading Alliance Stars and Meteorite results…';
+  else if(standout&&(!ceremony||ceremony.starsUnavailable))message='Alliance Stars unavailable.';
+  else if(ceremony?.inferred)message='Week estimated from Alliance Duel standings.';
+  const keys=new Set(ranked.map(x=>x.player.key));
+  const other=items.filter(x=>x.player.active!==false&&x.player.key!==row.playerKey&&!keys.has(x.player.key));
+  const list=q?[...ranked,...other].filter(x=>x.player.name.toLocaleLowerCase().includes(q)):row.day===3?other.filter(x=>!x.until&&!x.assigned&&!x.future):[...ranked,...review];
+  if(state.offset>=list.length)state.offset=0;
+  const page=list.slice(state.offset,state.offset+pageSize);
+  cards.replaceChildren(...page.map(x=>keys.has(x.player.key)?recommendationCard(x,row,mode,week,choose,ranked,view):candidateButton(x,row,mode,week,choose)));
+  if(!page.length&&!loading)cards.append(el('small',q?'No matching players.':'No eligible suggestions. Search the roster to review other players.'));
+  notice.textContent=message;
+  for(const control of filters.children)control.setAttribute('aria-pressed',String(control.dataset.metric===view));
+  pager.hidden=list.length<=pageSize;prev.disabled=!state.offset;next.disabled=state.offset+pageSize>=list.length;
+  range.textContent=page.length?number(state.offset+1)+'–'+number(state.offset+page.length)+' / '+number(list.length):'';
  }
- if([2,4].includes(row.day)){
-  wrap.append(el('small','Loading…'));
-  loadStars().then(show,()=>show(null));
+ function move(delta){
+  state.offset+=delta;render();
+  const first=cards.querySelector('button:not(:disabled)');
+  first?.focus({preventScroll:true});wrap.scrollIntoView({block:'start'});
+ }
+ prev.onclick=()=>move(-pageSize);next.onclick=()=>move(pageSize);
+ search.oninput=()=>{state.query=search.value;state.offset=0;render();};
+ if(standout)for(const [metric,title] of Object.entries(views)){
+  const control=el('button',title);control.type='button';control.dataset.metric=metric;
+  control.onclick=()=>{state.view=metric;state.offset=0;render();};filters.append(control);
+ }
+ function show(result){
+  if(state.ticket!==ticket)return;
+  ceremony=result;loading=false;items=candidates({...args,ceremony});render();
+ }
+ if(standout){
+  notice.textContent='Loading Alliance Stars and Meteorite results…';
+  loadStars().then(result=>show(result),()=>show(null));
  }else show(null);
  return wrap;
 }

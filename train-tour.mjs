@@ -38,7 +38,7 @@ const steps=[
  {title:'Pick a seat',edit:true,target:'[data-seat="2-2"] .tl-pick',
   text:'Select Choose conductor on Wednesday’s Rotation train. For a replacement, select the current name. The VIP line edits a different seat.'},
  {title:'Choose a member',edit:true,seat:'2-2',target:'.train-person-fields label:first-child select',select:'demo-14',
-  text:'Open Conductor and choose Willow. For an Awards train, open Conductor, search for a name and select the member. Check the award and reason.'},
+  text:'Open Conductor and choose Willow. For an Awards train, select a suggested conductor or search the roster in the seat panel. Check the award and reason.'},
  {title:'Save a private draft',edit:true,seat:'2-2',target:'.train-schedule-actions button:nth-of-type(2)',
   text:'Save draft keeps your work private. You can return to it later. Members still see the last published schedule.'},
  {title:'Make it visible to members',edit:true,seat:'2-2',target:'.train-schedule-actions .train-primary',
@@ -67,7 +67,7 @@ const steps=[
  {title:'Export week image',target:'.train-export-week',text:'Preview both published trains as a PNG.'},
 
  {section:'Awards Train',title:'Default weekly Awards plan',target:seat('0-1'),
-  text:[trainTimes,'The conductor appears above the VIP. Open “Why this member?” to read the award reason. Check for swapped departures.']},
+  text:[trainTimes,'The conductor appears above the VIP. Read the award reason below the conductor. Check for swapped departures.']},
  {title:'Previous week’s VS strategy',edit:true,target:'.train-vs-summary',
   text:AWARDS_PLAN[0].description},
  {title:'Clear seat',edit:true,seat:'0-1',target:'[data-tour=clear-seat]',
@@ -108,7 +108,7 @@ const steps=[
   text:'Confirm all completed reviews and completes eligible published Alliance Rotation trains through today in the selected week. It skips future trains, Awards trains, unassigned slots and attendance exceptions.'},
  {title:'Award, reason & attendance',edit:true,seat:'0-2',target:'.train-assignment-details summary',
   text:'In Edit train conductors, select the train and open its attendance details. Change the award, reason or status. Review and publish the correction.'},
- {title:'Attendance source',edit:true,seat:'0-2',details:true,target:'.train-detail-fields select',
+ {title:'Attendance source',edit:true,seat:'0-2',target:'.train-detail-fields select',
   text:'At week’s end, the schedule assumes unchanged assignments were completed. History distinguishes these from confirmed attendance. Manual changes and Undo are preserved.'},
 
  {section:'History',title:'Train stats',page:'Menu',target:menu('Stats'),

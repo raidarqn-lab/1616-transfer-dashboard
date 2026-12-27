@@ -53,3 +53,7 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 - After a week ends, unchanged scheduled assignments are assumed completed. Explicit attendance corrections are preserved. Golden Hammer never consumes a regular turn regardless of attendance status.
 - Historical assignments remain after rank or membership changes. Use Trains → Settings → Leadership Rotation to add or remove eligible conductors, then save. Reset to ranks restores R4 and R3+ defaults after saving. Only the owner can edit this list. Changes affect train eligibility only. They never grant portal access or alter ranks.
 - The owner configures the Awards interval and default VIP. Defaults fill new assignments without overwriting saved manual VIP choices. Fritz is the current default VIP on both trains.
+
+### Choosing a conductor on a phone
+
+Select the date, then Awards or Rotation. A dot marks a day with an open seat. Edit the draft to see the Awards shortlist. Review both last-train dates and the numbered reasons. Ties and incomplete Save Week records need a leadership decision. Search by name for another player. Review the VIP, reason and attendance before selecting Save draft. Publishing is separate.

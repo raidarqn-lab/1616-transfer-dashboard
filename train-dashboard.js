@@ -5,7 +5,7 @@ import {renderTrainStats} from './train-stats.mjs?v=options-1';
 import {conductorKey,setGift,editGift} from './train-gifts.mjs?v=1';
 import {trainToday,editDepartures,departureDay,departureSlot,byDeparture,mixedTimes} from './train-departures.mjs?v=gifts-1';
 import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoices} from './train-ledger.mjs?v=swaps-1';
-import {awardsPicker,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=save-award-1';
+import {previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=save-award-1';
 import {saveTrainSetting,settingsAvailable,leadershipRoster,leadershipEditor} from './train-settings.mjs?v=swaps-1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
 import {inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore,conserveResult,conserveReview,previousVsPlan,trainAwardMode} from './train-awards-plan.mjs?v=rotation-vip-1';
@@ -61,6 +61,7 @@ export function setupTrains({canReviewTrainEvidence=()=>false,call,onTabChange,o
 function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,openProfile,practice,loadRoster}){
  const crew=createCrewPortraits(loadRoster);
  let guide,starRequest,selectedSeat;
+ const shortlistStates=new Map();
  let previousPlan='unset',limits,serviceByKey=new Map(),planChange=0,autoPreview=false;
  const suggestedNotes=new WeakMap();
  const reasonText=row=>row.selectionSource==='suggested-award'?(window.NovaHubI18n?.t(row.reason)||row.reason):row.reason;
@@ -118,7 +119,12 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   state.textContent='Unsaved changes';state.dataset.state='dirty';for(const action of root.querySelectorAll('.train-completion-action:not(:disabled)')){action.disabled=true;action.title='Save or publish your edits before recording attendance.';action.nextElementSibling.textContent=action.title;}};
  const announce=(text,error=false)=>{message.textContent=text;message.classList.toggle('is-error',error);};
  const heading=e('header',null,'train-workspace-heading'),title=e('h1','Alliance trains');
- const heroActions=e('div',null,'train-hero-actions');heroActions.append(button('Train tutorial',()=>tour.start(),'train-tour-start'),button('Jump to today',async()=>{if(savingSettings)return;if(dirty){announce('Save or discard your edits before jumping to today.',true);return;}tab='Schedule';editing=false;await navigate(monday());root.querySelector('[data-train-date="'+data.trainToday+'"]')?.scrollIntoView({block:'start',behavior:'smooth'});},'train-today-link'));
+ const heroActions=e('div',null,'train-hero-actions');heroActions.append(button('Train tutorial',()=>tour.start(),'train-tour-start'),button('Jump to today',async()=>{if(savingSettings)return;if(dirty){announce('Save or discard your edits before jumping to today.',true);return;}tab='Schedule';editing=false;await navigate(monday());
+  if(!draft||reading||readFailure)return;
+  const today=displayRows().find(r=>shift(week,departureDay(r))===data.trainToday);
+  if(today){selectedSeat=trainKey(today);paint();}
+  const mobile=body.querySelector('.tl-phone-nav');
+  (mobile?.getClientRects().length?mobile:root.querySelector('[data-train-date="'+data.trainToday+'"]'))?.scrollIntoView({block:'start'});},'train-today-link'));
  const art=e('img',null,'train-hero-art');if(!practice)art.src='https://join1616.com/S5bg/assets/133.webp';art.alt='';art.width=640;art.height=320;art.decoding='async';
  if(!practice)heroActions.prepend(replyButton(call,'trains'),replyTrainingButton('trains'));
  heading.append(art,title,heroActions);
@@ -176,7 +182,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    // Show attendance actions even if another exercise changed the sample draft.
    dirty=false;
    const ready=paint();
-   if(details)body.querySelector('.train-assignment-details').open=true;
+
    return ready;
   };
  }
@@ -194,6 +200,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   return roster;
  }
  function acceptResult(result){
+  shortlistStates.clear();
   crew.reset(result.players||[]);loadManifest=practice?undefined:manifestReader(call);
   data=result;data.players=trainPlayers(data.players);
   const saved=data.draft||data.published;
@@ -234,7 +241,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   }catch(error){
    if(ticket!==loading)return;
    // A tab switch must never restore the previous week's people or actions.
-   data={};draft=savedDraft=selectedSeat=null;dirty=editing=autoPreview=false;
+   shortlistStates.clear();data={};draft=savedDraft=selectedSeat=null;dirty=editing=autoPreview=false;
    planChange=0;serviceByKey.clear();crew.reset([]);loadManifest=undefined;
    reading=false;readFailure=error;announce(error.message,true);paint();
   }
@@ -404,8 +411,42 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   const preview=e('aside',null,'tl-preview');
   preview.style.setProperty('--tl-row',String(departureDay(active)+3));
   preview.append(scheduleCard(active));
-  ledger.append(table,preview);body.append(summary,ledger,footer);
+  ledger.append(table,preview);
+  body.append(summary);
+  if(!practice)body.append(phoneNavigator(rows,active));
+  body.append(ledger,footer);
   crew.hydrate(ledger);
+ }
+ function phoneNavigator(rows,active){
+  const nav=e('nav',null,'tl-phone-nav'),dates=e('div',null,'tl-phone-days'),trains=e('div',null,'tl-phone-trains');
+  nav.setAttribute('aria-label','Weekly train schedule');
+  const current=departureDay(active);
+  function go(row,selector){
+   selectedSeat=trainKey(row);
+   paint();
+   body.querySelector(selector)?.focus({preventScroll:true});
+  }
+  for(let day=0;day<7;day++){
+   const group=rows.filter(r=>departureDay(r)===day);
+   const next=group.find(r=>r.slot===active.slot)||group.find(r=>departureSlot(r)===departureSlot(active))||group[0];
+   const date=new Date(shift(week,day)+'T00:00Z');
+   const open=group.filter(r=>!r.playerKey).length;
+   const b=button('',()=>go(next,'[data-phone-day="'+day+'"]'));
+   b.dataset.phoneDay=day;b.setAttribute('aria-pressed',String(day===current));
+   b.setAttribute('aria-label',dateLabel(shift(week,day))+' · '+open+' open seats');
+   b.append(e('span',date.toLocaleDateString(document.documentElement.lang||'en',{weekday:'short',timeZone:'UTC'})),e('strong',String(date.getUTCDate())));
+   if(open)b.classList.add('has-open');
+   dates.append(b);
+  }
+  for(const row of rows.filter(r=>departureDay(r)===current).sort(byDeparture)){
+   const key=trainKey(row);
+   const b=button('',()=>go(row,'[data-phone-seat="'+key+'"]'));
+   b.dataset.phoneSeat=key;b.setAttribute('aria-pressed',String(key===selectedSeat));
+   const name=e('span',row.playerKey?conductorName(row):'Unassigned');if(row.playerKey)name.translate=false;
+   b.append(e('strong',row.slot===1?'Awards':'Rotation'),' · '+departureFor(departureSlot(row)).slice(0,5),name);
+   trains.append(b);
+  }
+  nav.append(dates,trains);return nav;
  }
  function updateCaption(row,info=body.querySelector('[data-seat="'+trainKey(row)+'"] .tl-award')){
   const caption=standoutCaption(row);
@@ -427,13 +468,8 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   }
   target?.focus({preventScroll:true});
   const preview=body.querySelector('.tl-preview');
-  if(choosing){
-   const trigger=preview.querySelector('.train-awards-trigger');
-   if(trigger){trigger.scrollIntoView({block:'nearest'});trigger.focus({preventScroll:true});trigger.click();return;}
-   preview.querySelector('.train-person-fields select')?.focus();
-  }
   const rect=preview.getBoundingClientRect();
-  if(rect.top<0||rect.top>innerHeight-180||vip)preview.scrollIntoView({block:'nearest'});
+  if(rect.top<0||rect.top>innerHeight-180||vip)preview.scrollIntoView({block:'start'});
  }
  function editVip(row,key){
   if(!setDraftVip(draft.rows,row,key,data.players||[]))return;
@@ -571,7 +607,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    else card.append(e('p',!row.playerKey?'Awaiting a conductor':shift(week,departureDay(row))>data.trainToday?'Upcoming · attendance opens on the scheduled day':completion.reason,'train-card-note'));
    if(!row.playerKey){const assign=button('Assign conductor',()=>{openSeat(row);},'train-assign-link');card.append(assign);}appendAbsenceFlag(card,conductorKey(row),shift(week,departureDay(row)));
    const evidence=conserveEvidence(row);
-   if(evidence||row.reason&&(row.slot===1||isGoldenHammer(row))){const reason=e('details',null,'train-read-reason');reason.append(e('summary','Why this member?'),evidence||e('p',row.reason));card.append(reason);}
+   if(evidence||row.reason&&(row.slot===1||isGoldenHammer(row))){const reason=e('section',null,'train-read-reason');reason.append(e('strong','Why this member?'),evidence||e('p',row.reason));card.append(reason);}
    return card;
   }
   const names=data.players||[],options=names.filter(p=>row.slot===2?!inLeadershipRotation(p)||p.key===row.playerKey:(row.day<5||inLeadershipRotation(p))||p.key===row.playerKey);
@@ -588,13 +624,22 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
     const alternative=applyAwardReason(row,reason);
     if(alternative)suggestedNotes.set(row,alternative);else suggestedNotes.delete(row);
    }
-   if(key!==row.playerKey)setGift(row,null);
+   if(key!==row.playerKey){setGift(row,null);shortlistStates.delete(trainKey(row));}
    row.playerKey=key;row.name=lookup(key)?.name||'';changed();paint();
-   root.querySelector('[aria-label="'+label+'"]')?.focus({preventScroll:true});
+   const anchor=body.querySelector('.tl-preview .tl-current-conductor,.tl-preview .train-person-fields select');
+   anchor?.focus({preventScroll:true});
+   if(anchor&&anchor.getBoundingClientRect().top<65)body.querySelector('.tl-preview').scrollIntoView({block:'start'});
   };
   const pickerArgs={lastSaveWeek:data.lastSaveWeek,label,row,week,players:options,rankPlayers:names,rows:draft.rows,mode:draft.mode,limits,
    history:data.history||[],cooldownDays:data.cooldownDays??14,loadStars,select};
-  if(row.slot===1)fields.append(awardsPicker(pickerArgs));
+  if(row.slot===1){
+   const current=e('div',null,'tl-current-conductor');current.tabIndex=-1;
+   const name=e('strong',row.playerKey?(lookup(row.playerKey)?.name||row.name):'Unassigned');
+   if(row.playerKey)name.translate=false;
+   current.append(e('span','Conductor'),name);fields.append(current);
+   if(!shortlistStates.has(trainKey(row)))shortlistStates.set(trainKey(row),{view:'suggested',offset:0,query:''});
+   pickerArgs.state=shortlistStates.get(trainKey(row));
+  }
   else {
    const conductor=field(label,playerOptions(options),row.playerKey,select);
    conductor.wrap.querySelector('span').textContent='Conductor';fields.append(conductor.wrap);
@@ -605,22 +650,21 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    const clear=button('Clear seat',()=>{
     select('','');
     if(row.playerKey)return;
-    body.querySelector('.tl-preview .train-awards-trigger,.tl-preview .train-person-fields select')?.focus({preventScroll:true});
+    body.querySelector('.tl-preview .tl-current-conductor,.tl-preview .train-person-fields select')?.focus({preventScroll:true});
     announce('Seat cleared in the draft. Choose a conductor or use Autofill schedule.');
    },'train-edit-toggle');
    clear.dataset.tour='clear-seat';card.append(clear);
   }
   const selected=lookup(row.playerKey),trainDate=shift(week,row.day);appendAbsenceFlag(card,conductorKey(row),shift(week,departureDay(row)));
   if(row.slot===2&&inLeadershipRotation(selected))card.append(e('p','Choose someone outside the Leadership Rotation for a new Rotation train.','train-warning'));
-  const evidence=conserveEvidence(row);
+  const evidence=row.playerKey&&conserveEvidence(row);
   if(evidence)card.append(evidence);
   if(row.slot===1&&row.day===0&&row.playerKey&&draft.mode==='hold'&&saveWeekScore(selected||{},week,limits,'hold')===null)card.append(e('p','Outside the Save Week targets. Check all six scores against the previous week’s daily limits.','train-warning'));
   if(row.slot===1&&row.playerKey){const reserved=[...(data.history||[]).filter(h=>h.date<week||h.date>shift(week,6)),...draft.rows.filter(r=>r!==row&&r.playerKey).map(r=>({...r,date:shift(week,r.day)}))];const c=cooldownInfo(row.playerKey,trainDate,reserved,data.cooldownDays??14);if(c)card.append(e('p',c.future?'Awards conflict with '+c.date:'Awards cooldown until '+c.until,'train-warning'));}
   const inlineReason=row.slot===1&&row.playerKey;
-  const details=e('details',null,'train-assignment-details'),summary=e('summary');
-  if(inlineReason)summary.append(e('span','Award'),' · ',e('span','Attendance'));
-  else summary.textContent='Award, reason & attendance';
-  details.append(summary);const detailFields=e('div',null,'train-detail-fields');details.append(detailFields);card.append(details);
+  if(row.slot===1)card.append(suggestedAwards(pickerArgs));
+  const details=e('section',null,'train-assignment-details'),detailFields=e('div',null,'train-detail-fields');
+  details.append(detailFields);card.append(details);
   const award=e('label'),awardInput=e('input');award.append(e('span',row.slot===1?'Award':'Selection'));awardInput.value=row.award;awardInput.maxLength=80;awardInput.setAttribute('aria-label',trainRowLabel(row)+' award');awardInput.oninput=()=>{delete row.selectionSource;row.award=awardInput.value;awardText.textContent=row.award;
    body.querySelector('[data-seat="'+trainKey(row)+'"] .tl-category').textContent=row.award;
    updateCaption(row);updateShortcuts();
@@ -665,7 +709,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    const assigned=draft.rows.filter(item=>item.playerKey);
    body.querySelector('.tl-summary strong').textContent=assigned.filter(item=>item.status==='completed').length+' / '+assigned.length+' completed';
    changed();});attendance.wrap.querySelector('span').textContent='Attendance';detailFields.append(attendance.wrap);
-  if(row.slot===1&&row.day!==3)card.append(suggestedAwards(pickerArgs));
+
   return card;
  }
  async function recordCompletion(row){

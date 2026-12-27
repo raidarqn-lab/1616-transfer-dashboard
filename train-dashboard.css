@@ -738,3 +738,68 @@ body.hub-page [data-section=trains] .train-picker-head button{min-height:44px;mi
 body.hub-page [data-section=trains] .train-picker-list .tl-recommendation{padding:14px;gap:10px}
 body.hub-page [data-section=trains] .train-picker-list .tl-recommendation:has(.tl-best-match){background:var(--portal-selected)}
 body.hub-page [data-section=trains] .train-awards-menu:not([open]){display:none!important}
+
+/* Ranked shortlist. The schedule and phone controls share the same seat. */
+.tl-phone-nav{display:none}
+.tl-preview .tl-current-conductor{display:grid;align-content:start;gap:5px;color:var(--portal-muted);font-size:13px}
+.tl-current-conductor strong{font-size:16px;color:var(--portal-text);overflow-wrap:anywhere}
+.tl-preview .tl-recommendations{display:grid;gap:10px;scroll-margin-block-start:110px;min-width:0}
+.tl-recommendations>strong{font-size:17px;color:var(--portal-accent)}
+.tl-recommendations .tl-suggestion-filters:empty,.tl-review-note:empty{display:none}
+.tl-review-note{padding:9px 11px;border-inline-start:3px solid var(--portal-accent);background:var(--portal-surface);font-size:14px;line-height:1.45}
+body.hub-page [data-section=trains] .tl-roster-search{width:100%;padding:10px 12px;font:inherit;color:var(--portal-text);background:var(--portal-surface);border:1px solid var(--portal-control-border);border-radius:9px;min-height:44px}
+body.hub-page [data-section=trains] .tl-recommendation .tl-choice-head{display:contents}
+.tl-recommendation .tl-best-match{grid-row:1;color:var(--portal-accent)}
+.tl-recommendation .tl-choice-head strong{font-size:19px}
+body.hub-page [data-section=trains] .tl-preview .tl-recommendation button.tl-select-action{
+ order:5;display:block;width:100%;min-height:46px;white-space:normal;overflow-wrap:anywhere;
+ text-align:center;border:1px solid var(--portal-accent);border-radius:9px;background:var(--portal-surface);color:var(--portal-accent);font:700 15px/1.25 'Source Sans 3',system-ui,sans-serif
+}
+body.hub-page [data-section=trains] .tl-preview .tl-recommendation:has(.tl-best-match) button.tl-select-action{background:var(--portal-accent);color:var(--portal-surface)}
+body.hub-page [data-section=trains] .tl-preview article.tl-recommendation{grid-template-columns:minmax(0,1fr);gap:10px}
+.tl-preview .tl-last-turn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tl-preview .tl-last-turn>span{overflow-wrap:anywhere}
+.tl-preview .tl-last-turn time{font-size:14px}
+.tl-preview .train-assignment-details{display:block;padding-block:12px}
+.tl-preview .train-detail-fields{display:grid;gap:12px}
+.tl-preview .train-schedule-card{position:static}
+.tl-preview :is(input,button,textarea,select){scroll-margin-block:96px 106px}
+@container train-space (min-width:841px){
+ .tl-ledger{grid-template-columns:minmax(0,1fr) clamp(330px,34%,448px);align-items:start}
+ .tl-week{position:sticky;top:72px}
+}
+@container train-space (max-width:840px){
+ .tl-phone-nav{display:grid;gap:9px;margin:10px 0}
+ .tl-phone-nav+.tl-ledger>.tl-week{display:none}
+ .tl-phone-nav+.tl-ledger>.tl-preview{grid-row:1;min-width:0;border:0}
+ .tl-phone-days,.tl-phone-trains{display:grid;gap:4px;grid-template-columns:repeat(7,minmax(0,1fr))}
+ .tl-phone-trains{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body.hub-page [data-section=trains] .tl-phone-nav button{box-sizing:border-box;min-inline-size:0;min-height:48px;overflow-wrap:anywhere;white-space:normal;background:var(--portal-surface);border:1px solid var(--portal-border);color:var(--portal-accent);padding:8px;border-radius:9px;font:600 14px/1.3 'Source Sans 3',system-ui,sans-serif}
+ body.hub-page [data-section=trains] .tl-phone-days button{display:grid;justify-items:center;align-content:center;font-size:12px;padding:5px 0;gap:2px}
+ .tl-phone-days strong{font-size:16px;font-variant-numeric:tabular-nums}
+ .tl-phone-days button::after{content:"";width:5px;height:5px;border-radius:100%}
+ .tl-phone-days button.has-open::after{background:currentColor}
+ body.hub-page [data-section=trains] .tl-phone-nav button[aria-pressed=true]{color:var(--portal-surface);background:var(--portal-accent);border-color:var(--portal-accent);font-weight:700}
+ .tl-phone-trains span{display:block;font-size:14px;font-weight:500}
+ .tl-schedule .train-workspace-body:has(>.tl-phone-nav){display:flex;flex-direction:column;min-width:0}
+ .tl-schedule .train-workspace-body:has(>.tl-phone-nav)>.train-schedule-actions{position:sticky;bottom:0;top:auto;order:10;z-index:7;display:flex;gap:5px;margin:0;padding:8px 0 max(8px,env(safe-area-inset-bottom));background:var(--portal-surface);border-top:1px solid var(--portal-border)}
+ .tl-schedule .train-schedule-actions .train-planner-state{display:block;width:100%;font-size:12px;text-align:center}
+ body.hub-page [data-section=trains] .train-schedule-actions button{flex:1 1 78px;min-width:0;padding:6px 4px;font-size:14px;overflow-wrap:anywhere;white-space:normal}
+ body.hub-page [data-section=trains] :is(.tl-preview,.train-schedule-actions,.train-view-actions) :is(button,input,select){min-height:44px}
+ body.hub-page [data-section=trains] .tl-preview :is(input,select,textarea){font-size:16px}
+ .tl-phone-nav+.tl-ledger .tl-title{display:none}
+ .tl-phone-nav+.tl-ledger .tl-section-name{display:none}
+ .train-workspace-body:has(>.tl-phone-nav) .tl-summary .tl-roles{display:none}
+}
+@container train-space (max-width:355px){
+ .tl-phone-days{gap:1px}
+ body.hub-page [data-section=trains] .tl-preview .train-schedule-card{padding:10px}
+}
+
+body.hub-page [data-section=trains] .tl-suggestion-list button.train-candidate:disabled{cursor:not-allowed;color:var(--portal-muted);opacity:1}
+body.hub-page [data-section=trains] .tl-suggestion-list button.train-candidate:disabled .blocked{font-weight:700}
+@container train-space (max-width:840px){
+ .tl-schedule .train-workspace-body:has(>.tl-phone-nav)>.train-schedule-actions .train-planner-state{display:block}
+ .tl-schedule .train-workspace-body:has(>.tl-phone-nav)>.train-schedule-actions{margin-block-start:8px}
+ .tl-schedule .tl-phone-nav{scroll-margin-block-start:85px}
+}
