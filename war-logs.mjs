@@ -294,7 +294,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   buttons.set(value,btn);categories.append(btn);
  }
  selectKind('');
- field(fields,'direction','Direction',[['','Both'],['incoming','Incoming'],['outgoing','Outgoing']]);
+ field(fields,'direction','NvSP role',[['','Both'],['incoming','Defend'],['outgoing','Attack']]);
  field(fields,'period','Period',[['','All dates'],['custom','Custom range'],['today','Today'],['yesterday','Yesterday'],['24h','Last 24 hours'],['week','This week'],['7d','Last 7 days'],['30d','Last 30 days']]);
  const range=customRange(filters.period,markDirty,submit);
  field(fields,'outcome','Outcome',[['','All results'],['positive','Won or held'],['negative','Lost or heavy losses']]);
@@ -313,8 +313,8 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
  }
  // Each shortcut changes only its own dimensions, keeping the incident scope intact.
  for(const [title,values] of [
-  ['Incoming tile hits',{hitKind:'tile',direction:'incoming'}],
-  ['Rallies against us',{hitKind:'rally',direction:'incoming'}],
+  ['Defend tiles',{hitKind:'tile',direction:'incoming'}],
+  ['Defend against rallies',{hitKind:'rally',direction:'incoming'}],
   ['Our losses',{outcome:'negative'}],['Repeat hits',{repeat:'pair'}]
  ]){
   const matches=()=>Object.entries(values).every(([k,v])=>(k==='hitKind'?category:filters[k].value)===v);
@@ -373,7 +373,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   copy.append(el('strong',label));
   const description=el('small');
   if(kind==='tile')description.append(el('span','Tile hit'),literal('span',' · '));
-  description.append(el('span',incoming?'Incoming':'Outgoing'));copy.append(description);
+  description.append(literal('span','NvSP · '),el('span',incoming?'Defend':'Attack'));copy.append(description);
   if(applied.repeat==='pair'&&Number.isSafeInteger(log.pairCount)&&log.pairCount>=2){
    const count=el('small');
    count.append(el('span','Hits by this pair'),literal('bdi',' ×'+log.pairCount.toLocaleString()));

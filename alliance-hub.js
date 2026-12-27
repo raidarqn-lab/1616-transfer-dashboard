@@ -218,7 +218,7 @@ deferSection('meteorite','./meteorite.mjs?v=event-menus-1',module=>module.setupM
  openPlayer:member=>openPlayer('meteorite',member,'meteorite')
 }));
 let warLogs;
-deferSection('war-logs','./war-logs.mjs?v=11',module=>{
+deferSection('war-logs','./war-logs.mjs?v=12',module=>{
  warLogs=module.mountWarLogs(document.querySelector('.hub-section[data-section="war-logs"]'),{
   call:hubCall,openPlayer:member=>openPlayer('war-logs',member,'war-logs')
  });

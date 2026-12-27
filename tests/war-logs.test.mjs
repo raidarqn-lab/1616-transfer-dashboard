@@ -49,7 +49,7 @@ test('shared ledger searches, sorts, returns, rejects stale or unauthorized rows
  assert.ok(root.find('18:33:10'));assert.ok(root.find('Base attack'));assert.ok(root.find('Victory'));
  assert.ok(root.find('Possible'));assert.ok(root.find('#1626'));assert.ok(root.find('Example'));
  assert.ok(root.find('Hit at #1583 (906,133)'));
- assert.ok(root.find('Outgoing'));assert.ok(!root.find('455064'));assert.ok(!root.find('Packet details'));
+ assert.ok(root.find('Attack'));assert.ok(!root.find('455064'));assert.ok(!root.find('Packet details'));
  function checkDetails(){
   const expand=root.all().find(el=>el.className==='war-expand');
   for(let i=0;i<2;i++){
@@ -97,7 +97,7 @@ test('leadership shortcuts combine before paging, survive reopening and clear on
  const pending=change('period','today');view.close();
  reply=()=>response;await view.open();assert.equal(requests.at(-1).offset,0);
  finish({allowed:false});await pending;assert.ok(root.find('TEST'));
- await root.find('Incoming tile hits').onclick();
+ await root.find('Defend tiles').onclick();
  await change('hitKind','100281');await change('opponent','TEST');
  await root.find('Our losses').onclick();
  reply=()=>({...response,logs:[{...log,pairCount:3}]});
@@ -107,7 +107,7 @@ test('leadership shortcuts combine before paging, survive reopening and clear on
  assert.ok(root.find('Hits by this pair'));
  const chips=root.all().find(el=>el.className==='war-criteria');
  await chips.children[0].onclick();assert.equal(requests.at(-1).opponent,undefined);
- await root.find('Rallies against us').onclick();assert.equal(requests.at(-1).hitKind,'rally');
+ await root.find('Defend against rallies').onclick();assert.equal(requests.at(-1).hitKind,'rally');
  await root.find('Reset').onclick();
  for(const key of ['direction','period','outcome','repeat','hitKind','opponent'])assert.equal(requests.at(-1)[key],undefined);
  assert.equal(chips.children.length,0);
