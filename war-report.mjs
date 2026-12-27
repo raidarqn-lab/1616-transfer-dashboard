@@ -1,5 +1,5 @@
 // Same game rules and record objects as the ledger. No transport or contact lookups.
-import {describeHit,el,literal,button} from './war-logs.mjs?v=14';
+import {describeHit,el,literal,button} from './war-logs.mjs?v=15';
 
 const categories=['Base attack','Base defense','Rally attack','Rally defense','Tile attack','Tile defense','Unknown hit'];
 const numeric=new Intl.NumberFormat();
@@ -130,7 +130,7 @@ export function renderWarReport(host,logs,{openPlayer,showHits,scope,onChange}){
  if(!summary.hits){report.append(el('p','No results'));host.replaceChildren(report);return summary;}
  const hero=el('div',undefined,'wr-overview');
  const intro=el('div',undefined,'wr-intro');
- if(scope)intro.append(literal('strong',scope,'wr-scope'));
+ if(scope)hero.append(literal('strong',scope,'wr-scope'));
  const outcome=el('div',undefined,'wr-outcome');
  const dial=action('wr-dial',()=>showHits(logs,'Hits'),number(summary.hits),el('span','Hits'));
  const ring=el('i',undefined,'wr-ring');

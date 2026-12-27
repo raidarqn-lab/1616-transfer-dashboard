@@ -1,5 +1,5 @@
 // Local-only snapshot. Render every ranked player, including tied ranks and zeroes.
-import {summarizeWarReport} from './war-report.mjs?v=2';
+import {summarizeWarReport} from './war-report.mjs?v=3';
 
 export function warCanvas(logs,scope,order){
  const totals=summarizeWarReport(logs);
@@ -8,8 +8,12 @@ export function warCanvas(logs,scope,order){
  const canvas=document.createElement('canvas');
  canvas.width=width;canvas.height=470+count*76;
  const c=canvas.getContext('2d');
- const navy='#091529',panel='#102541',ice='#f3f9ff',cyan='#69e6ed',soft='#adc5dc',rose='#ff94a1';
- const colors=['#ffa75c','#69baff','#ff7a96','#bd9bff','#ffdc6b','#46debc','#b6c0cd'];
+ // Resolve the active portal theme at export time, including the chart's mixed colours.
+ const style=getComputedStyle(document.querySelector('.war-report'));
+ const token=name=>style.getPropertyValue('--portal-'+name).trim();
+ const navy=token('surface'),panel=token('raised'),ice=token('text'),cyan=token('accent'),soft=token('muted'),rose=token('danger');
+ const colors=['base-attack','base-defend','rally-attack','rally-defend','tile-attack','tile-defend']
+  .map(name=>style.getPropertyValue('--wr-'+name).trim()).concat(soft);
  const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
  const label=(text,x,y,size,color=ice,align='left',max=1190,weight=700)=>{
   c.fillStyle=color;c.textAlign=align;c.font=weight+' '+size+'px system-ui,sans-serif';
@@ -17,14 +21,14 @@ export function warCanvas(logs,scope,order){
  };
  rect(0,0,width,canvas.height,navy);
  const light=c.createLinearGradient(0,0,width,260);
- light.addColorStop(0,'#164271');light.addColorStop(1,'#0a1b32');rect(0,0,width,250,light);
+ light.addColorStop(0,token('selected'));light.addColorStop(1,navy);rect(0,0,width,250,light);
  rect(0,0,width,7,cyan);
  label('NOVA SAPPHIRE    /    WAR LOGS',40,52,24,cyan);
  label('1616',1240,52,24,cyan,'right');
  label(scope,40,107,34);
  const stats=[['Hits',totals.hits],['Wins',totals.wins],['Losses',totals.losses],['Attack',totals.attack],['Defend',totals.defend]];
  if(totals.unknown)stats.push(['Unknown',totals.unknown]);
- stats.forEach(([k,v],i)=>{const x=40+i*1200/stats.length;label(k,x,157,22,soft);label(v,x,217,53,i===1?cyan:i===2?rose:ice);});
+ stats.forEach(([k,v],i)=>{const x=40+i*1200/stats.length;label(k,x,157,22,soft);label(v,x,217,53,i===1?token('success'):i===2?rose:ice);});
  ['Base attack','Base defense','Rally attack','Rally defense','Tile attack','Tile defense'].forEach((k,i)=>{
   const x=40+i%3*405,y=290+Math.floor(i/3)*40;
   rect(x,y-18,19,19,colors[i]);label(k,x+30,y,22);label(totals.mix[i],x+350,y,23,cyan,'right');
@@ -38,10 +42,10 @@ export function warCanvas(logs,scope,order){
    const y=405+i*76;
    if(i%2===0)rect(x-12,y,end-x+24,76,panel);
    label(p.rank,x,y+34,23,soft);label(p.name,x+61,y+34,26,ice,'left',end-x-300);
-   label(p.hits,end-188,y+34,26,ice,'right');label(p.wins,end-97,y+34,26,cyan,'right');label(p.losses,end,y+34,26,rose,'right');
+   label(p.hits,end-188,y+34,26,ice,'right');label(p.wins,end-97,y+34,26,token('success'),'right');label(p.losses,end,y+34,26,rose,'right');
    let cursor=x+61;
    const length=end-cursor;
-   rect(cursor,y+48,length,12,'#243f5e');
+   rect(cursor,y+48,length,12,token('border'));
    p.mix.forEach((n,index)=>{const w=length*n/(order?.mode==='mix'?p.hits:peak);rect(cursor,y+48,w,12,colors[index]);cursor+=w;});
   });
  }

@@ -238,7 +238,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   const rows=reportRows;
   download.disabled=true;
   try{
-   const {saveWarReport}=await import('./war-report-export.mjs?v=2');
+   const {saveWarReport}=await import('./war-report-export.mjs?v=3');
    if(rows===reportRows&&activePane())await saveWarReport(rows,reportScope,reportOrder);
   }catch{status.textContent='Could not save report.';}
   finally{download.disabled=!reportRows?.length;}
@@ -555,7 +555,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
     if(data?.allowed!==true||!Array.isArray(data.report)||data.report.length!==data.total)throw Error();
     if(Array.isArray(data.opponentTags)){setOpponents(data.opponentTags);opponentsReady=true;}
     if(!data.total){status.textContent='No results';options.hidden=false;refine.setAttribute('aria-expanded','true');return;}
-    const {renderWarReport}=await import('./war-report.mjs?v=2');
+    const {renderWarReport}=await import('./war-report.mjs?v=3');
     if(!active())return;
     reportScope=scopeText();reportRows=data.report;
     disposeReport=renderWarReport(chart,reportRows,{openPlayer,scope:reportScope,showHits,onChange:(_,title,state)=>{reportOrder=state;}}).disconnect;
