@@ -1,5 +1,5 @@
 // Same game rules and record objects as the ledger. No transport or contact lookups.
-import {describeHit,el,literal,button} from './war-logs.mjs?v=16';
+import {describeHit,el,literal,button} from './war-logs.mjs?v=17';
 
 const categories=['Base attack','Base defense','Rally attack','Rally defense','Tile attack','Tile defense','Unknown hit'];
 const numeric=new Intl.NumberFormat();
@@ -68,7 +68,7 @@ function stack(row,denominator){
 function linkCount(row,col,logs,showHits){
  const label=typeof col==='number'?categories[col]:colLabel[col];
  const n=typeof col==='number'?row.mix[col]:row[col];
- const b=action('wr-count wr-'+col,()=>showHits(logs.filter(l=>matches(l,col)),[row.name,label].filter(Boolean).join(' · ')),
+ const b=action('wr-count wr-'+col,event=>showHits(logs.filter(l=>matches(l,col)),[row.name,label].filter(Boolean).join(' · '),event.currentTarget),
   swatch(col),el('span',label),number(n));
  b.disabled=!n;
  return b;
@@ -77,7 +77,7 @@ function details(player,showHits,openPlayer){
  const box=el('div',undefined,'wr-details'),buttons=el('div',undefined,'wr-links');
  const head=el('div',undefined,'wr-detail-head');
  head.append(literal('strong',player.name));
- buttons.append(action('wr-link',()=>showHits(player.logs,player.name),el('span','View hits'),number(player.hits)));
+ buttons.append(action('wr-link',event=>showHits(player.logs,player.name,event.currentTarget),el('span','View hits'),number(player.hits)));
  if(player.key&&openPlayer)buttons.append(action('wr-link',()=>openPlayer({key:player.key,name:player.name,alliance:'NvSP'}),el('span','Open profile')));
  head.append(buttons);box.append(head);
  // Separate resource types without losing their shared Tile grouping.
@@ -95,7 +95,7 @@ function details(player,showHits,openPlayer){
   name.append(el('span',group.label));
   if(group.index===4||group.index===5)name.append(literal('span',' · '),el('span',group.index===4?'Attack':'Defend'));
   title.append(swatch(group.index),name);
-  const line=action('wr-breakdown',()=>showHits(group.logs,[player.name,group.label,group.index===4?'Attack':group.index===5?'Defend':''].filter(Boolean).join(' · ')),
+  const line=action('wr-breakdown',event=>showHits(group.logs,[player.name,group.label,group.index===4?'Attack':group.index===5?'Defend':''].filter(Boolean).join(' · '),event.currentTarget),
    title,number(group.hits),number(group.wins),number(group.losses));
   box.append(line);
  }
@@ -103,14 +103,15 @@ function details(player,showHits,openPlayer){
  return box;
 }
 function playerLine(player,denominator,showHits,openPlayer){
- const item=el('div',undefined,'wr-person'),panel=el('div');panel.hidden=true;
- const row=action('wr-grid wr-player',()=>{
-  if(panel.hidden&&!panel.children.length)panel.append(details(player,showHits,openPlayer));
-  panel.hidden=!panel.hidden;row.setAttribute('aria-expanded',String(!panel.hidden));
- },number(player.rank,'wr-rank'),literal('bdi',player.name,'wr-name'),stack(player,denominator),
+ // The disclosure owns its state across detail views and browser restores.
+ const item=el('details',undefined,'wr-person'),row=el('summary',undefined,'wr-grid wr-player');
+ row.append(number(player.rank,'wr-rank'),literal('bdi',player.name,'wr-name'),stack(player,denominator),
    number(player.hits,'wr-score'),number(player.wins,'wr-won'),number(player.losses,'wr-lost'),el('i',undefined,'wr-chevron'));
- row.setAttribute('aria-expanded','false');
- item.append(row,panel);return item;
+ item.append(row);
+ item.ontoggle=()=>{
+  if(item.open&&item.children.length===1)item.append(details(player,showHits,openPlayer));
+ };
+ return item;
 }
 // Release each first-view animation immediately and all pending animations on sort or exit.
 function animate(root){
@@ -136,7 +137,7 @@ export function renderWarReport(host,logs,{openPlayer,showHits,scope,onChange}){
   hero.append(literal('strong',caption,'wr-scope'));
  }
  const outcome=el('div',undefined,'wr-outcome');
- const dial=action('wr-dial',()=>showHits(logs,'Hits'),number(summary.hits),el('span','Hits'));
+ const dial=action('wr-dial',event=>showHits(logs,'Hits',event.currentTarget),number(summary.hits),el('span','Hits'));
  const ring=el('i',undefined,'wr-ring');
  ring.style.setProperty('--wr-win',summary.wins/summary.hits*100+'%');
  ring.style.setProperty('--wr-known',(summary.wins+summary.losses)/summary.hits*100+'%');

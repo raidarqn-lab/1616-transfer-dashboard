@@ -238,7 +238,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   const rows=reportRows;
   download.disabled=true;
   try{
-   const {saveWarReport}=await import('./war-report-export.mjs?v=4');
+   const {saveWarReport}=await import('./war-report-export.mjs?v=5');
    if(rows===reportRows&&activePane())await saveWarReport(rows,reportScope,reportOrder);
   }catch{status.textContent='Could not save report.';}
   finally{download.disabled=!reportRows?.length;}
@@ -283,11 +283,18 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   if(a.query)scope.push(a.query);
   return scope.join('  ·  ');
  }
- function showHits(rows,title){
+ function showHits(rows,title,origin){
   if(!reportRows||!rows.length)return;
-  const focus=document.activeElement,items=el('div',undefined,'war-list');
+  // Some browsers do not focus clicked buttons. Restore the actual trigger and
+  // its position even after the hit list changed the document height.
+  const top=origin.getBoundingClientRect?.().top;
+  const items=el('div',undefined,'war-list');
   const close=button('Back to report',()=>{
-   drill.replaceChildren();chart.hidden=false;download.hidden=false;focus?.focus?.();
+   drill.replaceChildren();chart.hidden=false;download.hidden=false;origin.focus({preventScroll:true});
+   if(top!==undefined){
+    const delta=origin.getBoundingClientRect().top-top;
+    if(delta)window.scrollBy({top:delta,behavior:'instant'});
+   }
   });
   const header=el('div',undefined,'war-drill-head');
   header.append(close,literal('strong',title),literal('bdi',String(rows.length)));
@@ -555,7 +562,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
     if(data?.allowed!==true||!Array.isArray(data.report)||data.report.length!==data.total)throw Error();
     if(Array.isArray(data.opponentTags)){setOpponents(data.opponentTags);opponentsReady=true;}
     if(!data.total){status.textContent='No results';options.hidden=false;refine.setAttribute('aria-expanded','true');return;}
-    const {renderWarReport}=await import('./war-report.mjs?v=4');
+    const {renderWarReport}=await import('./war-report.mjs?v=5');
     if(!active())return;
     reportScope=scopeText();reportRows=data.report;
     disposeReport=renderWarReport(chart,reportRows,{openPlayer,scope:reportScope,showHits,onChange:(_,title,state)=>{reportOrder=state;}}).disconnect;
