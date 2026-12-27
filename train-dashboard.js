@@ -226,8 +226,9 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
     const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});
     draft.rows=auto.rows;dirty=auto.filled>0;autoPreview=true;
     note=(auto.filled?'Previous-week performance awards filled. Review and save the draft. ':'')+auto.notes.join(' ');
-   }else if(!data.published&&data.draft?.mode!==draft.mode&&draft.rows[0].playerKey){
-    note='VS strategy changed. Use Recalculate VS award to update the selection.';
+   }else if(data.draft&&!data.published){
+    const result=refreshRecommendations();
+    dirty=result.updated;note=result.note;
    }
    reading=false;announce(note);paint();return true;
   }catch(error){
@@ -451,9 +452,8 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   if(!confirmed&&editing){
    const strategy=field('Previous week’s VS strategy',[...Object.entries(strategies),...(draft.mode==='manual'?[['manual','Not set']]:[])],draft.mode,value=>{
     draft.mode=value;
-    const vs=draft.rows[0];
-    if(vs.selectionSource==='previous-week-vs'&&!vs.giftPlayerKey&&!data.published)recalculateVs(true);
-    else{changed();paint();announce('VS strategy changed. Review Monday’s award.');}
+    const result=refreshRecommendations();
+    changed();paint();announce(result.note||'Strategy updated. Use Autofill schedule for open seats.');
    });
    strategy.wrap.className='train-strategy';title.append(strategy.wrap);
   }else title.append(e('strong',strategies[draft.mode]||'Not set'));
@@ -576,13 +576,13 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   }
   const names=data.players||[],options=names.filter(p=>row.slot===2?!inLeadershipRotation(p)||p.key===row.playerKey:(row.day<5||inLeadershipRotation(p))||p.key===row.playerKey);
   if(row.playerKey&&!options.some(p=>p.key===row.playerKey))options.push({active:false,key:row.playerKey,name:(row.name||'Former member')+' · no longer on roster'});
-  if(row.day===0&&row.slot===1){
-   const recalc=button('Recalculate VS award',recalculateVs);
-   recalc.dataset.tour='recalculate';card.append(recalc);
-  }
   const fields=e('div',null,'train-person-fields');
   const label=trainRowLabel(row)+' conductor';
   const select=(key,reason)=>{
+   if(!key&&row.playerKey){
+    if((row.giftPlayerKey||row.reason?.trim()&&!row.selectionSource)&&!confirm('Clear this conductor, gift and reason from the draft? The VIP stays assigned.'))return;
+    row.reason='';delete row.selectionSource;suggestedNotes.delete(row);
+   }
    if(row.slot===1){
     if(row.day===0&&['Top VS Score','Save Week VS'].includes(row.award))row.award=draft.mode==='hold'?'Save Week VS':'Top VS Score';
     const alternative=applyAwardReason(row,reason);
@@ -601,6 +601,15 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   }
   if(data.vipSupported)fields.append(vipField(row,names,key=>editVip(row,key)));
   card.append(fields);
+  if(row.playerKey&&row.status==='scheduled'){
+   const clear=button('Clear seat',()=>{
+    select('','');
+    if(row.playerKey)return;
+    body.querySelector('.tl-preview .train-awards-trigger,.tl-preview .train-person-fields select')?.focus({preventScroll:true});
+    announce('Seat cleared in the draft. Choose a conductor or use Autofill schedule.');
+   },'train-edit-toggle');
+   clear.dataset.tour='clear-seat';card.append(clear);
+  }
   const selected=lookup(row.playerKey),trainDate=shift(week,row.day);appendAbsenceFlag(card,conductorKey(row),shift(week,departureDay(row)));
   if(row.slot===2&&inLeadershipRotation(selected))card.append(e('p','Choose someone outside the Leadership Rotation for a new Rotation train.','train-warning'));
   const evidence=conserveEvidence(row);
@@ -612,7 +621,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   if(inlineReason)summary.append(e('span','Award'),' · ',e('span','Attendance'));
   else summary.textContent='Award, reason & attendance';
   details.append(summary);const detailFields=e('div',null,'train-detail-fields');details.append(detailFields);card.append(details);
-  const award=e('label'),awardInput=e('input');award.append(e('span',row.slot===1?'Award':'Selection'));awardInput.value=row.award;awardInput.maxLength=80;awardInput.setAttribute('aria-label',trainRowLabel(row)+' award');awardInput.oninput=()=>{row.award=awardInput.value;awardText.textContent=row.award;
+  const award=e('label'),awardInput=e('input');award.append(e('span',row.slot===1?'Award':'Selection'));awardInput.value=row.award;awardInput.maxLength=80;awardInput.setAttribute('aria-label',trainRowLabel(row)+' award');awardInput.oninput=()=>{delete row.selectionSource;row.award=awardInput.value;awardText.textContent=row.award;
    body.querySelector('[data-seat="'+trainKey(row)+'"] .tl-category').textContent=row.award;
    updateCaption(row);updateShortcuts();
    changed();};award.append(awardInput);detailFields.append(award);
@@ -689,29 +698,25 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   }catch(error){announce(error.message.replace(/\.?$/,'.')+' Attendance was not confirmed; reload before retrying.',true);message.tabIndex=-1;message.focus();}
   finally{busy=false;controls.forEach(({node,disabled})=>node.disabled=disabled);if(trigger?.isConnected){trigger.textContent=label;trigger.removeAttribute('aria-busy');if(accessibleLabel===null)trigger.removeAttribute('aria-label');else trigger.setAttribute('aria-label',accessibleLabel);if(hint)hint.textContent=hintText;}}
  }
- function recalculateVs(strategyChanged=false){
-  if(draft.mode==='manual'){announce('Choose the previous week’s VS strategy to suggest a winner.',true);return;}
-  const row=draft.rows.find(r=>r.day===0&&r.slot===1);
-  const rows=draft.rows.map(r=>r===row?{...r,playerKey:''}:r);
-  const auto=fillPerformanceAwards(rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});
-  const pick=auto.rows.find(r=>r.day===0&&r.slot===1);
-  if(!pick?.playerKey){
-   if(strategyChanged===true){changed();paint();}
-   announce([...auto.notes.filter(n=>n.startsWith('Top VS')),'No changes to the booking.'].join(' '),true);
-   return;
+ function refreshRecommendations(){
+  const eligibleRows=draft.rows.filter(r=>r.slot===1&&r.status==='scheduled'&&!r.giftPlayerKey&&
+   ((r.day===0&&r.selectionSource==='previous-week-vs')||(r.day===1&&r.selectionSource==='previous-week-donations')));
+  if(data.published||!eligibleRows.length)return {updated:false,note:''};
+  let updated=false;
+  const notices=[];
+  // Retain every other reservation, including the other performance seat.
+  for(const row of eligibleRows){
+   const rows=draft.rows.filter(r=>r===row||r.playerKey).map(r=>r===row?{...r,playerKey:''}:r);
+   const auto=fillPerformanceAwards(rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});
+   const pick=auto.rows.find(r=>r.day===row.day&&r.slot===1);
+   if(!pick?.playerKey){
+    notices.push('Review '+days[row.day]+' · '+(auto.notes.find(n=>n.startsWith(row.day?'Top Donations':'Top VS'))||'No clear winner. Current booking kept.'));
+   }else if(row.playerKey!==pick.playerKey||row.reason!==pick.reason||row.award!==pick.award){
+    Object.assign(row,pick);updated=true;
+    notices.push(days[row.day]+' recommendation updated · '+pick.name);
+   }
   }
-  if(row.giftPlayerKey&&row.playerKey!==pick.playerKey){
-   announce('Remove the gift before changing the award winner.',true);return;
-  }
-  if(row.playerKey&&row.playerKey!==pick.playerKey&&row.reason?.trim()&&!row.selectionSource){
-   announce('Recommended conductor · '+pick.name+'. Select them manually to review your existing note.',true);return;
-  }
-  if(row.playerKey!==pick.playerKey||strategyChanged===true||row.selectionSource==='previous-week-vs'){
-   suggestedNotes.delete(row);
-   Object.assign(row,pick);
-   changed();paint();
-  }
-  announce('Recommended conductor · '+pick.name);
+  return {updated,note:notices.join(' ')};
  }
  function autofillSchedule(){
   if(busy||savingSettings||reading||!draft)return;
@@ -997,23 +1002,44 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   planChange++;
   if(detail.week!==shift(week,-7))return;
   previousPlan=detail.mode;limits=detail.limits;draft.mode=trainAwardMode(previousPlan,draft.mode);
-  announce('VS strategy changed. Use Recalculate VS award to update the selection.');
+  announce('VS strategy updated. Manual bookings are unchanged.');
  });
  window.addEventListener('nova-vs-protection',({detail:{playerKey,week:changedWeek,hold}})=>{
   if(!draft)return;
   data.holdOver=(data.holdOver||[]).filter(h=>h.playerKey!==playerKey||h.week!==changedWeek);
   if(hold&&hold.date<=data.trainToday&&hold.date<=shift(week,6))data.holdOver.push(hold);
  });
+ let refreshTicket=0;
  async function refreshDraftRotation(){
   // Never replace unsaved selections or the revision used to detect conflicts.
-  const before=draft,version=planChange;
+  const before=draft,version=planChange,ticket=++refreshTicket;
   try{
    const fresh=await call({action:'train-load',week});
-   if(before!==draft||version!==planChange)return;
+   if(before!==draft||version!==planChange||ticket!==refreshTicket||busy)return;
+   if(fresh?.allowed===false)throw Object.assign(Error('Access denied.'),{status:403});
+   if(!Array.isArray(fresh?.players)||fresh.error||fresh.week&&fresh.week!==week)throw Error('Invalid schedule');
+   if(fresh.revision!==data.revision){announce('The saved schedule changed. Review your draft before reloading.',true);return;}
+   {
+    const plan=await previousVsPlan(call,week,fresh.previousVsPlan);
+    if(before!==draft||version!==planChange||ticket!==refreshTicket||busy)return;
+    if(!plan||!Array.isArray(fresh.history))throw Error('Invalid strategy');
+    previousPlan=plan.mode;limits=plan.limits;
+    draft.mode=trainAwardMode(previousPlan,draft.mode);
+   }
+   data.history=fresh.history;data.cooldownDays=fresh.cooldownDays;
    data.holdOver=fresh.holdOver||[];
-   planChange=0;paint();
-  }catch{
-   if(before===draft)announce('Weekly strategy could not be loaded. Refresh the roster to retry.',true);
+   data.players=trainPlayers(fresh.players);
+   data.lastSaveWeek=fresh.lastSaveWeek;
+   const result=refreshRecommendations();
+   planChange=0;paint();if(result.note)announce(result.note);
+  }catch(error){
+   if(before!==draft||ticket!==refreshTicket)return;
+   if([401,403].includes(error?.status)){
+    data={};draft=savedDraft=selectedSeat=null;dirty=editing=autoPreview=false;
+    crew.reset([]);serviceByKey.clear();loadManifest=starRequest=undefined;readFailure=error;
+    announce('Could not open the schedule.',true);paint();return;
+   }
+   announce('Could not refresh recommendations. Your draft is unchanged.',true);
   }
  }
  window.addEventListener('nova-trains-open',event=>{if(savingSettings){onTabChange?.(tab);return;}guide=event.detail?.guide;if(trainTabs.includes(event.detail?.tab))tab=event.detail.tab;
@@ -1026,7 +1052,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    if(event.detail)event.detail.ready=opening;
    return;
   }
-  if(planChange&&dirty&&draft&&!busy){
+  if(dirty&&draft&&!busy&&!practice&&(planChange||(!event.detail?.switchTab&&!data.published&&draft.rows.some(r=>r.selectionSource?.startsWith('previous-week-'))))){
    paint();
    const opening=refreshDraftRotation();
    if(event.detail)event.detail.ready=opening;

@@ -58,14 +58,29 @@ test('History row toggles, profile click stays independent, date sort and clear 
  assert.equal(root.find('th-detail').hidden,false);root.find('th-expand').click();assert.equal(root.find('th-detail').hidden,true);
  root.find('th-summary').children[1].click();assert.equal(search.value,'');assert.equal(root.find('th-player-link').text,'A');
 });
-test('A tied result, gift or manual reason survives recalculation',()=>{
- const recalc=eval('('+part(src,'function recalculateVs','function autofillSchedule')+')');
- const row={day:0,slot:1,playerKey:'A',reason:'Original',giftPlayerKey:'C'};
- const draft={rows:[row],mode:'win'},data={},context=()=>({week:'2026-12-28',players}),players=[{key:'A',vs:11},{key:'B',vs:11}];
- const announce=()=>{},changed=()=>{},paint=()=>{},suggestedNotes=new Map();
- const before=structuredClone(row);recalc();assert.deepEqual(row,before);players[1].vs++;recalc();assert.deepEqual(row,before);
- delete row.giftPlayerKey;recalc();assert.equal(row.reason,'Original');row.reason='';recalc();assert.equal(row.playerKey,'B');
+test('Refresh updates automatic picks only and leaves uncertain seats for review',()=>{
+ assert.doesNotMatch(src,/recalculateVs|Recalculate VS award/);
+ const refresh=eval('('+part(src,'function refreshRecommendations','function autofillSchedule')+')');
+ const row={day:0,slot:1,playerKey:'A',status:'scheduled',selectionSource:'previous-week-vs',reason:'Original',vipPlayerKey:'V'};
+ const draft={rows:[row],mode:'win'},data={},context=()=>({week,players}),players=[{key:'A',name:'A',vs:11},{key:'B',name:'B',vs:11}];
+ const before=structuredClone(row);assert.match(refresh().note,/Review/);assert.deepEqual(row,before);
+ players[1].vs++;row.giftPlayerKey='C';assert.equal(refresh().updated,false);delete row.giftPlayerKey;
+ data.published={};assert.equal(refresh().updated,false);delete data.published;
+ assert.equal(refresh().updated,true);assert.equal(row.playerKey,'B');assert.equal(row.vipPlayerKey,'V');
+ assert.equal(refresh().updated,false);
+ row.selectionSource='suggested-award';players[0].vs=30;refresh();assert.equal(row.playerKey,'B');
+ delete row.selectionSource;row.reason='Personal';refresh();assert.equal(row.reason,'Personal');
 });
+test('Clear seat releases only the conductor and gift after confirmation',()=>{
+ const select=eval('('+part(src,'const select=(key,reason)=>','  const pickerArgs=').split('const select=')[1].trim().slice(0,-1)+')');
+ const row={day:0,slot:1,playerKey:'A',name:'Alice',vipPlayerKey:'V',giftPlayerKey:'B',reason:'Keep',award:'Top VS Score'};
+ const draft={mode:'win'},suggestedNotes=new Map(),lookup=()=>null,changed=()=>{},paint=()=>{},root={querySelector:()=>null},label='VS';
+ let ok=false;const confirm=()=>ok;
+ select('','');assert.equal(row.playerKey,'A');assert.equal(row.reason,'Keep');
+ ok=true;select('','');assert.equal(row.playerKey,'');assert.equal(row.giftPlayerKey,undefined);assert.equal(row.vipPlayerKey,'V');assert.equal(row.reason,'');
+});
+import {setGift} from '../train-gifts.mjs';
+import {applyAwardReason} from '../train-awards-picker.mjs';
 test('Conserve explains both weeks and selects by key',()=>{
  const scores=(d,v)=>Object.fromEntries(Array.from({length:6},(_,i)=>['2026-12-'+(d+i),v]));
  let selected;
@@ -150,4 +165,13 @@ test('Always-visible plan preserves Monday exception and reports the actual six 
  const rows=body.find('train-vs-limits').children;
  assert.deepEqual(rows[1].children.slice(1).map(n=>n.text),Array(6).fill('7.2M'));
  assert.deepEqual(rows[2].children.slice(1).map(n=>n.text),['No cap','30M','30M','30M','No cap','No cap']);
+});
+
+test('A cleared Monday does not reserve the top donor during refresh',()=>{
+ const refresh=eval('('+part(src,'function refreshRecommendations','function autofillSchedule')+')');
+ const draft={rows:normalizeTrainRows(),mode:'win'},data={};
+ const donation=draft.rows[2];
+ Object.assign(donation,{selectionSource:'previous-week-donations',playerKey:'B'});
+ const context=()=>({week,players:[{key:'A',name:'Anna',donations:90,vs:20},{key:'B',name:'Bee',donations:80,vs:15}]});
+ refresh();assert.equal(draft.rows[0].playerKey,'');assert.equal(donation.playerKey,'A');
 });

@@ -66,7 +66,8 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    },{scenario,modeScenario});
    assert.deepEqual(await page.evaluate(()=>window.reads),scenario==='custom'?[]:['2026-12-14']);
    const seat=page.locator('[data-seat="0-1"] .tl-pick');
-   await seat.click();
+   if(await seat.getAttribute('aria-pressed')!=='true')await seat.click();
+   assert.equal(await page.getByText('Recalculate VS award',{exact:true}).count(),0);
    const strategy=page.locator('.train-strategy select');
    assert.equal(await page.locator('.train-vs-summary').getAttribute('data-mode'),['win','conserve'].includes(modeScenario)?modeScenario:['manual','unavailable'].includes(scenario)?'manual':'hold');
    assert.equal(await page.getByRole('button',{name:'Autofill schedule'}).count(),1);
@@ -84,7 +85,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     assert.doesNotMatch(await seat.innerText(),/Highest|Next|Equal|Saver|Joined|Recent/);
     assert.equal(await page.locator('.tl-recommendations .train-candidate').count(),0);
     assert.match(await page.locator('.tl-recommendations').innerText(),/manual choice/);
-    await page.getByText('Recalculate VS award',{exact:true}).click();
+    await page.getByRole('button',{name:'Autofill schedule',exact:true}).click();
     assert.doesNotMatch(await seat.innerText(),/Highest|Next|Equal|Saver|Joined|Recent/);
     await page.locator('.train-awards-trigger').press('Enter');
     assert.ok(await page.locator('.train-awards-menu [data-key="Next"]').isEnabled());
@@ -97,7 +98,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     for(const mode of ['win','conserve']){
      await strategy.selectOption(mode);
      assert.equal(await page.locator('.train-vs-summary').getAttribute('data-mode'),mode);
-     await page.getByText('Recalculate VS award',{exact:true}).click();
+     await page.getByRole('button',{name:'Autofill schedule',exact:true}).click();
      assert.match(await seat.innerText(),mode==='win'?/Highest/:/Next/);
     }
     await page.getByText('Save draft',{exact:true}).click();
@@ -116,16 +117,16 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     for(const mode of ['conserve','win']){
      await strategy.selectOption(mode);
      assert.equal(await page.locator('.train-vs-summary').getAttribute('data-mode'),mode);
-     await page.getByText('Recalculate VS award',{exact:true}).click();
+     await page.getByRole('button',{name:'Autofill schedule',exact:true}).click();
      assert.match(await seat.innerText(),/Highest/);
     }
     await strategy.selectOption('hold');
-    await page.getByText('Recalculate VS award',{exact:true}).click();
+    await page.getByRole('button',{name:'Autofill schedule',exact:true}).click();
+    await seat.click();
    }else if(scenario==='existing'){
     assert.match(await seat.innerText(),/Highest/);
     assert.equal(await page.locator('.tl-preview textarea').inputValue(),'Personal note');
     assert.match(await page.locator('.tl-recommendations .train-candidate').first().innerText(),/Saver/);
-    await page.getByText('Recalculate VS award',{exact:true}).click();
     assert.equal(await page.locator('.tl-preview textarea').inputValue(),scenario==='existing'?'Personal note':'Keep my draft');
     await page.locator('.tl-recommendations .train-candidate').first().click();
     await page.locator('.tl-preview .tl-use-reason').click();
@@ -158,7 +159,6 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     assert.equal(await page.locator('.tl-preview textarea').inputValue(),'Keep my draft');
     assert.match(await page.locator('.tl-recommendations .train-candidate').first().innerText(),/Next/);
     assert.equal(await page.evaluate(()=>window.saved),undefined);
-    await page.getByText('Recalculate VS award',{exact:true}).click();
     assert.equal(await page.locator('.tl-preview textarea').inputValue(),scenario==='existing'?'Personal note':'Keep my draft');
     await page.locator('.tl-recommendations .train-candidate').first().click();
     await page.locator('.tl-preview .tl-use-reason').click();
