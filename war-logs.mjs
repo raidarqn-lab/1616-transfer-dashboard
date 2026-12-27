@@ -38,6 +38,22 @@ export function describeHit(log){
   kind==='rally'?'Base rally':kind==='base'?'Base attack':'Unknown hit';
  return {kind,label,outcome,incoming:log.params[2]==='NvSP',positive:outcome==='Victory'||outcome==='Defense held'};
 }
+// The map point is where the hit occurred, never the player's primary server.
+export function playerOrigin(log,defender){
+ const data=log[defender?'defenderOrigin':'attackerOrigin'];
+ const tag=log.params[defender?2:0];
+ const server=String(data?.server??'');
+ const fallback='Server unknown'+(tag?'':' · No tag recorded');
+ if(!/^[1-9][0-9]{0,5}$/.test(server))return fallback;
+ const origin=data.source==='profile'?'Profile server #'+server:
+  data.source==='name'?'Possible #'+server+' (name match)':
+  data.source==='alliance'&&tag?'Likely alliance server #'+server:null;
+ if(!origin)return fallback;
+ const full=data.allianceName;
+ const name=typeof full==='string'&&full.trim()?full.trim():'';
+ const detail=tag?name:data.tag?'Directory · '+(name||data.tag):'No tag recorded';
+ return origin+(detail?' · '+detail:'');
+}
 export function eventSides({params,attackerKey,defenderKey}){
  const [from,name,to,target]=params;
  return [[from,name,locationText(params.at(-1)),attackerKey],[to,target,locationText(params.at(-2)),defenderKey]];
@@ -352,7 +368,8 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
     const link=button('',()=>openPlayer({key,name,alliance}));
     link.className='war-player';link.append(identity);side.append(link);
    }else side.append(identity);
-   const pos=literal('span',position);pos.dir='ltr';side.append(pos);row.append(side);
+   side.append(literal('small',playerOrigin(log,i===1),'war-origin'));
+   const pos=literal('span',(i?'Hit at ':'Launched from ')+position);pos.dir='ltr';side.append(pos);row.append(side);
   }
   const result=el('div',undefined,'war-result');
   result.append(literal('small','NvSP'),el('span',outcome==='Defeat'?'Battle lost':outcome,positive?'war-win':kind==='unknown'?'':'war-loss'));

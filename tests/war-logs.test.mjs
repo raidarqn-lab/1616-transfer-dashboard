@@ -5,7 +5,7 @@ import {warLabels} from '../locales/hub/war-logs.mjs';
 import {HUB_LANGUAGES} from '../hub-i18n-core.mjs';
 
 const log={uuid:'a'.repeat(32),time:1798317190923,type:60,code:'455064',icon:'03',trans:[3,0,3,0,5,5],params:['NvSP','Pilot','TEST','River','1583|133907','1583|127904'],attackerKey:'pilot-key',defenderKey:null};
-const response={allowed:true,logs:[log],hasMore:true,opponentTags:["TEST"],total:53};
+const response={allowed:true,logs:[{...log,defenderOrigin:{source:'name',server:'1626',allianceName:'Example'}}],hasMore:true,opponentTags:["TEST"],total:53};
 
 test('view.alliance.log keeps direction, 1-based points and nullable profile links for base and tile',()=>{
  assert.deepEqual(eventSides(log),[['NvSP','Pilot','#1583 (903,127)','pilot-key'],['TEST','River','#1583 (906,133)',null]]);
@@ -47,6 +47,8 @@ test('shared ledger searches, sorts, returns, rejects stale or unauthorized rows
  await view.open();
  assert.equal(requests[0].kind,'nvsp-war-logs');
  assert.ok(root.find('18:33:10'));assert.ok(root.find('Base attack'));assert.ok(root.find('Victory'));
+ assert.ok(root.find('Possible #1626 (name match) · Example'));
+ assert.ok(root.find('Hit at #1583 (906,133)'));
  assert.ok(root.find('Outgoing'));assert.ok(!root.find('455064'));assert.ok(!root.find('Packet details'));
  function checkDetails(){
   const expand=root.all().find(el=>el.className==='war-expand');
@@ -110,4 +112,15 @@ test('leadership shortcuts combine before paging, survive reopening and clear on
  for(const key of ['direction','period','outcome','repeat','hitKind','opponent'])assert.equal(requests.at(-1)[key],undefined);
  assert.equal(chips.children.length,0);
  reply=()=>({allowed:false});await view.open();assert.equal(root.find('TEST'),undefined);
+});
+
+import {playerOrigin} from '../war-logs.mjs';
+test('Origin is independent of the map server and distinguishes evidence',()=>{
+ const show=defenderOrigin=>playerOrigin({...log,defenderOrigin},true);
+ assert.equal(show({source:'profile',server:1616,allianceName:'Example'}),'Profile server #1616 · Example');
+ assert.equal(show({source:'name',server:1626}),'Possible #1626 (name match)');
+ assert.equal(show({source:'alliance',server:1626}),'Likely alliance server #1626');
+ assert.equal(show(null),'Server unknown');
+ assert.equal(show({source:'profile',server:0}),'Server unknown');
+ assert.equal(playerOrigin({...log,params:['NvSP','Pilot','','River']},true),'Server unknown · No tag recorded');
 });

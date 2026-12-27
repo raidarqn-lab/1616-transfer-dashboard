@@ -299,3 +299,8 @@ body.hub-page .war-ledger .war-range button.war-primary{
   & .war-time{display:flex;justify-self:start}
  }
 }
+
+.war-event :is(.war-from,.war-to) .war-origin {
+ display:block;color:var(--portal-text);font-size:13px;line-height:1.4;
+ font-weight:600;white-space:normal;overflow-wrap:anywhere;margin-block:3px;
+}

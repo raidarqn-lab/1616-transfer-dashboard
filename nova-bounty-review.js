@@ -823,7 +823,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(key==='war-logs'||key==='member-logs'){
   if(typeof profile.key!=='string'||!profile.key.trim()){body.append(el('p','No results'));return;}
   const panel=el('section','Loading…');body.append(panel);
-  Promise.all([key==='member-logs'?import('./member-logs.mjs?v=1'):import('./war-logs.mjs?v=7'),loadSectionStyles(document,key)]).then(([module])=>{
+  Promise.all([key==='member-logs'?import('./member-logs.mjs?v=1'):import('./war-logs.mjs?v=8'),loadSectionStyles(document,key)]).then(([module])=>{
    if(!panel.isConnected||!out.open)return;
    const mount=key==='member-logs'?module.mountMemberLogs:module.mountWarLogs;
    mount(panel,{call:playerTools.hubCall,playerKey:profile.key,
