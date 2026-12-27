@@ -19,11 +19,10 @@
 .deal-desk{container:deals/inline-size;min-width:0;--scene:0%;--display:Bevan,Georgia,serif;--sky:var(--portal-primary);font:16px/1.42 "Source Sans 3",sans-serif;color:var(--portal-text);font-variant-numeric:tabular-nums}
 [data-hub-theme=dark] .deal-desk{--scene:100%;--display:Anton,"Arial Narrow",sans-serif;--sky:var(--portal-midnight);font-family:"Noto Sans",sans-serif}
 .deal-desk *,.shop-editor *{box-sizing:border-box;min-width:0}
-.deal-desk .deal-mast{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:22px 24px;background:var(--sky);border-radius:18px 18px 0 0;position:relative;isolation:isolate;overflow:hidden}
+body.hub-page [data-section=shop] .deal-desk .deal-mast{display:flex;height:auto;min-height:0;border:0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:22px 24px;background:var(--sky);border-radius:18px 18px 0 0;position:relative;isolation:isolate;overflow:hidden}
 .deal-mast:before{content:"";position:absolute;inset-block:0;inset-inline-end:12%;width:55%;z-index:-1;background:url(./event-art/admin-landscapes.svg) var(--scene) 66.6667%/200% 700% no-repeat;mask-image:linear-gradient(90deg,transparent,#000 35%,#000 75%,transparent)}
-.deal-desk .deal-mast h1{margin:4px 0 0;font:400 clamp(24px,3.4cqi,34px)/1.2 var(--display);color:var(--portal-ice);letter-spacing:0;text-transform:none}
-.deal-mast small{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--portal-ice)}
-[data-hub-theme=dark] .deal-mast small{color:var(--portal-accent)}
+body.hub-page [data-section=shop] .deal-mast > div:first-child{background:var(--sky);box-shadow:0 0 24px 12px var(--sky);max-width:100%}
+body.hub-page [data-section=shop] .deal-mast h1{margin:0;font:400 clamp(25px,3.5cqi,36px)/1.28 var(--display);color:var(--portal-ice);letter-spacing:0;text-transform:none;white-space:normal;overflow-wrap:normal}
 .deal-desk :is(button,input,select),dialog.shop-editor :is(input:not([type=checkbox]),select,button,textarea){font:inherit;font-size:15px;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--portal-border);background:var(--portal-input);color:var(--portal-text);max-width:100%}
 .deal-desk button{color:var(--portal-accent);font-weight:650;cursor:pointer}
 .deal-desk button:hover,.deal-desk :is(input,select):hover{border-color:var(--portal-accent)}
@@ -81,7 +80,7 @@ dialog.shop-editor footer{flex-wrap:wrap}
  #shop-list .group-2 .shop-cluster{grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
 }
 @container deals (max-width:700px){
- .deal-desk .deal-mast{padding:16px}
+ body.hub-page [data-section=shop] .deal-desk .deal-mast{padding:16px}
  .deal-mast:before{inset-inline-end:0;width:62%;mask-image:linear-gradient(90deg,transparent,#000)}
  .deal-desk .shop-actions{width:100%}
  .deal-desk .shop-actions button{flex:1 1 auto}
@@ -96,7 +95,7 @@ dialog.shop-editor footer{flex-wrap:wrap}
 @container deals (max-width:400px){
  .deal-desk .shop-steps{grid-template-columns:44px minmax(0,1fr) 44px}
  #shop-now{grid-column:1/-1}
- .deal-desk .deal-mast h1{font-size:21px}
+ body.hub-page [data-section=shop] .deal-mast h1{font-size:clamp(20px,7cqi,25px)}
  .deal-desk .deal-tools button{padding-inline:5px;font-size:14px}
 }
 @media(max-width:660px){dialog.shop-editor form{grid-template-columns:minmax(0,1fr);gap:12px}}

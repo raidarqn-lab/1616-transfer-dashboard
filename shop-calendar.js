@@ -1,10 +1,10 @@
 import {mergeCalendar,briefGroups,dealIcon,selectOffers} from './shop-brief.mjs';
 import {SHOP_TYPES,shopIcon,esc,shopDate,shopToUtc,shopValue,parseShopText,shopTimeline,ensureShopStyles} from './shop-calendar-core.js?v=brief-3';
 export function setupShopCalendar({call}){
- const css=document.createElement('link');css.rel='stylesheet';css.href='./shop-brief.css?v=desk-1';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./shop-brief.css?v=desk-2';document.head.append(css);
  ensureShopStyles();const root=document.createElement('section');root.className='hub-section';root.dataset.section='shop';root.hidden=true;root.innerHTML=`<div class="deal-desk">
  <header class="deal-mast">
-  <div><small>Planning &nbsp; / &nbsp; Hot Deals</small><h1>Shop Calendar</h1></div>
+  <div><h1>Shop Calendar</h1></div>
   <div class="shop-actions"><button type="button" id="shop-reload">Refresh</button>
    <button type="button" class="shop-primary" id="shop-new">+ Add shop event</button></div>
  </header>
