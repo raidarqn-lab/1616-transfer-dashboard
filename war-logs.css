@@ -379,3 +379,8 @@ body.hub-page .war-ledger .war-views>button[aria-expanded=true]{border-color:var
  .war-mode{flex:1 0 100%}
  .war-views button{flex:1}
 }
+.war-views .war-opponent{flex:0 1 230px;display:grid;gap:3px;align-items:center}
+@container (max-width:710px){
+ .war-views .war-opponent{order:3;flex:1 0 100%;grid-template-columns:auto minmax(0,1fr);gap:10px}
+ .war-views .war-opponent>span{max-width:135px}
+}

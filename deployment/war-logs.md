@@ -26,7 +26,7 @@ The two players share aligned lines for roles, names, alliances and locations. O
 
 ## Interactive report
 
-Choose **Report** in War logs to rank NvSP participants across all filtered events. **Filters** opens the same criteria as the battle log. Set **Opposing alliance**, then **Period → Custom range** for an incident. Use the announcement time in server time (UTC−2), including seconds. The selected end second is included. The displayed window describes your selection, not proof of complete capture.
+Choose **Report** in War logs to rank NvSP participants across all filtered events. **Filters** opens the same criteria as the battle log. Use **Opposing alliance** on the report toolbar to switch between any recorded tag and **All alliances** while retaining the dates and other filters. Set **Period → Custom range** for an incident. Use the announcement time in server time (UTC−2), including seconds. The selected end second is included. The displayed window describes your selection, not proof of complete capture.
 
 Choose **Volume** to compare numbers of hits against the busiest player, or **Mix** to compare proportions on equally long bars. Select a count for its underlying battles. Select a player to compare wins and losses by hit type, inspect tile subtypes or open a linked profile. Ties share a rank. Results always use NvSP’s perspective. Unlinked names are grouped by exact spelling separately from profile matches.
 

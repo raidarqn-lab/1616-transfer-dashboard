@@ -1,5 +1,5 @@
 // Same game rules and record objects as the ledger. No transport or contact lookups.
-import {describeHit,el,literal,button} from './war-logs.mjs?v=13';
+import {describeHit,el,literal,button} from './war-logs.mjs?v=14';
 
 const categories=['Base attack','Base defense','Rally attack','Rally defense','Tile attack','Tile defense','Unknown hit'];
 const numeric=new Intl.NumberFormat();

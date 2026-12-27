@@ -238,7 +238,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   const rows=reportRows;
   download.disabled=true;
   try{
-   const {saveWarReport}=await import('./war-report-export.mjs?v=1');
+   const {saveWarReport}=await import('./war-report-export.mjs?v=2');
    if(rows===reportRows&&activePane())await saveWarReport(rows,reportScope,reportOrder);
   }catch{status.textContent='Could not save report.';}
   finally{download.disabled=!reportRows?.length;}
@@ -260,16 +260,15 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   refine.setAttribute('aria-expanded',String(!options.hidden));
   back.hidden=next.hidden=list.hidden=reportMode;
   if(!reportMode)clearReport();
-  if(!playerKey&&fields.insertBefore&&filters.opponent.parentElement){
-   const label=filters.opponent.parentElement;
-   if(reportMode)fields.insertBefore(label,filters.period.parentElement);
-   else extra.prepend(label);
+  if(!playerKey&&switcher.insertBefore){
+   if(reportMode)switcher.insertBefore(opponentField,refine);
+   else extra.prepend(opponentField);
   }
  }
  function scopeText(){
   const stamp=ms=>new Date(ms-7200000).toISOString().slice(0,19).replace('T',' ');
   const a=applied;
-  const scope=['NvSP'+(a.opponent?' × '+a.opponent:'')];
+  const scope=['NvSP × '+(a.opponent||filters.opponent.children[0].textContent)];
   if(a.period==='custom'){
    const start=stamp(a.startMs),end=stamp(a.endMs-1);
    scope.push(start+' – '+(start.slice(0,10)===end.slice(0,10)?end.slice(11):end)+' ST');
@@ -349,6 +348,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
    control.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)submit();};
    control.oninput=e=>{markDirty();if(!e.isComposing)timer=setTimeout(submit,350);};
   }
+  return wrap;
  }
  const categories=el('div',undefined,'war-categories'),buttons=new Map();
  categories.setAttribute('role','group');categories.setAttribute('aria-label','Hit type');
@@ -385,7 +385,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
  const range=customRange(filters.period,markDirty,submit);
  field(fields,'outcome','Outcome',[['','All results'],['positive','Won or held'],['negative','Lost or heavy losses']]);
  const actions=el('div',undefined,'war-actions');actions.append(search,toggle,reset);fields.append(actions);
- field(extra,'opponent','Opposing alliance',[['','All alliances']]);
+ const opponentField=field(extra,'opponent','Opposing alliance',[['','All alliances']]);
  field(extra,'attacker','Attacker');field(extra,'defender','Defender');field(extra,'location','Location');
  filters.location.placeholder='1616 / 503,427';
  field(extra,'repeat','Frequency',[['','Any frequency'],['pair','Same attacker and defender twice or more']]);
@@ -555,7 +555,7 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
     if(data?.allowed!==true||!Array.isArray(data.report)||data.report.length!==data.total)throw Error();
     if(Array.isArray(data.opponentTags)){setOpponents(data.opponentTags);opponentsReady=true;}
     if(!data.total){status.textContent='No results';options.hidden=false;refine.setAttribute('aria-expanded','true');return;}
-    const {renderWarReport}=await import('./war-report.mjs?v=1');
+    const {renderWarReport}=await import('./war-report.mjs?v=2');
     if(!active())return;
     reportScope=scopeText();reportRows=data.report;
     disposeReport=renderWarReport(chart,reportRows,{openPlayer,scope:reportScope,showHits,onChange:(_,title,state)=>{reportOrder=state;}}).disconnect;
