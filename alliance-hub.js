@@ -174,6 +174,7 @@ deferSection('announcements','./member-notices.mjs?v=overview-1',module=>{
 deferSection('recruitment','./recruitment-waitlist.mjs?v=privacy-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take,openProfile:member=>openPlayer('recruitment',member,'all')}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
 deferSection('trains','./train-dashboard.js?v=hub-search-1',module=>module.setupTrains({
+ canReviewTrainEvidence:()=>Boolean(user&&access?.allowed!==false&&(access?.role==='master'||(['r4','alliance_admin'].includes(access?.role)&&access.alliances?.includes('NvSP')===true))),
  call:hubCall,onTabChange:tab=>selectTab('trains',tab),
  loadRoster:async()=> (await import('./hub-roster-data.mjs?v=batch-1')).loadCurrentRoster(hubCall),
  openProfile:(person,overview)=>openPlayer('trains',{key:person.key,name:person.name},overview?'all':'trains')

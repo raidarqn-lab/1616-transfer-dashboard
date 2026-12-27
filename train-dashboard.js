@@ -54,11 +54,11 @@ function monday(value=trainToday()){
  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
  return d.toISOString().slice(0,10);
 }
-export function setupTrains({call,onTabChange,openProfile,loadRoster}){
- return mountTrains({root:document.querySelector('[data-section=trains]'),call,onTabChange,openProfile,loadRoster});
+export function setupTrains({canReviewTrainEvidence=()=>false,call,onTabChange,openProfile,loadRoster}){
+ return mountTrains({canReviewTrainEvidence,root:document.querySelector('[data-section=trains]'),call,onTabChange,openProfile,loadRoster});
 }
 
-function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
+function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,openProfile,practice,loadRoster}){
  const crew=createCrewPortraits(loadRoster);
  let guide,starRequest,selectedSeat,plannerOpen=false;
  let previousPlan='unset',limits,serviceByKey=new Map(),planChange=0,autoPreview=false;
@@ -472,6 +472,35 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
     acceptResult(result);paint();announce('Published. Members can see these conductors and VIPs.');
    }});
  }
+ // Leadership evidence stays out of saved reasons, messages and member responses.
+ function conserveEvidence(row){
+  if(canReviewTrainEvidence()!==true)return null;
+  if(row.day!==0||row.slot!==1||draft.mode!=='conserve')return null;
+  const p=lookup(row.playerKey),save=data.lastSaveWeek;
+  const box=e('div',null,'train-help');
+  const range=start=>start+' – '+shift(start,5);
+  box.append(e('strong','Win (conserve) · '+range(shift(week,-7))));
+  if(!p){
+   box.append(e('p','Meet all six daily limits to qualify. The lowest excess above the six daily minimums in the last Save Week wins. Ties and missing evidence need review.'));
+   return box;
+  }
+  if(saveWeekScore(p,week,limits,'conserve')===null){
+   box.append(e('p','Qualification unconfirmed. Check for missing scores or a day outside the limits.','train-warning'));
+   return box;
+  }
+  box.append(e('p',(p.name||row.name)+' met the daily limits on all six days. This week’s total does not decide the award.'));
+  const result=conserveResult(p,week,limits,save);
+  if(result.review||!result.qualified){
+   box.append(e('p',result.review?conserveReview:'This player missed a Save Week limit. Review the selection.','train-warning'));
+   return box;
+  }
+  const rows=displayRows().map(r=>r.day===0&&r.slot===1?{...r,playerKey:''}:r);
+  const pick=fillPerformanceAwards(rows,{...context(),cooldownDays:data.cooldownDays,mode:'conserve'}).rows.find(r=>r.day===0&&r.slot===1);
+  box.append(e('strong','Save Week · '+range(result.saveDate)),
+   e('p','+'+result.vs.toLocaleString()+' VS above the six daily minimums combined. '+(pick?.playerKey===p.key?
+    'This was the smallest excess among eligible players.':pick?.playerKey?'Another player is recommended. Check eligibility and cooldowns.':'No clear winner. Review ties, availability and missing scores.')));
+  return box;
+ }
  function scheduleCard(row){
   const card=e('section',null,'train-schedule-card');
   const title=e('div',null,'tl-title');title.append(e('strong',days[departureDay(row)]),e('span',departureFor(departureSlot(row))));
@@ -517,7 +546,8 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
    if(!completion.disabled){const quick=e('div',null,'train-completion'),complete=button(completion.label,()=>recordCompletion(row),'train-completion-action'+(row.status==='completed'?' is-undo':''));complete.setAttribute('aria-label',completion.label+' · '+trainRowLabel(row));complete.dataset.completionKey=row.day+'-'+row.slot;quick.append(complete,e('small',row.status==='completed'?'Attendance saved':'Saves immediately'));card.append(quick);}
    else card.append(e('p',!row.playerKey?'Awaiting a conductor':shift(week,departureDay(row))>data.trainToday?'Upcoming · attendance opens on the scheduled day':completion.reason,'train-card-note'));
    if(!row.playerKey){const assign=button('Assign conductor',()=>{editing=true;openSeat(row);body.querySelector('.train-person-fields button,.train-person-fields select')?.focus();},'train-assign-link');card.append(assign);}appendAbsenceFlag(card,conductorKey(row),shift(week,departureDay(row)));
-   if(row.reason&&(row.slot===1||isGoldenHammer(row))){const reason=e('details',null,'train-read-reason');reason.append(e('summary','Why this member?'),e('p',row.reason));card.append(reason);}
+   const evidence=conserveEvidence(row);
+   if(evidence||row.reason&&(row.slot===1||isGoldenHammer(row))){const reason=e('details',null,'train-read-reason');reason.append(e('summary','Why this member?'),evidence||e('p',row.reason));card.append(reason);}
    return card;
   }
   const names=data.players||[],options=names.filter(p=>row.slot===2?!inLeadershipRotation(p)||p.key===row.playerKey:(row.day<5||inLeadershipRotation(p))||p.key===row.playerKey);
@@ -545,8 +575,9 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   card.append(fields);
   const selected=lookup(row.playerKey),trainDate=shift(week,row.day);appendAbsenceFlag(card,conductorKey(row),shift(week,departureDay(row)));
   if(row.slot===2&&inLeadershipRotation(selected))card.append(e('p','Choose someone outside the Leadership Rotation for a new Rotation train.','train-warning'));
-  if(row.slot===1&&row.day===0&&row.playerKey&&['hold','conserve'].includes(draft.mode)&&saveWeekScore(selected||{},week,limits,draft.mode)===null)card.append(e('p',draft.mode==='conserve'?'Check all six scores. One day outside the daily limits rules out this award.':'Outside the Save Week targets. Check all six scores against the previous week’s daily limits.','train-warning'));
-  else if(row.slot===1&&row.day===0&&row.playerKey&&draft.mode==='conserve'&&conserveResult(selected,week,limits,data.lastSaveWeek).review)card.append(e('p',conserveReview,'train-warning'));
+  const evidence=conserveEvidence(row);
+  if(evidence)card.append(evidence);
+  if(row.slot===1&&row.day===0&&row.playerKey&&draft.mode==='hold'&&saveWeekScore(selected||{},week,limits,'hold')===null)card.append(e('p','Outside the Save Week targets. Check all six scores against the previous week’s daily limits.','train-warning'));
   if(row.slot===1&&row.playerKey){const reserved=[...(data.history||[]).filter(h=>h.date<week||h.date>shift(week,6)),...draft.rows.filter(r=>r!==row&&r.playerKey).map(r=>({...r,date:shift(week,r.day)}))];const c=cooldownInfo(row.playerKey,trainDate,reserved,data.cooldownDays??14);if(c)card.append(e('p',c.future?'Awards conflict with '+c.date:'Awards cooldown until '+c.until,'train-warning'));}
   const inlineReason=row.slot===1&&row.playerKey;
   const details=e('details',null,'train-assignment-details'),summary=e('summary');
@@ -634,7 +665,7 @@ function mountTrains({root,call,onTabChange,openProfile,practice,loadRoster}){
   if(draft.mode==='manual'){announce('Choose the previous week’s VS strategy to suggest a winner.',true);return;}
   const row=draft.rows.find(r=>r.day===0&&r.slot===1);suggestedNotes.delete(row);setGift(row,null);row.playerKey='';row.name='';row.reason='';row.status='scheduled';delete row.selectionSource;
   const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});
-  const calculated=auto.rows.find(r=>r.day===0&&r.slot===1);Object.assign(row,calculated);changed();paint();announce((calculated.playerKey?'VS conductor recalculated using '+(draft.mode==='hold'?'Save':'Win')+' Week rules. ':'')+auto.notes.filter(note=>note.startsWith('Top VS')).join(' '));
+  const calculated=auto.rows.find(r=>r.day===0&&r.slot===1);Object.assign(row,calculated);changed();paint();announce((calculated.playerKey?'VS conductor recalculated using '+(draft.mode==='hold'?'Save':draft.mode==='conserve'?'Win (conserve)':'Win (push)')+' Week rules. ':'')+auto.notes.filter(note=>note.startsWith('Top VS')).join(' '));
  }
  function suggestAwards(){
   const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});draft.rows=auto.rows;

@@ -1,0 +1,24 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {saveWeekScore,conserveResult,fillPerformanceAwards,conserveReview} from '../train-awards-plan.mjs';
+import {weekLimits} from '../vs-daily-limits.mjs';
+const source=readFileSync(new URL('../train-dashboard.js',import.meta.url),'utf8');
+assert.match(source,/return mountTrains\(\{canReviewTrainEvidence,/);
+assert.match(source,/function mountTrains\(\{canReviewTrainEvidence=\(\)=>false,/);
+const hub=readFileSync(new URL('../alliance-hub.js',import.meta.url),'utf8');
+let user={},access=null;
+const canReviewTrainEvidence=eval(hub.match(/canReviewTrainEvidence:(.*),/)[1]);
+const shift=(date,n)=>new Date(Date.parse(date+'T00:00Z')+n*86400000).toISOString().slice(0,10);
+const conserveEvidence=eval('('+source.slice(source.indexOf(' function conserveEvidence'),source.indexOf(' function scheduleCard'))+')');
+const week='2026-12-28',limits=weekLimits(),data={lastSaveWeek:{week:'2026-12-14',limits}},row={slot:1,day:0,playerKey:'A'},draft={mode:'conserve'},displayRows=()=>[row],e=(tag,t)=>({text:t||'',append(...nodes){this.text+=nodes.map(n=>n.text).join(' ')}}),days=(n,x)=>Object.fromEntries(Array.from({length:6},(_,i)=>[shift(week,i+n),x])),players=['A','B'].map((key,i)=>({key,name:key,vsDays:days(-7,8000000+i*1000000),lastSaveDays:days(-14,7300000+i*100000)})),lookup=k=>players.find(x=>x.key===k),context=()=>({week,limits,players,lastSaveWeek:data.lastSaveWeek});
+
+for(access of [null,{role:'member'},{role:'r4',alliances:['WaE']},{role:'master',allowed:false}])assert.equal(conserveEvidence(row),null);
+access={role:'r4',alliances:['NvSP']};
+const read=()=>conserveEvidence(row).text;
+assert.match(read(),/2026-12-21.*2026-12-26.*2026-12-14.*2026-12-19/);
+assert.match(read(),/smallest excess/);row.playerKey='B';
+assert.match(read(),/Another/);players[1].lastSaveDays=days(-14,7300000);
+assert.match(read(),/No clear/);delete players[1].lastSaveDays;
+assert.match(read(),/Review/);players[1].vsDays[shift(week,-6)]=31000000;
+assert.match(read(),/unconfirmed/);draft.mode='hold';
+assert.equal(conserveEvidence(row),null);
