@@ -8,12 +8,12 @@ For an incident at a specific time, choose Period → Custom range. Set both dat
 
 Today, Yesterday and This week use server time (UTC−2) with Monday as the start of the week. Last 24 hours, Last 7 days and Last 30 days are rolling windows. Our losses includes lost attacks and heavy losses on defence. Choose Won or held to check successes. Select a shortcut again to clear its criteria, or remove an individual advanced filter below the controls. Reset restores all dates and hit types.
 
-A linked name opens Events → War logs in the same profile used elsewhere in the Hub. Both roles come from the same history. A link is an inferred match from a unique recorded name and tag, never a player ID from the attack. Unmatched names remain visible in the main list. Repeated attacks keep their own event IDs.
+## Player profiles and home servers
 
-Scout supplies only observed view.alliance.log entries. The oldest result is not proof of the game's retention limit. Use Import saved War logs on an approved Scout Mac for earlier local observations. Missing pages require a later observation. The private LW Fields Legend documents original codes and limitations.
+Choose a linked attacker or defender to open **Events → War logs** in that player’s profile. Both views use the same history. Names and tags in a row reflect the time of the hit. The profile shows the current directory record. **Profile server** is the player’s recorded server. **Launched from** and **Hit at** show locations on the battle map. They can be on a different server.
 
-Release note for Portal updates
+When Scout matches a battle report to a hit, the Hub uses each player’s game ID to find their profile across servers. If the ID cannot identify a single active profile, that name stays unlinked. Without a matching report, the existing name and tag rules can still suggest a profile. **Possible** marks an estimate based on a name, and **Likely alliance server** is an estimate from alliance membership. **Server unknown** means the Hub has no reliable origin for that player.
 
-War history and player profiles
+## Recover earlier hits
 
-NvSP leadership can search observed attacks by player, alliance or location and open a matched player's history from the same results. Overlapping captures count once.
+On an approved Scout Mac, choose **Import saved War and Members logs** from the Nova Scout menu. Scout checks the saved packets for earlier hits and matching battle reports. Reimporting the same event keeps one row. Separate attacks keep their own entries. Coverage depends on what Scout observed. The oldest result does not establish how long the game retains history. The private LW Fields Legend documents the original fields and limitations.

@@ -124,3 +124,33 @@ test('Origin is independent of the map server and distinguishes evidence',()=>{
  assert.equal(show({source:'profile',server:0}),'Server unknown');
  assert.equal(playerOrigin({...log,params:['NvSP','Pilot','','River']},true),'Server unknown · No tag recorded');
 });
+
+test('Both profile links follow directory keys when display names match across servers',async t=>{
+ const original=globalThis.document;t.after(()=>{globalThis.document=original;});
+ globalThis.document={createElement:tag=>new Element(tag)};
+ const root=new Element('section'),opened=[],requests=[];
+ const row={...log,params:['NvSP','Pilot','TEST','Pilot',...log.params.slice(-2)],
+  attackerOrigin:{source:'profile',server:'1616',allianceName:'Sapphire'},
+  defenderOrigin:{source:'profile',server:'1626',allianceName:'Example'},defenderKey:'second-pilot'};
+ const call=args=>{requests.push(args);return {...response,logs:[row],hasMore:false,total:1};};
+ const links=()=>root.all().filter(el=>el.className==='war-player');
+ const openPlayer=member=>opened.push(member.key);
+ await mountWarLogs(root,{call,openPlayer}).open();
+ assert.ok(root.find('Profile server #1616 · Sapphire'));
+ assert.ok(root.find('Profile server #1626 · Example'));
+ assert.ok(root.find('Hit at #1583 (906,133)'));
+ links().forEach(link=>link.onclick());
+ assert.deepEqual(opened,['pilot-key','second-pilot']);
+ await mountWarLogs(root,{call,openPlayer,playerKey:'second-pilot'}).open();
+ assert.equal(requests.at(-1).playerKey,'second-pilot');
+ assert.equal(links().length,1);
+ links()[0].onclick();
+ assert.equal(opened.at(-1),'pilot-key');
+ row.defenderKey=null;row.defenderOrigin=null;
+ await mountWarLogs(root,{call,openPlayer}).open();
+ assert.ok(root.find('[TEST] Pilot'));
+ assert.ok(root.find('Server unknown'));
+ assert.equal(links().length,1);
+ links()[0].onclick();
+ assert.equal(opened.at(-1),'pilot-key');
+});
