@@ -2,13 +2,16 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fillPerformanceAwards} from '../train-awards-plan.mjs';
-import {suggestedAwards,recommendationReasons} from '../train-awards-picker.mjs';
+import {awardsPicker,suggestedAwards,recommendationReasons} from '../train-awards-picker.mjs';
 import {weekLimits} from '../vs-daily-limits.mjs';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const src=read('train-dashboard.js');
 const part=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 class Element {
- constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.value='';this.classList={add(){},toggle(){}};this.textContent='';this.className='';}
+ constructor(tag){this.tag=tag;this.style={};this.children=[];this.dataset={};this.value='';this.classList={add(){},toggle(){}};this.textContent='';this.className='';}
+ showModal(){this.open=true}
+ close(){this.open=false}
+ getBoundingClientRect(){return {left:0,bottom:20}}
  get options(){return this.children}
  get childNodes(){return this.children}
  get text(){return this.textContent+this.children.map(x=>x.text||'').join(' ')}
@@ -68,8 +71,14 @@ test('Conserve explains both weeks and selects by key',()=>{
  let selected;
  const row={day:0,slot:1},players=['A','B'].map((key,i)=>({key,name:key,vsDays:scores(21,8e6+i),lastSaveDays:scores(14,73e5+i)}));
  const box=suggestedAwards({week:'2026-12-28',mode:'conserve',players,row,rows:[row],limits:weekLimits(),lastSaveWeek:{week:'2026-12-14',limits:weekLimits()},select:k=>selected=k});
- const pick=box.find('train-candidate');assert.match(pick.text,/6\/6.*Dec 21.*600,000.*Dec 14/);assert.match(pick.text,/A.*Last Awards train.*Last Rotation train.*Smallest excess/);
- assert.equal(pick.find('tl-reasons').children.length,3);
+ const pick=box.find('train-candidate');assert.match(pick.text,/Met all 6.*Dec 21.*Dec 14.*600,000/);assert.match(pick.text,/A.*Last Awards train.*Last Rotation train.*Came closest/);
+ assert.equal(pick.find('tl-reason-heading').text,'Why this player?');
+ const list=pick.find('tl-reasons');
+ assert.equal(list.tag,'ol');
+ assert.deepEqual(list.children.map(node=>node.tag),['li','li','li']);
+ assert.match(list.children[0].text,/Win \(conserve\)/);
+ assert.match(list.children[1].text,/Save Week/);
+ assert.match(list.children[2].text,/Came closest/);
  pick.click();assert.equal(selected,'A');
 });
 
@@ -92,4 +101,17 @@ test('Choose conductor opens the picker and an assigned seat only opens details'
  const openSeat=eval('('+part(src,'function openSeat','function editVip')+')');
  openSeat({day:2,playerKey:''});assert.equal(opened,1);assert.equal(editing,true);
  openSeat({day:3,playerKey:'B'});assert.equal(selectedSeat,3);assert.equal(opened,1);
+});
+
+test('Searching suggested conductors preserves the numbered comparison and selection',()=>{
+ globalThis.innerWidth=390;globalThis.innerHeight=844;
+ const players=['Anna','Rae'].map((name,i)=>({name,key:name,donations:900-i*100}));
+ const row={day:1,slot:1};let key;
+ const picker=awardsPicker({label:'Donations',players,row,rows:[row],week:'2026-12-28',mode:'win',select:k=>key=k});
+ picker.find('train-awards-trigger').click();
+ const search=picker.find('train-picker-head').children[0];search.value='Rae';search.oninput();
+ const card=picker.find('tl-recommendation');
+ assert.equal(card.tag,'article');assert.equal(card.find('tl-reasons').tag,'ol');
+ assert.match(card.text,/100 points behind/);
+ card.find('tl-select-action').click();assert.equal(key,'Rae');
 });

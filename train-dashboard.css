@@ -240,8 +240,8 @@ body.hub-page [data-section=trains] .train-picker-head input{flex:1;min-width:95
 body.hub-page [data-section=trains] .train-picker-head button{padding:8px;min-height:36px}
 .train-picker-note{padding:4px 14px 10px;color:var(--portal-muted);font-size:12px}
 .train-picker-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-body.hub-page [data-section=trains] button.train-candidate{width:100%;padding:10px 14px;display:grid;gap:5px;white-space:normal;overflow-wrap:anywhere;text-align:start;border:0;border-top:1px solid var(--portal-border);border-radius:0;color:var(--portal-text);background:var(--portal-surface);box-shadow:none;font-weight:500;font-size:15px}
-body.hub-page [data-section=trains] button.train-candidate:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--portal-selected)}
+body.hub-page [data-section=trains] :is(button,article).train-candidate{width:100%;padding:10px 14px;display:grid;gap:5px;white-space:normal;overflow-wrap:anywhere;text-align:start;border:0;border-top:1px solid var(--portal-border);border-radius:0;color:var(--portal-text);background:var(--portal-surface);box-shadow:none;font-weight:500;font-size:15px}
+body.hub-page [data-section=trains] :is(button,article).train-candidate:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--portal-selected)}
 .train-picker-list p{padding:0 14px}
 .train-picker-data{font-size:13px;color:var(--portal-muted)}
 .train-picker-data.evidence{color:var(--portal-text)}
@@ -687,11 +687,11 @@ body.hub-page dialog.train-guide .tg-jumps button{min-width:0;padding-inline:4px
 }
 
 .tl-suggestion-list{display:grid;gap:10px}
-body.hub-page [data-section=trains] .tl-suggestion-list button.train-candidate{
+body.hub-page [data-section=trains] .tl-suggestion-list :is(button,article).train-candidate{
  border:1px solid var(--portal-border);border-radius:12px!important;gap:9px;padding:13px;
  background:linear-gradient(115deg,color-mix(in srgb,var(--portal-accent) 5%,transparent),transparent 70%),var(--portal-surface)
 }
-body.hub-page [data-section=trains] .tl-suggestion-list button.train-candidate:is(:hover,:focus-visible){
+body.hub-page [data-section=trains] .tl-suggestion-list :is(button,article).train-candidate:is(:hover,:focus-visible){
  border-color:var(--portal-accent);background:var(--portal-selected)
 }
 .tl-source .tl-why{font-size:13px;color:var(--portal-text);line-height:1.4}
@@ -705,6 +705,16 @@ body.hub-page [data-section=trains] .tl-suggestion-list button.train-candidate:i
 .tl-last-turn{color:var(--portal-muted);font-size:12px}
 .tl-last-turn>span{flex:1 1 96px}
 .tl-last-turn time{font-size:13px}
-.tl-reasons{display:grid;gap:6px;padding-block-start:9px;border-top:1px solid var(--portal-border);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
-.tl-reasons>span{display:grid;grid-template-columns:5px minmax(0,1fr);gap:9px}
-.tl-reasons>span::before{content:"";width:5px;height:5px;border-radius:50%;margin-block-start:.51em;background:var(--portal-accent)}
+.tl-recommendation .tl-reason-heading{display:block;border-top:1px solid var(--portal-border);padding-block-start:10px;font-size:14px;color:var(--portal-accent)}
+body.hub-page [data-section=trains] .tl-recommendation ol.tl-reasons{
+ display:block;list-style:decimal outside;margin:0;padding:0;padding-inline-start:1.65em;
+ font-size:14px;line-height:1.45;white-space:normal;text-align:start;font-variant-numeric:tabular-nums
+}
+body.hub-page [data-section=trains] .tl-reasons>li{display:list-item;list-style:decimal outside;padding-inline-start:.3em;margin:0}
+body.hub-page [data-section=trains] .tl-reasons>li+li{margin-block-start:9px}
+body.hub-page [data-section=trains] .tl-reasons>li::marker{font-weight:800;color:var(--portal-accent)}
+.tl-recommendation .tl-select-action{color:var(--portal-accent);font-weight:700;font-size:14px}
+
+body.hub-page [data-section=trains] article.tl-recommendation{box-sizing:border-box;cursor:pointer;gap:9px}
+body.hub-page [data-section=trains] article.tl-recommendation:focus-within{outline:2px solid var(--portal-accent);outline-offset:-2px}
+body.hub-page [data-section=trains] .tl-recommendation button.tl-select-action{background:transparent;color:var(--portal-accent);box-shadow:none;border:none;padding:4px;font-size:14px;font-weight:700;min-height:36px}
