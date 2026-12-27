@@ -2,6 +2,10 @@
 // follow the local game locale 23804 (100281, 100317, 129027, 100225, 390186, 390187).
 const labels={
   "de": {
+    "Possible": "Möglich",
+    "Likely": "Wahrscheinlich",
+    "No tag recorded": "Kein Kürzel erfasst",
+    "Directory": "Verzeichnis",
     "Same server · 1616": "Gleicher Server · 1616",
     "Other server": "Anderer Server",
     "Saturday duel opponent": "Duellgegner am Samstag",
@@ -95,6 +99,10 @@ const labels={
     "End must be at or after start.": "Das Ende darf nicht vor dem Start liegen."
   },
   "fr": {
+    "Possible": "Possible",
+    "Likely": "Probable",
+    "No tag recorded": "Aucun sigle enregistré",
+    "Directory": "Annuaire",
     "Same server · 1616": "Même serveur · 1616",
     "Other server": "Autre serveur",
     "Saturday duel opponent": "Adversaire du duel du samedi",
@@ -188,6 +196,10 @@ const labels={
     "End must be at or after start.": "La fin ne peut pas précéder le début."
   },
   "es": {
+    "Possible": "Posible",
+    "Likely": "Probable",
+    "No tag recorded": "Sin etiqueta registrada",
+    "Directory": "Directorio",
     "Same server · 1616": "Mismo servidor · 1616",
     "Other server": "Otro servidor",
     "Saturday duel opponent": "Rival del duelo del sábado",
@@ -281,6 +293,10 @@ const labels={
     "End must be at or after start.": "El final no puede ser anterior al inicio."
   },
   "pt": {
+    "Possible": "Possível",
+    "Likely": "Provável",
+    "No tag recorded": "Sem sigla registrada",
+    "Directory": "Diretório",
     "Same server · 1616": "Mesmo servidor · 1616",
     "Other server": "Outro servidor",
     "Saturday duel opponent": "Adversário do duelo de sábado",
@@ -374,6 +390,10 @@ const labels={
     "End must be at or after start.": "O término não pode ser anterior ao início."
   },
   "ar": {
+    "Possible": "ممكن",
+    "Likely": "مرجح",
+    "No tag recorded": "لم يُسجّل رمز",
+    "Directory": "الدليل",
     "Same server · 1616": "نفس الخادم · 1616",
     "Other server": "خادم آخر",
     "Saturday duel opponent": "خصم مبارزة السبت",
@@ -467,6 +487,10 @@ const labels={
     "End must be at or after start.": "لا يمكن أن تسبق النهاية البداية."
   },
   "vi": {
+    "Possible": "Có thể",
+    "Likely": "Nhiều khả năng",
+    "No tag recorded": "Chưa ghi nhận thẻ",
+    "Directory": "Danh bạ",
     "Same server · 1616": "Cùng máy chủ · 1616",
     "Other server": "Máy chủ khác",
     "Saturday duel opponent": "Đối thủ đấu liên minh thứ Bảy",
@@ -560,6 +584,10 @@ const labels={
     "End must be at or after start.": "Thời điểm kết thúc không được trước thời điểm bắt đầu."
   },
   "ko": {
+    "Possible": "가능성",
+    "Likely": "유력",
+    "No tag recorded": "기록된 태그 없음",
+    "Directory": "연락처",
     "Same server · 1616": "같은 서버 · 1616",
     "Other server": "다른 서버",
     "Saturday duel opponent": "토요일 연맹 대결 상대",
@@ -653,6 +681,10 @@ const labels={
     "End must be at or after start.": "종료 시점은 시작 시점과 같거나 그 이후여야 합니다."
   },
   "zh-CN": {
+    "Possible": "可能",
+    "Likely": "很可能",
+    "No tag recorded": "未记录联盟标签",
+    "Directory": "通讯录",
     "Same server · 1616": "同服 · 1616",
     "Other server": "其他服务器",
     "Saturday duel opponent": "周六联盟对决对手",
@@ -746,6 +778,10 @@ const labels={
     "End must be at or after start.": "结束时间不能早于开始时间。"
   },
   "zh-TW": {
+    "Possible": "可能",
+    "Likely": "很可能",
+    "No tag recorded": "未記錄聯盟標籤",
+    "Directory": "通訊錄",
     "Same server · 1616": "同服 · 1616",
     "Other server": "其他伺服器",
     "Saturday duel opponent": "週六聯盟對決對手",

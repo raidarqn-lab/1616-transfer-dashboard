@@ -64,7 +64,7 @@ async function apply(next,{persist=true}={}){
    const [response,war,members]=await Promise.all([
     fetch(new URL('./locales/hub/'+next+'.json?v=data-governance-1',import.meta.url)),
     import('./locales/hub/member-logs.mjs?v=1').catch(()=>null),
-    import('./locales/hub/war-logs.mjs?v=7').catch(()=>null)
+    import('./locales/hub/war-logs.mjs?v=8').catch(()=>null)
    ]);
    if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,{...members?.memberLabels(next),...war?.warLabels(next),...data});
   }

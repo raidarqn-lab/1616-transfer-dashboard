@@ -41,33 +41,29 @@ export function describeHit(log){
 // The map point is where the hit occurred, never the player's primary server.
 export function playerOrigin(log,defender){
  const data=log[defender?'defenderOrigin':'attackerOrigin'];
- const tag=log.params[defender?2:0];
+ const recorded=log.params[defender?2:0];
+ const tag=recorded||data?.tag||'';
  const server=String(data?.server??'');
- const fallback='Server unknown'+(tag?'':' · No tag recorded');
- if(!/^[1-9][0-9]{0,5}$/.test(server))return fallback;
- const origin=data.source==='profile'?'Profile server #'+server:
-  data.source==='name'?'Possible #'+server+' (name match)':
-  data.source==='alliance'&&tag?'Likely alliance server #'+server:null;
- if(!origin)return fallback;
- const full=data.allianceName;
- const name=typeof full==='string'&&full.trim()?full.trim():'';
- const detail=tag?name:data.tag?'Directory · '+(name||data.tag):'No tag recorded';
- return origin+(detail?' · '+detail:'');
+ const valid=/^[1-9][0-9]{0,5}$/.test(server)&&
+  (['profile','name'].includes(data?.source)||(recorded&&['tag','alliance'].includes(data?.source)));
+ const alliance=typeof data?.allianceName==='string'&&(!recorded||!data.tag||data.tag===recorded)?data.allianceName.trim():'';
+ const estimate=data?.source==='alliance'?'Likely':data?.source==='profile'?'':'Possible';
+ return {server:valid?server:'',estimate:valid?estimate:'',tag,alliance,recorded,
+  current:recorded&&data?.currentTag&&data.currentTag!==recorded?data.currentTag:''};
 }
 const houseLabels={home:'Same server · 1616',away:'Other server',duel:'Saturday duel opponent',unknown:'Server unknown'};
 export function houseKind(log,defender){
  const data=log[defender?'defenderOrigin':'attackerOrigin'];
- if(!data||!(/^[1-9][0-9]{0,5}$/).test(String(data.server))||
-    !['profile','name','alliance'].includes(data.source)||
-    (data.source==='alliance'&&!log.params[defender?2:0]))return 'unknown';
+ const {server}=playerOrigin(log,defender);
+ if(!server)return 'unknown';
  if(data.duel===true&&data.source==='profile')return 'duel';
- return String(data.server)==='1616'?'home':'away';
+ return server==='1616'?'home':'away';
 }
-function house(kind,estimate=false){
- const icon=el('i',undefined,'war-house war-house-'+kind+(estimate?' war-estimate':''));
+function house(kind){
+ const icon=el('i',undefined,'war-house war-house-'+kind);
  icon.setAttribute('role','img');icon.setAttribute('aria-label',houseLabels[kind]);
  icon.title=houseLabels[kind];
- icon.append(el('i'));
+
  return icon;
 }
 function houseKey(logs){
@@ -389,17 +385,29 @@ export function mountWarLogs(root,{call,openPlayer,playerKey}){
   const sides=eventSides(log);
   for(const [i,[alliance,name,position,key]] of sides.entries()){
    const side=el('div',undefined,i?'war-to':'war-from'),identity=literal('bdi',(alliance?'['+alliance+'] ':'')+name);
-   const role=el('small',i?'Defender':'Attacker');
-   if(houseKind(log,i===1)==='duel')role.append(literal('span',' · '),el('span',houseLabels.duel));
-   side.append(role);
+   const home=playerOrigin(log,i===1),kind=houseKind(log,i===1);
+   const role=el('small',undefined,'war-role');
+   role.append(el('span',i?'Defender':'Attacker'));
+   const badge=el('span',undefined,'war-server');
+   if(home.estimate)badge.append(el('span',home.estimate));
+   badge.append(home.server?literal('bdi','#'+home.server):el('span','Server unknown'));
+   role.append(badge);
+   if(kind==='duel')role.append(el('span',houseLabels.duel));
+   side.append(house(kind),role);
    if(key&&key!==playerKey){
     const link=button('',()=>openPlayer({key,name,alliance}));
     link.className='war-player';link.append(identity);side.append(link);
    }else side.append(identity);
-   const origin=el('small',undefined,'war-origin'),kind=houseKind(log,i===1);
-   const source=log[i?'defenderOrigin':'attackerOrigin']?.source;
-   origin.append(house(kind,kind!=='unknown'&&source!=='profile'),literal('span',playerOrigin(log,i===1)));
-   side.append(origin);
+   if(home.alliance||!home.recorded||home.current){
+    const origin=el('small',undefined,'war-origin');
+    if(home.alliance&&home.recorded)origin.append(literal('bdi',home.alliance));
+    if(!home.recorded&&!home.tag)origin.append(el('span','No tag recorded'));
+    if(!home.recorded&&home.tag||home.current){
+     if(origin.children.length)origin.append(literal('span',' · '));
+     origin.append(el('span','Directory'),literal('bdi',' ['+(home.current||home.tag)+']'+(!home.recorded&&home.alliance?' '+home.alliance:'')));
+    }
+    side.append(origin);
+   }
    const pos=literal('span',(i?'Hit at ':'Launched from ')+position);pos.dir='ltr';side.append(pos);row.append(side);
   }
   const result=el('div',undefined,'war-result');

@@ -10,9 +10,9 @@ Today, Yesterday and This week use server time (UTC−2) with Monday as the star
 
 ## Player profiles and home servers
 
-Choose a linked attacker or defender to open **Events → War logs** in that player’s profile. Both views use the same history. Names and tags in a row reflect the time of the hit. The profile shows the current directory record. **Profile server** is the player’s recorded server. **Launched from** and **Hit at** show locations on the battle map. They can be on a different server.
+Choose a linked attacker or defender to open **Events → War logs** in that player’s profile. Both views use the same history. Names and tags in a row reflect the time of the hit. The profile shows the current directory record. The number beside **Attacker** or **Defender** is the player’s home server. Their alliance tag appears before their name and the full alliance name appears below when known. **Directory** identifies a current affiliation when the hit has a different tag or none. **Launched from** and **Hit at** show locations on the battle map. They can be on a different server.
 
-When Scout matches a battle report to a hit, the Hub uses each player’s game ID to find their profile across servers. If the ID cannot identify a single active profile, that name stays unlinked. Without a matching report, the existing name and tag rules can still suggest a profile. **Possible** marks an estimate based on a name, and **Likely alliance server** is an estimate from alliance membership. **Server unknown** means the Hub has no reliable origin for that player.
+When Scout matches a battle report to a hit, the Hub uses each player’s game ID to find their profile across servers. If the ID cannot identify a single active profile, that name stays unlinked. Without a matching report, the existing name and tag rules can still suggest a profile. **Possible** marks a name match or a single alliance source. **Likely** indicates multiple contacts agree on the alliance’s server. **Server unknown** means the Hub has no reliable origin for that player.
 
 ## Recover earlier hits
 
@@ -20,4 +20,4 @@ On an approved Scout Mac, choose **Import saved War and Members logs** from the 
 
 ## House colours
 
-Read the little house next to each home server from #1616’s perspective. Silver means #1616 and gold means another server. On server Saturday, red marks a profile whose home server and recorded alliance tag match that week’s Alliance Duel opponent. A faded house indicates an estimate. An outline means the home server is unknown. Check the server number beside the house for the distinction between two visiting servers.
+Read the little house next to each home server from #1616’s perspective. Silver means #1616 and gold means another server. On server Saturday, red marks a profile whose home server and recorded alliance tag match that week’s Alliance Duel opponent. Estimates use the same colours with a text qualifier. An outline means the home server is unknown. Check the server number beside the house for the distinction between two visiting servers.

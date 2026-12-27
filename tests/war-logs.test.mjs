@@ -47,7 +47,7 @@ test('shared ledger searches, sorts, returns, rejects stale or unauthorized rows
  await view.open();
  assert.equal(requests[0].kind,'nvsp-war-logs');
  assert.ok(root.find('18:33:10'));assert.ok(root.find('Base attack'));assert.ok(root.find('Victory'));
- assert.ok(root.find('Possible #1626 (name match) · Example'));
+ assert.ok(root.find('Possible'));assert.ok(root.find('#1626'));assert.ok(root.find('Example'));
  assert.ok(root.find('Hit at #1583 (906,133)'));
  assert.ok(root.find('Outgoing'));assert.ok(!root.find('455064'));assert.ok(!root.find('Packet details'));
  function checkDetails(){
@@ -117,12 +117,16 @@ test('leadership shortcuts combine before paging, survive reopening and clear on
 import {playerOrigin} from '../war-logs.mjs';
 test('Origin is independent of the map server and distinguishes evidence',()=>{
  const show=defenderOrigin=>playerOrigin({...log,defenderOrigin},true);
- assert.equal(show({source:'profile',server:1616,allianceName:'Example'}),'Profile server #1616 · Example');
- assert.equal(show({source:'name',server:1626}),'Possible #1626 (name match)');
- assert.equal(show({source:'alliance',server:1626}),'Likely alliance server #1626');
- assert.equal(show(null),'Server unknown');
- assert.equal(show({source:'profile',server:0}),'Server unknown');
- assert.equal(playerOrigin({...log,params:['NvSP','Pilot','','River']},true),'Server unknown · No tag recorded');
+ assert.equal(show({source:'profile',server:1616,allianceName:'Example'}).server,'1616');
+ assert.equal(show({source:'name',server:1626}).estimate,'Possible');
+ assert.equal(show({source:'alliance',server:1626}).estimate,'Likely');
+ assert.equal(show({source:'tag',server:1626}).estimate,'Possible');
+ assert.equal(show(null).server,'');
+ assert.equal(show(null).tag,'TEST');
+ assert.equal(show({source:'profile',server:0}).server,'');
+ assert.equal(show({source:'profile',allianceName:'Example'}).alliance,'Example');
+ assert.equal(show({source:'profile',server:1616,tag:'NEW',allianceName:'New'}).alliance,'');
+ assert.equal(playerOrigin({...log,params:['NvSP','Pilot','','River']},true).tag,'');
 });
 
 test('Both profile links follow directory keys when display names match across servers',async t=>{
@@ -136,8 +140,8 @@ test('Both profile links follow directory keys when display names match across s
  const links=()=>root.all().filter(el=>el.className==='war-player');
  const openPlayer=member=>opened.push(member.key);
  await mountWarLogs(root,{call,openPlayer}).open();
- assert.ok(root.find('Profile server #1616 · Sapphire'));
- assert.ok(root.find('Profile server #1626 · Example'));
+ assert.ok(root.find('#1616'));assert.ok(root.find('Sapphire'));
+ assert.ok(root.find('#1626'));assert.ok(root.find('Example'));
  assert.ok(root.find('Hit at #1583 (906,133)'));
  links().forEach(link=>link.onclick());
  assert.deepEqual(opened,['pilot-key','second-pilot']);
