@@ -59,7 +59,7 @@ test('History row toggles, profile click stays independent, date sort and clear 
  root.find('th-summary').children[1].click();assert.equal(search.value,'');assert.equal(root.find('th-player-link').text,'A');
 });
 test('A tied result, gift or manual reason survives recalculation',()=>{
- const recalc=eval('('+part(src,'function recalculateVs','function suggestAwards')+')');
+ const recalc=eval('('+part(src,'function recalculateVs','function autofillSchedule')+')');
  const row={day:0,slot:1,playerKey:'A',reason:'Original',giftPlayerKey:'C'};
  const draft={rows:[row],mode:'win'},data={},context=()=>({week:'2026-12-28',players}),players=[{key:'A',vs:11},{key:'B',vs:11}];
  const announce=()=>{},changed=()=>{},paint=()=>{},suggestedNotes=new Map();
@@ -114,4 +114,40 @@ test('Searching suggested conductors preserves the numbered comparison and selec
  assert.equal(card.tag,'article');assert.equal(card.find('tl-reasons').tag,'ol');
  assert.match(card.text,/100 points behind/);
  card.find('tl-select-action').click();assert.equal(key,'Rae');
+});
+
+import {normalizeTrainRows,isGoldenHammer,trainKey,TRAIN_DAYS as days} from '../train-schedule.mjs';
+import {awardSuggestion,weekendTurn,weekdayAward} from '../train-awards-plan.mjs';
+import {fillRotation} from '../train-rotation.mjs';
+import {pointLabel} from '../vs-daily-limits.mjs';
+const week='2026-12-28',shift=(w,n)=>new Date(Date.parse(w)+n*86400000).toISOString().slice(0,10);
+test('One visible button fills both trains, preserves a gifted booking and skips manual seats',()=>{
+ const eligible=eval('('+part(src,'function eligible','export function cooldownInfo')+')');
+ const cooldownInfo=eval('('+part(src,'function cooldownInfo','const dateLabel')+')');
+ const autofill=eval('('+part(src,'function autofillSchedule','function renderHoldHistory')+')');
+ const players=Array.from({length:14},(_,i)=>({key:'p'+i,name:'Player '+i,rank:i<2?'R4':'R3',vs:999-i,donations:800+i}));
+ const draft={mode:'win',rows:normalizeTrainRows()},data={cooldownDays:14},context=()=>({week,players,history:[]});
+ const booking=draft.rows.find(r=>r.day===3&&r.slot===2);
+ Object.assign(booking,{playerKey:'p8',giftPlayerKey:'p10',vipPlayerKey:'p5',reason:'Keep'});
+ const busy=false,savingSettings=false,reading=false,body={querySelector:()=>null},paint=()=>{},announce=()=>{};
+ let editing=false,selectedSeat,changes=0;
+ const changed=()=>changes++;
+ assert.match(src,/viewActions.append\(autofill\)/);
+ assert.doesNotMatch(src,/Fill empty Awards slots|Fill empty rotation slots|tl-tools/);
+ autofill();
+ assert.equal(editing,true);assert.equal(changes,1);
+ assert.deepEqual(draft.rows.filter(r=>r.slot===1&&r.playerKey).map(r=>r.day),[0,1,5,6]);
+ assert.deepEqual(draft.rows.filter(r=>r.slot===2&&r.playerKey).map(r=>r.day),[1,2,3,4,5,6]);
+ assert.equal(draft.rows.find(r=>r.day===3&&r.slot===2),booking);
+ const snapshot=structuredClone(draft);autofill();assert.deepEqual(draft,snapshot);assert.equal(changes,1);
+});
+test('Always-visible plan preserves Monday exception and reports the actual six days',()=>{
+ const paint=eval('('+part(src,'function paintVsSummary','function paintPlanner')+')');
+ const limits=weekLimits(),body=e('div'),previousPlan='conserve',draft={mode:previousPlan},dateLabel=d=>d;
+ limits.conserve[0].max=null;
+ paint();
+ assert.match(body.text,/2026-12-21.*2026-12-26.*Win \(conserve\)/);
+ const rows=body.find('train-vs-limits').children;
+ assert.deepEqual(rows[1].children.slice(1).map(n=>n.text),Array(6).fill('7.2M'));
+ assert.deepEqual(rows[2].children.slice(1).map(n=>n.text),['No cap','30M','30M','30M','No cap','No cap']);
 });

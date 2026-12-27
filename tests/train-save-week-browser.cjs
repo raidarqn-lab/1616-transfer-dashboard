@@ -68,22 +68,22 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    const seat=page.locator('[data-seat="0-1"] .tl-pick');
    await seat.click();
    const strategy=page.locator('.train-strategy select');
-   assert.equal(await strategy.inputValue(),['win','conserve'].includes(modeScenario)?modeScenario:['manual','unavailable'].includes(scenario)?'manual':'hold');
+   assert.equal(await page.locator('.train-vs-summary').getAttribute('data-mode'),['win','conserve'].includes(modeScenario)?modeScenario:['manual','unavailable'].includes(scenario)?'manual':'hold');
+   assert.equal(await page.getByRole('button',{name:'Autofill schedule'}).count(),1);
+   if(['manual','unavailable'].includes(scenario)){
    const options=await strategy.locator('option').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.value,row.textContent])));
    assert.deepEqual(Object.keys(options).filter(k=>k!=='manual').sort(),['conserve','hold','win']);
    assert.match(options.hold,/Save/i);
    assert.match(options.conserve,/Win.*conserve/i);
    assert.match(options.win,/Win.*push/i);
-   assert.equal(await strategy.isDisabled(),!['manual','unavailable'].includes(scenario));
+   }else assert.equal(await strategy.count(),0);
    if(process.env.VS_OUT&&['conserve','win'].includes(scenario)){
-    await page.locator('.tl-tools summary').click();
-    await page.locator('.train-planner').screenshot({path:process.env.VS_OUT+'/train-'+scenario+'.png'});
+    await page.locator('.train-vs-summary').screenshot({path:process.env.VS_OUT+'/train-'+scenario+'.png'});
    }
    if(['tie','no-history'].includes(scenario)){
     assert.doesNotMatch(await seat.innerText(),/Highest|Next|Equal|Saver|Joined|Recent/);
     assert.equal(await page.locator('.tl-recommendations .train-candidate').count(),0);
     assert.match(await page.locator('.tl-recommendations').innerText(),/manual choice/);
-    await page.locator('.tl-tools summary').click();
     await page.getByText('Recalculate VS award',{exact:true}).click();
     assert.doesNotMatch(await seat.innerText(),/Highest|Next|Equal|Saver|Joined|Recent/);
     await page.locator('.train-awards-trigger').press('Enter');
@@ -94,10 +94,9 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     continue;
    }
    if(scenario==='manual'){
-    await page.locator('.tl-tools summary').click();
     for(const mode of ['win','conserve']){
      await strategy.selectOption(mode);
-     assert.equal(await strategy.inputValue(),mode);
+     assert.equal(await page.locator('.train-vs-summary').getAttribute('data-mode'),mode);
      await page.getByText('Recalculate VS award',{exact:true}).click();
      assert.match(await seat.innerText(),mode==='win'?/Highest/:/Next/);
     }
@@ -106,7 +105,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     const saved=await page.evaluate(()=>window.saved.draft);
     assert.equal(saved.mode,'conserve');
     assert.equal(saved.rows[0].playerKey,'Next');
-    assert.equal(await strategy.inputValue(),'conserve');
+    assert.equal(await page.locator('.train-vs-summary').getAttribute('data-mode'),'conserve');
     assert.match(await seat.innerText(),/Next/);
     assert.deepEqual(errors,[]);await page.close();console.log('Passed',scenario);
     continue;
@@ -114,10 +113,9 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
    if(scenario==='unavailable'){
     assert.doesNotMatch(await seat.innerText(),/Highest|Saver/);
     assert.equal(await page.locator('.tl-recommendations .train-candidate').count(),0);
-    await page.locator('.tl-tools summary').click();
     for(const mode of ['conserve','win']){
      await strategy.selectOption(mode);
-     assert.equal(await strategy.inputValue(),mode);
+     assert.equal(await page.locator('.train-vs-summary').getAttribute('data-mode'),mode);
      await page.getByText('Recalculate VS award',{exact:true}).click();
      assert.match(await seat.innerText(),/Highest/);
     }
@@ -127,8 +125,10 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     assert.match(await seat.innerText(),/Highest/);
     assert.equal(await page.locator('.tl-preview textarea').inputValue(),'Personal note');
     assert.match(await page.locator('.tl-recommendations .train-candidate').first().innerText(),/Saver/);
-    await page.locator('.tl-tools summary').click();
     await page.getByText('Recalculate VS award',{exact:true}).click();
+    assert.equal(await page.locator('.tl-preview textarea').inputValue(),scenario==='existing'?'Personal note':'Keep my draft');
+    await page.locator('.tl-recommendations .train-candidate').first().click();
+    await page.locator('.tl-preview .tl-use-reason').click();
    }
    if(scenario==='win')assert.match(await seat.innerText(),/Highest/);
    else if(scenario==='conserve'){
@@ -158,8 +158,10 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     assert.equal(await page.locator('.tl-preview textarea').inputValue(),'Keep my draft');
     assert.match(await page.locator('.tl-recommendations .train-candidate').first().innerText(),/Next/);
     assert.equal(await page.evaluate(()=>window.saved),undefined);
-    await page.locator('.tl-tools summary').click();
     await page.getByText('Recalculate VS award',{exact:true}).click();
+    assert.equal(await page.locator('.tl-preview textarea').inputValue(),scenario==='existing'?'Personal note':'Keep my draft');
+    await page.locator('.tl-recommendations .train-candidate').first().click();
+    await page.locator('.tl-preview .tl-use-reason').click();
     assert.match(await seat.innerText(),/Next/);
    }else {
     assert.match(await seat.innerText(),/Saver/);
@@ -179,7 +181,7 @@ const imports=fs.readFileSync('alliance-hub.html','utf8').match(/<script type="i
     assert.ok(await page.getByRole('button',{name:'Publish',exact:true}).isEnabled());
     for(const lang of ['es','de','fr','pt','ko','vi','zh-CN','zh-TW','ar','en']){
      assert.ok(await page.evaluate(l=>NovaHubI18n.setLanguage(l),lang));
-     assert.equal(await strategy.inputValue(),'hold');
+     assert.equal(await page.locator('.train-vs-summary').getAttribute('data-mode'),'hold');
      assert.match(await seat.innerText(),/Saver/);
      await page.locator('.train-awards-trigger').press('Enter');
      await page.locator('.train-awards-menu[open]').waitFor();
