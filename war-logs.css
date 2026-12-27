@@ -361,3 +361,21 @@ body.hub-page .war-ledger .war-event .war-pair button.war-player{line-height:21p
 .war-pair .war-role>span:first-child{min-inline-size:56px}
 .war-pair .war-player bdi,.war-pair :is(.war-from,.war-to)>bdi{ text-wrap:pretty }
 .war-pair .war-player bdi{display:block;line-height:21px}
+
+/* The report and ledger keep one set of filters and a single scoped data source. */
+.war-views,.war-drill-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block:0 14px}
+.war-mode{display:flex;gap:3px;padding:3px;background:var(--portal-raised);border:1px solid var(--war-line);border-radius:13px;margin-inline-end:auto}
+body.hub-page .war-ledger .war-views .war-mode button{background:transparent;border:0;font-weight:650;padding-inline:20px}
+body.hub-page .war-ledger .war-views .war-mode button[aria-pressed=true]{background:var(--portal-primary);color:var(--portal-on-primary);font-weight:750}
+body.hub-page .war-ledger .war-views>button[aria-expanded=true]{border-color:var(--portal-accent);color:var(--portal-accent)}
+.war-ledger .war-drill-head{margin-top:12px}
+.war-drill-head strong{overflow-wrap:anywhere}
+.war-drill-head bdi{font-weight:750;color:var(--portal-accent)}
+.war-drill .war-pair :is(.war-from,.war-to){grid-template-columns:0 minmax(0,1fr);column-gap:0}
+.war-drill>button{margin:10px auto;display:block}
+.war-drill:empty,.war-charts:empty,.war-ledger .war-bar:has(>button[hidden]:last-child):has(>[role=status]:empty):has(>button[hidden]:nth-child(2)){display:none}
+@container (max-width:450px){
+ .war-views{gap:6px}
+ .war-mode{flex:1 0 100%}
+ .war-views button{flex:1}
+}

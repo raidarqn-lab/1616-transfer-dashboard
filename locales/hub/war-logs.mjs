@@ -2,6 +2,13 @@
 // follow the local game locale 23804 (100281, 100317, 129027, 100225, 390186, 390187).
 const labels={
   "de": {
+    "Battle log": "Kampfprotokoll",
+    "Report": "Bericht",
+    "Filters": "Filter",
+    "Save PNG": "PNG speichern",
+    "Back to report": "Zurück zum Bericht",
+    "Show more": "Mehr anzeigen",
+    "Could not save report.": "Bericht konnte nicht gespeichert werden.",
     "Possible": "Möglich",
     "Likely": "Wahrscheinlich",
     "No tag recorded": "Kein Kürzel erfasst",
@@ -99,6 +106,13 @@ const labels={
     "End must be at or after start.": "Das Ende darf nicht vor dem Start liegen."
   },
   "fr": {
+    "Battle log": "Journal de combat",
+    "Report": "Rapport",
+    "Filters": "Filtres",
+    "Save PNG": "Enregistrer en PNG",
+    "Back to report": "Retour au rapport",
+    "Show more": "Voir plus",
+    "Could not save report.": "Impossible d’enregistrer le rapport.",
     "Possible": "Possible",
     "Likely": "Probable",
     "No tag recorded": "Aucun sigle enregistré",
@@ -196,6 +210,13 @@ const labels={
     "End must be at or after start.": "La fin ne peut pas précéder le début."
   },
   "es": {
+    "Battle log": "Registro de batallas",
+    "Report": "Informe",
+    "Filters": "Filtros",
+    "Save PNG": "Guardar PNG",
+    "Back to report": "Volver al informe",
+    "Show more": "Mostrar más",
+    "Could not save report.": "No se pudo guardar el informe.",
     "Possible": "Posible",
     "Likely": "Probable",
     "No tag recorded": "Sin etiqueta registrada",
@@ -293,6 +314,13 @@ const labels={
     "End must be at or after start.": "El final no puede ser anterior al inicio."
   },
   "pt": {
+    "Battle log": "Registro de batalhas",
+    "Report": "Relatório",
+    "Filters": "Filtros",
+    "Save PNG": "Salvar PNG",
+    "Back to report": "Voltar ao relatório",
+    "Show more": "Mostrar mais",
+    "Could not save report.": "Não foi possível salvar o relatório.",
     "Possible": "Possível",
     "Likely": "Provável",
     "No tag recorded": "Sem sigla registrada",
@@ -390,6 +418,13 @@ const labels={
     "End must be at or after start.": "O término não pode ser anterior ao início."
   },
   "ar": {
+    "Battle log": "سجل المعارك",
+    "Report": "التقرير",
+    "Filters": "الفلاتر",
+    "Save PNG": "حفظ PNG",
+    "Back to report": "العودة إلى التقرير",
+    "Show more": "عرض المزيد",
+    "Could not save report.": "تعذّر حفظ التقرير.",
     "Possible": "ممكن",
     "Likely": "مرجح",
     "No tag recorded": "لم يُسجّل رمز",
@@ -487,6 +522,13 @@ const labels={
     "End must be at or after start.": "لا يمكن أن تسبق النهاية البداية."
   },
   "vi": {
+    "Battle log": "Nhật ký chiến đấu",
+    "Report": "Báo cáo",
+    "Filters": "Bộ lọc",
+    "Save PNG": "Lưu PNG",
+    "Back to report": "Trở về báo cáo",
+    "Show more": "Xem thêm",
+    "Could not save report.": "Không thể lưu báo cáo.",
     "Possible": "Có thể",
     "Likely": "Nhiều khả năng",
     "No tag recorded": "Chưa ghi nhận thẻ",
@@ -584,6 +626,13 @@ const labels={
     "End must be at or after start.": "Thời điểm kết thúc không được trước thời điểm bắt đầu."
   },
   "ko": {
+    "Battle log": "전투 기록",
+    "Report": "보고서",
+    "Filters": "필터",
+    "Save PNG": "PNG 저장",
+    "Back to report": "보고서로 돌아가기",
+    "Show more": "더 보기",
+    "Could not save report.": "보고서를 저장할 수 없습니다.",
     "Possible": "가능성",
     "Likely": "유력",
     "No tag recorded": "기록된 태그 없음",
@@ -681,6 +730,13 @@ const labels={
     "End must be at or after start.": "종료 시점은 시작 시점과 같거나 그 이후여야 합니다."
   },
   "zh-CN": {
+    "Battle log": "战斗记录",
+    "Report": "报告",
+    "Filters": "筛选",
+    "Save PNG": "保存 PNG",
+    "Back to report": "返回报告",
+    "Show more": "显示更多",
+    "Could not save report.": "无法保存报告。",
     "Possible": "可能",
     "Likely": "很可能",
     "No tag recorded": "未记录联盟标签",
@@ -778,6 +834,13 @@ const labels={
     "End must be at or after start.": "结束时间不能早于开始时间。"
   },
   "zh-TW": {
+    "Battle log": "戰鬥紀錄",
+    "Report": "報告",
+    "Filters": "篩選",
+    "Save PNG": "儲存 PNG",
+    "Back to report": "返回報告",
+    "Show more": "顯示更多",
+    "Could not save report.": "無法儲存報告。",
     "Possible": "可能",
     "Likely": "很可能",
     "No tag recorded": "未記錄聯盟標籤",

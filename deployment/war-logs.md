@@ -23,3 +23,11 @@ On an approved Scout Mac, choose **Import saved War and Members logs** from the 
 Read the little house next to each home server from #1616’s perspective. Silver means #1616 and gold means another server. On server Saturday, red marks a profile whose home server and recorded alliance tag match that week’s Alliance Duel opponent. Estimates use the same colours with a text qualifier. An outline means the home server is unknown. Check the server number beside the house for the distinction between two visiting servers.
 
 The two players share aligned lines for roles, names, alliances and locations. On narrow screens they stack in attacker-first order. A red house with **VS** marks the Saturday opponent listed in the colour key.
+
+## Interactive report
+
+Choose **Report** in War logs to rank NvSP participants across all filtered events. **Filters** opens the same criteria as the battle log. Set **Opposing alliance**, then **Period → Custom range** for an incident. Use the announcement time in server time (UTC−2), including seconds. The selected end second is included. The displayed window describes your selection, not proof of complete capture.
+
+Choose **Volume** to compare numbers of hits against the busiest player, or **Mix** to compare proportions on equally long bars. Select a count for its underlying battles. Select a player to compare wins and losses by hit type, inspect tile subtypes or open a linked profile. Ties share a rank. Results always use NvSP’s perspective. Unlinked names are grouped by exact spelling separately from profile matches.
+
+**Save PNG** makes a Nova Sapphire image on this device using the current filters, ranking order and bar mode. The image contains player names. Keep it within its intended audience. Switch to **Battle log** for the full server and alliance details.
