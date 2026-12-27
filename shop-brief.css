@@ -1,0 +1,16 @@
+[data-section=shop] .deal-art{display:block;flex:none;width:clamp(65px,8vw,94px);aspect-ratio:1.37;border-radius:9px;background:url(https://nova.join1616.com/assets/brief/deals-frontier.jpg) var(--x) var(--y)/300% auto no-repeat}
+[data-hub-theme=dark] [data-section=shop] .deal-art{background-image:url(https://nova.join1616.com/assets/brief/deals-sapphire.jpg);background-position:var(--x) var(--night)}
+#shop-timeline .deal-art{width:44px}
+#shop-list .shop-cluster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:10px;align-items:start}
+#shop-list .shop-cluster>details{min-width:0;border:1px solid var(--portal-line,currentColor);border-radius:12px;padding:10px}
+#shop-list .shop-cluster summary{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:44px;list-style:none;font-size:16px;font-weight:650;overflow-wrap:anywhere}
+#shop-list summary::-webkit-details-marker{display:none}
+#shop-list summary::after{content:'';margin-inline-start:auto;margin-inline-end:5px;width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#shop-list details[open] summary::after{transform:rotate(225deg)}
+#shop-list summary small,#shop-list .deal-details{display:block;color:var(--portal-muted);font-size:14px;line-height:1.5;font-weight:400}
+#shop-list .deal-details{padding:10px 3px;overflow-wrap:anywhere}
+#shop-list .deal-details button{display:block;margin-top:10px}
+#shop-list h2{font-size:19px;margin:18px 0 9px}
+#shop-list details:hover{border-color:var(--portal-accent)}
+#shop-timeline .shop-days button{background:transparent;min-width:0;padding:0;border:0;color:inherit;font:inherit;cursor:pointer;border-radius:7px}
+#shop-timeline .shop-days button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--portal-accent)}

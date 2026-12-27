@@ -1,3 +1,4 @@
+import {dealIcon} from './shop-brief.mjs';
 import {SHOP_TYPES,shopIcon} from './shop-icons.js?v=hot-deals-1';
 export {SHOP_TYPES,shopIcon};
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -48,7 +49,7 @@ export function shopTimeline(items,date,lang=globalThis.document?.documentElemen
   const times=start.replace('T',' ')+' → '+end.replace('T',' ');
   const length=duration.format(last-first+1);
   rows.push(`<div class="shop-line">
-   <div class="shop-offer">${shopIcon(type)}<div><strong>${esc(item.title)}</strong><small>${esc(dates)} · ${esc(length)}</small></div></div>
+   <div class="shop-offer">${dealIcon(item)||shopIcon(type)}<div><strong>${esc(item.title)}</strong><small>${esc(dates)} · ${esc(length)}</small></div></div>
    <div class="shop-track" aria-hidden="true">${grid}
     <span class="shop-bar shop-${esc(tone)}${first<0?' shop-before':''}${last>6?' shop-after':''}" style="grid-column:${from+1} / span ${span}" title="${esc(times)}">${span>2?esc(length):''}</span>
    </div>
