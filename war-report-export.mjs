@@ -1,5 +1,5 @@
 // Local-only snapshot. Render every ranked player, including tied ranks and zeroes.
-import {summarizeWarReport} from './war-report.mjs?v=3';
+import {summarizeWarReport} from './war-report.mjs?v=4';
 
 export function warCanvas(logs,scope,order){
  const totals=summarizeWarReport(logs);
