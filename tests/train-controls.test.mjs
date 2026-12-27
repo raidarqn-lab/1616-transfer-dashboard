@@ -145,7 +145,8 @@ test('One visible button fills both trains, preserves a gifted booking and skips
  const cooldownInfo=eval('('+part(src,'function cooldownInfo','const dateLabel')+')');
  const autofill=eval('('+part(src,'function autofillSchedule','function renderHoldHistory')+')');
  const players=Array.from({length:14},(_,i)=>({key:'p'+i,name:'Player '+i,rank:i<2?'R4':'R3',vs:999-i,donations:800+i}));
- const draft={mode:'win',rows:normalizeTrainRows()},data={cooldownDays:14},context=()=>({week,players,history:[]});
+ const holdOver=[];
+ const draft={mode:'win',rows:normalizeTrainRows()},data={cooldownDays:14},context=()=>({week,players,history:[],holdOver});
  const booking=draft.rows.find(r=>r.day===3&&r.slot===2);
  Object.assign(booking,{playerKey:'p8',giftPlayerKey:'p10',vipPlayerKey:'p5',reason:'Keep'});
  const busy=false,savingSettings=false,reading=false,body={querySelector:()=>null},paint=()=>{},announce=()=>{};
@@ -159,6 +160,12 @@ test('One visible button fills both trains, preserves a gifted booking and skips
  assert.deepEqual(draft.rows.filter(r=>r.slot===2&&r.playerKey).map(r=>r.day),[1,2,3,4,5,6]);
  assert.equal(draft.rows.find(r=>r.day===3&&r.slot===2),booking);
  const snapshot=structuredClone(draft);autofill();assert.deepEqual(draft,snapshot);assert.equal(changes,1);
+ // Block the top VS scorer, donor, and one weekend leader, then refill empty seats.
+ draft.rows=normalizeTrainRows();
+ holdOver.push(...['p0','p13'].map(playerKey=>({...breach,playerKey})));
+ autofill();
+ assert.ok(draft.rows.filter(r=>r.slot===1).every(r=>!['p0','p13'].includes(r.playerKey)));
+ assert.equal(draft.rows.filter(r=>r.slot===1&&r.day>=5&&r.playerKey).length,1);
 });
 test('Always-visible plan preserves Monday exception and reports the actual six days',()=>{
  const paint=eval('('+part(src,'function paintVsSummary','function paintPlanner')+')');
@@ -238,4 +245,43 @@ test('Returning to Standout ignores an older results request',async()=>{
  await Promise.resolve();resolve(null);await Promise.resolve();
  assert.equal(old.find('tl-suggestion-list').children.length,0);
  assert.equal(fresh.find('tl-suggestion-list').children[0].dataset.key,'A');
+});
+
+import {qualifiedHold} from '../train-rotation.mjs';
+import {candidates,rankSuggestions} from '../train-awards-picker.mjs';
+const breach={playerKey:'A',week:'2026-12-21',firstDate:'2026-12-22',date:'2026-12-23',
+ firstScore:53000000,score:42000000,firstMax:30000000,max:30000000,active:true};
+const roster=['A','B','C'].map((key,i)=>({key,name:key+' leader',leadershipRotation:true,donations:500-i,vs:800-i,lastTrain:'2026-11-01'}));
+test('Two confirmed overages exclude all automatic Awards for exactly the next week',()=>{
+ const ctx={players:roster,week,mode:'win',holdOver:[breach],ceremony:{wins:new Map([['A',[{title:'Star'}]]]),meteorite:new Map([['A',{rank:1}]])}};
+ for(let day=0;day<7;day++){
+  const row={day,slot:1},args={...ctx,row,rows:[row]},items=candidates(args);
+  for(const view of ['suggested','stars','meteorite','vs','donations','wait']){
+   assert.ok(!rankSuggestions(items,args,view).some(x=>x.player.key==='A'),day+' '+view);
+  }
+  assert.notEqual(awardSuggestion(roster,day,ctx).player?.key,'A');
+ }
+ const rows=[{day:0,slot:1},{day:1,slot:1}];
+ assert.deepEqual(fillPerformanceAwards(rows,ctx).rows.map(x=>x.playerKey),['B','C']);
+ const booking={...rows[1],playerKey:'A',reason:'Kept',vipPlayerKey:'B',giftPlayerKey:'C'};
+ assert.deepEqual(fillPerformanceAwards([booking],ctx).rows[0],booking);
+ assert.equal(awardSuggestion(roster,1,{...ctx,week:'2027-01-04'}).player.key,'A');
+ for(const change of [{firstDate:breach.date},{active:false},{firstMax:null},{score:30000000},{mode:'win'}]){
+  const holdOver=[{...breach,...change}].filter(qualifiedHold);
+  assert.equal(awardSuggestion(roster,1,{...ctx,holdOver}).player.key,'A');
+ }
+});
+test('Search requires a manual decision, keeps the warning private and preserves Monday qualification',()=>{
+ const row={day:1,slot:1},selected=[],args={week,mode:'conserve',row,rows:[row],players:roster,holdOver:[breach],select:(...v)=>selected.push(v)};
+ const search=()=>{
+  const box=suggestedAwards(args),input=box.find('tl-roster-search');
+  input.value='A leader';input.oninput();return box.find('train-candidate');
+ };
+ const card=search();assert.match(card.text,/two unprotected days/);
+ const prev=globalThis.confirm;
+ try{
+  globalThis.confirm=()=>false;card.click();assert.equal(selected.length,0);
+  globalThis.confirm=()=>true;card.click();assert.deepEqual(selected,[['A','']]);
+  row.day=0;assert.equal(search().disabled,true);
+ }finally{globalThis.confirm=prev;}
 });

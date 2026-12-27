@@ -1,5 +1,5 @@
 import {minimumTotal} from './vs-daily-limits.mjs?v=1';
-import {weekendPriority,conserveReview,conserveResult,conserveReason,vsAwardScore,saveAwardReason,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {awardsHolds,weekendPriority,conserveReview,conserveResult,conserveReason,vsAwardScore,saveAwardReason,inLeadershipRotation,weekendTurn} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {stars} from './alliance-stars.mjs?v=1';
 
@@ -79,9 +79,10 @@ function weeklyResults(players,mode,week,limits,lastSaveWeek){
  return results;
 }
 
-export function candidates({players,rankPlayers=players,row,week,rows,history=[],mode,limits,lastSaveWeek,cooldownDays=14,ceremony}){
+export function candidates({players,rankPlayers=players,row,week,rows,history=[],mode,limits,lastSaveWeek,cooldownDays=14,ceremony,holdOver}){
+ const blocked=awardsHolds({week,holdOver});
  const date=shift(week,row.day),end=shift(week,6),results=weeklyResults(rankPlayers,mode,week,limits,lastSaveWeek);
- const roster=new Map(players.map(player=>[player.key,{player,lastRotation:null,last:player.lastTrain<date?player.lastTrain:null,
+ const roster=new Map(players.map(player=>[player.key,{player,awardsHold:blocked.get(String(player.key)),lastRotation:null,last:player.lastTrain<date?player.lastTrain:null,
   meteorite:ceremony?.meteorite?.get(player.key),wins:ceremony?.wins.get(player.key)||[],...results.get(player.key)}]));
  const track=r=>{
   const item=roster.get(r.playerKey);
@@ -121,7 +122,7 @@ const pageSize=3;
 // Rank only the options for the viewed seat. This never fills a train or changes the draft.
 export function rankSuggestions(items,{row,mode},view='suggested'){
  if(row.day===3||Number(row.slot??1)!==1)return [];
- const pool=items.filter(x=>x.player.key!==row.playerKey&&x.player.active!==false&&!x.until&&!x.assigned&&!x.future);
+ const pool=items.filter(x=>x.player.key!==row.playerKey&&x.player.active!==false&&!x.awardsHold&&!x.until&&!x.assigned&&!x.future);
  const tagged=(item,metric)=>({...item,metric});
  if(row.day>=5)return pool.filter(x=>inLeadershipRotation(x.player)).sort((a,b)=>weekendPriority(a.player,b.player,row.day)||byWait(a,b)).map(x=>tagged(x,'rotation'));
  const best=field=>pool.filter(x=>x[field]!=null).sort((a,b)=>
@@ -282,6 +283,9 @@ function recommendationCard(x,row,mode,week,choose,ranked,view){
  return b;
 }
 
+export function awardsWarning(h){
+ return 'Exceeded the VS cap on at least two unprotected days last week ('+dateText(h.firstDate)+' and '+dateText(h.date)+'). Excluded from automatic Awards picks this week.';
+}
 function candidateButton(x,row,mode,week,choose){
  const b=el('button',null,'train-candidate');b.dataset.key=x.player.key;b.type='button';b.onclick=()=>choose(x.player.key,suggestionReason(x,mode,week));
  b.setAttribute('aria-pressed',String(x.player.key===row.playerKey));
@@ -297,6 +301,13 @@ function candidateButton(x,row,mode,week,choose){
   turns.append(turn);
  }
  b.append(title,turns);
+ if(x.awardsHold){
+  b.append(el('span',awardsWarning(x.awardsHold),'train-warning'));
+  if(!b.disabled&&!x.until&&!x.assigned&&!x.future){
+   title.append(el('span','Select manually','train-picker-pill'));
+   b.onclick=()=>{if(confirm(x.player.name+'\n'+awardsWarning(x.awardsHold)+'\nAssign manually anyway?'))choose(x.player.key,'');};
+  }
+ }
  if(x.until||x.assigned||x.future){
   b.disabled=true;
   title.append(el('span',x.until?'On cooldown':'Already assigned','train-picker-pill blocked'));
@@ -367,7 +378,7 @@ export function suggestedAwards(args){
   heading.textContent=q?'Search results':row.day===3?'Choose dice winner':row.playerKey?'Other eligible choices':'Suggested conductors';
   let ranked=rankSuggestions(items,args,view),message='',review=[];
   if(row.day===0&&mode==='conserve'&&!ranked.length){
-   const pool=items.filter(x=>x.player.key!==row.playerKey&&x.player.active!==false&&!x.until&&!x.assigned&&!x.future);
+   const pool=items.filter(x=>x.player.key!==row.playerKey&&x.player.active!==false&&!x.awardsHold&&!x.until&&!x.assigned&&!x.future);
    const missing=pool.filter(x=>x.review);
    const scored=pool.filter(x=>x.vs!=null).sort((a,b)=>a.vs-b.vs||byWait(a,b));
    if(missing.length||scored.length>1&&scored[0].vs===scored[1].vs){
@@ -381,7 +392,7 @@ export function suggestedAwards(args){
   else if(ceremony?.inferred)message='Week estimated from Alliance Duel standings.';
   const keys=new Set(ranked.map(x=>x.player.key));
   const other=items.filter(x=>x.player.active!==false&&x.player.key!==row.playerKey&&!keys.has(x.player.key));
-  const list=q?[...ranked,...other].filter(x=>x.player.name.toLocaleLowerCase().includes(q)):row.day===3?other.filter(x=>!x.until&&!x.assigned&&!x.future):[...ranked,...review];
+  const list=q?[...ranked,...other].filter(x=>x.player.name.toLocaleLowerCase().includes(q)):row.day===3?other.filter(x=>!x.awardsHold&&!x.until&&!x.assigned&&!x.future):[...ranked,...review];
   if(state.offset>=list.length)state.offset=0;
   const page=list.slice(state.offset,state.offset+pageSize);
   cards.replaceChildren(...page.map(x=>keys.has(x.player.key)?recommendationCard(x,row,mode,week,choose,ranked,view):candidateButton(x,row,mode,week,choose)));

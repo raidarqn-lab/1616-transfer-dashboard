@@ -25,6 +25,7 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 - Leadership reviews ties and missing scores. The comparison uses the daily limits from the last recorded Save Week.
 ## Awards eligibility
 - {cooldownDays} days between weekday Awards. One weekday award per member per week.
+- **Awards Train eligibility.** If you exceed the daily VS cap on two or more unprotected days in a Save or Win (conserve) week, you won’t be suggested or automatically assigned to any Awards Train the following week, including weekends. Leadership can still choose you manually if you meet the other rules. Existing bookings stand.
 - Weekend leadership turns have no cooldown. You can also win a weekday award that week. Saturday and Sunday have different conductors.
 - Rotation turns, including Monday’s Golden Hammer Award, never start or block the Awards cooldown. VIP seats do not start it either.
 ## How the Rotation queue works

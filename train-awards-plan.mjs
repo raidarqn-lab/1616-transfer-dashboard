@@ -83,7 +83,17 @@ export function vsAwardScore(player,mode,week,limits,lastSaveWeek){
 }
 
 export const weekendPriority=(a,b,day)=>(a.weekendPriority?.[day-5]??Infinity)-(b.weekendPriority?.[day-5]??Infinity);
-export function awardSuggestion(players,day,{mode='win',week,limits,lastSaveWeek}={}){
+// Use confirmed, protection-adjusted incidents from the train context.
+// A queue deferral or a reserved Rotation ride never extends the Awards window.
+export function awardsHolds({week,holdOver=[]}){
+ if(!week)return new Map();
+ const prior=shift(week,-7);
+ return new Map(holdOver.filter(h=>h.week===prior&&h.active!==false).map(h=>[String(h.playerKey),h]));
+}
+
+export function awardSuggestion(players,day,{mode='win',week,limits,lastSaveWeek,holdOver}={}){
+ const blocked=awardsHolds({week,holdOver});
+ players=players.filter(p=>!blocked.has(String(p.key)));
  if(day===0||day===1){
   const metric=day===0?'vs':'donations';
   if(day===0&&mode==='conserve'){
@@ -107,7 +117,7 @@ export function awardSuggestion(players,day,{mode='win',week,limits,lastSaveWeek
 }
 
 // Fill only empty performance awards; keep manual choices and the two train types independent.
-export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownDays=14,mode='win',limits,lastSaveWeek}={}){
+export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownDays=14,mode='win',limits,lastSaveWeek,holdOver}={}){
  const result=rows.map(row=>({...row})),notes=[];let filled=0;
  const dateFor=day=>shift(week,day);
  const priorWeek=dateFor(-7),priorEnd=dateFor(-1);
@@ -118,7 +128,7 @@ export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownD
   const pool=players.filter(p=>!result.some(r=>weekdayAward(r)&&r.playerKey===p.key)
    &&!history.some(h=>weekdayAward(h)&&h.trainType!=='purchased'&&h.playerKey===p.key&&['completed','scheduled','recorded'].includes(h.status)
     &&(h.date<week||h.date>dateFor(6))&&Math.abs((Date.parse(date)-Date.parse(h.date))/86400000)<cooldownDays));
-  const suggestion=awardSuggestion(pool,day,{mode,week,limits,lastSaveWeek});
+  const suggestion=awardSuggestion(pool,day,{mode,week,limits,lastSaveWeek,holdOver});
   const conserve=day===0&&mode==='conserve';
   if(conserve&&(suggestion.review||suggestion.tied)){notes.push(conserveReview);continue;}
   if(suggestion.tied){notes.push(label+': tied previous-week scores; choose the conductor.');continue;}

@@ -51,7 +51,7 @@ test('Hold duration and separate Storm bans are clear in the shared guides',asyn
  // The train queue and VS editor now use short versions of the shared rule.
  const dashboard=await read('train-dashboard.js');
  assert.ok(dashboard.includes('Two unprotected days over the daily VS maximum in one Save or Win (conserve) week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.'));
- assert.ok(dashboard.includes('Check all six scores. One day outside the daily limits rules out this award.'));
+ assert.ok((await read('train-awards-picker.mjs')).includes('Check all six scores. One day outside the daily limits rules out this award.'));
  assert.ok((await read('vs-plan-editor.mjs')).includes('Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.'));
  assert.match(dashboard,/e\('p',overLabel/);
  assert.match(await read('nova-bounty-review.js'),/editStrategy=\(\)=>openVsPlanEditor\(/);
@@ -68,4 +68,13 @@ test('Conserve qualifies on six days and compares the last recorded Save Week',a
   assert.equal(lines.length,6,lang);
   assert.equal(new Set(lines).size,6,lang);
  }
+});
+
+test('All members can find the following-week Awards exclusion next to cooldowns',async()=>{
+ for(const [lang,guide] of Object.entries(bundle.translations)){
+  assert.match(guide.train,/\{cooldownDays\}[^\n]*\n- \*\*[^\n]*(?=[^\n]*VS)[^\n]*Win \(conserve\)/,lang);
+ }
+ const rule=bundle.translations.en.train.split('\n').find(line=>line.startsWith('- **Awards Train eligibility.'));
+ assert.match(rule,/two or more unprotected days.*following week.*including weekends.*manually.*Existing bookings stand/);
+ assert.ok((await read('train-rules.md')).includes(rule));
 });
