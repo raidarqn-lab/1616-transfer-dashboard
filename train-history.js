@@ -51,7 +51,7 @@ function chevron() {
   svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('aria-hidden', 'true');
   const path = document.createElementNS(svg.namespaceURI, 'path');
-  path.setAttribute('d', 'm5.5 3.5 4.5 4.5-4.5 4.5');
+  path.setAttribute('d', 'm3.5 5.5 4.5 4.5 4.5-4.5');
   svg.append(path);
   return svg;
 }
@@ -67,7 +67,7 @@ function recordDetails(row) {
   return metadata;
 }
 
-function entry(row, onPlayer, id, passenger=false) {
+function entry(row, onPlayer, id, passenger=false, expanded=new Set()) {
   const article = el('article', null, 'th-entry');
   article.dataset.trainType = passenger ? 'passenger' : trainType(row);
   const line = el('div', null, 'th-row');
@@ -123,6 +123,8 @@ function entry(row, onPlayer, id, passenger=false) {
 
   const metadata = recordDetails(row);
   const reason = text(row.reason);
+  const loggedReason=reason||'No reason recorded';
+  award.append(el('span',loggedReason,'th-why'));
   const hasDetails = !!reason || metadata.length > 0;
   if (hasDetails) {
     const button = el('button', null, 'th-expand');
@@ -153,10 +155,18 @@ function entry(row, onPlayer, id, passenger=false) {
       const open = button.getAttribute('aria-expanded') !== 'true';
       button.setAttribute('aria-expanded', String(open));
       button.setAttribute('aria-label', `${open ? 'Hide' : 'Show'} details for ${name}${date ? ` on ${format(date, {month: 'short', day: 'numeric'})}` : ''}`);
+      if(open)expanded.add(id);else expanded.delete(id);
       detail.hidden = !open;
       article.classList.toggle('is-open', open);
     });
+    line.classList.add('th-interactive');
+    line.addEventListener('click',event=>{
+      if(event.target.closest('button,a,input,select,textarea,[role="button"]')||window.getSelection()?.toString())return;
+      button.click();
+      button.focus({preventScroll:true});
+    });
     article.append(line, detail);
+    if(expanded.has(id))button.click();
   } else article.append(line);
   return article;
 }
@@ -171,6 +181,7 @@ export function renderTrainHistory(root, rows, onPlayer, rides, loadManifest, on
     const bDate = dateOf(b.row.date) ? b.row.date : '';
     return bDate.localeCompare(aDate) || departureSlot(a.row) - departureSlot(b.row) || a.index - b.index;
   });
+  const expanded=new Set();
   const viewId = `train-history-${++nextView}`;
   const view = el('div', null, 'train-history');
   root.append(view);
@@ -203,7 +214,16 @@ export function renderTrainHistory(root, rows, onPlayer, rides, loadManifest, on
   const count = el('p', '', 'th-count');
   count.setAttribute('role', 'status');
   count.setAttribute('aria-live', 'polite');
-  summary.append(count, el('span', 'Latest first', 'th-order'));
+  const clear=el('button','Clear filters','th-reset'),sort=el('button','Latest first','th-reset');
+  clear.type=sort.type='button';
+  let latest=true;
+  sort.onclick=()=>{latest=!latest;sort.textContent=latest?'Latest first':'Earliest first';render();};
+  clear.onclick=()=>{
+    search.value='';statusFilter.value='all';
+    if(filter.value!=='passenger')filter.value='all';
+    dateInputs.forEach(({input})=>input.value='');render();search.focus();
+  };
+  summary.append(count,clear,sort);
   const results = el('div', null, 'th-results');
   const note=el('p','Passenger rides have no effect on train rules or rotations.','th-ride-note');
   const manifest = el('div');
@@ -256,6 +276,8 @@ export function renderTrainHistory(root, rows, onPlayer, rides, loadManifest, on
       if(dateInputs[1].input.value&&item.row.date>dateInputs[1].input.value)return false;
       return !query||item.search.includes(query);
     });
+    clear.hidden=!query&&(passenger||(filter.value==='all'&&statusFilter.value==='all'))&&!dateInputs.some(({input})=>input.value);
+    if(!latest)selected.sort((a,b)=>(a.row.date||'9999').localeCompare(b.row.date||'9999')||(passenger?a.row.time.localeCompare(b.row.time):departureSlot(a.row)-departureSlot(b.row)));
     count.textContent=selected.length!==pool.length ? `${selected.length} of ${pool.length} entries` : `${pool.length} ${pool.length===1?'entry':'entries'}`;
     results.replaceChildren();
     if(passenger&&!Array.isArray(rides)){
@@ -265,12 +287,7 @@ export function renderTrainHistory(root, rows, onPlayer, rides, loadManifest, on
     if (!selected.length) {
       const empty = el('div', null, 'th-empty');
       empty.append(el('h3', pool.length ? 'No matching train records' : 'No train history yet'), el('p', pool.length ? 'Try another name, award or train type.' : 'Published assignments and historical train records will appear here.'));
-      if (pool.length) {
-        const reset = el('button', 'Clear Filters', 'th-reset');
-        reset.type = 'button';
-        reset.addEventListener('click', () => {search.value = ''; if(!passenger)filter.value = statusFilter.value = 'all';dateInputs.forEach(x=>x.input.value='');render(); search.focus();});
-        empty.append(reset);
-      }
+
       results.append(empty);
       return;
     }
@@ -295,7 +312,7 @@ export function renderTrainHistory(root, rows, onPlayer, rides, loadManifest, on
           section.append(el('div', `Week of ${format(dateOf(week), {month: 'short', day: 'numeric'})}`, 'th-week-label'));
         }
         previousWeek = week;
-        section.append(entry(row, onPlayer, `${viewId}-detail-${index}`,passenger));
+        section.append(entry(row, onPlayer, `${viewId}-detail-${index}`,passenger,expanded));
       }
       results.append(section);
     }

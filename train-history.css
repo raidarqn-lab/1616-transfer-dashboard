@@ -110,7 +110,7 @@ body.hub-page .train-history .th-expand {
 }
 body.hub-page .train-history .th-expand:hover {background: var(--portal-raised,#e4ede5) !important;}
 body.hub-page .train-history .th-expand svg {display: block;width: 14px;height: 14px;fill: none;stroke: currentColor;stroke-width: 1.8;stroke-linecap: round;stroke-linejoin: round;transition: transform 160ms ease;}
-body.hub-page .train-history .th-expand[aria-expanded=true] svg {transform: rotate(90deg);}
+body.hub-page .train-history .th-expand[aria-expanded=true] svg {transform: rotate(180deg);}
 body.hub-page .train-history .th-detail {display: grid;grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);gap: 16px;margin: 0 50px 0 65px;padding: 2px 0 15px;animation: th-reveal 160ms ease-out;}
 body.hub-page .train-history .th-detail > :only-child {grid-column: 1 / -1;}
 body.hub-page .train-history .th-note h4 {font-size: 12px !important;font-weight: 700;line-height: 1.4;color: var(--portal-text,#6b5843);margin: 0 0 5px;}
@@ -332,3 +332,18 @@ body.hub-page .train-stats .ts-list-head input[type=checkbox] {width:17px;height
 .th-private-notes li {padding: 10px 14px;line-height: 1.5;border-top: 1px solid var(--portal-border);}
 .th-private-notes bdi {font-weight: 700;}
 .th-private-notes time, .th-private-notes summary small {color: var(--portal-muted);font-size: 13px;}
+
+body.hub-page .train-history .th-interactive{cursor:pointer;border-radius:8px}
+body.hub-page .train-history .th-interactive:is(:hover,:focus-within),
+body.hub-page .train-history .is-open .th-row{background:color-mix(in srgb,var(--portal-accent) 8%,transparent)}
+body.hub-page .train-history .th-summary{flex-wrap:wrap;gap:8px}
+body.hub-page .train-history .th-count{margin-inline-end:auto}
+body.hub-page .train-history .th-summary button[hidden]{display:none!important}
+body.hub-page .train-history .th-summary button{min-height:40px}
+body.hub-page .train-history .th-expand{min-height:44px!important}
+body.hub-page .train-history .th-type-tabs.tr-switch{display:flex;flex-wrap:wrap;gap:5px}
+body.hub-page .train-history .tr-switch button{min-height:44px;flex:1 1 auto}
+
+body.hub-page .train-history .th-why{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:13px;line-height:1.4;color:var(--th-ink)}
+body.hub-page .train-history .is-open .th-why{display:none}
+body.hub-page .train-history .th-row .th-award{min-width:0;white-space:normal}

@@ -37,19 +37,18 @@ export function sortDepartures(trips,column,direction){
 }
 
 export function renderReview(root,{e,button,openPlayer,loadManifest,records,initial,profile,today,practice=false}){
- const heading=e('h2','How do you want to review the data?');
- const choices=e('div',null,'tr-choices'),switcher=e('div',null,'th-type-tabs tr-switch');
+ const heading=e('h2','Train history');
+ const switcher=e('div',null,'th-type-tabs tr-switch');
  const result=e('div'),archive=e('div'),report=e('div',null,'train-cargo');
- const toolbar=e('div',null,'tr-toolbar'),alternatives=e('div',null,'th-type-tabs tr-alternatives');
+ const toolbar=e('div',null,'tr-toolbar');
  const layouts=e('div',null,'th-type-tabs tr-layouts'),caption=e('span','Visual options','tr-caption');
  caption.id=practice?'practice-visual-options':'train-visual-options';
  layouts.setAttribute('role','group');
  layouts.setAttribute('aria-labelledby',caption.id);
  layouts.append(caption);
- toolbar.append(switcher,layouts,alternatives);
- const options=[['grid','Tabular','Compare departures, passengers and losses.'],['visual','Visual','See the cargo and riders in each carriage.']];
+ toolbar.append(switcher,layouts);
  const params=new URLSearchParams(location.search);
- let visual=visualModeFor(practice?initial:params.get('trainView')),table='grid',pending,controller,archiveReady=false;
+ let visual=visualModeFor(practice?initial:params.get('trainView')),pending,controller,archiveReady=false;
  const manifest=()=>pending??=Promise.resolve().then(loadManifest).catch(error=>{pending=null;throw error});
  const field=(title,node)=>{const label=e('label');label.append(e('span',title),node);return label;};
  function choice(title,values){
@@ -60,20 +59,19 @@ export function renderReview(root,{e,button,openPlayer,loadManifest,records,init
  }
  function go(mode,id){
   if(visualModes.has(mode))visual=mode;
-  else table=mode;
+
   const isGrid=!visualModes.has(mode);
-  choices.hidden=heading.hidden=true;
+
   result.hidden=false;
-  for(const b of switcher.children)b.setAttribute('aria-pressed',String(b.dataset.mode===(isGrid?'grid':'visual')));
-  alternatives.hidden=!isGrid;
+  for(const b of switcher.children)b.setAttribute('aria-pressed',String(b.dataset.mode===(isGrid?mode:'visual')));
+
   layouts.hidden=isGrid;
   for(const b of layouts.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.view===visual));
-  for(const b of alternatives.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
   archive.hidden=mode!=='records';
   report.hidden=!archive.hidden;
   if(!archive.hidden){
    if(!archiveReady){
-    records(archive,manifest,({id})=>{go(visual,id);switcher.scrollIntoView({block:'center'});});
+    records(archive,manifest,({id})=>{go(visual,id);switcher.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});switcher.scrollIntoView({block:'center'});});
     archiveReady=true;
    }
    return;
@@ -90,31 +88,16 @@ export function renderReview(root,{e,button,openPlayer,loadManifest,records,init
    if(!root.isConnected||!wait.isConnected)return;
    report.replaceChildren();
    controller=cargoReport(report,{trips,e,button,choice,field,openPlayer,assignments:[],
-    history:{mode,profile,today,practice,sort:sortDepartures,open:trip=>{go(visual,trip.id);switcher.scrollIntoView({block:'center'});}}});
+    history:{mode,profile,today,practice,sort:sortDepartures,open:trip=>{go(visual,trip.id);switcher.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});switcher.scrollIntoView({block:'center'});}}});
    controller(mode,id);
   }).catch(()=>{
-   if(!root.isConnected||report.hidden||controller)return;
+   if(!root.isConnected||report.hidden||!wait.isConnected||controller)return;
    pending=null;
    report.replaceChildren(e('p','Could not load the report.'),button('Retry loading',()=>go(mode,id),'th-reset'));
   });
  }
- for(const [key,title,description] of options){
-  const action=()=>{go(key==='visual'?visual:table);switcher.querySelector('[aria-pressed=true]').focus({preventScroll:true});};
-  const card=button(null,action,'tr-card'), icon=e('span',null,'tr-symbol tr-'+key);
-  icon.setAttribute('aria-hidden','true');
-  if(key==='visual'){
-   for(const name of ['engine','car','car']){
-    const img=e('img');img.alt='';img.src=new URL('./train-art/platform-'+name+'.svg',import.meta.url).href;icon.append(img);
-   }
-  }else for(let i=0;i<12;i++)icon.append(e('i'));
-  card.append(icon,e('strong',title),e('span',description));
-  choices.append(card);
-  const b=button(title,action);
-  b.dataset.mode=key;
-  switcher.append(b);
- }
- for(const [key,title]of [['grid','Departures'],['totals','Reward totals'],['records','Assignments & rides']]){
-  const b=button(title,()=>go(key));b.dataset.mode=key;alternatives.append(b);
+ for(const [key,title] of [['records','Assignments & rides'],['grid','Departures'],['totals','Reward totals'],['visual','Carriages']]){
+  const b=button(title,()=>go(key==='visual'?visual:key));b.dataset.mode=key;switcher.append(b);
  }
  for(const [key,title] of visualModes){
   const b=button(title,()=>go(key));
@@ -123,7 +106,7 @@ export function renderReview(root,{e,button,openPlayer,loadManifest,records,init
  }
  result.append(toolbar,report,archive);
  result.hidden=true;
- root.append(heading,choices,result);
+ root.append(heading,result);
  if(initial==='visual'||visualModes.has(initial))return go(visual);
- if(initial==='tabular')return go('grid');
+ return go(initial==='tabular'?'grid':'records');
 }

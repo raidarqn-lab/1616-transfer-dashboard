@@ -380,6 +380,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
     info.append(copy);updateCaption(row,info);
     const identity=e('span',null,'tl-identity');
     identity.append(name,info);
+    if(row.playerKey)identity.append(e('span',editing?'Edit seat':'View details','tl-seat-action'));
     pick.append(crew.portrait(row,name.textContent),identity,badge);
     const vip=button('',event=>openSeat(row,true,event.pointerType),'tl-vip');
     vip.disabled=!data.vipSupported;
@@ -409,7 +410,8 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
  }
  function openSeat(row,vip=false,pointerType){
   selectedSeat=trainKey(row);
-  if(vip)editing=true;
+  const choosing=!vip&&!row.playerKey;
+  if(vip||choosing)editing=true;
   paint();
   const target=body.querySelector(vip?'.tl-preview [data-vip]':'.tl-cell[data-seat="'+selectedSeat+'"] .tl-pick');
   if(pointerType==='touch'||pointerType==='pen'){
@@ -419,6 +421,11 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   }
   target?.focus({preventScroll:true});
   const preview=body.querySelector('.tl-preview');
+  if(choosing){
+   const trigger=preview.querySelector('.train-awards-trigger');
+   if(trigger){trigger.scrollIntoView({block:'nearest'});trigger.focus({preventScroll:true});trigger.click();return;}
+   preview.querySelector('.train-person-fields select')?.focus();
+  }
   const rect=preview.getBoundingClientRect();
   if(rect.top<0||rect.top>innerHeight-180||vip)preview.scrollIntoView({block:'nearest'});
  }
@@ -439,7 +446,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   const strategy=field('Previous week’s VS strategy',[...Object.entries(strategies),...(draft.mode==='manual'?[['manual','Not set']]:[])],draft.mode,value=>{
    plannerOpen=tools.open;draft.mode=value;
    const vs=draft.rows[0];
-   if(vs.selectionSource==='previous-week-vs'&&!vs.giftPlayerKey&&!data.published)recalculateVs();
+   if(vs.selectionSource==='previous-week-vs'&&!vs.giftPlayerKey&&!data.published)recalculateVs(true);
    else{changed();paint();announce('VS strategy changed. Use Recalculate VS award to update the selection.');}
   });
   strategy.input.disabled=Object.hasOwn(strategies,previousPlan);
@@ -545,7 +552,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    const published=data.published?.rows?.find(r=>r.day===row.day&&(r.slot??1)===row.slot),completion=completionControl(row,{week,today:data.trainToday,published,supported:data.quickCompletionSupported,dirty});
    if(!completion.disabled){const quick=e('div',null,'train-completion'),complete=button(completion.label,()=>recordCompletion(row),'train-completion-action'+(row.status==='completed'?' is-undo':''));complete.setAttribute('aria-label',completion.label+' · '+trainRowLabel(row));complete.dataset.completionKey=row.day+'-'+row.slot;quick.append(complete,e('small',row.status==='completed'?'Attendance saved':'Saves immediately'));card.append(quick);}
    else card.append(e('p',!row.playerKey?'Awaiting a conductor':shift(week,departureDay(row))>data.trainToday?'Upcoming · attendance opens on the scheduled day':completion.reason,'train-card-note'));
-   if(!row.playerKey){const assign=button('Assign conductor',()=>{editing=true;openSeat(row);body.querySelector('.train-person-fields button,.train-person-fields select')?.focus();},'train-assign-link');card.append(assign);}appendAbsenceFlag(card,conductorKey(row),shift(week,departureDay(row)));
+   if(!row.playerKey){const assign=button('Assign conductor',()=>{openSeat(row);},'train-assign-link');card.append(assign);}appendAbsenceFlag(card,conductorKey(row),shift(week,departureDay(row)));
    const evidence=conserveEvidence(row);
    if(evidence||row.reason&&(row.slot===1||isGoldenHammer(row))){const reason=e('details',null,'train-read-reason');reason.append(e('summary','Why this member?'),evidence||e('p',row.reason));card.append(reason);}
    return card;
@@ -661,11 +668,29 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   }catch(error){announce(error.message.replace(/\.?$/,'.')+' Attendance was not confirmed; reload before retrying.',true);message.tabIndex=-1;message.focus();}
   finally{busy=false;controls.forEach(({node,disabled})=>node.disabled=disabled);if(trigger?.isConnected){trigger.textContent=label;trigger.removeAttribute('aria-busy');if(accessibleLabel===null)trigger.removeAttribute('aria-label');else trigger.setAttribute('aria-label',accessibleLabel);if(hint)hint.textContent=hintText;}}
  }
- function recalculateVs(){
+ function recalculateVs(strategyChanged=false){
   if(draft.mode==='manual'){announce('Choose the previous week’s VS strategy to suggest a winner.',true);return;}
-  const row=draft.rows.find(r=>r.day===0&&r.slot===1);suggestedNotes.delete(row);setGift(row,null);row.playerKey='';row.name='';row.reason='';row.status='scheduled';delete row.selectionSource;
-  const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});
-  const calculated=auto.rows.find(r=>r.day===0&&r.slot===1);Object.assign(row,calculated);changed();paint();announce((calculated.playerKey?'VS conductor recalculated using '+(draft.mode==='hold'?'Save':draft.mode==='conserve'?'Win (conserve)':'Win (push)')+' Week rules. ':'')+auto.notes.filter(note=>note.startsWith('Top VS')).join(' '));
+  const row=draft.rows.find(r=>r.day===0&&r.slot===1);
+  const rows=draft.rows.map(r=>r===row?{...r,playerKey:''}:r);
+  const auto=fillPerformanceAwards(rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});
+  const pick=auto.rows.find(r=>r.day===0&&r.slot===1);
+  if(!pick?.playerKey){
+   if(strategyChanged===true){changed();paint();}
+   announce([...auto.notes.filter(n=>n.startsWith('Top VS')),'No changes to the booking.'].join(' '),true);
+   return;
+  }
+  if(row.giftPlayerKey&&row.playerKey!==pick.playerKey){
+   announce('Remove the gift before changing the award winner.',true);return;
+  }
+  if(row.playerKey&&row.playerKey!==pick.playerKey&&row.reason?.trim()&&!row.selectionSource){
+   announce('Recommended conductor · '+pick.name+'. Select them manually to review your existing note.',true);return;
+  }
+  if(row.playerKey!==pick.playerKey||strategyChanged===true||row.selectionSource==='previous-week-vs'){
+   suggestedNotes.delete(row);
+   Object.assign(row,pick);
+   changed();paint();
+  }
+  announce('Recommended conductor · '+pick.name);
  }
  function suggestAwards(){
   const auto=fillPerformanceAwards(draft.rows,{...context(),cooldownDays:data.cooldownDays,mode:draft.mode});draft.rows=auto.rows;

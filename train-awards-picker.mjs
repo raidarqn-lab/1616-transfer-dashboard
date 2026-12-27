@@ -198,7 +198,9 @@ export function awardsPicker(args){
   const search=el('input');search.type='search';search.placeholder='Search players';search.setAttribute('aria-label','Search players');
   head.append(search);if(row.playerKey)head.append(clear);head.append(close);
   const note=el('div',null,'train-picker-note'),list=el('div',null,'train-picker-list');
-  note.append(el('span','Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,-1))));
+  if(row.day===0&&mode==='conserve'){
+   note.append(el('strong','Win (conserve)'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,-2))),el('span','All six days must qualify. Among eligible players, the smallest excess above the last Save Week minimums wins.'));
+  }else note.append(el('span','Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,row.day===0?-2:-1))));
   panel.append(head,note,list);wrap.append(panel);
   panel.onclose=()=>{panel.remove();trigger.setAttribute('aria-expanded','false');};
   panel.onclick=event=>{if(event.target===panel){const b=panel.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)panel.close();}};
@@ -217,7 +219,7 @@ export function awardsPicker(args){
   panel.onkeydown=event=>{
    if(!['ArrowDown','ArrowUp'].includes(event.key))return;
    event.preventDefault();
-   const options=[search,...list.querySelectorAll('button')],index=options.indexOf(document.activeElement);
+   const options=[search,...list.querySelectorAll('button:not(:disabled)')],index=options.indexOf(document.activeElement);
    options[Math.max(0,Math.min(options.length-1,index+(event.key==='ArrowDown'?1:-1)))].focus();
   };
   refresh();panel.showModal();trigger.setAttribute('aria-expanded','true');search.focus();
@@ -272,7 +274,63 @@ export function applyAwardReason(row,reason=''){
  return '';
 }
 
-function candidateButton(x,row,mode,week,choose,preview=false){
+// These explanations stay in the leadership picker. Only suggestionReason goes into a draft.
+export function recommendationReasons(x,row,mode,week,ranked){
+ const reasons=[],metric=x.metric;
+ const range=start=>dateText(start)+' – '+dateText(shift(start,5));
+ if(metric==='vs'){
+  if(mode==='conserve'||mode==='hold'){
+   reasons.push((mode==='conserve'?'Win (conserve)':'Save Week')+' · Met the daily limits on 6/6 days · '+range(shift(week,-7)));
+   const excess=mode==='conserve'?x.vs:x.vs-x.target;
+   const when=mode==='conserve'?' · '+range(x.saveDate):'';
+   reasons.push((mode==='conserve'?'Save Week · ':'')+(excess===0?'Hit the six minimums exactly':number(excess)+' VS above the six minimums combined')+when);
+  }else reasons.push(number(x.vs)+' VS points last week');
+ }else if(metric==='donations')reasons.push(number(x.donations)+' alliance donation points last week');
+ if((row.day===0||row.day===1)&&['vs','donations'].includes(metric)){
+  const lowest=metric==='vs'&&['hold','conserve'].includes(mode);
+  const gap=Math.abs(x[metric]-ranked[0][metric]);
+  const best=lowest?'Smallest excess':metric==='vs'?'Highest VS total':'Highest donation total';
+  const tied=ranked[1]?.[metric]===ranked[0][metric];
+  const pool=row.playerKey?'among the alternatives':'among eligible candidates with recorded results';
+  reasons.push(gap?number(gap)+(lowest?' more VS above minimums than the leading candidate':' points behind the leader'):(tied?'Tied for '+best.toLowerCase():best)+' '+pool);
+ }
+ if(metric==='stars'||metric==='meteorite'){
+  const event=x.meteorite;
+  if(event)reasons.push('Meteorite #'+event.rank+' · Round '+event.round+' · '+dateText(event.date)+(event.score?' · '+event.score:''));
+  for(const win of x.wins)reasons.push(win.title+(win.unit==='#'&&win.value!=null?' · #'+number(win.value):' winner'+(win.value==null?'':' · '+number(win.value)+' '+win.unit)));
+ }
+ if(metric==='rotation'){
+  reasons.push('In the leadership rotation');
+  if(x.player.leaderNumber)reasons.push('Leadership order #'+x.player.leaderNumber);
+ }
+ if(x.last&&['wait','rotation','stars','meteorite','donations'].includes(metric)){
+  const days=Math.round((Date.parse(shift(week,row.day))-Date.parse(x.last))/86400000);
+  if(days>0)reasons.push(number(days)+(days===1?' day':' days')+' since the last Awards train');
+ }
+ if(reasons.length<2&&row.day<5)reasons.push('No conflicting Awards booking or cooldown');
+ return reasons;
+}
+
+function recommendationCard(x,row,mode,week,choose,ranked){
+ const b=el('button',null,'train-candidate tl-recommendation');
+ b.type='button';b.dataset.key=x.player.key;
+ b.onclick=()=>choose(x.player.key,suggestionReason(x,mode,week));
+ const name=literal('strong',x.player.name),action=el('span','Select conductor','tl-select-action');
+ const head=el('span',null,'tl-choice-head');head.append(name,action);
+ const last=el('span',null,'tl-last-turn train-picker-turns');
+ for(const [type,date] of [['Awards',x.last],['Rotation',x.lastRotation]]){
+  const turn=el('span');turn.append(el('span','Last '+type+' train'),turnDate(date));last.append(turn);
+ }
+ const list=el('span',null,'tl-reasons');
+ list.setAttribute('role','list');
+ for(const reason of recommendationReasons(x,row,mode,week,ranked)){
+  const item=el('span',reason);item.setAttribute('role','listitem');list.append(item);
+ }
+ b.append(head,last,list);
+ return b;
+}
+
+function candidateButton(x,row,mode,week,choose){
  const b=el('button',null,'train-candidate');b.dataset.key=x.player.key;b.type='button';b.onclick=()=>choose(x.player.key,suggestionReason(x,mode,week));
  b.setAttribute('aria-pressed',String(x.player.key===row.playerKey));
  const title=el('div'),turns=el('div',null,'train-picker-data train-picker-turns');
@@ -292,7 +350,7 @@ function candidateButton(x,row,mode,week,choose,preview=false){
   const availability=el('div',null,'train-picker-data');
   b.append(availability);
   availability.append(el('span',x.until?'Eligible from':'Scheduled'),literal('span',dateText(x.until||x.assigned||x.future)));
- }else if(!preview&&x.priority)title.append(el('span','Suggested','train-picker-pill'));
+ }else if(x.priority)title.append(el('span','Suggested','train-picker-pill'));
  const info=el('div',null,'train-picker-data evidence');
  function result(label,rank,value,unit='Points'){
   const line=el('div',null,'train-result');
@@ -305,26 +363,30 @@ function candidateButton(x,row,mode,week,choose,preview=false){
   return line;
  }
  if(row.day<5&&row.day!==3){
-  if((!preview||x.metric==='meteorite')&&x.meteorite&&[2,4].includes(row.day)){
+  if(x.meteorite&&[2,4].includes(row.day)){
    const m=x.meteorite;
    const line=result('Meteorite',m.rank,m.score);
    line.append(el('span',m.round===1?'Round 1':'Round 2'),literal('span',dateText(m.date)));
   }
-  if(!preview||x.metric==='stars')for(const win of x.wins){
+  for(const win of x.wins){
    // Rank-only ceremonies report the actual place. Other Stars are category winners.
    if(win.unit==='#'){
     result(win.title,win.value,null,'#');
    }else result(win.title,1,win.value==null?null:number(win.value),win.unit);
   }
-  if((!preview||x.metric==='vs')&&row.day!==1&&x.vs!=null){
-   if(mode==='conserve')result('Save Week · '+x.saveDate,x.vsRank,'+'+number(x.vs),'above target');
+  if(row.day!==1&&x.vs!=null){
+   if(mode==='conserve'){
+    result('Win (conserve) · '+dateText(shift(week,-7))+' – '+dateText(shift(week,-2)),null,'6/6','within limits');
+    result('Save Week · '+dateText(x.saveDate)+' – '+dateText(shift(x.saveDate,5)),null,'+'+number(x.vs),'above minimums');
+   }
    else if(mode==='hold')result('Save Week · 6/6',x.vsRank,'+'+number(x.vs-x.target),'above target');
    else result('VS',x.vsRank,number(x.vs));
   }
-  if((!preview||x.metric==='donations')&&row.day!==0&&x.donations!=null)result('Alliance Donations',x.donationsRank,number(x.donations));
+  if(row.day!==0&&x.donations!=null)result('Alliance Donations',x.donationsRank,number(x.donations));
  }
- if(x.metric==='rotation'&&!preview)info.append(el('span','Leadership Rotation'),el('span',x.player.leaderNumber?'#'+x.player.leaderNumber:'Longest wait'));
+ if(x.metric==='rotation')info.append(el('span','Leadership Rotation'),el('span',x.player.leaderNumber?'#'+x.player.leaderNumber:'Longest wait'));
  if(info.childNodes.length)b.append(info);
+
  return b;
 }
 
@@ -348,16 +410,17 @@ export function suggestedAwards(args){
    if(!rankings.has(view))rankings.set(view,rankSuggestions(items,args,view));
    const ranked=rankings.get(view);
    caption.replaceChildren();
-   if(!standout)caption.append(el('strong','Suggested'));
+   caption.append(el('strong',row.playerKey?'Other eligible choices':'Suggested conductors'));
    if(row.day<5&&view!=='wait'){
     const limitedVs=['hold','conserve'].includes(mode)&&(row.day===0||view==='vs');
     const title=mode==='hold'?'Save Week VS':'Win (conserve)';
-    caption.append(el('span',limitedVs?title:'Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,limitedVs?-2:-1))));
+    caption.append(el('span',limitedVs?title:'Previous week'),literal('span',dateText(shift(week,-7))+' – '+dateText(shift(week,row.day===0||view==='vs'?-2:-1))));
     if(ceremony?.inferred&&['stars','suggested'].includes(view))caption.append(el('small','Week estimated from Alliance Duel standings.'));
    }
    for(const control of filters.children)control.setAttribute('aria-pressed',String(control.dataset.metric===view));
+   if(row.day===0&&mode==='conserve')caption.append(el('small','Six days to qualify. The lowest Save Week excess wins.','tl-why'));
    const page=ranked.slice(offset,offset+pageSize);
-   cards.replaceChildren(...page.map(x=>candidateButton(x,row,mode,week,select,true)));
+   cards.replaceChildren(...page.map(x=>recommendationCard(x,row,mode,week,select,ranked)));
    if(!page.length)cards.append(el('small',mode==='conserve'&&row.day===0&&items.some(x=>x.qualified&&!x.until&&!x.future&&!x.assigned&&x.player.key!==row.playerKey)?conserveReview:view==='stars'&&(!ceremony||ceremony.starsUnavailable)?'Stars unavailable':'No results'));
    pager.hidden=ranked.length<=pageSize;
    prev.disabled=!offset;next.disabled=offset+pageSize>=ranked.length;
