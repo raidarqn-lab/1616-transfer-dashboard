@@ -35,7 +35,7 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 - The queue continues across months; it does not restart each month. Name changes preserve your history.
 - **Which days count?** Rotation penalties apply from the week starting 2026-12-21. Each day uses its confirmed maximum. Days without a maximum never count.
 - **Save or Win (conserve) weeks.** Exceeding the daily VS maximum on **two separate days** without protection in the same week delays your regular turn. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait **one full rotation of eligible alliance members**. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.
-- If leadership excuses a VS day, it no longer counts toward the rotation penalty. Your score and award eligibility stay the same.
+- Protected days don’t count toward the two-day rule for Rotation or automatic Awards picks. Monday’s Top VS award still uses your actual scores and daily limits.
 - Awards Trains, Golden Hammer Awards, VIP seats, passenger rides and purchased trains do not advance the regular queue.
 - Scheduled turns reserve your place and move you to the back. Completed and imported recorded turns count; excused absences and no-shows do not count as completed turns.
 - After a week ends, scheduled turns without an attendance correction are assumed completed. Tell leadership if the record needs correcting.
