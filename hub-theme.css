@@ -85,3 +85,11 @@ html[data-hub-theme="dark"]{
  --lesson-ink:var(--portal-stars);--lesson-copy:#bbd5df;--lesson-teal:#88e6dc;
  --lesson-gold:var(--portal-sun);--lesson-badge:#164653
 }
+
+/* Faceted War houses retain the same game colours in both themes. */
+html[data-hub-theme]{
+ --portal-house-silver-light:#fffffc; --portal-house-silver-roof:#d7d9d9; --portal-house-silver-side:#929ba2; --portal-house-silver-ink:#505965;
+ --portal-house-gold-light:#fff5a1; --portal-house-gold-roof:#ffce29; --portal-house-gold-side:#e5970a; --portal-house-gold-ink:#815215;
+ --portal-house-red-light:#ff9a7b; --portal-house-red-roof:#ff4434; --portal-house-red-side:#d9221b; --portal-house-red-ink:#89161c;
+ --portal-house-etch:#45220120; --portal-house-shadow:rgb(35 26 15 / .3); --portal-house-edge:#010818;
+}

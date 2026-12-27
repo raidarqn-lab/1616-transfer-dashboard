@@ -304,3 +304,27 @@ body.hub-page .war-ledger .war-range button.war-primary{
  display:block;color:var(--portal-text);font-size:13px;line-height:1.4;
  font-weight:600;white-space:normal;overflow-wrap:anywhere;margin-block:3px;
 }
+
+/* A ridged roof, inset wall and stepped plinth in the game's warzone colours. */
+.war-event :is(.war-from,.war-to) .war-origin{display:grid;grid-template-columns:17px minmax(0,1fr);gap:6px;align-items:start}
+.war-house-key,.war-house-key>span{display:flex;align-items:center}
+.war-house-key{flex-wrap:wrap;gap:6px 18px;padding:10px 15px;background:var(--portal-surface);font-size:12px;font-weight:600;color:var(--portal-text)}
+.war-house-key>span{gap:6px}
+.war-house{
+ --sun:var(--portal-house-silver-light);--tile:var(--portal-house-silver-roof);--shade:var(--portal-house-silver-side);--line:var(--portal-house-silver-ink);
+ position:relative;display:inline-block;flex:none;width:17px;height:19px;isolation:isolate;
+ filter:drop-shadow(0 1px .5px var(--portal-house-shadow));
+}
+.war-house-away{--sun:var(--portal-house-gold-light);--tile:var(--portal-house-gold-roof);--shade:var(--portal-house-gold-side);--line:var(--portal-house-gold-ink)}
+.war-house-duel{--sun:var(--portal-house-red-light);--tile:var(--portal-house-red-roof);--shade:var(--portal-house-red-side);--line:var(--portal-house-red-ink)}
+.war-house:before,.war-house:after,.war-house>i{content:"";position:absolute;display:block}
+.war-house:before,.war-house:after{clip-path:polygon(50% 0,94% 26%,100% 100%,50% 74%,0 100%,6% 26%)}
+.war-house:before{inset:0 0 6px;background:var(--line)}
+.war-house:after{inset:1px 1px 7px;background:linear-gradient(90deg,var(--sun),var(--tile) 45%,var(--sun) 49%,var(--shade) 52%,var(--tile))}
+.war-house>i{z-index:-1;inset:7px 1px 0;border:1px solid var(--line);border-radius:2px;
+ background:linear-gradient(transparent 60%,var(--line) 60% 70%,var(--sun) 70% 80%,var(--shade) 80%),
+ linear-gradient(90deg,var(--sun),var(--tile) 18%,var(--shade) 84%,var(--tile))}
+html[data-hub-theme=light] .war-house:after{background-image:repeating-linear-gradient(122deg,transparent 0 2px,var(--portal-house-etch) 2px 3px),linear-gradient(90deg,var(--sun),var(--tile) 48%,var(--shade) 51%,var(--tile))}
+html[data-hub-theme=dark] .war-house{filter:drop-shadow(0 1px 1px var(--portal-house-edge)) drop-shadow(0 0 2px color-mix(in srgb,var(--tile) 24%,transparent))}
+.war-house.war-house-unknown{--line:var(--portal-muted);--sun:var(--portal-surface);--tile:var(--portal-surface);--shade:var(--portal-surface)}
+.war-house.war-estimate{opacity:.68}

@@ -2,6 +2,10 @@
 // follow the local game locale 23804 (100281, 100317, 129027, 100225, 390186, 390187).
 const labels={
   "de": {
+    "Same server · 1616": "Gleicher Server · 1616",
+    "Other server": "Anderer Server",
+    "Saturday duel opponent": "Duellgegner am Samstag",
+    "Server unknown": "Server unbekannt",
     "Iron Mine": "Eisenmine",
     "Farmland": "Ackerland",
     "Gold Mine": "Goldmine",
@@ -91,6 +95,10 @@ const labels={
     "End must be at or after start.": "Das Ende darf nicht vor dem Start liegen."
   },
   "fr": {
+    "Same server · 1616": "Même serveur · 1616",
+    "Other server": "Autre serveur",
+    "Saturday duel opponent": "Adversaire du duel du samedi",
+    "Server unknown": "Serveur inconnu",
     "Iron Mine": "Mine de Fer",
     "Farmland": "Champ",
     "Gold Mine": "Mine d'Or",
@@ -180,6 +188,10 @@ const labels={
     "End must be at or after start.": "La fin ne peut pas précéder le début."
   },
   "es": {
+    "Same server · 1616": "Mismo servidor · 1616",
+    "Other server": "Otro servidor",
+    "Saturday duel opponent": "Rival del duelo del sábado",
+    "Server unknown": "Servidor desconocido",
     "Iron Mine": "Mina de Hierro",
     "Farmland": "Tierra de Cultivo",
     "Gold Mine": "Mina de Oro",
@@ -269,6 +281,10 @@ const labels={
     "End must be at or after start.": "El final no puede ser anterior al inicio."
   },
   "pt": {
+    "Same server · 1616": "Mesmo servidor · 1616",
+    "Other server": "Outro servidor",
+    "Saturday duel opponent": "Adversário do duelo de sábado",
+    "Server unknown": "Servidor desconhecido",
     "Iron Mine": "Mina de Ferro",
     "Farmland": "Campo",
     "Gold Mine": "Mina de Ouro",
@@ -358,6 +374,10 @@ const labels={
     "End must be at or after start.": "O término não pode ser anterior ao início."
   },
   "ar": {
+    "Same server · 1616": "نفس الخادم · 1616",
+    "Other server": "خادم آخر",
+    "Saturday duel opponent": "خصم مبارزة السبت",
+    "Server unknown": "خادم غير معروف",
     "Iron Mine": "منجم الحديد",
     "Farmland": "الحقل",
     "Gold Mine": "منجم الذهب",
@@ -447,6 +467,10 @@ const labels={
     "End must be at or after start.": "لا يمكن أن تسبق النهاية البداية."
   },
   "vi": {
+    "Same server · 1616": "Cùng máy chủ · 1616",
+    "Other server": "Máy chủ khác",
+    "Saturday duel opponent": "Đối thủ đấu liên minh thứ Bảy",
+    "Server unknown": "Chưa rõ máy chủ",
     "Iron Mine": "Mỏ Khoáng",
     "Farmland": "Ruộng",
     "Gold Mine": "Mỏ Vàng",
@@ -536,6 +560,10 @@ const labels={
     "End must be at or after start.": "Thời điểm kết thúc không được trước thời điểm bắt đầu."
   },
   "ko": {
+    "Same server · 1616": "같은 서버 · 1616",
+    "Other server": "다른 서버",
+    "Saturday duel opponent": "토요일 연맹 대결 상대",
+    "Server unknown": "서버 미상",
     "Iron Mine": "철광",
     "Farmland": "농지",
     "Gold Mine": "금광",
@@ -625,6 +653,10 @@ const labels={
     "End must be at or after start.": "종료 시점은 시작 시점과 같거나 그 이후여야 합니다."
   },
   "zh-CN": {
+    "Same server · 1616": "同服 · 1616",
+    "Other server": "其他服务器",
+    "Saturday duel opponent": "周六联盟对决对手",
+    "Server unknown": "服务器未知",
     "Iron Mine": "矿井",
     "Farmland": "农田",
     "Gold Mine": "金矿",
@@ -714,6 +746,10 @@ const labels={
     "End must be at or after start.": "结束时间不能早于开始时间。"
   },
   "zh-TW": {
+    "Same server · 1616": "同服 · 1616",
+    "Other server": "其他伺服器",
+    "Saturday duel opponent": "週六聯盟對決對手",
+    "Server unknown": "伺服器未知",
     "Iron Mine": "礦井",
     "Farmland": "農田",
     "Gold Mine": "金礦",

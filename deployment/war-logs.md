@@ -17,3 +17,7 @@ When Scout matches a battle report to a hit, the Hub uses each player’s game I
 ## Recover earlier hits
 
 On an approved Scout Mac, choose **Import saved War and Members logs** from the Nova Scout menu. Scout checks the saved packets for earlier hits and matching battle reports. Reimporting the same event keeps one row. Separate attacks keep their own entries. Coverage depends on what Scout observed. The oldest result does not establish how long the game retains history. The private LW Fields Legend documents the original fields and limitations.
+
+## House colours
+
+Read the little house next to each home server from #1616’s perspective. Silver means #1616 and gold means another server. On server Saturday, red marks a profile whose home server and recorded alliance tag match that week’s Alliance Duel opponent. A faded house indicates an estimate. An outline means the home server is unknown. Check the server number beside the house for the distinction between two visiting servers.

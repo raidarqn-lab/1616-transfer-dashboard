@@ -154,3 +154,18 @@ test('Both profile links follow directory keys when display names match across s
  links()[0].onclick();
  assert.equal(opened.at(-1),'pilot-key');
 });
+
+import {houseKind} from '../war-logs.mjs';
+test('House colour follows the player origin on each side, independent of launch and target',()=>{
+ const row={...log,attackerOrigin:{server:1616,source:'profile'},defenderOrigin:{source:'profile',server:'1626'}};
+ assert.equal(houseKind(row,false),'home');
+ assert.equal(houseKind(row,true),'away');
+ row.defenderOrigin.duel=true;
+ assert.equal(houseKind(row,true),'duel');
+ row.defenderOrigin.source='name';
+ assert.equal(houseKind(row,true),'away');
+ row.defenderOrigin.server='0';
+ assert.equal(houseKind(row,true),'unknown');
+ assert.equal(houseKind(log,false),'unknown');
+ assert.equal(houseKind(log,true),'unknown');
+});
