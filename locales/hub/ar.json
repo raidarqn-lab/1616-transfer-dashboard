@@ -5221,9 +5221,9 @@
   "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "في تناوب القيادة تكون الأولوية للمؤهلين الذين انتظروا أطول مدة منذ آخر مرة قادوا فيها قطار المكافآت.",
   "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "اختيرت بعض اللقطات حسب تغيّر الشاشة. تحقّق من الصفوف المفقودة واحذف الصور غير ذات الصلة قبل الرفع.",
   "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "قد يؤدي الحد الأقصى البالغ 30 صورة إلى فقدان بعض الصفوف. راجع اللقطات أو افحص مقطعًا أقصر.",
-  "No cooldown": "بلا انتظار",
-  "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "لا تخضع أدوار القيادة في عطلة نهاية الأسبوع لفترة انتظار. يمكنك أيضًا الفوز بمكافأة من الاثنين إلى الجمعة في الأسبوع نفسه.",
-  "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "الفاصل بين مكافآت الاثنين إلى الجمعة هو ⟦0⟧ يومًا. مكافأة واحدة لكل عضو في الأسبوع.",
+  "1 per week": "مرة أسبوعيًا",
+  "One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.": "قطار مكافآت واحد لكل عضو في الأسبوع. إذا فاز عضو خلال الأسبوع وحان دوره في نهايته، يتبادل الدور مع قائد اليوم نفسه من الأسبوع التالي إذا استوفى الاثنان الشروط. تراجع القيادة أي تعارض وتبقى الحجوزات المنشورة سارية.",
+  "⟦0⟧ days between weekday Awards. Weekend turns have no cooldown.": "الفاصل بين مكافآت الاثنين إلى الجمعة هو ⟦0⟧ يومًا. لا فترة انتظار لأدوار نهاية الأسبوع.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "حدّد فاصلًا من 0 إلى 365 يومًا بين مكافآت الاثنين إلى الجمعة. أدوار القيادة في عطلة نهاية الأسبوع مستثناة.",
   "Weekday Awards cooldown in days": "مدة الانتظار بالأيام لمكافآت الاثنين إلى الجمعة",
   "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "أسبوع التوفير (Hold). إذا تجاوزت 14 مليون نقطة VS في يومين مختلفين من الاثنين إلى الخميس في الأسبوع نفسه، تُسجّل مخالفة وتنتقل إلى آخر طابور قطار 06:00 لمدة دورة كاملة لجميع أعضاء التحالف المؤهلين. إذا كان دورك محجوزًا ذلك الأسبوع فستحتفظ به، وتبدأ الدورة الكاملة عند حلول دورك العادي التالي.",
@@ -6882,7 +6882,7 @@
   "Select the checkmark (Protected) to remove protection. The penalty returns if two days qualify again.": "اختر علامة الصح (محمي) لإزالة الحماية. تعود العقوبة إذا استوفى يومان الشروط مجددًا.",
   "Scores, rank reviews, award eligibility and bookings stay unchanged. The player’s Trains tab records each change.": "تبقى النتائج ومراجعات الرتب وأهلية الجوائز والحجوزات كما هي. يُسجَّل كل تغيير في تبويب القطارات بملف اللاعب.",
   "A gifted Rotation turn still belongs to its original owner.": "يبقى دور التناوب المُهدى محسوبًا لصاحبه الأصلي.",
-  "Set 0–365 days and choose Save cooldown. Even at zero, each member can receive only one weekday Award per week.": "حدّد من 0 إلى 365 يومًا واختر «حفظ وقت التبريد». حتى عند اختيار صفر، لا يحصل العضو إلا على جائزة واحدة من الاثنين إلى الجمعة في الأسبوع.",
+  "Set 0–365 days and choose Save cooldown.": "حدّد من 0 إلى 365 يومًا واختر «حفظ وقت التبريد».",
   "Search and tick names, or choose Reset to ranks. Use Save rotation to apply the list.": "ابحث عن الأسماء وحدّدها أو اختر «إعادة الضبط حسب الرتبة». اضغط «حفظ التناوب» لتطبيق القائمة.",
   "Choose a VIP under the conductor or during publication review. Publish the week to show the change to members.": "اختر ضيف VIP أسفل القائد أو أثناء مراجعة النشر. انشر جدول الأسبوع ليظهر التغيير للأعضاء.",
   "The conductor appears above the VIP. Open “Why this member?” to read the award reason. Check for swapped departures.": "يظهر القائد فوق ضيف VIP. افتح «لماذا هذا العضو؟» لمعرفة سبب الجائزة. تحقّق من تبديل مواعيد الانطلاق.",
@@ -7208,5 +7208,10 @@
   "Not saved. Please try again.": "لم يُحفظ. حاول مرة أخرى.",
   "Check the entry and try again.": "تحقق من الإدخال وحاول مجددًا.",
   "Someone else changed this entry. Reload to continue.": "غيّر شخص آخر هذا الإدخال. أعد التحميل للمتابعة.",
-  "Table shown on": "يُعرض الجدول في"
+  "Table shown on": "يُعرض الجدول في",
+  "One Awards train per member per week.": "قطار مكافآت واحد لكل عضو في الأسبوع.",
+  "Weekend swap needs review.": "يلزم التحقق من تبديل نهاية الأسبوع.",
+  "Weekend swap with next week": "تبديل مع نهاية الأسبوع التالي",
+  "Returning weekend turn": "دور نهاية الأسبوع المؤجل",
+  "A player can only conduct one Awards train per week": "قطار مكافآت واحد لكل عضو في الأسبوع."
 }

@@ -91,6 +91,38 @@ export function awardsHolds({week,holdOver=[]}){
  return new Map(holdOver.filter(h=>h.week===prior&&h.active!==false).map(h=>[String(h.playerKey),h]));
 }
 
+// Leadership priorities advance two positions per week. Only exchange the
+// same weekday, and only return a turn when the first half was actually saved.
+export function weekendSwap(players,day,{week,rows,adjacentAwards,holdOver}){
+ const leaders=players.filter(inLeadershipRotation);
+ const at=offset=>leaders.find(p=>p.weekendPriority?.[day-5]===offset);
+ const due=at(0);
+ if(!due||!week)return null;
+ const assigned=rows.filter(r=>Number(r.slot??1)===1&&r.day!==day&&r.playerKey);
+ const held=awardsHolds({week,holdOver});
+ const available=p=>p&&p.active!==false&&!held.has(String(p.key))&&!assigned.some(r=>r.playerKey===p.key);
+ const review={review:true};
+ const prior=(adjacentAwards||[]).filter(r=>r.week===shift(week,-7));
+ const previous=at(leaders.length-2);
+ const returning=prior.some(r=>r.day===day&&r.playerKey===due.key&&
+  prior.some(w=>w.published===r.published&&w.day<5&&w.playerKey===previous?.key));
+ if(returning){
+  if(!available(previous))return review;
+  for(const published of [true,false]){
+   const plan=prior.filter(r=>r.published===published);
+   if(plan.length&&(!plan.some(r=>r.day===day&&r.playerKey===due.key)||
+    !plan.some(r=>r.day<5&&r.playerKey===previous.key)))return review;
+  }
+  return {player:previous,label:'Returning weekend turn',partner:due};
+ }
+ if(!assigned.some(r=>r.day<5&&r.playerKey===due.key))return null;
+ const next=at(2);
+ if(!available(next)||!Array.isArray(adjacentAwards))return review;
+ if(adjacentAwards.some(r=>r.week===shift(week,7)&&
+   (r.day===day?r.playerKey!==due.key:r.playerKey===due.key||r.playerKey===next.key)))return review;
+ return {player:next,label:'Weekend swap with next week',partner:due};
+}
+
 export function awardSuggestion(players,day,{mode='win',week,limits,lastSaveWeek,holdOver}={}){
  const blocked=awardsHolds({week,holdOver});
  players=players.filter(p=>!blocked.has(String(p.key)));
@@ -125,7 +157,7 @@ export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownD
   const row=result.find(r=>r.day===day&&Number(r.slot??1)===1);if(!row||row.playerKey)continue;
   if(day===0&&!['hold','conserve','win'].includes(mode)){notes.push('Choose the previous week’s VS strategy to suggest a winner.');continue;}
   const date=dateFor(day),metric=day===0?'vs':'donations',label=day===0?'Top VS':'Top Donations';
-  const pool=players.filter(p=>!result.some(r=>weekdayAward(r)&&r.playerKey===p.key)
+  const pool=players.filter(p=>!result.some(r=>Number(r.slot??1)===1&&r.playerKey===p.key)
    &&!history.some(h=>weekdayAward(h)&&h.trainType!=='purchased'&&h.playerKey===p.key&&['completed','scheduled','recorded'].includes(h.status)
     &&(h.date<week||h.date>dateFor(6))&&Math.abs((Date.parse(date)-Date.parse(h.date))/86400000)<cooldownDays));
   const suggestion=awardSuggestion(pool,day,{mode,week,limits,lastSaveWeek,holdOver});

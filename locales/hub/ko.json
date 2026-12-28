@@ -5221,9 +5221,9 @@
   "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "운영진 순번에서는 자격이 있는 멤버 중 마지막 보상 열차 운행 이후 가장 오래 기다린 사람이 우선입니다.",
   "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "일부 스크린샷은 화면 변화를 기준으로 선택했습니다. 업로드 전에 누락된 행을 확인하고 관련 없는 이미지를 삭제하세요.",
   "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "이미지 30장 제한으로 일부 행이 누락될 수 있습니다. 스크린샷을 확인하거나 더 짧은 구간을 스캔하세요.",
-  "No cooldown": "대기 시간 없음",
-  "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "주말 리더 순번에는 대기 시간이 없습니다. 같은 주에 평일 보상도 받을 수 있습니다.",
-  "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "평일 보상 간격은 ⟦0⟧일입니다. 멤버당 평일 보상은 주 1회까지입니다.",
+  "1 per week": "주 1회",
+  "One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.": "보상 열차는 멤버당 주 1회만 받을 수 있습니다. 평일 수상자가 이번 주말 당번이면 두 사람 모두 자격이 있을 때 다음 주 같은 요일 담당자와 순번을 바꿉니다. 일정이 겹치면 운영진이 검토합니다. 이미 공지한 예약은 유지합니다.",
+  "⟦0⟧ days between weekday Awards. Weekend turns have no cooldown.": "평일 보상 간격은 ⟦0⟧일입니다. 주말 순번에는 대기 시간이 없습니다.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "평일 보상 간격을 0~365일로 설정하세요. 주말 리더 순번은 제외됩니다.",
   "Weekday Awards cooldown in days": "평일 보상 대기 일수",
   "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "절약 주간(Hold). 같은 주 월~목 중 서로 다른 이틀에 VS 1,400만 점을 초과하면 경고가 표시되고 06:00 열차 대기열 맨 뒤로 이동합니다. 자격이 있는 연맹원 모두가 한 바퀴 돌 때까지 기다립니다. 이미 그 주에 배정된 차례는 유지하며, 이 경우 다음 정규 차례부터 한 바퀴를 기다립니다.",
@@ -6882,7 +6882,7 @@
   "Select the checkmark (Protected) to remove protection. The penalty returns if two days qualify again.": "체크 표시(보호됨)를 선택하면 보호가 해제됩니다. 조건에 해당하는 날이 다시 이틀이 되면 페널티가 다시 적용됩니다.",
   "Scores, rank reviews, award eligibility and bookings stay unchanged. The player’s Trains tab records each change.": "점수, 직급 검토, 수상 자격 및 예약은 그대로 유지됩니다. 모든 변경 사항은 플레이어 프로필의 열차 탭에 기록됩니다.",
   "A gifted Rotation turn still belongs to its original owner.": "순번을 선물해도 원래 배정된 사람의 차례로 기록됩니다.",
-  "Set 0–365 days and choose Save cooldown. Even at zero, each member can receive only one weekday Award per week.": "0~365일을 입력하고 쿨타임을 저장하세요. 0일로 설정해도 월~금 보상은 회원당 매주 한 번만 받을 수 있습니다.",
+  "Set 0–365 days and choose Save cooldown.": "0~365일을 입력하고 쿨타임을 저장하세요.",
   "Search and tick names, or choose Reset to ranks. Use Save rotation to apply the list.": "이름을 검색해 선택하거나 ‘직급 기준으로 초기화’를 누르세요. ‘순번 저장’을 눌러 목록을 적용하세요.",
   "Choose a VIP under the conductor or during publication review. Publish the week to show the change to members.": "기관사 아래 또는 게시 전 검토 화면에서 VIP를 선택하세요. 주간 일정을 게시하면 회원이 변경 사항을 볼 수 있습니다.",
   "The conductor appears above the VIP. Open “Why this member?” to read the award reason. Check for swapped departures.": "기관사가 VIP 위에 표시됩니다. ‘이 회원을 선택한 이유’를 열어 수상 사유를 읽고 출발 시간 교환 여부를 확인하세요.",
@@ -7208,5 +7208,10 @@
   "Not saved. Please try again.": "저장되지 않았습니다. 다시 시도하세요.",
   "Check the entry and try again.": "입력 내용을 확인하고 다시 시도하세요.",
   "Someone else changed this entry. Reload to continue.": "다른 사람이 이 항목을 변경했습니다. 새로고침 후 계속하세요.",
-  "Table shown on": "테이블 표시 위치"
+  "Table shown on": "테이블 표시 위치",
+  "One Awards train per member per week.": "보상 열차는 멤버당 주 1회만 받을 수 있습니다.",
+  "Weekend swap needs review.": "주말 순번 교환을 확인하세요.",
+  "Weekend swap with next week": "다음 주말과 순번 교환",
+  "Returning weekend turn": "지난주에서 이월된 주말 순번",
+  "A player can only conduct one Awards train per week": "보상 열차는 멤버당 주 1회만 받을 수 있습니다."
 }

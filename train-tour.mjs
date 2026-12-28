@@ -52,7 +52,7 @@ const steps=[
  {title:'Find train settings',page:'Menu',target:menu('Settings'),
   text:'Settings shows the weekday Awards cooldown, default VIP and leadership rotation. Only the portal owner can change these settings.'},
  {title:'Weekday Awards cooldown in days',page:'Settings',target:'.train-settings-form input[type=number]',
-  text:'Set 0–365 days and choose Save cooldown. Even at zero, each member can receive only one weekday Award per week.'},
+  text:'Set 0–365 days and choose Save cooldown.'},
  {title:'Default VIP for both trains',page:'Settings',target:'.train-settings-form select',
   text:['The VIP default applies to new assignments. It never replaces a manually selected VIP.','Saved changes update the member rules. Published schedules stay unchanged.']},
  {title:'Leadership Rotation',page:'Settings',target:'.train-leaders input[type=search]',
@@ -77,7 +77,7 @@ const steps=[
  {title:'Alliance Standout',edit:true,seat:'2-1',target:'.tl-preview textarea',
   text:'Choose Standouts on Wednesday and Friday. Record the dice winner on Thursday. Add a reason for each conductor. Members can read it.'},
  {title:'Saturday & Sunday · Awards Train',target:seat('5-1'),
-  text:['Weekend turns follow the leadership rotation order.','Weekend leadership turns have no cooldown. You can also win a weekday award that week.']},
+  text:['Weekend turns follow the leadership rotation order.','One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.']},
 
  {section:'Rotation queue',title:'Golden Hammer Award',target:seat('0-2'),
   text:['Golden Hammer Award · chosen by leadership · no Awards cooldown',

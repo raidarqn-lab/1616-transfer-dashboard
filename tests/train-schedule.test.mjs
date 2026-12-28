@@ -166,3 +166,22 @@ test('weekend cycle uses the supplied order, wraps to the first name and ignores
   assert.equal(awardSuggestion(players,6).player.key,sun);
  }
 });
+
+import {weekendSwap} from '../train-awards-plan.mjs';
+test('Sunday swaps wrap the cycle, respect holds and require a consistent saved pair',()=>{
+ const order=Array.from({length:14},(_,i)=>String(i+1));
+ const roster=order.map(key=>({key,name:key,rank:'R4'}));
+ const plan=(week,rows,adjacentAwards,holdOver=[])=>weekendSwap(leadershipRoster(roster,{},order,week),6,{week,rows,adjacentAwards,holdOver});
+ const current='2026-12-14',next='2026-12-21';
+ const rows=[{day:4,slot:1,playerKey:'13'}];
+ assert.equal(plan(current,rows,[]).player.key,'1');
+ assert.ok(plan(current,rows,[],[{week:'2026-12-07',playerKey:'1'}]).review);
+ assert.ok(plan(current,rows,[{week:next,day:0,playerKey:'13'}]).review);
+ assert.ok(plan(current,rows.concat({day:5,slot:1,playerKey:'1'}),[]).review);
+ const saved=[...rows,{day:6,playerKey:'1'}].map(r=>({...r,week:current,published:false}));
+ assert.equal(plan(next,[],saved).player.key,'13');
+ assert.ok(plan(next,rows,saved).review);
+ assert.ok(plan(next,[],saved.concat({...saved[1],published:true})).review);
+ assert.equal(plan(next,[],saved.slice(1)),null);
+ assert.equal(plan(current,[{day:4,slot:2,playerKey:'13'}],[]),null);
+});

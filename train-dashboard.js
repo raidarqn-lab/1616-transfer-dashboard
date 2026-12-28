@@ -8,7 +8,7 @@ import {initialSeat,setDraftVip,vipField,isStandout,standoutCaption,standoutChoi
 import {awardsWarning,previousStandouts,suggestedAwards,refreshTurnDates,applyAwardReason} from './train-awards-picker.mjs?v=save-award-1';
 import {saveTrainSetting,settingsAvailable,leadershipRoster,leadershipEditor} from './train-settings.mjs?v=swaps-1';
 import {mountMemberRuleGuide} from './member-rule-guide.mjs?v=zh-1';
-import {awardsHolds,inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,awardSuggestion,fillPerformanceAwards,saveWeekScore,conserveResult,conserveReview,previousVsPlan,trainAwardMode} from './train-awards-plan.mjs?v=rotation-vip-1';
+import {awardsHolds,inLeadershipRotation,weekendTurn,weekdayAward,AWARDS_PLAN,weekendSwap,awardSuggestion,fillPerformanceAwards,saveWeekScore,conserveResult,conserveReview,previousVsPlan,trainAwardMode} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {appendAbsenceFlag} from './member-absence-flags.mjs?v=20261206';
 import {normalizeTrainRows,trainKey,trainLabel,trainRowLabel,isGoldenHammer} from './train-schedule.mjs?v=golden-hammer-1';
 import {withDefaultVips,rotationQueue,fillRotation,rotationWarning,qualifiedHold} from './train-rotation.mjs?v=protection-1';
@@ -38,8 +38,7 @@ function awardIcon(row){
 }
 export const shift=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
 export function eligible(player,date,rows=[],history=[],cooldownDays=14){
- const weekend=weekendTurn({date});
- return !rows.some(r=>Number(r.slot??1)===1&&r.playerKey===player.key&&weekendTurn(r)===weekend)
+ return !rows.some(r=>Number(r.slot??1)===1&&r.playerKey===player.key)
   &&!cooldownInfo(player.key,date,history,cooldownDays);
 }
 export function cooldownInfo(key,date,history=[],cooldownDays=14){
@@ -389,7 +388,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
     const over=warningFor(row,rows);
     if(row.giftPlayerKey)copy.append(e('span','Gifted','tl-exempt'));
     if(over)copy.append(overBadge(over,row));
-    if(weekend)copy.append(e('span','No cooldown','tl-exempt'));
+    if(weekend)copy.append(e('span','1 per week','tl-exempt'));
     info.append(copy);updateCaption(row,info);
     const identity=e('span',null,'tl-identity');
     identity.append(name,info);
@@ -583,7 +582,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    note.append(overBadge(over,row),' ',overScores(over)+' ',e('span',turnNote(over)));
    card.append(note);
   }
-  if(row.slot===1&&weekendTurn(row))card.append(e('p','Weekend leadership turns have no cooldown. You can also win a weekday award that week.','train-card-note'));
+  if(row.slot===1&&weekendTurn(row))card.append(e('p','One Awards train per member per week.','train-card-note'));
   if(!editing){
    card.classList.add('is-reading');if(!row.playerKey)card.classList.add('is-unassigned');
    const conductor=e('h3',row.playerKey?conductorName(row):'To be announced','train-conductor-name');
@@ -632,6 +631,15 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    anchor?.focus({preventScroll:true});
    if(anchor&&anchor.getBoundingClientRect().top<65)body.querySelector('.tl-preview').scrollIntoView({block:'start'});
   };
+  if(row.slot===1&&row.day>=5){
+   const swap=weekendSwap(names,row.day,{week,rows:draft.rows,adjacentAwards:data.adjacentAwards,holdOver:context().holdOver});
+   if(swap?.review||swap?.player&&row.playerKey&&row.playerKey!==swap.player.key)card.append(e('p','Weekend swap needs review.','train-warning'));
+   else if(swap?.player){
+    const note=e('p',null,'train-card-note'),pair=e('strong',swap.player.name+' ↔ '+swap.partner.name);
+    pair.translate=false;note.append(e('span',swap.label),' · ',pair);card.append(note);
+    options.splice(0,options.length,...options.map(p=>p.key===swap.player.key?{...p,weekendPriority:[-1,-1]}:p));
+   }
+  }
   const pickerArgs={holdOver:context().holdOver,lastSaveWeek:data.lastSaveWeek,label,row,week,players:options,rankPlayers:names,rows:draft.rows,mode:draft.mode,limits,
    history:data.history||[],cooldownDays:data.cooldownDays??14,loadStars,select};
   if(row.slot===1){
@@ -773,7 +781,9 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   for(const row of auto.rows){
    if(row.slot!==1||row.day<5||row.playerKey)continue;
    const pool=ctx.players.filter(p=>eligible(p,shift(week,row.day),auto.rows));
-   const {player}=awardSuggestion(pool,row.day,ctx);
+   const swap=weekendSwap(ctx.players,row.day,{...ctx,rows:auto.rows,adjacentAwards:data.adjacentAwards});
+   if(swap?.review){auto.notes.push('Weekend swap needs review.');continue;}
+   const {player}=swap||awardSuggestion(pool,row.day,ctx);
    if(player)Object.assign(row,{playerKey:player.key,name:player.name,reason:'Leadership Rotation'});
   }
   const next=fillRotation(auto.rows,ctx);
@@ -882,6 +892,15 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
  async function save(publish){
   if(busy||practice)return;
   if(!data.vipSupported){announce('The new scheduler is awaiting its database update. Your changes have not been submitted.',true);return;}
+  const owners=new Map();
+  for(const r of draft.rows){
+   if(r.slot!==1||!r.playerKey)continue;
+   const other=owners.get(r.playerKey);
+   if(other&&![other,r].every(item=>data.published?.rows?.some(old=>old.day===item.day&&old.slot===1&&old.playerKey===item.playerKey))){
+    announce('One Awards train per member per week.',true);return;
+   }
+   owners.set(r.playerKey,r);
+  }
   const revision=data.revision,chosenWeek=week;
   if(publish&&!await reviewPublication())return;
   if(busy||week!==chosenWeek||data.revision!==revision){announce('Another leader updated this week. Reload before saving',true);return;}
@@ -912,10 +931,10 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   const ruleCard=(title,items)=>{const card=e('section',null,'train-rule-card'),list=e('ul');card.append(e('h3',title));items.forEach(item=>list.append(e('li',item)));card.append(list);grid.append(card);};
   ruleCard('Awards Train',[
    departureFor(1),
-   'Weekend leadership turns have no cooldown. You can also win a weekday award that week.',
+   'One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.',
    AWARDS_PLAN[0].description,
    'Save Week needs six daily scores. A high score cannot make up for a missed target.',
-   (data.cooldownDays??14)+' days between weekday Awards. One weekday award per member per week.',
+   (data.cooldownDays??14)+' days between weekday Awards. Weekend turns have no cooldown.',
    'Weekend turns follow the leadership rotation order.',
    'Autofill uses the previous week’s VS plan and donation totals. It keeps assigned seats. Awards picks skip members on cooldown and anyone who exceeded the VS cap on two or more unprotected days last week. Review ties and missing scores manually.'
   ]);

@@ -381,23 +381,23 @@ test('weekly places include excluded leaders, assigned and cooling members and u
  assert.equal(places('d').donationsRank,4);
 });
 
-test('R4 and R3+ can win a weekday award alongside a weekend turn, in either order',()=>{
+test('R4 and R3+ cannot win a weekday award alongside a weekend turn, in either order',()=>{
  const players=[player('a',{rank:'R4',vs:100}),player('b',{r3Plus:true,donations:200})];
  const rows=normalizeTrainRows([{day:5,slot:1,playerKey:'a'},{day:6,slot:1,playerKey:'b'}]);
  const history=[{date:'2026-12-13',playerKey:'a',slot:1,status:'completed'},{date:'2026-12-26',playerKey:'b',slot:1,status:'scheduled'}];
  const args={...options,players,rows,history,week:'2026-12-14',r4AwardsOnlyKeys:['a','b']};
  const result=fillPerformanceAwards(rows,args);
- assert.deepEqual([result.rows[0].playerKey,result.rows[2].playerKey],['a','b']);
+ assert.deepEqual([result.rows[0].playerKey,result.rows[2].playerKey],['','']);
  for(const item of candidates({...args,row:rows[0]})){
-  assert.ok(!item.until&&!item.future&&!item.assigned);
+  assert.ok(!item.until&&!item.future&&item.assigned);
  }
  const monday={playerKey:'a',day:0,slot:1};
  const weekend=candidates({...args,rows:[monday,rows[12]],row:{day:5,slot:1},
   history:[{date:'2026-12-10',slot:1,status:'completed',playerKey:'a'}]});
  assert.equal(weekend.find(x=>x.player.key==='b').assigned,'2026-12-20');
  const leader=weekend.find(x=>x.player.key==='a');
- assert.ok(!leader.until&&!leader.future&&!leader.assigned);
- assert.equal(leader.priority,1);
+ assert.ok(!leader.until&&!leader.future&&leader.assigned);
+ assert.equal(leader.priority,undefined);
 });
 
 import {weekLimits,vsBand,minimumTotal} from '../vs-daily-limits.mjs';

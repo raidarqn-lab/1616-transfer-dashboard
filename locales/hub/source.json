@@ -17158,13 +17158,13 @@
   "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": [
     "vs-screenshot-import.mjs"
   ],
-  "No cooldown": [
+  "1 per week": [
     "train-dashboard.js"
   ],
-  "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": [
+  "One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.": [
     "train-dashboard.js"
   ],
-  "⟦0⟧ days between weekday Awards. One weekday award per member per week.": [
+  "⟦0⟧ days between weekday Awards. Weekend turns have no cooldown.": [
     "train-dashboard.js"
   ],
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": [
@@ -22534,7 +22534,7 @@
   "A gifted Rotation turn still belongs to its original owner.": [
     "train-tour.mjs"
   ],
-  "Set 0–365 days and choose Save cooldown. Even at zero, each member can receive only one weekday Award per week.": [
+  "Set 0–365 days and choose Save cooldown.": [
     "train-tour.mjs"
   ],
   "Search and tick names, or choose Reset to ranks. Use Save rotation to apply the list.": [
@@ -23572,5 +23572,20 @@
   ],
   "Table shown on": [
     "data-governance.mjs"
+  ],
+  "One Awards train per member per week.": [
+    "train-dashboard.js"
+  ],
+  "Weekend swap needs review.": [
+    "train-dashboard.js"
+  ],
+  "Weekend swap with next week": [
+    "train-awards-plan.mjs"
+  ],
+  "Returning weekend turn": [
+    "train-awards-plan.mjs"
+  ],
+  "A player can only conduct one Awards train per week": [
+    "supabase/migrations/20261228030000_train_one_weekly_award.sql"
   ]
 }

@@ -24,9 +24,9 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 - **Daily limits** can change by week and strategy. All three strategies default to at least 7.2M daily Monday–Saturday. Monday–Thursday defaults are 15M for Save and 30M for Win (conserve). Win (push) has no default maximum. Friday and Saturday are uncapped by default.
 - Leadership reviews ties and missing scores. The comparison uses the daily limits from the last recorded Save Week.
 ## Awards eligibility
-- {cooldownDays} days between weekday Awards. One weekday award per member per week.
+- One Awards train per member per week. {cooldownDays} days between weekday Awards. Weekend turns have no cooldown.
 - **Awards Train eligibility.** If you exceed the daily VS cap on two or more unprotected days in a Save or Win (conserve) week, you won’t be suggested or automatically assigned to any Awards Train the following week, including weekends. Leadership can still choose you manually if you meet the other rules. Existing bookings stand.
-- Weekend leadership turns have no cooldown. You can also win a weekday award that week. Saturday and Sunday have different conductors.
+- If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.
 - Rotation turns, including Monday’s Golden Hammer Award, never start or block the Awards cooldown. VIP seats do not start it either.
 ## How the Rotation queue works
 - **Monday · Golden Hammer Award:** leadership chooses the recipient manually. Automatic rotation filling never selects this seat.

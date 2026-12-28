@@ -5221,9 +5221,9 @@
   "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "Trong lượt luân phiên lãnh đạo, ưu tiên người đủ điều kiện đã chờ lâu nhất kể từ lần lái tàu thưởng gần nhất.",
   "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "Một số ảnh được chọn dựa trên thay đổi trên màn hình. Hãy kiểm tra các hàng bị thiếu và xóa ảnh không liên quan trước khi tải lên.",
   "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "Giới hạn 30 ảnh có thể khiến một số hàng bị bỏ sót. Kiểm tra ảnh hoặc quét đoạn ngắn hơn.",
-  "No cooldown": "Không chờ",
-  "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "Lượt lãnh đạo cuối tuần không có thời gian chờ. Bạn vẫn có thể nhận thưởng từ thứ Hai đến thứ Sáu trong cùng tuần.",
-  "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "Các lần nhận thưởng từ thứ Hai đến thứ Sáu cách nhau ⟦0⟧ ngày. Mỗi thành viên tối đa một lần mỗi tuần.",
+  "1 per week": "1 lần/tuần",
+  "One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.": "Mỗi thành viên chỉ nhận một chuyến tàu thưởng mỗi tuần. Nếu người nhận thưởng trong tuần có lượt lái cuối tuần này, hãy đổi với người lái cùng thứ tuần sau khi cả hai đủ điều kiện. Ban lãnh đạo xem xét các trường hợp trùng lịch. Lịch đã công bố giữ nguyên.",
+  "⟦0⟧ days between weekday Awards. Weekend turns have no cooldown.": "Các lần nhận thưởng từ thứ Hai đến thứ Sáu cách nhau ⟦0⟧ ngày. Lượt cuối tuần không có thời gian chờ.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Đặt khoảng cách 0–365 ngày giữa các lần nhận thưởng từ thứ Hai đến thứ Sáu. Không áp dụng cho lượt lãnh đạo cuối tuần.",
   "Weekday Awards cooldown in days": "Số ngày chờ giữa các lần nhận thưởng từ thứ Hai đến thứ Sáu",
   "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "Tuần giữ điểm (Hold). Vượt 14 triệu điểm VS vào hai ngày khác nhau từ thứ Hai đến thứ Năm trong cùng tuần sẽ khiến bạn bị đánh dấu và chuyển xuống cuối hàng tàu 06:00 để chờ một vòng đầy đủ của tất cả thành viên liên minh đủ điều kiện. Nếu đã có lịch tuần đó, bạn vẫn giữ lượt đã đặt. Khi đến lượt thường kế tiếp, bạn mới bắt đầu chờ trọn một vòng.",
@@ -6882,7 +6882,7 @@
   "Select the checkmark (Protected) to remove protection. The penalty returns if two days qualify again.": "Chọn dấu tích (Được bảo vệ) để bỏ bảo vệ. Hình phạt sẽ được áp dụng lại nếu có đủ hai ngày vi phạm.",
   "Scores, rank reviews, award eligibility and bookings stay unchanged. The player’s Trains tab records each change.": "Điểm số, việc xét cấp bậc, điều kiện nhận thưởng và các lượt đã đặt vẫn giữ nguyên. Thẻ Tàu trong hồ sơ người chơi ghi lại từng thay đổi.",
   "A gifted Rotation turn still belongs to its original owner.": "Lượt luân phiên được tặng vẫn tính cho người được xếp lượt ban đầu.",
-  "Set 0–365 days and choose Save cooldown. Even at zero, each member can receive only one weekday Award per week.": "Đặt từ 0 đến 365 ngày rồi lưu thời gian hồi. Ngay cả khi đặt 0, mỗi thành viên chỉ được nhận một giải từ thứ Hai đến thứ Sáu mỗi tuần.",
+  "Set 0–365 days and choose Save cooldown.": "Đặt từ 0 đến 365 ngày rồi lưu thời gian hồi.",
   "Search and tick names, or choose Reset to ranks. Use Save rotation to apply the list.": "Tìm và đánh dấu tên hoặc chọn Đặt lại theo cấp bậc. Chọn Lưu danh sách để áp dụng.",
   "Choose a VIP under the conductor or during publication review. Publish the week to show the change to members.": "Chọn VIP bên dưới người lái hoặc khi kiểm tra trước lúc công bố. Công bố lịch tuần để thành viên thấy thay đổi.",
   "The conductor appears above the VIP. Open “Why this member?” to read the award reason. Check for swapped departures.": "Người lái nằm phía trên VIP. Mở “Vì sao chọn thành viên này?” để xem lý do trao giải. Kiểm tra các giờ khởi hành đã đổi.",
@@ -7208,5 +7208,10 @@
   "Not saved. Please try again.": "Chưa lưu. Vui lòng thử lại.",
   "Check the entry and try again.": "Kiểm tra nội dung rồi thử lại.",
   "Someone else changed this entry. Reload to continue.": "Người khác đã thay đổi mục này. Tải lại để tiếp tục.",
-  "Table shown on": "Bảng hiển thị ở"
+  "Table shown on": "Bảng hiển thị ở",
+  "One Awards train per member per week.": "Mỗi thành viên chỉ nhận một chuyến tàu thưởng mỗi tuần.",
+  "Weekend swap needs review.": "Cần xem lại việc đổi lượt cuối tuần.",
+  "Weekend swap with next week": "Đổi với cuối tuần sau",
+  "Returning weekend turn": "Lượt cuối tuần được dời lại",
+  "A player can only conduct one Awards train per week": "Mỗi thành viên chỉ nhận một chuyến tàu thưởng mỗi tuần."
 }

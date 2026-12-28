@@ -104,7 +104,7 @@ export function candidates({players,rankPlayers=players,row,week,rows,history=[]
  }
  for(const r of rows){
   if(!awarded(r)||r.day===row.day||!roster.has(r.playerKey))continue;
-  if(weekendTurn(row)===weekendTurn(r))roster.get(r.playerKey).assigned=shift(week,r.day);
+  roster.get(r.playerKey).assigned=shift(week,r.day);
   track({...r,date:shift(week,r.day),status:r.status||'scheduled'});
  }
  const list=[...roster.values()];

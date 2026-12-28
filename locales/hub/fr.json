@@ -5221,9 +5221,9 @@
   "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "Les membres admissibles de la rotation des responsables qui attendent depuis le plus longtemps depuis leur dernier train des récompenses passent en premier.",
   "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "Certaines captures ont été sélectionnées selon les changements à l’écran. Vérifiez les lignes manquantes et retirez les images sans rapport avant l’envoi.",
   "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "La limite de 30 images peut laisser des lacunes. Vérifiez les captures ou analysez un extrait plus court.",
-  "No cooldown": "Sans délai",
-  "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "Les tours de la direction le week-end sont sans délai. Vous pouvez aussi gagner une récompense en semaine la même semaine.",
-  "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "⟦0⟧ jours entre les récompenses du lundi au vendredi. Une par membre et par semaine.",
+  "1 per week": "1 par semaine",
+  "One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.": "Un seul train de récompense par membre et par semaine. Si un gagnant en semaine doit conduire ce week-end, il échange son tour avec le conducteur du même jour la semaine suivante si les deux sont admissibles. La direction examine les conflits. Les réservations publiées restent valables.",
+  "⟦0⟧ days between weekday Awards. Weekend turns have no cooldown.": "⟦0⟧ jours entre les récompenses en semaine. Aucun délai le week-end.",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "Fixez un délai de 0 à 365 jours entre les récompenses du lundi au vendredi. Les tours de la direction le week-end en sont exemptés.",
   "Weekday Awards cooldown in days": "Délai en jours entre les récompenses du lundi au vendredi",
   "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "Semaine Hold. Au-delà de 14 M de points VS sur deux jours du lundi au jeudi, vous êtes signalé et passez en fin de file de 06 h pour un tour complet des membres admissibles. Si vous avez déjà un créneau cette semaine, gardez-le. La rotation commence à votre prochain tour normal.",
@@ -6882,7 +6882,7 @@
   "Select the checkmark (Protected) to remove protection. The penalty returns if two days qualify again.": "Sélectionnez la coche (Protégés) pour retirer la protection. La pénalité s’applique de nouveau si deux jours remplissent les critères.",
   "Scores, rank reviews, award eligibility and bookings stay unchanged. The player’s Trains tab records each change.": "Les scores, les révisions de rang, l’admissibilité aux récompenses et les réservations restent inchangés. L’onglet Trains du joueur enregistre chaque modification.",
   "A gifted Rotation turn still belongs to its original owner.": "Un tour offert reste imputé à son titulaire initial.",
-  "Set 0–365 days and choose Save cooldown. Even at zero, each member can receive only one weekday Award per week.": "Indiquez de 0 à 365 jours puis choisissez Enregistrer le temps de recharge. Même à zéro, chaque membre ne peut recevoir qu’une récompense du lundi au vendredi par semaine.",
+  "Set 0–365 days and choose Save cooldown.": "Indiquez de 0 à 365 jours puis choisissez Enregistrer le temps de recharge.",
   "Search and tick names, or choose Reset to ranks. Use Save rotation to apply the list.": "Recherchez et cochez les noms ou choisissez Rétablir selon les rangs. Cliquez sur Enregistrer la rotation pour appliquer la liste.",
   "Choose a VIP under the conductor or during publication review. Publish the week to show the change to members.": "Choisissez le VIP sous le conducteur ou lors de la vérification avant publication. Publiez la semaine pour rendre la modification visible aux membres.",
   "The conductor appears above the VIP. Open “Why this member?” to read the award reason. Check for swapped departures.": "Le conducteur figure au-dessus du VIP. Ouvrez « Pourquoi ce membre ? » pour lire le motif de la récompense. Vérifiez si des horaires ont été échangés.",
@@ -7208,5 +7208,10 @@
   "Not saved. Please try again.": "Non enregistré. Veuillez réessayer.",
   "Check the entry and try again.": "Vérifiez la saisie et réessayez.",
   "Someone else changed this entry. Reload to continue.": "Quelqu’un d’autre a modifié cette entrée. Rechargez pour continuer.",
-  "Table shown on": "Table affichée sur"
+  "Table shown on": "Table affichée sur",
+  "One Awards train per member per week.": "Un seul train de récompense par membre et par semaine.",
+  "Weekend swap needs review.": "Échange du week-end à vérifier.",
+  "Weekend swap with next week": "Échange avec le week-end suivant",
+  "Returning weekend turn": "Tour du week-end reporté",
+  "A player can only conduct one Awards train per week": "Un seul train de récompense par membre et par semaine."
 }

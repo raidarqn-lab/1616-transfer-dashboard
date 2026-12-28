@@ -78,3 +78,13 @@ test('All members can find the following-week Awards exclusion next to cooldowns
  assert.match(rule,/two or more unprotected days.*following week.*including weekends.*manually.*Existing bookings stand/);
  assert.ok((await read('train-rules.md')).includes(rule));
 });
+test('the member guide and Hub describe the same weekly Awards limit and weekend swap',async()=>{
+ const guide=bundle.translations.en.train;
+ const rules=await read('train-rules.md');
+ for(const text of [guide,rules,await read('train-dashboard.js'),await read('train-tour.mjs')]){
+  assert.match(text,/One Awards train per member per week\./);
+  assert.match(text,/next week’s leader for the same day if both qualify/);
+  assert.doesNotMatch(text,/also win a weekday award that week/);
+ }
+ for(const line of guide.split('\n').filter(line=>line.includes('One Awards train')||line.includes('next week’s leader')))assert.ok(rules.includes(line));
+});

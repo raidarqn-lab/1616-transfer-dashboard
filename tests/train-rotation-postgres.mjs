@@ -566,6 +566,33 @@ try {
  attended.rows[0].status='completed';
  await assert.rejects(moveAsOf(attended,weekSwap),/attendance/);
  await testWeekLimits(db,call);
+ // Upgrade weeks published under the former independent weekend policy in place.
+ const weeklyAward=await fs.readFile(new URL('../supabase/migrations/20261228030000_train_one_weekly_award.sql',import.meta.url),'utf8');
+ const beforeWeekly=await call('member-trains');
+ await db.exec(weeklyAward);await db.exec(weeklyAward);
+ assert.deepEqual(await call('member-trains'),beforeWeekly);
+ const oldWeek='2100-02-01';
+ await saveTurns(oldWeek,sameWeek,'train-save',2);
+ await assert.rejects(saveTurns(oldWeek,[[0,'r4'],[5,'r4']],'train-save',3),/one Awards train per week/);
+ await assert.rejects(saveTurns(oldWeek,[[0,'other'],[5,'other']],'train-publish',3),/one Awards train per week/);
+ const first='2101-01-03',next='2101-01-10',later='2101-01-17';
+ for(const action of ['train-save','train-publish']){
+  await assert.rejects(saveTurns(first,[[0,'r4'],[5,'r4']],action),/one Awards train per week/);
+  await assert.rejects(saveTurns(first,[[4,'other'],[6,'other']],action),/one Awards train per week/);
+ }
+ await saveTurns(first,[[0,'r4'],[5,'other'],[1,'member',2]],'train-publish');
+ await saveTurns(next,[[5,'r4']],'train-publish');
+ await saveTurns(later,[[0,'r4']]);
+ const adjacent=(await call('train-load',{week:next})).adjacentAwards;
+ assert.deepEqual(adjacent,[
+  {week:first,day:0,playerKey:'r4',published:false},{week:first,day:5,playerKey:'other',published:false},
+  {week:first,day:0,playerKey:'r4',published:true},{week:first,day:5,playerKey:'other',published:true},
+  {week:later,day:0,playerKey:'r4',published:false}
+ ]);
+ await assert.rejects(saveTurns(next,[[0,'r4']],'train-save',1),/cooldown/);
+ await assert.rejects(call('train-load',{week:next,staffEmail:'revoked@test.invalid'}),/Access denied/);
+ assert.equal((await call('member-trains')).some(t=>t.week===later||'adjacentAwards' in t),false);
+ console.log('PASS: one weekly Award, legacy published pairs, adjacent swap bookings, weekday cooldown and staff-only drafts.');
  // Rehearse the one-time publication against a disposable week and roster.
  const publishDecember=await fs.readFile(new URL('../supabase/migrations/20261214040100_train_week_dec14.sql',import.meta.url),'utf8');
  await db.exec('begin');

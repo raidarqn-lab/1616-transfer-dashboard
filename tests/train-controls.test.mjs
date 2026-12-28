@@ -76,7 +76,7 @@ test('Refresh updates automatic picks only and leaves uncertain seats for review
  delete row.selectionSource;row.reason='Personal';refresh();assert.equal(row.reason,'Personal');
 });
 test('Clear seat releases only the conductor and gift after confirmation',()=>{
- const select=eval('('+part(src,'const select=(key,reason)=>','  const pickerArgs=').split('const select=')[1].trim().slice(0,-1)+')');
+ const select=eval('('+part(src,'const select=(key,reason)=>','  if(row.slot===1&&row.day>=5){').split('const select=')[1].trim().slice(0,-1)+')');
  const body=e('div'),shortlistStates=new Map();const row={day:0,slot:1,playerKey:'A',name:'Alice',vipPlayerKey:'V',giftPlayerKey:'B',reason:'Keep',award:'Top VS Score'};
  const draft={mode:'win'},suggestedNotes=new Map(),lookup=()=>null,changed=()=>{},paint=()=>{},root={querySelector:()=>null},label='VS';
  let ok=false;const confirm=()=>ok;
@@ -136,7 +136,7 @@ test('Searching suggested conductors preserves the numbered comparison and selec
 });
 
 import {normalizeTrainRows,isGoldenHammer,trainKey,TRAIN_DAYS as days} from '../train-schedule.mjs';
-import {awardSuggestion,weekendTurn,weekdayAward} from '../train-awards-plan.mjs';
+import {awardSuggestion,weekendTurn,weekdayAward,weekendSwap} from '../train-awards-plan.mjs';
 import {fillRotation} from '../train-rotation.mjs';
 import {pointLabel} from '../vs-daily-limits.mjs';
 const week='2026-12-28',shift=(w,n)=>new Date(Date.parse(w)+n*86400000).toISOString().slice(0,10);
@@ -144,9 +144,9 @@ test('One visible button fills both trains, preserves a gifted booking and skips
  const eligible=eval('('+part(src,'function eligible','export function cooldownInfo')+')');
  const cooldownInfo=eval('('+part(src,'function cooldownInfo','const dateLabel')+')');
  const autofill=eval('('+part(src,'function autofillSchedule','function renderHoldHistory')+')');
- const players=Array.from({length:14},(_,i)=>({key:'p'+i,name:'Player '+i,rank:i<2?'R4':'R3',vs:999-i,donations:800+i}));
+ const players=Array.from({length:14},(_,i)=>({key:'p'+i,name:'Player '+i,rank:i<3?'R4':'R3',vs:999-i,donations:800+i}));
  const holdOver=[];
- const draft={mode:'win',rows:normalizeTrainRows()},data={cooldownDays:14},context=()=>({week,players,history:[],holdOver});
+ const draft={mode:'win',rows:normalizeTrainRows()},data={cooldownDays:14,adjacentAwards:[]},context=()=>({week,players,history:[],holdOver,adjacentAwards:data.adjacentAwards});
  const booking=draft.rows.find(r=>r.day===3&&r.slot===2);
  Object.assign(booking,{playerKey:'p8',giftPlayerKey:'p10',vipPlayerKey:'p5',reason:'Keep'});
  const busy=false,savingSettings=false,reading=false,body={querySelector:()=>null},paint=()=>{},announce=()=>{};
@@ -284,4 +284,51 @@ test('Search requires a manual decision, keeps the warning private and preserves
   globalThis.confirm=()=>true;card.click();assert.deepEqual(selected,[['A','']]);
   row.day=0;assert.equal(search().disabled,true);
  }finally{globalThis.confirm=prev;}
+});
+
+import {leadershipRoster} from '../train-settings.mjs';
+test('Weekend shortlist and autofill swap Saturdays only, then restore the other half next week',()=>{
+ const eligible=eval('('+part(src,'function eligible','export function cooldownInfo')+')');
+ const cooldownInfo=eval('('+part(src,'function cooldownInfo','const dateLabel')+')');
+ const autofill=eval('('+part(src,'function autofillSchedule','function renderHoldHistory')+')');
+ const order=Array.from({length:16},(_,i)=>'L'+String(i).padStart(2,'0'));
+ const roster=order.map(key=>({key,name:key,rank:'R4'}));
+ // With this approved order, L15/L00 are up this weekend and L01/L02 the next.
+ let week='2026-12-28',players=leadershipRoster(roster,{},order,week);
+ const draft={mode:'manual',rows:normalizeTrainRows([{day:0,slot:1,playerKey:'L15',vipPlayerKey:'L01'}])};
+ const data={cooldownDays:14,adjacentAwards:[]};
+ const context=()=>({week,players,history:[],holdOver:[],adjacentAwards:data.adjacentAwards});
+ const busy=false,savingSettings=false,reading=false,body={querySelector:()=>null},paint=()=>{},announce=()=>{};
+ let editing=false,selectedSeat,changes=0,chosen='';
+ const changed=()=>changes++;
+ const seat=day=>draft.rows.find(r=>r.day===day&&r.slot===1);
+ const picker=day=>{
+  const row=seat(day),names=players,options=names.slice(),card=e('div');
+  eval(part(src,'  if(row.slot===1&&row.day>=5){','  const pickerArgs='));
+  return suggestedAwards({...context(),players:options,row,rows:draft.rows,mode:draft.mode,select:key=>chosen=key});
+ };
+ const saturday=picker(5),input=saturday.find('tl-roster-search');
+ input.value='L15';input.oninput();
+ assert.equal(saturday.find('train-candidate').disabled,true,'the Monday winner cannot be booked again');
+ input.value='';input.oninput();
+ saturday.find('tl-select-action').click();
+ assert.equal(chosen,'L01','the next Saturday conductor is first, not this Sunday’s');
+ autofill();
+ assert.deepEqual([seat(0).playerKey,seat(0).vipPlayerKey,seat(5).playerKey,seat(6).playerKey],['L15','L01','L01','L00']);
+ const dice=picker(3),search=dice.find('tl-roster-search');
+ search.value='L01';search.oninput();assert.equal(dice.find('train-candidate').disabled,true);
+ autofill();assert.equal(changes,1);
+ data.adjacentAwards=draft.rows.filter(r=>r.slot===1&&r.playerKey).map(({day,playerKey})=>({week,day,playerKey,published:true}));
+ week=shift(week,7);
+ players=leadershipRoster(roster,{},order,week);
+ draft.rows=normalizeTrainRows();
+ picker(5).find('tl-select-action').click();assert.equal(chosen,'L15');
+ autofill();assert.deepEqual([seat(5).playerKey,seat(6).playerKey],['L15','L02']);
+ week=shift(week,-7);
+ players=leadershipRoster(roster,{},order,week);
+ draft.rows=normalizeTrainRows([{day:0,slot:1,playerKey:'L15'}]);
+ data.adjacentAwards=[{week:shift(week,7),day:5,playerKey:'L01',published:true}];
+ autofill();
+ assert.equal(seat(5).playerKey,'','an already published next Saturday needs review');
+ assert.equal(seat(6).playerKey,'L00','Sunday remains unchanged');
 });

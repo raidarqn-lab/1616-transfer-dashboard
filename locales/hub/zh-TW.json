@@ -5212,9 +5212,9 @@
   "Eligible members of the Leadership Rotation go in order of longest wait since their last Awards train.": "管理層輪值優先安排符合資格且距離上次擔任獎勵列車長時間最久的成員。",
   "Some screenshots were selected by screen changes. Check for missing rows and remove unrelated images before uploading.": "部分截圖是根據畫面變化選出的。上傳前請檢查是否有遺漏的列，並移除無關圖片。",
   "The 30-image limit may leave gaps. Check the screenshots or scan a shorter section.": "受 30 張圖片上限影響，可能會有遺漏。請檢查截圖或掃描較短的片段。",
-  "No cooldown": "無冷卻",
-  "Weekend leadership turns have no cooldown. You can also win a weekday award that week.": "週末管理層輪值不受冷卻限制，也不會觸發冷卻。同一週仍可獲得平日獎勵。",
-  "⟦0⟧ days between weekday Awards. One weekday award per member per week.": "平日獎勵間隔 ⟦0⟧ 天，每人每週最多一次。",
+  "1 per week": "每週 1 次",
+  "One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.": "每人每週最多獲得一次獎勵列車。 若平日獲獎者本週末輪值，且雙方均符合資格，則與下週同一天的列車長對調。衝突由管理層審核。已公布的安排維持不變。",
+  "⟦0⟧ days between weekday Awards. Weekend turns have no cooldown.": "平日獎勵間隔 ⟦0⟧ 天，週末輪值無冷卻時間。",
   "Set 0–365 days between weekday Awards. Weekend leadership turns are exempt.": "平日獎勵間隔可設為 0–365 天。週末管理層輪值除外。",
   "Weekday Awards cooldown in days": "平日獎勵冷卻天數",
   "Hold weeks. Scoring over 14M VS points on two separate days from Monday through Thursday of the same Hold week flags you. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait one full rotation of eligible alliance members. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.": "控分週（Hold）。 同一週的週一至週四有兩天的 VS 積分分別超過 1400 萬，就會被標記並移至 06:00 列車隊尾，等待所有符合資格的聯盟成員完整輪值一輪。當週已有排班的可保留本次車次，等下次常規輪到你時再移至隊尾，等待完整一輪。",
@@ -6873,7 +6873,7 @@
   "Select the checkmark (Protected) to remove protection. The penalty returns if two days qualify again.": "選取勾號（受保護）即可取消保護。如果符合條件的天數再次達到兩天，處罰將恢復。",
   "Scores, rank reviews, award eligibility and bookings stay unchanged. The player’s Trains tab records each change.": "分數、階級審查、獲獎資格和預約均不受影響。玩家資料的「聯盟列車」分頁會記錄每次變更。",
   "A gifted Rotation turn still belongs to its original owner.": "贈送輪值後，該次輪值仍計入原獲配者名下。",
-  "Set 0–365 days and choose Save cooldown. Even at zero, each member can receive only one weekday Award per week.": "設定 0 至 365 天，然後儲存冷卻時間。即使設為 0，每名成員每週也只能在週一至週五獲獎一次。",
+  "Set 0–365 days and choose Save cooldown.": "設定 0 至 365 天，然後儲存冷卻時間。",
   "Search and tick names, or choose Reset to ranks. Use Save rotation to apply the list.": "搜尋並勾選姓名，或選擇「按職級重設」。點選「儲存輪值」套用名單。",
   "Choose a VIP under the conductor or during publication review. Publish the week to show the change to members.": "在列車長下方或發布前審核時選擇 VIP。發布當週安排後，成員即可看到變更。",
   "The conductor appears above the VIP. Open “Why this member?” to read the award reason. Check for swapped departures.": "列車長顯示在 VIP 上方。開啟「為何選擇此成員？」查看獲獎原因，並檢查是否調換了發車時間。",
@@ -7199,5 +7199,10 @@
   "Not saved. Please try again.": "未儲存。請重試。",
   "Check the entry and try again.": "請檢查輸入後重試。",
   "Someone else changed this entry. Reload to continue.": "其他人已變更此項目。請重新載入後繼續。",
-  "Table shown on": "該資料表顯示於"
+  "Table shown on": "該資料表顯示於",
+  "One Awards train per member per week.": "每人每週最多獲得一次獎勵列車。",
+  "Weekend swap needs review.": "週末換班待審核。",
+  "Weekend swap with next week": "與下週末對調",
+  "Returning weekend turn": "上週順延的週末輪值",
+  "A player can only conduct one Awards train per week": "每人每週最多獲得一次獎勵列車。"
 }
