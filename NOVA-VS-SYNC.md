@@ -1,5 +1,13 @@
 # NOVA daily VS sync
 
+## Live Scout scores in Alliance Hub
+
+Open VS for the current server week. The page checks for changes every two minutes while visible. Use Refresh scores for an immediate check or clear Every 2 min to pause. Scout shows the observation times and player counts for today and the week separately. These counts cover the whole capture before search filters. The Hub cannot update a score until Scout receives another observation.
+
+Live values fill gaps by player ID for active NvSP members. Zero is a score. A dash means no score is available. Existing entries and excused periods take priority. The daily display resets at 02:00 UTC. Weekly figures can continue across daily resets through Saturday. Live figures remain outside recorded performance summaries, flags, awards and member reports.
+
+The staff-only status read uses the latest accepted day and week from enabled publishers. To roll back, restore the previous page assets and apply tests/vs-scout-rollback.sql after checking the function guard. No scores need rewriting.
+
 ## Weekly opponent check
 
 RC7 includes only the opposing alliance tag in `context.vs_opponent_tag` on automatic NvSP day submissions. The tracker verifies the two halves of the same captured ranking before sending. It does not derive a server from player IDs or send opposing players. The tag is an observation, never authority to overwrite a matchup.

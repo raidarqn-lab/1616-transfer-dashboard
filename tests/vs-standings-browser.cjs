@@ -6,6 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  try{
   const page=await browser.newPage({locale:'en-US',serviceWorkers:'block',viewport:{width:1366,height:920},reducedMotion:'reduce'});
   await page.addInitScript(()=>localStorage.setItem('nova-portal-language','en'));
+  let scoutLive;
   let probes=0,reads=0,minute=1,scoutReady=false,opponentReads=0;
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date('2026-12-24T19:00:00Z'));
@@ -43,7 +44,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(body.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
    if(body.kind==='vs-sync-status'){
     probes++;
-    return json({week:body.week,observedOpponent:minute===2?'OTHER':'RIVAL',latest:{day:'2026-12-24',observedAt:'2026-12-24T17:00:00Z',importedAt:'2026-12-24T17:0'+minute+':00Z',partial:false}});
+    return json({week:body.week,scoutLive,observedOpponent:minute===2?'OTHER':'RIVAL',latest:{day:'2026-12-24',observedAt:'2026-12-24T17:00:00Z',importedAt:'2026-12-24T17:0'+minute+':00Z',partial:false}});
    }
    if(body.kind==='member-absences')return json({canEdit:true,records:[],recorders:[]});
    if(body.action==='profile'&&body.includeActivity&&body.playerKey==='Scorer'){
@@ -104,9 +105,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    }
    if(body.action==='player-search'&&body.duelView&&body.week===week){
     reads++;
-    const sample=(name,alliance,start,end,points)=>({name,key:name,sourceUid:name==='Scorer'?'123':name==='Former'?'456':undefined,server:'1616',totalCount:4,
+    const sample=(name,alliance,start,end,points)=>({name,key:name,sourceUid:name==='Scorer'?'123':name==='Former'?'456':name==='Starter'?'9800123456001616':'9800123456001617',server:'1616',totalCount:4,
      alliance,scoreService:[{start,end}],daily:{vs:{week,days:name==='Starter'?{[week]:16000000,'2026-12-22':17000000,'2026-12-23':7200000,'2026-12-24':0,'2026-12-25':100}: {[week]:points}}}});
-    return json([sample('Starter','NvSP',null,null,0),sample('Late','NvSP','2026-12-23',null,0),
+    return json([sample('Starter','NvSP',null,null,0),sample('Late','NvSP',scoutLive?null:'2026-12-23',null,scoutLive?10000000:0),
      sample('Former','BaDa',null,week,0),sample('Scorer','BaDa',null,week,250)]);
    }
    return json([]);
@@ -452,11 +453,43 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.locator('.vs-rivalry-stage[data-thunderstrike="complete"]').waitFor({timeout:800});
   const bar=page.locator('.vs-sync');
   await bar.getByText(/VS observed/).waitFor();
-  assert.equal(await bar.getByRole('checkbox').isChecked(),false);
+  assert.equal(await bar.getByRole('checkbox').isChecked(),true);
+  await bar.getByRole('checkbox').uncheck();
+  // Adjacent UIDs above Number.MAX_SAFE_INTEGER must never share a score.
+  const captured={observedAt:'2026-12-24T18:45:00Z',importedAt:'2026-12-24T18:46:00Z'};
+  scoutLive={
+   day:{...captured,date:'2026-12-24',scores:{'9800123456001616':99999999,'9800123456001617':12345678}},
+   week:{...captured,date:week,scores:{'9800123456001617':45678912}}
+  };
+  await bar.getByRole('button').click();
+  const lateRow=page.locator('.vs-performance-grid tbody tr').filter({hasText:'Late'});
+  const liveDay=lateRow.locator('td').nth(5),liveWeek=lateRow.locator('td').last();
+  await lateRow.locator('[data-live-score]').first().waitFor();
+  assert.equal(await row.locator('td').nth(5).getAttribute('data-score'),'0');
+  assert.equal(await row.locator('[data-live-score]').count(),0);
+  assert.equal(await lateRow.locator('[data-live-score]').count(),2);
+  for(const [cell,score] of [[liveDay,'12345678'],[liveWeek,'45678912']]){
+   assert.equal(await cell.getAttribute('data-live-score'),score);
+   assert.match(await cell.innerText(),/live/i);
+  }
+  const themeToggle=page.locator('#hub-theme-toggle');
+  for(const dark of [false,true]){
+   await page.setViewportSize({width:1366,height:920});
+   if(await themeToggle.getAttribute('aria-checked')!==String(dark))await themeToggle.click();
+   for(const width of [1366,360]){
+    await page.setViewportSize({width,height:820});
+    await liveDay.scrollIntoViewIfNeeded();
+    assert.ok(await liveDay.isVisible());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    if(process.env.VS_LIVE_PREVIEW)await page.screenshot({path:process.env.VS_LIVE_PREVIEW+'-'+width+'-'+(dark?'dark':'light')+'.png'});
+   }
+  }
+  scoutLive=undefined;
   const readsBefore=reads;
   await bar.getByRole('button').click();
   await bar.getByRole('button',{name:'Refresh scores'}).waitFor();
   assert.ok(reads>readsBefore);
+  await page.locator('.vs-performance-grid [data-live-score]').first().waitFor({state:'detached'});
   await page.clock.install({time:new Date('2026-12-24T19:00:00Z')});
   await bar.getByRole('checkbox').check();
   // A failed live lookup expands this read-only history even without user input.
