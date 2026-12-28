@@ -23587,5 +23587,194 @@
   ],
   "A player can only conduct one Awards train per week": [
     "supabase/migrations/20261228030000_train_one_weekly_award.sql"
+  ],
+  "Active events": [
+    "shop-calendar.js"
+  ],
+  "Coming up": [
+    "shop-calendar.js"
+  ],
+  "Ended before ⟦0⟧": [
+    "shop-calendar.js"
+  ],
+  "Ending ⟦0⟧": [
+    "shop-calendar.js"
+  ],
+  "Ends at ⟦0⟧": [
+    "shop-calendar.js"
+  ],
+  "Ending first": [
+    "shop-calendar.js"
+  ],
+  "Event or reward": [
+    "shop-calendar.js"
+  ],
+  "Game calendar": [
+    "shop-calendar.js"
+  ],
+  "Game calendar unavailable. Showing saved events only. Select Refresh to retry.": [
+    "shop-calendar.js"
+  ],
+  "Game calendar · Dec 26 snapshot. Leadership events can be edited here.": [
+    "shop-calendar.js"
+  ],
+  "Hide timeline": [
+    "shop-calendar.js"
+  ],
+  "Show timeline": [
+    "shop-calendar.js"
+  ],
+  "No events match these filters. Try another date or reset the filters.": [
+    "shop-calendar.js"
+  ],
+  "Schedule incomplete": [
+    "shop-calendar.js"
+  ],
+  "Server time · UTC−2": [
+    "shop-calendar.js"
+  ],
+  "Your time": [
+    "shop-calendar.js"
+  ],
+  "On date & later": [
+    "shop-calendar.js"
+  ],
+  "archived": [
+    "shop-calendar.js"
+  ],
+  "Earliest first": [
+    "train-history.js"
+  ],
+  "No reason recorded": [
+    "train-history.js"
+  ],
+  "Carriages": [
+    "train-review.mjs"
+  ],
+  "Access unavailable. Sign in again.": [
+    "leadership-meetings.mjs"
+  ],
+  "Action items": [
+    "leadership-meetings.mjs"
+  ],
+  "Add comment": [
+    "leadership-meetings.mjs"
+  ],
+  "Add task": [
+    "leadership-meetings.mjs"
+  ],
+  "Add topic": [
+    "leadership-meetings.mjs"
+  ],
+  "All owners": [
+    "leadership-meetings.mjs"
+  ],
+  "All tasks": [
+    "leadership-meetings.mjs"
+  ],
+  "Completed assignments": [
+    "leadership-meetings.mjs"
+  ],
+  "Copy meeting link": [
+    "leadership-meetings.mjs"
+  ],
+  "Could not refresh. Try again.": [
+    "leadership-meetings.mjs"
+  ],
+  "Due": [
+    "leadership-meetings.mjs"
+  ],
+  "End · Server time": [
+    "leadership-meetings.mjs"
+  ],
+  "Start · Server time": [
+    "leadership-meetings.mjs"
+  ],
+  "Enter a meeting title and at least one note or task. Complete or remove partial rows.": [
+    "leadership-meetings.mjs"
+  ],
+  "Enter different start and end times in server time.": [
+    "leadership-meetings.mjs"
+  ],
+  "Filter by owner": [
+    "leadership-meetings.mjs"
+  ],
+  "Find a meeting": [
+    "leadership-meetings.mjs"
+  ],
+  "Finished": [
+    "leadership-meetings.mjs"
+  ],
+  "Leave a comment": [
+    "leadership-meetings.mjs"
+  ],
+  "Link copied · Leadership only": [
+    "leadership-meetings.mjs"
+  ],
+  "Meeting notes": [
+    "leadership-meetings.mjs"
+  ],
+  "Meeting title": [
+    "leadership-meetings.mjs"
+  ],
+  "New meeting": [
+    "leadership-meetings.mjs"
+  ],
+  "No action items": [
+    "leadership-meetings.mjs"
+  ],
+  "No deadline": [
+    "leadership-meetings.mjs"
+  ],
+  "No matching meetings": [
+    "leadership-meetings.mjs"
+  ],
+  "No matching tasks": [
+    "leadership-meetings.mjs"
+  ],
+  "No notes recorded": [
+    "leadership-meetings.mjs"
+  ],
+  "Read notes": [
+    "leadership-meetings.mjs"
+  ],
+  "Reset filters": [
+    "leadership-meetings.mjs"
+  ],
+  "Save meeting": [
+    "leadership-meetings.mjs"
+  ],
+  "Save not confirmed. Check the latest changes before trying again.": [
+    "leadership-meetings.mjs"
+  ],
+  "Save not confirmed. Your draft is still here. Retry without changing it to avoid a duplicate.": [
+    "leadership-meetings.mjs"
+  ],
+  "Saved for everyone": [
+    "leadership-meetings.mjs"
+  ],
+  "Search by title or date": [
+    "leadership-meetings.mjs"
+  ],
+  "Search meetings by title or date": [
+    "leadership-meetings.mjs"
+  ],
+  "Shorten the notes before saving.": [
+    "leadership-meetings.mjs"
+  ],
+  "Task": [
+    "leadership-meetings.mjs"
+  ],
+  "Task status": [
+    "leadership-meetings.mjs"
+  ],
+  "comments": [
+    "leadership-meetings.mjs"
+  ],
+  "finished": [
+    "leadership-meetings.mjs"
+  ],
+  "next day": [
+    "leadership-meetings.mjs"
   ]
 }
