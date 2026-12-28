@@ -22,3 +22,10 @@
  .directory-panel .vs-sync [role=status]{display:grid;flex-basis:100%;gap:.3rem}
  .directory-panel .vs-sync [role=status]>span{display:flex;flex-wrap:wrap;gap:.25rem .5rem;justify-content:space-between}
 }
+.vs-performance-grid td[data-live-score],
+.vs-performance-grid td[data-live-score] .vs-score-cell-button{
+ color:var(--portal-text,inherit);font-variant-numeric:tabular-nums;opacity:1
+}
+.vs-performance-grid td[data-live-score] .vs-live-badge{
+ display:block;color:var(--portal-accent,currentColor);font-size:.75rem;font-weight:700;line-height:1.25
+}
