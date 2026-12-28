@@ -582,7 +582,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    note.append(overBadge(over,row),' ',overScores(over)+' ',e('span',turnNote(over)));
    card.append(note);
   }
-  if(row.slot===1&&weekendTurn(row))card.append(e('p','One Awards train per member per week.','train-card-note'));
+  if(row.slot===1&&weekendTurn(row))card.append(e('p','Leadership Rotation members can conduct one Awards Train from Monday through Sunday, including weekend turns.','train-card-note'));
   if(!editing){
    card.classList.add('is-reading');if(!row.playerKey)card.classList.add('is-unassigned');
    const conductor=e('h3',row.playerKey?conductorName(row):'To be announced','train-conductor-name');
@@ -897,7 +897,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    if(r.slot!==1||!r.playerKey)continue;
    const other=owners.get(r.playerKey);
    if(other&&![other,r].every(item=>data.published?.rows?.some(old=>old.day===item.day&&old.slot===1&&old.playerKey===item.playerKey))){
-    announce('One Awards train per member per week.',true);return;
+    announce('A player can only conduct one Awards train per week',true);return;
    }
    owners.set(r.playerKey,r);
   }
@@ -931,7 +931,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   const ruleCard=(title,items)=>{const card=e('section',null,'train-rule-card'),list=e('ul');card.append(e('h3',title));items.forEach(item=>list.append(e('li',item)));card.append(list);grid.append(card);};
   ruleCard('Awards Train',[
    departureFor(1),
-   'One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.',
+   'Leadership Rotation members can conduct one Awards Train from Monday through Sunday, including weekend turns. Everyone else can still win one weekday award per week. The 06:00 Rotation Train and VIP seats are separate. If a weekday winner has a weekend turn, the planner suggests a swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.',
    AWARDS_PLAN[0].description,
    'Save Week needs six daily scores. A high score cannot make up for a missed target.',
    (data.cooldownDays??14)+' days between weekday Awards. Weekend turns have no cooldown.',

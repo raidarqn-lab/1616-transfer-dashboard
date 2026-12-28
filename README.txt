@@ -74,6 +74,6 @@ Open a current NvSP player's Overview and expand Game access & emergency contact
 Changes append revisions. History displays up to 50 entries per source and earlier revisions stay in the private database. Members can only read their latest report. Deploy the player_support migration and matching nova-auth before publishing either interface. To roll back, restore both previous interfaces and the previous auth bundle, retaining the private history.
 
 WEEKLY TRAINS
-Each member can receive one Awards train per schedule week, including weekend leadership turns. If a weekday winner is due on Saturday or Sunday, check the suggested swap with the same day next week. Review conflicts before publishing. Published bookings remain in place. VIP seats and the 06:00 rotation are separate. Only weekday Awards count toward the weekday cooldown.
+Leadership Rotation members can conduct one Awards Train from Monday through Sunday, including weekend turns. Everyone else can still win one weekday award per week. The 06:00 Rotation Train and VIP seats are separate. If a weekday winner is due on Saturday or Sunday, check the suggested swap with the same day next week. Review conflicts before publishing. Published bookings remain in place. VIP seats and the 06:00 rotation are separate. Only weekday Awards count toward the weekday cooldown.
 
 Next trains uses the same departures as the Member Hub. Each Weekly trains row runs at 00:00 and 06:00 on the following server day (UTC−2). Next trains shows the actual departure day. VS weeks are unchanged.

@@ -17161,7 +17161,7 @@
   "1 per week": [
     "train-dashboard.js"
   ],
-  "One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.": [
+  "Leadership Rotation members can conduct one Awards Train from Monday through Sunday, including weekend turns. Everyone else can still win one weekday award per week. The 06:00 Rotation Train and VIP seats are separate. If a weekday winner has a weekend turn, the planner suggests a swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.": [
     "train-dashboard.js"
   ],
   "⟦0⟧ days between weekday Awards. Weekend turns have no cooldown.": [
@@ -23573,7 +23573,7 @@
   "Table shown on": [
     "data-governance.mjs"
   ],
-  "One Awards train per member per week.": [
+  "Leadership Rotation members can conduct one Awards Train from Monday through Sunday, including weekend turns.": [
     "train-dashboard.js"
   ],
   "Weekend swap needs review.": [

@@ -77,7 +77,7 @@ const steps=[
  {title:'Alliance Standout',edit:true,seat:'2-1',target:'.tl-preview textarea',
   text:'Choose Standouts on Wednesday and Friday. Record the dice winner on Thursday. Add a reason for each conductor. Members can read it.'},
  {title:'Saturday & Sunday · Awards Train',target:seat('5-1'),
-  text:['Weekend turns follow the leadership rotation order.','One Awards train per member per week. If a weekday winner has a weekend turn, they swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.']},
+  text:['Weekend turns follow the leadership rotation order.','Leadership Rotation members can conduct one Awards Train from Monday through Sunday, including weekend turns. Everyone else can still win one weekday award per week. The 06:00 Rotation Train and VIP seats are separate. If a weekday winner has a weekend turn, the planner suggests a swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.']},
 
  {section:'Rotation queue',title:'Golden Hammer Award',target:seat('0-2'),
   text:['Golden Hammer Award · chosen by leadership · no Awards cooldown',
