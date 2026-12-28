@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {bindWeekProtection} from '../vs-train-protection.mjs';
+import {weekLimits} from '../vs-daily-limits.mjs';
 import {mountVsSync} from '../vs-sync.mjs';
 
 // 01:30 UTC is still Monday on the game clock.
@@ -9,11 +11,16 @@ const observedAt='2026-12-29T01:15:00Z',importedAt='2026-12-29T01:16:00Z';
 const snapshot=scores=>({date:week,observedAt,importedAt,scores});
 const response={week,latest:null,scoutLive:{day:snapshot({[uid]:12345678,[other]:0}),week:snapshot({[uid]:45678912})}};
 class Element {
- children=[]; dataset={}; isConnected=true; classList={toggle(){},add(){},remove(){}};
+ children=[]; dataset={}; isConnected=true; classes=new Set();
+ classList={toggle:(k,on)=>on?this.classes.add(k):this.classes.delete(k),contains:k=>this.classes.has(k),
+  add:(...keys)=>keys.forEach(k=>this.classes.add(k)),remove:(...keys)=>keys.forEach(k=>this.classes.delete(k))};
+ remove(){if(this.parent)this.parent.children=this.parent.children.filter(child=>child!==this);}
+ contains(child){return this.children.includes(child);}
+ removeAttribute(key){delete this[key];}
  get childNodes(){return this.children;}
  getAttribute(key){return this[key]??null;}
  setAttribute(key,value){this[key]=value;}
- append(...items){this.children.push(...items);}
+ append(...items){for(const item of items)if(item instanceof Element)item.parent=this;this.children.push(...items);}
  replaceChildren(...items){this.children=items;}
  get textContent(){return this.children.map(item=>item.textContent??item).join('');}
  set textContent(text){this.replaceChildren(text);}
@@ -22,7 +29,7 @@ class Element {
 function fixture(t){
  t.mock.timers.enable({apis:['Date','setTimeout'],now});
  let bar;
- globalThis.document={documentElement:{lang:'en'},createElement:()=>new Element(),
+ globalThis.document={documentElement:{lang:'en'},createElement:()=>new Element(),createElementNS:()=>new Element(),
   getElementById:()=>({before:el=>bar=el}),addEventListener(){}};
  globalThis.window=new EventTarget();
  t.after(()=>{delete globalThis.document;delete globalThis.window;});
@@ -100,4 +107,82 @@ test('Invalid live rows stay empty and manual refresh recovers',async t=>{
  window.dispatchEvent(new Event('nova-vs-close'));
  assert.equal(day.textContent,'—');
  assert.equal(total.textContent,'—');
+});
+function protectionFixture(t){
+ const clock=fixture(t),header={week,holdMode:'hold',limits:weekLimits()};
+ const profile={key:'Player',name:'Player',sourceUid:uid,daily:{vs:{days:{}}}};
+ const requests=[],days=new Map();
+ const bindProtection=bindWeekProtection(new Element(),header,async body=>{
+  if(body.action==='hub-content-save'){
+   requests.push(body);
+   days.set(body.date,{playerKey:body.playerKey,date:body.date,protected:body.protected,revision:body.revision+1});
+  }
+  return {today:week,days:[...days.values()]};
+ });
+ const cell=new Element(),target=new Element();
+ cell.classList.add('score-missing');
+ target.textContent='—';target.setAttribute('aria-label','Edit score');cell.append(target);
+ const item={target,cell,date:week,period:'day',uid,bindProtection(score){
+  return bindProtection(cell,target,profile,week,score,{live:true});
+ }};
+ header.updateProtection=()=>item.update?.();
+ clock.sync.open(week);
+ clock.sync.bind(week,[item],String);
+ const buttons=()=>cell.children.filter(node=>node.className==='vs-rescue-button');
+ let count=0;
+ async function score(value){
+  const action=count?clock.button.onclick():undefined;
+  await clock.deliver(count++,{...response,scoutLive:{day:snapshot({[uid]:value})}});
+  await action;
+ }
+ return {...clock,header,profile,cell,target,requests,buttons,score};
+}
+test('Live daily colour and rescue follow the selected week plan, with exact boundaries',async t=>{
+ const {header,cell,buttons,score,profile,sync}=protectionFixture(t);
+ await header.loadProtection();
+ const check=(band,n)=>{
+  assert.equal(cell.dataset.band,band);
+  assert.equal(cell.classList.contains('vs-above-limit'),band==='over');
+  assert.equal(cell.classList.contains('score-low'),band==='low');
+  assert.equal(cell.classList.contains('vs-over-cell'),false);
+  assert.equal(buttons().length,n);
+  assert.deepEqual(profile.daily.vs.days,{});
+ };
+ await score(15000001);check('over',1);
+ header.holdMode='conserve';header.updateProtection();check('good',0);
+ await score(30000000);check('good',0);
+ await score(30000001);check('over',1);
+ header.holdMode='win';header.updateProtection();check('good',0);
+ header.holdMode='hold';header.limits.hold[0]={min:8000000,max:18000000};header.updateProtection();
+ await score(18000000);check('good',0);
+ await score(8000000);check('good',0);
+ await score(7999999);check('low',1);
+ await score(0);check('low',1);
+ sync.open('2026-12-21');
+ header.updateProtection();
+ assert.equal(buttons().length,0);
+ assert.equal(cell.dataset.liveScore,undefined);
+ assert.equal(cell.classList.contains('score-low'),false);
+ assert.equal(cell.textContent,'—');
+});
+test('Rescue and undo use the latest live value and revision without changing official points',async t=>{
+ const {header,requests,buttons,score,cell,profile}=protectionFixture(t);
+ await header.loadProtection();
+ await score(16000000);
+ assert.equal(buttons().length,1);
+ await buttons()[0].onclick();
+ assert.equal(buttons()[0].getAttribute('aria-pressed'),'true');
+ assert.equal(cell.classList.contains('vs-above-limit'),false);
+ assert.equal(cell.dataset.band,'protected');
+ await score(17000000);
+ assert.equal(buttons().length,1);
+ assert.equal(buttons()[0].getAttribute('aria-pressed'),'true');
+ await buttons()[0].onclick();
+ assert.equal(buttons()[0].getAttribute('aria-pressed'),'false');
+ assert.equal(cell.classList.contains('vs-above-limit'),true);
+ assert.deepEqual(requests.map(r=>[r.week,r.date,r.playerKey,r.live,r.score,r.protected,r.revision]),[
+  [week,week,'Player',true,16000000,true,0],[week,week,'Player',true,17000000,false,1]
+ ]);
+ assert.equal(cell.dataset.score,undefined);
+ assert.deepEqual(profile.daily.vs.days,{});
 });

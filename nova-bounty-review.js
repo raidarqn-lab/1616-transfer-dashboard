@@ -29,7 +29,7 @@ import {visibleReviewRows,reviewOverview,acceptReviewedReading} from './score-re
 import {createScoreEvidenceDeck} from './score-review-evidence.mjs?v=continuous-2';
 import {applyAutomaticRosterMatches,scoreRosterCandidates,rosterScopeForRow,scoreRowConfirmed,conflictingScoreRows,readableScore,assessRosterMatch} from './vs-auto-match.mjs?v=auto-scores-1';
 import {mountVsComparison,matchesScoreSearch,weeklyPodium} from './vs-comparison.mjs?v=roster-stats-1';
-import {mountVsSync} from './vs-sync.mjs?v=scout-live-1';
+import {mountVsSync} from './vs-sync.mjs?v=live-limits-1';
 import {drawWeekOpponent,getWeekOpponent,opponentMatchingRoster} from './vs-opponents.mjs?v=roster-photos-2';
 import {portalRoster,vsCandidates,availablePlayer,loadFullPortalRoster,loadWeeklyPortalRoster,vsRowCandidates} from './vs-import-core.mjs?v=week-start-1';
 import {openVsUpload} from './vs-screenshot-import.mjs?v=donations-daily-1';
@@ -1108,8 +1108,11 @@ function drawVsTable(allPlayers,results,performanceHistory){
  const updateRanks=()=>{weeklyRanks=performanceHistory.header.holdMode?weeklyPodium(allPlayers,rosterWeek,{mode:performanceHistory.header.holdMode,limits:performanceHistory.header.limits,today:performanceHistory.today}):new Map();for(const update of rankUpdates)update();};
  updateRanks();
  const players=allPlayers.filter(p=>matchesScoreSearch(p,recordsQuery));
- const flagUpdates=[],overUpdates=[];
- performanceHistory.header.updateProtection=()=>{for(const update of overUpdates)update();};
+ const flagUpdates=[],overUpdates=[],liveCells=[];
+ performanceHistory.header.updateProtection=()=>{
+  for(const update of overUpdates)update();
+  for(const item of liveCells)item.update?.();
+ };
  const totalUpdates=[],header=performanceHistory.header;
  header.updateOver=()=>{
   performanceHistory.setPlan(header.week,header.plan);
@@ -1124,7 +1127,7 @@ function drawVsTable(allPlayers,results,performanceHistory){
   for(const update of flagUpdates)update();
  };
  performanceHistory.update();
- const liveCells=[],count=6,minimum=VS_DAILY_MINIMUM;
+ const count=6,minimum=VS_DAILY_MINIMUM;
  const scoreKey=performanceHistory.header.context.querySelector('.vs-score-key');
  if(scoreKey)scoreKey.textContent='Two or more days below the daily minimum across this week and the previous week.';
  const table=el('table');table.className='r4-table contacts-table roster-grid vs-performance-grid';const thead=el('thead'),head=el('tr');head.append(el('th','Player'),el('th','Member Rank'));for(let i=0;i<count;i++){const d=new Date(rosterWeek+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);const th=el('th',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]);th.append(el('small',d.toISOString().slice(5,10)));head.append(th);}head.append(el('th','Weekly total'));thead.append(head);table.append(thead);const tbody=el('tbody');
@@ -1140,7 +1143,8 @@ function drawVsTable(allPlayers,results,performanceHistory){
   }else if(score!=null){
    const update=performanceHistory.header.bindProtection(cell,edit,profile,key,score);
    overUpdates.push(update);update();
-  }else liveCells.push({target:edit,cell,uid:profile.sourceUid,period:'day',date:key});
+  }else liveCells.push({target:edit,cell,uid:profile.sourceUid,period:'day',date:key,
+   bindProtection:value=>header.bindProtection(cell,edit,profile,key,value,{live:true})});
  }
  row.append(cell);}const weekly=summary?.weeklyTotal,hasWeekly=weekly!==undefined&&weekly!==null,shownTotal=hasWeekly?Number(weekly):total;const totalCell=el('td',hasWeekly||confirmed?formatScore(shownTotal):'—');
  if(hasWeekly||confirmed)totalCell.dataset.score=String(shownTotal);
