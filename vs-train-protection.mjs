@@ -104,13 +104,13 @@ export function bindWeekProtection(status,header,call){
   }catch{if(id===readId)fail();}
   header.updateProtection?.();
  }
- async function toggle(playerKey,date,score){
+ async function toggle(playerKey,date,score,live){
   if(week<TRAIN_PENALTY_START||!ready||saving)return;
   const old=days.get(playerKey)?.get(date);
   const protect=!old?.protected;
   saving=true;status.replaceChildren(node('span','Saving…'));header.updateProtection?.();
   try{
-   const response=await request({action:'hub-content-save',date,playerKey,score,protected:protect,revision:old?.revision||0});
+   const response=await request({action:'hub-content-save',date,playerKey,score,protected:protect,...(live?{live:true}:{}),revision:old?.revision||0});
    accept(response);
    if(days.get(playerKey)?.get(date)?.protected!==protect)throw Error('Protection not saved');
    status.replaceChildren();
@@ -128,40 +128,47 @@ export function bindWeekProtection(status,header,call){
   readId++;
   accept(response);status.replaceChildren();header.updateProtection?.();
  };
- return function bind(cell,edit,profile,date,score){
+ return function bind(cell,edit,profile,date,score,{live=false}={}){
   let button;
   const badge=node('span','OVER','vs-over-badge');badge.translate=false;
-  const editLabel=edit.getAttribute('aria-label');
-  return ()=>{
+  let editLabel=edit.getAttribute('aria-label'),source='';
+  // A provisional value belongs only to this cell. Never add it to daily.vs
+  // or let it supply the second day of a train penalty.
+  function update(next){
+   if(live&&next){
+    score=next.score;source=next.title;editLabel=next.label;
+   }
    const records=days.get(profile.key),active=records?.get(date)?.protected===true;
    const rule=dayLimits(header.holdMode,header.limits,dayIndex(date));
    const status=vsBand(score,rule),low=status==='low';
-   cell.classList.toggle('score-low',low);
-   cell.classList.toggle('vs-above-limit',status==='over');
-   cell.dataset.band=status;
-   cell.title=limitLabel(rule);
+   const muted=live&&active;
+   cell.classList.toggle('score-low',!muted&&low);
+   cell.classList.toggle('vs-above-limit',!muted&&status==='over');
+   cell.dataset.band=muted?'protected':status;
+   cell.title=(source?source+' · ':'')+limitLabel(rule);
    if(header.playerView){
     const td=cell.closest('td');
     if(td)td.dataset.state=low?'below':status==='over'?'over':'met';
     const mark=edit.querySelector('.pvs-mark');
     if(mark)mark.textContent=low?'↓':status==='over'?'↑':'✓';
    }
-   const high=holdOverCandidate(header.holdMode,week,profile,date,today,header.limits);
-   const over=today!=null&&high&&holdOverDates(header.holdMode,week,profile,today,records,header.limits).includes(date);
+   const high=live?status==='over'&&['hold','conserve'].includes(header.holdMode):
+    holdOverCandidate(header.holdMode,week,profile,date,today,header.limits);
+   const over=!live&&today!=null&&high&&holdOverDates(header.holdMode,week,profile,today,records,header.limits).includes(date);
    cell.classList.toggle('vs-over-cell',over);
-   cell.classList.toggle('score-good',status==='good');
+   cell.classList.toggle('score-good',!muted&&status==='good');
    if(over){if(!edit.contains(badge))edit.append(badge);edit.setAttribute('aria-label','OVER · '+editLabel);}
    else{badge.remove();edit.setAttribute('aria-label',editLabel);}
    edit.setAttribute('aria-label',(status==='over'?'OVER · ':low?'UNDER · ':'')+(header.playerView?edit.title:editLabel)+' · '+limitLabel(rule));
-   if(week<TRAIN_PENALTY_START||(!active&&!(date<=today&&(low||high)))){
+   if(week<TRAIN_PENALTY_START||(!active&&!((live||date<=today)&&(low||high)))){
     button?.remove();button=null;return;
    }
    if(!button){
     button=node('button',null,'vs-rescue-button');button.type='button';
-    button.onclick=()=>toggle(profile.key,date,Number(score));
+    button.onclick=()=>toggle(profile.key,date,Number(score),live);
     cell.append(button);
    }
-   if(button.getAttribute('aria-pressed')!==String(active)){
+   if(button.getAttribute('aria-pressed')!==String(active)||live){
     button.replaceChildren(icon(active));
     if(header.playerView)button.append(node('span',active?'Protected':'Health'));
     button.setAttribute('aria-pressed',String(active));
@@ -173,6 +180,12 @@ export function bindWeekProtection(status,header,call){
    }
    button.disabled=!ready;
    button.setAttribute('aria-disabled',String(!ready||saving));
+  }
+  if(live)update.clear=()=>{
+   button?.remove();button=null;
+   cell.classList.remove('score-low','score-good','vs-above-limit');
+   delete cell.dataset.band;
   };
+  return update;
  };
 }

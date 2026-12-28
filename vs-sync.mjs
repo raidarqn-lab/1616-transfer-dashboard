@@ -69,9 +69,11 @@ export function mountVsSync({call,refresh,active,editing}){
    const {target,cell,uid,period,date}=item,board=boards[period];
    const score=board?.date===date&&typeof uid==='string'&&/^[0-9]{1,32}$/.test(uid)?board?.scores?.[uid]:undefined;
    const movement=cell.querySelector?.('.vs-day-movement');
-   if(item.original){
+   if(!Number.isSafeInteger(score)||score<0){
+    if(!item.original)continue;
+    item.update?.clear();item.update=null;
     if(period==='day'){
-     cell.dataset.vsScoreMissing='true';
+     cell.dataset.vsScoreMissing='true';cell.classList.add('score-missing');
      target.replaceChildren(movement||'—');
      if(movement)target.setAttribute('aria-description',movement.textContent);
     }else target.replaceChildren(...item.original.nodes);
@@ -79,13 +81,13 @@ export function mountVsSync({call,refresh,active,editing}){
     if(item.original.label)target.setAttribute('aria-label',item.original.label);
     delete cell.dataset.liveScore;
     item.original=null;
+    continue;
    }
-   if(!Number.isSafeInteger(score)||score<0)continue;
-   const label=target.getAttribute('aria-label');
-   item.original={nodes:[...target.childNodes],title:cell.title,label};
+   item.original??={nodes:[...target.childNodes],title:cell.title,label:target.getAttribute('aria-label')};
+   const {label}=item.original;
    const value=formatScore(score),tag=make('small');
    if(period==='day'){
-    cell.dataset.vsScoreMissing='false';
+    cell.dataset.vsScoreMissing='false';cell.classList.remove('score-missing');
     if(movement){cell.append(movement);target.removeAttribute('aria-description');}
    }
    tag.className='vs-live-badge';tag.textContent=badge;tag.setAttribute('translate','no');
@@ -93,6 +95,10 @@ export function mountVsSync({call,refresh,active,editing}){
    cell.dataset.liveScore=String(score);
    cell.title='Scout · '+badge+' · '+new Date(board.observedAt).toLocaleString();
    if(label)target.setAttribute('aria-label',label+' · '+value+' '+badge);
+   if(item.bindProtection){
+    item.update??=item.bindProtection(score);
+    item.update({score,title:cell.title,label:target.getAttribute('aria-label')});
+   }
   }
  }
  function compare(){

@@ -4,7 +4,7 @@
 
 Open VS for the current server week. The page checks for changes every two minutes while visible. Use Refresh scores for an immediate check or clear Every 2 min to pause. Scout shows the observation times and player counts for today and the week separately. These counts cover the whole capture before search filters. The Hub cannot update a score until Scout receives another observation.
 
-Live values fill gaps by player ID for active NvSP members. Zero is a score. A dash means no score is available. Existing entries and excused periods take priority. The daily display resets at 02:00 UTC. Weekly figures can continue across daily resets through Saturday. Live figures remain outside recorded performance summaries, flags, awards and member reports.
+Live values fill gaps by player ID for active NvSP members. Zero is a score. A dash means no score is available. Existing entries and excused periods take priority. The daily display resets at 02:00 UTC. Weekly figures can continue across daily resets through Saturday. Live daily scores use the selected plan’s limits. Use the + on an over or under score to protect the player for that day. Select the checkmark to undo. Protection follows the player and date when a later score arrives. Live figures remain outside confirmed performance summaries, automatic penalties, awards and member reports.
 
 The staff-only status read uses the latest accepted day and week from enabled publishers. To roll back, restore the previous page assets and apply tests/vs-scout-rollback.sql after checking the function guard. No scores need rewriting.
 

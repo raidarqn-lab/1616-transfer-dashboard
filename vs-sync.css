@@ -29,3 +29,12 @@
 .vs-performance-grid td[data-live-score] .vs-live-badge{
  display:block;color:var(--portal-accent,currentColor);font-size:.75rem;font-weight:700;line-height:1.25
 }
+
+/* A single live overage is actionable before any penalty is established. */
+body.hub-page #directory-results .vs-performance-grid td[data-live-score].vs-above-limit{
+ background:var(--portal-warning-surface)!important;color:var(--portal-warning)!important;
+}
+body.hub-page #directory-results .vs-performance-grid td[data-live-score][data-band=protected]{
+ background:var(--portal-surface)!important;color:var(--portal-text)!important;
+}
+.vs-performance-grid [data-live-score][data-band] .vs-live-badge{display:inline-block;color:inherit}
