@@ -1,5 +1,5 @@
 // Only the portal can make authenticated calls. Pass the embedded client a single-purpose port.
-export const plannerPath='./vendor/nvsp/index.html?v=1.2.33';
+export const plannerPath='./vendor/nvsp/index.html?v=1.2.34';
 export function plannerRoute(hash){
  const id=/^#pvp\/view\/([a-zA-Z0-9_-]{1,100})$/.exec(hash)?.[1];
  return id?'#/view/'+id:'#/board';
@@ -36,6 +36,24 @@ export function plannerRequest(request,identity){
  if(type==='load')return {action:'hub-content-list',kind:'nvsp-draft',revision,rosterRevision:request.rosterRevision};
  if(type!=='save'||identity.role==='viewer'||!Number.isSafeInteger(revision)||!patch)throw Error('Access denied');
  return {action:'hub-content-save',kind:'nvsp-draft',revision,patch};
+}
+// Player photos for the planner. It has no network access of its own, so the hub reads the private copy
+// (same service and access check as the member lists) and hands over the image bytes only, never a link.
+const photoTypes=['image/png','image/jpeg','image/webp'],photoBytes=2*1024*1024;
+async function savedPhotos(key){
+ const [{user},gallery]=await Promise.all([import('./live-session-state.js?v=remember-1'),import('./player-photos.mjs?v=1')]);
+ return user?gallery.loadPhotos(user,key,new AbortController().signal):[];
+}
+export async function plannerPhoto(uid,{call,photos=savedPhotos,fetcher=fetch}){
+ if(typeof uid!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(uid))throw Error('Unknown player');
+ const member=await call({action:'hub-content-list',kind:'nvsp-draft',operation:'member',uid});
+ if(!member?.key)return null;
+ const copy=(await photos(member.key)).find(row=>row.current===true&&row.slot===1)?.copy;
+ if(!copy)return null;
+ const response=await fetcher(copy,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw Error('Photo unavailable');
+ const image=await response.blob();
+ return photoTypes.includes(image.type)&&image.size<=photoBytes?image:null;
 }
 export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer,onTabChange,onStormChange}){
  const section=document.createElement('section');
@@ -89,6 +107,7 @@ export function setupPvpEvents({call,access,openArea,openPlayer,preparePlayer,on
   const {port1,port2}=new MessageChannel();port=port1;
   port1.onmessage=async({data})=>{
    try{
+    if(data.type==='photo'){port1.postMessage({id:data.id,result:{photo:await plannerPhoto(data.uid,{call})}});return;}
     const result=await call(plannerRequest(data,profile()));
     if(!result||result.error||(data.type!=='inbox'&&!Number.isSafeInteger(result.revision)))throw Error('Planner unavailable');
     if(data.type==='inbox'&&data.operation==='key-create'&&result.key)result.endpoint=UPLOAD_ENDPOINT;
