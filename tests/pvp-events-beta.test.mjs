@@ -269,3 +269,22 @@ test('upload inbox requests pass only known operations and fields',()=>{
  const key=plannerRequest({type:'inbox',operation:'key-create',args:{label:'x'.repeat(80),days:'30'}},editor);
  assert.equal(key.label.length,60);assert.equal(key.days,30);assert.equal(key.action,'hub-content-save');
 });
+
+import {plannerPhoto} from '../pvp-events-beta.mjs';
+test('planner photos use the authorized member lookup and hand over image bytes only',async()=>{
+ const image=new Blob(['x'],{type:'image/png'}),asked=[];
+ const call=async input=>{asked.push(input);return input.uid==='gone'?{}:{key:'k1',name:'A'};};
+ const rows=[{current:false,slot:1,copy:'https://files.example/old'},{current:true,slot:2,copy:'https://files.example/other'},{current:true,slot:1,copy:'https://files.example/now'}];
+ const fetched=[],options={call,photos:async key=>{assert.equal(key,'k1');return rows;},fetcher:async(url,init)=>{fetched.push([url,init.credentials,init.redirect]);return new Response(image);}};
+ const photo=await plannerPhoto('123',options);
+ assert.equal(photo.type,'image/png');
+ assert.deepEqual(asked,[{action:'hub-content-list',kind:'nvsp-draft',operation:'member',uid:'123'}]);
+ assert.deepEqual(fetched,[['https://files.example/now','omit','error']]);
+ assert.equal(await plannerPhoto('gone',options),null);
+ assert.equal(await plannerPhoto('123',{...options,photos:async()=>[]}),null);
+ assert.equal(await plannerPhoto('123',{...options,fetcher:async()=>new Response(new Blob(['<p>'],{type:'text/html'}))}),null);
+ await assert.rejects(plannerPhoto('123',{...options,fetcher:async()=>new Response('',{status:400})}));
+ await assert.rejects(plannerPhoto('../admin',options));
+ assert.equal(fetched.length,1);
+ assert.match(allCode(),/IntersectionObserver/);
+});
