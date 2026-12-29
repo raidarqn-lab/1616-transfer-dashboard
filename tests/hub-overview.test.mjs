@@ -186,3 +186,16 @@ test('quick returns reuse validated scores and recheck private reports, force an
  await assert.rejects(recent.read('targets',week,today,async()=>{throw Error('offline');}));
  assert.equal(await recent.read('targets',week,today,()=>2),2);
 });
+
+test('Custom departures are chronological even across a swapped, early Sunday rollover',async()=>{
+ const data=train(),rows=data.published.rows;
+ Object.assign(rows[12],{departureIndex:13,departureTime:'01:45'});
+ Object.assign(rows[13],{departureIndex:12,departureTime:'03:30'});
+ const call=b=>b.week===week?data:sampleRead(b);
+ const current=reader({now:serverInstant('2026-12-21','01:44'),call});
+ assert.deepEqual((await current.get('trains')).trips.map(t=>[t.name,t.time]),[['Atlas','01:45'],['Sol','03:30']]);
+ const after=reader({now:serverInstant('2026-12-21','03:30'),call});
+ assert.equal((await after.get('trains')).trips[0].date,'2026-12-21');
+ rows[13].departureTime='01:45';
+ assert.throws(()=>trainWeek(data,week),/Duplicate departure/);
+});

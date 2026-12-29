@@ -43,3 +43,9 @@ jobs:
           node --check train-history.js
           node --check train-tour.mjs
           git diff --check
+      - name: Check individual train times with offline fixtures
+        run: |
+          npm install --prefix "$RUNNER_TEMP/train-test-deps" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/train-test-deps/node_modules/playwright"
+          export CHROME_BIN="$(command -v google-chrome)"
+          node tests/train-clock-browser.cjs

@@ -185,3 +185,21 @@ test('Sunday swaps wrap the cycle, respect holds and require a consistent saved 
  assert.equal(plan(next,[],saved.slice(1)),null);
  assert.equal(plan(current,[{day:4,slot:2,playerKey:'13'}],[]),null);
 });
+
+import {buildTrainPromo} from '../train-promo-export.mjs';
+test('custom clocks follow destinations in a swapped week, reminders, exports and local preview',()=>{
+ const week='2026-12-28';
+ const rows=normalizeTrainRows([
+  {day:0,slot:1,departureIndex:3,departureTime:'23:57',playerKey:'a',name:'Alpha',vipPlayerKey:'v',vipName:'Vera'},
+  {day:1,slot:2,departureIndex:0,departureTime:'01:17',playerKey:'b',name:'Bee'}
+ ]);
+ const before=structuredClone(rows);
+ assert.match(buildTrainMessage({week,rows}),/Monday\n01:17 · Alliance Rotation Train - Bee/);
+ assert.match(buildTrainMessage({week,rows,kind:'daily',day:1}),/23:57 · Alliance Awards Train - Alpha/);
+ const reminder=buildTrainMessage({week,rows,day:1,slot:2,kind:'conductor'});
+ assert.match(reminder,/Hi Alpha.*Tuesday[\s\S]*23:57 server time[\s\S]*VIP: Vera/);
+ assert.doesNotMatch(reminder,/06:00|reset/);
+ assert.equal(localDeparture(week,3,'UTC','en','23:57'),'Thu 01:57');
+ assert.deepEqual(buildTrainPromo({week,published:{rows}}).times.slice(0,4),['01:17','06:00','00:00','23:57']);
+ assert.deepEqual(rows,before);
+});

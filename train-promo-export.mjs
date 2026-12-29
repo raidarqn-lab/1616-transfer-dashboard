@@ -1,6 +1,7 @@
+import {customTimes,departureTime,byDeparture} from './train-departures.mjs?v=times-1';
 import {normalizeTrainRows} from './train-schedule.mjs?v=golden-hammer-1';
 import {posterLanguages,departureMap} from './night-express.mjs?v=gold-line-1';
-import {loadGoldArt,renderGoldLine} from './train-gold-line.mjs?v=gold-line-1';
+import {loadGoldArt,renderGoldLine} from './train-gold-line.mjs?v=times-1';
 
 
 const GAME_DAYS=['Radar Day','Building Day','Research Day','Hero Day','Troop Day','Enemy Buster','Preparation Day'];
@@ -19,7 +20,7 @@ export function buildTrainPromo({week,published,players=[]},language='shared'){
   title:String(row.award|| (slot===1?'Alliance Awards Train':day===0?'Golden Hammer Award':'Alliance Rotation')).trim(),
   reason:(row.giftPlayerKey?'Gift from '+(names.get(String(row.playerKey))||row.name)+' · ':'')+String(row.reason|| (slot===2?(day===0?'Selected by leadership.':'Regular member rotation turn.'):'')).trim()
  }:{title:'',reason:''};
- return {week,...departureMap(rows),language:Object.hasOwn(posterLanguages,language)?language:'en',days:Array.from({length:7},(_,day)=>{
+ return {week,...departureMap(rows),...(customTimes(rows)?{times:[...rows].sort(byDeparture).map(departureTime)}:{}),language:Object.hasOwn(posterLanguages,language)?language:'en',days:Array.from({length:7},(_,day)=>{
   const awards=rows.find(row=>row.day===day&&row.slot===1),rotation=rows.find(row=>row.day===day&&row.slot===2),a=details(awards,1,day),r=details(rotation,2,day);
   return {date:new Date(+start+day*86400000).toISOString().slice(0,10),gameDay:GAME_DAYS[day],
    awards:conductor(awards),awardsVip:vip(awards),rotation:conductor(rotation),rotationVip:vip(rotation),

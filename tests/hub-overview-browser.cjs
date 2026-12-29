@@ -57,6 +57,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(restricted&&body.operation==='avr-history')return route.fulfill({headers,json:{allowed:false}});
    if(body.profileOperation==='scout-shields')return route.fulfill({headers,json:{allowed:true,rows:[],nowMs:Date.parse(sampleNow)}});
    const json=sampleRead(body);
+   if(body.action==='train-load'&&width!==1440)json.published.rows[5].departureTime='08:47';
    return route.fulfill({headers,json});
   });
   const root=page.locator('#hub-overview'),d=root.locator('dialog[open]');
@@ -110,10 +111,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await page.keyboard.press('Escape');assert.deepEqual(errors,[]);await page.close();continue;
   }
   const departure=root.locator('[data-widget="trains"] .ov-next');
-  assert.match(await departure.textContent(),/Today.*06:00.*Northwind/s);
+  assert.match(await departure.textContent(),width===1440?/Today.*06:00.*Northwind/s:/Today.*08:47.*Northwind/s);
   const quick=root.locator('.ov-reports');
   for(const [label,match] of [['VS by player','Rotation delay'],['Weekly donations','35,000'],['On ban','Eligible again'],['Weekly trains','Kestrel'],['Absences','River Song']]){
    await click(quick,label);await d.getByText(match,{exact:false}).first().waitFor();await shot(label.replaceAll(' ','-'));
+   if(label==='Weekly trains'&&width!==1440)assert.match(await d.locator('.ov-week').textContent(),/08:47Northwind/);
    if(label==='On ban'){
     await d.locator('.ov-period button').filter({hasText:'CS'}).click();
     await d.getByText('No active bans').waitFor();

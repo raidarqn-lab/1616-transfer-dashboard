@@ -2,7 +2,6 @@ import {AWARDS_PLAN} from './train-awards-plan.mjs?v=rotation-vip-1';
 import {dayIndex,dayLimits,limitLabel,weekLimits} from './vs-daily-limits.mjs?v=1';
 import {holdOverCandidate,holdOverDates} from './train-rotation.mjs?v=protection-1';
 import {protectionIcon,protectionRule} from './vs-train-protection.mjs?v=weeks-1';
-import {trainTimes} from './train-messages.mjs?v=gifts-1';
 
 // Exercises use the same controls as the station, with an isolated example week.
 function example(week){
@@ -32,7 +31,7 @@ const steps=[
  {section:'Swap times',title:'Move a departure',target:'[data-tour=times]',swap:true,
   text:'In Schedule, choose the week and Edit departure times. Tap Sage, then tap Ivy or drag Sage onto Ivy. Try Undo.'},
  {title:'Check before publishing',target:'[data-tour=times]',
-  text:'On a published schedule, Publish changes goes live immediately. In the planner, Apply to draft only updates your edits. Save the draft or review and publish it.'},
+  text:['Tap a server time, choose a new time and select Apply time. Reset to default restores 00:00 or 06:00.','On a published schedule, Publish changes goes live immediately. In the planner, Apply to draft only updates your edits. Save the draft or review and publish it.']},
  {section:'Conductors',title:'Change who gets a train',target:'[data-tour=conductors]',
   text:'Choose Edit train conductors to assign someone new. To keep the same winners and change only their times, use Edit departure times.'},
  {title:'Pick a seat',edit:true,target:'[data-seat="2-2"] .tl-pick',
@@ -63,11 +62,11 @@ const steps=[
  {title:'VIP on both trains',seat:'1-1',edit:true,target:'[data-vip="1-1"]',
   text:'Choose a VIP under the conductor or during publication review. Publish the week to show the change to members.'},
  {title:'Train messages',page:'Messages',target:'.train-message-controls select',
-  text:'Copy a weekly schedule, daily announcement or conductor reminder. Messages use the last saved draft. Copying does not send or publish anything.'},
+  text:'Check the schedule before copying. Copying does not send or publish anything.'},
  {title:'Export week image',target:'.train-export-week',text:'Preview both published trains as a PNG.'},
 
  {section:'Awards Train',title:'Default weekly Awards plan',target:seat('0-1'),
-  text:[trainTimes,'The conductor appears above the VIP. Read the award reason below the conductor. Check for swapped departures.']},
+  text:['Check the server time for each departure.','The conductor appears above the VIP. Read the award reason below the conductor. Check for swapped departures.']},
  {title:'Previous week’s VS strategy',edit:true,target:'.train-vs-summary',
   text:AWARDS_PLAN[0].description},
  {title:'Clear seat',edit:true,seat:'0-1',target:'[data-tour=clear-seat]',

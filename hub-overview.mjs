@@ -1,6 +1,6 @@
 import {watchShields} from './hub-shields.mjs?v=1';
 import {enterResult,enterOverview,enterCard,enterBars} from './hub-content-flow.mjs?v=2';
-import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor} from './hub-overview-data.mjs?v=train-clock-1';
+import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor} from './hub-overview-data.mjs?v=times-1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {scoreWeekLabel} from './score-week-navigation.mjs?v=dashboard-1';
@@ -188,7 +188,8 @@ export function createOverview(root,context){
  function checkClock(){
   if(!current||!authorized()||dialog||document.hidden||root.hidden||root.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))return;
   const now=Date.now(),start=current.now;
-  if(serverDay(now)!==current.today||new Date(start).getUTCHours()<8&&new Date(now).getUTCHours()>=8||now-start>=300000)open(true);
+  const next=Number(root.querySelector('.ov-next')?.dataset.departure);
+  if(serverDay(now)!==current.today||(start<next&&next<=now)||now-start>=300000)open(true);
  }
  document.addEventListener('visibilitychange',checkClock);
  window.addEventListener('nova-language-change',()=>{if(current&&!dialog)render();});
@@ -331,7 +332,7 @@ export function createOverview(root,context){
     else for(const [i,t] of data.trips.entries()){
      const line=row(box('ov-when',serverDay(t.at)===today?span('Today'):raw(weekday(serverDay(t.at))),raw(t.time)),
       box('ov-name',t.name?raw(t.name):span('To be announced'),small(t.label)));
-     if(!i)line.classList.add('ov-next');
+     if(!i){line.classList.add('ov-next');line.dataset.departure=t.at;}
      body.append(line);
     }
     foot.append(weekly?link('Schedule',()=>go('trains','Schedule')):link('Weekly trains',()=>report('week')),link('Stats',()=>go('trains','Stats')));break;
@@ -438,10 +439,13 @@ export function createOverview(root,context){
  }
  function drawWeek(body,trips){
   if(!trips.length)return;
-  const table=box('ov-week',small('Server time'),raw('00:00'),raw('06:00'));
+  const varied=trips.some((t,i)=>t.time!==trips[i%2].time);
+  const table=box('ov-week',small('Server time'),raw(varied?'1':trips[0].time),raw(varied?'2':trips[1].time));
   for(const [i,t] of trips.entries()){
    if(i%2===0)table.append(raw(weekday(t.date),t.date===current.trainDay?'ov-today':''));
-   table.append(raw(t.name||'—'));
+   const name=raw(t.name||'—');
+   if(varied)name.prepend(t.time,document.createElement('br'));
+   table.append(name);
   }
   body.append(table);
  }

@@ -76,4 +76,10 @@ Changes append revisions. History displays up to 50 entries per source and earli
 WEEKLY TRAINS
 Leadership Rotation members can conduct one Awards Train from Monday through Sunday, including weekend turns. Everyone else can still win one weekday award per week. The 06:00 Rotation Train and VIP seats are separate. If a weekday winner is due on Saturday or Sunday, check the suggested swap with the same day next week. Review conflicts before publishing. Published bookings remain in place. VIP seats and the 06:00 rotation are separate. Only weekday Awards count toward the weekday cooldown.
 
-Next trains uses the same departures as the Member Hub. Each Weekly trains row runs at 00:00 and 06:00 on the following server day (UTC−2). Next trains shows the actual departure day. VS weeks are unchanged.
+Next trains uses the same departures as the Member Hub. Each Weekly trains row defaults to 00:00 and 06:00 on the following server day (UTC−2). Next trains shows the actual departure day. VS weeks are unchanged.
+
+Open Trains → Schedule → Edit departure times. Tap the clock above a name, set the server time and select Apply time. Reset to default restores the original clock. Tap names to swap crews between times. Undo reverses one change. Choose different times for the two trains on each day. Recorded attendance and past days are locked.
+
+Publish changes updates the published timetable immediately. In the planner, Apply to draft leaves changes unsaved until Save draft or Publish. If a private draft has different times, review that draft first. The weekly image uses the published schedule. Messages default to the published schedule when available. Choose Private draft to preview a separate saved draft.
+
+Deploy the Passport time projection and member display before enabling the train_departure_times migration and editor. Roll back the editor first. Keep the compatible readers and stored times until overrides have been reviewed.
