@@ -3,7 +3,7 @@ import {serverDay,validDate} from './member-absences-core.mjs?v=server-utc2-1';
 import {day,teams,conflictIds} from './battle-core.mjs';
 import {scoreWeekStart} from './score-week-navigation.mjs?v=dashboard-1';
 import {normalizeTrainRows,trainLabel} from './train-schedule.mjs?v=golden-hammer-1';
-import {byDeparture,departureIndex,trainToday} from './train-departures.mjs?v=gifts-1';
+import {byDeparture,departureIndex,departureTime,trainToday} from './train-departures.mjs?v=times-1';
 import {conductorKey} from './train-gifts.mjs?v=1';
 import {selectAnnouncements} from './r4-announcements.mjs?v=entry-1';
 
@@ -51,13 +51,15 @@ export function trainWeek(data,week){
  const people=new Map(data.players.map(p=>[p.key,p.name]));
  const rows=data.published?.rows;
  if(!rows)return {trips:[],draft:!!data.draft};
- const trips=normalizeTrainRows(rows).sort(byDeparture).map(row=>{
-  const index=departureIndex(row),date=day(week,Math.floor(index/2)),time=index%2?'06:00':'00:00';
+ const trips=normalizeTrainRows(rows).sort(byDeparture).map((row,i)=>{
+  if(departureIndex(row)!==i)throw Error('Incomplete timetable');
+  const date=day(week,Math.floor(i/2)),time=departureTime(row);
   const key=conductorKey(row);
   const name=key&&(people.get(key)||(row.giftPlayerKey?row.giftName:row.currentName||row.name));
   return {date,time,at:serverInstant(day(date,1),time),name,label:trainLabel(row),status:row.status};
  });
- if(trips.some((t,i)=>t.at!==serverInstant(day(week,1+Math.floor(i/2)),i%2?'06:00':'00:00')))throw Error('Incomplete timetable');
+ if(trips.some((t,i)=>i%2&&t.at===trips[i-1].at))throw Error('Duplicate departure time');
+ trips.sort((a,b)=>a.at-b.at);
  return {trips};
 }
 export function discordQueue(data,now){
@@ -226,7 +228,7 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
    const current=await once('train:'+week,async()=>trainWeek(await request({action:'train-load',week}),week));
    if(id==='week')return current;
    let trips=current.trips.filter(t=>t.at>now&&t.status==='scheduled');
-   if(!trips.length&&trainDay===day(week,6)&&now>=serverInstant(today,'06:00')){
+   if(!trips.length&&trainDay===day(week,6)&&now>=(current.trips.at(-1)?.at??serverInstant(today,'06:00'))){
     const next=day(week,7);
     trips=trainWeek(await request({action:'train-load',week:next}),next).trips.filter(t=>t.status==='scheduled');
    }

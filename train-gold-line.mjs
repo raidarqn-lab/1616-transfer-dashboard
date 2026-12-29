@@ -36,6 +36,7 @@ export function renderGoldLine(promo,art,createCanvas=()=>document.createElement
  const changesMonth=promo.week.slice(0,7)!==end.slice(0,7);
  const range=promo.week+' → '+(promo.week.slice(0,4)===end.slice(0,4)?end.slice(5):end);
  const time=['00:00','06:00'],server='UTC−02:00';
+ const clocks=promo.times;
  const mixed=days.some(d=>d.row[0].slot!==0||d.row[1].slot!==1);
  const types=['trophy','repeat-2'];
  const canvas=createCanvas(),w=1000,mainH=967,footer=186,h=mainH+footer;
@@ -88,6 +89,11 @@ export function renderGoldLine(promo,art,createCanvas=()=>document.createElement
  symbol('clipboard-check',103,199,34,warm);
  for(let j=0;j<2;j++){
   const mid=205+397*(j+.5);
+  if(clocks){
+   if(!mixed)symbol(types[j],mid,199,36,teal);
+   else clock(mid,199,teal);
+   continue;
+  }
   if(!mixed)symbol(types[j],mid-72,199,29,teal);
   text(time[j],mid+(mixed?0:19),199,142,34,770,teal,'center');
  }
@@ -99,6 +105,13 @@ export function renderGoldLine(promo,art,createCanvas=()=>document.createElement
   text(date.slice(changesMonth?5:8),131,y+51,changesMonth?128:104,changesMonth?31:37,750,teal,'center');
   row.forEach(({conductor,vip,slot},j)=>{
    const x=233+397*j;
+   if(clocks){
+    text(clocks[i*2+j],x+40,y+(mixed?32:51),83,25,760,teal,'center');
+    if(mixed)symbol(types[slot],x+40,y+71,24,warm);
+    member(conductor,0,x+98,y+32,254,27);
+    member(vip,1,x+98,y+71,254,23);
+    return;
+   }
    if(mixed)symbol(types[slot],x+339,y+51,24,warm);
    member(conductor,0,x,y+32,mixed?314:352,29);
    member(vip,1,x,y+71,mixed?314:352,24);
@@ -123,8 +136,8 @@ export function renderGoldLine(promo,art,createCanvas=()=>document.createElement
  stroke(27,y+footer*.5,w-27,y+footer*.5,line,1.4)
 
  canvas.setAttribute('lang','mul');canvas.setAttribute('role','img');
- canvas.setAttribute('aria-label',['Gold Line',range,server,...days.map(({date,row})=>
-  [date,...row.map((c,j)=>[time[j],roleText.en[0],c.conductor||'?',roleText.en[1],c.vip||'?'].join(' '))].join(' · ')
+ canvas.setAttribute('aria-label',['Gold Line',range,server,...days.map(({date,row},i)=>
+  [date,...row.map((c,j)=>[clocks?.[i*2+j]??time[j],roleText.en[0],c.conductor||'?',roleText.en[1],c.vip||'?'].join(' '))].join(' · ')
  )].join('. '));
  return canvas;
 }

@@ -1,3 +1,4 @@
+import {departureTime} from '../train-departures.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -191,7 +192,7 @@ test('Day and train controls follow departures and retain the edited record',()=
  const phone=eval('('+part(src,'function phoneNavigator','function updateCaption')+')');
  const rows=normalizeTrainRows(),dateLabel=d=>d,body={querySelector:()=>null};
  const departureDay=r=>r.day,departureSlot=r=>r.slot,byDeparture=(a,b)=>a.slot-b.slot;
- const departureFor=n=>n===1?'00:00':'06:00',conductorName=r=>r.name;
+ const conductorName=r=>r.name;
  let selectedSeat='0-1',nav;
  const paint=()=>nav=phone(rows,rows.find(r=>trainKey(r)===selectedSeat));
  rows[0].reason='Keep my note';paint();
@@ -331,4 +332,46 @@ test('Weekend shortlist and autofill swap Saturdays only, then restore the other
  autofill();
  assert.equal(seat(5).playerKey,'','an already published next Saturday needs review');
  assert.equal(seat(6).playerKey,'L00','Sunday remains unchanged');
+});
+
+import {editDepartures} from '../train-departures.mjs';
+import {trainLabel} from '../train-schedule.mjs';
+test('edit clocks, resolve a collision, swap, undo, reset and recover from a failed publish',async()=>{
+ const week='2026-12-28',rows=normalizeTrainRows([{day:0,slot:1,playerKey:'a',name:'Alpha'},{day:0,slot:2,playerKey:'b',name:'Beta'},{day:1,slot:1,status:'completed'}]);
+ const before=structuredClone(rows),calls=[];
+ const make=(...args)=>{
+  const n=e(...args);n.classList.remove=()=>{};
+  n.close=()=>{n.open=false;n.onclose?.();};
+  if(n.tag==='input'){n.validity={valid:true};n.reportValidity=()=>true;}
+  return n;
+ };
+ const previous=document.body;
+ try{
+  document.body=make('body');
+  editDepartures({rows,week,today:week,players:[],e:make,button:(...args)=>Object.assign(button(...args),{addEventListener(){}}),trainLabel,canRetime:true,save:async(order,times)=>{
+   calls.push({order,times});if(calls.length===1)throw Error('Try again');
+  }});
+  const board=document.body.children[0],cells=board.find('td-grid').children.filter(n=>n.className==='td-stop');
+  const [undo,submit]=board.children.at(-1).children;
+  assert.equal(cells.length,14);assert.equal(cells[2].children[0].disabled,true);
+  const set=(index,value)=>{
+   const clock=cells[index].children[0];clock.click();
+   const panel=document.body.children.at(-1),input=panel.querySelectorAll('label')[0].children[0];
+   const [reset,apply]=panel.children.at(-1).children;
+   if(value){input.value=value;input.oninput();apply.click();}
+   else reset.click();
+   assert.equal(document.activeElement,clock);
+  };
+  set(0,'06:00');assert.equal(submit.disabled,true);
+  set(0,'01:37');assert.equal(submit.disabled,false);
+  cells[0].children[1].onclick();cells[1].children[1].onclick();
+  assert.match(cells[0].children[0]['aria-label'],/01:37.*Beta/);
+  undo.click();assert.match(cells[0].children[0]['aria-label'],/01:37.*Alpha/);
+  set(0);assert.equal(submit.disabled,true);
+  undo.click();await submit.onclick();assert.ok(board.open);assert.equal(submit.disabled,false);
+  await submit.onclick();assert.equal(board.open,false);assert.deepEqual(calls[0],calls[1]);
+  assert.deepEqual(calls[1].times.slice(0,4),['01:37','06:00','00:00','06:00']);
+  assert.deepEqual(calls[1].order,rows.map((_,i)=>i));
+  assert.deepEqual(rows,before);
+ }finally{document.body=previous;}
 });
