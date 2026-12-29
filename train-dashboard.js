@@ -316,14 +316,21 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   },'train-export-week');promo.disabled=!data.published;promo.title=data.published?'Preview both published trains as a PNG.':'Publish this week’s schedule before exporting.';
   const times=button('Edit departure times',()=>{
    if(busy)return;
-   const revision=data.revision,chosenWeek=week;
+   const revision=data.revision,chosenWeek=week,request=loading,original=data;
    editDepartures({rows,week,today:data.trainToday,players:data.players,editing,e,button,trainLabel,canRetime:data.departureTimesSupported,save:async (departures,departureTimes)=>{
-    if(week!==chosenWeek||data.revision!==revision)throw Error('Another leader updated this week. Reload before saving');
+    const current=()=>week===chosenWeek&&data===original&&loading===request&&data.revision===revision;
+    if(!current())throw Error('Another leader updated this week. Reload before saving');
     if(editing){
      draft.rows.forEach((r,i)=>{r.departureIndex=departures[i];if(departureTimes)r.departureTime=departureTimes[departures[i]];});
      changed();paint();return;
     }
     const result=await call({action:'train-publish',week,revision,departures,...(departureTimes?{departureTimes}:{})});
+    if(!current())return;
+    if(!result||result.error||result.allowed===false||!Array.isArray(result.players)||!Array.isArray(result.published?.rows)||(result.week&&result.week!==chosenWeek))
+     throw Error('Could not open the schedule.');
+    const published=normalizeTrainRows(result.published.rows);
+    if(published.some((row,i)=>departureIndex(row)!==departures[i]||(departureTimes&&departureTime(row)!==departureTimes[departures[i]])))
+     throw Error('Another leader updated this week. Reload before saving');
     acceptResult(result);paint();announce('Departure times published.');
    }});
   },'train-edit-toggle');
