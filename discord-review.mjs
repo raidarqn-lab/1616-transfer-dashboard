@@ -1,5 +1,5 @@
 import {reviewSignals} from './discord-review-live.mjs?v=1';
-import {languages,suggestions,plan,approvedPlan} from './discord-policy.mjs?v=wae2-1';
+import {canSaveDiscordLanguage,languages,suggestions,plan,approvedPlan} from './discord-policy.mjs?v=wae2-1';
 import {ui,div,raw,action,avatar,changes,icon} from './discord-ui.mjs';
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text||'';return el};
 function value(text){const el=make('strong',text);el.dir='auto';el.translate=false;el.className='fa-literal';return el}
@@ -108,7 +108,8 @@ export function reviewDialog(data,request,openContacts){
   if(!p)return;
   if(p.discordBanned){preview.append(make('strong','Banned from Discord'));return}
   const change=(data.approvedOnly?approvedPlan:plan)({...a,state:'approved',player_key:p.key,rename:true,overrides:{}},p,data.settings);
-  preview.append(changes(change),make('p','Language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
+  preview.append(changes(change));
+  if(a.lang&&canSaveDiscordLanguage(p))preview.append(make('p','Language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
   if(!data.settings.sync)preview.append(make('small','Discord sync is paused. Approval saves the link in the Hub.'));
   if(a.game_id&&a.game_id!==p.uid)preview.append(make('strong','The submitted ID does not match this player. Check it first.'));
  };
@@ -121,7 +122,7 @@ export function reviewDialog(data,request,openContacts){
   approve.disabled=box.disabled=picker.disabled=later.disabled=true;
   if(contacts)contacts.remove();
   try{
-   const result=await request('approve',{id:a.id,revision:a.revision,value:{config:data.revision,player:p.key,version:p.version,saveLanguage:true,rename:true}});
+   const result=await request('approve',{id:a.id,revision:a.revision,value:{config:data.revision,player:p.key,version:p.version,saveLanguage:!!a.lang&&canSaveDiscordLanguage(p),rename:true}});
    msg.textContent=result.ok?'Player linked.':result.duplicate?'Another account already links to this player. Ask the owner to review.':'The request changed or is no longer available. No decision was overwritten.';
    if(result.ok)window.dispatchEvent(new Event('nova-discord-linked'));
   }catch{msg.textContent='Could not confirm the decision. Check the queue before retrying.'}

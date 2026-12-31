@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  try{
  const page=await browser.newPage({viewport:{width:1250,height:940}});
  page.setDefaultTimeout(6000);
- let denied=false,trainingLoads=0;
+ let denied=false,trainingLoads=0,preference='es';
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{
   if(!location.search.includes('anonymous'))sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}}));
@@ -48,7 +48,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   if(action==='hub-access'&&denied)return route.fulfill({status:403,json:{error:'Access denied'}});
   const json=action==='hub-access'?{displayName:'Officer',role:'r4',alliances:['NvSP'],events:true}:
    operation==='avr-history'?{allowed:true,today:'2026-12-17',players:[player]}:
-   action==='hub-squad-history'?{current:{preferredLanguage:'es'}}:
+   action==='hub-squad-history'?{current:{preferredLanguage:preference}}:
    action==='profile'?{details:player}:kind==='nvsp-player'?{uid:'100',events:history}:kind==='nvsp-draft'?planner:
    action==='train-history'?[{date:'2026-12-09',status:'no-show',playerKey:'sample'}]:
    action==='train-load'?{revision:1,trainToday:'2026-12-24',history:[],rotationOrder:['sample'],players:[player],holdOver:[{playerKey:'sample',week:'2026-12-21',firstDate:'2026-12-21',date:'2026-12-23',firstScore:16000000,score:17000000}]}:
@@ -195,8 +195,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.goto('https://portal.test/alliance-hub.html?test=train#trains');
  await eventTraining('.train-hero-actions','trains');
  if(process.env.REPLY_SAMPLE)await at('.train-hero-actions').screenshot({path:process.env.REPLY_SAMPLE+'-trains.png'});
+ preference='pl';
  await at('.train-hero-actions .member-reply-open').click();
  await at('.mr-players button').click();await first.waitFor();
+ assert.equal(await lang.inputValue(),'en');
+ assert.equal(await first.getAttribute('lang'),'en');
+ assert.match(await at('.mr-body').textContent(),/Polski.*English selected by default/);
+ preference='es';
  assert.equal(await area.inputValue(),'trains');
  assert.match(await last.textContent(),/17,000,000/);
  await reason.selectOption('0');assert.match(await last.textContent(),/one full rotation/);

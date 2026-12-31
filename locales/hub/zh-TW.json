@@ -6107,6 +6107,7 @@
   "No space": "名額不足",
   "Selection rules": "選拔規則",
   "VS rotation delay": "VS輪次順延",
+  "No reply template in this language. English selected by default.": "此語言尚無回覆範本，已預設選取英語。",
   "Language unconfirmed. Check before copying.": "語言未確認，請在複製前核對。",
   "Confirm the reason before sharing. Nothing is sent automatically.": "分享前請確認原因。不會自動傳送。",
   "Copy the selected text manually.": "請手動複製所選文字。",

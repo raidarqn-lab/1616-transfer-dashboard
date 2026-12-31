@@ -1,5 +1,7 @@
 1616 Transfer Portal — Frontier Desk
 
+NvSP Preferred language comes from the latest matching Scout game profile (get.user.info.multi.uids[].lang). It is read-only in Player Details and the leadership Passport. Discord approvals and profile edits cannot change it. Site language and time zone remain separate. Unsupported reply templates use English.
+
 Open the hosted index.html or sign-in.html using HTTP(S), then sign in with Google. Local address: http://localhost:8768/1616-transfer-dashboard-real-data/sign-in.html
 Frontier Desk reads the active workspace through the portal service. Open All Players to search the complete directory. You can cancel loading and reopen it. Team Access and Reports load their account lists when selected. See deployment/frontier-desk-startup.md for verification and rollback. No player directory or fictional applications are bundled in this distribution.
 

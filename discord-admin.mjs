@@ -1,6 +1,6 @@
 import {createDirectoryLookup} from './directory-lookup.mjs?v=1';
 import {canAskGameInfo,openGameInfo} from './discord-game-info.mjs?v=game-info-1';
-import {languages,teams,officerPlayer,defaults,roles,plan,suggestions,clean,manualChange,approvedPlan,followsLinks,quitPlan} from './discord-policy.mjs?v=wae2-1';
+import {canSaveDiscordLanguage,languages,teams,officerPlayer,defaults,roles,plan,suggestions,clean,manualChange,approvedPlan,followsLinks,quitPlan} from './discord-policy.mjs?v=wae2-1';
 import {icon,ui,div,raw,action,field,toggle,chip,changes,search,modalBox,relative,avatar} from './discord-ui.mjs';
 import {playerImage,rosterPhotoUrl} from './roster-photo.mjs?v=profile-flags-1';
 const stateLabels={pending:'Pending',approved:'Approved',unmatched:'Unmatched',declined:'Declined',guest:'Guest',quit_game:'Quit game'};
@@ -675,7 +675,7 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
     match.append(hint(current?.departed?'Transferred to '+current.alliance:best?joinText(best.name,best.alliance,best.reason):'No player selected.'));
     if(heldBy(a,best))match.append(hint('Linked to @'+linked.get(best.key).username));
    }
-   approve.disabled=!p;rename.hidden=!p;lang.hidden=!a.lang||a.state!=='pending'||!p||!!p.contactOnly;
+   approve.disabled=!p;rename.hidden=!p;lang.hidden=!a.lang||a.state!=='pending'||!canSaveDiscordLanguage(p);
    if(a.quit_game){
     approve.hidden=!p||p.key===a.player_key;rename.hidden=lang.hidden=true;preview.replaceChildren(hint(syncNote(a)));return;
    }
@@ -736,7 +736,7 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
    const detail=div('fa-confirm',raw('@'+a.username+' · '+a.id,'strong'));
    if(command==='protect'&&current?.name)detail.append(raw(nameInfo(current),'strong'));
    if(yes&&!profileOnly||guest)detail.append(changes(yes?proposal():plan({...a,state:'guest',manual:{}},p,data.settings)));
-   if(yes&&!profileOnly&&!p.contactOnly&&a.lang&&a.state==='pending'&&langInput.checked)detail.append(hint('Preferred language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
+   if(yes&&!profileOnly&&canSaveDiscordLanguage(p)&&a.lang&&a.state==='pending'&&langInput.checked)detail.append(hint('Preferred language · '+(languages[p.lang]||'Unset')+' → '+languages[a.lang]));
    if(yes&&(p?.alliance==='NvSP'||a.nvsp?.active))detail.append(hint(rosterRule));
    if(yes&&a.game_id&&a.game_id!==p.uid)detail.append(ui('p','fa-error','The submitted ID differs from this Hub record.'));
    if(guest&&a.nvsp_following)detail.append(hint('Guest also removes NvSP squad and profession roles.'));
@@ -747,7 +747,7 @@ export async function mountDiscord(host,call,accessEditors,profile=null){
    if(yes&&!profileOnly&&isLive()&&proposal().nick)detail.append(hint('Approving this link will update the server nickname automatically.'));
    if(yes&&isLive()&&!data.settings.nicknames)detail.append(hint(nicknameNote));
    confirmAction({heading,summary,detail,label,danger:!yes,verify:yes&&a.player_key!==p.key,submit:()=>request({command,id:a.id,revision:a.revision,
-    value:{config:data.revision,...(yes?{player:p.key,version:p.version,contactOnly:!!p.contactOnly,profileOnly:!!profileOnly,rename:!profileOnly&&renameInput.checked,saveLanguage:!profileOnly&&!p.contactOnly&&!!a.lang&&a.state==='pending'&&langInput.checked}:{})}})});
+    value:{config:data.revision,...(yes?{player:p.key,version:p.version,contactOnly:!!p.contactOnly,profileOnly:!!profileOnly,rename:!profileOnly&&renameInput.checked,saveLanguage:!profileOnly&&canSaveDiscordLanguage(p)&&!!a.lang&&a.state==='pending'&&langInput.checked}:{})}})});
   }
   const editor=profile?links:details;
   if(profile){

@@ -1,9 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {configureSquadPower,alignSquadPower,powerFromMillions,snapshotChanges,planningInput,profileStatsFromPassport} from '../passport-edit-core.mjs';
+import {PLAYER_LANGUAGES,configureSquadPower,alignSquadPower,powerFromMillions,snapshotChanges,planningInput,profileStatsFromPassport} from '../passport-edit-core.mjs';
 import {createManualAuthHandler} from '../deployment/manual-accounts/auth-handler.js';
 const current={coupons:200,totalHeroPower:123456789,profession:'Engineer',preferredLanguage:'en',winWinUnlocked:true,squads:[{type:'Tank',power:54000001},{type:'Aircraft',power:42000000},{type:'Missile',power:32000000},null]};
 const values=()=>({...current,squads:current.squads.map(s=>s?{...s,power:String(s.power/1e6)}:null)});
+test('additional game languages have native display names',()=>{
+ for(const [code,label] of Object.entries({pl:'Polski',ru:'Русский',ja:'日本語',nl:'Nederlands',it:'Italiano',tr:'Türkçe'}))
+  assert.equal(PLAYER_LANGUAGES[code],label);
+});
+test('game-managed language cannot be overwritten and missing language never blocks other edits',()=>{
+ for(const preferredLanguage of ['pl',null,undefined]){
+  assert.deepEqual(snapshotChanges({...current,preferredLanguage},{...values(),coupons:'3',preferredLanguage:'fr'},{gameLanguage:true}),{coupons:3});
+ }
+ assert.throws(()=>snapshotChanges(current,{...values(),preferredLanguage:''}));
+});
 test('coupon-only editing preserves exact powers and sends only the changed field',()=>{
  assert.deepEqual(snapshotChanges(current,values()),{});
  assert.deepEqual(snapshotChanges(current,{...values(),coupons:'0'}),{coupons:0});

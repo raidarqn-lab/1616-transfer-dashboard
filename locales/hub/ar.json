@@ -6116,6 +6116,7 @@
   "No space": "لا توجد أماكن",
   "Selection rules": "قواعد الاختيار",
   "VS rotation delay": "تأجيل الدور بسبب VS",
+  "No reply template in this language. English selected by default.": "لا يوجد قالب رد بهذه اللغة. تم اختيار الإنجليزية افتراضيًا.",
   "Language unconfirmed. Check before copying.": "اللغة غير مؤكدة. تحقق قبل النسخ.",
   "Confirm the reason before sharing. Nothing is sent automatically.": "تأكد من السبب قبل المشاركة. لا يتم إرسال شيء تلقائيًا.",
   "Copy the selected text manually.": "انسخ النص المحدد يدويًا.",

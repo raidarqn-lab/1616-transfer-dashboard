@@ -1,4 +1,4 @@
-import {PASSPORT_LANGUAGES,SQUAD_TYPES,snapshotChanges,planningInput,wholeNumber,configureSquadPower} from './passport-edit-core.mjs?v=hundredths-1';
+import {PLAYER_LANGUAGES,PASSPORT_LANGUAGES,SQUAD_TYPES,snapshotChanges,planningInput,wholeNumber,configureSquadPower} from './passport-edit-core.mjs?v=hundredths-1';
 import {BASE_SKINS,TURKEY_ID} from './player-base-catalog.mjs?v=classic-1';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,fn)=>{const n=el('button',text);n.type='button';n.onclick=fn;return n;};
@@ -10,7 +10,7 @@ function field(parent,label,value,{options,type='text',min,max,step,required=tru
  input.value=value??'';input.required=required;wrap.append(input);parent.append(wrap);return input;
 }
 function section(form,title){const details=el('details',null,'passport-edit-section');details.append(el('summary',title));const grid=el('div',null,'passport-edit-grid');details.append(grid);form.append(details);return grid;}
-export function renderPassportEditor(root,record,{save,cancel,reload,onSaved,accountsOnly=false}){
+export function renderPassportEditor(root,record,{save,cancel,reload,onSaved,accountsOnly=false,gameLanguage=false}){
  const current=record.current;if(!current||record.canEditPassport!==true)return;
  root.replaceChildren();root.className='record-passport';
  const form=el('form',null,'passport-editor'),title=el('h3','Edit Passport · '+record.playerName);
@@ -20,7 +20,11 @@ export function renderPassportEditor(root,record,{save,cancel,reload,onSaved,acc
  const total=field(basic,'Total hero power',current.totalHeroPower,{type:'number',min:1,max:999999999999,step:1});
  const sharedInputs={};if(record.sharedStatsSupported)for(const [key,label,max] of [['professionLevel','Profession level',1000],['kills','Kills',1000000000000000],['hqLevel','HQ level',100]])sharedInputs[key]=field(basic,label,current[key],{type:'number',min:0,max,step:1,required:false});
  const profession=field(basic,'Profession',current.profession,{options:['Engineer','War Leader']});
- const language=field(basic,'Preferred language',current.preferredLanguage||record.preferredLanguage||'',{options:[['','Choose language'],...Object.entries(PASSPORT_LANGUAGES)]});
+ const preferred=current.preferredLanguage||record.preferredLanguage||'';
+ const language=gameLanguage
+  ?field(basic,'Preferred language',PLAYER_LANGUAGES[preferred]||'Not recorded',{required:false})
+  :field(basic,'Preferred language',preferred,{options:[['','Choose language'],...Object.entries(PASSPORT_LANGUAGES)]});
+ if(gameLanguage)language.readOnly=true;
  const winWin=field(basic,'Win Win unlocked',current.winWinUnlocked?'yes':'no',{options:[['yes','Yes'],['no','No']]});
  const updateProfession=()=>{winWin.disabled=profession.value!=='Engineer';};profession.addEventListener('change',updateProfession);updateProfession();
  form.append(el('h4','Squad lineup'),el('p','Enter squad power in millions. For example, 54.92 means 54,920,000.','passport-edit-note'));
@@ -98,7 +102,7 @@ export function renderPassportEditor(root,record,{save,cancel,reload,onSaved,acc
   event.preventDefault();if(busy||conflict||!form.reportValidity())return;
   let changes;
   try{
-   changes=accountsOnly?{}:snapshotChanges(current,{...Object.fromEntries(Object.entries(sharedInputs).map(([key,input])=>[key,input.value])),coupons:coupons.value,totalHeroPower:total.value,profession:profession.value,preferredLanguage:language.value,winWinUnlocked:winWin.value==='yes',squads:squadInputs.map((s,i)=>i===3&&s.type.value==='none'?null:{type:s.type.value,power:s.power.value})});
+   changes=accountsOnly?{}:snapshotChanges(current,{...Object.fromEntries(Object.entries(sharedInputs).map(([key,input])=>[key,input.value])),coupons:coupons.value,totalHeroPower:total.value,profession:profession.value,preferredLanguage:gameLanguage?preferred:language.value,winWinUnlocked:winWin.value==='yes',squads:squadInputs.map((s,i)=>i===3&&s.type.value==='none'?null:{type:s.type.value,power:s.power.value})},{gameLanguage});
    if(!accountsOnly&&JSON.stringify(baseValues())!==originalBases)changes.baseCollection=baseValues();
    if(planEnabled.value==='edit'&&(JSON.stringify(planValues())!==originalPlanning||availability.value==='edit'||!p.timezone)){
     changes.planning={...(p.timezone?planningInput(p):{hours:[]}),...planValues()};

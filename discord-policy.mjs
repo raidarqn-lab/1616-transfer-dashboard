@@ -9,6 +9,9 @@ export function quitPlan(account){
  if(!account.quit_guest||account.state==='left')return {add:[],remove:[],nick:null};
  return {add:held.includes('Guest')?[]:['Guest'],remove:held.filter(r=>r!=='Guest'&&roles.includes(r)),nick:null};
 }
+// A Discord submission must not replace the game language of an active NvSP player.
+export const canSaveDiscordLanguage=p=>!!p&&!p.contactOnly&&(String(p.server)!=='1616'||
+ !['nvsp','novasapphire','nvspnovasapphire'].includes(String(p.alliance||'').toLowerCase().replace(/[^a-z0-9]/g,'')));
 export const languages={en:'English',es:'Español',pt:'Português',fr:'Français',de:'Deutsch',ar:'العربية',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文'};
 // WaE2 contributes membership at every rank. Only alliances with a
 // dedicated officer role can contribute the shared moderation role.

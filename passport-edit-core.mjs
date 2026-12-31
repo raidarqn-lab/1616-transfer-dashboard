@@ -1,4 +1,6 @@
 export const PASSPORT_LANGUAGES={en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',id:'Bahasa Indonesia'};
+// Game language recognition is independent of manual Passport choices and Hub locales.
+export const PLAYER_LANGUAGES={...PASSPORT_LANGUAGES,pl:'Polski',ru:'Русский',ja:'日本語',nl:'Nederlands',it:'Italiano',tr:'Türkçe'};
 export const SQUAD_TYPES=['Tank','Aircraft','Missile','Mixed'];
 export function wholeNumber(value,label,{min=0,max=999999999}={}){
  const text=String(value??'').trim();
@@ -27,12 +29,13 @@ export function powerFromMillions(value,label){
  if(!Number.isSafeInteger(power)||power<=0||power>999999999999)throw Error(`${label}: enter power greater than zero, in millions.`);
  return power;
 }
-export function snapshotChanges(current,values){
+export function snapshotChanges(current,values,{gameLanguage=false}={}){
  if(!current)throw Error('This player has not submitted a Passport yet.');
  const data={coupons:wholeNumber(values.coupons,'Coupons'),totalHeroPower:wholeNumber(values.totalHeroPower,'Total hero power',{min:1,max:999999999999}),profession:values.profession,preferredLanguage:values.preferredLanguage,winWinUnlocked:values.profession==='Engineer'&&values.winWinUnlocked===true,
   squads:values.squads.map((s,i)=>i===3&&s===null?null:{type:s?.type,power:powerFromMillions(s?.power,`Squad ${i+1}`)})};
  if(data.squads.length!==4||data.squads.some((s,i)=>!(i===3&&s===null)&&!SQUAD_TYPES.includes(s?.type)))throw Error('Choose a type for each squad.');
- if(!['Engineer','War Leader'].includes(data.profession)||!Object.hasOwn(PASSPORT_LANGUAGES,data.preferredLanguage))throw Error('Choose a profession and preferred language.');
+ if(gameLanguage)delete data.preferredLanguage;
+ if(!['Engineer','War Leader'].includes(data.profession)||(!gameLanguage&&!Object.hasOwn(PASSPORT_LANGUAGES,data.preferredLanguage)))throw Error('Choose a profession and preferred language.');
  for(const [key,label,max] of [['professionLevel','Profession level',1000],['kills','Kills',1000000000000000],['hqLevel','HQ level',100]])if(Object.hasOwn(values,key))data[key]=String(values[key]??'').trim()===''?null:wholeNumber(values[key],label,{max});
  return changedFields(current,data);
 }

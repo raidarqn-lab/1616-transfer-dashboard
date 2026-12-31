@@ -19972,6 +19972,9 @@
   "VS rotation delay": [
     "member-reply.mjs"
   ],
+  "No reply template in this language. English selected by default.": [
+    "member-reply.mjs"
+  ],
   "Language unconfirmed. Check before copying.": [
     "member-reply.mjs"
   ],
