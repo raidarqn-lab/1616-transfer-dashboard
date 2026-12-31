@@ -6690,6 +6690,8 @@
   "Reminder draft": "알림 초안",
   "Bosses": "보스",
   "Boss type": "보스 유형",
+  "Estimated from profile country": "프로필 국가 기준 추정 시간",
+  "Estimated local time": "예상 현지 시간",
   "Estimated from schedule": "일정에 따른 추정",
   "Unidentified boss": "미확인 보스",
   "Schedule estimates use the first sighting. You can change an unconfirmed boss for this view. The event board covers no specific boss.": "처음 기록된 시간과 일정으로 보스를 추정합니다. 이 화면에서 미확인 보스를 바꿀 수 있습니다. 이벤트 순위는 특정 보스에 해당하지 않습니다.",

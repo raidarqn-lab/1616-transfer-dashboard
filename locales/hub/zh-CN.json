@@ -6681,6 +6681,8 @@
   "Reminder draft": "提醒草稿",
   "Bosses": "首领",
   "Boss type": "首领类型",
+  "Estimated from profile country": "根据个人资料中的国家估算",
+  "Estimated local time": "预计当地时间",
   "Estimated from schedule": "按时间表推测",
   "Unidentified boss": "未识别的首领",
   "Schedule estimates use the first sighting. You can change an unconfirmed boss for this view. The event board covers no specific boss.": "按首次记录的时间与刷新时间表推测首领。可在此视图中更改未确认的首领。活动排行榜不对应特定首领。",

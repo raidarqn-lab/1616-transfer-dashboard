@@ -21900,6 +21900,12 @@
   "Boss type": [
     "rampage-views.mjs"
   ],
+  "Estimated from profile country": [
+    "roster-time.mjs"
+  ],
+  "Estimated local time": [
+    "nova-bounty-review.js"
+  ],
   "Estimated from schedule": [
     "rampage-model.mjs"
   ],

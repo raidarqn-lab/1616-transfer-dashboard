@@ -6690,6 +6690,8 @@
   "Reminder draft": "Brouillon du rappel",
   "Bosses": "Boss",
   "Boss type": "Type de boss",
+  "Estimated from profile country": "Estimation selon le pays du profil",
+  "Estimated local time": "Heure locale estimée",
   "Estimated from schedule": "Estimation selon les horaires",
   "Unidentified boss": "Boss non identifié",
   "Schedule estimates use the first sighting. You can change an unconfirmed boss for this view. The event board covers no specific boss.": "L’estimation se base sur la première observation. Vous pouvez modifier un boss non confirmé dans cette vue. Le classement de l’événement ne correspond à aucun boss en particulier.",

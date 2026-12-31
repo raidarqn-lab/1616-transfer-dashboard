@@ -56,7 +56,7 @@ export async function loadBoard(call){
 }
 
 function membersOf({results,observedAt,previousAt}){
- return results.map(r=>({...row(r,observedAt,previousAt),key:text(r.key)||null,rosterTimezone:text(r.rosterTimezone)||null,
+ return results.map(r=>({...row(r,observedAt,previousAt),key:text(r.key)||null,rosterTimezone:text(r.rosterTimezone)||null,rosterEstimatedTimezone:text(r.key)?text(r.rosterEstimatedTimezone)||null:null,
   thp:measured(r.thp)&&r.thp>=0?r.thp:null,professionType:value(r.professionType),professionLevel:value(r.professionLevel),
   role:value(r.role),previousRole:previousAt?value(r.previousRole):null,
   roleChange:previousAt?movement(r,'role'):null,kills:value(r.kills),hq:value(r.hq)}));

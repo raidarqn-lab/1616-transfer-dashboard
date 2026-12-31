@@ -49,6 +49,9 @@ try{
  const profile=p=>call("public.nova_bounty_store('profile',$1)",p);
  const before=await team();
  await db.exec(await readFile(new URL('../supabase/migrations/20261231110000_roster_time.sql',import.meta.url),'utf8'));
+ const estimateMigration=await readFile(new URL('../supabase/migrations/20261231120000_estimated_clocks.sql',import.meta.url),'utf8');
+ await db.exec(estimateMigration);
+ await db.exec(estimateMigration);
  const zone={rosterTimezone:'Asia/Kathmandu'},presence={rosterPresence:{online:true}};
  assert.deepEqual(await list(),[{key:'a',...presence,...zone},{key:'b'},{key:'c',...presence},{key:'d',...presence},{key:'missing'}]);
  assert.deepEqual(await list({directoryView:true}),rows.map((r,i)=>({...r,...presence,...(!i?zone:{})})));
@@ -60,5 +63,27 @@ try{
  assert.deepEqual(await team({staffEmail:'past'}),before);
  assert.deepEqual(await team({staffEmail:'admin'}),{...before,results:before.results.map(r=>['a','b'].includes(r.key)?{...r,...zone}:r)});
  assert.deepEqual(await team({server:1617}),{allowed:false});
+ const evidence={source:'LWToolkit / LWServers profile flag',sourceField:'country',uid:'12345678',server:1616,value:'JP'};
+ const player={server:1616,alliance:'NvSP',sourceUid:evidence.uid,profileFlag:'JP',fieldSources:{profileFlag:evidence}};
+ const estimated={rosterEstimatedTimezone:'Asia/Tokyo'};
+ const read=async(p,scope=['NvSP'])=>(await db.query('select nova_evidence_private.roster_clock($1::jsonb,$2::jsonb) v',[JSON.stringify(p),JSON.stringify(scope)])).rows[0].v;
+ assert.deepEqual(await read(player),estimated);
+ assert.deepEqual(await read({...player,memberIntake:{planning:{timezone:'  '}}}),estimated);
+ assert.deepEqual(await read({...player,memberIntake:{planning:{timezone:'not valid'}}}),{});
+ const zones=JSON.parse(estimateMigration.split('$zones$')[1]);
+ for(const timeZone of Object.values(zones))assert.doesNotThrow(()=>new Intl.DateTimeFormat('en',{timeZone}));
+ assert.deepEqual(await read(player,['Other']),{});
+ for(const patch of [{server:1617},{sourceUid:'12345679'},{profileFlag:'FR'},{fieldSources:{}},{sourceUid:null}])assert.deepEqual(await read({...player,...patch}),{});
+ for(const patch of [{server:'1617'},{source:'manual'},{sourceField:'countryflag'},{uid:'12345679'}])assert.deepEqual(await read({...player,fieldSources:{profileFlag:{...evidence,...patch}}}),{});
+ for(const code of ['US','CA','BR','AU','ZZ','UN',''])assert.deepEqual(await read({...player,profileFlag:code,fieldSources:{profileFlag:{...evidence,value:code}}}),{});
+ await db.query("update transfer_private.portal_records set payload=payload||$1::jsonb where key in ('a','d')",[JSON.stringify(player)]);
+ assert.deepEqual(await profile(),{key:'a',...presence,...zone});
+ assert.deepEqual((await list())[3],{key:'d',...presence,...estimated});
+ await db.exec("update transfer_private.portal_records set payload=payload-'memberIntake' where key='a'");
+ assert.deepEqual(await profile(),{key:'a',...presence,...estimated});
+ assert.deepEqual((await team()).results[1],{key:'a',...estimated});
+ assert.deepEqual((await list({directoryView:true}))[0],{key:'a',...presence,...estimated});
+ assert.deepEqual(await team({staffEmail:'past'}),before);
+ assert.deepEqual((await team()).priorResults,before.priorResults);
  console.log('Roster time SQL checks passed');
 }finally{await db.close();}

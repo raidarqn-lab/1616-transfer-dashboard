@@ -145,7 +145,12 @@ body.hub-page #directory-profile .player-availability .player-presence {margin:0
 body.hub-page #directory-profile .player-local-time {
  display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;white-space:nowrap;
 }
+body.hub-page .estimated-clock {
+ display:inline-flex;align-items:center;gap:3px;vertical-align:middle;
+ font:700 15px/1 var(--hub-font,system-ui);white-space:nowrap;
+}
 body.hub-page #directory-profile .player-time-digits {font-size:17px;flex:none}
+body.hub-page #directory-profile .player-local-time:has(.estimated-clock) {display:grid;justify-items:end;gap:2px;white-space:normal}
 @media(max-width:760px){
  body.hub-page #directory-profile .player-availability {max-width:112px}
  body.hub-page #directory-profile .player-local-time {display:grid;justify-items:end;gap:2px;white-space:normal}

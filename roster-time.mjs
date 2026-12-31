@@ -26,13 +26,24 @@ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()
  if(document.hidden){clearTimeout(timer);timer=null;}else tick();
 });
 export function playerClock(el,player){
- const zone=String(player.server)==='1616'?player.rosterTimezone:null;
+ const zone=String(player.server)==='1616'?(player.rosterTimezone||player.rosterEstimatedTimezone):null;
  const clock=el('span',localTime(zone));
  clock.dir='ltr';clock.style.fontVariantNumeric='tabular-nums';
  if(clock.textContent!=='—'){
   clock.className='player-time-digits';
   clock.title=zone;
   clocks.set(clock,zone);schedule();
+  if(!player.rosterTimezone){
+   const group=el('span'),mark=el('span','≈');
+   group.dir='ltr';group.className='estimated-clock';
+   mark.title='Estimated from profile country';
+   mark.setAttribute('role','img');
+   mark.setAttribute('aria-label',mark.title);
+   clock.title=mark.title;
+   group.title=mark.title;
+   group.append(mark,clock);
+   return group;
+  }
  }
  return clock;
 }

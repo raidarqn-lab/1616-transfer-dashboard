@@ -118,7 +118,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer,p
     row.insertCell().append(literal('span',p.alliance||'—'));
     row.insertCell().append(localized('span',()=>p.power!=null&&p.power!==''?number(p.power)+'M':'—'));
    }
-   row.append(rosterTimeCell(el,{server:'1616',rosterTimezone:p.rosterTimezone}));
+   row.append(rosterTimeCell(el,{server:'1616',rosterTimezone:p.rosterTimezone,rosterEstimatedTimezone:p.rosterEstimatedTimezone}));
    row.insertCell().append(metric(p.kills==null||p.kills===''?null:Number(p.kills)));
   }
   const pages=active?1:Math.max(1,Math.ceil(total/size));
