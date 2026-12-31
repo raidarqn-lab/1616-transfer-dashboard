@@ -91,3 +91,18 @@ body.hub-page #directory-results .member-list-table .member-rank-status[data-err
 body.hub-page .member-list-controls .member-flag-filter{display:flex;align-items:center;flex-wrap:wrap;max-width:100%}
 body.hub-page .member-list-controls .member-flag-filter select{min-width:180px;max-width:260px}
 body.hub-page .member-list-controls .member-sort-select{max-width:230px}
+
+/* Shared identity detail for the roster, the directory and the profile header. */
+.hub-page .directory-player-name {display:flex;flex-direction:column;min-width:0;align-items:flex-start}
+body.hub-page :is(#directory-results,#directory-profile) .player-presence {
+ display:flex;align-items:center;gap:5px;max-width:100%;margin-block-start:3px;min-block-size:1.35em;
+ font:500 12px/1.35 var(--hub-font,system-ui);letter-spacing:normal;
+ color:var(--portal-muted);white-space:normal;text-align:start;text-transform:none;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+body.hub-page #directory-results .player-presence[data-state="online"] {color:var(--portal-success);font-weight:700}
+body.hub-page :is(#directory-results,#directory-profile) .player-presence[data-state="online"]::before {
+ content:"";display:inline-block;inline-size:7px;block-size:7px;flex:none;border-radius:50%;background:currentColor
+}
+body.hub-page #directory-profile .player-header .player-presence {color:#d8ebf0;font-size:12px}
+body.hub-page #directory-profile .player-header .player-presence[data-state="online"] {color:#abf6cd;font-weight:700}

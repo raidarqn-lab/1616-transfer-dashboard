@@ -20398,7 +20398,8 @@
     "scout-profile.mjs"
   ],
   "Last seen": [
-    "scout-profile.mjs"
+    "scout-profile.mjs",
+    "player-presence.mjs"
   ],
   "Reopen this profile to check location access.": [
     "scout-profile.mjs"
@@ -23776,5 +23777,20 @@
   ],
   "next day": [
     "leadership-meetings.mjs"
+  ],
+  "Online": [
+    "player-presence.mjs"
+  ],
+  "Status unknown": [
+    "player-presence.mjs"
+  ],
+  "No verified roster reading": [
+    "player-presence.mjs"
+  ],
+  "Observed online": [
+    "player-presence.mjs"
+  ],
+  "Just now": [
+    "player-presence.mjs"
   ]
 }

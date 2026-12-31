@@ -7276,5 +7276,10 @@
   "Task status": "작업 상태",
   "comments": "댓글",
   "finished": "완료",
-  "next day": "다음 날"
+  "next day": "다음 날",
+  "Online": "온라인",
+  "Status unknown": "상태 미확인",
+  "No verified roster reading": "확인된 명단 기록 없음",
+  "Observed online": "온라인 확인",
+  "Just now": "방금"
 }

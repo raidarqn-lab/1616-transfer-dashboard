@@ -7276,5 +7276,10 @@
   "Task status": "Status da tarefa",
   "comments": "comentários",
   "finished": "concluídas",
-  "next day": "dia seguinte"
+  "next day": "dia seguinte",
+  "Online": "Online",
+  "Status unknown": "Estado desconhecido",
+  "No verified roster reading": "Sem registo confirmado na lista",
+  "Observed online": "Observado online",
+  "Just now": "agora mesmo"
 }

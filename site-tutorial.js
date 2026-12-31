@@ -207,7 +207,19 @@ const getCopy=()=>{
  const [trains,scores]=performanceHelp[lang]||performanceHelp.en;
  lead[0]+=' '+(announcementGuide[lang]||announcementGuide.en);
  lead[2]+=' '+trains;
- lead[6]+=' '+(accountGuide[lang]||accountGuide.en);
+ const presenceGuide={
+ "en": "Online lasts two minutes after a roster observation. Last seen uses the recorded sign-off or the most recent online reading. Hover for the exact time. Unknown means there is no verified reading.",
+ "ar": "تظهر حالة الاتصال لدقيقتين بعد رصدها في قائمة الأعضاء. يعتمد آخر ظهور على وقت تسجيل الخروج أو أحدث رصد للاتصال. مرّر المؤشر لمعرفة الوقت الدقيق. الحالة غير المعروفة تعني عدم وجود قراءة مؤكدة.",
+ "de": "Online gilt zwei Minuten ab der Beobachtung in der Mitgliederliste. Zuletzt gesehen zeigt die Abmeldung oder die letzte Online-Beobachtung. Der Mauszeiger zeigt die genaue Zeit an. Unbekannt bedeutet, dass keine bestätigte Beobachtung vorliegt.",
+ "es": "En línea se muestra durante dos minutos desde la observación. La última conexión refleja la desconexión o la última vez que se vio al jugador en línea. Pasa el cursor para ver la hora exacta. Desconocido indica que no hay datos verificados.",
+ "fr": "Le statut En ligne reste affiché deux minutes après une observation dans la liste. La dernière présence correspond à la déconnexion ou à la dernière observation en ligne. Survolez pour voir l’heure exacte. Un statut inconnu indique une absence de relevé confirmé.",
+ "pt": "Online aparece durante dois minutos após a observação na lista. A última vez que o jogador foi visto corresponde à saída ou à última observação online. Passe o cursor para ver a hora exata. Desconhecido indica que não há registo confirmado.",
+ "ko": "명단에서 확인된 후 2분간 온라인으로 표시됩니다. 마지막 접속은 로그아웃 시각 또는 마지막 온라인 확인 시각입니다. 마우스를 올리면 정확한 시각이 표시됩니다. 미확인은 확인된 기록이 없다는 뜻입니다.",
+ "vi": "Trạng thái trực tuyến hiển thị trong hai phút sau khi ghi nhận từ danh sách. Lần cuối là thời điểm đăng xuất hoặc lần gần nhất thấy người chơi trực tuyến. Di chuột để xem giờ chính xác. Chưa rõ nghĩa là chưa có dữ liệu xác nhận.",
+ "zh-CN": "根据成员列表，在线状态保留两分钟。最后在线时间取自退出时间或最近一次在线记录。悬停查看准确时间。未知表示没有经过验证的记录。",
+ "zh-TW": "依成員名單顯示兩分鐘的線上狀態。最後上線時間取自登出時間或最近一次線上紀錄。停留游標可查看確切時間。未知表示沒有經過驗證的紀錄。"
+};
+ lead[6]+=' '+(accountGuide[lang]||accountGuide.en)+' '+(presenceGuide[lang]||presenceGuide.en);
  titles[3]=duel[0];lead[3]=duel[1]+' '+scores;
  if(document.querySelector('#hub-sub-developer [data-hub-view="lw-field-legend"]:not([hidden])')){
   lead[7]+=' '+(legendGuide[lang]||legendGuide.en);

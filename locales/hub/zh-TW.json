@@ -7267,5 +7267,10 @@
   "Task status": "任務狀態",
   "comments": "則留言",
   "finished": "已完成",
-  "next day": "次日"
+  "next day": "次日",
+  "Online": "線上",
+  "Status unknown": "狀態未知",
+  "No verified roster reading": "沒有經過驗證的成員名單紀錄",
+  "Observed online": "確認在線",
+  "Just now": "剛剛"
 }
