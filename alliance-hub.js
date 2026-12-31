@@ -263,7 +263,8 @@ let directoryView,profileRequest=0,showPlayer;
 async function preparePlayer(member,view){
  const selection=++profileRequest,request=viewRequest,key=member.key;
  if(!user||!key||!access?.role||access.allowed===false)return;
- const read=hubCall({action:'profile',playerKey:key,includeActivity:true});
+ const leader=access.role==='master'||(['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP'));
+ const read=hubCall({action:'profile',playerKey:key,includeActivity:true,...(leader?{includeBirthday:true}:{})});
  read.catch(()=>{}); // Loading may fail or a different selection may win.
  if(view){
   if(!await ensureExisting('records',view))return;
