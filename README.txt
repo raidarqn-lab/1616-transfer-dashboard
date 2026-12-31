@@ -108,3 +108,6 @@ Ordinary searches and pages now check Scout ranks for the displayed players only
 
 Player local time
 The NvSP Roster, All Players, Server 1616 alliance lists and Player Profile use the player's saved Player Passport time zone. The digital display uses amber digits in Frontier and cyan in Sapphire. It follows daylight saving time and updates each minute. Profile theme and close buttons are above the status and clock. When no time zone is saved, ≈ marks an estimate based on a matching game profile country with a single time zone. The profile country may differ from where the player lives. A dash means the time is unknown or unavailable to this viewer. Player Profile shows the time below Scout status when available. Green Online expires two minutes after a verified reading. AVR remains available in Rankings.
+
+Polski
+Wybierz Polski w menu języka panelu. Zmiana języka interfejsu nie wpływa na język gry w profilu gracza. Polską wersję zasad Sojuszu można dodać w edytorze zasad. Strona członków wyświetla tylko opublikowaną wersję.

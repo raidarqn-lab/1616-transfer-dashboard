@@ -1,6 +1,6 @@
-export const PASSPORT_LANGUAGES={en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',id:'Bahasa Indonesia'};
+export const PASSPORT_LANGUAGES={pl:'Polski',en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',id:'Bahasa Indonesia'};
 // Game language recognition is independent of manual Passport choices and Hub locales.
-export const PLAYER_LANGUAGES={...PASSPORT_LANGUAGES,pl:'Polski',ru:'Русский',ja:'日本語',nl:'Nederlands',it:'Italiano',tr:'Türkçe'};
+export const PLAYER_LANGUAGES={...PASSPORT_LANGUAGES,ru:'Русский',ja:'日本語',nl:'Nederlands',it:'Italiano',tr:'Türkçe'};
 export const SQUAD_TYPES=['Tank','Aircraft','Missile','Mixed'];
 export function wholeNumber(value,label,{min=0,max=999999999}={}){
  const text=String(value??'').trim();

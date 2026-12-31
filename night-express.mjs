@@ -1,6 +1,7 @@
 // Night Express v1. Same local renderer on the portal and Passport. No network access.
-export const posterLanguages={shared:'Shared',en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',id:'Bahasa Indonesia','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt'};
-const copy={
+export const posterLanguages={shared:'Shared',en:'English',ar:'العربية',fr:'Français',de:'Deutsch',es:'Español',pt:'Português',ko:'한국어',id:'Bahasa Indonesia','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',pl:'Polski'};
+const copy={pl:["Pociąg z nagrodami|Czas serwera|Pociąg rotacyjny Sojuszu|Reset", "Dzień radaru|Dzień budowy|Dzień badań|Dzień bohaterów|Dzień wojsk|Pogromca wrogów|Dzień przygotowań", "Najlepszy wynik VS|Największe darowizny|Wynik w Pustynnej burzy|Rzut kośćmi|Wynik VS|Rotacja dowództwa", "Wkrótce ogłosimy|Golden Hammer · Morale i sugestie|Rotacja członków"],
+
 shared:['Awards train|Server time|Rotation train|Reset','Radar|Building|Research|Hero|Troops|Enemy Buster|Preparation','Top VS|Top donations|Desert Storm|Dice roll|VS|Leadership Rotation','TBA|Golden Hammer · Morale & ideas|Rotation'],
 en:['Awards train|Server time|Alliance rotation train|Reset','Radar Day|Building Day|Research Day|Hero Day|Troop Day|Enemy Buster|Preparation Day','Top VS score|Top donations|Desert Storm performance|Dice roll|VS performance|Leadership Rotation','To be announced|Golden Hammer · Morale and suggestions|Member rotation'],
 fr:['Train des récompenses|Heure du serveur|Train de rotation|Réinitialisation','Jour du radar|Construction|Recherche|Héros|Troupes|Chasse à l’ennemi|Préparation','Meilleur score VS|Meilleurs dons|Performance en Tempête du désert|Lancer de dés|Performance VS|Rotation des responsables','À confirmer|Marteau d’or · Moral et suggestions|Rotation des membres'],
@@ -83,7 +84,8 @@ export const glyphs={
 };
 export const gameIcons=['radar','building-2','flask-conical','star','users','flag','clipboard-check'];
 // Common reasons are translated locally. Preserve unfamiliar custom copy from leadership.
-const extra={
+const extra={pl:"Meteoryt|Runda|Wynik w Burzy w kanionie|Darowizny Sojuszu|VS w tygodniu oszczędzania|Alliance Standout|Pociągi w tym tygodniu|Pobierz PNG|Nie opublikowano jeszcze rozkładu|Spróbuj ponownie|Ostatni pociąg z nagrodami",
+
  en:'Meteorite|Round|Canyon Storm performance|Alliance donations|Save Week VS|Alliance Standout|Weekly trains|Download PNG|No published trains yet|Try again|Last Awards train',
  fr:'Météorite|Manche|Performance en Tempête du canyon|Dons à l’alliance|VS en semaine d’économie|Membre à l’honneur|Trains de la semaine|Télécharger le PNG|Aucun train publié|Réessayer|Dernier train de récompenses',
  es:'Meteorito|Ronda|Rendimiento en Tormenta del Cañón|Donaciones de alianza|VS en semana de ahorro|Miembro destacado|Trenes de la semana|Descargar PNG|Aún no hay trenes publicados|Reintentar|Último tren de premios',

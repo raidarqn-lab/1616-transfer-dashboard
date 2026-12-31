@@ -4,7 +4,11 @@ export const faqItems=[
   {
     "id": "seat-approval",
     "category": "seats",
-    "translations": {
+    "translations": {pl:{
+        "question": "Czy potwierdzenie koloru mojego siedzenia oznacza, że jestem zatwierdzony?",
+        "answer": "Potwierdzenie koloru fotela rejestruje rodzaj potrzebnego siedzenia. Jest on oddzielony od zatwierdzenia wniosku o przeniesienie. Proszę poczekać, aż zespół transferowy potwierdzi wynik wniosku."
+      },
+
       "en": {
         "question": "Does confirming my seat colour mean I am approved?",
         "answer": "Confirming your seat colour records the type of seat you need. It is separate from approval of your transfer application. Please wait for the transfer team to confirm your application outcome."
@@ -50,7 +54,11 @@ export const faqItems=[
   {
     "id": "seat-proof",
     "category": "seats",
-    "translations": {
+    "translations": {pl:{
+        "question": "Co powinienem wysłać, aby potwierdzić kolor mojego siedzenia?",
+        "answer": "Proszę wysłać wyraźny zrzut ekranu koloru swojego siedzenia na ekranie transferu w grze, wraz z nazwą gracza i aktualnym numerem serwera. Pomaga to zespołowi dopasować potwierdzenie do poprawnej aplikacji."
+      },
+
       "en": {
         "question": "What should I send to confirm my seat colour?",
         "answer": "Please send a clear screenshot of your seat colour on the in-game transfer screen, together with your player name and current server number. This helps the team match the confirmation to the correct application."
@@ -96,7 +104,11 @@ export const faqItems=[
   {
     "id": "decision-timing",
     "category": "applications",
-    "translations": {
+    "translations": {pl:{
+        "question": "Kiedy usłyszę o moim podaniu?",
+        "answer": "Zespół transferowy dokonuje przeglądu aplikacji. Nie możemy obiecać indywidualnej daty decyzji. Proszę sprawdzić status aplikacji i poczekać na potwierdzenie przed dokonaniem planów transferu."
+      },
+
       "en": {
         "question": "When will I hear about my application?",
         "answer": "The transfer team is reviewing applications. We cannot promise an individual decision date. Please check your application status and wait for confirmation before making transfer plans."
@@ -142,7 +154,11 @@ export const faqItems=[
   {
     "id": "application-status",
     "category": "applications",
-    "translations": {
+    "translations": {pl:{
+        "question": "Jak mogę sprawdzić mój status aplikacji?",
+        "answer": "Przejdź do join1616.com i użyj kodu potwierdzenia aplikacji, aby otworzyć aplikację i sprawdzić jej status. Jeśli nie możesz znaleźć kodu, skontaktuj się z zespołem transferowym z nazwą gracza i aktualnym numerem serwera."
+      },
+
       "en": {
         "question": "How can I check my application status?",
         "answer": "Go to join1616.com and use your application confirmation code to open your application and check its status. If you cannot find your code, contact the transfer team with your player name and current server number."
@@ -188,7 +204,11 @@ export const faqItems=[
   {
     "id": "group-together",
     "category": "alliances",
-    "translations": {
+    "translations": {pl:{
+        "question": "Czy moja grupa może przenieść się razem?",
+        "answer": "Prosimy o podzielenie się nazwą grupy transferowej i wszystkimi nazwami członków z zespołem transferowym i poinformowanie nas, czy pobyt razem jest niezbędny czy preferowany. Prośba grupy nie gwarantuje, że każdy członek zostanie zatwierdzony lub umieszczony w tym samym sojuszu. Proszę czekać na potwierdzenie dla każdego członka."
+      },
+
       "en": {
         "question": "Can my group transfer together?",
         "answer": "Please share your transfer group name and all member names with the transfer team, and tell us whether staying together is essential or preferred. A group request does not guarantee that every member will be approved or placed in the same alliance. Please wait for confirmation for each member."
@@ -234,7 +254,11 @@ export const faqItems=[
   {
     "id": "alliance-preference",
     "category": "alliances",
-    "translations": {
+    "translations": {pl:{
+        "question": "Czy mogę wybrać mój sojusz docelowy?",
+        "answer": "Proszę poinformować zespół transferowy o preferowanym sojuszu. Preferowane jest życzenie, a nie potwierdzone umieszczenie. Zespół potwierdzi swój sojusz docelowy po zatwierdzeniu aplikacji."
+      },
+
       "en": {
         "question": "Can I choose my destination alliance?",
         "answer": "Please tell the transfer team your preferred alliance. A preference is a request, not a confirmed placement. The team will confirm your destination alliance after your application is approved."
@@ -278,7 +302,37 @@ export const faqItems=[
     }
   }
 ];
-export const faqLabels={
+export const faqLabels={pl:{
+    "title": "Często zadawane pytania",
+    "eyebrow": "WSPARCIE TRANSFERU",
+    "intro": "Znajdź pytanie. Wybierz język. Podziel się jasną odpowiedzią.",
+    "draft": "Biblioteka odpowiedzi projektu",
+    "draftNote": "Są to punkty wyjścia do przeglądu. Sprawdź sformułowania przed udostępnieniem; nie są one ostateczną polityką transferu.",
+    "search": "Szukaj pytań lub odpowiedzi",
+    "all": "Wszystkie tematy",
+    "applications": "Wnioski",
+    "seats": "Potwierdzenia miejsc siedzących",
+    "alliances": "Grupy i sojusze",
+    "answerLanguage": "Język odpowiedzi",
+    "copy": "Kopiuj odpowiedź",
+    "copied": "Odpowiedź skopiowana, gotowa do wklejenia.",
+    "copyHelp": "Automatyczne kopiowanie jest niedostępne. Wybierz poniższą odpowiedź i skopiuj ją.",
+    "manualTitle": "Kopiuj tę odpowiedź",
+    "close": "Zamknij",
+    "empty": "Nie ma pasujących pytań. Spróbuj innego wyszukiwania lub tematu.",
+    "clear": "Wyczyść wyszukiwanie",
+    "pageLanguage": "Język strony",
+    "count": "{count} pytania",
+    "footer": "1616 · Jeden zespół. Czysta komunikacja.",
+    "answer": "Odpowiedź",
+    "draftBadge": "Wersja robocza",
+    "backSeats": "Powrót do potwierdzeń Siedzenia",
+    "backOrganization": "Powrót do organizacji Transfer",
+    "seatsNav": "Potwierdzenia miejsc siedzących",
+    "organizationNav": "Organizacja transferu",
+    "workspaceNav": "Powrót do miejsca pracy"
+  },
+
 "zh-CN":{
   "title": "常见问题解答",
   "eyebrow": "转移支持",

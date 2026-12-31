@@ -1,5 +1,27 @@
 // Shared controls and labels come from the Hub dictionaries. Keep membership events distinct from direction and leaderboard labels.
-const labels={
+const labels={pl:{
+    "Member logs": "Rejestry członków",
+    "Only observed membership changes are shown.": "Pokazane są jedynie zmiany dotyczące członkostwa.",
+    "Changed by": "Zmieniony przez",
+    "Joined alliance": "Sojusz łączony",
+    "Left alliance": "Sojusz lewy",
+    "Removed from alliance": "Usunięty z sojuszu",
+    "Promoted": "Awansowano",
+    "Demoted": "Zdegradowany",
+    "Alliance rank change": "Zmiana rangi sojuszu",
+    "Could not load member logs.": "Nie można wczytać dzienników członków.",
+    "Search either player": "Szukaj każdego gracza",
+    "No matching events": "Brak dopasowania zdarzeń",
+    "Previous rank": "Poprzednia ranga",
+    "New rank": "Nowa ranga",
+    "Any rank": "Jakikolwiek stopień",
+    "Alliance membership": "Członkostwo w sojuszu",
+    "Search members or officers": "Członkowie poszukiwawczy lub oficerowie",
+    "Officer": "Oficer",
+    "Member links use unique roster name matches.": "Linki członkowskie używają unikalnych nazw list meczów.",
+    "Member rank": "Ranga członka"
+  },
+
   "de": {
     "Member logs": "Mitgliederprotokoll",
     "Only observed membership changes are shown.": "Angezeigt werden nur erfasste Änderungen der Mitgliedschaft.",

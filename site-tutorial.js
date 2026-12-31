@@ -1,4 +1,5 @@
-const copy={
+const copy={pl:{ui:["Samouczek","Poznaj swój węzeł","Wybierz temat lub wybrać się na wycieczkę.","Wstecz","Dalej","Zakończ","Zamknij","Oprowadź mnie."],titles:["Ogłoszenia","Wydarzenia","Pociągi","Granice","Kalendarz sklepu","Pustynna burza","Gracze","Sprawozdania"],text:["Przeczytaj najnowsze ogłoszenia o sojuszu na stronie głównej i przeglądaj starsze posty w ogłoszeniach.","Znajdź nadchodzące zdarzenia. Czas serwera jest wspólnym odniesieniem; czas pokazuje to samo zdarzenie w lokalnej strefie czasowej.","Zobacz w tym tygodniu conductor conductors i powód każdej nagrody pociągu.","Otwórz nagrodę, aby sprawdzić swoje daty raportowania i wymogów wysyłania. Prześlij zrzuty ekranu, gdy zgłoszenia są otwarte.","Zobacz nadchodzące zdarzenia zakupowe, ich daty i ikony zdarzeń.","Otwórz opublikowany plan bitwy, aby znaleźć swój zespół, zadania budowlane, rezerwy i instrukcje.","Szukaj rekordów odtwarzacza, aby wyświetlić profile, poprzednie nazwy i zapisaną historię.","Wybierz gracza, typ raportu i zakres daty, aby ocenić rzeczywiste wyniki i uczestnictwo."],lead:["Tworzenie i publikowanie ogłoszeń na stronie internetowej członka.","Zaplanuj wydarzenia, ustaw powtarzanie i zarządzaj istniejącymi wydarzeniami. Opublikowane wydarzenia pojawiają się na stronie członka.","Regulowanie przewodników, sprawdzanie ochłodzeń i zapisywanie przyczyny każdej nagrody.","Przegląd zgłoszeń i zarządzanie brakami. Potwierdzenie okresu sprawozdawczego przed zatwierdzeniem danych.","Utwórz i edytuj wydarzenia sklepowe, a następnie opublikuj je na stronie internetowej.","Budować zespoły, przydzielać zawodników do budynków dla każdej fazy i publikować plan bitwy dla członków.","Szukaj listy lub wszystkich graczy, a następnie otwórz profil, aby przejrzeć historię i edytować dozwolone pola. Potwierdź zmiany przed zapisaniem.","Wybierz graczy, wskaźniki i daty. Użyj wykresów, aby sprawdzić rzeczywistą zarejestrowaną wydajność; brakujące dane nie są zerem."]},
+
 "zh-CN":{
   "ui": [
     "教程",
@@ -95,7 +96,8 @@ ko:{ui:['사용 안내','허브 둘러보기','주제를 선택하거나 안내�
 copy.ar={ui:['الدليل','استكشف مركز التحالف','اختر موضوعًا أو ابدأ الجولة.','السابق','التالي','إنهاء','إغلاق','عرّفني بالمركز'],titles:['الإعلانات','الفعاليات','القطارات','المهام','تقويم المتجر','عاصفة الصحراء','اللاعبون','التقارير'],text:['اقرأ أحدث إعلانات التحالف وتصفح المنشورات السابقة.','اطّلع على الفعاليات القادمة. وقت الخادم هو المرجع المشترك، ويعرض وقتك المحلي الموعد نفسه في منطقتك الزمنية.','اعرف قادة قطارات هذا الأسبوع وسبب كل مكافأة.','افتح المهمة للتحقق من فترة الإبلاغ ومتطلبات رفع الصور، وأرسل لقطات الشاشة أثناء فتح التقديم.','اطّلع على فعاليات الشراء القادمة ومواعيدها ورموزها.','افتح خطة المعركة المنشورة لمعرفة فريقك والمباني المخصصة والاحتياطي والتعليمات.','ابحث في سجلات اللاعبين لعرض الملفات والأسماء السابقة والسجل المسجّل.','اختر اللاعب ونوع التقرير والفترة لعرض النقاط الفعلية والمشاركة.'],lead:['أنشئ الإعلانات وانشرها في موقع الأعضاء.','حدّد مواعيد الفعاليات وتكرارها وأدر الفعاليات الحالية. تظهر الفعاليات المنشورة للأعضاء.','عيّن قادة القطارات وتحقق من فترات الانتظار وسجّل سبب كل مكافأة.','راجع المشاركات وأدر المهام. تحقق من فترة الإبلاغ قبل اعتماد البيانات.','أنشئ فعاليات المتجر وعدّلها ثم انشرها للأعضاء.','كوّن الفرق وعيّن اللاعبين للمباني في كل مرحلة وانشر خطة المعركة للأعضاء.','ابحث في قائمة الأعضاء أو جميع اللاعبين، ثم افتح الملف لمراجعة السجل وتعديل الحقول المسموح بها. أكد التغييرات قبل الحفظ.','اختر اللاعبين والمقاييس والتواريخ. استخدم الرسوم لعرض الأداء المسجّل؛ البيانات المفقودة ليست صفرًا.']};
 const leadership=location.pathname.includes('alliance-hub');
 const language=()=>{if(leadership&&window.NovaHubI18n)return window.NovaHubI18n.language;let value;try{value=localStorage.getItem('nova-language')}catch{}return document.querySelector('#language')?.value||value||'en'};
-const accountGuide={
+const accountGuide={pl:"W przeglądzie użyj Add alt, aby zapisać inne konto Nazwa i serwer. Dla edytowalnego paszportu wybierz, czy ten profil jest kontem głównym czy altem.",
+
  "en": "In Overview, use Add alt to record another account’s name and server. For an editable Passport, select whether this profile is the main account or an alt.",
  "ar": "في النظرة العامة، اختر إضافة حساب بديل لتسجيل اسم الحساب الآخر وخادمه. إذا كان تعديل الجواز متاحًا، فحدّد إن كان هذا الحساب رئيسيًا أو بديلًا.",
  "de": "Wähle in der Übersicht „Zweitkonto hinzufügen“ und gib Name und Server an. Bei einem bearbeitbaren Pass kannst du dieses Profil als Haupt- oder Zweitkonto kennzeichnen.",
@@ -107,7 +109,8 @@ const accountGuide={
  "zh-CN": "在概览中选择添加小号，填写另一账号的名称和服务器。如果可以编辑护照，请注明当前账号是主号还是小号。",
  "zh-TW": "在概覽中選擇新增分身，填寫另一帳號的名稱和伺服器。若可編輯護照，請註明目前帳號是主帳號還是分身。"
 };
-const duelTutorial={
+const duelTutorial={pl:["VS i darowizny","Ustaw przeciwnika na każdy tydzień VS. Wyślij zrzuty ekranu, sprawdź listę meczów i wyników, a następnie opublikuj. Użyj historii, aby zobaczyć status pliku dysku Google."],
+
 "zh-CN":[
   "VS 和捐献",
   "为每周的VS比赛设定对手。上传截图，检查阵容匹配情况和比分，然后发布。使用历史记录查看Google云端硬盘的归档状态。"
@@ -127,7 +130,9 @@ ko:["VS 및 기부","VS 주간별 상대를 설정하세요. 스크린샷을 업
 ar:["VS والتبرعات","حدّد الخصم لكل أسبوع VS. ارفع لقطات الشاشة وتحقق من مطابقة اللاعبين والنقاط، ثم انشر النتائج. راجع حالة الحفظ في Google Drive ضمن السجل."]
 };
 // The tutorial can display a different language from the rest of the Hub.
-const performanceHelp={
+const performanceHelp={pl:["W VS, + chroni jeden dzień przed karą pociągu 06: 00. Wybierz English, aby cofnąć. Wyniki pozostają takie same.",
+  "Open Undercompancerzy dla tygodniowych lub życiowych wyników. Każdy tydzień VS wykorzystuje swój własny Hold lub Win plan."],
+
  en:['Open Train tutorial to practise changes. In VS, + protects one day from the 06:00 train penalty. Select ✓ to undo. Scores stay the same.',
   'Open Underperformers for weekly or lifetime results. Each VS week uses its own Hold or Win plan.'],
  es:['Abre el tutorial de trenes para practicar cambios. En VS, + protege un día de la penalización del tren de las 06:00. Pulsa ✓ para deshacerlo. Los puntos se conservan.',
@@ -151,7 +156,8 @@ const performanceHelp={
 };
 // The same lesson follows the tutorial language, even when it differs from
 // the interface language. Only describe destinations present in the sidebar.
-const adminGuide={
+const adminGuide={pl:["Admin","Użyj Przeglądu, aby znaleźć ostrzeżenia graficzne. Porównaj logi w tabeli, a następnie wybierz logowanie w katalogu i sprawdź zmiany przed zapisaniem. Eksport zawiera wyłącznie sumy.","Dla zaproszeń filtruj przy pomocy loginu lub hasła tymczasowego. Porównaj oba rekordy przed połączeniem profilu. Sprawdź przydziały znaczników i priorytet listy oczekujących w wierszu graczy. Portal przypomnienia natychmiast zapisuje. Podgląd każdej wiadomości w grze i skopiuj go do pasującego czatu."],
+
  en:['Admin','Use Review to find roster warnings. Compare logins in Table, then choose a sign-in in Directory and check the changes before saving. Exports include totals only.','For invitations, filter by Needs Login or Temporary password. Compare both records before linking a profile. Check tag assignments and waitlist priority on the player’s row. Portal reminder switches save immediately. Preview each in-game message and copy it to the matching chat.'],
  es:['Administración','Usa Revisión para detectar avisos de plantilla. Compara cuentas en la tabla, elige una en el directorio y comprueba los cambios antes de guardar. Solo se exportan totales.','Para las invitaciones, filtra por Sin cuenta o Contraseña temporal. Compara ambos registros antes de vincular un perfil. Revisa las etiquetas y la prioridad en la lista de espera. Cada cambio de aviso del portal se guarda al instante. Revisa cada mensaje del juego y cópialo en el chat correcto.'],
  fr:['Administration','Repérez les alertes d’effectif dans Examen. Comparez les identifiants dans le tableau, choisissez un compte dans l’annuaire et vérifiez les changements avant de les enregistrer. Seuls les totaux sont exportés.','Pour les invitations, filtrez par Sans compte ou Mot de passe temporaire. Comparez les deux fiches avant de lier un profil. Vérifiez les étiquettes et le rang en liste d’attente. Les rappels du portail sont enregistrés immédiatement. Relisez chaque message du jeu et copiez-le dans la bonne discussion.'],
@@ -163,7 +169,8 @@ const adminGuide={
  'zh-TW':['管理','在「審查」中查看成員名單警告。在表格中比較帳號，再從目錄中選擇帳號，核對變更後儲存。僅匯出彙總資料。','邀請成員時，依「未建立帳號」或「臨時密碼」篩選。連結個人資料前請核對兩筆紀錄。檢查玩家標籤與候補優先排名。入口網站提醒開關會立即儲存。逐一預覽遊戲訊息並複製到對應的聊天室。'],
  ar:['الإدارة','اختر «مراجعة» لعرض تنبيهات القائمة. قارن الحسابات في الجدول، ثم اختر الحساب من الدليل وراجع التغييرات قبل الحفظ. يقتصر التصدير على الإجماليات.','للدعوات، صفِّ القائمة حسب «بلا حساب» أو «كلمة مرور مؤقتة». قارن السجلين قبل ربط الملف الشخصي. تحقق من الوسوم وأولوية اللاعب في قائمة الانتظار. تُحفظ تغييرات تذكيرات البوابة فورًا. راجع كل رسالة داخل اللعبة وانسخها إلى المحادثة المناسبة.']
 };
-const announcementGuide={
+const announcementGuide={pl:"Dla postów w grze, otwartych ogłoszeń Sojuszu. Szukaj przez autora lub wiadomość, sprawdź Pinned lub filtrować przez etykietę. Przełącznik tematu zmienia tło. R4 / R5 może wybrać kilka postów i wybrać Make prywatne ukryć je przed członkami podczas przechowywania ich w Hub.",
+
  en:'For in-game posts, open Alliance announcements. Search by author or message, check Pinned or filter by label. The theme switch changes the backdrop. R4/R5 can select several posts and choose Make private to hide them from members while keeping them in the Hub.',
  fr:'Pour les messages du jeu, ouvrez Annonces de l’alliance. Recherchez un auteur ou un texte, consultez les messages épinglés ou filtrez par étiquette. Le thème change le décor. Les R4/R5 peuvent sélectionner plusieurs messages et choisir Rendre privé pour les masquer aux membres tout en les conservant dans le portail.',
  es:'En Anuncios de la alianza, busca mensajes del juego por autor o texto, consulta los fijados o filtra por etiqueta. El tema cambia el fondo. Los R4/R5 pueden seleccionar varios mensajes y elegir Hacer privado para ocultarlos a los miembros y conservarlos en el portal.',
@@ -175,7 +182,8 @@ const announcementGuide={
  'zh-TW':'開啟同盟公告，依作者或內容搜尋遊戲內的公告，查看置頂訊息或依標籤篩選。切換主題即可更換背景。R4/R5 可選取多則訊息並選擇「設為私人」，向成員隱藏這些訊息，同時在中心保留紀錄。',
  ar:'افتح إعلانات التحالف للبحث في رسائل اللعبة حسب الكاتب أو النص، أو لعرض الرسائل المثبتة أو تصفيتها حسب التصنيف. تتغير الخلفية مع المظهر. يمكن لقادة R4 وR5 تحديد عدة رسائل واختيار «جعله خاصًا» لإخفائها عن الأعضاء مع الاحتفاظ بها في المركز.'
 };
-const legendGuide={
+const legendGuide={pl:"Aby sprawdzić pole po nazwie lub znaczeniu, otworzyć narzędzia programisty → LW Fields Legend.",
+
  'en':'To look up a field by name or meaning, open Developer Tools → LW Fields Legend.',
  'es':'Para buscar un campo por nombre o significado, abre Herramientas de desarrollo → Leyenda de campos de LW.',
  'fr':'Pour chercher un champ par nom ou par définition, ouvrez Outils de développement → Légende des champs LW.',
@@ -187,7 +195,8 @@ const legendGuide={
  'zh-CN':'打开开发者工具 → LW 字段说明，按名称或含义查找字段。',
  'zh-TW':'開啟開發者工具 → LW 欄位說明，依名稱或含義查找欄位。'
 };
-const seasonalGuide={
+const seasonalGuide={pl:["Imprezy sezonowe","Sprawdź, kiedy Scout ostatni widział ranking sań dla Server 1616. Szukaj po nazwie, tagu sojuszu lub UID. Filtruj przez sojusz lub zmienić sortowanie porządku. Każda ranga pozostaje taka sama. Wybierz powiązaną nazwę, aby otworzyć profil gracza haslo. W nagrodach, wprowadzić popularność jednego sań, aby zobaczyć jego poziom i bonusowe prędkości.","Open Christmas Celebration 2026"],
+
  en:['Seasonal Events','Check when Scout last saw the sleigh ranking for Server 1616. Search by name, alliance tag or UID. Filter by alliance or change the sort order. Each rank stays the same. Select a linked name to open the player’s profile. In Rewards, enter the popularity of one sleigh to see its level and bonus speedups.','Open Christmas Celebration 2026'],
  es:['Eventos de temporada','Comprueba cuándo registró Scout la última clasificación de trineos del servidor 1616. Busca por nombre, etiqueta de alianza o UID. Al filtrar por alianza o cambiar el orden se conservan los puestos originales. Selecciona un nombre con enlace para ver el perfil. En Recompensas, introduce la popularidad de un solo trineo para ver su nivel y las aceleraciones adicionales.','Abrir Celebración Navideña 2026'],
  pt:['Eventos sazonais','Confira quando o Scout registrou a última classificação dos trenós do servidor 1616. Pesquise por nome, sigla da aliança ou UID. Filtrar por aliança ou mudar a ordenação mantém as posições originais. Selecione um nome com link para abrir o perfil. Em Recompensas, informe a popularidade de um único trenó para ver o nível e as acelerações extras.','Abrir Celebração de Natal 2026'],
@@ -207,7 +216,8 @@ const getCopy=()=>{
  const [trains,scores]=performanceHelp[lang]||performanceHelp.en;
  lead[0]+=' '+(announcementGuide[lang]||announcementGuide.en);
  lead[2]+=' '+trains;
- const presenceGuide={
+ const presenceGuide={pl:"Online trwa dwie minuty po obserwacji graficznej. Ostatnio widziana korzysta z zapisanego logowania lub najnowszego odczytu online. Hover na dokładny czas. Nieznany oznacza, że nie ma zweryfikowanego odczytu. Prawdopodobnie online jest oszacowaniem na podstawie aktywności w ciągu ostatnich 30 sekund. Otwórz profil dla najnowszego czytania.",
+
  "en": "Online lasts two minutes after a roster observation. Last seen uses the recorded sign-off or the most recent online reading. Hover for the exact time. Unknown means there is no verified reading. Likely online is an estimate based on activity in the past 30 seconds. Open a profile for the latest reading.",
  "ar": "تظهر حالة الاتصال لدقيقتين بعد رصدها في قائمة الأعضاء. يعتمد آخر ظهور على وقت تسجيل الخروج أو أحدث رصد للاتصال. مرّر المؤشر لمعرفة الوقت الدقيق. الحالة غير المعروفة تعني عدم وجود قراءة مؤكدة. تعني عبارة «يُرجّح أنه متصل» أن هناك نشاطًا خلال آخر 30 ثانية. افتح ملف اللاعب للاطلاع على أحدث قراءة.",
  "de": "Online gilt zwei Minuten ab der Beobachtung in der Mitgliederliste. Zuletzt gesehen zeigt die Abmeldung oder die letzte Online-Beobachtung. Der Mauszeiger zeigt die genaue Zeit an. Unbekannt bedeutet, dass keine bestätigte Beobachtung vorliegt. „Vermutlich online“ ist eine Schätzung anhand der Aktivität in den letzten 30 Sekunden. Öffne das Profil für den neuesten Stand.",
@@ -219,7 +229,8 @@ const getCopy=()=>{
  "zh-CN": "根据成员列表，在线状态保留两分钟。最后在线时间取自退出时间或最近一次在线记录。悬停查看准确时间。未知表示没有经过验证的记录。“可能在线”根据最近 30 秒内的活动推测。打开玩家资料查看最新状态。",
  "zh-TW": "依成員名單顯示兩分鐘的線上狀態。最後上線時間取自登出時間或最近一次線上紀錄。停留游標可查看確切時間。未知表示沒有經過驗證的紀錄。「可能在線」依最近 30 秒內的活動推估。開啟玩家資料查看最新狀態。"
 };
- const birthdayGuide={
+ const birthdayGuide={pl:"Otwórz profil gracza, aby sprawdzić urodziny obok serwera. Tylko autoryzowani przywódcy NvSP zobaczyć miesiąc i dzień, gdy dostępne.",
+
  "en": "Open a player profile to check the birthday beside the server. Only authorized NvSP leaders see the month and day when available.",
  "ar": "افتح ملف اللاعب لرؤية تاريخ الميلاد بجوار الخادم. يظهر الشهر واليوم عند توفرهما لقادة NvSP المخوّلين فقط.",
  "de": "Öffne ein Spielerprofil. Neben dem Server sehen nur berechtigte Mitglieder der NvSP-Führung Tag und Monat des Geburtstags, sofern bekannt.",
@@ -231,7 +242,8 @@ const getCopy=()=>{
  "zh-CN": "打开玩家资料。只有获得授权的 NvSP 管理人员才能在服务器旁看到已有的生日月日。",
  "zh-TW": "開啟玩家資料。只有獲授權的 NvSP 管理人員能在伺服器旁看見已提供的生日月日。"
 };
- const serverGuide={
+ const serverGuide={pl:"Pod Gracze, rozszerzyć Server 1616. Wybierz top-sześć sojusz przez Alliance Power lub otworzyć wszystkie 1616 Gracze, aby przeszukać serwer i zobaczyć wszystkie rankingu sojuszy.",
+
   "en": "Under Players, expand Server 1616. Choose a top-six alliance by Alliance Power or open All 1616 Players to search the server and see all ranked alliances. Roster changes compare the last two recorded lists.",
   "ar": "ضمن اللاعبين، وسّع الخادم 1616. اختر أحد أقوى ستة تحالفات أو افتح جميع لاعبي الخادم للبحث وعرض التحالفات المصنفة. تقارن تغييرات الأعضاء آخر قائمتين مسجلتين.",
   "de": "Öffne unter Spieler den Server 1616. Wähle eine der sechs stärksten Allianzen oder öffne Alle Spieler auf 1616, um zu suchen und alle platzierten Allianzen zu sehen. Änderungen vergleichen die letzten beiden Mitgliederlisten.",
@@ -243,7 +255,8 @@ const getCopy=()=>{
   "zh-CN": "在玩家菜单中展开 1616 服务器。选择战力前六的联盟，或打开全部玩家搜索并查看所有上榜联盟。成员变动来自最近两次名单的对比。",
   "zh-TW": "在玩家選單中展開 1616 伺服器。選擇戰力前六的聯盟，或開啟全部玩家搜尋並查看所有上榜聯盟。成員變動來自最近兩次名單的比較。"
 };
- const moveGuide={
+ const moveGuide={pl:"Przewiń cały harmonogram sojuszu, sortuj przez THP i wybierz gracza. W Graczach, otwarty raport ruchu filtrować odejścia NvSP. Edytuj powód zapisuje typ wyjazdu, powód i notatkę prywatną na ten ruch w profilu gracza. Wybierz pasek powodu, aby zobaczyć dopasowanie ruchów. Otwórz Filtry, aby zmienić daty. Niezweryfikowany otwiera się pierwszy. Wybierz recenzję i zapisać powód, aby przenieść wpis do Rewizowane. Wszystkie pokazuje obie grupy. Wybierz Dodaj inny powód, gdy więcej niż jeden dotyczy.",
+
   "en": "Scroll the full alliance roster, sort by THP and select a player. In Players, open Movement report to filter NvSP departures. Edit reason saves the departure type, reason and private note on that move in the player profile. Select a reason bar to see matching moves. Open Filters to change dates. Unreviewed opens first. Choose Review and save a reason to move the entry to Reviewed. All shows both groups. Choose Add another reason when more than one applies.",
   "ar": "تصفّح قائمة التحالف كاملة ورتّب حسب THP واختر لاعبًا. افتح تقرير التنقلات لتصفية مغادري NvSP. يحفظ تعديل السبب نوع المغادرة والسبب والملاحظة الخاصة في ملف اللاعب. اختر شريط السبب لعرض التنقلات المطابقة. افتح عوامل التصفية لتغيير التواريخ. تظهر التنقلات غير المراجعة أولاً. احفظ السبب لنقل التنقل إلى القائمة المراجعة أو اختر الكل لرؤية المجموعتين. اختر إضافة سبب آخر إذا انطبق أكثر من سبب.",
   "de": "Scrolle durch die gesamte Allianzliste, sortiere nach THP und wähle einen Spieler. Filtere NvSP-Austritte im Wechselbericht unter Spieler. Grund bearbeiten speichert Austrittsart, Grund und private Notiz zum Wechsel im Profil. Wähle einen Balken für die passenden Wechsel. Ändere den Zeitraum unter Filter. Zuerst erscheinen ungeprüfte Wechsel. Speichere einen Grund, um einen Wechsel als bewertet zu markieren. Alle zeigt beide Gruppen. Wähle „Weiteren Grund hinzufügen“, wenn mehrere Gründe zutreffen.",
@@ -276,7 +289,8 @@ const getCopy=()=>{
  }
  return {...c,titles,lead,ids};
 };
-const replyTraining={
+const replyTraining={pl:"Szkolenie w zakresie odpowiedzi na pytania członków",
+
  "en": "Member reply training",
  "fr": "Formation aux réponses aux membres",
  "es": "Práctica de respuestas a miembros",
@@ -293,7 +307,7 @@ function trainingLink(lang){
  return `<button type="button" class="nt-practice" data-reply-practice="canyon" aria-haspopup="dialog"><img src="./event-art/canyon-storm-small.webp" width="42" height="42" alt="">${replyTraining[lang]||replyTraining.en}<span aria-hidden="true">→</span></button>`;
 }
 let dialog,step=-1,opener,chosenLanguage;
-const languageNames={en:'English',fr:'Français',es:'Español',pt:'Português','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',ko:'한국어',de:'Deutsch',ar:'\u0627\u0644\u0639\u0631\u0628\u064a\u0629'};
+const languageNames={en:'English',fr:'Français',es:'Español',pt:'Português','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',ko:'한국어',de:'Deutsch',ar:'\u0627\u0644\u0639\u0631\u0628\u064a\u0629',pl:'Polski'};
 function open(){
  chosenLanguage=undefined;
  opener=document.activeElement;

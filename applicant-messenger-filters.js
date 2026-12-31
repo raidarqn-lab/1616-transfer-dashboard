@@ -1,4 +1,5 @@
-const copy={
+const copy={pl:["Wszystko","Resetuj filtry","Żaden kandydat nie pasuje do tych filtrów.","Pokazywanie {count} z {total} Kandydaci"],
+
  en:['All','Reset filters','No applicants match these filters.','Showing {count} of {total} applicants'],
  de:['Alle','Filter zurücksetzen','Keine Bewerbungen entsprechen diesen Filtern.','{count} von {total} Bewerbungen'],
  fr:['Tous','Réinitialiser les filtres','Aucune candidature ne correspond à ces filtres.','{count} candidatures sur {total}'],

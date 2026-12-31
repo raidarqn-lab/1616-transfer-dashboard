@@ -1,6 +1,7 @@
 // Shared applicant-facing terminology from the application status page.
 const keys=['title','approval','alliance','seat','unselected','unconfirmed','reason','noReason','note','unavailable','approved','pending','declined','withdrawn'];
-const rows={
+const rows={pl:["Status aplikacji","Homologacja","Wybrany sojusz docelowy","Potwierdzony kolor siedzenia","Nie wybrano jeszcze","Jeszcze nie potwierdzone.","Powód odrzucenia","Skontaktuj się z zespołem z tego powodu.","Wybór sojuszu i potwierdzenie miejsca są oddzielone od zatwierdzenia. Pokazuje to najnowszą zapisaną recenzję po otwarciu aplikacji. Edycja Twoich danych nie zatwierdza Twojej aplikacji.","Twój status nie mógł zostać potwierdzony. Możesz nadal edytować aplikację; skontaktuj się z zespołem transferowym w celu aktualizacji.","Zatwierdzono","Oczekuje","Nie zatwierdzono","Wycofane"],
+
 "zh-CN":[
   "申请状态",
   "审批结果",
@@ -43,12 +44,14 @@ const rows={
  vi:['Trạng thái đơn đăng ký','Phê duyệt','Liên minh đích đã chọn','Màu suất đã xác nhận','Chưa được chọn','Chưa được xác nhận','Lý do từ chối','Liên hệ đội phụ trách chuyển máy chủ để biết lý do.','Chọn liên minh và xác nhận suất khác với phê duyệt đơn. Khi mở đơn, bạn sẽ thấy kết quả xét duyệt được lưu gần nhất. Sửa thông tin không đồng nghĩa với việc đơn được phê duyệt.','Không thể xác nhận trạng thái. Bạn vẫn có thể sửa đơn; hãy liên hệ đội phụ trách chuyển máy chủ để cập nhật.','Đã duyệt','Đang chờ','Chưa được duyệt','Đã rút'],
  ar:['حالة الطلب','الموافقة','تحالف الوجهة المحدد','لون المقعد المؤكد','لم يتم التحديد بعد','لم يتم التأكيد بعد','سبب الرفض','تواصل مع فريق النقل لمعرفة السبب.','اختيار التحالف وتأكيد المقعد منفصلان عن الموافقة. عند فتح الطلب تظهر آخر مراجعة محفوظة. تعديل بياناتك لا يعني الموافقة على الطلب.','تعذر تأكيد الحالة. يمكنك متابعة تعديل طلبك؛ تواصل مع فريق النقل للحصول على تحديث.','تمت الموافقة','قيد الانتظار','غير موافق عليه','تم سحبه']
 };
-const acceptedLabels={
+const acceptedLabels={pl:"Zaakceptowano",
+
 "zh-CN":"公认",
 "zh-TW":"公認",
 "en":"Accepted","ko":"입장 수락됨","vi":"Đã được chấp nhận","de":"Angenommen","fr":"Accepté","pt":"Aceito","es":"Aceptado","ar":"تم القبول"};
 const statusKeys=['Received','Pending','Under Review','Approved','Waitlisted','Declined','Withdrawn','Transferred','Unconfirmed','Gold','Purple','Blue','White'];
-const statusRows={
+const statusRows={pl:["Otrzymane","Oczekuje","W trakcie przeglądu","Zatwierdzono","Lista oczekujących","Odrzucono","Wycofane","Przeniesiony","Niepotwierdzone","Złoto","Fioletowy","Niebieski","Biały"],
+
 "zh-CN":[
   "已收到",
   "待审核",
@@ -81,7 +84,8 @@ const statusRows={
 ],
 en:['Received','Pending','Under review','Approved','Waitlisted','Rejected','Withdrawn','Transferred','Unconfirmed','Gold','Purple','Blue','White'],de:['Eingegangen','Ausstehend','In Prüfung','Genehmigt','Warteliste','Abgelehnt','Zurückgezogen','Transfer abgeschlossen','Unbestätigt','Gold','Violett','Blau','Weiß'],pt:['Recebida','Pendente','Em análise','Aprovada','Lista de espera','Recusada','Retirada','Transferência concluída','Não confirmada','Dourado','Roxo','Azul','Branco'],fr:['Reçue','En attente','En cours d’examen','Approuvée','Liste d’attente','Refusée','Retirée','Transfert effectué','Non confirmée','Or','Violet','Bleu','Blanc'],es:['Recibida','Pendiente','En revisión','Aprobada','Lista de espera','Rechazada','Retirada','Transferencia completada','Sin confirmar','Dorado','Morado','Azul','Blanco'],ko:['접수됨','대기 중','검토 중','승인됨','대기 명단','거절됨','철회됨','이전 완료','미확정','금색','보라색','파란색','흰색'],vi:['Đã nhận','Đang chờ','Đang xét duyệt','Đã duyệt','Danh sách chờ','Đã từ chối','Đã rút','Đã chuyển','Chưa xác nhận','Vàng','Tím','Xanh dương','Trắng'],ar:['تم الاستلام','قيد الانتظار','قيد المراجعة','تمت الموافقة','قائمة الانتظار','مرفوض','تم سحبه','تم النقل','غير مؤكد','ذهبي','بنفسجي','أزرق','أبيض']};
 const reasonKeys=['no_seat','requirements','placement','information'];
-const reasonRows={
+const reasonRows={pl:["Brak odpowiedniego siedzenia","Niespełnione wymogi w zakresie transferu","Sojusz / umiejscowienie grupy niedostępne","Informacje o zastosowaniu niekompletne lub niezweryfikowane"],
+
 "zh-CN":[
   "没有合适的席位",
   "未满足转服要求",
@@ -96,7 +100,8 @@ const reasonRows={
 ],
 en:['No suitable seat available','Transfer requirements not met','Alliance/group placement unavailable','Application information incomplete or unverified'],de:['Kein geeigneter Sitz verfügbar','Transferanforderungen nicht erfüllt','Keine Platzierung für Allianz/Gruppe verfügbar','Bewerbungsangaben unvollständig oder nicht bestätigt'],pt:['Não há vaga adequada disponível','Requisitos de transferência não cumpridos','Não é possível acomodar a aliança/grupo','Informações da candidatura incompletas ou não verificadas'],fr:['Aucune place adaptée disponible','Conditions de transfert non remplies','Placement en alliance/groupe indisponible','Informations de candidature incomplètes ou non vérifiées'],es:['No hay una plaza adecuada disponible','No se cumplen los requisitos de transferencia','No hay ubicación disponible para la alianza/grupo','Información de la solicitud incompleta o sin verificar'],ko:['적합한 좌석이 없음','이전 요건을 충족하지 못함','연맹/그룹 배치가 불가능함','신청 정보가 불완전하거나 확인되지 않음'],vi:['Không có suất phù hợp','Chưa đáp ứng yêu cầu chuyển máy chủ','Không thể sắp xếp liên minh/nhóm','Thông tin đơn chưa đầy đủ hoặc chưa được xác minh'],ar:['لا يوجد مقعد مناسب متاح','لم تُستوفَ متطلبات النقل','لا يتوفر مكان للتحالف أو المجموعة','معلومات الطلب غير مكتملة أو غير موثقة']};
 const decisionKeys=['approved','pending','declined','withdrawn'];
-const decisionRows={
+const decisionRows={pl:["Twój wniosek o przeniesienie został zatwierdzony.","Twoja aplikacja czeka na decyzję zespołu.","Twoja aplikacja nie została zatwierdzona.","Twoja aplikacja została wycofana."],
+
 "zh-CN":[
   "您的转服申请已获批准。",
   "您的申请正在等待团队审核。",

@@ -6,7 +6,8 @@
     "de",
     "ko",
     "vi",
-    "ar"
+    "ar",
+    "pl"
   ],
   "terms": {
     "Interface language": [
@@ -16,7 +17,8 @@
       "Oberflächensprache",
       "인터페이스 언어",
       "Ngôn ngữ giao diện",
-      "لغة الواجهة"
+      "لغة الواجهة",
+      "Język interfejsu"
     ],
     "Could not load this language. Please try again.": [
       "No se pudo cargar este idioma. Inténtalo de nuevo.",
@@ -25,7 +27,8 @@
       "Diese Sprache konnte nicht geladen werden. Bitte erneut versuchen.",
       "언어를 불러오지 못했습니다. 다시 시도해 주세요.",
       "Không tải được ngôn ngữ này. Vui lòng thử lại.",
-      "تعذّر تحميل هذه اللغة. يرجى المحاولة مجددًا."
+      "تعذّر تحميل هذه اللغة. يرجى المحاولة مجددًا.",
+      "Nie można wczytać tego języka. Proszę spróbować ponownie."
     ],
     "Mark completed": [
       "Marcar como completado",
@@ -34,7 +37,8 @@
       "Als abgeschlossen markieren",
       "완료로 표시",
       "Đánh dấu hoàn tất",
-      "وضع علامة مكتمل"
+      "وضع علامة مكتمل",
+      "Zaznacz zakończony"
     ],
     "Completed": [
       "Completado",
@@ -43,7 +47,8 @@
       "Abgeschlossen",
       "완료",
       "Đã hoàn tất",
-      "مكتمل"
+      "مكتمل",
+      "Ukończono"
     ],
     "Scheduled": [
       "Programado",
@@ -52,7 +57,8 @@
       "Geplant",
       "예정",
       "Đã lên lịch",
-      "مجدول"
+      "مجدول",
+      "Zaplanowany"
     ],
     "History": [
       "Historial",
@@ -61,7 +67,8 @@
       "Verlauf",
       "기록",
       "Lịch sử",
-      "السجل"
+      "السجل",
+      "Historia"
     ],
     "Free": [
       "Sin pareja",
@@ -70,7 +77,8 @@
       "Ohne Partner",
       "파트너 없음",
       "Chưa có cặp",
-      "بلا شريك"
+      "بلا شريك",
+      "Bezpłatne"
     ],
     "Lead": [
       "Responsable",
@@ -79,7 +87,8 @@
       "Leitung",
       "담당",
       "Phụ trách",
-      "المسؤول"
+      "المسؤول",
+      "Ołów"
     ],
     "Backup": [
       "Suplente",
@@ -88,7 +97,8 @@
       "Vertretung",
       "대체 담당",
       "Dự phòng",
-      "البديل"
+      "البديل",
+      "Kopia zapasowa"
     ],
     "Save": [
       "Guardar",
@@ -97,7 +107,8 @@
       "Speichern",
       "저장",
       "Lưu",
-      "حفظ"
+      "حفظ",
+      "Zapisz"
     ],
     "Cancel": [
       "Cancelar",
@@ -106,7 +117,8 @@
       "Abbrechen",
       "취소",
       "Hủy",
-      "إلغاء"
+      "إلغاء",
+      "Anuluj"
     ],
     "Close": [
       "Cerrar",
@@ -115,7 +127,8 @@
       "Schließen",
       "닫기",
       "Đóng",
-      "إغلاق"
+      "إغلاق",
+      "Zamknij"
     ],
     "Undo": [
       "Deshacer",
@@ -124,7 +137,8 @@
       "Rückgängig",
       "실행 취소",
       "Hoàn tác",
-      "تراجع"
+      "تراجع",
+      "Cofnij"
     ],
     "Light": [
       "Claro",
@@ -133,7 +147,8 @@
       "Hell",
       "라이트",
       "Sáng",
-      "فاتح"
+      "فاتح",
+      "Światło"
     ],
     "Dark": [
       "Oscuro",
@@ -142,7 +157,8 @@
       "Dunkel",
       "다크",
       "Tối",
-      "داكن"
+      "داكن",
+      "Ciemny"
     ],
     "Dark mode": [
       "Modo oscuro",
@@ -151,7 +167,8 @@
       "Dunkler Modus",
       "다크 모드",
       "Chế độ tối",
-      "الوضع الداكن"
+      "الوضع الداكن",
+      "Tryb ciemny"
     ],
     "Switch to light mode": [
       "Cambiar al modo claro",
@@ -160,7 +177,8 @@
       "Zum hellen Modus wechseln",
       "라이트 모드로 전환",
       "Chuyển sang chế độ sáng",
-      "التبديل إلى الوضع الفاتح"
+      "التبديل إلى الوضع الفاتح",
+      "Przełącz na tryb światła"
     ],
     "Switch to dark mode": [
       "Cambiar al modo oscuro",
@@ -169,7 +187,8 @@
       "Zum dunklen Modus wechseln",
       "다크 모드로 전환",
       "Chuyển sang chế độ tối",
-      "التبديل إلى الوضع الداكن"
+      "التبديل إلى الوضع الداكن",
+      "Przełącz na tryb ciemny"
     ],
     "Awards Train": [
       "Tren de premios",
@@ -178,7 +197,8 @@
       "Auszeichnungszug",
       "보상 열차",
       "Tàu thưởng",
-      "قطار الجوائز"
+      "قطار الجوائز",
+      "Pociąg z nagrodami"
     ],
     "Alliance Awards Train": [
       "Tren de premios de la alianza",
@@ -187,7 +207,8 @@
       "Allianz-Auszeichnungszug",
       "연맹 보상 열차",
       "Tàu thưởng liên minh",
-      "قطار جوائز التحالف"
+      "قطار جوائز التحالف",
+      "Sojusz Awards Train"
     ],
     "Alliance Rotation Train": [
       "Tren de rotación de la alianza",
@@ -196,7 +217,8 @@
       "Allianz-Rotationszug",
       "연맹 순환 열차",
       "Tàu luân phiên liên minh",
-      "قطار تناوب التحالف"
+      "قطار تناوب التحالف",
+      "Pociąg rotacyjny Sojuszu"
     ],
     "Golden Hammer Award": [
       "Premio Martillo de Oro",
@@ -205,7 +227,8 @@
       "Goldener Hammer",
       "황금 망치상",
       "Giải Búa Vàng",
-      "جائزة المطرقة الذهبية"
+      "جائزة المطرقة الذهبية",
+      "Nagroda Golden Hammer"
     ],
     "Win Win Pairings": [
       "Parejas de Win Win",
@@ -214,7 +237,8 @@
       "Win-Win-Paarungen",
       "Win Win 파트너",
       "Ghép cặp Win Win",
-      "أزواج Win Win"
+      "أزواج Win Win",
+      "Wygraj Parowanie wygranych"
     ],
     "Trains": [
       "Trenes",
@@ -223,7 +247,8 @@
       "Züge",
       "열차",
       "Tàu",
-      "القطارات"
+      "القطارات",
+      "Pociągi"
     ],
     "All Players": [
       "Todos los jugadores",
@@ -232,7 +257,8 @@
       "Alle Spieler",
       "모든 플레이어",
       "Tất cả người chơi",
-      "جميع اللاعبين"
+      "جميع اللاعبين",
+      "Wszyscy gracze"
     ],
     "NvSP Roster": [
       "Miembros de NvSP",
@@ -241,7 +267,8 @@
       "NvSP-Mitglieder",
       "NvSP 명단",
       "Danh sách NvSP",
-      "قائمة NvSP"
+      "قائمة NvSP",
+      "Rozkład NvSP"
     ],
     "R4 Responsibilities": [
       "Responsabilidades R4",
@@ -250,7 +277,8 @@
       "R4-Aufgaben",
       "R4 담당 업무",
       "Trách nhiệm R4",
-      "مسؤوليات R4"
+      "مسؤوليات R4",
+      "R4 Obowiązki"
     ],
     "Recruitment Waitlist": [
       "Lista de espera de reclutamiento",
@@ -259,7 +287,8 @@
       "Rekrutierungswarteliste",
       "모집 대기 명단",
       "Danh sách chờ tuyển",
-      "قائمة انتظار التجنيد"
+      "قائمة انتظار التجنيد",
+      "Lista oczekujących na rekrutację"
     ],
     "Alliance Duel / VS": [
       "Duelo de Alianza / VS",
@@ -268,7 +297,8 @@
       "Allianzduell / VS",
       "연맹 대결 / VS",
       "Đối Quyết Liên Minh / VS",
-      "مبارزة التحالف / VS"
+      "مبارزة التحالف / VS",
+      "Sojusz Duel / VS"
     ],
     "Season Events": [
       "Eventos de temporada",
@@ -277,7 +307,8 @@
       "Saison-Events",
       "시즌 이벤트",
       "Sự kiện mùa",
-      "فعاليات الموسم"
+      "فعاليات الموسم",
+      "Sezon Wydarzenia"
     ],
     "Season Contributions": [
       "Contribuciones de Temporada",
@@ -286,7 +317,8 @@
       "Saisonbeiträge",
       "시즌 공헌",
       "Cống Hiến Mùa Giải",
-      "مساهمة الموسم"
+      "مساهمة الموسم",
+      "Wkłady sezonu"
     ],
     "End of Season Review": [
       "Revisión de fin de temporada",
@@ -295,7 +327,8 @@
       "Saisonrückblick",
       "시즌 종료 검토",
       "Tổng kết cuối mùa",
-      "مراجعة نهاية الموسم"
+      "مراجعة نهاية الموسم",
+      "Koniec przeglądu sezonu"
     ],
     "Shop Calendar": [
       "Calendario de la tienda",
@@ -304,7 +337,8 @@
       "Shop-Kalender",
       "상점 일정",
       "Lịch cửa hàng",
-      "تقويم المتجر"
+      "تقويم المتجر",
+      "Kalendarz sklepu"
     ],
     "Member Announcements": [
       "Anuncios para miembros",
@@ -313,7 +347,8 @@
       "Mitgliedermitteilungen",
       "멤버 공지",
       "Thông báo thành viên",
-      "إعلانات الأعضاء"
+      "إعلانات الأعضاء",
+      "Ogłoszenia członków"
     ],
     "Alliance Guidelines": [
       "Normas de la alianza",
@@ -322,7 +357,8 @@
       "Allianzregeln",
       "연맹 규칙",
       "Nội quy liên minh",
-      "قواعد التحالف"
+      "قواعد التحالف",
+      "Wytyczne sojuszu"
     ],
     "⟦0⟧ conductor seats still open": [
       "Quedan ⟦0⟧ plazas de conductor",
@@ -331,7 +367,8 @@
       "Noch ⟦0⟧ Zugführerplätze offen",
       "차장 자리 ⟦0⟧개 미배정",
       "Còn ⟦0⟧ vị trí Tàu Trưởng",
-      "لا تزال ⟦0⟧ مقاعد قيادة شاغرة"
+      "لا تزال ⟦0⟧ مقاعد قيادة شاغرة",
+      "⟦0⟧ Siedzenia dyrygentów nadal otwarte"
     ],
     "⟦0⟧ conductor seat still open": [
       "Queda ⟦0⟧ plaza de conductor",
@@ -340,7 +377,8 @@
       "Noch ⟦0⟧ Zugführerplatz offen",
       "차장 자리 ⟦0⟧개 미배정",
       "Còn ⟦0⟧ vị trí Tàu Trưởng",
-      "لا يزال ⟦0⟧ مقعد قيادة شاغرًا"
+      "لا يزال ⟦0⟧ مقعد قيادة شاغرًا",
+      "⟦0⟧ Siedzenie nadal otwarte"
     ],
     "Edit VIP": [
       "Editar VIP",
@@ -349,7 +387,8 @@
       "VIP bearbeiten",
       "VIP 수정",
       "Chỉnh sửa VIP",
-      "تعديل VIP"
+      "تعديل VIP",
+      "Edytuj VIP"
     ],
     "Today’s conductors": [
       "Conductores de hoy",
@@ -358,7 +397,8 @@
       "Heutige Zugführer",
       "오늘의 열차 차장",
       "Tàu Trưởng hôm nay",
-      "رؤساء قطارات اليوم"
+      "رؤساء قطارات اليوم",
+      "Dziś wzmacnia przewodniki"
     ],
     "Conductor": [
       "Conductor",
@@ -367,7 +407,8 @@
       "Zugführer",
       "열차 차장",
       "Tàu Trưởng",
-      "رئيس القطار"
+      "رئيس القطار",
+      "Konduktor"
     ],
     "Schedule week": [
       "Semana del horario",
@@ -376,7 +417,8 @@
       "Planungswoche",
       "일정 주간",
       "Tuần lịch trình",
-      "أسبوع الجدول"
+      "أسبوع الجدول",
+      "Tydzień rozkładowy"
     ],
     "Take the guided tour": [
       "Ver la guía",
@@ -385,7 +427,8 @@
       "Rundgang starten",
       "사용 안내 보기",
       "Xem hướng dẫn",
-      "عرض الدليل التفاعلي"
+      "عرض الدليل التفاعلي",
+      "Weź wycieczkę z przewodnikiem"
     ],
     "Assign conductor": [
       "Asignar conductor",
@@ -394,7 +437,8 @@
       "Zugführer zuweisen",
       "열차 차장 배정",
       "Chỉ định Tàu Trưởng",
-      "تعيين رئيس القطار"
+      "تعيين رئيس القطار",
+      "Przypisz przewód"
     ],
     "Alliance Rotation": [
       "Rotación de la alianza",
@@ -403,7 +447,8 @@
       "Allianzrotation",
       "연맹 순환",
       "Luân phiên liên minh",
-      "تناوب التحالف"
+      "تناوب التحالف",
+      "Rotacja sojuszu"
     ],
     "R4 Rotation": [
       "Rotación R4",
@@ -412,7 +457,8 @@
       "R4-Rotation",
       "R4 순환",
       "Luân phiên R4",
-      "تناوب R4"
+      "تناوب R4",
+      "R4 Obrót"
     ],
     "Top VS Score": [
       "Mayor puntuación VS",
@@ -421,7 +467,8 @@
       "Höchste VS-Punktzahl",
       "최고 VS 점수",
       "Điểm VS cao nhất",
-      "أعلى نقاط VS"
+      "أعلى نقاط VS",
+      "Top VS wynik"
     ],
     "No scheduled Rotation trains to confirm through today": [
       "No hay trenes de rotación programados para confirmar hasta hoy",
@@ -430,7 +477,8 @@
       "Bis heute sind keine geplanten Rotationszüge zu bestätigen",
       "오늘까지 확인할 예정된 순환 열차가 없습니다",
       "Không có tàu luân phiên theo lịch cần xác nhận tính đến hôm nay",
-      "لا توجد قطارات تناوب مجدولة لتأكيدها حتى اليوم"
+      "لا توجد قطارات تناوب مجدولة لتأكيدها حتى اليوم",
+      "Nie ma zaplanowanych pociągów rotacyjnych do potwierdzenia dzisiaj"
     ],
     "⟦0⟧-day cooldown · performance & R4 rotation": [
       "Espera de ⟦0⟧ días · rendimiento y rotación R4",
@@ -439,7 +487,8 @@
       "⟦0⟧ Tage Wartezeit · Leistung und R4-Rotation",
       "대기 기간 ⟦0⟧일 · 성과 및 R4 순환",
       "Thời gian chờ ⟦0⟧ ngày · thành tích và luân phiên R4",
-      "فترة انتظار ⟦0⟧ يومًا · الأداء وتناوب R4"
+      "فترة انتظار ⟦0⟧ يومًا · الأداء وتناوب R4",
+      "⟦0⟧-day cooling down · performance & R4 rotacja"
     ],
     "ALLIANCE HUB": [
       "CENTRO DE LA ALIANZA",
@@ -448,7 +497,8 @@
       "ALLIANZPORTAL",
       "연맹 허브",
       "TRUNG TÂM LIÊN MINH",
-      "مركز التحالف"
+      "مركز التحالف",
+      "CENTRUM SOJUSZU"
     ],
     "Create, schedule and publish the events shown to signed-in members on nova.join1616.com.": [
       "Crea, programa y publica los eventos que ven los miembros con sesión iniciada en nova.join1616.com.",
@@ -457,7 +507,8 @@
       "Erstelle, plane und veröffentliche die Ereignisse, die angemeldete Mitglieder auf nova.join1616.com sehen.",
       "nova.join1616.com에 로그인한 멤버에게 표시할 이벤트를 만들고 일정을 정해 게시하세요.",
       "Tạo, lên lịch và công bố sự kiện cho thành viên đã đăng nhập trên nova.join1616.com.",
-      "أنشئ الفعاليات وحدّد مواعيدها وانشرها للأعضاء المسجلين دخولهم على nova.join1616.com."
+      "أنشئ الفعاليات وحدّد مواعيدها وانشرها للأعضاء المسجلين دخولهم على nova.join1616.com.",
+      "Tworzenie, planowanie i publikowanie wydarzeń pokazanych dla wpisanych członków na nova.join1616.com."
     ],
     "Daily all-player leaderboard": [
       "Clasificación diaria de todos los jugadores",
@@ -466,7 +517,8 @@
       "Tägliche Rangliste aller Spieler",
       "전체 플레이어 일일 순위",
       "Bảng xếp hạng hằng ngày của tất cả người chơi",
-      "الترتيب اليومي لجميع اللاعبين"
+      "الترتيب اليومي لجميع اللاعبين",
+      "Codziennie liderów wszystkich graczy"
     ],
     "In-game identity": [
       "Identidad en el juego",
@@ -475,7 +527,8 @@
       "Identität im Spiel",
       "게임 내 정보",
       "Danh tính trong trò chơi",
-      "الهوية داخل اللعبة"
+      "الهوية داخل اللعبة",
+      "Identyfikacja w grze"
     ],
     "Member sign-in": [
       "Acceso de miembros",
@@ -484,7 +537,8 @@
       "Mitgliederanmeldung",
       "멤버 로그인",
       "Đăng nhập thành viên",
-      "تسجيل دخول الأعضاء"
+      "تسجيل دخول الأعضاء",
+      "Zarejestrowanie członka"
     ],
     "Record what was checked or corrected": [
       "Registra lo que se revisó o corrigió",
@@ -493,7 +547,8 @@
       "Notiere, was geprüft oder korrigiert wurde",
       "확인하거나 수정한 내용을 기록하세요",
       "Ghi lại nội dung đã kiểm tra hoặc sửa",
-      "سجّل ما تم التحقق منه أو تصحيحه"
+      "سجّل ما تم التحقق منه أو تصحيحه",
+      "Zapis tego, co zostało sprawdzone lub poprawione"
     ],
     "1600 × 900 px (16:9) recommended. JPG, PNG or WebP; maximum 5 MB, ideally under 1 MB. The image is saved privately when you save the announcement.": [
       "Se recomiendan 1600 × 900 px (16:9). JPG, PNG o WebP; máximo 5 MB, preferiblemente menos de 1 MB. La imagen se guarda de forma privada al guardar el anuncio.",
@@ -502,7 +557,8 @@
       "Empfohlen: 1600 × 900 px (16:9). JPG, PNG oder WebP; maximal 5 MB, idealerweise unter 1 MB. Das Bild wird beim Speichern der Ankündigung privat gespeichert.",
       "권장 크기: 1600 × 900px(16:9). JPG, PNG 또는 WebP, 최대 5MB이며 1MB 미만을 권장합니다. 공지 저장 시 이미지는 비공개로 저장됩니다.",
       "Khuyến nghị 1600 × 900 px (16:9). JPG, PNG hoặc WebP; tối đa 5 MB, nên dưới 1 MB. Ảnh được lưu riêng tư khi bạn lưu thông báo.",
-      "المقاس المقترح 1600 × 900 بكسل (16:9). الصيغ: JPG أو PNG أو WebP؛ الحد الأقصى 5 ميغابايت، ويفضل أقل من 1 ميغابايت. تُحفظ الصورة بشكل خاص عند حفظ الإعلان."
+      "المقاس المقترح 1600 × 900 بكسل (16:9). الصيغ: JPG أو PNG أو WebP؛ الحد الأقصى 5 ميغابايت، ويفضل أقل من 1 ميغابايت. تُحفظ الصورة بشكل خاص عند حفظ الإعلان.",
+      "1600 × 900 px (16: 9) zalecane. JPG, PNG lub WebP; maksimum 5 MB, najlepiej poniżej 1 MB. Obraz jest zapisywany prywatnie po zapisaniu ogłoszenia."
     ],
     "Recommended: 1600 × 900 px (16:9), JPG, PNG or WebP, under 1 MB. Use a direct HTTPS image link. Keep key artwork centred for mobile cropping.": [
       "Recomendado: 1600 × 900 px (16:9), JPG, PNG o WebP, menos de 1 MB. Usa un enlace HTTPS directo a la imagen. Centra el contenido importante para el recorte en móviles.",
@@ -511,7 +567,8 @@
       "Empfohlen: 1600 × 900 px (16:9), JPG, PNG oder WebP, unter 1 MB. Verwende einen direkten HTTPS-Bildlink. Platziere wichtige Bildinhalte mittig für den Zuschnitt auf Mobilgeräten.",
       "권장: 1600 × 900px(16:9), JPG, PNG 또는 WebP, 1MB 미만. HTTPS 이미지 직접 링크를 사용하세요. 모바일에서 잘리지 않도록 중요한 내용을 중앙에 배치하세요.",
       "Khuyến nghị: 1600 × 900 px (16:9), JPG, PNG hoặc WebP, dưới 1 MB. Dùng liên kết HTTPS trực tiếp đến ảnh. Đặt nội dung chính ở giữa để phù hợp khi cắt ảnh trên điện thoại.",
-      "المقترح: 1600 × 900 بكسل (16:9)، بصيغة JPG أو PNG أو WebP، وأقل من 1 ميغابايت. استخدم رابط HTTPS مباشرًا للصورة. ضع العناصر المهمة في الوسط لتناسب اقتصاص الصورة على الهاتف."
+      "المقترح: 1600 × 900 بكسل (16:9)، بصيغة JPG أو PNG أو WebP، وأقل من 1 ميغابايت. استخدم رابط HTTPS مباشرًا للصورة. ضع العناصر المهمة في الوسط لتناسب اقتصاص الصورة على الهاتف.",
+      "Zalecane: 1600 × 900 px (16: 9), JPG, PNG lub WebP, w ramach 1 MB. Użyj bezpośredniego łącza obrazu HTTPS. Keep key artwork centred for mobile cropping."
     ],
     "Export week image": [
       "Exportar imagen semanal",
@@ -520,7 +577,8 @@
       "Wochenbild exportieren",
       "주간 이미지 내보내기",
       "Xuất ảnh tuần",
-      "تصدير صورة الأسبوع"
+      "تصدير صورة الأسبوع",
+      "Eksportuj obraz tygodnia"
     ],
     "Weekly train promo": [
       "Promoción semanal del tren",
@@ -529,7 +587,8 @@
       "Wöchentliches Zugplakat",
       "주간 열차 홍보 이미지",
       "Ảnh quảng bá tàu hằng tuần",
-      "ملصق القطار الأسبوعي"
+      "ملصق القطار الأسبوعي",
+      "Cotygodniowe promo pociągu"
     ],
     "Publish this week’s schedule before exporting.": [
       "Publica el horario de esta semana antes de exportar.",
@@ -538,7 +597,8 @@
       "Veröffentliche den Wochenplan vor dem Export.",
       "내보내기 전에 이번 주 일정을 게시하세요.",
       "Công bố lịch tuần này trước khi xuất.",
-      "انشر جدول هذا الأسبوع قبل التصدير."
+      "انشر جدول هذا الأسبوع قبل التصدير.",
+      "Opublikuj ten tydzień przed wywozem."
     ],
     "Choose a valid schedule week.": [
       "Elige una semana válida.",
@@ -547,7 +607,8 @@
       "Wähle eine gültige Planungswoche.",
       "올바른 일정 주간을 선택하세요.",
       "Chọn tuần lịch trình hợp lệ.",
-      "اختر أسبوعًا صالحًا للجدول."
+      "اختر أسبوعًا صالحًا للجدول.",
+      "Wybierz poprawny tydzień rozkładowy."
     ],
     "Image export is unavailable in this browser.": [
       "Este navegador no permite exportar imágenes.",
@@ -556,7 +617,8 @@
       "Dieser Browser unterstützt keinen Bildexport.",
       "이 브라우저에서는 이미지 내보내기를 사용할 수 없습니다.",
       "Trình duyệt này không hỗ trợ xuất ảnh.",
-      "تصدير الصور غير متاح في هذا المتصفح."
+      "تصدير الصور غير متاح في هذا المتصفح.",
+      "Eksport obrazów jest niedostępny w tej przeglądarce."
     ],
     "The promo image could not be created. Please try again.": [
       "No se pudo crear la imagen promocional. Inténtalo de nuevo.",
@@ -565,7 +627,8 @@
       "Das Plakat konnte nicht erstellt werden. Bitte versuche es erneut.",
       "홍보 이미지를 만들 수 없습니다. 다시 시도하세요.",
       "Không thể tạo ảnh quảng bá. Vui lòng thử lại.",
-      "تعذر إنشاء الملصق. يرجى المحاولة مرة أخرى."
+      "تعذر إنشاء الملصق. يرجى المحاولة مرة أخرى.",
+      "Obraz promo nie mógł zostać stworzony. Proszę spróbować ponownie."
     ],
     "Download PNG": [
       "Descargar PNG",
@@ -574,7 +637,8 @@
       "PNG herunterladen",
       "PNG 다운로드",
       "Tải PNG",
-      "تنزيل PNG"
+      "تنزيل PNG",
+      "Pobierz PNG"
     ],
     "Both published trains · image uses your hub language.": [
       "Ambos trenes publicados · la imagen usa el idioma de tu portal.",
@@ -583,7 +647,8 @@
       "Beide veröffentlichten Züge · das Bild verwendet deine Portalsprache.",
       "게시된 두 열차 일정 · 이미지는 허브에서 선택한 언어를 사용합니다.",
       "Cả hai tàu đã công bố · ảnh sử dụng ngôn ngữ của cổng thông tin.",
-      "القطاران المنشوران · تستخدم الصورة لغة مركزك."
+      "القطاران المنشوران · تستخدم الصورة لغة مركزك.",
+      "Oba opublikowane pociągi · image używa języka węzła."
     ],
     "Preview both published trains as a PNG.": [
       "Vista previa de ambos trenes publicados en PNG.",
@@ -592,7 +657,8 @@
       "Vorschau beider veröffentlichten Züge als PNG.",
       "게시된 두 열차 일정을 PNG로 미리 봅니다.",
       "Xem trước cả hai tàu đã công bố dưới dạng PNG.",
-      "معاينة القطارين المنشورين بصيغة PNG."
+      "معاينة القطارين المنشورين بصيغة PNG.",
+      "Podgląd obu opublikowanych pociągów jako PNG."
     ],
     "Your week on the rails.": [
       "Tu semana sobre rieles.",
@@ -601,7 +667,8 @@
       "Deine Woche auf den Schienen.",
       "이번 주 열차 일정",
       "Tuần của bạn trên đường ray.",
-      "أسبوعك على السكك."
+      "أسبوعك على السكك.",
+      "Twój tydzień na torach."
     ],
     "Day / date": [
       "Día / fecha",
@@ -610,7 +677,8 @@
       "Tag / Datum",
       "요일 / 날짜",
       "Thứ / ngày",
-      "اليوم / التاريخ"
+      "اليوم / التاريخ",
+      "Dzień / data"
     ],
     "Performance awards, special recognition, and R4 turns.": [
       "Premios por rendimiento, reconocimientos especiales y turnos de R4.",
@@ -619,7 +687,8 @@
       "Leistungsauszeichnungen, besondere Anerkennung und R4-Turnus.",
       "성과 보상, 특별 공로 인정 및 R4 순번.",
       "Thưởng thành tích, vinh danh đặc biệt và lượt của R4.",
-      "جوائز الأداء والتكريم الخاص وأدوار R4."
+      "جوائز الأداء والتكريم الخاص وأدوار R4.",
+      "Nagrody performance, specjalne uznanie, i R4 obraca."
     ],
     "Monday: Golden Hammer, chosen by leadership. Tuesday–Sunday: regular member turns.": [
       "Lunes: Martillo de Oro, elegido por el liderazgo. Martes–domingo: turnos regulares de miembros.",
@@ -628,7 +697,8 @@
       "Montag: Goldener Hammer, von der Führung gewählt. Dienstag–Sonntag: reguläre Mitgliederrotation.",
       "월요일: 지휘부가 선정한 황금 망치. 화요일~일요일: 일반 멤버 순번.",
       "Thứ Hai: Búa Vàng do ban lãnh đạo chọn. Thứ Ba–Chủ nhật: lượt luân phiên thông thường của thành viên.",
-      "الاثنين: المطرقة الذهبية باختيار القيادة. الثلاثاء–الأحد: أدوار الأعضاء المعتادة."
+      "الاثنين: المطرقة الذهبية باختيار القيادة. الثلاثاء–الأحد: أدوار الأعضاء المعتادة.",
+      "Poniedziałek: Golden Hammer, wybrany przez kierownictwo. Wtorek Niedziela: regularny członek obraca."
     ],
     "Selected by leadership.": [
       "Elegido por el liderazgo.",
@@ -637,7 +707,8 @@
       "Von der Führung ausgewählt.",
       "지휘부 선정.",
       "Do ban lãnh đạo lựa chọn.",
-      "باختيار القيادة."
+      "باختيار القيادة.",
+      "Wybrany przez przywódcę."
     ],
     "Regular member rotation turn.": [
       "Turno regular de rotación de miembros.",
@@ -646,7 +717,8 @@
       "Regulärer Turnus in der Mitgliederrotation.",
       "일반 멤버 순환 순번.",
       "Lượt luân phiên thông thường của thành viên.",
-      "دور معتاد في تناوب الأعضاء."
+      "دور معتاد في تناوب الأعضاء.",
+      "Regularna rotacja członków."
     ],
     "Top VS recognition.": [
       "Reconocimiento por VS destacado.",
@@ -655,7 +727,8 @@
       "Anerkennung für Spitzenleistungen im VS.",
       "VS 우수 성과 인정.",
       "Vinh danh thành tích VS xuất sắc.",
-      "تكريم التميز في VS."
+      "تكريم التميز في VS.",
+      "Najlepsze rozpoznanie VS."
     ],
     "Top Donations recognition.": [
       "Reconocimiento por donaciones destacadas.",
@@ -664,7 +737,8 @@
       "Anerkennung für herausragende Spenden.",
       "기부 우수 성과 인정.",
       "Vinh danh đóng góp quyên góp xuất sắc.",
-      "تكريم التميز في التبرعات."
+      "تكريم التميز في التبرعات.",
+      "Rozpoznawanie najlepszych darowizn."
     ],
     "Warzone": [
       "Zona de guerra",
@@ -673,7 +747,8 @@
       "Kriegsgebiet",
       "전쟁 지역",
       "Chiến khu",
-      "منطقة الحرب"
+      "منطقة الحرب",
+      "Strefa Wojny"
     ],
     "Warzone recognition.": [
       "Reconocimiento por la zona de guerra.",
@@ -682,7 +757,8 @@
       "Anerkennung im Kriegsgebiet.",
       "전쟁 지역 공로 인정.",
       "Vinh danh thành tích chiến khu.",
-      "تكريم في منطقة الحرب."
+      "تكريم في منطقة الحرب.",
+      "Rozpoznawanie strefy wojennej."
     ],
     "Warzone runner up": [
       "Segundo puesto en la zona de guerra",
@@ -691,7 +767,8 @@
       "Zweiter Platz im Kriegsgebiet",
       "전쟁 지역 차점자",
       "Á quân chiến khu",
-      "الوصيف في منطقة الحرب"
+      "الوصيف في منطقة الحرب",
+      "Rozpoczynamy wojnę."
     ],
     "Warzone runner up recognition.": [
       "Reconocimiento al segundo puesto en la zona de guerra.",
@@ -700,7 +777,8 @@
       "Anerkennung für den zweiten Platz im Kriegsgebiet.",
       "전쟁 지역 차점자 공로 인정.",
       "Vinh danh á quân chiến khu.",
-      "تكريم الوصيف في منطقة الحرب."
+      "تكريم الوصيف في منطقة الحرب.",
+      "Warzone podnoszą rozpoznanie."
     ],
     "Dice": [
       "Dados",
@@ -709,7 +787,8 @@
       "Würfel",
       "주사위",
       "Xúc xắc",
-      "النرد"
+      "النرد",
+      "Kości"
     ],
     "Dice win": [
       "Victoria en los dados",
@@ -718,7 +797,8 @@
       "Würfelsieg",
       "주사위 승리",
       "Thắng xúc xắc",
-      "الفوز بالنرد"
+      "الفوز بالنرد",
+      "Dice wygraj"
     ],
     "R4 recognition.": [
       "Reconocimiento a R4.",
@@ -727,7 +807,8 @@
       "R4-Anerkennung.",
       "R4 공로 인정.",
       "Vinh danh R4.",
-      "تكريم R4."
+      "تكريم R4.",
+      "Rozpoznanie R4."
     ],
     "Golden Hammer Award · selected by leadership.": [
       "Premio Martillo de Oro · elegido por el liderazgo.",
@@ -736,7 +817,8 @@
       "Goldener Hammer · von der Führung ausgewählt.",
       "황금 망치 상 · 지휘부 선정.",
       "Giải Búa Vàng · do ban lãnh đạo lựa chọn.",
-      "جائزة المطرقة الذهبية · باختيار القيادة."
+      "جائزة المطرقة الذهبية · باختيار القيادة.",
+      "Golden Hammer Award · wybrany przez kierownictwo."
     ],
     "Radar Day": [
       "Día de radar",
@@ -745,7 +827,8 @@
       "Radartag",
       "레이더의 날",
       "Ngày radar",
-      "يوم الرادار"
+      "يوم الرادار",
+      "Radar Day"
     ],
     "Building Day": [
       "Día de construcción",
@@ -754,7 +837,8 @@
       "Bautag",
       "건설의 날",
       "Ngày xây dựng",
-      "يوم البناء"
+      "يوم البناء",
+      "Dzień budowy"
     ],
     "Research Day": [
       "Día de investigación",
@@ -763,7 +847,8 @@
       "Forschungstag",
       "연구의 날",
       "Ngày nghiên cứu",
-      "يوم البحث"
+      "يوم البحث",
+      "Dzień badań"
     ],
     "Hero Day": [
       "Día de héroes",
@@ -772,7 +857,8 @@
       "Heldentag",
       "영웅의 날",
       "Ngày anh hùng",
-      "يوم الأبطال"
+      "يوم الأبطال",
+      "Dzień bohatera"
     ],
     "Troop Day": [
       "Día de tropas",
@@ -781,7 +867,8 @@
       "Truppentag",
       "병력의 날",
       "Ngày quân lính",
-      "يوم القوات"
+      "يوم القوات",
+      "Dzień wojsk"
     ],
     "Preparation Day": [
       "Día de preparación",
@@ -790,7 +877,8 @@
       "Vorbereitungstag",
       "준비의 날",
       "Ngày chuẩn bị",
-      "يوم الاستعداد"
+      "يوم الاستعداد",
+      "Dzień przygotowania"
     ],
     "Days follow the game’s server reset.": [
       "Los días siguen el reinicio del servidor del juego.",
@@ -799,7 +887,8 @@
       "Die Tage richten sich nach dem Server-Reset des Spiels.",
       "요일은 게임 서버 초기화 시간을 기준으로 합니다.",
       "Các ngày tính theo thời điểm đặt lại máy chủ trong game.",
-      "تتبع الأيام إعادة ضبط خادم اللعبة."
+      "تتبع الأيام إعادة ضبط خادم اللعبة.",
+      "Dni następują po resecie serwera gier."
     ]
   }
 }

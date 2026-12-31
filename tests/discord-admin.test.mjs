@@ -106,7 +106,7 @@ test('single actions use fresh Discord and Hub state, preserve dig and never run
  assert.deepEqual(member.roles,[catalog.at(-1).id,ids.Member,ids['Nova Sapphire']]);
 });
 test('language first, exact Unicode retained, localized private response throughout',async()=>{
- assert.equal(welcome(id).components[0].components[0].options.length,11);
+ assert.equal(welcome(id).components[0].components[0].options.length,12);
  for(const lang of Object.keys(languages)){
   const replies=[];const config={app,channel,save:async data=>{replies.push(data);return {ok:true}}};
   const form=await (await interact({...event,type:3,data:{custom_id:'nova:language',component_type:3,values:[lang]}},config)).json();

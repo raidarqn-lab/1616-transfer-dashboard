@@ -15,7 +15,8 @@ export function applicantWithdrawal(request){return async playerId=>{
 };}
 export const canWithdraw=p=>['Pending','Under Review','Approved','Accepted','Waitlisted'].includes(p.status);
 const keys=['withdraw','withdrawConfirm','withdrawnNotice','unable','cannotLocate','foundHint'];
-const copy={
+const copy={pl:["Wycofaj wniosek","Wycofaj {name}Kontynuować aplikację? Kontynuować tylko wtedy, gdy gracz tego zażąda. Ich status zmieni się na Wycofane w całym portalu. Ich potwierdzenie i zrzut ekranu siedzenia będą przechowywane. Skontaktuj się z administratorem, aby cofnąć wycofanie.","Wniosek wycofany.","Nie można znaleźć","Nie można zlokalizować gracza","Wyznacz, aby przywrócić ten odtwarzacz do głównej kolejki."],
+
  en:['Withdraw application','Withdraw {name}’s application? Only continue if the player requested this. Their status will change to Withdrawn throughout the portal. Their seat confirmation and screenshot will be kept. Contact an administrator to undo a withdrawal.','Application withdrawn.','Unable to find','Cannot locate player','Uncheck to return this player to the main queue.'],
  de:['Bewerbung zurückziehen','Bewerbung von {name} zurückziehen? Nur fortfahren, wenn der Spieler darum gebeten hat. Der Status wird im gesamten Portal auf Zurückgezogen gesetzt. Sitzbestätigung und Screenshot bleiben erhalten. Zum Rückgängigmachen einen Administrator kontaktieren.','Bewerbung zurückgezogen.','Nicht gefunden','Spieler nicht auffindbar','Häkchen entfernen, um den Spieler in die Hauptliste zurückzusetzen.'],
  fr:['Retirer la candidature','Retirer la candidature de {name} ? Continuez uniquement à sa demande. Son statut passera à Retiré dans tout le portail. La confirmation de place et la capture seront conservées. Contactez un administrateur pour annuler ce retrait.','Candidature retirée.','Introuvables','Joueur introuvable','Décochez pour replacer ce joueur dans la liste principale.'],

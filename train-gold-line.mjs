@@ -1,6 +1,7 @@
 import {gameIcons,glyphs,validDepartureOrder} from './night-express.mjs?v=gold-line-1';
 
-export const roleText={
+export const roleText={pl:["Konduktor","Gość VIP"],
+
  en:['Conductor','VIP guest'],es:['Conductor','Invitado VIP'],fr:['Conducteur','Invité VIP'],pt:['Condutor','Convidado VIP'],
  de:['Zugführer','VIP-Gast'],id:['Kondektur','Tamu VIP'],vi:['Trưởng tàu','Khách VIP'],
  ar:['قائد القطار','ضيف مميز'],ko:['차장','VIP 승객'],'zh-CN':['列车长','贵宾'],'zh-TW':['列車長','貴賓']

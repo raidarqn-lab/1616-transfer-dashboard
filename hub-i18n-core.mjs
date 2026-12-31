@@ -3,7 +3,7 @@ export function languageCode(value){
  if(/^zh(?:-|$)/.test(tag))return /^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(tag)?'zh-TW':'zh-CN';
  return tag.split('-')[0];
 }
-export const HUB_LANGUAGES=Object.freeze({en:'English',es:'Español',pt:'Português',fr:'Français',ar:'العربية','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',ko:'한국어',de:'Deutsch'});
+export const HUB_LANGUAGES=Object.freeze({en:'English',es:'Español',pt:'Português',fr:'Français',ar:'العربية','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',ko:'한국어',de:'Deutsch',pl:'Polski'});
 export const HUB_LANGUAGE_KEY='nova-portal-language';
 export const normalizeCopy=value=>String(value??'').replace(/\s+/g,' ').trim();
 export function preferredLanguage(saved,preferences=[]){

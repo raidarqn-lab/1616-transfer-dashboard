@@ -1,8 +1,9 @@
 import {statusCopy} from './applicant-messenger-status-i18n.js';
 import {languageCode} from './hub-i18n-core.mjs?v=3';
-export const languageNames={en:'English',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',de:'Deutsch',fr:'Français',pt:'Português',es:'Español',ar:'العربية'};
+export const languageNames={en:'English',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',de:'Deutsch',fr:'Français',pt:'Português',es:'Español',ar:'العربية',pl:'Polski'};
 const keys=['title','heading','guidance','language','signOut','back','name','search','refresh','loading','copy','unavailable','server','group','noServer','noGroup','preparing','copied','copyHelp','copyTitle','messageLabel','close','signingOut','loadError','accessError','missingMessage','empty','noMatch','count','matching','copyFor'];
-const rows={
+const rows={pl:["Wiadomości do kandydatów", "Znajdź kandydata i przekaż mu dalsze kroki.", "Skorzystaj z poniższych danych, aby odpowiedzieć na pytania. Wybierz „Kopiuj wiadomość”, aby skopiować odpowiedź z kodem dostępu. Kandydat potrzebuje go na join1616.com do otwarcia zgłoszenia i sprawdzenia statusu. Powód odrzucenia znajdziesz poniżej. Jeśli go brakuje, skontaktuj się z zespołem transferów.", "Język", "Wyloguj się", "← Centrum transferów", "Nazwa kandydata", "Szukaj kandydatów…", "Odśwież listę", "Wczytywanie kandydatów…", "Kopiuj wiadomość", "Brak wiadomości · zapytaj koordynatora transferów", "Serwer", "Grupa transferowa", "Nie podano", "Brak przydzielonej grupy", "Przygotowywanie wiadomości…", "Skopiowano wiadomość dla {name}. Możesz ją wkleić.", "Zaznacz i skopiuj tę wiadomość, aby wkleić ją do rozmowy.", "Kopiuj wiadomość dla kandydata", "Wiadomość dla kandydata", "Zamknij", "Wylogowywanie…", "Nie udało się wczytać listy kandydatów. Spróbuj ponownie.", "Nie udało się sprawdzić uprawnień. Wyloguj się i zaloguj ponownie.", "Wiadomość jest niedostępna. Odśwież listę lub zapytaj koordynatora transferów.", "Brak kandydatów.", "Nie znaleziono kandydatów o tej nazwie.", "Liczba kandydatów: {count}", "Liczba kandydatów: {count} · „{query}”", "Kopiuj wiadomość dla {name}"],
+
 "zh-CN":[
   "申请人信使",
   "找到申请人。告知他们下一步操作步骤。",
@@ -79,7 +80,8 @@ const rows={
  vi:['Nhắn tin cho người đăng ký','Tìm người đăng ký. Hướng dẫn bước tiếp theo.','Dùng thông tin bên dưới để trả lời câu hỏi của người đăng ký. Chọn “Sao chép tin nhắn” để sao chép lời nhắn sẵn gửi có mã truy cập đơn đăng ký. Người đăng ký cần mã này tại join1616.com để mở đơn và xem trạng thái. Với đơn bị từ chối, lý do đã lưu sẽ hiển thị bên dưới. Nếu chưa có lý do, hãy liên hệ đội phụ trách chuyển máy chủ.','Ngôn ngữ','Đăng xuất','← Cổng chuyển máy chủ','Tên người đăng ký','Tìm tên người đăng ký…','Làm mới danh sách','Đang tải đơn đăng ký…','Sao chép tin nhắn','Chưa có tin nhắn · hỏi người phụ trách','Máy chủ','Nhóm chuyển máy chủ','Chưa cung cấp','Chưa được xếp nhóm','Đang chuẩn bị tin nhắn…','Đã sao chép tin nhắn cho {name}. Sẵn sàng dán.','Chọn và sao chép tin nhắn này để dán vào cuộc trò chuyện.','Sao chép tin nhắn cho người đăng ký','Tin nhắn cho người đăng ký','Đóng','Đang đăng xuất…','Không tải được danh sách. Vui lòng thử lại.','Không xác minh được quyền truy cập. Vui lòng đăng xuất rồi đăng nhập lại.','Tin nhắn này chưa có. Hãy làm mới danh sách hoặc hỏi người phụ trách.','Chưa có người đăng ký.','Không có người đăng ký khớp với tên này.','Người đăng ký: {count}','Người đăng ký: {count} · “{query}”','Sao chép tin nhắn cho {name}'],
  ar:['مراسلة المتقدمين','ابحث عن المتقدم وشاركه الخطوة التالية.','استخدم المعلومات أدناه للإجابة عن أسئلة المتقدمين. اختر «نسخ الرسالة» لنسخ رد جاهز للإرسال يتضمن رمز الوصول إلى الطلب. يحتاج المتقدم إلى هذا الرمز على join1616.com لفتح طلبه والتحقق من حالته. إذا رُفض الطلب، فسيظهر السبب المحفوظ أدناه. إذا لم يُذكر سبب، فتواصل مع فريق النقل.','اللغة','تسجيل الخروج','العودة إلى بوابة النقل','اسم المتقدم','ابحث عن اسم المتقدم…','تحديث القائمة','جارٍ تحميل الطلبات…','نسخ الرسالة','الرسالة غير متاحة · اسأل مسؤول النقل','الخادم','مجموعة النقل','غير مذكور','لم تُحدَّد مجموعة','جارٍ إعداد الرسالة…','نُسخت الرسالة الخاصة بـ {name}. جاهزة للصق.','حدد هذه الرسالة وانسخها للصقها في المحادثة.','نسخ رسالة المتقدم','رسالة المتقدم','إغلاق','جارٍ تسجيل الخروج…','تعذر تحميل القائمة. حاول مرة أخرى.','تعذر التحقق من صلاحية الوصول. سجّل الخروج ثم سجّل الدخول مجددًا.','رسالة هذا المتقدم غير متاحة. حدّث القائمة أو اسأل مسؤول النقل.','لا توجد طلبات بعد.','لا يوجد متقدم بهذا الاسم.','الطلبات: {count}','الطلبات: {count} · «{query}»','نسخ رسالة {name}']
 };
-const extraFields={
+const extraFields={pl:["Obecny lub pierwotny sojusz", "Przewidywany kolor miejsca"],
+
 "zh-CN":[
   "当前/原始联盟",
   "预期席位颜色"
@@ -104,7 +106,8 @@ export function messengerCopy(language='en'){
 }
 export function formatCopy(template,values){return template.replace(/\{(\w+)\}/g,(_,key)=>String(values[key]??''));}
 export function preferredLanguage(preferences=[]){return preferences.map(languageCode).find(lang=>Object.hasOwn(languageNames,lang))||'en';}
-const replies={
+const replies={pl:"Cześć {name}! Na join1616.com możesz edytować zgłoszenie lub sprawdzić jego status. Twój kod dostępu: {code}",
+
 "zh-CN":"您好 {name}，您可以在 join1616.com 编辑您的申请或查看申请状态。请使用您的申请访问码：{code}",
 "zh-TW":"您好 {name}，您可以在 join1616.com 編輯您的申請或檢視申請狀態。請使用您的申請訪問碼：{code}",
 
@@ -127,7 +130,7 @@ export function localizedApplicantMessage(applicant,language){
 // Application choices can be saved as locale codes or language names.
 export function applicantMessageLanguage(value){
  const key=String(value||'').trim().toLowerCase();
- const aliases={english:'en',korean:'ko',vietnamese:'vi',german:'de',french:'fr',portuguese:'pt',spanish:'es',arabic:'ar'};
+ const aliases={english:'en',korean:'ko',vietnamese:'vi',polish:'pl',german:'de',french:'fr',portuguese:'pt',spanish:'es',arabic:'ar'};
  return aliases[key]||Object.keys(languageNames).find(code=>languageNames[code].toLowerCase()===key)||preferredLanguage([key]);
 }
 export function applicantLanguageLabel(value){

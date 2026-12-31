@@ -1,5 +1,6 @@
 // The browser uses its own authenticated Hub session. No upload key or roster is persisted.
-const copy={
+const copy={pl:["Odśwież wyniki","Co 2 min","Zaobserwowane VS","Przywożone","Sprawdzono","Brak importu VS w tym tygodniu","Importuj czas niedostępny","Odśwież nieudany","Przywóz częściowy","Odświeżanie"],
+
  en:['Refresh scores','Every 2 min','VS observed','Imported','Checked','No VS import this week','Import time unavailable','Refresh failed','Partial import','Refreshing…'],
  de:['Punkte aktualisieren','Alle 2 Min.','VS-Stand','Import','Geprüft','Kein VS-Import diese Woche','Importzeit nicht verfügbar','Aktualisierung fehlgeschlagen','Teilimport','Aktualisiere …'],
  fr:['Actualiser les scores','Toutes les 2 min','Relevé VS','Importé','Vérifié','Aucun import VS cette semaine','Heure d’import indisponible','Échec de l’actualisation','Import partiel','Actualisation…'],
@@ -12,7 +13,8 @@ const copy={
  ko:['점수 새로고침','2분마다','VS 기록','가져온 시각','확인 시각','이번 주 VS 가져오기 없음','가져온 시각 없음','새로고침 실패','일부만 가져옴','새로고침 중…']
 };
 
-const warningCopy={
+const warningCopy={pl:["Sprawdź przeciwnika VS","W grze","HubCity in Germany","Sprawdź znacznik i serwer pod przeciwnikiem."],
+
  en:['Check VS opponent','In game','Hub','Check the tag and server under Opponent.'],
  de:['VS-Gegner prüfen','Im Spiel','Im Hub','Prüfe Kürzel und Server unter „Gegner“.'],
  fr:['Vérifier l’adversaire VS','En jeu','Hub','Vérifiez le tag et le serveur dans Adversaire.'],
@@ -37,7 +39,8 @@ export function readStamp(value,week){
   observedOpponent:typeof value.observedOpponent==='string'?value.observedOpponent:null};
 }
 
-const liveCopy={
+const liveCopy={pl:["Na żywo","Dzisiaj","Tydzień"],
+
  en:['Live','Today','Week'],de:['Live','Heute','Woche'],fr:['En direct','Aujourd’hui','Semaine'],
  pt:['Ao vivo','Hoje','Semana'],es:['En vivo','Hoy','Semana'],ar:['مباشر','اليوم','الأسبوع'],
  'zh-CN':['实时','今天','本周'],'zh-TW':['即時','今天','本週'],ko:['실시간','오늘','이번 주'],vi:['Trực tiếp','Hôm nay','Tuần']

@@ -18,7 +18,8 @@ export function squadStrength(team, powerFor) {
 }
 
 // The last label already comes from the planner's localized board.teamTotal.
-const labels = {
+const labels = {pl:["Całkowita liczba startów", "Przystawki Avg", "Suma łodzi podwodnych", "Podłoże Avg"],
+
   en: ['Total starters', 'Avg starters', 'Total subs', 'Avg subs'],
   de: ['Start gesamt', 'Start im Schnitt', 'Ersatz gesamt', 'Ersatz im Schnitt'],
   es: ['Total titulares', 'Media titulares', 'Total suplentes', 'Media suplentes'],

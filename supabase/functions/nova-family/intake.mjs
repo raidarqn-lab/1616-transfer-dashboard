@@ -12,6 +12,7 @@ const copy={
  id:['Gabung Nova Family','Nama dalam game','Nomor server','Aliansi atau tamu','ID pemain (opsional)','Permintaan terkirim ke pemimpin. Akses menunggu persetujuan.','Periksa data dan coba lagi.','Akun sudah ditinjau. Hubungi pemimpin untuk perubahan.','Pengiriman tidak dapat dikonfirmasi. Hubungi pemimpin.'],
  ko:['Nova Family 가입','게임 내 이름','서버 번호','연맹 또는 방문자','플레이어 ID (선택 사항)','운영진에게 신청을 보냈습니다. 승인 대기 중입니다.','정보를 확인하고 다시 시도해 주세요.','이미 검토된 계정입니다. 변경은 운영진에게 문의하세요.','전송을 확인할 수 없습니다. 운영진에게 문의하세요.'],
  'zh-CN':['加入 Nova Family','游戏昵称','服务器编号','联盟或访客','玩家 ID（选填）','申请已提交给管理团队，正在等待批准。','请核对信息后重试。','账号已经审核，如需更改请联系管理团队。','无法确认是否发送成功，请联系管理团队。'],
+ pl:['Dołącz do Nova Family','Nazwa w grze','Numer serwera','Sojusz lub gość','ID gracza (opcjonalnie)','Wysłano do weryfikacji przez dowództwo. Dostęp nie został jeszcze przyznany.','Sprawdź dane i spróbuj ponownie.','Konto już zweryfikowano. W sprawie zmian skontaktuj się z dowództwem.','Nie udało się potwierdzić wysłania. Skontaktuj się z dowództwem.'],
  'zh-TW':['加入 Nova Family','遊戲暱稱','伺服器編號','聯盟或訪客','玩家 ID（選填）','申請已送交管理團隊，正在等待核准。','請確認資料後再試。','帳號已經審核，如需更改請聯絡管理團隊。','無法確認是否傳送成功，請聯絡管理團隊。']
 };
 export function welcome(id){
@@ -30,6 +31,7 @@ const instructions={
  id:'Salin dan tempel nama persis seperti yang muncul di game.',
  ko:'게임에 표시된 이름을 그대로 복사하여 붙여 넣으세요.',
  'zh-CN':'请直接复制并粘贴游戏中的完整昵称，保留所有空格和符号。',
+ pl:'Skopiuj z gry pełną nazwę gracza i wklej ją ze wszystkimi spacjami i symbolami.',
  'zh-TW':'請直接複製並貼上遊戲中的完整暱稱，保留所有空格和符號。'
 };
 const fields=[['ign',48],['server',6],['alliance',32],['game_id',24]];

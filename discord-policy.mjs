@@ -12,7 +12,7 @@ export function quitPlan(account){
 // A Discord submission must not replace the game language of an active NvSP player.
 export const canSaveDiscordLanguage=p=>!!p&&!p.contactOnly&&(String(p.server)!=='1616'||
  !['nvsp','novasapphire','nvspnovasapphire'].includes(String(p.alliance||'').toLowerCase().replace(/[^a-z0-9]/g,'')));
-export const languages={en:'English',es:'Español',pt:'Português',fr:'Français',de:'Deutsch',ar:'العربية',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文'};
+export const languages={en:'English',es:'Español',pt:'Português',fr:'Français',de:'Deutsch',ar:'العربية',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어','zh-CN':'简体中文','zh-TW':'繁體中文',pl:'Polski'};
 // WaE2 contributes membership at every rank. Only alliances with a
 // dedicated officer role can contribute the shared moderation role.
 export const officerPlayer=p=>Object.hasOwn(leadership,p?.alliance)&&['R4','R5'].includes(p?.rank);
