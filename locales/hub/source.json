@@ -23795,5 +23795,34 @@
   ],
   "Birthday": [
     "nova-bounty-review.js"
+  ],
+  "Server 1616": [
+    "server-1616.mjs",
+    "alliance-hub.html"
+  ],
+  "All 1616 Players": [
+    "server-1616.mjs",
+    "alliance-hub.html"
+  ],
+  "Search by name or alliance": [
+    "server-1616.mjs"
+  ],
+  "Strongest players": [
+    "server-1616.mjs"
+  ],
+  "Joined": [
+    "server-1616.mjs"
+  ],
+  "Departed": [
+    "server-1616.mjs"
+  ],
+  "Roster changes": [
+    "server-1616.mjs"
+  ],
+  "No comparison available": [
+    "server-1616.mjs"
+  ],
+  "No data available": [
+    "server-1616.mjs"
   ]
 }

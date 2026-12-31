@@ -106,7 +106,7 @@ registerFeature('contributions','setupSeasonContributions','./season-contributio
 registerFeature('review','setupSeasonReview','./season-review.js?v=season-badges-1');
 registerFeature('responsibilities','setupResponsibilities','./r4-responsibilities.mjs?v=portal-i18n-1');
 const loadAnnouncements=setupR4Announcements({call:hubCall});
-// Keep each feature's shell and navigation available without downloading its tools.
+// Defer section tools.
 const existingFeatures=new Map();
 function deferSection(view,source,initialize){
  sources.set(view,source);
@@ -244,6 +244,17 @@ deferSection('alliance-tech','./alliance-tech.mjs?v=1',module=>module.setupAllia
  root:document.querySelector('[data-section="alliance-tech"]'),call:hubCall,
  openDonations:()=>show('donations',{fromSidebar:true})
 }));
+let serverPage;
+const serverView='server-1616';
+deferSection(serverView,'./server-1616.mjs?v=1',m=>{
+ serverPage=m.mountServer({hubCall,currentSession,dashboardReads,allowed:()=>access?.role&&access.allowed!==false,
+  openTeam:id=>show(serverView,{team:id,fromSidebar:true}),
+  openPlayer:member=>openPlayer(serverView,member,'all')});
+});
+const serverNav=$('hub-server-1616-menu');
+serverNav.addEventListener('toggle',()=>{
+ if(serverNav.open)existingFeatures.get(serverView)().catch(()=>serverNav.open=false);
+});
 for(const view of ['server-top-100','alliance-members']){
  deferSection(view,'./server-standings.mjs?v=loading-1',module=>module.setupServerStandings({
   view,call:hubCall,root:document.querySelector('[data-section="'+view+'"]'),
@@ -258,8 +269,7 @@ for(const mode of ['squads','kills','total-power'])deferSection(mode,'./player-g
  openPlayer:member=>openPlayer(mode,member,intelTab(mode))
 }));
 let directoryView,profileRequest=0,showPlayer;
-// Start exactly one selected player's request alongside the records bundle.
-// The promise belongs to this click only. A save, retry or later visit reads anew.
+// Share the selected profile read for this click only.
 async function preparePlayer(member,view){
  const selection=++profileRequest,request=viewRequest,key=member.key;
  if(!user||!key||!access?.role||access.allowed===false)return;
@@ -327,8 +337,7 @@ const sections=[...document.querySelectorAll('.hub-section')];
 const privateLinks=document.querySelectorAll('[data-hub-view="stars"],[data-hub-view="penalties"],[data-hub-view="rankings"],[data-hub-view="avr"]');
 for(const link of privateLinks)link.hidden=true;
 const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>{
- // A second tap must not start another load or reset filters and drafts.
- // Sub-tabs, links to specific items and retries still use the full route.
+ // Preserve drafts on repeat taps.
  if(view===activeView&&location.hash==='#'+view&&!options.tab&&!options.guide&&!options.eventId&&
     !['admin','raid-only','raid-discord','lw-field-legend','developer-access'].includes(view)){
   if(mobile.matches)setPanel(false);
@@ -340,7 +349,7 @@ const sidebar=setupSidebar($('hub-sidebar'),(view,options)=>{
  $('hub-collapse').click();
  return true;
 },view=>{
- // Expanding a menu should not fetch the roster, weekly scores or review tools.
+ // Menu hints are static only.
  if(['roster','vs','donations','admin'].includes(view))return;
  const feature=view==='records'?'directory':featureFor(view);
  if(!(existingFeatures.get(feature)||lazyFeatures.get(feature))?.ready())preparePage(feature);
@@ -400,10 +409,13 @@ function measureList(view,request){
  frame=requestAnimationFrame(finish);
 }
 window.addEventListener('hashchange',()=>{
+ if(access&&/^#server-1616(?:\/|$)/.test(location.hash))show(location.hash.slice(1));
  if(access&&activeView!=='meetings'&&/^#meetings\/[a-zA-Z0-9_-]{1,100}$/.test(location.hash))show(location.hash.slice(1));
 });
 async function show(view,options={}){
  const request=++viewRequest;
+ const serverLink=/^server-1616\/([A-Za-z0-9_%.-]{1,180})$/.exec(view);
+ if(serverLink){view=serverView;options={...options,team:serverLink[1]};}
  const meetingLink=/^meetings\/[a-zA-Z0-9_-]{1,100}$/.test(view)?view:'';
  if(meetingLink)view='meetings';
  const shared=/^pvp\/view\/[a-zA-Z0-9_-]{1,100}$/.test(view)?view:'';
@@ -439,6 +451,7 @@ async function show(view,options={}){
  if(deskViews.has(view)&&document.querySelector('[data-hub-view="'+view+'"]').hidden)view='home';
  measureList(view,request);
  const changed=activeView!==view;
+ if(changed&&activeView===serverView)serverPage?.close();
  if(changed&&activeView==='admin')stopReconciliation();
  if(changed&&activeView==='lw-field-legend')$('hub-field-legend').replaceChildren();
  if(changed&&activeView==='records')directoryView?.close();
@@ -483,7 +496,7 @@ async function show(view,options={}){
   url.searchParams.delete('adminTab');
   history.replaceState(history.state,'',url);
  }
- history.replaceState(null,'','#'+(meetingLink||shared||view));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
+ history.replaceState(null,'','#'+(meetingLink||shared||(view===serverView&&options.team?view+'/'+options.team:view)));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
  const feature=view==='records'?'directory':featureFor(view);
  const loader=view==='admin'?openAdmin:existingFeatures.get(feature)||lazyFeatures.get(feature);
  const cold=loader&&!loader.ready();
@@ -559,6 +572,7 @@ async function show(view,options={}){
  if(['roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='raid-only'||view==='raid-discord')return openRaidTools(request,view);
  if(view==='lw-field-legend')return openFieldLegend($('hub-field-legend'));
+ if(view===serverView)return serverPage.open(options.team||'');
  if(view==='overview')return overview.open();
  if(view==='home')return loadAnnouncements();
  if(view==='developer-access')return reviewerAccess.open();
@@ -717,8 +731,7 @@ async function enableSearch(open=false){
  }
 }
 (async()=>{try{
- // Only static files may overlap the access check. Read the current hash
- // again after authorization in case the destination has changed.
+ // Prepare static files only until authorized.
  const initialView=location.hash.startsWith('#meetings/')?'meetings':location.hash.slice(1)||'overview';
  if(user&&!deskViews.has(initialView)){
   preparePage(initialView==='records'?'directory':initialView);
@@ -774,8 +787,7 @@ async function enableSearch(open=false){
    document.body.classList.toggle('can-reply',data?.allowed===true);
    if(data?.allowed===true)window.dispatchEvent(new Event('nova-navigation-updated'));
   }).catch(()=>{}).finally(()=>document.body.classList.remove('reply-pending'));
- // show() selects the section and sets its own loading state synchronously.
- // Slow content must not block navigation or hide a later selection on error.
+ // Navigation must stay responsive during initial reads.
  if(needsDeveloper)await checkDeveloper();
  const opening=show(location.hash.slice(1)||'overview');
  const firstRequest=viewRequest;
@@ -917,8 +929,7 @@ async function openReconciliation(panel){
   retry.onclick=()=>{stopReconciliation();openReconciliation(panel);};panel.replaceChildren(retry);
  }
 }
-// Keep the tab targets stable for old bookmarks and sidebar shortcuts.
-// Only the authorized feature modules mount account forms and dialogs.
+// Preserve legacy admin links.
 function organizeAdmin(){
  const root=document.querySelector('[data-section="admin"]');
  const tabs=document.createElement('div');
