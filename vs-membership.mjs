@@ -23,7 +23,8 @@ export function detectAllianceMoves(players,snapshot,team,server,notes=[],now=Da
   const fresh=row&&row.snapshotStatus==='present'&&Number.isFinite(seen)&&seen<=now+600000&&seen>=now-3*86400000;
   const previous=notes.find(n=>n.uid===uid),events=p.membershipEvents||[],monday=new Date(now);monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7);const week=monday.toISOString().slice(0,10);
   const left=events.filter(e=>e.date>=week&&same(e.alliance,team)&&['removed','left','readmitted'].includes(e.type)).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
-  const missing=p.rosterMissing||p.retainedForWeek||(!same(p.alliance,team)&&p.alliance!==undefined)||left&&left.type!=='readmitted';
+  // Score-only participants are retained for weekly totals even without a roster.
+  const missing=p.rosterMissing===true||(same(team,'NvSP')&&((!same(p.alliance,team)&&p.alliance!==undefined)||(left&&left.type!=='readmitted')));
   const last=previous?.events?.at(-1);
   // Reopening VS can fetch the same public snapshot that a leader just corrected.
   if(fresh&&last?.confirmed&&seen<=Date.parse(last.reviewedAt))return [];
