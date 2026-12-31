@@ -1,6 +1,7 @@
+import {duration,nextChange} from './chat-deadline.mjs?v=1';
 import {watchShields} from './hub-shields.mjs?v=1';
 import {enterResult,enterOverview,enterCard,enterBars} from './hub-content-flow.mjs?v=2';
-import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor} from './hub-overview-data.mjs?v=moves-1';
+import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor,activeChatReport} from './hub-overview-data.mjs?v=chat-1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {scoreWeekLabel} from './score-week-navigation.mjs?v=dashboard-1';
@@ -11,6 +12,7 @@ const art={absences:'notice-art/planning.webp',penalties:'notice-art/canyon.webp
  donations:'event-art/alliance-donations-small.webp',meteorite:'event-art/meteorite-small.webp',
  targets:'assets/sign-in/alliance-hub.webp',events:'notice-art/planning.webp',news:'notice-art/declaration.webp',bans:'notice-art/canyon.webp'};
 const paths={
+ chatBans:'M8 4h10a3 3 0 0 1 3 3v8m-3 2H9l-5 4V7M3 3l18 18',
  refresh:'M20 10a8.2 8.2 0 1 0-1 6M20 4v6h-6',
  edit:'M3 6h4m4 0h10M3 18h10m4 0h4M7 4h4v4H7zM13 16h4v4h-4z',
  right:'M4 12h16m-6-6 6 6-6 6',up:'M12 20V4m-6 6 6-6 6 6',down:'M12 4v16m-6-6 6 6 6-6',
@@ -63,6 +65,7 @@ const badge=(text,kind='')=>span(text,'ov-badge '+kind);
 const row=(...values)=>box('ov-row',...values);
 const metric=(title,value)=>box('ov-metric',raw(value),small(title));
 function illustration(id){
+ if(id==='chatBans')return icon('chatBans');
  if(id==='discord')return box('ov-discord-art',discordIcon('discord',44));
  const img=el('img','ov-art');img.alt='';img.src='./'+art[id];img.decoding='async';
  return img;
@@ -77,6 +80,54 @@ export function createOverview(root,context){
  const shieldFilters={search:''};
  const presented=new Set();
  const key='nova-hub-overview-v1:'+uid;
+ const reportsByPlayer=new WeakMap();
+ let chatTimer;
+ function tickChat(){
+  clearTimeout(chatTimer);
+  const list=root.querySelector('.ov-chat-list');
+  if(!list||!current||document.hidden||root.hidden)return;
+  const {at,received}=reportsByPlayer.get(list);
+  const now=at+Math.max(0,Date.now()-received),lang=language();
+  let next=Infinity;
+  for(const b of [...list.children]){
+   const item=reportsByPlayer.get(b);
+   if(!item)continue;
+   if(!activeChatReport(item,now)){
+    if(b===document.activeElement)root.querySelector('#ov-chatBans')?.focus({preventScroll:true});
+    b.remove();continue;
+   }
+   const time=b.querySelector('time');
+   const text=duration(item.end-now,lang);
+   if(time.textContent!==text)time.textContent=text;
+   time.dataset.state='active';
+   next=Math.min(next,nextChange(item.end,now));
+  }
+  if(!list.children.length)list.append(message('No active chat restrictions reported'));
+  const count=list.closest('article').querySelector('.ov-chat-count');
+  const total=number(list.querySelectorAll('button').length);
+  if(count.textContent!==total)count.textContent=total;
+  if(Number.isFinite(next))chatTimer=setTimeout(tickChat,Math.max(15,next-now+5));
+ }
+ document.addEventListener('visibilitychange',tickChat);
+ function chatRows({rows,at,received},caption,body){
+  const exact=new Intl.DateTimeFormat(language(),{dateStyle:'medium',timeStyle:'long',timeZone:'Etc/GMT+2'});
+  caption.append(raw(rows.length,'ov-badge ov-chat-count'),span('Active chat restrictions'),raw('·'),span('Last updated'),raw(clock(at)+' UTC−2'));
+  const list=box('ov-chat-list');
+  reportsByPlayer.set(list,{at,received});
+  for(const item of rows){
+   const {key,name,server,alliance,end,observed}=item;
+   const b=button('',()=>context.openRecord({key,name}),'ov-chat-player');
+   const info=box('ov-inline',raw('#'+server),alliance?raw('['+alliance+']'):null);
+   const time=el('time');time.translate=false;
+   time.dateTime=new Date(end).toISOString();
+   const lines=[[tr('Reported end'),end],[tr('Recorded'),observed]];
+   b.title=lines.map(([label,value])=>label+' · '+exact.format(value)).join('\n');
+   b.setAttribute('aria-description',b.title);
+   b.append(box('ov-chat-identity',raw(name),info),time,icon('right'));
+   reportsByPlayer.set(b,item);list.append(b);
+  }
+  body.append(list);
+ }
  let current,layout,dialog,refreshTimer,warning,updateChoices,stopShields;
  window.addEventListener('nova-navigation-updated',()=>{
   const next=catalogue(access,context.canReview?.());
@@ -90,7 +141,7 @@ export function createOverview(root,context){
  try{layout=layoutFor(localStorage.getItem(key),catalog);}catch{layout=layoutFor(null,catalog);}
  function save(next){
   layout=next;
-  try{localStorage.setItem(key,JSON.stringify({version:3,widgets:next}));warning=false;}catch{warning=true;}
+  try{localStorage.setItem(key,JSON.stringify({version:4,widgets:next}));warning=false;}catch{warning=true;}
   render();
  }
  function dismiss(){updateChoices=null;dialog?.close();dialog?.remove();dialog=null;}
@@ -183,7 +234,7 @@ export function createOverview(root,context){
   refreshTimer=setInterval(checkClock,30000);
  }
  function close(){
-  stopShields?.();dismiss();clearInterval(refreshTimer);current?.close();current=null;root.replaceChildren();
+  clearTimeout(chatTimer);stopShields?.();dismiss();clearInterval(refreshTimer);current?.close();current=null;root.replaceChildren();
  }
  function checkClock(){
   if(!current||!authorized()||dialog||document.hidden||root.hidden||root.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))return;
@@ -215,7 +266,7 @@ export function createOverview(root,context){
  }
  function renderGrid(previous){
   const reader=current,grid=root.querySelector('.ov-grid');
-  stopShields?.();stopShields=null;
+  clearTimeout(chatTimer);stopShields?.();stopShields=null;
   grid.replaceChildren();
   const primary=[];
   let startMoves;
@@ -245,6 +296,7 @@ export function createOverview(root,context){
    card.dataset.widget=id;card.dataset.size=size;card.setAttribute('aria-labelledby',title.id);
    if(prior)card.dataset.loaded=prior.dataset.loaded;
    grid.append(card);
+   if(id==='chatBans'&&prior)tickChat();
    async function fill(){
     if(!card.isConnected||card.hasAttribute('aria-busy')||reader!==current||!authorized())return;
     const focused=status.contains(document.activeElement);
@@ -263,6 +315,7 @@ export function createOverview(root,context){
      draw(id,data,tags,fresh,foot,size);
      caption.replaceChildren(...tags.childNodes);
      content.replaceWith(fresh);
+     if(id==='chatBans')tickChat();
      card.dataset.loaded=String(Date.now());
      status.replaceChildren();
      if(!presented.has(id)){
@@ -280,7 +333,7 @@ export function createOverview(root,context){
        delete card.dataset.loaded;
        caption.replaceChildren();content.replaceChildren();delete content.dataset.requests;
       }
-      if(id==='moves'&&[401,403].includes(error.status)){
+      if(['moves','chatBans'].includes(id)&&[401,403].includes(error.status)){
        status.replaceChildren(span('Access denied'));return;
       }
       const retry=button('Try Again',fill,'ov-link','refresh');
@@ -289,7 +342,10 @@ export function createOverview(root,context){
      }
     }finally{card.removeAttribute('aria-busy');}
    }
-   if(id!=='moves')primary.push(fill());
+   if(id==='chatBans'&&document.hidden){
+    status.append(span('Loading…'));
+    document.addEventListener('visibilitychange',fill,{once:true,signal:reader.signal});
+   }else if(id!=='moves')primary.push(fill());
    else{
     card.setAttribute('aria-busy','true');
     status.append(span('Loading…'));
@@ -392,6 +448,7 @@ export function createOverview(root,context){
     if(!shown.length)body.append(message('All caught up'));
     foot.append(more('Review queue'),link('Discord members',()=>go('admin','discord')));break;
    }
+   case 'chatBans':chatRows(data,caption,body);break;
    case 'moves':{
     caption.append(span('Server 1616'),raw('·'),span('Last 14 days'));
     for(const item of data.rows.slice(0,3))body.append(moveLine(item));

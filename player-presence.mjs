@@ -1,3 +1,4 @@
+import {instant,duration,nextChange} from './chat-deadline.mjs?v=1';
 import {matchesReading} from './player-reading-scope.mjs?v=1';
 // The game supplies presence only in some alliance roster observations.
 // Age an online flag locally even if the roster stays open or is cached.
@@ -29,31 +30,15 @@ let timer,locale,format,relative;
 const tr=label=>globalThis.NovaHubI18n?.t(label)||label;
 // A reported deadline is not evidence of current enforcement. Reuse the
 // presence scheduler, including its visibility and language change handling.
-function instant(value){
- if(typeof value!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/.test(value))return NaN;
- const day=value.slice(0,10),date=Date.parse(day);
- return Number.isFinite(date)&&new Date(date).toISOString().startsWith(day)?Date.parse(value):NaN;
-}
 export function chatRestriction(value,server,now=Date.now()){
  if(!matchesReading(value,server))return null;
  const end=instant(value.endsAt),observed=instant(value.observedAt);
  return observed>0&&observed<=now&&now<end?{end,observed}:null;
 }
-const minute=60000;
-let units;
-function duration(ms,lang){
- const long=ms>=24*60*minute,left=Math.ceil(ms/(long?60*minute:minute));
- if(units?.[0].resolvedOptions().locale!==lang)units=['day','hour','minute'].map(unit=>new Intl.NumberFormat(lang,{style:'unit',unit,unitDisplay:'narrow'}));
- const radix=long?24:60,major=Math.floor(left/radix),minor=left%radix;
- return [major?units[long?0:1].format(major):'',minor?units[long?1:2].format(minor):''].filter(Boolean).join(' ');
-}
 function paintRestriction(node,entry,now,lang){
  const {end,observed}=entry.restriction;
  if(now>=end||now<observed){node.remove();return Infinity;}
- const long=end-now>=24*60*minute;
- const step=long?60*minute:minute;
- const left=Math.ceil((end-now)/step);
- const next=long&&left===24?now+minute:end-(left-1)*step;
+ const next=nextChange(end,now);
  if(entry.lang===lang&&entry.next===next)return next;
  const caption=tr('Reported chat restriction')+' · '+duration(end-now,lang);
  if(entry.lang!==lang){
@@ -99,7 +84,7 @@ function paint(node,now){
  if(!entry)return Infinity;
  const lang=document.documentElement.lang||'en';
  if(lang!==locale){
-  locale=lang;units=null;
+  locale=lang;
   format=new Intl.DateTimeFormat(lang,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
   relative=new Intl.RelativeTimeFormat(lang,{numeric:'always',style:'short'});
  }

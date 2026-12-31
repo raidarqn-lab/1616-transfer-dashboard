@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {sampleAccess,sampleRead,sampleNow} from './fixtures/hub-overview.mjs';
-import {catalogue,starterLayout,layoutFor,overviewReader,recentScores,serverInstant,trainWeek,discordQueue,stormSchedule,nextStorm,bansFor} from '../hub-overview-data.mjs';
+import {catalogue,activeChatReport,starterLayout,layoutFor,overviewReader,recentScores,serverInstant,trainWeek,discordQueue,stormSchedule,nextStorm,bansFor} from '../hub-overview-data.mjs';
 import {vsRows} from '../hub-overview-scores.mjs';
 import {newBattle} from '../battle-core.mjs';
 const week='2026-12-14',today='2026-12-17',now=Date.parse(sampleNow);
@@ -19,7 +19,7 @@ test('Each stored layout is rechecked against current permissions and valid widt
  assert.ok(catalogue({role:'alliance_admin',alliances:['NvSP']}).available.includes('shields'));
  assert.deepEqual(layoutFor('invalid',c),c.defaults);
  assert.deepEqual(layoutFor('[]',c),c.defaults);
- assert.equal(catalogue(sampleAccess,true).available.length,17);
+ assert.equal(catalogue(sampleAccess,true).available.length,18);
  assert.ok(!starterLayout('lead',c).some(item=>['discord','conduct','penalties'].includes(item.id)));
  assert.deepEqual(starterLayout('trains',c)[0],{id:'week',size:2});
  assert.deepEqual(catalogue({role:'r4',alliances:['WaE']},true).available,['events']);
@@ -202,7 +202,7 @@ test('Custom departures are chronological even across a swapped, early Sunday ro
 
 test('Only authorized leadership can pin alliance moves. Upgrade just the old default, preserving explicit removal',async()=>{
  const c=catalogue(sampleAccess);
- const old=c.defaults.filter(item=>item.id!=='moves');
+ const old=c.defaults.filter(item=>!['chatBans','moves'].includes(item.id));
  assert.equal(c.defaults.find(item=>item.id==='moves').size,3);
  assert.deepEqual(layoutFor(JSON.stringify({version:2,widgets:old}),c),c.defaults);
  assert.deepEqual(layoutFor(JSON.stringify({version:3,widgets:old}),c),old);
@@ -242,4 +242,48 @@ test('Movement report shares one secondary read and rejects missing evidence, du
  await new Promise(resolve=>setImmediate(resolve));
  delayed.close();deliver(board);
  await assert.rejects(pending,{name:'AbortError'});
+});
+
+test('Recent bans upgrades only default dashboards and never replaces the Storm bans report',async()=>{
+ for(const role of ['master','r4','alliance_admin']){
+  const c=catalogue({role,alliances:['NvSP']});
+  assert.deepEqual(c.defaults[1],{id:'chatBans',size:3});
+  const old=c.defaults.filter(item=>item.id!=='chatBans');
+  assert.deepEqual(layoutFor(JSON.stringify({version:3,widgets:old}),c),c.defaults);
+  assert.deepEqual(layoutFor(JSON.stringify({version:4,widgets:old}),c),old);
+  assert.deepEqual(layoutFor(JSON.stringify({version:3,widgets:old.slice(1)}),c),old.slice(1));
+  assert.ok(starterLayout('lead',c).some(x=>x.id==='chatBans'));
+  assert.ok(starterLayout('storms',c).some(x=>x.id==='bans'));
+ }
+ for(const access of [{role:'member',alliances:['NvSP']},{role:'r4',alliances:['Other']}]){
+  let count=0;
+  await assert.rejects(reader({access,call(){count++;}}).get('chatBans'));
+  assert.equal(count,0);
+ }
+});
+test('Recent bans shares a scoped read and ages each deadline from server time',async()=>{
+ const calls=[],r=reader({call:b=>{calls.push(b);return sampleRead(b);}});
+ const [a,b]=await Promise.all([r.get('chatBans'),r.get('chatBans')]);
+ assert.equal(a,b);
+ assert.deepEqual(calls,[{action:'profile',profileOperation:'overview-chat-bans'}]);
+ const [item]=a.rows;
+ assert.equal(a.at,now);
+ assert.equal(a.rows.length,1);
+ assert.equal(activeChatReport(item,now),true);
+ assert.equal(activeChatReport(item,item.end),false);
+ assert.equal(activeChatReport({...item,clearedAt:sampleNow},now),false);
+ assert.equal(activeChatReport({...item,revisedAt:sampleNow},now),false);
+});
+test('Recent bans distinguishes denied, damaged and empty responses and retries a failed read',async()=>{
+ const data=sampleRead({profileOperation:'overview-chat-bans'}),[item]=data.rows;
+ for(const bad of [{allowed:false},{asOf:null},{rows:[item,item]},{rows:[{...item,server:null}]},
+  {rows:[{...item,observedAt:item.endsAt}]},
+  {rows:[{...item,endsAt:'2026-02-30T00:00:00Z'}]},{rows:null}]){
+  await assert.rejects(reader({call:()=>({...data,...bad})}).get('chatBans'));
+ }
+ const stale={...item,endsAt:new Date(now-1).toISOString()};
+ let count=0;
+ const r=reader({call:()=>++count===1?null:{...data,rows:[stale,{...item,clearedAt:sampleNow},{...item,revisedAt:sampleNow}]}});
+ await assert.rejects(r.get('chatBans'));
+ assert.deepEqual((await r.get('chatBans')).rows,[]);
 });

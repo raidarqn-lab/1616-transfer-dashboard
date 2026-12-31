@@ -214,6 +214,20 @@ const getCopy=()=>{
  if(!leadership)return c;
  const titles=[...c.titles],lead=[...c.lead],duel=duelTutorial[lang]||duelTutorial.en;
  const [trains,scores]=performanceHelp[lang]||performanceHelp.en;
+ const chatGuide={
+  "en": "In Recent bans, select a player to check the reported chat deadline. Use Customize to add this widget to a saved layout. Storm bans are listed separately under On ban.",
+  "ar": "في «الحظر الأخير»، اختر لاعبًا للتحقق من موعد انتهاء تقييد الدردشة المُبلّغ عنه. استخدم التخصيص لإضافة هذه البطاقة إلى تخطيط محفوظ. يُعرض حظر العاصفة بشكل منفصل.",
+  "de": "Wähle unter „Letzte Sperren“ einen Spieler, um das gemeldete Ende der Chatsperre zu prüfen. Füge das Widget über „Anpassen“ einem gespeicherten Layout hinzu. Sturmsperren stehen separat.",
+  "es": "En Bloqueos recientes, selecciona un jugador para consultar el fin de la restricción de chat. Usa Personalizar para añadir el widget a un diseño guardado. Los bloqueos de Tormenta se muestran aparte.",
+  "fr": "Dans Suspensions récentes, sélectionnez un joueur pour consulter la fin signalée de la restriction de chat. Utilisez Personnaliser pour ajouter ce widget à une disposition enregistrée. Les suspensions de Tempête sont indiquées séparément.",
+  "ko": "최근 제재에서 플레이어를 선택해 기록된 채팅 제한 종료 시간을 확인하세요. 사용자 지정에서 저장한 레이아웃에 이 위젯을 추가하세요. 폭풍 참가 제한은 별도로 표시됩니다.",
+  "pl": "W sekcji Ostatnie blokady wybierz gracza, aby sprawdzić zgłoszony czas zakończenia blokady czatu. Użyj opcji Dostosuj, aby dodać widżet do zapisanego układu. Blokady udziału w Burzy są wyświetlane osobno.",
+  "pt": "Em Bloqueios recentes, escolha um jogador para consultar o fim informado da restrição de chat. Use Personalizar para adicionar o widget a um layout salvo. Os bloqueios de Tempestade aparecem separadamente.",
+  "vi": "Trong Lệnh cấm gần đây, chọn người chơi để xem thời điểm hạn chế trò chuyện hết hiệu lực theo ghi nhận. Dùng Tùy chỉnh để thêm tiện ích vào bố cục đã lưu. Lệnh cấm tham gia Bão được hiển thị riêng.",
+  "zh-CN": "在“近期禁言”中选择玩家，查看记录的禁言结束时间。通过“自定义”将此组件添加到已保存的布局。风暴活动禁赛记录单独列出。",
+  "zh-TW": "在「近期禁言」中選取玩家，查看記錄的禁言結束時間。透過「自訂」將此元件加入已儲存的版面。風暴活動禁賽紀錄另行列出。"
+};
+ lead[0]+=' '+(chatGuide[lang]||chatGuide.en);
  lead[0]+=' '+(announcementGuide[lang]||announcementGuide.en);
  lead[2]+=' '+trains;
  const presenceGuide={pl:"Online trwa dwie minuty po obserwacji graficznej. Ostatnio widziana korzysta z zapisanego logowania lub najnowszego odczytu online. Hover na dokładny czas. Nieznany oznacza, że nie ma zweryfikowanego odczytu. Prawdopodobnie online jest oszacowaniem na podstawie aktywności w ciągu ostatnich 30 sekund. Otwórz profil dla najnowszego czytania.",
