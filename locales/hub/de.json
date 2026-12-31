@@ -5237,6 +5237,7 @@
   "Edit departure times": "Abfahrten bearbeiten",
   "Apply to draft": "In Entwurf übernehmen",
   "Publish changes": "Änderungen veröffentlichen",
+  "Local time": "Ortszeit",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "Ortszeit der ausgewählten Person. Zugtyp, Grund und VIP bleiben bei der jeweiligen Person.",
   "Departure times published.": "Abfahrten veröffentlicht.",
   "Weekend turns follow the leadership rotation order.": "Am Wochenende gilt die Reihenfolge der Leitungsrotation.",

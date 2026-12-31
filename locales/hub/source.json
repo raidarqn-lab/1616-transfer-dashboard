@@ -17210,6 +17210,12 @@
     "train-departures.mjs",
     "train-gifts.mjs"
   ],
+  "Local time": [
+    "all-players.mjs",
+    "alliance-members.mjs",
+    "nova-bounty-review.js",
+    "server-1616.mjs"
+  ],
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": [
     "train-departures.mjs"
   ],

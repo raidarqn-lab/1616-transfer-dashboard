@@ -1,7 +1,8 @@
 import {openSnapshot,closeSnapshot} from './server-1616-profile.mjs?v=1';
 import {createReadCache} from './hub-read-cache.mjs?v=1';
 import {setup1616Menu} from './server-1616-menu.mjs?v=1';
-import {loadBoard,loadTeam,loadPlayers} from './server-1616-data.mjs?v=2';
+import {loadBoard,loadTeam,loadPlayers} from './server-1616-data.mjs?v=3';
+import {rosterTimeCell} from './roster-time.mjs?v=1';
 
 function el(tag,text,cls){
  const node=document.createElement(tag);
@@ -95,7 +96,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer,p
  function renderList(rows,total,size,local){
   const table=el('table',null,'s16-list'),head=table.createTHead().insertRow(),tbody=table.createTBody();
   table.classList.toggle('s16-roster',local);
-  const labels=local?['Player name','Power','THP','Member Rank','Change','HQ','Kills']:['Player name','Member Rank','Alliance','THP','Kills'];
+  const labels=local?['Player name','Power','THP','Member Rank','Change','HQ','Local time','Kills']:['Player name','Member Rank','Alliance','THP','Local time','Kills'];
   for(const word of labels){const th=el('th',word);th.scope='col';if(word==='THP')th.title='Total Hero Power';head.append(th);}
   for(const p of rows){
    const row=tbody.insertRow(),name=person(p);
@@ -117,6 +118,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer,p
     row.insertCell().append(literal('span',p.alliance||'—'));
     row.insertCell().append(localized('span',()=>p.power!=null&&p.power!==''?number(p.power)+'M':'—'));
    }
+   row.append(rosterTimeCell(el,{server:'1616',rosterTimezone:p.rosterTimezone}));
    row.insertCell().append(metric(p.kills==null||p.kills===''?null:Number(p.kills)));
   }
   const pages=active?1:Math.max(1,Math.ceil(total/size));
