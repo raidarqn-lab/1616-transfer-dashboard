@@ -1,3 +1,4 @@
+import {profileGenderMarker,reconcileProfileGender} from './profile-gender.mjs?v=1';
 import {playerClock} from './roster-time.mjs?v=1';
 import {presenceLabel} from './player-presence.mjs?v=2';
 import {attachOwnership,openOwnershipQueue} from './account-ownership.mjs?v=1';
@@ -509,7 +510,7 @@ function editPlayerOverview(body,profile,full,onSaved,quick=null){
   }
   inputs.set(key,input);
  }
- inputs.get('allianceRank')?.parentElement.append(el('small','Scout updates this rank across the Hub. A verified Scout rank replaces manual edits.'));
+ inputs.get('allianceRank')?.parentElement.append(el('small','Verified game ranks replace manual changes across the Hub.'));
  const checkAlliance=inputs.has('alliance')?alliancePicker(inputs.get('alliance'),full.alliances):()=>false;
  const save=el('button','Review & save'),cancel=el('button','Cancel');
  save.className='record-save primary';cancel.type='button';
@@ -687,7 +688,13 @@ export function configurePlayerTools(access,editors,hubCall){
 }
 async function showDirectoryProfile(profile,initialTab='all',matchContext=null,fromDiscord=false,saved=false,initialJump=null,initialRead=null){
  profileCache.set(profile.key,profile);const out=$('directory-profile');out.profileAlerts?.dispose();out.photos?.dispose();if(out.parentElement!==document.body)document.body.append(out);out.classList.toggle('discord-drawer',fromDiscord||(out.open&&out.classList.contains('discord-drawer')));out.replaceChildren();
- const header=el('header'),identity=el('div'),avatar=el('div'),title=el('div'),heading=el('h2',profile.name||'Player profile');header.className='player-header';identity.className='player-identity';avatar.className='player-avatar';portraitPlaceholder(avatar);const nameLine=el('div');nameLine.className='player-name-line';heading.setAttribute('translate','no');heading.title=heading.textContent;nameLine.append(heading);const paintFlag=value=>{nameLine.querySelector('.profile-flag-badge')?.remove();const badge=profileFlagBadge(value);if(badge)nameLine.append(badge);};paintFlag(profile.profileFlag);title.append(nameLine,el('p',`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}`));
+ const header=el('header'),identity=el('div'),avatar=el('div'),title=el('div'),heading=el('h2',profile.name||'Player profile');header.className='player-header';identity.className='player-identity';avatar.className='player-avatar';portraitPlaceholder(avatar);const nameLine=el('div');nameLine.className='player-name-line';heading.setAttribute('translate','no');heading.title=heading.textContent;nameLine.append(heading);
+ const paintGender=record=>{
+  nameLine.querySelector('.profile-gender-marker')?.remove();
+  const marker=profileGenderMarker(record);
+  if(marker)heading.after(marker);
+ };
+ const paintFlag=value=>{nameLine.querySelector('.profile-flag-badge')?.remove();const badge=profileFlagBadge(value);if(badge)nameLine.append(badge);};paintFlag(profile.profileFlag);title.append(nameLine,el('p',`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}`));
  const presenceSlot=el('span');presenceSlot.className='player-presence';presenceSlot.setAttribute('aria-hidden','true');
  const availability=el('div');availability.className='player-availability';availability.append(presenceSlot);identity.append(avatar,title);header.append(identity);
  const close=el('button');close.className='player-close';close.setAttribute('aria-label','Close');close.append(recordIcon('close'));
@@ -704,6 +711,10 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  const storm=createStormPanel(call,profile.key);
  if(['all','pvp','desert_storm','canyon_storm'].includes(initialTab))storm.warm();
  try{const {profileBirthday,...full}=await (initialRead??call({action:'profile',playerKey:profile.key,includeActivity:true,...(playerTools.scout?{includeBirthday:true}:{})}));if(!heading.isConnected||!out.open)return;const matched=Boolean(profile.key&&full.key===profile.key&&full.details&&!full.error&&full.ok!==false);
+  if((full.key!=null&&full.key!==profile.key)||full.error||full.ok===false){
+   reconcileProfileGender({key:profile.key,profileGender:null});
+   throw Error('Unable to load player record');
+  }
   const status=matched?full.rosterPresence:null;
   presenceSlot.replaceWith(presenceLabel(status,null,matched&&playerTools.scout&&isNvSPMember({...full.details,key:full.key})));
   if(matched&&(full.rosterTimezone||full.rosterEstimatedTimezone)){
@@ -713,7 +724,12 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
     line.append(el('span',full.rosterTimezone?'Local time':'Estimated local time'),clock);availability.append(line);
    }
   }
-  if(full.discordBanned){const warning=el('strong','Banned from Discord');warning.className='record-discord-ban';header.after(warning)}Object.assign(profile,full.details||{});if(gameLanguage(full))profile.preferredLanguage=full.details.preferredLanguage;else if(!Object.hasOwn(full.details||{},'preferredLanguage'))profile.preferredLanguage??=profile.memberIntake?.preferredLanguage;if(Object.hasOwn(full,'directoryAllianceRank'))profile.directoryAllianceRank=full.directoryAllianceRank;else delete profile.directoryAllianceRank;if(Object.hasOwn(full,'profileFlag'))profile.profileFlag=full.profileFlag;paintFlag(profile.profileFlag);heading.textContent=profile.name||'Player profile';heading.title=heading.textContent;setPlayerPhoto(avatar,full.avatarUrl?.startsWith('data:image/')?full.avatarUrl:null,profile.name);const badges=el('div');badges.className='profile-access-badges';const rankValue=profileRank(profile,full);const rank=el('span',rankValue||'Member Rank not recorded');rank.className=rankValue?'alliance-rank-badge':'rank-unrecorded';rank.title='Member Rank (R1–R5). Account access is shown separately.';badges.append(rank);if(['R4','R5'].includes(rankValue))badges.append(el('span','Leader'));title.querySelector('p').textContent=`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}`;const portal=full.portalAccess;for(const [label,key] of [['Alliance Hub','allianceHub'],['Transfer Portal','transferPortal']]){const badge=el('span',label+': '+(portal?.linked?portal[key]:'Not linked'));badge.className='record-access-badge';badge.title=portal?.linked?'Verified account access. Roster-based leadership access is limited to the Alliance Hub.':'No admin account has been linked to this player yet.';badges.append(badge);}title.append(badges);if(profile.allianceRank==='R3'){
+  if(full.discordBanned){const warning=el('strong','Banned from Discord');warning.className='record-discord-ban';header.after(warning)}Object.assign(profile,full.details||{});
+  // Only the authorized, matching response can display this setting.
+  profile.profileGender=matched?full.profileGender:null;
+  reconcileProfileGender(profile);
+  paintGender(profile);
+  if(gameLanguage(full))profile.preferredLanguage=full.details.preferredLanguage;else if(!Object.hasOwn(full.details||{},'preferredLanguage'))profile.preferredLanguage??=profile.memberIntake?.preferredLanguage;if(Object.hasOwn(full,'directoryAllianceRank'))profile.directoryAllianceRank=full.directoryAllianceRank;else delete profile.directoryAllianceRank;if(Object.hasOwn(full,'profileFlag'))profile.profileFlag=full.profileFlag;paintFlag(profile.profileFlag);heading.textContent=profile.name||'Player profile';heading.title=heading.textContent;setPlayerPhoto(avatar,full.avatarUrl?.startsWith('data:image/')?full.avatarUrl:null,profile.name);const badges=el('div');badges.className='profile-access-badges';const rankValue=profileRank(profile,full);const rank=el('span',rankValue||'Member Rank not recorded');rank.className=rankValue?'alliance-rank-badge':'rank-unrecorded';rank.title='Member Rank (R1–R5). Account access is shown separately.';badges.append(rank);if(['R4','R5'].includes(rankValue))badges.append(el('span','Leader'));title.querySelector('p').textContent=`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}`;const portal=full.portalAccess;for(const [label,key] of [['Alliance Hub','allianceHub'],['Transfer Portal','transferPortal']]){const badge=el('span',label+': '+(portal?.linked?portal[key]:'Not linked'));badge.className='record-access-badge';badge.title=portal?.linked?'Verified account access. Roster-based leadership access is limited to the Alliance Hub.':'No admin account has been linked to this player yet.';badges.append(badge);}title.append(badges);if(profile.allianceRank==='R3'){
   if(full.r3Plus===true)badges.prepend(r3PlusBadge());
   else if(typeof full.r3Plus!=='boolean')loadR3Plus(call).then(players=>{if(badges.isConnected&&players.some(p=>p.key===profile.key&&isR3Plus(p)))badges.prepend(r3PlusBadge());}).catch(()=>{});
  }

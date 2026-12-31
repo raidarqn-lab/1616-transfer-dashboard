@@ -32,7 +32,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     if(b.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
     if(b.action==='hub-squad-history')return json({history:[],current:null,scoutStats:stats});
     if(b.action==='player-search')return json(b.directoryView?{players:[player],totalCount:1}:[player]);
-    if(b.action==='profile')return json({details:player,revision:1,hr:[],activity:[],badges:[],alliances:['NvSP']});
+    if(b.action==='profile')return json({key:player.key,profileGender:player.server==='1616'?2:null,details:player,revision:1,hr:[],activity:[],badges:[],alliances:['NvSP']});
     if(b.kind==='member-absences')return json({canEdit:false,records:[],recorders:[]});
     if(b.action==='hub-content-list')return json(b.kind==='r3-plus'?{kind:'r3-plus',players:[]}:[]);
     return json({});
@@ -111,40 +111,71 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     const fields=Object.fromEntries(Object.entries({
      name:player.name,tag:player.alliance,role:4,sourceServer:1621,hq:36,professionType:101,professionLevel:99,
      power:250000123,kills:5123456,likes:8746,giftLevel:10,armyPower:123456789,peakPower:265870900,
-     troopLosses:98007,wins:198,losses:24,scouts:526
+     troopLosses:98007,wins:198,losses:24,scouts:526,buildingPower:10000000,sciencePower:22000000,squadEquipPower:3300000,dominatorPower:4000000
     }).map(([k,value])=>[k,{value,observedAt}]));
     fields.armyPower.observedAt=kills[1].observedAt;
-    stats={profile:{uid:player.sourceUid,server:Number(player.server),fields},likes:fields.likes,giftLevel:fields.giftLevel,
+    stats={boards:{thp:{value:172500000,rank:24,observedAt,previousAt:kills[2].observedAt,previousValue:169000000},
+      hero_power:{value:15500000,rank:2,observedAt},overlord:{rank:35,observedAt,value:100002},
+      hq:{rank:7,value:36,observedAt,previousAt:kills[3].observedAt,previousValue:35}},profile:{uid:player.sourceUid,server:Number(player.server),fields},likes:fields.likes,giftLevel:fields.giftLevel,
       totalPower:fields.power,powerHistory:[fields.power],kills:[fields.kills]};
     await page.evaluate(member=>window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member}})),player);
-    const panel=dialog.locator('.scout-profile');
-    await panel.getByText('Frost Hąwk').waitFor();
+    const panel=dialog.locator('.record-facts');
+    const toggle=panel.locator('.combat-readings summary');
+    await toggle.waitFor();
+    assert.equal(await panel.locator('.combat-readings').evaluate(n=>n.open),false);
+    const compare=dialog.locator('[data-metric=gamePower] summary');
+    await compare.press('Enter');
+    await dialog.locator('[data-metric=gamePower] .metric-context').waitFor();
+    await compare.press('Space');
+    if(width<400)await toggle.tap();else await toggle.press('Enter');
+    await panel.locator('[data-stat=armyPower]').waitFor();
+    assert.doesNotMatch(await dialog.innerText(),/\bScout\b/i);
     const metric=key=>dialog.locator('[data-metric="'+key+'"] strong').innerText();
     assert.equal(await metric('likes'),'8,746');assert.equal(await metric('giftLevel'),'10');
     assert.equal(await metric('gamePower'),'250,000,123');assert.equal(await metric('kills'),'5,123,456');
     assert.equal(await metric('hqLevel'),'36');
-    assert.match(await dialog.locator('[data-metric=gamePower] .scout-source').innerText(),/241,573,920/);
-    assert.equal(await panel.locator('dd').count(),12);
-    assert.equal(await panel.locator('[data-scout-field=professionType] dd').innerText(),'Engineer');
-    assert.equal(await panel.locator('[data-scout-field=armyPower] time').getAttribute('datetime'),kills[1].observedAt);
-    assert.match(await panel.innerText(),new RegExp('S'+player.server+' · UID '+player.sourceUid));
+    assert.match(await dialog.locator('[data-metric=gamePower] .metric-reading').textContent(),/241,573,920/);
+    assert.equal(await panel.locator('[data-stat]').count(),width===390?5:9);
+    if(width!==390){
+     assert.equal(await panel.locator('[data-board=overlord] dd').innerText(),'#35');
+     assert.match(await dialog.locator('[data-metric=power]').innerText(),/\+3,500,000/);
+     assert.equal(await panel.locator('[data-stat=sciencePower] dd').innerText(),'22,000,000');
+    }
+    assert.equal(await panel.locator('[data-stat=scouts]').count(),0);
+    assert.equal(await panel.locator('[data-fact=Profession] .profile-reading bdi').innerText(),'Engineer');
+    assert.equal(await panel.locator('[data-stat=armyPower] time').getAttribute('datetime'),kills[1].observedAt);
+    assert.match(await panel.innerText(),new RegExp(player.sourceUid));
     assert.equal(await dialog.locator('#record-tab-penalties,#record-tab-ranking').count(),0);
     assert.equal(await dialog.locator('#record-tab-total-power').count(),1);
+    await dialog.locator('.player-body').evaluate(n=>n.scrollTop=0);
+    assert.doesNotMatch(await panel.locator('[data-fact=Profession]').innerText(),/Not recorded/);
+    assert.deepEqual(await dialog.locator('.player-name-line .profile-gender-marker').allTextContents(),player.server==='1616'?['♀']:[]);
     await capture('outside');
-    assert.deepEqual(await panel.locator('dd').evaluateAll(ns=>ns.filter(n=>n.clientHeight>32).map(n=>n.textContent)),[]);
+    if(process.env.PROFILE_PREVIEW){
+     for(let i=0;i<2;i++){
+      const theme=await page.locator('html').getAttribute('data-hub-theme');
+      await capture('overview-'+theme+'-');
+      await panel.locator('.combat-readings').screenshot({path:process.env.PROFILE_PREVIEW+'stats-'+theme+'-'+width+'.png'});
+      await dialog.locator('.record-theme:visible').click();
+      await dialog.locator('.player-body').evaluate(n=>n.scrollTop=0);
+     }
+    }
+    if(process.env.PROFILE_PREVIEW)await panel.locator('.combat-readings').screenshot({path:process.env.PROFILE_PREVIEW+'combat'+width+'.png'});
+    assert.deepEqual(await panel.locator('[data-stat] dd').evaluateAll(ns=>ns.filter(n=>n.clientHeight>32).map(n=>n.textContent)),[]);
     if(process.env.PROFILE_PREVIEW)await panel.screenshot({path:process.env.PROFILE_PREVIEW+'details'+width+'.png'});
-    assert.deepEqual(await dialog.locator('.scout-profile,.scout-profile dl,.scout-profile dd,.scout-source').evaluateAll(ns=>
+    assert.deepEqual(await dialog.locator('.record-facts,.record-facts dl,.record-facts dd,.metric-reading').evaluateAll(ns=>
      ns.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.className)),[]);
     stats.likes=fields.likes={value:0,observedAt};
-    await panel.locator('.scout-refresh').click();
+    await panel.locator('.stat-refresh').click();
     await dialog.locator('[data-metric=likes] strong').getByText('0',{exact:true}).waitFor();
+    assert.equal(await panel.locator('.combat-readings').evaluate(n=>n.open),true);
     stats.likes=fields.likes={value:23,observedAt};
     await page.clock.fastForward(31000);
     await dialog.locator('[data-metric=likes] strong').getByText('23',{exact:true}).waitFor();
     stats=null;
-    await panel.locator('.scout-refresh').click();
-    await panel.getByText('Unavailable').waitFor();
-    assert.equal(await panel.locator('dd').count(),0);
+    await panel.locator('.stat-refresh').click();
+    await dialog.locator('[data-metric=likes] small').getByText('Unavailable').waitFor();
+    assert.equal(await panel.locator('[data-stat]').count(),0);
     assert.equal(await metric('gamePower'),'241,573,920');
     assert.equal(await metric('likes'),'—');
     assert.deepEqual(errors,[]);console.log('Cross-alliance profile, refresh, history graph, roster, keyboard, themes, dates, reset and empty state passed at',width);

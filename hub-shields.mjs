@@ -1,7 +1,7 @@
 import {allianceTag} from './alliance-names.mjs?v=1';
 // No local cache or bearer tokens. Both surfaces use the same authorized Hub read.
 const title='Upcoming shield expiries',profileTitle='Upcoming shield expiry';
-const note='Scout estimates can change when a shield is renewed or removed.';
+const note='Shield estimates can change after renewal or removal.';
 const empty='No observed shields expire in the next 10 minutes.';
 const error='Shield updates unavailable. Retrying…';
 const tr=s=>window.NovaHubI18n?.t(s)??s;

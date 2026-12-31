@@ -88,3 +88,10 @@ html[data-hub-theme="dark"]{
 
 /* Keep game artwork legible against warm paper and dark Sapphire surfaces. */
 html[data-hub-theme]{--portal-house-shadow:#38281366;--portal-house-edge:#010818;--portal-house-rim:#cef2ff40}
+
+body.hub-page :is(.roster-identity,.member-identity,.player-name-line) .profile-gender-marker {
+ display:inline-grid;place-items:center;flex:none;inline-size:16px;block-size:18px;line-height:18px;
+ font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols",sans-serif;
+ font-size:20px;font-weight:600;font-variant-emoji:text;unicode-bidi:isolate;
+}
+body.hub-page :is(.roster-identity,.member-identity) .profile-gender-marker[data-profile-gender="0"] {font-size:14px}

@@ -2,12 +2,12 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:["--host-resolver-rules=MAP * ~NOTFOUND"]});
  try{
   for(const width of [1440,390,320]){
-   const page=await browser.newPage({hasTouch:width<400,viewport:{width,height:width<=390?844:920},reducedMotion:width<=390?'reduce':'no-preference'});
+   const page=await browser.newPage({serviceWorkers:"block",hasTouch:width<400,viewport:{width,height:width<=390?844:920},reducedMotion:width<=390?'reduce':'no-preference'});
    page.setDefaultTimeout(6000);
-   const player={key:'sample',name:'Summer Sky',server:'1616',alliance:'NvSP',allianceRank:'R4',power:162.8,gamePower:241573920,hqLevel:35,profession:93,professionType:'Engineer',kills:4291103,sourceUid:'10019879',vipLevel:18,preferredLanguage:'pl',aliases:['Sunny','Sierra']};
+   const player={profileGender:2,key:'sample',name:'Summer Sky',server:'1616',alliance:'NvSP',allianceRank:'R4',power:162.8,gamePower:241573920,hqLevel:35,profession:93,professionType:'Engineer',kills:4291103,sourceUid:'10019879',vipLevel:18,preferredLanguage:'pl',aliases:['Sunny','Sierra']};
    const errors=[],writes=[];
    // A newly verified rank may be visible before the next database pass.
    const observed=width===320?'R3':width===390?'R2':'R4';
@@ -44,12 +44,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
       if(writes.length===1)return json({error:'Connection lost'});
       Object.assign(player,body.changes);
      }
-     return json({revision:42,directoryAllianceRank:observed,r3Plus:width===320,r3PlusRevision:1,sharedPassport:width===390,canEditPassportFields:true,passportWinWin:true,details:player,hr,viewerName:'Willow',alliances:['NvSP','KOKO','NOVA'],activity:Array.from({length:65},(_,i)=>({metric:'vs',period:'day',date:day(-i),score:Math.round((1.15+.56*Math.sin(i*4)+.16*Math.cos(i))*1e7)})).concat(Array.from({length:9},(_,i)=>({metric:'donations',period:'week',date:day(-3-i*7),score:42000+Math.round(Math.cos(i)*12000)})))});
+     return json({key:player.key,profileGender:width===320?null:2,revision:42,directoryAllianceRank:observed,r3Plus:width===320,r3PlusRevision:1,sharedPassport:width===390,canEditPassportFields:true,passportWinWin:true,details:player,hr,viewerName:'Willow',alliances:['NvSP','KOKO','NOVA'],activity:Array.from({length:65},(_,i)=>({metric:'vs',period:'day',date:day(-i),score:Math.round((1.15+.56*Math.sin(i*4)+.16*Math.cos(i))*1e7)})).concat(Array.from({length:9},(_,i)=>({metric:'donations',period:'week',date:day(-3-i*7),score:42000+Math.round(Math.cos(i)*12000)})))});
     }
     return json(body.action==='player-search'||body.action==='hub-content-list'?[]:{});
    });
    if(width===390)await page.addInitScript(()=>localStorage.setItem('nova-portal-theme','dark'));await page.goto('https://hub.test/alliance-hub.html#records');
-   await page.getByRole('button',{name:'Open Summer Sky profile'}).click();
+   const openPlayer=page.getByRole('button',{name:'Open Summer Sky profile'});
+   assert.equal(await openPlayer.locator('.profile-gender-marker').textContent(),'♀');
+   await openPlayer.click();
    const dialog=page.locator('#directory-profile');
    await dialog.locator('.overview-edit').waitFor();
    const at=s=>dialog.locator(s),search=at('.record-search input'),save=at('.record-save-bar .record-save');
@@ -62,6 +64,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     assert.deepEqual(overflow,[],id);
    }
    await verify('home');
+   assert.deepEqual(await dialog.locator('.player-name-line .profile-gender-marker').allTextContents(),width===320?[]:['♀']);
+   assert.deepEqual(await page.locator('#directory-results .profile-gender-marker').allTextContents(),width===320?[]:['♀']);
    const mode=width===390?'dark':'light';
    for(const target of [mode==='dark'?'light':'dark',mode]){
     await at('.record-theme:visible').click();
@@ -193,7 +197,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.equal(await at('[data-fact="Member Rank"] dd > span').first().innerText(),rankLabel);
    await edit('allianceRank').click();
    assert.equal(await at('.pr-editor select').inputValue(),rankLabel);
-   await at('.pr-editor').getByText(/Scout updates this rank/).waitFor();
+   await at('.pr-editor').getByText(/Verified game ranks replace manual changes/).waitFor();
    await at('.pr-editor select').selectOption('R1');
    await verify('rank');
    await at('#record-tab-donations').click();
@@ -228,10 +232,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    // Outside NvSP the original manual editor remains available.
    Object.assign(player,{alliance:'KOKO',preferredLanguage:'en'});
    await page.reload();
-   await page.getByRole('button',{name:'Open Summer Sky profile'}).click();
+   assert.equal(await openPlayer.locator('.profile-gender-marker').textContent(),'♀');
+   await openPlayer.click();
    await edit('preferredLanguage').click();
    assert.equal(await language.inputValue(),'en');
-   assert.equal(await language.locator('option').count(),width===390?11:12);
+   assert.equal(await language.locator('option').count(),width===390?12:13);
    await language.selectOption('fr');
    await verify('language');
    await save.click();

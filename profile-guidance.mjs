@@ -6,7 +6,7 @@ const tips={
  translatedName:'A translation of the in-game name. Use aliases for nicknames.',
  'Previous in-game names':'Former usernames help match older records to this player.',
  'Membership history':'Shows when the player left, was removed or rejoined an alliance. No entry means no event was recorded.',
- allianceRank:'Scout updates this rank across the Hub. A verified Scout rank replaces manual edits.',
+ allianceRank:'Verified game ranks replace manual changes across the Hub.',
  'Player UID':'The unique game account number stays the same when the player changes names.',
  homeServer:'The original server may differ from the current server.',
  power:'Enter total hero power in millions. For 162,800,000 enter 162.8.',

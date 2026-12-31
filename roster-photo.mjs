@@ -1,12 +1,8 @@
+import {profileGenderMarker} from './profile-gender.mjs?v=1';
 import {createReadCache} from './hub-read-cache.mjs?v=1';
+import {rosterPhotoUrl} from './roster-photo-url.mjs?v=1';
+export {rosterPhotoUrl};
 
-// A game URL is metadata for matching and import only, never a portrait source.
-export function rosterPhotoUrl(value){
- if(typeof value!=='string')return '';
- if(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value))return value;
- try{const u=new URL(value);if(u.protocol==='https:'&&u.hostname==='lastwar-cdn.akamaized.net'&&!u.username&&!u.password&&!u.port)return u.href;}catch{}
- return '';
-}
 // Keep detached image clones only. A callback on a live row would retain the whole table.
 const photos=new Map();
 let generation=0;
@@ -96,11 +92,15 @@ export function rosterIdentity(player,{onOpen,weeklyRank,flagBadge=null,protectN
  const photo=doc.createElement('span');photo.className='roster-identity-photo';
  showPlayerPortrait(photo,player,{doc});
  const name=doc.createElement('span');name.className='roster-identity-name';name.textContent=player.name||'Unnamed player';if(protectName)name.setAttribute('translate','no');root.append(photo,name);
- if(flagBadge){root.append(flagBadge);if(onOpen)root.setAttribute('aria-description',flagBadge.getAttribute('aria-label'));}
+ const gender=profileGenderMarker(player,doc);
+ if(gender)root.append(gender);
+ if(flagBadge)root.append(flagBadge);
+ const descriptions=[gender,flagBadge].map(n=>n?.getAttribute('aria-label')).filter(Boolean);
  if([1,2,3].includes(weeklyRank)){
   const badge=doc.createElement('span');badge.className='vs-weekly-rank vs-weekly-rank-'+weeklyRank;badge.textContent=String(weeklyRank);
   const label=['','1st','2nd','3rd'][weeklyRank]+' in this alliance · Weekly total so far';badge.title=label;badge.setAttribute('aria-label',label);
-  if(onOpen)root.setAttribute('aria-description',[flagBadge?.getAttribute('aria-label'),label].filter(Boolean).join('. '));root.append(badge);
+  descriptions.push(label);root.append(badge);
  }
+ if(onOpen&&descriptions.length)root.setAttribute('aria-description',descriptions.join('. '));
  return root;
 }

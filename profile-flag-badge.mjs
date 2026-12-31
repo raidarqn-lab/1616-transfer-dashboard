@@ -1,3 +1,4 @@
+import {refreshIdentityDescription} from './profile-gender.mjs?v=1';
 import {profileFlagInfo} from './profile-flags.mjs?v=2';
 
 const language=doc=>doc?.documentElement?.lang||'en';
@@ -27,7 +28,7 @@ export function profileFlagBadge(value,{document:doc=globalThis.document,locale=
  const paint=lang=>{const label=profileFlagLabel(info,{locale:lang,translate:text=>translator(doc)?.t(text)||text});badge.title=label;badge.setAttribute('aria-label',label);badge.lang=lang;};
  paint(locale);
  const image=doc.createElement('img');image.alt='';image.width=24;image.height=18;image.loading='lazy';image.decoding='async';image.setAttribute('aria-hidden','true');
- image.onerror=()=>{const identity=(badge.closest?.('.roster-identity')||badge.closest?.('.member-profile-link'));badge.remove();if(identity?.getAttribute('aria-label')){const rank=identity.querySelector('.vs-weekly-rank')?.getAttribute('aria-label');if(rank)identity.setAttribute('aria-description',rank);else identity.removeAttribute('aria-description');}};
+ image.onerror=()=>{const identity=(badge.closest?.('.roster-identity')||badge.closest?.('.member-profile-link'));badge.remove();refreshIdentityDescription(identity);};
  image.src=asset;glyph.append(image);
  return badge;
 }
@@ -38,7 +39,7 @@ export function refreshProfileFlagLabels(root=globalThis.document,locale=languag
   const info=profileFlagInfo(badge.getAttribute('data-profile-flag'));if(!info)continue;
   const label=profileFlagLabel(info,{locale,translate:text=>translator(doc)?.t(text)||text});badge.title=label;badge.setAttribute('aria-label',label);badge.lang=locale;
   const identity=(badge.closest?.('.roster-identity')||badge.closest?.('.member-profile-link'));
-  if(identity?.getAttribute('aria-label'))identity.setAttribute('aria-description',[label,identity.querySelector('.vs-weekly-rank')?.getAttribute('aria-label')].filter(Boolean).join('. '));
+  refreshIdentityDescription(identity);
  }
 }
 // One listener scans connected badges; removed table rows are never retained.

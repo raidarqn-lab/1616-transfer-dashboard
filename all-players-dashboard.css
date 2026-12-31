@@ -128,6 +128,17 @@ body.hub-page .directory-panel.all-players-panel .directory-search button.primar
  }
 }
 
+/* Keep the sticky identity readable when additional readings widen the table. */
+@container players (width > 700px) {
+ body.hub-page .directory-panel.all-players-panel #directory-results .all-players-grid {
+  & :is(th,td):first-child {min-width:220px}
+  &:has(th:nth-child(n+9):not([hidden])) {
+   & :is(th,td) {padding-inline:8px}
+   & th {white-space:normal;text-wrap:balance;overflow-wrap:normal;hyphens:auto}
+   & .report-bar {width:48px}
+  }
+ }
+}
 @container players (max-width:970px) {
  body.hub-page .directory-panel.all-players-panel #directory-results .all-players-grid {
   & :is(th,td) {padding-inline:8px;white-space:normal;overflow-wrap:anywhere}
@@ -151,7 +162,16 @@ body.hub-page .directory-panel.all-players-panel .directory-search button.primar
    & tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:9px 6px;padding:14px;border-top:1px solid var(--portal-border)}
    & td,& td:first-child {display:block;position:static;text-align:start!important;white-space:normal;width:auto;max-width:100%;height:auto;padding:0;border:none;overflow-wrap:anywhere}
    & td:first-child {grid-column:1/-1}
-   & .record-mobile-label {display:block;color:var(--portal-muted);font-size:12px;line-height:1.25;margin-bottom:3px}
+   & .record-number {white-space:normal}
+   /* Share label, value and date tracks across each trio, even after hiding columns. */
+   @supports (grid-template-rows:subgrid) {
+    & tr {row-gap:0}
+    & td:not(:first-child) {
+     display:grid;grid-row:span 3;grid-template-rows:subgrid;
+     padding-block-start:9px;align-items:start;justify-items:start;min-width:0
+    }
+   }
+   & .record-mobile-label {display:block;white-space:normal;text-wrap:balance;color:var(--portal-muted);font-size:12px;line-height:1.25;margin-bottom:3px}
    & .record-rank {padding:0;background:none;min-width:0}
    & tr:is(:hover,:focus-within) {background:var(--report-tint)}
    & .roster-identity-photo {width:30px;height:30px;flex-basis:30px}
@@ -253,3 +273,4 @@ body.hub-page :is(#directory-results,#directory-profile) .player-presence[data-s
  content:"";inline-size:8px;block-size:8px;box-sizing:border-box;flex:none;border-radius:50%;border:2px solid currentColor
 }
 body.hub-page #directory-profile .player-local-time:has(.estimated-clock) {display:grid;justify-items:end;gap:2px;white-space:normal}
+.all-players-grid .record-observed {display:block;grid-column:1/-1;font-size:.75rem;font-weight:400;color:var(--portal-muted);line-height:1.3}

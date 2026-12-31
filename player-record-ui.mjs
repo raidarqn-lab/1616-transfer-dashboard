@@ -242,7 +242,9 @@ export function recordMetrics(profile,showScout){
 const scoutFields=[
  ['name','Player name'],['tag','Alliance'],['role','Member Rank'],['sourceServer','Source server'],
  ['professionType','Profession'],['professionLevel','Profession level'],['armyPower','Army power'],
- ['peakPower','Peak power'],['wins','Wins'],['losses','Losses'],['troopLosses','Troops lost'],['scouts','Scouts']
+ ['buildingPower','Building power'],['sciencePower','Research power'],
+ ['squadEquipPower','Squad equipment power'],['dominatorPower','Overlord power'],
+ ['peakPower','Peak power'],['wins','Wins'],['losses','Losses'],['troopLosses','Troops lost']
 ];
 function observedTime(at){
  const when=new Date(at),locale=document.documentElement.lang||undefined;
@@ -268,50 +270,166 @@ function scoutDetail(key,item){
   key==='role'?'R'+value:key==='sourceServer'?String(value):fullNumber(value);
  return text?{at,text}:null;
 }
+// Server boards are sampled independently. A stage identifier is never power.
+export function profileRankings(boards,server){
+ const entries=[];
+ if(String(server)!=='1616')return entries;
+ for(const [key,label] of [['thp','Total Hero Power'],['hero_power','Strongest Hero Power'],['overlord','Overlord rank'],['hq','Headquarters Level']]){
+  const item=boards?.[key],rank=item?.rank;
+  if(!Number.isInteger(rank)||rank<1||rank>100)continue;
+  const reading=scoutReading({value:key==='overlord'?rank:item.value,observedAt:item.observedAt});
+  if(!reading||!reading.value||(key==='hq'&&reading.value>100))continue;
+  const previous=scoutReading({value:item.previousValue,observedAt:item.previousAt});
+  const compare=['hq','thp'].includes(key)&&previous?.value>0&&previous.at<reading.at&&(key!=='hq'||previous.value<=100);
+  entries.push({key,label,rank,...reading,previous:compare?previous:null});
+ }
+ return entries;
+}
+function rankLabel(board){
+ const badge=el('bdi','S1616 · #'+board.rank,'board-rank');
+ badge.dataset.board=board.key;
+ return badge;
+}
+function metricReading(total,latest,board,directory){
+ const old=total.parentElement.querySelector('.metric-reading');
+ if(!latest){old?.remove();return;}
+ const prior=latest===board?board.previous:null;
+ const different=directory!=null&&directory!==''&&Number(directory)!==latest.value;
+ const expandable=different||Boolean(prior);
+ const tag=expandable?'details':'small';
+ const note=old?.localName===tag?old:el(tag,null,'metric-reading');
+ const line=expandable?(note.querySelector('summary')||el('summary')):note;
+ line.replaceChildren();
+ if(latest===board)line.append(rankLabel(board));
+ if(prior&&prior.value!==latest.value){
+  const delta=latest.value-prior.value;
+  line.append(el('bdi',(delta>0?'+':'')+fullNumber(delta),delta>0?'gain':'drop'));
+ }
+ if(!line.childElementCount)line.append(observedTime(latest.at));
+ if(expandable){
+  if(!line.parentElement)note.append(line);
+  note.querySelector('.metric-context')?.remove();
+  const context=el('div',null,'metric-context');
+  if(latest===board)context.append(observedTime(latest.at));
+  if(prior)context.append(el('span','Previous reading'),el('bdi',fullNumber(prior.value)),observedTime(prior.at));
+  if(different)context.append(el('span','Directory'),el('bdi',fullNumber(directory)));
+  note.append(context);
+ }
+ if(note!==old){old?.remove();total.after(note);}
+}
+const factLabels={name:'Player name',tag:'Alliance',role:'Member Rank',sourceServer:'Home server',
+ professionType:'Profession',professionLevel:'Profession level',hero_power:'Strongest hero power'};
+function observedFact(body,key,detail,board,sharedTime){
+ const pair=body.querySelector('[data-fact="'+factLabels[key]+'"]');
+ if(!pair)return;
+ const value=pair.querySelector('dd');
+ const missing=pair.classList.contains('record-unreported');
+ const current=(value.querySelector('span')||value).textContent.trim();
+ const note=el(missing?'span':'dd',null,'profile-reading');
+ if(missing||current!==detail.text){
+  // Keep the shared value and editor intact, even for a conflicting observation.
+  const reading=el('bdi',detail.text);
+  if(['name','tag','sourceServer'].includes(key))reading.translate=false;
+  note.append(reading);
+ }
+ if(board)note.append(rankLabel(board));
+ if(!note.childElementCount)return;
+ if(!missing||detail.at!==sharedTime)note.append(observedTime(detail.at));
+ pair.dataset.observation=key;
+ if(missing){
+  // Keep the editable field and its placeholder for a later empty or denied read.
+  if(!value.querySelector('.pr-pencil,.fact-fallback')){
+   const fallback=el('span',null,'fact-fallback');fallback.append(...value.childNodes);value.append(fallback);
+  }
+  value.prepend(note);
+ }else pair.append(note);
+}
+const powerKeys=['armyPower','buildingPower','sciencePower','squadEquipPower','dominatorPower'];
+function renderPower(list,parts){
+ list.replaceChildren();
+ parts.sort((a,b)=>b.value-a.value);
+ const top=parts[0]?.value;
+ for(const {cell,value} of parts){
+  if(top>0&&parts.length>1){
+   const track=el('div',null,'power-track'),bar=el('i');
+   track.setAttribute('aria-hidden','true');
+   bar.style.width=100*value/top+'%';
+   track.append(bar);cell.append(track);
+  }
+  list.append(cell);
+ }
+}
 export function attachScoutProfile(body,profile,read){
  const row=body.querySelector('.record-metrics');
- const panel=el('section',null,'scout-profile'),heading=el('div',null,'scout-heading');
- const summary=el('small','Loading…'),refresh=el('button','Refresh','scout-refresh'),facts=el('dl');
- refresh.type='button';refresh.prepend(recordIcon('refresh'));refresh.setAttribute('aria-label','Refresh Scout profile');
- heading.append(el('h3','Scout profile'),summary,refresh);panel.append(heading,facts);row.after(panel);
+ const panel=body.querySelector('[data-fact="Player UID"]').closest('.player-info-card');
+ const heading=panel.querySelector('h3'),tools=el('div',null,'stat-tools');
+ const summary=el('small','Loading…'),refresh=el('button','Refresh','stat-refresh');
+ const power=el('dl',null,'stat-power'),combat=el('dl',null,'stat-combat');
+ const notice=el('small',null,'stat-warning');
+ const breakdown=el('details',null,'player-info-card combat-readings');
+ const toggle=el('summary'),content=el('div',null,'combat-grid');
+ toggle.append(el('span','Combat & growth'));
+ content.append(power,combat);breakdown.append(toggle,content);breakdown.hidden=true;
+ panel.after(breakdown);
+ refresh.type='button';refresh.prepend(recordIcon('refresh'));
+ heading.before(tools);tools.append(heading,refresh,notice);
+ tools.append(summary);
+ let hasReading=false;
  const render=stats=>{
+  notice.textContent='';
   const saved=stats?.profile,fields=saved?.fields;
+  const boards=new Map(profileRankings(stats?.boards,profile.server).map(b=>[b.key,b]));
+  const captured=scoutReading(fields?.power);
+  hasReading=Boolean(captured||boards.size||stats?.totalPower||stats?.likes||stats?.giftLevel);
+  summary.replaceChildren();
+  if(captured)summary.append(el('bdi','S'+saved.server),observedTime(captured.at));
+  for(const pair of body.querySelectorAll('[data-observation]')){
+   pair.querySelector('.profile-reading')?.remove();delete pair.dataset.observation;
+  }
+  const hero=boards.get('hero_power');
+  if(hero)observedFact(body,'hero_power',{text:fullNumber(hero.value),at:hero.at},hero,captured?.at);
   for(const [key] of profileReadings){
    const card=row.querySelector('[data-metric="'+key+'"]'),reading=profileValue(key,stats?.[key]);
    card.querySelector('strong').textContent=reading?fullNumber(reading.value):'—';
    const source=card.querySelector('small');
-   if(reading)source.replaceChildren(el('bdi','Scout'),observedTime(reading.at));
+   if(reading)source.replaceChildren(observedTime(reading.at));
    else source.textContent=stats&&!stats[key]?'No readings yet':'Unavailable';
    card.removeAttribute('aria-busy');
   }
-  for(const [key,item] of [['gamePower',stats?.totalPower],['kills',stats?.kills?.at(-1)],['hqLevel',fields?.hq]]){
+  for(const [key,item] of [['power',null],['gamePower',stats?.totalPower],['kills',stats?.kills?.at(-1)],['hqLevel',fields?.hq]]){
    const card=row.querySelector('[data-metric="'+key+'"]'),total=card.querySelector('strong');
-   const latest=scoutReading(item),directory=profile[key];
-   card.querySelector('.scout-source')?.remove();
+   const board=boards.get(key==='power'?'thp':key==='hqLevel'?'hq':'');
+   const reading=scoutReading(item);
+   const latest=board&&(!reading||board.at>=reading.at)?board:reading;
+   const directory=key==='power'&&profile.power!=null&&profile.power!==''?Number(profile.power)*1e6:profile[key];
    total.textContent=fullNumber(latest?.value??directory);
-   if(!latest)continue;
-   const note=el('small',null,'scout-source');
-   note.append(el('bdi','Scout'),observedTime(latest.at));
-   if(directory!=null&&directory!==''&&Number(directory)!==latest.value)
-    note.append(el('span','Directory · '+fullNumber(directory)));
-   total.after(note);
+   metricReading(total,latest,board,directory);
   }
-  facts.replaceChildren();
-  const captured=scoutReading(fields?.power);
-  if(!captured){
-   summary.textContent=stats?'No readings yet':'Unavailable';return;
+  combat.replaceChildren();power.replaceChildren();
+  const overlord=boards.get('overlord');
+  if(overlord){
+   const pair=el('div'),value=el('dd','#'+overlord.rank);
+   pair.dataset.board='overlord';
+   pair.append(el('dt','Overlord rank'),value);
+   if(overlord.at!==captured?.at)pair.append(observedTime(overlord.at));
+   combat.append(pair);
   }
-  const identity=el('bdi','S'+saved.server+' · UID '+saved.uid);identity.translate=false;
-  summary.replaceChildren(identity,observedTime(captured.at));
+  if(!captured){breakdown.hidden=!combat.childElementCount;return;}
+  const parts=[];
   for(const [key,label] of scoutFields){
    const detail=scoutDetail(key,fields[key]);if(!detail)continue;
-   const cell=el('div'),value=el('dd',detail.text);
-   cell.dataset.scoutField=key;
-   if(['name','tag','sourceServer'].includes(key))value.translate=false;
-   cell.append(el('dt',label),value);
+   if(factLabels[key]){observedFact(body,key,detail,null,key==='professionLevel'||key==='professionType'||key==='sourceServer'?captured.at:null);continue;}
+   if(powerKeys.includes(key)&&key!=='armyPower'&&
+      (!fields[key].value||saved.server!==1616||String(profile.server)!=='1616'))continue;
+   const cell=el('div');
+   cell.dataset.stat=key;
+   cell.append(el('dt',label),el('dd',detail.text));
    if(detail.at!==captured.at)cell.append(observedTime(detail.at));
-   facts.append(cell);
+   if(powerKeys.includes(key))parts.push({cell,value:fields[key].value});
+   else combat.append(cell);
   }
+  renderPower(power,parts);
+  breakdown.hidden=!parts.length&&!combat.childElementCount;
  };
  // Refresh only the visible Hub overview. Never touch an edit or another player.
  const current=()=>panel.isConnected&&body.closest('dialog')?.open;
@@ -324,7 +442,12 @@ export function attachScoutProfile(body,profile,read){
    try{
     const {scoutStats}=await read(force);
     if(current())render(scoutStats);
-   }catch{if(current())render(null);}
+   }catch(error){
+    if(current()){
+     if(hasReading&&(error?.status>=500||error?.name==='TimeoutError'||(!error?.status&&error?.name==='TypeError')))notice.textContent='Scores could not refresh.';
+     else render(null);
+    }
+   }
    finally{refresh.disabled=false;}
   }
   if(current())timer=setTimeout(()=>load(true),30000);
@@ -399,7 +522,7 @@ export function profileMatches(choices,query,t=s=>s){
  const items=choices.map(([key,label])=>[key,label,'',synonyms[key]]);
  if(term){
   items.push(...destinations.filter(([key])=>tabs.has(key)));
-  if(tabs.has('all')&&tabs.has('total-power'))items.push(...profileReadings.map(([field,label])=>['all',label,field,'Scout']));
+  if(tabs.has('all')&&tabs.has('total-power'))items.push(...profileReadings.map(([field,label])=>['all',label,field,'']));
  }
  return items.map(([key,label,target,aliases=''])=>{
   const name=normalize(t(label)),text=normalize([name,label,aliases,t(tabs.get(key)),editableTargets.has(target)?'edit':''].join(' '));
