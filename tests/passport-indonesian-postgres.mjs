@@ -9,7 +9,8 @@ try{
  insert into nova_evidence_private.hub_staff values('owner@test','active','master','[]');
  create function public.nova_hub_store(action text,args jsonb) returns jsonb language plpgsql as $$begin return '{}';end$$;
  create function nova_evidence_private.member_intake_action(action text,args jsonb) returns jsonb language sql as $$select to_jsonb(action not in ('en','ar','fr','de','es','pt','ko','vi'))$$;`);
- const rules=await read('backend/alliance-guidelines.sql');
+ // Reconstruct the original publication handler before applying the language migrations in order.
+ const rules=(await read('backend/alliance-guidelines.sql')).replaceAll(",'pl'",'').replace("and lang<>'pl' ",'');
  await db.exec(rules.split('-- Extend the existing')[0].replace('begin;', '').replaceAll(",'zh-CN','zh-TW'",'').replace("lang not in ('id')","lang<>'id'").replaceAll("'de','id'","'de'").replace("and (lang<>'id' or home='NvSP') ",""));
  const en={introduction:'Welcome',guidelines:'Public'};
  const translations=Object.fromEntries(['en','ar','fr','de','es','pt','ko','vi'].map(l=>[l,en]));
@@ -49,5 +50,17 @@ try{
  await assert.rejects(publish('NvSP',3,row.translations),/Complete all required/);
  await publish('NvSP',3,updated.translations);
  await publish('WaE',1,translations);
+ await db.exec(`create function public.nova_family_service(text,jsonb) returns boolean language sql as $$select $1 in ('en','es','pt','fr','de','ar','vi','id','ko','zh-CN','zh-TW')$$;`);
+ const polish=await read('supabase/migrations/20261231132000_polish_language.sql');
+ await db.exec(polish);await db.exec(polish);
+ await publish('NvSP',4,updated.translations);
+ await publish('NvSP',5,{...updated.translations,pl:{introduction:'Witaj',guidelines:'Zasady'}});
+ assert.equal((await db.query("select published#>>'{translations,pl,guidelines}' as rules from nova_evidence_private.alliance_guidelines where alliance='NvSP'")).rows[0].rules,'Zasady');
+ for(const code of ['pl','de','xx']){
+  const result=await db.query("select transfer_private.ensure_applicant_confirmation($1,'') as applicant, public.record_website_event(jsonb_build_object('language',$1::text)) as analytics, public.nova_family_service($1,'{}') as family",[code]);
+  for(const valid of Object.values(result.rows[0]))assert.equal(valid,code!=='xx');
+ }
+ await db.exec("insert into transfer_private.website_events values ('pl')");
+ await assert.rejects(db.exec("insert into transfer_private.website_events values ('xx')"));
  console.log('PASS: Passport migration, draft privacy, publication scope, language validation and idempotence.');
 }finally{await db.close();}
