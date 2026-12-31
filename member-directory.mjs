@@ -44,14 +44,14 @@ export function mountDirectory(panel,{call,open,openProfile}){
    sorts:[['name','Member A–Z'],['recent','Newest first'],['oldest','Oldest first'],['login','Username']],
    views:[['table','Table'],['cards','Cards']]})+
   '<div class="ad-progress"><span class="ad-meter" aria-hidden="true"></span><span>Player Details</span><progress max="1" value="0"></progress><bdi></bdi></div>'+
-  '<div class="ad-grid"></div><div class="ad-pages"><span role="status"></span><button type="button">Previous</button><button type="button">Next</button></div>';
+  '<div class="hub-directory-grid"></div><div class="ad-pages"><span role="status"></span><button type="button">Previous</button><button type="button">Next</button></div>';
  panel.prepend(section);
  const at=selector=>section.querySelector(selector);
  const overview=node('div',null,'ad-intake');
- at('.ad-banner').after(overview);
+ at('.hub-directory-banner').after(overview);
  overview.append(at('.ad-counts'),at('.ad-progress'));
  const buttons=section.querySelectorAll('[data-filter]');
- const results=at('.ad-grid'),search=at('input'),sort=at('.ad-sort'),refresh=at('#ad-reload');
+ const results=at('.hub-directory-grid'),search=at('input'),sort=at('.ad-sort'),refresh=at('#ad-reload');
  adaptGrid(results,680);
  const [prev,next]=section.querySelectorAll('.ad-pages button');
  const status=at('[role=status]'),progress=at('progress');

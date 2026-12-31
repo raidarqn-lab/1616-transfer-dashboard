@@ -50,7 +50,7 @@ export function button(label,onClick,style){
 
 // Only static labels and icon keys are passed to these markup helpers.
 export function banner(title,actions,extra=''){
- return '<header class="ad-banner '+extra+'"><div class="ad-heading"><i class="ad-pin" aria-hidden="true"></i><h1>'+title+'</h1></div>'+
+ return '<header class="hub-directory-banner '+extra+'"><div class="hub-directory-heading"><i class="ad-pin" aria-hidden="true"></i><h1>'+title+'</h1></div>'+
   '<div class="ad-actions">'+actions+'</div></header>';
 }
 export function counterStrip(options,label){

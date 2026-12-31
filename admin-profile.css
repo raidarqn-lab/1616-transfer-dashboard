@@ -33,8 +33,8 @@ html[data-hub-theme=dark] body.hub-page :is([data-section=admin],#recruitment-wa
 
 /* A scene belongs to the subject in focus. Its position follows the seven
    rows in the art sheet, in the same order as the header insignia. */
-body.hub-page :is(#admin-category-ownership .rc-case-head,#admin-category-members .member-intake-admin.ad-ui header.ad-banner,
- #recruitment-waitlist .ad-banner,.reminder-host .ad-banner,#tag-manager-admin .tg-title,
+body.hub-page :is(#admin-category-ownership .rc-case-head,#admin-category-members .member-intake-admin.ad-ui header.hub-directory-banner,
+ #recruitment-waitlist .hub-directory-banner,.reminder-host .hub-directory-banner,#tag-manager-admin .tg-title,
  #admin-category-leadership .la-person,#admin-leader-dialog .la-person){
  position:relative;isolation:isolate;overflow:hidden;background:var(--aw-back);color:var(--portal-stars);
  border-radius:18px;min-height:114px;border:0;box-shadow:var(--aw-cast);padding:20px 24px;
@@ -45,7 +45,7 @@ body.hub-page :is(#admin-category-ownership .rc-case-head,#admin-category-member
   mask-image:linear-gradient(90deg,transparent 0%,black 33%,black 70%,transparent)
  }
  &:dir(rtl)::before{transform:scaleX(-1)}
- & :is(.ad-heading h1,.tg-grow h2,h2){
+ & :is(.hub-directory-heading h1,.tg-grow h2,h2){
   color:var(--portal-stars)!important;text-shadow:0 2px 7px var(--aw-back);
   font:700 clamp(27px,3.65cqi,39px)/1.08 var(--aw-display)!important;letter-spacing:.005em!important;
   text-wrap:balance;overflow-wrap:anywhere;text-transform:none
@@ -63,9 +63,9 @@ body.hub-page :is(#admin-category-ownership .rc-case-head,#admin-category-member
  }
  & button:focus-visible{outline-color:var(--portal-stars)!important}
 }
-body.hub-page #admin-category-members section.member-intake-admin.ad-ui header.ad-banner{--aw-inset:25%;margin-bottom:0;border-radius:18px 18px 0 0}
+body.hub-page #admin-category-members section.member-intake-admin.ad-ui header.hub-directory-banner{--aw-inset:25%;margin-bottom:0;border-radius:18px 18px 0 0}
 body.hub-page #admin-category-members section.member-intake-admin .ad-intake{border-radius:0 0 16px 16px;border-top:0}
-body.hub-page #recruitment-waitlist.ad-ui header.ad-banner:has(.ad-heading){--aw-inset:11%;margin-bottom:0;border-radius:18px 18px 0 0}
+body.hub-page #recruitment-waitlist.ad-ui header.hub-directory-banner:has(.hub-directory-heading){--aw-inset:11%;margin-bottom:0;border-radius:18px 18px 0 0}
 body.hub-page #recruitment-waitlist.ad-ui .rw-counts{border-radius:0;border-top:0}
 body.hub-page #admin-category-ownership .reconcile{
  & .rc-top h2{font:700 clamp(28px,3.6cqi,40px)/1.1 var(--aw-display)!important;color:var(--portal-text)!important;letter-spacing:0!important}
@@ -77,9 +77,9 @@ body.hub-page #admin-category-ownership .reconcile{
  & .rc-difference dd{font:700 20px/1.2 var(--aw-display)}
 }
 body.hub-page #admin-category-leadership{
- & header.ad-banner .ad-heading h1{font:700 clamp(28px,3.6cqi,40px)/1.06 var(--aw-display)!important;color:var(--portal-text);letter-spacing:-.01em!important}
- & .ad-banner .ad-pin{width:53px;height:53px}
- & .ad-banner button{font-size:15px!important}
+ & header.hub-directory-banner .hub-directory-heading h1{font:700 clamp(28px,3.6cqi,40px)/1.06 var(--aw-display)!important;color:var(--portal-text);letter-spacing:-.01em!important}
+ & .hub-directory-banner .ad-pin{width:53px;height:53px}
+ & .hub-directory-banner button{font-size:15px!important}
  & .la-find h2{font-size:18px;letter-spacing:-.02em!important}
  & .la-row-info strong{font-size:17px;line-height:1.2}
  & .la-row-info small{font-size:13px;line-height:1.3}
@@ -157,7 +157,7 @@ body.hub-page :is(#admin-category-members,#admin-category-leadership,#admin-cate
  & .ad-tools select.ad-sort{--hub-select-background:var(--portal-surface);font-size:16px!important}
  & textarea{line-height:1.58!important;padding:13px 15px!important}
  & .ad-tools :is(.ad-views,.ad-export){box-shadow:var(--aw-cast)}
- & .ad-grid thead th,& .rc-menu,& .ad-compose label>strong,& .tg-table thead th,& .rw-fields label>span{
+ & .hub-directory-grid thead th,& .rc-menu,& .ad-compose label>strong,& .tg-table thead th,& .rw-fields label>span{
   font:700 12px/1.4 var(--hub-font)!important;letter-spacing:.09em!important;text-transform:uppercase;color:var(--portal-muted)
  }
  & :is(.ad-person button.ad-link,.ad-person strong,.rw-name,.reminder-rule h4,.tg-members .tg-person){font-size:17px!important;line-height:1.25}
@@ -166,10 +166,10 @@ body.hub-page :is(#admin-category-members,#admin-category-leadership,#admin-cate
 body.hub-page #admin-category-members section.member-intake-admin.ad-ui{
  & .ad-intake button[data-filter] strong{font:700 31px/1 var(--aw-display)}
  & .ad-intake button[data-filter]{font-size:15px!important;gap:5px}
- & .ad-grid .ad-state{font-size:14px}
+ & .hub-directory-grid .ad-state{font-size:14px}
  & .ad-person button.ad-link{font-size:17px!important}
- & .ad-grid td{padding-block:12px}
- & .ad-grid td .ad-photo{border-radius:15px}
+ & .hub-directory-grid td{padding-block:12px}
+ & .hub-directory-grid td .ad-photo{border-radius:15px}
 }
 body.hub-page #recruitment-waitlist.ad-ui{
  & .rw-stage strong{font:700 30px/1 var(--aw-display)}
@@ -194,7 +194,7 @@ body.hub-page #tag-manager-admin .tg.tg-manager{
  & .tg-sort :is(select,input){font-size:16px!important;height:43px!important}
 }
 body.hub-page .reminder-host.reminder-admin{
- & .ad-banner{margin-bottom:12px}
+ & .hub-directory-banner{margin-bottom:12px}
  & p.ad-caption{line-height:1.45;font-size:15px;margin:0 0 18px}
  & .reminder-rule h4{font-size:18px}
  & .reminder-rule p{font-size:15px;line-height:1.48;max-width:76ch}
@@ -248,16 +248,16 @@ body.hub-page .reminder-host.reminder-admin{
  body.hub-page #admin-category-leadership .ad-counts button[data-filter]{font-size:14px!important}
 }
 @container admin (max-width:735px){
- body.hub-page :is(#admin-category-members .member-intake-admin.ad-ui header.ad-banner,#recruitment-waitlist header.ad-banner,.reminder-host header.ad-banner){
+ body.hub-page :is(#admin-category-members .member-intake-admin.ad-ui header.hub-directory-banner,#recruitment-waitlist header.hub-directory-banner,.reminder-host header.hub-directory-banner){
   min-height:100px;padding:14px;gap:12px;--aw-inset:0%;
   &::before{width:100%;opacity:.54;inset-block:0 auto}
-  & .ad-heading{gap:9px}
-  & .ad-heading h1{font-size:26px!important}
+  & .hub-directory-heading{gap:9px}
+  & .hub-directory-heading h1{font-size:26px!important}
   & .ad-pin{width:44px;height:44px}
   & .ad-actions button:not([data-hub-select-button]){font-size:14px!important;padding:8px!important}
  }
  body.hub-page #admin-category-members section.member-intake-admin.ad-ui .ad-intake button[data-filter]{font-size:13px!important}
- body.hub-page #admin-category-leadership.la-ui .ad-banner h1{font-size:27px!important}
+ body.hub-page #admin-category-leadership.la-ui .hub-directory-banner h1{font-size:27px!important}
  body.hub-page #recruitment-waitlist .rw-counts .rw-stage strong{font-size:23px}
 }
 @media(max-width:1020px){
@@ -271,7 +271,7 @@ body.hub-page .reminder-host.reminder-admin{
  body.hub-page #admin-category-ownership .rc-top p{max-width:none}
 }
 /* Retain contrast against the art when a longer translation wraps. */
-body.hub-page :is(#admin-category-members .member-intake-admin.ad-ui header.ad-banner,#recruitment-waitlist header.ad-banner,.reminder-host header.ad-banner){
+body.hub-page :is(#admin-category-members .member-intake-admin.ad-ui header.hub-directory-banner,#recruitment-waitlist header.hub-directory-banner,.reminder-host header.hub-directory-banner){
  & .ad-actions button.primary:not([data-hub-select-button]){background:var(--aw-accent)!important;color:var(--portal-night)!important}
  & .ad-actions button.primary:hover:not(:disabled){background:var(--portal-stars)!important}
  & .ad-actions button:not(.primary):hover{color:var(--portal-night);background:var(--portal-stars)}
@@ -283,28 +283,28 @@ body.hub-page :is(#admin-category-portal-reminders,#admin-category-game-reminder
  & .reminder-compose :is(select,textarea){--hub-field-edge:var(--aw-line);--hub-select-edge:var(--aw-line)}
  & .reminder-compose select{--hub-select-height:46px;--hub-select-background:var(--aw-tint)}
  & .reminder-compose textarea{font-size:17px!important}
- & .ad-banner .reminder-heading .ad-caption{font-size:15px;line-height:1.4;margin:5px 0 0;color:var(--portal-stars);max-width:min(50ch,calc(54cqi - 105px));text-shadow:0 1px 3px var(--aw-back)}
- & .ad-banner .ad-heading{align-items:center;gap:17px}
- & .ad-banner .ad-actions:empty{display:none}
+ & .hub-directory-banner .reminder-heading .ad-caption{font-size:15px;line-height:1.4;margin:5px 0 0;color:var(--portal-stars);max-width:min(50ch,calc(54cqi - 105px));text-shadow:0 1px 3px var(--aw-back)}
+ & .hub-directory-banner .hub-directory-heading{align-items:center;gap:17px}
+ & .hub-directory-banner .ad-actions:empty{display:none}
 }
 @container admin (max-width:735px){
  body.hub-page #admin-category-leadership.la-ui.ad-ui{
-  & header.ad-banner .ad-heading{isolation:isolate;position:relative;overflow:hidden;
+  & header.hub-directory-banner .hub-directory-heading{isolation:isolate;position:relative;overflow:hidden;
    border-radius:15px;background:var(--aw-back);min-height:85px;padding:14px}
-  & header.ad-banner .ad-heading::before{content:"";position:absolute;inset:auto 0 0 auto;z-index:-1;width:min(100%,370px);
+  & header.hub-directory-banner .hub-directory-heading::before{content:"";position:absolute;inset:auto 0 0 auto;z-index:-1;width:min(100%,370px);
    aspect-ratio:800/184;background:url('./event-art/admin-landscapes.svg') var(--aw-x) var(--ad-x) / 200% 700% no-repeat;opacity:.36}
-  & header.ad-banner .ad-heading h1{color:var(--portal-stars);text-shadow:0 1px 5px var(--aw-back);font-size:26px!important}
+  & header.hub-directory-banner .hub-directory-heading h1{color:var(--portal-stars);text-shadow:0 1px 5px var(--aw-back);font-size:26px!important}
   & .ad-counts[role=group]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
   & .ad-counts button[data-filter]{grid-column:span 2}
   & .ad-counts button[data-filter]:nth-child(n+4){grid-column:span 3}
   & .ad-counts button[data-filter]:last-child:nth-child(4){grid-column:1/-1}
   & .ad-counts strong{font-size:17px}
  }
- body.hub-page #admin-category-members section.member-intake-admin.ad-ui header.ad-banner,
- body.hub-page #recruitment-waitlist.ad-ui header.ad-banner:has(.ad-heading){
+ body.hub-page #admin-category-members section.member-intake-admin.ad-ui header.hub-directory-banner,
+ body.hub-page #recruitment-waitlist.ad-ui header.hub-directory-banner:has(.hub-directory-heading){
   --aw-inset:0%;
   &::before{width:min(100%,395px);inset-block:0 auto;opacity:.55}
-  & .ad-heading h1{font-size:26px!important}
+  & .hub-directory-heading h1{font-size:26px!important}
  }
 }
 @media(max-width:650px){
@@ -349,8 +349,8 @@ body.hub-page #recruitment-waitlist.ad-ui{
 }
 @container admin (max-width:735px){
  body.hub-page :is(#admin-category-portal-reminders,#admin-category-game-reminders) .reminder-host.ad-ui{
-  & .ad-banner .ad-heading{align-items:start;gap:10px}
-  & .ad-banner::before{opacity:.28}
-  & .ad-banner .reminder-heading .ad-caption{max-width:none;font-size:14px}
+  & .hub-directory-banner .hub-directory-heading{align-items:start;gap:10px}
+  & .hub-directory-banner::before{opacity:.28}
+  & .hub-directory-banner .reminder-heading .ad-caption{max-width:none;font-size:14px}
  }
 }

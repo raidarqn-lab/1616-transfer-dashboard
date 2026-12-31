@@ -26,7 +26,12 @@ const renderInvitation=(template,values)=>template.replace(/\{(name|username|pas
 function memberInvitation(custom,values){
  const message=renderInvitation(custom||defaultInvitation(),values);
  // Long manual passwords can push the field list past the chat limit.
- if(!custom&&message.length>500)return renderInvitation(defaultInvitation(true),values);
+ if(!custom&&message.length>500){
+  const compact=renderInvitation(defaultInvitation(true),values);
+  if(compact.length<=500)return compact;
+  // Keep the localized credential labels and privacy reminder intact.
+  return renderInvitation(defaultInvitation(true).split('\n\n')[0],values);
+ }
  return message;
 }
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
