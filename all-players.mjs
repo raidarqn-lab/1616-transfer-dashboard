@@ -1,3 +1,4 @@
+import {matchesReading} from './player-reading-scope.mjs?v=1';
 import {rosterTimeCell} from './roster-time.mjs?v=1';
 import {isNvSPMember} from './donation-review.mjs?v=1';
 import {presenceLabel} from './player-presence.mjs?v=2';
@@ -35,7 +36,7 @@ const optionalStats=['Headquarters','Total Individual Power'];
 export function directoryStat(profile,key,saved){
  if(saved!=null&&String(saved).trim()!=='')return {value:saved};
  const reading=profile.profileReadings?.[key],value=reading?.value,date=Date.parse(reading?.observedAt);
- if(String(profile.server).replace(/^#/,'')!=='1616'||!Number.isSafeInteger(value)||value<0||
+ if(!matchesReading(reading,profile.server,true)||!Number.isSafeInteger(value)||value<0||
     !(date>0&&date<=Date.now())||(key==='hq'&&(!value||value>100))||(key==='professionLevel'&&value>1000))return {};
  return {value:key==='thp'?value/1e6:value,date};
 }

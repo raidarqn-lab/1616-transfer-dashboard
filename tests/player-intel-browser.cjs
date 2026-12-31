@@ -32,7 +32,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     if(b.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
     if(b.action==='hub-squad-history')return json({history:[],current:null,scoutStats:stats});
     if(b.action==='player-search')return json(b.directoryView?{players:[player],totalCount:1}:[player]);
-    if(b.action==='profile')return json({key:player.key,profileGender:player.server==='1616'?2:null,details:player,revision:1,hr:[],activity:[],badges:[],alliances:['NvSP']});
+    if(b.action==='profile')return json({key:player.key,profileGender:player.server==='1616'?2:1,details:player,revision:1,hr:[],activity:[],badges:[],alliances:['NvSP']});
     if(b.kind==='member-absences')return json({canEdit:false,records:[],recorders:[]});
     if(b.action==='hub-content-list')return json(b.kind==='r3-plus'?{kind:'r3-plus',players:[]}:[]);
     return json({});
@@ -106,7 +106,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     assert.equal(await dialog.locator('[data-metric=giftLevel] strong').innerText(),'—');
     // An authorized leader opens another alliance's profile from Hub search.
     await dialog.locator('.player-close').click();
-    Object.assign(player,{key:'guest',name:'Frost Hąwk',sourceUid:'10020030',alliance:'WIND',server:width===390?'1627':'1616'});
+    Object.assign(player,{key:'guest',name:'Frost Hąwk',sourceUid:'10020030',alliance:'WIND',server:width===320?'1616':'1627',preferredLanguage:'fr'});
     const observedAt=kills.at(-1).observedAt;
     const fields=Object.fromEntries(Object.entries({
      name:player.name,tag:player.alliance,role:4,sourceServer:1621,hq:36,professionType:101,professionLevel:99,
@@ -117,7 +117,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     stats={boards:{thp:{value:172500000,rank:24,observedAt,previousAt:kills[2].observedAt,previousValue:169000000},
       hero_power:{value:15500000,rank:2,observedAt},overlord:{rank:35,observedAt,value:100002},
       hq:{rank:7,value:36,observedAt,previousAt:kills[3].observedAt,previousValue:35}},profile:{uid:player.sourceUid,server:Number(player.server),fields},likes:fields.likes,giftLevel:fields.giftLevel,
-      totalPower:fields.power,powerHistory:[fields.power],kills:[fields.kills]};
+      totalPower:fields.power,powerHistory:[fields.power],kills:[fields.kills],
+      gameLanguage:{server:Number(player.server),value:'zh_CN',observedAt}};
+    // Keep a legacy 1616 fixture alongside explicitly scoped remote rankings.
+    if(width!==320)for(const board of Object.values(stats.boards))board.server=Number(player.server);
     await page.evaluate(member=>window.dispatchEvent(new CustomEvent('nova-search-player-open',{detail:{member}})),player);
     const panel=dialog.locator('.record-facts');
     const toggle=panel.locator('.combat-readings summary');
@@ -135,12 +138,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     assert.equal(await metric('gamePower'),'250,000,123');assert.equal(await metric('kills'),'5,123,456');
     assert.equal(await metric('hqLevel'),'36');
     assert.match(await dialog.locator('[data-metric=gamePower] .metric-reading').textContent(),/241,573,920/);
-    assert.equal(await panel.locator('[data-stat]').count(),width===390?5:9);
-    if(width!==390){
-     assert.equal(await panel.locator('[data-board=overlord] dd').innerText(),'#35');
-     assert.match(await dialog.locator('[data-metric=power]').innerText(),/\+3,500,000/);
-     assert.equal(await panel.locator('[data-stat=sciencePower] dd').innerText(),'22,000,000');
-    }
+    assert.equal(await panel.locator('[data-stat]').count(),9);
+    const gameLanguage=panel.locator('[data-game-language]');
+    assert.equal(await gameLanguage.locator('bdi').innerText(),'简体中文');
+    assert.equal(await gameLanguage.locator('time').getAttribute('datetime'),observedAt);
+    assert.match(await panel.locator('[data-fact="Preferred language"]').innerText(),/Français/);
+    assert.equal(await dialog.locator('[data-board=thp]').innerText(),'S'+player.server+' · #24');
+    assert.equal(await panel.locator('[data-board=overlord] dd').innerText(),'#35');
+    assert.match(await dialog.locator('[data-metric=power]').innerText(),/\+3,500,000/);
+    assert.equal(await panel.locator('[data-stat=sciencePower] dd').innerText(),'22,000,000');
     assert.equal(await panel.locator('[data-stat=scouts]').count(),0);
     assert.equal(await panel.locator('[data-fact=Profession] .profile-reading bdi').innerText(),'Engineer');
     assert.equal(await panel.locator('[data-stat=armyPower] time').getAttribute('datetime'),kills[1].observedAt);
@@ -149,12 +155,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     assert.equal(await dialog.locator('#record-tab-total-power').count(),1);
     await dialog.locator('.player-body').evaluate(n=>n.scrollTop=0);
     assert.doesNotMatch(await panel.locator('[data-fact=Profession]').innerText(),/Not recorded/);
-    assert.deepEqual(await dialog.locator('.player-name-line .profile-gender-marker').allTextContents(),player.server==='1616'?['♀']:[]);
+    assert.deepEqual(await dialog.locator('.player-name-line .profile-gender-marker').allTextContents(),player.server==='1616'?['♀']:['♂']);
     await capture('outside');
     if(process.env.PROFILE_PREVIEW){
      for(let i=0;i<2;i++){
       const theme=await page.locator('html').getAttribute('data-hub-theme');
       await capture('overview-'+theme+'-');
+      await gameLanguage.scrollIntoViewIfNeeded();
+      await capture('language-'+theme+'-');
       await panel.locator('.combat-readings').screenshot({path:process.env.PROFILE_PREVIEW+'stats-'+theme+'-'+width+'.png'});
       await dialog.locator('.record-theme:visible').click();
       await dialog.locator('.player-body').evaluate(n=>n.scrollTop=0);
@@ -165,13 +173,33 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     if(process.env.PROFILE_PREVIEW)await panel.screenshot({path:process.env.PROFILE_PREVIEW+'details'+width+'.png'});
     assert.deepEqual(await dialog.locator('.record-facts,.record-facts dl,.record-facts dd,.metric-reading').evaluateAll(ns=>
      ns.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.className)),[]);
+    if(width===320){
+     for(const lang of ['ar','de','es','fr','ko','pl','pt','vi','zh-CN','zh-TW','en']){
+      const expected=lang==='en'?'Game language':JSON.parse(fs.readFileSync('locales/hub/'+lang+'.json','utf8'))['Game language'];
+      assert(await page.evaluate(code=>window.NovaHubI18n.setLanguage(code),lang));
+      assert.equal(await gameLanguage.locator('dt').innerText(),expected);
+      assert.equal(await gameLanguage.locator('bdi').innerText(),'简体中文');
+      assert.equal(await gameLanguage.evaluate(node=>node.scrollWidth<=node.clientWidth+2),true);
+     }
+    }
+    const mismatch=Number(player.server)+1;
+    stats.gameLanguage.server=mismatch;stats.profile.server=mismatch;
+    for(const board of Object.values(stats.boards))board.server=mismatch;
     stats.likes=fields.likes={value:0,observedAt};
     await panel.locator('.stat-refresh').click();
     await dialog.locator('[data-metric=likes] strong').getByText('0',{exact:true}).waitFor();
+    assert.equal(await gameLanguage.count(),0);
+    assert.equal(await panel.locator('[data-stat],[data-board]').count(),0);
+    assert.equal(await dialog.locator('[data-board=thp]').count(),0);
+    assert.equal(await metric('power'),'162,800,000');
     assert.equal(await panel.locator('.combat-readings').evaluate(n=>n.open),true);
+    stats.gameLanguage={server:Number(player.server),value:'ja',observedAt};
+    stats.profile.server=Number(player.server);
     stats.likes=fields.likes={value:23,observedAt};
     await page.clock.fastForward(31000);
     await dialog.locator('[data-metric=likes] strong').getByText('23',{exact:true}).waitFor();
+    assert.equal(await gameLanguage.locator('bdi').innerText(),'日本語');
+    assert.match(await panel.locator('[data-fact="Preferred language"]').innerText(),/Français/);
     stats=null;
     await panel.locator('.stat-refresh').click();
     await dialog.locator('[data-metric=likes] small').getByText('Unavailable').waitFor();

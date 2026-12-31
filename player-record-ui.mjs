@@ -1,3 +1,5 @@
+import {matchesReading,readingServer} from './player-reading-scope.mjs?v=1';
+import {PLAYER_LANGUAGES} from './passport-edit-core.mjs?v=zh-1';
 import {explainProfileSection} from './profile-guidance.mjs?v=scout-rank-1';
 import {revealAlert} from './profile-alerts.mjs?v=1';
 import {getAbsenceStore,openAbsenceEditor,absenceRange,absenceStatus,statusLabels,calendarIcon} from './member-absences.mjs?v=self-absence-2';
@@ -273,20 +275,20 @@ function scoutDetail(key,item){
 // Server boards are sampled independently. A stage identifier is never power.
 export function profileRankings(boards,server){
  const entries=[];
- if(String(server)!=='1616')return entries;
+ const zone=readingServer(server);if(!zone)return entries;
  for(const [key,label] of [['thp','Total Hero Power'],['hero_power','Strongest Hero Power'],['overlord','Overlord rank'],['hq','Headquarters Level']]){
   const item=boards?.[key],rank=item?.rank;
-  if(!Number.isInteger(rank)||rank<1||rank>100)continue;
+  if(!matchesReading(item,zone,true)||!Number.isInteger(rank)||rank<1||rank>100)continue;
   const reading=scoutReading({value:key==='overlord'?rank:item.value,observedAt:item.observedAt});
   if(!reading||!reading.value||(key==='hq'&&reading.value>100))continue;
   const previous=scoutReading({value:item.previousValue,observedAt:item.previousAt});
   const compare=['hq','thp'].includes(key)&&previous?.value>0&&previous.at<reading.at&&(key!=='hq'||previous.value<=100);
-  entries.push({key,label,rank,...reading,previous:compare?previous:null});
+  entries.push({key,label,rank,server:zone,...reading,previous:compare?previous:null});
  }
  return entries;
 }
 function rankLabel(board){
- const badge=el('bdi','S1616 · #'+board.rank,'board-rank');
+ const badge=el('bdi','S'+board.server+' · #'+board.rank,'board-rank');
  badge.dataset.board=board.key;
  return badge;
 }
@@ -359,6 +361,19 @@ function renderPower(list,parts){
   list.append(cell);
  }
 }
+// The game setting is read-only and independent of the chosen contact language.
+function renderGameLanguage(panel,item,server){
+ panel.querySelector('[data-game-language]')?.remove();
+ if(!matchesReading(item,server)||typeof item.value!=='string'||typeof item.observedAt!=='string')return;
+ const code=item.value.replace('_','-'),at=Date.parse(item.observedAt);
+ if(!Object.hasOwn(PLAYER_LANGUAGES,code)||!(at>0&&at<=Date.now()))return;
+ const pair=el('div'),value=el('dd'),label=el('bdi',PLAYER_LANGUAGES[code]);
+ pair.dataset.gameLanguage=code;
+ label.translate=false;label.lang=code;
+ value.append(label);
+ pair.append(el('dt','Game language'),value,observedTime(at));
+ panel.querySelector('dl').append(pair);
+}
 export function attachScoutProfile(body,profile,read){
  const row=body.querySelector('.record-metrics');
  const panel=body.querySelector('[data-fact="Player UID"]').closest('.player-info-card');
@@ -377,10 +392,12 @@ export function attachScoutProfile(body,profile,read){
  let hasReading=false;
  const render=stats=>{
   notice.textContent='';
-  const saved=stats?.profile,fields=saved?.fields;
+  const saved=stats?.profile;
+  const fields=matchesReading(saved,profile.server)&&(!profile.sourceUid||saved.uid===profile.sourceUid)?saved.fields:null;
+  renderGameLanguage(panel,stats?.gameLanguage,profile.server);
   const boards=new Map(profileRankings(stats?.boards,profile.server).map(b=>[b.key,b]));
   const captured=scoutReading(fields?.power);
-  hasReading=Boolean(captured||boards.size||stats?.totalPower||stats?.likes||stats?.giftLevel);
+  hasReading=Boolean(captured||panel.querySelector('[data-game-language]')||boards.size||stats?.totalPower||stats?.likes||stats?.giftLevel);
   summary.replaceChildren();
   if(captured)summary.append(el('bdi','S'+saved.server),observedTime(captured.at));
   for(const pair of body.querySelectorAll('[data-observation]')){
@@ -419,8 +436,7 @@ export function attachScoutProfile(body,profile,read){
   for(const [key,label] of scoutFields){
    const detail=scoutDetail(key,fields[key]);if(!detail)continue;
    if(factLabels[key]){observedFact(body,key,detail,null,key==='professionLevel'||key==='professionType'||key==='sourceServer'?captured.at:null);continue;}
-   if(powerKeys.includes(key)&&key!=='armyPower'&&
-      (!fields[key].value||saved.server!==1616||String(profile.server)!=='1616'))continue;
+   if(powerKeys.includes(key)&&key!=='armyPower'&&!fields[key].value)continue;
    const cell=el('div');
    cell.dataset.stat=key;
    cell.append(el('dt',label),el('dd',detail.text));

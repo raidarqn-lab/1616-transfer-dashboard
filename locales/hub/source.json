@@ -4719,6 +4719,9 @@
     "nova-bounty-review.js",
     "player-record-ui.mjs"
   ],
+  "Game language": [
+    "player-record-ui.mjs"
+  ],
   "Game statistics": [
     "nova-bounty-review.js"
   ],
