@@ -61,7 +61,7 @@ const fixture=()=>[
      if(b.cursorId!==records[1].moveId||b.cursorAt!==records[1].observed)errors.push('Invalid cursor');
      return reply({allowed:true,rows:records.slice(2),more:false});
     }
-    return reply({allowed:true,options:rows.some(r=>r.reason?.startsWith('custom-'))?{'custom-00000000-0000-0000-0000-000000000001':'Training rotation'}:{},rows:records,more:false});
+    return reply({allowed:true,options:rows.some(r=>r.reasons?.some(k=>k.startsWith('custom-')))?{'custom-00000000-0000-0000-0000-000000000001':'Training rotation'}:{},rows:records,more:false});
    }
    if(b.operation==='movement-reason'){
     if(b.action!=='save-review')errors.push('Unexpected save route');
@@ -69,14 +69,14 @@ const fixture=()=>[
     const row=rows.find(r=>r.key===b.playerKey&&r.moveId===b.moveId);
     if(!row){errors.push('Save targeted the wrong record');return reply({allowed:false});}
     if(mode==='conflict'||row.revision!==b.revision)return reply({allowed:true,conflict:true});
-    if(b.reason==='new'){
-     assert.equal(b.newReason,'Training rotation');
+    const options={},reasons=b.selections.map(s=>{
+     if(s.reason!=='new')return s.reason;
+     assert.equal(s.newReason,'Training rotation');
      const code='custom-00000000-0000-0000-0000-000000000001';
-     Object.assign(row,{reason:code,kind:b.kind,revision:row.revision+1});
-     return reply({allowed:true,ok:true,revision:row.revision,code,title:b.newReason});
-    }
-    Object.assign(row,{note:b.note,reason:b.reason,kind:b.kind,revision:row.revision+1});
-    return reply({allowed:true,ok:true,revision:row.revision});
+     options[code]=s.newReason;return code;
+    });
+    Object.assign(row,{note:b.note,reasons,reason:reasons[0],kind:b.kind,revision:row.revision+1});
+    return reply({allowed:true,ok:true,revision:row.revision,reasons,options});
    }
    if(b.action==='profile'&&b.playerKey&&!b.profileOperation){
     const row=rows.find(r=>r.key===b.playerKey);
@@ -220,6 +220,10 @@ const fixture=()=>[
    await edit('Aurora');
    for(const value of ['unknown','merge','exchange','visit'])await fill(value,'unknown','');
    await fill('friends','left','Joined friends');
+   await activate(editor.locator('.mr-add'));await choose(editor,'reason-1','visit');
+   assert.ok(await editor.locator('[name=reason-1] option[value=friends]').evaluate(o=>o.disabled));
+   assert.ok(await editor.locator('[name=reason-1] option[value=unknown]').evaluate(o=>o.disabled));
+   if(role!=='r4')await shot('multi');
    assert.ok(await root.locator('.mr-range').evaluate(el=>el.inert));
    if(role!=='r4')await shot('editor-dark');
    await save(!mobile);await editor.waitFor({state:'hidden'});
@@ -228,8 +232,18 @@ const fixture=()=>[
    assert.equal(saves().length,1);
    const {moveId,playerKey,reason,kind,note,revision}=saves()[0];
    assert.deepEqual({moveId,playerKey,reason,kind,note,revision},{moveId:'move-1',playerKey:'p1',reason:'friends',kind:'left',note:'Joined friends',revision:0});
+   assert.deepEqual(saves()[0].selections,[{reason:'friends'},{reason:'visit'}]);
    assert.equal(rows[3].note,'Older move');
    await page.reload();await reviewed();
+   await row('Aurora').getByText('Visit',{exact:true}).waitFor();
+   if(mobile)await activate(root.locator('.mr-break'));
+   await activate(root.locator('[data-reason=visit]'));
+   assert.equal(await root.locator('tbody tr').count(),1);
+   const multiFile=page.waitForEvent('download');await activate(button(filter,'Export CSV'));
+   const multiText=fs.readFileSync(await (await multiFile).path(),'utf8');
+   assert.equal(multiText.split('\r\n').length,2);assert.match(multiText,/Moved to friends · Visit/);
+   assert.doesNotMatch(multiText,/Joined friends/);
+   await activate(root.locator('[data-reason=visit]'));
    await row('Aurora').getByRole('button',{name:'Aurora',exact:true}).press('Enter');
    await profile.locator('.player-header h2').filter({hasText:'Aurora'}).waitFor();
    await activate(profile.getByRole('tab',{name:'Alliance moves',exact:true}));
@@ -248,6 +262,8 @@ const fixture=()=>[
     await shot('profile-picker');
     await page.keyboard.press('Escape');await profileEditor.locator('select:open').waitFor({state:'hidden'});assert.ok(await profileEditor.isVisible());
    }
+   assert.equal(await named(profileEditor,'reason-1').inputValue(),'visit');
+   await activate(profileEditor.locator('.mr-choice').nth(1).getByRole('button',{name:'Remove',exact:true}));
    await choose(profileEditor,'reason','activity');
    await profileEditor.locator('textarea').fill('Requested a break');
    await activate(button(profileEditor,'Save'));await profileEditor.waitFor({state:'hidden'});
@@ -273,10 +289,11 @@ const fixture=()=>[
    assert.equal(reads().length,before+1);assert.equal(await row('Aurora').count(),0);
    mode='failed';await page.reload();const retry=root.getByRole('button',{name:/Try again|Retry/i});
    await retry.waitFor();mode='';await activate(retry);await reviewed();
-   await edit('Aurora');await choose(editor,'reason','new');
-   await choose(editor,'newReason','Training rotation');await shot('shared');
+   await edit('Aurora');await activate(editor.locator('.mr-add'));await choose(editor,'reason-1','new');
+   await choose(editor,'newReason-1','Training rotation');await shot('shared');
    await save();await editor.waitFor({state:'hidden'});
    await page.reload();await reviewed();await row('Aurora').getByText('Training rotation').waitFor();
+   await row('Aurora').getByText('Inactivity',{exact:true}).waitFor();
    await edit('Daybreak');
    await choose(editor,'reason','custom-00000000-0000-0000-0000-000000000001');
    await activate(button(editor,'Cancel'));

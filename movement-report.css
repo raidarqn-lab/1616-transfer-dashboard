@@ -220,3 +220,13 @@ body.hub-page .move-report .mr-sign .mr-train svg{width:80%;height:80%}
  .mr-sign .mr-flaps{font-size:clamp(14px,5cqi,26px)}
  .mr-results .mr-list tbody tr{padding:12px;gap:8px 10px}
 }
+
+.move-editor .mr-fields:has(.mr-choices){align-items:start}
+.mr-choices{flex:2 1 250px;min-width:0;display:grid;gap:8px}
+.mr-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px}
+.mr-choice label:last-child{grid-column:1/-1}
+body.hub-page .move-report .mr-choices button{color:var(--mr-accent);font-size:13px}
+body.hub-page .move-report .mr-choices .mr-add{justify-self:start;background:var(--portal-selected);border-color:transparent}
+.mr-add:before{content:'＋';margin-inline-end:5px}
+.mr-list td strong{display:block;overflow-wrap:anywhere}
+.mr-list td strong+strong{margin-top:4px}

@@ -118,6 +118,7 @@ try{
  await db.exec(read('../supabase/migrations/20261231074000_server_1616_move_reasons.sql'));
  await db.exec(read('../supabase/migrations/20261231084000_movement_options.sql'));
  await db.exec(read('../supabase/migrations/20261231090000_shared_move_reasons.sql'));
+ await db.exec(read('../supabase/migrations/20261231103000_multiple_move_reasons.sql'));
  for(const role of ['anon','authenticated','service_role']){
   const rights=(await db.query(`select has_function_privilege($1::name,'nova_evidence_private.move_review(text,jsonb)','execute') as execute,
     has_table_privilege($1::name,'nova_evidence_private.move_reviews','insert,select,update,delete') as direct`,[role])).rows[0];
@@ -196,6 +197,20 @@ try{
  assert.equal(refreshed.rows[0].reason,created.code);
  assert.equal((await save({...add,revision:7,newReason:' Visit '})).code,'visit');
  assert.equal((await save({...add,revision:8,reason:created.code})).ok,true);
+ const multi={...add,revision:9,selections:[{reason:'visit'},{reason:'exchange'},{reason:'visit'},{reason:created.code}]};
+ for(const selections of [[],null,Array(33).fill({reason:"visit"}),[{reason:'unknown'},{reason:'visit'}],[{reason:'new',newReason:'Discarded'},{reason:'bogus'}]]){
+  assert.equal((await save({...multi,selections})).invalid,true);
+ }
+ assert.equal((await db.query("select count(*)::int n from nova_evidence_private.move_reasons where title='Discarded'")).rows[0].n,0);
+ assert.equal((await save({...multi,staffEmail:'member'})).allowed,false);
+ assert.deepEqual((await save(multi)).reasons,['visit','exchange',created.code]);
+ assert.equal((await save(multi)).conflict,true);
+ assert.equal((await save({...add,revision:10})).conflict,true);
+ const multiDetail=async()=> (await readMoves({staffEmail:'admin',playerKey:'p18'})).rows[0];
+ assert.deepEqual((await multiDetail()).reasons,['visit','exchange',created.code]);
+ assert.deepEqual((await save({...multi,revision:10,selections:[{reason:'exchange'}]})).reasons,['exchange']);
+ assert.deepEqual((await multiDetail()).reasons,['exchange']);
+ assert.equal((await db.query('select count(*)::int n from nova_evidence_private.move_review_extras where revision=10')).rows[0].n,2);
  // A changed source observation never inherits the old reason, and a
  // previously downloaded edit must not apply to the new evidence.
  await db.query("update nova_evidence_private.player_alliance_log set seen=seen-interval '2 seconds' where id=$1",[event.moveId.slice(5)]);

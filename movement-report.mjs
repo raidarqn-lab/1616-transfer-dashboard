@@ -80,7 +80,11 @@ function direction(row){
  const s=el('span',null,'mr-route');s.dir='ltr';
  s.append(literal(row.before),' → ',row.after?literal(row.after):el('span','Departed'));return s;
 }
+const codesOf=row=>row.reasons??(row.reason?[row.reason]:[]);
+const reasonList=(map,row)=>codesOf(row).map(k=>reasonText(map,k)).join(' · ')||translate('Unreviewed');
 function valid(row,reasons){
+ if(row?.reasons!==undefined&&(!Array.isArray(row.reasons)||row.reasons.some(k=>!Object.hasOwn(reasons,k))||
+  (row.reasons[0]??null)!==(row.reason??null)||new Set(row.reasons).size!==row.reasons.length))return false;
  return typeof row?.key==='string'&&row.key&&typeof row.name==='string'&&row.before&&
   /^(?:move-\d+|exit-[0-9a-f]{32})$/.test(row.moveId)&&Number.isFinite(Date.parse(row.observed))&&
   Number.isInteger(row.revision)&&row.revision>=0&&typeof row.note==='string'&&
@@ -92,7 +96,7 @@ function csv(rows,reasons){
  };
  const lines=[['Player name','From alliance','To alliance','Server time','Departure type','Reason'].map(translate),
   ...rows.map(r=>[r.name,r.before,r.after||translate('Departed'),new Date(Date.parse(r.observed)-7200000).toISOString().slice(0,19).replace('T',' '),
-   translate(label(kinds,r.kind)),reasonText(reasons,r.reason)])];
+   translate(label(kinds,r.kind)),reasonList(reasons,r)])];
  const blob=new Blob(['\ufeff'+lines.map(line=>line.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
  const a=el('a');a.href=URL.createObjectURL(blob);a.download='1616-moves-'+serverDate(Date.now())+'.csv';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -159,15 +163,47 @@ export function createReport(root,call,openPlayer,playerKey){
   editor.append(title,stamp);
   const fields=el('div',null,'mr-fields');editor.append(fields);
   const kind=field(fields,'Departure type',select('kind',kinds));
-  const reason=field(fields,'Reason',select('reason',{...reasons,new:'Add reason…'}));
-  const extra=el('div',null,'mr-new');extra.hidden=true;editor.append(extra);
-  const custom=field(extra,'New shared reason',el('input'));
-  custom.name='newReason';custom.maxLength=60;custom.autocomplete='off';
-  reason.addEventListener('change',()=>{
-   extra.hidden=reason.value!=='new';custom.required=!extra.hidden;
-   if(!extra.hidden)custom.focus();
-  });
-  kind.value=row.kind||'unknown';reason.value=row.reason||'unknown';
+  kind.value=row.kind||'unknown';
+  const group=el('div',null,'mr-choices'),items=[];
+  fields.append(group);
+  const add=action('Add another reason',()=>appendChoice(''), 'mr-add');
+  group.append(add);
+  function synchronize(){
+   for(const [i,item] of items.entries()){
+    item.box.setAttribute('aria-label',translate('Reason')+' '+(i+1));
+    item.select.name=i?'reason-'+i:'reason';
+    item.input.name=i?'newReason-'+i:'newReason';
+    item.remove.hidden=items.length===1;
+    for(const option of item.select.options){
+     option.disabled=option.value!=='new'&&option.value!==item.select.value&&
+      ((option.value==='unknown'&&items.length>1)||items.some(x=>x.select.value===option.value));
+    }
+   }
+   add.disabled=items.length>=32||items.some(x=>!x.select.value);
+  }
+  function appendChoice(code){
+   const box=el('div',null,'mr-choice');
+   box.setAttribute('role','group');
+   const picker=field(box,'Reason',select('reason',{'':'—',...reasons,new:'Add reason…'}));
+   picker.required=true;picker.value=code;
+   const remove=action('Remove',()=>{
+    const index=items.indexOf(item);items.splice(index,1);box.remove();synchronize();
+    items[Math.min(index,items.length-1)].select.focus();
+   });
+   box.append(remove);
+   const input=field(box,'New shared reason',el('input'));
+   input.maxLength=60;input.autocomplete='off';input.parentElement.hidden=true;
+   const item={box,select:picker,input,remove};items.push(item);group.insertBefore(box,add);
+   picker.onchange=()=>{
+    input.parentElement.hidden=picker.value!=='new';input.required=picker.value==='new';
+    if(input.required)input.focus();
+    synchronize();
+   };
+   if(!code&&items[0].select.value==='unknown')items[0].select.value='';
+   synchronize();
+   if(!code){transition(box);(items.find(x=>!x.select.value)||item).select.focus();}
+  }
+  for(const code of codesOf(row).length?codesOf(row):['unknown'])appendChoice(code);
   const note=field(editor,'Private note',el('textarea'));
   note.name='note';note.rows=3;note.maxLength=1000;note.value=row.note;
   const msg=el('p');msg.setAttribute('role','status');
@@ -185,33 +221,34 @@ export function createReport(root,call,openPlayer,playerKey){
   };
   editor.onsubmit=async e=>{
    e.preventDefault();if(save.disabled||!live(ticket))return;
-   const values={reason:reason.value,kind:kind.value,note:note.value.trim()};
-   if(values.reason==='new'){
-    const title=custom.value.trim().replace(/\s+/g,' ');
+   const selections=items.map(({select,input})=>{
+    if(select.value!=='new')return {reason:select.value};
+    const title=input.value.trim().replace(/\s+/g,' ');
     const match=Object.entries(reasons).find(([code,v])=>[v,reasonText(reasons,code)].some(t=>t.toLowerCase()===title.toLowerCase()));
-    if(match)values.reason=match[0];
-    else values.newReason=title;
-   }
-   const lock=flag=>{for(const n of [save,cancel,reason,kind,note,custom])n.disabled=flag;};
+    return match?{reason:match[0]}:{reason:'new',newReason:title};
+   });
+   const values={kind:kind.value,note:note.value.trim()};
+   const lock=flag=>{
+    for(const n of editor.elements)n.disabled=flag;
+    if(!flag)synchronize();
+   };
    lock(true);editor.dataset.recordSaving='true';msg.textContent='Saving…';
    try{
     const data=await call({action:'save-review',operation:'movement-reason',moveId:row.moveId,playerKey:row.key,
-     before:row.before,after:row.after,observed:row.observed,revision:row.revision,...values});
+     before:row.before,after:row.after,observed:row.observed,revision:row.revision,...selections[0],selections,...values});
     if(!live(ticket))return;
     if(data?.allowed===false)return deny();
     delete editor.dataset.recordSaving;
-    if(data?.invalid){lock(false);msg.textContent=translate('Choose a different reason');custom.focus();return;}
+    if(data?.invalid){lock(false);msg.textContent=translate('Choose a different reason');items.at(-1).select.focus();return;}
     if(data?.conflict){
      lock(false);save.disabled=true;
      msg.replaceChildren(el('span','This move changed. Reload before editing.'),action('Reload',()=>{clearEditor();load();}));
      return;
     }
     if(!data?.allowed||!data.ok||data.revision!==row.revision+1)throw Error();
-    if(values.reason==='new'){
-     include({[data.code]:data.title});
-     if(!Object.hasOwn(reasons,data.code))throw Error();
-     values.reason=data.code;delete values.newReason;
-    }
+    include(data.options);
+    if(!Array.isArray(data.reasons)||!data.reasons.length||data.reasons.some(code=>!Object.hasOwn(reasons,code)))throw Error();
+    values.reasons=data.reasons;values.reason=data.reasons[0];
     const index=[...list.querySelectorAll('.mr-edit')].indexOf(opener);
     Object.assign(row,values,{revision:data.revision});clearEditor();render();say('Saved');
     if(summary&&mode==='pending'){
@@ -219,7 +256,7 @@ export function createReport(root,call,openPlayer,playerKey){
      if(!list.querySelector('.mr-empty'))notice.append(action('Reviewed',()=>{changeView('reviewed');switcher.querySelector('[aria-pressed=true]').focus();}));
     }
     transition(notice);transition(list,9);
-    for(const notify of observers)if(notify!==update)notify(row,{[row.reason]:reasons[row.reason]});
+    for(const notify of observers)if(notify!==update)notify(row,data.options);
     (list.querySelector('[data-move-id="'+row.moveId+'"] .mr-edit')||list.querySelectorAll('.mr-edit')[Math.max(index,0)]||notice).focus();
    }catch(error){
     if(!live(ticket))return;
@@ -240,7 +277,7 @@ export function createReport(root,call,openPlayer,playerKey){
     if(view==='pending')return !r.reason;
     if(view==='reviewed'&&!r.reason)return false;
     const matchesField=(key,value)=>!value||(view==='reviewed'&&value==='pending')||(r[key]||'pending')===value;
-    return matchesField('kind',filter.kind.value)&&(!withReason||matchesField('reason',filter.reason.value));
+    return matchesField('kind',filter.kind.value)&&(!withReason||matchesField('reason',filter.reason.value)||codesOf(r).includes(filter.reason.value));
    };
    const totals={pending:0,reviewed:0,all:0};
    for(const r of matches)for(const key of Object.keys(totals))if(accepts(r,key))totals[key]++;
@@ -255,14 +292,14 @@ export function createReport(root,call,openPlayer,playerKey){
    }
    scoped=matches.filter(r=>accepts(r,mode,false));
   }
-  const visible=filter?.reason.value?scoped.filter(r=>(r.reason||'pending')===filter.reason.value):scoped;
-  if(sort?.value==='reason')visible.sort((a,b)=>reasonText(reasons,a.reason).localeCompare(reasonText(reasons,b.reason)));
+  const visible=filter?.reason.value?scoped.filter(r=>filter.reason.value==='pending'?!r.reason:codesOf(r).includes(filter.reason.value)):scoped;
+  if(sort?.value==='reason')visible.sort((a,b)=>reasonList(reasons,a).localeCompare(reasonList(reasons,b)));
   if(sort?.value==='name')visible.sort((a,b)=>a.name.localeCompare(b.name));
   if(sort?.value==='oldest')visible.reverse();
   if(summary){
    summary.hidden=queue||!scoped.length;
    const counts=new Map();
-   for(const r of scoped)counts.set(r.reason,(counts.get(r.reason)||0)+1);
+   for(const r of scoped)for(const code of r.reason?codesOf(r):[null])counts.set(code,(counts.get(code)||0)+1);
    const offset=summary.querySelector(".mr-bars")?.scrollTop||0;
    summary.replaceChildren();
    const total=el('strong','Alliance moves');total.append(literal(filter.reason.value?visible.length+' / '+scoped.length:visible.length));
@@ -320,9 +357,12 @@ export function createReport(root,call,openPlayer,playerKey){
    const stamp=el('small');stamp.append(literal(dateTime(r.observed)));stamp.title=translate('Server time')+' UTC−2';path.append(stamp);
    }
    if(!queue){
-   const reason=tr.insertCell(),title=el('strong',label(reasons,r.reason));
-   if(customCode(r.reason))title.translate=false;
-   reason.append(title);
+   const reason=tr.insertCell();
+   for(const code of r.reason?codesOf(r):[null]){
+    const title=el('strong',label(reasons,code));
+    if(customCode(code))title.translate=false;
+    reason.append(title);
+   }
    if(r.kind)reason.append(el('small',label(kinds,r.kind)));
    if(!r.reason)tr.className='mr-pending';
    if(r.note){const note=el('p',r.note);note.translate=false;note.dir='auto';reason.append(note);}
