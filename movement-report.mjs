@@ -110,6 +110,21 @@ export function createReport(root,call,openPlayer,playerKey){
    if(filter?.reason.isConnected)filter.reason.add(option(title,code));
   }
  }
+ let mode='pending',switcher;
+ function transition(node,delta=6){
+  if(!node||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  node.getAnimations().filter(a=>a.id==='move-change').forEach(a=>a.cancel());
+  node.animate([{opacity:.42,transform:'translateY('+delta+'px)'},{opacity:1,transform:'none'}],
+   {id:'move-change',duration:205,easing:'cubic-bezier(.2,.75,.3,1)'});
+ }
+ function changeView(next){
+  if(next===mode||editor)return;
+  mode=next;
+  for(const field of [filter.reason,filter.kind]){
+   if(next==='pending'||(next==='reviewed'&&field.value==='pending'))field.value='';
+  }
+  say('');render();transition(breakdown);
+ }
  let stationEvents,clockTimer,advanced,range,period,toggle,breakdown,expanded,filtersOpen=false,viewState;
  let generation=0,rows=[],shell,list,summary,notice,controls,exportButton,editor,filter,sort,query,deep,request;
  const live=t=>generation===t&&shell?.isConnected&&(!playerKey||!!root.closest('dialog[open]'));
@@ -118,16 +133,16 @@ export function createReport(root,call,openPlayer,playerKey){
   if(filter&&request?.since)viewState={values:Object.fromEntries(Object.entries(filter).map(([k,c])=>[k,c.value])),
    term:query.value,order:sort.value,request};
   generation++;observers.delete(update);rows=[];reasons={...defaults};root.replaceChildren();
-  shell=list=summary=notice=controls=exportButton=editor=filter=sort=query=advanced=range=period=toggle=breakdown=null;
+  switcher=shell=list=summary=notice=controls=exportButton=editor=filter=sort=query=advanced=range=period=toggle=breakdown=null;
  }
  function deny(){for(const notify of [...observers])notify(null);}
  function update(saved,options){
-  if(!saved){close();viewState=null;root.append(el('p','Access denied'));return;}
+  if(!saved){close();mode='pending';viewState=null;root.append(el('p','Access denied'));return;}
   include(options);
   const row=rows.find(r=>r.moveId===saved.moveId&&r.key===saved.key);
   if(row&&live(generation)&&saved.revision>row.revision&&!editor){
    if(row.before!==saved.before||row.after!==saved.after||row.observed!==saved.observed){load();return;}
-   Object.assign(row,saved);render();
+   Object.assign(row,saved);render();transition(list);
   }
  }
  function say(message){notice.textContent=message;}
@@ -162,7 +177,12 @@ export function createReport(root,call,openPlayer,playerKey){
   (summary?breakdown:list).before(editor);
   for(const area of [controls,list,summary,shell.querySelector('.mr-range')])area?.setAttribute('inert','');
   kind.focus({preventScroll:true});editor.scrollIntoView({block:'start'});
-  editor.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!cancel.disabled)cancel.click();}};
+  editor.onkeydown=e=>{
+   if(e.key!=='Escape')return;
+   e.stopPropagation();
+   if(CSS.supports('selector(select:open)')&&editor.querySelector('select:open'))return;
+   e.preventDefault();if(!cancel.disabled)cancel.click();
+  };
   editor.onsubmit=async e=>{
    e.preventDefault();if(save.disabled||!live(ticket))return;
    const values={reason:reason.value,kind:kind.value,note:note.value.trim()};
@@ -192,9 +212,15 @@ export function createReport(root,call,openPlayer,playerKey){
      if(!Object.hasOwn(reasons,data.code))throw Error();
      values.reason=data.code;delete values.newReason;
     }
+    const index=[...list.querySelectorAll('.mr-edit')].indexOf(opener);
     Object.assign(row,values,{revision:data.revision});clearEditor();render();say('Saved');
+    if(summary&&mode==='pending'){
+     notice.prepend(literal(row.name),' · ');
+     if(!list.querySelector('.mr-empty'))notice.append(action('Reviewed',()=>{changeView('reviewed');switcher.querySelector('[aria-pressed=true]').focus();}));
+    }
+    transition(notice);transition(list,9);
     for(const notify of observers)if(notify!==update)notify(row,{[row.reason]:reasons[row.reason]});
-    (list.querySelector('[data-move-id="'+row.moveId+'"] .mr-edit')||notice).focus({preventScroll:true});
+    (list.querySelector('[data-move-id="'+row.moveId+'"] .mr-edit')||list.querySelectorAll('.mr-edit')[Math.max(index,0)]||notice).focus();
    }catch(error){
     if(!live(ticket))return;
     if([401,403].includes(error.status))return deny();
@@ -204,15 +230,37 @@ export function createReport(root,call,openPlayer,playerKey){
  }
  function render(){
   breakdown?.classList.remove("mr-first");
-  const scoped=rows.filter(r=>playerKey||deep||(
+  const matches=rows.filter(r=>playerKey||deep||(
    (!filter.fromTag.value||r.before===filter.fromTag.value)&&(!filter.toTag.value||(r.after||'-')===filter.toTag.value)&&
-   (!filter.kind.value||(r.kind||'pending')===filter.kind.value)&&
    r.name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())));
+  let scoped=matches;
+  const queue=summary&&mode==='pending';
+  if(summary){
+   const accepts=(r,view,withReason=true)=>{
+    if(view==='pending')return !r.reason;
+    if(view==='reviewed'&&!r.reason)return false;
+    const matchesField=(key,value)=>!value||(view==='reviewed'&&value==='pending')||(r[key]||'pending')===value;
+    return matchesField('kind',filter.kind.value)&&(!withReason||matchesField('reason',filter.reason.value));
+   };
+   const totals={pending:0,reviewed:0,all:0};
+   for(const r of matches)for(const key of Object.keys(totals))if(accepts(r,key))totals[key]++;
+   for(const btn of switcher.children){
+    btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
+    btn.lastChild.textContent=totals[btn.dataset.mode];
+   }
+   shell.dataset.mode=mode;
+   for(const c of [filter.reason,filter.kind]){
+    c.parentElement.hidden=queue;
+    c.querySelector('option[value=pending]').hidden=mode!=='all';
+   }
+   scoped=matches.filter(r=>accepts(r,mode,false));
+  }
   const visible=filter?.reason.value?scoped.filter(r=>(r.reason||'pending')===filter.reason.value):scoped;
   if(sort?.value==='reason')visible.sort((a,b)=>reasonText(reasons,a.reason).localeCompare(reasonText(reasons,b.reason)));
   if(sort?.value==='name')visible.sort((a,b)=>a.name.localeCompare(b.name));
   if(sort?.value==='oldest')visible.reverse();
   if(summary){
+   summary.hidden=queue||!scoped.length;
    const counts=new Map();
    for(const r of scoped)counts.set(r.reason,(counts.get(r.reason)||0)+1);
    const offset=summary.querySelector(".mr-bars")?.scrollTop||0;
@@ -246,9 +294,15 @@ export function createReport(root,call,openPlayer,playerKey){
    panel.scrollTop=offset;
    exportButton.disabled=!visible.length;exportButton.onclick=()=>csv(visible,reasons);
   }
-  if(!visible.length){list.replaceChildren(el('p','No results'));return;}
+  if(!visible.length){
+   const done=queue&&matches.length>0;
+   const empty=el('div',null,'mr-empty');
+   empty.append(el('strong',done?'All caught up':'No results'));
+   if(done)empty.append(action('Reviewed',()=>{changeView('reviewed');switcher.querySelector('[aria-pressed=true]').focus();}));
+   list.replaceChildren(empty);return;
+  }
   const table=el('table'),header=table.createTHead().insertRow(),body=table.createTBody();
-  for(const text of [...(playerKey?[]:['Player name']),...(summary?['Observed']:[]),'Alliance moves','Reason','']){
+  for(const text of [...(playerKey?[]:['Player name']),...(summary?['Observed']:[]),'Alliance moves',...(queue?[]:['Reason']),'']){
    const th=el('th',text);th.scope='col';header.append(th);
   }
   for(const r of visible){
@@ -265,13 +319,15 @@ export function createReport(root,call,openPlayer,playerKey){
    const path=tr.insertCell();path.append(direction(r));
    const stamp=el('small');stamp.append(literal(dateTime(r.observed)));stamp.title=translate('Server time')+' UTC−2';path.append(stamp);
    }
+   if(!queue){
    const reason=tr.insertCell(),title=el('strong',label(reasons,r.reason));
    if(customCode(r.reason))title.translate=false;
    reason.append(title);
    if(r.kind)reason.append(el('small',label(kinds,r.kind)));
    if(!r.reason)tr.className='mr-pending';
    if(r.note){const note=el('p',r.note);note.translate=false;note.dir='auto';reason.append(note);}
-   const change=action('Edit reason',()=>edit(r,change),'mr-edit');tr.insertCell().append(change);
+   }
+   const change=action(queue?'Review':'Edit reason',()=>edit(r,change),'mr-edit');tr.insertCell().append(change);
    if(!playerKey)tr.onclick=e=>{if(!e.target.closest('button')&&!window.getSelection()?.toString())tr.querySelector('.mr-name').click();};
   }
   list.replaceChildren(table);
@@ -303,6 +359,7 @@ export function createReport(root,call,openPlayer,playerKey){
   toggle=action('Filters',()=>{
    filtersOpen=!filtersOpen;advanced.hidden=range.hidden=!filtersOpen;
    toggle.setAttribute('aria-expanded',String(filtersOpen));
+   if(filtersOpen){transition(advanced);transition(range);}
   },'mr-toggle');
   toggle.setAttribute('aria-expanded',String(filtersOpen));
   const reset=exportButton.previousElementSibling;
@@ -310,7 +367,12 @@ export function createReport(root,call,openPlayer,playerKey){
   range.hidden=advanced.hidden=!filtersOpen;
   const top=el('div',null,'mr-top');
   top.append(filter.fromTag.parentElement,query.parentElement,toggle,exportButton);
-  form.append(top,el('div',null,'mr-criteria'),advanced);
+  switcher=el('div',null,'mr-modes');switcher.setAttribute('role','group');switcher.setAttribute('aria-label',translate('Review status'));
+  for(const [key,label] of Object.entries({pending:'Unreviewed',reviewed:'Reviewed',all:'All'})){
+   const btn=action(null,()=>changeView(key));
+   btn.dataset.mode=key;btn.append(el('span',label),literal('0'));switcher.append(btn);
+  }
+  form.append(switcher,top,el('div',null,'mr-criteria'),advanced);
   controls.replaceChildren(form);
  }
  async function load(){
@@ -337,7 +399,7 @@ export function createReport(root,call,openPlayer,playerKey){
     period.replaceChildren(literal(serverDate(Date.parse(request.since))+' – '+serverDate(Date.parse(request.until))));
    }
    shell.removeAttribute('aria-busy');say('');render();
-   if(initial)breakdown?.classList.add("mr-first");
+   if(initial){breakdown?.classList.add('mr-first');transition(breakdown);}
    if(deep&&rows.length)edit(rows[0],list.querySelector('.mr-edit'));
   }catch(error){
    if(!live(ticket))return;

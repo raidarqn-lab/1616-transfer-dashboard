@@ -88,6 +88,8 @@ const fixture=()=>[
   });
   const root=page.locator('#move-report'),nav=page.locator('[data-hub-view="movement-report"]');
   const filter=root.locator('form').first(),editor=root.locator('.move-editor'),profile=page.locator('#directory-profile[open]');
+  const view=key=>root.locator('button[data-mode="'+key+'"]');
+  const reviewed=async()=>{await activate(view('reviewed'));await row('Aurora').waitFor();};
   const row=name=>root.locator('tbody tr').filter({hasText:name}).first();
   const activate=el=>mobile?el.tap():el.click();
   const button=(scope,name)=>scope.getByRole('button',{name,exact:true});
@@ -111,7 +113,7 @@ const fixture=()=>[
    await page.waitForFunction(()=>!document.documentElement.matches(':active-view-transition'));
   };
   const edit=async name=>{
-   await activate(button(row(name),'Edit reason'));await editor.waitFor();
+   await activate(row(name).locator('.mr-edit'));await editor.waitFor();
   };
   const fill=async(reason,kind,note)=>{
    await choose(editor,'reason',reason);await choose(editor,'kind',kind);await editor.locator('textarea').fill(note);
@@ -137,7 +139,22 @@ const fixture=()=>[
    await row('Aurora').waitFor();
    const onScreen=await root.locator('tbody tr').evaluateAll(rs=>rs.filter(r=>r.getBoundingClientRect().bottom<=innerHeight).length);
    console.log(width,'visible moves',onScreen,'calls',calls.length,'ms',await page.evaluate(()=>Math.round(performance.now())));
-   if(mobile)assert.ok(onScreen>=2,'Show multiple complete moves before scrolling');
+   assert.equal(onScreen,1);assert.equal(await view('pending').getAttribute('aria-pressed'),'true');
+   assert.equal(await row('Blue Jay').count(),0);
+   assert.equal(await view('reviewed').locator('bdi').textContent(),'2');
+   if(role!=='r4')for(const theme of ['light','dark']){await toggle(theme);await shot('queue-'+theme);}
+   await root.evaluate(el=>{
+    el.dataset.transitions='0';
+    const results=el.querySelector('.mr-results'),animate=results.animate.bind(results);
+    results.animate=(...args)=>{el.dataset.transitions=String(Number(el.dataset.transitions)+1);return animate(...args);};
+   });
+   await activate(view('reviewed'));assert.equal(await row('Aurora').count(),0);
+   assert.equal(await root.getAttribute('data-transitions'),mobile?'0':'1');
+   assert.equal(await root.locator('tbody tr').count(),2);
+   assert.equal(await named(filter,'reason').locator('[value=pending]').evaluate(o=>getComputedStyle(o).display),'none');
+   await activate(view('all'));assert.equal(await root.locator('tbody tr').count(),3);
+   if(mobile)assert.ok(await root.locator('tbody tr').evaluateAll(rs=>rs.filter(r=>r.getBoundingClientRect().bottom<=innerHeight).length)>=2);
+
    assert.equal(await root.locator('.mr-clock time, time.mr-clock').getAttribute('datetime'),'04:30');
    assert.equal(await row('Aurora').first().locator('.mr-board-route .mr-spoken').allTextContents().then(a=>a.join('>')),'NvSP>WaE');
    if(role==='master'){
@@ -156,11 +173,11 @@ const fixture=()=>[
    assert.equal(await row('Cedar').count(),0);assert.ok(await row('Blue Jay').isVisible());
    if(role!=='r4'){
     for(const theme of ['light','dark']){await toggle(theme);await shot('report-'+theme);
-     assert.ok(await root.locator('.mr-results table').evaluate(table=>{
-      const rgb=node=>getComputedStyle(node).backgroundColor.match(/[\d.]+/g).map(Number);
-      const bg=rgb(table);
-      return getComputedStyle(table).backgroundColor!=='rgba(0, 0, 0, 0)'&&Math.max(...bg.slice(0,3))<100;
-     }),'Departures board needs a dark background');
+     if(!mobile){
+      const field=named(filter,'fromTag');await field.click();await root.locator('select:open').waitFor();
+      assert.ok(await field.evaluate(s=>getComputedStyle(s.selectedOptions[0]).backgroundColor!==getComputedStyle(s.options[0]).backgroundColor));
+      await shot('picker-'+theme);await page.keyboard.press('Escape');
+     }
     }
    }
    const summary=root.locator('.mr-summary');
@@ -175,6 +192,8 @@ const fixture=()=>[
    await choose(filter,'toTag','WaE');await row('Blue Jay').waitFor({state:'hidden'});
    await choose(filter,'reason','personal');await row('Aurora').waitFor({state:'hidden'});
    assert.ok(await row('Daybreak').isVisible());
+   assert.equal(await view('reviewed').locator('bdi').textContent(),'1');
+   assert.equal(await view('all').locator('bdi').textContent(),'1');
    const downloading=page.waitForEvent('download');
    await activate(button(filter,'Export CSV'));
    const file=await downloading,contents=fs.readFileSync(await file.path(),'utf8');
@@ -197,17 +216,20 @@ const fixture=()=>[
     assert.equal(reads().length,3);assert.equal(reads().at(-1).since,'2026-12-24T02:00:00.000Z');
     assert.equal(reads().at(-1).until,'2027-01-01T01:59:59.999Z');mode='';
    }
+   await activate(view('pending'));
    await edit('Aurora');
    for(const value of ['unknown','merge','exchange','visit'])await fill(value,'unknown','');
    await fill('friends','left','Joined friends');
    assert.ok(await root.locator('.mr-range').evaluate(el=>el.inert));
    if(role!=='r4')await shot('editor-dark');
    await save(!mobile);await editor.waitFor({state:'hidden'});
+   assert.equal(await row('Aurora').count(),0);
+   assert.equal(await view('pending').locator('bdi').textContent(),'0');
    assert.equal(saves().length,1);
    const {moveId,playerKey,reason,kind,note,revision}=saves()[0];
    assert.deepEqual({moveId,playerKey,reason,kind,note,revision},{moveId:'move-1',playerKey:'p1',reason:'friends',kind:'left',note:'Joined friends',revision:0});
    assert.equal(rows[3].note,'Older move');
-   await page.reload();await row('Aurora').waitFor();
+   await page.reload();await reviewed();
    await row('Aurora').getByRole('button',{name:'Aurora',exact:true}).press('Enter');
    await profile.locator('.player-header h2').filter({hasText:'Aurora'}).waitFor();
    await activate(profile.getByRole('tab',{name:'Alliance moves',exact:true}));
@@ -219,6 +241,13 @@ const fixture=()=>[
    await activate(button(profileRow,'Edit reason'));
    const profileEditor=profile.locator('.move-editor');
    assert.equal(await profileEditor.locator('textarea').inputValue(),'Joined friends');
+   if(role==='master'){
+    await named(profileEditor,'reason').click();
+    await profileEditor.locator('select:open').waitFor();
+    await profileEditor.evaluate(async el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{}))));
+    await shot('profile-picker');
+    await page.keyboard.press('Escape');await profileEditor.locator('select:open').waitFor({state:'hidden'});assert.ok(await profileEditor.isVisible());
+   }
    await choose(profileEditor,'reason','activity');
    await profileEditor.locator('textarea').fill('Requested a break');
    await activate(button(profileEditor,'Save'));await profileEditor.waitFor({state:'hidden'});
@@ -235,7 +264,7 @@ const fixture=()=>[
    assert.equal(saves().at(-1).revision,2);
    assert.ok(await button(editor,'Save').isDisabled());await activate(button(editor,'Reload'));
    await row('Aurora').getByText('Requested a break').waitFor();
-   mode='deny-save';await page.reload();await row('Aurora').waitFor();await edit('Aurora');
+   mode='deny-save';await page.reload();await reviewed();await edit('Aurora');
    await fill('strategy','removed','Denied draft');await save();
    await row('Aurora').waitFor({state:'hidden'});
    assert.equal(saves().length,4);assert.equal(rows[0].note,'Requested a break');
@@ -243,11 +272,11 @@ const fixture=()=>[
    mode='deny-read';await page.reload();await root.getByText(/access|permission|denied/i).first().waitFor();
    assert.equal(reads().length,before+1);assert.equal(await row('Aurora').count(),0);
    mode='failed';await page.reload();const retry=root.getByRole('button',{name:/Try again|Retry/i});
-   await retry.waitFor();mode='';await activate(retry);await row('Aurora').waitFor();
+   await retry.waitFor();mode='';await activate(retry);await reviewed();
    await edit('Aurora');await choose(editor,'reason','new');
    await choose(editor,'newReason','Training rotation');await shot('shared');
    await save();await editor.waitFor({state:'hidden'});
-   await page.reload();await row('Aurora').getByText('Training rotation').waitFor();
+   await page.reload();await reviewed();await row('Aurora').getByText('Training rotation').waitFor();
    await edit('Daybreak');
    await choose(editor,'reason','custom-00000000-0000-0000-0000-000000000001');
    await activate(button(editor,'Cancel'));
