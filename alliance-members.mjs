@@ -1,6 +1,6 @@
 import {profileGenderMarker} from './profile-gender.mjs?v=1';
 import {rosterTimeCell} from './roster-time.mjs?v=1';
-import {presenceLabel} from './player-presence.mjs?v=2';
+import {presenceLabel,mountChatRestriction} from './player-presence.mjs?v=chat-1';
 import {createProfileFlagSelect,UNRECOGNIZED_PROFILE_FLAG} from './profile-flag-controls.mjs?v=2';
 import {profileFlagInfo} from './profile-flags.mjs?v=2';
 import {profileFlagBadge} from './profile-flag-badge.mjs?v=2';
@@ -254,6 +254,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       }
       if(absenceStore)name.append(createAbsenceControl({member,store:absenceStore}));
       const identityRow=el('div');identityRow.className='member-row-identity';identityRow.append(...name.childNodes);name.append(identityRow);
+      if(canSeeActivity)mountChatRestriction(name,member);
       const rankCell = el('td');
       if (saveRank) {
         const state = rankStates.get(member.key), input = el('select');

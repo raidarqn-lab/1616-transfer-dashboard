@@ -9160,7 +9160,29 @@
   "Record the required leadership approval.": [
     "deployment/r4-point-form.json"
   ],
+  "Reported chat restriction": [
+    "player-presence.mjs"
+  ],
+  "Chat restriction reports": [
+    "player-presence.mjs"
+  ],
+  "First seen": [
+    "player-presence.mjs"
+  ],
+  "Time left when first seen": [
+    "player-presence.mjs"
+  ],
+  "End time changed": [
+    "player-presence.mjs"
+  ],
+  "First seen cleared": [
+    "player-presence.mjs"
+  ],
+  "Reported end": [
+    "player-presence.mjs"
+  ],
   "Recorded": [
+    "player-presence.mjs",
     "season-contributions.js",
     "train-history.js",
     "vs-comparison.mjs",
