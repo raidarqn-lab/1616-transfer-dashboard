@@ -163,5 +163,6 @@ try{
  }
  await db.query("update transfer_private.portal_records set payload=$1 where key='a'",[before[0].payload]);
  await (await import("./directory-profile-readings-postgres.mjs")).checkDirectoryReadings({db,sql,one});
+ await (await import("./all-server-directory-postgres.mjs")).checkAllServerDirectory({db,sql,one});
  console.log('Profile gender storage, scope, directory and profile tests passed');
 }finally{await db.close();}

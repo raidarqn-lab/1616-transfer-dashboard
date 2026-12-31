@@ -8,7 +8,7 @@ const players=[
  {key:'first',name:'Aster',sourceUid:'1122001',server:'1616',alliance:'NvSP',allianceRank:'R4',profileGender:2,profileReadings},
  {key:'manual',name:'Blue River',sourceUid:'1122002',server:'1616',alliance:'NvSP',allianceRank:'R3',profileGender:1,power:126.4,kills:4823117,profession:87,profileReadings},
  {key:'gap',name:'Canyon',sourceUid:'1122003',server:'1616',alliance:'Dawn',allianceRank:'R4',profileGender:null},
- {key:'other',name:'Dust Storm',sourceUid:'1122004',server:'1617',alliance:'Rain',allianceRank:'R2',profileGender:null,power:142.7,kills:7500000,profession:88},
+ {key:'other',name:'Dust Storm',sourceUid:'1122004',server:'1617',alliance:'Rain',allianceRank:'R2',profileGender:1,profileReadings:{thp:{...reading(142700000),server:1617},hq:{...reading(35),server:1617},gamePower:{...reading(450000000),server:1616},kills:reading(7500000),professionLevel:{...reading(88),server:'1617'}}},
  {key:'partial',name:'Echo',sourceUid:'1122005',server:'1616',alliance:'Dawn',allianceRank:'R3',profileGender:0,profileReadings:{kills:reading(1345678)}},
  {key:'six',name:'Foxglove',sourceUid:'1122006',server:'1616',alliance:'NvSP',allianceRank:'R3',profileGender:2,power:112.78,kills:2810840,profession:92},
 ];
@@ -86,7 +86,9 @@ const players=[
     assert.equal(lookups.length,1);
     assert.equal(lookups[0].duelView,false);assert.equal(lookups[0].browse,true);assert.match(lookups[0].week,/^\d{4}-\d{2}-\d{2}$/);
     assert.equal(calls.filter(b=>b.action==='hub-squad-history'||b.action==='profile').length,0);
-    assert.deepEqual(await rows.locator('.profile-gender-marker').allTextContents(),['♀','♂','?','♀']);
+    assert.deepEqual(await rows.locator('.profile-gender-marker').allTextContents(),['♀','♂','♂','?','♀']);
+    assert.match(await visible(cell(3,'Hero power')),/142\.7M/);
+    for(const key of ['Kills','Profession level'])assert.match(await visible(cell(3,key)),/—/);
     await capture('-default');
     assert.match(await visible(cell(0,'Hero power')),/154\.25M/);
     assert.match(await visible(cell(0,'Kills')),/\b0\b/);
@@ -117,6 +119,8 @@ const players=[
     assert.match(await visible(cell(0,extras[1])),/258\.45M|258,450,000/);
     for(const key of extras)assert.match(await visible(cell(0,key).locator('small.record-observed')),/30/);
     assert.equal(calls.filter(b=>b.action==='player-search'&&b.directoryView).length,1);
+    assert.match(await visible(cell(3,extras[0])),/35/);
+    assert.match(await visible(cell(3,extras[1])),/—/);
     await cell(0,extras[1]).scrollIntoViewIfNeeded();
     await capture('-columns');
     const search=page.locator('#directory-query');

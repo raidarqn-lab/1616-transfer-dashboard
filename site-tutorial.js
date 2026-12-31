@@ -230,17 +230,17 @@ const getCopy=()=>{
  "zh-TW": "依成員名單顯示兩分鐘的線上狀態。最後上線時間取自登出時間或最近一次線上紀錄。停留游標可查看確切時間。未知表示沒有經過驗證的紀錄。「可能在線」依最近 30 秒內的活動推估。開啟玩家資料查看最新狀態。"
 };
  const profileReadingGuide={
- en:'In the player overview, check the dates on rankings and power readings. The symbol by the name reflects the in-game gender setting. A question mark means no selection. Hidden or unavailable settings leave no symbol.',
- ar:'في نظرة عامة على اللاعب، راجع تواريخ الترتيب وقراءات القوة. يعكس الرمز بجانب الاسم الجنس المحدد في اللعبة. تشير علامة الاستفهام إلى عدم الاختيار. لا يظهر رمز إذا كان الإعداد مخفيًا أو غير متاح.',
- de:'Prüfe in der Spielerübersicht das Datum der Ranglisten- und Kraftwerte. Das Symbol neben dem Namen zeigt das im Spiel gewählte Geschlecht. Ein Fragezeichen bedeutet keine Auswahl. Bei verborgenen oder fehlenden Angaben entfällt das Symbol.',
- es:'En el resumen del jugador, comprueba las fechas de las clasificaciones y los valores de poder. El símbolo junto al nombre indica el género elegido en el juego. La interrogación indica que no se ha elegido ninguno. Si el dato está oculto o no está disponible, no aparece ningún símbolo.',
- fr:'Dans la vue d’ensemble du joueur, vérifiez les dates des classements et des relevés de puissance. Le symbole près du nom indique le genre choisi en jeu. Un point d’interrogation indique qu’aucun choix n’a été fait. Si le réglage est masqué ou indisponible, aucun symbole ne s’affiche.',
- ko:'플레이어 개요에서 순위와 전투력의 기록 날짜를 확인하세요. 이름 옆 기호는 게임에서 선택한 성별입니다. 물음표는 미선택을 뜻하며, 숨김 상태이거나 정보가 없으면 기호가 표시되지 않습니다.',
- pl:'W podsumowaniu gracza sprawdź daty odczytów pozycji w rankingu i mocy. Symbol obok nazwy wskazuje płeć wybraną w grze. Znak zapytania oznacza brak wyboru. Gdy dane są ukryte lub niedostępne, symbol się nie pojawia.',
- pt:'Na visão geral do jogador, confira as datas das classificações e dos registros de poder. O símbolo ao lado do nome indica o gênero escolhido no jogo. Uma interrogação indica que não houve escolha. Se o dado estiver oculto ou indisponível, não haverá símbolo.',
- vi:'Trong phần tổng quan về người chơi, hãy xem ngày ghi nhận thứ hạng và lực chiến. Biểu tượng cạnh tên thể hiện giới tính đã chọn trong trò chơi. Dấu hỏi nghĩa là chưa chọn. Nếu người chơi ẩn thông tin hoặc chưa có dữ liệu, biểu tượng sẽ không xuất hiện.',
- 'zh-CN':'在玩家概览中查看排名和战力的记录日期。名称旁的符号表示游戏中选择的性别，问号表示未选择。信息隐藏或不可用时不显示符号。',
- 'zh-TW':'在玩家總覽中查看排名和戰力的紀錄日期。名稱旁的符號表示遊戲中選擇的性別，問號表示未選擇。資訊隱藏或無法取得時不顯示符號。'
+ en:'Check the server beside each rank. Game language shows the setting at the recorded time. In the player overview, check the dates on rankings and power readings. The symbol by the name reflects the in-game gender setting. A question mark means no selection. Hidden or unavailable settings leave no symbol.',
+ ar:'راجع الخادم بجانب كل ترتيب. تعرض لغة اللعبة الإعداد وقت التسجيل. في نظرة عامة على اللاعب، راجع تواريخ الترتيب وقراءات القوة. يعكس الرمز بجانب الاسم الجنس المحدد في اللعبة. تشير علامة الاستفهام إلى عدم الاختيار. لا يظهر رمز إذا كان الإعداد مخفيًا أو غير متاح.',
+ de:'Prüfe den Server neben jeder Platzierung. Die Spielsprache zeigt die zuletzt erfasste Einstellung. Prüfe in der Spielerübersicht das Datum der Ranglisten- und Kraftwerte. Das Symbol neben dem Namen zeigt das im Spiel gewählte Geschlecht. Ein Fragezeichen bedeutet keine Auswahl. Bei verborgenen oder fehlenden Angaben entfällt das Symbol.',
+ es:'Comprueba el servidor junto a cada puesto. El idioma del juego refleja el ajuste en el momento del registro. En el resumen del jugador, comprueba las fechas de las clasificaciones y los valores de poder. El símbolo junto al nombre indica el género elegido en el juego. La interrogación indica que no se ha elegido ninguno. Si el dato está oculto o no está disponible, no aparece ningún símbolo.',
+ fr:'Vérifiez le serveur à côté de chaque rang. La langue du jeu est celle du dernier relevé. Dans la vue d’ensemble du joueur, vérifiez les dates des classements et des relevés de puissance. Le symbole près du nom indique le genre choisi en jeu. Un point d’interrogation indique qu’aucun choix n’a été fait. Si le réglage est masqué ou indisponible, aucun symbole ne s’affiche.',
+ ko:'각 순위 옆의 서버를 확인하세요. 게임 언어는 기록 당시의 설정입니다. 플레이어 개요에서 순위와 전투력의 기록 날짜를 확인하세요. 이름 옆 기호는 게임에서 선택한 성별입니다. 물음표는 미선택을 뜻하며, 숨김 상태이거나 정보가 없으면 기호가 표시되지 않습니다.',
+ pl:'Sprawdź serwer przy każdej pozycji w rankingu. Język gry pokazuje ustawienie z chwili odczytu. W podsumowaniu gracza sprawdź daty odczytów pozycji w rankingu i mocy. Symbol obok nazwy wskazuje płeć wybraną w grze. Znak zapytania oznacza brak wyboru. Gdy dane są ukryte lub niedostępne, symbol się nie pojawia.',
+ pt:'Confira o servidor ao lado de cada posição. O idioma do jogo mostra a configuração no momento do registro. Na visão geral do jogador, confira as datas das classificações e dos registros de poder. O símbolo ao lado do nome indica o gênero escolhido no jogo. Uma interrogação indica que não houve escolha. Se o dado estiver oculto ou indisponível, não haverá símbolo.',
+ vi:'Kiểm tra máy chủ bên cạnh mỗi thứ hạng. Ngôn ngữ trò chơi là cài đặt tại thời điểm ghi nhận. Trong phần tổng quan về người chơi, hãy xem ngày ghi nhận thứ hạng và lực chiến. Biểu tượng cạnh tên thể hiện giới tính đã chọn trong trò chơi. Dấu hỏi nghĩa là chưa chọn. Nếu người chơi ẩn thông tin hoặc chưa có dữ liệu, biểu tượng sẽ không xuất hiện.',
+ 'zh-CN':'请核对每个排名旁的服务器。游戏语言显示记录时的设置。在玩家概览中查看排名和战力的记录日期。名称旁的符号表示游戏中选择的性别，问号表示未选择。信息隐藏或不可用时不显示符号。',
+ 'zh-TW':'請核對每個排名旁的伺服器。遊戲語言顯示紀錄時的設定。在玩家總覽中查看排名和戰力的紀錄日期。名稱旁的符號表示遊戲中選擇的性別，問號表示未選擇。資訊隱藏或無法取得時不顯示符號。'
 };
  const birthdayGuide={pl:"Otwórz profil gracza, aby sprawdzić urodziny obok serwera. Tylko autoryzowani przywódcy NvSP zobaczyć miesiąc i dzień, gdy dostępne.",
 

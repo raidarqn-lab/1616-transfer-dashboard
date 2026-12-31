@@ -956,7 +956,7 @@ body.hub-page #directory-profile.player-profile-dialog {
  & .profile-reading bdi{color:var(--player-cyan);font-weight:650}
  & .record-facts .stat-power,& .record-facts .stat-combat{border-top:1px solid var(--po-line);margin:0}
  & .record-facts [data-stat] dd,& .record-facts [data-board] dd{text-align:end;font-variant-numeric:tabular-nums;font-weight:650}
- & .record-facts [data-stat] time,& .record-facts [data-board] time{grid-column:1/-1;color:var(--player-muted);font-size:12px;text-align:end}
+ & .record-facts [data-game-language] time,& .record-facts [data-stat] time,& .record-facts [data-board] time{grid-column:1/-1;color:var(--player-muted);font-size:12px;text-align:end}
  & .record-facts dl.stat-power>div{gap:4px 12px;border:0;padding:7px 0;grid-template-columns:minmax(0,1fr) auto}
  & .power-track{grid-column:1/-1;background:var(--po-line);height:4px;border-radius:3px;overflow:hidden}
  & .power-track i{display:block;height:100%;border-radius:3px;background:var(--player-cyan)}
