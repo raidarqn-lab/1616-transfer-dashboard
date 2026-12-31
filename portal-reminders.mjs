@@ -37,7 +37,7 @@ export const personalize=(text,name)=>text.replaceAll('{player}',()=>name);
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
 function button(label,click){const b=el('button',label);b.type='button';b.onclick=click;return b}
 function describeTool(host,description){
- const title=host.querySelector('.ad-heading h1');
+ const title=host.querySelector('.hub-directory-heading h1');
  const copy=el('div',null,'reminder-heading');
  title.replaceWith(copy);
  copy.append(title,el('p',description,'ad-caption'));

@@ -23,7 +23,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     const body=req.postDataJSON();
     if(body.action==='hub-access')return json({displayName:'RaidARQN',role,accountsManage:owner,raidOnly:owner,leadershipAdmin:delegate,transferAccess:true,alliances:['NvSP']});
     if(body.action==='hub-staff-list')return json({staff:[{displayName:'Test Leader',email:'leader@example.invalid',role:'r4',alliances:['NvSP'],status:'active',accountsManage:false,leadershipAdmin:false,accessVersion:'sample'}]});
-    if(body.action==='hub-login-roster')return json({accounts:[{playerKey:'fake',playerName:'Test member',id:'a',username:'member'}]});
+    if(body.action==='hub-login-roster')return json({accounts:[{playerKey:'fake',playerName:'Test member',id:'a',username:'member',state:'active',version:2}]});
     if(body.kind==='raid-only'){
      raidReads++;
      return allowRaid?json({allowed:true,tools:[]}):json({error:'Access denied'},403);
@@ -151,6 +151,18 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert(await legend.evaluate(link=>link.hidden&&link.closest('.hub-nav-group').hidden));
    assert.equal(legendReads,6);
    role='master';owner=allowRaid=true;
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   await goto('owner-start','overview');
+   await overview();
+   await page.addStyleTag({content:'.ad-grid,.ad-heading,.ad-banner{display:none!important}'});
+   await nav('admin');
+   await at('#hub-sub-admin [data-hub-tab="members"]').click();
+   const reset=page.getByRole('button',{name:'Reset / Invite',exact:true}).first();
+   await reset.waitFor();
+   await at('.member-intake-admin h1').waitFor();
+   await reset.click();
+   await at('.member-invitation-dialog[open]').waitFor();
+   await page.keyboard.press('Escape');
    await goto('owner','raid-only');
    await at('#raid-tools h1').waitFor();
    assert.equal(raidReads,1);

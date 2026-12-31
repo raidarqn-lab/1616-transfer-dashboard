@@ -41,7 +41,7 @@ body.hub-page #admin-report {
  &:is(#admin-category-leadership){container-name:admin leadership}
  & *{box-sizing:border-box;min-inline-size:0}
  & [hidden]{display:none!important}
- & :is(.ad-actions,.ad-counts,.ad-tools,.ad-grid,.ad-pages,.ad-formats) button:not([data-hub-select-button]),& button.ad-link {
+ & :is(.ad-actions,.ad-counts,.ad-tools,.hub-directory-grid,.ad-pages,.ad-formats) button:not([data-hub-select-button]),& button.ad-link {
   display:inline-flex;align-items:center;justify-content:center;gap:8px;height:auto!important;min-height:42px!important;
   border:1px solid var(--portal-border);border-radius:11px!important;background:var(--portal-surface);
   color:var(--portal-accent);margin:0;padding:9px 13px!important;box-shadow:var(--ad-shadow);white-space:normal;
@@ -50,15 +50,15 @@ body.hub-page #admin-report {
   &:hover:not(:disabled){border-color:var(--portal-accent);background:var(--portal-selected)}
   &:disabled{opacity:.55;cursor:default}
  }
- & :is(.ad-actions,.ad-tools,.ad-counts,.ad-grid,.ad-link,.ad-pages) svg{
+ & :is(.ad-actions,.ad-tools,.ad-counts,.hub-directory-grid,.ad-link,.ad-pages) svg{
   display:block;flex:none;width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none
  }
- & .ad-banner,& .ad-heading,& .ad-banner .ad-actions{display:flex;align-items:center;gap:12px}
- & header.ad-banner{justify-content:space-between;flex-wrap:wrap;margin:0 0 13px;padding:0;background:none;border:0;box-shadow:none;position:static;min-height:0}
- & .ad-heading{flex:1 1 325px}
- & .ad-banner .ad-actions{gap:8px;flex-wrap:wrap}
- & .ad-banner .ad-actions:not(:has(> :not([hidden]))){display:none}
- & .ad-banner h1{font:750 clamp(24px,3cqi,32px)/1.09 var(--hub-font,system-ui)!important;letter-spacing:-.035em!important;
+ & .hub-directory-banner,& .hub-directory-heading,& .hub-directory-banner .ad-actions{display:flex;align-items:center;gap:12px}
+ & header.hub-directory-banner{justify-content:space-between;flex-wrap:wrap;margin:0 0 13px;padding:0;background:none;border:0;box-shadow:none;position:static;min-height:0}
+ & .hub-directory-heading{flex:1 1 325px}
+ & .hub-directory-banner .ad-actions{gap:8px;flex-wrap:wrap}
+ & .hub-directory-banner .ad-actions:not(:has(> :not([hidden]))){display:none}
+ & .hub-directory-banner h1{font:750 clamp(24px,3cqi,32px)/1.09 var(--hub-font,system-ui)!important;letter-spacing:-.035em!important;
   color:var(--ad-ink);overflow-wrap:anywhere;padding:0;margin:0;text-transform:none}
  & .ad-counts{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--ad-rule);margin:0 0 12px}
  & .ad-counts button[data-filter]{
@@ -84,19 +84,19 @@ body.hub-page #admin-report {
   & .ad-views button[data-ad-view]{width:auto;padding:7px!important;min-height:36px!important;color:var(--portal-muted);background:transparent;border-color:transparent!important;box-shadow:none;border-radius:8px!important}
   & > button{min-height:44px!important}
  }
- & .ad-grid{background:var(--portal-surface);border:1px solid var(--portal-border);border-radius:16px;overflow:hidden;box-shadow:var(--ad-shadow)}
- & .ad-grid:empty{display:none}
- & .ad-grid>p{margin:1rem}
- & .ad-grid>button{margin:0 1rem 1rem!important}
- & .ad-grid table{width:100%;min-width:0;border:0;margin:0;background:transparent;border-collapse:collapse}
- & .ad-grid :is(th,td){padding:12px 14px;text-align:start;white-space:normal;border:0;border-bottom:1px solid var(--portal-border);color:var(--portal-text);
+ & .hub-directory-grid{background:var(--portal-surface);border:1px solid var(--portal-border);border-radius:16px;overflow:hidden;box-shadow:var(--ad-shadow)}
+ & .hub-directory-grid:empty{display:none}
+ & .hub-directory-grid>p{margin:1rem}
+ & .hub-directory-grid>button{margin:0 1rem 1rem!important}
+ & .hub-directory-grid table{width:100%;min-width:0;border:0;margin:0;background:transparent;border-collapse:collapse}
+ & .hub-directory-grid :is(th,td){padding:12px 14px;text-align:start;white-space:normal;border:0;border-bottom:1px solid var(--portal-border);color:var(--portal-text);
   background:transparent;font-size:14px;line-height:1.35;overflow-wrap:anywhere;vertical-align:middle;text-transform:none}
- & .ad-grid th{background:var(--ad-faint);color:var(--portal-muted);font-size:13px;position:static;letter-spacing:normal}
- & .ad-grid tr:last-child td{border:0}
- & .ad-grid tr:hover td{background:var(--ad-faint)}
- & .ad-grid td:first-child{max-width:22cqi}
- & .ad-grid td:first-child>span:not(.ad-person,.ad-cell-label),& .ad-grid time{display:block;color:var(--portal-muted);font-size:13px;margin-top:4px}
- & .ad-grid :is(th,td):last-child{text-align:end}
+ & .hub-directory-grid th{background:var(--ad-faint);color:var(--portal-muted);font-size:13px;position:static;letter-spacing:normal}
+ & .hub-directory-grid tr:last-child td{border:0}
+ & .hub-directory-grid tr:hover td{background:var(--ad-faint)}
+ & .hub-directory-grid td:first-child{max-width:22cqi}
+ & .hub-directory-grid td:first-child>span:not(.ad-person,.ad-cell-label),& .hub-directory-grid time{display:block;color:var(--portal-muted);font-size:13px;margin-top:4px}
+ & .hub-directory-grid :is(th,td):last-child{text-align:end}
  & .ad-cell-label{display:none}
  & .ad-state{display:inline-flex;align-items:center;gap:6px;color:var(--portal-muted);font-weight:600;font-size:13px}
  & .ad-state::before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%;flex:none}
@@ -107,7 +107,7 @@ body.hub-page #admin-report {
  & .ad-photo{display:grid;place-items:center;grid-row:span 2;height:40px;width:40px;background:var(--portal-selected);color:var(--portal-accent);border-radius:13px;overflow:hidden}
  & .ad-photo img{width:100%;height:100%;object-fit:cover}
  & .ad-username{font-weight:400;color:var(--portal-muted);font-size:13px}
- & button.ad-link,& .ad-grid button.ad-link{padding:2px 0!important;border:0;box-shadow:none;background:transparent;color:var(--portal-accent);
+ & button.ad-link,& .hub-directory-grid button.ad-link{padding:2px 0!important;border:0;box-shadow:none;background:transparent;color:var(--portal-accent);
   min-height:0!important;text-align:start;font-size:inherit!important;width:fit-content;justify-content:start;gap:5px}
  & .ad-link:hover{text-decoration:underline}
  & .ad-link svg{width:14px;height:14px}
@@ -118,8 +118,8 @@ body.hub-page #admin-report {
  & progress::-webkit-progress-bar{background:var(--portal-border)}
  & progress::-webkit-progress-value{background:var(--portal-accent);border-radius:8px}
 }
-body.hub-page :is(#admin-category-members,#admin-category-leadership) .ad-grid.ad-tiles,
-body.hub-page #admin-category-members [data-view=cards] .ad-grid:has(table){
+body.hub-page :is(#admin-category-members,#admin-category-leadership) .hub-directory-grid.ad-tiles,
+body.hub-page #admin-category-members [data-view=cards] .hub-directory-grid:has(table){
  border:0;box-shadow:none;background:transparent;
  & table{display:block}
  & thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
@@ -138,11 +138,11 @@ body.hub-page #admin-category-members [data-view=cards] .ad-grid:has(table){
 }
 @container admin (max-width:700px){
  body.hub-page :is(#admin-category-leadership,#admin-category-members > section,.reminder-host,#recruitment-waitlist).ad-ui {
-  & .ad-banner{margin-bottom:10px;gap:8px}
-  & .ad-banner .ad-heading{gap:8px}
-  & .ad-banner .ad-pin{width:45px;height:45px}
-  & .ad-banner .ad-actions{width:100%}
-  & .ad-banner .ad-actions button{flex:auto;min-height:38px!important;padding:7px 9px!important}
+  & .hub-directory-banner{margin-bottom:10px;gap:8px}
+  & .hub-directory-banner .hub-directory-heading{gap:8px}
+  & .hub-directory-banner .ad-pin{width:45px;height:45px}
+  & .hub-directory-banner .ad-actions{width:100%}
+  & .hub-directory-banner .ad-actions button{flex:auto;min-height:38px!important;padding:7px 9px!important}
   & .ad-counts{gap:3px;margin-bottom:9px;border:0}
   & .ad-counts button[data-filter] svg{display:none}
   & .ad-counts button[data-filter]{flex:auto;gap:5px;font-size:13px!important;padding:6px!important;min-height:36px!important}
@@ -238,7 +238,7 @@ body.hub-page #admin-category-members .ad-lookup{
 }
 body.hub-page #recruitment-waitlist.ad-ui .rw-summary{padding-block:12px}
 @container admin (max-width:680px){
- body.hub-page #admin-category-members .ad-ui[data-view=table] .ad-grid.ad-tiles {
+ body.hub-page #admin-category-members .ad-ui[data-view=table] .hub-directory-grid.ad-tiles {
   & tbody{gap:0;background:var(--portal-surface);border:1px solid var(--portal-border);border-radius:14px}
   & tbody tr{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;row-gap:5px;border:0;border-radius:0;box-shadow:none;padding:12px}
   & tbody tr+tr{border-top:1px solid var(--portal-border)}
@@ -284,22 +284,22 @@ body.hub-page #admin-category-members section.member-intake-admin.ad-ui {
   mask-image:radial-gradient(closest-side,transparent 66%,currentColor 70%)}
  & .ad-progress progress{position:absolute;clip-path:inset(50%);width:1px;height:1px}
  & .ad-tools{clear:both}
- & .ad-grid{border-radius:13px;box-shadow:0 5px 18px color-mix(in srgb,var(--portal-shadow) 5%,transparent)}
- & .ad-grid th{background:var(--ad-plate);font-size:14px;color:var(--ad-ink)}
- & .ad-grid :is(td,th){padding-block:9px}
- & .ad-grid td:last-child button{min-height:34px!important;font-size:14px!important;border-radius:8px!important;padding:6px 12px!important}
- & .ad-grid .ad-person{column-gap:12px}
- & .ad-grid td .ad-photo{width:41px;height:41px;border-radius:12px}
- & .ad-grid tr[data-status=disabled]{--ad-row:var(--portal-danger);--ad-tone:var(--portal-danger-surface)}
- & .ad-grid tr[data-status=needed]{--ad-row:var(--portal-desk-gold);--ad-tone:var(--portal-warning-surface)}
- & .ad-grid tr[data-status=waiting]{--ad-row:var(--portal-purple);--ad-tone:var(--ad-faint)}
- & .ad-grid tr[data-status=done]{--ad-row:var(--portal-desk-teal);--ad-tone:var(--ad-plate)}
- & .ad-grid tr td:first-child{box-shadow:inset 3px 0 var(--ad-row)}
- &[data-view=cards] .ad-grid{box-shadow:none}
- &[data-view=cards] .ad-grid tr{border-radius:15px;overflow:hidden;box-shadow:var(--ad-shadow)}
- &[data-view=cards] .ad-grid td:first-child{background:linear-gradient(115deg,var(--ad-tone),var(--portal-surface));padding:15px!important;margin:-14px -14px 5px}
- &[data-view=cards] .ad-grid .ad-photo{width:48px;height:48px}
- & .ad-grid .ad-photo{color:var(--ad-ink);background:var(--ad-tone)}
+ & .hub-directory-grid{border-radius:13px;box-shadow:0 5px 18px color-mix(in srgb,var(--portal-shadow) 5%,transparent)}
+ & .hub-directory-grid th{background:var(--ad-plate);font-size:14px;color:var(--ad-ink)}
+ & .hub-directory-grid :is(td,th){padding-block:9px}
+ & .hub-directory-grid td:last-child button{min-height:34px!important;font-size:14px!important;border-radius:8px!important;padding:6px 12px!important}
+ & .hub-directory-grid .ad-person{column-gap:12px}
+ & .hub-directory-grid td .ad-photo{width:41px;height:41px;border-radius:12px}
+ & .hub-directory-grid tr[data-status=disabled]{--ad-row:var(--portal-danger);--ad-tone:var(--portal-danger-surface)}
+ & .hub-directory-grid tr[data-status=needed]{--ad-row:var(--portal-desk-gold);--ad-tone:var(--portal-warning-surface)}
+ & .hub-directory-grid tr[data-status=waiting]{--ad-row:var(--portal-purple);--ad-tone:var(--ad-faint)}
+ & .hub-directory-grid tr[data-status=done]{--ad-row:var(--portal-desk-teal);--ad-tone:var(--ad-plate)}
+ & .hub-directory-grid tr td:first-child{box-shadow:inset 3px 0 var(--ad-row)}
+ &[data-view=cards] .hub-directory-grid{box-shadow:none}
+ &[data-view=cards] .hub-directory-grid tr{border-radius:15px;overflow:hidden;box-shadow:var(--ad-shadow)}
+ &[data-view=cards] .hub-directory-grid td:first-child{background:linear-gradient(115deg,var(--ad-tone),var(--portal-surface));padding:15px!important;margin:-14px -14px 5px}
+ &[data-view=cards] .hub-directory-grid .ad-photo{width:48px;height:48px}
+ & .hub-directory-grid .ad-photo{color:var(--ad-ink);background:var(--ad-tone)}
 }
 @container admin (max-width:1060px){
  body.hub-page #admin-category-members section.member-intake-admin.ad-ui{

@@ -65,7 +65,7 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
    const shot=async name=>{
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForTimeout(90);
-    const spills=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.ad-ui,.ad-counts button,.ad-tools,.ad-grid,.ad-grid tbody tr,.ad-banner,.ad-progress,.ad-compose,.reminder-rule,.reminder-draft,.rw-toolbar,#admin-report')]
+    const spills=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.ad-ui,.ad-counts button,.ad-tools,.hub-directory-grid,.hub-directory-grid tbody tr,.hub-directory-banner,.ad-progress,.ad-compose,.reminder-rule,.reminder-draft,.rw-toolbar,#admin-report')]
      .filter(n=>n.clientWidth&&n.scrollWidth>n.clientWidth+3).map(n=>[n.className,n.scrollWidth,n.clientWidth]));
     if(preview)await page.screenshot({path:path.join(preview,name+'-'+width+'.png')});
     assert.deepEqual(spills,[],name+' at '+width+' '+JSON.stringify(spills));
@@ -82,7 +82,7 @@ const entries=names.slice(0,6).map((name,i)=>({name,id:'entry'+i,playerKey:i===2
     assert.match(await at('.la-person').first().evaluate(n=>getComputedStyle(n,'::before').backgroundImage),/admin-landscapes/);
    }
    const menu=at('#hub-sub-admin button svg');
-   assert.equal(await menu.count(),7);
+   assert.equal(await menu.count(),8);
    assert.ok(await menu.evaluateAll(nodes=>nodes.every(svg=>
     getComputedStyle(svg).backgroundImage==='none'&&
     [...svg.children].some(shape=>getComputedStyle(shape).display!=='none')

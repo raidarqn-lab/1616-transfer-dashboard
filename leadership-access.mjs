@@ -163,7 +163,7 @@ function shell(owner){
    <button type="button" id="la-names" ${owner?'':'hidden'}>${icon('edit')}Entry names &amp; player links</button>
   </section>
   <div id="la-pane"></div>
- </div><div class="ad-grid" id="la-grid" hidden></div>`;
+ </div><div class="hub-directory-grid" id="la-grid" hidden></div>`;
 }
 function editorMarkup(){
  return `<div class="la-person">
