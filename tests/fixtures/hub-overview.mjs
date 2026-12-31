@@ -11,6 +11,10 @@ export function sampleRead(body){
  if(action==='hub-access')return sampleAccess;
  if(action==='hub-staff-list')return {staff:[]};
  if(action==='profile'&&profileOperation==='week-get')return {mode:'hold'};
+ if(profileOperation==='overview-chat-bans')return {allowed:true,asOf:sampleNow,rows:[
+  {key:'m0',name:'Aurora',server:'1616',alliance:'NvSP',observedAt:'2026-12-17T05:10:00Z',endsAt:'2026-12-17T07:45:00Z'},
+  {key:'m1',name:'Briar',server:'1627',alliance:null,observedAt:'2026-12-16T02:10:00Z',endsAt:'2026-12-16T07:45:00Z'}
+ ]};
  if(profileOperation==='overview-absences')return {allowed:true,rows:[
   {key:'m1',name:names[1],start:'2026-12-15',end:'2026-12-18'},
   {key:'m4',name:names[4],start:'2026-12-19',end:'2026-12-21'},

@@ -9,6 +9,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const page=await browser.newPage({viewport:{width:1360,height:950}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message.slice(0,300)));
+  await page.route(/^https?:/,route=>route.abort());
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Unexpected network request');});
   page.setDefaultTimeout(4500);
   try{
@@ -26,19 +27,32 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   }finally{assert.deepEqual(errors,[]);await page.close();}
   console.log('Offline sample passed');
  }
- for(const width of [1440,390,320,1280]){
+ for(const [width,theme] of [[1440,"light"],[390,"dark"],[320,"light"],[1280,"dark"],[390,"light"]]){
   const mobile=width<650;
-  const page=await browser.newPage({viewport:{width,height:mobile?844:960},reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport:{width,height:mobile?844:960},reducedMotion:'reduce',serviceWorkers:'block',hasTouch:mobile});
   const errors=[],calls=[],sent=[];
 
   page.setDefaultTimeout(4500);
   page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(width=>{
+  await page.addInitScript(({width,theme})=>{
    sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'overview',leaderEmail:'sample@example.invalid',role:'master'}}));
-   localStorage.setItem('nova-portal-theme',width===390||width===1280?'dark':'light');
+   localStorage.setItem('nova-portal-theme',theme);
    localStorage.setItem('nova-portal-language',width===320?'ar':'en');
-  },width);
+  },{width,theme});
   await page.clock.setFixedTime(new Date(sampleNow));
+  let chatMode='ok',outside=false;
+  const at=minutes=>new Date(Date.parse(sampleNow)+minutes*60000).toISOString();
+  const chatRows=[
+   {key:'m1',name:'River Song',alliance:'NvSP',endsAt:at(2),observedAt:at(-12)},
+   {key:'m2',name:'AnExtraordinarilyLongPlayerName',alliance:'',endsAt:at(8400),observedAt:at(-33)},
+   {key:'m3',name:'Kestrel',alliance:'WaE',endsAt:at(1),observedAt:at(-90)},
+   {key:'m0',name:'Aurora',alliance:'NvSP',endsAt:at(153),observedAt:at(-45)},
+   {key:'m5',name:'Northwind',alliance:'NvSP',endsAt:at(3650*1440),observedAt:at(-210)},
+   // A stale response may still include history. None belongs on Overview.
+   {key:'m6',name:'Briar',alliance:'WaE',endsAt:at(-30),observedAt:at(-90)},
+   {key:'m4',name:'Lemon Drop',alliance:'NvSP',endsAt:at(80),observedAt:at(-150),clearedAt:at(-20)},
+   {key:'m7',name:'Sage',alliance:'NvSP',endsAt:at(45),observedAt:at(-210),revisedAt:at(-90)}
+  ].map(row=>({...row,server:'1616'}));
   let failing=false,restricted=false,moveMode='ok';
   await page.route('**/*',route=>{
    const req=route.request(),url=new URL(req.url());sent.push(url.hostname);
@@ -53,6 +67,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(req.method()==='OPTIONS')return route.fulfill({headers});
    if(req.method()!=='POST')return route.abort();
    const body=req.postDataJSON();calls.push(body);
+   if(body.action==='profile'&&body.profileOperation==='overview-chat-bans'){
+    if(chatMode==='fail')return route.fulfill({headers,status:503,json:{error:'offline'}});
+    return route.fulfill({headers,json:{allowed:chatMode!=='deny',asOf:width===1280?at(-5):sampleNow,rows:chatMode==='empty'?[]:chatMode==='last'?chatRows.slice(0,1):chatRows}});
+   }
    if(body.operation==='movement-report'){
     const {results}=sampleRead({operation:'server-standings',board:'server_moves'});
     return route.fulfill({headers,json:{allowed:true,more:false,rows:results.map(row=>({...row,revision:0,reason:null,note:'',kind:null}))}});
@@ -63,6 +81,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     if(moveMode==='empty')return route.fulfill({headers,json:{...sampleRead(body),results:[]}});
    }
    if(failing&&body.operation==='meteorite')return route.fulfill({headers,status:503,json:{error:'offline'}});
+   if(outside&&body.action==='hub-access')return route.fulfill({headers,json:{role:'r4',alliances:['WaE'],events:true,announcements:false}});
    if(restricted&&body.action==='hub-access')return route.fulfill({headers,json:{role:'r4',alliances:['NvSP'],events:true,announcements:false}});
    if(restricted&&body.operation==='avr-history')return route.fulfill({headers,json:{allowed:false}});
    if(body.profileOperation==='scout-shields')return route.fulfill({headers,json:{allowed:true,rows:[],nowMs:Date.parse(sampleNow)}});
@@ -114,7 +133,34 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.deepEqual(rejected,['connect-src','img-src']);
    assert.ok(!sent.includes('game-service.invalid'));
   }
-  assert.equal(await root.locator('[data-widget]').count(),8);
+  assert.equal(await root.locator('[data-widget]').count(),9);
+  const chat=root.locator('[data-widget=chatBans]');
+  const reports=chat.locator('button.ov-chat-player'),badge=chat.locator('.ov-chat-count');
+  const chatReads=()=>calls.filter(b=>b.profileOperation==='overview-chat-bans').length;
+  assert.equal(chatReads(),1);
+  assert.equal(await reports.count(),5);
+  if(width!==320)assert.equal(await badge.innerText(),'5');
+  if(width!==320)assert.equal(await chat.locator('h2').innerText(),'Recent bans');
+  assert.equal(await chat.locator('time[data-state=active]').count(),5);
+  assert.doesNotMatch(await chat.textContent(),/Briar|Lemon Drop|Sage|Expired|Cleared|Revised|Last 7 days/);
+  const river=reports.filter({hasText:'River Song'});
+  const long=reports.filter({hasText:chatRows[1].name});
+  assert.doesNotMatch(await long.innerText(),/undefined|null|\[\]/);
+  if(width===1280)assert.equal(await river.locator('time').innerText(),'7m'); // server is five minutes behind
+  assert.equal(await chat.locator('button,time,.ov-chat-list').evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),true);
+  await chat.evaluate(el=>el.scrollIntoView({block:'center'}));
+  if(process.env.CHAT_PREVIEW)await page.screenshot({path:path.join(process.env.CHAT_PREVIEW,'recent-bans-'+width+'-'+theme+'.png')});
+  if(width!==320){
+   const last=mobile&&theme==='light';
+   const chosen=last?reports.filter({hasText:'Northwind'}):river;
+   if(mobile)await chosen.tap();else if(theme==='dark')await chosen.click();else await chosen.press('Enter');
+   await page.locator('#directory-profile[open] .player-header h2').filter({hasText:last?'Northwind':'River Song'}).waitFor();
+   assert.equal(calls.filter(b=>b.action==='profile'&&b.playerKey&&!b.profileOperation).at(-1).playerKey,last?'m5':'m1');
+   await page.keyboard.press('Escape');
+   await page.locator('#directory-profile[open]').waitFor({state:'hidden'});
+   await river.waitFor();
+   if(width===390&&theme==='light'){assert.deepEqual(errors,[]);await page.close();continue;}
+  }
   assert.equal(await root.locator('.ov-card .ov-message').count(),0);
   assert.equal(calls.filter(b=>b.kind==='nvsp-draft').length,1);
   assert.equal(calls.filter(b=>b.kind==='passport-lineup').length,1);
@@ -147,6 +193,49 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.locator('#directory-profile[open]').waitFor({state:'hidden'});
   await moves.locator('.ov-move').first().waitFor();
   if(width===1440){
+   const tick=async minute=>{
+    await page.clock.setFixedTime(new Date(at(minute)));
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   };
+   const timer=river.locator('time'),initial=await timer.innerText();
+   const count=chatReads();
+   await tick(1);
+   assert.notEqual(await timer.innerText(),initial);
+   assert.equal(await reports.filter({hasText:'Kestrel'}).count(),0); // first deadline reached
+   assert.equal(await badge.innerText(),'4');
+   await tick(2);
+   assert.equal(await river.count(),0);
+   assert.equal(await badge.innerText(),'3');
+   assert.equal(chatReads(),count);
+   await tick(0);
+   await click(root,'Refresh');await ready();
+   chatMode='fail';await click(root,'Refresh');
+   await chat.getByText('Refresh failed.').waitFor();
+   assert.equal(await chat.locator('.ov-body[inert] button.ov-chat-player').count(),5);
+   chatMode='empty';await click(chat,'Try Again');
+   await chat.getByText('No active chat restrictions reported').waitFor();
+   assert.equal(await reports.count(),0);
+   assert.equal(await badge.innerText(),'0');
+   chatMode='last';await click(root,'Refresh');await ready();
+   assert.equal(await reports.count(),1);
+   const singleRead=chatReads();
+   await river.focus();
+   await tick(2);
+   await chat.getByText('No active chat restrictions reported').waitFor();
+   assert.equal(await reports.count(),0);
+   assert.equal(await badge.innerText(),'0');
+   assert.equal(chatReads(),singleRead);
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'ov-chatBans');
+   await tick(0);
+   chatMode='ok';await click(root,'Refresh');await ready();
+   assert.equal(await reports.count(),5);
+   const priorChat=chatReads();chatMode='deny';await click(root,'Refresh');await ready();
+   await chat.getByText('Access denied').waitFor();
+   assert.equal(chatReads(),priorChat+1);
+   assert.equal(await chat.locator('button').count(),0);
+   assert.equal(await badge.count(),0);
+   assert.doesNotMatch(await chat.innerText(),/River Song/);
+   chatMode='ok';await click(root,'Refresh');await ready();
    moveMode='fail';await click(root,'Refresh');
    await moves.getByText('Refresh failed.').waitFor();
    assert.equal(await moves.locator('.ov-body[inert] .ov-move').count(),3);
@@ -195,11 +284,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await click(d,'Save changes');await ready();
   await root.getByText('Overdue').first().waitFor();await shot('pinned');
   assert.equal(await root.locator('[data-widget="discord"]').count(),0);
-  assert.equal(await root.locator('[data-widget]').nth(1).getAttribute('data-size'),'2');
+  assert.equal(await root.locator('[data-widget]:not([data-widget=chatBans])').nth(1).getAttribute('data-size'),'2');
   const saved=await page.evaluate(()=>localStorage.getItem('nova-hub-overview-v1:overview'));
   assert.ok(saved&&!saved.includes('Aurora')&&!saved.includes('River Song'));
   await page.reload();await ready();await root.getByText('Overdue').first().waitFor();
-  assert.equal(await root.locator('[data-widget]').nth(1).getAttribute('data-widget'),'trains');
+  assert.equal(await root.locator('[data-widget]:not([data-widget=chatBans])').nth(1).getAttribute('data-widget'),'trains');
   failing=true;await click(root,'Refresh');await root.getByText('Try Again').waitFor();
   failing=false;await click(root,'Try Again');await ready();
   const cs=root.locator('[data-widget="canyon"]');
@@ -214,6 +303,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    restricted=true;calls.length=0;
    await page.goto('https://hub.test/alliance-hub.html');await ready();
    await root.locator('[data-widget=absences] .ov-person').first().waitFor();
+   assert.equal(chatReads(),1);assert.equal(await reports.count(),5);
    for(const id of ['discord','conduct','penalties'])assert.equal(await root.locator('[data-widget='+id+']').count(),0);
    assert.ok(!calls.some(b=>['overview-discord','overview-conduct'].includes(b.profileOperation)||b.operation==='avr-history'&&!b.accessOnly));
    assert.equal(await root.getByText('Post with image').count(),0);
@@ -224,6 +314,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await page.locator('#move-report [data-move-id=move-20] .mr-name').filter({hasText:'Aurora'}).waitFor();
    assert.equal(new URL(page.url()).hash,'#movement-report');
    assert.equal(await d.count(),0);
+   outside=true;calls.length=0;
+   await page.goto('https://hub.test/alliance-hub.html');
+   await root.locator('[data-widget=events]').waitFor();
+   await root.locator('[aria-busy=true]').first().waitFor({state:'hidden'});
+   assert.equal(await chat.count(),0);
+   assert.equal(chatReads(),0);
+   await click(root,'Customize');
+   assert.equal(await d.locator('[data-id=chatBans]').count(),0);
+   await click(d,'Cancel');
   }
   assert.deepEqual(errors,[]);console.log('Overview passed at',width);await page.close();
  }

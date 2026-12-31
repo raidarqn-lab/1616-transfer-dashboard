@@ -1,3 +1,4 @@
+import {instant} from './chat-deadline.mjs?v=1';
 import {createReadQueue,recoverRead} from './hub-read-queue.mjs?v=1';
 import {serverDay,validDate} from './member-absences-core.mjs?v=server-utc2-1';
 import {day,teams,conflictIds} from './battle-core.mjs';
@@ -8,7 +9,7 @@ import {conductorKey} from './train-gifts.mjs?v=1';
 import {selectAnnouncements} from './r4-announcements.mjs?v=entry-1';
 
 export const widgetNames={
- shields:'Upcoming shield expiries',moves:'Alliance moves',vs:'Weekly VS',targets:'VS by player',donations:'Weekly donations',discord:'Discord arrivals',
+ shields:'Upcoming shield expiries',chatBans:'Recent bans',moves:'Alliance moves',vs:'Weekly VS',targets:'VS by player',donations:'Weekly donations',discord:'Discord arrivals',
  trains:'Next trains',week:'Weekly trains',canyon:'Canyon Storm',desert:'Desert Storm',
  bans:'On ban',meteorite:'Meteorite standings',events:'Upcoming events',news:'R4 announcements',
  absences:'Absences',penalties:'Recent penalties',conduct:'Conduct notes'
@@ -17,33 +18,33 @@ export function catalogue(access,canReview=false){
  const owner=access.role==='master'&&access.accountsManage===true;
  const nvsp=access.role==='master'||access.alliances?.includes('NvSP')===true;
  const shields=nvsp&&['master','r4','alliance_admin'].includes(access.role);
- const available=nvsp?Object.keys(widgetNames).filter(id=>(shields||!['shields','moves'].includes(id))&&(owner||id!=='discord')&&(canReview||!['penalties','conduct'].includes(id))):['events'];
+ const available=nvsp?Object.keys(widgetNames).filter(id=>(shields||!['shields','moves','chatBans'].includes(id))&&(owner||id!=='discord')&&(canReview||!['penalties','conduct'].includes(id))):['events'];
  const defaults=nvsp?['vs',owner?'discord':'absences','trains','canyon','desert','meteorite']:['events'];
- if(shields){defaults.unshift('shields');defaults.splice(4,0,'moves');}
- return {available,defaults:defaults.map(id=>({id,size:['shields','moves'].includes(id)?3:1})),nvsp,owner};
+ if(shields){defaults.unshift('shields');defaults.splice(4,0,'moves');defaults.splice(1,0,'chatBans');}
+ return {available,defaults:defaults.map(id=>({id,size:['shields','moves','chatBans'].includes(id)?3:1})),nvsp,owner};
 }
 export function starterLayout(name,catalog){
  const ids={
-  lead:['shields','discord','absences','conduct','moves','penalties','bans','targets','donations','vs','news'],
+  lead:['shields','chatBans','discord','absences','conduct','moves','penalties','bans','targets','donations','vs','news'],
   trains:['week','trains','targets','vs','absences'],
   storms:['canyon','desert','bans','shields','events','absences']
  }[name];
  if(!catalog.nvsp||!Array.isArray(ids))return layoutFor(null,catalog);
- return ids.filter(id=>catalog.available.includes(id)).map(id=>({id,size:['shields','moves'].includes(id)?3:['week','events'].includes(id)?2:1}));
+ return ids.filter(id=>catalog.available.includes(id)).map(id=>({id,size:['shields','moves','chatBans'].includes(id)?3:['week','events'].includes(id)?2:1}));
 }
 export function layoutFor(raw,{available,defaults}){
  try{
   const seen=new Set(),result=[];
   const saved=JSON.parse(raw),legacy=Array.isArray(saved);
-  for(const item of legacy?saved:[2,3].includes(saved?.version)?saved.widgets:[]){
+  for(const item of legacy?saved:[2,3,4].includes(saved?.version)?saved.widgets:[]){
    if(!available.includes(item?.id)||seen.has(item.id))continue;
    seen.add(item.id);result.push({id:item.id,size:[1,2,3].includes(item.size)?item.size:1});
   }
   // Layouts saved before shields were configurable had the full-width panel.
   if(legacy&&result.length&&available.includes('shields')&&!seen.has('shields'))result.unshift({id:'shields',size:3});
   // Upgrade only untouched earlier defaults. Unpinning in the new layout is permanent.
-  if(saved?.version===2&&available.includes('moves')){
-   const old=defaults.filter(item=>item.id!=='moves');
+  if([2,3].includes(saved?.version)&&available.includes('chatBans')){
+   const old=defaults.filter(item=>item.id!=='chatBans'&&(saved.version!==2||item.id!=='moves'));
    if(old.length===saved.widgets.length&&old.every(({id,size},i)=>saved.widgets[i]?.id===id&&saved.widgets[i]?.size===size))
     return defaults.map(item=>({...item}));
   }
@@ -177,6 +178,27 @@ function confirmedMoves(data){
  return {rows:rows.sort((a,b)=>b.at-a.at),asOf:end};
 }
 
+export function activeChatReport({end,clearedAt,revisedAt},now){
+ return clearedAt==null&&revisedAt==null&&end>now;
+}
+function recentChatBans({allowed,rows,asOf}){
+ const at=instant(asOf),seen=new Set();
+ if(allowed!==true||!(at>0)||!Array.isArray(rows)||rows.length>20)throw Error('Unavailable');
+ const text=value=>typeof value==='string'&&value.trim();
+ const reports=[];
+ for(const item of rows){
+  const {key,name,server,alliance,endsAt,observedAt,clearedAt,revisedAt}=item;
+  const end=instant(endsAt),observed=instant(observedAt);
+  if(!Number.isFinite(end))throw Error('Unavailable');
+  if(!activeChatReport({end,clearedAt,revisedAt},at))continue;
+  if(!text(key)||!text(name)||seen.has(key)||typeof server!=='string'||!(/^[1-9]\d{0,5}$/).test(server)||
+    (alliance!=null&&typeof alliance!=='string')||!(observed>0&&observed<=at))throw Error('Unavailable');
+  seen.add(key);
+  reports.push({key,name,server,alliance:text(alliance)||null,end,observed});
+ }
+ return {at,received:Date.now(),rows:reports};
+}
+
 // Share the document budget with secondary reads. Closing a view cancels
 // its queued reads without freeing slots still occupied by old requests.
 export function overviewReader({call,access,events,canReview,now=Date.now(),force=false,recent=recentScores(),
@@ -218,6 +240,10 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
  });
  const draft=()=>once('planner',async()=>stormSchedule(await request({action:'hub-content-list',kind:'nvsp-draft'})));
  async function load(id,start){
+  if(id==='chatBans'){
+   const data=await request({action:'profile',profileOperation:'overview-chat-bans'});
+   return recentChatBans(data);
+  }
   if(id==='moves'){
    const data=await run(()=>call({action:'player-search',operation:'server-standings',server:1616,board:'server_moves'}),false,true);
    return confirmedMoves(data);

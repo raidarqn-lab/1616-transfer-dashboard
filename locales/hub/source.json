@@ -9178,6 +9178,15 @@
   "First seen cleared": [
     "player-presence.mjs"
   ],
+  "Recent bans": [
+    "hub-overview-data.mjs"
+  ],
+  "Active chat restrictions": [
+    "hub-overview.mjs"
+  ],
+  "No active chat restrictions reported": [
+    "hub-overview.mjs"
+  ],
   "Reported end": [
     "player-presence.mjs"
   ],

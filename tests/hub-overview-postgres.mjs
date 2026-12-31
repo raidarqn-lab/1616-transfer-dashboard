@@ -53,5 +53,6 @@ try{
   const privileges=(await db.query("select has_function_privilege($1,'nova_evidence_private.alliance_overview(jsonb)','EXECUTE') allowed",[role])).rows[0];
   assert.equal(privileges.allowed,false);
  }
+ await (await import("./recent-chat-bans-postgres.mjs")).checkRecentBans(db,read);
  console.log('Private overview projections and dispatch passed.');
 }finally{await db.close();}
