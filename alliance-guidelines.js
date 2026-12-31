@@ -1,5 +1,5 @@
 import {allianceTag} from './alliance-names.mjs?v=1';
-const languages={en:'English',es:'Español',pt:'Português',fr:'Français',ar:'العربية','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어',de:'Deutsch'};
+const languages={en:'English',es:'Español',pt:'Português',fr:'Français',ar:'العربية','zh-CN':'简体中文','zh-TW':'繁體中文',vi:'Tiếng Việt',id:'Bahasa Indonesia',ko:'한국어',de:'Deutsch',pl:'Polski'};
 export function setupAllianceGuidelines({call}) {
 
  const section=document.createElement('section');section.className='hub-section';section.dataset.section='guidelines';section.hidden=true;
@@ -11,7 +11,7 @@ export function setupAllianceGuidelines({call}) {
  let records=[],current=null,translations={},editingLang='en',dirty=false,saving=false,loading=false;
  const controls=disabled=>form.querySelectorAll('button,textarea,select').forEach(el=>el.disabled=disabled);controls(true);
  const message=(text,error=false)=>{feedback.textContent=text;feedback.classList.toggle('error',error);};
- const missing=()=>Object.keys(languages).filter(lang=>!['id','zh-CN','zh-TW'].includes(lang)||current?.alliance==='NvSP').filter(lang=>!translations[lang]?.introduction?.trim()||!translations[lang]?.guidelines?.trim());
+ const missing=()=>Object.keys(languages).filter(lang=>lang!=='pl').filter(lang=>!['id','zh-CN','zh-TW'].includes(lang)||current?.alliance==='NvSP').filter(lang=>!translations[lang]?.introduction?.trim()||!translations[lang]?.guidelines?.trim());
  const coverage=()=>{const absent=missing();section.querySelector('[data-coverage]').textContent=absent.length?'Complete before publishing: '+absent.map(l=>languages[l]).join(', ')+'. Drafts can be saved at any time.':'All required languages are ready to publish.';};
  function capture(){translations[editingLang]={introduction:form.elements.introduction.value,guidelines:form.elements.guidelines.value};coverage();}
  function showLanguage(){editingLang=langSelect.value;const copy=translations[editingLang]||{};for(const key of ['introduction','guidelines']){const field=form.elements[key];field.value=copy[key]||'';field.lang=editingLang;field.dir=editingLang==='ar'?'rtl':'ltr';}preview.replaceChildren();preview.lang=editingLang;preview.dir=editingLang==='ar'?'rtl':'ltr';const published=current?.published?.translations?.[editingLang];if(published){for(const [heading,text]of [['About this alliance',published.introduction],['Rules & guidelines',published.guidelines]]){const h=document.createElement('h3'),p=document.createElement('p');h.textContent=heading;p.textContent=text;p.style.whiteSpace='pre-wrap';preview.append(h,p);}}else preview.textContent='Nothing published in this language yet.';coverage();}

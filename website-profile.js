@@ -12,7 +12,7 @@ const copy={
 const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./website-profile.css?v=portal-theme-1',import.meta.url);document.head.append(style);
 export function createWebsiteProfile({request}){
  let image=null,game=null,loaded=false,loading=null,identity='',options={},revision=0;
- const words=()=>copy[window.NovaHubI18n?.language||options.lang]||copy.en;
+ const words=()=>copy[window.NovaHubI18n?.language||options.lang]||copy.en.map(window.NovaHubI18n?.t||String);
  let circle;
  function paint(node,upload,size=''){
   const initial=Array.from((options.name||'N').trim())[0]?.toUpperCase()||'N';

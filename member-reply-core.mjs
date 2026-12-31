@@ -134,7 +134,8 @@ export function composeReply(item,language,name){
  const link='https://nova.join1616.com/intake.html?lang='+language+'#rules-'+sections[reason];
  const title=[code(topic),target?.date,target?.signup&&c.signup+' '+target.signup].filter(Boolean).join(' · ');
  const unit=perEvent?c.events:c.days;
- const singular={en:['day','event'],es:['día','evento'],fr:['jour','événement'],pt:['dia','evento'],de:['Tag','Event'],ar:['يوم','فعالية']};
+ const singular={pl:["Dzień","Wydarzenie"],
+en:['day','event'],es:['día','evento'],fr:['jour','événement'],pt:['dia','evento'],de:['Tag','Event'],ar:['يوم','فعالية']};
  const period=count===1&&singular[language]?singular[language][perEvent?1:0]:unit;
  const rule=['rotation','hold'].includes(reason)?c[reason]+' '+c.limit:c[reason]
   .replace('{period}',count+' '+period).replace('{date}',missed[0]?.date||'');

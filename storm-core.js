@@ -6,7 +6,8 @@ export function issues(plan,publish=false){const errors=[],members=plan.members|
 export function assignmentText(plan,key,phase){return Object.entries(plan.assignments?.[phase]||{}).filter(([,ids])=>ids.includes(key)).map(([id])=>buildings.find(b=>b[0]===id)?.[1]||id).join(', ')||'Awaiting assignment';}
 export function battleMail(plan,time){return `${plan.title} · Team ${plan.team}\nServer time: ${time}\n${plan.notes||''}\n\n`+availableBuildings('opening').map(([id,name])=>{const names=(plan.assignments?.opening?.[id]||[]).map(k=>{const m=plan.members.find(m=>m.key===k);return m?m.name+' ('+(m.duty==='anchor'?'Anchor':'Support')+')':''}).filter(Boolean);return names.length?`${name}: ${names.join(', ')}`:''}).filter(Boolean).join('\n')+`\n\nSubstitutes: ${plan.members.filter(m=>m.role==='reserve').map(m=>{const main=coveredPlayer(plan,m);return main?m.name+' → covers '+main.name+' ('+assignmentText(plan,main.key,'opening')+')':m.name+' (general standby)';}).join('\n')||'None listed'}\n\nAnchor: stays to secure the assigned building.\nSupport: may move once the building is secure.`;}
 export const mapRails=[['info','refinery-1','hospital-1','hospital-3','factory','silo'],['hospital-4','hospital-2','refinery-2','science','arsenal']];
-export const roleCopy={
+export const roleCopy={pl:["Kotwica","Wsparcie","Kotwica: pozostaje w celu zabezpieczenia przypisanego budynku.","Wsparcie: można poruszać się po zabezpieczeniu budynku."],
+
 ar:['حارس المبنى','دعم','حارس المبنى: يبقى لتأمين المبنى المخصص له.','الدعم: يمكنه التحرك بعد تأمين المبنى.'],
 en:['Anchor','Support','Anchor: stays to secure the assigned building.','Support: may move once the building is secure.'],
 fr:['Ancrage','Soutien','Ancrage : reste sur place pour sécuriser le bâtiment.','Soutien : peut se déplacer une fois le bâtiment sécurisé.'],

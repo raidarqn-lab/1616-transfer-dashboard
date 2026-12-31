@@ -184,7 +184,7 @@ declare cfg nova_evidence_private.family_config; a nova_evidence_private.family_
 begin
  select * into strict cfg from nova_evidence_private.family_config where singleton for update;
  if op='submit' then
-  if args->>'lang' is null or args->>'lang' not in ('en','es','pt','fr','de','ar','vi','id','ko','zh-CN','zh-TW')
+  if args->>'lang' is null or args->>'lang' not in ('en','es','pt','fr','de','ar','vi','id','ko','zh-CN','zh-TW','pl')
    or nullif(trim(args->>'ign'),'') is null or length(args->>'ign')>48 or (args->>'interaction') !~ '^[0-9]{17,20}$'
    then return '{"ok":false}';end if;
   stamp:=(args->>'joined_at')::timestamptz;

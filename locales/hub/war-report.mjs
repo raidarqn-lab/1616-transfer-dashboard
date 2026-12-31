@@ -2,7 +2,8 @@
 const en=['Hits','Wins','Losses','Player','Base defense','Rally attack','Rally defense','Tile attack','Tile defense','View hits','Open profile','NvSP players','Volume','Mix','Hit mix',
  'Each bar shows one player’s mix. Select a player for the breakdown.',
  'Bar length shows hits. Select a player for the breakdown.'];
-const translations={
+const translations={pl:["Ataki","Wygrane","Porażki","Gracz","Obrona bazy","Atak rajdu","Obrona przed rajdem","Atak na pole","Obrona pola","Pokaż ataki","Profil otwarty","Gracze NvSP","Liczba","Podział","Rodzaje ataków","Każdy słupek pokazuje rodzaje ataków jednego gracza. Wybierz gracza, aby zobaczyć szczegóły.","Długość słupka odpowiada liczbie ataków. Wybierz gracza, aby zobaczyć szczegóły."],
+
  de:['Treffer','Siege','Niederlagen','Spieler','Basis verteidigt','Sammelangriff','Sammelangriff abgewehrt','Feld angegriffen','Feld verteidigt','Treffer ansehen','Profil öffnen','NvSP-Spieler','Anzahl','Anteile','Trefferarten',
  'Jeder Balken zeigt die Anteile je Spieler. Spieler für Details auswählen.',
  'Die Balkenlänge zeigt die Trefferzahl. Spieler für Details auswählen.'],

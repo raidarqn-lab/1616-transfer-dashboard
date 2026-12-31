@@ -79,7 +79,7 @@ test('member poster translations preserve published names, dates and reasons',()
  const week='2026-12-14',rows=[{day:2,slot:1,playerKey:'c',name:'김 王',reason:'Meteorite · #5 · Round 2 · 2026-12-12',award:'Alliance Standout',backupName:'Secret'},
   {day:0,slot:2,name:'One',playerKey:'1',reason:'Morale and suggestions'},
   {day:4,slot:1,playerKey:'z',name:'Z',reason:'Coached new members'}];
- assert.equal(Object.keys(posterLanguages).length,12);
+ assert.equal(Object.keys(posterLanguages).length,13);
  for(const lang of Object.keys(posterLanguages)){
   const promo=buildTrainPromo({week,published:{rows}},lang),view=posterText(promo);
   assert.deepEqual(view,posterText(memberPoster(week,rows,lang)));

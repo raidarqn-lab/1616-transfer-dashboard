@@ -62,7 +62,8 @@ export function startHubClocks(){
 }
 
 const zones=['Asia/Ho_Chi_Minh','Asia/Seoul','America/Chicago','Europe/Berlin'];
-const regionLabels={
+const regionLabels={pl:["Wietnam","Korea","Środkowe USA","Niemcy"],
+
  en:['Vietnam','Korea','Central US','Germany'],
  de:['Vietnam','Korea','US-Zentralzeit','Deutschland'],
  es:['Vietnam','Corea','Centro de EE. UU.','Alemania'],

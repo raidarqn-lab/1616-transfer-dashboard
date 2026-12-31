@@ -1,5 +1,19 @@
 // Member-facing copy is independent of the officer's interface language.
-export const replyCopy={
+export const replyCopy={pl:{
+  hi:"Cześć {name}Dzięki, że pytasz.",end:"Jeśli coś przegapiliśmy, proszę nam powiedzieć, żebyśmy mogli sprawdzić.",
+  signup:"Podpisano",start:"rozrusznik",sub:"sub",missed:"Nagrania nie pojawiają się",days:"dni",events:"Wydarzenia",
+  selection:"Każdy zespół ma 20 starterów i 10 łodzi podwodnych. Po stałych siedzeniach, priorytet idzie do tych pozostawionych na przestrzeni ostatnio, a następnie przez pierwszorzędny wynik. Każdy wybrany musi uczestniczyć.",
+  record:"Jeśli możesz uczestniczyć, proszę daj nam znać zanim potwierdzimy skład, abyśmy mogli zaoferować swoje miejsce komuś innemu.",
+  attendance:"Uczestnictwo",
+  absence:"Przykro nam, że musisz siedzieć. {date} Prowadzone do zawieszenia {period}. Jeśli możesz nie uczestniczyć, proszę dać nam znać, zanim potwierdzimy skład.",
+  space:"Tym razem zabrakło nam miejsc. Każdy zespół ma 20 startów i 10 łodzi podwodnych. Dostajesz najwyższy priorytet po stałych miejsc przy następnym logowaniu, choć miejsce jest gwarantowane.",
+  trainMiss:"Nagrywaliśmy nieudany zakręt konduktora. Nie-show nie liczy się jako zakończony obrót. Proszę dać nam znać wcześniej, jeśli będziesz mógł prowadzić.",
+  rotation:"Kolejka przenosi się co miesiąc. Zarezerwowanie regularnego skrętu przenosi Cię do tyłu.",
+  limit:"Dwa dni nad cap w tym samym tygodniu Zapisz lub Wygraj (oszczędzić) wysłać Cię do tyłu kolejki 06: 00 pociągu dla jednego pełnego obrotu. Domyślnie Mon to Thu są 15M i 30M odpowiednio. Dni excused i nieprzerwane dni don Delict Count. Bookings stand. Opóźnienia rozpoczyna kolejny regularny obrót.",shortEnd:"Widzisz jakiś błąd?",
+  awards:"Poniedziałek wykorzystuje plan VS w zeszłym tygodniu. Wygraj (push) nagradza najwyższą kwalifikującą się sumę. Spełnij wszystkie sześć limitów dziennych dla Zapisz (najmniej nadmiar) lub Wygraj (oszczędzaj) (najlepszy oszczędzanie w ostatnim rekordowym Save Week). Domyślnie Mon Mon Sat min 7.2M, Mon Mon Moon Thu czapki 15M i 30M odpowiednio.",
+  hold:"Te dwa wyniki opóźniły twój obrót."
+ },
+
  en:{
   hi:'Hi {name}! Thanks for asking.',end:'If we missed something, please tell us so we can check.',
   signup:'Signed up for',start:'starter',sub:'sub',missed:'Recorded no-shows',days:'days',events:'events',

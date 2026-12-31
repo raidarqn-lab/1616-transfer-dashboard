@@ -5,7 +5,7 @@ import {HUB_LANGUAGES,preferredLanguage,createTranslator} from '../hub-i18n-core
 import {PASSPORT_LANGUAGES} from '../passport-edit-core.mjs';
 import {filterResponsibilities} from '../r4-activities.mjs';
 test('Passport preferences include every hub language plus Indonesian',()=>{
- assert.deepEqual(Object.keys(HUB_LANGUAGES).sort(),['ar','de','en','es','fr','ko','pt','vi','zh-CN','zh-TW']);
+ assert.deepEqual(Object.keys(HUB_LANGUAGES).sort(),['ar','de','en','es','fr','ko','pl','pt','vi','zh-CN','zh-TW']);
  assert.deepEqual([...Object.keys(HUB_LANGUAGES),'id'].sort(),Object.keys(PASSPORT_LANGUAGES).sort());
  assert.equal(PASSPORT_LANGUAGES.id,'Bahasa Indonesia');
 });
@@ -79,7 +79,7 @@ test('planner builds retain localized starter and substitute totals and averages
 test('train roles and event labels use the in-game sense in every Hub language', async()=>{
  const {readFileSync}=await import('node:fs');
  // Offline spot checks from locale 23781. IDs 458542, 370027, 458079 and alliance_star_name_10002.
- const conductor={es:'Conductor',pt:'Condutor',fr:'Conducteur',de:'Zugführer',vi:'Tàu Trưởng',
+ const conductor={pl:'Konduktor',es:'Conductor',pt:'Condutor',fr:'Conducteur',de:'Zugführer',vi:'Tàu Trưởng',
   ko:'열차 차장',ar:'رئيس القطار','zh-CN':'列车长','zh-TW':'列車長'};
  for(const language of Object.keys(HUB_LANGUAGES).filter(c=>c!=='en')){
   const catalog=JSON.parse(readFileSync(new URL('../locales/hub/'+language+'.json',import.meta.url),'utf8'));
@@ -117,5 +117,18 @@ test('Member Rank is distinct from leaderboard rank and keeps R-levels and playe
   }
   assert.equal(t('Member Rank for Sky R3'),catalog['Member Rank for ⟦0⟧'].replace('⟦0⟧','Sky R3'),language);
   for(const range of ['R1–R5','R5–R1'])assert.ok(t('Member Rank ('+range+')').includes(range),language);
+ }
+});
+
+test('Polish game labels use the railway meaning and retain dynamic values',async()=>{
+ const catalog=JSON.parse((await import('node:fs')).readFileSync(new URL('../locales/hub/pl.json',import.meta.url),'utf8'));
+ const t=createTranslator(catalog,{language:'pl'});
+ assert.equal(preferredLanguage(null,['pl-PL']),'pl');
+ assert.equal(preferredLanguage('de',['pl-PL']),'de');
+ for(const [key,label] of Object.entries({'Alliance Train':'Pociąg Sojuszu',Train:'Pociąg',Conductor:'Konduktor','Alliance Duel':'Pojedynek Sojuszu','Radar Training':'Szkolenie radarowe','Canyon Storm':'Burza w kanionie','Desert Storm':'Pustynna burza'}))assert.equal(t(key),label);
+ assert.equal(t('Conductor: Łukasz'),'Konduktor: Łukasz');
+ for(const [key,value] of Object.entries(catalog)){
+  assert.deepEqual(value.match(/\d/g),key.match(/\d/g),key);
+  assert.doesNotMatch(value,/\{C:|<unk>|@ dig|@@/);
  }
 });
