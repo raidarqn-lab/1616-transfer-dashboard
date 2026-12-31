@@ -79,6 +79,7 @@ assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).history.le
 assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).preferredLanguage,'id');
 assert.equal((await call('member-intake-get',{token:'1'.repeat(64)})).history[0].data.preferredLanguage,'en');
 assert.equal((await save(0,{...data(),preferredLanguage:'xx'},2)).error,'invalid_details');
+await (await import('./passport-polish-check.mjs')).checkPolish(db,save,data,call);
 let pairs=await call('hub-win-win-list',{staffEmail:'leader@test'});const pairId=pairs.pairs[0].id;
 assert.equal((await save(2,data('War Leader'))).ok,true);assert.equal((await call('hub-win-win-list',{staffEmail:'leader@test'})).pairs[0].id,pairId);
 assert.equal((await call('hub-win-win-save',{staffEmail:'leader@test',engineerKey:'p0',warLeaderKey:'p2',revision:'bad'})).error,'record_changed');

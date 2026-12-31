@@ -6116,6 +6116,7 @@
   "No space": "자리 부족",
   "Selection rules": "선발 규칙",
   "VS rotation delay": "VS 순번 연기",
+  "No reply template in this language. English selected by default.": "이 언어의 답장 양식이 없어 기본값으로 영어를 선택했습니다.",
   "Language unconfirmed. Check before copying.": "언어가 확인되지 않았습니다. 복사 전에 확인하세요.",
   "Confirm the reason before sharing. Nothing is sent automatically.": "공유하기 전에 사유를 확인하세요. 자동으로 전송되지 않습니다.",
   "Copy the selected text manually.": "선택한 텍스트를 직접 복사하세요.",

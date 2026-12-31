@@ -8,7 +8,7 @@ export async function passportCall(body){
 }
 export const fetchPlayerPassport=playerKey=>passportCall({action:'hub-squad-history',playerKey:String(playerKey)});
 export const savePlayerPassport=(playerKey,data,revision)=>passportCall({action:'hub-passport-save',playerKey:String(playerKey),data,revision});
-export async function loadPlayerSquads(root,playerKey,{read=()=>fetchPlayerPassport(playerKey),updated=()=>{},addAlt=false}={}){
+export async function loadPlayerSquads(root,playerKey,{read=()=>fetchPlayerPassport(playerKey),updated=()=>{},addAlt=false,gameLanguage=false}={}){
  root.textContent='Loading Passport…';
  try{
   let record=await read();
@@ -16,8 +16,8 @@ export async function loadPlayerSquads(root,playerKey,{read=()=>fetchPlayerPassp
    try{const {renderPassportEditor}=await import('./passport-editor.mjs?v=shared-stats-1');if(!root.isConnected)return;
     if(!document.querySelector('link[data-passport-editor]')){const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./passport-editor.css?v=portal-theme-1',import.meta.url).href;style.dataset.passportEditor='';document.head.append(style);}
     const adding=addAlt;addAlt=false;
-    renderPassportEditor(root,record,{accountsOnly:adding,save:(changes,revision)=>savePlayerPassport(playerKey,changes,revision),cancel:draw,
-     reload:()=>loadPlayerSquads(root,playerKey,{read:async()=>{const latest=await fetchPlayerPassport(playerKey);updated(latest);return latest;},updated}),
+    renderPassportEditor(root,record,{accountsOnly:adding,gameLanguage,save:(changes,revision)=>savePlayerPassport(playerKey,changes,revision),cancel:draw,
+     reload:()=>loadPlayerSquads(root,playerKey,{read:async()=>{const latest=await fetchPlayerPassport(playerKey);updated(latest);return latest;},updated,gameLanguage}),
      onSaved:async result=>{
       record={...record,current:result.current,preferredLanguage:result.current.preferredLanguage,history:result.unchanged?record.history:[...(record.history||[]),{revision:result.current.revision,savedAt:result.current.updatedAt,data:result.current}]};
       let refreshWarning='';try{record=await fetchPlayerPassport(playerKey);}catch{record={...record,serverHours:[],altMatches:[]};refreshWarning=' Reopen the Passport to refresh availability and account matches.';}
@@ -30,7 +30,7 @@ export async function loadPlayerSquads(root,playerKey,{read=()=>fetchPlayerPassp
    await draw();
    if(addAlt&&root.isConnected)root.querySelector('.passport-edit-button')?.click();
   }
- }catch(e){if(root.isConnected){root.textContent=e.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Retry Passport';retry.onclick=()=>loadPlayerSquads(root,playerKey,{read,updated,addAlt});root.append(retry);}}
+ }catch(e){if(root.isConnected){root.textContent=e.message;const retry=document.createElement('button');retry.type='button';retry.textContent='Retry Passport';retry.onclick=()=>loadPlayerSquads(root,playerKey,{read,updated,addAlt,gameLanguage});root.append(retry);}}
 }
 
 

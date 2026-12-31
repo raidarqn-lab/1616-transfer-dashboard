@@ -18,7 +18,7 @@ import {renderPlayerVs} from './player-vs-dashboard.mjs?v=averages-1';
 import {mountVsMembership,markMovementCell} from './vs-membership.mjs?v=week-start-1';
 import {readNvSPMoves} from './vs-week-roster.mjs?v=1';
 import {rosterIdentity,rosterPhotoUrl,playerImage,portraitPlaceholder} from './roster-photo.mjs?v=profile-flags-1';
-import {profileStatsFromPassport,PASSPORT_LANGUAGES} from './passport-edit-core.mjs?v=zh-1';
+import {profileStatsFromPassport,PASSPORT_LANGUAGES,PLAYER_LANGUAGES} from './passport-edit-core.mjs?v=zh-1';
 import {DONATION_WEEKLY_MINIMUM,donationWeekPerformance,mergeDonationScores,renderDonationOverview,renderPlayerDonations,donationScore,donationStatus} from './donations-performance.mjs?v=1';
 import {buildOverview} from './player-overview.mjs?v=tags-1';
 import {addLocationHistory} from './scout-profile.mjs?v=1.0.0';
@@ -401,6 +401,7 @@ function profilePencils(body,profile,full,onSaved){
  for(const row of body.querySelectorAll('[data-fact]')){
   const label=row.dataset.fact;
   const field=profileFields.find(([,name])=>name===label);
+  if(field?.[0]==='preferredLanguage'&&gameLanguage(full))continue;
   const locked=passportChoices.has(field?.[0])&&full.sharedPassport&&!full.canEditPassportFields;
   const tip=profileHelp(locked?'passportLocked':field?.[0]||label,label);
   if(tip)row.querySelector('dt').append(tip);
@@ -422,8 +423,10 @@ const profileFields=[
 ];
 const profileNumbers=new Set(['power','gamePower','strongestHeroPower','profession','kills','hqLevel','vipLevel','homeServer']);
 const passportChoices=new Set(['preferredLanguage','professionType']);
-const editableProfileFields=full=>full.sharedPassport&&!full.canEditPassportFields
- ?profileFields.filter(([key])=>!passportChoices.has(key)):profileFields;
+const gameLanguage=full=>currentMembers([full.details||{}]).length>0;
+const editableProfileFields=full=>profileFields.filter(([key])=>
+ !(key==='preferredLanguage'&&gameLanguage(full))&&
+ !(full.sharedPassport&&!full.canEditPassportFields&&passportChoices.has(key)));
 const professionName=value=>({engineer:'Engineer',warleader:'War Leader'})[String(value||'').toLowerCase().replaceAll(' ','')]||value;
 function profileChoice(key,value){
  if(key==='preferredLanguage')return PASSPORT_LANGUAGES[value]||value;
@@ -710,7 +713,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
     line.append(el('span',full.rosterTimezone?'Local time':'Estimated local time'),clock);availability.append(line);
    }
   }
-  if(full.discordBanned){const warning=el('strong','Banned from Discord');warning.className='record-discord-ban';header.after(warning)}Object.assign(profile,full.details||{});if(!Object.hasOwn(full.details||{},'preferredLanguage'))profile.preferredLanguage??=profile.memberIntake?.preferredLanguage;if(Object.hasOwn(full,'directoryAllianceRank'))profile.directoryAllianceRank=full.directoryAllianceRank;else delete profile.directoryAllianceRank;if(Object.hasOwn(full,'profileFlag'))profile.profileFlag=full.profileFlag;paintFlag(profile.profileFlag);heading.textContent=profile.name||'Player profile';heading.title=heading.textContent;setPlayerPhoto(avatar,full.avatarUrl?.startsWith('data:image/')?full.avatarUrl:null,profile.name);const badges=el('div');badges.className='profile-access-badges';const rankValue=profileRank(profile,full);const rank=el('span',rankValue||'Member Rank not recorded');rank.className=rankValue?'alliance-rank-badge':'rank-unrecorded';rank.title='Member Rank (R1–R5). Account access is shown separately.';badges.append(rank);if(['R4','R5'].includes(rankValue))badges.append(el('span','Leader'));title.querySelector('p').textContent=`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}`;const portal=full.portalAccess;for(const [label,key] of [['Alliance Hub','allianceHub'],['Transfer Portal','transferPortal']]){const badge=el('span',label+': '+(portal?.linked?portal[key]:'Not linked'));badge.className='record-access-badge';badge.title=portal?.linked?'Verified account access. Roster-based leadership access is limited to the Alliance Hub.':'No admin account has been linked to this player yet.';badges.append(badge);}title.append(badges);if(profile.allianceRank==='R3'){
+  if(full.discordBanned){const warning=el('strong','Banned from Discord');warning.className='record-discord-ban';header.after(warning)}Object.assign(profile,full.details||{});if(gameLanguage(full))profile.preferredLanguage=full.details.preferredLanguage;else if(!Object.hasOwn(full.details||{},'preferredLanguage'))profile.preferredLanguage??=profile.memberIntake?.preferredLanguage;if(Object.hasOwn(full,'directoryAllianceRank'))profile.directoryAllianceRank=full.directoryAllianceRank;else delete profile.directoryAllianceRank;if(Object.hasOwn(full,'profileFlag'))profile.profileFlag=full.profileFlag;paintFlag(profile.profileFlag);heading.textContent=profile.name||'Player profile';heading.title=heading.textContent;setPlayerPhoto(avatar,full.avatarUrl?.startsWith('data:image/')?full.avatarUrl:null,profile.name);const badges=el('div');badges.className='profile-access-badges';const rankValue=profileRank(profile,full);const rank=el('span',rankValue||'Member Rank not recorded');rank.className=rankValue?'alliance-rank-badge':'rank-unrecorded';rank.title='Member Rank (R1–R5). Account access is shown separately.';badges.append(rank);if(['R4','R5'].includes(rankValue))badges.append(el('span','Leader'));title.querySelector('p').textContent=`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}`;const portal=full.portalAccess;for(const [label,key] of [['Alliance Hub','allianceHub'],['Transfer Portal','transferPortal']]){const badge=el('span',label+': '+(portal?.linked?portal[key]:'Not linked'));badge.className='record-access-badge';badge.title=portal?.linked?'Verified account access. Roster-based leadership access is limited to the Alliance Hub.':'No admin account has been linked to this player yet.';badges.append(badge);}title.append(badges);if(profile.allianceRank==='R3'){
   if(full.r3Plus===true)badges.prepend(r3PlusBadge());
   else if(typeof full.r3Plus!=='boolean')loadR3Plus(call).then(players=>{if(badges.isConnected&&players.some(p=>p.key===profile.key&&isR3Plus(p)))badges.prepend(r3PlusBadge());}).catch(()=>{});
  }
@@ -836,8 +839,8 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   };
   load();return;
  }
- if(key==='squads'){const panel=el('div');body.append(panel);loadPlayerSquads(panel,profile.key,{read:readPassport,addAlt:jump?.target==='add-alt',updated:record=>{passportRequest=record?Promise.resolve(record):null;if(record?.current){const stats=profileStatsFromPassport(record.current);
-  if(record.current.preferredLanguage)stats.preferredLanguage=record.current.preferredLanguage;
+ if(key==='squads'){const panel=el('div');body.append(panel);loadPlayerSquads(panel,profile.key,{read:readPassport,gameLanguage:gameLanguage(full),addAlt:jump?.target==='add-alt',updated:record=>{passportRequest=record?Promise.resolve(record):null;if(record?.current){const stats=profileStatsFromPassport(record.current);
+  if(gameLanguage(full)||record.current.preferredLanguage)stats.preferredLanguage=record.current.preferredLanguage;
   if(record.current.profession)stats.professionType=record.current.profession;
   full.passportAccounts=record.current.planning;full.passportWinWin=record.current.winWinUnlocked;
   Object.assign(profile,stats);Object.assign(full.details,stats);full.revision=record.playerRevision??full.revision;}}}).then(()=>{
@@ -918,7 +921,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  }
  if(key==='hr'){drawPlayerHR(body,profile,full,alerts,jump?.alertId);return;}
  if(key==='bounties'){drawPlayerBounties(body,full);return;}
- if(key==='all'){body.append(recordMetrics(profile,playerTools.scout));const edit=el('button','Edit Player Details');edit.className='overview-edit';body.append(edit);const grid=el('div');grid.className='player-info-grid';grid.append(facts('Player details',[['Player name',profile.name],['Translated name',profile.translatedName],['Preferred language',PASSPORT_LANGUAGES[profile.preferredLanguage]],['Membership history',membershipLabels(profile.membershipEvents).join(' · ')],['Alliance',profile.alliance],['Member Rank',profileRank(profile,full)],['Server',profile.server],['Nicknames / aliases',(profile.aliases||[]).join(' · ')],['Previous in-game names',(profile.previousGameNames||[]).filter(isPreviousMemberName).map(n=>typeof n==='string'?n:[n.name,n.date?new Date(n.date).toLocaleDateString():null].filter(Boolean).join(' · ')).join(' / ')]]),facts('Game statistics',[['Hero power (M)',profile.power],['Profession level',profile.profession],['Kills',profile.kills==null?null:formatScore(profile.kills)],['Player UID',profile.sourceUid],['HQ',profile.hqLevel],['Game power',profile.gamePower==null?null:formatScore(profile.gamePower)],['Profession',professionName(profile.professionType)],['VIP',profile.vipLevel],['Strongest hero power',profile.strongestHeroPower==null?null:formatScore(profile.strongestHeroPower)],['Home server',profile.homeServer]]));body.append(grid);refineRecordOverview(body,profile,full);
+ if(key==='all'){body.append(recordMetrics(profile,playerTools.scout));const edit=el('button','Edit Player Details');edit.className='overview-edit';body.append(edit);const grid=el('div');grid.className='player-info-grid';grid.append(facts('Player details',[['Player name',profile.name],['Translated name',profile.translatedName],['Preferred language',PLAYER_LANGUAGES[profile.preferredLanguage]],['Membership history',membershipLabels(profile.membershipEvents).join(' · ')],['Alliance',profile.alliance],['Member Rank',profileRank(profile,full)],['Server',profile.server],['Nicknames / aliases',(profile.aliases||[]).join(' · ')],['Previous in-game names',(profile.previousGameNames||[]).filter(isPreviousMemberName).map(n=>typeof n==='string'?n:[n.name,n.date?new Date(n.date).toLocaleDateString():null].filter(Boolean).join(' · ')).join(' / ')]]),facts('Game statistics',[['Hero power (M)',profile.power],['Profession level',profile.profession],['Kills',profile.kills==null?null:formatScore(profile.kills)],['Player UID',profile.sourceUid],['HQ',profile.hqLevel],['Game power',profile.gamePower==null?null:formatScore(profile.gamePower)],['Profession',professionName(profile.professionType)],['VIP',profile.vipLevel],['Strongest hero power',profile.strongestHeroPower==null?null:formatScore(profile.strongestHeroPower)],['Home server',profile.homeServer]]));body.append(grid);refineRecordOverview(body,profile,full);
  photos.mount(grid.querySelector('.player-info-card'));
  const pencils=profilePencils(body,profile,full,(updated,field)=>showDirectoryProfile(updated,'all',matchContext,false,field));
  buildOverview(body,profile,full,draw,preferences,playerTools.tags&&loadTagSummary);

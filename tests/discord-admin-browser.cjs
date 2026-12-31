@@ -592,12 +592,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.goto('https://hub.test/alliance-hub.html?popup#home');
  const dialog=page.locator('dialog.fa-popup');
  await dialog.waitFor();await dialog.locator('select').selectOption('a');
+ assert.equal(await dialog.getByText(/Language ·/).count(),0);
  assert(await dialog.getByRole('button',{name:'Verify & link'}).isDisabled());
  await dialog.locator('input').check();
  await dialog.getByRole('button',{name:'Verify & link'}).click();
  await dialog.getByText('Player linked.').waitFor();
  assert.equal(calls.at(-1).value.player,'a');
- assert.equal(calls.at(-1).value.saveLanguage,true);
+ assert.equal(calls.at(-1).value.saveLanguage,false);
  assert.deepEqual(errors,[]);
  await page.close();
  console.log('Discord admin and approval popup passed at '+width+'px');

@@ -1,5 +1,5 @@
 import {DEFAULT_HOLD_MAX,pointLabel} from './vs-daily-limits.mjs?v=1';
-import {PASSPORT_LANGUAGES} from './passport-edit-core.mjs?v=zh-1';
+import {PASSPORT_LANGUAGES,PLAYER_LANGUAGES} from './passport-edit-core.mjs?v=zh-1';
 import {composeReply,readCases,defaultReplyIndex} from './member-reply-core.mjs';
 import {letterPNG} from './member-reply-export.mjs';
 
@@ -142,7 +142,7 @@ export function openMemberReply(call,initial,playerKey,practice,eventId){
    const preferred=record?.current?.preferredLanguage||record?.preferredLanguage;
    if(preferred)return preferred;
    const {details}=await call({action:'profile',playerKey:player.key});
-   return details?.preferredLanguage||details?.memberIntake?.preferredLanguage;
+   return details?.preferredLanguage;
   }
   async function load(){
    const id=++version;
@@ -158,7 +158,11 @@ export function openMemberReply(call,initial,playerKey,practice,eventId){
     result.replaceChildren();
     const known=Object.hasOwn(PASSPORT_LANGUAGES,preferred);
     if(language.disabled){language.value=known?preferred:'en';language.disabled=false;}
-    if(!known)result.append(node('small','Language unconfirmed. Check before copying.'));
+    if(!known&&Object.hasOwn(PLAYER_LANGUAGES,preferred)){
+     const note=node('small','No reply template in this language. English selected by default.');
+     note.prepend(preserve(node('bdi',PLAYER_LANGUAGES[preferred])),' · ');
+     result.append(note);
+    }else if(!known)result.append(node('small','Language unconfirmed. Check before copying.'));
     const reason=select(result,'Reason',{});
     updateReasons=()=>{
      const previous=reason.value;

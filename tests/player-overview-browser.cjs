@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   for(const width of [1440,390,320]){
    const page=await browser.newPage({hasTouch:width<400,viewport:{width,height:width<=390?844:920},reducedMotion:width<=390?'reduce':'no-preference'});
    page.setDefaultTimeout(6000);
-   const player={key:'sample',name:'Summer Sky',server:'1616',alliance:'NvSP',allianceRank:'R4',power:162.8,gamePower:241573920,hqLevel:35,profession:93,professionType:'Engineer',kills:4291103,sourceUid:'10019879',vipLevel:18,preferredLanguage:'en',aliases:['Sunny','Sierra']};
+   const player={key:'sample',name:'Summer Sky',server:'1616',alliance:'NvSP',allianceRank:'R4',power:162.8,gamePower:241573920,hqLevel:35,profession:93,professionType:'Engineer',kills:4291103,sourceUid:'10019879',vipLevel:18,preferredLanguage:'pl',aliases:['Sunny','Sierra']};
    const errors=[],writes=[];
    // A newly verified rank may be visible before the next database pass.
    const observed=width===320?'R3':width===390?'R2':'R4';
@@ -33,7 +33,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     if(body.kind==='member-absences')return json({canEdit:true,records:[],recorders:[]});
     if(body.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
 
-    if(body.action==='hub-squad-history')return json({history:[],current:null});
+    if(body.action==='hub-squad-history')return json({history:[],canEditPassport:true,playerName:player.name,
+     current:{revision:1,preferredLanguage:player.preferredLanguage,profession:'Engineer',coupons:200,totalHeroPower:162800000,
+      squads:[{type:'Tank',power:54000000},{type:'Aircraft',power:42000000},{type:'Missile',power:32000000},null]}});
     if(body.action==='player-search'&&body.directoryView)return json({players:[player],totalCount:1});
     if(body.action==='profile'&&body.playerKey===player.key){
      if(body.profileOperation==='player-tags'&&body.tagAction==='summary')return json({badges:[]});
@@ -94,6 +96,14 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await search.fill('rank');await verify('search');
    await search.fill('penalties');
    await at('.record-results').getByText('No results').waitFor();
+   await search.press('Escape');
+   await at('#record-tab-squads').click();
+   await at('.passport-footnote').getByText(/Polski/).waitFor();
+   await at('.passport-edit-button').click();
+   const preferred=at('.passport-editor [aria-label="Preferred language"]');
+   assert.equal(await preferred.inputValue(),'Polski');
+   assert.equal(await preferred.isEditable(),false);
+   await at('.passport-editor').getByText('Cancel',{exact:true}).click();
    await find('growth');
    await at('#passport-view-growth[aria-selected=true]').waitFor();
    await find('uid');
@@ -126,23 +136,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.equal(writes[1].expectedRevision,42);
    assert.deepEqual(writes[1].changes,{aliases:['Sunny','Sky'],kills:987654});
    const edit=key=>at('[data-edit="'+key+'"]');
-   assert.equal(await at('.pr-pencil').count(),16);
+   assert.equal(await at('.pr-pencil').count(),15);
    assert.equal(await at('[data-fact="Membership history"] .pr-pencil').count(),0);
    const language=at('[data-field=preferredLanguage]');
-   await edit('preferredLanguage').click();
-   assert.equal(await language.inputValue(),'en');
-   assert.equal(await language.locator('option').count(),width===390?11:12);
-   await language.selectOption('fr');
-   await verify('language');
-   await save.click();
-   await at('.record-prompt').getByText('Français',{exact:true}).waitFor();
-   await at('.record-prompt .record-save').click();
-   await at('[data-fact="Preferred language"] .po-saved').waitFor();
-   assert.deepEqual(writes.at(-1).changes,{preferredLanguage:'fr'});
-   await at('[data-fact="Preferred language"]').getByText('Français',{exact:true}).waitFor();
+   assert.equal(await edit('preferredLanguage').count(),0);
+   await at('[data-fact="Preferred language"]').getByText('Polski',{exact:true}).waitFor();
    await find('language');
-   assert(await language.evaluate(e=>e.matches(':focus')));
-   assert.equal(await language.inputValue(),'fr');
+   assert.equal(await page.evaluate(()=>document.activeElement.dataset.fact),'Preferred language');
+   await at('.overview-edit').click();
+   assert.equal(await language.count(),0);
    await at('[data-field=professionType]').selectOption('War Leader');
    const numeric={hqLevel:34,homeServer:1615,gamePower:345678912,vipLevel:19,strongestHeroPower:9876543};
    for(const [key,value] of Object.entries(numeric))await at('[data-field='+key+']').fill(String(value));
@@ -223,6 +225,25 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
      await page.setViewportSize({width:size,height:768});await verify('tablet'+size);
     }
    }
+   // Outside NvSP the original manual editor remains available.
+   Object.assign(player,{alliance:'KOKO',preferredLanguage:'en'});
+   await page.reload();
+   await page.getByRole('button',{name:'Open Summer Sky profile'}).click();
+   await edit('preferredLanguage').click();
+   assert.equal(await language.inputValue(),'en');
+   assert.equal(await language.locator('option').count(),width===390?11:12);
+   await language.selectOption('fr');
+   await verify('language');
+   await save.click();
+   await at('.record-prompt').getByText('Français',{exact:true}).waitFor();
+   await at('.record-prompt .record-save').click();
+   await at('[data-fact="Preferred language"] .po-saved').waitFor();
+   assert.deepEqual(writes.at(-1).changes,{preferredLanguage:'fr'});
+   await at('[data-fact="Preferred language"]').getByText('Français',{exact:true}).waitFor();
+   await find('language');
+   assert(await language.evaluate(e=>e.matches(':focus')));
+   assert.equal(await language.inputValue(),'fr');
+   await at('.record-save-bar button:not(.record-save)').click();
    if(width===390){
     // Player names are protected from translation. Adjacent controls and save feedback still localize.
     await page.goto('https://hub.test/alliance-hub.html#records');

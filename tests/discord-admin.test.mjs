@@ -1,11 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {languages,roles,plan,defaults,suggestions,manualChange,approvedPlan} from '../discord-policy.mjs';
+import {canSaveDiscordLanguage,languages,roles,plan,defaults,suggestions,manualChange,approvedPlan} from '../discord-policy.mjs';
 import {welcome,interact,guild,signed} from '../supabase/functions/nova-family/intake.mjs';
 import {scan,cleanup} from '../supabase/functions/nova-family/sync.mjs';
 const player={name:'R a í n',alliance:'NvSP',server:'1616',rank:'R4',key:'p',version:'1'};
 const person={state:'approved',player_key:'p',display:'Rain',username:'rain',roles:['Guest','Air Squad'],rename:true};
 const settings={nicknames:true,sync:true,welcome:true,guest:true};
+test('Discord approval leaves the game language intact for NvSP only',()=>{
+ for(const alliance of ['NvSP','Nova Sapphire','[NvSP] Nova Sapphire'])assert.equal(canSaveDiscordLanguage({...player,alliance}),false);
+ assert.equal(canSaveDiscordLanguage({...player,alliance:'WaE'}),true);
+ assert.equal(canSaveDiscordLanguage({...player,server:'1617'}),true);
+ assert.equal(canSaveDiscordLanguage({...player,server:'1617',contactOnly:true}),false);
+});
 test('Quit game replaces only alliance access and keeps manual role edits until reactivated',()=>{
  const away={...person,quit_game:true,quit_guest:true,manual:{Member:'grant',Guest:'deny'},
   roles:['Leader','Member','WaE Alliance','R4 WaE','R4s','dig','Air Squad'],protected:true};
