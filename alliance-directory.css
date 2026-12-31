@@ -92,28 +92,6 @@ body.hub-page .member-list-controls .member-flag-filter{display:flex;align-items
 body.hub-page .member-list-controls .member-flag-filter select{min-width:180px;max-width:260px}
 body.hub-page .member-list-controls .member-sort-select{max-width:230px}
 
-/* Shared identity detail for the roster, the directory and the profile header. */
-.hub-page .directory-player-name {display:flex;flex-direction:column;min-width:0;align-items:flex-start}
-body.hub-page :is(#directory-results,#directory-profile) .player-presence {
- display:flex;align-items:center;gap:5px;max-width:100%;margin-block-start:3px;min-block-size:1.35em;
- font:500 12px/1.35 var(--hub-font,system-ui);letter-spacing:normal;
- color:var(--portal-muted);white-space:normal;text-align:start;text-transform:none;
- font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
-}
-body.hub-page #directory-results .player-presence[data-state="online"] {color:var(--portal-success);font-weight:700}
-body.hub-page :is(#directory-results,#directory-profile) .player-presence[data-state="online"]::before {
- content:"";display:inline-block;inline-size:7px;block-size:7px;flex:none;border-radius:50%;background:currentColor
-}
-body.hub-page #directory-profile .player-header .player-presence {color:var(--portal-ice);font-size:12px}
-body.hub-page #directory-profile .player-header .player-presence[data-state="online"] {color:color-mix(in srgb,var(--portal-desk-green) 42%,var(--portal-ice));font-weight:700}
-
-body.hub-page #directory-profile .player-header .profile-birthday {display:inline-block;max-inline-size:100%;overflow-wrap:anywhere}
-body.hub-page #directory-profile .player-header .profile-birthday::before {content:'·';margin-inline:0.4em}
-@media (max-width:620px){
- body.hub-page #directory-profile .player-header .profile-birthday {display:block}
- body.hub-page #directory-profile .player-header .profile-birthday::before {content:none}
-}
-
 /* One small, fixed-width clock face for profile and roster times. */
 @font-face {
  font-family:'Nova Station Digits';src:url('./assets/station-digits.woff2') format('woff2');
@@ -133,41 +111,12 @@ body.hub-page .player-time-digits {
 html[data-hub-theme=dark] body.hub-page .player-time-digits {
  --clock-ink:color-mix(in srgb,var(--portal-cyan) 72%,var(--portal-ice));
 }
-body.hub-page #directory-profile.player-profile-dialog .player-header .record-window-actions {
- display:grid;grid-template-columns:minmax(40px,auto) 40px;justify-items:end;justify-content:end;
- align-self:start;gap:7px 9px;
-}
-body.hub-page #directory-profile .player-availability {
- grid-column:1/-1;display:grid;justify-items:end;gap:4px;width:max-content;max-width:168px;
- color:var(--portal-ice);font-size:12px;line-height:1.35;text-align:end;
-}
-body.hub-page #directory-profile .player-availability .player-presence {margin:0;text-align:end}
-body.hub-page #directory-profile .player-local-time {
- display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;white-space:nowrap;
-}
-body.hub-page .estimated-clock {
- display:inline-flex;align-items:center;gap:3px;vertical-align:middle;
- font:700 15px/1 var(--hub-font,system-ui);white-space:nowrap;
-}
-body.hub-page #directory-profile .player-time-digits {font-size:17px;flex:none}
-body.hub-page #directory-profile .player-local-time:has(.estimated-clock) {display:grid;justify-items:end;gap:2px;white-space:normal}
-@media(max-width:760px){
- body.hub-page #directory-profile .player-availability {max-width:112px}
- body.hub-page #directory-profile .player-local-time {display:grid;justify-items:end;gap:2px;white-space:normal}
-}
-body.hub-page #directory-profile .player-header .player-availability .player-presence[data-state="online"] {
- color:color-mix(in srgb,var(--portal-desk-green) 65%,var(--portal-stars));
- text-shadow:0 0 7px color-mix(in srgb,var(--portal-desk-green) 62%,transparent);
-}
-body.hub-page #directory-profile .player-availability .player-presence[data-state="online"]::before {
- box-shadow:0 0 4px currentColor,0 0 9px var(--portal-desk-green);
-}
-body.hub-page #directory-profile .player-availability {
- background:color-mix(in srgb,var(--portal-night) 82%,transparent);
- border-radius:8px;padding:4px 8px;
-}
 @media(max-width:600px){
  body.hub-page #directory-results .member-list-table.roster-grid :is(th,td):first-child{
   width:clamp(194px,60vw,264px);min-width:clamp(194px,60vw,264px);max-width:clamp(194px,60vw,264px)
  }
+}
+body.hub-page .estimated-clock {
+ display:inline-flex;align-items:center;gap:3px;vertical-align:middle;
+ font:700 15px/1 var(--hub-font,system-ui);white-space:nowrap;
 }

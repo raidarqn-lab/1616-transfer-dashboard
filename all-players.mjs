@@ -1,5 +1,6 @@
 import {rosterTimeCell} from './roster-time.mjs?v=1';
-import {presenceLabel} from './player-presence.mjs?v=1';
+import {isNvSPMember} from './donation-review.mjs?v=1';
+import {presenceLabel} from './player-presence.mjs?v=2';
 import {loadStatuses} from './player-status.mjs?v=1';
 import {bar,heading,icon,literal} from './hub-reports.mjs?v=1';
 import {directoryRank} from './directory-rank.mjs?v=1';
@@ -32,7 +33,7 @@ export function applyRosterVisibility(results,prefs){
 export const rosterColumnLabel=key=>key==='Rank'?'Member Rank':key;
 const recordColumns=['Player name','Rank','Alliance','Server','Local time','Hero power','Kills','Profession level'];
 const recordFields=()=>[['name','Player name','text'],['profileFlag','Profile flag','profileFlag'],['allianceRank','Member Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number']];
-export function drawRecords(players,total,results,prefs,{user,recordsPage,setPage,showDirectoryProfile,readStatuses}){
+export function drawRecords(players,total,results,prefs,{user,recordsPage,setPage,showDirectoryProfile,readStatuses,canSeeActivity}){
  const recordViewKey=()=>playerViewKey(user,'all-players');
 
 function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),JSON.stringify(prefs));}catch{}}
@@ -80,7 +81,7 @@ function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),J
   name.append(rosterIdentity(identity,{flagBadge:profileFlagBadge(profile.profileFlag),protectName:true,onOpen:()=>showDirectoryProfile(profile)}));
   const open=name.firstElementChild, label=open.querySelector('.roster-identity-name');
   const stack=el('span',null,'directory-player-name');
-  label.replaceWith(stack);stack.append(label,presenceLabel(profile.rosterPresence,open));
+  label.replaceWith(stack);stack.append(label,presenceLabel(profile.rosterPresence,open,canSeeActivity&&isNvSPMember(profile)));
   const displayRank=directoryRank(profile),badge=el('span',displayRank||'—');badge.className='record-rank';if(['R4','R5'].includes(displayRank))badge.dataset.leader='true';if(!displayRank)badge.classList.add('record-unknown');rank.append(badge);
   alliance.append(profile.alliance?literal('span',profile.alliance,'record-alliance'):el('span','Unknown','record-unknown'));
   server.append(literal('span',profile.server?'#'+String(profile.server).replace(/^#/,''):'—','record-server'));
@@ -117,7 +118,7 @@ export function bindDirectorySearch(submit,reset){
  form.onsubmit=submit;
 }
 
-export function createAllPlayers({user,call,openProfile,canTag}){
+export function createAllPlayers({user,call,openProfile,canTag,canSeeActivity}){
  let query='',page=0,version=0,rendered=null;
  const results=$('directory-results'),status=$('directory-status'),form=$('directory-search');
  const button=form.querySelector('button'),pager=$('records-page').parentElement;
@@ -158,7 +159,7 @@ export function createAllPlayers({user,call,openProfile,canTag}){
    status.textContent=total===1?'1 player':total.toLocaleString()+' matching players';
    if(returning&&rendered===data&&results.querySelector('.all-players-grid'))return;
    results.replaceChildren();
-   drawRecords(data.players,total,results,prefs,{user,recordsPage:page,setPage,showDirectoryProfile:openProfile,readStatuses:canTag?call:null});
+   drawRecords(data.players,total,results,prefs,{user,recordsPage:page,setPage,showDirectoryProfile:openProfile,canSeeActivity,readStatuses:canTag?call:null});
    if(canTag){
     const b=el('button','Filter by tag','tg-directory');b.type='button';
     b.onclick=async()=>{

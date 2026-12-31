@@ -1,3 +1,4 @@
+import {memberPresence} from '../player-presence.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {currentMembers, selectMembers} from '../alliance-members.mjs';
@@ -135,4 +136,28 @@ test('NvSP flag-name sorts work in both directions, retain same-flag name ties a
  assert.deepEqual(sortRosterRows(rows,'profileFlag','asc').map(p=>p.name),['Canada','Amy GB','Zed UK','Ambiguous','Unknown']);
  assert.deepEqual(sortRosterRows(rows,'profileFlag','desc').map(p=>p.name),['Amy GB','Zed UK','Canada','Ambiguous','Unknown']);
  assert.deepEqual(rows.map(p=>p.name),before);
+});
+
+const now=1800000000000;
+const activityMs=now-10000;
+const seen={online:false,observedMs:now-20000,lastSeenMs:now-50000};
+test('Only a safe, fresh observation can suggest activity',()=>{
+ assert.equal(memberPresence({activityMs},activityMs+29999)?.likely,true);
+ for(const stamp of [now-30000,now+1,now-0.5,0,'0',String(now),null,Infinity]){
+  assert.equal(memberPresence({activityMs:stamp},now),null);
+ }
+ assert.equal(memberPresence({activityMs,online:false},now),null);
+ assert.equal(memberPresence({activityMs,...seen,observedMs:now+1},now),null);
+});
+test('Activity never replaces a newer roster, a fresh Online, or the recorded Last seen',()=>{
+ const verified={online:true,observedMs:now-119000,lastSeenMs:now-119000};
+ assert.deepEqual(memberPresence({...verified,activityMs},now),memberPresence(verified,now));
+ assert.equal(memberPresence({...verified,activityMs},now+1000).likely,true);
+ for(const offset of [-1,0,999]){
+  assert.deepEqual(memberPresence({...seen,activityMs:seen.observedMs+offset},now),memberPresence(seen,now));
+ }
+ const hint={...seen,activityMs};
+ assert.equal(memberPresence(hint,now).likely,true);
+ assert.equal(memberPresence(hint,now).at,seen.lastSeenMs);
+ assert.deepEqual(memberPresence(hint,activityMs+30000),memberPresence(seen,activityMs+30000));
 });
