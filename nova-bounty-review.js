@@ -719,7 +719,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  const choices=[
   ['all','Overview'],...(playerTools.scout?[['ownership','Player history']]:[]),['squads','Passport'],
   ...(sapphire||playerTools.discord?[['discord','Discord']]:[]),
-  ['log','Member Log'],['hr','Notes & Follow-Ups'],
+  ['log','Member Log'],['hr','Notes & Follow-Ups'],...(playerTools.scout?[['movement-report','Alliance moves']]:[]),
   ...(showAbsences?[['absences','Absences']]:[]),
   ...(sapphire?[['penalties','Penalties']]:[]),
   ...(playerTools.tags?[['tags','Player tags']]:[]),
@@ -852,6 +852,16 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(key==='ranking'||key==='penalties'){
   const panel=el('section');body.append(panel);
   if(key==='ranking')penalties.ranking(panel);else penalties.mount(panel,jump?.alertId);return;
+ }
+ if(key==='movement-report'&&playerTools.scout){
+  const panel=el('div','Loading…');body.append(panel);
+  Promise.all([import('./movement-report.mjs?v=1'),loadSectionStyles(document,key)]).then(([m])=>{
+   if(!panel.isConnected||!out.open)return;
+   const report=m.createReport(panel,playerTools.hubCall,null,profile.key);
+   out.addEventListener('close',report.close,{once:true});
+   return report.open();
+  }).catch(()=>{panel.textContent='Unavailable';});
+  return;
  }
  if(key==='ownership'){ownership(body);return;}
  if(key==='war-logs'||key==='member-logs'){

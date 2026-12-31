@@ -8,7 +8,7 @@ import {conductorKey} from './train-gifts.mjs?v=1';
 import {selectAnnouncements} from './r4-announcements.mjs?v=entry-1';
 
 export const widgetNames={
- shields:'Upcoming shield expiries',vs:'Weekly VS',targets:'VS by player',donations:'Weekly donations',discord:'Discord arrivals',
+ shields:'Upcoming shield expiries',moves:'Alliance moves',vs:'Weekly VS',targets:'VS by player',donations:'Weekly donations',discord:'Discord arrivals',
  trains:'Next trains',week:'Weekly trains',canyon:'Canyon Storm',desert:'Desert Storm',
  bans:'On ban',meteorite:'Meteorite standings',events:'Upcoming events',news:'R4 announcements',
  absences:'Absences',penalties:'Recent penalties',conduct:'Conduct notes'
@@ -17,30 +17,36 @@ export function catalogue(access,canReview=false){
  const owner=access.role==='master'&&access.accountsManage===true;
  const nvsp=access.role==='master'||access.alliances?.includes('NvSP')===true;
  const shields=nvsp&&['master','r4','alliance_admin'].includes(access.role);
- const available=nvsp?Object.keys(widgetNames).filter(id=>(shields||id!=='shields')&&(owner||id!=='discord')&&(canReview||!['penalties','conduct'].includes(id))):['events'];
+ const available=nvsp?Object.keys(widgetNames).filter(id=>(shields||!['shields','moves'].includes(id))&&(owner||id!=='discord')&&(canReview||!['penalties','conduct'].includes(id))):['events'];
  const defaults=nvsp?['vs',owner?'discord':'absences','trains','canyon','desert','meteorite']:['events'];
- if(shields)defaults.unshift('shields');
- return {available,defaults:defaults.map(id=>({id,size:id==='shields'?3:1})),nvsp,owner};
+ if(shields){defaults.unshift('shields');defaults.splice(4,0,'moves');}
+ return {available,defaults:defaults.map(id=>({id,size:['shields','moves'].includes(id)?3:1})),nvsp,owner};
 }
 export function starterLayout(name,catalog){
  const ids={
-  lead:['shields','discord','absences','conduct','penalties','bans','targets','donations','vs','news'],
+  lead:['shields','discord','absences','conduct','moves','penalties','bans','targets','donations','vs','news'],
   trains:['week','trains','targets','vs','absences'],
   storms:['canyon','desert','bans','shields','events','absences']
  }[name];
  if(!catalog.nvsp||!Array.isArray(ids))return layoutFor(null,catalog);
- return ids.filter(id=>catalog.available.includes(id)).map(id=>({id,size:id==='shields'?3:['week','events'].includes(id)?2:1}));
+ return ids.filter(id=>catalog.available.includes(id)).map(id=>({id,size:['shields','moves'].includes(id)?3:['week','events'].includes(id)?2:1}));
 }
 export function layoutFor(raw,{available,defaults}){
  try{
   const seen=new Set(),result=[];
   const saved=JSON.parse(raw),legacy=Array.isArray(saved);
-  for(const item of legacy?saved:saved?.version===2?saved.widgets:[]){
+  for(const item of legacy?saved:[2,3].includes(saved?.version)?saved.widgets:[]){
    if(!available.includes(item?.id)||seen.has(item.id))continue;
    seen.add(item.id);result.push({id:item.id,size:[1,2,3].includes(item.size)?item.size:1});
   }
   // Layouts saved before shields were configurable had the full-width panel.
   if(legacy&&result.length&&available.includes('shields')&&!seen.has('shields'))result.unshift({id:'shields',size:3});
+  // Upgrade only untouched earlier defaults. Unpinning in the new layout is permanent.
+  if(saved?.version===2&&available.includes('moves')){
+   const old=defaults.filter(item=>item.id!=='moves');
+   if(old.length===saved.widgets.length&&old.every(({id,size},i)=>saved.widgets[i]?.id===id&&saved.widgets[i]?.size===size))
+    return defaults.map(item=>({...item}));
+  }
   if(result.length)return result;
  }catch{}
  return defaults.map(item=>({...item}));
@@ -153,6 +159,24 @@ export function recentScores(clock=Date.now){
  };
 }
 
+// The reader has already established identity and confirmed departures.
+// Never interpret a missing tag or a missing roster entry as a move.
+function confirmedMoves(data){
+ const end=Date.parse(data.asOf),seen=new Set();
+ const text=value=>typeof value==='string'&&value.trim();
+ if(data.allowed!==true||data.server!==1616||data.board!=='server_moves'||!Number.isFinite(end)||
+    !Array.isArray(data.results)||data.results.length>10)throw Error('Unavailable');
+ const rows=data.results.map(({moveId,key,name,before,after,observed})=>{
+  const at=Date.parse(observed);
+  if(!text(moveId)||!/^(move-[1-9]\d*|exit-[a-f0-9]{32})$/.test(moveId)||seen.has(moveId)||
+     !text(key)||!text(name)||!text(before)||!(after===null||text(after))||before===after||
+     !Number.isFinite(at)||at>end||at<end-14*86400000)throw Error('Unavailable');
+  seen.add(moveId);
+  return {moveId,key,name,before,after,at};
+ });
+ return {rows:rows.sort((a,b)=>b.at-a.at),asOf:end};
+}
+
 // Share the document budget with secondary reads. Closing a view cancels
 // its queued reads without freeing slots still occupied by old requests.
 export function overviewReader({call,access,events,canReview,now=Date.now(),force=false,recent=recentScores(),
@@ -165,12 +189,12 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
   signal.throwIfAborted();
   if(!currentSession())throw Object.assign(Error('Access denied'),{status:401});
  }
- async function run(read,firstPage=false){
+ async function run(read,firstPage=false,secondary=false){
   try{
    const data=await recoverRead(()=>schedule(()=>{
     check();
     return read();
-   },{signal,firstPage}),{signal});
+   },{signal,firstPage,secondary}),{signal});
    check();
    if(data?.allowed===false)throw Object.assign(Error('Unavailable'),{status:403});
    if(!data||data.error)throw Error('Unavailable');
@@ -194,6 +218,10 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
  });
  const draft=()=>once('planner',async()=>stormSchedule(await request({action:'hub-content-list',kind:'nvsp-draft'})));
  async function load(id,start){
+  if(id==='moves'){
+   const data=await run(()=>call({action:'player-search',operation:'server-standings',server:1616,board:'server_moves'}),false,true);
+   return confirmedMoves(data);
+  }
   if(['vs','targets','donations'].includes(id))return (await scores())[id](start);
   if(['discord','absences','conduct'].includes(id)){
    const data=await request({action:'profile',profileOperation:'overview-'+id});
@@ -246,7 +274,7 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
   }
   return {storm,conflicts:schedule.conflicts};
  }
- return {today,week,now,trainDay,trainMonday,
+ return {today,week,now,trainDay,trainMonday,signal,
   get(id,start=week){
    if(signal.aborted||!currentSession()||id==='shields'||!catalogue(access,canReview?.()).available.includes(id))return Promise.reject(Error('Unavailable'));
    return once(id+':'+start,()=>recent.read(id,start,today,async()=>{

@@ -1,6 +1,7 @@
+import {openSnapshot,closeSnapshot} from './server-1616-profile.mjs?v=1';
 import {createReadCache} from './hub-read-cache.mjs?v=1';
 import {setup1616Menu} from './server-1616-menu.mjs?v=1';
-import {loadBoard,loadTeam,loadPlayers} from './server-1616-data.mjs?v=1';
+import {loadBoard,loadTeam,loadPlayers} from './server-1616-data.mjs?v=2';
 
 function el(tag,text,cls){
  const node=document.createElement(tag);
@@ -15,8 +16,18 @@ function button(text,click,cls){
  const b=el('button',text,cls);b.type='button';b.onclick=click;return b;
 }
 const lang=()=>document.documentElement.lang||'en';
-const number=n=>n==null||n===''||!Number.isFinite(+n)?'—':(+n).toLocaleString(lang(),{maximumFractionDigits:2});
-const compact=n=>Number.isFinite(n)?n.toLocaleString(lang(),{notation:'compact',maximumFractionDigits:2}):'—';
+// Share the locale formatters across the whole roster, including repeat sorts.
+let formats;
+function formatters(){
+ const locale=lang();
+ if(formats?.locale!==locale)formats={
+  locale,number:new Intl.NumberFormat(locale,{maximumFractionDigits:2}),
+  compact:new Intl.NumberFormat(locale,{notation:'compact',maximumFractionDigits:2})
+ };
+ return formats;
+}
+const number=n=>n==null||n===''||!Number.isFinite(+n)?'—':formatters().number.format(+n);
+const compact=n=>Number.isFinite(n)?formatters().compact.format(n):'—';
 const stamp=t=>t?new Date(Date.parse(t)-7200000).toLocaleString(lang(),{timeZone:'UTC',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'—';
 const label=t=>[t?.tag?'['+t.tag+']':'',t?.name].filter(Boolean).join(' ')||'—';
 function localized(tag,format,cls){
@@ -45,7 +56,7 @@ function done(target,...items){
  target.replaceChildren(...items);target.removeAttribute('aria-busy');
 }
 
-export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer}){
+export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer,prepareProfile}){
  let generation=0,active='',listRequest=0,boardData,team,selected;
  const views=new Map();
  window.addEventListener('nova-language-change',()=>{
@@ -53,6 +64,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
  });
  let state,body,side,heading,caption,search,form,results,status,prev,next,pager;
  function denyView(){
+  closeSnapshot();
   generation++;listRequest++;views.clear();boardData=team=selected=null;
   root.replaceChildren(el('p','Leader access required','s16-error'));
  }
@@ -61,25 +73,45 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
   const msg=el('div',null,'s16-error');msg.setAttribute('role','alert');
   msg.append(el('span','Unavailable'),button('Try Again',retry));done(target,msg);
  }
- function person(p){
-  if(!p.key)return literal('span',p.name||'—');
-  const b=button(p.name||'—',()=>openPlayer({key:p.key,name:p.name}),'s16-person');
-  b.translate=false;b.dataset.s16Player=p.key;return b;
+ function person(p,departed=false){
+  const b=button(p.name||'—',async()=>{
+   b.focus({preventScroll:true});
+   if(!p.key){
+    openSnapshot(p,{alliance:label(selected),observedAt:departed?team.previousAt:team.observedAt,
+     previousAt:departed?null:team.previousAt});
+    return;
+   }
+   if(b.hasAttribute('aria-busy'))return;
+   b.setAttribute('aria-busy','true');
+   try{await openPlayer({key:p.key,name:p.name});}
+   finally{b.removeAttribute('aria-busy');}
+  },'s16-person');
+  if(p.key)b.onpointerenter=b.onfocus=prepareProfile;
+  b.translate=false;b.dataset.s16Player=p.key||'';return b;
+ }
+ function clickable(row,name){
+  row.onclick=e=>{if(!e.target.closest('button')&&!window.getSelection()?.toString())name.click();};
  }
  function renderList(rows,total,size,local){
   const table=el('table',null,'s16-list'),head=table.createTHead().insertRow(),tbody=table.createTBody();
-  const labels=local?['Player name','Member Rank','Power','Change','HQ','Kills']:['Player name','Member Rank','Alliance','Hero power','Kills'];
-  for(const word of labels){const th=el('th',word);th.scope='col';head.append(th);}
+  table.classList.toggle('s16-roster',local);
+  const labels=local?['Player name','Power','THP','Member Rank','Change','HQ','Kills']:['Player name','Member Rank','Alliance','THP','Kills'];
+  for(const word of labels){const th=el('th',word);th.scope='col';if(word==='THP')th.title='Total Hero Power';head.append(th);}
   for(const p of rows){
    const row=tbody.insertRow(),name=person(p);
    const cell=row.insertCell();
    if(local)cell.append(literal('span',p.rank,'s16-place'));
    cell.append(name);
-   if(p.key)row.onclick=e=>{if(!e.target.closest('button')&&!window.getSelection()?.toString())name.click();};
+   clickable(row,name);
    const role=local?(p.role?'R'+p.role:''):(p.directoryAllianceRank||p.allianceRank);
+   if(local){
+    row.insertCell().append(metric(p.power));
+    const hero=row.insertCell();
+    hero.append(metric(p.thp));hero.title=p.thp==null?'Not recorded':'Shared player record';
+   }
    row.insertCell().append(literal('span',role||'—',role==='R5'||role==='R4'?'s16-officer':''));
    if(local){
-    row.insertCell().append(metric(p.power));row.insertCell().append(delta(p.change));
+    row.insertCell().append(delta(p.change));
     row.insertCell().append(localized('span',()=>number(p.hq)));
    }else{
     row.insertCell().append(literal('span',p.alliance||'—'));
@@ -87,7 +119,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
    }
    row.insertCell().append(metric(p.kills==null||p.kills===''?null:Number(p.kills)));
   }
-  const pages=Math.max(1,Math.ceil(total/size));
+  const pages=active?1:Math.max(1,Math.ceil(total/size));
   status.replaceChildren(localized('span',()=>number(total)));
   pager.hidden=pages===1;
   prev.disabled=state.page===0;next.disabled=state.page+1>=pages;
@@ -102,12 +134,26 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
    if(team){
     const filter=state.query.toLocaleLowerCase();
     const members=team.members.filter(p=>p.name.toLocaleLowerCase().includes(filter));
+    if(state.sort==='thp')members.sort((a,b)=>(b.thp??-1)-(a.thp??-1));
     if(state.sort==='name')members.sort((a,b)=>a.name.localeCompare(b.name));
     if(state.sort==='allianceRank')members.sort((a,b)=>(b.role||0)-(a.role||0));
-    renderList(members.slice(state.page*25,state.page*25+25),members.length,25,true);
+    renderList(members,members.length,null,true);
    }else{
-    const data=await loadPlayers(call,{...state,alliance:selected?.tag||''});
+    const request={...state,alliance:selected?.tag||''};
+    const data=await loadPlayers(call,request);
     if(ticket!==listRequest)return;
+    if(request.alliance){
+     // Uncaptured alliances use the directory. Keep one list even when
+     // older directory records take it past the backend's maximum page size.
+     const keys=new Set(data.players.map(p=>p.key));
+     for(let page=1;page*data.pageSize<data.totalCount;page++){
+      const batch=await loadPlayers(call,{...request,page});
+      if(ticket!==listRequest)return;
+      if(batch.totalCount!==data.totalCount||!batch.players.length)throw Error();
+      for(const p of batch.players){keys.add(p.key);data.players.push(p);}
+     }
+     if(keys.size!==data.totalCount||keys.size!==data.players.length)throw Error();
+    }
     if(!data.players.length&&state.page&&state.page*data.pageSize>=data.totalCount){
      state.page=0;return list();
     }
@@ -128,7 +174,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
   const submit=el('button','Search');submit.type='submit';
   form.onsubmit=e=>{e.preventDefault();state.query=search.value.trim();state.page=0;list();};
   const sort=el('select');sort.setAttribute('aria-label','Sort by');
-  for(const [key,name] of team?[['power','Power'],['name','Player name'],['allianceRank','Member Rank']]:[['name','Player name'],['alliance','Alliance'],['allianceRank','Member Rank']]){
+  for(const [key,name] of team?[['power','Power'],['thp','THP'],['name','Player name'],['allianceRank','Member Rank']]:[['name','Player name'],['alliance','Alliance'],['allianceRank','Member Rank']]){
    sort.add(new Option(name,key));
   }
   sort.value=state.sort;
@@ -142,7 +188,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
   prev=button('Previous',()=>move(-1));prev.dataset.s16Prev='';
   next=button('Next',()=>move(1));next.dataset.s16Next='';
   pager.append(prev,literal('span',''),next);
-  done(body,title,form,results,pager);list();
+  done(body,title,form,results,...(active?[]:[pager]));list();
  }
  function showBoard(){
   const {alliances,observedAt}=boardData;
@@ -181,7 +227,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
   for(const [key,title] of [['joined','Joined'],['departed','Departed']]){
    const rows=comparison[key],details=el('details'),summary=el('summary',title);
    summary.append(localized('span',()=>number(rows.length)));details.append(summary);
-   for(const p of rows)details.append(person(p));
+   for(const p of rows)details.append(person(p,key==='departed'));
    if(!rows.length)details.append(el('small','None'));
    section.append(details);
   }
@@ -201,7 +247,8 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
    if(!rows.length)box.append(el('small','No data available'));
    for(const p of rows){
     const line=el('div',null,'s16-mini');
-    line.append(person(p),title==='Leadership'?literal('span','R'+p.role,'s16-officer'):metric(p.power));box.append(line);
+    const name=person(p);clickable(line,name);
+    line.append(name,title==='Leadership'?literal('span','R'+p.role,'s16-officer'):metric(p.power));box.append(line);
    }
   }
   const comparison=el('div');box.append(comparison);done(side,box);
@@ -214,6 +261,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
   compare();
  }
  function close(){
+  closeSnapshot();
   generation++;listRequest++;menu.select(null);
   if(state&&root.childElementCount&&!root.hidden)state.scroll=window.scrollY;
   root.replaceChildren();boardData=team=selected=null;
@@ -251,6 +299,10 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
    }
   }
   if(!id)directory();
+  // Roster IDs are scoped to this server by the reader. Tag-only links need
+  // the board first. Never fetch every roster when the menu opens.
+  const roster=id&&!/^(tag|rank)-/.test(id)?loadTeam(call,id):null;
+  roster?.catch(()=>{});
   try{
    const fresh=await board(force);
    if(ticket!==generation)return;
@@ -261,7 +313,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
    if(!selected||(!selected.rosterId&&!selected.tag))throw Error();
    heading.replaceChildren(literal('bdi',label(selected)));
    if(!selected.rosterId){teamSummary(ticket);directory();return;}
-   const snapshot=await loadTeam(call,selected.rosterId);
+   const snapshot=await roster;
    if(ticket!==generation)return;
    team=snapshot;caption.replaceChildren(el('span','Server time'),localized('span',()=>' · '+stamp(snapshot.observedAt)));
    directory();teamSummary(ticket);
@@ -274,7 +326,7 @@ export function setupServer1616(root,{call,board,menu,openTeam,deny,openPlayer})
  return {open,close,deny:denyView};
 }
 
-export function mountServer({hubCall,currentSession,dashboardReads,allowed,openTeam,openPlayer}){
+export function mountServer({hubCall,currentSession,dashboardReads,allowed,openTeam,openPlayer,prepareProfile}){
  const boardCache=createReadCache({limit:1});
  function checkServerSession(){
   if(!allowed()||!currentSession())throw Object.assign(Error('Access denied'),{status:403});
@@ -303,7 +355,7 @@ export function mountServer({hubCall,currentSession,dashboardReads,allowed,openT
   },openTeam
  });
  const page=setupServer1616(document.querySelector('[data-section="server-1616"]'),{
-  call:serverRead,board:serverBoard,menu:serverMenu,openTeam,deny:serverDenied,openPlayer
+  call:serverRead,board:serverBoard,menu:serverMenu,openTeam,deny:serverDenied,openPlayer,prepareProfile
  });
  return page;
 }

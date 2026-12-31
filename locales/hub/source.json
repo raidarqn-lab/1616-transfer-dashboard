@@ -23824,5 +23824,70 @@
   ],
   "No data available": [
     "server-1616.mjs"
+  ],
+  "Moved to friends": [
+    "movement-report.mjs"
+  ],
+  "Poor performance": [
+    "movement-report.mjs"
+  ],
+  "Conduct concerns": [
+    "movement-report.mjs"
+  ],
+  "Personal reasons": [
+    "movement-report.mjs"
+  ],
+  "Inactivity": [
+    "movement-report.mjs"
+  ],
+  "Strategic transfer": [
+    "movement-report.mjs"
+  ],
+  "Left voluntarily": [
+    "movement-report.mjs"
+  ],
+  "Removed from alliance": [
+    "movement-report.mjs"
+  ],
+  "Unreviewed": [
+    "movement-report.mjs"
+  ],
+  "From alliance": [
+    "movement-report.mjs"
+  ],
+  "To alliance": [
+    "movement-report.mjs"
+  ],
+  "Departure type": [
+    "movement-report.mjs"
+  ],
+  "Private note": [
+    "movement-report.mjs"
+  ],
+  "This move changed. Reload before editing.": [
+    "movement-report.mjs"
+  ],
+  "Could not confirm the save. Check the record before retrying.": [
+    "movement-report.mjs"
+  ],
+  "Edit reason": [
+    "movement-report.mjs",
+    "hub-overview.mjs"
+  ],
+  "Movement report": [
+    "movement-report.mjs",
+    "hub-overview.mjs"
+  ],
+  "Choose up to 366 days.": [
+    "movement-report.mjs"
+  ],
+  "Roster snapshot": [
+    "server-1616-profile.mjs"
+  ],
+  "No verified link to a directory profile.": [
+    "server-1616-profile.mjs"
+  ],
+  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": [
+    "hub-overview.mjs"
   ]
 }

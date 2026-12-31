@@ -6,7 +6,14 @@ Frontier Desk reads the active workspace through the portal service. Open All Pl
 SERVER 1616
 In the Alliance Hub, open Players → Server 1616. Choose a shortcut for one of the six highest alliances in the latest recorded Alliance Power standings. All 1616 Players opens the server directory. Select All alliances below the comparison to see the remaining ranked alliances. All Players still searches across servers.
 
-Alliance pages show the recorded roster, R5 and R4 leadership, and the strongest players. Power changes use the previous capture of the same board. Joined and Departed compare two recorded member lists and cannot establish exact transfer times. The server clock is UTC−2. Where only an alliance tag is available, the directory shows matching records instead of a captured roster. Profile links appear only for linked records.
+Alliance pages show the recorded roster, R5 and R4 leadership, and the strongest players. Power changes use the previous capture of the same board. Joined and Departed compare two recorded member lists and cannot establish exact transfer times. The server clock is UTC−2. Where only an alliance tag is available, the directory shows matching records instead of a captured roster. Select a name or row for the verified profile, or a read-only roster snapshot where no match exists. The full captured alliance list scrolls on one page. Sort by THP to compare Total Hero Power from shared player records. A dash means there is no verified value.
+
+ALLIANCE MOVES
+On Overview, open Alliance moves → View report. The three recent changes and the longer list use the last 14 days. Times are server observation times. A missed roster appearance alone does not establish a move. A confirmed departure can have no known destination.
+
+Masters, NvSP alliance admins and NvSP R4s can open Players → Movement report. The default shows observed departures from NvSP over 90 server days. Use the date fields and Apply for other periods up to 366 days. Filter by origin, destination, departure type or reason. Totals count moves, so one player can appear more than once. Reset clears filters within the chosen period.
+
+Choose Edit reason for a move. Record whether the player left voluntarily, was removed, or the circumstances are unknown. Choose the reason separately, add an optional private note and save. Player Profile → Alliance moves uses the same entry. Reload before editing if another leader changed the record. The filtered CSV contains departure types and reasons and excludes private notes.
 
 TEAM ACCESS
 Sign in as raidarqn@gmail.com, open Settings > Team access, enter the teammate name and Google email, choose Transfer Team Lead or Transfer Support, then Save team access. Share the hosted portal address with them. This authorizes access; it does not send an email. The sole administrator is fixed. Leads can edit players. Supports can view players and send/reply to pings. The server checks each request. Teammates do not require direct spreadsheet access.

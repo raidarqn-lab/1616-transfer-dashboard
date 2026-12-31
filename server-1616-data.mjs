@@ -17,7 +17,7 @@ function checkAccess(data){
 }
 async function standings(call,board,allianceId,capturedAt){
  const data=await call({action:'player-search',operation:'server-standings',server,board,
-  ...(allianceId?{allianceId}:{}),...(capturedAt?{capturedAt}:{})});
+  ...(allianceId?{allianceId}:{}),...(board==='members'&&!capturedAt?{linkProfiles:true}:{}),...(capturedAt?{capturedAt}:{})});
  checkAccess(data);
  if(data?.allowed!==true||data.server!==server||data.board!==board||
     (allianceId&&data.allianceId!==allianceId)||!Array.isArray(data.results)||
@@ -57,6 +57,7 @@ export async function loadBoard(call){
 
 function membersOf({results,observedAt,previousAt}){
  return results.map(r=>({...row(r,observedAt,previousAt),key:text(r.key)||null,
+  thp:measured(r.thp)&&r.thp>=0?r.thp:null,professionType:value(r.professionType),professionLevel:value(r.professionLevel),
   role:value(r.role),previousRole:previousAt?value(r.previousRole):null,
   roleChange:previousAt?movement(r,'role'):null,kills:value(r.kills),hq:value(r.hq)}));
 }
@@ -92,7 +93,14 @@ export async function loadTeam(call,allianceId){
   leaders:members.filter(m=>m.role===5||m.role===4).sort((a,b)=>b.role-a.role),
   movements:members.filter(m=>m.roleChange||m.rankChange),
   joined:null,departed:null,countTrend:members.length?[{at:observedAt,value:members.length}]:[]};
- // Fetch at most one exact prior roster, only when the comparison is requested.
+ // Newer reads provide both lists from the same transaction. Retain the
+ // previous exact-capture path for servers still returning a single list.
+ if(Object.hasOwn(data,'priorResults')){
+  const rows=data.priorResults;
+  const result=previousAt&&members.length&&Array.isArray(rows)&&rows.every((r,i)=>r?.rank===i+1)
+   ?compare(team,{observedAt:previousAt,results:rows}):team;
+  return {...team,compare:async()=>result};
+ }
  let pending;
  return {...team,compare(){
   if(!previousAt||!members.length)return Promise.resolve(team);
@@ -102,7 +110,7 @@ export async function loadTeam(call,allianceId){
 }
 
 export async function loadPlayers(call,{query='',page=0,alliance='',sort='name'}={}){
- const tag=text(alliance),pageSize=25;
+ const tag=text(alliance),pageSize=tag?100:25;
  if(!Number.isSafeInteger(page)||page<0||page>100000||!['name','alliance','allianceRank'].includes(sort))
   throw Error('Invalid directory request');
  const children=[{field:'server',op:'eq',value:String(server)}];
