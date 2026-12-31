@@ -250,7 +250,7 @@ deferSection(report,'./movement-report.mjs?v=multi-964',m=>{
  moves=m.createReport($('move-report'),hubCall,p=>openPlayer(report,p,'all'));
 });
 const serverView='server-1616';
-deferSection(serverView,'./server-1616.mjs?v=2',m=>{
+deferSection(serverView,'./server-1616.mjs?v=3',m=>{
  serverPage=m.mountServer({hubCall,currentSession,dashboardReads,allowed:()=>access?.role&&access.allowed!==false,
   prepareProfile:()=>preparePage('records'),
   openTeam:id=>show(serverView,{team:id,fromSidebar:true}),

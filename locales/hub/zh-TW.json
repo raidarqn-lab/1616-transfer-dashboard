@@ -5228,6 +5228,7 @@
   "Edit departure times": "編輯發車時間",
   "Apply to draft": "套用到草稿",
   "Publish changes": "發布變更",
+  "Local time": "當地時間",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "顯示所選列車長的當地時間。各自的列車類型、獎勵原因和 VIP 維持不變。",
   "Departure times published.": "已發布發車時間。",
   "Weekend turns follow the leadership rotation order.": "週末按管理層輪值順序安排。",

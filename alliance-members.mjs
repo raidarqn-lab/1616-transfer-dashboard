@@ -1,3 +1,4 @@
+import {rosterTimeCell} from './roster-time.mjs?v=1';
 import {presenceLabel} from './player-presence.mjs?v=1';
 import {createProfileFlagSelect,UNRECOGNIZED_PROFILE_FLAG} from './profile-flag-controls.mjs?v=2';
 import {profileFlagInfo} from './profile-flags.mjs?v=2';
@@ -157,7 +158,8 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   // Update the current rows in place. Sorting, filtering and later batches
   // all use the same two-week snapshot, without rebuilding the roster.
   const flagSlots=new Map(),ratingCells=new Map();
-  let ratings=new Map(),ratingAccess=designationCall?'loading':'hidden';
+  const showRosterAvr=false;
+  let ratings=new Map(),ratingAccess=showRosterAvr&&designationCall?'loading':'hidden';
   const ratingField=()=>Object.hasOwn(ratingFields,activeSort)?activeSort:'overall';
   function fillRating(cell,member){
     cell.hidden=ratingAccess==='hidden';
@@ -208,7 +210,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     count.textContent = sorting?'Loading all member Passports for accurate sorting…':`${visible.length} of ${members.length} members${sortFailures?' · '+sortFailures+' Passport(s) unavailable; missing values shown last':''}`;
     const table = el('table'); table.className = 'r4-table contacts-table roster-grid member-list-table';
     const thead = el('thead'), head = el('tr');
-    const columns=[['Player','name'],['Member Rank','rank'],['Profession','professionType'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Coupons','coupons'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession']];
+    const columns=[['Player','name'],['Local time',null],['Member Rank','rank'],['Profession','professionType'],['S1','squad1'],['S2','squad2'],['S3','squad3'],['S4','squad4'],['Coupons','coupons'],['Hero Power (M)','power'],['HQ','hqLevel'],['Kills','kills'],['Profession Level','profession']];
     if(ratingAccess!=='hidden')columns.splice(1,0,[ratingFields[ratingField()],ratingField()]);
     for(const [label,field] of columns){
       const th=el('th');th.scope='col';
@@ -277,7 +279,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       } else {
         const badge = el('span', displayedRank(member) || '—'); badge.className = 'member-rank-badge'; badge.dataset.rank = displayedRank(member); rankCell.append(badge);
       }
-      row.append(name);
+      row.append(name,rosterTimeCell(el,member));
       if(ratingAccess!=='hidden'){
         const cell=el('td','…');cell.className='avr-cell';ratingCells.set(member,cell);
         fillRating(cell,member);row.append(cell);
@@ -314,7 +316,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Member Rank edits save automatically. Scout updates take priority.' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render(true);
   let ratingRequest=0;
-  card.addEventListener('nova-penalty-saved',event=>void loadRatings(event.detail));
+  if(showRosterAvr)card.addEventListener('nova-penalty-saved',event=>void loadRatings(event.detail));
   async function loadRatings(pending){
     const request=++ratingRequest;
     try{
@@ -346,7 +348,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       message.append(el('span','AVR unavailable'),retry);controls.after(message);
     }
   }
-  if(designationCall)void loadRatings();
+  if(showRosterAvr&&designationCall)void loadRatings();
   if(vsHistory){
     vsHistory.onChange=()=>{
       if(!card.isConnected)return;

@@ -113,3 +113,26 @@ body.hub-page #directory-profile .player-header .profile-birthday::before {conte
  body.hub-page #directory-profile .player-header .profile-birthday {display:block}
  body.hub-page #directory-profile .player-header .profile-birthday::before {content:none}
 }
+
+body.hub-page #directory-profile.player-profile-dialog .player-header .record-window-actions {
+ display:grid;grid-template-columns:repeat(3,auto);justify-content:end;align-self:start;
+}
+body.hub-page #directory-profile .player-availability {
+ grid-column:1/-1;display:grid;justify-items:end;gap:2px;max-width:150px;
+ color:var(--portal-ice);font-size:12px;line-height:1.35;text-align:end;
+}
+body.hub-page #directory-profile .player-availability .player-presence {margin:0;text-align:end}
+body.hub-page #directory-profile .player-local-time {display:flex;gap:6px;align-items:baseline}
+body.hub-page #directory-profile .player-local-time [dir] {font-weight:700;color:var(--portal-stars)}
+body.hub-page #directory-profile .player-header .player-availability .player-presence[data-state="online"] {
+ color:color-mix(in srgb,var(--portal-desk-green) 72%,var(--portal-stars));
+}
+body.hub-page #directory-profile .player-availability {
+ background:color-mix(in srgb,var(--portal-night) 82%,transparent);
+ border-radius:8px;padding:4px 8px;
+}
+@media(max-width:600px){
+ body.hub-page #directory-results .member-list-table.roster-grid :is(th,td):first-child{
+  width:clamp(194px,60vw,264px);min-width:clamp(194px,60vw,264px);max-width:clamp(194px,60vw,264px)
+ }
+}

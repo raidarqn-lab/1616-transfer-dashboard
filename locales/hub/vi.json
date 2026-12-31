@@ -5237,6 +5237,7 @@
   "Edit departure times": "Sửa giờ khởi hành",
   "Apply to draft": "Áp dụng vào bản nháp",
   "Publish changes": "Công bố thay đổi",
+  "Local time": "Giờ địa phương",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "Giờ địa phương của người được chọn. Mỗi người giữ nguyên loại tàu, lý do và VIP.",
   "Departure times published.": "Đã công bố giờ khởi hành.",
   "Weekend turns follow the leadership rotation order.": "Ca cuối tuần theo thứ tự luân phiên lãnh đạo.",

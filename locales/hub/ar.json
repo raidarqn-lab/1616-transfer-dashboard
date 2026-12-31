@@ -5237,6 +5237,7 @@
   "Edit departure times": "تعديل مواعيد المغادرة",
   "Apply to draft": "تطبيق على المسودة",
   "Publish changes": "نشر التغييرات",
+  "Local time": "التوقيت المحلي",
   "Local times follow the selected conductor. Train type, reason and VIP stay with each person.": "الوقت المحلي للقائد المحدد. يحتفظ كل شخص بنوع القطار والسبب ومقعد VIP.",
   "Departure times published.": "نُشرت مواعيد المغادرة.",
   "Weekend turns follow the leadership rotation order.": "تتبع نوبات نهاية الأسبوع ترتيب تناوب القيادة.",

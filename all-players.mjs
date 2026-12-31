@@ -1,3 +1,4 @@
+import {rosterTimeCell} from './roster-time.mjs?v=1';
 import {presenceLabel} from './player-presence.mjs?v=1';
 import {loadStatuses} from './player-status.mjs?v=1';
 import {bar,heading,icon,literal} from './hub-reports.mjs?v=1';
@@ -29,7 +30,7 @@ export function applyRosterVisibility(results,prefs){
 }
 // Column names double as saved preference keys. Keep the original keys across languages.
 export const rosterColumnLabel=key=>key==='Rank'?'Member Rank':key;
-const recordColumns=['Player name','Rank','Alliance','Server','Hero power','Kills','Profession level'];
+const recordColumns=['Player name','Rank','Alliance','Server','Local time','Hero power','Kills','Profession level'];
 const recordFields=()=>[['name','Player name','text'],['profileFlag','Profile flag','profileFlag'],['allianceRank','Member Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number']];
 export function drawRecords(players,total,results,prefs,{user,recordsPage,setPage,showDirectoryProfile,readStatuses}){
  const recordViewKey=()=>playerViewKey(user,'all-players');
@@ -83,7 +84,7 @@ function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),J
   const displayRank=directoryRank(profile),badge=el('span',displayRank||'—');badge.className='record-rank';if(['R4','R5'].includes(displayRank))badge.dataset.leader='true';if(!displayRank)badge.classList.add('record-unknown');rank.append(badge);
   alliance.append(profile.alliance?literal('span',profile.alliance,'record-alliance'):el('span','Unknown','record-unknown'));
   server.append(literal('span',profile.server?'#'+String(profile.server).replace(/^#/,''):'—','record-server'));
-  row.append(name,rank,alliance,server,numeric(profile.power,{millions:true}),numeric(profile.kills,{compact:true}),numeric(profile.profession));
+  row.append(name,rank,alliance,server,rosterTimeCell(el,profile),numeric(profile.power,{millions:true}),numeric(profile.kills,{compact:true}),numeric(profile.profession));
   Array.from(row.children).forEach((cell,i)=>{
    cell.dataset.rosterColumn=recordColumns[i];
    if(i>0)cell.prepend(el('small',rosterColumnLabel(recordColumns[i]),'record-mobile-label'));

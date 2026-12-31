@@ -18,7 +18,7 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
   const seen={online:false,observedMs:t-17000,lastSeenMs:t-780000};
   const names=['Aurora','Briar','Cypress','Distant Star','Eclipse of the Southern Seas','Fern','Glacier','Honey','Indigo','Juniper','Koda','Luna','Meteor','Northwind','Opal','Pilot'];
   const players=names.map((name,i)=>({name,key:'m'+i,server:'1616',alliance:'NvSP',allianceRank:i===0?'R4':'R3',sourceUid:'9007199254741'+String(163+i),power:162.8,hqLevel:35,profession:93,kills:4291103,totalCount:names.length,
-    aliases:i===0?['Northern Lights']:[],passportSummary:{version:1,current:null,prefill:null},rosterPresence:[online,seen,null,{...online,observedMs:t-180000,lastSeenMs:t-180000}][i%4]}));
+    rosterTimezone:i===0?'Asia/Kathmandu':i===2?'invalid':null,aliases:i===0?['Northern Lights']:[],passportSummary:{version:1,current:null,prefill:null},rosterPresence:[online,seen,null,{...online,observedMs:t-180000,lastSeenMs:t-180000}][i%4]}));
   let birthdayOverride,requestedBirthday;
   let active=0,peak=0,reads=0,rosterCalls=0,delay=false,deny=false;
   await p.route('**/*',async route=>{
@@ -40,8 +40,8 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
    }
    if(b.action==='profile'&&b.playerKey&&!b.profileOperation){
     requestedBirthday=b.includeBirthday;
-    const {rosterPresence,...details}=players.find(v=>v.key===b.playerKey)||players[0];
-    data=deny?{error:'Access denied'}:{key:b.playerKey,revision:1,rosterPresence,profileBirthday:otherAlliance?{month:2,day:29}:b.includeBirthday===true?birthdayOverride??(b.playerKey==='m0'?{month:2,day:29}:b.playerKey==='m1'?{month:2,day:30}:null):null,details,r3Plus:false,directoryAllianceRank:'R4'};
+    const {rosterPresence,rosterTimezone,...details}=players.find(v=>v.key===b.playerKey)||players[0];
+    data=deny?{error:'Access denied'}:{key:b.playerKey,revision:1,rosterPresence,rosterTimezone,profileBirthday:otherAlliance?{month:2,day:29}:b.includeBirthday===true?birthdayOverride??(b.playerKey==='m0'?{month:2,day:29}:b.playerKey==='m1'?{month:2,day:30}:null):null,details,r3Plus:false,directoryAllianceRank:'R4'};
    }
    if(b.kind==='member-absences')data={canEdit:true,records:[],recorders:[]};
    if(b.action==='hub-squad-history')data={history:[],current:null};
@@ -63,6 +63,9 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
    if(baseline)continue;
    const row=name=>nodes.filter({hasText:name}).first();
    await shot(view);
+   assert.equal(await $('.avr-heading,.avr-cell').count(),0);
+   const expected=()=>p.evaluate(()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit'}).format(new Date()));
+   assert.equal(await row('Aurora').locator('xpath=ancestor::tr').locator('[title="Asia/Kathmandu"]').textContent(),await expected());
    assert.equal(await row('Aurora').locator('.player-presence').getAttribute('data-state'),'online');
    assert.equal(await row('Cypress').locator('.player-presence').getAttribute('data-state'),'unknown');
    assert.equal(await row('Distant Star').locator('.player-presence').getAttribute('data-state'),'seen');
@@ -83,13 +86,17 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
    assert.equal(await birthday.innerText(),new Intl.DateTimeFormat(lang,{month:'long',day:'numeric',calendar:'gregory',timeZone:'UTC'}).format(Date.UTC(2000,1,29)));
    assert.equal(await $('#directory-results .profile-birthday').count(),0);
    assert(await p.evaluate(()=>{const d=document.querySelector('#directory-profile'),r=d.querySelector('.profile-birthday time').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&d.scrollWidth<=d.clientWidth+1;}));
+   const local=$('#directory-profile .player-local-time [dir=ltr]');
+   assert.equal(await local.textContent(),await expected());
    await shot('profile');
    await p.clock.fastForward(125000);
+   assert.equal(await local.textContent(),await expected());
    assert.equal(await badge.getAttribute('data-state'),'seen');
    await p.keyboard.press('Escape');await $('#directory-profile[open]').waitFor({state:'hidden'});
    assert.equal(await row('Aurora').locator('.player-presence').getAttribute('data-state'),'seen');
    assert.equal(await $('#directory-profile .profile-birthday').count(),0);
    await open('Briar');
+   assert.equal(await local.count(),0);
    assert.equal(await birthday.count(),0);
    assert.match(await $('#directory-profile .player-header h2').innerText(),/Briar/);
    assert.equal(await badge.getAttribute('data-state'),'seen');
