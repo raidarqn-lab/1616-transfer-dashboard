@@ -351,7 +351,7 @@ export function createOverview(root,context){
     if(!data.trips.length)body.append(message(data.draft?'Draft saved · not published':'No published departures'));
     if(weekly)drawWeek(body,data.trips);
     else for(const [i,t] of data.trips.entries()){
-     const line=row(box('ov-when',serverDay(t.at)===today?span('Today'):raw(weekday(serverDay(t.at))),raw(t.time)),
+     const line=row(box('ov-when',raw(weekday(t.date)),raw(t.time)),
       box('ov-name',t.name?raw(t.name):span('To be announced'),small(t.label)));
      if(!i){line.classList.add('ov-next');line.dataset.departure=t.at;}
      body.append(line);

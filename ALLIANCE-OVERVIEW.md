@@ -25,7 +25,7 @@ Keep **VS by player**, **Weekly donations**, **On ban**, **Weekly trains** and *
 | VS by player | Who needs a check-in? | Compare totals against 7.2M per eligible day through today, Monday to Saturday. Look at low days even when a player's total is above pace. Missing scores and excused days have separate filters. |
 | Weekly donations | Who still has a gap to the weekly goal? | Compare confirmed weekly totals to 35,000. A partial service week can be excused. A recorded zero is different from an absent upload. Midweek gaps are progress indicators. |
 | Discord arrivals | Who needs account review? | All pending requests, then unmatched arrivals from the past seven days. Excludes departed and quit accounts. Select a person to open Discord management. |
-| Next trains | Who drives next? | Next three scheduled departures from the published timetable, in server time. After Sunday's second train, check the next published week. |
+| Next trains | Who drives next? | Next three scheduled departures from the published timetable. Weekdays match the member timetable and scheduler. Times use the server clock, and each row clears at its actual departure. After Sunday's second train, check the next published week. |
 | Weekly trains | Who has which departure? | Seven days of 00:00 and 06:00 departures. Draft-only changes stay out of the published schedule. |
 | Canyon Storm | Does each team have a workable lineup? | Next time, counts, named starters, subs, registrations without a seat, and any seated players on ban for the event date. |
 | Desert Storm | Is the lineup ready to share? | Same checks, using the DS event and eligibility. The current-week Passport comparison shows whether the saved slots match the published lineup when the data is available. |
