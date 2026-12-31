@@ -117,6 +117,7 @@ try{
  const beforeReviews=await rpc('player-search',{...args,operation:'server-standings'});
  await db.exec(read('../supabase/migrations/20261231074000_server_1616_move_reasons.sql'));
  await db.exec(read('../supabase/migrations/20261231084000_movement_options.sql'));
+ await db.exec(read('../supabase/migrations/20261231090000_shared_move_reasons.sql'));
  for(const role of ['anon','authenticated','service_role']){
   const rights=(await db.query(`select has_function_privilege($1::name,'nova_evidence_private.move_review(text,jsonb)','execute') as execute,
     has_table_privilege($1::name,'nova_evidence_private.move_reviews','insert,select,update,delete') as direct`,[role])).rows[0];
@@ -184,6 +185,17 @@ try{
   assert.equal((await save({...exitEdit,revision:i+1,kind:'unknown',reason})).ok,true);
   assert.equal((await readMoves({staffEmail:'master',playerKey:'p18'})).rows[0].reason,reason);
  }
+ const add={...exitEdit,reason:'new',revision:5,newReason:'  Training   rotation '};
+ assert.equal((await save({...add,staffEmail:'member'})).allowed,false);
+ assert.equal((await save({...add,newReason:'  '})).invalid,true);
+ const created=await save(add);
+ assert.equal(created.title,'Training rotation');
+ assert.equal((await save({...add,revision:6,newReason:'TRAINING rotation'})).code,created.code);
+ const refreshed=await readMoves({staffEmail:'admin',playerKey:'p18'});
+ assert.equal(refreshed.options[created.code],created.title);
+ assert.equal(refreshed.rows[0].reason,created.code);
+ assert.equal((await save({...add,revision:7,newReason:' Visit '})).code,'visit');
+ assert.equal((await save({...add,revision:8,reason:created.code})).ok,true);
  // A changed source observation never inherits the old reason, and a
  // previously downloaded edit must not apply to the new evidence.
  await db.query("update nova_evidence_private.player_alliance_log set seen=seen-interval '2 seconds' where id=$1",[event.moveId.slice(5)]);
