@@ -68,12 +68,18 @@ export function createReport(root,call,openPlayer,playerKey){
    if(filter?.reason.isConnected)filter.reason.add(option(title,code));
   }
  }
+ let advanced,range,period,toggle,breakdown,expanded,filtersOpen=false,viewState;
  let generation=0,rows=[],shell,list,summary,notice,controls,exportButton,editor,filter,sort,query,deep,request;
  const live=t=>generation===t&&shell?.isConnected&&(!playerKey||!!root.closest('dialog[open]'));
- function close(){generation++;observers.delete(update);rows=[];reasons={...defaults};filter=null;root.replaceChildren();editor=null;}
+ function close(){
+  if(filter&&request?.since)viewState={values:Object.fromEntries(Object.entries(filter).map(([k,c])=>[k,c.value])),
+   term:query.value,order:sort.value,request};
+  generation++;observers.delete(update);rows=[];reasons={...defaults};root.replaceChildren();
+  shell=list=summary=notice=controls=exportButton=editor=filter=sort=query=advanced=range=period=toggle=breakdown=null;
+ }
  function deny(){for(const notify of [...observers])notify(null);}
  function update(saved,options){
-  if(!saved){close();root.append(el('p','Access denied'));return;}
+  if(!saved){close();viewState=null;root.append(el('p','Access denied'));return;}
   include(options);
   const row=rows.find(r=>r.moveId===saved.moveId&&r.key===saved.key);
   if(row&&live(generation)&&saved.revision>row.revision&&!editor){
@@ -109,10 +115,10 @@ export function createReport(root,call,openPlayer,playerKey){
   const msg=el('p');msg.setAttribute('role','status');
   const save=el('button','Save','mr-primary');save.type='submit';
   const cancel=action('Cancel',()=>{clearEditor();opener?.focus();});
-  const actions=el('div',null,'mr-actions');actions.append(save,cancel,msg);editor.append(actions);
-  list.before(editor);
+  const actions=el('div',null,'mr-actions');actions.append(msg,cancel,save);editor.append(actions);
+  (summary?breakdown:list).before(editor);
   for(const area of [controls,list,summary,shell.querySelector('.mr-range')])area?.setAttribute('inert','');
-  kind.focus({preventScroll:true});editor.scrollIntoView({block:'nearest'});
+  kind.focus({preventScroll:true});editor.scrollIntoView({block:'start'});
   editor.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!cancel.disabled)cancel.click();}};
   editor.onsubmit=async e=>{
    e.preventDefault();if(save.disabled||!live(ticket))return;
@@ -154,26 +160,52 @@ export function createReport(root,call,openPlayer,playerKey){
   };
  }
  function render(){
-  const visible=rows.filter(r=>playerKey||deep||(
+  breakdown?.classList.remove("mr-first");
+  const scoped=rows.filter(r=>playerKey||deep||(
    (!filter.fromTag.value||r.before===filter.fromTag.value)&&(!filter.toTag.value||(r.after||'-')===filter.toTag.value)&&
-   (!filter.kind.value||(r.kind||'pending')===filter.kind.value)&&(!filter.reason.value||(r.reason||'pending')===filter.reason.value)&&
+   (!filter.kind.value||(r.kind||'pending')===filter.kind.value)&&
    r.name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())));
+  const visible=filter?.reason.value?scoped.filter(r=>(r.reason||'pending')===filter.reason.value):scoped;
   if(sort?.value==='reason')visible.sort((a,b)=>reasonText(reasons,a.reason).localeCompare(reasonText(reasons,b.reason)));
   if(sort?.value==='name')visible.sort((a,b)=>a.name.localeCompare(b.name));
   if(sort?.value==='oldest')visible.reverse();
   if(summary){
    const counts=new Map();
-   for(const r of visible){const k=r.reason;counts.set(k,(counts.get(k)||0)+1);}
+   for(const r of scoped)counts.set(r.reason,(counts.get(r.reason)||0)+1);
+   const offset=summary.querySelector(".mr-bars")?.scrollTop||0;
    summary.replaceChildren();
-   const total=el('strong','Alliance moves');total.append(' ',literal(visible.length));summary.append(total);
+   const total=el('strong','Alliance moves');total.append(literal(filter.reason.value?visible.length+' / '+scoped.length:visible.length));
+   expanded??=shell.clientWidth>=900;
+   const head=action(null,()=>{expanded=!expanded;head.setAttribute('aria-expanded',String(expanded));},'mr-break');
+   head.setAttribute('aria-expanded',String(expanded));head.append(total,el('span','Reason'));
+   const panel=el('div',null,'mr-bars');
+   summary.append(head,panel);
+   const caption=el('strong','Reason');panel.append(caption);
+   const choose=code=>{
+    filter.reason.value=filter.reason.value===code?'':code;render();
+    summary.querySelector('[data-reason="'+code+'"]')?.focus({preventScroll:true});
+   };
    for(const [k,n] of [...counts].sort((a,b)=>b[1]-a[1])){
-    const chip=el('span',label(reasons,k));if(customCode(k))chip.translate=false;chip.append(' ',literal(n));summary.append(chip);
+    const code=k||'pending',bar=action(null,()=>choose(code),'mr-bar');
+    bar.dataset.reason=code;bar.setAttribute('aria-pressed',String(code===filter.reason.value));
+    const text=el('span',label(reasons,k));if(customCode(k))text.translate=false;
+    const track=el('i');track.style.setProperty('--portion',100*n/scoped.length+'%');
+    bar.append(text,literal(n),track);panel.append(bar);
    }
+   if(!counts.size)panel.append(el('span','No results'));
+   const criteria=shell.querySelector('.mr-criteria');criteria.replaceChildren();
+   for(const control of [filter.toTag,filter.kind,filter.reason,sort]){
+    if(!control.value||control.value==='latest')continue;
+    const chip=action(null,()=>{control.value=control===sort?'latest':'';render();toggle.focus();});
+    chip.append(el('span',control.closest('label').firstChild.textContent),' · ',control.selectedOptions[0].textContent,' ×');
+    criteria.append(chip);
+   }
+   panel.scrollTop=offset;
    exportButton.disabled=!visible.length;exportButton.onclick=()=>csv(visible,reasons);
   }
   if(!visible.length){list.replaceChildren(el('p','No results'));return;}
   const table=el('table'),header=table.createTHead().insertRow(),body=table.createTBody();
-  for(const text of [...(playerKey?[]:['Player name']),'Alliance moves','Server time','Departure type','Reason','']){
+  for(const text of [...(playerKey?[]:['Player name']),'Alliance moves','Reason','']){
    const th=el('th',text);th.scope='col';header.append(th);
   }
   for(const r of visible){
@@ -182,10 +214,13 @@ export function createReport(root,call,openPlayer,playerKey){
     const name=action(null,()=>openPlayer({key:r.key,name:r.name}),'mr-name');
     name.append(literal(r.name));tr.insertCell().append(name);
    }
-   tr.insertCell().append(direction(r));
-   tr.insertCell().append(literal(dateTime(r.observed)));
-   const kind=tr.insertCell();kind.dataset.mrLabel=translate('Departure type');kind.append(el('span',label(kinds,r.kind)));
-   const reason=tr.insertCell();reason.dataset.mrLabel=translate('Reason');reason.append(el('strong',label(reasons,r.reason)));if(customCode(r.reason))reason.firstChild.translate=false;
+   const path=tr.insertCell();path.append(direction(r));
+   const stamp=el('small');stamp.append(literal(dateTime(r.observed)));stamp.title=translate('Server time')+' UTC−2';path.append(stamp);
+   const reason=tr.insertCell(),title=el('strong',label(reasons,r.reason));
+   if(customCode(r.reason))title.translate=false;
+   reason.append(title);
+   if(r.kind)reason.append(el('small',label(kinds,r.kind)));
+   if(!r.reason)tr.className='mr-pending';
    if(r.note){const note=el('p',r.note);note.translate=false;note.dir='auto';reason.append(note);}
    const change=action('Edit reason',()=>edit(r,change),'mr-edit');tr.insertCell().append(change);
    if(!playerKey)tr.onclick=e=>{if(!e.target.closest('button')&&!window.getSelection()?.toString())tr.querySelector('.mr-name').click();};
@@ -193,8 +228,8 @@ export function createReport(root,call,openPlayer,playerKey){
   list.replaceChildren(table);
  }
  function configure(){
-  const prior=filter?Object.fromEntries(Object.entries(filter).map(([k,f])=>[k,f.value])):{fromTag:'NvSP'};
-  const term=query?.value||'',order=sort?.value||'latest';
+  const prior=filter?Object.fromEntries(Object.entries(filter).map(([k,f])=>[k,f.value])):viewState?.values||{fromTag:'NvSP'};
+  const term=query?.value??viewState?.term??'',order=sort?.value??viewState?.order??'latest';
   const form=el('form',null,'mr-fields');form.onsubmit=e=>e.preventDefault();filter={};
   const tags=(key,previous)=>{
    const s=select(key,{},true);
@@ -215,11 +250,25 @@ export function createReport(root,call,openPlayer,playerKey){
   form.oninput=form.onchange=()=>{say('');render();};
   exportButton=action('Export CSV');
   form.append(action('Reset',()=>{for(const f of Object.values(filter))f.value='';query.value='';sort.value='latest';render();}),exportButton);
+  advanced=el('div',null,'mr-advanced');
+  toggle=action('Filters',()=>{
+   filtersOpen=!filtersOpen;advanced.hidden=range.hidden=!filtersOpen;
+   toggle.setAttribute('aria-expanded',String(filtersOpen));
+  },'mr-toggle');
+  toggle.setAttribute('aria-expanded',String(filtersOpen));
+  const reset=exportButton.previousElementSibling;
+  advanced.append(...[filter.toTag,filter.kind,filter.reason,sort].map(c=>c.parentElement),reset);
+  range.hidden=advanced.hidden=!filtersOpen;
+  const top=el('div',null,'mr-top');
+  top.append(filter.fromTag.parentElement,query.parentElement,toggle,exportButton);
+  form.append(top,el('div',null,'mr-criteria'),advanced);
   controls.replaceChildren(form);
  }
  async function load(){
+  const initial=!filter;
   const ticket=++generation;rows=[];clearEditor();list.replaceChildren();summary?.replaceChildren();
-  controls?.replaceChildren();say('Loading…');
+  if(controls)controls.inert=true;
+  shell.setAttribute('aria-busy','true');say('Loading…');
   let cursor={};
   try{
    do{
@@ -234,13 +283,18 @@ export function createReport(root,call,openPlayer,playerKey){
     const last=rows.at(-1);cursor={cursorAt:last.observed,cursorId:last.moveId};
    }while(live(ticket));
    if(new Set(rows.map(r=>r.moveId)).size!==rows.length)throw Error();
-   if(controls)configure();
-   say('');render();
+   if(controls){
+    configure();controls.inert=false;controls.hidden=false;
+    period.replaceChildren(literal(serverDate(Date.parse(request.since))+' – '+serverDate(Date.parse(request.until))),' · ',el('span','Server time'));
+   }
+   shell.removeAttribute('aria-busy');say('');render();
+   if(initial)breakdown?.classList.add("mr-first");
    if(deep&&rows.length)edit(rows[0],list.querySelector('.mr-edit'));
   }catch(error){
    if(!live(ticket))return;
    if([401,403].includes(error.status))return deny();
-   notice.replaceChildren(el('span','Unavailable'),action('Try Again',load));
+   if(controls)controls.hidden=true;
+   shell.removeAttribute('aria-busy');notice.replaceChildren(el('span','Unavailable'),action('Try Again',load));
   }
  }
  function open(id){
@@ -252,10 +306,14 @@ export function createReport(root,call,openPlayer,playerKey){
   controls=summary=sort=filter=query=null;
   request=playerKey?{playerKey}:id?{moveId:id}:{};
   if(!playerKey&&!id){
-   const range=el('form',null,'mr-range');
+   range=el('form',null,'mr-range');range.hidden=true;
+   period=el('small');mast.firstChild.append(period);
    const from=field(range,'Start date',el('input')),to=field(range,'End date',el('input'));
    from.type=to.type='date';from.required=to.required=true;
    from.value=serverDate(Date.now()-89*day);to.value=to.max=serverDate(Date.now());
+   if(viewState){
+    from.value=serverDate(Date.parse(viewState.request.since));to.value=serverDate(Date.parse(viewState.request.until));
+   }
    const apply=el('button','Apply');apply.type='submit';range.append(apply);
    const dates=()=>{
     const lo=serverStart(from.value),hi=serverStart(to.value)+day-1;
@@ -264,9 +322,13 @@ export function createReport(root,call,openPlayer,playerKey){
    };
    range.onsubmit=e=>{e.preventDefault();if(!editor&&dates())load();};
    controls=el('div',null,'mr-controls');summary=el('div',null,'mr-summary');
-   shell.append(controls,range,summary);dates();
+   shell.append(controls,range);dates();
   }else if(id) mast.append(action('Movement report',()=>location.hash='movement-report'));
-  shell.append(notice,list);root.replaceChildren(shell);return load();
+  shell.append(notice);
+  if(summary){
+   breakdown=el('div',null,'mr-results');breakdown.append(summary,list);shell.append(breakdown);
+  }else shell.append(list);
+  root.replaceChildren(shell);return load();
  }
  return {open,close};
 }

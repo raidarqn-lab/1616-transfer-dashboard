@@ -855,7 +855,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  }
  if(key==='movement-report'&&playerTools.scout){
   const panel=el('div','Loading…');body.append(panel);
-  Promise.all([import('./movement-report.mjs?v=shared-960'),loadSectionStyles(document,key)]).then(([m])=>{
+  Promise.all([import('./movement-report.mjs?v=moves-ui-961'),loadSectionStyles(document,key)]).then(([m])=>{
    if(!panel.isConnected||!out.open)return;
    const report=m.createReport(panel,playerTools.hubCall,null,profile.key);
    out.addEventListener('close',report.close,{once:true});
