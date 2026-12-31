@@ -116,6 +116,7 @@ try{
  const save=opts=>rpc('save-review',{staffEmail:args.staffEmail,operation:'movement-reason',...opts});
  const beforeReviews=await rpc('player-search',{...args,operation:'server-standings'});
  await db.exec(read('../supabase/migrations/20261231074000_server_1616_move_reasons.sql'));
+ await db.exec(read('../supabase/migrations/20261231084000_movement_options.sql'));
  for(const role of ['anon','authenticated','service_role']){
   const rights=(await db.query(`select has_function_privilege($1::name,'nova_evidence_private.move_review(text,jsonb)','execute') as execute,
     has_table_privilege($1::name,'nova_evidence_private.move_reviews','insert,select,update,delete') as direct`,[role])).rows[0];
@@ -179,6 +180,10 @@ try{
  const exitEdit={...edit,staffEmail:'master',moveId:exit.moveId,playerKey:exit.key,before:exit.before,after:null,observed:exit.observed};
  assert.equal((await save(exitEdit)).ok,true);
  assert.equal((await readMoves({staffEmail:'master',playerKey:'p18'})).rows[0].after,null);
+ for(const [i,reason] of ['unknown','merge','exchange','visit'].entries()){
+  assert.equal((await save({...exitEdit,revision:i+1,kind:'unknown',reason})).ok,true);
+  assert.equal((await readMoves({staffEmail:'master',playerKey:'p18'})).rows[0].reason,reason);
+ }
  // A changed source observation never inherits the old reason, and a
  // previously downloaded edit must not apply to the new evidence.
  await db.query("update nova_evidence_private.player_alliance_log set seen=seen-interval '2 seconds' where id=$1",[event.moveId.slice(5)]);

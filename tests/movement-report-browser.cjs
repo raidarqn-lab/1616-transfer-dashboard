@@ -161,7 +161,9 @@ const fixture=()=>[
     assert.equal(reads().length,3);assert.equal(reads().at(-1).since,'2026-12-24T02:00:00.000Z');
     assert.equal(reads().at(-1).until,'2027-01-01T01:59:59.999Z');mode='';
    }
-   await edit('Aurora');await fill('friends','left','Joined friends');
+   await edit('Aurora');
+   for(const value of ['unknown','merge','exchange','visit'])await fill(value,'unknown','');
+   await fill('friends','left','Joined friends');
    assert.ok(await root.locator('.mr-range').evaluate(el=>el.inert));
    if(role!=='r4')await shot('editor-dark');
    await save(!mobile);await editor.waitFor({state:'hidden'});

@@ -11,7 +11,7 @@ Alliance pages show the recorded roster, R5 and R4 leadership, and the strongest
 ALLIANCE MOVES
 On Overview, open Alliance moves → View report. The three recent changes and the longer list use the last 14 days. Times are server observation times. A missed roster appearance alone does not establish a move. A confirmed departure can have no known destination.
 
-Masters, NvSP alliance admins and NvSP R4s can open Players → Movement report. The default shows observed departures from NvSP over 90 server days. Use the date fields and Apply for other periods up to 366 days. Filter by origin, destination, departure type or reason. Totals count moves, so one player can appear more than once. Reset clears filters within the chosen period.
+Masters, NvSP alliance admins and NvSP R4s can open Players → Movement report. The default shows observed departures from NvSP over 90 server days. Use the date fields and Apply for other periods up to 366 days. Filter by origin, destination, departure type or reason. Choose Alliance merge, Power exchange or Visit when appropriate. Save Unknown to distinguish a reviewed move from an unreviewed one. Totals count moves, so one player can appear more than once. Reset clears filters within the chosen period.
 
 Choose Edit reason for a move. Record whether the player left voluntarily, was removed, or the circumstances are unknown. Choose the reason separately, add an optional private note and save. Player Profile → Alliance moves uses the same entry. Reload before editing if another leader changed the record. The filtered CSV contains departure types and reasons and excludes private notes.
 

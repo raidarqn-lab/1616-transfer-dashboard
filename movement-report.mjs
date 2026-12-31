@@ -1,6 +1,6 @@
 // Shared by Player Profile and the private leadership report. Never persist
 // notes or report data in browser storage, URLs, download files or diagnostics.
-const reasons={friends:'Moved to friends',performance:'Poor performance',conduct:'Conduct concerns',personal:'Personal reasons',activity:'Inactivity',strategy:'Strategic transfer',other:'Other',unknown:'Unknown'};
+const reasons={friends:'Moved to friends',performance:'Poor performance',conduct:'Conduct concerns',personal:'Personal reasons',activity:'Inactivity',strategy:'Strategic transfer',merge:'Alliance merge',exchange:'Power exchange',visit:'Visit',other:'Other',unknown:'Unknown'};
 const kinds={left:'Left voluntarily',removed:'Removed from alliance',unknown:'Unknown'};
 const translate=value=>window.NovaHubI18n?.t(value)||value;
 const label=(map,key)=>map[key]||'Unreviewed';
