@@ -7282,5 +7282,14 @@
   "No verified roster reading": "확인된 명단 기록 없음",
   "Observed online": "온라인 확인",
   "Just now": "방금",
-  "Birthday": "생일"
+  "Birthday": "생일",
+  "Server 1616": "1616 서버",
+  "All 1616 Players": "1616 서버 전체 플레이어",
+  "Search by name or alliance": "이름 또는 연맹 검색",
+  "Strongest players": "최강 플레이어",
+  "Joined": "가입",
+  "Departed": "탈퇴",
+  "Roster changes": "멤버 변동",
+  "No comparison available": "비교 자료 없음",
+  "No data available": "데이터 없음"
 }

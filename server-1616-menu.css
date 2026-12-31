@@ -1,0 +1,22 @@
+/* Match the PvP and PvE disclosures in hub-responsive.css. */
+#hub-server-1616-menu{min-width:0;margin:0;padding:0;border:0;background:none}
+#hub-server-1616-menu summary{
+ display:flex;align-items:center;gap:9px;padding:7px 6px;min-height:36px;cursor:pointer;
+ color:var(--portal-text);font-size:13px;font-weight:650;list-style:none;border-radius:8px;
+}
+#hub-server-1616-menu summary::-webkit-details-marker{display:none}
+#hub-server-1616-menu summary svg{flex:0 0 15px;width:15px;height:15px}
+#hub-server-1616-menu summary span{overflow-wrap:anywhere}
+#hub-server-1616-menu summary::after{
+ content:"";flex:0 0 6px;height:6px;margin-inline-start:auto;margin-inline-end:5px;
+ border-right:1.6px solid currentColor;border-block-end:1.6px solid currentColor;transform:rotate(45deg);
+}
+#hub-server-1616-menu[open] summary::after{transform:rotate(225deg)}
+#hub-server-1616-menu summary:hover,#hub-server-1616-menu:has(.active) summary{
+ color:var(--portal-accent);background:var(--portal-raised);
+}
+#hub-server-1616-menu summary:focus-visible{outline:2px solid var(--portal-accent)}
+#hub-server-1616-menu [data-server-status]{padding:7px 6px;padding-inline-start:21px;color:var(--portal-muted);font-size:12px}
+#hub-server-1616-menu [data-server-team] bdi{flex:0 0 15px;text-align:center;font-variant-numeric:tabular-nums;font-size:12px}
+#hub-server-1616-menu [data-server-team] span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:620px),(pointer:coarse){#hub-server-1616-menu summary{min-height:44px}}

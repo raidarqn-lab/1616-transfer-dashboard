@@ -128,7 +128,7 @@
     "./rampage-views.mjs?v=1": "./rampage-views.mjs?v=rank-labels-1",
     "./rampage-reminders.mjs?v=1": "./rampage-reminders.mjs?v=hit-evidence-1",
     "./hub-content-flow.mjs?v=1": "./hub-content-flow.mjs?v=members-1",
-    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=members-1",
+    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=server1616-1",
     "./reward-claims.mjs?v=1": "./reward-claims.mjs?v=7",
     "./reward-claims.mjs?v=5": "./reward-claims.mjs?v=7",
     "./reward-claims.mjs?v=6": "./reward-claims.mjs?v=7",
@@ -139,7 +139,7 @@
     "./reward-export.mjs?v=4": "./reward-export.mjs?v=5",
     "./hub-reports.mjs?v=1": "./hub-reports.mjs?v=rampage-2",
     "./player-reports.js?v=away-dropdowns-20261206": "./player-reports.js?v=directory-ranks-1",
-    "./site-tutorial.js?v=hub-lessons-1": "./site-tutorial.js?v=birthday-1",
+    "./site-tutorial.js?v=hub-lessons-1": "./site-tutorial.js?v=server1616-1",
     "./train-tour.mjs?v=options-1": "./train-tour.mjs?v=times-1",
     "./score-workspace.mjs?v=portal-i18n-1": "./score-workspace.mjs?v=week-review-1",
     "./vs-screenshot-import.mjs?v=donations-daily-1": "./vs-screenshot-import.mjs?v=frames-2",
@@ -225,13 +225,13 @@
   <link rel="modulepreload" href="./supabase-transport.mjs?v=S5-1">
   <link rel="modulepreload" href="./nova-bounty-config.js">
   <script type="module" async src="./hub-entry.mjs?v=recovery-1"></script>
-  <script type="module" src="./hub-i18n.js?v=birthday-1"></script>
+  <script type="module" src="./hub-i18n.js?v=server1616-1"></script>
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <link rel="stylesheet" data-hub-style="portal-updates" data-href="./hub-updates.css?v=752">
   <link rel="stylesheet" data-hub-style="feedback developer-access" data-href="./development-desk.css?v=desk-help-1">
   <script src="./hub-theme.js?v=admin-8e350b7"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=war-house-2">
-  <link rel="modulepreload" href="./alliance-hub.js?v=birthday-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=server1616-1">
   <link rel="stylesheet" data-hub-style="records" data-href="./vs-sync.css?v=live-limits-1">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=flag-tools-1">
@@ -282,11 +282,13 @@
 <link rel="stylesheet" data-hub-style="pvp" data-href="./pvp-events-beta.css?v=mobile-planner-1">
 <link rel="stylesheet" data-hub-style="hive" data-href="./hive-planner.css?v=1">
 <link rel="stylesheet" href="./hub-responsive.css?v=flow-2">
+<link rel="stylesheet" href="./server-1616-menu.css?v=1">
 <link rel="stylesheet" data-hub-style="overview" data-href="./hub-overview.css?v=flow-2">
 <link rel="stylesheet" data-hub-style="announcements" data-href="./member-notices.css?v=audience-1">
 <link rel="stylesheet" data-hub-style="alliance-announcements" data-href="./alliance-announcements.css?v=patrol-1">
 <link rel="stylesheet" data-hub-style="alliance-tech" data-href="./alliance-tech.css?v=1">
 <link rel="stylesheet" data-hub-style="data-governance" data-href="./data-governance.css?v=1">
+<link rel="stylesheet" data-hub-style="server-1616" data-href="./server-1616.css?v=1">
 <link rel="stylesheet" data-hub-style="server-top-100 alliance-members" data-href="./server-standings.css?v=3">
 <link rel="stylesheet" data-hub-style="member-logs" data-href="./member-logs.css?v=1">
 <link rel="stylesheet" data-hub-style="war-logs member-logs" data-href="./war-logs.css?v=17">
@@ -357,6 +359,13 @@
         <div class="hub-submenu" id="hub-sub-players" hidden>
           <button data-hub-view="roster" type="button" aria-label="NvSP Roster" title="NvSP Roster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/></svg><span>NvSP Roster</span></button>
           <button data-hub-view="records" type="button" aria-label="All Players" title="All Players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/></svg><span>All Players</span></button>
+          <details class="hub-event-menu" id="hub-server-1616-menu">
+            <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Server 1616</span></summary>
+            <button data-hub-view="server-1616" type="button" aria-label="All 1616 Players" title="All 1616 Players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m3 10v-3a6 6 0 0 0-2-4"/></svg><span>All 1616 Players</span></button>
+            <div data-server-teams translate="no"></div>
+            <div data-server-status role="status" hidden></div>
+            <button type="button" data-server-retry hidden>Try Again</button>
+          </details>
         </div>
       </div>
       <div class="hub-nav-group" style="--hub-nav-order:2">
@@ -663,7 +672,7 @@
       <section class="hub-section" data-section="seasonal" hidden></section>
       <section class="hub-section" data-section="rewards" hidden></section>
       <section class="hub-section" data-section="rampage" hidden></section>
-      <section class="hub-section" data-section="meteorite" hidden></section><section class="hub-section coupons-section" data-section="coupons" hidden></section><section class="hub-section" data-section="squads" hidden></section><section class="hub-section" data-section="kills" hidden></section><section class="hub-section" data-section="total-power" hidden></section><section class="hub-section" data-section="server-top-100" hidden></section><section class="hub-section" data-section="alliance-members" hidden></section>
+      <section class="hub-section" data-section="meteorite" hidden></section><section class="hub-section coupons-section" data-section="coupons" hidden></section><section class="hub-section" data-section="squads" hidden></section><section class="hub-section" data-section="kills" hidden></section><section class="hub-section" data-section="total-power" hidden></section><section class="hub-section" data-section="server-1616" hidden></section><section class="hub-section" data-section="server-top-100" hidden></section><section class="hub-section" data-section="alliance-members" hidden></section>
       <section class="hub-section" data-section="alliance-tech" hidden></section><section class="hub-section" data-section="trains" hidden></section>
       <section class="hub-section" data-section="events" hidden>
         <div class="hub-overview"><div><h1>Events</h1></div><div class="hub-stat"><strong id="event-count">0</strong><span>PUBLISHED EVENTS</span></div></div>
@@ -722,7 +731,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=birthday-1"></script>
+  <script type="module" src="./alliance-hub.js?v=server1616-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

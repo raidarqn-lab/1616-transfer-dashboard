@@ -3,6 +3,11 @@
 Open the hosted index.html or sign-in.html using HTTP(S), then sign in with Google. Local address: http://localhost:8768/1616-transfer-dashboard-real-data/sign-in.html
 Frontier Desk reads the active workspace through the portal service. Open All Players to search the complete directory. You can cancel loading and reopen it. Team Access and Reports load their account lists when selected. See deployment/frontier-desk-startup.md for verification and rollback. No player directory or fictional applications are bundled in this distribution.
 
+SERVER 1616
+In the Alliance Hub, open Players → Server 1616. Choose a shortcut for one of the six highest alliances in the latest recorded Alliance Power standings. All 1616 Players opens the server directory. Select All alliances below the comparison to see the remaining ranked alliances. All Players still searches across servers.
+
+Alliance pages show the recorded roster, R5 and R4 leadership, and the strongest players. Power changes use the previous capture of the same board. Joined and Departed compare two recorded member lists and cannot establish exact transfer times. The server clock is UTC−2. Where only an alliance tag is available, the directory shows matching records instead of a captured roster. Profile links appear only for linked records.
+
 TEAM ACCESS
 Sign in as raidarqn@gmail.com, open Settings > Team access, enter the teammate name and Google email, choose Transfer Team Lead or Transfer Support, then Save team access. Share the hosted portal address with them. This authorizes access; it does not send an email. The sole administrator is fixed. Leads can edit players. Supports can view players and send/reply to pings. The server checks each request. Teammates do not require direct spreadsheet access.
 

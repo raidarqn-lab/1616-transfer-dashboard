@@ -231,7 +231,19 @@ const getCopy=()=>{
  "zh-CN": "打开玩家资料。只有获得授权的 NvSP 管理人员才能在服务器旁看到已有的生日月日。",
  "zh-TW": "開啟玩家資料。只有獲授權的 NvSP 管理人員能在伺服器旁看見已提供的生日月日。"
 };
- lead[6]+=' '+(accountGuide[lang]||accountGuide.en)+' '+(presenceGuide[lang]||presenceGuide.en)+' '+(birthdayGuide[lang]||birthdayGuide.en);
+ const serverGuide={
+  "en": "Under Players, expand Server 1616. Choose a top-six alliance by Alliance Power or open All 1616 Players to search the server and see all ranked alliances. Roster changes compare the last two recorded lists.",
+  "ar": "ضمن اللاعبين، وسّع الخادم 1616. اختر أحد أقوى ستة تحالفات أو افتح جميع لاعبي الخادم للبحث وعرض التحالفات المصنفة. تقارن تغييرات الأعضاء آخر قائمتين مسجلتين.",
+  "de": "Öffne unter Spieler den Server 1616. Wähle eine der sechs stärksten Allianzen oder öffne Alle Spieler auf 1616, um zu suchen und alle platzierten Allianzen zu sehen. Änderungen vergleichen die letzten beiden Mitgliederlisten.",
+  "es": "En Jugadores, despliega Servidor 1616. Elige una de las seis alianzas más poderosas o abre Todos los jugadores del 1616 para buscar y ver las alianzas clasificadas. Los cambios comparan las dos últimas listas.",
+  "fr": "Dans Joueurs, dépliez Serveur 1616. Sélectionnez une des six alliances les plus puissantes ou ouvrez Tous les joueurs du 1616 pour rechercher et voir les alliances classées. Les mouvements comparent les deux dernières listes.",
+  "ko": "플레이어에서 1616 서버를 펼치세요. 전투력 상위 6개 연맹 중 하나를 선택하거나 전체 플레이어에서 서버를 검색하고 연맹 순위를 확인하세요. 멤버 변동은 최근 두 명단을 비교합니다.",
+  "pt": "Em Jogadores, expanda Servidor 1616. Selecione uma das seis alianças mais poderosas ou abra Todos os jogadores do 1616 para pesquisar e ver as alianças classificadas. As alterações comparam as duas últimas listas.",
+  "vi": "Trong Người chơi, mở Máy chủ 1616. Chọn một trong sáu liên minh mạnh nhất hoặc mở Tất cả người chơi ở 1616 để tìm kiếm và xem các liên minh được xếp hạng. Thay đổi thành viên dựa trên hai danh sách gần nhất.",
+  "zh-CN": "在玩家菜单中展开 1616 服务器。选择战力前六的联盟，或打开全部玩家搜索并查看所有上榜联盟。成员变动来自最近两次名单的对比。",
+  "zh-TW": "在玩家選單中展開 1616 伺服器。選擇戰力前六的聯盟，或開啟全部玩家搜尋並查看所有上榜聯盟。成員變動來自最近兩次名單的比較。"
+};
+ lead[6]+=' '+(serverGuide[lang]||serverGuide.en)+' '+(accountGuide[lang]||accountGuide.en)+' '+(presenceGuide[lang]||presenceGuide.en)+' '+(birthdayGuide[lang]||birthdayGuide.en);
  titles[3]=duel[0];lead[3]=duel[1]+' '+scores;
  if(document.querySelector('#hub-sub-developer [data-hub-view="lw-field-legend"]:not([hidden])')){
   lead[7]+=' '+(legendGuide[lang]||legendGuide.en);
