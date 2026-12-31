@@ -116,3 +116,7 @@ html[data-hub-theme=dark] body.hub-page .player-time-digits {
   width:clamp(194px,60vw,264px);min-width:clamp(194px,60vw,264px);max-width:clamp(194px,60vw,264px)
  }
 }
+body.hub-page .estimated-clock {
+ display:inline-flex;align-items:center;gap:3px;vertical-align:middle;
+ font:700 15px/1 var(--hub-font,system-ui);white-space:nowrap;
+}

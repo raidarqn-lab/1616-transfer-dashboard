@@ -252,3 +252,4 @@ body.hub-page #directory-profile .player-availability .player-presence[data-stat
 body.hub-page :is(#directory-results,#directory-profile) .player-presence[data-state="likely"]::before {
  content:"";inline-size:8px;block-size:8px;box-sizing:border-box;flex:none;border-radius:50%;border:2px solid currentColor
 }
+body.hub-page #directory-profile .player-local-time:has(.estimated-clock) {display:grid;justify-items:end;gap:2px;white-space:normal}

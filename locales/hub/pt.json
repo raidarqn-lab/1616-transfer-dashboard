@@ -6690,6 +6690,8 @@
   "Reminder draft": "Rascunho do lembrete",
   "Bosses": "Chefes",
   "Boss type": "Tipo de chefe",
+  "Estimated from profile country": "Estimativa pelo país do perfil",
+  "Estimated local time": "Hora local estimada",
   "Estimated from schedule": "Estimativa pelo horário",
   "Unidentified boss": "Chefe não identificado",
   "Schedule estimates use the first sighting. You can change an unconfirmed boss for this view. The event board covers no specific boss.": "A estimativa usa o primeiro horário registrado. Você pode alterar um chefe não confirmado nesta visualização. A classificação do evento não se refere a um chefe específico.",
