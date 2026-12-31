@@ -6,7 +6,7 @@ const now='2026-12-31T06:30:00Z',captures=['2026-12-31T06:21:00Z','2026-12-30T06
 const teams=[['NvSP','Nova Sapphire'],['LA','Lunar Alliance'],['TN','True North'],['MiXe','Midnight Express'],['STAR','Starlight'],['Dusk','Dusk Riders'],['SEA','Sea Kings'],['W','West']].map(([tag,name],i)=>({tag,name,id:String(i+1).repeat(32)}));
 const names=['Aurora','Blue Jay','Cedar','Daybreak','Echo','Fern','Gale','Hawk','Indigo','Juno','Kestrel','Lark','Meadow','Northwind','Orion','Pine','Quartz','River','Sage','Tundra','Umber','Violet','Wren','Xander','Yarrow','Zephyr','Zinnia'];
 const players=names.map((name,i)=>({key:'p'+i,name,server:'1616',alliance:teams[i%teams.length].tag,sourceUid:String(10506100+i),
- rosterTimezone:i===0?'Asia/Kathmandu':i===9?'America/New_York':null,
+ rosterEstimatedTimezone:i===1?'Asia/Tokyo':null,rosterTimezone:i===0?'Asia/Kathmandu':i===9?'America/New_York':null,
  directoryAllianceRank:'R'+(i<8?5:3),power:187.5-i,kills:i===2?0:3482510-i*2647,hqLevel:35-i%3}));
 // A full captured roster is independent of the paged server-wide directory fixture.
 const northRoster=players.filter(p=>p.alliance==='TN');
@@ -32,7 +32,7 @@ function board(b){
  const roster=team?.tag==='TN'?northRoster:players.filter(p=>p.alliance===team?.tag);
  const results=members?roster.map((p,i)=>({
   name:prior&&!i?'Old Captain':p.name,key:(prior&&!i)||p.name==='River'||(team.tag!=='NvSP'&&b.linkProfiles!==true)?null:p.key,tag:team.tag,rank:i+1,role:i?3:5,
-  rosterTimezone:p.rosterTimezone,
+  rosterTimezone:p.rosterTimezone,rosterEstimatedTimezone:p.rosterEstimatedTimezone,
   thp:prior?null:[105000000,120000000,null,120000000,0][i],
   score:(prior?178012452:182013452)-i*120035,kills:p.kills,hq:p.hqLevel,professionType:101,professionLevel:90,
   ...(!prior&&i?{previousRank:i+1,previousRole:3,previousScore:178012452-i*120035}:{})
@@ -290,7 +290,7 @@ function board(b){
    assert.ok(powerIndex>0&&thpIndex===powerIndex+1,'Power and THP should appear in adjacent columns');
    await sort.selectOption('thp');
    assert.deepEqual(await list.locator('[data-s16-player]').allTextContents(),['Juno','Zephyr','Blue Jay','River']);
-   assert.deepEqual(await list.locator('tbody td:nth-child('+(timeIndex+1)+')').allTextContents(),['01:30','—','—','—']);
+   assert.deepEqual(await list.locator('tbody td:nth-child('+(timeIndex+1)+')').allTextContents(),['01:30','—','≈15:30','—']);
    assert.deepEqual(await list.locator('tbody td:nth-child('+(thpIndex+1)+')').allTextContents(),['120M','120M','105M','—']);
    assert.equal(await list.locator('tbody tr').first().locator('td').nth(powerIndex).innerText(),'181.89M');
    await list.locator('th').nth(thpIndex).evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
