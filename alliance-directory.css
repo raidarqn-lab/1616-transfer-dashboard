@@ -104,5 +104,5 @@ body.hub-page #directory-results .player-presence[data-state="online"] {color:va
 body.hub-page :is(#directory-results,#directory-profile) .player-presence[data-state="online"]::before {
  content:"";display:inline-block;inline-size:7px;block-size:7px;flex:none;border-radius:50%;background:currentColor
 }
-body.hub-page #directory-profile .player-header .player-presence {color:#d8ebf0;font-size:12px}
-body.hub-page #directory-profile .player-header .player-presence[data-state="online"] {color:#abf6cd;font-weight:700}
+body.hub-page #directory-profile .player-header .player-presence {color:var(--portal-ice);font-size:12px}
+body.hub-page #directory-profile .player-header .player-presence[data-state="online"] {color:color-mix(in srgb,var(--portal-desk-green) 42%,var(--portal-ice));font-weight:700}
