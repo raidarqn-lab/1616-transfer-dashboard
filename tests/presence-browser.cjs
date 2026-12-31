@@ -75,6 +75,8 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
    const open=async name=>{const b=row(name);if(width<400)await b.tap();else await b.press('Enter');await $('#directory-profile[open] .player-header .player-presence[data-state]').waitFor()};
    await open('Aurora');const badge=$('#directory-profile[open] .player-presence');
    assert.equal(await badge.getAttribute('data-state'),'online');
+   const glow=()=>badge.evaluate(node=>[getComputedStyle(node).textShadow,getComputedStyle(node,'::before').boxShadow]);
+   assert((await glow()).every(value=>value!=='none'));
    const birthday=$('#directory-profile[open] .profile-birthday time');
    if(otherAlliance){
     // A stale over-detailed response must not reveal a birthday to another alliance.
@@ -90,6 +92,7 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
    assert.equal(await local.textContent(),await expected());
    await shot('profile');
    await p.clock.fastForward(125000);
+   assert.deepEqual(await glow(),['none','none']);
    assert.equal(await local.textContent(),await expected());
    assert.equal(await badge.getAttribute('data-state'),'seen');
    await p.keyboard.press('Escape');await $('#directory-profile[open]').waitFor({state:'hidden'});

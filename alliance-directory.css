@@ -125,7 +125,11 @@ body.hub-page #directory-profile .player-availability .player-presence {margin:0
 body.hub-page #directory-profile .player-local-time {display:flex;gap:6px;align-items:baseline}
 body.hub-page #directory-profile .player-local-time [dir] {font-weight:700;color:var(--portal-stars)}
 body.hub-page #directory-profile .player-header .player-availability .player-presence[data-state="online"] {
- color:color-mix(in srgb,var(--portal-desk-green) 72%,var(--portal-stars));
+ color:color-mix(in srgb,var(--portal-desk-green) 65%,var(--portal-stars));
+ text-shadow:0 0 7px color-mix(in srgb,var(--portal-desk-green) 62%,transparent);
+}
+body.hub-page #directory-profile .player-availability .player-presence[data-state="online"]::before {
+ box-shadow:0 0 4px currentColor,0 0 9px var(--portal-desk-green);
 }
 body.hub-page #directory-profile .player-availability {
  background:color-mix(in srgb,var(--portal-night) 82%,transparent);
