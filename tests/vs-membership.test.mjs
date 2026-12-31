@@ -114,3 +114,11 @@ test('a reviewed correction ignores a stale snapshot but allows a new move',()=>
  const updated={...fresh,lastConfirmedAt:{seconds:now/1000+60}};
  assert.equal(detectAllianceMoves([player],[updated],'NvSP',1616,notes,now+60000)[0].destination,'TEST');
 });
+test('weekly opponent scores alone never imply a departure',()=>{
+ const board=Array.from({length:90},(_,i)=>({key:'p'+i,uid:String(123+i),retainedForWeek:true,alliance:i%2?'OLD':null}));
+ const check=rows=>detectAllianceMoves(board,rows,'PEWs',1612,[],now);
+ assert.deepEqual(check([]),[]);
+ assert.deepEqual(check([{...fresh,snapshotStatus:'missing'}]),[]);
+ assert.deepEqual(check([{...fresh,alliance:'PEWs',warzone:1612}]),[]);
+ assert.deepEqual(check([fresh]),[{uid:'123',key:'p0',destination:'TEST',destinationServer:'1616'}]);
+});

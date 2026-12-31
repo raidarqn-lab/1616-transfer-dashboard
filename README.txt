@@ -117,3 +117,7 @@ Open All Players and select a name. The directory and profile use the latest aut
 Open a chevron beneath an Overview score to compare its observation date and any earlier or manually maintained value. Expand Combat & growth under Game statistics to compare power readings and battle totals. Bars use the largest displayed power component as their scale. Your saved Passport squads stay separate. Rankings use the latest board for the player’s own server and require a matching player ID. Power and HQ changes compare the preceding board only when both contain the player. Overlord rank shows leaderboard position. Building, research, squad equipment and Overlord power come from supported full profiles only. These figures may overlap. Missing evidence stays blank.
 Game language shows the recorded in-game setting and its date. It is independent of the Hub interface language. For players outside NvSP it leaves the contact preference unchanged.
 In All Players, Columns lets you show Headquarters and Total Individual Power. Dates identify readings used to fill gaps in Hero power, Kills and Profession level. Saved values take priority, including zero. Numeric filters use saved directory values before the page receives readings.
+
+## VS opponent membership
+
+Weekly VS scores keep participants in the standings. A missing opponent roster does not indicate a departure. An explicit missing mark from a roster refresh or a fresh player ID match can still trigger review. Run tests/vs-membership-postgres.mjs with PGlite to check older clients.

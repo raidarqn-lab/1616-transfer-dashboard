@@ -121,5 +121,14 @@ create function nova_evidence_private.vs_opponent_result(w date)returns jsonb la
  assert.deepEqual(third(await observe('B14K')),saved);
  assert.deepEqual((await db.query("select previous->'events' as e from nova_evidence_private.vs_membership_notes_audit where next->>'uid'='333' order by id desc limit 1")).rows[0].e,sightings.events);
  assert.equal(third(await observe('NvSP')).events.at(-1).confirmed,false);
+ await db.exec(`alter table nova_evidence_private.vs_opponents add column roster jsonb;
+ insert into nova_evidence_private.vs_opponents values('${week}','PEWs',1612,'{}');
+ create or replace function nova_evidence_private.vs_opponent_result(w date) returns jsonb language sql as $$select '{"members":[{"uid":"456","retainedForWeek":true}]}'::jsonb;$$;`);
+ const guard=await fs.readFile(new URL('../backend/vs-opponent-roster-guard.sql',import.meta.url),'utf8');
+ await db.exec(guard);await db.exec(guard);
+ const opponent=()=>call('hub-content-save',{operation:'observe',alliance:'PEWs',server:1612,players:[{uid:'456',key:'outsider',destination:null}]});
+ assert.deepEqual((await opponent()).notes,[]);
+ await db.exec(`update nova_evidence_private.vs_opponents set roster='{"members":[{"uid":"456","rosterMissing":true}]}'`);
+ assert.equal((await opponent()).notes.length,1);
  console.log('Passed: scoped authorization, exact IDs, idempotent observations, dated leader correction, revision conflicts, returns, audit, and no contact/score mutation.');
 }finally{await db.close();}
