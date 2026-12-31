@@ -229,6 +229,19 @@ const getCopy=()=>{
  "zh-CN": "根据成员列表，在线状态保留两分钟。最后在线时间取自退出时间或最近一次在线记录。悬停查看准确时间。未知表示没有经过验证的记录。“可能在线”根据最近 30 秒内的活动推测。打开玩家资料查看最新状态。",
  "zh-TW": "依成員名單顯示兩分鐘的線上狀態。最後上線時間取自登出時間或最近一次線上紀錄。停留游標可查看確切時間。未知表示沒有經過驗證的紀錄。「可能在線」依最近 30 秒內的活動推估。開啟玩家資料查看最新狀態。"
 };
+ const profileReadingGuide={
+ en:'In the player overview, check the dates on rankings and power readings. The symbol by the name reflects the in-game gender setting. A question mark means no selection. Hidden or unavailable settings leave no symbol.',
+ ar:'في نظرة عامة على اللاعب، راجع تواريخ الترتيب وقراءات القوة. يعكس الرمز بجانب الاسم الجنس المحدد في اللعبة. تشير علامة الاستفهام إلى عدم الاختيار. لا يظهر رمز إذا كان الإعداد مخفيًا أو غير متاح.',
+ de:'Prüfe in der Spielerübersicht das Datum der Ranglisten- und Kraftwerte. Das Symbol neben dem Namen zeigt das im Spiel gewählte Geschlecht. Ein Fragezeichen bedeutet keine Auswahl. Bei verborgenen oder fehlenden Angaben entfällt das Symbol.',
+ es:'En el resumen del jugador, comprueba las fechas de las clasificaciones y los valores de poder. El símbolo junto al nombre indica el género elegido en el juego. La interrogación indica que no se ha elegido ninguno. Si el dato está oculto o no está disponible, no aparece ningún símbolo.',
+ fr:'Dans la vue d’ensemble du joueur, vérifiez les dates des classements et des relevés de puissance. Le symbole près du nom indique le genre choisi en jeu. Un point d’interrogation indique qu’aucun choix n’a été fait. Si le réglage est masqué ou indisponible, aucun symbole ne s’affiche.',
+ ko:'플레이어 개요에서 순위와 전투력의 기록 날짜를 확인하세요. 이름 옆 기호는 게임에서 선택한 성별입니다. 물음표는 미선택을 뜻하며, 숨김 상태이거나 정보가 없으면 기호가 표시되지 않습니다.',
+ pl:'W podsumowaniu gracza sprawdź daty odczytów pozycji w rankingu i mocy. Symbol obok nazwy wskazuje płeć wybraną w grze. Znak zapytania oznacza brak wyboru. Gdy dane są ukryte lub niedostępne, symbol się nie pojawia.',
+ pt:'Na visão geral do jogador, confira as datas das classificações e dos registros de poder. O símbolo ao lado do nome indica o gênero escolhido no jogo. Uma interrogação indica que não houve escolha. Se o dado estiver oculto ou indisponível, não haverá símbolo.',
+ vi:'Trong phần tổng quan về người chơi, hãy xem ngày ghi nhận thứ hạng và lực chiến. Biểu tượng cạnh tên thể hiện giới tính đã chọn trong trò chơi. Dấu hỏi nghĩa là chưa chọn. Nếu người chơi ẩn thông tin hoặc chưa có dữ liệu, biểu tượng sẽ không xuất hiện.',
+ 'zh-CN':'在玩家概览中查看排名和战力的记录日期。名称旁的符号表示游戏中选择的性别，问号表示未选择。信息隐藏或不可用时不显示符号。',
+ 'zh-TW':'在玩家總覽中查看排名和戰力的紀錄日期。名稱旁的符號表示遊戲中選擇的性別，問號表示未選擇。資訊隱藏或無法取得時不顯示符號。'
+};
  const birthdayGuide={pl:"Otwórz profil gracza, aby sprawdzić urodziny obok serwera. Tylko autoryzowani przywódcy NvSP zobaczyć miesiąc i dzień, gdy dostępne.",
 
  "en": "Open a player profile to check the birthday beside the server. Only authorized NvSP leaders see the month and day when available.",
@@ -268,7 +281,7 @@ const getCopy=()=>{
   "zh-CN": "滚动查看完整名单，按 THP 排序并选择玩家。在玩家菜单打开转盟报告，筛选离开 NvSP 的记录。编辑原因后，离开方式、原因和私密备注会保存在玩家档案的对应记录中。 选择原因条查看相应的转盟记录。在筛选中更改日期。 默认显示未审核的记录。保存原因后，该记录将移至已审核。选择全部可查看两组记录。 原因不止一个时，选择添加其他原因。",
   "zh-TW": "捲動查看完整名單，按 THP 排序並選擇玩家。在玩家選單開啟轉盟報告，篩選離開 NvSP 的紀錄。編輯原因後，離開方式、原因與私人備註會儲存在玩家檔案的對應紀錄中。 選取原因長條以查看對應的轉盟紀錄。在篩選中更改日期。 預設顯示未審核的紀錄。儲存原因後，該紀錄會移至已審核。選取全部即可查看兩組紀錄。 原因不只一個時，選取新增其他原因。"
 };
- lead[6]+=' '+(serverGuide[lang]||serverGuide.en)+' '+(moveGuide[lang]||moveGuide.en)+' '+(accountGuide[lang]||accountGuide.en)+' '+(presenceGuide[lang]||presenceGuide.en)+' '+(birthdayGuide[lang]||birthdayGuide.en);
+ lead[6]+=' '+(serverGuide[lang]||serverGuide.en)+' '+(profileReadingGuide[lang]||profileReadingGuide.en)+' '+(moveGuide[lang]||moveGuide.en)+' '+(accountGuide[lang]||accountGuide.en)+' '+(presenceGuide[lang]||presenceGuide.en)+' '+(birthdayGuide[lang]||birthdayGuide.en);
  titles[3]=duel[0];lead[3]=duel[1]+' '+scores;
  if(document.querySelector('#hub-sub-developer [data-hub-view="lw-field-legend"]:not([hidden])')){
   lead[7]+=' '+(legendGuide[lang]||legendGuide.en);

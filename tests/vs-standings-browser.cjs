@@ -142,7 +142,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.locator('.vs-performance-grid .roster-identity-name').first().waitFor();
   await page.locator('.vs-performance-grid .roster-identity-photo img').first().waitFor();
   const awaiting=page.locator('.vs-roster-alert');
-  await awaiting.getByText(/With Nova Scout/).waitFor();
+  await awaiting.getByText(/With sync connected/).waitFor();
   assert.equal(await awaiting.getByRole('button',{name:'Import Roster'}).count(),1);
   await page.locator('.vs-roster-tabs button').nth(1).click();
   await page.getByText('Waiting for the opponent roster.').first().waitFor();
@@ -181,7 +181,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const guide=await legend.locator('.vs-rescue-step').allTextContents();
   assert.match(guide[0],/Rescue this day.*Health.*06:00/);
   assert.match(guide[1],/Undo rescue.*checkmark.*penalty returns/);
-  assert.match(await legend.innerText(),/Two unprotected days.*one Hold week/);
+  assert.match(await legend.innerText(),/Two unprotected days.*one Save or Win \(conserve\) week/);
   assert.match(await legend.innerText(),/Scores, rank reviews, award eligibility and bookings stay unchanged/);
   if(process.env.VS_SCREENSHOTS)await legend.screenshot({path:process.env.VS_SCREENSHOTS+'-legend.png'});
   await page.keyboard.press('Escape');

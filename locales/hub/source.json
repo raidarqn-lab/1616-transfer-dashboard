@@ -18139,6 +18139,15 @@
     "alliance-guidelines.js",
     "player-growth.mjs"
   ],
+  "Profile gender unspecified": [
+    "profile-gender.mjs"
+  ],
+  "Male in game profile": [
+    "profile-gender.mjs"
+  ],
+  "Female in game profile": [
+    "profile-gender.mjs"
+  ],
   "Profile flag": [
     "profile-flag-badge.mjs"
   ],
@@ -18172,7 +18181,7 @@
   "Filter member profile flag": [
     "alliance-members.mjs"
   ],
-  "Scout updates this rank across the Hub. A verified Scout rank replaces manual edits.": [
+  "Verified game ranks replace manual changes across the Hub.": [
     "nova-bounty-review.js",
     "profile-guidance.mjs"
   ],
@@ -18416,6 +18425,8 @@
     "train-cargo.mjs"
   ],
   "In-game": [
+    "player-growth.mjs",
+    "player-intel-history.mjs",
     "train-cargo.mjs"
   ],
   "Lucky Traveller": [
@@ -20650,7 +20661,7 @@
   "No observed shields expire in the next 10 minutes.": [
     "hub-shields.mjs"
   ],
-  "Scout estimates can change when a shield is renewed or removed.": [
+  "Shield estimates can change after renewal or removal.": [
     "hub-shields.mjs"
   ],
   "Shield updates unavailable. Retrying…": [
@@ -20785,11 +20796,11 @@
     "player-growth.mjs",
     "player-intel-history.mjs"
   ],
-  "Compare dated Scout readings. Select a player to see power drops and recoveries.": [
+  "Choose a player to see when power dropped or recovered.": [
     "player-growth.mjs",
     "player-intel-history.mjs"
   ],
-  "Scout readings and earlier Passport reports. Select a player to see kill history.": [
+  "Choose a player to compare kill totals with earlier Passport reports.": [
     "player-growth.mjs",
     "player-intel-history.mjs"
   ],
@@ -20856,10 +20867,10 @@
     "player-record-ui.mjs",
     "seasonal-events.mjs"
   ],
-  "With Nova Scout connected, open the full alliance member list in the game. New player IDs get general contacts.": [
+  "With sync connected, open the full alliance member list in the game. New player IDs get general contacts.": [
     "vs-opponents.mjs"
   ],
-  "Synced by Nova Scout": [
+  "Synced roster": [
     "vs-opponents.mjs"
   ],
   "Waiting for the opponent roster.": [
@@ -21041,16 +21052,25 @@
   "Troops lost": [
     "player-record-ui.mjs"
   ],
-  "Scouts": [
-    "player-record-ui.mjs"
-  ],
   "Directory": [
     "player-record-ui.mjs"
   ],
-  "Scout profile": [
+  "Building power": [
     "player-record-ui.mjs"
   ],
-  "Refresh Scout profile": [
+  "Research power": [
+    "player-record-ui.mjs"
+  ],
+  "Squad equipment power": [
+    "player-record-ui.mjs"
+  ],
+  "Overlord power": [
+    "player-record-ui.mjs"
+  ],
+  "Overlord rank": [
+    "player-record-ui.mjs"
+  ],
+  "Previous reading": [
     "player-record-ui.mjs"
   ],
   "Alliances": [
@@ -23099,7 +23119,7 @@
   "Sort by Member Rank, descending": [
     "alliance-members.mjs"
   ],
-  "Member Rank edits save automatically. Scout updates take priority.": [
+  "Rank edits save automatically. Verified game ranks take priority.": [
     "alliance-members.mjs"
   ],
   "Member Rank (R1–R5). Account access is shown separately.": [

@@ -61,7 +61,7 @@ function chart(rows){
   marker.style.left=cursor.style.left=x(row)/8+'%';marker.style.top=y(row)/1.52+'%';
   surface.setAttribute('aria-valuenow',String(selected+1));
   surface.setAttribute('aria-valuetext',stamp(row.at)+' · '+fmt(row.value));
-  readout.replaceChildren(el('span',stamp(row.at)),el('strong',fmt(row.value)),el('span',row.source));
+  readout.replaceChildren(el('span',stamp(row.at)),el('strong',fmt(row.value)),el('span',row.source==='Scout'?'In-game':row.source));
  }
  surface.onkeydown=e=>{
   const target={ArrowLeft:selected-1,ArrowDown:selected-1,ArrowRight:selected+1,ArrowUp:selected+1,Home:0,End:rows.length-1}[e.key];
@@ -104,7 +104,7 @@ function log(rows){
    const instant=el('time',time(r.at));instant.dateTime=new Date(r.at).toISOString();when.append(instant);
    const delta=el('td',r.reset?'Counter decreased':sign(r.change));
    delta.dataset.trend=r.reset||r.change<0?'down':r.change>0?'up':'flat';
-   const source=el('td');source.append(el('span',r.source,'ih-source'));
+   const source=el('td');source.append(el('span',r.source==='Scout'?'In-game':r.source,'ih-source'));
    row.append(when,el('td',fmt(r.value)),delta,source);
   }
  }

@@ -96,7 +96,7 @@ export function mountVsSync({call,refresh,active,editing}){
    tag.className='vs-live-badge';tag.textContent=badge;tag.setAttribute('translate','no');
    target.replaceChildren(value,' ',tag);
    cell.dataset.liveScore=String(score);
-   cell.title='Scout · '+badge+' · '+new Date(board.observedAt).toLocaleString();
+   cell.title=badge+' · '+new Date(board.observedAt).toLocaleString();
    if(label)target.setAttribute('aria-label',label+' · '+value+' '+badge);
    if(item.bindProtection){
     item.update??=item.bindProtection(score);
@@ -137,8 +137,8 @@ export function mountVsSync({call,refresh,active,editing}){
   if(error)part(c[7]);
   const [badge,day,weekly]=liveCopy[lang]||liveCopy.en;
   const d=currentBoard(live,'day',week),w=currentBoard(live,'week',week);
-  if(d)part('Scout · '+day+' · '+Object.keys(d.scores||{}).length+' '+badge,d.observedAt);
-  if(w)part('Scout · '+weekly+' · '+Object.keys(w.scores||{}).length+' '+badge,w.observedAt);
+  if(d)part(day+' · '+Object.keys(d.scores||{}).length+' '+badge,d.observedAt);
+  if(w)part(weekly+' · '+Object.keys(w.scores||{}).length+' '+badge,w.observedAt);
   if(stamp){
    const weekday=stamp.day?new Date(stamp.day+'T12:00:00Z').toLocaleString(lang,{weekday:'short',timeZone:'UTC'}):'';
    part([c[2],weekday].filter(Boolean).join(' '),stamp.observedAt);

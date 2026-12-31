@@ -36,7 +36,7 @@ export function setupPlayerGrowth({call,openPlayer,root,mode='squads'}){
  const heading=power?'Total Individual Power':mode==='kills'?'Kills':'Squads';
  root.classList.add('player-growth');
  root.dataset.metric=mode;
- const header=el('header',null,'growth-header'),title=el('div');title.append(el('p','NOVA SAPPHIRE · PLAYER INTEL'),el('h1',heading),el('p',power?'Compare dated Scout readings. Select a player to see power drops and recoveries.':intel?'Scout readings and earlier Passport reports. Select a player to see kill history.':'Growth from saved Player Passport history.'));
+ const header=el('header',null,'growth-header'),title=el('div');title.append(el('p','NOVA SAPPHIRE · PLAYER INTEL'),el('h1',heading),el('p',power?'Choose a player to see when power dropped or recovered.':intel?'Choose a player to compare kill totals with earlier Passport reports.':'Growth from saved Player Passport history.'));
  const refresh=el('button','Refresh');refresh.type='button';header.append(title,refresh);root.append(header);
  const toolbar=el('div',null,'growth-toolbar');root.append(toolbar);
  const search=el('input');search.type='search';search.placeholder='Name, nickname or previous name';search.setAttribute('aria-label','Search players');toolbar.append(search);
@@ -71,11 +71,11 @@ export function setupPlayerGrowth({call,openPlayer,root,mode='squads'}){
   const ordered=sortGrowth(filtered,sort.value==='least'?'delta':sort.value,sort.value==='least'||sort.value==='name'?'asc':'desc');
   const groups=new Map();for(const row of ordered){const key=group.value==='rank'?growthRank(row.member)||'Member Rank not recorded':group.value==='state'?labels[row.state]:'';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}results.replaceChildren();
   for(const [name,items]of groups){const section=el('section');if(name)section.append(el('h2',name));const wrap=el('div',null,'growth-table-wrap'),table=el('table');table.setAttribute('aria-label',power?'Total Individual Power':mode==='kills'?'Kill growth':'Squad growth');wrap.tabIndex=0;wrap.setAttribute('aria-label',power?'Total Individual Power':mode==='kills'?'Kill growth':'Squad growth');const head=el('thead'),tr=el('tr');for(const label of (intel?['Player','Current value','Previous value','Change','Growth %','Compared dates','Source','Status']:['Player','Current value','Previous value','Change','Growth %','Growth per day','Compared dates','Status'])){const th=el('th',label);th.scope='col';tr.append(th);}head.append(tr);const body=el('tbody');
-   for(const row of items){const tr=el('tr'),identity=el('td'),button=el('button');button.type='button';button.className='growth-player';button.append(memberIdentity(row.member.name,{key:row.member.key,avatarUrl:row.member.avatarUrl,subtitle:growthRank(row.member)||'Member Rank not recorded'}));button.onclick=()=>openPlayer?.(row.member);identity.append(button);tr.append(identity);
+   for(const row of items){const tr=el('tr'),identity=el('td'),button=el('button');button.type='button';button.className='growth-player';button.append(memberIdentity(row.member.name,{key:row.member.key,profileGender:row.member.profileGender,avatarUrl:row.member.avatarUrl,subtitle:growthRank(row.member)||'Member Rank not recorded'}));button.onclick=()=>openPlayer?.(row.member);identity.append(button);tr.append(identity);
     const values=[fmt(row.current),fmt(row.before),signed(row.delta),row.percent==null?'—':signed(row.percent)+'%'];
     if(!intel)values.push(signed(row.perDay));
     values.push(row.from?date(row.from)+' – '+date(row.to):date(row.to));
-    if(intel)values.push(row.source||'—');
+    if(intel)values.push(row.source==='Scout'?'In-game':row.source||'—');
     values.push(labels[row.state]);
     for(const [index,value] of values.entries()){
      const td=el('td',value);

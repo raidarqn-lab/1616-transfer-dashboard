@@ -1,3 +1,4 @@
+import {profileGenderMarker} from './profile-gender.mjs?v=1';
 import {rosterTimeCell} from './roster-time.mjs?v=1';
 import {presenceLabel} from './player-presence.mjs?v=2';
 import {createProfileFlagSelect,UNRECOGNIZED_PROFILE_FLAG} from './profile-flag-controls.mjs?v=2';
@@ -73,14 +74,17 @@ export function selectMembers(players, {query = '', rank = '', sort = 'rank', su
       sort === 'power' ? (Number(b.power) || 0) - (Number(a.power) || 0) : 0) || String(a.name || '').localeCompare(String(b.name || '')));
 }
 
-export function memberIdentity(name, {key, avatarUrl, subtitle, flagBadge=null} = {}) {
+export function memberIdentity(name, {key, avatarUrl, subtitle, profileGender, flagBadge=null} = {}) {
   const identity = document.createElement('span'); identity.className = 'member-identity';
   const avatar = document.createElement('span'); avatar.className = 'member-monogram';
   showPlayerPortrait(avatar,{key,avatarUrl});
   const text = document.createElement('span'); text.className = 'member-identity-text';
   const primary = document.createElement('strong'); primary.setAttribute('translate','no'); primary.textContent = name || 'Unnamed member'; text.append(primary);
   if (subtitle) {const secondary = document.createElement('small'); secondary.textContent = subtitle; secondary.title = subtitle; text.append(secondary);}
-  identity.append(avatar, text); if(flagBadge)identity.append(flagBadge); return identity;
+  identity.append(avatar, text);
+  const marker=profileGenderMarker({key,profileGender});
+  if(marker)identity.append(marker);
+  if(flagBadge)identity.append(flagBadge); return identity;
 }
 
 export async function saveMemberRank(member, nextRank, call) {
@@ -237,7 +241,10 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
     function buildRow(member) {
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
       const flagBadge=profileFlagBadge(member.profileFlag);
-      open.append(memberIdentity(member.name, {key:member.key,avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member),flagBadge}));if(flagBadge)open.setAttribute('aria-description',flagBadge.getAttribute('aria-label')); name.append(open);
+      open.append(memberIdentity(member.name, {key:member.key,avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member),profileGender:member.profileGender,flagBadge}));
+      const description=[open.querySelector('.profile-gender-marker'),flagBadge].map(n=>n?.getAttribute('aria-label')).filter(Boolean).join('. ');
+      if(description)open.setAttribute('aria-description',description);
+      name.append(open);
       open.querySelector('.member-identity-text strong').after(presenceLabel(member.rosterPresence,open,canSeeActivity));
       if(vsHistory){
         const slot=el('span');slot.className='member-vs-flag';
@@ -313,7 +320,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
   search.oninput = render;rank.onchange=render;flag.onchange=render;sort.onchange=()=>{const [field,direction]=sort.value.split(':');changeSort(field,direction||(field==='name'?'asc':'desc'));};
   controls.append(search); if (tabs) controls.append(tabs); controls.append(rankLabel,flagLabel,sortLabel);
   if (designationCall) addRosterRefresh(controls,{call:designationCall,onSaved:async(...args)=>{clearPhotos();return onRosterSaved?.(...args);},onReviewRecord:record=>openProfile(record,'all')});
-  const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Member Rank edits save automatically. Scout updates take priority.' : 'Saved membership · Server 1616'));
+  const footer = el('div'); footer.className = 'member-directory-footer'; footer.append(count, el('span', saveRank ? 'Rank edits save automatically. Verified game ranks take priority.' : 'Saved membership · Server 1616'));
   const legend=rosterSquadLegend();appendProfessionLegend(legend);card.append(controls,legend,wrap,footer); if(designationCall)card.after(supportHelp); render(true);
   let ratingRequest=0;
   if(showRosterAvr)card.addEventListener('nova-penalty-saved',event=>void loadRatings(event.detail));

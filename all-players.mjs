@@ -31,13 +31,22 @@ export function applyRosterVisibility(results,prefs){
 }
 // Column names double as saved preference keys. Keep the original keys across languages.
 export const rosterColumnLabel=key=>key==='Rank'?'Member Rank':key;
-const recordColumns=['Player name','Rank','Alliance','Server','Local time','Hero power','Kills','Profession level'];
+const optionalStats=['Headquarters','Total Individual Power'];
+export function directoryStat(profile,key,saved){
+ if(saved!=null&&String(saved).trim()!=='')return {value:saved};
+ const reading=profile.profileReadings?.[key],value=reading?.value,date=Date.parse(reading?.observedAt);
+ if(String(profile.server).replace(/^#/,'')!=='1616'||!Number.isSafeInteger(value)||value<0||
+    !(date>0&&date<=Date.now())||(key==='hq'&&(!value||value>100))||(key==='professionLevel'&&value>1000))return {};
+ return {value:key==='thp'?value/1e6:value,date};
+}
+const recordColumns=['Player name','Rank','Alliance','Server','Local time','Hero power','Kills','Profession level',...optionalStats];
 const recordFields=()=>[['name','Player name','text'],['profileFlag','Profile flag','profileFlag'],['allianceRank','Member Rank','text'],['alliance','Alliance','text'],['server','Server','text'],['power','Hero power (M)','number'],['kills','Kills','number'],['profession','Profession level','number']];
 export function drawRecords(players,total,results,prefs,{user,recordsPage,setPage,showDirectoryProfile,readStatuses,canSeeActivity}){
  const recordViewKey=()=>playerViewKey(user,'all-players');
 
 function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),JSON.stringify(prefs));}catch{}}
 
+ if(!prefs.directoryStats){prefs.hidden=[...new Set([...prefs.hidden,...optionalStats])];prefs.directoryStats=true;}
  const redraw=()=>{setPage(0);};
  drawViewTools(results,prefs,{filterFields:recordFields,columns:recordColumns,save:saveRecordPreferences,redraw,reset:()=>{try{localStorage.removeItem(recordViewKey());}catch{}redraw();},count:`${total.toLocaleString()} matching players`});
  const tools=results.querySelector('.personal-view-tools'),label=el('label','Sort '),sort=createDirectorySortSelect(prefs,values=>{Object.assign(prefs,values);saveRecordPreferences(prefs);redraw();});label.append(sort);tools.append(label);
@@ -62,8 +71,8 @@ function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),J
    note.title='Relative to the highest hero power on this page';th.append(note);
   }
   head.append(th);}thead.append(head);table.append(thead,tbody);
- const maxPower=Math.max(0,...players.map(p=>Number(p.power)||0));
- const numeric=(value,{millions=false,compact=false}={})=>{
+ const maxPower=Math.max(0,...players.map(p=>Number(directoryStat(p,"thp",p.power).value)||0));
+ const numeric=({value,date},{millions=false,compact=false}={})=>{
   const cell=el('td');cell.className='record-number';
   if(value==null||value===''||!Number.isFinite(Number(value))){cell.textContent='—';cell.classList.add('record-unknown');cell.title='Not recorded';return cell;}
   const n=Number(value);cell.title=millions?n.toLocaleString('en-US',{maximumFractionDigits:6})+' million':n.toLocaleString('en-US');
@@ -72,6 +81,11 @@ function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),J
    const amount=el('span',cell.textContent,'power-amount');
    const meter=bar(n,maxPower);meter.title='Relative to the highest hero power on this page';
    cell.replaceChildren(meter,amount);
+  }
+  if(date){
+   const observed=new Date(date),lang=document.documentElement.lang||undefined;
+   const stamp=el('small',observed.toLocaleDateString(lang,{day:'numeric',month:'short'}),'record-observed');
+   stamp.title=observed.toLocaleString(lang);cell.title+=' · '+stamp.title;cell.append(stamp);
   }
   return cell;
  };
@@ -85,7 +99,7 @@ function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),J
   const displayRank=directoryRank(profile),badge=el('span',displayRank||'—');badge.className='record-rank';if(['R4','R5'].includes(displayRank))badge.dataset.leader='true';if(!displayRank)badge.classList.add('record-unknown');rank.append(badge);
   alliance.append(profile.alliance?literal('span',profile.alliance,'record-alliance'):el('span','Unknown','record-unknown'));
   server.append(literal('span',profile.server?'#'+String(profile.server).replace(/^#/,''):'—','record-server'));
-  row.append(name,rank,alliance,server,rosterTimeCell(el,profile),numeric(profile.power,{millions:true}),numeric(profile.kills,{compact:true}),numeric(profile.profession));
+  row.append(name,rank,alliance,server,rosterTimeCell(el,profile),numeric(directoryStat(profile,"thp",profile.power),{millions:true}),numeric(directoryStat(profile,"kills",profile.kills),{compact:true}),numeric(directoryStat(profile,"professionLevel",profile.profession)),numeric(directoryStat(profile,"hq")),numeric(directoryStat(profile,"gamePower"),{compact:true}));
   Array.from(row.children).forEach((cell,i)=>{
    cell.dataset.rosterColumn=recordColumns[i];
    if(i>0)cell.prepend(el('small',rosterColumnLabel(recordColumns[i]),'record-mobile-label'));

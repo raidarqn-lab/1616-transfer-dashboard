@@ -119,10 +119,10 @@ export function drawWeekOpponent(root,{week,call,onSaved,onLoaded,strategyPanel,
    const banner=rivalryBanner(data.opponent),matchup=JSON.stringify([week,data.opponent.server,data.opponent.tag]);box.append(banner);
    stopThunderstrike=mountThunderstrike(banner,{animate:matchup!==displayedMatchup.get(workspace)});
    displayedMatchup.set(workspace,matchup);
-   const linked=data.members.filter(p=>p.linkState==='linked').length,info=el('p',waiting?'With Nova Scout connected, open the full alliance member list in the game. New player IDs get general contacts.':data.members.length?(linked===data.members.length?data.members.length+' opponent players ready':data.members.length+' players · '+linked+' linked contacts'):'Import the opponent roster to match screenshots.');
+   const linked=data.members.filter(p=>p.linkState==='linked').length,info=el('p',waiting?'With sync connected, open the full alliance member list in the game. New player IDs get general contacts.':data.members.length?(linked===data.members.length?data.members.length+' opponent players ready':data.members.length+' players · '+linked+' linked contacts'):'Import the opponent roster to match screenshots.');
    const refresh=el('button',data.members.length?'Refresh Roster':'Import Roster');refresh.type='button';refresh.onclick=()=>importRoster();const foot=el('div'),manage=el('button','Opponent');
    foot.className='vs-tools';manage.className='vs-manage-opponent';manage.title='Opponent';
-   if(data.rosterSource==='scout')foot.append(el('strong','Synced by Nova Scout'));
+   if(data.rosterSource==='scout')foot.append(el('strong','Synced roster'));
    foot.append(info,edit,refresh);
    head.append(manage,foot);vsPopover(manage,foot,{end:true});
    if(waiting||!data.members.length||linked!==data.members.length){
