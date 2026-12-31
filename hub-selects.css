@@ -3,11 +3,11 @@
    without a replacement widget or a second copy of the available options. */
 
 body.hub-page {
-  --hub-select-ink: var(--portal-text,#392c23);
-  --hub-select-accent: var(--portal-accent,#07565b);
-  --hub-select-surface: var(--portal-canvas,#fffaf0);
-  --hub-select-edge: var(--portal-control-border,#b8a17b);
-  --hub-select-chevron: var(--portal-select-chevron,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4.5 6.25 3.5 3.5 3.5-3.5' stroke='%2307565b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"));
+  --hub-select-ink: var(--portal-text);
+  --hub-select-accent: var(--portal-accent);
+  --hub-select-surface: var(--portal-surface);
+  --hub-select-edge: var(--portal-control-border);
+  --hub-select-chevron: var(--portal-select-chevron);
 }
 
 /* Include the two older ID-scoped roster/profile skins so this shared finish
@@ -19,15 +19,15 @@ body.hub-page #directory-profile select:not([multiple]):is(:not([size]), [size="
   min-width: 0;
   margin-block: 0 !important;
   border: var(--hub-select-border-width, 1px) solid var(--hub-select-edge) !important;
-  border-radius: var(--hub-select-radius, 6px) !important;
+  border-radius: var(--hub-select-radius, 9px) !important;
   background-color: var(--hub-select-background, var(--hub-select-surface)) !important;
   color: var(--hub-select-ink) !important;
-  color-scheme: var(--portal-scheme,light);
-  font-family: var(--hub-font, 'Source Sans 3', sans-serif) !important;
-  font-size: var(--hub-field-font-size, 12px) !important;
+  color-scheme: var(--portal-scheme);
+  font-family: var(--hub-font) !important;
+  font-size: var(--hub-field-font-size, 13px) !important;
   font-weight: 500;
   line-height: 20px !important;
-  box-shadow: var(--hub-select-shadow, inset 0 1px 0 var(--portal-border,#ffffffa6));
+  box-shadow: var(--hub-select-shadow, inset 0 1px 0 var(--portal-border));
   transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
 }
 
@@ -37,11 +37,12 @@ body.hub-page :is(main, dialog, #directory-profile, #directory-results) select:n
   -webkit-appearance: none;
   height: var(--hub-select-height, var(--hub-control-height, 36px)) !important;
   min-height: var(--hub-select-height, var(--hub-control-height, 36px)) !important;
-  padding: 7px var(--hub-select-end-padding, 32px) 7px var(--hub-select-start-padding, 10px) !important;
+  padding-block: 7px !important;
+  padding-inline: var(--hub-select-start-padding, 11px) var(--hub-select-end-padding, 34px) !important;
   background-image: var(--hub-select-chevron) !important;
   background-repeat: no-repeat !important;
-  background-position: right var(--hub-select-arrow-inset, 9px) center !important;
-  background-size: 16px 16px !important;
+  background-position: right var(--hub-select-arrow-inset, 6px) center !important;
+  background-size: var(--hub-chevron-size,22px) var(--hub-chevron-size,22px) !important;
   vertical-align: middle;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -49,8 +50,8 @@ body.hub-page :is(main, dialog, #directory-profile, #directory-results) select:n
 }
 
 body.hub-page :is(main, dialog, #directory-profile, #directory-results) select:enabled:hover {
-  border-color: var(--portal-border,#718f83) !important;
-  background-color: var(--hub-select-hover-background, var(--portal-raised,#fffdf7)) !important;
+  border-color: var(--portal-border) !important;
+  background-color: var(--hub-select-hover-background, var(--portal-raised)) !important;
 }
 
 body.hub-page :is(main, dialog, #directory-profile, #directory-results) select:focus-visible,
@@ -64,32 +65,30 @@ body.hub-page #directory-profile select:not([multiple]):is(:not([size]), [size="
 body.hub-page :is(main, dialog, #directory-profile, #directory-results) select:disabled,
 body.hub-page #directory-profile select:not([multiple]):is(:not([size]), [size="1"]):disabled {
   opacity: 1;
-  background-color: var(--portal-input,#f1e9d9) !important;
-  border-color: var(--portal-border,#cbbca3) !important;
-  color: var(--portal-text,#756652) !important;
+  background-color: var(--portal-input) !important;
+  border-color: var(--portal-border) !important;
+  color: var(--portal-text) !important;
   cursor: not-allowed;
   box-shadow: none;
 }
 
 /* OS menus only accept a subset of option styling. These colors also remove
    old dark option backgrounds in browsers that expose native option colors. */
-body.hub-page select :is(option, optgroup) {
+html[data-hub-theme] body.hub-page :is(main,dialog,#directory-results,#directory-profile) select :is(option, optgroup) {
   background: var(--hub-select-surface) !important;
   color: var(--hub-select-ink) !important;
-  font-family: var(--hub-font, 'Source Sans 3', sans-serif);
-  font-size: 12px;
+  font-family: var(--hub-font);
+  font-size: 14px;
   line-height: 1.4;
 }
 
-body.hub-page select option:disabled {
-  color: var(--portal-text,#756652) !important;
-}
 
 /* Inline rank editing stays narrow; its arrow must never cover the rank. */
 body.hub-page #directory-results .member-rank-select {
   --hub-select-start-padding: 7px;
   --hub-select-end-padding: 22px;
-  --hub-select-arrow-inset: 4px;
+  --hub-chevron-size: 18px;
+  --hub-select-arrow-inset: 2px;
   font-weight: 650;
 }
 
@@ -99,10 +98,11 @@ body.hub-page .responsibility-sheet select {
   --hub-select-border-width: 0;
   --hub-select-radius: 0;
   --hub-select-background: transparent;
-  --hub-select-hover-background: var(--portal-canvas,#f4efdf);
+  --hub-select-hover-background: var(--portal-canvas);
   --hub-select-start-padding: 9px;
   --hub-select-end-padding: 26px;
-  --hub-select-arrow-inset: 6px;
+  --hub-chevron-size: 18px;
+  --hub-select-arrow-inset: 4px;
   --hub-select-shadow: none;
   --hub-select-focus-offset: -2px;
 }
@@ -165,51 +165,55 @@ body.hub-page :is(main, dialog, #directory-profile, #directory-results) select:i
     body.hub-page select::picker-icon {
       content: '';
       position: absolute;
-      inset-inline-end: var(--hub-select-arrow-inset, 9px);
+      inset-inline-end: var(--hub-select-arrow-inset, 6px);
       top: 50%;
-      width: 7px;
-      height: 7px;
-      margin: -5px 2px 0 0;
-      border-right: 1.5px solid var(--hub-select-accent);
-      border-bottom: 1.5px solid var(--hub-select-accent);
-      rotate: 45deg;
-      transition: rotate 160ms ease, margin-top 160ms ease;
+      width: var(--hub-chevron-size,22px);
+      height: var(--hub-chevron-size,22px);
+      margin: 0;
+      translate: 0 -50%;
+      border-radius: 6px;
+      background: var(--hub-select-chevron) center / 100% no-repeat;
+      transition: rotate 180ms ease, background-color 140ms ease;
     }
 
-    body.hub-page select:open::picker-icon {
-      rotate: 225deg;
-      margin-top: -2px;
+    body.hub-page select:enabled:is(:hover,:focus-visible,:open)::picker-icon {
+      background-color: var(--portal-selected);
+    }
+    body.hub-page select:open::picker-icon { rotate: 180deg; }
+    html[data-hub-theme] body.hub-page :is(main,dialog,#directory-results,#directory-profile) select:open {
+      border-color: var(--hub-select-accent) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb,var(--hub-select-accent) 14%,transparent);
     }
 
     body.hub-page select::picker(select) {
       box-sizing: border-box;
-      min-inline-size: anchor-size(width);
+      min-inline-size: min(max(anchor-size(width), 11rem), calc(100vw - 24px));
       max-inline-size: min(34rem, calc(100vw - 24px));
       max-block-size: min(360px, 60dvh);
       overflow: auto;
       overscroll-behavior: contain;
-      padding: 5px;
+      padding: 6px;
       margin-block: 5px;
-      border: 1px solid var(--portal-border,#b8a17b);
-      border-radius: 10px;
+      border: 1px solid var(--portal-border);
+      border-radius: 13px;
       background: var(--hub-select-surface);
       color: var(--hub-select-ink);
-      box-shadow: 0 12px 32px color-mix(in srgb,var(--portal-shadow,black) 14%,transparent), 0 2px 5px color-mix(in srgb,var(--portal-shadow,black) 7%,transparent);
+      box-shadow: 0 12px 32px color-mix(in srgb,var(--portal-shadow) 14%,transparent), 0 2px 5px color-mix(in srgb,var(--portal-shadow) 7%,transparent);
       scrollbar-width: thin;
-      scrollbar-color: var(--portal-text,#b8a17b) transparent;
+      scrollbar-color: var(--portal-text) transparent;
     }
 
-    body.hub-page select option {
+    body.hub-page select:not([multiple]):is(:not([size]),[size="1"]) option {
       display: flex;
       align-items: center;
       gap: 10px;
       box-sizing: border-box;
-      min-height: 32px;
+      min-height: 37px;
       margin-block: 1px;
-      padding: 6px 10px;
+      padding: 8px 11px;
       border: 0;
-      border-radius: 6px;
-      font-size: 12px;
+      border-radius: 8px;
+      font-size: 14px;
       font-weight: 500;
       line-height: 1.4;
       white-space: normal;
@@ -217,26 +221,29 @@ body.hub-page :is(main, dialog, #directory-profile, #directory-results) select:i
       cursor: pointer;
     }
 
-    body.hub-page select option:checked {
-      background: var(--portal-selected,#dfece5) !important;
-      color: var(--portal-accent,#07565b) !important;
+    html[data-hub-theme] body.hub-page :is(main,dialog,#directory-results,#directory-profile) select option:checked {
+      background: var(--portal-selected) !important;
+      color: var(--portal-accent) !important;
       font-weight: 700;
     }
 
-    body.hub-page select option:enabled:is(:hover, :focus) {
-      background: var(--portal-raised,#07565b) !important;
-      color: var(--portal-warning,#fffaf0) !important;
+    html[data-hub-theme] body.hub-page :is(main,dialog,#directory-results,#directory-profile) select option:enabled:not(:checked):is(:hover, :focus) {
+      background: color-mix(in srgb,var(--hub-select-accent) 8%,var(--hub-select-surface)) !important;
+      color: var(--hub-select-accent) !important;
+      box-shadow: inset 0 0 0 1px var(--portal-border);
       outline: none;
     }
 
     body.hub-page select option::checkmark {
       order: 1;
       margin-inline-start: auto;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 800;
+      color:var(--hub-select-accent);
     }
 
-    body.hub-page select option:disabled {
+    html[data-hub-theme] body.hub-page :is(main,dialog,#directory-results,#directory-profile) select option:disabled {
+      color:var(--portal-muted) !important;
       cursor: not-allowed;
     }
 
@@ -274,3 +281,14 @@ body.hub-page :is(main, dialog, #directory-profile, #directory-results) select:i
     background-color: Canvas !important;
   }
 }
+
+body.hub-page select:not([multiple]):dir(rtl),
+body.hub-page :is(main,dialog,#directory-profile,#directory-results) select:not([multiple]):dir(rtl){
+ background-position:left var(--hub-select-arrow-inset,6px) center !important;
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body.hub-page select:open::picker(select){animation:hub-picker-arrive 145ms ease-out}
+ @keyframes hub-picker-arrive{from{opacity:.45;transform:translateY(-3px)}}
+}
+
+body.hub-page select[hidden],body.hub-page select :is(option,optgroup)[hidden]{display:none!important}
