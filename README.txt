@@ -83,3 +83,6 @@ Open Trains → Schedule → Edit departure times. Tap the clock above a name, s
 Publish changes updates the published timetable immediately. In the planner, Apply to draft leaves changes unsaved until Save draft or Publish. If a private draft has different times, review that draft first. The weekly image uses the published schedule. Messages default to the published schedule when available. Choose Private draft to preview a separate saved draft.
 
 Deploy the Passport time projection and member display before enabling the train_departure_times migration and editor. Roll back the editor first. Keep the compatible readers and stored times until overrides have been reviewed.
+
+Player status in the leadership Hub
+NvSP Roster, All Players and full player profiles display verified game roster observations beside the name. Online expires two minutes after the reading. Last seen uses the recorded sign-off or an older online observation. Hover to see the exact local time and time zone. Status unknown means there is no usable evidence for this player. Server and UID must both match. Open a profile for the latest reading. No background requests are made for status.

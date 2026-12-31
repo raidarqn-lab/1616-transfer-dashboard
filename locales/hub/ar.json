@@ -7276,5 +7276,10 @@
   "Task status": "حالة المهمة",
   "comments": "تعليقات",
   "finished": "مكتملة",
-  "next day": "اليوم التالي"
+  "next day": "اليوم التالي",
+  "Online": "متصل",
+  "Status unknown": "الحالة غير معروفة",
+  "No verified roster reading": "لا تتوفر قراءة مؤكدة من قائمة الأعضاء",
+  "Observed online": "رُصد متصلاً",
+  "Just now": "الآن"
 }

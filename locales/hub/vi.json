@@ -7276,5 +7276,10 @@
   "Task status": "Trạng thái nhiệm vụ",
   "comments": "bình luận",
   "finished": "đã hoàn thành",
-  "next day": "ngày hôm sau"
+  "next day": "ngày hôm sau",
+  "Online": "Trực tuyến",
+  "Status unknown": "Chưa rõ trạng thái",
+  "No verified roster reading": "Chưa có dữ liệu xác nhận từ danh sách",
+  "Observed online": "Ghi nhận trực tuyến",
+  "Just now": "vừa xong"
 }

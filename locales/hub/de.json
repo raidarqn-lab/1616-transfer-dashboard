@@ -7276,5 +7276,10 @@
   "Task status": "Aufgabenstatus",
   "comments": "Kommentare",
   "finished": "erledigt",
-  "next day": "Folgetag"
+  "next day": "Folgetag",
+  "Online": "Online",
+  "Status unknown": "Status unbekannt",
+  "No verified roster reading": "Keine bestätigte Beobachtung in der Mitgliederliste",
+  "Observed online": "Online erfasst",
+  "Just now": "gerade eben"
 }

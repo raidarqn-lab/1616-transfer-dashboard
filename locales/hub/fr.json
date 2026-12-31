@@ -7276,5 +7276,10 @@
   "Task status": "État de la tâche",
   "comments": "commentaires",
   "finished": "terminées",
-  "next day": "lendemain"
+  "next day": "lendemain",
+  "Online": "En ligne",
+  "Status unknown": "Statut inconnu",
+  "No verified roster reading": "Aucune observation confirmée dans la liste",
+  "Observed online": "Vu en ligne",
+  "Just now": "à l’instant"
 }

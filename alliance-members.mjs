@@ -1,3 +1,4 @@
+import {presenceLabel} from './player-presence.mjs?v=1';
 import {createProfileFlagSelect,UNRECOGNIZED_PROFILE_FLAG} from './profile-flag-controls.mjs?v=2';
 import {profileFlagInfo} from './profile-flags.mjs?v=2';
 import {profileFlagBadge} from './profile-flag-badge.mjs?v=2';
@@ -235,6 +236,7 @@ export function drawMembers(players, host, {element: el, openProfile, tabs, save
       const row = el('tr'), name = el('td'), open = el('button'); open.type = 'button'; open.className = 'member-profile-link'; open.setAttribute('aria-label', `Open ${member.name || 'member'} profile`); open.onclick = () => openProfile(member);
       const flagBadge=profileFlagBadge(member.profileFlag);
       open.append(memberIdentity(member.name, {key:member.key,avatarUrl: member.avatarUrl, subtitle: memberNameSubtitle(member),flagBadge}));if(flagBadge)open.setAttribute('aria-description',flagBadge.getAttribute('aria-label')); name.append(open);
+      open.querySelector('.member-identity-text strong').after(presenceLabel(member.rosterPresence,open));
       if(vsHistory){
         const slot=el('span');slot.className='member-vs-flag';
         flagSlots.set(member,slot);
