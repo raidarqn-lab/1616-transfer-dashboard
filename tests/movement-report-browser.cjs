@@ -135,6 +135,9 @@ const fixture=()=>[
     assert.equal(reads().length,0);assert.deepEqual(errors,[]);continue;
    }
    await row('Aurora').waitFor();
+   const onScreen=await root.locator('tbody tr').evaluateAll(rs=>rs.filter(r=>r.getBoundingClientRect().bottom<=innerHeight).length);
+   console.log(width,'visible moves',onScreen,'calls',calls.length,'ms',await page.evaluate(()=>Math.round(performance.now())));
+   if(mobile)assert.ok(onScreen>=2,'Show multiple complete moves before scrolling');
    assert.equal(await nav.getAttribute('aria-current'),'page');
    assert.equal(reads().length,1);assert.ok(!reads()[0].playerKey);
    assert.equal(await named(filter,'fromTag').inputValue(),'NvSP');
@@ -142,6 +145,15 @@ const fixture=()=>[
    if(role!=='r4'){
     for(const theme of ['light','dark']){await toggle(theme);await shot('report-'+theme);}
    }
+   const summary=root.locator('.mr-summary');
+   const disclosure=summary.locator('.mr-break');
+   assert.equal(await disclosure.getAttribute('aria-expanded'),String(!mobile));
+   if(!mobile){await disclosure.press('Enter');assert.ok(await summary.locator('.mr-bars').isHidden());}
+   await activate(disclosure);
+   const pending=summary.locator('[data-reason=pending]');
+   await activate(pending);assert.equal(await root.locator('tbody tr').count(),1);assert.match(await disclosure.innerText(),/1 \/ 3/);
+   await activate(pending);assert.equal(await root.locator('tbody tr').count(),3);
+   await activate(button(filter,'Filters'));await shot('filters');
    await choose(filter,'toTag','WaE');await row('Blue Jay').waitFor({state:'hidden'});
    await choose(filter,'reason','personal');await row('Aurora').waitFor({state:'hidden'});
    assert.ok(await row('Daybreak').isVisible());
@@ -221,6 +233,7 @@ const fixture=()=>[
    await edit('Daybreak');
    await choose(editor,'reason','custom-00000000-0000-0000-0000-000000000001');
    await activate(button(editor,'Cancel'));
+   await activate(button(filter,'Filters'));
    await choose(root.locator('.mr-controls'),'reason','custom-00000000-0000-0000-0000-000000000001');
    assert.equal(await root.locator('tbody tr').count(),1);
    if(role==='master'){
