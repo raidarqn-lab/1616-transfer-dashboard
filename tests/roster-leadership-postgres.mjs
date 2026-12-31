@@ -45,5 +45,66 @@ await db.exec("delete from nova_evidence_private.r3_plus where player_key='p3'")
 await db.exec("update transfer_private.portal_records set payload=payload||'{\"deleted\":true}' where key='p1'");assert.equal(await identity(1),null);
 assert.deepEqual(await credentials(),before);
 for(const fn of ['manual_identity(uuid)','roster_leader_eligible(uuid)','sync_roster_leadership(text)'])assert.equal((await db.query("select has_function_privilege('anon',$1,'execute') ok",['nova_evidence_private.'+fn])).rows[0].ok,false);
+await db.exec(`alter table nova_evidence_private.manual_accounts add column updated_at timestamptz;
+create table nova_evidence_private.manual_sessions(account_id uuid);
+update nova_evidence_private.manual_accounts set account_type='standard' where account_type is null;
+update transfer_private.portal_records set payload=payload||'{"sourceUid":"12345678"}' where key='p3';
+insert into nova_evidence_private.manual_sessions select account_id from nova_evidence_private.manual_accounts where player_key='p3';`);
+const baseline=await fs.readFile(new URL('../backend/member-intake.sql',import.meta.url),'utf8');
+await db.exec(baseline.slice(baseline.indexOf('create or replace function nova_evidence_private.member_exit_revoke'),baseline.lastIndexOf('commit;')));
+const upgrade=await fs.readFile(new URL('../supabase/migrations/20261231230000_sapphire_member_return.sql',import.meta.url),'utf8');
+await db.exec(upgrade);
+const move=patch=>db.query("update transfer_private.portal_records set payload=payload||$1::jsonb where key='p3'",[patch]);
+const state=async()=> (await db.query(`select a.active,l.active linked,a.version,
+ (select count(*) from nova_evidence_private.manual_sessions) sessions
+ from nova_evidence_private.manual_accounts a join nova_evidence_private.member_links l using(account_id) where a.player_key='p3'`)).rows[0];
+await move({alliance:'WaE'});
+assert.deepEqual(await state(),{active:false,linked:false,version:2,sessions:0});
+assert.equal(await identity(3),null);
+await move({alliance:'WaE'});
+await db.exec(upgrade);
+await move({alliance:'NvSP',name:'Renamed'});
+assert.deepEqual(await state(),{active:true,linked:true,version:3,sessions:0});
+assert.equal((await identity(3)).leaderEmail,null);
+await move({alliance:'NvSP'});
+assert.equal((await state()).version,3);
+assert.equal((await credentials())[3].password_hash,before[3].password_hash);
+for(const scenario of ['before','during','different UID','deleted','merged','server','missing UID']){
+ await db.exec('begin');
+ const disable="update nova_evidence_private.manual_accounts set active=false,version=version+1 where player_key='p3'";
+ if(scenario==='before')await db.exec(disable);
+ await move({alliance:'WaE',...({deleted:{deleted:true},merged:{mergedInto:'p2'},server:{server:'1605'},'missing UID':{sourceUid:null}}[scenario])});
+ if(scenario==='during')await db.exec(disable);
+ await move({alliance:'NvSP',server:'1616',deleted:false,mergedInto:null,sourceUid:scenario==='different UID'?'99999999':'12345678'});
+ assert.equal((await state()).active,false,scenario);
+ assert.equal((await state()).linked,false,scenario);
+ await db.exec('rollback');
+}
+assert.equal((await db.query("select count(*) n from nova_evidence_private.hub_audit where action='member-login-restored'")).rows[0].n,1);
+for(const scenario of ['uid swap','uid reversal','hard delete']){
+ await db.exec('begin');
+ if(scenario==='uid swap')await move({sourceUid:'55555555'});
+ else{
+  await move({alliance:'WaE'});
+  if(scenario==='hard delete')await db.exec("delete from transfer_private.portal_records where key='p3'");
+  else{
+   await move({sourceUid:'55555555'});
+   await move({sourceUid:'12345678',alliance:'NvSP'});
+  }
+ }
+ assert.equal((await state()).active,false,scenario);
+ assert.equal((await db.query("select count(*) n from nova_evidence_private.sapphire_departures")).rows[0].n,0);
+ await db.exec('rollback');
+}
+const permissions=await fs.readFile(new URL('../supabase/migrations/20261220015424_leadership_permissions.sql',import.meta.url),'utf8');
+await db.exec('create role service_role;'+permissions.slice(0,permissions.indexOf('create function nova_evidence_private.leadership_directory')));
+await move({allianceRank:'R4'});
+assert.ok((await identity(3)).leaderEmail);
+await db.exec("update nova_evidence_private.hub_staff set access_suspended=true where email=(select email from nova_evidence_private.roster_leadership_access where player_key='p3')");
+await move({alliance:'WaE'});
+await move({alliance:'NvSP'});
+assert.equal((await state()).active,true);
+assert.equal((await identity(3)).leaderEmail,null);
+console.log('PASS: departure, same-UID return, duplicate, migration replay, sessions, manual holds and identity guards');
 console.log('PASS: eligible R4/R5/R3+, no regular-member/other-alliance access, unchanged credentials/ranks, immediate revocation, future designation changes, explicit owner override, existing special/owner roles, idempotency and private functions.');
 }finally{await db.close()}

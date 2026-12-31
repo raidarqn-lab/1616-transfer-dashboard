@@ -1,5 +1,7 @@
 1616 Transfer Portal — Frontier Desk
 
+Sapphire member access pauses on departure. Returning members can sign in again with the same password when their 1616 player key, game UID and account version still match the recorded departure. Manual suspensions, deleted or merged records and older departures without evidence need review. Old sessions stay signed out. Leadership permissions follow the current roster and existing suspensions.
+
 Logins & passwords keeps member rows and reset actions visible with content filters enabled. Long default invitations keep login details together within the chat limit.
 NvSP Preferred language comes from the latest matching game profile (get.user.info.multi.uids[].lang). It is read-only in Player Details and the leadership Passport. Discord approvals and profile edits cannot change it. Site language and time zone remain separate. Unsupported reply templates use English.
 
