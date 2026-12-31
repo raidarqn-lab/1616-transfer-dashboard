@@ -88,3 +88,6 @@ Deploy the Passport time projection and member display before enabling the train
 
 Player status in the leadership Hub
 NvSP Roster, All Players and full player profiles display verified game roster observations beside the name. Online expires two minutes after the reading. Last seen uses the recorded sign-off or an older online observation. Hover to see the exact local time and time zone. Status unknown means there is no usable evidence for this player. Server and UID must both match. Open a profile for the latest reading. No background requests are made for status.
+
+All Players performance update
+Ordinary searches and pages now check Scout ranks for the displayed players only. Member Rank filters and sorting still compare the full directory.
