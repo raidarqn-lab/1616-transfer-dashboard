@@ -1,4 +1,4 @@
-import {memberPresence} from '../player-presence.mjs';
+import {memberPresence,chatRestriction,chatHistory} from '../player-presence.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {currentMembers, selectMembers} from '../alliance-members.mjs';
@@ -160,4 +160,25 @@ test('Activity never replaces a newer roster, a fresh Online, or the recorded La
  assert.equal(memberPresence(hint,now).likely,true);
  assert.equal(memberPresence(hint,now).at,seen.lastSeenMs);
  assert.deepEqual(memberPresence(hint,activityMs+30000),memberPresence(seen,activityMs+30000));
+});
+
+test('reported chat deadlines require a matching server and valid observation',()=>{
+ const now=Date.UTC(2027,0,1),end=now+3569*86400000;
+ const r={server:1616,observedAt:new Date(now).toISOString(),endsAt:new Date(end).toISOString()};
+ assert.deepEqual(chatRestriction(r,'#1616',now),{end,observed:now});
+ for(const patch of [{server:'1616'},{server:1617},{observedAt:'2026-02-29T00:00:00Z'},{endsAt:null},{endsAt:r.observedAt},{observedAt:r.endsAt}]){
+  assert.equal(chatRestriction({...r,...patch},1616,now),null);
+ }
+ assert.equal(chatRestriction(r,1616,end),null);
+});
+test('revisions stay with the original observation, stale and malformed history is discarded',()=>{
+ const now=Date.UTC(2027,0,1),at=n=>new Date(now+n*60000).toISOString();
+ const r={server:1616,firstSeenAt:at(-5),lastSeenAt:at(-1),endsAt:at(10)};
+ const old={...r,firstSeenAt:at(-6),lastSeenAt:at(-6),endsAt:at(5),revisedAt:at(-5)};
+ const rows=[r,r,{...r,endsAt:at(11)},old,{...old,server:1627,endsAt:at(15)},{...r,lastSeenAt:at(2),endsAt:at(7)}];
+ const groups=chatHistory(rows,'1616',now);
+ assert.equal(groups.length,1);
+ assert.equal(groups[0].length,3);
+ assert.equal(groups[0][2].revised,now-5*60000);
+ assert.deepEqual(chatHistory(null,1616,now),[]);
 });

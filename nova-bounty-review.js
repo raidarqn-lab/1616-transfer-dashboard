@@ -1,6 +1,6 @@
 import {profileGenderMarker,reconcileProfileGender} from './profile-gender.mjs?v=1';
 import {playerClock} from './roster-time.mjs?v=1';
-import {presenceLabel} from './player-presence.mjs?v=2';
+import {appendChatHistory,presenceLabel,mountChatRestriction,reconcileChatRestriction} from './player-presence.mjs?v=chat-1';
 import {attachOwnership,openOwnershipQueue} from './account-ownership.mjs?v=1';
 import {profileHelp,explainProfileSection} from './profile-guidance.mjs?v=scout-rank-1';
 import {replyButton,replyTrainingButton} from './member-reply-button.mjs?v=1';
@@ -673,6 +673,7 @@ window.addEventListener('nova-language-change',()=>{
 window.addEventListener('pagehide',clearBirthday);
 export function configurePlayerTools(access,editors,hubCall){
  clearBirthday();
+ for(const item of document.querySelectorAll(".reported-chat,.chat-history"))item.remove();
  playerTools.hubCall=hubCall;
  playerTools.protect=access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP'));
  playerTools.scout=playerTools.protect||(access.role==='alliance_admin'&&access.alliances?.includes('NvSP'));
@@ -715,6 +716,9 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
    reconcileProfileGender({key:profile.key,profileGender:null});
    throw Error('Unable to load player record');
   }
+  const report=matched&&playerTools.scout?full.chatRestriction:null;
+  reconcileChatRestriction(profile.key,report);
+  if(report)mountChatRestriction(title,{key:profile.key,server:full.details.server,chatRestriction:report},true);
   const status=matched?full.rosterPresence:null;
   presenceSlot.replaceWith(presenceLabel(status,null,matched&&playerTools.scout&&isNvSPMember({...full.details,key:full.key})));
   if(matched&&(full.rosterTimezone||full.rosterEstimatedTimezone)){
@@ -739,7 +743,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(!avatar.photoSource)photos.available?.then(rows=>{
   if(avatar.isConnected&&out.photos===photos)displayCopy(avatar,rows.find(r=>r.current&&r.slot===1)?.copy);
  });
- out.onclose=()=>{if(!out.open){clearBirthday();out.photos?.dispose();}};
+ out.onclose=()=>{if(!out.open){clearBirthday();title.querySelector('.reported-chat')?.remove();body.querySelector('.chat-history')?.remove();out.photos?.dispose();}};
  let linksChanged=false,tagSummary;
  const sapphire=isNvSPMember(profile);
  const showAbsences=sapphire&&playerTools.absences;
@@ -890,7 +894,11 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   }).catch(()=>{panel.textContent='Unavailable';});
   return;
  }
- if(key==='ownership'){ownership(body);return;}
+ if(key==='ownership'){
+  ownership(body);
+  if(matched&&playerTools.scout)appendChatHistory(body,full.chatRestrictionHistory,full.details.server);
+  return;
+ }
  if(key==='war-logs'||key==='member-logs'){
   if(typeof profile.key!=='string'||!profile.key.trim()){body.append(el('p','No results'));return;}
   const panel=el('section','Loading…');body.append(panel);
@@ -996,7 +1004,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   refreshAbsences(){if(body.dataset.section==='absences')renderRecordAbsences(body,profile);}
  });
  draw(initialTab,initialJump);
- }catch(error){if(!heading.isConnected)return;const retry=el('button','Try again');retry.type='button';retry.onclick=()=>showDirectoryProfile(profile,initialTab,matchContext);body.replaceChildren(el('h2','Unable to load player record'),el('p',error.message),retry);}
+ }catch(error){if(!heading.isConnected)return;title.querySelector('.reported-chat')?.remove();body.querySelector('.chat-history')?.remove();reconcileChatRestriction(profile.key,null);const retry=el('button','Try again');retry.type='button';retry.onclick=()=>showDirectoryProfile(profile,initialTab,matchContext);body.replaceChildren(el('h2','Unable to load player record'),el('p',error.message),retry);}
 
  if(matchContext){const attach=el('button','Select this player');attach.type='button';attach.className='primary directory-attach';const select=()=>{if(matchContext.select()!==false)out.close();};attach.onclick=()=>{if(canLeaveRecord(out,select))select();};out.append(attach);}
 }

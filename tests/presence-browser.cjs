@@ -19,6 +19,19 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
   const names=['Aurora','Briar','Cypress','Distant Star','Eclipse of the Southern Seas','Fern','Glacier','Honey','Indigo','Juniper','Koda','Luna','Meteor','Northwind','Opal','Pilot'];
   const players=names.map((name,i)=>({name,key:'m'+i,server:'1616',alliance:'NvSP',allianceRank:i===0?'R4':'R3',sourceUid:'9007199254741'+String(163+i),power:162.8,hqLevel:35,profession:93,kills:4291103,totalCount:names.length,
     rosterEstimatedTimezone:i===0||i===1?'Asia/Tokyo':null,rosterTimezone:i===0?'Asia/Kathmandu':i===2?'invalid':null,aliases:i===0?['Northern Lights']:[],passportSummary:{version:1,current:null,prefill:null},rosterPresence:[online,seen,null,{...online,observedMs:t-180000,lastSeenMs:t-180000}][i%4]}));
+  const report={endsAt:new Date(t+135*60000).toISOString(),observedAt:new Date(t-20000).toISOString(),server:1616};
+  const at=hours=>new Date(t+hours*3600000).toISOString();
+  const history=[
+   {server:1616,firstSeenAt:at(-1),lastSeenAt:at(-1),endsAt:report.endsAt},
+   {server:1616,firstSeenAt:at(-2),lastSeenAt:at(-2),endsAt:at(1),revisedAt:at(-1)},
+   {server:1616,firstSeenAt:at(-12),lastSeenAt:at(-12),endsAt:at(-6),clearedAt:at(-9)},
+   {server:1616,firstSeenAt:at(-24),lastSeenAt:at(-24),endsAt:at(-28)}
+  ];
+  players[0].chatRestriction=report;
+  players[1].chatRestriction={...report,server:1627};
+  players[2].chatRestriction={...report,endsAt:new Date(t-1).toISOString()};
+  players[3].chatRestriction={...report,endsAt:new Date(t+3569*86400000).toISOString()};
+  players[6].chatRestriction={...report,endsAt:new Date(t+29000).toISOString()};
   const activityMs=t-500;
   players[6].rosterTimezone='Europe/Paris';
   players[4].rosterPresence={...online,activityMs};
@@ -46,9 +59,10 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
    }
    if(b.action==='profile'&&b.playerKey&&!b.profileOperation){
     requestedBirthday=b.includeBirthday;
-    const {rosterPresence,rosterTimezone,rosterEstimatedTimezone,...details}=players.find(v=>v.key===b.playerKey)||players[0];
-    data=deny?{error:'Access denied'}:{key:b.playerKey,revision:1,rosterPresence,rosterTimezone,rosterEstimatedTimezone,profileBirthday:otherAlliance?{month:2,day:29}:b.includeBirthday===true?birthdayOverride??(b.playerKey==='m0'?{month:2,day:29}:b.playerKey==='m1'?{month:2,day:30}:null):null,details,r3Plus:false,directoryAllianceRank:'R4'};
+    const {chatRestriction,rosterPresence,rosterTimezone,rosterEstimatedTimezone,...details}=players.find(v=>v.key===b.playerKey)||players[0];
+    data=deny?{error:'Access denied'}:{key:b.playerKey,revision:1,chatRestrictionHistory:b.playerKey==='m0'?history:[],chatRestriction,rosterPresence,rosterTimezone,rosterEstimatedTimezone,profileBirthday:otherAlliance?{month:2,day:29}:b.includeBirthday===true?birthdayOverride??(b.playerKey==='m0'?{month:2,day:29}:b.playerKey==='m1'?{month:2,day:30}:null):null,details,r3Plus:false,directoryAllianceRank:'R4'};
    }
+   if(b.kind==='account-ownership'&&b.playerKey)data={version:1,status:'current',name:players.find(v=>v.key===b.playerKey)?.name,server:1616,alliance:'NvSP',moves:[]};
    if(b.kind==='member-absences')data={canEdit:true,records:[],recorders:[]};
    if(b.action==='hub-squad-history')data={history:[],current:null};
    if(b.action==='player-search'&&b.operation==='roster-avr')data={allowed:false};
@@ -70,6 +84,15 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
    const row=name=>nodes.filter({hasText:name}).first();
    assert.equal(await row('Aurora').locator('xpath=ancestor::tr').locator('.estimated-clock').count(),0);
    assert.equal(await row('Briar').locator('xpath=ancestor::tr').locator('.estimated-clock').count(),1);
+   const notices=$('#directory-results .reported-chat');
+   assert.equal(await notices.count(),otherAlliance?0:3);
+   const restriction=name=>row(name).locator('xpath=ancestor::tr').locator('.reported-chat');
+   if(!otherAlliance){
+    assert.equal(await restriction('Aurora').getAttribute('datetime'),report.endsAt);
+    if(lang==='en')assert.equal(await restriction('Aurora').innerText(),'Reported chat restriction · 2h 15m');
+    if(lang==='en')assert.match(await restriction('Distant Star').innerText(),/3,569d$/);
+    assert.equal(await restriction('Briar').count(),0);assert.equal(await restriction('Cypress').count(),0);
+   }
    await shot(view);
    assert.equal(await $('.avr-heading,.avr-cell').count(),0);
    const expected=()=>p.evaluate(()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit'}).format(new Date()));
@@ -91,7 +114,9 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
     await row('Glacier').evaluate(n=>n.scrollIntoView({block:'center'}));
     await shot('activity-'+view);
    }
+   const chat=$('#directory-profile[open] .reported-chat');
    await open('Glacier');
+   assert.equal(await chat.count(),otherAlliance?0:1);
    assert.equal(await badge.getAttribute('data-state'),otherAlliance?'seen':'likely');
    if(!otherAlliance){
     const label=lang==='en'?'Likely online':JSON.parse(fs.readFileSync('locales/hub/'+lang+'.json'))['Likely online'];
@@ -105,7 +130,17 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
     assert(await badge.evaluate(el=>el.getBoundingClientRect().right<=innerWidth&&el.scrollWidth<=el.clientWidth+1));
     await shot('likely');
     const requests=rosterCalls;
+    if(width===1440)await p.evaluate(()=>{
+     Object.defineProperty(document,'hidden',{value:true,configurable:true});
+     document.dispatchEvent(new Event('visibilitychange'));
+    });
     await p.clock.fastForward(30500);
+    if(width===1440){
+     assert.equal(await chat.count(),1);
+     await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
+    }
+    assert.equal(await chat.count(),0);
+    assert.equal(await restriction('Glacier').count(),0);
     assert.equal(await badge.getAttribute('data-state'),'seen');
     assert.equal(await state('Glacier'),'seen');
     assert.equal(await state('Fern'),'unknown');
@@ -119,7 +154,7 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
    const birthday=$('#directory-profile[open] .profile-birthday time');
    if(otherAlliance){
     // A stale over-detailed response must not reveal a birthday to another alliance.
-    assert.equal(requestedBirthday,undefined);assert.equal(await birthday.count(),0);
+    assert.equal(await chat.count(),0);assert.equal(requestedBirthday,undefined);assert.equal(await birthday.count(),0);
     assert.deepEqual(errors,[]);continue;
    }
    assert.equal(requestedBirthday,true);
@@ -141,17 +176,41 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
     }));
    };
    await checkClock();
+   assert.equal(await chat.locator('time').getAttribute('datetime'),report.endsAt);
+   const exact=await chat.getAttribute('title');
+   assert.equal(exact.split('\n').length,2);
+   const disclose=chat.locator('summary');
    await shot('profile');
+   if(width<400)await disclose.tap();else await disclose.press('Enter');
+   assert.equal(await chat.locator('span').innerText(),exact);
+   await shot('chat-report');
+   await disclose.press('Space');
+   assert(!await chat.locator('span').isVisible());
    await p.clock.fastForward(125000);
    assert.deepEqual(await glow(),['none','none']);
    assert.equal(await local.textContent(),await expected());
    assert.equal(await badge.getAttribute('data-state'),'seen');
    await checkClock();
+   if(lang==='en')assert.equal(await chat.locator('time').innerText(),'Reported chat restriction · 2h 13m');
    await shot('last-seen');
+   await $('#record-tab-ownership').click();
+   const reports=$('#directory-profile .chat-history');
+   assert.equal(await reports.locator(':scope > div').count(),3);
+   assert.equal(await reports.locator('dl').count(),4);
+   assert.equal(await reports.locator('dl').last().locator('dd').count(),2);
+   const expectedHeading=lang==='en'?'Chat restriction reports':JSON.parse(fs.readFileSync('locales/hub/'+lang+'.json'))['Chat restriction reports'];
+   assert.equal(await reports.locator('h3').innerText(),expectedHeading);
+   await reports.scrollIntoViewIfNeeded();
+   await shot('history');
+   assert(await reports.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
    await p.keyboard.press('Escape');await $('#directory-profile[open]').waitFor({state:'hidden'});
    assert.equal(await row('Aurora').locator('.player-presence').getAttribute('data-state'),'seen');
    assert.equal(await $('#directory-profile .profile-birthday').count(),0);
+   assert.equal(await reports.count(),0);
    await open('Briar');
+   await $('#record-tab-ownership').click();
+   assert.equal(await reports.count(),0);
+   await $('#record-tab-all').click();
    const estimated=$('#directory-profile .estimated-clock');
    const tokyo=()=>p.evaluate(()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'}).format(new Date()));
    if(lang==='en')assert.equal(await estimated.getByRole('img').getAttribute('aria-label'),'Estimated from profile country');

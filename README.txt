@@ -103,6 +103,9 @@ Deploy the Passport time projection and member display before enabling the train
 Player status in the leadership Hub
 The NvSP Roster, All Players and Player Profile show status for authorized leaders. A solid green dot means Online for two minutes after a verified roster reading. A hollow amber ring means Likely online for up to 30 seconds after a qualifying activity is recorded for a current NvSP player. A fresh Online reading always takes priority. A newer or same-second roster reading supersedes an estimate. When an estimate expires, the previous verified time returns if available. Last seen uses the recorded sign-off or an older online observation. Hover to see the exact local time and time zone. Status unknown means there is no usable evidence for this player. Server and UID must both match. Open a profile for the latest reading. No background requests are made for status.
 
+Reported chat restrictions
+Authorized NvSP leaders can see reported chat restrictions in the NvSP Roster, All Players and Player Profile. Hover over the countdown or expand it on the profile for the reported end and observation times in your local time zone. The countdown uses a saved deadline for the matching server. It does not verify current enforcement. It disappears at the deadline without a network request. Player history groups recent deadline revisions and records when a cleared state was first seen. Time left is measured at the first observation of each deadline and is omitted for reports first seen after expiry. The original duration is unknown.
+
 All Players performance update
 Ordinary searches and pages now check verified game ranks for the displayed players only. Member Rank filters and sorting still compare the full directory.
 

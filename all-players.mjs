@@ -1,7 +1,7 @@
 import {matchesReading} from './player-reading-scope.mjs?v=1';
 import {rosterTimeCell} from './roster-time.mjs?v=1';
 import {isNvSPMember} from './donation-review.mjs?v=1';
-import {presenceLabel} from './player-presence.mjs?v=2';
+import {presenceLabel,mountChatRestriction} from './player-presence.mjs?v=chat-1';
 import {loadStatuses} from './player-status.mjs?v=1';
 import {bar,heading,icon,literal} from './hub-reports.mjs?v=1';
 import {directoryRank} from './directory-rank.mjs?v=1';
@@ -97,6 +97,7 @@ function saveRecordPreferences(prefs){try{localStorage.setItem(recordViewKey(),J
   const open=name.firstElementChild, label=open.querySelector('.roster-identity-name');
   const stack=el('span',null,'directory-player-name');
   label.replaceWith(stack);stack.append(label,presenceLabel(profile.rosterPresence,open,canSeeActivity&&isNvSPMember(profile)));
+  if(canSeeActivity)mountChatRestriction(name,profile);
   const displayRank=directoryRank(profile),badge=el('span',displayRank||'—');badge.className='record-rank';if(['R4','R5'].includes(displayRank))badge.dataset.leader='true';if(!displayRank)badge.classList.add('record-unknown');rank.append(badge);
   alliance.append(profile.alliance?literal('span',profile.alliance,'record-alliance'):el('span','Unknown','record-unknown'));
   server.append(literal('span',profile.server?'#'+String(profile.server).replace(/^#/,''):'—','record-server'));
