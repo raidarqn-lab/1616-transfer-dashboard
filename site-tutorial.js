@@ -243,7 +243,19 @@ const getCopy=()=>{
   "zh-CN": "在玩家菜单中展开 1616 服务器。选择战力前六的联盟，或打开全部玩家搜索并查看所有上榜联盟。成员变动来自最近两次名单的对比。",
   "zh-TW": "在玩家選單中展開 1616 伺服器。選擇戰力前六的聯盟，或開啟全部玩家搜尋並查看所有上榜聯盟。成員變動來自最近兩次名單的比較。"
 };
- lead[6]+=' '+(serverGuide[lang]||serverGuide.en)+' '+(accountGuide[lang]||accountGuide.en)+' '+(presenceGuide[lang]||presenceGuide.en)+' '+(birthdayGuide[lang]||birthdayGuide.en);
+ const moveGuide={
+  "en": "Scroll the full alliance roster, sort by THP and select a player. In Players, open Movement report to filter NvSP departures. Edit reason saves the departure type, reason and private note on that move in the player profile.",
+  "ar": "تصفّح قائمة التحالف كاملة ورتّب حسب THP واختر لاعبًا. افتح تقرير التنقلات لتصفية مغادري NvSP. يحفظ تعديل السبب نوع المغادرة والسبب والملاحظة الخاصة في ملف اللاعب.",
+  "de": "Scrolle durch die gesamte Allianzliste, sortiere nach THP und wähle einen Spieler. Filtere NvSP-Austritte im Wechselbericht unter Spieler. Grund bearbeiten speichert Austrittsart, Grund und private Notiz zum Wechsel im Profil.",
+  "es": "Recorre la lista completa, ordena por THP y elige un jugador. En Jugadores abre Informe de movimientos para filtrar las salidas de NvSP. Editar motivo guarda el tipo, el motivo y la nota privada en el perfil.",
+  "fr": "Parcourez la liste complète, triez par THP et sélectionnez un joueur. Dans Joueurs, filtrez les départs de NvSP dans le rapport des mouvements. Modifier le motif enregistre le type de départ, le motif et la note privée dans le profil.",
+  "ko": "전체 명단을 THP로 정렬하고 플레이어를 선택하세요. 플레이어의 이동 보고서에서 NvSP 탈퇴를 필터링하세요. 사유 편집에서 탈퇴 유형과 사유, 비공개 메모를 프로필에 저장할 수 있습니다.",
+  "pt": "Percorra a lista completa, ordene por THP e escolha um jogador. Em Jogadores, filtre saídas da NvSP no Relatório de mudanças. Editar motivo salva o tipo de saída, motivo e nota privada no perfil.",
+  "vi": "Cuộn danh sách đầy đủ, sắp xếp theo THP rồi chọn người chơi. Mở Báo cáo chuyển liên minh để lọc các lượt rời NvSP. Sửa lý do lưu hình thức, lý do và ghi chú riêng trong hồ sơ người chơi.",
+  "zh-CN": "滚动查看完整名单，按 THP 排序并选择玩家。在玩家菜单打开转盟报告，筛选离开 NvSP 的记录。编辑原因后，离开方式、原因和私密备注会保存在玩家档案的对应记录中。",
+  "zh-TW": "捲動查看完整名單，按 THP 排序並選擇玩家。在玩家選單開啟轉盟報告，篩選離開 NvSP 的紀錄。編輯原因後，離開方式、原因與私人備註會儲存在玩家檔案的對應紀錄中。"
+};
+ lead[6]+=' '+(serverGuide[lang]||serverGuide.en)+' '+(moveGuide[lang]||moveGuide.en)+' '+(accountGuide[lang]||accountGuide.en)+' '+(presenceGuide[lang]||presenceGuide.en)+' '+(birthdayGuide[lang]||birthdayGuide.en);
  titles[3]=duel[0];lead[3]=duel[1]+' '+scores;
  if(document.querySelector('#hub-sub-developer [data-hub-view="lw-field-legend"]:not([hidden])')){
   lead[7]+=' '+(legendGuide[lang]||legendGuide.en);

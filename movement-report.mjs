@@ -1,0 +1,232 @@
+// Shared by Player Profile and the private leadership report. Never persist
+// notes or report data in browser storage, URLs, download files or diagnostics.
+const reasons={friends:'Moved to friends',performance:'Poor performance',conduct:'Conduct concerns',personal:'Personal reasons',activity:'Inactivity',strategy:'Strategic transfer',other:'Other',unknown:'Unknown'};
+const kinds={left:'Left voluntarily',removed:'Removed from alliance',unknown:'Unknown'};
+const translate=value=>window.NovaHubI18n?.t(value)||value;
+const label=(map,key)=>map[key]||'Unreviewed';
+const day=86400000;
+const serverDate=ms=>new Date(ms-7200000).toISOString().slice(0,10);
+const serverStart=date=>Date.parse(date+'T02:00:00Z');
+const dateTime=iso=>new Date(Date.parse(iso)-7200000).toLocaleString(document.documentElement.lang||'en',{
+ timeZone:'UTC',month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function el(tag,text,cls){
+ const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;
+}
+function literal(text){
+ const n=el('bdi',text);n.translate=false;return n;
+}
+function action(text,fn,cls){
+ const b=el('button',text,cls);b.type='button';b.onclick=fn;return b;
+}
+function select(name,choices,all){
+ const s=el('select');s.name=name;
+ if(all)s.add(new Option('All',''));
+ for(const [k,v] of Object.entries(choices))s.add(new Option(v,k));
+ return s;
+}
+function field(host,title,control){
+ const l=el('label');l.append(el('span',title),control);host.append(l);return control;
+}
+function direction(row){
+ const s=el('span',null,'mr-route');s.dir='ltr';
+ s.append(literal(row.before),' → ',row.after?literal(row.after):el('span','Departed'));return s;
+}
+function valid(row){
+ return typeof row?.key==='string'&&row.key&&typeof row.name==='string'&&row.before&&
+  /^(?:move-\d+|exit-[0-9a-f]{32})$/.test(row.moveId)&&Number.isFinite(Date.parse(row.observed))&&
+  Number.isInteger(row.revision)&&row.revision>=0&&typeof row.note==='string'&&
+  (row.reason==null||Object.hasOwn(reasons,row.reason))&&(row.kind==null||Object.hasOwn(kinds,row.kind));
+}
+function csv(rows){
+ const safe=value=>{
+  const s=String(value??'');return '"'+(/^\s*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
+ };
+ const lines=[['Player name','From alliance','To alliance','Server time','Departure type','Reason'].map(translate),
+  ...rows.map(r=>[r.name,r.before,r.after||translate('Departed'),new Date(Date.parse(r.observed)-7200000).toISOString().slice(0,19).replace('T',' '),
+   translate(label(kinds,r.kind)),translate(label(reasons,r.reason))])];
+ const blob=new Blob(['\ufeff'+lines.map(line=>line.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const a=el('a');a.href=URL.createObjectURL(blob);a.download='1616-moves-'+serverDate(Date.now())+'.csv';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+// Only mounted report instances receive corrections from a profile. The event
+// itself contains no player details and cannot be observed outside this module.
+const observers=new Set();
+export function createReport(root,call,openPlayer,playerKey){
+ let generation=0,rows=[],shell,list,summary,notice,controls,exportButton,editor,filter,sort,query,deep,request;
+ const live=t=>generation===t&&shell?.isConnected&&(!playerKey||!!root.closest('dialog[open]'));
+ function close(){generation++;observers.delete(update);rows=[];root.replaceChildren();editor=null;}
+ function deny(){for(const notify of [...observers])notify(null);}
+ function update(saved){
+  if(!saved){close();root.append(el('p','Access denied'));return;}
+  const row=rows.find(r=>r.moveId===saved.moveId&&r.key===saved.key);
+  if(row&&live(generation)&&saved.revision>row.revision&&!editor){Object.assign(row,saved);render();}
+ }
+ function say(message){notice.textContent=message;}
+ function clearEditor(){
+  editor?.remove();editor=null;
+  shell.querySelector('.mr-range')?.removeAttribute('inert');controls?.removeAttribute('inert');list?.removeAttribute('inert');summary?.removeAttribute('inert');
+ }
+ function edit(row,opener){
+  if(editor)return;
+  const ticket=generation;
+  editor=el('form',null,'move-editor');editor.dataset.recordDirty='false';
+  const title=el('h3');title.append(literal(row.name),direction(row));
+  const stamp=el('small','Server time');stamp.append(' · ',literal(dateTime(row.observed)));
+  editor.append(title,stamp);
+  const fields=el('div',null,'mr-fields');editor.append(fields);
+  const kind=field(fields,'Departure type',select('kind',kinds));
+  const reason=field(fields,'Reason',select('reason',reasons));
+  kind.value=row.kind||'unknown';reason.value=row.reason||'unknown';
+  const note=field(editor,'Private note',el('textarea'));
+  note.name='note';note.rows=3;note.maxLength=1000;note.value=row.note;
+  const msg=el('p');msg.setAttribute('role','status');
+  const save=el('button','Save','mr-primary');save.type='submit';
+  const cancel=action('Cancel',()=>{clearEditor();opener?.focus();});
+  const actions=el('div',null,'mr-actions');actions.append(save,cancel,msg);editor.append(actions);
+  list.before(editor);
+  for(const area of [controls,list,summary,shell.querySelector('.mr-range')])area?.setAttribute('inert','');
+  kind.focus({preventScroll:true});editor.scrollIntoView({block:'nearest'});
+  editor.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!cancel.disabled)cancel.click();}};
+  editor.onsubmit=async e=>{
+   e.preventDefault();if(save.disabled||!live(ticket))return;
+   const values={reason:reason.value,kind:kind.value,note:note.value.trim()};
+   const lock=flag=>{for(const n of [save,cancel,reason,kind,note])n.disabled=flag;};
+   lock(true);editor.dataset.recordSaving='true';msg.textContent='Saving…';
+   try{
+    const data=await call({action:'save-review',operation:'movement-reason',moveId:row.moveId,playerKey:row.key,
+     before:row.before,after:row.after,observed:row.observed,revision:row.revision,...values});
+    if(!live(ticket))return;
+    if(data?.allowed===false)return deny();
+    delete editor.dataset.recordSaving;
+    if(data?.conflict){
+     lock(false);save.disabled=true;
+     msg.replaceChildren(el('span','This move changed. Reload before editing.'),action('Reload',()=>{clearEditor();load();}));
+     return;
+    }
+    if(!data?.allowed||!data.ok||data.revision!==row.revision+1)throw Error();
+    Object.assign(row,values,{revision:data.revision});clearEditor();render();say('Saved');
+    for(const notify of observers)if(notify!==update)notify(row);
+    (list.querySelector('[data-move-id="'+row.moveId+'"] .mr-edit')||notice).focus({preventScroll:true});
+   }catch(error){
+    if(!live(ticket))return;
+    if([401,403].includes(error.status))return deny();
+    delete editor.dataset.recordSaving;lock(false);msg.textContent='Could not confirm the save. Check the record before retrying.';
+   }
+  };
+ }
+ function render(){
+  const visible=rows.filter(r=>playerKey||deep||(
+   (!filter.fromTag.value||r.before===filter.fromTag.value)&&(!filter.toTag.value||(r.after||'-')===filter.toTag.value)&&
+   (!filter.kind.value||(r.kind||'pending')===filter.kind.value)&&(!filter.reason.value||(r.reason||'pending')===filter.reason.value)&&
+   r.name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())));
+  if(sort?.value==='reason')visible.sort((a,b)=>translate(label(reasons,a.reason)).localeCompare(translate(label(reasons,b.reason))));
+  if(sort?.value==='name')visible.sort((a,b)=>a.name.localeCompare(b.name));
+  if(sort?.value==='oldest')visible.reverse();
+  if(summary){
+   const counts=new Map();
+   for(const r of visible){const k=label(reasons,r.reason);counts.set(k,(counts.get(k)||0)+1);}
+   summary.replaceChildren();
+   const total=el('strong','Alliance moves');total.append(' ',literal(visible.length));summary.append(total);
+   for(const [k,n] of [...counts].sort((a,b)=>b[1]-a[1])){
+    const chip=el('span',k);chip.append(' ',literal(n));summary.append(chip);
+   }
+   exportButton.disabled=!visible.length;exportButton.onclick=()=>csv(visible);
+  }
+  if(!visible.length){list.replaceChildren(el('p','No results'));return;}
+  const table=el('table'),header=table.createTHead().insertRow(),body=table.createTBody();
+  for(const text of [...(playerKey?[]:['Player name']),'Alliance moves','Server time','Departure type','Reason','']){
+   const th=el('th',text);th.scope='col';header.append(th);
+  }
+  for(const r of visible){
+   const tr=body.insertRow();tr.dataset.moveId=r.moveId;
+   if(!playerKey){
+    const name=action(null,()=>openPlayer({key:r.key,name:r.name}),'mr-name');
+    name.append(literal(r.name));tr.insertCell().append(name);
+   }
+   tr.insertCell().append(direction(r));
+   tr.insertCell().append(literal(dateTime(r.observed)));
+   const kind=tr.insertCell();kind.dataset.mrLabel=translate('Departure type');kind.append(el('span',label(kinds,r.kind)));
+   const reason=tr.insertCell();reason.dataset.mrLabel=translate('Reason');reason.append(el('strong',label(reasons,r.reason)));
+   if(r.note){const note=el('p',r.note);note.translate=false;note.dir='auto';reason.append(note);}
+   const change=action('Edit reason',()=>edit(r,change),'mr-edit');tr.insertCell().append(change);
+   if(!playerKey)tr.onclick=e=>{if(!e.target.closest('button')&&!window.getSelection()?.toString())tr.querySelector('.mr-name').click();};
+  }
+  list.replaceChildren(table);
+ }
+ function configure(){
+  const prior=filter?Object.fromEntries(Object.entries(filter).map(([k,f])=>[k,f.value])):{fromTag:'NvSP'};
+  const term=query?.value||'',order=sort?.value||'latest';
+  const form=el('form',null,'mr-fields');form.onsubmit=e=>e.preventDefault();filter={};
+  const tags=(key,previous)=>{
+   const s=select(key,{},true);
+   const values=new Set(rows.map(r=>r[key==='fromTag'?'before':'after']).filter(Boolean));
+   if(key==='fromTag')values.add('NvSP');
+   for(const val of [...values].sort()){const o=new Option(val,val);o.translate=false;s.add(o);}
+   if(key==='toTag')s.add(new Option('Departed','-'));
+   if(previous&&![...s.options].some(o=>o.value===previous))s.add(new Option(previous,previous));
+   s.value=previous||'';return s;
+  };
+  filter.fromTag=field(form,'From alliance',tags('fromTag',prior.fromTag));
+  filter.toTag=field(form,'To alliance',tags('toTag',prior.toTag));
+  filter.kind=field(form,'Departure type',select('kind',{...kinds,pending:'Unreviewed'},true));
+  filter.reason=field(form,'Reason',select('reason',{...reasons,pending:'Unreviewed'},true));
+  query=field(form,'Search players',el('input'));query.type='search';
+  sort=field(form,'Sort by',select('sort',{latest:'Newest first',oldest:'Oldest first',reason:'Reason',name:'Player name'}));sort.name='sort';
+  filter.kind.value=prior.kind||'';filter.reason.value=prior.reason||'';query.value=term;sort.value=order;
+  form.oninput=form.onchange=()=>{say('');render();};
+  exportButton=action('Export CSV');
+  form.append(action('Reset',()=>{for(const f of Object.values(filter))f.value='';query.value='';sort.value='latest';render();}),exportButton);
+  controls.replaceChildren(form);
+ }
+ async function load(){
+  const ticket=++generation;rows=[];clearEditor();list.replaceChildren();summary?.replaceChildren();
+  controls?.replaceChildren();say('Loading…');
+  let cursor={};
+  try{
+   do{
+    const data=await call({action:'player-search',operation:'movement-report',...request,...cursor});
+    if(!live(ticket))return;
+    if(data?.allowed===false)return deny();
+    if(!data?.allowed||!Array.isArray(data.rows)||!data.rows.every(r=>valid(r)&&(!playerKey||r.key===playerKey)&&(!deep||r.moveId===deep)))throw Error();
+    rows.push(...data.rows);
+    if(!data.more)break;
+    if(!data.rows.length||rows.length>=5000)throw Error();
+    const last=rows.at(-1);cursor={cursorAt:last.observed,cursorId:last.moveId};
+   }while(live(ticket));
+   if(new Set(rows.map(r=>r.moveId)).size!==rows.length)throw Error();
+   if(controls)configure();
+   say('');render();
+   if(deep&&rows.length)edit(rows[0],list.querySelector('.mr-edit'));
+  }catch(error){
+   if(!live(ticket))return;
+   if([401,403].includes(error.status))return deny();
+   notice.replaceChildren(el('span','Unavailable'),action('Try Again',load));
+  }
+ }
+ function open(id){
+  close();deep=id;observers.add(update);
+  shell=el('div',null,'move-report');list=el('div',null,'mr-list');notice=el('div',null,'mr-status');
+  notice.setAttribute('role','status');notice.tabIndex=-1;
+  const mast=el('div',null,'mr-mast');mast.append(el('h2','Movement report'));
+  if(!playerKey)shell.append(mast);
+  controls=summary=sort=filter=query=null;
+  request=playerKey?{playerKey}:id?{moveId:id}:{};
+  if(!playerKey&&!id){
+   const range=el('form',null,'mr-range');
+   const from=field(range,'Start date',el('input')),to=field(range,'End date',el('input'));
+   from.type=to.type='date';from.required=to.required=true;
+   from.value=serverDate(Date.now()-89*day);to.value=to.max=serverDate(Date.now());
+   const apply=el('button','Apply');apply.type='submit';range.append(apply);
+   const dates=()=>{
+    const lo=serverStart(from.value),hi=serverStart(to.value)+day-1;
+    if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi<lo||hi-lo>=367*day){say('Choose up to 366 days.');return false;}
+    request={since:new Date(lo).toISOString(),until:new Date(hi).toISOString()};return true;
+   };
+   range.onsubmit=e=>{e.preventDefault();if(!editor&&dates())load();};
+   controls=el('div',null,'mr-controls');summary=el('div',null,'mr-summary');
+   shell.append(controls,range,summary);dates();
+  }else if(id) mast.append(action('Movement report',()=>location.hash='movement-report'));
+  shell.append(notice,list);root.replaceChildren(shell);return load();
+ }
+ return {open,close};
+}

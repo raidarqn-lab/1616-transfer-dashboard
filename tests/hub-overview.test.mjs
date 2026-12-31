@@ -19,7 +19,7 @@ test('Each stored layout is rechecked against current permissions and valid widt
  assert.ok(catalogue({role:'alliance_admin',alliances:['NvSP']}).available.includes('shields'));
  assert.deepEqual(layoutFor('invalid',c),c.defaults);
  assert.deepEqual(layoutFor('[]',c),c.defaults);
- assert.equal(catalogue(sampleAccess,true).available.length,16);
+ assert.equal(catalogue(sampleAccess,true).available.length,17);
  assert.ok(!starterLayout('lead',c).some(item=>['discord','conduct','penalties'].includes(item.id)));
  assert.deepEqual(starterLayout('trains',c)[0],{id:'week',size:2});
  assert.deepEqual(catalogue({role:'r4',alliances:['WaE']},true).available,['events']);
@@ -198,4 +198,48 @@ test('Custom departures are chronological even across a swapped, early Sunday ro
  assert.equal((await after.get('trains')).trips[0].date,'2026-12-21');
  rows[13].departureTime='01:45';
  assert.throws(()=>trainWeek(data,week),/Duplicate departure/);
+});
+
+test('Only authorized leadership can pin alliance moves. Upgrade just the old default, preserving explicit removal',async()=>{
+ const c=catalogue(sampleAccess);
+ const old=c.defaults.filter(item=>item.id!=='moves');
+ assert.equal(c.defaults.find(item=>item.id==='moves').size,3);
+ assert.deepEqual(layoutFor(JSON.stringify({version:2,widgets:old}),c),c.defaults);
+ assert.deepEqual(layoutFor(JSON.stringify({version:3,widgets:old}),c),old);
+ assert.deepEqual(layoutFor(JSON.stringify({version:2,widgets:old.slice(1)}),c),old.slice(1));
+ for(const role of ['r4','alliance_admin']){
+  assert.ok(starterLayout('lead',catalogue({role,alliances:['NvSP']})).some(item=>item.id==='moves'));
+ }
+ for(const access of [{role:'member',alliances:['NvSP']},{role:'r4',alliances:['WaE']}]){
+  let calls=0;
+  await assert.rejects(reader({access,call(){calls++;}}).get('moves'));
+  assert.equal(calls,0);
+ }
+});
+
+test('Movement report shares one secondary read and rejects missing evidence, duplicates and out-of-window moves',async()=>{
+ const board=sampleRead({operation:'server-standings',board:'server_moves'}),[one]=board.results;
+ const calls=[],options=[];
+ const r=reader({schedule:(read,opts)=>{options.push(opts);return read();},call:body=>{calls.push(body);return board;}});
+ const [summary,report]=await Promise.all([r.get('moves'),r.get('moves')]);
+ assert.equal(summary,report);
+ assert.deepEqual(calls,[{action:'player-search',operation:'server-standings',server:1616,board:'server_moves'}]);
+ assert.equal(options[0].secondary,true);
+ assert.equal(summary.rows[0].name,'Aurora');
+ assert.equal(summary.rows[1].after,null);
+ assert.ok(!('source' in summary.rows[0]));
+ for(const bad of [{server:1617},{allowed:false},{results:[one,one]},{results:[{...one,moveId:'../../bad'}]},
+  {results:[{...one,observed:'2026-10-05T00:00:00Z'}]},{results:[{...one,after:undefined}]},{results:[{...one,key:null}]}]){
+  await assert.rejects(reader({call:()=>({...board,...bad})}).get('moves'));
+ }
+ let attempt=0;
+ const recover=reader({call:()=>++attempt===1?{error:'failed'}:{...board,results:[]}});
+ await assert.rejects(recover.get('moves'));
+ assert.deepEqual((await recover.get('moves')).rows,[]);
+ let deliver;
+ const delayed=reader({call:()=>new Promise(resolve=>{deliver=resolve;})});
+ const pending=delayed.get('moves');
+ await new Promise(resolve=>setImmediate(resolve));
+ delayed.close();deliver(board);
+ await assert.rejects(pending,{name:'AbortError'});
 });

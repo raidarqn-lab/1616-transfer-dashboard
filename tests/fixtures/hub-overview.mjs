@@ -29,6 +29,12 @@ export function sampleRead(body){
   {date:dates[i],alliance:'NvSP',server:'1616',score:a},{date:dates[i],alliance:'WILD',server:'1610',score:b}]).slice(0,6)};
  if(kind==='vs-train-protection')return {days:[],today:'2026-12-17'};
  if(kind==='donation-score-editor')return {week,today:'2026-12-17',players:members.map(({key},i)=>({key,weeklyTotal:i===2?null:i===3?35000:i===4?0:Math.round(21400+i*750)}))};
+ if(operation==='server-standings'&&body.board==='server_moves')return {
+  allowed:true,server:1616,board:'server_moves',asOf:sampleNow,
+  results:[['NvSP','WaE'],['WaE',null],['STAR','NvSP'],['MV','SUN']].map(([before,after],i)=>({
+   moveId:after?'move-'+(20-i):'exit-'+'a'.repeat(32),key:'m'+i,name:names[i],before,after,
+   observed:new Date(Date.parse(sampleNow)-(i+1)*15000000).toISOString(),source:'fixture'
+  }))};
  if(operation==='meteorite')return {allowed:true,dates:['2026-12-13'],results:[{board:'alliance',round:1,tag:'NvSP',rank:3,score:1732435},{board:'alliance',round:2,tag:'NvSP',rank:1,score:2180560}]};
  if(operation==='avr-history')return {allowed:true,players:members,today:'2026-12-17',entries:[
   {playerKey:'m5',category:'shield',day:'2026-12-16'},{playerKey:'m4',category:'orders',day:'2026-12-15',reversed:true},

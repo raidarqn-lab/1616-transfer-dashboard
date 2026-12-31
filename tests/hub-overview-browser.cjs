@@ -39,7 +39,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    localStorage.setItem('nova-portal-language',width===320?'ar':'en');
   },width);
   await page.clock.setFixedTime(new Date(sampleNow));
-  let failing=false,restricted=false;
+  let failing=false,restricted=false,moveMode='ok';
   await page.route('**/*',route=>{
    const req=route.request(),url=new URL(req.url());sent.push(url.hostname);
    if(url.hostname==='hub.test'){
@@ -48,14 +48,28 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     return route.fulfill({path:file});
    }
    if(url.pathname.endsWith('nova-transparent.png'))return route.fulfill({path:path.resolve('./vendor/nvsp/nova-blue.png')});
+   if(url.hostname!=='dycbjythqwumyzseskfh.supabase.co')return route.abort();
    const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'};
    if(req.method()==='OPTIONS')return route.fulfill({headers});
    if(req.method()!=='POST')return route.abort();
    const body=req.postDataJSON();calls.push(body);
+   if(body.operation==='movement-report'){
+    const {results}=sampleRead({operation:'server-standings',board:'server_moves'});
+    return route.fulfill({headers,json:{allowed:true,more:false,rows:results.map(row=>({...row,revision:0,reason:null,note:'',kind:null}))}});
+   }
+   if(body.board==='server_moves'){
+    if(moveMode==='fail')return route.fulfill({headers,status:503,json:{error:'offline'}});
+    if(moveMode==='deny')return route.fulfill({headers,json:{allowed:false}});
+    if(moveMode==='empty')return route.fulfill({headers,json:{...sampleRead(body),results:[]}});
+   }
    if(failing&&body.operation==='meteorite')return route.fulfill({headers,status:503,json:{error:'offline'}});
    if(restricted&&body.action==='hub-access')return route.fulfill({headers,json:{role:'r4',alliances:['NvSP'],events:true,announcements:false}});
    if(restricted&&body.operation==='avr-history')return route.fulfill({headers,json:{allowed:false}});
    if(body.profileOperation==='scout-shields')return route.fulfill({headers,json:{allowed:true,rows:[],nowMs:Date.parse(sampleNow)}});
+   if(body.action==='profile'&&body.playerKey&&!body.profileOperation){
+    const details=sampleRead({action:'player-search',browse:true,page:0}).find(p=>p.key===body.playerKey);
+    return route.fulfill({headers,json:{key:body.playerKey,revision:1,details,r3Plus:false}});
+   }
    const json=sampleRead(body);
    if(body.action==='train-load'&&width!==1440)json.published.rows[5].departureTime='08:47';
    return route.fulfill({headers,json});
@@ -100,15 +114,51 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.deepEqual(rejected,['connect-src','img-src']);
    assert.ok(!sent.includes('game-service.invalid'));
   }
-  assert.equal(await root.locator('[data-widget]').count(),7);
+  assert.equal(await root.locator('[data-widget]').count(),8);
   assert.equal(await root.locator('.ov-card .ov-message').count(),0);
   assert.equal(calls.filter(b=>b.kind==='nvsp-draft').length,1);
   assert.equal(calls.filter(b=>b.kind==='passport-lineup').length,1);
   assert.ok(!calls.some(b=>b.profileOperation==='overview-conduct'||b.kind==='donation-score-editor'));
+  if(process.env.OVERVIEW_PREVIEW){
+   await root.locator('[data-widget=moves]').screenshot({path:path.join(process.env.OVERVIEW_PREVIEW,'moves-strip-'+width+'.png')});
+   await page.screenshot({path:path.join(process.env.OVERVIEW_PREVIEW,'moves-context-'+width+'.png')});
+  }
   if(width===320){
    await page.locator('html[dir=rtl]').waitFor({state:'attached'});
    await root.locator('.ov-actions button.primary').click();await shot('custom');
    await page.keyboard.press('Escape');assert.deepEqual(errors,[]);await page.close();continue;
+  }
+  const moves=root.locator('[data-widget=moves]');
+  const reads=()=>calls.filter(b=>b.board==='server_moves').length;
+  assert.equal(reads(),1);
+  assert.equal(await moves.locator('.ov-move').count(),3);
+  assert.match(await moves.locator('.ov-move').first().innerText(),/Aurora.*NvSP.*→.*WaE/s);
+  assert.match(await moves.locator('.ov-move').nth(1).innerText(),/River Song.*WaE.*Departed/s);
+  await click(moves,'View report');
+  assert.equal(await d.locator('.ov-move-detail').count(),4);
+  assert.equal(await d.getByRole('button',{name:'Edit reason'}).count(),4);
+  assert.equal(reads(),1);
+  await shot('moves-report');
+  await d.locator('.ov-move').nth(1).press('Enter');
+  await page.locator('#directory-profile[open] .player-header h2').filter({hasText:'River Song'}).waitFor();
+  assert.equal(calls.filter(b=>b.action==='profile'&&b.playerKey&&!b.profileOperation).at(-1).playerKey,'m1');
+  assert.equal(await d.count(),0);
+  await page.keyboard.press('Escape');
+  await page.locator('#directory-profile[open]').waitFor({state:'hidden'});
+  await moves.locator('.ov-move').first().waitFor();
+  if(width===1440){
+   moveMode='fail';await click(root,'Refresh');
+   await moves.getByText('Refresh failed.').waitFor();
+   assert.equal(await moves.locator('.ov-body[inert] .ov-move').count(),3);
+   moveMode='empty';await click(moves,'Try Again');
+   await moves.getByText('No confirmed activity yet').waitFor();
+   moveMode='ok';await click(root,'Refresh');await ready();
+   assert.equal(await moves.locator('.ov-move').count(),3);
+   const prior=reads();moveMode='deny';await click(root,'Refresh');await ready();
+   await moves.getByText('Access denied').waitFor();
+   assert.equal(reads(),prior+1);
+   assert.equal(await moves.locator('button').count(),0);
+   moveMode='ok';await click(root,'Refresh');await ready();
   }
   const departure=root.locator('[data-widget="trains"] .ov-next');
   assert.match(await departure.textContent(),width===1440?/Today.*06:00.*Northwind/s:/Today.*08:47.*Northwind/s);
@@ -156,7 +206,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.locator('#announcement-editor').waitFor();
   assert.match(await page.locator('#announcement-editor input[name=title]').inputValue(),/Canyon Storm/);
   assert.equal(await page.locator('#announcement-image-file').count(),1);
-  assert.ok(!calls.some(b=>b.action.includes('save')||b.command==='approve'));
+  assert.ok(!calls.some(b=>b.action?.includes('save')||b.command==='approve'));
   if(width===1440){
    // Same browser and uid, reduced access. Stored widget ids confer no rights.
    restricted=true;calls.length=0;
@@ -168,6 +218,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await click(root,'Customize');await click(d,'Leadership');
    for(const id of ['discord','conduct','penalties'])assert.equal(await d.locator('[data-id='+id+']').count(),0);
    await click(d,'Cancel');
+   await click(moves,'View report');await click(d,'Movement report');
+   await page.locator('#move-report [data-move-id=move-20] .mr-name').filter({hasText:'Aurora'}).waitFor();
+   assert.equal(new URL(page.url()).hash,'#movement-report');
+   assert.equal(await d.count(),0);
   }
   assert.deepEqual(errors,[]);console.log('Overview passed at',width);await page.close();
  }

@@ -506,3 +506,5 @@ export function setupMemberNotices({call,upload,invalidate}){
   if(seed&&!root.hidden)compose(null,seed);
  };
 }
+
+export async function uploadAnnouncementImage(file,user,config){if(!user)throw Error('Sign in to the Portal before uploading an image.');const form=new FormData();form.set('action','hub-announcement-image');form.set('file',file);const response=await fetch(config.endpoint,{method:'POST',headers:{apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:form,signal:AbortSignal.timeout(60000)});const result=await response.json();if(!response.ok)throw Error(result.error||'Image upload failed. Your announcement has not been saved.');return result;}

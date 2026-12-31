@@ -7,24 +7,37 @@ const teams=[['NvSP','Nova Sapphire'],['LA','Lunar Alliance'],['TN','True North'
 const names=['Aurora','Blue Jay','Cedar','Daybreak','Echo','Fern','Gale','Hawk','Indigo','Juno','Kestrel','Lark','Meadow','Northwind','Orion','Pine','Quartz','River','Sage','Tundra','Umber','Violet','Wren','Xander','Yarrow','Zephyr','Zinnia'];
 const players=names.map((name,i)=>({key:'p'+i,name,server:'1616',alliance:teams[i%teams.length].tag,sourceUid:String(10506100+i),
  directoryAllianceRank:'R'+(i<8?5:3),power:187.5-i,kills:i===2?0:3482510-i*2647,hqLevel:35-i%3}));
+// A full captured roster is independent of the paged server-wide directory fixture.
+const northRoster=players.filter(p=>p.alliance==='TN');
+while(northRoster.length<100){
+ const index=northRoster.length;
+ northRoster.push({...northRoster[0],name:index===99?'Polar Summit':'North '+(index+1),key:'north'+index,
+  sourceUid:String(11304600+index),directoryAllianceRank:'R3'});
+}
+// The tag-only board can include historic directory records past the 100-row read limit.
+const westDirectory=players.filter(p=>p.alliance==='W').concat(Array.from({length:100},(_,i)=>({
+ ...players[7],key:'west'+i,name:'West '+(i+1),sourceUid:String(11308600+i),directoryAllianceRank:'R3'
+})));
 function directory(b){
  const filters=b.filter?.children||[];
  const tag=filters.find(f=>f.field==='alliance')?.value;
- const matches=players.filter(p=>(!tag||tag===p.alliance)&&(p.server.includes(b.query)||p.name.toLowerCase().includes((b.query||'').toLowerCase())));
+ const matches=(tag==='W'?westDirectory:players).filter(p=>(!tag||tag===p.alliance)&&(p.server.includes(b.query)||p.name.toLowerCase().includes((b.query||'').toLowerCase())));
  const start=b.page*b.pageSize;
  return {players:matches.slice(start,start+b.pageSize),totalCount:matches.length};
 }
 function board(b){
  const members=b.board==='members',prior=b.capturedAt===captures[1];
  const team=teams.find(t=>t.id===b.allianceId);
- const roster=players.filter(p=>p.alliance===team?.tag);
+ const roster=team?.tag==='TN'?northRoster:players.filter(p=>p.alliance===team?.tag);
  const results=members?roster.map((p,i)=>({
-  name:prior&&!i?'Old Captain':p.name,key:prior&&!i?null:p.key,tag:team.tag,rank:i+1,role:i?3:5,
+  name:prior&&!i?'Old Captain':p.name,key:(prior&&!i)||p.name==='River'||(team.tag!=='NvSP'&&b.linkProfiles!==true)?null:p.key,tag:team.tag,rank:i+1,role:i?3:5,
+  thp:prior?null:[105000000,120000000,null,120000000,0][i],
   score:(prior?178012452:182013452)-i*120035,kills:p.kills,hq:p.hqLevel,professionType:101,professionLevel:90,
   ...(!prior&&i?{previousRank:i+1,previousRole:3,previousScore:178012452-i*120035}:{})
  })):teams.map(({id,name,tag},i)=>({name,tag,rosterId:i===7?null:id,rank:i+1,score:13945721234-i*158223155,
   previousRank:i+1,previousScore:13945721234-i*158223155+(i%2?1567846:-4364523)}));
- return {allowed:true,server:1616,servers:[1616],board:b.board,allianceId:b.allianceId,alliances:teams,captures,
+ return {allowed:true,server:1616,board:b.board,allianceId:b.allianceId,...(b.linkProfiles?{}:{servers:[1616],alliances:teams,captures}),
+  ...(members&&!prior&&b.linkProfiles===true?{priorResults:board({...b,capturedAt:captures[1]}).results}:{}),
   observedAt:b.capturedAt||captures[0],previousAt:prior?null:captures[1],results};
 }
 (async()=>{
@@ -35,7 +48,7 @@ function board(b){
   const mobile=width<620;
   const page=await browser.newPage({serviceWorkers:'block',hasTouch:mobile,viewport:{width,height:mobile?844:960},reducedMotion:mobile?'reduce':'no-preference'});
   page.setDefaultTimeout(4500);
-  const errors=[],calls=[];
+  const errors=[],calls=[],timings=new Map();
   let failure='',hold,peak=0,active=0;
   const apiDelay=45;
   page.on('pageerror',e=>errors.push(e.message));
@@ -60,7 +73,7 @@ function board(b){
    const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST'};
    if(req.method()==='OPTIONS')return route.fulfill({headers});
    if(req.method()!=='POST')return route.abort();
-   const b=req.postDataJSON();calls.push(b);
+   const b=req.postDataJSON();calls.push(b);timings.set(b,{start:Date.now()});
    peak=Math.max(++active,peak);
    try{
     const reply=(json,status=200)=>route.fulfill({json,status,headers});
@@ -80,12 +93,12 @@ function board(b){
      if(failure==='denyDirectory')return reply({error:'Access denied'},403);
      return reply(directory(b));
     }
-    if(b.action==='profile'&&b.playerKey&&!b.profileOperation)return reply({key:b.playerKey,details:players.find(p=>p.key===b.playerKey),revision:1,hr:[],activity:[],badges:[],alliances:['NvSP']});
+    if(b.action==='profile'&&b.playerKey&&!b.profileOperation)return reply({key:b.playerKey,details:[...players,...northRoster,...westDirectory].find(p=>p.key===b.playerKey),revision:1,hr:[],activity:[],badges:[],alliances:['NvSP']});
     if(b.action==='hub-squad-history')return reply({history:[],current:null,scoutStats:null});
     if(b.action==='hub-content-list')return reply(b.kind==='r3-plus'?{kind:b.kind,players:[]}:[]);
     if(b.action==='player-search')return reply([]);
     return reply({});
-   }finally{active--;}
+   }finally{active--;timings.get(b).end=Date.now();}
   });
   const pause=matches=>{
    const {promise:wait,resolve:release}=Promise.withResolvers();
@@ -115,6 +128,36 @@ function board(b){
    assert.deepEqual(spill,[],label);
    if(process.env.SERVER1616_PREVIEW)await page.screenshot({path:path.join(process.env.SERVER1616_PREVIEW,label+'-'+width+'.png')});
   };
+  const profile=page.locator('#directory-profile[open]'),snapshot=page.locator('#s16-snapshot[open]');
+  const mini=name=>root.locator('.s16-mini').getByRole('button',{name,exact:true}).first();
+  const fullProfile=async(trigger,name,key,keyboard=false)=>{
+   const before=calls.length;
+   if(keyboard)await trigger.press('Enter');else await activate(trigger);
+   await profile.locator('.player-header h2').filter({hasText:name}).waitFor();
+   assert.equal(await snapshot.count(),0);
+   assert.deepEqual(calls.slice(before).filter(b=>b.action==='profile'&&!b.profileOperation).map(b=>b.playerKey),[key]);
+   await page.keyboard.press('Escape');await profile.waitFor({state:'hidden'});
+  };
+  const snapshotProfile=async(trigger,name,label,keyboard=false)=>{
+   const before=calls.length;
+   if(keyboard)await trigger.press('Enter');else await activate(trigger);
+   await snapshot.locator('h2').filter({hasText:name}).waitFor();
+   assert.equal(await profile.count(),0);
+   const departed=name==='Old Captain';
+   assert.match(await snapshot.locator('.s16-mast bdi').innerText(),/LA/);
+   assert.deepEqual(await snapshot.locator('time').evaluateAll(rows=>rows.map(row=>Date.parse(row.dateTime))),
+    (departed?[captures[1]]:captures).map(Date.parse));
+   const field=label=>snapshot.locator('dt').filter({hasText:label}).first().evaluate(dt=>dt.nextElementSibling.textContent);
+   assert.equal(await field('Power'),departed?'178,012,452':'181,773,382');
+   assert.equal(await field('Member Rank'),departed?'R5':'R3');
+   assert.equal(await field('Profession level'),'90');
+   assert.ok(await snapshot.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   if(label)await shot(label);
+   if(keyboard)await page.keyboard.press('Escape');else await activate(snapshot.getByRole('button',{name:'Close'}));
+   await snapshot.waitFor({state:'hidden'});
+   if(keyboard)assert.ok(await trigger.evaluate(el=>el===document.activeElement),'Closing snapshot restores keyboard focus');
+   assert.ok(!calls.slice(before).some(b=>b.action==='profile'||b.directoryView),'An unverified name must not trigger a profile lookup');
+  };
   const themes=async label=>{
    for(const theme of ['light','dark']){
     const toggle=page.locator('#hub-theme-toggle');
@@ -122,6 +165,10 @@ function board(b){
     await page.locator('html[data-hub-theme='+theme+']').waitFor({state:'attached'});
     await page.waitForFunction(()=>!document.documentElement.matches(':active-view-transition'));
     await shot(label+'-'+theme);
+    if(label==='team'){
+     await snapshotProfile(mini('River'),'River','snapshot-'+theme,theme==='light');
+     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    }
     if(mobile){
      const nameColumn=root.locator('.s16-list th').first();
      await nameColumn.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
@@ -140,8 +187,30 @@ function board(b){
    }
   };
   try{
+   const opened=Date.now();
+   await page.goto(url+'/'+teams[1].id,{waitUntil:'domcontentloaded'});
+   await page.locator(mobile?'#hub-panel':'[data-hub-group=players]').waitFor();
+   const nav=Date.now()-opened;
+   await page.waitForFunction(()=>document.querySelector('.s16-list tbody')?.textContent.includes('Blue Jay'));
+   const rowsMs=Date.now()-opened;
+   await page.waitForFunction(()=>!!document.querySelector('.s16-moves summary'));
+   const comparisonMs=Date.now()-opened;
+   // Fixed observation window includes the same optional sidebar reads on both builds.
+   await page.waitForTimeout(Math.max(0,600-comparisonMs));
+   await shot('direct-team');
+   const boardCalls=calls.filter(b=>b.board);
+   console.log('Team entry',JSON.stringify({width,apiDelay,nav,rowsMs,comparisonMs,requests:calls.length,peak,
+    readings:boardCalls.map(b=>[b.board,timings.get(b).start-opened,timings.get(b).end-opened]),
+    linked:await root.locator('.s16-mini button').count()}));
+   assert.ok(await root.locator('.s16-mini').first().getByRole('button',{name:'Blue Jay'}).isVisible(),'Non-NvSP leaders must open a profile');
+   assert.equal(boardCalls.length,2);
+   const members=boardCalls.find(b=>b.board==='members'),power=boardCalls.find(b=>b.board==='alliance_power');
+   assert.equal(members.linkProfiles,true);
+   assert.equal(members.allianceId,teams[1].id);
+   assert.ok(timings.get(members).start<timings.get(power).end&&timings.get(power).start<timings.get(members).end,'Direct team and board reads must overlap');
+   calls.length=0;peak=0;
    if(!mobile){
-    await page.goto(url.replace('server-1616','records'));
+    await page.goto(url.replace('.html','.html?records').replace('server-1616','records'));
     await page.locator('#directory-results').getByText('Aurora',{exact:true}).first().waitFor();
     assert.equal(calls.filter(b=>b.board).length,0);
     failure='board';await expand();const menuRetry=menu.locator('[data-server-retry]');
@@ -158,6 +227,8 @@ function board(b){
    assert.equal(calls.filter(b=>b.directoryView).length,1);
    assert.deepEqual(calls.find(b=>b.directoryView).filter,{mode:'all',children:[{field:'server',op:'eq',value:'1616'}]});
    const readyMs=Date.now()-start;
+   assert.equal(await root.locator('.s16-list thead th').nth(3).innerText(),'THP');
+   assert.equal(await root.locator('.s16-list tbody tr').first().locator('td').nth(3).innerText(),'187.5M');
    await themes('server');
    console.log('Server 1616', {width,apiDelay,navigationMs,readyMs,requests:calls.length,peak});
    for(const lang of ['de','ar','en']){
@@ -179,7 +250,6 @@ function board(b){
    await player('Kestrel').waitFor();
    assert.equal(calls.filter(b=>b.directoryView).at(-1).query,'Kestrel');
    await player('Kestrel').press('Enter');
-   const profile=page.locator('#directory-profile[open]');
    await profile.locator('.player-header h2').filter({hasText:'Kestrel'}).waitFor();
    await page.keyboard.press('Escape');await profile.waitFor({state:'hidden'});
    assert.equal(await input.inputValue(),'Kestrel');
@@ -189,10 +259,34 @@ function board(b){
    const changes=root.locator('.s16-moves');
    await changes.getByText('Roster changes').waitFor();
    assert.equal(await changes.locator('summary').count(),2);
-   assert.equal(calls.filter(b=>b.allianceId===teams[1].id&&b.capturedAt===captures[1]).length,1);
+   assert.equal(calls.filter(b=>b.allianceId===teams[1].id&&b.capturedAt===captures[1]).length,0);
    await themes('team');
+   const list=root.locator('.s16-list'),sort=root.locator('.s16-form select');
+   const headings=await list.locator('th').allTextContents();
+   const powerIndex=headings.indexOf('Power'),thpIndex=headings.indexOf('THP');
+   assert.ok(powerIndex>0&&thpIndex===powerIndex+1,'Power and THP should appear in adjacent columns');
+   await sort.selectOption('thp');
+   assert.deepEqual(await list.locator('[data-s16-player]').allTextContents(),['Juno','Zephyr','Blue Jay','River']);
+   assert.deepEqual(await list.locator('tbody td:nth-child('+(thpIndex+1)+')').allTextContents(),['120M','120M','105M','—']);
+   assert.equal(await list.locator('tbody tr').first().locator('td').nth(powerIndex).innerText(),'181.89M');
+   await list.locator('th').nth(thpIndex).evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+   const bothVisible=await list.evaluate((el,index)=>{
+    const cells=el.tHead.rows[0].cells;
+    return cells[index-1].getBoundingClientRect().left>=cells[0].getBoundingClientRect().right-1&&
+      cells[index].getBoundingClientRect().right<=el.parentElement.getBoundingClientRect().right+1;
+   },thpIndex);
+   assert.ok(bothVisible,'Power and THP must fit together beside sticky names');
+   await shot('team-thp');
+   await root.locator('.s16-results').evaluate(el=>el.scrollLeft=0);
+   await sort.selectOption('power');
+   assert.equal(await list.locator('[data-s16-player]').first().textContent(),'Blue Jay');
+   await fullProfile(mini('Blue Jay'),'Blue Jay','p1',true);
+   await fullProfile(mini('Juno'),'Juno','p9');
+   await snapshotProfile(root.locator('.s16-list').getByRole('button',{name:'River'}),'River','',true);
    await activate(changes.locator('summary').filter({hasText:'Departed'}));await changes.getByText('Old Captain').waitFor();
+   await snapshotProfile(changes.getByRole('button',{name:'Old Captain'}),'Old Captain','departed-dark',true);
    await activate(changes.locator('summary').filter({hasText:'Joined'}));await changes.getByText('Blue Jay').waitFor();
+   await fullProfile(changes.getByRole('button',{name:'Blue Jay'}),'Blue Jay','p1',true);
    await input.fill('Juno');await input.press('Enter');
    assert.equal(await root.locator('.s16-list tbody tr').count(),1);
    assert.equal(await root.locator('.s16-list [data-s16-player]').textContent(),'Juno');
@@ -204,9 +298,28 @@ function board(b){
    await expand();await submenu('TN').waitFor();await shot('menu-dark');
    assert.deepEqual(await menu.locator('button[data-server-team]').evaluateAll(nodes=>nodes.map(n=>n.dataset.serverTeam)),teams.slice(0,6).map(t=>t.id));
    assert.equal(await submenu('LA').getAttribute('aria-current'),'page');
+   const beforeNorth=calls.length;
    await activate(submenu('TN'));await player('Cedar').waitFor();
    assert.equal(await player('Blue Jay').count(),0);
    assert.equal(new URL(page.url()).hash,'#server-1616/'+teams[2].id);
+   const northRows=root.locator('.s16-list tbody tr');
+   assert.equal(await northRows.count(),100,'Alliance members must be one complete list');
+   assert.equal(await root.locator('.s16-pager:visible,[data-s16-next]:visible,[data-s16-prev]:visible').count(),0);
+   assert.equal(await northRows.last().locator('.s16-place').innerText(),'100');
+   assert.equal(await northRows.nth(4).locator('td').nth(thpIndex).innerText(),'0');
+   await fullProfile(northRows.last().getByRole('button',{name:'Polar Summit'}),'Polar Summit','north99');
+   await input.fill('Polar Summit');await input.press('Enter');
+   assert.equal(await northRows.count(),1);assert.equal(await northRows.first().locator('.s16-place').innerText(),'100');
+   await activate(root.getByRole('button',{name:'Reset',exact:true}));
+   assert.equal(await northRows.count(),100);
+   assert.equal(await northRows.last().locator('[data-s16-player]').textContent(),'Polar Summit');
+   assert.equal(calls.slice(beforeNorth).filter(b=>b.board==='members').length,1,'Search and reset must reuse the full roster');
+   await northRows.last().scrollIntoViewIfNeeded();
+   await shot('full-roster-end');
+   assert.ok(await northRows.last().locator('.s16-place').evaluate(el=>{
+    const text=document.createRange();text.selectNodeContents(el);
+    return text.getClientRects().length===1;
+   }),'Rank 100 must fit on one line');
    await activate(root.locator('[data-s16-back]'));
    await team('LA').waitFor();
    assert.equal(await input.inputValue(),'Kestrel');
@@ -222,11 +335,14 @@ function board(b){
    assert.equal(await root.locator('[data-s16-player]').count(),0);
    if(!mobile){
     await activate(root.getByRole('button',{name:'All alliances',exact:true}));
-    await activate(team('West'));await player('Hawk').waitFor();
+    const westStart=calls.length;await activate(team('West'));await player('Hawk').waitFor();
     assert.equal(new URL(page.url()).hash,'#server-1616/tag-W');
     assert.deepEqual(calls.filter(b=>b.directoryView).at(-1).filter.children,
      [{field:'server',op:'eq',value:'1616'},{field:'alliance',op:'eq',value:'W'}]);
-    assert.equal(await root.locator('.s16-list tbody tr').count(),3);
+    assert.deepEqual(calls.slice(westStart).filter(b=>b.directoryView).map(b=>[b.page,b.pageSize]),[[0,100],[1,100]]);
+    assert.equal(await root.locator('.s16-list tbody tr').count(),103);
+    assert.equal(await root.locator('.s16-pager:visible').count(),0);
+    await fullProfile(root.locator('.s16-list tbody tr').last().getByRole('button',{name:'West 100'}),'West 100','west99',true);
     await activate(root.locator('[data-s16-back]'));await team('MiXe').waitFor();
     const slow=pause(slowMatch);
     function slowMatch(b){return b.board==='members'&&b.allianceId===teams[3].id&&!b.capturedAt;}

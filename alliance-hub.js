@@ -168,8 +168,8 @@ deferSection('alliance-announcements','./alliance-announcements.mjs?v=2',module=
   }
  });
 });
-deferSection('announcements','./member-notices.mjs?v=overview-1',module=>{
- refreshNotices=module.setupMemberNotices({call:hubCall,upload:uploadAnnouncementImage,invalidate:()=>contentCache.clear()});
+deferSection('announcements','./member-notices.mjs?v=moves-1',module=>{
+ refreshNotices=module.setupMemberNotices({call:hubCall,upload:file=>module.uploadAnnouncementImage(file,user,config),invalidate:()=>contentCache.clear()});
 });
 deferSection('recruitment','./recruitment-waitlist.mjs?v=privacy-1',module=>module.setupRecruitmentWaitlist({call:hubCall,firstRead:waitlist.take,openProfile:member=>openPlayer('recruitment',member,'all')}));
 deferSection('winwin','./win-win.js?v=hub-search-1',module=>module.setupWinWin({call:hubCall}));
@@ -244,10 +244,15 @@ deferSection('alliance-tech','./alliance-tech.mjs?v=1',module=>module.setupAllia
  root:document.querySelector('[data-section="alliance-tech"]'),call:hubCall,
  openDonations:()=>show('donations',{fromSidebar:true})
 }));
-let serverPage;
+let serverPage,moves;
+const report='movement-report';
+deferSection(report,'./movement-report.mjs?v=1',m=>{
+ moves=m.createReport($('move-report'),hubCall,p=>openPlayer(report,p,'all'));
+});
 const serverView='server-1616';
-deferSection(serverView,'./server-1616.mjs?v=1',m=>{
+deferSection(serverView,'./server-1616.mjs?v=2',m=>{
  serverPage=m.mountServer({hubCall,currentSession,dashboardReads,allowed:()=>access?.role&&access.allowed!==false,
+  prepareProfile:()=>preparePage('records'),
   openTeam:id=>show(serverView,{team:id,fromSidebar:true}),
   openPlayer:member=>openPlayer(serverView,member,'all')});
 });
@@ -409,11 +414,14 @@ function measureList(view,request){
  frame=requestAnimationFrame(finish);
 }
 window.addEventListener('hashchange',()=>{
- if(access&&/^#server-1616(?:\/|$)/.test(location.hash))show(location.hash.slice(1));
+ if(access&&/^#(?:server-1616|movement-report)(?:\/|$)/.test(location.hash))show(location.hash.slice(1));
  if(access&&activeView!=='meetings'&&/^#meetings\/[a-zA-Z0-9_-]{1,100}$/.test(location.hash))show(location.hash.slice(1));
 });
 async function show(view,options={}){
  const request=++viewRequest;
+ const moveLink=/^movement-report\/((?:move|exit)-[a-f0-9]+)$/.exec(view);
+ if(moveLink)view=report;
+ if(view===report&&$('move-link').hidden)view='overview';
  const serverLink=/^server-1616\/([A-Za-z0-9_%.-]{1,180})$/.exec(view);
  if(serverLink){view=serverView;options={...options,team:serverLink[1]};}
  const meetingLink=/^meetings\/[a-zA-Z0-9_-]{1,100}$/.test(view)?view:'';
@@ -451,6 +459,7 @@ async function show(view,options={}){
  if(deskViews.has(view)&&document.querySelector('[data-hub-view="'+view+'"]').hidden)view='home';
  measureList(view,request);
  const changed=activeView!==view;
+ if(changed&&activeView===report)moves?.close();
  if(changed&&activeView===serverView)serverPage?.close();
  if(changed&&activeView==='admin')stopReconciliation();
  if(changed&&activeView==='lw-field-legend')$('hub-field-legend').replaceChildren();
@@ -496,7 +505,7 @@ async function show(view,options={}){
   url.searchParams.delete('adminTab');
   history.replaceState(history.state,'',url);
  }
- history.replaceState(null,'','#'+(meetingLink||shared||(view===serverView&&options.team?view+'/'+options.team:view)));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
+ history.replaceState(null,'','#'+(meetingLink||shared||(view===report&&moveLink?.[0])||(view===serverView&&options.team?view+'/'+options.team:view)));document.title=`Alliance Hub · ${hubNavigation[view]?.[0]||view[0].toUpperCase()+view.slice(1)}`;
  const feature=view==='records'?'directory':featureFor(view);
  const loader=view==='admin'?openAdmin:existingFeatures.get(feature)||lazyFeatures.get(feature);
  const cold=loader&&!loader.ready();
@@ -572,6 +581,7 @@ async function show(view,options={}){
  if(['roster','vs','donations'].includes(view))window.dispatchEvent(new CustomEvent('nova-records-open',{detail:{roster:view!=='records',duel:view==='vs',donations:view==='donations'}}));
  if(view==='raid-only'||view==='raid-discord')return openRaidTools(request,view);
  if(view==='lw-field-legend')return openFieldLegend($('hub-field-legend'));
+ if(view===report)return moves.open(moveLink?.[1]);
  if(view===serverView)return serverPage.open(options.team||'');
  if(view==='overview')return overview.open();
  if(view==='home')return loadAnnouncements();
@@ -671,9 +681,6 @@ mobile.addEventListener('change',()=>setPanel(!mobile.matches&&desktopOpen));
 if(mobile.matches)setPanel(false);
 $('hub-collapse').onclick=()=>{const collapsed=document.body.classList.toggle('hub-collapsed');$('hub-collapse').setAttribute('aria-expanded',String(!collapsed));$('hub-collapse').setAttribute('aria-label',collapsed?'Expand Sidebar':'Collapse Sidebar');$('hub-collapse').title=collapsed?'Expand Sidebar':'Collapse Sidebar';};
 
-function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
-function eventLocationLabel(payload={}){return ['x','y','level'].filter(key=>payload[key]!==null&&payload[key]!==undefined&&payload[key]!=='').map(key=>` · ${key==='level'?'Lv':key.toUpperCase()} ${escapeHtml(payload[key])}`).join('');}
 function paintContent(){
  const events=scheduledEvents(content);
  renderEventSchedule(events);
@@ -758,6 +765,7 @@ async function enableSearch(open=false){
  $('hub-rampage-menu').hidden=!rampageAllowed;
  $('hub-rewards-menu').hidden=!rampageAllowed;
  $('hub-seasonal-menu').hidden=!rampageAllowed;
+ $('move-link').hidden=!(masterTools()||(['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP')));
  const legendLink=document.querySelector('[data-hub-view="lw-field-legend"]');
  legendLink.hidden=!canReadLegend();
  if(!legendLink.hidden)legendLink.closest('.hub-nav-group').hidden=false;
@@ -992,5 +1000,3 @@ organizeAdmin();
 setupMemberHandoff({call:hubCall});
 
 setupEventSchedule({reload:loadContent,edit:fillContent,save:hubCall,name:()=>access?.displayName||'Leadership'});
-
-async function uploadAnnouncementImage(file){if(!user)throw Error('Sign in to the Portal before uploading an image.');const form=new FormData();form.set('action','hub-announcement-image');form.set('file',file);const response=await fetch(config.endpoint,{method:'POST',headers:{apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:form,signal:AbortSignal.timeout(60000)});const result=await response.json();if(!response.ok)throw Error(result.error||'Image upload failed. Your announcement has not been saved.');return result;}
