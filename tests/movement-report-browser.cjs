@@ -61,7 +61,7 @@ const fixture=()=>[
      if(b.cursorId!==records[1].moveId||b.cursorAt!==records[1].observed)errors.push('Invalid cursor');
      return reply({allowed:true,rows:records.slice(2),more:false});
     }
-    return reply({allowed:true,rows:records,more:false});
+    return reply({allowed:true,options:rows.some(r=>r.reason?.startsWith('custom-'))?{'custom-00000000-0000-0000-0000-000000000001':'Training rotation'}:{},rows:records,more:false});
    }
    if(b.operation==='movement-reason'){
     if(b.action!=='save-review')errors.push('Unexpected save route');
@@ -69,6 +69,12 @@ const fixture=()=>[
     const row=rows.find(r=>r.key===b.playerKey&&r.moveId===b.moveId);
     if(!row){errors.push('Save targeted the wrong record');return reply({allowed:false});}
     if(mode==='conflict'||row.revision!==b.revision)return reply({allowed:true,conflict:true});
+    if(b.reason==='new'){
+     assert.equal(b.newReason,'Training rotation');
+     const code='custom-00000000-0000-0000-0000-000000000001';
+     Object.assign(row,{reason:code,kind:b.kind,revision:row.revision+1});
+     return reply({allowed:true,ok:true,revision:row.revision,code,title:b.newReason});
+    }
     Object.assign(row,{note:b.note,reason:b.reason,kind:b.kind,revision:row.revision+1});
     return reply({allowed:true,ok:true,revision:row.revision});
    }
@@ -208,6 +214,15 @@ const fixture=()=>[
    assert.equal(reads().length,before+1);assert.equal(await row('Aurora').count(),0);
    mode='failed';await page.reload();const retry=root.getByRole('button',{name:/Try again|Retry/i});
    await retry.waitFor();mode='';await activate(retry);await row('Aurora').waitFor();
+   await edit('Aurora');await choose(editor,'reason','new');
+   await choose(editor,'newReason','Training rotation');await shot('shared');
+   await save();await editor.waitFor({state:'hidden'});
+   await page.reload();await row('Aurora').getByText('Training rotation').waitFor();
+   await edit('Daybreak');
+   await choose(editor,'reason','custom-00000000-0000-0000-0000-000000000001');
+   await activate(button(editor,'Cancel'));
+   await choose(root.locator('.mr-controls'),'reason','custom-00000000-0000-0000-0000-000000000001');
+   assert.equal(await root.locator('tbody tr').count(),1);
    if(role==='master'){
     await row('Aurora').locator('td').nth(1).click();
     await profile.locator('.player-header h2').filter({hasText:'Aurora'}).waitFor();

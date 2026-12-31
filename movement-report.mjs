@@ -1,9 +1,16 @@
 // Shared by Player Profile and the private leadership report. Never persist
 // notes or report data in browser storage, URLs, download files or diagnostics.
-const reasons={friends:'Moved to friends',performance:'Poor performance',conduct:'Conduct concerns',personal:'Personal reasons',activity:'Inactivity',strategy:'Strategic transfer',merge:'Alliance merge',exchange:'Power exchange',visit:'Visit',other:'Other',unknown:'Unknown'};
+const defaults={friends:'Moved to friends',performance:'Poor performance',conduct:'Conduct concerns',personal:'Personal reasons',activity:'Inactivity',strategy:'Strategic transfer',merge:'Alliance merge',exchange:'Power exchange',visit:'Visit',other:'Other',unknown:'Unknown'};
 const kinds={left:'Left voluntarily',removed:'Removed from alliance',unknown:'Unknown'};
 const translate=value=>window.NovaHubI18n?.t(value)||value;
 const label=(map,key)=>map[key]||'Unreviewed';
+const customCode=code=>code?.startsWith('custom-');
+const reasonText=(map,key)=>customCode(key)?map[key]:translate(label(map,key));
+function option(title,code){
+ const node=new Option(title,code);
+ if(customCode(code))node.translate=false;
+ return node;
+}
 const day=86400000;
 const serverDate=ms=>new Date(ms-7200000).toISOString().slice(0,10);
 const serverStart=date=>Date.parse(date+'T02:00:00Z');
@@ -21,7 +28,7 @@ function action(text,fn,cls){
 function select(name,choices,all){
  const s=el('select');s.name=name;
  if(all)s.add(new Option('All',''));
- for(const [k,v] of Object.entries(choices))s.add(new Option(v,k));
+ for(const [k,v] of Object.entries(choices))s.add(option(v,k));
  return s;
 }
 function field(host,title,control){
@@ -31,19 +38,19 @@ function direction(row){
  const s=el('span',null,'mr-route');s.dir='ltr';
  s.append(literal(row.before),' → ',row.after?literal(row.after):el('span','Departed'));return s;
 }
-function valid(row){
+function valid(row,reasons){
  return typeof row?.key==='string'&&row.key&&typeof row.name==='string'&&row.before&&
   /^(?:move-\d+|exit-[0-9a-f]{32})$/.test(row.moveId)&&Number.isFinite(Date.parse(row.observed))&&
   Number.isInteger(row.revision)&&row.revision>=0&&typeof row.note==='string'&&
   (row.reason==null||Object.hasOwn(reasons,row.reason))&&(row.kind==null||Object.hasOwn(kinds,row.kind));
 }
-function csv(rows){
+function csv(rows,reasons){
  const safe=value=>{
   const s=String(value??'');return '"'+(/^\s*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
  };
  const lines=[['Player name','From alliance','To alliance','Server time','Departure type','Reason'].map(translate),
   ...rows.map(r=>[r.name,r.before,r.after||translate('Departed'),new Date(Date.parse(r.observed)-7200000).toISOString().slice(0,19).replace('T',' '),
-   translate(label(kinds,r.kind)),translate(label(reasons,r.reason))])];
+   translate(label(kinds,r.kind)),reasonText(reasons,r.reason)])];
  const blob=new Blob(['\ufeff'+lines.map(line=>line.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
  const a=el('a');a.href=URL.createObjectURL(blob);a.download='1616-moves-'+serverDate(Date.now())+'.csv';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -52,14 +59,27 @@ function csv(rows){
 // itself contains no player details and cannot be observed outside this module.
 const observers=new Set();
 export function createReport(root,call,openPlayer,playerKey){
+ let reasons={...defaults};
+ function include(options){
+  for(const [code,title] of Object.entries(options||{})){
+   if(!/^custom-[0-9a-f-]{36}$/.test(code)||typeof title!=='string'||!title||title.length>120)continue;
+   if(Object.hasOwn(reasons,code))continue;
+   reasons[code]=title;
+   if(filter?.reason.isConnected)filter.reason.add(option(title,code));
+  }
+ }
  let generation=0,rows=[],shell,list,summary,notice,controls,exportButton,editor,filter,sort,query,deep,request;
  const live=t=>generation===t&&shell?.isConnected&&(!playerKey||!!root.closest('dialog[open]'));
- function close(){generation++;observers.delete(update);rows=[];root.replaceChildren();editor=null;}
+ function close(){generation++;observers.delete(update);rows=[];reasons={...defaults};filter=null;root.replaceChildren();editor=null;}
  function deny(){for(const notify of [...observers])notify(null);}
- function update(saved){
+ function update(saved,options){
   if(!saved){close();root.append(el('p','Access denied'));return;}
+  include(options);
   const row=rows.find(r=>r.moveId===saved.moveId&&r.key===saved.key);
-  if(row&&live(generation)&&saved.revision>row.revision&&!editor){Object.assign(row,saved);render();}
+  if(row&&live(generation)&&saved.revision>row.revision&&!editor){
+   if(row.before!==saved.before||row.after!==saved.after||row.observed!==saved.observed){load();return;}
+   Object.assign(row,saved);render();
+  }
  }
  function say(message){notice.textContent=message;}
  function clearEditor(){
@@ -75,7 +95,14 @@ export function createReport(root,call,openPlayer,playerKey){
   editor.append(title,stamp);
   const fields=el('div',null,'mr-fields');editor.append(fields);
   const kind=field(fields,'Departure type',select('kind',kinds));
-  const reason=field(fields,'Reason',select('reason',reasons));
+  const reason=field(fields,'Reason',select('reason',{...reasons,new:'Add reason…'}));
+  const extra=el('div',null,'mr-new');extra.hidden=true;editor.append(extra);
+  const custom=field(extra,'New shared reason',el('input'));
+  custom.name='newReason';custom.maxLength=60;custom.autocomplete='off';
+  reason.addEventListener('change',()=>{
+   extra.hidden=reason.value!=='new';custom.required=!extra.hidden;
+   if(!extra.hidden)custom.focus();
+  });
   kind.value=row.kind||'unknown';reason.value=row.reason||'unknown';
   const note=field(editor,'Private note',el('textarea'));
   note.name='note';note.rows=3;note.maxLength=1000;note.value=row.note;
@@ -90,7 +117,13 @@ export function createReport(root,call,openPlayer,playerKey){
   editor.onsubmit=async e=>{
    e.preventDefault();if(save.disabled||!live(ticket))return;
    const values={reason:reason.value,kind:kind.value,note:note.value.trim()};
-   const lock=flag=>{for(const n of [save,cancel,reason,kind,note])n.disabled=flag;};
+   if(values.reason==='new'){
+    const title=custom.value.trim().replace(/\s+/g,' ');
+    const match=Object.entries(reasons).find(([code,v])=>[v,reasonText(reasons,code)].some(t=>t.toLowerCase()===title.toLowerCase()));
+    if(match)values.reason=match[0];
+    else values.newReason=title;
+   }
+   const lock=flag=>{for(const n of [save,cancel,reason,kind,note,custom])n.disabled=flag;};
    lock(true);editor.dataset.recordSaving='true';msg.textContent='Saving…';
    try{
     const data=await call({action:'save-review',operation:'movement-reason',moveId:row.moveId,playerKey:row.key,
@@ -98,14 +131,20 @@ export function createReport(root,call,openPlayer,playerKey){
     if(!live(ticket))return;
     if(data?.allowed===false)return deny();
     delete editor.dataset.recordSaving;
+    if(data?.invalid){lock(false);msg.textContent=translate('Choose a different reason');custom.focus();return;}
     if(data?.conflict){
      lock(false);save.disabled=true;
      msg.replaceChildren(el('span','This move changed. Reload before editing.'),action('Reload',()=>{clearEditor();load();}));
      return;
     }
     if(!data?.allowed||!data.ok||data.revision!==row.revision+1)throw Error();
+    if(values.reason==='new'){
+     include({[data.code]:data.title});
+     if(!Object.hasOwn(reasons,data.code))throw Error();
+     values.reason=data.code;delete values.newReason;
+    }
     Object.assign(row,values,{revision:data.revision});clearEditor();render();say('Saved');
-    for(const notify of observers)if(notify!==update)notify(row);
+    for(const notify of observers)if(notify!==update)notify(row,{[row.reason]:reasons[row.reason]});
     (list.querySelector('[data-move-id="'+row.moveId+'"] .mr-edit')||notice).focus({preventScroll:true});
    }catch(error){
     if(!live(ticket))return;
@@ -119,18 +158,18 @@ export function createReport(root,call,openPlayer,playerKey){
    (!filter.fromTag.value||r.before===filter.fromTag.value)&&(!filter.toTag.value||(r.after||'-')===filter.toTag.value)&&
    (!filter.kind.value||(r.kind||'pending')===filter.kind.value)&&(!filter.reason.value||(r.reason||'pending')===filter.reason.value)&&
    r.name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())));
-  if(sort?.value==='reason')visible.sort((a,b)=>translate(label(reasons,a.reason)).localeCompare(translate(label(reasons,b.reason))));
+  if(sort?.value==='reason')visible.sort((a,b)=>reasonText(reasons,a.reason).localeCompare(reasonText(reasons,b.reason)));
   if(sort?.value==='name')visible.sort((a,b)=>a.name.localeCompare(b.name));
   if(sort?.value==='oldest')visible.reverse();
   if(summary){
    const counts=new Map();
-   for(const r of visible){const k=label(reasons,r.reason);counts.set(k,(counts.get(k)||0)+1);}
+   for(const r of visible){const k=r.reason;counts.set(k,(counts.get(k)||0)+1);}
    summary.replaceChildren();
    const total=el('strong','Alliance moves');total.append(' ',literal(visible.length));summary.append(total);
    for(const [k,n] of [...counts].sort((a,b)=>b[1]-a[1])){
-    const chip=el('span',k);chip.append(' ',literal(n));summary.append(chip);
+    const chip=el('span',label(reasons,k));if(customCode(k))chip.translate=false;chip.append(' ',literal(n));summary.append(chip);
    }
-   exportButton.disabled=!visible.length;exportButton.onclick=()=>csv(visible);
+   exportButton.disabled=!visible.length;exportButton.onclick=()=>csv(visible,reasons);
   }
   if(!visible.length){list.replaceChildren(el('p','No results'));return;}
   const table=el('table'),header=table.createTHead().insertRow(),body=table.createTBody();
@@ -146,7 +185,7 @@ export function createReport(root,call,openPlayer,playerKey){
    tr.insertCell().append(direction(r));
    tr.insertCell().append(literal(dateTime(r.observed)));
    const kind=tr.insertCell();kind.dataset.mrLabel=translate('Departure type');kind.append(el('span',label(kinds,r.kind)));
-   const reason=tr.insertCell();reason.dataset.mrLabel=translate('Reason');reason.append(el('strong',label(reasons,r.reason)));
+   const reason=tr.insertCell();reason.dataset.mrLabel=translate('Reason');reason.append(el('strong',label(reasons,r.reason)));if(customCode(r.reason))reason.firstChild.translate=false;
    if(r.note){const note=el('p',r.note);note.translate=false;note.dir='auto';reason.append(note);}
    const change=action('Edit reason',()=>edit(r,change),'mr-edit');tr.insertCell().append(change);
    if(!playerKey)tr.onclick=e=>{if(!e.target.closest('button')&&!window.getSelection()?.toString())tr.querySelector('.mr-name').click();};
@@ -187,7 +226,8 @@ export function createReport(root,call,openPlayer,playerKey){
     const data=await call({action:'player-search',operation:'movement-report',...request,...cursor});
     if(!live(ticket))return;
     if(data?.allowed===false)return deny();
-    if(!data?.allowed||!Array.isArray(data.rows)||!data.rows.every(r=>valid(r)&&(!playerKey||r.key===playerKey)&&(!deep||r.moveId===deep)))throw Error();
+    include(data?.options);
+    if(!data?.allowed||!Array.isArray(data.rows)||!data.rows.every(r=>valid(r,reasons)&&(!playerKey||r.key===playerKey)&&(!deep||r.moveId===deep)))throw Error();
     rows.push(...data.rows);
     if(!data.more)break;
     if(!data.rows.length||rows.length>=5000)throw Error();
