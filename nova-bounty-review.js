@@ -639,7 +639,35 @@ function drawPlayerHR(body,profile,full,alerts,alertId){
 }
 
 const playerTools={};
+// Only the leadership profile response carries this date. Do not merge it
+// into directory records, editable details, player caches or exports.
+function paintBirthday(node){
+ const [month,day]=node.dateTime.split('-').map(Number);
+ const locale=document.documentElement.lang||'en';
+ node.textContent=new Intl.DateTimeFormat(locale,{month:'long',day:'numeric',calendar:'gregory',timeZone:'UTC'}).format(Date.UTC(2000,month-1,day));
+}
+function showBirthday(title,birthday){
+ const {month,day}=birthday||{};
+ if(!Number.isInteger(month)||!Number.isInteger(day)||month<1||month>12||
+    day<1||day>new Date(Date.UTC(2000,month,0)).getUTCDate())return;
+ const note=el('span'),date=el('time');
+ note.className='profile-birthday';
+ date.dateTime=String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+ date.setAttribute('translate','no');date.dir='auto';
+ paintBirthday(date);
+ note.append(el('span','Birthday'),' ',date);
+ title.querySelector('p').append(note);
+}
+function clearBirthday(){
+ document.querySelector('#directory-profile .profile-birthday')?.remove();
+}
+window.addEventListener('nova-language-change',()=>{
+ const date=document.querySelector('#directory-profile[open] .profile-birthday time');
+ if(date)paintBirthday(date);
+});
+window.addEventListener('pagehide',clearBirthday);
 export function configurePlayerTools(access,editors,hubCall){
+ clearBirthday();
  playerTools.hubCall=hubCall;
  playerTools.protect=access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP'));
  playerTools.scout=playerTools.protect||(access.role==='alliance_admin'&&access.alliances?.includes('NvSP'));
@@ -671,18 +699,20 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(initialTab==='squads')void readPassport().catch(()=>{});
  const storm=createStormPanel(call,profile.key);
  if(['all','pvp','desert_storm','canyon_storm'].includes(initialTab))storm.warm();
- try{const full=await (initialRead??call({action:'profile',playerKey:profile.key,includeActivity:true}));if(!heading.isConnected||!out.open)return;const status=full.key===profile.key&&full.details&&!full.error&&full.ok!==false?full.rosterPresence:null;
+ try{const {profileBirthday,...full}=await (initialRead??call({action:'profile',playerKey:profile.key,includeActivity:true,...(playerTools.scout?{includeBirthday:true}:{})}));if(!heading.isConnected||!out.open)return;const matched=Boolean(profile.key&&full.key===profile.key&&full.details&&!full.error&&full.ok!==false);
+  const status=matched?full.rosterPresence:null;
   presenceSlot.replaceWith(presenceLabel(status));
   if(full.discordBanned){const warning=el('strong','Banned from Discord');warning.className='record-discord-ban';header.after(warning)}Object.assign(profile,full.details||{});if(!Object.hasOwn(full.details||{},'preferredLanguage'))profile.preferredLanguage??=profile.memberIntake?.preferredLanguage;if(Object.hasOwn(full,'directoryAllianceRank'))profile.directoryAllianceRank=full.directoryAllianceRank;else delete profile.directoryAllianceRank;if(Object.hasOwn(full,'profileFlag'))profile.profileFlag=full.profileFlag;paintFlag(profile.profileFlag);heading.textContent=profile.name||'Player profile';heading.title=heading.textContent;setPlayerPhoto(avatar,full.avatarUrl?.startsWith('data:image/')?full.avatarUrl:null,profile.name);const badges=el('div');badges.className='profile-access-badges';const rankValue=profileRank(profile,full);const rank=el('span',rankValue||'Member Rank not recorded');rank.className=rankValue?'alliance-rank-badge':'rank-unrecorded';rank.title='Member Rank (R1–R5). Account access is shown separately.';badges.append(rank);if(['R4','R5'].includes(rankValue))badges.append(el('span','Leader'));title.querySelector('p').textContent=`[${profile.alliance||'Unknown'}] · Server ${profile.server||'—'}`;const portal=full.portalAccess;for(const [label,key] of [['Alliance Hub','allianceHub'],['Transfer Portal','transferPortal']]){const badge=el('span',label+': '+(portal?.linked?portal[key]:'Not linked'));badge.className='record-access-badge';badge.title=portal?.linked?'Verified account access. Roster-based leadership access is limited to the Alliance Hub.':'No admin account has been linked to this player yet.';badges.append(badge);}title.append(badges);if(profile.allianceRank==='R3'){
   if(full.r3Plus===true)badges.prepend(r3PlusBadge());
   else if(typeof full.r3Plus!=='boolean')loadR3Plus(call).then(players=>{if(badges.isConnected&&players.some(p=>p.key===profile.key&&isR3Plus(p)))badges.prepend(r3PlusBadge());}).catch(()=>{});
  }
  if(Number(profile.server)>=1573&&Number(profile.server)<=1700){const tierBadge=el('span','Power class: loading…');badges.append(tierBadge);loadTiers().then(b=>{tierBadge.textContent='Power class: '+tierOf(powerOf(profile),b);tierBadge.title='LWServers THP bands · '+b.generatedAt.slice(0,10)+' · not a spending classification';});}
+ if(matched&&playerTools.scout)showBirthday(title,profileBirthday);
  const photos=out.photos=attachPhotos({avatar,key:profile.key,name:profile.name,user});
  if(!avatar.photoSource)photos.available?.then(rows=>{
   if(avatar.isConnected&&out.photos===photos)displayCopy(avatar,rows.find(r=>r.current&&r.slot===1)?.copy);
  });
- out.onclose=()=>{if(!out.open)out.photos?.dispose();};
+ out.onclose=()=>{if(!out.open){clearBirthday();out.photos?.dispose();}};
  let linksChanged=false,tagSummary;
  const sapphire=isNvSPMember(profile);
  const showAbsences=sapphire&&playerTools.absences;

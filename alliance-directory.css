@@ -106,3 +106,10 @@ body.hub-page :is(#directory-results,#directory-profile) .player-presence[data-s
 }
 body.hub-page #directory-profile .player-header .player-presence {color:var(--portal-ice);font-size:12px}
 body.hub-page #directory-profile .player-header .player-presence[data-state="online"] {color:color-mix(in srgb,var(--portal-desk-green) 42%,var(--portal-ice));font-weight:700}
+
+body.hub-page #directory-profile .player-header .profile-birthday {display:inline-block;max-inline-size:100%;overflow-wrap:anywhere}
+body.hub-page #directory-profile .player-header .profile-birthday::before {content:'·';margin-inline:0.4em}
+@media (max-width:620px){
+ body.hub-page #directory-profile .player-header .profile-birthday {display:block}
+ body.hub-page #directory-profile .player-header .profile-birthday::before {content:none}
+}

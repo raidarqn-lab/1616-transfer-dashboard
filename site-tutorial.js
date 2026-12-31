@@ -219,7 +219,19 @@ const getCopy=()=>{
  "zh-CN": "根据成员列表，在线状态保留两分钟。最后在线时间取自退出时间或最近一次在线记录。悬停查看准确时间。未知表示没有经过验证的记录。",
  "zh-TW": "依成員名單顯示兩分鐘的線上狀態。最後上線時間取自登出時間或最近一次線上紀錄。停留游標可查看確切時間。未知表示沒有經過驗證的紀錄。"
 };
- lead[6]+=' '+(accountGuide[lang]||accountGuide.en)+' '+(presenceGuide[lang]||presenceGuide.en);
+ const birthdayGuide={
+ "en": "Open a player profile to check the birthday beside the server. Only authorized NvSP leaders see the month and day when available.",
+ "ar": "افتح ملف اللاعب لرؤية تاريخ الميلاد بجوار الخادم. يظهر الشهر واليوم عند توفرهما لقادة NvSP المخوّلين فقط.",
+ "de": "Öffne ein Spielerprofil. Neben dem Server sehen nur berechtigte Mitglieder der NvSP-Führung Tag und Monat des Geburtstags, sofern bekannt.",
+ "es": "Abre el perfil del jugador. Solo los líderes autorizados de NvSP pueden ver el día y el mes del cumpleaños junto al servidor cuando están disponibles.",
+ "fr": "Ouvrez le profil du joueur. Seuls les responsables NvSP autorisés voient le jour et le mois de son anniversaire à côté du serveur, si la date est disponible.",
+ "ko": "플레이어 프로필의 서버 옆에서 생일을 확인하세요. 생일 정보가 있는 경우 권한이 있는 NvSP 지도부만 월과 일을 볼 수 있습니다.",
+ "pt": "Abra o perfil do jogador. Somente os líderes autorizados da NvSP veem o dia e o mês do aniversário ao lado do servidor, quando disponíveis.",
+ "vi": "Mở hồ sơ người chơi. Chỉ lãnh đạo NvSP được cấp quyền mới thấy ngày và tháng sinh bên cạnh máy chủ khi có dữ liệu.",
+ "zh-CN": "打开玩家资料。只有获得授权的 NvSP 管理人员才能在服务器旁看到已有的生日月日。",
+ "zh-TW": "開啟玩家資料。只有獲授權的 NvSP 管理人員能在伺服器旁看見已提供的生日月日。"
+};
+ lead[6]+=' '+(accountGuide[lang]||accountGuide.en)+' '+(presenceGuide[lang]||presenceGuide.en)+' '+(birthdayGuide[lang]||birthdayGuide.en);
  titles[3]=duel[0];lead[3]=duel[1]+' '+scores;
  if(document.querySelector('#hub-sub-developer [data-hub-view="lw-field-legend"]:not([hidden])')){
   lead[7]+=' '+(legendGuide[lang]||legendGuide.en);
