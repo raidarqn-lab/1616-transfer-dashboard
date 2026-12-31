@@ -34,6 +34,48 @@ function select(name,choices,all){
 function field(host,title,control){
  const l=el('label');l.append(el('span',title),control);host.append(l);return control;
 }
+function flaps(value){
+ const strip=el('bdi',null,'mr-flaps');strip.translate=false;
+ const text=el('span',value,'mr-spoken');strip.append(text);
+ const tiles=el('span');tiles.setAttribute('aria-hidden','true');
+ // Preserve joining scripts and graphemes in a single panel.
+ const chars=/^[A-Za-z0-9 :.-]{1,16}$/.test(value)?[...value]:[value];
+ for(const c of chars)tiles.append(el('span',c,c===':'?'mr-colon':'mr-tile'));
+ strip.append(tiles);return strip;
+}
+function stampBoard(time){
+ const observed=new Date(Date.parse(time.dateTime)-7200000);
+ time.title=dateTime(time.dateTime)+' UTC−2';
+ const date=el('small',observed.toLocaleDateString(document.documentElement.lang||'en',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}));
+ date.translate=false;
+ time.replaceChildren(literal(observed.toISOString().slice(11,16)),date);
+}
+function station(mast,period,signal){
+ const sign=el('div',null,'mr-sign'),clock=el('time',null,'mr-clock');
+ const train=el('span',null,'mr-train');
+ train.setAttribute('aria-hidden','true');
+ train.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="10" y="5" width="28" height="30" rx="7"/><path d="M10 23h28M24 12v11M10 12h28M17 35l-8 9m22-9 8 9M13 40h22"/><path d="M18 29h-2m16 0h-2" stroke-linecap="round"/></svg>';
+ const title=el('h2');
+ const localize=()=>{
+  title.replaceChildren(flaps(translate('Departures').toLocaleUpperCase()));
+  for(const time of mast.parentElement.querySelectorAll('.mr-when time'))stampBoard(time);
+ };
+ localize();
+ window.addEventListener('nova-language-change',localize,{signal});
+ sign.append(train,title);
+ const face=el('div',null,'mr-face');face.append(el('small','Server time'),clock);
+ const meta=el('div',null,'mr-meta');meta.append(el('span','Movement report'),period);
+ mast.replaceChildren(sign,face,meta);
+ return ()=>{
+  const value=new Date(Date.now()-7200000).toISOString().slice(11,16);
+  if(clock.dateTime!==value){clock.dateTime=value;clock.replaceChildren(flaps(value));}
+ };
+}
+function boardRoute(row){
+ const route=el('span',null,'mr-board-route');route.dir='ltr';
+ route.append(flaps(row.before),el('span','→'),row.after?flaps(row.after):el('span','Departed'));
+ return route;
+}
 function direction(row){
  const s=el('span',null,'mr-route');s.dir='ltr';
  s.append(literal(row.before),' → ',row.after?literal(row.after):el('span','Departed'));return s;
@@ -68,10 +110,11 @@ export function createReport(root,call,openPlayer,playerKey){
    if(filter?.reason.isConnected)filter.reason.add(option(title,code));
   }
  }
- let advanced,range,period,toggle,breakdown,expanded,filtersOpen=false,viewState;
+ let stationEvents,clockTimer,advanced,range,period,toggle,breakdown,expanded,filtersOpen=false,viewState;
  let generation=0,rows=[],shell,list,summary,notice,controls,exportButton,editor,filter,sort,query,deep,request;
  const live=t=>generation===t&&shell?.isConnected&&(!playerKey||!!root.closest('dialog[open]'));
  function close(){
+  clearTimeout(clockTimer);stationEvents?.abort();
   if(filter&&request?.since)viewState={values:Object.fromEntries(Object.entries(filter).map(([k,c])=>[k,c.value])),
    term:query.value,order:sort.value,request};
   generation++;observers.delete(update);rows=[];reasons={...defaults};root.replaceChildren();
@@ -175,7 +218,7 @@ export function createReport(root,call,openPlayer,playerKey){
    const offset=summary.querySelector(".mr-bars")?.scrollTop||0;
    summary.replaceChildren();
    const total=el('strong','Alliance moves');total.append(literal(filter.reason.value?visible.length+' / '+scoped.length:visible.length));
-   expanded??=shell.clientWidth>=900;
+   expanded??=shell.clientWidth>1000;
    const head=action(null,()=>{expanded=!expanded;head.setAttribute('aria-expanded',String(expanded));},'mr-break');
    head.setAttribute('aria-expanded',String(expanded));head.append(total,el('span','Reason'));
    const panel=el('div',null,'mr-bars');
@@ -205,7 +248,7 @@ export function createReport(root,call,openPlayer,playerKey){
   }
   if(!visible.length){list.replaceChildren(el('p','No results'));return;}
   const table=el('table'),header=table.createTHead().insertRow(),body=table.createTBody();
-  for(const text of [...(playerKey?[]:['Player name']),'Alliance moves','Reason','']){
+  for(const text of [...(playerKey?[]:['Player name']),...(summary?['Observed']:[]),'Alliance moves','Reason','']){
    const th=el('th',text);th.scope='col';header.append(th);
   }
   for(const r of visible){
@@ -214,8 +257,14 @@ export function createReport(root,call,openPlayer,playerKey){
     const name=action(null,()=>openPlayer({key:r.key,name:r.name}),'mr-name');
     name.append(literal(r.name));tr.insertCell().append(name);
    }
+   if(summary){
+    const cell=tr.insertCell();cell.className='mr-when';
+    const time=el('time');time.dateTime=r.observed;stampBoard(time);
+    cell.append(time);tr.insertCell().append(boardRoute(r));
+   }else{
    const path=tr.insertCell();path.append(direction(r));
    const stamp=el('small');stamp.append(literal(dateTime(r.observed)));stamp.title=translate('Server time')+' UTC−2';path.append(stamp);
+   }
    const reason=tr.insertCell(),title=el('strong',label(reasons,r.reason));
    if(customCode(r.reason))title.translate=false;
    reason.append(title);
@@ -285,7 +334,7 @@ export function createReport(root,call,openPlayer,playerKey){
    if(new Set(rows.map(r=>r.moveId)).size!==rows.length)throw Error();
    if(controls){
     configure();controls.inert=false;controls.hidden=false;
-    period.replaceChildren(literal(serverDate(Date.parse(request.since))+' – '+serverDate(Date.parse(request.until))),' · ',el('span','Server time'));
+    period.replaceChildren(literal(serverDate(Date.parse(request.since))+' – '+serverDate(Date.parse(request.until))));
    }
    shell.removeAttribute('aria-busy');say('');render();
    if(initial)breakdown?.classList.add("mr-first");
@@ -314,6 +363,16 @@ export function createReport(root,call,openPlayer,playerKey){
    if(viewState){
     from.value=serverDate(Date.parse(viewState.request.since));to.value=serverDate(Date.parse(viewState.request.until));
    }
+   stationEvents=new AbortController();
+   const drawClock=station(mast,period,stationEvents.signal);
+   const tick=()=>{
+    clearTimeout(clockTimer);
+    if(document.hidden)return;
+    drawClock();
+    clockTimer=setTimeout(tick,60010-Date.now()%60000);
+   };
+   document.addEventListener("visibilitychange",tick,{signal:stationEvents.signal});
+   tick();
    const apply=el('button','Apply');apply.type='submit';range.append(apply);
    const dates=()=>{
     const lo=serverStart(from.value),hi=serverStart(to.value)+day-1;

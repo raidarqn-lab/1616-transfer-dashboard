@@ -120,3 +120,83 @@ body.hub-page .move-report .mr-pending .mr-edit,body.hub-page .move-report .mr-e
  .move-editor{animation:mr-arrive .18s ease-out}
  @keyframes mr-arrive{from{opacity:.6;transform:translateY(3px)}}
 }
+/* Enamel station header and split-flap destination panels */
+.move-report{--case:color-mix(in srgb,var(--portal-midnight) 78%,var(--portal-desk-teal));--lamp:var(--portal-desk-gold);--readout:var(--portal-ice);--rail:color-mix(in srgb,var(--readout) 23%,var(--case))}
+html[data-hub-theme=dark] .move-report{--case:color-mix(in srgb,var(--portal-midnight) 68%,var(--portal-sapphire));--lamp:var(--portal-cyan)}
+body.hub-page .move-report .mr-mast:has(.mr-sign){
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 16px;
+ background:radial-gradient(circle at 9px 9px,var(--rail) 2px,transparent 2.6px) 0 0/calc(100% - 18px) calc(100% - 18px),linear-gradient(170deg,var(--case),var(--portal-midnight));
+ color:var(--readout);border:2px solid var(--case);box-shadow:inset 0 0 0 1px var(--rail);padding:20px 26px}
+.mr-mast:has(.mr-sign):after{display:none}
+.mr-sign,.mr-meta,.mr-flaps>span:last-child{display:flex;align-items:center}
+.mr-sign{gap:14px}
+.mr-train{background:var(--lamp);color:var(--portal-midnight);width:clamp(30px,4.5cqi,48px);aspect-ratio:1;display:grid;place-items:center;border-radius:7px;flex-shrink:0}
+.mr-train svg{width:86%}
+.mr-sign h2{min-width:0}
+.mr-flaps{display:inline-block;max-width:100%;vertical-align:middle;font:800 17px/1.25 ui-monospace,Menlo,monospace;letter-spacing:0}
+.mr-spoken{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+.mr-flaps>span:last-child{gap:2px;flex-wrap:wrap}
+.mr-tile{position:relative;display:inline-block;text-align:center;min-width:.83em;padding:.12em .08em;border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere;
+ background:linear-gradient(color-mix(in srgb,var(--readout) 18%,var(--case)),color-mix(in srgb,var(--readout) 8%,var(--case)) 49%,var(--case) 51%,color-mix(in srgb,var(--readout) 12%,var(--case)));
+ box-shadow:0 2px 0 var(--portal-midnight),inset 0 1px var(--rail)}
+.mr-tile:after{content:"";position:absolute;inset:50% 0 auto;height:1px;background:var(--portal-midnight);opacity:.58}
+.mr-sign .mr-flaps{font-size:clamp(16px,3.4cqi,38px);color:var(--readout)}
+.mr-face{grid-area:1/2/3;display:grid;justify-items:end;gap:4px}
+body.hub-page .move-report .mr-face small{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--readout)}
+.mr-clock{direction:ltr;color:var(--lamp)}
+.mr-clock .mr-flaps{font-size:clamp(17px,2.7cqi,30px)}
+.mr-meta{gap:12px;flex-wrap:wrap;font-size:13px;color:var(--readout)}
+.mr-meta>span{font-weight:750;color:var(--lamp)}
+body.hub-page .move-report .mr-meta small{font-size:12px;color:inherit;margin:0}
+.move-report .mr-results .mr-list{background:var(--case);color:var(--readout);border-color:var(--rail);border-radius:12px}
+.mr-results .mr-list th{color:var(--lamp);background:var(--portal-midnight);letter-spacing:.065em;text-transform:uppercase;font-size:11px}
+.mr-results .mr-list :is(th,td){border-color:var(--rail);padding:14px 10px}
+.mr-results .mr-list td:first-child,.mr-results .mr-list th:first-child{padding-inline-start:16px}
+.mr-results .mr-list td p,.mr-results .mr-list small{color:color-mix(in srgb,var(--readout) 79%,var(--case))}
+.mr-results .mr-list tr:has(.mr-name):is(:hover,:focus-within){background:color-mix(in srgb,var(--case) 89%,var(--lamp))}
+body.hub-page .move-report .mr-results :is(.mr-name,.mr-edit){color:var(--readout)}
+body.hub-page .move-report .mr-results .mr-name{font-size:16px;font-weight:800}
+body.hub-page .move-report .mr-results .mr-edit{color:var(--lamp);border-color:var(--rail);padding:6px 9px}
+body.hub-page .move-report .mr-results :is(.mr-pending .mr-edit,.mr-edit:hover){background:var(--lamp);color:var(--portal-midnight)}
+.mr-board-route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;min-width:150px;width:max-content;max-width:100%}
+.mr-board-route .mr-flaps:last-child,.mr-when time>bdi{color:var(--lamp)}
+.mr-board-route .mr-flaps:first-child>span:last-child{justify-content:end}
+.mr-when time>bdi{font:750 17px/1.2 ui-monospace,Menlo,monospace}
+.mr-when small{white-space:nowrap}
+@container(max-width:1000px){
+ .mr-results{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .mr-summary .mr-break strong{width:auto}
+ .mr-break>span{font-size:14px}
+}
+@container(max-width:720px){
+ .mr-sign{gap:7px}
+ body.hub-page .move-report .mr-mast:has(.mr-sign){padding:14px;gap:8px 6px}
+ .mr-sign .mr-flaps{font-size:clamp(13px,4cqi,24px)}
+ .mr-meta{grid-column:1/-1;gap:5px 10px}
+ .mr-face{grid-area:1/2}
+ body.hub-page .move-report .mr-face small{font-size:9px;letter-spacing:0}
+ .mr-results .mr-list :is(table,tbody){display:block}
+ .mr-results .mr-list thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .mr-results .mr-list tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px 12px;padding:14px;border-bottom:1px solid var(--rail)}
+ .mr-results .mr-list tbody tr td,.mr-results .mr-list tbody tr td:first-child{display:block;padding:0;border:none}
+ .mr-results .mr-list .mr-when{text-align:end}
+ .mr-results .mr-when small{display:inline;margin-inline-start:8px}
+ .mr-results .mr-list td:has(.mr-board-route){grid-column:1/-1}
+ .mr-board-route{grid-template-columns:auto auto auto;min-width:0}
+ .mr-board-route .mr-flaps:first-child>span:last-child{justify-content:start}
+}
+@media(prefers-reduced-motion:no-preference){
+ .mr-sign .mr-tile,.mr-first .mr-list tr:nth-child(-n+4) .mr-tile{animation:mr-flip .32s ease-out backwards}
+ .mr-sign .mr-tile:nth-child(even),.mr-first .mr-list tr:nth-child(-n+4) .mr-tile:nth-child(even){animation-delay:55ms}
+ @keyframes mr-flip{from{transform:perspective(220px) rotateX(-65deg)}to{transform:perspective(220px) rotateX(0)}}
+}
+body.hub-page .move-report .mr-results .mr-list table{background:var(--case);color:var(--readout)}
+body.hub-page .move-report .mr-results .mr-list :is(tbody,tr,td){background:transparent;color:inherit}
+body.hub-page .move-report .mr-results .mr-list tbody tr:is(:hover,:focus-within){background:color-mix(in srgb,var(--case) 89%,var(--lamp))}
+body.hub-page .move-report .mr-sign .mr-train svg{width:80%;height:80%}
+.mr-board-route>.mr-flaps:first-child{color:var(--readout)}
+.mr-board-route .mr-tile:after,.mr-clock .mr-tile:after{opacity:.32}
+@container(max-width:720px){
+ .mr-sign .mr-flaps{font-size:clamp(14px,5cqi,26px)}
+ .mr-results .mr-list tbody tr{padding:12px;gap:8px 10px}
+}
