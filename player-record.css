@@ -1091,3 +1091,7 @@ body.hub-page #directory-profile .record-access.profile-support {
  & button {justify-self:start; min-height:40px;}
  & small {line-height:1.5;}
 }
+body.hub-page #directory-profile .player-name-line .profile-gender-marker {
+ color:var(--portal-stars);font-size:24px;text-shadow:0 1px 5px var(--portal-night);
+}
+body.hub-page #directory-profile .player-name-line .profile-gender-marker[data-profile-gender="0"] {font-size:14px}

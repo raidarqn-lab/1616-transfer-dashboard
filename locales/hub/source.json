@@ -1,4 +1,9 @@
 {
+  "Scouts": [
+    "reward-claims.mjs",
+    "reward-export.mjs",
+    "reward-review.mjs"
+  ],
   "(Golden Hammer Award)": [
     "train-messages.mjs"
   ],
