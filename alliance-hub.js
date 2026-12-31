@@ -246,7 +246,7 @@ deferSection('alliance-tech','./alliance-tech.mjs?v=1',module=>module.setupAllia
 }));
 let serverPage,moves;
 const report='movement-report';
-deferSection(report,'./movement-report.mjs?v=review-963',m=>{
+deferSection(report,'./movement-report.mjs?v=multi-964',m=>{
  moves=m.createReport($('move-report'),hubCall,p=>openPlayer(report,p,'all'));
 });
 const serverView='server-1616';
