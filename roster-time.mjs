@@ -30,6 +30,7 @@ export function playerClock(el,player){
  const clock=el('span',localTime(zone));
  clock.dir='ltr';clock.style.fontVariantNumeric='tabular-nums';
  if(clock.textContent!=='—'){
+  clock.className='player-time-digits';
   clock.title=zone;
   clocks.set(clock,zone);schedule();
  }

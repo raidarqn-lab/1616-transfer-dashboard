@@ -694,7 +694,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   const form=event.target.form;
   if(form&&form.id!=='overview-inline-edit')form.dataset.recordDirty='true';
  };
- const actions=profileActions(close);actions.prepend(availability);header.append(actions);out.append(header);out.setAttribute('aria-label',`${profile.name||'Player'} profile`);if(out.showModal&&!out.open)out.showModal();
+ const actions=profileActions(close);actions.append(availability);header.append(actions);out.append(header);out.setAttribute('aria-label',`${profile.name||'Player'} profile`);if(out.showModal&&!out.open)out.showModal();
  const layout=el('div'),tabs=el('nav'),body=el('section');layout.className='player-layout';tabs.className='player-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Player profile sections');body.className='player-body';body.setAttribute('role','tabpanel');layout.append(tabs,body);out.append(layout);body.textContent='Loading player record…';let passportRequest;const readPassport=()=>passportRequest||(passportRequest=fetchPlayerPassport(profile.key).catch(error=>{passportRequest=null;throw error;}));
  if(profile.avatarUrl?.startsWith('data:image/'))setPlayerPhoto(avatar,profile.avatarUrl,profile.name);
  if(initialTab==='squads')void readPassport().catch(()=>{});

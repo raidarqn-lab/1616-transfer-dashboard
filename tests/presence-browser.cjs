@@ -90,11 +90,25 @@ const baseline=!!process.env.BASELINE, output=process.env.PRESENCE_PREVIEW;
    assert(await p.evaluate(()=>{const d=document.querySelector('#directory-profile'),r=d.querySelector('.profile-birthday time').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&d.scrollWidth<=d.clientWidth+1;}));
    const local=$('#directory-profile .player-local-time [dir=ltr]');
    assert.equal(await local.textContent(),await expected());
+   const checkClock=async()=>{
+    await p.evaluate(()=>document.fonts.ready);
+    assert(await local.evaluate(node=>{
+     const header=node.closest('.player-header'),status=header.querySelector('.player-presence').getBoundingClientRect();
+     const controls=[...header.querySelectorAll('.record-window-actions button')].map(b=>b.getBoundingClientRect()).filter(r=>r.width);
+     const clock=node.getBoundingClientRect();
+     return controls.length===2&&controls.every(r=>r.bottom<=status.top)&&clock.top>=status.bottom-1
+       &&clock.right<=innerWidth&&clock.left>=0&&node.scrollWidth<=node.clientWidth+1
+       &&getComputedStyle(node).fontFamily.includes('Nova Station Digits')&&document.fonts.check('17px "Nova Station Digits"','01:29');
+    }));
+   };
+   await checkClock();
    await shot('profile');
    await p.clock.fastForward(125000);
    assert.deepEqual(await glow(),['none','none']);
    assert.equal(await local.textContent(),await expected());
    assert.equal(await badge.getAttribute('data-state'),'seen');
+   await checkClock();
+   await shot('last-seen');
    await p.keyboard.press('Escape');await $('#directory-profile[open]').waitFor({state:'hidden'});
    assert.equal(await row('Aurora').locator('.player-presence').getAttribute('data-state'),'seen');
    assert.equal(await $('#directory-profile .profile-birthday').count(),0);
