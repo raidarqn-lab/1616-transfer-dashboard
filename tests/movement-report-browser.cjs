@@ -138,12 +138,30 @@ const fixture=()=>[
    const onScreen=await root.locator('tbody tr').evaluateAll(rs=>rs.filter(r=>r.getBoundingClientRect().bottom<=innerHeight).length);
    console.log(width,'visible moves',onScreen,'calls',calls.length,'ms',await page.evaluate(()=>Math.round(performance.now())));
    if(mobile)assert.ok(onScreen>=2,'Show multiple complete moves before scrolling');
+   assert.equal(await root.locator('.mr-clock time, time.mr-clock').getAttribute('datetime'),'04:30');
+   assert.equal(await row('Aurora').first().locator('.mr-board-route .mr-spoken').allTextContents().then(a=>a.join('>')),'NvSP>WaE');
+   if(role==='master'){
+    await page.clock.setFixedTime(new Date(Date.parse(now)+60000));
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    assert.equal(await root.locator('.mr-clock').getAttribute('datetime'),'04:31');
+    await page.evaluate(()=>window.NovaHubI18n.setLanguage('de'));
+    assert.equal(await root.locator('.mr-sign .mr-spoken').textContent(),'ABFAHRTEN');
+    await page.evaluate(()=>window.NovaHubI18n.setLanguage('en'));
+    await page.clock.setFixedTime(new Date(now));
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   }
    assert.equal(await nav.getAttribute('aria-current'),'page');
    assert.equal(reads().length,1);assert.ok(!reads()[0].playerKey);
    assert.equal(await named(filter,'fromTag').inputValue(),'NvSP');
    assert.equal(await row('Cedar').count(),0);assert.ok(await row('Blue Jay').isVisible());
    if(role!=='r4'){
-    for(const theme of ['light','dark']){await toggle(theme);await shot('report-'+theme);}
+    for(const theme of ['light','dark']){await toggle(theme);await shot('report-'+theme);
+     assert.ok(await root.locator('.mr-results table').evaluate(table=>{
+      const rgb=node=>getComputedStyle(node).backgroundColor.match(/[\d.]+/g).map(Number);
+      const bg=rgb(table);
+      return getComputedStyle(table).backgroundColor!=='rgba(0, 0, 0, 0)'&&Math.max(...bg.slice(0,3))<100;
+     }),'Departures board needs a dark background');
+    }
    }
    const summary=root.locator('.mr-summary');
    const disclosure=summary.locator('.mr-break');
