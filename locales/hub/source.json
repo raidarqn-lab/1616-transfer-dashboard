@@ -23840,6 +23840,15 @@
   "Inactivity": [
     "movement-report.mjs"
   ],
+  "Alliance merge": [
+    "movement-report.mjs"
+  ],
+  "Power exchange": [
+    "movement-report.mjs"
+  ],
+  "Visit": [
+    "movement-report.mjs"
+  ],
   "Strategic transfer": [
     "movement-report.mjs"
   ],
