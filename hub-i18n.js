@@ -62,7 +62,7 @@ async function apply(next,{persist=true}={}){
  try{
   if(!cache.has(next)){
    const [response,members,war,report,train]=await Promise.all([
-    fetch(new URL('./locales/hub/'+next+'.json?v=clock-1',import.meta.url)),
+    fetch(new URL('./locales/hub/'+next+'.json?v=likely-1',import.meta.url)),
     import('./locales/hub/member-logs.mjs?v=1').catch(()=>null),
     import('./locales/hub/war-logs.mjs?v=10').catch(()=>null),
     import('./locales/hub/war-report.mjs?v=1').catch(()=>null),

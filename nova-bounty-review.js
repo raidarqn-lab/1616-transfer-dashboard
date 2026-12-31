@@ -1,5 +1,5 @@
 import {playerClock} from './roster-time.mjs?v=1';
-import {presenceLabel} from './player-presence.mjs?v=1';
+import {presenceLabel} from './player-presence.mjs?v=2';
 import {attachOwnership,openOwnershipQueue} from './account-ownership.mjs?v=1';
 import {profileHelp,explainProfileSection} from './profile-guidance.mjs?v=scout-rank-1';
 import {replyButton,replyTrainingButton} from './member-reply-button.mjs?v=1';
@@ -702,7 +702,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(['all','pvp','desert_storm','canyon_storm'].includes(initialTab))storm.warm();
  try{const {profileBirthday,...full}=await (initialRead??call({action:'profile',playerKey:profile.key,includeActivity:true,...(playerTools.scout?{includeBirthday:true}:{})}));if(!heading.isConnected||!out.open)return;const matched=Boolean(profile.key&&full.key===profile.key&&full.details&&!full.error&&full.ok!==false);
   const status=matched?full.rosterPresence:null;
-  presenceSlot.replaceWith(presenceLabel(status));
+  presenceSlot.replaceWith(presenceLabel(status,null,matched&&playerTools.scout&&isNvSPMember({...full.details,key:full.key})));
   if(matched&&full.rosterTimezone){
    const clock=playerClock(el,{server:full.details.server,rosterTimezone:full.rosterTimezone});
    if(clock.title){
@@ -1117,7 +1117,7 @@ function drawRoster(players,results,performanceHistory={ready:true}){
  const allPlayers=rosterMetric==='donations'?players.filter(isNvSPMember):players;
  if(donationsOnly)scoreWorkspace.updateWeek(rosterWeek,allPlayers,{today:performanceHistory.today});
  document.querySelector('.directory-panel')?.classList.toggle('roster-members-panel',rosterMetric==='members');
- if(rosterMetric==='members'){$('directory-status').textContent='';drawMembers(allPlayers,results,{workspace:rosterWorkspace,element:el,openProfile:showDirectoryProfile,fetchPlayerPassport:fetchRosterPassport,designationCall:call,designationRead:performanceHistory.designationRead,onRosterSaved:async()=>{window.dispatchEvent(new Event('nova-roster-photos-refreshed'));clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();renderedDirectoryKey='';await searchDirectory();},vsHistory:performanceHistory.memberHistory,saveRank:async(member,rank)=>{const saved=await saveMemberRank(member,rank,call);clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();matchingRequest++;return saved;}});return;}
+ if(rosterMetric==='members'){$('directory-status').textContent='';drawMembers(allPlayers,results,{canSeeActivity:playerTools.scout,workspace:rosterWorkspace,element:el,openProfile:showDirectoryProfile,fetchPlayerPassport:fetchRosterPassport,designationCall:call,designationRead:performanceHistory.designationRead,onRosterSaved:async()=>{window.dispatchEvent(new Event('nova-roster-photos-refreshed'));clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();renderedDirectoryKey='';await searchDirectory();},vsHistory:performanceHistory.memberHistory,saveRank:async(member,rank)=>{const saved=await saveMemberRank(member,rank,call);clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();matchingRequest++;return saved;}});return;}
  if(donationsOnly){
   const prefs=rosterPreferences();
   const visible=allPlayers.filter(p=>rosterMatches(p,prefs.filter)&&matchesScoreSearch(p,recordsQuery));
@@ -1296,7 +1296,7 @@ async function searchDirectory(event,returning=false,syncRefresh=false){
   results.replaceChildren();
   if(duelOnly)mountDuelHeader(results,performanceHistory.header);
  }
- renderedDirectoryKey=key;document.querySelector('.records-toolbar')?.setAttribute('hidden','');if(rosterOnly){results.classList.add('roster-results');results.classList.remove('all-players-results');$('directory-status').textContent=duelOnly?'Checking this week’s alliance moves…':`${data.length} NvSP players`;drawRoster(data,results,performanceHistory);renderedRoster=memberList?data:null;if($('records-page'))$('records-page').parentElement.hidden=true;return;}results.classList.remove('roster-results');results.classList.add('all-players-results');if(!Array.isArray(data.players))throw new Error('Directory update is not available yet. Please refresh shortly.');const total=Number(data.totalCount)||0,pages=Math.max(1,Math.ceil(total/prefs.pageSize));if(recordsPage>=pages){recordsPage=pages-1;return searchDirectory();}$('directory-status').textContent=`${total.toLocaleString()} matching players`;drawRecords(data.players,total,results,prefs,{user,recordsPage,showDirectoryProfile,readStatuses:playerTools.scout?call:null,setPage:page=>{recordsPage=page;searchDirectory();}});
+ renderedDirectoryKey=key;document.querySelector('.records-toolbar')?.setAttribute('hidden','');if(rosterOnly){results.classList.add('roster-results');results.classList.remove('all-players-results');$('directory-status').textContent=duelOnly?'Checking this week’s alliance moves…':`${data.length} NvSP players`;drawRoster(data,results,performanceHistory);renderedRoster=memberList?data:null;if($('records-page'))$('records-page').parentElement.hidden=true;return;}results.classList.remove('roster-results');results.classList.add('all-players-results');if(!Array.isArray(data.players))throw new Error('Directory update is not available yet. Please refresh shortly.');const total=Number(data.totalCount)||0,pages=Math.max(1,Math.ceil(total/prefs.pageSize));if(recordsPage>=pages){recordsPage=pages-1;return searchDirectory();}$('directory-status').textContent=`${total.toLocaleString()} matching players`;drawRecords(data.players,total,results,prefs,{user,recordsPage,showDirectoryProfile,canSeeActivity:playerTools.scout,readStatuses:playerTools.scout?call:null,setPage:page=>{recordsPage=page;searchDirectory();}});
  if(playerTools.tags){
   const button=el('button','Filter by tag');button.type='button';button.className='tg-directory';
   button.prepend(recordIcon('tags'));button.onclick=async()=>{

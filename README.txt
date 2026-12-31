@@ -99,7 +99,7 @@ Publish changes updates the published timetable immediately. In the planner, App
 Deploy the Passport time projection and member display before enabling the train_departure_times migration and editor. Roll back the editor first. Keep the compatible readers and stored times until overrides have been reviewed.
 
 Player status in the leadership Hub
-NvSP Roster, All Players and full player profiles display verified game roster observations beside the name. Online expires two minutes after the reading. Last seen uses the recorded sign-off or an older online observation. Hover to see the exact local time and time zone. Status unknown means there is no usable evidence for this player. Server and UID must both match. Open a profile for the latest reading. No background requests are made for status.
+The NvSP Roster, All Players and Player Profile show status for authorized leaders. A solid green dot means Online for two minutes after a verified roster reading. A hollow amber ring means Likely online for up to 30 seconds after Scout observes qualifying activity from a current NvSP player. A fresh Online reading always takes priority. A newer or same-second roster reading supersedes an estimate. When an estimate expires, the previous verified time returns if available. Last seen uses the recorded sign-off or an older online observation. Hover to see the exact local time and time zone. Status unknown means there is no usable evidence for this player. Server and UID must both match. Open a profile for the latest reading. No background requests are made for status.
 
 All Players performance update
 Ordinary searches and pages now check Scout ranks for the displayed players only. Member Rank filters and sorting still compare the full directory.

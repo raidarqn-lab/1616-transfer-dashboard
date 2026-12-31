@@ -23790,6 +23790,12 @@
   "Status unknown": [
     "player-presence.mjs"
   ],
+  "Likely online": [
+    "player-presence.mjs"
+  ],
+  "Estimated from recent activity": [
+    "player-presence.mjs"
+  ],
   "No verified roster reading": [
     "player-presence.mjs"
   ],

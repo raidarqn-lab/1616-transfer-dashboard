@@ -1,12 +1,26 @@
 // The game supplies presence only in some alliance roster observations.
 // Age an online flag locally even if the roster stays open or is cached.
 export const ONLINE_MS=120000;
-export function memberPresence(value,now=Date.now()){
+const ACTIVITY_MS=30000;
+function rosterReading(value,now){
  const {online,observedMs:sample,lastSeenMs:last}=value||{};
  if(typeof online!=='boolean'||!Number.isSafeInteger(sample)||!Number.isSafeInteger(last)||
     sample<1e12||sample>now||last<1e12||last>sample+999||last>now||
     (online&&last!==sample))return null;
  return {online:online&&now-sample<ONLINE_MS,at:last,observed:sample};
+}
+
+export function memberPresence(value,now=Date.now(),allowActivity=true){
+ const roster=rosterReading(value,now);
+ const activity=value?.activityMs;
+ if(!allowActivity||roster?.online||!Number.isSafeInteger(activity)||activity<1e12||
+    activity>now||now-activity>=ACTIVITY_MS)return roster;
+ // Roster clocks have second precision. Never supersede the same second,
+ // or reinterpret a damaged roster as a standalone activity observation.
+ if(roster){
+  if(Math.floor(activity/1000)<=Math.floor(roster.observed/1000))return roster;
+ }else if(['online','observedMs','lastSeenMs'].some(k=>Object.hasOwn(value,k)))return null;
+ return {...roster,likely:true,activity};
 }
 
 const readings=new WeakMap();
@@ -21,9 +35,9 @@ function paint(node,now){
   format=new Intl.DateTimeFormat(lang,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
   relative=new Intl.RelativeTimeFormat(lang,{numeric:'always',style:'short'});
  }
- const v=memberPresence(entry.value,now);
+ const v=memberPresence(entry.value,now,entry.allowActivity);
  let caption=tr('Status unknown'),detail=tr('No verified roster reading'),next=Infinity;
- if(v){
+ if(v?.at){
   const elapsed=now-v.at;
   const [step,unit]=elapsed<3600000?[60000,'minute']:elapsed<86400000?[3600000,'hour']:[86400000,'day'];
   const age=elapsed<60000?tr('Just now'):relative.format(-Math.floor(elapsed/step),unit);
@@ -31,9 +45,14 @@ function paint(node,now){
   detail=tr(v.online?'Observed online':'Last seen')+' · '+format.format(v.at);
   next=v.online?v.observed+ONLINE_MS:v.at+(Math.floor(elapsed/step)+1)*step;
  }
+ if(v?.likely){
+  caption=tr('Likely online');
+  detail=tr('Estimated from recent activity')+' · '+format.format(v.activity)+(v.at?'\n'+detail:'');
+  next=v.activity+ACTIVITY_MS;
+ }
  if(node.textContent!==caption)node.textContent=caption;
  if(node.title!==detail)node.title=detail;
- const state=!v?'unknown':v.online?'online':'seen';
+ const state=!v?'unknown':v.online?'online':v.likely?'likely':'seen';
  if(node.dataset.state!==state)node.dataset.state=state;
  if(entry.button){
   const flag=entry.button.querySelector('.profile-flag-badge')?.getAttribute('aria-label')||entry.flag;
@@ -59,11 +78,11 @@ function refresh(){
  }
  arm(next);
 }
-export function presenceLabel(value,button=null){
+export function presenceLabel(value,button=null,allowActivity=false){
  const node=document.createElement('span');
  node.className='player-presence';
  node.setAttribute('translate','no');
- readings.set(node,{value,button,flag:button?.getAttribute('aria-description')});
+ readings.set(node,{value,button,allowActivity,flag:button?.getAttribute('aria-description')});
  arm(paint(node,Date.now()));
  return node;
 }

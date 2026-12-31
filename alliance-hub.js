@@ -278,7 +278,7 @@ let directoryView,profileRequest=0,showPlayer;
 async function preparePlayer(member,view){
  const selection=++profileRequest,request=viewRequest,key=member.key;
  if(!user||!key||!access?.role||access.allowed===false)return;
- const leader=access.role==='master'||(['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP'));
+ const leader=canSeeScoutActivity();
  const read=hubCall({action:'profile',playerKey:key,includeActivity:true,...(leader?{includeBirthday:true}:{})});
  read.catch(()=>{}); // Loading may fail or a different selection may win.
  if(view){
@@ -291,8 +291,9 @@ async function openPlayer(view,member,tab,noteId){
  const open=await preparePlayer(member,view);
  if(open)return open(tab,noteId);
 }
+const canSeeScoutActivity=()=>access?.allowed!==false&&(access?.role==='master'||(['r4','alliance_admin'].includes(access?.role)&&access.alliances?.includes('NvSP')));
 deferSection('directory','./all-players.mjs?v=speed-1',module=>{
- directoryView=module.createAllPlayers({user,call:hubCall,canTag:access.accountsManage||access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP')),
+ directoryView=module.createAllPlayers({user,call:hubCall,canSeeActivity:canSeeScoutActivity(),canTag:access.accountsManage||access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP')),
   openProfile:(member,tags)=>openPlayer('records',member,tags==='ownership'?'ownership':tags?'tags':'all')
  });
 });

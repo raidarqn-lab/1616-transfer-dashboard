@@ -7280,6 +7280,8 @@
   "next day": "اليوم التالي",
   "Online": "متصل",
   "Status unknown": "الحالة غير معروفة",
+  "Likely online": "يُرجّح أنه متصل",
+  "Estimated from recent activity": "تقدير استنادًا إلى النشاط الأخير",
   "No verified roster reading": "لا تتوفر قراءة مؤكدة من قائمة الأعضاء",
   "Observed online": "رُصد متصلاً",
   "Just now": "الآن",
