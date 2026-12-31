@@ -105,4 +105,4 @@ All Players performance update
 Ordinary searches and pages now check Scout ranks for the displayed players only. Member Rank filters and sorting still compare the full directory.
 
 Player local time
-The NvSP Roster, All Players, Server 1616 alliance lists and Player Profile use the player's saved Player Passport time zone. Clocks follow daylight saving time. A dash means no verified time zone is available to this viewer. Player Profile shows the time below Scout status when available. Green Online expires two minutes after a verified reading. AVR remains available in Rankings.
+The NvSP Roster, All Players, Server 1616 alliance lists and Player Profile use the player's saved Player Passport time zone. The digital display uses amber digits in Frontier and cyan in Sapphire. It follows daylight saving time and updates each minute. Profile theme and close buttons are above the status and clock. A dash means no verified time zone is available to this viewer. Player Profile shows the time below Scout status when available. Green Online expires two minutes after a verified reading. AVR remains available in Rankings.

@@ -167,6 +167,23 @@ function board(b){
     await page.locator('html[data-hub-theme='+theme+']').waitFor({state:'attached'});
     await page.waitForFunction(()=>!document.documentElement.matches(':active-view-transition'));
     await shot(label+'-'+theme);
+    const digits=root.locator('.s16-list .player-time-digits').first();
+    await digits.waitFor();
+    assert(await digits.evaluate(async n=>{
+     const font=await document.fonts.load('15px "Nova Station Digits"',n.textContent);
+     return font.length===1&&getComputedStyle(n).fontFamily.includes('Nova Station Digits')
+       &&n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1;
+    }),'Ticker font loaded and digits fit the display');
+    if(mobile){
+     await digits.evaluate(n=>n.scrollIntoView({block:'center',inline:'end',behavior:'instant'}));
+     await shot(label+'-ticker-'+theme);
+     assert(await digits.evaluate(n=>{
+      const box=n.getBoundingClientRect(),name=n.closest('tr').cells[0].getBoundingClientRect();
+      return box.left>=name.right-1&&box.right<=innerWidth;
+     }));
+     await root.locator('.s16-results').evaluate(n=>n.scrollLeft=0);
+     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    }
     if(label==='team'){
      await snapshotProfile(mini('River'),'River','snapshot-'+theme,theme==='light');
      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
