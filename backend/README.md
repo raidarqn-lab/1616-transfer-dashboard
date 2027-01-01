@@ -23,3 +23,7 @@ Apply `public-alliance-rules.sql` to expose only published alliance translations
 `applicant-confirmation-codes.sql` adds private, idempotent code issuance for imported applicants. Admin/lead portal saves issue a strong random confirmation code when a player becomes an applicant without an existing application. The existing intake trigger links it to the same player; commit responses include the final record and revision. Prospects, general contacts, outbound, deleted and merged records are excluded. Existing application IDs/codes are retained; stale links require review instead of automatic replacement.
 
 The public application payload contains only applicant-editable fields. Codes remain in the existing private Application details section; no codes are sent automatically. `verify-applicant-confirmation-codes.sql` runs the migration, verifies backfill preservation, lookup/status, retry safety, future conversion, editing and permissions, then rolls back.
+
+### Checking train penalties
+
+In Alliance Hub → Trains → Weekly schedule, search for a player or select either Awards week. Continuing restrictions appear in both weeks when applicable. Train rotation uses the current published queue. Open a row for reasons, dates and a link to the player profile. Draft projections stay in Rotation queue. The list uses the schedule response and opens details locally.

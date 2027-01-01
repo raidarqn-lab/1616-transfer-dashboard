@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validList,penaltyReason} from '../hub-eligibility.mjs';
 import {preparePenaltyTab} from '../player-penalties.mjs';
-import {trainRestrictions} from '../train-bans.mjs';
+import {trainRestrictions,selectRestrictions} from '../train-bans.mjs';
 import {overviewReader} from '../hub-overview-data.mjs';
 import {eligibilityLabels} from '../locales/hub/eligibility.mjs';
 import {HUB_LANGUAGES} from '../hub-i18n-core.mjs';
@@ -70,4 +70,14 @@ test('upcoming ban is visible before Monday and a renewed ban has one accurate r
  const after=trainRestrictions({data,week:'2027-01-04'});
  assert.equal(after[0].bans.length,1);assert.equal(after[0].bans[0].end,'2027-01-25');
  assert.equal(after[0].bans[0].incidents.length,2);
+});
+test('Awards filters include continuing bans in both weeks and respect Monday-only restrictions',()=>{
+ const data={players:[{key:'a',name:'Ｍai'},{key:'b',name:'Bea'}],awardBans:[
+ {playerKey:'a',start:'2027-01-04',end:'2027-01-18',award:'all'},
+ {playerKey:'b',start:'2027-01-05',end:'2027-01-13',award:'top-vs'}]};
+ const rows=trainRestrictions({data,week:'2027-01-04'});
+ assert.deepEqual(selectRestrictions(rows,'current').map(r=>r.key),['a']);
+ assert.equal(selectRestrictions(rows,'next').length,2);
+ assert.equal(selectRestrictions(rows,'next',' mai ')[0].key,'a');
+ assert.equal(selectRestrictions(rows,'next','','end')[0].key,'b');
 });

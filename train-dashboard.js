@@ -1,4 +1,5 @@
-import {mountTrainBans} from './train-bans.mjs?v=1';
+import {mountTrainBans} from './train-bans.mjs?v=2';
+import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {pointLabel,weekLimits} from './vs-daily-limits.mjs?v=1';
 import {replyButton,replyTrainingButton} from './member-reply-button.mjs?v=1';
 import {renderReview,manifestReader} from './train-review.mjs?v=options-1';
@@ -62,6 +63,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
  const crew=createCrewPortraits(loadRoster);
  let guide,starRequest,selectedSeat;
  const shortlistStates=new Map();
+ const banView={};
  let previousPlan='unset',limits,serviceByKey=new Map(),planChange=0,autoPreview=false;
  const suggestedNotes=new WeakMap();
  const reasonText=row=>row.selectionSource==='suggested-award'?(window.NovaHubI18n?.t(row.reason)||row.reason):row.reason;
@@ -251,7 +253,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   }catch(error){
    if(ticket!==loading)return;
    // A tab switch must never restore the previous week's people or actions.
-   shortlistStates.clear();data={};draft=savedDraft=selectedSeat=null;dirty=editing=autoPreview=false;
+   shortlistStates.clear();banView.week=null;banView.query='';data={};draft=savedDraft=selectedSeat=null;dirty=editing=autoPreview=false;
    planChange=0;serviceByKey.clear();crew.reset([]);loadManifest=undefined;
    reading=false;readFailure=error;announce(error.message,true);paint();
   }
@@ -354,8 +356,8 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   if(!editing||data.published)viewActions.append(viewAction);
   if(data.departuresSupported)viewActions.append(times);
   viewActions.append(promo);toolbar.append(toolbarCopy,viewActions);body.append(toolbar);
-  if(!practice)mountTrainBans(body,{data,week,openPlayer,
-   rotationQueue:rotationQueue({...context(),rows,asOf:shift(week,7)})});
+  if(!practice)mountTrainBans(body,{data,week,openPlayer,state:banView,
+   rotationQueue:rotationQueue({...context(),asOf:serverDay()})});
   paintVsSummary();
   if(editing)paintPlanner();
   else if(data.published&&data.draft&&JSON.stringify(data.draft)!==JSON.stringify(data.published)){const note=e('div',null,'train-draft-notice');note.append(e('span','A private draft has changes waiting for review.'),button('Review draft',()=>{editing=true;paint();}),button('Publish',()=>{editing=true;paint();save(true);},'train-primary'));body.append(note);}
@@ -1107,7 +1109,9 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   if(row)input.value=reasonText(row);
  });
  // Keep an unsaved draft intact when the VS tab changes a rotation penalty.
- window.addEventListener('nova-eligibility-updated',()=>{if(draft&&!practice)planChange++;});
+ window.addEventListener('nova-eligibility-updated',()=>{if(!draft||practice)return;
+  planChange++;
+  if(!busy&&!reading&&body.querySelector('.train-restrictions')?.getClientRects().length)refreshDraftRotation();});
  window.addEventListener('nova-vs-plan',({detail})=>{
   if(!draft||practice||detail.week>week)return;
   // Earlier weeks can change the queue even when they do not decide Monday.
@@ -1150,7 +1154,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   }catch(error){
    if(before!==draft||ticket!==refreshTicket)return;
    if([401,403].includes(error?.status)){
-    data={};draft=savedDraft=selectedSeat=null;dirty=editing=autoPreview=false;
+    banView.week=null;banView.query='';data={};draft=savedDraft=selectedSeat=null;dirty=editing=autoPreview=false;
     crew.reset([]);serviceByKey.clear();loadManifest=starRequest=undefined;readFailure=error;
     announce('Could not open the schedule.',true);paint();return;
    }

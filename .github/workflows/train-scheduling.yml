@@ -51,3 +51,4 @@ jobs:
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/train-test-deps/node_modules/playwright"
           export CHROME_BIN="$(command -v google-chrome)"
           node tests/train-clock-browser.cjs
+          node tests/train-bans-browser.cjs
