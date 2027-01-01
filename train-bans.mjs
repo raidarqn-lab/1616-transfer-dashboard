@@ -105,7 +105,7 @@ export function mountTrainBans(host,context){
  const range=(a,b)=>short.formatRange(new Date(a),new Date(b));
  const search=el('input');search.type='search';search.placeholder='Search players';search.value=state.query;
  search.setAttribute('aria-label','Search players');
- const toolbar=node('div','tb-tools',node('label','tb-search',icon('M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0'),search));
+ const toolbar=node('div','tb-tools',node('label','tb-search',search));
  bar.append(toolbar);
  const expand=control('tb-expand',()=>{state.expanded=!state.expanded;size();});
  toolbar.append(expand);

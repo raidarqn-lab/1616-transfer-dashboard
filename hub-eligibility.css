@@ -70,8 +70,7 @@
 .tb-title bdi,.tb-filter[aria-pressed=true] .tb-count{background:var(--portal-primary);color:var(--portal-on-primary)}
 .eq.train-restrictions button.tb-expand{border:1px solid var(--portal-border);border-radius:9px;color:var(--portal-accent);padding-inline:10px}
 .tb-search{position:relative;min-width:0;margin:0;color:var(--portal-muted)}
-.tb-search svg{position:absolute;inset-inline-start:11px;pointer-events:none;z-index:1}
-.eq.train-restrictions .tb-search input[type=search]{font:inherit;width:220px;min-width:0;height:40px;min-height:0;border:1px solid var(--portal-control-border);border-radius:9px;background:var(--portal-input);box-shadow:none;padding:0 10px;padding-inline-start:36px!important;color:var(--portal-text)}
+.eq.train-restrictions .tb-search input[type=search]{font:inherit;width:220px;min-width:0;height:40px;min-height:0;border:1px solid var(--portal-control-border);border-radius:9px;background:var(--portal-input);box-shadow:none;padding:0 10px;color:var(--portal-text)}
 .tb-expand[aria-expanded=true] svg{transform:rotate(180deg)}
 .eq.train-restrictions .tb-filters{padding-inline:10px;gap:3px;flex-wrap:wrap}
 .eq.train-restrictions button.tb-filter{border-radius:6px 6px 0 0;border-bottom:3px solid transparent;color:var(--portal-muted);min-height:44px;flex-wrap:wrap;gap:3px 7px}
