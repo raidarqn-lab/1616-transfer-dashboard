@@ -136,6 +136,33 @@ assert.equal(home.performance.weeks[0].vs.score,0);
 assert.deepEqual(home.vs,[{name:"A",score:0}]);
 assert.equal(home.performance.profile.name,'p0');
 assert.doesNotMatch(JSON.stringify(home),/progress|hold|daily|rank|over|under/);
+await db.exec(`create function nova_evidence_private.passport_private_progress(text,date,date) returns jsonb language sql as $$
+ with fixture as (select jsonb_build_object('mode','conserve','private','omit','days',jsonb_build_array(
+  jsonb_build_object('day',$2,'mode','conserve','score',case when $1='p0' then 0 else 42 end,
+  'min',7,'max',30,'complete',true,'notes','omit'))) plan)
+ select jsonb_build_object('growth','omit','hold',plan||jsonb_build_object('week',$2),
+  'weeks',jsonb_build_array(jsonb_build_object('week',$2-7,'matchup','omit','hold',plan))) from fixture
+$$;`);
+const vsPatch=await sql('20270101093000_master_passport_vs_chart');
+await db.exec(vsPatch);await db.exec(vsPatch);
+for(const view of ['passport-home','passport-events']){
+ const readChart=async(playerKey,staffEmail='owner@test')=>delegated('member-leaderboards',{view,playerKey:'p1'},{playerKey,staffEmail});
+ assert.deepEqual(await readChart('p0','leader@test'),deny);
+ for(const player of ['p0','p1','p0']){
+  const reply=await readChart(player);
+  const progress=(reply.home??reply).performance.progress;
+  assert.equal(progress.hold.days[0].score,player==='p0'?0:42);
+  assert.equal(progress.weeks[0].hold.days[0].max,30);
+  assert.doesNotMatch(JSON.stringify(progress),/omit|growth|matchup|notes/);
+  if(reply.home){
+   delete reply.home.performance.progress;
+   assert.doesNotMatch(JSON.stringify(reply.home),/progress|hold|daily|rank|over|under/);
+  }
+ }
+}
+await db.exec("update transfer_private.portal_records set payload=payload||jsonb_build_object('sourceUid','p0') where kind='players' and key='p1'");
+assert.equal((await delegated('member-leaderboards',{view:'passport-home'})).home.performance.progress,undefined);
+await db.exec("update transfer_private.portal_records set payload=payload||jsonb_build_object('sourceUid','p1') where kind='players' and key='p1'");
 assert.deepEqual((await db.query("select actor_email,subject from nova_evidence_private.hub_audit where action='master-passport-open'")).rows,[{actor_email:'owner@test',subject:'p0'}]);
 await db.exec("update nova_evidence_private.member_links set active=false where player_key='p0'");
 assert.deepEqual(await delegated('check'),deny);
