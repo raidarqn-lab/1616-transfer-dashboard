@@ -1,13 +1,14 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
  try{
-  const page=await browser.newPage({viewport:{width:1366,height:870},reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport:{width:1366,height:870},reducedMotion:'reduce',serviceWorkers:'block',hasTouch:true});
   page.setDefaultTimeout(5500);
-  await page.clock.setFixedTime(new Date('2026-12-17T19:00:00Z'));
-  const errors=[],week='2026-12-14';
-  const players=['Alpine','Beacon','Cedar','Cloud','Comet','Evergreen','Falcon','Indigo','Juniper','Luna','Maple','Orion'].map((name,i)=>({name,key:name,server:'1616',alliance:'NvSP',allianceRank:i%3?'R3':'R4',scoreService:i===4?[{start:'2026-12-16'}]:[]}));
+  await page.clock.setFixedTime(new Date('2026-12-24T19:00:00Z'));
+  const errors=[],week='2026-12-21';
+  const changes=[],excuses=new Map();
+  const players=['Alpine','Beacon','Cedar','Cloud','Comet','Evergreen','Falcon','Indigo','Juniper','Luna','Maple','Orion'].map((name,i)=>({name,key:name,server:'1616',alliance:'NvSP',allianceRank:i%3?'R3':'R4',scoreService:i===4?[{start:'2026-12-23'}]:[]}));
   const totals=[42500,26750,35000,null,14700,36900,0,38100,32000,41300,null,35400];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>sessionStorage.setItem('nova-portal-password-session-v1',JSON.stringify({token:'a'.repeat(64),expiresAt:'2099-01-01',user:{uid:'fixture',leaderEmail:'leader@example.test',role:'r4'}})));
@@ -25,13 +26,20 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(body.action==='hub-access')return json({displayName:'Fixture',role:'r4',alliances:['NvSP']});
    if(body.kind==='member-absences')return json({canEdit:true,records:[],recorders:[]});
    if(body.action==='profile'&&body.includeActivity)return json({details:players.find(p=>p.key===body.playerKey),activity:[42500,29750,35000,37800,25700,0,39500,41000,36500,31250].map((score,i)=>({metric:'donations',period:'week',score,bounty:'DNW-'+i,date:new Date(Date.parse(week)-7*i*86400000).toISOString().slice(0,10)}))});
+   if(body.kind==='vs-train-protection'){
+    if(body.action==='hub-content-save'){
+     changes.push(body);
+     excuses.set(body.playerKey,{playerKey:body.playerKey,date:body.date,protected:body.protected,revision:body.revision+1});
+    }
+    return json({today:'2026-12-24',days:[...excuses.values()]});
+   }
    if(body.kind==='donation-weekly-editor'){
     const index=players.findIndex(p=>p.key===body.playerKey);
     assert.equal(body.period,'week');assert.equal(body.date,week);
     if(body.action==='hub-content-save')totals[index]=body.score;
     return json({version:2,score:totals[index]});
    }
-   if(body.kind==='donation-score-editor')return json({week:body.week,today:'2026-12-17',players:players.map((p,i)=>({key:p.key,weeklyTotal:totals[i]}))});
+   if(body.kind==='donation-score-editor')return json({week:body.week,today:'2026-12-24',players:players.map((p,i)=>({key:p.key,weeklyTotal:totals[i]}))});
    if(body.action==='player-search')return json(players);
    return json([]);
   });
@@ -68,6 +76,31 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   for(const [status,count] of [['below',3],['missing',2],['excused',1],['met',6],['all',12]]){
    await filter(summary,status);assert.equal(await rows.count(),count);
   }
+  const beacon=rows.filter({hasText:'Beacon'}).locator('.dn-excuse');
+  const reason=page.locator('dialog[open] input[name=reason]');
+  await beacon.waitFor();
+  assert.equal(await rows.locator('.dn-excuse').count(),3,'only recorded below-target totals, including zero');
+  await page.setViewportSize({width:390,height:840});
+  await beacon.tap();
+  await reason.fill('   ');
+  await reason.press('Enter');
+  assert(await reason.isVisible());
+  await reason.press('Escape');
+  await reason.waitFor({state:'hidden'});
+  assert.equal(changes.length,0);
+  await beacon.tap();
+  await reason.fill('  Away this week  ');
+  await page.getByRole('button',{name:'Save excuse',exact:true}).tap();
+  await table.locator('.dn-excuse[aria-pressed=true]').waitFor();
+  assert.equal(changes.length,1);
+  const {metric,playerKey,date,score,protected:active,reason:note}=changes[0];
+  assert.deepEqual([metric,playerKey,date,score,active,note],['donations','Beacon',week,26750,true,'Away this week']);
+  await beacon.tap();
+  await rows.filter({hasText:'Beacon'}).locator('.dn-excuse[aria-pressed=false]').waitFor();
+  assert.equal(changes.length,2);
+  assert.equal(changes[1].protected,false);
+  assert.equal(changes[1].revision,1);
+  await page.setViewportSize({width:1366,height:870});
   await page.locator('.vs-more').click();
   await page.locator('.vs-tools .score-upload-action').waitFor();
   assert.equal(await page.locator(".vs-tools [data-reply-topic=vs]:visible,.vs-tools [data-reply-practice=vs]:visible").count(),0);
