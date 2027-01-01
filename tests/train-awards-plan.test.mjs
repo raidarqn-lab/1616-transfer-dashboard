@@ -494,3 +494,27 @@ test('Conserve uses the last Save Week among six-day qualifiers, while Push keep
  args.limits.conserve[0].max=null;
  assert.deepEqual(rank(),['over','lowest']);
 });
+
+test('Awards restrictions use the seat date, scope and exclusive end, preserve published conductors and keep VIP separate',async()=>{
+ const {awardsHolds,blockedAward,weekendSwap}=await import('../train-awards-plan.mjs');
+ const {candidates}=await import('../train-awards-picker.mjs');
+ const week='2027-01-04',players=[player('A',{vs:10,donations:12}),player('B',{vs:9,donations:10})];
+ const awardBans=[{playerKey:'A',start:week,end:'2027-01-11',award:'top-vs'},{playerKey:'B',start:'2027-01-05',end:'2027-01-06'}];
+ const ctx={week,players,awardBans};
+ const rows=[{day:0,slot:1},{day:1,slot:1}];
+ assert.equal(awardSuggestion(players,0,ctx).player.key,'B');
+ assert.equal(fillPerformanceAwards(rows,ctx).rows[1].playerKey,'A');
+ assert.equal(candidates({...ctx,row:rows[0],rows}).find(x=>x.player.key==='A').awardsHold.restricted,true);
+ assert.equal(awardsHolds(ctx,2).size,0);
+ const reserved={...rows[0],playerKey:'A',vipPlayerKey:'B'};
+ assert.equal(blockedAward(reserved,ctx),true);
+ assert.equal(blockedAward(reserved,{...ctx,published:{rows:[reserved]}}),false);
+ assert.equal(blockedAward({...reserved,slot:2},ctx),false);
+ assert.equal(blockedAward({...rows[0],playerKey:'B',giftPlayerKey:'A'},ctx),true);
+ assert.equal(blockedAward({...rows[0],playerKey:'B',vipPlayerKey:'A'},ctx),false);
+ assert.deepEqual(fillPerformanceAwards([reserved],ctx).rows,[reserved]);
+ const leaders=[player('A',{rank:'R4',weekendPriority:[0,1]}),player('B',{rank:'R4',weekendPriority:[2,3]})];
+ const weekend={...ctx,awardBans:[{playerKey:'B',start:week,end:'2027-01-11'}],rows:[reserved],adjacentAwards:[]};
+ assert.equal(weekendSwap(leaders,5,weekend).review,true);
+ assert.equal(awardSuggestion(leaders,5,weekend).player.key,'A');
+});

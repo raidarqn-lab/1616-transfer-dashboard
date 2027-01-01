@@ -61,14 +61,15 @@ async function apply(next,{persist=true}={}){
  select.setAttribute('aria-busy','true');status.textContent='';
  try{
   if(!cache.has(next)){
-   const [response,members,war,report,train]=await Promise.all([
-    fetch(new URL('./locales/hub/'+next+'.json?v=chat-2',import.meta.url)),
+   const [response,members,war,report,eligibility,train]=await Promise.all([
+    fetch(new URL('./locales/hub/'+next+'.json?v=eligibility-1',import.meta.url)),
     import('./locales/hub/member-logs.mjs?v=1').catch(()=>null),
     import('./locales/hub/war-logs.mjs?v=10').catch(()=>null),
     import('./locales/hub/war-report.mjs?v=1').catch(()=>null),
+    import('./locales/hub/eligibility.mjs?v=1').catch(()=>null),
     import('./locales/hub/train-times.mjs?v=1').catch(()=>null)
    ]);
-   if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,{...members?.memberLabels(next),...war?.warLabels(next),...report?.reportLabels(next),...data,...train?.trainLabels(next)});
+   if(!response.ok)throw Error('language');const data=await response.json();if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(value=>typeof value!=='string'))throw Error('language');cache.set(next,{...members?.memberLabels(next),...war?.warLabels(next),...report?.reportLabels(next),...eligibility?.eligibilityLabels(next),...data,...train?.trainLabels(next)});
   }
   if(currentRequest!==request)return false;
   const previous=language;observer.disconnect();pending.clear();language=next;translate=createTranslator(cache.get(next),{language:next});root.lang=next;root.dir=next==='ar'?'rtl':'ltr';select.value=next;

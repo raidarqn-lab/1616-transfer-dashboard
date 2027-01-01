@@ -7349,5 +7349,17 @@
   "VS points": "Punkty VS",
   "Your game photo appears by default. Upload a picture to use it in both hubs without changing your game profile.": "Domyślnie wyświetlamy zdjęcie z gry. Możesz ustawić inne zdjęcie w obu portalach bez zmiany profilu w grze.",
   "Use game photo": "Użyj zdjęcia z gry",
-  "Remove your uploaded picture from both hubs and use your current game photo?": "Usunąć przesłane zdjęcie z obu portali i użyć aktualnego zdjęcia z gry?"
+  "Remove your uploaded picture from both hubs and use your current game photo?": "Usunąć przesłane zdjęcie z obu portali i użyć aktualnego zdjęcia z gry?",
+  "Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.": "Każdy dzień poza limitami VS lub tydzień poniżej minimum darowizn bez zwolnienia przesuwa cię na koniec kolejki i blokuje wszystkie pociągi nagród na dwa tygodnie od następnego poniedziałku.",
+  "Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.": "Zatwierdzone zwolnienia i rezerwacje pozostają ważne. Poproś o weryfikację w sekcji Moje uprawnienia w Paszporcie.",
+  "Ineligible for this Awards Train.": "Brak uprawnień do tego pociągu nagród.",
+  "Check the Penalties tab in the player profile.": "Sprawdź kartę Kar w profilu gracza.",
+  "Ineligible for this Awards Train. Check the Penalties tab in the player profile.": "Brak uprawnień do tego pociągu nagród. Sprawdź kartę Kar w profilu gracza.",
+  "Autofill uses the previous week’s VS plan and donation totals. It keeps assigned seats. Awards picks skip members on cooldown or restricted on the scheduled day. Review ties and missing scores manually.": "Automatyczny przydział korzysta z planu VS i sum darowizn za poprzedni tydzień. Przydzielone miejsca pozostają bez zmian. Nagrody pomijają osoby z okresem oczekiwania lub ograniczeniem w danym dniu. Sprawdź remisy i brakujące wyniki ręcznie.",
+  "Exclude this day from train penalties.": "Wyłącz ten dzień z kar kolejowych.",
+  "Select + (Health) beside a VS score to protect one player for that day.": "Wybierz + (Zdrowie) obok wyniku VS, aby objąć gracza ochroną w tym dniu.",
+  "Select the checkmark (Protected) to remove protection.": "Wybierz znacznik (Ochrona), aby usunąć ochronę.",
+  "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "Przestrzegaj limitów przez sześć dni. Wśród zakwalifikowanych wygrywa najbardziej oszczędna osoba z ostatniego zarejestrowanego tygodnia oszczędzania.",
+  "Back of the queue": "Koniec kolejki",
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "Każde naruszenie od razu przesuwa cię z bieżącej pozycji na koniec kolejki. Jeśli już jesteś na końcu, pozostajesz tam bez dodatkowych kolejek."
 }

@@ -12,6 +12,16 @@ The overview opens on an ordinary sign-in. A saved link still opens its selected
 
 Use **Customize** to try a starter layout, pin or unpin individual widgets, move them or choose Compact, Wide or Full width. Save changes applies the layout. Cancel leaves the current arrangement intact. Phones keep the order in one column. Each signed-in account has its own settings in that browser. A second device starts with its own defaults.
 
+## Reviewing Passport eligibility
+
+In **Quick reports / Penalty reviews**, current Sapphire R4s and R5s see the pending count and the first two names. Open the list, expand a request and check the event, dates and message. **Player profile** opens that member's **Penalties** tab. Return to the overview to choose **Keep penalty** or **Lift penalty**, then confirm. If another leader already acted, reload the queue before deciding.
+
+Open **Player profile / Penalties / Passport eligibility** to check Canyon Storm, Desert Storm, the Alliance Rotation Train and the Awards Train. For a manual restriction, choose **Add penalty**, select the reason, enter the first eligible server date and save to Passport. For Awards Train, check the award scope first. Only the signed-in player can see their restriction in Passport. The leadership note, incident ledger and reviewer identities stay private.
+
+A suggestion needs confirmation. Expand an active record to inspect its source or lift it. Edit only manual entries. Verify the lineup in the Storm planner separately after lifting a Passport restriction. Use **History** to inspect past decisions.
+
+In **Trains**, use **Train penalties** above the schedule to check the selected week and upcoming Awards Train bans. A list with more than eight players starts collapsed. Search a name or choose **Show more**, then select a player to see the violation date, restriction period, first eligible date and projected position where applicable. Existing bookings stay on the schedule.
+
 ## What goes on the first screen
 
 NvSP leaders start with six compact cards and a full-width shield watch where permitted. Weekly VS, Next trains, Canyon Storm, Desert Storm and Meteorite standings are shared. The remaining card is Discord arrivals for the account owner with management rights, and Absences for other NvSP leaders. Leaders outside NvSP start with Upcoming events and shortcuts to the schedule and player search. Additional permissions control the available widgets.

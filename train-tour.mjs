@@ -1,6 +1,5 @@
 import {AWARDS_PLAN} from './train-awards-plan.mjs?v=rotation-vip-1';
-import {dayIndex,dayLimits,limitLabel,weekLimits} from './vs-daily-limits.mjs?v=1';
-import {holdOverCandidate,holdOverDates} from './train-rotation.mjs?v=protection-1';
+import {dayIndex,dayLimits,limitLabel,weekLimits,vsBand} from './vs-daily-limits.mjs?v=1';
 import {protectionIcon,protectionRule} from './vs-train-protection.mjs?v=weeks-1';
 
 // Exercises use the same controls as the station, with an isolated example week.
@@ -89,17 +88,17 @@ const steps=[
   text:'The queue continues across months. Scheduled, completed and recorded turns move the owner to the back. Excused absences, no-shows, Awards, VIP seats, purchases and passenger rides leave the queue unchanged.'},
  {title:'VS Hold · Rotation history',page:'Rotation queue',target:'.train-rotation-queue button',
   text:protectionRule},
- {title:'Full rotation starts at next turn',target:seat('1-2'),
-  text:'Keep that week’s booking. At your next regular turn, move to the back for one full rotation.'},
+ {title:'Alliance Rotation queue',target:seat('1-2'),
+  text:'Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.'},
 
  {section:'Health · Train rescue',title:'Rescue this day',rescue:'protect',target:'[data-demo-day=mon]',
-  text:'Select + (Health) beside a VS score to protect one player for that day. If fewer than two days still count, the 06:00 train penalty clears.'},
+  text:'Select + (Health) beside a VS score to protect one player for that day.'},
  {title:'Undo rescue',rescue:'undo',target:'[data-demo-day=mon]',
-  text:'Select the checkmark (Protected) to remove protection. The penalty returns if two days qualify again.'},
+  text:'Select the checkmark (Protected) to remove protection.'},
  {title:'Health excuse',rescue:'low',target:'[data-demo-day=thu]',
-  text:'Scores below the daily minimum carry no train penalty.'},
+  text:'Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.'},
  {title:'Protected',rescue:'review',target:'[data-demo-day=thu]',
-  text:'Scores, rank reviews, award eligibility and bookings stay unchanged. The player’s Trains tab records each change.'},
+  text:'Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.'},
 
  {section:'Attendance',title:'Mark completed',target:'[data-completion-key="0-1"]',
   text:'Use Mark completed on a published train to save attendance immediately. Undo completion reverses it. Future trains cannot be marked completed. Use Edit train conductors for other attendance options.'},
@@ -138,32 +137,31 @@ const steps=[
 // Re-evaluate actual queue eligibility for each step. This demonstration has
 // no save function and never emits a change to the signed-in member's schedule.
 function renderRescue(root,step,el){
- const week='2026-12-21',limits=weekLimits();
- const values=[['mon','Monday',week,15500000],['wed','Wednesday','2026-12-23',16300000],['thu','Thursday','2026-12-24',6400000]];
- const profile={daily:{vs:{days:Object.fromEntries(values.map(([, ,date,score])=>[date,score]))}}};
- const protectedDays=new Map();
- if(step==='undo')protectedDays.set(week,{protected:true});
- if(step==='review')protectedDays.set('2026-12-24',{protected:true});
- const qualifies=holdOverDates('hold',week,profile,undefined,protectedDays,limits);
- const count=values.filter(([, ,date])=>!protectedDays.has(date)&&holdOverCandidate('hold',week,profile,date,undefined,limits)).length;
+ const week='2026-12-28',limits=weekLimits();
+ const values=[['mon','Monday',week,15500000],['wed','Wednesday','2026-12-30',16300000],['thu','Thursday','2026-12-31',6400000]];
+ const protectedDays=new Set();
+ if(step==='undo')protectedDays.add(week);
+ if(step==='review')protectedDays.add('2026-12-31');
+ const band=(date,score)=>vsBand(score,dayLimits('hold',limits,dayIndex(date)));
+ const count=values.filter(([, ,date,score])=>!protectedDays.has(date)&&['over','low'].includes(band(date,score))).length;
  const header=el('div','tg-player'),player=el('strong',null,'Sage');
  player.translate=false;
  header.append(player,el('span',null,'Alliance Duel / VS'),el('b',null,'Hold'));
  const result=el('div','tg-verdict');result.setAttribute('role','status');
- result.dataset.penalty=String(qualifies.length>0);
- const amount=el('b',null,count+' / 2');amount.dir='ltr';
- result.append(amount,el('span',null,qualifies.length?'Back of queue for one full rotation':'No rotation penalty'));
+ result.dataset.penalty=String(count>0);
+ const amount=el('b',null,count+' / '+values.length);amount.dir='ltr';
+ result.append(amount,el('span',null,count?'Back of the queue':'No rotation penalty'));
  root.replaceChildren(header,result);
  for(const [id,label,date,score] of values){
   const line=el('div','tg-score'),day=el('span',null,label),active=protectedDays.has(date),toggle=el('button');
   const range=el('small',null,limitLabel(dayLimits('hold',limits,dayIndex(date))));
   range.dir='ltr';range.translate=false;day.append(range);
   const points=el('strong',null,score.toLocaleString(document.documentElement.lang||'en'));
-  if(qualifies.includes(date)){
+  if(!active&&band(date,score)==='over'){
    const badge=el('small',null,'OVER');
    badge.translate=false;points.append(badge);
   }
-  if(!holdOverCandidate('hold',week,profile,date,undefined,limits))points.append(el('small',null,'Below target'));
+  if(band(date,score)==='low')points.append(el('small',null,'Below target'));
   toggle.type='button';toggle.dataset.demoDay=id;
   toggle.setAttribute('aria-pressed',String(active));
   toggle.append(protectionIcon(active),el('span',null,active?'Protected':'Health'));

@@ -86,7 +86,7 @@ const donations=[26750,35000,0,35001,20000,29876,30000,null,12500,34000,500,1800
   await panel.locator('.su-rescue').click();
   const rescue=panel.locator('.su-legend');
   await rescue.waitFor();
-  assert.match(await rescue.innerText(),/If fewer than two days still count/);
+  assert.match(await rescue.innerText(),/blocks all Awards Trains for two weeks/);
   await shot('rescue');
   await page.keyboard.press('Escape');await rescue.waitFor({state:'hidden'});await page.mouse.click(660,190);
   await sizes('vs',[1440,1160,910,760,390,320]);

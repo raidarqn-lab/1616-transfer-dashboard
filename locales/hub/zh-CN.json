@@ -7334,5 +7334,17 @@
   "Choose up to 366 days.": "请选择不超过366天的时段。",
   "Roster snapshot": "成员名单快照",
   "No verified link to a directory profile.": "尚未确认对应的玩家档案。",
-  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": "显示近14天内最多10条已确认变动，时间为观测时间。"
+  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": "显示近14天内最多10条已确认变动，时间为观测时间。",
+  "Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.": "每个未获豁免且超出 VS 上下限的日子或捐献不足的周都会让你排到队尾，并从下周一开始两周内无法获得任何奖励列车。",
+  "Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.": "已批准的豁免和现有预约仍然有效。可在护照的“我的参与资格”申请复核。",
+  "Ineligible for this Awards Train.": "无法获得此奖励列车。",
+  "Check the Penalties tab in the player profile.": "请查看玩家资料中的处罚标签页。",
+  "Ineligible for this Awards Train. Check the Penalties tab in the player profile.": "无法获得此奖励列车。 请查看玩家资料中的处罚标签页。",
+  "Autofill uses the previous week’s VS plan and donation totals. It keeps assigned seats. Awards picks skip members on cooldown or restricted on the scheduled day. Review ties and missing scores manually.": "自动分配使用上周的 VS 计划和捐献总额。保留已分配的座位，奖励列车会跳过当天仍在冷却或受限的成员。请手动核实平分和缺失的成绩。",
+  "Exclude this day from train penalties.": "将这一天排除在列车处罚之外。",
+  "Select + (Health) beside a VS score to protect one player for that day.": "选择 VS 分数旁的 +（生命值）保护该玩家当天的记录。",
+  "Select the checkmark (Protected) to remove protection.": "选择勾号（已保护）取消保护。",
+  "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "六天均须符合限制。符合条件者中，最近一次有记录的储备周最节省的玩家获胜。",
+  "Back of the queue": "队尾",
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "每次违规都立即从当前位置移至队尾。已在队尾则保持原位，不累计额外轮次。"
 }

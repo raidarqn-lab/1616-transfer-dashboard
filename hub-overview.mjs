@@ -1,7 +1,8 @@
+import {reviewQueue} from './hub-eligibility.mjs?v=1';
 import {duration,nextChange} from './chat-deadline.mjs?v=1';
 import {watchShields} from './hub-shields.mjs?v=1';
 import {enterResult,enterOverview,enterCard,enterBars} from './hub-content-flow.mjs?v=2';
-import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor,activeChatReport} from './hub-overview-data.mjs?v=chat-1';
+import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor,activeChatReport} from './hub-overview-data.mjs?v=eligibility-1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {scoreWeekLabel} from './score-week-navigation.mjs?v=dashboard-1';
@@ -133,6 +134,7 @@ export function createOverview(root,context){
   const next=catalogue(access,context.canReview?.());
   if(next.available.length===catalog.available.length)return;
   catalog=next;
+  if(current&&!catalog.available.includes('penalties'))updateReviews();
   const oldLayout=JSON.stringify(layout),known=new Set(layout.map(item=>item.id));
   try{if(!warning)layout=layoutFor(localStorage.getItem(key),catalog);}catch{}
   updateChoices?.(layout.filter(item=>!known.has(item.id)));
@@ -246,6 +248,49 @@ export function createOverview(root,context){
  window.addEventListener('nova-language-change',()=>{if(current&&!dialog)render();});
  window.addEventListener('nova-discord-linked',()=>{if(current&&!dialog)open(true);});
 
+ let reviewToken=0;
+ function updateReviews(){
+  const trigger=root.querySelector('.eq-trigger'),reader=current;
+  if(!trigger||!reader||!authorized())return;
+  const token=++reviewToken;
+  const active=()=>current===reader&&trigger.isConnected&&authorized();
+  const deny=()=>{
+   if(!active())return;
+   trigger.hidden=true;trigger.replaceChildren();trigger.onclick=null;
+   if(dialog?.classList.contains('eq-reviews'))dismiss();
+  };
+  const paint=(total,names=[])=>{
+   if(!active())return;
+   trigger.classList.toggle('has-reviews',total>0);
+   trigger.replaceChildren(span('Penalty reviews'),badge(raw(total??'—'),total?'warn':''),
+    raw(names.filter(Boolean).slice(0,2).join(' · '),'eq-names'),icon('right'));
+  };
+  trigger.hidden=false;
+  paint('…');
+  trigger.onclick=()=>{
+   if(!active())return;
+   const view=modal('Penalty reviews','eq-reviews');
+   reviewQueue({...view,deny,current:()=>active()&&dialog===view.d,
+    read:()=>reader.reviews(),
+    resolve:async change=>{
+     const result=await context.call({action:'save-review',operation:'eligibility-resolve',...change});
+     if(result?.allowed===true)window.dispatchEvent(new CustomEvent('nova-eligibility-updated',{detail:{source:'overview'}}));
+     return result;
+    },
+    openPlayer:player=>{dismiss();context.openRecord(player,true);},
+    count:(total,names)=>{++reviewToken;paint(total,names);}
+   });
+  };
+  reader.reviews(true).then(data=>{
+   if(token!==reviewToken||!active())return;
+   if(data?.allowed!==true)return deny();
+   paint(Number.isInteger(data.count)?data.count:null,data.names||[]);
+  }).catch(error=>{
+   if(token!==reviewToken||!active())return;
+   if(error.status===403||error.status===401)deny();else paint(null);
+  });
+ }
+ window.addEventListener('nova-eligibility-updated',event=>{if(current&&(event.detail?.source!=='overview'||!dialog))updateReviews();});
  function render(previous){
   const reader=current;
   const grid=box('ov-grid');
@@ -258,11 +303,13 @@ export function createOverview(root,context){
    if(catalog.available.includes(id))reports.append(button(widgetNames[id],()=>report(id),'',id));
   }
   if(!catalog.nvsp)reports.append(button('Event schedule',()=>go('events','schedule'),'','week'),button('All Players',()=>go('records'),'','targets'));
+  if(catalog.nvsp&&['r4','master','alliance_admin'].includes(access.role))reports.append(button('',null,'eq-trigger'));
   reports.append(box('ov-time',span('Server time'),raw('UTC−2')));
   root.replaceChildren(header,reports);
   if(warning)root.append(message('Changes only last until you reload.'));
   root.append(grid);
   renderGrid(previous);
+  updateReviews();
  }
  function renderGrid(previous){
   const reader=current,grid=root.querySelector('.ov-grid');
@@ -663,7 +710,7 @@ export function createOverview(root,context){
    filters.push(['Low days',r=>r.below.length],['Above maximum',r=>r.over.length]);
    if(['hold','conserve'].includes(mode)){
     filters.push(['Rotation delay',r=>r.flagged]);
-    body.append(message('Two unprotected days above their limits in one Save or Win (conserve) week delay the regular rotation by one turn. Under scores never trigger this delay.'));
+    body.append(message('Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.'));
    }
   }else body.append(message('35,000 per week'));
   const list=[...rows].sort((a,b)=>(b.total??-1)-(a.total??-1)||a.name.localeCompare(b.name));

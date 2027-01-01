@@ -24,24 +24,24 @@ test('a changed guide updates every translation together',{skip:!process.env.GIT
   if(changed.includes('en'))assert.deepEqual(changed.sort(),languages,topic+': publish every translation with the English policy update');
  }
 });
-test('Hold duration and separate Storm bans are clear in the shared guides',async()=>{
+test('Train consequences and separate Storm bans are clear in the shared guides',async()=>{
  const {train,pvp}=bundle.translations.en;
- assert.match(train,/two separate days/);
- assert.match(train,/one full rotation of eligible alliance members/);
- assert.match(train,/full rotation starts when your next regular turn comes up/);
+ assert.match(train,/Each violation immediately moves you from your current position to the back/);
+ assert.match(train,/If already last, you stay last/);
+ assert.match(train,/Approved exemptions apply/);
  assert.match(pvp,/Desert Storm ban applies only to Desert Storm/);
  assert.match(pvp,/Canyon Storm ban applies only to Canyon Storm/);
  for(const lang of languages)assert.match(bundle.translations[lang].pvp,/60[\s\S]*14/,lang);
  const rules=await read('train-rules.md');
- for(const title of ['Daily limits','Which days count?','Save or Win (conserve) weeks.','Win (conserve)']){
+ for(const title of ['Daily limits','What counts?','06:00 queue.','Win (conserve)']){
   const line=train.split('\n').find(line=>line.startsWith('- **'+title));
   assert.ok(line&&rules.includes(line),title);
  }
  assert.equal(TRAIN_PENALTY_START,'2026-12-21');
- assert.match(train,/Days without a maximum never count/);
+ assert.match(train,/above an applicable cap/);
  for(const lang of languages){
   const guide=bundle.translations[lang].train;
-  assert.ok(guide.includes(TRAIN_PENALTY_START),lang);
+  assert.ok(guide.includes('2026-12-28'),lang);
   for(const max of [DEFAULT_HOLD_MAX,DEFAULT_CONSERVE_MAX]){
    const label=/^(ko|zh-)/.test(lang)?(max/10000).toLocaleString('en-US'):String(max/1000000);
    assert.ok(guide.includes(label),lang+' '+label);
@@ -50,12 +50,12 @@ test('Hold duration and separate Storm bans are clear in the shared guides',asyn
  }
  // The train queue and VS editor now use short versions of the shared rule.
  const dashboard=await read('train-dashboard.js');
- assert.ok(dashboard.includes('Two unprotected days over the daily VS maximum in one Save or Win (conserve) week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.'));
+ const policy='Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.';
+ for(const file of ['train-dashboard.js','vs-plan-editor.mjs','vs-train-protection.mjs','hub-overview.mjs','portal-reminders.mjs'])assert.ok((await read(file)).includes(policy),file);
  assert.ok((await read('train-awards-picker.mjs')).includes('Check all six scores. One day outside the daily limits rules out this award.'));
- assert.ok((await read('vs-plan-editor.mjs')).includes('Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.'));
- assert.match(dashboard,/e\('p',overLabel/);
+ assert.ok((await read('vs-plan-editor.mjs')).includes('Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.'));
+ assert.match(dashboard,/overLabel/);
  assert.match(await read('nova-bounty-review.js'),/editStrategy=\(\)=>openVsPlanEditor\(/);
- assert.match(await read('vs-plan-editor.mjs'),/mode==='hold'\?\s*'Two unprotected days over the limit can delay a regular rotation turn\.'/);
 });
 
 test('Conserve qualifies on six days and compares the last recorded Save Week',async()=>{
@@ -72,10 +72,10 @@ test('Conserve qualifies on six days and compares the last recorded Save Week',a
 
 test('All members can find the following-week Awards exclusion next to cooldowns',async()=>{
  for(const [lang,guide] of Object.entries(bundle.translations)){
-  assert.match(guide.train,/\{cooldownDays\}[^\n]*\n- \*\*[^\n]*(?=[^\n]*VS)[^\n]*Win \(conserve\)/,lang);
+  assert.match(guide.train,/\{cooldownDays\}[^\n]*\n- \*\*[^\n]*(?=[^\n]*VS)[^\n]*2026-12-28/,lang);
  }
- const rule=bundle.translations.en.train.split('\n').find(line=>line.startsWith('- **Awards Train eligibility.'));
- assert.match(rule,/two or more unprotected days.*following week.*including weekends.*manually.*Existing bookings stand/);
+ const rule=bundle.translations.en.train.split('\n').find(line=>line.startsWith('- **All Awards Trains.'));
+ assert.match(rule,/including weekends.*two full weeks.*following Monday.*restarts.*Existing bookings stand/);
  assert.ok((await read('train-rules.md')).includes(rule));
 });
 test('the member guide and Hub describe the same weekly Awards limit and weekend swap',async()=>{

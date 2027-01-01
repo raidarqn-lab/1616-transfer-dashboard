@@ -179,10 +179,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.locator('.vs-rescue>button').click();
   await legend.waitFor();
   const guide=await legend.locator('.vs-rescue-step').allTextContents();
-  assert.match(guide[0],/Rescue this day.*Health.*06:00/);
-  assert.match(guide[1],/Undo rescue.*checkmark.*penalty returns/);
-  assert.match(await legend.innerText(),/Two unprotected days.*one Save or Win \(conserve\) week/);
-  assert.match(await legend.innerText(),/Scores, rank reviews, award eligibility and bookings stay unchanged/);
+  assert.match(guide[0],/Rescue this day.*Health.*protect one player/);
+  assert.match(guide[1],/Undo rescue.*checkmark.*remove protection/);
+  assert.match(await legend.innerText(),/Each unexcused VS day.*blocks all Awards Trains/);
+  assert.match(await legend.innerText(),/Approved exemptions apply. Existing bookings stand/);
   if(process.env.VS_SCREENSHOTS)await legend.screenshot({path:process.env.VS_SCREENSHOTS+'-legend.png'});
   await page.keyboard.press('Escape');
   await legend.waitFor({state:'hidden'});
@@ -190,8 +190,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const plus=row.locator('.vs-rescue-button');
   assert.equal(await plus.count(),3,'two overages and a recorded zero, no missing, future or on-target scores');
   assert.match(await plus.first().getAttribute('aria-label'),/Rescue this day.*Starter.*2026-12-21/);
-  assert.match(await plus.first().getAttribute('aria-description'),/06:00 train penalty/);
-  assert.match(await plus.last().getAttribute('title'),/below the daily minimum carry no train penalty/);
+  assert.match(await plus.first().getAttribute('aria-description'),/Exclude this day from train penalties/);
+  assert.match(await plus.last().getAttribute('title'),/Exclude this day from train penalties/);
   const badge=row.locator('.vs-over-badge');
   assert.equal(await badge.count(),2);
   const before=await row.locator('.weekly-score').innerText();

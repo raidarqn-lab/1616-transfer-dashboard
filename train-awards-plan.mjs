@@ -85,21 +85,36 @@ export function vsAwardScore(player,mode,week,limits,lastSaveWeek){
 export const weekendPriority=(a,b,day)=>(a.weekendPriority?.[day-5]??Infinity)-(b.weekendPriority?.[day-5]??Infinity);
 // Use confirmed, protection-adjusted incidents from the train context.
 // A queue deferral or a reserved Rotation ride never extends the Awards window.
-export function awardsHolds({week,holdOver=[]}){
+export function awardsHolds({week,holdOver=[],awardBans=[]},day=0){
  if(!week)return new Map();
  const prior=shift(week,-7);
- return new Map(holdOver.filter(h=>h.week===prior&&h.active!==false).map(h=>[String(h.playerKey),h]));
+ const held=new Map(holdOver.filter(h=>h.week===prior&&h.active!==false).map(h=>[String(h.playerKey),h]));
+ const date=shift(week,day);
+ for(const ban of awardBans){
+  if(ban.active!==false&&ban.start<=date&&date<ban.end&&(day===0||ban.award!=='top-vs')){
+   held.set(String(ban.playerKey),{...ban,restricted:true});
+  }
+ }
+ return held;
+}
+
+// Protect only the same published seat. A new gift, even on an existing
+// booking, must pass the same eligibility check as a new conductor.
+export function blockedAward(row,ctx,held=awardsHolds(ctx,row.day)){
+ if(Number(row.slot??1)!==1)return false;
+ const prior=ctx.published?.rows?.find(r=>r.day===row.day&&Number(r.slot??1)===1);
+ return ['playerKey','giftPlayerKey'].some(key=>row[key]&&row[key]!==prior?.[key]&&held.get(String(row[key]))?.restricted);
 }
 
 // Leadership priorities advance two positions per week. Only exchange the
 // same weekday, and only return a turn when the first half was actually saved.
-export function weekendSwap(players,day,{week,rows,adjacentAwards,holdOver}){
+export function weekendSwap(players,day,{week,rows,adjacentAwards,holdOver,awardBans}){
  const leaders=players.filter(inLeadershipRotation);
  const at=offset=>leaders.find(p=>p.weekendPriority?.[day-5]===offset);
  const due=at(0);
  if(!due||!week)return null;
  const assigned=rows.filter(r=>Number(r.slot??1)===1&&r.day!==day&&r.playerKey);
- const held=awardsHolds({week,holdOver});
+ const held=awardsHolds({week,holdOver,awardBans},day);
  const available=p=>p&&p.active!==false&&!held.has(String(p.key))&&!assigned.some(r=>r.playerKey===p.key);
  const review={review:true};
  const prior=(adjacentAwards||[]).filter(r=>r.week===shift(week,-7));
@@ -123,8 +138,8 @@ export function weekendSwap(players,day,{week,rows,adjacentAwards,holdOver}){
  return {player:next,label:'Weekend swap with next week',partner:due};
 }
 
-export function awardSuggestion(players,day,{mode='win',week,limits,lastSaveWeek,holdOver}={}){
- const blocked=awardsHolds({week,holdOver});
+export function awardSuggestion(players,day,{mode='win',week,limits,lastSaveWeek,holdOver,awardBans}={}){
+ const blocked=awardsHolds({week,holdOver,awardBans},day);
  players=players.filter(p=>!blocked.has(String(p.key)));
  if(day===0||day===1){
   const metric=day===0?'vs':'donations';
@@ -149,7 +164,7 @@ export function awardSuggestion(players,day,{mode='win',week,limits,lastSaveWeek
 }
 
 // Fill only empty performance awards; keep manual choices and the two train types independent.
-export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownDays=14,mode='win',limits,lastSaveWeek,holdOver}={}){
+export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownDays=14,mode='win',limits,lastSaveWeek,holdOver,awardBans}={}){
  const result=rows.map(row=>({...row})),notes=[];let filled=0;
  const dateFor=day=>shift(week,day);
  const priorWeek=dateFor(-7),priorEnd=dateFor(-1);
@@ -160,7 +175,7 @@ export function fillPerformanceAwards(rows,{players=[],history=[],week,cooldownD
   const pool=players.filter(p=>!result.some(r=>Number(r.slot??1)===1&&r.playerKey===p.key)
    &&!history.some(h=>weekdayAward(h)&&h.trainType!=='purchased'&&h.playerKey===p.key&&['completed','scheduled','recorded'].includes(h.status)
     &&(h.date<week||h.date>dateFor(6))&&Math.abs((Date.parse(date)-Date.parse(h.date))/86400000)<cooldownDays));
-  const suggestion=awardSuggestion(pool,day,{mode,week,limits,lastSaveWeek,holdOver});
+  const suggestion=awardSuggestion(pool,day,{mode,week,limits,lastSaveWeek,holdOver,awardBans});
   const conserve=day===0&&mode==='conserve';
   if(conserve&&(suggestion.review||suggestion.tied)){notes.push(conserveReview);continue;}
   if(suggestion.tied){notes.push(label+': tied previous-week scores; choose the conductor.');continue;}

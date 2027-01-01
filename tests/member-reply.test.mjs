@@ -66,7 +66,7 @@ test('only the conductor has a no-show, using the actual departure day. Reversed
  const history=[row,{...row,giftPlayerKey:'other'},{...row,status:'excused'},{...row,status:'scheduled'}];
  const {cases,missed}=trainCases('trains','p',data,history);
  assert.deepEqual(missed,[{date:'2026-12-16'}]);assert.deepEqual(cases.map(c=>c.reason),['rotation','hold','trainMiss','limit','awards']);
- assert.match(composeReply(cases[1],'en','A').text,/2026-12-21 · 16,000,000/);
+ assert.doesNotMatch(composeReply(cases[1],'en','A').text,/2026-12-21|16,000,000/);
  hold.active=false;
  assert.deepEqual(trainCases('vs','p',data).cases.map(c=>c.reason),['awards','limit']);
  hold.active=true;data.history.push({playerKey:'p',date:'2026-12-23',slot:2,status:'completed'});
@@ -95,7 +95,7 @@ test('both attendance replies give the notice deadline and keep no-shows distinc
   assert.doesNotMatch(text,/counts as played/i);
  }
 });
-test('VS and Trains give the same Hold rule, with personal evidence only for a current penalty',()=>{
+test('VS and Trains give the same current rule without publishing private daily scores',()=>{
  const hold={week:'2026-12-21',firstDate:'2026-12-21',date:'2026-12-23',firstScore:16000000,score:17000000,playerKey:'p'};
  const data={trainToday:'2026-12-24',history:[],players:[{key:'p'}],holdOver:[hold]};
  for(const topic of ['trains','vs']){
@@ -106,11 +106,13 @@ test('VS and Trains give the same Hold rule, with personal evidence only for a c
     assert.ok(text.length<500,lang);
     assert.ok(text.includes(replyCopy[lang].limit));
     assert.ok(text.endsWith('#rules-train-5'));
-    assert.equal(text.includes(hold.firstDate)&&text.includes(hold.date),item.reason==='hold');
+    assert.ok(!text.includes(hold.firstDate)&&!text.includes(hold.date));
+    assert.equal(composeReply(item,lang,'Mira').letterRecord,undefined);
    }
   }
   const text=composeReply(trainCases(topic,'p',data).cases.find(c=>c.reason==='hold'),'en','Mira').text;
-  for(const detail of ['15M','30M','Two days','Mon to Thu','same Save or Win (conserve) week','back of the 06:00 train queue','one full rotation','Excused days','next regular turn','16,000,000','17,000,000'])assert.ok(text.includes(detail),detail);
+  for(const detail of ['VS day outside the limits','week below the donation minimum','back of the queue','all Awards Trains','two weeks from the following Monday'])assert.ok(text.includes(detail),detail);
+  assert.doesNotMatch(text,/16,000,000|17,000,000/);
   for(const patch of [{firstScore:15000000},{date:hold.firstDate},{active:false},{playerKey:'different'}]){
    const {cases}=trainCases(topic,'p',{...data,holdOver:[{...hold,...patch}]});
    assert.ok(!cases.some(c=>c.reason==='hold'));
@@ -176,10 +178,11 @@ test('trained Hold decision takes priority over a missed train, and a missed tur
 test('member replies distinguish both capped strategies and six-day eligibility',()=>{
  for(const [lang,copy] of Object.entries(replyCopy)){
   const caps=/^(ko|zh-)/.test(lang)?['1,500','3,000']:['15','30'];
-  for(const cap of caps)for(const key of ['limit','awards'])assert.ok(copy[key].includes(cap),lang+' '+key+' '+cap);
+  for(const cap of caps)assert.ok(copy.awards.includes(cap),lang+' awards '+cap);
+  assert.ok(copy.limit.includes('VS'));
  }
  assert.match(replyCopy.en.awards,/all six daily limits.*Save .*Win \(conserve\).*last recorded Save Week/);
- const history={en:'last recorded Save Week',es:'última semana de ahorro registrada',fr:'dernière semaine d’économies enregistrée',pt:'última semana de economia registrada',de:'letzten erfassten Sparwoche',id:'Pekan Hemat terakhir yang tercatat',vi:'tuần tiết kiệm gần nhất có ghi nhận',ko:'최근 기록된 절약 주간',ar:'آخر أسبوع ادخار مسجل','zh-CN':'最近一次有记录的储备周','zh-TW':'最近一次有記錄的儲備週'};
+ const history={pl:'ostatniego zarejestrowanego tygodnia oszczędzania',en:'last recorded Save Week',es:'última semana de ahorro registrada',fr:'dernière semaine d’économies enregistrée',pt:'última semana de economia registrada',de:'letzten erfassten Sparwoche',id:'Pekan Hemat terakhir yang tercatat',vi:'tuần tiết kiệm gần nhất có ghi nhận',ko:'최근 기록된 절약 주간',ar:'آخر أسبوع ادخار مسجل','zh-CN':'最近一次有记录的储备周','zh-TW':'最近一次有記錄的儲備週'};
  for(const [lang,copy] of Object.entries(replyCopy))assert.ok(copy.awards.includes(history[lang]),lang);
  assert.match(replyCopy.en.awards,/Win \(push\) rewards the highest eligible total/);
 });

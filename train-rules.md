@@ -1,9 +1,9 @@
 # Nova Sapphire train policy
 
-Member rules are published in the Player Passport → Alliance Rules → Train rules, in all eleven Passport languages. Leadership sees the same policy in Alliance Hub → Trains → Rules.
+Member rules are published in the Player Passport → Alliance Rules → Train rules, in all twelve Passport languages. Leadership sees the same policy in Alliance Hub → Trains → Rules.
 
 ## Two trains, two purposes
-- **Server time · Awards 00:00 (reset) · Rotation 06:00** These are the usual departure times. Check the schedule for changes. Swaps preserve your award and rotation credit. Each timetable row departs the following server day. Monday starts Tuesday at 00:00 and Sunday starts the next Monday at 00:00.
+- **Server time · Awards 00:00 (reset) · Rotation 06:00** These are the usual departure times. Check the schedule for changes. Swaps preserve your award and rotation credit.
 - **Awards Train:** rewards performance and contribution. **Leadership Rotation** · R4 and R3+ are included by default. Selected players skip the regular train queue. This never changes rank or access.
 - **Alliance Rotation Train:** Only players outside the Leadership Rotation can conduct this train, including Monday’s Golden Hammer. Departed members leave the queue.
 - Each train has a separate VIP seat. Purchased trains are arranged separately and do not use a Rotation turn.
@@ -26,7 +26,7 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 ## Awards eligibility
 - Leadership Rotation members can conduct one Awards Train from Monday through Sunday, including weekend turns. Everyone else can still win one weekday award per week. The 06:00 Rotation Train and VIP seats are separate.
 - {cooldownDays} days between weekday Awards. Weekend turns have no cooldown.
-- **Awards Train eligibility.** If you exceed the daily VS cap on two or more unprotected days in a Save or Win (conserve) week, you won’t be suggested or automatically assigned to any Awards Train the following week, including weekends. Leadership can still choose you manually if you meet the other rules. Existing bookings stand.
+- **All Awards Trains.** Starting the week of 2026-12-28, any unexcused daily VS violation or weekly donation shortfall blocks every Awards Train, including weekends, for two full weeks starting the following Monday. A later violation week restarts the two weeks. Existing bookings stand.
 - If a weekday winner has a weekend turn, the planner suggests a swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.
 - Rotation turns, including Monday’s Golden Hammer Award, never start or block the Awards cooldown. VIP seats do not start it either.
 ## How the Rotation queue works
@@ -34,9 +34,9 @@ Leadership may adjust the plan for a particular week. Check the published schedu
 - **Keep your regular turn:** receiving the Golden Hammer Award never moves you to the back of the queue. Your normal rotation turn remains available, even in the same week.
 - **Tuesday–Sunday · regular rotation:** Only players outside the Leadership Rotation can conduct this train, including Monday’s Golden Hammer. Departed members leave the queue.
 - The queue continues across months; it does not restart each month. Name changes preserve your history.
-- **Which days count?** Rotation penalties apply from the week starting 2026-12-21. Each day uses its confirmed maximum. Days without a maximum never count.
-- **Save or Win (conserve) weeks.** Exceeding the daily VS maximum on **two separate days** without protection in the same week delays your regular turn. The days can be nonconsecutive. You move to the back of the 06:00 train queue and wait **one full rotation of eligible alliance members**. If you’re already booked that week, you keep that train. In that case, the full rotation starts when your next regular turn comes up.
-- Protected days don’t count toward the two-day rule for Rotation or automatic Awards picks. Monday’s Top VS award still uses your actual scores and daily limits.
+- **What counts?** From 2026-12-28, count each day below the VS minimum or above an applicable cap and each week below the donation minimum separately.
+- **06:00 queue.** Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.
+- Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.
 - Awards Trains, Golden Hammer Awards, VIP seats, passenger rides and purchased trains do not advance the regular queue.
 - Scheduled turns reserve your place and move you to the back. Completed and imported recorded turns count; excused absences and no-shows do not count as completed turns.
 - After a week ends, scheduled turns without an attendance correction are assumed completed. Tell leadership if the record needs correcting.

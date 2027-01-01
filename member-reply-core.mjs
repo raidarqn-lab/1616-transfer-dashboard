@@ -76,7 +76,7 @@ export function trainCases(topic,key,data,history=[]){
  const {trainToday:today,players,holdOver}=data;
  if(!validDate(today)||!Array.isArray(players)||!Array.isArray(data.history)||!Array.isArray(holdOver)||!Array.isArray(history))throw Error('Incomplete schedule');
  const cases=[policy(topic)],missed=[];
- const queue=rotationQueue({players,order:data.rotationOrder,history:data.history,holdOver,
+ const queue=rotationQueue({players,order:data.rotationOrder,history:data.history,holdOver,rotationPenalties:data.rotationPenalties||[],
   startDate:data.rotationStart,asOf:today});
  const member=queue.find(p=>String(p.key)===String(key));
  // A protected booking later this week defers the move until the booking.
@@ -84,7 +84,7 @@ export function trainCases(topic,key,data,history=[]){
  const hold=member&&(member.holdOver||holdOver.find(h=>String(h.playerKey)===String(key)&&
   qualifiedHold(h)&&h.week===mondayOf(today)&&h.date<=today&&validDate(h.booked)&&h.booked>=today));
 
- if(hold&&[hold.firstDate,hold.date].every(validDate)&&[hold.firstScore,hold.score].every(v=>Number.isSafeInteger(Number(v)))){
+ if(hold&&hold.policy!=='eligibility'&&[hold.firstDate,hold.date].every(validDate)&&[hold.firstScore,hold.score].every(v=>Number.isSafeInteger(Number(v)))){
   cases.push({topic,reason:'hold',caps:[hold.firstMax??DEFAULT_HOLD_MAX,hold.max??DEFAULT_HOLD_MAX],scores:[[hold.firstDate,Number(hold.firstScore)],[hold.date,Number(hold.score)]]});
  }
  if(topic==='trains'){
@@ -129,7 +129,7 @@ export async function readCases(call,key,topic,today){
 
 const sections={record:'pvp-6',absence:'pvp-6',space:'pvp-2',selection:'pvp-2',rotation:'train-5',trainMiss:'train-5',hold:'train-5',limit:'train-5',awards:'train-3'};
 export function composeReply(item,language,name){
- const {topic,reason,target,missed=[],scores,count,perEvent,attendance}=item;
+ const {topic,reason,target,missed=[],count,perEvent,attendance}=item;
  const c=replyCopy[language];
  const link='https://nova.join1616.com/intake.html?lang='+language+'#rules-'+sections[reason];
  const title=[code(topic),target?.date,target?.signup&&c.signup+' '+target.signup].filter(Boolean).join(' · ');
@@ -139,14 +139,13 @@ en:['day','event'],es:['día','evento'],fr:['jour','événement'],pt:['dia','eve
  const period=count===1&&singular[language]?singular[language][perEvent?1:0]:unit;
  const rule=['rotation','hold'].includes(reason)?c[reason]+' '+c.limit:c[reason]
   .replace('{period}',count+' '+period).replace('{date}',missed[0]?.date||'');
- const formatScore=new Intl.NumberFormat(language);
- const results=scores?.map(([date,n])=>date+' · '+formatScore.format(n)).join('\n');
+ // Keep daily score evidence inside the authorized leadership panel.
  const clean=String(name||'').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu,'').trim();
  const greet=value=>c.hi.replace('{name}',()=>value).replace(/ +([!,！،])/g,'$1');
  const greeting=greet(clean.length<=40?clean:'');
  const detail=missed.slice(0,3).map(e=>[e.date,e.signup&&c.signup+' '+e.signup,e.team&&e.team+' '+c[e.lane]].filter(Boolean).join(' · '));
  const rate=attendance&&c.attendance+' · '+attendance.played+'/'+attendance.total+' ('+attendance.rate+'%)';
- const recordFor=rows=>missed.length?[rate,c.missed+' · '+missed.length,...rows].filter(Boolean).join('\n'):results;
+ const recordFor=rows=>missed.length?[rate,c.missed+' · '+missed.length,...rows].filter(Boolean).join('\n'):undefined;
  // The letter has room for all three recent rows. Preserve dates and positions
  // in chat before spending characters on the longer greeting and closing.
  const letterRecord=recordFor(detail);

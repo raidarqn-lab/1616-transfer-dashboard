@@ -23990,5 +23990,51 @@
   ],
   "Up to 10 confirmed changes in the last 14 days. Times are observation times.": [
     "hub-overview.mjs"
+  ],
+  "Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.": [
+    "vs-plan-editor.mjs",
+    "train-dashboard.js",
+    "portal-reminders.mjs",
+    "vs-train-protection.mjs",
+    "hub-overview.mjs",
+    "train-tour.mjs"
+  ],
+  "Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.": [
+    "vs-train-protection.mjs",
+    "train-tour.mjs"
+  ],
+  "Ineligible for this Awards Train.": [
+    "train-dashboard.js",
+    "train-awards-picker.mjs"
+  ],
+  "Check the Penalties tab in the player profile.": [
+    "train-awards-picker.mjs",
+    "vs-train-protection.mjs"
+  ],
+  "Ineligible for this Awards Train. Check the Penalties tab in the player profile.": [
+    "train-awards-picker.mjs"
+  ],
+  "Autofill uses the previous week’s VS plan and donation totals. It keeps assigned seats. Awards picks skip members on cooldown or restricted on the scheduled day. Review ties and missing scores manually.": [
+    "train-dashboard.js"
+  ],
+  "Exclude this day from train penalties.": [
+    "vs-train-protection.mjs"
+  ],
+  "Select + (Health) beside a VS score to protect one player for that day.": [
+    "vs-train-protection.mjs",
+    "train-tour.mjs"
+  ],
+  "Select the checkmark (Protected) to remove protection.": [
+    "vs-train-protection.mjs",
+    "train-tour.mjs"
+  ],
+  "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": [
+    "vs-plan-editor.mjs"
+  ],
+  "Back of the queue": [
+    "train-tour.mjs"
+  ],
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": [
+    "train-tour.mjs"
   ]
 }

@@ -7343,5 +7343,17 @@
   "Choose up to 366 days.": "اختر فترة لا تتجاوز 366 يومًا.",
   "Roster snapshot": "لقطة قائمة الأعضاء",
   "No verified link to a directory profile.": "لا يوجد رابط مؤكّد إلى ملف في الدليل.",
-  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": "حتى 10 تغييرات مؤكدة في آخر 14 يومًا. الأوقات المعروضة هي أوقات الرصد."
+  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": "حتى 10 تغييرات مؤكدة في آخر 14 يومًا. الأوقات المعروضة هي أوقات الرصد.",
+  "Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.": "كل يوم خارج حدود VS أو أسبوع دون الحد الأدنى للتبرعات بلا إعفاء ينقلك إلى آخر الطابور ويمنعك من جميع قطارات الجوائز لأسبوعين اعتباراً من الاثنين التالي.",
+  "Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.": "تظل الإعفاءات المعتمدة والحجوزات سارية. اطلب المراجعة من أهلية المشاركة في جوازك.",
+  "Ineligible for this Awards Train.": "غير مؤهل لقطار الجوائز هذا.",
+  "Check the Penalties tab in the player profile.": "راجع تبويب العقوبات في ملف اللاعب.",
+  "Ineligible for this Awards Train. Check the Penalties tab in the player profile.": "غير مؤهل لقطار الجوائز هذا. راجع تبويب العقوبات في ملف اللاعب.",
+  "Autofill uses the previous week’s VS plan and donation totals. It keeps assigned seats. Awards picks skip members on cooldown or restricted on the scheduled day. Review ties and missing scores manually.": "يستخدم التعيين التلقائي خطة VS ومجموع تبرعات الأسبوع السابق ويحفظ المقاعد المعينة. يتخطى في الجوائز من لديهم فترة انتظار أو قيد يوم الرحلة. راجع التعادل والنقاط المفقودة يدوياً.",
+  "Exclude this day from train penalties.": "استثناء هذا اليوم من عقوبات القطارات.",
+  "Select + (Health) beside a VS score to protect one player for that day.": "اختر + (الصحة) بجانب نقاط VS لحماية اللاعب في ذلك اليوم.",
+  "Select the checkmark (Protected) to remove protection.": "اختر علامة الصح (محمي) لإلغاء الحماية.",
+  "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "التزم بالحدود طوال الأيام الستة. يفوز أكثر المؤهلين توفيراً في آخر أسبوع ادخار مسجل.",
+  "Back of the queue": "آخر الطابور",
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "كل مخالفة تنقلك فوراً من مكانك الحالي إلى آخر الطابور. إذا كنت في آخره تبقى هناك دون انتظار دورات إضافية."
 }

@@ -375,3 +375,19 @@ test('edit clocks, resolve a collision, swap, undo, reset and recover from a fai
   assert.deepEqual(rows,before);
  }finally{document.body=previous;}
 });
+
+test('search cannot bypass an Awards restriction, including dice winner selection',()=>{
+ const players=['Anna','Rae'].map((name,i)=>({name,key:name,donations:900-i*100}));
+ for(const day of [1,3]){
+  const row={day,slot:1};let key;
+  const picker=suggestedAwards({label:'Awards',players,row,rows:[row],week,mode:'win',select:k=>key=k,
+   awardBans:[{playerKey:'Anna',start:week,end:shift(week,14)}]});
+  const search=picker.find('tl-roster-search');search.value='Anna';search.oninput();
+  const card=picker.find('train-candidate');
+  assert.equal(card.disabled,true);assert.equal(card.onclick,null);
+  assert.match(card.text,/Ineligible for this Awards Train/);
+  card.click();assert.equal(key,undefined);
+  search.value='Rae';search.oninput();
+  (picker.find('tl-select-action')||picker.find('train-candidate')).click();assert.equal(key,'Rae');
+ }
+});
