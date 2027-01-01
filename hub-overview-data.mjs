@@ -301,6 +301,11 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
   return {storm,conflicts:schedule.conflicts};
  }
  return {today,week,now,trainDay,trainMonday,signal,
+  reviews(countOnly=false){
+   const scope=catalogue(access,canReview?.());
+   if(!scope.nvsp||!['r4','master','alliance_admin'].includes(access.role))return Promise.reject(Error('Unavailable'));
+   return run(()=>call({action:'player-search',operation:'eligibility-queue',countOnly}),false,countOnly);
+  },
   get(id,start=week){
    if(signal.aborted||!currentSession()||id==='shields'||!catalogue(access,canReview?.()).available.includes(id))return Promise.reject(Error('Unavailable'));
    return once(id+':'+start,()=>recent.read(id,start,today,async()=>{

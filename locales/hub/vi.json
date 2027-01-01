@@ -7343,5 +7343,17 @@
   "Choose up to 366 days.": "Chọn tối đa 366 ngày.",
   "Roster snapshot": "Ảnh chụp danh sách thành viên",
   "No verified link to a directory profile.": "Chưa xác minh được liên kết với hồ sơ trong danh bạ.",
-  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": "Tối đa 10 thay đổi đã xác nhận trong 14 ngày qua. Giờ hiển thị là thời điểm quan sát."
+  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": "Tối đa 10 thay đổi đã xác nhận trong 14 ngày qua. Giờ hiển thị là thời điểm quan sát.",
+  "Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.": "Mỗi ngày vi phạm giới hạn VS hoặc mỗi tuần đóng góp dưới mức tối thiểu mà không được miễn đều đưa bạn xuống cuối hàng và cấm mọi chuyến tàu thưởng trong hai tuần từ thứ Hai kế tiếp.",
+  "Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.": "Giữ nguyên lịch đã đặt và các trường hợp được miễn. Yêu cầu xem xét trong mục Điều kiện tham gia của tôi trên Hộ chiếu.",
+  "Ineligible for this Awards Train.": "Không đủ điều kiện nhận chuyến tàu thưởng này.",
+  "Check the Penalties tab in the player profile.": "Xem thẻ Hình phạt trong hồ sơ người chơi.",
+  "Ineligible for this Awards Train. Check the Penalties tab in the player profile.": "Không đủ điều kiện nhận chuyến tàu thưởng này. Xem thẻ Hình phạt trong hồ sơ người chơi.",
+  "Autofill uses the previous week’s VS plan and donation totals. It keeps assigned seats. Awards picks skip members on cooldown or restricted on the scheduled day. Review ties and missing scores manually.": "Tự động xếp theo kế hoạch VS và tổng đóng góp tuần trước. Giữ ghế đã xếp và bỏ qua người đang chờ hoặc bị hạn chế vào ngày trao thưởng. Kiểm tra thủ công trường hợp hòa hoặc thiếu điểm.",
+  "Exclude this day from train penalties.": "Loại ngày này khỏi hình phạt tàu.",
+  "Select + (Health) beside a VS score to protect one player for that day.": "Chọn + (Sức khỏe) cạnh điểm VS để bảo vệ người chơi trong ngày đó.",
+  "Select the checkmark (Protected) to remove protection.": "Chọn dấu kiểm (Đã bảo vệ) để bỏ bảo vệ.",
+  "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "Tuân thủ giới hạn cả sáu ngày. Trong số người đủ điều kiện, người tiết kiệm tốt nhất trong tuần tiết kiệm gần nhất có ghi nhận sẽ thắng.",
+  "Back of the queue": "Cuối hàng",
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "Mỗi vi phạm lập tức đưa bạn từ vị trí hiện tại xuống cuối hàng. Nếu đã ở cuối, bạn vẫn ở đó và không phải chờ thêm vòng nào."
 }

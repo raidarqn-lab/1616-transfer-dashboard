@@ -7343,5 +7343,17 @@
   "Choose up to 366 days.": "최대 366일을 선택하세요.",
   "Roster snapshot": "멤버 명단 기록",
   "No verified link to a directory profile.": "연결된 프로필이 확인되지 않았습니다.",
-  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": "최근 14일간 확인된 변동을 최대 10건 표시합니다. 시간은 관측 시점입니다."
+  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": "최근 14일간 확인된 변동을 최대 10건 표시합니다. 시간은 관측 시점입니다.",
+  "Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.": "면제 없이 VS 일일 기준을 벗어난 날이나 기부 하한에 미달한 주마다 대기열 맨 뒤로 이동하고 다음 월요일부터 2주간 모든 보상 열차가 제한됩니다.",
+  "Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.": "승인된 면제와 기존 예약은 유지됩니다. 여권의 내 참가 자격에서 검토를 요청하세요.",
+  "Ineligible for this Awards Train.": "이 보상 열차를 받을 수 없습니다.",
+  "Check the Penalties tab in the player profile.": "플레이어 프로필의 제재 탭을 확인하세요.",
+  "Ineligible for this Awards Train. Check the Penalties tab in the player profile.": "이 보상 열차를 받을 수 없습니다. 플레이어 프로필의 제재 탭을 확인하세요.",
+  "Autofill uses the previous week’s VS plan and donation totals. It keeps assigned seats. Awards picks skip members on cooldown or restricted on the scheduled day. Review ties and missing scores manually.": "자동 배정은 지난주 VS 계획과 기부 총액을 사용합니다. 지정된 좌석은 유지되며 당일 대기 기간 또는 제한이 있는 회원은 보상 후보에서 제외됩니다. 동점과 누락 점수는 직접 확인하세요.",
+  "Exclude this day from train penalties.": "이 날짜를 열차 제재에서 제외합니다.",
+  "Select + (Health) beside a VS score to protect one player for that day.": "VS 점수 옆의 + (체력)를 선택해 해당 일자에 플레이어를 보호하세요.",
+  "Select the checkmark (Protected) to remove protection.": "체크 표시(보호됨)를 선택해 보호를 해제하세요.",
+  "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "6일 모두 기준을 지키세요. 자격을 갖춘 사람 중 최근 기록된 절약 주간에 가장 잘 절약한 사람이 승리합니다.",
+  "Back of the queue": "대기열 맨 뒤",
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "위반할 때마다 현재 위치에서 즉시 맨 뒤로 이동합니다. 이미 맨 뒤라면 그대로 유지되며 추가 대기 순환은 없습니다."
 }

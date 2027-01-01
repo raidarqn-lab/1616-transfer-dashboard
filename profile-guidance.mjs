@@ -13,7 +13,7 @@ const tips={
  profession:'Enter the level of the current profession, not the HQ level.',
  absences:'The palm appears during an absence and up to 14 days before it starts. Select it to see the dates.',
  hr:'Flag a note to show a warning on the profile. Removing the flag keeps the note.',
- penalties:'Flag a deduction to highlight it on the profile. Removing the flag keeps the deduction.',
+ penalties:'Check Penalty reviews on Alliance overview. Leadership notes stay private.',
  tags:'Descriptions apply to everyone. Notes belong to one player and one tag.',
  ranking:'Compare recent and lifetime scores. Open a breakdown to see how activities and penalties affect rank.',
  vs:'Select a day for details. A missing score is different from a recorded zero.',

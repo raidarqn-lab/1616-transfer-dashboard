@@ -7343,5 +7343,17 @@
   "Choose up to 366 days.": "Escolha até 366 dias.",
   "Roster snapshot": "Registro de membros",
   "No verified link to a directory profile.": "Nenhum vínculo confirmado com um perfil do diretório.",
-  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": "Até 10 mudanças confirmadas em 14 dias. Os horários indicam as observações."
+  "Up to 10 confirmed changes in the last 14 days. Times are observation times.": "Até 10 mudanças confirmadas em 14 dias. Os horários indicam as observações.",
+  "Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.": "Cada dia fora dos limites VS ou semana abaixo do mínimo de doações sem isenção leva você ao fim da fila e bloqueia todos os trens de prêmios por duas semanas a partir da segunda-feira seguinte.",
+  "Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.": "Isenções aprovadas e reservas continuam válidas. Peça revisão em Minha elegibilidade no Passaporte.",
+  "Ineligible for this Awards Train.": "Inelegível para este trem de prêmios.",
+  "Check the Penalties tab in the player profile.": "Veja a aba Penalidades no perfil do jogador.",
+  "Ineligible for this Awards Train. Check the Penalties tab in the player profile.": "Inelegível para este trem de prêmios. Veja a aba Penalidades no perfil do jogador.",
+  "Autofill uses the previous week’s VS plan and donation totals. It keeps assigned seats. Awards picks skip members on cooldown or restricted on the scheduled day. Review ties and missing scores manually.": "A seleção automática usa o plano VS e as doações da semana anterior. Mantém os assentos atribuídos e ignora, nos prêmios, quem estiver em espera ou com restrição no dia agendado. Confira empates e pontuações ausentes.",
+  "Exclude this day from train penalties.": "Excluir este dia das penalidades dos trens.",
+  "Select + (Health) beside a VS score to protect one player for that day.": "Selecione + (Saúde) ao lado da pontuação VS para proteger o jogador nesse dia.",
+  "Select the checkmark (Protected) to remove protection.": "Selecione a marca (Protegido) para remover a proteção.",
+  "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "Respeite os limites nos seis dias. Entre os classificados, vence quem mais poupou na última semana de economia registrada.",
+  "Back of the queue": "Fim da fila",
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "Cada infração leva você imediatamente da posição atual ao fim da fila. Se já estiver no fim, permanece lá sem acumular turnos de espera."
 }

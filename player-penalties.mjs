@@ -1,3 +1,5 @@
+import {mountEligibility} from './hub-eligibility.mjs?v=1';
+import {suggestions} from './eligibility-suggestions.mjs?v=1';
 import {flagControl,alertRef,revealAlert} from './profile-alerts.mjs?v=1';
 const categories={
   event:'Dig or drone launch during MG, DS or another scheduled event',
@@ -91,7 +93,7 @@ export function appendAttribution(copy,entry){
 
 // Scoped to one signed-in profile. The existing ledger enforces both staff
 // membership and R4/R5 rank on every read and write.
-export function preparePenaltyTab(call,playerKey,onLedger=()=>{}){
+export function preparePenaltyTab(call,playerKey,onLedger=()=>{},adminFallback=false){
   const read=()=>call({action:'player-search',operation:'avr-history',playerKey});
   const tabs=new Set();
   let writing,first=read().catch(()=>null),started=Date.now();
@@ -99,7 +101,14 @@ export function preparePenaltyTab(call,playerKey,onLedger=()=>{}){
   return {
     gate(button){
       tabs.add(button);button.hidden=true;
-      first.then(data=>{button.hidden=data?.allowed!==true;});
+      first.then(async data=>{
+        if(adminFallback&&button.dataset?.key==='penalties'&&!data?.allowed){
+          try{
+            const scope=await call({action:'player-search',operation:'eligibility-queue',countOnly:true});
+            button.hidden=scope?.allowed!==true;
+          }catch{button.hidden=true;}
+        }else button.hidden=data?.allowed!==true;
+      });
     },
     async ranking(panel){
       panel.className='rank-panel';
@@ -279,10 +288,17 @@ export function preparePenaltyTab(call,playerKey,onLedger=()=>{}){
           const data=!retry&&first&&Date.now()-started<15000?await first:await read();
           first=null;
           if(!active())return;
+          if(adminFallback&&!data?.allowed){
+            const eligibility=node('section',null,'eq eq-profile');
+            panel.replaceChildren(eligibility);
+            mountEligibility(eligibility,call,playerKey);return;
+          }
           if(data?.allowed===false){deny();return;}
           if(!data?.allowed||!Array.isArray(data.entries))throw Error();
           status.replaceChildren();
-          panel.replaceChildren(controls,hint,info,tiles,status,loss,summary,history,auto,timeline);
+          const eligibility=node('section',null,'eq eq-profile');
+          panel.replaceChildren(eligibility,controls,hint,info,tiles,status,loss,summary,history,auto,timeline);
+          mountEligibility(eligibility,call,playerKey,suggestions(data.entries,data.today));
           drawLedger(data);void refreshRating(retry);
         }catch{if(active())showRetry();}
       }

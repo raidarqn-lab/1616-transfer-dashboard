@@ -27,11 +27,10 @@ function icon(active){
 }
 export {TRAIN_PENALTY_START,icon as protectionIcon};
 
-export const protectionRule='Two unprotected days above their limits in one Save or Win (conserve) week delay the regular rotation by one turn. Under scores never trigger this delay.';
+export const protectionRule='Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.';
 const rescue='Rescue this day',undo='Undo rescue';
-const rescueHint='Exclude this day from the 06:00 train penalty.';
+const rescueHint='Exclude this day from train penalties.';
 const undoHint='Count this day again if it qualifies.';
-const lowHint='Scores below the daily minimum carry no train penalty.';
 
 // Use the same symbols and wording in the roster legend and player profile.
 export function appendProtectionGuide(root){
@@ -41,9 +40,9 @@ export function appendProtectionGuide(root){
   row.append(icon(active),text);
   root.append(row);
  }
- action(false,'Select + (Health) beside a VS score to protect one player for that day. If fewer than two days still count, the 06:00 train penalty clears.');
- action(true,'Select the checkmark (Protected) to remove protection. The penalty returns if two days qualify again.');
- root.append(node('p',protectionRule),node('p','Scores, rank reviews, award eligibility and bookings stay unchanged. The player’s Trains tab records each change.'));
+ action(false,'Select + (Health) beside a VS score to protect one player for that day.');
+ action(true,'Select the checkmark (Protected) to remove protection.');
+ root.append(node('p',protectionRule),node('p','Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.'));
 }
 
 // Each instance belongs to one VS header. Keep exceptions separate from the
@@ -122,7 +121,8 @@ export function bindWeekProtection(status,header,call){
    if(days.get(playerKey)?.get(date)?.protected!==protect)throw Error('Protection not saved');
    status.replaceChildren();
    header.onProtectionSaved?.(response);
-   if(!donations)window.dispatchEvent(new CustomEvent('nova-vs-protection',{detail:{playerKey,week,hold:response.hold}}));
+   if(donations)window.dispatchEvent(new CustomEvent('nova-eligibility-updated'));
+   else window.dispatchEvent(new CustomEvent('nova-vs-protection',{detail:{playerKey,week,hold:response.hold}}));
   }catch{
    fail();
    if(reason)throw Error('Unconfirmed');
@@ -194,7 +194,7 @@ export function bindWeekProtection(status,header,call){
     if(header.playerView)button.append(node('span',active?'Protected':'Health'));
     button.setAttribute('aria-pressed',String(active));
     const label=(active?'Protected · ':'Health · ')+(active?undo:rescue);
-    const hint=low?lowHint:active?undoHint:rescueHint;
+    const hint=active?undoHint:rescueHint;
     button.title=label+' · '+hint;
     button.setAttribute('aria-label',label+' · '+profile.name+' · '+date);
     button.setAttribute('aria-description',hint);

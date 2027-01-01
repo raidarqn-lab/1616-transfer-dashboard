@@ -79,8 +79,8 @@ function weeklyResults(players,mode,week,limits,lastSaveWeek){
  return results;
 }
 
-export function candidates({players,rankPlayers=players,row,week,rows,history=[],mode,limits,lastSaveWeek,cooldownDays=14,ceremony,holdOver}){
- const blocked=awardsHolds({week,holdOver});
+export function candidates({players,rankPlayers=players,row,week,rows,history=[],mode,limits,lastSaveWeek,cooldownDays=14,ceremony,holdOver,awardBans}){
+ const blocked=awardsHolds({week,holdOver,awardBans},row.day);
  const date=shift(week,row.day),end=shift(week,6),results=weeklyResults(rankPlayers,mode,week,limits,lastSaveWeek);
  const roster=new Map(players.map(player=>[player.key,{player,awardsHold:blocked.get(String(player.key)),lastRotation:null,last:player.lastTrain<date?player.lastTrain:null,
   meteorite:ceremony?.meteorite?.get(player.key),wins:ceremony?.wins.get(player.key)||[],...results.get(player.key)}]));
@@ -284,6 +284,7 @@ function recommendationCard(x,row,mode,week,choose,ranked,view){
 }
 
 export function awardsWarning(h){
+ if(h.restricted)return 'Ineligible for this Awards Train. Check the Penalties tab in the player profile.';
  return 'Exceeded the VS cap on at least two unprotected days last week ('+dateText(h.firstDate)+' and '+dateText(h.date)+'). Excluded from automatic Awards picks this week.';
 }
 function candidateButton(x,row,mode,week,choose){
@@ -303,7 +304,8 @@ function candidateButton(x,row,mode,week,choose){
  b.append(title,turns);
  if(x.awardsHold){
   b.append(el('span',awardsWarning(x.awardsHold),'train-warning'));
-  if(!b.disabled&&!x.until&&!x.assigned&&!x.future){
+  if(x.awardsHold.restricted){b.disabled=true;b.onclick=null;}
+  else if(!b.disabled&&!x.until&&!x.assigned&&!x.future){
    title.append(el('span','Select manually','train-picker-pill'));
    b.onclick=()=>{if(confirm(x.player.name+'\n'+awardsWarning(x.awardsHold)+'\nAssign manually anyway?'))choose(x.player.key,'');};
   }

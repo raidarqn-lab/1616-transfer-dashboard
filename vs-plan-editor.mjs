@@ -1,4 +1,4 @@
-import {TRAIN_PENALTY_START,weekLimits,minimumTotal,MAX_POINTS,vsBand,limitLabel} from './vs-daily-limits.mjs?v=1';
+import {weekLimits,minimumTotal,MAX_POINTS,vsBand,limitLabel} from './vs-daily-limits.mjs?v=1';
 import {inScoreService} from './score-service.mjs?v=1';
 
 const MILLION=1_000_000;
@@ -247,10 +247,9 @@ export function openVsPlanEditor({strategy,week,onSave,players=[],today=new Date
     rows.push(item);refresh(item,limits[mode][index]);
    });
    body.append(group);
-   if(mode==='win'||week>=TRAIN_PENALTY_START)body.append(element('div','vpe-impact',mode==='hold'?
-    'Two unprotected days over the limit can delay a regular rotation turn.':
-    mode==='conserve'?'Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins. Two unprotected days above the maximum delay your rotation.':
-    'These limits flag scores. The highest eligible weekly total wins.'));
+   if(mode==='conserve')body.append(element('div','vpe-impact','Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.'));
+   if(mode==='win')body.append(element('div','vpe-impact','These limits flag scores. The highest eligible weekly total wins.'));
+   if(week>='2026-12-28')body.append(element('div','vpe-impact','Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.'));
    if(review)for(const other of Object.keys(strategies)){
     if(other===mode)continue;
     const changes=element('div','vpe-other');

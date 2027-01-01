@@ -129,9 +129,29 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
    }
    const intakeErrors={support_invalid:'Choose an access status or add a contact. Enter player names only.',support_conflict:'This record changed. Reopen the profile before editing.',passport_missing:'This player has not submitted a Passport yet.',access_denied:'Leadership access is required.',invalid_session:'Please sign in again.',not_member:'Member access is available only to current NvSP players on 1616.',invalid_details:'Complete squads 1–3, an optional squad 4, and a whole-number coupon balance.',record_changed:'Your details changed in another window. Reload before saving.',account_changed:'This account changed. Refresh the roster before trying again.',password_unavailable:'Use your leadership account settings or ask the owner to reset your password.',invalid_pair:'Choose a current Engineer with Win Win unlocked and a current War Leader.',invalid_username:'Use 3–32 letters, numbers or underscores.',username_taken:'That username is already in use.',invalid_action:'This action is unavailable.'};
    const intakeReply=result=>result.error?reply(['invalid_session'].includes(result.error)?401:['access_denied','not_member'].includes(result.error)?403:['record_changed','account_changed','support_conflict'].includes(result.error)?409:400,{error:intakeErrors[result.error]||'Unable to complete this request.',code:result.error}):reply(200,result);
-   if(['member-intake-get','member-intake-save','member-password-change','member-username-change','member-win-win-get','member-win-win-save','member-support-get','member-support-save','member-absence-list','member-absence-save','member-absence-cancel'].includes(action)){
+   if(['member-intake-get','member-intake-save','member-password-change','member-username-change','member-win-win-get','member-win-win-save','member-support-get','member-support-save','member-eligibility-list','member-eligibility-review','member-absence-list','member-absence-save','member-absence-cancel'].includes(action)){
     const token=(req.headers.get('x-nova-session')||'').replace(/^Bearer /,'');
     if(!/^(lm_)?[a-f0-9]{64}$/.test(token))return reply(401,{error:'Please sign in again.'});
+    if(action.startsWith('member-eligibility-')){
+     const args={token};
+     if(action==='member-eligibility-review'){
+      if(typeof input.id!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(input.id)
+       ||!Number.isSafeInteger(input.version)||input.version<1
+       ||(input.message!=null&&(typeof input.message!=='string'||[...input.message].length>500)))
+       return reply(400,{error:'Invalid review request.'});
+      Object.assign(args,{id:input.id,version:input.version,message:input.message?.trim()||null});
+     }
+     const result=await rpc(action,args);
+     if(result?.error)return intakeReply({error:result.error});
+     if(result?.conflict===true)return reply(409,{code:'record_changed',error:intakeErrors.record_changed});
+     if(result?.allowed!==true)return reply(403,{error:'Member access unavailable.'});
+     if(!Array.isArray(result.entries))return reply(503,{error:'Eligibility unavailable.'});
+     // Only the private member projection may cross this boundary.
+     const entries=result.entries.map(({id,version,category,reason,award,eligibleOn,position,startsOn,reviewStatus,incidentOn})=>
+      ({id,version,category,reason:['vs-under','vs-over'].includes(reason)?'vs-strategy':reason,award,eligibleOn,position,startsOn,reviewStatus,
+       incidentOn:category==='desert'||category==='canyon'?incidentOn:null}));
+     return reply(200,{allowed:true,today:result.today,entries});
+    }
     if(action==='member-username-change'){
      const username=String(input.username||'').trim().toLowerCase();
      if(!/^[a-z0-9_]{3,32}$/.test(username)||typeof input.currentPassword!=='string'||input.currentPassword.length>128)return intakeReply({error:'invalid_username'});

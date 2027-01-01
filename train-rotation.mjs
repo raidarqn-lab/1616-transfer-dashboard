@@ -32,8 +32,8 @@ export const qualifiedHold=over=>over.active!==false&&(over.mode==null||['hold',
  });
 
 export function rotationWarning(row,context){
- if(!regular(row)||!context.holdOver?.length)return;
- const current=context.holdOver.find(over=>qualifiedHold(over)&&over.date<=(context.today||'9999-12-31')&&over.week===context.week&&sameMember(row,over));
+ if(!regular(row)||(!context.holdOver?.length&&!context.rotationPenalties?.length))return;
+ const current=context.holdOver?.find(over=>qualifiedHold(over)&&over.date<=(context.today||'9999-12-31')&&over.week===context.week&&sameMember(row,over));
  const date=dayAfter(context.week,row.day);
  if(current&&context.history?.some(r=>regular(r)&&sameMember(row,r)&&r.date===date))return {...current,protected:true};
  if(date<context.today||row.status!=='scheduled')return;
@@ -43,7 +43,7 @@ export function rotationWarning(row,context){
 }
 // Replay regular rides and penalties together. No phantom attendance entries,
 // and a corrected score automatically restores the original order.
-export function rotationQueue({players=[],order=[],history=[],holdOver=[],startDate='2026-12-07',asOf='9999-12-31',rows,week}={}){
+export function rotationQueue({players=[],order=[],history=[],holdOver=[],rotationPenalties=[],startDate='2026-12-07',asOf='9999-12-31',rows,week}={}){
  const eligible=new Map(players.filter(p=>!inLeadershipRotation(p)).map(p=>[String(p.key),p]));
  const queue=[...new Set(order.map(String))].filter(key=>eligible.has(key));
  const additions=[...eligible.values()].filter(p=>!queue.includes(String(p.key))).sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
@@ -59,6 +59,12 @@ export function rotationQueue({players=[],order=[],history=[],holdOver=[],startD
   const booking=history.find(r=>regular(r)&&sameMember(r,over)&&r.date>=over.week&&r.date<=dayAfter(over.week,6)
    &&rides.some(x=>regular(x)&&sameMember(x,r)&&x.date===r.date));
   events.push({date:booking&&booking.date>over.date?booking.date:over.date,over,defer:!!booking});
+ }
+ // Each confirmed incident moves a member from their current position.
+ // Published rides remain on the calendar. No future skip is accrued.
+ for(const incident of rotationPenalties){
+  if(!incident.id||!incident.date||incident.date<startDate||incident.date>asOf)continue;
+  events.push({date:incident.date,over:{...incident,policy:'eligibility'},defer:false});
  }
  const moveBack=key=>queue.push(...queue.splice(queue.indexOf(key),1));
  function skipDue(){
@@ -76,7 +82,7 @@ export function rotationQueue({players=[],order=[],history=[],holdOver=[],startD
  for(const {date,ride,over,defer} of events.sort((a,b)=>a.date.localeCompare(b.date)||phase(a)-phase(b))){
   if(date>asOf||(defer&&date===asOf))continue;
   const key=String((ride||over).playerKey);
-  const identity=(over?'over:'+over.week:'ride:'+date)+':'+key;
+  const identity=(over?'over:'+(over.id||over.week):'ride:'+date)+':'+key;
   if(seen.has(identity)||!eligible.has(key))continue;
   seen.add(identity);
   if(defer){

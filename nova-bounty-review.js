@@ -786,9 +786,9 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   return details;
  };
  let alerts;
- const penalties=sapphire?preparePenaltyTab(call,profile.key,data=>alerts.penalties(data)):null;
+ const penalties=sapphire?preparePenaltyTab(call,profile.key,data=>alerts.penalties(data),playerTools.scout&&!playerTools.protect):null;
  const preferences={};
- const logKeys=new Set(['hr','absences','penalties']);
+ const logKeys=new Set(['hr','absences']);
  const logTabs=el('div');logTabs.className='pr-log-tabs';
  logTabs.setAttribute('role','tablist');logTabs.setAttribute('aria-label','Member Log');
  const ownership=playerTools.scout?attachOwnership({call,key:profile.key,header,badges,photos:photos.available,open:()=>draw('ownership')}):null;

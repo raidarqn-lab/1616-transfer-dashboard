@@ -110,10 +110,10 @@ for(let step=2;step<=total;step++){
   const active=step===32||step===34;
   assert.equal(await glow.getAttribute('aria-pressed'),String(active));
   assert.equal(await glow.locator('.vs-rescue-icon.is-protected').count(),Number(active));
-  assert.equal(await guide.locator('.tg-verdict').getAttribute('data-penalty'),String(step!==32));
-  assert.equal(await guide.locator('.tg-verdict b').innerText(),step===32?'1 / 2':'2 / 2');
+  assert.equal(await guide.locator('.tg-verdict').getAttribute('data-penalty'),'true');
+  assert.equal(await guide.locator('.tg-verdict b').innerText(),active?'2 / 3':'3 / 3');
   assert.match(await guide.locator('.tg-score').first().innerText(),/15,500,000/);
-  assert.equal(await guide.locator('.tg-score').first().locator('span small').innerText(),'7.2M–14M');
+  assert.equal(await guide.locator('.tg-score').first().locator('span small').innerText(),'7.2M–15M');
   await activate(glow);
  }else if(step===38){
   await glow.selectOption('excused');
@@ -162,7 +162,7 @@ if(width===320){
   assert.equal(await guide.locator('.tg-info h2').innerText(),dictionary['Rescue this day']);
   await activate(glow);
   await check(32);
-  assert.equal(await guide.locator('.tg-verdict span').innerText(),dictionary['No rotation penalty']);
+  assert.equal(await guide.locator('.tg-verdict span').innerText(),dictionary['Back of the queue']);
   await activate(glow);
   await check(33);
   assert.equal(await guide.locator('.tg-score').last().locator('strong small').innerText(),dictionary['Below target']);
