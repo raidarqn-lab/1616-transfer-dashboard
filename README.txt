@@ -139,12 +139,11 @@ stay unchanged. Automatic partial-week handling requires no entry.
 
 Select the Train penalties heading to collapse or reopen the list. The count stays visible. Search, filters and scroll position stay in place for the selected week.
 
-Master access · View as member
-Open a current Sapphire player in Player Profile and choose View as member
-beside Passport. Preview language changes the display only. Manage eligibility
-opens that player's Penalties tab. Return to View as member for the updated
-member copy. Automatic restrictions retain their existing source rules.
-Change submitted Passport values and choose Save Passport. On a conflict,
-copy the changes, reload and compare before saving again. Opens and edits
-are attributed to the master. No member sign-in, private Hold graph, review
-submission, login changes or member communications are available here.
+Master access · Open as player
+In a current Sapphire player’s profile, choose Passport → Open as player.
+Keep the profile open while you use the new tab. Check the name at the top
+before saving. Manage eligibility returns to that player’s Penalties section.
+Refresh the member tab after a change. Exit ends access. It also ends after
+15 minutes or when the profile closes. Opens and edits are recorded under
+your own account. An active linked standard account is required. The private
+Hold graph, credentials, messages and member submissions remain unavailable.

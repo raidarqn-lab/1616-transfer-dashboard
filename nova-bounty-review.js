@@ -82,9 +82,9 @@ window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();
 async function call(body){
  if(!user)throw Error('Sign in to the Portal first.');
  const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify(body),signal:AbortSignal.timeout(body.action==='matching-rosters'?60000:30000)});
- if([401,403].includes(response.status)&&['eligibility-preview','member-preview-save'].includes(body.operation))return {allowed:false};
+ if([401,403].includes(response.status)&&['master-passport-read','eligibility-preview','member-preview-save'].includes(body.operation))return {allowed:false};
  const data=await response.json();
- if(!response.ok)throw Error(data.error||'Unable to save. Reload the review if another reviewer changed it.');
+ if(!response.ok)throw Object.assign(Error(data.error||'Unable to save. Reload the review if another reviewer changed it.'),{status:response.status});
  if(!data.error&&(body.profileOperation==='week-save'||body.action==='hub-content-save'&&['vs-score-editor','vs-opponents'].includes(body.kind)))
   window.dispatchEvent(new Event('nova-scores-changed'));
  return data;
@@ -651,9 +651,11 @@ function drawPlayerHR(body,profile,full,alerts,alertId){
 }
 
 const playerTools={};
+import {launchPassport} from './passport-launch.mjs?v=1';
+let stopPassport;
 function clearMemberView(){
- const panel=document.querySelector('#directory-profile [data-section="member-view"]');
- if(panel)panel.replaceChildren();
+ stopPassport?.();
+ stopPassport=null;
 }
 window.addEventListener('pagehide',clearMemberView);
 // Only the leadership profile response carries this date. Do not merge it
@@ -702,6 +704,7 @@ export function configurePlayerTools(access,editors,hubCall){
  return (member,tab,noteId,read)=>showDirectoryProfile(member,tab,null,false,false,noteId?{alertId:noteId}:null,read);
 }
 async function showDirectoryProfile(profile,initialTab='all',matchContext=null,fromDiscord=false,saved=false,initialJump=null,initialRead=null){
+ clearMemberView();
  profileCache.set(profile.key,profile);const out=$('directory-profile');out.profileAlerts?.dispose();out.photos?.dispose();if(out.parentElement!==document.body)document.body.append(out);out.classList.toggle('discord-drawer',fromDiscord||(out.open&&out.classList.contains('discord-drawer')));out.replaceChildren();
  const header=el('header'),identity=el('div'),avatar=el('div'),title=el('div'),heading=el('h2',profile.name||'Player profile');header.className='player-header';identity.className='player-identity';avatar.className='player-avatar';portraitPlaceholder(avatar);const nameLine=el('div');nameLine.className='player-name-line';heading.setAttribute('translate','no');heading.title=heading.textContent;nameLine.append(heading);
  const paintGender=record=>{
@@ -766,7 +769,6 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  const showAbsences=sapphire&&playerTools.absences;
  const choices=[
   ['all','Overview'],...(playerTools.scout?[['ownership','Player history']]:[]),['squads','Passport'],
-  ...(masterView?[['member-view','View as member']]:[]),
   ...(sapphire||playerTools.discord?[['discord','Discord']]:[]),
   ['log','Member Log'],['hr','Notes & Follow-Ups'],...(playerTools.scout?[['movement-report','Alliance moves']]:[]),
   ...(showAbsences?[['absences','Absences']]:[]),
@@ -824,30 +826,42 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  body.dataset.section=key;delete body.dataset.editing;body.scrollTop=0;body.setAttribute('aria-labelledby','record-tab-'+key);const name=choices.find(c=>c[0]===key)[1];body.append(el('h2',name));
  explainProfileSection(body.querySelector('h2'),key,name);
  if(jump||!out.contains(document.activeElement)){body.tabIndex=-1;body.focus({preventScroll:true});}
- if(key==='member-view'&&masterView){
-  const host=el('div','Loading Passport…');body.append(host);
-  const active=()=>out.open&&host.isConnected&&body.dataset.section==='member-view'&&profile.key===viewKey&&permission===playerTools.previewAccess;
-  async function start(){
-   try{
-    const [module]=await Promise.all([import('./member-preview.mjs?v=1'),loadSectionStyles(document,'member-preview')]);
-    if(!active()||!module.canPreview(permission,matched,sapphire))return;
-    await module.mountMemberPreview(host,{active,call,playerKey:viewKey,
-     manage:()=>draw('penalties',{target:'eligibility'}),
-     onSaved:current=>{
-      passportRequest=null;
-      const stats=profileStatsFromPassport(current);
-      if(current.profession)stats.professionType=current.profession;
-      Object.assign(profile,stats);Object.assign(full.details,stats);
-      full.passportWinWin=current.winWinUnlocked;
-      clearDirectoryCache();invalidateCurrentRoster();
-     }});
-   }catch{
-    if(!active())return;
-    const retry=el('button','Retry');retry.type='button';retry.onclick=start;
-    host.replaceChildren(el('p','Passport unavailable.'),retry);
-   }
-  }
-  void start();return;
+ if(key==='squads'&&masterView){
+  const labels={
+   en:['Open as player','Allow pop-ups and try again.'],de:['Als Spieler öffnen','Pop-ups zulassen und erneut versuchen.'],
+   fr:['Ouvrir en tant que joueur','Autorisez les fenêtres contextuelles et réessayez.'],
+   pt:['Abrir como jogador','Permita pop-ups e tente novamente.'],es:['Abrir como jugador','Permite ventanas emergentes y vuelve a intentarlo.'],
+   vi:['Mở với tư cách người chơi','Cho phép cửa sổ bật lên rồi thử lại.'],ko:['플레이어로 열기','팝업을 허용하고 다시 시도하세요.'],
+   pl:['Otwórz jako gracz','Zezwól na wyskakujące okna i spróbuj ponownie.'],ar:['فتح بصفة اللاعب','اسمح بالنوافذ المنبثقة وحاول مجددًا.'],
+   'zh-CN':['以玩家身份打开','请允许弹出窗口后重试。'],'zh-TW':['以玩家身分開啟','請允許彈出視窗後重試。'],
+   id:['Buka sebagai pemain','Izinkan pop-up dan coba lagi.']
+  };
+  const [caption,blocked]=labels[document.documentElement.lang]||labels.en;
+  const actions=el('span'),launch=el('button',caption+' ↗'),notice=el('span');
+  actions.className='mr-profile-actions';
+  launch.type='button';launch.className='primary';
+  launch.title=caption+' · nova.join1616.com · 15 min';
+  notice.setAttribute('role','status');
+  actions.append(launch,notice);
+  body.querySelector('h2').append(actions);
+  launch.onclick=()=>{
+   const owner=user;
+   const active=()=>!!owner&&user===owner&&out.open&&heading.isConnected&&profile.key===viewKey&&permission===playerTools.previewAccess;
+   if(!active())return;
+   clearMemberView();
+   stopPassport=launchPassport({playerKey:viewKey,active,call,
+    manage:()=>draw('penalties',{target:'eligibility'}),
+    onSaved:current=>{
+     passportRequest=null;
+     const stats=profileStatsFromPassport(current);
+     if(current.profession)stats.professionType=current.profession;
+     Object.assign(profile,stats);Object.assign(full.details,stats);
+     full.passportWinWin=current.winWinUnlocked;
+     clearDirectoryCache();invalidateCurrentRoster();
+     if(body.dataset.section==='squads'&&!body.querySelector('[data-record-dirty=true],[data-record-saving=true]'))draw('squads');
+    }});
+   notice.textContent=stopPassport?'':blocked;
+  };
  }
  if(key==='absences'){renderRecordAbsences(body,profile,jump?.alertId);return;}
  if(['all','trains','vs','pvp','penalties'].includes(key)){
@@ -1035,7 +1049,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  }
  return;}
  };
- const groups={all:'Player',log:'Leadership',vs:'Performance',pvp:'Events'};for(const [key,label] of choices){const bar=logKeys.has(key)?logTabs:tabs;if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='member-view'?'squads':key==='ownership'?'log':key==='pvp'?'desert_storm':key==='total-power'?'gamePower':key==='war-logs'?'kills':key==='member-logs'?'log':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
+ const groups={all:'Player',log:'Leadership',vs:'Performance',pvp:'Events'};for(const [key,label] of choices){const bar=logKeys.has(key)?logTabs:tabs;if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='ownership'?'log':key==='pvp'?'desert_storm':key==='total-power'?'gamePower':key==='war-logs'?'kills':key==='member-logs'?'log':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
  if(key==='penalties'||key==='ranking')penalties.gate(button);
  if(key==='pvp'){
   const prepare=()=>{if(body.dataset.section!=='pvp')storm.warm();};

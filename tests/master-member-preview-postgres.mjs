@@ -95,11 +95,62 @@ const logs=(await db.query("select * from nova_evidence_private.hub_audit where 
 assert.equal(logs.filter(r=>r.action==='member-preview-save').length,1);
 assert.equal(logs.filter(r=>r.action==='member-preview-open').length,3);
 assert(logs.every(r=>r.actor_email==='owner@test'&&Object.keys(r.detail).length===1));
+await db.exec(`
+alter table nova_evidence_private.manual_accounts add column if not exists account_type text default 'standard';
+create function public.nova_train_store(text,jsonb) returns jsonb language sql as $$select jsonb_build_array($2)$$;
+create function nova_evidence_private.passport_dashboard_profile(text,text) returns jsonb language sql as $$select jsonb_build_object('name',$1,'uid',$2)$$;
+create function nova_evidence_private.passport_dashboard_weeks(text,date,boolean) returns jsonb language sql as $$select '[{"week":"2026-12-21","vs":{"score":0}}]'::jsonb$$;
+create function nova_evidence_private.passport_dashboard_storms(text,date,boolean) returns jsonb language sql as $$select '[]'::jsonb$$;
+create function nova_evidence_private.passport_my_trains(text,text,date,boolean) returns jsonb language sql as $$select '[]'::jsonb$$;
+create function nova_evidence_private.passport_dashboard_trains(text,text,date) returns jsonb language sql as $$select '{}'::jsonb$$;
+create function nova_evidence_private.passport_dashboard_meteorite(text,date) returns jsonb language sql as $$select '[]'::jsonb$$;
+create function nova_evidence_private.passport_event_boards(text,text,date) returns jsonb language sql as $$select '[]'::jsonb$$;
+create function nova_evidence_private.passport_signups(text) returns jsonb language sql as $$select '[]'::jsonb$$;
+create function nova_evidence_private.passport_scoreboards(text,date) returns jsonb language sql as $$select '[]'::jsonb$$;
+create function nova_evidence_private.passport_briefing(date,uuid,text) returns jsonb language sql as $$select jsonb_build_object('week',$1,'hold',true,'vs','[{"name":"A","score":0,"rank":1,"daily":[3]}]'::jsonb)$$;
+insert into nova_evidence_private.win_win_pairs(engineer_key,war_leader_key,created_by) values('p0','p1','private');
+`);
+const launch=await sql('20270101040000_master_passport_read');
+await db.exec(launch);await db.exec(launch);
+const delegated=(request,params={},extra={})=>preview({operation:'master-passport-read',request,params,...extra});
+const deny={allowed:false};
+for(const request of ['open','member-intake-get','member-trains','member-content','member-leaderboards','member-absence-list','member-win-win-get','member-eligibility-list']){
+ assert.deepEqual(await delegated(request,{}, {staffEmail:'leader@test',role:'master'}),deny);
+}
+for(const request of ['member-intake-save','member-password-change','member-absence-save','hub-content-list','member-leaderboards',null]){
+ assert.deepEqual(await delegated(request),deny);
+}
+assert.deepEqual(await delegated('open'),{allowed:true,playerName:'Player 0',playerRef:'p0'});
+assert.equal((await delegated('check',{}, {playerKey:'p1'})).playerRef,'p1');
+assert.equal((await delegated('member-win-win-get')).pair.buddyName,'Player 1');
+assert.deepEqual(await delegated('member-absence-list'),{records:[]});
+assert.deepEqual((await delegated('member-eligibility-list')).entries,baseline.entries);
+const details=await delegated('member-intake-get',{playerKey:'p1'});
+assert.equal(details.current.coupons,44);
+assert.equal(details.history.at(-1).data.coupons,44);
+assert.doesNotMatch(JSON.stringify(details),/Test Alt|planning|private|leader@test|password_hash|username|baseCollection/);
+assert.deepEqual(await delegated('member-trains',{accountId:ids[1],staffEmail:'leader@test'}),[{accountId:ids[0]}]);
+assert.deepEqual((await delegated('member-leaderboards',{view:'passport-events'})).performance.reports,[]);
+const home=(await delegated('member-leaderboards',{view:'passport-home'})).home;
+assert.equal(home.performance.weeks[0].vs.score,0);
+assert.deepEqual(home.vs,[{name:"A",score:0}]);
+assert.equal(home.performance.profile.name,'p0');
+assert.doesNotMatch(JSON.stringify(home),/progress|hold|daily|rank|over|under/);
+assert.deepEqual((await db.query("select actor_email,subject from nova_evidence_private.hub_audit where action='master-passport-open'")).rows,[{actor_email:'owner@test',subject:'p0'}]);
+await db.exec("update nova_evidence_private.member_links set active=false where player_key='p0'");
+assert.deepEqual(await delegated('check'),deny);
+assert.deepEqual(await edit({revision:2}),deny);
+await db.exec("update nova_evidence_private.member_links set active=true where player_key='p0'");
+assert.equal((await delegated('check')).allowed,true);
+assert.equal((await edit({revision:2,data:{coupons:45}})).current.coupons,45);
+assert.equal((await delegated('member-intake-get')).current.coupons,45);
 await db.exec("update nova_evidence_private.hub_staff set access_suspended=true where email='owner@test'");
 assert.deepEqual(await preview(),{allowed:false});
+assert.deepEqual(await delegated('check'),deny);
 assert.deepEqual(await edit({revision:2}),{allowed:false});
 await db.exec("update nova_evidence_private.hub_staff set access_suspended=false,role='r4',alliances='[\"NvSP\"]' where email='owner@test'");
 assert.deepEqual(await preview(),{allowed:false});
+assert.deepEqual(await delegated('check'),deny);
 assert.deepEqual(await edit({revision:2}),{allowed:false});
 assert.deepEqual(await preview({operation:'roster-avr'}),{existing:true});
 console.log('PASS master preview, member projection, audit, stale edits, preserved private data and revoked access');
