@@ -53,6 +53,22 @@ export async function checkAccountability(db,read){
  const api=(route,args={})=>scalar("eligibility_action($1,$2,'a','member:00000000-0000-0000-0000-000000000001')",[route,JSON.stringify(args)]);
  const list=async()=> (await api('member-eligibility-list')).entries;
  const member=await list();
+ const bridge=await read('20270101040000_master_passport_read');
+ await db.exec(bridge.slice(bridge.indexOf('create or replace function'),bridge.indexOf('do $route$'))+
+  `create table hub_staff(email text,role text,status text,access_suspended boolean);
+   insert into hub_staff values ('owner','master','active',false),('officer','r4','active',false);
+   create table manual_accounts as select account_id,player_key,active,'standard'::text account_type from member_links;`);
+ const upgrade=await read('20270101070000_master_passport_evidence');
+ await db.exec(upgrade);await db.exec(upgrade);
+ const view=async(extra={})=>scalar("master_passport('player-search',$1)",[JSON.stringify({
+  operation:'master-passport-read',staffEmail:'owner',playerKey:'a',request:'member-eligibility-list',
+  params:{playerKey:'b',action:'member-eligibility-review'},...extra})]);
+ assert.deepEqual((await view()).entries,member);
+ for(const extra of [{staffEmail:'officer'},{playerKey:'b'},{request:'member-eligibility-review'}])
+  assert.equal((await view(extra)).allowed,false);
+ await db.exec("update hub_staff set access_suspended=true");
+ assert.equal((await view()).allowed,false);
+ await db.exec("update hub_staff set access_suspended=false");
  const award=member.find(x=>x.reviewRequired);
  assert.equal(award.evidence.length,4);
  assert.equal(award.evidence[2].strategy,'hold');
@@ -80,6 +96,7 @@ export async function checkAccountability(db,read){
  // day that week must stay visible after the original approval.
  for(const fn of [action,'link_train_case()'])
   await db.exec((await scalar("pg_get_functiondef($1::regprocedure)",[fn])).replaceAll("date '2027-01-25'","date '2027-01-04'"));
+ assert.deepEqual((await view()).entries,await list());
  const warning=(await list()).find(x=>x.category==='warning');
  assert.equal(warning.eligibleOn,'2027-01-25');
  assert.equal(warning.award,null);
