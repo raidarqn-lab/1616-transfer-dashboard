@@ -249,7 +249,7 @@ export function openVsPlanEditor({strategy,week,onSave,players=[],today=new Date
    body.append(group);
    if(mode==='conserve')body.append(element('div','vpe-impact','Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.'));
    if(mode==='win')body.append(element('div','vpe-impact','These limits flag scores. The highest eligible weekly total wins.'));
-   if(week>='2026-12-28')body.append(element('div','vpe-impact','Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.'));
+   if(week>='2026-12-28')body.append(element('div','vpe-impact','One isolated VS or donation violation brings a warning. Repeated violations move you to the back of the queue once that week and suspend all Awards Trains for 7, 14 or 21 days from Monday.'));
    if(review)for(const other of Object.keys(strategies)){
     if(other===mode)continue;
     const changes=element('div','vpe-other');

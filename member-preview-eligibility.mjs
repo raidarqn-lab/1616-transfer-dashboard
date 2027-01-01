@@ -69,7 +69,21 @@ const stormNames={
  ]
 };
 
-const categories=['canyon','desert','rotation','awards'];
+const warnings={
+ en:'Train warning|This warning does not suspend you or change your queue position.|Expires|Warning upheld',
+ fr:'Avertissement de train|Cet avertissement ne suspend pas tes droits et ne change pas ta place.|Expiration|Avertissement maintenu',
+ de:'Zugwarnung|Diese Warnung sperrt dich nicht und ändert deinen Platz nicht.|Gültig bis|Warnung bestätigt',
+ es:'Aviso de tren|Este aviso no te suspende ni cambia tu puesto en la cola.|Caduca|Aviso confirmado',
+ pt:'Aviso de trem|Este aviso não suspende você nem altera sua posição na fila.|Expira em|Aviso mantido',
+ vi:'Cảnh báo tàu|Cảnh báo này không đình chỉ lượt lái hay đổi vị trí của bạn.|Hết hạn|Giữ nguyên cảnh báo',
+ ko:'열차 경고|이 경고로는 탑승 자격이나 대기 순번이 바뀌지 않습니다.|만료일|경고 유지',
+ id:'Peringatan kereta|Peringatan ini tidak menangguhkan hak atau mengubah posisi antreanmu.|Berakhir|Peringatan tetap berlaku',
+ ar:'تنبيه القطار|لا يوقفك هذا التنبيه ولا يغيّر مكانك في الطابور.|ينتهي في|تأكيد التنبيه',
+ pl:'Ostrzeżenie dotyczące pociągu|To ostrzeżenie nie zawiesza uprawnień ani nie zmienia miejsca w kolejce.|Wygasa|Ostrzeżenie utrzymane',
+ 'zh-CN':'列车警告|本次警告不会暂停资格或改变排队位置。|到期日|维持警告',
+ 'zh-TW':'列車警告|本次警告不會暫停資格或改變排隊位置。|到期日|維持警告',
+};
+const categories=['warning','canyon','desert','rotation','awards'];
 const reasons=new Map([['no-show',16],['late-withdrawal',17],['missed-signup',18],['vs-strategy',19],
  ['attendance',20],['leadership',21],['repeated-withdrawal',27],['vs-over',19],['vs-under',19],
  ['donations',30],['donations-under',30],['performance',31]]);
@@ -106,7 +120,7 @@ function node(tag,cls,text){
 // Replace just the eligibility host when the preview language changes.
 export function renderEligibility(host,data,lang){
  const language=Object.hasOwn(labels,lang)?lang:'en';
- const c=eligibilityCopy(language);
+ const c=eligibilityCopy(language),w=warnings[language].split('|');
  const unavailable=node('p','mp-status',c[14]);
  unavailable.lang=language;
  unavailable.dir=language==='ar'?'rtl':'ltr';
@@ -117,7 +131,7 @@ export function renderEligibility(host,data,lang){
   return false;
  }
  const [canyon,desert]=stormNames[language];
- const names={canyon,desert,rotation:c[3],awards:c[4]};
+ const names={warning:w[0],canyon,desert,rotation:c[3],awards:c[4]};
  const format=new Intl.DateTimeFormat(language,{dateStyle:'medium',timeZone:'UTC'});
  const date=value=>format.format(new Date(value));
  const panel=node('details','mp-eligibility');
@@ -126,7 +140,8 @@ export function renderEligibility(host,data,lang){
  panel.dir=unavailable.dir;
  panel.translate=false;
  const summary=node('summary');
- const status=rows.length?c[rows.some(row=>row.upcoming)?28:2]+' · '+rows.length:c[1];
+ const count=rows.filter(row=>row.category==='warning').length;
+ const status=[count&&w[0]+' · '+count,rows.length>count&&c[rows.some(row=>row.upcoming)?28:2]+' · '+(rows.length-count)].filter(Boolean).join(' / ')||c[1];
  summary.append(node('strong','',c[0]),node('span','',status));
  panel.append(summary);
  for(const row of rows){
@@ -134,15 +149,15 @@ export function renderEligibility(host,data,lang){
   const item=node('article'),text=node('div'),rotation=category==='rotation';
   const activity=category==='awards'&&!row.topVS?c[33]:names[category]+(row.topVS?' · Top VS':'');
   text.append(node('h3','',activity),
-   node('p','',(row.upcoming?c[32]+' ·':rotation?(row.position?c[25]:''):c[24])+' '+c[row.reasonIndex]));
+   node('p','',category==='warning'?c[row.reasonIndex]+' · '+w[1]:(row.upcoming?c[32]+' ·':rotation?(row.position?c[25]:''):c[24])+' '+c[row.reasonIndex]));
   if(row.incidentOn)text.append(node('small','',c[26]+' · '+date(row.incidentOn)));
   const next=node('div','mp-date');
   if(rotation)next.append(node('strong','',row.position?c[6]+' · '+row.position:c[7]));
   if(row.upcoming)next.append(node('span','',c[29]),node('bdi','',date(row.startsOn)));
-  if(row.eligibleOn)next.append(node('span','',c[5]),node('bdi','',date(row.eligibleOn)));
+  if(row.eligibleOn)next.append(node('span','',category==='warning'?w[2]:c[5]),node('bdi','',date(row.eligibleOn)));
   item.append(text,next);
   if(reviewStatus){
-   item.append(node('strong','mp-review',c[reviewStatus==='pending'?12:13]));
+   item.append(node('strong','mp-review',reviewStatus==='upheld'&&category==='warning'?w[3]:c[reviewStatus==='pending'?12:13]));
   }else{
    const review=node('button','mp-review',c[8]);
    review.type='button';

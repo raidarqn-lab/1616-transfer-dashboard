@@ -8,7 +8,7 @@ const bundle=JSON.parse(await read('member-guides.json'));
 const languages=['ar','de','en','es','fr','id','ko','pl','pt','vi','zh-CN','zh-TW'];
 test('published member guides cover every language with aligned anchors and live cooldown',()=>{
  assert.equal(bundle.schemaVersion,1);assert.deepEqual(Object.keys(bundle.translations).sort(),languages);
- for(const lang of languages){assert.match(bundle.translations[lang].train,/00:00.*06:00/);for(const topic of ['train','pvp']){const text=bundle.translations[lang][topic];assert.equal((text.match(/^## /gm)||[]).length,6,lang+topic);assert.ok(text.length>500);if(lang!=='en')assert.notEqual(text,bundle.translations.en[topic]);}assert.equal((bundle.translations[lang].train.match(/\{cooldownDays\}/g)||[]).length,1);}
+ for(const lang of languages){assert.match(bundle.translations[lang].train,/00:00.*06:00/);for(const topic of ['train','pvp']){const text=bundle.translations[lang][topic];assert.equal((text.match(/^## /gm)||[]).length,topic==="train"?7:6,lang+topic);assert.ok(text.length>500);if(lang!=='en')assert.notEqual(text,bundle.translations.en[topic]);}assert.equal((bundle.translations[lang].train.match(/\{cooldownDays\}/g)||[]).length,1);}
  assert.match(bundle.translations.en.train,/Golden Hammer Award/);assert.match(bundle.translations.en.pvp,/Seated/);assert.doesNotMatch(bundle.translations.en.pvp,/Seeded/);
 });
 test('scheduler policy changes require review of shared member guidance',async()=>{
@@ -26,7 +26,7 @@ test('a changed guide updates every translation together',{skip:!process.env.GIT
 });
 test('Train consequences and separate Storm bans are clear in the shared guides',async()=>{
  const {train,pvp}=bundle.translations.en;
- assert.match(train,/Each violation immediately moves you from your current position to the back/);
+ assert.match(train,/Move to the back only when suspended, at most once per week/);
  assert.match(train,/If already last, you stay last/);
  assert.match(train,/Approved exemptions apply/);
  assert.match(pvp,/Desert Storm ban applies only to Desert Storm/);
@@ -50,7 +50,7 @@ test('Train consequences and separate Storm bans are clear in the shared guides'
  }
  // The train queue and VS editor now use short versions of the shared rule.
  const dashboard=await read('train-dashboard.js');
- const policy='Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.';
+ const policy='One isolated VS or donation violation brings a warning. Repeated violations move you to the back of the queue once that week and suspend all Awards Trains for 7, 14 or 21 days from Monday.';
  for(const file of ['train-dashboard.js','vs-plan-editor.mjs','vs-train-protection.mjs','hub-overview.mjs','portal-reminders.mjs'])assert.ok((await read(file)).includes(policy),file);
  assert.ok((await read('train-awards-picker.mjs')).includes('Check all six scores. One day outside the daily limits rules out this award.'));
  assert.ok((await read('vs-plan-editor.mjs')).includes('Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.'));
@@ -72,10 +72,10 @@ test('Conserve qualifies on six days and compares the last recorded Save Week',a
 
 test('All members can find the following-week Awards exclusion next to cooldowns',async()=>{
  for(const [lang,guide] of Object.entries(bundle.translations)){
-  assert.match(guide.train,/\{cooldownDays\}[^\n]*\n- \*\*[^\n]*(?=[^\n]*VS)[^\n]*2026-12-28/,lang);
+  assert.match(guide.train,/\{cooldownDays\}[^\n]*\n- \*\*[^\n]*[^\n]*4/,lang);
  }
  const rule=bundle.translations.en.train.split('\n').find(line=>line.startsWith('- **All Awards Trains.'));
- assert.match(rule,/including weekends.*two full weeks.*following Monday.*restarts.*Existing bookings stand/);
+ assert.match(rule,/warning for 4 weeks.*No suspension or queue change.*including weekends.*following Monday.*Existing bookings stand/);
  assert.ok((await read('train-rules.md')).includes(rule));
 });
 test('the member guide and Hub describe the same weekly Awards limit and weekend swap',async()=>{
@@ -91,14 +91,15 @@ test('the member guide and Hub describe the same weekly Awards limit and weekend
  for(const line of guide.split('\n').filter(line=>line.includes('Leadership Rotation members can conduct')||line.includes('next week’s leader')))assert.ok(rules.includes(line));
 });
 
-test('the long train guide shows the Passport path, donation threshold and a restart example',()=>{
+test('the long train guide shows the Passport path, donation threshold and rolling four-week escalation',()=>{
  for(const [lang,guide] of Object.entries(bundle.translations)){
   const sections=guide.train.split(/^## /m);
   const path=sections[2].trimEnd().split('\n').at(-1);
   assert.equal(path.match(/\*\*[^*]+\*\*/g)?.length,3,lang);
   assert.ok(sections[5].includes(path),lang);
   assert.match(sections[5],/35[., ]000/,lang);
-  assert.match(sections[4],/18[^\n]+25/,lang);
+  for(const duration of ['7','14','21'])assert.ok(sections[7].includes(duration),lang+duration);
+  assert.ok(sections[7].includes(path),lang);
  }
  assert.match(bundle.translations.en.train,/Daily brief.*My eligibility.*Request a review/);
 });

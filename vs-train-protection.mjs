@@ -27,7 +27,7 @@ function icon(active){
 }
 export {TRAIN_PENALTY_START,icon as protectionIcon};
 
-export const protectionRule='Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.';
+export const protectionRule='One isolated VS or donation violation brings a warning. Repeated violations move you to the back of the queue once that week and suspend all Awards Trains for 7, 14 or 21 days from Monday.';
 const rescue='Rescue this day',undo='Undo rescue';
 const rescueHint='Exclude this day from train penalties.';
 const undoHint='Count this day again if it qualifies.';

@@ -89,14 +89,14 @@ const steps=[
  {title:'VS Hold · Rotation history',page:'Rotation queue',target:'.train-rotation-queue button',
   text:protectionRule},
  {title:'Alliance Rotation queue',target:seat('1-2'),
-  text:'Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.'},
+  text:protectionRule},
 
  {section:'Health · Train rescue',title:'Rescue this day',rescue:'protect',target:'[data-demo-day=mon]',
   text:'Select + (Health) beside a VS score to protect one player for that day.'},
  {title:'Undo rescue',rescue:'undo',target:'[data-demo-day=mon]',
   text:'Select the checkmark (Protected) to remove protection.'},
  {title:'Health excuse',rescue:'low',target:'[data-demo-day=thu]',
-  text:'Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.'},
+  text:'One isolated VS or donation violation brings a warning. Repeated violations move you to the back of the queue once that week and suspend all Awards Trains for 7, 14 or 21 days from Monday.'},
  {title:'Protected',rescue:'review',target:'[data-demo-day=thu]',
   text:'Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review.'},
 

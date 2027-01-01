@@ -97,8 +97,9 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   name.translate=false;line.append(e('span','Gift from'),' · ',name);return line;
  };
  const playerOptions=(players,empty='Choose conductor')=>[['',empty],...players.map(p=>[p.key,p.name])];
- const context=()=>({limits,published:data.published,awardBans:data.awardBans||[],rotationPenalties:data.rotationPenalties||[],lastSaveWeek:data.lastSaveWeek,players:data.players||[],order:data.rotationOrder||[],holdOver:(data.holdOver||[]).filter(qualifiedHold),today:data.trainToday,history:data.history||[],startDate:data.rotationStart||'2026-12-07',week});
- const overLabel='Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.';
+ const legacyHold=h=>qualifiedHold(h)&&(!Array.isArray(data.rotationPenalties)||h.week<"2026-12-28");
+ const context=()=>({limits,published:data.published,awardBans:data.awardBans||[],rotationPenalties:data.rotationPenalties||[],lastSaveWeek:data.lastSaveWeek,players:data.players||[],order:data.rotationOrder||[],holdOver:(data.holdOver||[]).filter(legacyHold),today:data.trainToday,history:data.history||[],startDate:data.rotationStart||'2026-12-07',week});
+ const overLabel='One isolated VS or donation violation brings a warning. Repeated violations move you to the back of the queue once that week and suspend all Awards Trains for 7, 14 or 21 days from Monday.';
  const legacyLabel='Two unprotected days over the daily VS maximum in one Save or Win (conserve) week move you to the back of the 06:00 train queue for one rotation. Existing bookings stand. The delay starts at your next regular turn.';
  const protectedTurn='Keep that week’s booking. At your next regular turn, move to the back for one full rotation.';
  const turnNote=over=>over.policy==='eligibility'?overLabel:over.protected?protectedTurn:'Check this turn and reassign it to the next member in the queue.';
@@ -829,7 +830,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
   body.querySelector('.train-week-fill')?.focus({preventScroll:true});
  }
  function renderHoldHistory(parent){
-  const incidents=(data.holdOver||[]).filter(qualifiedHold);
+  const incidents=(data.holdOver||[]).filter(legacyHold);
   if(!incidents.length)return;
   const panel=e('details',null,'train-operator-rules');
   panel.append(e('summary','VS Hold · Rotation history'));
@@ -1146,6 +1147,7 @@ function mountTrains({canReviewTrainEvidence=()=>false,root,call,onTabChange,ope
    data.history=fresh.history;data.cooldownDays=fresh.cooldownDays;
    data.holdOver=fresh.holdOver||[];
    data.rotationPenalties=fresh.rotationPenalties;
+   data.trainWarnings=fresh.trainWarnings;
    data.awardBans=fresh.awardBans;
    data.players=trainPlayers(fresh.players);
    data.lastSaveWeek=fresh.lastSaveWeek;

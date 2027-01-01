@@ -50,3 +50,18 @@ test('verified member evidence allows only dated violations, with private metada
  assert.deepEqual(entries[3].storm,{mode:'canyon',team:'A',role:'sub'});
  assert.doesNotMatch(JSON.stringify(entries),/private/);
 });
+test('rolling incidents stay within four weeks, warnings carry one item and review flags are scoped',async()=>{
+ const weeks=['2026-12-28','2027-01-04','2027-01-11','2027-01-18','2027-01-25'];
+ const incidents=weeks.map(week=>({week,date:week,reason:'vs-over',strategy:'hold',score:15000001,limit:15000000}));
+ const award={id,category:'awards',reviewRequired:true,evidence:incidents.slice(0,4)};
+ const warning={...award,category:'warning',evidence:incidents.slice(0,1)};
+ const handler=createManualAuthHandler({rpc:async()=>({allowed:true,today:'2027-01-26',entries:[
+   award,warning,{...award,evidence:incidents},{...warning,evidence:award.evidence},{...award,reviewRequired:'private',evidence:incidents.slice().reverse()}
+ ]})});
+ const {entries}=await (await handler(request({action:'member-eligibility-list'}))).json();
+ assert.deepEqual(entries[0].evidence,award.evidence);
+ assert.equal(entries[0].reviewRequired,true);
+ assert.deepEqual(entries[1].evidence,warning.evidence);
+ assert.ok([1,3,4].every(i=>!Object.hasOwn(entries[i],'reviewRequired')));
+ assert.ok(entries.slice(2).every(e=>!Object.hasOwn(e,'evidence')));
+});
