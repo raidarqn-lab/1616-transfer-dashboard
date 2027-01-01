@@ -75,10 +75,10 @@ export function mountTrainProtection(root,header,call){
 
 // The roster and the player record share eligibility, revisions and undo.
 export function bindWeekProtection(status,header,call){
- const {week}=header;
+ const {week,donations}=header;
  const days=new Map();
  let today,ready=false,saving=false,readId=0;
- const request=extra=>call({action:'hub-content-list',kind:'vs-train-protection',week,...extra});
+ const request=extra=>call({action:'hub-content-list',kind:'vs-train-protection',week,...(donations?{metric:'donations'}:{}),...extra});
  function accept(response){
   if(!Array.isArray(response?.days)||!response.today)throw Error('Invalid protection response');
   days.clear();
@@ -91,10 +91,10 @@ export function bindWeekProtection(status,header,call){
  function fail(){
   ready=false;
   const retry=node('button','Retry');retry.type='button';retry.onclick=load;
-  status.replaceChildren(node('span','Train protection unavailable. Reload before changing a day.'),retry);
+  status.replaceChildren(node('span','Excuses unavailable. Reload before changing a day.'),retry);
  }
  async function load(){
-  if(week<TRAIN_PENALTY_START)return;
+  if(!donations&&week<TRAIN_PENALTY_START)return;
   status.replaceChildren();
   const id=++readId;
   try{
@@ -104,20 +104,28 @@ export function bindWeekProtection(status,header,call){
   }catch{if(id===readId)fail();}
   header.updateProtection?.();
  }
- async function toggle(playerKey,date,score,live){
-  if(week<TRAIN_PENALTY_START||!ready||saving)return;
+ async function toggle(profile,date,score,live,trigger,reason,expected){
+  const playerKey=profile.key;
+  if((!donations&&week<TRAIN_PENALTY_START)||!ready||saving){
+   if(reason)throw Error('Unavailable');
+   return;
+  }
   const old=days.get(playerKey)?.get(date);
   const protect=!old?.protected;
+  if(reason&&((live&&Number(trigger.dataset.popupValue)!==score)||!protect||(old?.revision||0)!==expected))throw Error('Changed');
+  if(protect&&!reason)return askReason(trigger,profile.name+' · '+(donations?'Donations · Week of ':'VS · ')+date,
+   value=>toggle(profile,date,score,live,trigger,value,old?.revision||0));
   saving=true;status.replaceChildren(node('span','Saving…'));header.updateProtection?.();
   try{
-   const response=await request({action:'hub-content-save',date,playerKey,score,protected:protect,...(live?{live:true}:{}),revision:old?.revision||0});
+   const response=await request({action:'hub-content-save',date,playerKey,score,protected:protect,...(reason?{reason}:{}),...(live?{live:true}:{}),revision:old?.revision||0});
    accept(response);
    if(days.get(playerKey)?.get(date)?.protected!==protect)throw Error('Protection not saved');
    status.replaceChildren();
    header.onProtectionSaved?.(response);
-   window.dispatchEvent(new CustomEvent('nova-vs-protection',{detail:{playerKey,week,hold:response.hold}}));
+   if(!donations)window.dispatchEvent(new CustomEvent('nova-vs-protection',{detail:{playerKey,week,hold:response.hold}}));
   }catch{
    fail();
+   if(reason)throw Error('Unconfirmed');
    if(status.isConnected)status.scrollIntoView({block:'center'});
   }
   finally{saving=false;header.updateProtection?.();}
@@ -129,6 +137,18 @@ export function bindWeekProtection(status,header,call){
   accept(response);status.replaceChildren();header.updateProtection?.();
  };
  return function bind(cell,edit,profile,date,score,{live=false}={}){
+  if(donations){
+   const action=node('button',null,'dn-excuse');
+   action.type='button';action.onclick=()=>toggle(profile,date,score,false,action);
+   cell.append(action);
+   return ()=>{
+    const active=days.get(profile.key)?.get(date)?.protected===true;
+    action.disabled=!ready||saving;
+    action.textContent=active?'Excused · Undo':'Excuse';
+    action.setAttribute('aria-label',action.textContent+' · '+profile.name+' · '+date);
+    action.setAttribute('aria-pressed',String(active));
+   };
+  }
   let button;
   const badge=node('span','OVER','vs-over-badge');badge.translate=false;
   let editLabel=edit.getAttribute('aria-label'),source='';
@@ -165,9 +185,10 @@ export function bindWeekProtection(status,header,call){
    }
    if(!button){
     button=node('button',null,'vs-rescue-button');button.type='button';
-    button.onclick=()=>toggle(profile.key,date,Number(score),live);
+    button.onclick=()=>toggle(profile,date,Number(score),live,button);
     cell.append(button);
    }
+   if(live)button.dataset.popupValue=String(score);
    if(button.getAttribute('aria-pressed')!==String(active)||live){
     button.replaceChildren(icon(active));
     if(header.playerView)button.append(node('span',active?'Protected':'Health'));
@@ -188,4 +209,45 @@ export function bindWeekProtection(status,header,call){
   };
   return update;
  };
+}
+
+function askReason(trigger,context,save){
+ const dialog=node('dialog',null,'score-excuse'),form=node('form');
+ dialog.setAttribute('aria-label','Excuse score');
+ const label=node('label','Reason'),input=node('input'),actions=node('div');
+ input.name='reason';input.required=true;input.maxLength=200;input.autofocus=true;
+ label.append(input);
+ const cancel=node('button','Cancel'),submit=node('button','Save excuse'),error=node('p');
+ cancel.type='button';submit.type='submit';submit.disabled=true;
+ error.setAttribute('role','alert');
+ input.oninput=()=>{submit.disabled=!input.value.trim();};
+ cancel.onclick=()=>dialog.close();
+ dialog.oncancel=e=>{if(input.disabled)e.preventDefault();};
+ dialog.onclose=()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});};
+ actions.append(cancel,submit);
+ form.append(node('h3','Excuse score'),node('p',context),label,node('small','Saved to leadership notes only.'),error,actions);
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(submit.hidden||input.disabled||!input.value.trim())return;
+  if(!trigger.isConnected){submit.hidden=true;error.textContent='Score changed. Close and reopen to check the latest value.';return;}
+  input.disabled=cancel.disabled=submit.disabled=true;
+  submit.textContent='Saving…';
+  try{await save(input.value.trim());dialog.close();}
+  catch{
+   input.disabled=cancel.disabled=false;cancel.textContent='Close';
+   submit.hidden=true;error.textContent='Save unconfirmed. Copy your reason and reload before trying again.';
+   input.focus();
+  }
+ };
+ dialog.append(form);document.body.append(dialog);dialog.showModal();input.focus();
+}
+
+export function mountDonationExcuses(root,week,rows,call,onSaved){
+ if(!rows.length)return;
+ const feedback=node('div'),header={week,donations:true,onProtectionSaved:onSaved};
+ root.append(feedback);
+ const bind=bindWeekProtection(feedback,header,call);
+ const updates=rows.map(({status,player,total})=>bind(status,null,player,week,total));
+ header.updateProtection=()=>updates.forEach(update=>update());
+ header.loadProtection();
 }

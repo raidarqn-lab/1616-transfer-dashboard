@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bindWeekProtection} from '../vs-train-protection.mjs';
+import {bindWeekProtection,mountDonationExcuses} from '../vs-train-protection.mjs';
 import {weekLimits} from '../vs-daily-limits.mjs';
 import {mountVsSync} from '../vs-sync.mjs';
 
@@ -11,6 +11,12 @@ const observedAt='2026-12-29T01:15:00Z',importedAt='2026-12-29T01:16:00Z';
 const snapshot=scores=>({date:week,observedAt,importedAt,scores});
 const response={week,latest:null,scoutLive:{day:snapshot({[uid]:12345678,[other]:0}),week:snapshot({[uid]:45678912})}};
 class Element {
+ constructor(tag){this.tag=tag;}
+ get firstElementChild(){return this.children[0];}
+ focus(){document.activeElement=this;}
+ close(){this.open=false;this.onclose?.();}
+ showModal(){this.open=true;}
+ find(tag){return this.tag===tag?this:this.children.map(child=>child.find?.(tag)).find(Boolean);}
  children=[]; dataset={}; isConnected=true; classes=new Set();
  classList={toggle:(k,on)=>on?this.classes.add(k):this.classes.delete(k),contains:k=>this.classes.has(k),
   add:(...keys)=>keys.forEach(k=>this.classes.add(k)),remove:(...keys)=>keys.forEach(k=>this.classes.delete(k))};
@@ -29,7 +35,7 @@ class Element {
 function fixture(t){
  t.mock.timers.enable({apis:['Date','setTimeout'],now});
  let bar;
- globalThis.document={documentElement:{lang:'en'},createElement:()=>new Element(),createElementNS:()=>new Element(),
+ globalThis.document={documentElement:{lang:'en'},body:new Element('body'),createElement:tag=>new Element(tag),createElementNS:()=>new Element(),
   getElementById:()=>({before:el=>bar=el}),addEventListener(){}};
  globalThis.window=new EventTarget();
  t.after(()=>{delete globalThis.document;delete globalThis.window;});
@@ -165,12 +171,81 @@ test('Live daily colour and rescue follow the selected week plan, with exact bou
  assert.equal(cell.classList.contains('score-low'),false);
  assert.equal(cell.textContent,'—');
 });
+function excuseDialog(){
+ const dialog=document.body.find('dialog');
+ assert(dialog?.open,'click must prompt before saving');
+ const input=dialog.find('input'),form=dialog.find('form');
+ assert.equal(document.activeElement,input);
+ assert(input.required);
+ const submit=value=>{
+  input.value=value;input.oninput();
+  return form.onsubmit({preventDefault(){}});
+ };
+ return {dialog,input,submit};
+}
+test('Donation excuse saves one private reason for this player and week, with direct undo',async t=>{
+ fixture(t);
+ const status=new Element(),root=new Element(),requests=[];
+ const player={key:'a1',name:'Aspen'};
+ const writes=Promise.withResolvers();
+ status.append(new Element());
+ mountDonationExcuses(root,week,[{status,player,total:0}],async body=>{
+  assert.equal(body.metric,'donations');
+  if(body.action==='hub-content-list')return {today:week,days:[]};
+  requests.push(body);
+  await writes.promise;
+  return {today:week,days:[{playerKey:body.playerKey,date:body.date,protected:body.protected,revision:body.revision+1}]};
+ });
+ await Promise.resolve();
+ const action=status.find('button');
+ assert.equal(action.disabled,false);
+ action.onclick();
+ const {dialog,submit}=excuseDialog();
+ assert.match(dialog.textContent,/Aspen.*Donations.*2026-12-28/);
+ await submit('   ');
+ assert(dialog.open);
+ assert.equal(requests.length,0);
+ const saving=submit('  Approved leave  ');
+ await submit('Duplicate');
+ assert.equal(requests.length,1);
+ writes.resolve();
+ await saving;
+ assert.equal(document.activeElement,action);
+ assert.equal(action['aria-pressed'],'true');
+ assert.equal(action.textContent,'Excused · Undo');
+ await action.onclick();
+ assert.equal(action['aria-pressed'],'false');
+ assert.deepEqual(requests.map(r=>[r.week,r.date,r.playerKey,r.score,r.protected,r.revision,r.reason]),[
+  [week,week,'a1',0,true,0,'Approved leave'],[week,week,'a1',0,false,1,undefined]
+ ]);
+});
+test('Another leader protecting a pending VS day cannot turn Save into an undo',async t=>{
+ const {header,requests,buttons,score}=protectionFixture(t);
+ await header.loadProtection();
+ await score(0);
+ buttons()[0].onclick();
+ const {dialog,input,submit}=excuseDialog();
+ header.receiveProtection({today:week,days:[{playerKey:'Player',date:week,protected:true,revision:1}]});
+ await submit('Travel');
+ assert.equal(requests.length,0);
+ assert(dialog.open);
+ assert.equal(input.value,'Travel');
+ assert.equal(buttons()[0]['aria-pressed'],'true');
+});
 test('Rescue and undo use the latest live value and revision without changing official points',async t=>{
  const {header,requests,buttons,score,cell,profile}=protectionFixture(t);
  await header.loadProtection();
  await score(16000000);
  assert.equal(buttons().length,1);
  await buttons()[0].onclick();
+ const {dialog,submit}=excuseDialog();
+ await submit('   ');
+ dialog.find('button').onclick();
+ assert.equal(requests.length,0);
+ assert.equal(document.activeElement,buttons()[0]);
+ await buttons()[0].onclick();
+ await excuseDialog().submit('  Leader approved  ');
+ assert.equal(requests[0].reason,'Leader approved');
  assert.equal(buttons()[0].getAttribute('aria-pressed'),'true');
  assert.equal(cell.classList.contains('vs-above-limit'),false);
  assert.equal(cell.dataset.band,'protected');
@@ -185,4 +260,18 @@ test('Rescue and undo use the latest live value and revision without changing of
  ]);
  assert.equal(cell.dataset.score,undefined);
  assert.deepEqual(profile.daily.vs.days,{});
+});
+test('A live score change leaves the draft available and blocks stale saves and Enter retries',async t=>{
+ const {header,requests,buttons,score}=protectionFixture(t);
+ await header.loadProtection();
+ await score(16000000);
+ buttons()[0].onclick();
+ const {dialog,input,submit}=excuseDialog();
+ await score(17000000);
+ await submit('Approved');
+ assert(dialog.open);
+ assert.equal(input.value,'Approved');
+ await score(16000000);
+ await submit('Approved');
+ assert.equal(requests.length,0);
 });
