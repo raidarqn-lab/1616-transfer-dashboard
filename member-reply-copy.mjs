@@ -9,7 +9,7 @@ export const replyCopy={pl:{
   space:"Tym razem zabrakło nam miejsc. Każdy zespół ma 20 startów i 10 łodzi podwodnych. Dostajesz najwyższy priorytet po stałych miejsc przy następnym logowaniu, choć miejsce jest gwarantowane.",
   trainMiss:"Nagrywaliśmy nieudany zakręt konduktora. Nie-show nie liczy się jako zakończony obrót. Proszę dać nam znać wcześniej, jeśli będziesz mógł prowadzić.",
   rotation:"Kolejka trwa także w kolejnym miesiącu. Rezerwacja zwykłego przejazdu przesuwa cię na jej koniec.",
-  limit:"Każdy dzień poza limitami VS lub tydzień poniżej minimum darowizn bez zwolnienia przesuwa cię na koniec kolejki i blokuje wszystkie pociągi nagród na dwa tygodnie od następnego poniedziałku.",shortEnd:"Widzisz jakiś błąd?",
+  limit:"Jedno odosobnione naruszenie VS lub darowizn oznacza ostrzeżenie. Powtórki przesuwają na koniec kolejki raz w tygodniu i wykluczają ze wszystkich pociągów nagród na 7, 14 lub 21 dni od poniedziałku.",shortEnd:"Widzisz jakiś błąd?",
   awards:"W poniedziałek liczy się plan VS z poprzedniego tygodnia. W trybie Win (push) wygrywa najwyższa uprawniona suma. Save i Win (conserve) wymagają sześciu dni w limitach. W Win (conserve) liczy się wynik z ostatniego zarejestrowanego tygodnia oszczędzania. Domyślne limity to 15M i 30M.",
   hold:"Zatwierdzone zwolnienia i rezerwacje pozostają ważne. Poproś o weryfikację w sekcji Moje uprawnienia w Paszporcie."
  },
@@ -24,7 +24,7 @@ export const replyCopy={pl:{
   space:'We ran out of places this time. Each team has 20 starters and 10 subs. You get top priority after fixed seats at your next sign-up, though a place isn’t guaranteed.',
   trainMiss:'We recorded a missed conductor turn. A no-show doesn’t count as a completed turn. Please let us know early if you can’t drive.',
   rotation:'The queue carries over each month. Booking a regular turn moves you to the back.',
-  limit:"Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.",shortEnd:'See an error? Tell us.',
+  limit:"One isolated VS or donation violation brings a warning. Repeated violations move you to the back of the queue once that week and suspend all Awards Trains for 7, 14 or 21 days from Monday.",shortEnd:'See an error? Tell us.',
   awards:'Monday uses last week’s VS plan. Win (push) rewards the highest eligible total. Meet all six daily limits for Save (least excess) or Win (conserve) (best saver in the last recorded Save Week). Defaults Mon–Sat min 7.2M, Mon–Thu caps 15M and 30M respectively.',
   hold:"Approved exemptions apply. Existing bookings stand. Open My eligibility in your Passport to request a review."
  },
@@ -38,7 +38,7 @@ export const replyCopy={pl:{
   space:'Esta vez faltaron plazas. Hay 20 titulares y 10 suplentes por equipo. En tu próxima inscripción tendrás máxima prioridad tras las plazas fijas, sin garantía de plaza.',
   trainMiss:'Consta que faltaste a un turno de conducción. No cuenta como turno completado. Si no puedes conducir, avísanos con tiempo.',
   rotation:'La cola continúa cada mes. Reservar un turno regular te lleva al final.',
-  limit:"Cada día fuera de los límites VS o semana por debajo del mínimo de donaciones sin exención te envía al final de la cola y bloquea todos los trenes de premios durante dos semanas desde el lunes siguiente.",shortEnd:'Avísanos si hay errores.',
+  limit:"Una falta aislada de VS o donaciones genera un aviso. Reincidir te envía al final de la fila una vez por semana y suspende todos los trenes de premios por 7, 14 o 21 días desde el lunes.",shortEnd:'Avísanos si hay errores.',
   awards:'El lunes rige el plan VS anterior. A tope gana el mayor total válido. Respeta los límites los seis días. En ahorro gana el menor exceso. En victoria con ahorro gana quien más ahorró en la última semana de ahorro registrada. Base lun–sáb mín. 7,2 M, lun–jue máx. 15 M y 30 M.',
   hold:"Se respetan las exenciones aprobadas y las reservas. Solicita una revisión en Mi participación en el Pasaporte."
  },
@@ -52,7 +52,7 @@ export const replyCopy={pl:{
   space:'Il manquait des places cette fois. Chaque équipe a 20 titulaires et 10 remplaçants. À ta prochaine inscription, tu auras la priorité après les places fixes, sans garantie de place.',
   trainMiss:'Une absence à ton tour de conduite a été enregistrée. Ce tour ne compte pas comme effectué. Préviens-nous au plus tôt en cas d’empêchement.',
   rotation:'La file continue chaque mois. Une réservation normale te place en fin de file.',
-  limit:"Chaque journée hors des limites VS ou semaine sous le minimum de dons sans dérogation vous renvoie en fin de file et bloque tous les trains de récompense pendant deux semaines dès le lundi suivant.",shortEnd:'Une erreur ? Dis-le-nous.',
+  limit:"Un écart isolé en VS ou en dons vaut un avertissement. En cas de récidive, retour en fin de file une fois par semaine et suspension de tous les trains de récompenses pendant 7, 14 ou 21 jours dès lundi.",shortEnd:'Une erreur ? Dis-le-nous.',
   awards:'Le lundi suit le plan VS passé. À fond, le meilleur total gagne. Respecte les limites les six jours. Économie (moindre excédent) ou victoire économe (meilleur épargnant de la dernière semaine d’économies enregistrée). Base lun–sam min. 7,2 M, lun–jeu max. 15 M et 30 M.',
   hold:"Les dérogations approuvées et les réservations restent valables. Demandez un réexamen dans Mon admissibilité du Passeport."
  },
@@ -66,7 +66,7 @@ export const replyCopy={pl:{
   space:'Faltaram vagas desta vez. Cada equipe tem 20 titulares e 10 reservas. Na próxima inscrição você terá prioridade máxima após as vagas fixas, sem garantia de vaga.',
   trainMiss:'Registramos uma falta no seu turno de condução. O turno não conta como concluído. Se não puder conduzir, avise com antecedência.',
   rotation:'A fila continua a cada mês. A reserva de um turno normal leva você ao fim.',
-  limit:"Cada dia fora dos limites VS ou semana abaixo do mínimo de doações sem isenção leva você ao fim da fila e bloqueia todos os trens de prêmios por duas semanas a partir da segunda-feira seguinte.",shortEnd:'Avise se houver erro.',
+  limit:"Uma falha isolada no VS ou nas doações gera um aviso. Reincidir leva ao fim da fila uma vez por semana e suspende todos os trens de prêmios por 7, 14 ou 21 dias a partir de segunda.",shortEnd:'Avise se houver erro.',
   awards:'Segunda segue o plano VS anterior. Com força total vence a maior soma válida. Respeite os limites nos seis dias. Em economia vence o menor excesso. Em vitória com economia vence quem mais poupou na última semana de economia registrada. Base seg–sáb mín. 7,2 M, seg–qui máx. 15 M e 30 M.',
   hold:"Isenções aprovadas e reservas continuam válidas. Peça revisão em Minha elegibilidade no Passaporte."
  },
@@ -80,7 +80,7 @@ export const replyCopy={pl:{
   space:'Diesmal fehlte Platz. Jedes Team hat 20 Start- und 10 Ersatzplätze. Bei deiner nächsten Anmeldung hast du nach den festen Plätzen Vorrang. Ein Platz ist nicht garantiert.',
   trainMiss:'Wir haben eine verpasste Zugfahrt als Lokführer vermerkt. Sie zählt nicht als erledigte Fahrt. Bitte melde dich früh, falls du verhindert bist.',
   rotation:'Die Zugliste läuft jeden Monat weiter. Eine reguläre Buchung setzt dich ans Ende.',
-  limit:"Jeder nicht entschuldigte VS-Tag außerhalb der Grenzen und jede Woche unter dem Spendenminimum setzt dich ans Ende der Warteschlange und sperrt ab dem folgenden Montag alle Belohnungszüge für zwei Wochen.",shortEnd:'Fehler? Sag uns Bescheid.',
+  limit:"Ein einzelner VS- oder Spendenverstoß führt zur Warnung. Wiederholungen versetzen dich einmal pro Woche ans Ende der Warteschlange und sperren alle Prämienzüge ab Montag für 7, 14 oder 21 Tage.",shortEnd:'Fehler? Sag uns Bescheid.',
   awards:'Montags gilt der letzte VS-Plan. Bei Vollgas gewinnt die höchste gültige Summe. Alle sechs Tagesgrenzen gelten für Sparen (kleinster Überschuss) und Sieg (sparen) (bester Sparer der letzten erfassten Sparwoche). Basis Mo–Sa ab 7,2 Mio., Mo–Do bis 15/30 Mio.',
   hold:"Genehmigte Ausnahmen und Buchungen bleiben gültig. Beantrage eine Überprüfung im Pass unter Meine Teilnahmeberechtigung."
  },
@@ -94,7 +94,7 @@ export const replyCopy={pl:{
   space:'Kali ini tempatnya kurang. Tiap tim punya 20 pemain inti dan 10 cadangan. Saat mendaftar lagi, kamu mendapat prioritas utama setelah slot tetap, tetapi tempat tidak dijamin.',
   trainMiss:'Kami mencatat kamu melewatkan giliran masinis. Giliran itu tidak dihitung selesai. Beri tahu kami lebih awal jika berhalangan.',
   rotation:'Antrean berlanjut tiap bulan. Pesanan giliran reguler memindahkanmu ke belakang.',
-  limit:"Setiap hari di luar batas VS atau minggu di bawah donasi minimum tanpa pengecualian memindahkanmu ke akhir antrean dan memblokir semua Kereta Penghargaan selama dua minggu sejak Senin berikutnya.",shortEnd:'Ada kesalahan? Kabari kami.',
+  limit:"Satu pelanggaran VS atau donasi yang terpisah hanya mendapat peringatan. Pelanggaran berulang memindahkanmu ke akhir antrean sekali seminggu dan melarang semua kereta hadiah selama 7, 14 atau 21 hari mulai Senin.",shortEnd:'Ada kesalahan? Kabari kami.',
   awards:'Senin sesuai rencana VS lalu. Menang penuh memilih total sah tertinggi. Penuhi enam batas harian untuk hemat (selisih terkecil di atas minimum) atau menang hemat (paling hemat pada Pekan Hemat terakhir yang tercatat). Standar Sen–Sab min. 7,2 juta, Sen–Kam maks. 15/30 juta.',
   hold:"Pengecualian yang disetujui dan reservasi tetap berlaku. Minta peninjauan di Kelayakan saya pada Paspor."
  },
@@ -108,7 +108,7 @@ export const replyCopy={pl:{
   space:'Lần này không đủ chỗ. Mỗi đội có 20 suất chính và 10 dự bị. Lần đăng ký tới bạn được ưu tiên cao nhất sau các suất cố định nhưng không được đảm bảo có chỗ.',
   trainMiss:'Hệ thống ghi nhận bạn vắng lượt lái tàu. Lượt đó chưa được tính là hoàn thành. Nếu bận, bạn hãy báo sớm nhé.',
   rotation:'Hàng đợi tiếp tục qua tháng mới. Đặt lượt thường sẽ đưa bạn về cuối hàng.',
-  limit:"Mỗi ngày vi phạm giới hạn VS hoặc mỗi tuần đóng góp dưới mức tối thiểu mà không được miễn đều đưa bạn xuống cuối hàng và cấm mọi chuyến tàu thưởng trong hai tuần từ thứ Hai kế tiếp.",shortEnd:'Có sai sót hãy báo nhé.',
+  limit:"Một lần vi phạm VS hoặc đóng góp riêng lẻ chỉ bị cảnh báo. Tái phạm sẽ bị đưa xuống cuối hàng một lần mỗi tuần và cấm mọi tàu thưởng 7, 14 hoặc 21 ngày từ thứ Hai.",shortEnd:'Có sai sót hãy báo nhé.',
   awards:'Thứ Hai theo kế hoạch VS tuần trước. Thắng hết sức chọn tổng hợp lệ cao nhất. Cả sáu ngày đạt chuẩn, tiết kiệm chọn mức vượt tối thiểu ít nhất, thắng tiết kiệm chọn người tiết kiệm tốt nhất trong tuần tiết kiệm gần nhất có ghi nhận. Mặc định T2–T7 từ 7,2 triệu, T2–T5 trần 15/30 triệu.',
   hold:"Giữ nguyên lịch đã đặt và các trường hợp được miễn. Yêu cầu xem xét trong mục Điều kiện tham gia của tôi trên Hộ chiếu."
  },
@@ -122,7 +122,7 @@ export const replyCopy={pl:{
   space:'이번에는 자리가 부족했습니다. 팀당 선발 20명과 후보 10명입니다. 다음 신청 시 고정석 다음으로 최우선 배정되지만 자리가 보장되지는 않습니다.',
   trainMiss:'열차 운전 순번에 불참한 기록이 있습니다. 해당 순번은 완료로 처리되지 않습니다. 운전이 어려우면 미리 알려 주세요.',
   rotation:'열차 대기열은 다음 달에도 이어집니다. 일반 순번을 예약하면 맨 뒤로 이동합니다.',
-  limit:"면제 없이 VS 일일 기준을 벗어난 날이나 기부 하한에 미달한 주마다 대기열 맨 뒤로 이동하고 다음 월요일부터 2주간 모든 보상 열차가 제한됩니다.",
+  limit:"VS 또는 기부 규정의 일회성 위반은 경고입니다. 반복 시 주 1회 대기열 맨 뒤로 이동하며 월요일부터 7일, 14일 또는 21일간 모든 보상 열차가 제한됩니다.",
   awards:'월요일 VS 열차는 지난주 계획을 따릅니다. 총력전은 최고 총점자가 받습니다. 6일 모두 기준을 지킨 사람 중 절약은 하한 초과분이 가장 적은 사람, 승리(절약)는 최근 기록된 절약 주간에 가장 잘 절약한 사람이 받습니다. 기본 하한은 월~토 720만 점입니다. 기본 상한은 월~목만 절약 1,500만 점, 승리(절약) 3,000만 점입니다.',
   hold:"승인된 면제와 기존 예약은 유지됩니다. 여권의 내 참가 자격에서 검토를 요청하세요."
  },
@@ -136,7 +136,7 @@ export const replyCopy={pl:{
   space:'لم تكفِ المقاعد هذه المرة. لكل فريق 20 أساسيًا و10 احتياط. عند تسجيلك القادم لك الأولوية بعد المقاعد الثابتة، دون ضمان مقعد.',
   trainMiss:'سجّلنا غيابك عن دور قيادة القطار. لا يُحسب الدور مكتملًا. يرجى إبلاغنا مبكرًا إذا تعذّر عليك الحضور.',
   rotation:'يستمر الطابور من شهر لآخر. حجز دور عادي ينقلك إلى آخر الطابور.',
-  limit:"كل يوم خارج حدود VS أو أسبوع دون الحد الأدنى للتبرعات بلا إعفاء ينقلك إلى آخر الطابور ويمنعك من جميع قطارات الجوائز لأسبوعين اعتباراً من الاثنين التالي.",
+  limit:"المخالفة المنفردة في VS أو التبرعات تعني تحذيرًا. التكرار ينقلك إلى آخر الطابور مرة أسبوعيًا ويوقف جميع قطارات الجوائز لمدة 7 أو 14 أو 21 يومًا من الاثنين.",
   awards:'قطار الاثنين حسب خطة الأسبوع الماضي. يفوز أعلى مجموع مؤهل عند الفوز بكامل القوة. ضمن حدود الأيام الستة يفوز أقل فائض في الادخار وفي الفوز مع التوفير يفوز من وفّر أكثر في آخر أسبوع ادخار مسجل. افتراضيًا الأدنى 7.2 مليون من الاثنين للسبت والسقف 15 و30 مليونًا على الترتيب من الاثنين للخميس فقط.',
   hold:"تظل الإعفاءات المعتمدة والحجوزات سارية. اطلب المراجعة من أهلية المشاركة في جوازك."
  },
@@ -150,7 +150,7 @@ export const replyCopy={pl:{
   space:'这次名额不足。每队有20名首发和10名替补。下次报名时，除固定席位外你享有最高优先权，但不能保证入选。',
   trainMiss:'记录显示你错过了一次列车驾驶轮值。该轮值不算完成。如有事不能到场，请尽早通知我们。',
   rotation:'列车队列跨月延续，预约常规轮次后会排到队尾。',
-  limit:"每个未获豁免且超出 VS 上下限的日子或捐献不足的周都会让你排到队尾，并从下周一开始两周内无法获得任何奖励列车。",
+  limit:"单次孤立的 VS 或捐献违规仅予警告。重复违规会移至队尾（每周一次），并从周一起暂停所有奖励列车资格 7、14 或 21 天。",
   awards:'周一 VS 列车按上周计划评选。全力争胜由符合资格且总分最高者获得。六天积分均在各日规定范围内，储备周看超出最低分的总和最少者，节省争胜看最近一次有记录的储备周中谁最节省。默认周一至周六每天至少 720 万分。默认仅周一至周四储备周上限 1,500 万分，节省争胜上限 3,000 万分。',
   hold:"已批准的豁免和现有预约仍然有效。可在护照的“我的参与资格”申请复核。"
  },
@@ -164,7 +164,7 @@ export const replyCopy={pl:{
   space:'這次名額不足。每隊有20名先發和10名替補。下次報名時，除固定席位外你享有最高優先權，但無法保證入選。',
   trainMiss:'紀錄顯示你錯過了一次列車駕駛輪值。該輪值不算完成。如有事無法到場，請儘早通知我們。',
   rotation:'列車隊列跨月延續，預約常規輪次後會排到隊尾。',
-  limit:"每個未獲豁免且超出 VS 上下限的日子或捐獻不足的週都會讓你排到隊尾，並從下週一開始兩週內無法獲得任何獎勵列車。",
+  limit:"單次孤立的 VS 或捐獻違規僅予警告。重複違規會移至隊尾（每週一次），並從週一起暫停所有獎勵列車資格 7、14 或 21 天。",
   awards:'週一 VS 列車按上週計畫評選。全力爭勝由符合資格且總分最高者獲得。六天積分均在各日規定範圍內，儲備週看超出最低分的總和最少者，節省爭勝看最近一次有記錄的儲備週中誰最節省。預設週一至週六每天至少 720 萬分。預設僅週一至週四儲備週上限 1,500 萬分，節省爭勝上限 3,000 萬分。',
   hold:"已核准的豁免和現有預約仍然有效。可在護照的「我的參與資格」申請覆核。"
  }

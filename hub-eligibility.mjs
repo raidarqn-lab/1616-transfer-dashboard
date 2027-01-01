@@ -1,7 +1,7 @@
 // Only send an allow-listed reason and dates to Passport. Private text is
 // rendered literally, never interpreted as HTML or passed through translation.
-const categories={canyon:'Canyon Storm',desert:'Desert Storm',rotation:'Alliance Rotation Train',awards:'Awards Train'};
-const artwork={canyon:'event-art/canyon-storm-small.webp',desert:'event-art/desert-storm-small.webp',rotation:'notice-art/train.webp',awards:'notice-art/train.webp'};
+const categories={warning:'Train warning',canyon:'Canyon Storm',desert:'Desert Storm',rotation:'Alliance Rotation Train',awards:'Awards Train'};
+const artwork={warning:'notice-art/train.webp',canyon:'event-art/canyon-storm-small.webp',desert:'event-art/desert-storm-small.webp',rotation:'notice-art/train.webp',awards:'notice-art/train.webp'};
 const derivedReasons={'vs-over':'VS above the limit','vs-under':'VS below the minimum','donations-under':'Donations below the minimum',performance:'VS and donations'};
 const reasons={...derivedReasons,'repeated-withdrawal':'Repeated withdrawal','no-show':'No-show','late-withdrawal':'Late withdrawal','missed-signup':'Missed signup','vs-strategy':'VS strategy','attendance':'Attendance','leadership':'Leadership decision'};
 export const penaltyReason=code=>Object.hasOwn(reasons,code)?reasons[code]:'Unavailable';
@@ -32,7 +32,8 @@ function timing(e){
  const result=box();
  if(e.active===false)result.append(text('No active penalty'));
  if(e.startsOn)result.append(info('Start date',e.startsOn));
- if(e.eligibleOn)result.append(info('First eligible date',e.eligibleOn));
+ if(e.eligibleOn)result.append(info(e.category==='warning'?'Warning expires':'First eligible date',e.eligibleOn));
+ if(e.reviewRequired===true)result.append(text('Leadership review required'));
 
  if(e.position)result.append(info('Position',e.position));
  else if(e.category==='rotation'&&e.active!==false)result.append(text('Position pending'));
@@ -42,7 +43,8 @@ const isStorm=e=>['canyon','desert'].includes(e.category);
 const source=e=>isStorm(e)?'Storm planner':'Train rotation';
 function record(e){
  const rows=el('div','eq-record',title(e),box(text(reasons[e.reason]),e.incidentOn?raw(e.incidentOn):null),timing(e));
- if(e.automatic)rows.append(text(source(e)),el('small','',!isStorm(e)?'Check the train schedule after lifting a penalty.':'Lifting this penalty updates Passport only. Check the lineup in the Storm planner.'));
+ if(e.category==='warning')rows.append(text('No suspension or queue move for this warning.'));
+ else if(e.automatic)rows.append(text(source(e)),el('small','',!isStorm(e)?'Check the train schedule after lifting a penalty.':'Lifting this penalty updates Passport only. Check the lineup in the Storm planner.'));
  else if(e.recordedBy)rows.append(box(raw(e.recordedBy),el('small','',raw(stamp(e.recordedAt)))));
  if(e.note)rows.append(info('Leadership only',e.note));
  if(e.requestedAt)rows.append(box(text(states[e.reviewStatus]),raw(stamp(e.requestedAt))));
@@ -186,6 +188,7 @@ export function mountEligibility(root,call,playerKey,proposals=[]){
    const edit=(e,lift=false)=>editor(root,{...e},data.today,load,lift);
    for(const category of Object.keys(categories)){
     const entries=data.entries.filter(e=>e.category===category&&e.active);
+    if(category==='warning'&&!entries.length)continue;
     const line=el('div','eq-row',title({category}));
     if(!entries.length){
      const suggested=proposals.find(e=>e.category===category);

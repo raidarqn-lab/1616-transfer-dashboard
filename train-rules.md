@@ -27,17 +27,16 @@ Sign in to your Passport. At the top of **Daily brief**, open **My eligibility**
 ## Awards eligibility
 - Leadership Rotation members can conduct one Awards Train from Monday through Sunday, including weekend turns. Everyone else can still win one weekday award per week. The 06:00 Rotation Train and VIP seats are separate.
 - {cooldownDays} days between weekday Awards. Weekend turns have no cooldown.
-- **All Awards Trains.** From 2026-12-28, one unexcused VS day outside the limits or one week below 35,000 donation points blocks every Awards Train, including weekends. The ban lasts two full weeks from the following Monday. A violation in a later week restarts the two weeks the next Monday. Existing bookings stand.
+- **All Awards Trains.** One isolated violation earns a warning for 4 weeks. No suspension or queue change. Each award still has its own qualifying rules. Every suspension covers all Awards Trains, including weekends, from the following Monday. Existing bookings stand.
 - If a weekday winner has a weekend turn, the planner suggests a swap with next week’s leader for the same day if both qualify. Leadership reviews conflicts. Published bookings stand.
 - Rotation turns, including Monday’s Golden Hammer Award, never start or block the Awards cooldown. VIP seats do not start it either.
-**Example** — A violation between December 28 and January 3 blocks Awards Trains January 4–17. You can conduct again January 18. Another violation January 6 moves that date to January 25.
 ## How the Rotation queue works
 - **Monday · Golden Hammer Award:** leadership chooses the recipient manually. Automatic rotation filling never selects this seat.
 - **Keep your regular turn:** receiving the Golden Hammer Award never moves you to the back of the queue. Your normal rotation turn remains available, even in the same week.
 - **Tuesday–Sunday · regular rotation:** Only players outside the Leadership Rotation can conduct this train, including Monday’s Golden Hammer. Departed members leave the queue.
 - The queue continues across months; it does not restart each month. Name changes preserve your history.
 - **What counts?** From 2026-12-28, each VS day below the minimum or above an applicable cap counts once. A weekly Alliance Tech donation total below 35,000 counts once more. Approved exemptions apply.
-- **06:00 queue.** Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns. If you move up and break a rule again, you go back to the end.
+- **06:00 queue.** Move to the back only when suspended, at most once per week. If already last, you stay last.
 - Sign in to your Passport. At the top of **Daily brief**, open **My eligibility** to see your queue position, the reason for a restriction and when you can conduct again. If something looks wrong, select **Request a review** beside that entry.
 - Awards Trains, Golden Hammer Awards, VIP seats, passenger rides and purchased trains do not advance the regular queue.
 - Scheduled turns reserve your place and move you to the back. Completed and imported recorded turns count; excused absences and no-shows do not count as completed turns.
@@ -48,6 +47,26 @@ Sign in to your Passport. At the top of **Daily brief**, open **My eligibility**
 - VIP and conductor are separate roles. A VIP seat never consumes a Rotation turn or starts an Awards cooldown.
 - Leadership chooses the VIP on each train. Use the published schedule for the current conductor, VIP and departure arrangements.
 - Check alliance announcements and tell leadership promptly if you cannot fulfil your assignment.
+## Train warnings and suspensions
+- **What counts?** From 2026-12-28, each VS day below the minimum or above an applicable cap counts once. A weekly Alliance Tech donation total below 35,000 counts once more. Approved exemptions apply.
+- Count the current Monday–Sunday week and the previous 3, even if the strategy changes. Use the confirmed limits for each day from their approved effective date. Missing scores or an unconfirmed plan cannot trigger a VS penalty.
+- One isolated violation earns a warning for 4 weeks. No suspension or queue change. Each award still has its own qualifying rules.
+- **7 days** · 2 violations in a week or violations in 2 consecutive weeks
+- **14 days** · 3 or more in a week or violations in 3 of the last 4 weeks
+- **21 days** · Violations in 4 consecutive weeks, plus leadership review
+- Every suspension covers all Awards Trains, including weekends, from the following Monday. Existing bookings stand.
+- Move to the back only when suspended, at most once per week. If already last, you stay last.
+- Only the highest penalty for a week with a new violation applies. Overlapping suspensions run together. Approved exemptions override penalties. The same rules apply to R1–R5.
+One missed VS target plus a donation shortfall in the same week means 7 days. One violation in each of two consecutive weeks has the same result.
+- Sign in to your Passport. At the top of **Daily brief**, open **My eligibility** to see your queue position, the reason for a restriction and when you can conduct again. If something looks wrong, select **Request a review** beside that entry.
+- A successful review removes the incident and recalculates penalties. Only leadership may approve a demotion or removal.
+- Desert Storm and Canyon Storm penalties never affect trains.
+
+## Leadership decisions
+- In Trains → Weekly schedule, open Train penalties to review warnings and restrictions. Choose All to include warnings. The Awards filters show suspensions for the selected week and next week. Select a player to check dates and open their profile.
+- Check the original server week, its confirmed strategy, exemptions and booking history before resolving a review. Correct a mistaken score or excuse the relevant incident at its source. Recheck the award dates and regular queue after an approved appeal. Preserve the member’s published bookings.
+- A four-week violation streak requires leadership review. Use the player profile to check the case before considering any rank or roster action. Neither action is automatic.
+- Keep storm attendance reviews separate. A late cancellation after a place can no longer be reassigned carries a 60-day warning. A second in that window counts as a no-show. A no-show suspends the player for 14 days in the affected event only. Check the Storm planner after a review.
 
 ## Leadership planning and attendance
 - Drafts stay private. Review and publish makes assignments visible to members. Assigned conductors need a reason; empty seats remain to be announced.

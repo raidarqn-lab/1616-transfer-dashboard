@@ -77,5 +77,6 @@ try{
  for(const change of ['{"day":2,"slot":1,"playerKey":"b"}','{"day":1,"slot":1,"playerKey":"c","giftPlayerKey":"b"}'])
   await assert.rejects(db.query("update train_weeks set published=jsonb_build_object('rows',jsonb_build_array($1::jsonb))",[change]),/Awards Train restriction/);
  await db.exec(`update train_weeks set published='{"rows":[{"day":1,"slot":2,"playerKey":"b"}]}'`);
+ await (await import("./train-accountability-check.mjs")).checkAccountability(db,read);
  console.log('Train eligibility, calendar, corrections, queue replay and scheduler projection passed');
 } catch(e){console.error(e.message,e.where,e.detail,e.position,e.stack?.split('\n').slice(0,3));process.exitCode=1} finally{await db.close()}

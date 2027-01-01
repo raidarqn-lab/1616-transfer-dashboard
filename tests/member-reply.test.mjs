@@ -111,7 +111,7 @@ test('VS and Trains give the same current rule without publishing private daily 
    }
   }
   const text=composeReply(trainCases(topic,'p',data).cases.find(c=>c.reason==='hold'),'en','Mira').text;
-  for(const detail of ['VS day outside the limits','week below the donation minimum','back of the queue','all Awards Trains','two weeks from the following Monday'])assert.ok(text.includes(detail),detail);
+  for(const detail of ['isolated VS or donation violation','warning','back of the queue once','all Awards Trains','7, 14 or 21 days'])assert.ok(text.includes(detail),detail);
   assert.doesNotMatch(text,/16,000,000|17,000,000/);
   for(const patch of [{firstScore:15000000},{date:hold.firstDate},{active:false},{playerKey:'different'}]){
    const {cases}=trainCases(topic,'p',{...data,holdOver:[{...hold,...patch}]});

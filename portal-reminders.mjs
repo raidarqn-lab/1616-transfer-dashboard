@@ -12,7 +12,7 @@ export const groups=[
   ['soon','Six-hour follow-up','Allows a second reminder in the last six hours before departure for each enabled train role. A member who first checks in during this window sees one reminder.']
  ]],
  ['VS and donations',[
-  ['hold','Hold week limit','Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.'],
+  ['hold','Hold week limit','One isolated VS or donation violation brings a warning. Repeated violations move you to the back of the queue once that week and suspend all Awards Trains for 7, 14 or 21 days from Monday.'],
   ['topVS','Top five in VS','On regular weeks, members in the top five, including ties, see their VS score and place once. Congratulations are always paused during Hold weeks and for results earned in a Hold week, even below the limit. The Hold week limit switch controls warnings separately.'],
   ['topDonations','Top five in donations','Congratulates members in the weekly top five for Alliance Donations, including ties. Opens their weekly points and the full rankings.']
  ]],

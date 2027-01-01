@@ -178,3 +178,11 @@ test('A save reply for another player clears the preview and never displays succ
  assert.doesNotMatch(host.textContent,/Fixture A|Passport saved/);
  assert.ok(!host.querySelector('form'));
 });
+test('A warning in the master preview is separate from a suspension and excludes daily evidence',async t=>{
+ const {host,open,deliver}=fixture(t);
+ open();await settle();
+ await deliver(0,result({entries:[{...row,category:'warning',award:null,startsOn:null,evidence:[{score:'PRIVATE'}]}]}));
+ assert.match(host.textContent,/Train warning/);
+ assert.match(host.textContent,/Expires/);
+ assert.doesNotMatch(host.textContent,/PRIVATE|currently ineligible|Active restrictions|Eligible again/);
+});

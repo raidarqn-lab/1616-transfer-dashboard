@@ -81,3 +81,19 @@ test('Awards filters include continuing bans in both weeks and respect Monday-on
  assert.equal(selectRestrictions(rows,'next',' mai ')[0].key,'a');
  assert.equal(selectRestrictions(rows,'next','','end')[0].key,'b');
 });
+test('warnings are separate from suspensions, expire and never expose daily scores',()=>{
+ const week='2027-01-04',warning={playerKey:'a',week,end:'2027-02-01',reason:'vs-over',incidents:[{date:week,reason:'vs-over',score:32222222}]};
+ const data={players:[{key:'a',name:'Ari'}],trainWarnings:[warning,warning],awardBans:[],rotationPenalties:[]};
+ const rows=trainRestrictions({data,week});
+ assert.equal(rows[0].warnings.length,1);
+ assert.doesNotMatch(JSON.stringify(rows),/32222222/);
+ for(const filter of ['rotation','current','next'])assert.deepEqual(selectRestrictions(rows,filter),[]);
+ assert.deepEqual(trainRestrictions({data,week:warning.end}),[]);
+ assert.ok(validList({allowed:true,entries:[{...example,category:'warning'}]},'one'));
+ data.awardBans.push({playerKey:'a',start:'2027-01-11',end:'2027-02-01',award:'all',reviewRequired:true});
+ assert.equal(trainRestrictions({data,week})[0].reviewRequired,true);
+ for(const language of Object.keys(HUB_LANGUAGES)){
+  const map=eligibilityLabels(language);
+  for(const key of ['Train warning','Warning expires','Leadership review required','No suspension or queue move for this warning.'])assert.ok(map[key],language+' '+key);
+ }
+});

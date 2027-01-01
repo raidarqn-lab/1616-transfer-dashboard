@@ -12,12 +12,22 @@ export function trainRestrictions({data,week,rotationQueue=[]}){
   if(!result.has(id))result.set(id,{key:p.key,name:p.name,bans:[],rotation:null});
   return result.get(id);
  }
+ for(const w of data.trainWarnings||[]){
+  if(!validDate(w.week)||!validDate(w.end)||w.week>=end||w.end<=week||w.active===false)continue;
+  const item=find(w.playerKey);
+  if(!item)continue;
+  item.warnings??=[];
+  if(item.warnings.some(x=>x.week===w.week))continue;
+  item.warnings.push({week:w.week,end:w.end,reason:penaltyReason(w.reason),
+   incidents:(w.incidents||[]).filter(i=>validDate(i.date)).map(i=>({date:i.date,reason:penaltyReason(i.reason)}))});
+ }
  for(const b of data.awardBans||[]){
   if(!validDate(b.start)||!validDate(b.end)||b.start>=b.end||b.end<=week||b.start>=nextEnd||b.active===false)continue;
   const start=b.award==='top-vs'?[week,end].find(d=>d>=b.start&&d<b.end):b.start;
   if(!start)continue;
   const item=find(b.playerKey);
   if(!item)continue;
+  if(b.reviewRequired===true)item.reviewRequired=true;
   const reasons=new Map();
   for(const i of b.incidents||[]){
    const date=i.incidentOn||i.date;
@@ -177,6 +187,8 @@ export function mountTrainBans(host,context){
   for(const b of entry.bans)for(const note of b.notes||[])reasons.add(note);
   if(entry.rotation)reasons.add(entry.rotation.reason);
   const why=node('span','tb-why');
+  if(entry.reviewRequired)why.append(el('strong','Leadership review required'));
+  if(entry.warnings?.length)why.append(el('strong','Train warning'));
   for(const reason of reasons)why.append(el('span',reason));
   for(const [cell,label] of [[periods,'Awards Train'],[returns,'Eligible again'],[queue,'Rotation queue']])cell.prepend(node('small','tb-label',label));
   trigger.append(name,periods,returns,queue,why,icon('M9 5l7 7-7 7'));
@@ -213,6 +225,13 @@ export function mountTrainBans(host,context){
   const evidence=new Map();
   function record(reason,day){
    if(validDate(day))evidence.set(day+'|'+reason,{reason,day});
+  }
+  if(entry.reviewRequired)dialog.append(el('strong','Leadership review required'));
+  for(const w of entry.warnings||[]){
+   const group=node('div','tb-block',el('h3','Train warning'),line('Warning expires',date(w.end)),el('p','No suspension or queue move for this warning.'));
+   if(!w.incidents.length)group.append(el('p',w.reason));
+   for(const i of w.incidents)record(i.reason,i.date);
+   dialog.append(group);
   }
   for(const b of entry.bans){
    const group=node('div','tb-block',el('h3','Awards Train'),line(b.scope,range(b.start,b.through)),line('First eligible date',date(b.end)));

@@ -710,7 +710,7 @@ export function createOverview(root,context){
    filters.push(['Low days',r=>r.below.length],['Above maximum',r=>r.over.length]);
    if(['hold','conserve'].includes(mode)){
     filters.push(['Rotation delay',r=>r.flagged]);
-    body.append(message('Each unexcused VS day outside the limits or week below the donation minimum moves you to the back of the queue and blocks all Awards Trains for two weeks from the following Monday.'));
+    body.append(message('One isolated VS or donation violation brings a warning. Repeated violations move you to the back of the queue once that week and suspend all Awards Trains for 7, 14 or 21 days from Monday.'));
    }
   }else body.append(message('35,000 per week'));
   const list=[...rows].sort((a,b)=>(b.total??-1)-(a.total??-1)||a.name.localeCompare(b.name));
