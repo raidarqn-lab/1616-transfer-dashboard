@@ -1,0 +1,96 @@
+/* Player Profile owns the dialog and its scroll position. */
+.mp-view,.mp-view *{box-sizing:border-box;min-width:0}
+.mp-view{
+ container:memberView / inline-size;display:grid;gap:14px;
+ font-size:15px;line-height:1.42;color:var(--portal-text);font-variant-numeric:tabular-nums;
+ overflow-wrap:anywhere;text-align:start
+}
+.mp-view :is(.mp-controls,.mp-actions){display:flex;flex-wrap:wrap;align-items:end;gap:10px;justify-content:space-between}
+.mp-view .mp-controls label{flex:1;max-width:21rem;min-width:min(100%,12rem)}
+.mp-view :is(label,legend){color:var(--portal-text);font-weight:650;font-size:14px;line-height:1.35}
+.mp-view label{display:grid;gap:5px;margin:0}
+.mp-view :is(input,select,button){
+ max-width:100%;min-height:42px;margin:0;border:1px solid var(--portal-border);
+ border-radius:10px;background-color:var(--portal-input);color:var(--portal-text);padding:8px 11px;
+ font:inherit;font-size:15px;line-height:1.35;white-space:normal
+}
+.mp-view :is(input,select){width:100%;font-weight:500}
+.mp-view select{cursor:pointer}
+.mp-view input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--portal-primary)}
+.mp-view label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:44px}
+.mp-view button{background:var(--portal-surface);color:var(--portal-accent);font-weight:700;cursor:pointer}
+.mp-view button:enabled:hover{background-color:var(--portal-selected);border-color:var(--portal-accent)}
+.mp-view .mp-actions button[type=submit]{background:var(--portal-primary);color:var(--portal-on-primary)}
+.mp-view .mp-actions button[type=submit]:enabled:hover{box-shadow:0 0 0 3px var(--portal-selected)}
+.mp-view :is(button,input,select):disabled{cursor:default;opacity:.78}
+.mp-view :is(input,select,button,summary):focus-visible{outline:3px solid var(--portal-accent);outline-offset:3px}
+.mp-view .mp-status{margin:0;min-height:1.5em;font-size:14px;color:var(--portal-muted)}
+.mp-view .mp-status[role=alert]{color:var(--portal-danger)}
+.mp-view :is(.mp-eligibility,.mp-empty,.mp-fields){
+ background:var(--portal-surface);border:1px solid var(--portal-border);border-radius:14px;margin:0;
+ color:var(--portal-text)
+}
+.mp-view .mp-eligibility{border-inline-start:4px solid var(--portal-warning)}
+.mp-view :is(.mp-empty,.mp-eligibility summary){
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:13px 16px;text-align:start
+}
+.mp-view .mp-eligibility summary{cursor:pointer;list-style:none;border-radius:12px}
+.mp-view .mp-eligibility summary::-webkit-details-marker{display:none}
+.mp-view .mp-eligibility summary:hover{background:var(--portal-selected)}
+.mp-view .mp-eligibility summary::after{
+ content:'';flex:none;width:8px;height:8px;transform:translateY(-2px) rotate(45deg);
+ border:solid var(--portal-accent);border-width:0 2px 2px 0
+}
+.mp-view .mp-eligibility[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.mp-view :is(.mp-empty span,.mp-eligibility summary span){margin-inline-start:auto;text-align:end;font-size:13px;color:var(--portal-muted)}
+.mp-view .mp-eligibility summary span{color:var(--portal-warning);font-weight:700}
+.mp-view .mp-eligibility article{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,21%) minmax(145px,22%);
+ gap:12px;align-items:center;margin:0 16px;padding:15px 0;border-block-start:1px solid var(--portal-border)
+}
+.mp-view .mp-eligibility h3{font:inherit;font-weight:700;font-size:17px;color:var(--portal-text);margin:0;text-transform:none}
+.mp-view .mp-eligibility p{margin:4px 0;color:var(--portal-text)}
+.mp-view .mp-date{display:grid;gap:3px}
+.mp-view :is(.mp-date span,.mp-eligibility small){color:var(--portal-muted);font-size:13px}
+.mp-view :is(.mp-date bdi,.mp-review){color:var(--portal-accent);font-weight:700}
+.mp-view button.mp-review:disabled{background:var(--portal-raised);color:var(--portal-muted);opacity:1}
+.mp-view .mp-fields,.mp-view .mp-fields fieldset{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,172px),1fr));gap:14px;
+ align-items:end;padding:16px
+}
+.mp-view .mp-fields :is(fieldset,.mp-actions,.mp-status,h3,p){grid-column:1/-1;margin:0}
+.mp-view .mp-fields fieldset{border:1px solid var(--portal-border);border-radius:12px;padding:12px}
+.mp-view .mp-fields legend{padding:0 6px}
+.mp-view .mp-actions{justify-content:flex-end}
+.mp-view [hidden]{display:none!important}
+@container memberView (max-width:630px){
+ .mp-view .mp-eligibility article{grid-template-columns:minmax(0,1fr);gap:9px}
+ .mp-view .mp-date{grid-template-columns:auto 1fr;column-gap:12px}
+ .mp-view .mp-date strong{grid-column:1/-1}
+ .mp-view :is(input,select){font-size:16px}
+ .mp-view :is(button,input:not([type=checkbox]),select){min-height:44px}
+}
+@container memberView (max-width:430px){
+ .mp-view .mp-controls>*{width:100%;max-width:none;flex-basis:100%}
+ .mp-view .mp-controls label{max-width:none;flex-basis:100%}
+ .mp-view .mp-fields{padding:12px;gap:10px}
+ .mp-view .mp-fields fieldset{padding:8px}
+ .mp-view :is(.mp-empty,.mp-eligibility summary){display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:12px}
+ .mp-view :is(.mp-empty span,.mp-eligibility summary span){margin:0;text-align:start;grid-column:1}
+ .mp-view .mp-eligibility summary::after{grid-column:2;grid-row:1/3}
+ .mp-view .mp-date{grid-template-columns:1fr}
+}
+@media print{.mp-view{display:none!important}}
+.mp-view > h3{margin:2px 0 0;font-size:18px;line-height:1.3}
+.mp-view > h3 + .mp-status{margin-top:-10px}
+.mp-view .mp-fields .mp-status:empty{display:none}
+@container memberView (min-width:680px){
+ .mp-view .mp-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mp-view .mp-fields fieldset{grid-column:span 2;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Keep the profile's compact toolbar dimensions out of editable fields. */
+body.hub-page #directory-profile .mp-view :is(.mp-controls,.mp-fields) :is(select,input:not([type=checkbox])){font-size:16px;min-height:44px}
+body.hub-page #directory-profile .mp-view button{font-size:14px;min-height:44px;border-radius:10px}
+body.hub-page #directory-profile .mp-view .mp-actions button[type=submit]{background:var(--portal-primary);color:var(--portal-on-primary)}
+body.hub-page #directory-profile .mp-view button.mp-review:disabled{background:var(--portal-raised);color:var(--portal-muted);opacity:1}

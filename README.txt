@@ -136,3 +136,15 @@ reason (up to 200 characters) and choose Save excuse. The player's Leadership
 notes retain the reason, leader and affected date. Undo records a removal.
 A donation excuse documents the decision. Scores, target filters and AVR
 stay unchanged. Automatic partial-week handling requires no entry.
+
+Select the Train penalties heading to collapse or reopen the list. The count stays visible. Search, filters and scroll position stay in place for the selected week.
+
+Master access · View as member
+Open a current Sapphire player in Player Profile and choose View as member
+beside Passport. Preview language changes the display only. Manage eligibility
+opens that player's Penalties tab. Return to View as member for the updated
+member copy. Automatic restrictions retain their existing source rules.
+Change submitted Passport values and choose Save Passport. On a conflict,
+copy the changes, reload and compare before saving again. Opens and edits
+are attributed to the master. No member sign-in, private Hold graph, review
+submission, login changes or member communications are available here.

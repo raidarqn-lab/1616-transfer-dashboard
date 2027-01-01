@@ -82,6 +82,7 @@ window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();
 async function call(body){
  if(!user)throw Error('Sign in to the Portal first.');
  const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.anonKey,'X-Portal-Token':await user.getIdToken()},body:JSON.stringify(body),signal:AbortSignal.timeout(body.action==='matching-rosters'?60000:30000)});
+ if([401,403].includes(response.status)&&['eligibility-preview','member-preview-save'].includes(body.operation))return {allowed:false};
  const data=await response.json();
  if(!response.ok)throw Error(data.error||'Unable to save. Reload the review if another reviewer changed it.');
  if(!data.error&&(body.profileOperation==='week-save'||body.action==='hub-content-save'&&['vs-score-editor','vs-opponents'].includes(body.kind)))
@@ -650,6 +651,11 @@ function drawPlayerHR(body,profile,full,alerts,alertId){
 }
 
 const playerTools={};
+function clearMemberView(){
+ const panel=document.querySelector('#directory-profile [data-section="member-view"]');
+ if(panel)panel.replaceChildren();
+}
+window.addEventListener('pagehide',clearMemberView);
 // Only the leadership profile response carries this date. Do not merge it
 // into directory records, editable details, player caches or exports.
 function paintBirthday(node){
@@ -680,6 +686,8 @@ window.addEventListener('pagehide',clearBirthday);
 export function configurePlayerTools(access,editors,hubCall){
  clearBirthday();
  for(const item of document.querySelectorAll(".reported-chat,.chat-history"))item.remove();
+ clearMemberView();
+ playerTools.previewAccess={role:access.role,allowed:access.allowed};
  playerTools.hubCall=hubCall;
  playerTools.protect=access.role==='master'||(access.role==='r4'&&access.alliances?.includes('NvSP'));
  playerTools.scout=playerTools.protect||(access.role==='alliance_admin'&&access.alliances?.includes('NvSP'));
@@ -709,7 +717,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  out.oncancel=event=>{if(!canLeaveRecord(out,()=>out.close()))event.preventDefault();};
  out.oninput=event=>{
   const form=event.target.form;
-  if(form&&form.id!=='overview-inline-edit')form.dataset.recordDirty='true';
+  if(form&&form.id!=='overview-inline-edit'&&!form.classList.contains('mp-fields'))form.dataset.recordDirty='true';
  };
  const actions=profileActions(close);actions.append(availability);header.append(actions);out.append(header);out.setAttribute('aria-label',`${profile.name||'Player'} profile`);if(out.showModal&&!out.open)out.showModal();
  const layout=el('div'),tabs=el('nav'),body=el('section');layout.className='player-layout';tabs.className='player-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Player profile sections');body.className='player-body';body.setAttribute('role','tabpanel');layout.append(tabs,body);out.append(layout);body.textContent='Loading player record…';let passportRequest;const readPassport=()=>passportRequest||(passportRequest=fetchPlayerPassport(profile.key).catch(error=>{passportRequest=null;throw error;}));
@@ -749,12 +757,16 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  if(!avatar.photoSource)photos.available?.then(rows=>{
   if(avatar.isConnected&&out.photos===photos)displayCopy(avatar,rows.find(r=>r.current&&r.slot===1)?.copy);
  });
- out.onclose=()=>{if(!out.open){clearBirthday();title.querySelector('.reported-chat')?.remove();body.querySelector('.chat-history')?.remove();out.photos?.dispose();}};
+ out.onclose=()=>{if(!out.open){clearMemberView();clearBirthday();title.querySelector('.reported-chat')?.remove();body.querySelector('.chat-history')?.remove();out.photos?.dispose();}};
  let linksChanged=false,tagSummary;
  const sapphire=isNvSPMember(profile);
+ const permission=playerTools.previewAccess;
+ const viewKey=profile.key;
+ const masterView=matched&&sapphire&&permission?.role==='master'&&permission.allowed!==false;
  const showAbsences=sapphire&&playerTools.absences;
  const choices=[
   ['all','Overview'],...(playerTools.scout?[['ownership','Player history']]:[]),['squads','Passport'],
+  ...(masterView?[['member-view','View as member']]:[]),
   ...(sapphire||playerTools.discord?[['discord','Discord']]:[]),
   ['log','Member Log'],['hr','Notes & Follow-Ups'],...(playerTools.scout?[['movement-report','Alliance moves']]:[]),
   ...(showAbsences?[['absences','Absences']]:[]),
@@ -812,6 +824,31 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  body.dataset.section=key;delete body.dataset.editing;body.scrollTop=0;body.setAttribute('aria-labelledby','record-tab-'+key);const name=choices.find(c=>c[0]===key)[1];body.append(el('h2',name));
  explainProfileSection(body.querySelector('h2'),key,name);
  if(jump||!out.contains(document.activeElement)){body.tabIndex=-1;body.focus({preventScroll:true});}
+ if(key==='member-view'&&masterView){
+  const host=el('div','Loading Passport…');body.append(host);
+  const active=()=>out.open&&host.isConnected&&body.dataset.section==='member-view'&&profile.key===viewKey&&permission===playerTools.previewAccess;
+  async function start(){
+   try{
+    const [module]=await Promise.all([import('./member-preview.mjs?v=1'),loadSectionStyles(document,'member-preview')]);
+    if(!active()||!module.canPreview(permission,matched,sapphire))return;
+    await module.mountMemberPreview(host,{active,call,playerKey:viewKey,
+     manage:()=>draw('penalties',{target:'eligibility'}),
+     onSaved:current=>{
+      passportRequest=null;
+      const stats=profileStatsFromPassport(current);
+      if(current.profession)stats.professionType=current.profession;
+      Object.assign(profile,stats);Object.assign(full.details,stats);
+      full.passportWinWin=current.winWinUnlocked;
+      clearDirectoryCache();invalidateCurrentRoster();
+     }});
+   }catch{
+    if(!active())return;
+    const retry=el('button','Retry');retry.type='button';retry.onclick=start;
+    host.replaceChildren(el('p','Passport unavailable.'),retry);
+   }
+  }
+  void start();return;
+ }
  if(key==='absences'){renderRecordAbsences(body,profile,jump?.alertId);return;}
  if(['all','trains','vs','pvp','penalties'].includes(key)){
   const topic=['trains','vs'].includes(key)?key:'canyon';
@@ -998,7 +1035,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
  }
  return;}
  };
- const groups={all:'Player',log:'Leadership',vs:'Performance',pvp:'Events'};for(const [key,label] of choices){const bar=logKeys.has(key)?logTabs:tabs;if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='ownership'?'log':key==='pvp'?'desert_storm':key==='total-power'?'gamePower':key==='war-logs'?'kills':key==='member-logs'?'log':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
+ const groups={all:'Player',log:'Leadership',vs:'Performance',pvp:'Events'};for(const [key,label] of choices){const bar=logKeys.has(key)?logTabs:tabs;if(groups[key]){const group=el('span',groups[key]);group.className='record-nav-group';group.setAttribute('aria-hidden','true');tabs.append(group);}const button=el('button');button.append(recordIcon(key==='member-view'?'squads':key==='ownership'?'log':key==='pvp'?'desert_storm':key==='total-power'?'gamePower':key==='war-logs'?'kills':key==='member-logs'?'log':key),el('span',label));button.type='button';button.dataset.key=key;button.id='record-tab-'+key;button.setAttribute('role','tab');button.setAttribute('aria-controls','record-panel');button.onclick=()=>draw(key);
  if(key==='penalties'||key==='ranking')penalties.gate(button);
  if(key==='pvp'){
   const prepare=()=>{if(body.dataset.section!=='pvp')storm.warm();};

@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - '*passport*'
+      - 'member-preview*'
       - 'r4-*'
       - 'hub-navigation.mjs'
       - 'deployment/hub-navigation-build.mjs'
@@ -43,11 +44,12 @@ jobs:
       - name: Install isolated database test dependency
         run: npm install --prefix "$RUNNER_TEMP/passport-test-deps" --no-audit --no-fund @electric-sql/pglite@0.3.14
       - name: Test editing, authentication and roster compatibility
-        run: node --test tests/passport-editing.test.mjs tests/manual-auth.test.mjs tests/player-record.test.mjs tests/coupon-data.test.mjs tests/hub-loading.test.mjs tests/nvsp-roster-import.test.mjs tests/r4-directory.test.mjs tests/r4-excel.test.mjs tests/player-growth.test.mjs tests/vs-comparison.test.mjs tests/player-directory-refresh.test.mjs tests/roster-photo.test.mjs tests/profile-flags.test.mjs tests/profile-flag-badge.test.mjs tests/profile-flag-controls.test.mjs tests/directory-rank.test.mjs tests/alliance-members.test.mjs tests/player-flag-refresh.test.mjs tests/player-rank-refresh.test.mjs tests/player-stats-refresh.test.mjs
+        run: node --test tests/master-preview.test.mjs tests/passport-editing.test.mjs tests/manual-auth.test.mjs tests/player-record.test.mjs tests/coupon-data.test.mjs tests/hub-loading.test.mjs tests/nvsp-roster-import.test.mjs tests/r4-directory.test.mjs tests/r4-excel.test.mjs tests/player-growth.test.mjs tests/vs-comparison.test.mjs tests/player-directory-refresh.test.mjs tests/roster-photo.test.mjs tests/profile-flags.test.mjs tests/profile-flag-badge.test.mjs tests/profile-flag-controls.test.mjs tests/directory-rank.test.mjs tests/alliance-members.test.mjs tests/player-flag-refresh.test.mjs tests/player-rank-refresh.test.mjs tests/player-stats-refresh.test.mjs
       - name: Test SQL permissions, history and member compatibility
         env:
           PGLITE_MODULE: ${{ runner.temp }}/passport-test-deps/node_modules/@electric-sql/pglite/dist/index.js
         run: |
+          node tests/master-member-preview-postgres.mjs
           node tests/leader-passport-postgres.mjs
           node tests/passport-shared-stats-postgres.mjs
           node tests/passport-power-check-postgres.mjs
