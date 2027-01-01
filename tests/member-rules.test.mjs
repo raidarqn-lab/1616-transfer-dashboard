@@ -90,3 +90,15 @@ test('the member guide and Hub describe the same weekly Awards limit and weekend
  }
  for(const line of guide.split('\n').filter(line=>line.includes('Leadership Rotation members can conduct')||line.includes('next week’s leader')))assert.ok(rules.includes(line));
 });
+
+test('the long train guide shows the Passport path, donation threshold and a restart example',()=>{
+ for(const [lang,guide] of Object.entries(bundle.translations)){
+  const sections=guide.train.split(/^## /m);
+  const path=sections[2].trimEnd().split('\n').at(-1);
+  assert.equal(path.match(/\*\*[^*]+\*\*/g)?.length,3,lang);
+  assert.ok(sections[5].includes(path),lang);
+  assert.match(sections[5],/35[., ]000/,lang);
+  assert.match(sections[4],/18[^\n]+25/,lang);
+ }
+ assert.match(bundle.translations.en.train,/Daily brief.*My eligibility.*Request a review/);
+});
