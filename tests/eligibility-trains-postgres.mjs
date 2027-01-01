@@ -37,6 +37,7 @@ try{
  ('c','2026-12-28',34999,'donations','week','2027-01-04 02:01Z'),('d','2026-12-28',0,'donations','week','2026-12-31');
  `+table+'commit;');
  await db.exec(source);await db.exec(source);
+ await (await import('./member-incident-check.mjs')).checkMemberIncident(db,read);
  const readOne=async sql=>(await db.query('select '+sql+' as data')).rows[0].data;
  const bans=date=>readOne("train_restrictions('"+date+"')");
  const view=async(date,k='a')=>(await db.query("select * from eligibility_trains($1,$2)",[k,date])).rows;

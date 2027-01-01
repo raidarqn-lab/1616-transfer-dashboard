@@ -79,6 +79,30 @@ export function generateTemporaryPassword() {
   return words.join('') + String(randomIndex(1000)).padStart(3, '0');
 }
 
+// Project only the incident fields approved by the private eligibility RPC.
+function memberIncidentFields(category,evidence,storm,today){
+ const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().startsWith(v);
+ if(['desert','canyon'].includes(category)&&['desert','canyon'].includes(storm?.mode)){
+  const assigned=['A','B'].includes(storm.team)&&['start','sub'].includes(storm.role);
+  return {storm:{mode:storm.mode,team:assigned?storm.team:null,role:assigned?storm.role:null}};
+ }
+ if(!['awards','rotation'].includes(category)||!Array.isArray(evidence)||!validDate(today)||
+    evidence.length<1||evidence.length>(category==='rotation'?1:7))return {};
+ const rows=[],seen=new Set();
+ for(const item of evidence){
+  const {date,week,reason,strategy,score,limit}=item||{};
+  if(!validDate(date)||!validDate(week)||date>=today||seen.has(date)||new Date(week).getUTCDay()!==1||
+     !Number.isSafeInteger(score)||score<0||!Number.isSafeInteger(limit)||limit<=0)return {};
+  const day=(Date.parse(date)-Date.parse(week))/86400000;
+  if(day<0||day>6||(rows.length&&week!==rows[0].week))return {};
+  if(reason==='donations-under'){
+   if(day!==6||strategy!==null||score>=limit)return {};
+  }else if(!['hold','conserve','win'].includes(strategy)||day>5||
+    !(reason==='vs-under'&&score<limit||reason==='vs-over'&&score>limit&&day<4&&strategy!=='win'))return {};
+  rows.push({date,week,reason,strategy,score,limit});seen.add(date);
+ }
+ return {evidence:rows};
+}
 export const AUTH_ORIGINS=['https://portal.join1616.com','https://nova.join1616.com','https://raidarqn-lab.github.io'];
 const portalOrigin='https://portal.join1616.com';
 const deviceKeyPattern=/^04[0-9a-f]{128}$/;
@@ -147,8 +171,9 @@ export function createManualAuthHandler({rpc,verifyGoogle,derive=passwordKey}){
      if(result?.allowed!==true)return reply(403,{error:'Member access unavailable.'});
      if(!Array.isArray(result.entries))return reply(503,{error:'Eligibility unavailable.'});
      // Only the private member projection may cross this boundary.
-     const entries=result.entries.map(({id,version,category,reason,award,eligibleOn,position,startsOn,reviewStatus,incidentOn})=>
+     const entries=result.entries.map(({id,version,category,reason,award,eligibleOn,position,startsOn,reviewStatus,incidentOn,evidence,storm})=>
       ({id,version,category,reason:['vs-under','vs-over'].includes(reason)?'vs-strategy':reason,award,eligibleOn,position,startsOn,reviewStatus,
+       ...memberIncidentFields(category,evidence,storm,result.today),
        incidentOn:category==='desert'||category==='canyon'?incidentOn:null}));
      return reply(200,{allowed:true,today:result.today,entries});
     }

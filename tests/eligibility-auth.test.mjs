@@ -35,3 +35,18 @@ test('ledger prefill ignores reversed, future, stale and non-Storm evidence',()=
  const sample={category:'desert-absent',automatic:true,day:'2026-12-29'};
  assert.deepEqual(suggestions([sample,{...sample,day:'2026-12-30',reversed:true},{...sample,day:'2027-01-01'},{...sample,category:'vs'},{...sample,day:'2026-12-15',category:'canyon-absent'}],'2026-12-31'),[{category:'desert',reason:'no-show',incidentOn:'2026-12-29'}]);
 });
+test('verified member evidence allows only dated violations, with private metadata stripped',async()=>{
+ const v={date:'2026-12-28',week:'2026-12-28',strategy:'conserve',score:0,limit:7200000,reason:'vs-under'};
+ const valid={id,category:'awards',evidence:[{...v,note:'private'}]};
+ const handler=createManualAuthHandler({rpc:async()=>({allowed:true,today:'2026-12-31',entries:[
+  valid,{...valid,evidence:[{...v,score:7200000}]},{...valid,evidence:[v,v]},
+  {id,category:'desert',storm:{mode:'canyon',team:'A',role:'sub',uid:'private'}}
+ ]})});
+ const response=await handler(request({action:'member-eligibility-list'}));
+ const {entries}=await response.json();
+ assert.deepEqual(entries[0].evidence,[v]);
+ assert.equal(entries[1].evidence,undefined);
+ assert.equal(entries[2].evidence,undefined);
+ assert.deepEqual(entries[3].storm,{mode:'canyon',team:'A',role:'sub'});
+ assert.doesNotMatch(JSON.stringify(entries),/private/);
+});
