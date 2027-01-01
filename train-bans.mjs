@@ -86,19 +86,38 @@ function icon(path){
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
  p.setAttribute('d',path);svg.append(p);return svg;
 }
+let disclosureId=0;
 export function mountTrainBans(host,context){
  const {data,openPlayer,week,state={}}=context;
  const panel=node('section','eq train-restrictions');
- const title=node('h3','tb-title','Train penalties');
- const bar=node('div','tb-head',title);
- panel.append(bar);host.append(panel);
+ const title=node('span','tb-title','Train penalties');
+ const bar=node('div','tb-head');
+ const heading=node('h3','tb-heading');
+ const mark=node('span','tb-watermark',icon('M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M5.7 5.7l12.6 12.6'));
+ mark.setAttribute('aria-hidden','true');
+ heading.append(title,mark);panel.append(heading);host.append(panel);
  if(!Array.isArray(data?.players)||!Array.isArray(data.awardBans)||!Array.isArray(data.rotationPenalties)){
-  bar.append(el('span','Unavailable'));return;
+  heading.append(el('small','Unavailable'));return;
  }
  const rows=trainRestrictions(context);
  title.append(raw(rows.length));
- if(!rows.length){bar.append(el('span','No active bans'));return;}
- if(state.week!==week)Object.assign(state,{week,filter:'all',query:'',sort:'name',descending:false,expanded:false,scroll:0});
+ if(!rows.length){heading.append(el('small','No active bans'));return;}
+ if(state.week!==week)Object.assign(state,{week,filter:'all',query:'',sort:'name',descending:false,expanded:false,scroll:0,collapsed:false});
+ const body=node('div','tb-body',bar);
+ body.id='train-penalties-'+(++disclosureId);
+ const toggle=control('tb-disclosure',()=>{
+  if(!state.collapsed)state.scroll=viewport.scrollTop;
+  state.collapsed=!state.collapsed;
+  disclose();
+ },title,mark,icon('M6 9l6 6 6-6'));
+ toggle.setAttribute('aria-controls',body.id);
+ heading.replaceChildren(toggle);
+ panel.append(body);
+ function disclose(){
+  body.hidden=!!state.collapsed;
+  toggle.setAttribute('aria-expanded',String(!body.hidden));
+  if(!body.hidden)viewport.scrollTop=state.scroll;
+ }
  const fmt=options=>new Intl.DateTimeFormat(document.documentElement.lang||'en',{month:'short',day:'numeric',timeZone:'UTC',...options});
  const short=fmt({}),full=fmt({year:'numeric'});
  const date=d=>full.format(new Date(d));
@@ -136,7 +155,7 @@ export function mountTrainBans(host,context){
  const empty=node('div','tb-empty',el('span','No results'),control('tb-reset',()=>{
   state.query=search.value='';state.filter='all';render(true);search.focus();
  },'Reset'));
- panel.append(facets,viewport,empty,status);
+ body.append(facets,viewport,empty,status);
  function size(){
   panel.classList.toggle('tb-expanded',state.expanded);
   expand.setAttribute('aria-expanded',String(state.expanded));
@@ -179,9 +198,9 @@ export function mountTrainBans(host,context){
   status.textContent=matches.length+' / '+rows.length;
   expand.hidden=rows.length<=5;size();
  }
- viewport.onscroll=()=>{state.scroll=viewport.scrollTop;};
+ viewport.onscroll=()=>{if(!body.hidden)state.scroll=viewport.scrollTop;};
  search.oninput=()=>{state.query=search.value;render(true);};
- render();
+ render();disclose();
  function open(entry,trigger){
   const dialog=node('dialog','eq train-restriction');
   const heading=el('h2',raw(entry.name));heading.id='train-ban-player';

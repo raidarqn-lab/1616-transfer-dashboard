@@ -99,6 +99,14 @@ async function run(browser,data,width,theme){
   assert(await search.evaluate(el=>el===document.activeElement),key+' reset focus');
   await click(filter('next'));await verify(12);
   await search.fill('lUnA');await verify(1);assert.match(await rows.innerText(),/Luna Grove/);
+  const toggle=panel.locator('.tb-disclosure');
+  if(phone)await click(toggle);else await toggle.press('Space');
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  assert(!await search.isVisible());await verify(0);await shot('collapsed');
+  if(phone)await click(toggle);else await toggle.press('Enter');
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  assert.equal(await search.inputValue(),'lUnA');await verify(1);
+  assert.equal(await filter('next').getAttribute('aria-pressed'),'true');
   const luna=row('p17');
   if(phone)await click(luna);else await luna.press('Enter');
   await dialog.waitFor();

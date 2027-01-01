@@ -132,3 +132,44 @@ dialog.train-restriction::backdrop{background:var(--portal-backdrop)}
  .tb-filter[data-filter] span{width:auto}
  .tb-view{max-height:310px;scroll-padding-top:0}
 }
+
+/* Train penalties · the summary stays visible while the scheduler is in use. */
+.eq.train-restrictions .tb-heading{
+ position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;
+ min-height:66px;margin:0;padding:0 18px;overflow:hidden;border-radius:13px;
+ background:linear-gradient(105deg,var(--portal-surface),color-mix(in srgb,var(--portal-art-trains) 10%,var(--portal-surface)));
+ color:var(--portal-text);font:inherit
+}
+.eq.train-restrictions .tb-heading:has(button){padding:0}
+.eq.train-restrictions button.tb-disclosure{
+ position:relative;width:100%;min-height:70px;padding:12px 18px;justify-content:space-between;
+ gap:16px;border-radius:13px;isolation:isolate
+}
+.eq.train-restrictions button.tb-disclosure:focus-visible{outline:3px solid var(--portal-accent);outline-offset:-4px}
+.eq.train-restrictions .tb-title{position:relative;z-index:1;max-width:calc(100% - 108px);overflow-wrap:anywhere}
+.tb-heading .tb-title bdi{flex:none;min-width:28px;line-height:24px;text-align:center}
+.tb-heading .tb-watermark{
+ position:absolute;pointer-events:none;inset-block:0;inset-inline-end:60px;width:min(42%,260px);
+ background:url('./notice-art/train.webp') no-repeat 40% 51% / cover;
+ mask-image:linear-gradient(90deg,transparent,#000 38%,#000 84%,transparent);opacity:.21
+}
+.eq.train-restrictions .tb-watermark svg{
+ position:absolute;width:94px;height:94px;inset-inline-end:4%;bottom:-15px;
+ transform:rotate(-12deg);color:var(--portal-accent);stroke-width:1.45
+}
+.eq.train-restrictions .tb-disclosure>svg{
+ width:32px;height:32px;padding:6px;border-radius:50%;background:var(--portal-raised);color:var(--portal-accent)
+}
+.tb-disclosure[aria-expanded=true]>svg{transform:rotate(180deg)}
+.tb-disclosure:hover>svg{box-shadow:0 0 0 1px var(--portal-accent)}
+.tb-body .tb-head{padding-block:10px 5px}
+.tb-body .tb-tools{width:100%;justify-content:space-between}
+@media(prefers-reduced-motion:no-preference){
+ .tb-disclosure>svg{transition:transform .16s ease}
+}
+@container bans (max-width:520px){
+ .eq.train-restrictions button.tb-disclosure{min-height:62px;padding:10px 12px}
+ .eq.train-restrictions .tb-title{font-size:17px;gap:6px;max-width:calc(100% - 49px)}
+ .tb-heading .tb-watermark{width:92px;inset-inline-end:38px;opacity:.14;background:none}
+ .eq.train-restrictions .tb-watermark svg{width:76px;height:76px;bottom:-10px}
+}
