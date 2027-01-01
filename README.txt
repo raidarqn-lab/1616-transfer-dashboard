@@ -128,3 +128,11 @@ In All Players, Columns lets you show Headquarters and Total Individual Power. D
 ## VS opponent membership
 
 Weekly VS scores keep participants in the standings. A missing opponent roster does not indicate a departure. An explicit missing mark from a roster refresh or a fresh player ID match can still trigger review. Run tests/vs-membership-postgres.mjs with PGlite to check older clients.
+
+NvSP score excuses
+In VS standings or a player's VS tab, select the protection icon. In weekly
+Donations, select Excuse beside a recorded total below 35,000. Enter a brief
+reason (up to 200 characters) and choose Save excuse. The player's Leadership
+notes retain the reason, leader and affected date. Undo records a removal.
+A donation excuse documents the decision. Scores, target filters and AVR
+stay unchanged. Automatic partial-week handling requires no entry.

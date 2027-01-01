@@ -986,3 +986,18 @@ body.hub-page #directory-results .vs-stat-values [data-tone=below]>strong{color:
  body.hub-page #directory-results .vs-stat-values:has([data-tone=excused])>div:not(:first-child){grid-column:span 2}
  body.hub-page #directory-results .vs-stat-values>div:nth-child(4):not(:last-child){border:0;padding-inline-start:0}
 }
+
+dialog.score-excuse {
+ width:min(24rem,calc(100vw - 32px));box-sizing:border-box;padding:22px;
+ border:1px solid var(--portal-border);border-radius:18px;background:var(--portal-surface,#fff8e8);
+ color:var(--portal-text,#392c23);box-shadow:0 16px 52px color-mix(in srgb,var(--portal-shadow) 25%,transparent);
+}
+.score-excuse::backdrop{background:var(--portal-backdrop)}
+.score-excuse :is(h3,p){margin:0 0 12px;overflow-wrap:anywhere}
+.score-excuse input{display:block;box-sizing:border-box;width:100%;margin:6px 0;padding:10px;border-radius:9px;border:1px solid var(--portal-border);font:inherit;color:inherit;background:var(--portal-raised)}
+.score-excuse form>div{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.score-excuse button,.donation-weekly-grid .dn-excuse{min-height:40px;border-radius:9px;padding:6px 12px;border:1px solid var(--portal-border);background:var(--portal-surface);color:var(--portal-accent);cursor:pointer}
+.score-excuse button[type=submit]{background:var(--portal-accent,#07565b);color:var(--portal-surface,#fff)}
+.score-excuse button:disabled{opacity:.55;cursor:default}
+.donation-weekly-grid .dn-excuse{margin-inline-start:6px}
+@container dn-roster (max-width:720px){.donation-weekly-grid .dn-excuse{display:block;margin:4px 0 0;max-width:112px}}

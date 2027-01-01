@@ -37,6 +37,8 @@ language sql stable security invoker set search_path='' as $$
     and coalesce(other.payload->>'deleted','false')<>'true' and coalesce(other.payload->>'status','')<>'deleted'
     and nullif(other.payload->>'mergedInto','') is null)
    and nova_evidence_private.score_in_service(l.k,l.d,l.metric,l.points)
+   and not exists(select from nova_evidence_private.donation_excuses de
+    where l.metric='donations' and de.player_key=l.k and de.week=l.w and de.protected)
    and not exists(select from nova_evidence_private.vs_train_protection v
     where l.metric='vs' and v.player_key=l.k and v.game_day=l.d and v.protected)
  )

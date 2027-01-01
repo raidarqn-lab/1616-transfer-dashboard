@@ -195,7 +195,25 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const badge=row.locator('.vs-over-badge');
   assert.equal(await badge.count(),2);
   const before=await row.locator('.weekly-score').innerText();
+  const reason=page.locator('dialog[open] input[name=reason]');
+  const saveReason=async value=>{
+   assert.equal(await reason.inputValue(),'','new excuses start empty');
+   await reason.fill('  '+value+'  ');
+   await page.getByRole('button',{name:'Save excuse',exact:true}).click();
+   await reason.waitFor({state:'hidden'});
+  };
   await plus.first().click();
+  await reason.waitFor();
+  assert(await reason.evaluate(input=>input===document.activeElement));
+  await reason.fill('   ');
+  await reason.press('Enter');
+  assert(await reason.isVisible());
+  await reason.press('Escape');
+  await reason.waitFor({state:'hidden'});
+  assert.equal(changes.length,0,'blank or cancelled reasons must never write');
+  assert(await plus.first().evaluate(button=>button===document.activeElement));
+  await plus.first().click();
+  await saveReason('Approved absence');
   await row.locator('.vs-rescue-button[aria-pressed=true]').waitFor();
   assert.match(await plus.first().getAttribute('aria-label'),/Undo rescue.*Starter.*2026-12-21/);
   assert.equal(await badge.count(),0);
@@ -205,6 +223,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(changes[0].score,16000000);
   assert.equal(changes[0].playerKey,'Starter');
   assert.equal(changes[0].protected,true);
+  assert.equal(changes[0].reason,'Approved absence');
   if(process.env.VS_SCREENSHOTS){
    await row.screenshot({path:process.env.VS_SCREENSHOTS+'-grid.png'});
   }
@@ -213,12 +232,20 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(changes[1].revision,1);assert.equal(changes[1].protected,false);
   assert.equal(await badge.count(),2);
   await plus.last().click();
+  await saveReason('Travel');
   await row.locator('.vs-rescue-button[aria-pressed=true]').waitFor();
   assert.equal(changes[2].score,0);
+  assert.equal(changes[2].reason,'Travel');
   assert.equal(await badge.count(),2);
   if(process.env.VS_SCREENSHOTS)await row.screenshot({path:process.env.VS_SCREENSHOTS+'-over.png'});
   rejectSave=true;
   await plus.first().click();
+  await reason.fill('Conflicting edit');
+  await page.getByRole('button',{name:'Save excuse',exact:true}).click();
+  await page.locator('dialog[open] [role=alert]').waitFor();
+  assert.equal(await reason.inputValue(),'Conflicting edit');
+  await reason.press('Escape');
+  await reason.waitFor({state:'hidden'});
   await page.locator('.vs-protection-status').getByText('Retry').click();
   await row.locator('.vs-rescue-button[aria-disabled=false]').first().waitFor();
   assert.equal(await badge.count(),2,'failed save never clears a penalty');
@@ -336,6 +363,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await dialog.getByLabel('Search VS history').fill('');
   await dialog.getByRole('button',{name:'Filter',exact:true}).click();
   await rescue.first().click();
+  await saveReason('Leader approval');
   await first.locator('.vs-over-badge').first().waitFor({state:'detached'});
   assert.equal(await badge.count(),0,'player protection recalculates the main VS board');
   assert.equal(changes.at(-1).revision,2);
@@ -491,7 +519,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   }
   await livePlus.focus();
   await page.keyboard.press('Enter');
+  await saveReason('Delayed daily score');
   await liveDay.locator('[aria-pressed=true]').waitFor();
+  assert.equal(changes.at(-1).reason,'Delayed daily score');
   assert.equal(changes.at(-1).live,true);
   assert.equal(changes.at(-1).playerKey,'Late');
   assert.equal(changes.at(-1).score,7100000);

@@ -632,6 +632,12 @@ function drawPlayerHR(body,profile,full,alerts,alertId){
  const open=async()=>{
   try{
    const [notes]=await Promise.all([import('./player-notes.mjs?v=1'),loadSectionStyles(document,'player-notes')]);
+   if(full.refreshExcuseNotes){
+    const fresh=await call({action:'profile',playerKey:profile.key,includeActivity:true});
+    if(!root.isConnected)return;
+    if(fresh.key!==profile.key||!Array.isArray(fresh.hr)||fresh.error)throw Error('Notes unavailable');
+    full.hr=fresh.hr;delete full.refreshExcuseNotes;
+   }
    if(root.isConnected)notes.mountPlayerNotes(root,{heading,profile,full,call,canLeaveRecord,alerts,alertId});
   }catch{
    if(!root.isConnected)return;
@@ -930,6 +936,7 @@ async function showDirectoryProfile(profile,initialTab='all',matchContext=null,f
   renderPlayerVs(body,{...full,key:profile.key,name:profile.name,scoreService:full.scoreService||profile.scoreService},{
    call:sapphire&&playerTools.protect?call:null,
    onProtectionSaved(week,response){
+    full.refreshExcuseNotes=true;
     const header=renderedDuel?.history.header;
     if(header?.week===week)header.receiveProtection?.(response);
    }
@@ -1025,7 +1032,7 @@ import {openVsPlanEditor} from './vs-plan-editor.mjs?v=1';
 import {renderPlanSummary} from './vs-plan-summary.mjs?v=1';
 import {minimumTotal,weekLimits} from './vs-daily-limits.mjs?v=1';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
-import {TRAIN_PENALTY_START,protectionRule,mountTrainProtection} from './vs-train-protection.mjs?v=weeks-1';
+import {TRAIN_PENALTY_START,protectionRule,mountTrainProtection,mountDonationExcuses} from './vs-train-protection.mjs?v=weeks-1';
 function drawDuelStrategy(results,week,header){
  const box=el('section');box.className='duel-strategy';box.setAttribute('aria-label','Weekly Alliance Duel strategy');box.append(el('span','Loading weekly strategy…'));results.append(box);
  let strategy;
@@ -1108,6 +1115,7 @@ function finishRosterTable(table,results,prefs){
 async function refreshEditedVsScores(){clearDirectoryCache();invalidateCurrentRoster();profileCache.clear();candidateCache.clear();matchingRequest++;matchingRosterState.key='';renderedDirectoryKey='';await searchDirectory();}
 function editVsPlayerScore(player,date,alliance='NvSP',server='1616'){return openPlayerScoreEditor({call,player,date,alliance,server,metric:donationsOnly?'donations':'vs',onSaved:refreshEditedVsScores});}
 function drawWeeklyDonations(allPlayers,players,results,prefs){
+ const excuses=[];
  $('directory-status').textContent='';
  drawDonationViewTools(results,prefs,{columns:['Player','Rank','Weekly total','Status'],redraw:()=>searchDirectory(),count:players.length+' of '+allPlayers.length+' NvSP players'});
  const table=el('table');table.className='r4-table contacts-table roster-grid donation-weekly-grid';table.setAttribute('aria-label','Weekly alliance donations');
@@ -1119,8 +1127,10 @@ function drawWeeklyDonations(allPlayers,players,results,prefs){
   call,player,date:rosterWeek,alliance:'NvSP',server:'1616',metric:'donations',period:'week',onSaved:refreshEditedVsScores
  })}));
  status.append(donationStatus(stats));
+ if(stats.status==='below')excuses.push({status,player,total:stats.total});
  row.append(name,el('td',player.allianceRank||'—'),score,status);tbody.append(row);}
  table.append(tbody);finishRosterTable(table,results,prefs);results.querySelector('.score-table-scroll').setAttribute('aria-label','Weekly alliance donations');
+ if(playerTools.protect)mountDonationExcuses(results,rosterWeek,excuses,call);
  renderDonationOverview(allPlayers.map(player=>donationWeekPerformance(player,rosterWeek)),results);
 }
 function mountDuelHeader(results,header){

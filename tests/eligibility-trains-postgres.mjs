@@ -5,7 +5,7 @@ const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
 const db=new PGlite();
 const read=name=>readFile(new URL('../supabase/migrations/'+name+'.sql',import.meta.url),'utf8');
 const table=(await read('20261231191500_sapphire_eligibility')).split('create index')[0];
-const source=await read('20261231192000_eligibility_trains');
+const source=await read('20270101013000_eligibility_trains');
 try{
  await db.exec(`create schema nova_evidence_private;create schema transfer_private;
  create role anon;create role authenticated;create role service_role;
@@ -14,6 +14,7 @@ try{
  create table published_scores(id serial,server text default '1616',alliance text default 'NvSP',metric text default 'vs',period_type text default 'day',player_key text,period_start date,score numeric,published_at timestamptz default '2027-01-04',batch_id int default 1);
  create table batches(id int,state text,notes jsonb);
  create table duel_week_strategy(week date,mode text,limits jsonb);
+ create table donation_excuses(week date,player_key text,protected boolean);
  create table vs_train_protection(player_key text,game_day date,protected boolean);
  create table train_weeks(week date,published jsonb);
  create table train_settings(id boolean,rotation_order jsonb,rotation_start date,leadership_overrides jsonb);
@@ -55,6 +56,10 @@ try{
   assert.equal(entry.queue_position,order.findIndex(x=>x.key===key)+1);
  }
  assert.equal((await view('2027-01-18')).some(x=>x.category==='awards'),false);
+ await db.exec("insert into donation_excuses values('2026-12-28','c',true)");
+ assert.equal((await view('2027-01-05','c')).length,0);
+ await db.exec("update donation_excuses set protected=false");
+ assert.equal((await view('2027-01-05','c')).length,2);
  const rides=[{playerKey:'a',date:'2027-01-02',slot:2,status:'completed'}];
  await db.query('insert into rides values ($1)',[JSON.stringify(rides[0])]);
  assert.equal(queue(rides).find(x=>x.key==='a').holdOver,undefined);
