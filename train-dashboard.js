@@ -1,4 +1,4 @@
-import {mountTrainBans} from './train-bans.mjs?v=2';
+import {mountTrainBans} from './train-bans.mjs?v=3';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {pointLabel,weekLimits} from './vs-daily-limits.mjs?v=1';
 import {replyButton,replyTrainingButton} from './member-reply-button.mjs?v=1';
