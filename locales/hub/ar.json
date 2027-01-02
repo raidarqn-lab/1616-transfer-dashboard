@@ -7355,5 +7355,15 @@
   "Select the checkmark (Protected) to remove protection.": "اختر علامة الصح (محمي) لإلغاء الحماية.",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "التزم بالحدود طوال الأيام الستة. يفوز أكثر المؤهلين توفيراً في آخر أسبوع ادخار مسجل.",
   "Back of the queue": "آخر الطابور",
-  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "كل مخالفة تنقلك فوراً من مكانك الحالي إلى آخر الطابور. إذا كنت في آخره تبقى هناك دون انتظار دورات إضافية."
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "كل مخالفة تنقلك فوراً من مكانك الحالي إلى آخر الطابور. إذا كنت في آخره تبقى هناك دون انتظار دورات إضافية.",
+  "Chat Ban Intelligence": "قيود الدردشة",
+  "Reported deadlines do not confirm enforcement.": "موعد الانتهاء المسجل لا يؤكد تطبيق الحظر.",
+  "No deadline means a zero or conflicting reading. Unknown means no matching reading.": "بلا موعد يعني أن القراءة صفر أو أن القراءات متضاربة. غير معروف يعني عدم وجود قراءة مطابقة.",
+  "Last observed": "آخر رصد",
+  "Cleared": "رُفع القيد",
+  "Revised": "عُدّل",
+  "Unable to load the report.": "تعذّر تحميل التقرير.",
+  "Player name or exact UID": "اسم اللاعب أو UID الدقيق",
+  "Latest 30": "آخر 30",
+  "Directory coverage": "تغطية الدليل"
 }

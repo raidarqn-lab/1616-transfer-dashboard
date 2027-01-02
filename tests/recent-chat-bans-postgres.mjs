@@ -34,6 +34,7 @@ export async function checkRecentBans(db,read){
  insert into transfer_private.portal_records select 'players','duplicate',payload from transfer_private.portal_records where key='item9';
  update transfer_private.portal_records set payload=payload||'{"deleted":true}' where key='item10';
  `);
+ const finishChatChecks=await (await import('./chat-intelligence-postgres.mjs')).checkChatIntelligence(db);
  for(const actor of ['master','admin','r4']){
   const data=await get(actor);
   assert.equal(data.allowed,true);assert(Date.parse(data.asOf));
@@ -55,7 +56,7 @@ export async function checkRecentBans(db,read){
  assert.equal(busy.rows.length,20);
  assert.equal(busy.rows[0].key,'many1');
  assert.equal(busy.rows[19].key,'many20');
- await db.exec('update nova_scout_private.stats_publishers set enabled=false');
+ await finishChatChecks();
  assert.deepEqual((await get()).rows,[]);
  assert.deepEqual(await read('r4','player-tags'),{tags:true});
 }

@@ -7346,5 +7346,15 @@
   "Select the checkmark (Protected) to remove protection.": "选择勾号（已保护）取消保护。",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "六天均须符合限制。符合条件者中，最近一次有记录的储备周最节省的玩家获胜。",
   "Back of the queue": "队尾",
-  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "每次违规都立即从当前位置移至队尾。已在队尾则保持原位，不累计额外轮次。"
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "每次违规都立即从当前位置移至队尾。已在队尾则保持原位，不累计额外轮次。",
+  "Chat Ban Intelligence": "禁言情报",
+  "Reported deadlines do not confirm enforcement.": "记录的截止时间不能证明禁言已执行。",
+  "No deadline means a zero or conflicting reading. Unknown means no matching reading.": "无期限表示读数为零或互相矛盾。未知表示没有匹配的读数。",
+  "Last observed": "最后观测",
+  "Cleared": "已解除",
+  "Revised": "已修改",
+  "Unable to load the report.": "无法加载报告。",
+  "Player name or exact UID": "玩家名称或完整 UID",
+  "Latest 30": "最近 30 条",
+  "Directory coverage": "名录覆盖率"
 }

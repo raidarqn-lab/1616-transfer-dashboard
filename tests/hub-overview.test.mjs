@@ -287,3 +287,19 @@ test('Recent bans distinguishes denied, damaged and empty responses and retries 
  await assert.rejects(r.get('chatBans'));
  assert.deepEqual((await r.get('chatBans')).rows,[]);
 });
+
+test('Chat intelligence rejects stale, mismatched and malformed report pages',async()=>{
+ const {valid}=await import('../chat-intelligence.mjs');
+ const asOf='2027-01-02T10:00:00Z',endsAt='2027-01-03T10:00:00Z';
+ const filters={offset:0,server:'1608',alliance:'fox',status:'active'};
+ const row={key:'p',name:'River',alliance:'FOX',server:'1608',status:'active',observedAt:asOf,endsAt,
+  history:[{firstSeenAt:asOf,lastSeenAt:asOf,endsAt}]};
+ const data={asOf,offset:0,limit:40,total:1,counts:{active:1,history:1,unknown:1,expired:0,clear:0},rows:[row]};
+ assert.equal(valid(data,filters),true);
+ for(const patch of [{endsAt:asOf},{endsAt:null},{observedAt:endsAt},{history:[null]},
+  {history:[{firstSeenAt:endsAt,lastSeenAt:asOf,endsAt}]},{server:'1616'},{alliance:'Other'}]){
+  assert.equal(valid({...data,rows:[{...row,...patch}]},filters),false);
+ }
+ assert.equal(valid({...data,offset:40},filters),false);
+ assert.equal(valid({...data,rows:[]},filters),false);
+});

@@ -29,7 +29,7 @@ export const sidebarGroups=[
  ['intel','Alliance & Player Intel','coupons',['server-top-100','alliance-members','alliance-tech','squads','kills','war-logs','member-logs','total-power','coupons','winwin']],
  ['planning','Planning','events',['hive','shop',['schedule','Event schedule','events','events']]],
  ['season-data',null,'season-data',seasonViews],
- ['leadership','Leadership','responsibilities',['responsibilities','meetings','rankings','avr','penalties','guidelines']],
+ ['leadership','Leadership','responsibilities',['responsibilities','meetings','rankings','avr','penalties','chat-intelligence','guidelines']],
  ['developer','Developer Tools','feedback',['feedback','portal-updates','lw-field-legend','developer-access']],
  ['admin',null,'admin',[['members','Logins & passwords','roster'],['leadership','Leadership & Access','responsibilities'],['ownership','Ownership Reconciliation','roster'],['tags','Tag Manager','season'],'recruitment',['portal-reminders','Portal Reminders','announcements'],['game-reminders','In-Game Reminders','guidelines'],'data-governance']],
  ['raid-only',null,'raid-only',['raid-discord','raid-only']]
@@ -46,7 +46,7 @@ function groupMarkup([key,label,icon,children],index){
  const trigger=button(target,label??hubNavigation[key][0],icon);
  const links=children.map((child,i)=>{
   if(key==='raid-only')return button('data-hub-view="'+child+'" hidden',child==='raid-only'?'Private tools':hubNavigation[child][0],child);
-  if(key==='developer'||['war-logs','member-logs'].includes(child))return button('data-hub-view="'+child+'" hidden',hubNavigation[child][0],child);
+  if(key==='developer'||['war-logs','member-logs','chat-intelligence'].includes(child))return button('data-hub-view="'+child+'" hidden',hubNavigation[child][0],child);
   if(child==='movement-report')return button('data-hub-view="movement-report" id="move-link" hidden',hubNavigation[child][0],child);
   if(child==='server-1616')return `<details class="hub-event-menu" id="hub-server-1616-menu">
             <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Server 1616</span></summary>

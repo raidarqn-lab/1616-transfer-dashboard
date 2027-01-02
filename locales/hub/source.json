@@ -24036,5 +24036,35 @@
   ],
   "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": [
     "train-tour.mjs"
+  ],
+  "Chat Ban Intelligence": [
+    "chat-intelligence-view.mjs"
+  ],
+  "Reported deadlines do not confirm enforcement.": [
+    "chat-intelligence-view.mjs"
+  ],
+  "No deadline means a zero or conflicting reading. Unknown means no matching reading.": [
+    "chat-intelligence-view.mjs"
+  ],
+  "Last observed": [
+    "chat-intelligence-view.mjs"
+  ],
+  "Cleared": [
+    "chat-intelligence-view.mjs"
+  ],
+  "Revised": [
+    "chat-intelligence-view.mjs"
+  ],
+  "Unable to load the report.": [
+    "chat-intelligence-view.mjs"
+  ],
+  "Player name or exact UID": [
+    "chat-intelligence-view.mjs"
+  ],
+  "Latest 30": [
+    "chat-intelligence-view.mjs"
+  ],
+  "Directory coverage": [
+    "chat-intelligence-view.mjs"
   ]
 }

@@ -7355,5 +7355,15 @@
   "Select the checkmark (Protected) to remove protection.": "체크 표시(보호됨)를 선택해 보호를 해제하세요.",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "6일 모두 기준을 지키세요. 자격을 갖춘 사람 중 최근 기록된 절약 주간에 가장 잘 절약한 사람이 승리합니다.",
   "Back of the queue": "대기열 맨 뒤",
-  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "위반할 때마다 현재 위치에서 즉시 맨 뒤로 이동합니다. 이미 맨 뒤라면 그대로 유지되며 추가 대기 순환은 없습니다."
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "위반할 때마다 현재 위치에서 즉시 맨 뒤로 이동합니다. 이미 맨 뒤라면 그대로 유지되며 추가 대기 순환은 없습니다.",
+  "Chat Ban Intelligence": "채팅 제한 현황",
+  "Reported deadlines do not confirm enforcement.": "기록된 종료 시각만으로 실제 제한 여부를 확인할 수 없습니다.",
+  "No deadline means a zero or conflicting reading. Unknown means no matching reading.": "기한 없음은 값이 0이거나 기록이 서로 다른 경우입니다. 알 수 없음은 일치하는 기록이 없는 경우입니다.",
+  "Last observed": "마지막 관측",
+  "Cleared": "해제",
+  "Revised": "변경",
+  "Unable to load the report.": "보고서를 불러올 수 없습니다.",
+  "Player name or exact UID": "플레이어 이름 또는 정확한 UID",
+  "Latest 30": "최근 30건",
+  "Directory coverage": "명단 확인 비율"
 }
