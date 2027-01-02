@@ -7355,5 +7355,15 @@
   "Select the checkmark (Protected) to remove protection.": "Chọn dấu kiểm (Đã bảo vệ) để bỏ bảo vệ.",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "Tuân thủ giới hạn cả sáu ngày. Trong số người đủ điều kiện, người tiết kiệm tốt nhất trong tuần tiết kiệm gần nhất có ghi nhận sẽ thắng.",
   "Back of the queue": "Cuối hàng",
-  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "Mỗi vi phạm lập tức đưa bạn từ vị trí hiện tại xuống cuối hàng. Nếu đã ở cuối, bạn vẫn ở đó và không phải chờ thêm vòng nào."
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "Mỗi vi phạm lập tức đưa bạn từ vị trí hiện tại xuống cuối hàng. Nếu đã ở cuối, bạn vẫn ở đó và không phải chờ thêm vòng nào.",
+  "Chat Ban Intelligence": "Hạn chế trò chuyện",
+  "Reported deadlines do not confirm enforcement.": "Thời hạn ghi nhận không xác nhận lệnh cấm đã được áp dụng.",
+  "No deadline means a zero or conflicting reading. Unknown means no matching reading.": "Không có hạn nghĩa là giá trị bằng 0 hoặc các lần ghi nhận mâu thuẫn. Chưa rõ nghĩa là không có bản ghi phù hợp.",
+  "Last observed": "Ghi nhận gần nhất",
+  "Cleared": "Đã gỡ",
+  "Revised": "Đã sửa",
+  "Unable to load the report.": "Không thể tải báo cáo.",
+  "Player name or exact UID": "Tên người chơi hoặc UID chính xác",
+  "Latest 30": "30 mục gần nhất",
+  "Directory coverage": "Độ bao phủ danh bạ"
 }

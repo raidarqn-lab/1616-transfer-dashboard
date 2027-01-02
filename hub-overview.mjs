@@ -495,7 +495,7 @@ export function createOverview(root,context){
     if(!shown.length)body.append(message('All caught up'));
     foot.append(more('Review queue'),link('Discord members',()=>go('admin','discord')));break;
    }
-   case 'chatBans':chatRows(data,caption,body);break;
+   case 'chatBans':chatRows(data,caption,body);foot.append(link('Chat Ban Intelligence',()=>go('chat-intelligence')));break;
    case 'moves':{
     caption.append(span('Server 1616'),raw('·'),span('Last 14 days'));
     for(const item of data.rows.slice(0,3))body.append(moveLine(item));

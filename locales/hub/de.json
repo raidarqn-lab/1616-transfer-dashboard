@@ -7355,5 +7355,15 @@
   "Select the checkmark (Protected) to remove protection.": "Wähle das Häkchen (Geschützt), um den Schutz aufzuheben.",
   "Stay within the limits all six days. The best saver from the last recorded Save Week among qualifiers wins.": "Halte alle sechs Tage die Grenzen ein. Wer unter den Qualifizierten in der letzten erfassten Sparwoche am besten gespart hat, gewinnt.",
   "Back of the queue": "Ende der Warteschlange",
-  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "Jeder Verstoß setzt dich sofort von deinem aktuellen Platz ans Ende. Wer schon hinten steht, bleibt dort. Es kommen keine weiteren Runden hinzu."
+  "Each violation immediately moves you from your current position to the back. If already last, you stay last. You never owe extra turns.": "Jeder Verstoß setzt dich sofort von deinem aktuellen Platz ans Ende. Wer schon hinten steht, bleibt dort. Es kommen keine weiteren Runden hinzu.",
+  "Chat Ban Intelligence": "Chatsperren",
+  "Reported deadlines do not confirm enforcement.": "Ein gemeldetes Enddatum bestätigt keine tatsächliche Sperre.",
+  "No deadline means a zero or conflicting reading. Unknown means no matching reading.": "Ohne Frist bedeutet null oder widersprüchliche Angaben. Unbekannt bedeutet, dass kein passender Wert vorliegt.",
+  "Last observed": "Zuletzt beobachtet",
+  "Cleared": "Aufgehoben",
+  "Revised": "Geändert",
+  "Unable to load the report.": "Bericht konnte nicht geladen werden.",
+  "Player name or exact UID": "Spielername oder genaue UID",
+  "Latest 30": "Letzte 30",
+  "Directory coverage": "Verzeichnisabdeckung"
 }

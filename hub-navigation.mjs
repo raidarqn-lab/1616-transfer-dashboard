@@ -21,6 +21,7 @@ export const hubNavigation={
  roster:['NvSP Roster','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M9 3v4m6-4v4m0 5h3m-3 4h3"/><circle cx="8" cy="12" r="2"/><path d="M5 18a3 3 0 0 1 6 0"/>'],
  avr:['How AVR works','<circle cx="12" cy="12" r="9"/><path d="M12 11v6 M12 7v.5"/>'],
  rankings:['AVR Rankings','<path d="M3 20h18M5 16v-5h3v5m3 0V4h3v12m3 0V8h3v8"/>'],
+ 'chat-intelligence':['Chat Ban Intelligence','<path d="M8 4h10a3 3 0 0 1 3 3v8m-3 2H9l-5 4V7M3 3l18 18"/>'],
  penalties:['Penalties','<path d="M12 2 3 6v6c0 4 4 8 9 10 5-2 9-6 9-10V6Z M12 7v5 M12 16h.01"/>'],
  meetings:['Meeting notes','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'],
  responsibilities:['R4 Responsibilities','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/>'],

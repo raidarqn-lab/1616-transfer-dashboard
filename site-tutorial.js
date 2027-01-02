@@ -215,17 +215,17 @@ const getCopy=()=>{
  const titles=[...c.titles],lead=[...c.lead],duel=duelTutorial[lang]||duelTutorial.en;
  const [trains,scores]=performanceHelp[lang]||performanceHelp.en;
  const chatGuide={
-  "en": "In Recent bans, select a player to check the reported chat deadline. Use Customize to add this widget to a saved layout. Storm bans are listed separately under On ban.",
-  "ar": "في «الحظر الأخير»، اختر لاعبًا للتحقق من موعد انتهاء تقييد الدردشة المُبلّغ عنه. استخدم التخصيص لإضافة هذه البطاقة إلى تخطيط محفوظ. يُعرض حظر العاصفة بشكل منفصل.",
-  "de": "Wähle unter „Letzte Sperren“ einen Spieler, um das gemeldete Ende der Chatsperre zu prüfen. Füge das Widget über „Anpassen“ einem gespeicherten Layout hinzu. Sturmsperren stehen separat.",
-  "es": "En Bloqueos recientes, selecciona un jugador para consultar el fin de la restricción de chat. Usa Personalizar para añadir el widget a un diseño guardado. Los bloqueos de Tormenta se muestran aparte.",
-  "fr": "Dans Suspensions récentes, sélectionnez un joueur pour consulter la fin signalée de la restriction de chat. Utilisez Personnaliser pour ajouter ce widget à une disposition enregistrée. Les suspensions de Tempête sont indiquées séparément.",
-  "ko": "최근 제재에서 플레이어를 선택해 기록된 채팅 제한 종료 시간을 확인하세요. 사용자 지정에서 저장한 레이아웃에 이 위젯을 추가하세요. 폭풍 참가 제한은 별도로 표시됩니다.",
-  "pl": "W sekcji Ostatnie blokady wybierz gracza, aby sprawdzić zgłoszony czas zakończenia blokady czatu. Użyj opcji Dostosuj, aby dodać widżet do zapisanego układu. Blokady udziału w Burzy są wyświetlane osobno.",
-  "pt": "Em Bloqueios recentes, escolha um jogador para consultar o fim informado da restrição de chat. Use Personalizar para adicionar o widget a um layout salvo. Os bloqueios de Tempestade aparecem separadamente.",
-  "vi": "Trong Lệnh cấm gần đây, chọn người chơi để xem thời điểm hạn chế trò chuyện hết hiệu lực theo ghi nhận. Dùng Tùy chỉnh để thêm tiện ích vào bố cục đã lưu. Lệnh cấm tham gia Bão được hiển thị riêng.",
-  "zh-CN": "在“近期禁言”中选择玩家，查看记录的禁言结束时间。通过“自定义”将此组件添加到已保存的布局。风暴活动禁赛记录单独列出。",
-  "zh-TW": "在「近期禁言」中選取玩家，查看記錄的禁言結束時間。透過「自訂」將此元件加入已儲存的版面。風暴活動禁賽紀錄另行列出。"
+  "en": "In Recent bans, select a player to check the reported chat deadline. Use Customize to add this widget to a saved layout. Storm bans are listed separately under On ban. Under Leadership, open Chat Ban Intelligence to filter by server or alliance and expand History. Coverage shows how many matched players have a reading.",
+  "ar": "في «الحظر الأخير»، اختر لاعبًا للتحقق من موعد انتهاء تقييد الدردشة المُبلّغ عنه. استخدم التخصيص لإضافة هذه البطاقة إلى تخطيط محفوظ. يُعرض حظر العاصفة بشكل منفصل. من القيادة افتح قيود الدردشة وصفِّ النتائج حسب الخادم أو التحالف ووسّع السجل. توضح التغطية عدد اللاعبين المطابقين الذين تتوفر لهم قراءة.",
+  "de": "Wähle unter „Letzte Sperren“ einen Spieler, um das gemeldete Ende der Chatsperre zu prüfen. Füge das Widget über „Anpassen“ einem gespeicherten Layout hinzu. Sturmsperren stehen separat. Öffne unter Führung die Chatsperren, filtere nach Server oder Allianz und klappe den Verlauf auf. Die Abdeckung zeigt, für wie viele passende Spieler Daten vorliegen.",
+  "es": "En Bloqueos recientes, selecciona un jugador para consultar el fin de la restricción de chat. Usa Personalizar para añadir el widget a un diseño guardado. Los bloqueos de Tormenta se muestran aparte. En Liderazgo, abre Bloqueos del chat, filtra por servidor o alianza y despliega el historial. La cobertura indica cuántos jugadores encontrados tienen una lectura.",
+  "fr": "Dans Suspensions récentes, sélectionnez un joueur pour consulter la fin signalée de la restriction de chat. Utilisez Personnaliser pour ajouter ce widget à une disposition enregistrée. Les suspensions de Tempête sont indiquées séparément. Dans Direction, ouvrez Restrictions de chat, filtrez par serveur ou alliance et dépliez l’historique. La couverture indique combien de joueurs correspondants ont un relevé.",
+  "ko": "최근 제재에서 플레이어를 선택해 기록된 채팅 제한 종료 시간을 확인하세요. 사용자 지정에서 저장한 레이아웃에 이 위젯을 추가하세요. 폭풍 참가 제한은 별도로 표시됩니다. 지도부에서 채팅 제한 현황을 열고 서버나 연맹으로 필터링한 후 기록을 펼치세요. 확인 비율은 검색된 플레이어 중 기록이 있는 인원을 보여 줍니다.",
+  "pl": "W sekcji Ostatnie blokady wybierz gracza, aby sprawdzić zgłoszony czas zakończenia blokady czatu. Użyj opcji Dostosuj, aby dodać widżet do zapisanego układu. Blokady udziału w Burzy są wyświetlane osobno. W sekcji Dowództwo otwórz Blokady czatu, filtruj według serwera lub sojuszu i rozwiń historię. Pokrycie wskazuje, ilu pasujących graczy ma odczyt.",
+  "pt": "Em Bloqueios recentes, escolha um jogador para consultar o fim informado da restrição de chat. Use Personalizar para adicionar o widget a um layout salvo. Os bloqueios de Tempestade aparecem separadamente. Em Liderança, abra Bloqueios de chat, filtre por servidor ou aliança e expanda o histórico. A cobertura mostra quantos jogadores encontrados têm leitura.",
+  "vi": "Trong Lệnh cấm gần đây, chọn người chơi để xem thời điểm hạn chế trò chuyện hết hiệu lực theo ghi nhận. Dùng Tùy chỉnh để thêm tiện ích vào bố cục đã lưu. Lệnh cấm tham gia Bão được hiển thị riêng. Trong Ban lãnh đạo, mở Hạn chế trò chuyện, lọc theo máy chủ hoặc liên minh và mở rộng lịch sử. Độ bao phủ cho biết số người chơi phù hợp có bản ghi.",
+  "zh-CN": "在“近期禁言”中选择玩家，查看记录的禁言结束时间。通过“自定义”将此组件添加到已保存的布局。风暴活动禁赛记录单独列出。 在领导层中打开禁言情报，按服务器或联盟筛选并展开历史记录。覆盖率显示匹配玩家中有读数的人数。",
+  "zh-TW": "在「近期禁言」中選取玩家，查看記錄的禁言結束時間。透過「自訂」將此元件加入已儲存的版面。風暴活動禁賽紀錄另行列出。 在領導層開啟禁言情報，依伺服器或聯盟篩選並展開歷史記錄。涵蓋率顯示符合條件的玩家中有讀數的人數。"
 };
  lead[0]+=' '+(chatGuide[lang]||chatGuide.en);
  lead[0]+=' '+(announcementGuide[lang]||announcementGuide.en);
