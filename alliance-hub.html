@@ -128,14 +128,14 @@
     "./alliance-stars.mjs?v=1": "./alliance-stars.mjs?v=private-portraits-1",
     "./hub-entry.mjs?v=remember-1": "./hub-entry.mjs?v=recovery-1",
     "./player-presence.mjs?v=chat-1": "./player-presence.mjs?v=chat-2",
-    "./hub-overview.mjs?v=1": "./hub-overview.mjs?v=names-1",
+    "./hub-overview.mjs?v=1": "./hub-overview.mjs?v=name-history-1",
     "./hub-shields.mjs?v=1": "./hub-shields.mjs?v=profile-readings-1",
     "./scout-profile.mjs?v=1.0.0": "./scout-profile.mjs?v=shields-1",
     "./rampage-model.mjs?v=1": "./rampage-model.mjs?v=hit-evidence-1",
     "./rampage-views.mjs?v=1": "./rampage-views.mjs?v=rank-labels-1",
     "./rampage-reminders.mjs?v=1": "./rampage-reminders.mjs?v=hit-evidence-1",
     "./hub-content-flow.mjs?v=1": "./hub-content-flow.mjs?v=members-1",
-    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=chat-report-1",
+    "./hub-navigation.mjs?v=1": "./hub-navigation.mjs?v=name-history-1",
     "./reward-claims.mjs?v=1": "./reward-claims.mjs?v=7",
     "./reward-claims.mjs?v=5": "./reward-claims.mjs?v=7",
     "./reward-claims.mjs?v=6": "./reward-claims.mjs?v=7",
@@ -238,14 +238,14 @@
   <link rel="modulepreload" href="./supabase-transport.mjs?v=S5-1">
   <link rel="modulepreload" href="./nova-bounty-config.js">
   <script type="module" async src="./hub-entry.mjs?v=recovery-1"></script>
-  <script type="module" src="./hub-i18n.js?v=names-1"></script>
+  <script type="module" src="./hub-i18n.js?v=name-history-1"></script>
   <link rel="stylesheet" data-hub-style="overview records trains penalties" data-href="./hub-eligibility.css?v=3">
   <link rel="stylesheet" href="./hub-i18n.css?v=2">
   <link rel="stylesheet" data-hub-style="portal-updates" data-href="./hub-updates.css?v=752">
   <link rel="stylesheet" data-hub-style="feedback developer-access" data-href="./development-desk.css?v=desk-help-1">
   <script src="./hub-theme.js?v=admin-8e350b7"></script>
   <link rel="stylesheet" href="./hub-theme.css?v=scout-profiles-1">
-  <link rel="modulepreload" href="./alliance-hub.js?v=chat-report-1">
+  <link rel="modulepreload" href="./alliance-hub.js?v=name-history-1">
   <link rel="stylesheet" data-hub-style="records" data-href="./vs-sync.css?v=live-limits-1">
   <title>Alliance Hub · Leadership</title>
   <link rel="stylesheet" href="./nova-bounty-review.css?v=flag-tools-1">
@@ -303,6 +303,7 @@
 <link rel="stylesheet" data-hub-style="alliance-announcements" data-href="./alliance-announcements.css?v=patrol-1">
 <link rel="stylesheet" data-hub-style="alliance-tech" data-href="./alliance-tech.css?v=1">
 <link rel="stylesheet" data-hub-style="data-governance" data-href="./data-governance.css?v=1">
+<link rel="stylesheet" data-hub-style="name-history" data-href="./name-history.css?v=name-history-1">
 <link rel="stylesheet" data-hub-style="movement-report" data-href="./movement-report.css?v=multi-964">
 <link rel="stylesheet" data-hub-style="server-1616" data-href="./server-1616.css?v=2">
 <link rel="stylesheet" data-hub-style="server-top-100 alliance-members" data-href="./server-standings.css?v=3">
@@ -383,6 +384,7 @@
             <button type="button" data-server-retry hidden>Try Again</button>
           </details>
           <button data-hub-view="movement-report" id="move-link" hidden type="button" aria-label="Movement report" title="Movement report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7h17l-4-4m5 14H4l4 4M16 11l4-4M8 13l-4 4"/></svg><span>Movement report</span></button>
+          <button data-hub-view="name-history" hidden type="button" aria-label="Name history" title="Name history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 10-6M14 21l1-4 6-6 2 2-6 6z"/></svg><span>Name history</span></button>
         </div>
       </div>
       <div class="hub-nav-group" style="--hub-nav-order:2">
@@ -691,7 +693,7 @@
       <section class="hub-section" data-section="seasonal" hidden></section>
       <section class="hub-section" data-section="rewards" hidden></section>
       <section class="hub-section" data-section="rampage" hidden></section>
-      <section class="hub-section" data-section="meteorite" hidden></section><section class="hub-section coupons-section" data-section="coupons" hidden></section><section class="hub-section" data-section="squads" hidden></section><section class="hub-section" data-section="kills" hidden></section><section class="hub-section" data-section="total-power" hidden></section><section class="hub-section" data-section="movement-report" id="move-report" hidden></section><section class="hub-section" data-section="server-1616" hidden></section><section class="hub-section" data-section="server-top-100" hidden></section><section class="hub-section" data-section="alliance-members" hidden></section>
+      <section class="hub-section" data-section="meteorite" hidden></section><section class="hub-section coupons-section" data-section="coupons" hidden></section><section class="hub-section" data-section="squads" hidden></section><section class="hub-section" data-section="kills" hidden></section><section class="hub-section" data-section="total-power" hidden></section><section class="hub-section" data-section="name-history" id="name-history" hidden></section><section class="hub-section" data-section="movement-report" id="move-report" hidden></section><section class="hub-section" data-section="server-1616" hidden></section><section class="hub-section" data-section="server-top-100" hidden></section><section class="hub-section" data-section="alliance-members" hidden></section>
       <section class="hub-section" data-section="alliance-tech" hidden></section><section class="hub-section" data-section="trains" hidden></section>
       <section class="hub-section" data-section="events" hidden>
         <div class="hub-overview"><div><h1>Events</h1></div><div class="hub-stat"><strong id="event-count">0</strong><span>PUBLISHED EVENTS</span></div></div>
@@ -750,7 +752,7 @@
   </div>
 
   <dialog id="preview-dialog"><button id="close-preview" class="close" aria-label="Close">×</button><div id="preview-content"></div></dialog>
-  <script type="module" src="./alliance-hub.js?v=chat-report-1"></script>
+  <script type="module" src="./alliance-hub.js?v=name-history-1"></script>
 
 <script type="module" src="./hub-selects.mjs?v=20261206"></script>
 </body>

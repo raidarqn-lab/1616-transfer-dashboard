@@ -251,7 +251,16 @@ deferSection('alliance-tech','./alliance-tech.mjs?v=1',module=>module.setupAllia
  root:document.querySelector('[data-section="alliance-tech"]'),call:hubCall,
  openDonations:()=>show('donations',{fromSidebar:true})
 }));
-let serverPage,moves;
+let serverPage,moves,nameHistory;
+const namesView='name-history';
+deferSection(namesView,'./name-history.mjs?v=name-history-1',m=>{
+ const authorized=()=>activeView===namesView&&currentSession()&&canSeeScoutActivity();
+ nameHistory=m.createNameHistory({root:$(namesView),call:hubCall,authorized,
+  openPlayer:key=>authorized()&&openPlayer(namesView,{key},'all')});
+ const checkSession=()=>{if(!currentSession())nameHistory.close(true);};
+ window.addEventListener('storage',checkSession);
+ window.addEventListener('pageshow',checkSession);
+});
 const report='movement-report';
 deferSection(report,'./movement-report.mjs?v=multi-964',m=>{
  moves=m.createReport($('move-report'),hubCall,p=>openPlayer(report,p,'all'));
@@ -422,6 +431,7 @@ function measureList(view,request){
  frame=requestAnimationFrame(finish);
 }
 window.addEventListener('hashchange',()=>{
+ if(access&&location.hash==='#name-history')show(namesView);
  if(access&&/^#(?:server-1616|movement-report)(?:\/|$)/.test(location.hash))show(location.hash.slice(1));
  if(access&&activeView!=='meetings'&&/^#meetings\/[a-zA-Z0-9_-]{1,100}$/.test(location.hash))show(location.hash.slice(1));
 });
@@ -457,6 +467,7 @@ async function show(view,options={}){
   url.searchParams.delete('adminTab');
   history.replaceState(history.state,'',url);
  }
+ if(view===namesView&&(!currentSession()||!canSeeScoutActivity()))view='overview';
  if(view==='chat-intelligence'&&!canSeeScoutActivity())view='overview';
  if(view==='lw-field-legend'&&!canReadLegend())view='overview';
  if((view==='raid-only'||view==='raid-discord')&&!raidTools())view='overview';
@@ -469,6 +480,7 @@ async function show(view,options={}){
  measureList(view,request);
  const changed=activeView!==view;
  if(changed&&activeView===report)moves?.close();
+ if(changed&&activeView===namesView)nameHistory?.close(!currentSession()||!canSeeScoutActivity());
  if(changed&&activeView===serverView)serverPage?.close();
  if(changed&&activeView==='admin')stopReconciliation();
  if(changed&&activeView==='lw-field-legend')$('hub-field-legend').replaceChildren();
@@ -592,6 +604,7 @@ async function show(view,options={}){
  if(view==='raid-only'||view==='raid-discord')return openRaidTools(request,view);
  if(view==='lw-field-legend')return openFieldLegend($('hub-field-legend'));
  if(view===report)return moves.open(moveLink?.[1]);
+ if(view===namesView)return nameHistory.open();
  if(view===serverView)return serverPage.open(options.team||'');
  if(view==='chat-intelligence')return chatReport.open();
  if(view==='overview')return overview.open();
@@ -768,8 +781,9 @@ async function enableSearch(open=false){
  };
  createWebsiteProfile({request:(action,image)=>action==='get'?backgroundRead(()=>avatar(action)):avatar(action,image)})
   .mount({target:$('hub-avatar'),name:access.displayName||'Leadership',key:user.uid});
- import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut})).catch(()=>{});$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(masterTools()||access.leadershipAdmin===true);
+ import('./account-menu.mjs?v=1').then(menu=>menu.setupAccountMenu({account:$('hub-account'),access,call:hubCall,signOut:()=>{nameHistory?.close(true);return signOut();}})).catch(()=>{});$('hub-role-name').textContent=access.role==='master'?'Master administrator':'Alliance leader';sidebar.allowAdmin(masterTools()||access.leadershipAdmin===true);
  rampageAllowed=masterTools()||(access.allowed!==false&&['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP')===true);
+ document.querySelector('[data-hub-view="name-history"]').hidden=!canSeeScoutActivity();
  document.querySelector('[data-hub-view="chat-intelligence"]').hidden=!canSeeScoutActivity();
  document.querySelector('[data-hub-view="war-logs"]').hidden=!announcementsAllowed();
  document.querySelector('[data-hub-view="member-logs"]').hidden=!announcementsAllowed();

@@ -503,7 +503,7 @@ export function createOverview(root,context){
     caption.append(span('Server 1616'),raw('·'),span('Last 14 days'));
     for(const item of data.rows.slice(0,3))body.append(moveLine(item,id==='names'));
     if(!data.rows.length)body.append(message('No confirmed activity yet'));
-    foot.append(more());
+    foot.append(id==='names'?link('View report',()=>go('name-history')):more());
     break;
    }
    case 'meteorite':{
@@ -559,7 +559,7 @@ export function createOverview(root,context){
   b.title=(rename?item.before+' → '+name:name)+' · '+tr('Observed')+' '+date(serverDay(item.at))+' '+clock(item.at)+' UTC−2';
   return b;
  }
- function movesReport(body,foot,data,rename){
+ function movesReport(body,foot,data){
   const route=id=>()=>{
    if(!authorized())return;
    dismiss();
@@ -567,9 +567,9 @@ export function createOverview(root,context){
   };
   body.append(message('Up to 10 confirmed changes in the last 14 days. Times are observation times.'),
    box('ov-inline ov-move-info',badge('Server 1616'),box('ov-inline',span('Server time'),raw('UTC−2')),box('ov-inline',small('Last updated'),moveStamp(data.asOf))));
-  const edit=!rename&&(access.role==='master'||(['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP')));
+  const edit=(access.role==='master'||(['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP')));
   for(const item of data.rows){
-   const line=box('ov-move-detail',moveLine(item,rename));
+   const line=box('ov-move-detail',moveLine(item));
    if(edit)line.append(button('Edit reason',route(item.moveId),'ov-link'));
    body.append(line);
   }
@@ -651,7 +651,7 @@ export function createOverview(root,context){
      if(id==='penalties')filters.push(['Applied by leadership',r=>!r.automatic],['Automatic',r=>r.automatic]);
      searchable(body,foot,filters,data,r=>recordLine(r,id),false);
      if(id==='penalties')foot.append(link('Penalties',()=>go('penalties')));
-    }else if(id==='moves'||id==='names')movesReport(body,foot,data,id==='names');
+    }else if(id==='moves')movesReport(body,foot,data);
     else if(id==='bans')banReport(body,foot,data);
     else if(id==='discord'){
      body.append(message('Pending requests and unmatched arrivals in the last 7 days.'));

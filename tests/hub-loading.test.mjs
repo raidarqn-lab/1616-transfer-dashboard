@@ -108,6 +108,10 @@ test('the initial document includes each canonical destination once, grouped und
  assert.match(rail,/id="hub-seasonal-menu" hidden>\s*<button data-hub-group="seasonal"[\s\S]*?Seasonal Events[\s\S]*?data-hub-view="seasonal"[^>]*Christmas Celebration 2026/);
  assert.match(rail,/class="hub-nav-group" [^>]*hidden>\s*<button data-hub-group="developer"/);
  assert.match(rail,/data-hub-view="feedback" hidden/);
+ assert.deepEqual(sidebarGroups.find(([key])=>key==='players')[3].slice(-2),['movement-report','name-history']);
+ assert.match(rail,/data-hub-view="name-history" hidden/);
+ assert.match(html,/data-section="name-history" id="name-history" hidden/);
+ assert.match(html,/data-hub-style="name-history" data-href="\.\/name-history\.css\?v=/);
  for(const [,id] of rail.matchAll(/aria-controls="([^"]+)"/g)){
   assert.equal(html.split('id="'+id+'"').length,2);
   assert.ok(rail.includes('id="'+id+'" hidden'));

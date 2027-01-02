@@ -1,4 +1,20 @@
 {
+  "Name history": [
+    "hub-navigation.mjs",
+    "name-history.mjs"
+  ],
+  "Last map sighting": [
+    "name-history.mjs"
+  ],
+  "Date unverified": [
+    "name-history.mjs"
+  ],
+  "Copy coordinates": [
+    "name-history.mjs"
+  ],
+  "Export visible rows": [
+    "name-history.mjs"
+  ],
   "Scouts": [
     "reward-claims.mjs",
     "reward-export.mjs",

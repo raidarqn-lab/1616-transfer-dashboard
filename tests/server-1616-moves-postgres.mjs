@@ -59,6 +59,43 @@ try{
  await db.exec(read('../supabase/migrations/20270102120000_overview_names.sql'));
  await db.exec(read('../supabase/migrations/20270102120100_overview_names_index_order.sql'));
  assert.deepEqual((await run()).names.map(n=>[n.key,n.before,n.after]),[['p1','Old','New']]);
+ await db.exec(`
+ create table nova_scout_private.devices(id bigint primary key,enabled boolean);
+ create table nova_scout_private.sightings(uid text,server int,x int,y int,device_id bigint,observed_us bigint,last_seen_us bigint);
+ insert into nova_scout_private.devices values (1,true),(2,false);
+ insert into nova_scout_private.sightings values ('100001',1616,0,777,1,1000000,5000000),
+ ('100001',1616,2,3,1,3000000,null),('100001',1617,8,7,1,7000000,null),
+ ('100007',1616,2,3,2,1000000,null);
+ `);
+ await db.exec(read('../supabase/migrations/20270102130000_server_name_history.sql'));
+ const history=opts=>run({board:'server_names',...opts});
+ for(const staffEmail of ['member','paused','other','unknown'])assert.deepEqual(await history({staffEmail}),{allowed:false});
+ for(const server of ['1616',1617,undefined])assert.deepEqual(await history({server}),{allowed:false});
+ for(const role of ['anon','authenticated','service_role']){
+  assert.equal((await db.query("select has_function_privilege($1::name,'nova_scout_private.name_history_1616(jsonb)','execute') ok",[role])).rows[0].ok,false);
+ }
+ await db.exec(`begin;
+ update transfer_private.portal_records set payload=payload||'{"alliance":"NvSP"}' where key='p1';
+ insert into nova_evidence_private.owner_changes values(8,'p7','100007','Old','Next',now(),'directory',null),(7,'p1','100001','Unknown','Undated','-infinity','history',null);
+ insert into nova_evidence_private.owner_changes select i,'p1','100001','Former'||i,'Later'||i,'2025-01-01 02:00Z','history',null from generate_series(10,114)i;`);
+ const a=await history({tag:'nvsp'});assert.equal(a.results.length,50);
+ assert.deepEqual(a.results[0].location,{x:0,y:777,observed:'1970-01-01T00:00:05+00:00'});
+ assert.deepEqual(Object.keys(a.results[0]).sort(),['after','before','id','key','location','observed','source','tag']);
+ const known=(await history({query:'Old'})).results;
+ assert.equal(known.find(x=>x.key==='p7').location,null);
+ assert.ok(!known.some(x=>['p2','p3'].includes(x.key)));
+ await db.exec("insert into nova_evidence_private.owner_changes values(115,'p1','100001','A','B','2024-01-01','history',null)");
+ const b=await history({tag:'NvSP',cursor:a.next}),c=await history({tag:'NvSP',cursor:b.next});
+ assert.equal(new Set([...a.results,...b.results,...c.results].map(r=>r.id)).size,108);
+ assert.equal(c.next,null);assert.equal(c.results.at(-1).observed,null);
+ assert.equal((await history({sort:'oldest'})).results[0].id,'115');
+ assert.equal((await history({query:'lATER114'})).results[0].before,'Former114');
+ assert.equal((await history({query:'former114',from:'2025-01-01',to:'2025-01-01'})).results.length,1);
+ assert.equal((await history({query:'former114',to:'2024-12-31'})).results.length,0);
+ assert.equal((await history({query:'Undated',to:'2026-01-01'})).results.length,0);
+ assert.equal((await history({cursor:'bad'})).allowed,false);
+ await db.exec('rollback');
+ console.log('Name history passed access, identity, map freshness, search, dates and multi-page checks.');
  assert.deepEqual(await run(legacy),before);
  assert.deepEqual((await run()).results,[]);
  for(const staffEmail of ['paused','member','other','unknown'])assert.deepEqual(await run({staffEmail}),{allowed:false});

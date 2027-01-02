@@ -143,16 +143,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   if(process.env.OVERVIEW_PREVIEW)await page.screenshot({path:path.join(process.env.OVERVIEW_PREVIEW,'names-'+width+'-'+theme+'.png')});
   if(width!==320){
    assert.equal(await names.locator('h2').innerText(),'Recent name changes');
-   await click(names,'View report');
-   assert.equal(await d.locator('.ov-move-detail').count(),4);
-   assert.doesNotMatch(await d.innerText(),/Edit reason|Movement report/);
    assert.equal(calls.filter(b=>b.board==='server_moves').length,1);
-   await shot('names-report-'+theme);
-   const row=d.locator('.ov-move').last();
-   assert.match(await row.innerText(),/Blue Hawk.*Kestrel/s);
+   assert.ok(!calls.some(b=>b.board==='server_names'));
+   const row=renames.nth(2);
+   assert.match(await row.innerText(),/BeyondTheNorthernLights.*Echo/s);
    if(mobile)await row.tap();else if(theme==='dark')await row.click();else await row.press('Enter');
-   await page.locator('#directory-profile[open] .player-header h2').filter({hasText:'Kestrel'}).waitFor();
-   assert.equal(calls.filter(b=>b.action==='profile'&&b.playerKey&&!b.profileOperation).at(-1).playerKey,'m3');
+   await page.locator('#directory-profile[open] .player-header h2').filter({hasText:'Echo'}).waitFor();
+   assert.equal(calls.filter(b=>b.action==='profile'&&b.playerKey&&!b.profileOperation).at(-1).playerKey,'m2');
    assert.equal(await d.count(),0);
    await page.keyboard.press('Escape');
    await page.locator('#directory-profile[open]').waitFor({state:'hidden'});

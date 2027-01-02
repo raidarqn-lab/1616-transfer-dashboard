@@ -14,7 +14,9 @@ In the Alliance Hub, open Players → Server 1616. Choose a shortcut for one of 
 Alliance pages show the recorded roster, R5 and R4 leadership, and the strongest players. Power changes use the previous capture of the same board. Joined and Departed compare two recorded member lists and cannot establish exact transfer times. The server clock is UTC−2. Where only an alliance tag is available, the directory shows matching records instead of a captured roster. Select a name or row for the verified profile, or a read-only roster snapshot where no match exists. The full captured alliance list scrolls on one page. Sort by THP to compare Total Hero Power from shared player records. A dash means there is no verified value.
 
 ALLIANCE MOVES
-On Overview, Recent name changes lists three Scout observations for current Server 1616 players. Open View report for up to ten from the last 14 days. Select a name for the profile. Tags reflect the current record. Custom layouts can add the card in Customize.
+On Overview, Recent name changes lists three Scout observations for current Server 1616 players. The preview covers 14 days. Open View report or Players → Name history for all available records. Select a name for the profile. Tags reflect the current record. Custom layouts can add the card in Customize.
+
+Search either name, filter by current alliance or server date (UTC−2), and choose Show more for the next 50. Undated records appear last and are omitted when filtering by date. The last known Server 1616 coordinates have their own observation time. Select them to copy, or open the player for location history. Export visible rows includes only loaded results.
 
 On Overview, open Alliance moves → View report. The three recent changes and the longer list use the last 14 days. Times are server observation times. A missed roster appearance alone does not establish a move. A confirmed departure can have no known destination.
 
