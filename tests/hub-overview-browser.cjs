@@ -78,7 +78,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(body.board==='server_moves'){
     if(moveMode==='fail')return route.fulfill({headers,status:503,json:{error:'offline'}});
     if(moveMode==='deny')return route.fulfill({headers,json:{allowed:false}});
-    if(moveMode==='empty')return route.fulfill({headers,json:{...sampleRead(body),results:[]}});
+    if(moveMode==='empty')return route.fulfill({headers,json:{...sampleRead(body),results:[],names:[]}});
    }
    if(failing&&body.operation==='meteorite')return route.fulfill({headers,status:503,json:{error:'offline'}});
    if(outside&&body.action==='hub-access')return route.fulfill({headers,json:{role:'r4',alliances:['WaE'],events:true,announcements:false}});
@@ -133,7 +133,31 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    assert.deepEqual(rejected,['connect-src','img-src']);
    assert.ok(!sent.includes('game-service.invalid'));
   }
-  assert.equal(await root.locator('[data-widget]').count(),9);
+  assert.equal(await root.locator('[data-widget]').count(),10);
+  const names=root.locator('[data-widget=names]'),renames=names.locator('.ov-move');
+  assert.equal(await renames.count(),3);
+  assert.match(await renames.first().textContent(),/Polar Sky.*→.*Aurora.*NvSP/s);
+  assert.doesNotMatch(await renames.nth(1).innerText(),/undefined|null|\[\]/);
+  assert.equal(await renames.evaluateAll(rows=>rows.every(row=>row.scrollWidth<=row.clientWidth+1)),true);
+  await names.evaluate(el=>el.scrollIntoView({block:'center'}));
+  if(process.env.OVERVIEW_PREVIEW)await page.screenshot({path:path.join(process.env.OVERVIEW_PREVIEW,'names-'+width+'-'+theme+'.png')});
+  if(width!==320){
+   assert.equal(await names.locator('h2').innerText(),'Recent name changes');
+   await click(names,'View report');
+   assert.equal(await d.locator('.ov-move-detail').count(),4);
+   assert.doesNotMatch(await d.innerText(),/Edit reason|Movement report/);
+   assert.equal(calls.filter(b=>b.board==='server_moves').length,1);
+   await shot('names-report-'+theme);
+   const row=d.locator('.ov-move').last();
+   assert.match(await row.innerText(),/Blue Hawk.*Kestrel/s);
+   if(mobile)await row.tap();else if(theme==='dark')await row.click();else await row.press('Enter');
+   await page.locator('#directory-profile[open] .player-header h2').filter({hasText:'Kestrel'}).waitFor();
+   assert.equal(calls.filter(b=>b.action==='profile'&&b.playerKey&&!b.profileOperation).at(-1).playerKey,'m3');
+   assert.equal(await d.count(),0);
+   await page.keyboard.press('Escape');
+   await page.locator('#directory-profile[open]').waitFor({state:'hidden'});
+   await renames.first().waitFor();
+  }
   const chat=root.locator('[data-widget=chatBans]');
   const reports=chat.locator('button.ov-chat-player'),badge=chat.locator('.ov-chat-count');
   const chatReads=()=>calls.filter(b=>b.profileOperation==='overview-chat-bans').length;
@@ -239,12 +263,18 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    moveMode='fail';await click(root,'Refresh');
    await moves.getByText('Refresh failed.').waitFor();
    assert.equal(await moves.locator('.ov-body[inert] .ov-move').count(),3);
+   await names.getByText('Refresh failed.').waitFor();
    moveMode='empty';await click(moves,'Try Again');
    await moves.getByText('No confirmed activity yet').waitFor();
+   await click(names,'Try Again');
+   await names.getByText('No confirmed activity yet').waitFor();
+   assert.equal(await renames.count(),0);
    moveMode='ok';await click(root,'Refresh');await ready();
    assert.equal(await moves.locator('.ov-move').count(),3);
    const prior=reads();moveMode='deny';await click(root,'Refresh');await ready();
    await moves.getByText('Access denied').waitFor();
+   await names.getByText('Access denied').waitFor();
+   assert.equal(await renames.count(),0);
    assert.equal(reads(),prior+1);
    assert.equal(await moves.locator('button').count(),0);
    moveMode='ok';await click(root,'Refresh');await ready();
@@ -319,6 +349,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    await root.locator('[data-widget=events]').waitFor();
    await root.locator('[aria-busy=true]').first().waitFor({state:'hidden'});
    assert.equal(await chat.count(),0);
+   assert.equal(await names.count(),0);
+   assert.equal(reads(),0);
    assert.equal(chatReads(),0);
    await click(root,'Customize');
    assert.equal(await d.locator('[data-id=chatBans]').count(),0);

@@ -47,6 +47,18 @@ try{
  const legacy={board:'members',linkProfiles:true,allianceId:'b'.repeat(32)};
  const before=await run(legacy);
  await db.exec(read('../supabase/migrations/20261231073000_server_1616_moves.sql'));
+ await db.exec(`
+ create table nova_evidence_private.owner_changes(id bigint primary key,player_key text,uid text,before_name text,after_name text,seen timestamptz,origin text,order_revision bigint);
+ insert into nova_evidence_private.owner_changes
+ select i,'p'||i,(100000+i)::text,'Old','New',now()-interval '1 hour',
+ case when i=2 then 'directory' else 'scout-map' end,null from generate_series(1,4)i;
+ insert into nova_evidence_private.owner_changes values
+ (5,'p1','100001','X','Y',now()-interval '15 days','scout',null),
+ (6,'p1','100002','Y','Z',now(),'scout',null);
+ `);
+ await db.exec(read('../supabase/migrations/20270102120000_overview_names.sql'));
+ await db.exec(read('../supabase/migrations/20270102120100_overview_names_index_order.sql'));
+ assert.deepEqual((await run()).names.map(n=>[n.key,n.before,n.after]),[['p1','Old','New']]);
  assert.deepEqual(await run(legacy),before);
  assert.deepEqual((await run()).results,[]);
  for(const staffEmail of ['paused','member','other','unknown'])assert.deepEqual(await run({staffEmail}),{allowed:false});

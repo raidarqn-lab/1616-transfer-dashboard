@@ -9,7 +9,7 @@ import {conductorKey} from './train-gifts.mjs?v=1';
 import {selectAnnouncements} from './r4-announcements.mjs?v=entry-1';
 
 export const widgetNames={
- shields:'Upcoming shield expiries',chatBans:'Recent bans',moves:'Alliance moves',vs:'Weekly VS',targets:'VS by player',donations:'Weekly donations',discord:'Discord arrivals',
+ shields:'Upcoming shield expiries',chatBans:'Recent bans',moves:'Alliance moves',names:'Recent name changes',vs:'Weekly VS',targets:'VS by player',donations:'Weekly donations',discord:'Discord arrivals',
  trains:'Next trains',week:'Weekly trains',canyon:'Canyon Storm',desert:'Desert Storm',
  bans:'On ban',meteorite:'Meteorite standings',events:'Upcoming events',news:'R4 announcements',
  absences:'Absences',penalties:'Recent penalties',conduct:'Conduct notes'
@@ -18,33 +18,33 @@ export function catalogue(access,canReview=false){
  const owner=access.role==='master'&&access.accountsManage===true;
  const nvsp=access.role==='master'||access.alliances?.includes('NvSP')===true;
  const shields=nvsp&&['master','r4','alliance_admin'].includes(access.role);
- const available=nvsp?Object.keys(widgetNames).filter(id=>(shields||!['shields','moves','chatBans'].includes(id))&&(owner||id!=='discord')&&(canReview||!['penalties','conduct'].includes(id))):['events'];
+ const available=nvsp?Object.keys(widgetNames).filter(id=>(shields||!['shields','moves','names','chatBans'].includes(id))&&(owner||id!=='discord')&&(canReview||!['penalties','conduct'].includes(id))):['events'];
  const defaults=nvsp?['vs',owner?'discord':'absences','trains','canyon','desert','meteorite']:['events'];
- if(shields){defaults.unshift('shields');defaults.splice(4,0,'moves');defaults.splice(1,0,'chatBans');}
- return {available,defaults:defaults.map(id=>({id,size:['shields','moves','chatBans'].includes(id)?3:1})),nvsp,owner};
+ if(shields){defaults.unshift('shields');defaults.splice(4,0,'moves','names');defaults.splice(1,0,'chatBans');}
+ return {available,defaults:defaults.map(id=>({id,size:['shields','moves','names','chatBans'].includes(id)?3:1})),nvsp,owner};
 }
 export function starterLayout(name,catalog){
  const ids={
-  lead:['shields','chatBans','discord','absences','conduct','moves','penalties','bans','targets','donations','vs','news'],
+  lead:['shields','chatBans','discord','absences','conduct','moves','names','penalties','bans','targets','donations','vs','news'],
   trains:['week','trains','targets','vs','absences'],
   storms:['canyon','desert','bans','shields','events','absences']
  }[name];
  if(!catalog.nvsp||!Array.isArray(ids))return layoutFor(null,catalog);
- return ids.filter(id=>catalog.available.includes(id)).map(id=>({id,size:['shields','moves','chatBans'].includes(id)?3:['week','events'].includes(id)?2:1}));
+ return ids.filter(id=>catalog.available.includes(id)).map(id=>({id,size:['shields','moves','names','chatBans'].includes(id)?3:['week','events'].includes(id)?2:1}));
 }
 export function layoutFor(raw,{available,defaults}){
  try{
   const seen=new Set(),result=[];
   const saved=JSON.parse(raw),legacy=Array.isArray(saved);
-  for(const item of legacy?saved:[2,3,4].includes(saved?.version)?saved.widgets:[]){
+  for(const item of legacy?saved:[2,3,4,5].includes(saved?.version)?saved.widgets:[]){
    if(!available.includes(item?.id)||seen.has(item.id))continue;
    seen.add(item.id);result.push({id:item.id,size:[1,2,3].includes(item.size)?item.size:1});
   }
   // Layouts saved before shields were configurable had the full-width panel.
   if(legacy&&result.length&&available.includes('shields')&&!seen.has('shields'))result.unshift({id:'shields',size:3});
   // Upgrade only untouched earlier defaults. Unpinning in the new layout is permanent.
-  if([2,3].includes(saved?.version)&&available.includes('chatBans')){
-   const old=defaults.filter(item=>item.id!=='chatBans'&&(saved.version!==2||item.id!=='moves'));
+  if([2,3,4].includes(saved?.version)&&available.includes('names')){
+   const old=defaults.filter(item=>item.id!=='names'&&(saved.version>=4||item.id!=='chatBans')&&(saved.version>=3||item.id!=='moves'));
    if(old.length===saved.widgets.length&&old.every(({id,size},i)=>saved.widgets[i]?.id===id&&saved.widgets[i]?.size===size))
     return defaults.map(item=>({...item}));
   }
@@ -178,6 +178,21 @@ function confirmedMoves(data){
  return {rows:rows.sort((a,b)=>b.at-a.at),asOf:end};
 }
 
+function confirmedNames(data){
+ const end=Date.parse(data.asOf),seen=new Set();
+ const text=value=>typeof value==='string'&&value.trim();
+ if(data.allowed!==true||data.server!==1616||data.board!=='server_moves'||!text(data.asOf)||!Number.isFinite(end)||
+    !Array.isArray(data.names)||data.names.length>10)throw Error('Unavailable');
+ const rows=data.names.map(({key,before,after,tag,observed})=>{
+  const at=Date.parse(observed),id=JSON.stringify([key,at]);
+  if(!text(key)||!text(before)||!text(after)||before.trim()===after.trim()||!(tag===null||text(tag))||
+     !text(observed)||!Number.isFinite(at)||at>end||at<end-14*86400000||seen.has(id))throw Error('Unavailable');
+  seen.add(id);
+  return {key,before,after,tag,at};
+ });
+ return {rows:rows.sort((a,b)=>b.at-a.at),asOf:end};
+}
+
 export function activeChatReport({end,clearedAt,revisedAt},now){
  return clearedAt==null&&revisedAt==null&&end>now;
 }
@@ -244,9 +259,15 @@ export function overviewReader({call,access,events,canReview,now=Date.now(),forc
    const data=await request({action:'profile',profileOperation:'overview-chat-bans'});
    return recentChatBans(data);
   }
-  if(id==='moves'){
-   const data=await run(()=>call({action:'player-search',operation:'server-standings',server:1616,board:'server_moves'}),false,true);
-   return confirmedMoves(data);
+  if(id==='moves'||id==='names'){
+   const shared=once('server_moves',()=>run(()=>call({action:'player-search',operation:'server-standings',server:1616,board:'server_moves'}),false,true));
+   const data=await shared;
+   try{return id==='names'?confirmedNames(data):confirmedMoves(data);}
+   catch(error){
+    // A malformed section can be retried independently of the other card.
+    if(reads.get('server_moves')===shared)reads.delete('server_moves');
+    throw error;
+   }
   }
   if(['vs','targets','donations'].includes(id))return (await scores())[id](start);
   if(['discord','absences','conduct'].includes(id)){

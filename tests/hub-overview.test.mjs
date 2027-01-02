@@ -19,7 +19,7 @@ test('Each stored layout is rechecked against current permissions and valid widt
  assert.ok(catalogue({role:'alliance_admin',alliances:['NvSP']}).available.includes('shields'));
  assert.deepEqual(layoutFor('invalid',c),c.defaults);
  assert.deepEqual(layoutFor('[]',c),c.defaults);
- assert.equal(catalogue(sampleAccess,true).available.length,18);
+ assert.equal(catalogue(sampleAccess,true).available.length,19);
  assert.ok(!starterLayout('lead',c).some(item=>['discord','conduct','penalties'].includes(item.id)));
  assert.deepEqual(starterLayout('trains',c)[0],{id:'week',size:2});
  assert.deepEqual(catalogue({role:'r4',alliances:['WaE']},true).available,['events']);
@@ -202,7 +202,7 @@ test('Custom departures are chronological even across a swapped, early Sunday ro
 
 test('Only authorized leadership can pin alliance moves. Upgrade just the old default, preserving explicit removal',async()=>{
  const c=catalogue(sampleAccess);
- const old=c.defaults.filter(item=>!['chatBans','moves'].includes(item.id));
+ const old=c.defaults.filter(item=>!['chatBans','moves','names'].includes(item.id));
  assert.equal(c.defaults.find(item=>item.id==='moves').size,3);
  assert.deepEqual(layoutFor(JSON.stringify({version:2,widgets:old}),c),c.defaults);
  assert.deepEqual(layoutFor(JSON.stringify({version:3,widgets:old}),c),old);
@@ -248,7 +248,7 @@ test('Recent bans upgrades only default dashboards and never replaces the Storm 
  for(const role of ['master','r4','alliance_admin']){
   const c=catalogue({role,alliances:['NvSP']});
   assert.deepEqual(c.defaults[1],{id:'chatBans',size:3});
-  const old=c.defaults.filter(item=>item.id!=='chatBans');
+  const old=c.defaults.filter(item=>!['chatBans','names'].includes(item.id));
   assert.deepEqual(layoutFor(JSON.stringify({version:3,widgets:old}),c),c.defaults);
   assert.deepEqual(layoutFor(JSON.stringify({version:4,widgets:old}),c),old);
   assert.deepEqual(layoutFor(JSON.stringify({version:3,widgets:old.slice(1)}),c),old.slice(1));
@@ -302,4 +302,42 @@ test('Chat intelligence rejects stale, mismatched and malformed report pages',as
  }
  assert.equal(valid({...data,offset:40},filters),false);
  assert.equal(valid({...data,rows:[]},filters),false);
+});
+
+test('Name changes upgrade untouched layouts only and share the moves permissions',async()=>{
+ for(const role of ['master','r4','alliance_admin']){
+  const c=catalogue({role,alliances:['NvSP']});
+  const old=c.defaults.filter(item=>item.id!=='names');
+  assert.deepEqual(c.defaults[c.defaults.findIndex(x=>x.id==='moves')+1],{id:'names',size:3});
+  assert.deepEqual(layoutFor(JSON.stringify({version:4,widgets:old}),c),c.defaults);
+  assert.deepEqual(layoutFor(JSON.stringify({version:5,widgets:old}),c),old);
+  assert.deepEqual(layoutFor(JSON.stringify({version:4,widgets:old.slice(1)}),c),old.slice(1));
+  assert.ok(starterLayout('lead',c).some(x=>x.id==='names'));
+ }
+ for(const access of [{role:'member',alliances:['NvSP']},{role:'r4',alliances:['Other']}]){
+  let count=0;
+  await assert.rejects(reader({access,call(){count++;}}).get('names'));
+  assert.equal(count,0);
+ }
+});
+test('Name changes use one shared moves read, preserve history and isolate malformed replies',async()=>{
+ const one={key:'a',before:'One',after:'Two',observed:sampleNow,tag:null,privateNote:'omit'};
+ const board={...sampleRead({operation:'server-standings',board:'server_moves'}),names:[
+  {...one,before:'Zero',after:'One',observed:new Date(now-86400000).toISOString()},one]};
+ let calls=0;
+ const r=reader({call:()=>{calls++;return board;}});
+ const [names,moves]=await Promise.all([r.get('names'),r.get('moves')]);
+ assert.equal(calls,1);
+ assert.deepEqual(names.rows[0],{key:'a',before:'One',after:'Two',tag:null,at:now});
+ assert.equal(names.rows[1].before,'Zero');
+ assert.equal(moves.rows[0].name,'Aurora');
+ for(const bad of [{server:1617},{allowed:false},{board:'other'},{names:null},{names:[one,one]},
+   ...[{key:null},{before:'Two '},{after:''},{tag:1},{observed:'bad'},{observed:new Date(now+1000).toISOString()},
+   {observed:new Date(now-15*86400000).toISOString()}].map(change=>({names:[{...one,...change}]}))]){
+  await assert.rejects(reader({call:()=>({...board,...bad})}).get('names'));
+ }
+ let attempt=0;
+ const retry=reader({call:()=>({...board,names:++attempt===1?null:[]})});
+ await assert.rejects(retry.get('names'));
+ assert.deepEqual((await retry.get('names')).rows,[]);
 });

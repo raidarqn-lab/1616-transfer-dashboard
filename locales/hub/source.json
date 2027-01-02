@@ -917,6 +917,9 @@
     "deployment/r4-point-form.json",
     "r4-role-links.mjs"
   ],
+  "Recent name changes": [
+    "hub-overview-data.mjs"
+  ],
   "Alliance moves": [
     "vs-membership.mjs"
   ],

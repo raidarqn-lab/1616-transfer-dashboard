@@ -2,7 +2,7 @@ import {reviewQueue} from './hub-eligibility.mjs?v=1';
 import {duration,nextChange} from './chat-deadline.mjs?v=1';
 import {watchShields} from './hub-shields.mjs?v=1';
 import {enterResult,enterOverview,enterCard,enterBars} from './hub-content-flow.mjs?v=2';
-import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor,activeChatReport} from './hub-overview-data.mjs?v=eligibility-1';
+import {catalogue,widgetNames,starterLayout,layoutFor,overviewReader,recentScores,bansFor,activeChatReport} from './hub-overview-data.mjs?v=names-1';
 import {day} from './battle-core.mjs';
 import {serverDay} from './member-absences-core.mjs?v=server-utc2-1';
 import {scoreWeekLabel} from './score-week-navigation.mjs?v=dashboard-1';
@@ -143,7 +143,7 @@ export function createOverview(root,context){
  try{layout=layoutFor(localStorage.getItem(key),catalog);}catch{layout=layoutFor(null,catalog);}
  function save(next){
   layout=next;
-  try{localStorage.setItem(key,JSON.stringify({version:4,widgets:next}));warning=false;}catch{warning=true;}
+  try{localStorage.setItem(key,JSON.stringify({version:5,widgets:next}));warning=false;}catch{warning=true;}
   render();
  }
  function dismiss(){updateChoices=null;dialog?.close();dialog?.remove();dialog=null;}
@@ -316,7 +316,7 @@ export function createOverview(root,context){
   clearTimeout(chatTimer);stopShields?.();stopShields=null;
   grid.replaceChildren();
   const primary=[];
-  let startMoves;
+  const deferred=[];
   for(const {id,size} of layout){
    if(id==='shields'){
     const watch=el('section','ov-card sh-watch');
@@ -339,7 +339,8 @@ export function createOverview(root,context){
    const title=el('h2','',widgetNames[id]);title.id='ov-'+id;title.tabIndex=-1;
    const caption=prior?.querySelector('.ov-caption')||box('ov-caption');
    const status=box('ov-status');status.setAttribute('role','status');
-   const card=el('article','ov-card',box('ov-card-head',box('',title,caption),id==='moves'?null:illustration(id)),status,content,foot);
+   const activity=id==='moves'||id==='names';
+   const card=el('article','ov-card',box('ov-card-head',box('',title,caption),activity?null:illustration(id)),status,content,foot);
    card.dataset.widget=id;card.dataset.size=size;card.setAttribute('aria-labelledby',title.id);
    if(prior)card.dataset.loaded=prior.dataset.loaded;
    grid.append(card);
@@ -380,7 +381,7 @@ export function createOverview(root,context){
        delete card.dataset.loaded;
        caption.replaceChildren();content.replaceChildren();delete content.dataset.requests;
       }
-      if(['moves','chatBans'].includes(id)&&[401,403].includes(error.status)){
+      if(['moves','names','chatBans'].includes(id)&&[401,403].includes(error.status)){
        status.replaceChildren(span('Access denied'));return;
       }
       const retry=button('Try Again',fill,'ov-link','refresh');
@@ -392,24 +393,25 @@ export function createOverview(root,context){
    if(id==='chatBans'&&document.hidden){
     status.append(span('Loading…'));
     document.addEventListener('visibilitychange',fill,{once:true,signal:reader.signal});
-   }else if(id!=='moves')primary.push(fill());
+   }else if(!activity)primary.push(fill());
    else{
     card.setAttribute('aria-busy','true');
     status.append(span('Loading…'));
-    startMoves=()=>{
+    const start=()=>{
      if(reader!==current||!card.isConnected)return;
      if(document.hidden){
-      document.addEventListener('visibilitychange',startMoves,{once:true,signal:reader.signal});
+      document.addEventListener('visibilitychange',start,{once:true,signal:reader.signal});
       return;
      }
      card.removeAttribute('aria-busy');
      void fill();
     };
+    deferred.push(start);
    }
   }
   // Give operational reports the first slots, including on a saved layout
-  // that puts alliance changes first. A lone moves card still loads normally.
-  if(startMoves)(primary.length?Promise.race(primary):Promise.resolve()).then(startMoves);
+  // that puts server activity first. Activity-only layouts load immediately.
+  if(deferred.length)(primary.length?Promise.race(primary):Promise.resolve()).then(()=>deferred.forEach(start=>start()));
  }
  function draw(id,data,caption,body,foot,size){
   const {today,week}=current;
@@ -496,9 +498,10 @@ export function createOverview(root,context){
     foot.append(more('Review queue'),link('Discord members',()=>go('admin','discord')));break;
    }
    case 'chatBans':chatRows(data,caption,body);foot.append(link('Chat Ban Intelligence',()=>go('chat-intelligence')));break;
+   case 'names':
    case 'moves':{
     caption.append(span('Server 1616'),raw('·'),span('Last 14 days'));
-    for(const item of data.rows.slice(0,3))body.append(moveLine(item));
+    for(const item of data.rows.slice(0,3))body.append(moveLine(item,id==='names'));
     if(!data.rows.length)body.append(message('No confirmed activity yet'));
     foot.append(more());
     break;
@@ -538,19 +541,25 @@ export function createOverview(root,context){
  function moveStamp(at){
   return raw(date(serverDay(at))+' · '+clock(at));
  }
- function moveLine(item){
+ function moveLine(item,rename=false){
+  const name=rename?item.after:item.name;
   const b=button('',()=>{
    if(!authorized())return;
    dismiss();
-   context.openRecord({key:item.key,name:item.name},false);
+   context.openRecord({key:item.key,name},false);
   },'ov-person ov-move');
   const route=box('ov-inline ov-route',raw(item.before),raw('→'),item.after===null?span('Departed'):raw(item.after));
   route.dir='ltr';
-  b.append(box('ov-name',raw(item.name),small(moveStamp(item.at))),route);
-  b.title=item.name+' · '+tr('Observed')+' '+date(serverDay(item.at))+' '+clock(item.at)+' UTC−2';
+  if(rename){
+   route.className='ov-rename';
+   const info=small(moveStamp(item.at));
+   if(item.tag)info.prepend(raw('['+item.tag+']'),' · ');
+   b.append(box('ov-name',route,info));
+  }else b.append(box('ov-name',raw(name),small(moveStamp(item.at))),route);
+  b.title=(rename?item.before+' → '+name:name)+' · '+tr('Observed')+' '+date(serverDay(item.at))+' '+clock(item.at)+' UTC−2';
   return b;
  }
- function movesReport(body,foot,data){
+ function movesReport(body,foot,data,rename){
   const route=id=>()=>{
    if(!authorized())return;
    dismiss();
@@ -558,9 +567,9 @@ export function createOverview(root,context){
   };
   body.append(message('Up to 10 confirmed changes in the last 14 days. Times are observation times.'),
    box('ov-inline ov-move-info',badge('Server 1616'),box('ov-inline',span('Server time'),raw('UTC−2')),box('ov-inline',small('Last updated'),moveStamp(data.asOf))));
-  const edit=access.role==='master'||(['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP'));
+  const edit=!rename&&(access.role==='master'||(['r4','alliance_admin'].includes(access.role)&&access.alliances?.includes('NvSP')));
   for(const item of data.rows){
-   const line=box('ov-move-detail',moveLine(item));
+   const line=box('ov-move-detail',moveLine(item,rename));
    if(edit)line.append(button('Edit reason',route(item.moveId),'ov-link'));
    body.append(line);
   }
@@ -642,7 +651,7 @@ export function createOverview(root,context){
      if(id==='penalties')filters.push(['Applied by leadership',r=>!r.automatic],['Automatic',r=>r.automatic]);
      searchable(body,foot,filters,data,r=>recordLine(r,id),false);
      if(id==='penalties')foot.append(link('Penalties',()=>go('penalties')));
-    }else if(id==='moves')movesReport(body,foot,data);
+    }else if(id==='moves'||id==='names')movesReport(body,foot,data,id==='names');
     else if(id==='bans')banReport(body,foot,data);
     else if(id==='discord'){
      body.append(message('Pending requests and unmatched arrivals in the last 7 days.'));

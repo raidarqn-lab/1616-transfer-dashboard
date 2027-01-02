@@ -249,11 +249,17 @@
 #hub-overview .sh-clock{font:700 15px/1.4 ui-monospace,monospace;background:var(--portal-warning-surface);color:var(--portal-warning);border-radius:6px;padding:3px 8px}
 #hub-overview .sh-clock.sh-urgent{background:var(--portal-danger-surface);color:var(--portal-danger)}
 
-/* Recent movements form one compact strip between the operational reports. */
-.ov-grid>article[data-widget=moves]{min-block-size:0;padding-block:12px;gap:10px}
-[data-widget=moves] .ov-card-head{min-height:48px}
-[data-widget=moves] .ov-body{gap:3px}
-[data-widget=moves] .ov-links{padding-block-start:4px}
+/* Server activity strips share the same layout and loading placeholders. */
+.ov-rename{display:flex;gap:6px;align-items:baseline;min-width:0}
+.ov-rename>bdi{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-rename>bdi:nth-child(2){flex:none;color:var(--portal-muted)}
+.ov-rename>bdi:last-child{flex:none;max-width:54%;color:var(--portal-accent);font-weight:750}
+[dir=rtl] .ov-rename{justify-content:flex-end}
+.ov-move-detail .ov-rename>bdi{white-space:normal;overflow-wrap:anywhere}
+.ov-grid>article:is([data-widget=moves],[data-widget=names]){min-block-size:0;padding-block:12px;gap:10px}
+:is([data-widget=moves],[data-widget=names]) .ov-card-head{min-height:48px}
+:is([data-widget=moves],[data-widget=names]) .ov-body{gap:3px}
+:is([data-widget=moves],[data-widget=names]) .ov-links{padding-block-start:4px}
 #hub-overview .ov-move{padding:6px 8px;min-height:54px;gap:7px}
 #hub-overview .ov-move:hover:not(:disabled){padding-inline:8px}
 #hub-overview .ov-move:focus-visible{outline:2px solid var(--portal-accent);outline-offset:1px}
@@ -270,24 +276,24 @@
 .ov-move-detail .ov-move{min-width:0;flex:1}
 .ov-move-detail .ov-link{max-width:26%}
 @container overview (min-width:966px){
- .ov-grid>article[data-widget=moves][data-size="3"]{display:grid;grid-template-columns:minmax(155px,17%) minmax(0,1fr) auto;align-items:center;min-block-size:90px}
- [data-widget=moves][data-size="3"] .ov-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
- [data-widget=moves][data-size="3"] .ov-move small{font-size:11px}
- [data-widget=moves][data-size="3"] .ov-move+.ov-move{position:relative}
- [data-widget=moves][data-size="3"] .ov-move+.ov-move::before{content:'';position:absolute;inset-inline-start:-5px;inset-block:7px;width:1px;background:var(--portal-border)}
- [data-widget=moves][data-size="3"] .ov-body>.ov-message{grid-column:1/-1}
- [data-widget=moves][data-size="3"] .ov-links{padding:0;margin:0;border:0}
- [data-widget=moves][data-size="3"] .ov-status:not(:empty){grid-column:2/-1}
- [data-widget=moves][data-size="3"] .ov-status:not(:empty)~.ov-body:empty{grid-column:2/-1}
- [data-widget=moves][data-size="3"] .ov-status:not(:empty):has(button)~.ov-body{grid-column:2/-1}
- .ov-card[data-widget=moves][data-size="3"][aria-busy=true]:not([data-loaded]) .ov-body:empty::before{
+ .ov-grid>article:is([data-widget=moves],[data-widget=names])[data-size="3"]{display:grid;grid-template-columns:minmax(155px,17%) minmax(0,1fr) auto;align-items:center;min-block-size:90px}
+ :is([data-widget=moves],[data-widget=names])[data-size="3"] .ov-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ :is([data-widget=moves],[data-widget=names])[data-size="3"] .ov-move small{font-size:11px}
+ :is([data-widget=moves],[data-widget=names])[data-size="3"] .ov-move+.ov-move{position:relative}
+ :is([data-widget=moves],[data-widget=names])[data-size="3"] .ov-move+.ov-move::before{content:'';position:absolute;inset-inline-start:-5px;inset-block:7px;width:1px;background:var(--portal-border)}
+ :is([data-widget=moves],[data-widget=names])[data-size="3"] .ov-body>.ov-message{grid-column:1/-1}
+ :is([data-widget=moves],[data-widget=names])[data-size="3"] .ov-links{padding:0;margin:0;border:0}
+ :is([data-widget=moves],[data-widget=names])[data-size="3"] .ov-status:not(:empty){grid-column:2/-1}
+ :is([data-widget=moves],[data-widget=names])[data-size="3"] .ov-status:not(:empty)~.ov-body:empty{grid-column:2/-1}
+ :is([data-widget=moves],[data-widget=names])[data-size="3"] .ov-status:not(:empty):has(button)~.ov-body{grid-column:2/-1}
+ .ov-card:is([data-widget=moves],[data-widget=names])[data-size="3"][aria-busy=true]:not([data-loaded]) .ov-body:empty::before{
   grid-column:1/-1;height:42px;--layout:var(--rule) 0 3px/28% 12px,var(--rule) 50% 3px/28% 12px,var(--rule) 100% 3px/28% 12px,
     var(--rule) 0 29px/28% 8px,var(--rule) 50% 29px/28% 8px,var(--rule) 100% 29px/28% 8px
  }
 }
 @container overview (max-width:965px){
- .ov-grid>article[data-widget=moves]{min-block-size:306px}
- .ov-card[data-widget=moves][aria-busy=true]:not([data-loaded]) .ov-body:empty::before{
+ .ov-grid>article:is([data-widget=moves],[data-widget=names]){min-block-size:306px}
+ .ov-card:is([data-widget=moves],[data-widget=names])[aria-busy=true]:not([data-loaded]) .ov-body:empty::before{
   height:168px;--layout:var(--rule) 0 8px/38% 13px,var(--rule) 100% 12px/32% 11px,
    var(--rule) 0 65px/38% 13px,var(--rule) 100% 69px/32% 11px,
    var(--rule) 0 122px/38% 13px,var(--rule) 100% 126px/32% 11px
