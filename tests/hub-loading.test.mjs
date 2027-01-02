@@ -120,6 +120,7 @@ test('the initial document includes each canonical destination once, grouped und
  assert.deepEqual(destinations('admin'),['members','leadership','ownership','tags','portal-reminders','game-reminders']);
  assert.doesNotMatch(group('admin'),/lw-field-legend/);
  assert.doesNotMatch(group('leadership'),/lw-field-legend/);
+ assert.match(group('leadership'),/data-hub-view="chat-intelligence" hidden/);
  assert.match(group('developer'),/data-hub-view="lw-field-legend" hidden[^>]*aria-label="LW Fields Legend"/);
  assert.match(group('admin'),/data-hub-view="recruitment"/);
  assert.doesNotMatch(group('players'),/recruitment/);
